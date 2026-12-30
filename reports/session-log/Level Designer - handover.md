@@ -578,3 +578,8 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Seed 1 cannot hold 14/6/2/2 at 35 degrees. Map D uses 15/5/2/2 (daughters_seed1.json, made by density_place.py with that split).
 - Wind from the top left is my pick. The daughters and tiers still count from today's start.
 - Only seeds 1, 2, 4, 19. No full count.
+
+## 31 Dec, BIOME-LAYERS-1
+- Page: reports/level/biome-layers-1. Rule in phenom.py, maps and counts in phenom_draw.py. Pictures are NOT in git.
+- Rings count height: 100 m up = 1 km farther (my guess). Machines and tiers still count from today's start.
+- Open: the first special place on seed 1 lies 280 m from the mother's gate, and a nest stands 320 m from the new start.

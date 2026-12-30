@@ -1,0 +1,3717 @@
+{
+ "seed": 1,
+ "start": [
+  743,
+  575
+ ],
+ "placing": {
+  "first": [
+   [
+    "Burning ground",
+    17.2
+   ],
+   [
+    "Clear ice lakes",
+    10.3
+   ]
+  ],
+  "asked_and_got_km2": {
+   "1": {
+    "Burning ground": [
+     0.61,
+     0.68
+    ],
+    "Clear ice lakes": [
+     0.46,
+     0.35
+    ],
+    "Iron ridges": [
+     0.46,
+     0.58
+    ]
+   },
+   "2": {
+    "Burning ground": [
+     2.44,
+     2.77
+    ],
+    "Clear ice lakes": [
+     1.22,
+     0.68
+    ],
+    "Iron ridges": [
+     2.44,
+     2.16
+    ],
+    "Dead air hollows": [
+     2.03,
+     2.26
+    ],
+    "Geyser fields": [
+     2.03,
+     2.34
+    ]
+   },
+   "3": {
+    "Burning ground": [
+     2.22,
+     2.06
+    ],
+    "Clear ice lakes": [
+     0.89,
+     0.28
+    ],
+    "Iron ridges": [
+     3.1,
+     3.89
+    ],
+    "Dead air hollows": [
+     2.22,
+     2.14
+    ],
+    "Geyser fields": [
+     3.99,
+     1.9
+    ],
+    "Lightning crown": [
+     5.32,
+     6.52
+    ]
+   }
+  },
+  "coal": {
+   "falls_towards": 90,
+   "dip_pct": 4.8
+  }
+ },
+ "rings": {
+  "height_counted": {
+   "within 1 km": {
+    "km2": 3.1,
+    "special_pct": 0.0,
+    "each": {
+     "Burning ground": 0.0,
+     "Clear ice lakes": 0.0,
+     "Iron ridges": 0.0,
+     "Dead air hollows": 0.0,
+     "Geyser fields": 0.0,
+     "Lightning crown": 0.0
+    }
+   },
+   "to 2 km": {
+    "km2": 9.4,
+    "special_pct": 1.6,
+    "each": {
+     "Burning ground": 1.6,
+     "Clear ice lakes": 0.0,
+     "Iron ridges": 0.0,
+     "Dead air hollows": 0.0,
+     "Geyser fields": 0.0,
+     "Lightning crown": 0.0
+    }
+   },
+   "2 to 4 km": {
+    "km2": 15.3,
+    "special_pct": 10.5,
+    "each": {
+     "Burning ground": 4.4,
+     "Clear ice lakes": 2.3,
+     "Iron ridges": 3.8,
+     "Dead air hollows": 0.0,
+     "Geyser fields": 0.0,
+     "Lightning crown": 0.0
+    }
+   },
+   "4 to 6 km": {
+    "km2": 40.6,
+    "special_pct": 25.2,
+    "each": {
+     "Burning ground": 6.8,
+     "Clear ice lakes": 1.7,
+     "Iron ridges": 5.3,
+     "Dead air hollows": 5.6,
+     "Geyser fields": 5.8,
+     "Lightning crown": 0.0
+    }
+   },
+   "beyond 6 km": {
+    "km2": 44.3,
+    "special_pct": 37.9,
+    "each": {
+     "Burning ground": 4.7,
+     "Clear ice lakes": 0.6,
+     "Iron ridges": 8.8,
+     "Dead air hollows": 4.8,
+     "Geyser fields": 4.3,
+     "Lightning crown": 14.7
+    }
+   }
+  },
+  "straight": {
+   "within 1 km": {
+    "km2": 3.1,
+    "special_pct": 0.0,
+    "each": {
+     "Burning ground": 0.0,
+     "Clear ice lakes": 0.0,
+     "Iron ridges": 0.0,
+     "Dead air hollows": 0.0,
+     "Geyser fields": 0.0,
+     "Lightning crown": 0.0
+    }
+   },
+   "1 to 2 km": {
+    "km2": 9.4,
+    "special_pct": 1.6,
+    "each": {
+     "Burning ground": 1.6,
+     "Clear ice lakes": 0.0,
+     "Iron ridges": 0.0,
+     "Dead air hollows": 0.0,
+     "Geyser fields": 0.0,
+     "Lightning crown": 0.0
+    }
+   },
+   "2 to 4 km": {
+    "km2": 37.7,
+    "special_pct": 24.3,
+    "each": {
+     "Burning ground": 6.8,
+     "Clear ice lakes": 0.9,
+     "Iron ridges": 5.9,
+     "Dead air hollows": 3.9,
+     "Geyser fields": 0.0,
+     "Lightning crown": 6.7
+    }
+   },
+   "4 to 6 km": {
+    "km2": 48.6,
+    "special_pct": 30.7,
+    "each": {
+     "Burning ground": 3.4,
+     "Clear ice lakes": 1.4,
+     "Iron ridges": 7.1,
+     "Dead air hollows": 5.8,
+     "Geyser fields": 4.8,
+     "Lightning crown": 8.2
+    }
+   },
+   "beyond 6 km": {
+    "km2": 14.0,
+    "special_pct": 32.6,
+    "each": {
+     "Burning ground": 9.5,
+     "Clear ice lakes": 2.0,
+     "Iron ridges": 6.7,
+     "Dead air hollows": 0.8,
+     "Geyser fields": 13.6,
+     "Lightning crown": 0.0
+    }
+   }
+  },
+  "all_land": {
+   "km2": 112.8,
+   "special_pct": 25.5,
+   "each": {
+    "Burning ground": 5.0,
+    "Clear ice lakes": 1.2,
+    "Iron ridges": 5.9,
+    "Dead air hollows": 3.9,
+    "Geyser fields": 3.8,
+    "Lightning crown": 5.8
+   }
+  },
+  "tier1": {
+   "km2": 56.3,
+   "special_pct": 18.7,
+   "each": {
+    "Burning ground": 3.0,
+    "Clear ice lakes": 2.3,
+    "Iron ridges": 1.7,
+    "Dead air hollows": 4.1,
+    "Geyser fields": 7.5,
+    "Lightning crown": 0.0
+   }
+  }
+ },
+ "areas": [
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 0,
+   "at": [
+    641,
+    678
+   ],
+   "middle": [
+    634,
+    683
+   ],
+   "ha": 14.9,
+   "from_start_m": 1499,
+   "nearest_edge_m": 1279,
+   "height_counted_km": 2.7,
+   "up": 147,
+   "lands": {
+    "Bare ridges": 55,
+    "Open high slopes": 44
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 1,
+   "at": [
+    875,
+    315
+   ],
+   "middle": [
+    886,
+    302
+   ],
+   "ha": 18.1,
+   "from_start_m": 3020,
+   "nearest_edge_m": 2697,
+   "height_counted_km": 3.3,
+   "up": 44,
+   "lands": {
+    "Dead tree forest": 96
+   }
+  },
+  {
+   "kind": "Clear ice lakes",
+   "no": 2,
+   "zone": 1,
+   "at": [
+    833,
+    911
+   ],
+   "middle": [
+    831,
+    906
+   ],
+   "ha": 20.0,
+   "from_start_m": 3359,
+   "nearest_edge_m": 3072,
+   "height_counted_km": 3.4,
+   "up": -53,
+   "lands": {
+    "Frozen river and lake flats": 100
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 1,
+   "at": [
+    686,
+    317
+   ],
+   "middle": [
+    699,
+    309
+   ],
+   "ha": 20.0,
+   "from_start_m": 2647,
+   "nearest_edge_m": 2374,
+   "height_counted_km": 3.5,
+   "up": 109,
+   "lands": {
+    "Bare ridges": 83,
+    "Sheltered high slopes": 9
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 1,
+   "at": [
+    641,
+    331
+   ],
+   "middle": [
+    647,
+    328
+   ],
+   "ha": 13.7,
+   "from_start_m": 2596,
+   "nearest_edge_m": 2112,
+   "height_counted_km": 2.7,
+   "up": 28,
+   "lands": {
+    "Dead tree forest": 100
+   }
+  },
+  {
+   "kind": "Clear ice lakes",
+   "no": 2,
+   "zone": 1,
+   "at": [
+    537,
+    448
+   ],
+   "middle": [
+    548,
+    449
+   ],
+   "ha": 15.5,
+   "from_start_m": 2281,
+   "nearest_edge_m": 2000,
+   "height_counted_km": 2.3,
+   "up": -23,
+   "lands": {
+    "Frozen river and lake flats": 100
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 1,
+   "at": [
+    513,
+    393
+   ],
+   "middle": [
+    518,
+    403
+   ],
+   "ha": 11.7,
+   "from_start_m": 2774,
+   "nearest_edge_m": 2557,
+   "height_counted_km": 3.5,
+   "up": 97,
+   "lands": {
+    "Open snowfield": 17,
+    "Bare ridges": 76,
+    "Cliffs and scree": 7
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 1,
+   "at": [
+    525,
+    334
+   ],
+   "middle": [
+    521,
+    342
+   ],
+   "ha": 15.8,
+   "from_start_m": 3157,
+   "nearest_edge_m": 2631,
+   "height_counted_km": 3.2,
+   "up": 27,
+   "lands": {
+    "Open snowfield": 75,
+    "Bare ridges": 25
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 1,
+   "at": [
+    954,
+    501
+   ],
+   "middle": [
+    956,
+    505
+   ],
+   "ha": 13.5,
+   "from_start_m": 2196,
+   "nearest_edge_m": 2001,
+   "height_counted_km": 3.3,
+   "up": 144,
+   "lands": {
+    "Dead tree forest": 8,
+    "Bare ridges": 66,
+    "Cliffs and scree": 13,
+    "Sheltered high slopes": 13
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 1,
+   "at": [
+    992,
+    799
+   ],
+   "middle": [
+    962,
+    806
+   ],
+   "ha": 20.0,
+   "from_start_m": 3120,
+   "nearest_edge_m": 2794,
+   "height_counted_km": 3.8,
+   "up": 85,
+   "lands": {
+    "Dead tree forest": 60,
+    "Sheltered high slopes": 36
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 1,
+   "at": [
+    783,
+    307
+   ],
+   "middle": [
+    767,
+    319
+   ],
+   "ha": 13.2,
+   "from_start_m": 2521,
+   "nearest_edge_m": 2221,
+   "height_counted_km": 3.1,
+   "up": 86,
+   "lands": {
+    "Dead tree forest": 14,
+    "Frozen river and lake flats": 8,
+    "Bare ridges": 78
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    485,
+    537
+   ],
+   "middle": [
+    482,
+    537
+   ],
+   "ha": 24.4,
+   "from_start_m": 2582,
+   "nearest_edge_m": 2158,
+   "height_counted_km": 4.7,
+   "up": 227,
+   "lands": {
+    "Bare ridges": 17,
+    "Sheltered high slopes": 26,
+    "Open high slopes": 57
+   }
+  },
+  {
+   "kind": "Clear ice lakes",
+   "no": 2,
+   "zone": 2,
+   "at": [
+    926,
+    1124
+   ],
+   "middle": [
+    930,
+    1123
+   ],
+   "ha": 35.0,
+   "from_start_m": 5681,
+   "nearest_edge_m": 5299,
+   "height_counted_km": 5.7,
+   "up": -80,
+   "lands": {
+    "Frozen river and lake flats": 88,
+    "Storm coast": 12
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    478,
+    497
+   ],
+   "middle": [
+    450,
+    480
+   ],
+   "ha": 15.1,
+   "from_start_m": 3015,
+   "nearest_edge_m": 2621,
+   "height_counted_km": 5.4,
+   "up": 270,
+   "lands": {
+    "Bare ridges": 67,
+    "Cliffs and scree": 20,
+    "Sheltered high slopes": 8
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    263,
+    454
+   ],
+   "middle": [
+    254,
+    415
+   ],
+   "ha": 19.7,
+   "from_start_m": 5044,
+   "nearest_edge_m": 4768,
+   "height_counted_km": 5.1,
+   "up": -1,
+   "lands": {
+    "Dead tree forest": 10,
+    "Cliffs and scree": 19,
+    "Drift hollows": 72
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 2,
+   "at": [
+    406,
+    96
+   ],
+   "middle": [
+    420,
+    117
+   ],
+   "ha": 35.0,
+   "from_start_m": 5491,
+   "nearest_edge_m": 5176,
+   "height_counted_km": 5.5,
+   "up": -79,
+   "lands": {
+    "Frozen river and lake flats": 8,
+    "Storm coast": 92
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    750,
+    924
+   ],
+   "middle": [
+    728,
+    917
+   ],
+   "ha": 11.9,
+   "from_start_m": 3356,
+   "nearest_edge_m": 3141,
+   "height_counted_km": 5.7,
+   "up": 259,
+   "lands": {
+    "Bare ridges": 67,
+    "Cliffs and scree": 23,
+    "Open high slopes": 11
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    567,
+    1119
+   ],
+   "middle": [
+    562,
+    1127
+   ],
+   "ha": 35.0,
+   "from_start_m": 5699,
+   "nearest_edge_m": 5488,
+   "height_counted_km": 5.8,
+   "up": -1,
+   "lands": {
+    "Cliffs and scree": 9,
+    "Drift hollows": 90
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    1098,
+    531
+   ],
+   "middle": [
+    1095,
+    544
+   ],
+   "ha": 35.0,
+   "from_start_m": 3464,
+   "nearest_edge_m": 3026,
+   "height_counted_km": 5.4,
+   "up": 215,
+   "lands": {
+    "Sheltered high slopes": 100
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    690,
+    799
+   ],
+   "middle": [
+    670,
+    807
+   ],
+   "ha": 24.4,
+   "from_start_m": 2384,
+   "nearest_edge_m": 2143,
+   "height_counted_km": 5.1,
+   "up": 293,
+   "lands": {
+    "Bare ridges": 76,
+    "Cliffs and scree": 12,
+    "Sheltered high slopes": 6
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 2,
+   "at": [
+    468,
+    183
+   ],
+   "middle": [
+    469,
+    183
+   ],
+   "ha": 35.0,
+   "from_start_m": 4686,
+   "nearest_edge_m": 4225,
+   "height_counted_km": 4.7,
+   "up": -77,
+   "lands": {
+    "Frozen river and lake flats": 100
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    816,
+    168
+   ],
+   "middle": [
+    826,
+    169
+   ],
+   "ha": 11.9,
+   "from_start_m": 4068,
+   "nearest_edge_m": 3801,
+   "height_counted_km": 5.3,
+   "up": 145,
+   "lands": {
+    "Open snowfield": 13,
+    "Bare ridges": 72,
+    "Cliffs and scree": 8,
+    "Sheltered high slopes": 6
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    848,
+    227
+   ],
+   "middle": [
+    858,
+    201
+   ],
+   "ha": 30.3,
+   "from_start_m": 3833,
+   "nearest_edge_m": 3332,
+   "height_counted_km": 4.4,
+   "up": 77,
+   "lands": {
+    "Dead tree forest": 36,
+    "Open snowfield": 49,
+    "Sheltered high slopes": 13
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    360,
+    223
+   ],
+   "middle": [
+    378,
+    226
+   ],
+   "ha": 35.0,
+   "from_start_m": 4954,
+   "nearest_edge_m": 4666,
+   "height_counted_km": 5.4,
+   "up": 72,
+   "lands": {
+    "Dead tree forest": 8,
+    "Open snowfield": 5,
+    "Bare ridges": 83
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    206,
+    526
+   ],
+   "middle": [
+    202,
+    501
+   ],
+   "ha": 22.3,
+   "from_start_m": 5348,
+   "nearest_edge_m": 5119,
+   "height_counted_km": 5.5,
+   "up": 22,
+   "lands": {
+    "Cliffs and scree": 21,
+    "Drift hollows": 72
+   }
+  },
+  {
+   "kind": "Clear ice lakes",
+   "no": 2,
+   "zone": 2,
+   "at": [
+    921,
+    1032
+   ],
+   "middle": [
+    925,
+    1055
+   ],
+   "ha": 19.2,
+   "from_start_m": 5031,
+   "nearest_edge_m": 4741,
+   "height_counted_km": 5.0,
+   "up": -77,
+   "lands": {
+    "Frozen river and lake flats": 100
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 2,
+   "at": [
+    330,
+    158
+   ],
+   "middle": [
+    327,
+    177
+   ],
+   "ha": 35.0,
+   "from_start_m": 5639,
+   "nearest_edge_m": 5393,
+   "height_counted_km": 5.6,
+   "up": -76,
+   "lands": {
+    "Frozen river and lake flats": 7,
+    "Storm coast": 93
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    1142,
+    736
+   ],
+   "middle": [
+    1135,
+    729
+   ],
+   "ha": 35.0,
+   "from_start_m": 4133,
+   "nearest_edge_m": 3709,
+   "height_counted_km": 5.3,
+   "up": 129,
+   "lands": {
+    "Sheltered high slopes": 81,
+    "Open high slopes": 19
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    703,
+    1082
+   ],
+   "middle": [
+    686,
+    1121
+   ],
+   "ha": 22.7,
+   "from_start_m": 5383,
+   "nearest_edge_m": 4936,
+   "height_counted_km": 5.6,
+   "up": 19,
+   "lands": {
+    "Cliffs and scree": 20,
+    "Drift hollows": 78
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    1010,
+    980
+   ],
+   "middle": [
+    1023,
+    972
+   ],
+   "ha": 10.3,
+   "from_start_m": 4763,
+   "nearest_edge_m": 4620,
+   "height_counted_km": 5.6,
+   "up": 111,
+   "lands": {
+    "Dead tree forest": 10,
+    "Bare ridges": 73,
+    "Cliffs and scree": 16
+   }
+  },
+  {
+   "kind": "Clear ice lakes",
+   "no": 2,
+   "zone": 2,
+   "at": [
+    742,
+    1175
+   ],
+   "middle": [
+    741,
+    1169
+   ],
+   "ha": 13.6,
+   "from_start_m": 5825,
+   "nearest_edge_m": 5631,
+   "height_counted_km": 5.8,
+   "up": -47,
+   "lands": {
+    "Frozen river and lake flats": 100
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    1041,
+    636
+   ],
+   "middle": [
+    1045,
+    625
+   ],
+   "ha": 35.0,
+   "from_start_m": 2997,
+   "nearest_edge_m": 2364,
+   "height_counted_km": 4.9,
+   "up": 221,
+   "lands": {
+    "Bare ridges": 77,
+    "Sheltered high slopes": 19
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    485,
+    1077
+   ],
+   "middle": [
+    464,
+    1079
+   ],
+   "ha": 15.6,
+   "from_start_m": 5651,
+   "nearest_edge_m": 5419,
+   "height_counted_km": 5.8,
+   "up": 24,
+   "lands": {
+    "Drift hollows": 98
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    366,
+    361
+   ],
+   "middle": [
+    387,
+    351
+   ],
+   "ha": 28.5,
+   "from_start_m": 4126,
+   "nearest_edge_m": 3791,
+   "height_counted_km": 5.3,
+   "up": 141,
+   "lands": {
+    "Bare ridges": 24,
+    "Sheltered high slopes": 14,
+    "Open high slopes": 62
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 2,
+   "at": [
+    882,
+    963
+   ],
+   "middle": [
+    876,
+    986
+   ],
+   "ha": 35.0,
+   "from_start_m": 4233,
+   "nearest_edge_m": 4000,
+   "height_counted_km": 4.2,
+   "up": -49,
+   "lands": {
+    "Frozen river and lake flats": 57,
+    "Open snowfield": 43
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    782,
+    1129
+   ],
+   "middle": [
+    791,
+    1129
+   ],
+   "ha": 11.6,
+   "from_start_m": 5447,
+   "nearest_edge_m": 5337,
+   "height_counted_km": 5.5,
+   "up": -47,
+   "lands": {
+    "Dead tree forest": 15,
+    "Cliffs and scree": 20,
+    "Drift hollows": 62
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    1070,
+    771
+   ],
+   "middle": [
+    1056,
+    772
+   ],
+   "ha": 19.4,
+   "from_start_m": 3625,
+   "nearest_edge_m": 3209,
+   "height_counted_km": 5.5,
+   "up": 216,
+   "lands": {
+    "Bare ridges": 72,
+    "Cliffs and scree": 13,
+    "Sheltered high slopes": 12
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    1077,
+    891
+   ],
+   "middle": [
+    1085,
+    897
+   ],
+   "ha": 29.4,
+   "from_start_m": 4610,
+   "nearest_edge_m": 4305,
+   "height_counted_km": 5.0,
+   "up": 45,
+   "lands": {
+    "Dead tree forest": 15,
+    "Drift hollows": 75,
+    "Sheltered high slopes": 7
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    929,
+    411
+   ],
+   "middle": [
+    960,
+    403
+   ],
+   "ha": 18.7,
+   "from_start_m": 2709,
+   "nearest_edge_m": 2313,
+   "height_counted_km": 5.1,
+   "up": 265,
+   "lands": {
+    "Bare ridges": 62,
+    "Sheltered high slopes": 38
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    448,
+    280
+   ],
+   "middle": [
+    443,
+    284
+   ],
+   "ha": 27.9,
+   "from_start_m": 4102,
+   "nearest_edge_m": 3772,
+   "height_counted_km": 4.7,
+   "up": 80,
+   "lands": {
+    "Open snowfield": 17,
+    "Bare ridges": 81
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 2,
+   "at": [
+    878,
+    1132
+   ],
+   "middle": [
+    855,
+    1133
+   ],
+   "ha": 13.1,
+   "from_start_m": 5576,
+   "nearest_edge_m": 5366,
+   "height_counted_km": 5.6,
+   "up": -70,
+   "lands": {
+    "Frozen river and lake flats": 60,
+    "Open snowfield": 40
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    719,
+    193
+   ],
+   "middle": [
+    690,
+    204
+   ],
+   "ha": 14.3,
+   "from_start_m": 3671,
+   "nearest_edge_m": 3369,
+   "height_counted_km": 4.4,
+   "up": 97,
+   "lands": {
+    "Dead tree forest": 48,
+    "Sheltered high slopes": 50
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 2,
+   "at": [
+    302,
+    276
+   ],
+   "middle": [
+    290,
+    277
+   ],
+   "ha": 13.9,
+   "from_start_m": 5315,
+   "nearest_edge_m": 5123,
+   "height_counted_km": 5.3,
+   "up": -51,
+   "lands": {
+    "Frozen river and lake flats": 12,
+    "Open snowfield": 88
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    600,
+    134
+   ],
+   "middle": [
+    592,
+    143
+   ],
+   "ha": 16.5,
+   "from_start_m": 4487,
+   "nearest_edge_m": 4255,
+   "height_counted_km": 5.3,
+   "up": 103,
+   "lands": {
+    "Dead tree forest": 33,
+    "Bare ridges": 21,
+    "Sheltered high slopes": 44
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    1063,
+    479
+   ],
+   "middle": [
+    1061,
+    476
+   ],
+   "ha": 13.2,
+   "from_start_m": 3263,
+   "nearest_edge_m": 2982,
+   "height_counted_km": 4.6,
+   "up": 148,
+   "lands": {
+    "Cliffs and scree": 10,
+    "Drift hollows": 76,
+    "Sheltered high slopes": 13
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    937,
+    891
+   ],
+   "middle": [
+    949,
+    883
+   ],
+   "ha": 15.1,
+   "from_start_m": 3636,
+   "nearest_edge_m": 3434,
+   "height_counted_km": 4.3,
+   "up": 100,
+   "lands": {
+    "Dead tree forest": 30,
+    "Bare ridges": 70
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 2,
+   "at": [
+    877,
+    98
+   ],
+   "middle": [
+    880,
+    109
+   ],
+   "ha": 32.3,
+   "from_start_m": 4763,
+   "nearest_edge_m": 4463,
+   "height_counted_km": 4.8,
+   "up": -60,
+   "lands": {
+    "Storm coast": 100
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    1088,
+    409
+   ],
+   "middle": [
+    1096,
+    401
+   ],
+   "ha": 35.0,
+   "from_start_m": 3857,
+   "nearest_edge_m": 3185,
+   "height_counted_km": 5.0,
+   "up": 131,
+   "lands": {
+    "Sheltered high slopes": 47,
+    "Open high slopes": 53
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    641,
+    173
+   ],
+   "middle": [
+    647,
+    171
+   ],
+   "ha": 15.9,
+   "from_start_m": 4068,
+   "nearest_edge_m": 3698,
+   "height_counted_km": 4.5,
+   "up": 55,
+   "lands": {
+    "Cliffs and scree": 6,
+    "Drift hollows": 77,
+    "Sheltered high slopes": 17
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 2,
+   "at": [
+    589,
+    771
+   ],
+   "middle": [
+    584,
+    740
+   ],
+   "ha": 10.3,
+   "from_start_m": 2241,
+   "nearest_edge_m": 2000,
+   "height_counted_km": 5.3,
+   "up": 344,
+   "lands": {
+    "Bare ridges": 63,
+    "Cliffs and scree": 22,
+    "Crown shelves": 12
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    951,
+    266
+   ],
+   "middle": [
+    936,
+    262
+   ],
+   "ha": 12.0,
+   "from_start_m": 3600,
+   "nearest_edge_m": 3423,
+   "height_counted_km": 4.4,
+   "up": 91,
+   "lands": {
+    "Drift hollows": 69,
+    "Sheltered high slopes": 31
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 2,
+   "at": [
+    1124,
+    649
+   ],
+   "middle": [
+    1142,
+    623
+   ],
+   "ha": 28.6,
+   "from_start_m": 3942,
+   "nearest_edge_m": 3647,
+   "height_counted_km": 4.7,
+   "up": 87,
+   "lands": {
+    "Dead tree forest": 5,
+    "Drift hollows": 76,
+    "Sheltered high slopes": 16
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    967,
+    321
+   ],
+   "middle": [
+    972,
+    316
+   ],
+   "ha": 23.0,
+   "from_start_m": 3393,
+   "nearest_edge_m": 3141,
+   "height_counted_km": 4.9,
+   "up": 175,
+   "lands": {
+    "Sheltered high slopes": 100
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 2,
+   "at": [
+    493,
+    66
+   ],
+   "middle": [
+    500,
+    88
+   ],
+   "ha": 35.0,
+   "from_start_m": 5335,
+   "nearest_edge_m": 5080,
+   "height_counted_km": 5.3,
+   "up": -60,
+   "lands": {
+    "Storm coast": 99
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 2,
+   "at": [
+    1031,
+    707
+   ],
+   "middle": [
+    1034,
+    684
+   ],
+   "ha": 16.1,
+   "from_start_m": 3050,
+   "nearest_edge_m": 2691,
+   "height_counted_km": 4.4,
+   "up": 157,
+   "lands": {
+    "Bare ridges": 41,
+    "Sheltered high slopes": 59
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 3,
+   "at": [
+    588,
+    1074
+   ],
+   "middle": [
+    565,
+    1077
+   ],
+   "ha": 20.5,
+   "from_start_m": 5220,
+   "nearest_edge_m": 5014,
+   "height_counted_km": 7.6,
+   "up": 262,
+   "lands": {
+    "Sheltered high slopes": 100
+   }
+  },
+  {
+   "kind": "Clear ice lakes",
+   "no": 2,
+   "zone": 3,
+   "at": [
+    1000,
+    1179
+   ],
+   "middle": [
+    957,
+    1172
+   ],
+   "ha": 27.6,
+   "from_start_m": 6223,
+   "nearest_edge_m": 6000,
+   "height_counted_km": 6.2,
+   "up": -77,
+   "lands": {
+    "Storm coast": 100
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    1159,
+    466
+   ],
+   "middle": [
+    1148,
+    485
+   ],
+   "ha": 36.2,
+   "from_start_m": 4066,
+   "nearest_edge_m": 3572,
+   "height_counted_km": 6.9,
+   "up": 311,
+   "lands": {
+    "Bare ridges": 72,
+    "Cliffs and scree": 10,
+    "Sheltered high slopes": 7,
+    "Crown basins": 8
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 3,
+   "at": [
+    435,
+    733
+   ],
+   "middle": [
+    416,
+    704
+   ],
+   "ha": 43.1,
+   "from_start_m": 3443,
+   "nearest_edge_m": 3159,
+   "height_counted_km": 7.6,
+   "up": 429,
+   "lands": {
+    "Cliffs and scree": 8,
+    "Drift hollows": 82,
+    "Crown basins": 10
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 3,
+   "at": [
+    1014,
+    1172
+   ],
+   "middle": [
+    1030,
+    1133
+   ],
+   "ha": 18.5,
+   "from_start_m": 6156,
+   "nearest_edge_m": 6000,
+   "height_counted_km": 6.2,
+   "up": -64,
+   "lands": {
+    "Storm coast": 100
+   }
+  },
+  {
+   "kind": "Lightning crown",
+   "no": 6,
+   "zone": 3,
+   "at": [
+    522,
+    789
+   ],
+   "middle": [
+    566,
+    795
+   ],
+   "ha": 39.7,
+   "from_start_m": 2771,
+   "nearest_edge_m": 2411,
+   "height_counted_km": 7.0,
+   "up": 437,
+   "lands": {
+    "Cliffs and scree": 16,
+    "Crown shelves": 84
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 3,
+   "at": [
+    508,
+    1196
+   ],
+   "middle": [
+    499,
+    1219
+   ],
+   "ha": 60.0,
+   "from_start_m": 6753,
+   "nearest_edge_m": 6397,
+   "height_counted_km": 6.8,
+   "up": -42,
+   "lands": {
+    "Storm coast": 100
+   }
+  },
+  {
+   "kind": "Lightning crown",
+   "no": 6,
+   "zone": 3,
+   "at": [
+    419,
+    610
+   ],
+   "middle": [
+    404,
+    555
+   ],
+   "ha": 53.1,
+   "from_start_m": 3327,
+   "nearest_edge_m": 2727,
+   "height_counted_km": 7.2,
+   "up": 406,
+   "lands": {
+    "Bare ridges": 62,
+    "Crown basins": 6,
+    "Crown shelves": 28
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 3,
+   "at": [
+    388,
+    1139
+   ],
+   "middle": [
+    378,
+    1102
+   ],
+   "ha": 50.4,
+   "from_start_m": 6282,
+   "nearest_edge_m": 5893,
+   "height_counted_km": 7.1,
+   "up": 106,
+   "lands": {
+    "Dead tree forest": 30,
+    "Bare ridges": 30,
+    "Sheltered high slopes": 16,
+    "Open high slopes": 23
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    1196,
+    688
+   ],
+   "middle": [
+    1186,
+    731
+   ],
+   "ha": 19.7,
+   "from_start_m": 4608,
+   "nearest_edge_m": 4372,
+   "height_counted_km": 6.7,
+   "up": 243,
+   "lands": {
+    "Bare ridges": 67,
+    "Cliffs and scree": 17,
+    "Sheltered high slopes": 16
+   }
+  },
+  {
+   "kind": "Lightning crown",
+   "no": 6,
+   "zone": 3,
+   "at": [
+    483,
+    678
+   ],
+   "middle": [
+    482,
+    660
+   ],
+   "ha": 11.6,
+   "from_start_m": 2696,
+   "nearest_edge_m": 2499,
+   "height_counted_km": 6.3,
+   "up": 361,
+   "lands": {
+    "Cliffs and scree": 25,
+    "Crown shelves": 75
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    1056,
+    307
+   ],
+   "middle": [
+    1052,
+    296
+   ],
+   "ha": 32.3,
+   "from_start_m": 4085,
+   "nearest_edge_m": 3705,
+   "height_counted_km": 6.9,
+   "up": 309,
+   "lands": {
+    "Bare ridges": 72,
+    "Cliffs and scree": 13,
+    "Sheltered high slopes": 6,
+    "Crown basins": 8
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 3,
+   "at": [
+    234,
+    787
+   ],
+   "middle": [
+    197,
+    763
+   ],
+   "ha": 29.8,
+   "from_start_m": 5661,
+   "nearest_edge_m": 5362,
+   "height_counted_km": 6.7,
+   "up": 110,
+   "lands": {
+    "Cliffs and scree": 21,
+    "Drift hollows": 73,
+    "Sheltered high slopes": 6
+   }
+  },
+  {
+   "kind": "Lightning crown",
+   "no": 6,
+   "zone": 3,
+   "at": [
+    610,
+    908
+   ],
+   "middle": [
+    623,
+    954
+   ],
+   "ha": 104.6,
+   "from_start_m": 3900,
+   "nearest_edge_m": 2952,
+   "height_counted_km": 7.5,
+   "up": 376,
+   "lands": {
+    "Bare ridges": 17,
+    "Crown basins": 17,
+    "Crown shelves": 63
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 3,
+   "at": [
+    901,
+    1221
+   ],
+   "middle": [
+    865,
+    1217
+   ],
+   "ha": 22.6,
+   "from_start_m": 6408,
+   "nearest_edge_m": 6215,
+   "height_counted_km": 6.4,
+   "up": -69,
+   "lands": {
+    "Storm coast": 100
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 3,
+   "at": [
+    243,
+    190
+   ],
+   "middle": [
+    238,
+    209
+   ],
+   "ha": 13.3,
+   "from_start_m": 6113,
+   "nearest_edge_m": 6000,
+   "height_counted_km": 6.1,
+   "up": -70,
+   "lands": {
+    "Storm coast": 100
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    256,
+    490
+   ],
+   "middle": [
+    302,
+    506
+   ],
+   "ha": 60.0,
+   "from_start_m": 4375,
+   "nearest_edge_m": 4012,
+   "height_counted_km": 8.0,
+   "up": 383,
+   "lands": {
+    "Bare ridges": 77,
+    "Crown basins": 16
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 3,
+   "at": [
+    748,
+    1265
+   ],
+   "middle": [
+    733,
+    1251
+   ],
+   "ha": 29.9,
+   "from_start_m": 6628,
+   "nearest_edge_m": 6315,
+   "height_counted_km": 6.6,
+   "up": -51,
+   "lands": {
+    "Storm coast": 100
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 3,
+   "at": [
+    692,
+    1219
+   ],
+   "middle": [
+    695,
+    1204
+   ],
+   "ha": 31.0,
+   "from_start_m": 6185,
+   "nearest_edge_m": 5904,
+   "height_counted_km": 6.6,
+   "up": 61,
+   "lands": {
+    "Dead tree forest": 35,
+    "Open snowfield": 8,
+    "Bare ridges": 56
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 3,
+   "at": [
+    373,
+    1025
+   ],
+   "middle": [
+    341,
+    1020
+   ],
+   "ha": 37.4,
+   "from_start_m": 5885,
+   "nearest_edge_m": 5503,
+   "height_counted_km": 6.7,
+   "up": 85,
+   "lands": {
+    "Cliffs and scree": 21,
+    "Drift hollows": 77
+   }
+  },
+  {
+   "kind": "Geyser fields",
+   "no": 5,
+   "zone": 3,
+   "at": [
+    35,
+    626
+   ],
+   "middle": [
+    56,
+    655
+   ],
+   "ha": 45.9,
+   "from_start_m": 6780,
+   "nearest_edge_m": 6520,
+   "height_counted_km": 6.8,
+   "up": -60,
+   "lands": {
+    "Storm coast": 100
+   }
+  },
+  {
+   "kind": "Lightning crown",
+   "no": 6,
+   "zone": 3,
+   "at": [
+    461,
+    874
+   ],
+   "middle": [
+    455,
+    904
+   ],
+   "ha": 120.0,
+   "from_start_m": 4289,
+   "nearest_edge_m": 3786,
+   "height_counted_km": 8.2,
+   "up": 412,
+   "lands": {
+    "Bare ridges": 28,
+    "Crown basins": 46,
+    "Crown shelves": 27
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 3,
+   "at": [
+    551,
+    1190
+   ],
+   "middle": [
+    572,
+    1178
+   ],
+   "ha": 20.0,
+   "from_start_m": 6147,
+   "nearest_edge_m": 5948,
+   "height_counted_km": 6.5,
+   "up": 61,
+   "lands": {
+    "Dead tree forest": 67,
+    "Bare ridges": 30
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    848,
+    1165
+   ],
+   "middle": [
+    864,
+    1171
+   ],
+   "ha": 10.5,
+   "from_start_m": 5962,
+   "nearest_edge_m": 5818,
+   "height_counted_km": 6.5,
+   "up": 85,
+   "lands": {
+    "Bare ridges": 67,
+    "Cliffs and scree": 16,
+    "Storm coast": 17
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 3,
+   "at": [
+    495,
+    825
+   ],
+   "middle": [
+    494,
+    840
+   ],
+   "ha": 59.0,
+   "from_start_m": 3564,
+   "nearest_edge_m": 3285,
+   "height_counted_km": 7.7,
+   "up": 425,
+   "lands": {
+    "Cliffs and scree": 8,
+    "Drift hollows": 86,
+    "Crown basins": 6
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    135,
+    758
+   ],
+   "middle": [
+    143,
+    764
+   ],
+   "ha": 17.5,
+   "from_start_m": 6171,
+   "nearest_edge_m": 5943,
+   "height_counted_km": 8.2,
+   "up": 236,
+   "lands": {
+    "Bare ridges": 76,
+    "Cliffs and scree": 8,
+    "Sheltered high slopes": 13
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 3,
+   "at": [
+    195,
+    924
+   ],
+   "middle": [
+    193,
+    923
+   ],
+   "ha": 12.6,
+   "from_start_m": 6381,
+   "nearest_edge_m": 6191,
+   "height_counted_km": 8.1,
+   "up": 195,
+   "lands": {
+    "Sheltered high slopes": 100
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    143,
+    506
+   ],
+   "middle": [
+    157,
+    483
+   ],
+   "ha": 26.1,
+   "from_start_m": 5821,
+   "nearest_edge_m": 5589,
+   "height_counted_km": 7.3,
+   "up": 179,
+   "lands": {
+    "Bare ridges": 70,
+    "Cliffs and scree": 14,
+    "Sheltered high slopes": 15
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 3,
+   "at": [
+    129,
+    835
+   ],
+   "middle": [
+    162,
+    827
+   ],
+   "ha": 12.9,
+   "from_start_m": 6205,
+   "nearest_edge_m": 5728,
+   "height_counted_km": 8.3,
+   "up": 231,
+   "lands": {
+    "Bare ridges": 44,
+    "Sheltered high slopes": 12,
+    "Open high slopes": 44
+   }
+  },
+  {
+   "kind": "Lightning crown",
+   "no": 6,
+   "zone": 3,
+   "at": [
+    691,
+    1032
+   ],
+   "middle": [
+    677,
+    1022
+   ],
+   "ha": 73.0,
+   "from_start_m": 4425,
+   "nearest_edge_m": 3433,
+   "height_counted_km": 7.8,
+   "up": 364,
+   "lands": {
+    "Bare ridges": 71,
+    "Crown basins": 7,
+    "Crown shelves": 19
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    435,
+    1140
+   ],
+   "middle": [
+    471,
+    1143
+   ],
+   "ha": 35.5,
+   "from_start_m": 6173,
+   "nearest_edge_m": 5858,
+   "height_counted_km": 7.6,
+   "up": 164,
+   "lands": {
+    "Bare ridges": 86,
+    "Cliffs and scree": 10
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 3,
+   "at": [
+    1107,
+    825
+   ],
+   "middle": [
+    1122,
+    831
+   ],
+   "ha": 28.9,
+   "from_start_m": 4481,
+   "nearest_edge_m": 4055,
+   "height_counted_km": 6.6,
+   "up": 233,
+   "lands": {
+    "Bare ridges": 24,
+    "Sheltered high slopes": 76
+   }
+  },
+  {
+   "kind": "Lightning crown",
+   "no": 6,
+   "zone": 3,
+   "at": [
+    388,
+    763
+   ],
+   "middle": [
+    341,
+    754
+   ],
+   "ha": 120.0,
+   "from_start_m": 4317,
+   "nearest_edge_m": 3718,
+   "height_counted_km": 7.9,
+   "up": 382,
+   "lands": {
+    "Bare ridges": 18,
+    "Crown basins": 39,
+    "Crown shelves": 43
+   }
+  },
+  {
+   "kind": "Dead air hollows",
+   "no": 4,
+   "zone": 3,
+   "at": [
+    283,
+    943
+   ],
+   "middle": [
+    329,
+    932
+   ],
+   "ha": 44.7,
+   "from_start_m": 5358,
+   "nearest_edge_m": 4906,
+   "height_counted_km": 7.2,
+   "up": 194,
+   "lands": {
+    "Cliffs and scree": 15,
+    "Drift hollows": 83
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    655,
+    119
+   ],
+   "middle": [
+    655,
+    118
+   ],
+   "ha": 10.6,
+   "from_start_m": 4564,
+   "nearest_edge_m": 4330,
+   "height_counted_km": 6.3,
+   "up": 210,
+   "lands": {
+    "Bare ridges": 78,
+    "Cliffs and scree": 12,
+    "Sheltered high slopes": 10
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 3,
+   "at": [
+    292,
+    1061
+   ],
+   "middle": [
+    286,
+    1042
+   ],
+   "ha": 15.5,
+   "from_start_m": 6407,
+   "nearest_edge_m": 6229,
+   "height_counted_km": 7.5,
+   "up": 125,
+   "lands": {
+    "Sheltered high slopes": 99
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    156,
+    852
+   ],
+   "middle": [
+    195,
+    856
+   ],
+   "ha": 16.5,
+   "from_start_m": 6039,
+   "nearest_edge_m": 5630,
+   "height_counted_km": 9.3,
+   "up": 355,
+   "lands": {
+    "Bare ridges": 77,
+    "Crown basins": 20
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    244,
+    999
+   ],
+   "middle": [
+    244,
+    976
+   ],
+   "ha": 15.5,
+   "from_start_m": 6276,
+   "nearest_edge_m": 5916,
+   "height_counted_km": 8.7,
+   "up": 273,
+   "lands": {
+    "Bare ridges": 67,
+    "Cliffs and scree": 18,
+    "Sheltered high slopes": 9,
+    "Crown basins": 6
+   }
+  },
+  {
+   "kind": "Burning ground",
+   "no": 1,
+   "zone": 3,
+   "at": [
+    1046,
+    984
+   ],
+   "middle": [
+    1088,
+    963
+   ],
+   "ha": 14.8,
+   "from_start_m": 5087,
+   "nearest_edge_m": 4893,
+   "height_counted_km": 6.6,
+   "up": 174,
+   "lands": {
+    "Bare ridges": 69,
+    "Sheltered high slopes": 31
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    1215,
+    598
+   ],
+   "middle": [
+    1199,
+    600
+   ],
+   "ha": 14.0,
+   "from_start_m": 4481,
+   "nearest_edge_m": 4227,
+   "height_counted_km": 6.4,
+   "up": 221,
+   "lands": {
+    "Bare ridges": 82,
+    "Cliffs and scree": 6,
+    "Sheltered high slopes": 8
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    308,
+    353
+   ],
+   "middle": [
+    332,
+    384
+   ],
+   "ha": 14.5,
+   "from_start_m": 4445,
+   "nearest_edge_m": 4119,
+   "height_counted_km": 6.5,
+   "up": 234,
+   "lands": {
+    "Bare ridges": 77,
+    "Cliffs and scree": 7,
+    "Sheltered high slopes": 7,
+    "Open high slopes": 8
+   }
+  },
+  {
+   "kind": "Lightning crown",
+   "no": 6,
+   "zone": 3,
+   "at": [
+    328,
+    624
+   ],
+   "middle": [
+    307,
+    624
+   ],
+   "ha": 120.0,
+   "from_start_m": 4299,
+   "nearest_edge_m": 3601,
+   "height_counted_km": 8.1,
+   "up": 399,
+   "lands": {
+    "Bare ridges": 27,
+    "Crown basins": 27,
+    "Crown shelves": 44
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    212,
+    386
+   ],
+   "middle": [
+    189,
+    374
+   ],
+   "ha": 27.3,
+   "from_start_m": 5776,
+   "nearest_edge_m": 5445,
+   "height_counted_km": 6.4,
+   "up": 90,
+   "lands": {
+    "Open snowfield": 6,
+    "Bare ridges": 79,
+    "Cliffs and scree": 6,
+    "Storm coast": 6
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    415,
+    995
+   ],
+   "middle": [
+    409,
+    984
+   ],
+   "ha": 13.4,
+   "from_start_m": 5180,
+   "nearest_edge_m": 5040,
+   "height_counted_km": 8.6,
+   "up": 371,
+   "lands": {
+    "Bare ridges": 76,
+    "Cliffs and scree": 12,
+    "Crown basins": 7
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    503,
+    1022
+   ],
+   "middle": [
+    505,
+    1007
+   ],
+   "ha": 15.6,
+   "from_start_m": 4833,
+   "nearest_edge_m": 4579,
+   "height_counted_km": 8.5,
+   "up": 389,
+   "lands": {
+    "Bare ridges": 78,
+    "Crown basins": 20
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    284,
+    843
+   ],
+   "middle": [
+    281,
+    843
+   ],
+   "ha": 11.8,
+   "from_start_m": 5231,
+   "nearest_edge_m": 5078,
+   "height_counted_km": 8.8,
+   "up": 379,
+   "lands": {
+    "Bare ridges": 67,
+    "Cliffs and scree": 6,
+    "Crown basins": 20,
+    "Crown shelves": 7
+   }
+  },
+  {
+   "kind": "Lightning crown",
+   "no": 6,
+   "zone": 3,
+   "at": [
+    255,
+    748
+   ],
+   "middle": [
+    261,
+    771
+   ],
+   "ha": 10.3,
+   "from_start_m": 5098,
+   "nearest_edge_m": 4893,
+   "height_counted_km": 8.0,
+   "up": 308,
+   "lands": {
+    "Cliffs and scree": 14,
+    "Crown basins": 14,
+    "Crown shelves": 72
+   }
+  },
+  {
+   "kind": "Iron ridges",
+   "no": 3,
+   "zone": 3,
+   "at": [
+    107,
+    616
+   ],
+   "middle": [
+    116,
+    618
+   ],
+   "ha": 12.1,
+   "from_start_m": 6158,
+   "nearest_edge_m": 5944,
+   "height_counted_km": 7.1,
+   "up": 118,
+   "lands": {
+    "Dead tree forest": 19,
+    "Bare ridges": 72,
+    "Sheltered high slopes": 5
+   }
+  }
+ ],
+ "land_x_phenomenon_ha_and_areas": {
+  "Burning ground": {
+   "Dead tree forest": [
+    106,
+    5
+   ],
+   "Frozen river and lake flats": [
+    0,
+    0
+   ],
+   "Open snowfield": [
+    30,
+    2
+   ],
+   "Bare ridges": [
+    108,
+    5
+   ],
+   "Cliffs and scree": [
+    1,
+    0
+   ],
+   "Drift hollows": [
+    0,
+    0
+   ],
+   "Storm coast": [
+    0,
+    0
+   ],
+   "Sheltered high slopes": [
+    240,
+    10
+   ],
+   "Open high slopes": [
+    81,
+    3
+   ]
+  },
+  "Clear ice lakes": {
+   "Frozen river and lake flats": [
+    99,
+    5
+   ],
+   "Open snowfield": [
+    0,
+    0
+   ],
+   "Cliffs and scree": [
+    0,
+    0
+   ],
+   "Storm coast": [
+    32,
+    1
+   ]
+  },
+  "Iron ridges": {
+   "Dead tree forest": [
+    16,
+    0
+   ],
+   "Frozen river and lake flats": [
+    1,
+    0
+   ],
+   "Open snowfield": [
+    12,
+    0
+   ],
+   "Bare ridges": [
+    499,
+    33
+   ],
+   "Cliffs and scree": [
+    54,
+    0
+   ],
+   "Drift hollows": [
+    0,
+    0
+   ],
+   "Storm coast": [
+    6,
+    0
+   ],
+   "Sheltered high slopes": [
+    37,
+    0
+   ],
+   "Open high slopes": [
+    7,
+    0
+   ],
+   "Crown basins": [
+    26,
+    0
+   ],
+   "Crown shelves": [
+    5,
+    0
+   ]
+  },
+  "Dead air hollows": {
+   "Dead tree forest": [
+    10,
+    0
+   ],
+   "Frozen river and lake flats": [
+    2,
+    0
+   ],
+   "Open snowfield": [
+    1,
+    0
+   ],
+   "Bare ridges": [
+    0,
+    0
+   ],
+   "Cliffs and scree": [
+    52,
+    0
+   ],
+   "Drift hollows": [
+    350,
+    16
+   ],
+   "Sheltered high slopes": [
+    17,
+    0
+   ],
+   "Open high slopes": [
+    0,
+    0
+   ],
+   "Crown basins": [
+    8,
+    0
+   ]
+  },
+  "Geyser fields": {
+   "Dead tree forest": [
+    0,
+    0
+   ],
+   "Frozen river and lake flats": [
+    70,
+    3
+   ],
+   "Open snowfield": [
+    32,
+    1
+   ],
+   "Storm coast": [
+    322,
+    10
+   ]
+  },
+  "Lightning crown": {
+   "Bare ridges": [
+    189,
+    2
+   ],
+   "Cliffs and scree": [
+    20,
+    0
+   ],
+   "Open high slopes": [
+    1,
+    0
+   ],
+   "Crown basins": [
+    162,
+    1
+   ],
+   "Crown shelves": [
+    280,
+    6
+   ]
+  }
+ },
+ "triples": [
+  [
+   "Dead tree forest",
+   "none",
+   "scavenger nest",
+   3
+  ],
+  [
+   "Drift hollows",
+   "Dead air hollows",
+   "running daughter",
+   2
+  ],
+  [
+   "Storm coast",
+   "Geyser fields",
+   "running daughter",
+   2
+  ],
+  [
+   "Frozen river and lake flats",
+   "Clear ice lakes",
+   "dead daughter",
+   2
+  ],
+  [
+   "Crown shelves",
+   "Lightning crown",
+   "running daughter",
+   2
+  ],
+  [
+   "Sheltered high slopes",
+   "Burning ground",
+   "old rebel base",
+   2
+  ],
+  [
+   "Crown shelves",
+   "Lightning crown",
+   "dead daughter",
+   1
+  ],
+  [
+   "Storm coast",
+   "Clear ice lakes",
+   "crippled daughter",
+   1
+  ],
+  [
+   "Drift hollows",
+   "none",
+   "dead daughter",
+   1
+  ],
+  [
+   "Drift hollows",
+   "Dead air hollows",
+   "crippled daughter",
+   1
+  ],
+  [
+   "Dead tree forest",
+   "none",
+   "crippled daughter",
+   1
+  ],
+  [
+   "Dead tree forest",
+   "Dead air hollows",
+   "crippled daughter",
+   1
+  ],
+  [
+   "Bare ridges",
+   "Lightning crown",
+   "running daughter",
+   1
+  ],
+  [
+   "Dead tree forest",
+   "none",
+   "dead daughter",
+   1
+  ],
+  [
+   "Drift hollows",
+   "none",
+   "running daughter",
+   1
+  ],
+  [
+   "Sheltered high slopes",
+   "Burning ground",
+   "running daughter",
+   1
+  ],
+  [
+   "Storm coast",
+   "Burning ground",
+   "crippled daughter",
+   1
+  ],
+  [
+   "Open snowfield",
+   "none",
+   "running daughter",
+   1
+  ],
+  [
+   "Frozen river and lake flats",
+   "none",
+   "dead daughter",
+   1
+  ],
+  [
+   "Bare ridges",
+   "Iron ridges",
+   "running daughter",
+   1
+  ],
+  [
+   "Storm coast",
+   "none",
+   "crippled daughter",
+   1
+  ],
+  [
+   "Bare ridges",
+   "none",
+   "running daughter",
+   1
+  ],
+  [
+   "Drift hollows",
+   "none",
+   "scavenger nest",
+   1
+  ],
+  [
+   "Drift hollows",
+   "Dead air hollows",
+   "scavenger nest",
+   1
+  ],
+  [
+   "Open high slopes",
+   "Burning ground",
+   "scavenger nest",
+   1
+  ],
+  [
+   "Open high slopes",
+   "none",
+   "scavenger nest",
+   1
+  ],
+  [
+   "Crown basins",
+   "none",
+   "scavenger nest",
+   1
+  ],
+  [
+   "Storm coast",
+   "Geyser fields",
+   "old rebel base",
+   1
+  ],
+  [
+   "Bare ridges",
+   "Lightning crown",
+   "old rebel base",
+   1
+  ],
+  [
+   "Open snowfield",
+   "none",
+   "old rebel base",
+   1
+  ],
+  [
+   "Bare ridges",
+   "Burning ground",
+   "old rebel base",
+   1
+  ]
+ ],
+ "marks": [
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    200,
+    498
+   ],
+   "walk": 6740.52392578125,
+   "mother": 6409.404575752077,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "running",
+   "why": "far",
+   "first": false,
+   "phen": "Dead air hollows",
+   "phen_share": 63,
+   "spot_in": "Dead air hollows",
+   "land": "Drift hollows",
+   "from_new_start_m": 5377,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 27,
+   "at": [
+    494,
+    650
+   ],
+   "walk": 2952.126220703125,
+   "mother": 1359.0377115191827,
+   "rail": true,
+   "fort": 0,
+   "tier": 2,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": "Lightning crown",
+   "phen_share": 28,
+   "spot_in": null,
+   "land": "Crown shelves",
+   "from_new_start_m": 2550,
+   "mark": "dead daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    1008,
+    1168
+   ],
+   "walk": 5983.1025390625,
+   "mother": 6532.349413684244,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": "Clear ice lakes",
+   "phen_share": 39,
+   "spot_in": null,
+   "land": "Storm coast",
+   "from_new_start_m": 6368,
+   "mark": "crippled daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    294,
+    182
+   ],
+   "walk": 6531.46484375,
+   "mother": 6204.746265049243,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "running",
+   "why": "far",
+   "first": false,
+   "phen": "Geyser fields",
+   "phen_share": 67,
+   "spot_in": "Geyser fields",
+   "land": "Storm coast",
+   "from_new_start_m": 5850,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    964,
+    730
+   ],
+   "walk": 2646.50830078125,
+   "mother": 3830.215352458333,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Drift hollows",
+   "from_new_start_m": 2646,
+   "mark": "dead daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    606,
+    1144
+   ],
+   "walk": 5887.896484375,
+   "mother": 6042.911536251742,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": "Dead air hollows",
+   "phen_share": 55,
+   "spot_in": "Dead air hollows",
+   "land": "Drift hollows",
+   "from_new_start_m": 5738,
+   "mark": "crippled daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    460,
+    1082
+   ],
+   "walk": 7439.814453125,
+   "mother": 7594.829749972285,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "running",
+   "why": "far",
+   "first": false,
+   "phen": "Dead air hollows",
+   "phen_share": 48,
+   "spot_in": "Dead air hollows",
+   "land": "Drift hollows",
+   "from_new_start_m": 5693,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    448,
+    90
+   ],
+   "walk": 6132.810546875,
+   "mother": 6097.025848638594,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "running",
+   "why": "far",
+   "first": false,
+   "phen": "Geyser fields",
+   "phen_share": 72,
+   "spot_in": "Geyser fields",
+   "land": "Storm coast",
+   "from_new_start_m": 5565,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    262,
+    334
+   ],
+   "walk": 5987.16845703125,
+   "mother": 5656.0491559074235,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Dead tree forest",
+   "from_new_start_m": 5274,
+   "mark": "crippled daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    924,
+    1030
+   ],
+   "walk": 4388.2958984375,
+   "mother": 4932.202640269747,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": "Clear ice lakes",
+   "phen_share": 42,
+   "spot_in": "Clear ice lakes",
+   "land": "Frozen river and lake flats",
+   "from_new_start_m": 4801,
+   "mark": "dead daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    788,
+    1148
+   ],
+   "walk": 5848.24267578125,
+   "mother": 6235.526681597574,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": "Dead air hollows",
+   "phen_share": 29,
+   "spot_in": null,
+   "land": "Dead tree forest",
+   "from_new_start_m": 5635,
+   "mark": "crippled daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 47,
+   "at": [
+    470,
+    972
+   ],
+   "walk": 5757.9541015625,
+   "mother": 5912.969468153871,
+   "rail": true,
+   "fort": 0,
+   "tier": 4,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": "Lightning crown",
+   "phen_share": 48,
+   "spot_in": "Lightning crown",
+   "land": "Bare ridges",
+   "from_new_start_m": 4724,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    684,
+    390
+   ],
+   "walk": 2698.19287109375,
+   "mother": 2938.7331927139735,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": null,
+   "phen_share": 1,
+   "spot_in": null,
+   "land": "Dead tree forest",
+   "from_new_start_m": 1904,
+   "mark": "dead daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    844,
+    890
+   ],
+   "walk": 2796.193603515625,
+   "mother": 3345.2956904974117,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": "Clear ice lakes",
+   "phen_share": 43,
+   "spot_in": null,
+   "land": "Frozen river and lake flats",
+   "from_new_start_m": 3243,
+   "mark": "dead daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    842,
+    626
+   ],
+   "walk": 1076.696044921875,
+   "mother": 2704.4244180811384,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Drift hollows",
+   "from_new_start_m": 1092,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 38,
+   "at": [
+    1102,
+    510
+   ],
+   "walk": 4109.88232421875,
+   "mother": 5729.825249630718,
+   "rail": true,
+   "fort": 1,
+   "tier": 3,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": "Burning ground",
+   "phen_share": 33,
+   "spot_in": "Burning ground",
+   "land": "Sheltered high slopes",
+   "from_new_start_m": 3577,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 27,
+   "at": [
+    1150,
+    386
+   ],
+   "walk": 5099.14306640625,
+   "mother": 6400.993025552874,
+   "rail": true,
+   "fort": 1,
+   "tier": 2,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": "Burning ground",
+   "phen_share": 22,
+   "spot_in": null,
+   "land": "Storm coast",
+   "from_new_start_m": 4399,
+   "mark": "crippled daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    570,
+    496
+   ],
+   "walk": 2151.45703125,
+   "mother": 1823.317599635275,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Open snowfield",
+   "from_new_start_m": 1865,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 37,
+   "at": [
+    668,
+    938
+   ],
+   "walk": 3479.835205078125,
+   "mother": 3634.850444317667,
+   "rail": true,
+   "fort": 0,
+   "tier": 3,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": "Lightning crown",
+   "phen_share": 82,
+   "spot_in": "Lightning crown",
+   "land": "Crown shelves",
+   "from_new_start_m": 3634,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    550,
+    294
+   ],
+   "walk": 3887.8916015625,
+   "mother": 3853.942992846524,
+   "rail": true,
+   "fort": 0,
+   "tier": 1,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": null,
+   "phen_share": 1,
+   "spot_in": null,
+   "land": "Frozen river and lake flats",
+   "from_new_start_m": 3342,
+   "mark": "dead daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 48,
+   "at": [
+    300,
+    768
+   ],
+   "walk": 7340.521484375,
+   "mother": 7009.40205173632,
+   "rail": true,
+   "fort": 0,
+   "tier": 4,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": "Lightning crown",
+   "phen_share": 78,
+   "spot_in": "Lightning crown",
+   "land": "Crown shelves",
+   "from_new_start_m": 4737,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 27,
+   "at": [
+    660,
+    824
+   ],
+   "walk": 2318.8974609375,
+   "mother": 2473.9126810376683,
+   "rail": true,
+   "fort": 0,
+   "tier": 2,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": "Iron ridges",
+   "phen_share": 54,
+   "spot_in": "Iron ridges",
+   "land": "Bare ridges",
+   "from_new_start_m": 2573,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 27,
+   "at": [
+    1220,
+    658
+   ],
+   "walk": 5071.39404296875,
+   "mother": 6545.4500048588525,
+   "rail": true,
+   "fort": 0,
+   "tier": 2,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Storm coast",
+   "from_new_start_m": 4747,
+   "mark": "crippled daughter"
+  },
+  {
+   "layer": "daughter",
+   "kind": 28,
+   "at": [
+    854,
+    450
+   ],
+   "walk": 2250.1298828125,
+   "mother": 3382.328651833958,
+   "rail": true,
+   "fort": 1,
+   "tier": 2,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Bare ridges",
+   "from_new_start_m": 1639,
+   "mark": "running daughter"
+  },
+  {
+   "layer": "nest",
+   "kind": "dead daughter",
+   "at": [
+    957,
+    705
+   ],
+   "size": 32.9,
+   "tier": 1,
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Drift hollows",
+   "from_new_start_m": 2455,
+   "mark": "scavenger nest"
+  },
+  {
+   "layer": "nest",
+   "kind": "dead daughter",
+   "at": [
+    701,
+    370
+   ],
+   "size": 23.8,
+   "tier": 1,
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Dead tree forest",
+   "from_new_start_m": 2052,
+   "mark": "scavenger nest"
+  },
+  {
+   "layer": "nest",
+   "kind": "slag tip",
+   "at": [
+    1189,
+    649
+   ],
+   "size": 28.1,
+   "tier": 2,
+   "phen": "Dead air hollows",
+   "phen_share": 60,
+   "spot_in": "Dead air hollows",
+   "land": "Drift hollows",
+   "from_new_start_m": 4432,
+   "mark": "scavenger nest"
+  },
+  {
+   "layer": "nest",
+   "kind": "slag tip",
+   "at": [
+    1130,
+    377
+   ],
+   "size": 22.5,
+   "tier": 1,
+   "phen": "Burning ground",
+   "phen_share": 11,
+   "spot_in": null,
+   "land": "Open high slopes",
+   "from_new_start_m": 4262,
+   "mark": "scavenger nest"
+  },
+  {
+   "layer": "nest",
+   "kind": "at a wreck",
+   "at": [
+    433,
+    524
+   ],
+   "size": 8.8,
+   "tier": 3,
+   "opens": 575.67,
+   "where": "empty",
+   "by": [
+    384,
+    538
+   ],
+   "phen": null,
+   "phen_share": 5,
+   "spot_in": null,
+   "land": "Open high slopes",
+   "from_new_start_m": 3080,
+   "mark": "scavenger nest"
+  },
+  {
+   "layer": "nest",
+   "kind": "at a wreck",
+   "at": [
+    763,
+    549
+   ],
+   "size": 19.4,
+   "tier": 1,
+   "opens": 171.73,
+   "where": "empty",
+   "by": [
+    735,
+    580
+   ],
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Dead tree forest",
+   "from_new_start_m": 322,
+   "mark": "scavenger nest"
+  },
+  {
+   "layer": "nest",
+   "kind": "at a wreck",
+   "at": [
+    961,
+    573
+   ],
+   "size": 12.7,
+   "tier": 1,
+   "opens": 124.33,
+   "where": "empty",
+   "by": [
+    958,
+    623
+   ],
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Dead tree forest",
+   "from_new_start_m": 2137,
+   "mark": "scavenger nest"
+  },
+  {
+   "layer": "nest",
+   "kind": "at a wreck",
+   "at": [
+    566,
+    937
+   ],
+   "size": 17.2,
+   "tier": 4,
+   "opens": 99.88,
+   "where": "empty",
+   "by": [
+    574,
+    978
+   ],
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Crown basins",
+   "from_new_start_m": 3951,
+   "mark": "scavenger nest"
+  },
+  {
+   "layer": "rebel",
+   "kind": "over a daughter",
+   "over": "struck",
+   "at": [
+    1010,
+    1132
+   ],
+   "size": 100,
+   "away": 353,
+   "tier": 1,
+   "phen": "Geyser fields",
+   "phen_share": 80,
+   "spot_in": "Geyser fields",
+   "land": "Storm coast",
+   "from_new_start_m": 6056,
+   "mark": "old rebel base"
+  },
+  {
+   "layer": "rebel",
+   "kind": "over a daughter",
+   "over": "running",
+   "at": [
+    330,
+    788
+   ],
+   "size": 100,
+   "away": 353,
+   "tier": 4,
+   "phen": "Lightning crown",
+   "phen_share": 100,
+   "spot_in": "Lightning crown",
+   "land": "Bare ridges",
+   "from_new_start_m": 4556,
+   "mark": "old rebel base"
+  },
+  {
+   "layer": "rebel",
+   "kind": "over the rail",
+   "at": [
+    659,
+    633
+   ],
+   "size": 3700,
+   "tier": 1,
+   "phen": null,
+   "phen_share": 0,
+   "spot_in": null,
+   "land": "Open snowfield",
+   "from_new_start_m": 1001,
+   "mark": "old rebel base"
+  },
+  {
+   "layer": "rebel",
+   "kind": "ridge over a valley",
+   "at": [
+    1106,
+    808
+   ],
+   "size": 32.3,
+   "tier": 3,
+   "opens": 1.95,
+   "where": "empty",
+   "phen": "Burning ground",
+   "phen_share": 48,
+   "spot_in": null,
+   "land": "Bare ridges",
+   "from_new_start_m": 4229,
+   "mark": "old rebel base"
+  },
+  {
+   "layer": "rebel",
+   "kind": "ridge over a valley",
+   "at": [
+    977,
+    311
+   ],
+   "size": 31.1,
+   "tier": 3,
+   "opens": 1.93,
+   "where": "empty",
+   "phen": "Burning ground",
+   "phen_share": 97,
+   "spot_in": "Burning ground",
+   "land": "Sheltered high slopes",
+   "from_new_start_m": 3459,
+   "mark": "old rebel base"
+  },
+  {
+   "layer": "rebel",
+   "kind": "ridge over a valley",
+   "at": [
+    1072,
+    968
+   ],
+   "size": 106.1,
+   "tier": 3,
+   "opens": 1.8,
+   "where": "empty",
+   "phen": "Burning ground",
+   "phen_share": 34,
+   "spot_in": null,
+   "land": "Sheltered high slopes",
+   "from_new_start_m": 5025,
+   "mark": "old rebel base"
+  }
+ ],
+ "first_ice_share_pct": 0,
+ "ice_share_all_pct": 71,
+ "first_walk_from_start_straight": 1499,
+ "second": [
+  "Clear ice lakes",
+  2000,
+  2281
+ ],
+ "coal_km2": 17.5,
+ "coal_in_burning_pct": 37,
+ "coal_all_pct": 16,
+ "daughter_near_start": 1092,
+ "states": {
+  "running daughter": 12,
+  "dead daughter": 6,
+  "crippled daughter": 6,
+  "scavenger nest": 8,
+  "old rebel base": 6
+ }
+}
