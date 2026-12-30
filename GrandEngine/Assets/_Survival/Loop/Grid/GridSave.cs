@@ -97,6 +97,10 @@ namespace GE.Survival.Loop.Grid
         public static string BuildsPath(string savePath) => savePath + ".builds";
         static long StampOf(string savePath) => System.IO.File.Exists(savePath) ? System.IO.File.GetLastWriteTimeUtc(savePath).Ticks : 0L;
         // after the save at savePath is written: the builds beside it, marked with that save's own time
+        // F5 and F9 on fixed ground (OneRig tells us the path). Off: nothing, the save is today's and no builds file is written or read
+        public string LastFileSay { get; private set; } = "";
+        void OnDebugSaved(string path) { if (!FrameOn) return; LastFileSay = SaveBuilds(path); Debug.Log("GRID " + LastFileSay); }
+        void OnDebugLoaded(string path) { if (!FrameOn) return; LastFileSay = LoadBuilds(path); Debug.Log("GRID " + LastFileSay); }
         public string SaveBuilds(string savePath)
         {
             var a = Capture(Vector3.zero);

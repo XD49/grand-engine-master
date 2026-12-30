@@ -422,7 +422,7 @@ namespace GE.Survival.Loop.Grid
             }
             return 0;
         }
-        void OnEnable() => BreakCells.RegisterStack(this);
+        void OnEnable() { BreakCells.RegisterStack(this); OneRig.DebugSaved += OnDebugSaved; OneRig.DebugLoaded += OnDebugLoaded; }
         // the wind: every standing box of a piece blocks it (share 1); a piece's shape changes which boxes are on
         readonly HashSet<Collider> windMine = new HashSet<Collider>();
         void WindIn(GridWall w) { var sn = one.Snow; if (!sn) return; foreach (var c in w.Colliders) { windMine.Add(c); if (!sn.ExtraWalls.Contains(c)) sn.ExtraWalls.Add(c); sn.ExtraShare[c] = 1f; } }
@@ -873,7 +873,7 @@ namespace GE.Survival.Loop.Grid
             g.transform.SetParent(parent, false); g.transform.localPosition = local; g.transform.localScale = scale; g.GetComponent<MeshRenderer>().sharedMaterial = m; return g;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        void OnDisable() { BreakCells.UnregisterStack(this); UnhookSave(); LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
+        void OnDisable() { BreakCells.UnregisterStack(this); UnhookSave(); OneRig.DebugSaved -= OnDebugSaved; OneRig.DebugLoaded -= OnDebugLoaded; LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
 
         // HUD-1 step 2: for the one HUD
         public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{Name(Holding).ToLowerInvariant()}: set it" : $"{Name(Holding).ToLowerInvariant()}: {aimWhy}";
