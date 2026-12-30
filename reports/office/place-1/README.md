@@ -217,10 +217,14 @@ One table, `Tables/places.csv`, read by the sheet reader that exists (SHEET-READ
 
 - `kind`, `scope` (cell, district, world), `biome` or tier, `sub` (sub-biomes allowed)
 - `count_min`, `count_max` (district and world; for a cell, a density)
+- `tries`: how many candidate spots the seed gives the row in its scope
 - `apart_m` (from its own kind), `apart_from` and its metres (from kinds above it)
 - `must_*`: steepest slope, reach of the flat test, least distance to water, least and most distance from the start or the nearest crash site
 - `wish_*` in the order they are dropped: seen by the Watcher, the straight way, the liked distance
 - `after` (a sleeper coming back: how far from the player at least)
+- `list`: for a thing with contents, which list of `drop_lists.csv` fills it
+
+Section 3.8 shows real rows.
 
 The items keep `items.csv` until step 5; no row of today's sheets changes. Whether the two sheets become one is a later choice and nothing the player sees.
 
@@ -237,6 +241,74 @@ This is where KEPT-1 comes in (`office/kept-1 a4f4640c2`, design `reports/office
 ### 3.7 Co-op
 
 The host decides. The world's list is made on the host and sent as its saved rows (a few hundred). Cells and districts are worked out on each PC from the seed and the sheet; a hash per cell tells a guest that it got the same as the host, and the host's list wins where it differs. Not built in any step below; the design only keeps it possible.
+
+### 3.8 Two examples worked through
+
+The rows below are in the sheet's own form. A dash means the column is not used by that row.
+
+#### The first three sleepers
+
+Every number in this row is today's, from `CrashWatch/CrashWatchSettings.cs`. Only `tries` is new.
+
+```
+kind,          scope, where, count_min, count_max, tries, apart_m, must_slope_deg, must_flat_m, must_water_m, must_from,   from_min_m, from_max_m, must_seen, wish_1,  wish_2,  list
+sleeper_first, world, any,   3,         3,         256,   150,     20,             25,          25,           first_crash, 300,        600,        watcher,   way_25,  turn_60, -
+```
+
+How he would read it: three of them; 300 to 600 m from the first crash; 150 m from each other; nothing steeper than 20 degrees within 25 m; no water within 25 m; the Watcher must see the place. Two wishes: a straight way from the crash no steeper than 25 degrees, and 60 degrees apart as seen from the crash. `way_25` is dropped first.
+
+What happens for one seed:
+
+1. The first crash site is known (the special case). The Watcher's eye is known from it.
+2. The seed gives 256 spots in the ring of 300 to 600 m, each with a rank. Today's search looks at 1,152 fixed spots on the same ring.
+3. The spots are taken in rank order. Each gets the cheap rules first: on the land, dry at the spot, the slope at the spot.
+4. One that passes gets the exact check: the 36 rays to 25 m, water within 25 m, the Watcher's sight line. Then the wishes: the straight way, and the 60 degrees from those already taken.
+5. One that passes all is taken. One within 150 m of a taken one is skipped.
+6. **The work stops when three are taken.** The rest of the 256 are never checked; those that passed the cheap rules stay as the reserve list.
+7. If the 256 run out before three are taken, the row starts again without `way_25`, then without `turn_60`. If it is still short, the world has fewer and the log says so.
+
+**What differs from today, for the sleepers' owner.** Today's search checks every spot and takes the best: the flattest, nearest 400 m, with the easiest way. This row takes the first in rank order that fits. A sleeper then stands on a fitting place, not on the best place of the ring. That is what makes the cost small, and it is the same rule for a kind with a hundred places. If "nearest 400 m" matters, it is written as a narrower ring (350 to 450 m) with the wide ring as the fallback, which the must and wish columns can say. How many exact checks three sleepers need is not known until step 0 measures how many spots pass; section 4's figure for the sleepers rests on that.
+
+"Many sleepers per world, not easy to find" is a second row, `sleeper`, with `where` and a count for the whole land and no ring round the crash. Its numbers are the director's; none are invented here.
+
+#### Boxes by biome
+
+The director's decisions: each biome has its own range, there is no special first box, nothing is placed by hand. We read "biome" as the land's four far-and-high tiers (`Terrain/LandTiers.cs`), and "range" as how many boxes lie in one district of about 600 m. **Every number below is an office stand-in to show the row; the real ones are his.**
+
+```
+kind, scope,    where, count_min, count_max, tries, apart_m, must_slope_deg, must_flat_m, must_water_m, must_from, from_min_m, from_max_m, must_seen, wish_1, wish_2, list
+box,  district, tier1, 1,         3,         8,     80,      25,             2,           4,            -,         -,          -,          -,         -,      -,      box_tier1
+box,  district, tier2, 1,         2,         8,     120,     25,             2,           4,            -,         -,          -,          -,         -,      -,      box_tier2
+box,  district, tier3, 0,         2,         8,     150,     30,             2,           4,            -,         -,          -,          -,         -,      -,      box_tier3
+box,  district, tier4, 0,         1,         8,     200,     30,             2,           4,            -,         -,          -,          -,         -,      -,      box_tier4
+```
+
+How he would tune it: to make the high land poorer he lowers `count_max` of `tier4`; to spread the boxes he raises `apart_m`; to change what is in them he changes the list's rows in `drops.csv`. A sub-biome can get its own row (`where` = `tier1 wet`) when he wants one to differ.
+
+What happens for one district:
+
+1. The district asks which tiers lie in it, from its 8 candidate spots per row: a spot belongs to the row of the tier it stands on.
+2. For each row the seed draws a count inside the range. A district that lies half in a tier gets about half the count; the seed settles the fraction, so two halves do not both round up.
+3. The row's spots that stand on its tier are taken in rank order: dry, 4 m from water, no steeper than the row says, 2 m of even ground, not on a tree.
+4. Those that pass are taken until the count is reached. One within `apart_m` of a taken box is skipped, also across the district's edge (the eight neighbours' spots are pure, so they can be asked).
+5. If fewer pass than the count, the district has fewer. Nothing is searched further.
+6. The box itself is made when its 64 m cell comes in near him, as an item is.
+
+The box next to the start comes out of the same row as every other. No rule in the row names the start.
+
+**How many that gives, on seed 1** (the tiers' sizes are measured: 56.7, 26.7, 15.9 and 13.2 km2, `reports/world/land-12k-1/tiers/tiers_gate.txt`). A district is 0.36 km2. With the stand-in ranges: tier 1 about 157 districts x 2 = 315 boxes, tier 2 about 74 x 1.5 = 111, tier 3 about 44 x 1 = 44, tier 4 about 37 x 0.5 = 18. About 490 in the world, if every district finds its spots (estimate). The many-seeds check prints this count per tier and seed, so he tunes on real figures.
+
+**What a box needs that a sleeper does not.**
+
+- **A range per biome and a count per district.** The sleeper has one count for the world.
+- **Contents.** The `list` column names a list of `drop_lists.csv` (LOOT-1's tables). What is in a box comes from a hash of the box's id, so the same seed gives the same contents and a guest sees what the host sees.
+- **A state that is saved.** A box is not saved by its place; it is worked out again from the seed. What is saved is one row in the KEPT store when he opens it: "opened", and what he left inside if he did not take all. A sleeper's place is saved, a box's is not.
+- **No far rule.** No sight line, no straight way, no direction, no ring round the crash. So a box never needs the world's list and never waits for it.
+- **No exact check of 36 rays.** Its footprint is small: 2 m of even ground is read with the cheap rules.
+- **No reserve list.** A box does not come back.
+- **It is made with its cell**, on the items' stream. A sleeper is made by its own code when the swarm can be made.
+
+**What a sleeper needs that a box does not:** the world's list, the Watcher's sight, room for the raid (the cover rocks keep 28 m off it), trees turned real near it, and a reserve place to come back at.
 
 ## 4. Numbers
 
@@ -314,4 +386,7 @@ Each step is its own branch and its own switch, OFF. Off is today's game to the 
 - **Large things that shape the ground** (a base that flattens its site) must be known before the ground near them is made. The world's list is early enough for that, but the land's stamps (`Terrain/LandStamps.cs`) were not read closely.
 - **A sheet tuned in the middle of a save** moves common things; their taken ones are found again within 5 cm or counted as "no longer grows". That is today's behaviour of the items too.
 - **Valheim's saved positions, Minecraft's and Factorio's saves** are guessed, as marked.
-- **The numbers of candidates** (4 a district, 600 m, 150 m free round the start) are the design's first values, not tuned.
+- **The numbers of candidates** (4 a district, 600 m, 150 m free round the start, the `tries` of the example rows) are the design's first values, not tuned.
+- **How many spots pass the sleepers' rule is not known.** The saving on the sleepers rests on stopping at the third that fits; step 0 counts it.
+- **"Biome" for the boxes is read as the four tiers, and "range" as boxes per 600 m district.** If the director means another thing by either, the row's `where` and `scope` change, not the system.
+- **The boxes' numbers in 3.8 are stand-ins.**
