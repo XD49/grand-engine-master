@@ -159,6 +159,10 @@ namespace GE.Survival.Hud
             else if (m.rightButton.wasPressedThisFrame) view.Press(m.position.ReadValue(), true);
         }
 
+        /// <summary>The small flame by the warmth bar is lit</summary>
+        public bool WarmthRises => rising;
+        bool rising;
+
         void Life()
         {
             var s = hud.State;
@@ -167,6 +171,9 @@ namespace GE.Survival.Hud
                 s.Life = cold.Health / 100f;
                 s.Warmth = cold.Warmth / 100f;
                 s.Warming = cold.HeatNow > 0.5f;
+                // the small flame: a fire warms him and his warmth goes up by it. On and off a little apart, so it does not flicker near 0
+                rising = s.Warming && cold.Warmth < 100f && cold.RateNow > (rising ? 0f : 0.05f);
+                s.Rising = rising;
             }
             // the guns' own damage has its own count: the bar shows whichever is nearer to the end
             if (gun && gun.Ready)

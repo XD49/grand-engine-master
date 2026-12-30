@@ -168,9 +168,11 @@ namespace GE.Survival.Loop.Tests
         public void TheWindThatBlowsATorchOutByThickness()
         {
             var w = new WoodFire(new WoodFireSettings());
-            float Most(float cm) => TorchRule.OutAtMs(w, w.MakeOf("stick", cm, 0.7f, 0.1f, Vector3.zero, Vector3.right * 0.7f));
+            float Most(float cm, float len = 0.7f) => TorchRule.OutAtMs(w, w.MakeOf("stick", cm, len, 0.1f, Vector3.zero, Vector3.right * len));
             Assert.AreEqual(11.1f, Most(2f), 0.1f, "a found stick");
-            Assert.AreEqual(7.3f, Most(2.5f), 0.1f, "a split stick");
+            Assert.AreEqual(Most(2f), Most(2.5f), 0.01f, "a split stick");
+            Assert.AreEqual(Most(2f), Most(2.5f, 1f), 0.01f, "a split stick a metre long");
+            Assert.AreEqual(Most(2f), Most(2.5f, 0.45f), 0.01f, "a split stick off a short log");
         }
 
         // from the hand to his feet: in the very next step of the fire it warms him no less than it did in his hand

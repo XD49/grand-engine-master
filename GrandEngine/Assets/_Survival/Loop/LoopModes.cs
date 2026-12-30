@@ -256,7 +256,7 @@ namespace GE.Survival.Loop
         }
 
         // A dropped stick counts as held until it lies still (WoodFireHold, 8 s at most), and a held one warms the hands only. So a
-        // burning stick is laid flat before his feet by the rule that lays wood on a fire: it warms him as a fire from the next step on.
+        // burning stick is laid flat before him, a little to one side, by the rule that lays wood on a fire: it warms him as a fire from the next step on.
         // False: not a lone burning stick, or no plain ground there (a built floor, a drop, a steep bank): it falls, as before
         bool LayLit()
         {
@@ -269,24 +269,54 @@ namespace GE.Survival.Loop
             ahead.y = 0f;
             if (ahead.sqrMagnitude < 0.01f) return false;
             ahead.Normalize();
-            var at = him.position + ahead * FeetM;
-            float ground = one.Valley.Ground.SurfaceHeight(at.x, at.z);
-            float here = one.Valley.Ground.SurfaceHeight(him.position.x, him.position.z);
+            var right = Vector3.Cross(Vector3.up, ahead);
+            // to his right, where the camera looks past him; the left if that is no place for it; else straight ahead
+            foreach (float side in new[] { 1f, -1f, 0f })
+            {
+                var at = him.position + ahead * FeetM + right * (side * AsideM);
+                if (!Place(him, ref at)) continue;
+                // out of the hand first: PutAway alone would toss it to where he looks
+                wood.Hold.LetFall(twin, Vector3.zero);
+                wood.PutAway(p);
+                twin.Freeze();
+                var outward = side == 0f ? right : (right * side + ahead * 0.4f).normalized;
+                wood.PlaceAt(p, at, BurnsAtB(p) ? outward : -outward);
+                return true;
+            }
+            return false;
+        }
+
+        const float FeetM = 0.8f;
+        const float AsideM = 0.55f;
+        const float StepM = 0.6f;
+
+        // plain ground there, about as high as where he stands, and nothing solid between
+        bool Place(Transform him, ref Vector3 at)
+        {
+            var g = one.Valley.Ground;
+            float ground = g.SurfaceHeight(at.x, at.z);
+            float here = g.SurfaceHeight(him.position.x, him.position.z);
             // he sinks into soft snow, so his feet may be well under it; over it he stands on something built
             if (him.position.y > here + 0.3f || Mathf.Abs(ground - here) > StepM) return false;
             if (WoodFireRig.FloorOver != null && WoodFireRig.FloorOver(at.x, at.z) > ground) return false;
             at.y = ground;
-            if (Walled(at + Vector3.up * 0.3f)) return false;
-            // out of the hand first: PutAway alone would toss it to where he looks
-            wood.Hold.LetFall(twin, Vector3.zero);
-            wood.PutAway(p);
-            twin.Freeze();
-            wood.PlaceAt(p, at, Vector3.Cross(Vector3.up, ahead));
-            return true;
+            return !Walled(at + Vector3.up * 0.3f);
         }
 
-        const float FeetM = 0.8f;
-        const float StepM = 0.6f;
+        // which half of the stick has the flame: that end lies away from him, so his body does not hide it
+        static bool BurnsAtB(Fire.WoodPiece p)
+        {
+            float a = 0f;
+            float b = 0f;
+            for (int i = 0; i < p.S.Length; i++)
+            {
+                if (p.S[i].S != Fire.SegState.Burning) continue;
+                float along = (i + 0.5f) / p.S.Length;
+                a += 1f - along;
+                b += along;
+            }
+            return b >= a;
+        }
 
         // something solid between his chest and that spot; the wood in his own hand is none
         bool Walled(Vector3 to)

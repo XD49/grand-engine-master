@@ -173,6 +173,8 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(4);
             if (torch) yield return TorchStill("stick_before");
             Log($"{of}, before Tab: {Parts(p)}; wind {Wood.WindMs:0.0} m/s");
+            var hud = Object.FindAnyObjectByType<WorldHud>();
+            Say(hud && hud.WarmthRises == (Cold.RateNow > 0f && Cold.Warmth < 100f), $"{of}, in his hand: the small flame by the bar is {(hud && hud.WarmthRises ? "lit" : "dark")}, warmth {Cold.Warmth:0} at {Cold.RateNow:+0.00;-0.00} a second, he feels {O.Snow.ShownFeltC:0.0} C");
             int forced = Wood.ForcedRests;
             float hand = O.Snow.Now.HeatC;
             float least = hand;
@@ -186,6 +188,18 @@ namespace GE.Survival.Hud.EditorTools
             }
             Say(least > hand - 0.5f && O.Snow.Now.HeatC > hand + 2f && !p.Held, $"{of}: fire heat {hand:0.0} C in his hand, never under {least:0.0} C, {O.Snow.Now.HeatC:0.0} C 1 s after Tab; held {p.Held}, it slopes {Vector3.Angle(p.B - p.A, Vector3.ProjectOnPlane(p.B - p.A, Vector3.up)):0} deg");
             Say(LoopModes.WeaponOut && Wood.Live != p, $"{of}: Tab lays it down and draws: " + ModeNow());
+            // his body is not between his own camera and the flame: the line passes his middle by more than half his width
+            int burns = System.Array.FindIndex(p.S, q => q.S == SegState.Burning);
+            if (burns >= 0)
+            {
+                var eye = Camera.main.transform.position;
+                var flame = p.S[burns].At;
+                var seen = Camera.main.WorldToViewportPoint(flame);
+                var way = new Vector2(flame.x - eye.x, flame.z - eye.z);
+                var body = new Vector2(O.Valley.Player.transform.position.x - eye.x, O.Valley.Player.transform.position.z - eye.z);
+                float past = Mathf.Abs(way.x * body.y - way.y * body.x) / Mathf.Max(0.01f, way.magnitude);
+                Say(past > 0.35f && seen.z > 0f && seen.x > 0f && seen.x < 1f && seen.y > 0f && seen.y < 1f, $"{of}: the flame is in his sight, {past:0.00} m past his middle, on the screen at {seen.x:0.00}, {seen.y:0.00}");
+            }
             double fell = tab;
             bool shown = false;
             foreach (int s in new[] { 1, 5, 20, 60 })
