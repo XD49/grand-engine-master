@@ -1380,6 +1380,7 @@ namespace GE.Survival.CrashWatch
                 if (Flat(c - PileAt).magnitude < fromThings || (AxeLaid && Flat(c - AxeAt).magnitude < fromThings) || (bench != Vector3.zero && Flat(c - bench).magnitude < fromThings) || Flat(c - home).magnitude < fromThings) return false;
                 if (WayDist(c) < fromWay) return false;
                 foreach (var t in hullTrees) if (Flat(t.At - c).magnitude < gap) return false; foreach (var l in lying) if (Flat(l - c).magnitude < 1f) return false;
+                if (Lay?.Lane is CrashLane ln) { var c2 = new Vector2(c.x, c.z); foreach (var d in ln.Lying) if (CrashLane.Seg(c2, new Vector2(d.A.x, d.A.z), new Vector2(d.B.x, d.B.z)) < 0.5f) return false; foreach (var s in ln.Stubs) if (Vector2.Distance(s.At, c2) < 0.5f) return false; } // nor in a felled trunk of the lane or its stump
                 return true;
             }
             Vector3 Ring(float lo, float hi) { float d = Mathf.Sqrt(Mathf.Lerp(lo * lo, hi * hi, (float)rng.NextDouble())), an = (float)rng.NextDouble() * Mathf.PI * 2f; var c = home + new Vector3(Mathf.Sin(an), 0f, Mathf.Cos(an)) * d; c.y = T.Ground != null && T.Ground.Contains(c.x, c.z) ? G(c.x, c.z) : c.y; return c; }
