@@ -590,3 +590,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Order to rebuild: new_start, biomes12, spots24, tier1_spots, density_place with 15 5 2 2, daughter_rail, machines_draw.
 - Map B still needs the old land folder (heights from today's start). Do not run geo.py on the new-start land.
 - No front line, no dead towns. War dead lie before every daughter's gate. Weak: rebels 3.7 km out, ritual places mostly high.
+
+## 31 Dec, FOREST-RULE-1
+- Pages: reports/level/forest-rule-1 (README = the forest rule for Coder 4, page2 = what stands in it). Map only on the home PC: reports/lead/forest-rule-1.
+- Tools: forest_rule.py, forest_check.py, forest_marks.py, forest_draw.py. Nets come from forest_net.sh.
+- Start is now cell (687, 586), 549 m from BIOME-LAYERS-2's. Wind 315 needs one setting in the game.
+- Key items ease their limits until they fit; without that 8 of 50 seeds had no dead machine.
+- Open: lanes of broken trees (my idea), first box always holds the lens, real walking speed in snow.

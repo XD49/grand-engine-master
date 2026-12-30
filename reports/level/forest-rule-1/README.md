@@ -2,7 +2,7 @@
 
 # FOREST-RULE-1, page 1: the rule for the dead tree forest
 
-Level Designer, 31 Dec 2026. For Coder 4. Page 2 (what stands in the forest) follows in this folder.
+Level Designer, 31 Dec 2026. For Coder 4. Page 2, what stands in the forest: [page2.md](page2.md).
 
 **Answer: the forest can be made from the river net alone.** On seed 1 it is 14.1 km², 12.5 % of the land and 25 % of tier 1, in 26 patches. It covers 98.7 % the same ground as map B. All 50 seeds I tried get a forest and a start.
 

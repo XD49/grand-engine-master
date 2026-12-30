@@ -1,0 +1,822 @@
+{
+ "seed": 1,
+ "start": [
+  687,
+  586
+ ],
+ "patch_ha": 198,
+ "farthest_walk": 1981,
+ "counts": {
+  "hull": 5,
+  "ritual": 1,
+  "machine": 3,
+  "soldier": 8,
+  "crate": 5,
+  "box": 11,
+  "berry": 13
+ },
+ "first": {
+  "hull": 318,
+  "ritual": 748,
+  "machine": 922,
+  "soldier": 209,
+  "crate": 401,
+  "box": 179,
+  "berry": 206
+ },
+ "beats": {
+  "ways": 52,
+  "empty_ways": 2,
+  "gap_median": 2.8,
+  "gap_90": 6.9,
+  "worst_median": 6.2,
+  "worst": 11.4,
+  "first_median": 3.0,
+  "first_worst": Infinity,
+  "finds_a_way": 3.4,
+  "minutes_a_way": 14.1
+ },
+ "marks": [
+  {
+   "kind": "hull",
+   "at": [
+    718,
+    587
+   ],
+   "xz": [
+    -402,
+    -196
+   ],
+   "m": 304,
+   "walk": 318,
+   "up": -7,
+   "slope": 12,
+   "why": "the slope that caught it",
+   "lane": {
+    "deg": 90,
+    "end": [
+     718.0,
+     617.6
+    ]
+   },
+   "first": true,
+   "eased": 0
+  },
+  {
+   "kind": "hull",
+   "at": [
+    700,
+    529
+   ],
+   "xz": [
+    -971,
+    -373
+   ],
+   "m": 573,
+   "walk": 621,
+   "up": -7,
+   "slope": 12,
+   "why": "the slope that caught it",
+   "lane": {
+    "deg": 190,
+    "end": [
+     669.9,
+     523.7
+    ]
+   }
+  },
+  {
+   "kind": "hull",
+   "at": [
+    642,
+    482
+   ],
+   "xz": [
+    -1431,
+    -941
+   ],
+   "m": 1111,
+   "walk": 1157,
+   "up": 9,
+   "slope": 12,
+   "why": "the slope that caught it",
+   "lane": {
+    "deg": 340,
+    "end": [
+     670.8,
+     471.5
+    ]
+   }
+  },
+  {
+   "kind": "hull",
+   "at": [
+    645,
+    427
+   ],
+   "xz": [
+    -1971,
+    -912
+   ],
+   "m": 1612,
+   "walk": 1694,
+   "up": -6,
+   "slope": 12,
+   "why": "the slope that caught it",
+   "lane": {
+    "deg": 20,
+    "end": [
+     673.8,
+     437.5
+    ]
+   }
+  },
+  {
+   "kind": "hull",
+   "at": [
+    802,
+    604
+   ],
+   "xz": [
+    -235,
+    627
+   ],
+   "m": 1141,
+   "walk": 1395,
+   "up": 0,
+   "slope": 11,
+   "why": "the slope that caught it",
+   "lane": {
+    "deg": 90,
+    "end": [
+     802.0,
+     634.6
+    ]
+   }
+  },
+  {
+   "kind": "ritual",
+   "at": [
+    658,
+    519
+   ],
+   "xz": [
+    -1069,
+    -784
+   ],
+   "m": 716,
+   "walk": 748,
+   "up": 2,
+   "slope": 8,
+   "why": "calm ground, far from the hulls",
+   "first": true,
+   "eased": 0
+  },
+  {
+   "kind": "machine",
+   "at": [
+    737,
+    511
+   ],
+   "xz": [
+    -1147,
+    -10
+   ],
+   "m": 884,
+   "walk": 922,
+   "up": 13,
+   "slope": 6,
+   "why": "level ground, room for a big fire",
+   "first": true,
+   "eased": 0
+  },
+  {
+   "kind": "machine",
+   "at": [
+    764,
+    637
+   ],
+   "xz": [
+    88,
+    255
+   ],
+   "m": 905,
+   "walk": 950,
+   "up": -5,
+   "slope": 8,
+   "why": "level ground, room for a big fire"
+  },
+  {
+   "kind": "machine",
+   "at": [
+    644,
+    504
+   ],
+   "xz": [
+    -1216,
+    -922
+   ],
+   "m": 908,
+   "walk": 935,
+   "up": 1,
+   "slope": 8,
+   "why": "level ground, room for a big fire"
+  },
+  {
+   "kind": "soldier",
+   "at": [
+    699,
+    569
+   ],
+   "xz": [
+    -578,
+    -382
+   ],
+   "m": 204,
+   "walk": 209,
+   "up": 16,
+   "slope": 17,
+   "why": "in the lee, on his way from a hull",
+   "first": true,
+   "eased": 0
+  },
+  {
+   "kind": "soldier",
+   "at": [
+    709,
+    502
+   ],
+   "xz": [
+    -1235,
+    -284
+   ],
+   "m": 851,
+   "walk": 919,
+   "up": 67,
+   "slope": 25,
+   "why": "in the lee, on his way from a hull"
+  },
+  {
+   "kind": "soldier",
+   "at": [
+    798,
+    584
+   ],
+   "xz": [
+    -431,
+    588
+   ],
+   "m": 1088,
+   "walk": 1591,
+   "up": 19,
+   "slope": 18,
+   "why": "in the lee, on his way from a hull"
+  },
+  {
+   "kind": "soldier",
+   "at": [
+    747,
+    578
+   ],
+   "xz": [
+    -490,
+    88
+   ],
+   "m": 593,
+   "walk": 617,
+   "up": 6,
+   "slope": 5,
+   "why": "in the lee, on his way from a hull"
+  },
+  {
+   "kind": "soldier",
+   "at": [
+    784,
+    618
+   ],
+   "xz": [
+    -98,
+    451
+   ],
+   "m": 1001,
+   "walk": 1048,
+   "up": 24,
+   "slope": 22,
+   "why": "in the lee, on his way from a hull"
+  },
+  {
+   "kind": "soldier",
+   "at": [
+    668,
+    446
+   ],
+   "xz": [
+    -1784,
+    -686
+   ],
+   "m": 1385,
+   "walk": 1478,
+   "up": 28,
+   "slope": 23,
+   "why": "in the lee, on his way from a hull"
+  },
+  {
+   "kind": "soldier",
+   "at": [
+    726,
+    596
+   ],
+   "xz": [
+    -314,
+    -118
+   ],
+   "m": 395,
+   "walk": 412,
+   "up": -9,
+   "slope": 20,
+   "why": "in the lee, on his way from a hull"
+  },
+  {
+   "kind": "soldier",
+   "at": [
+    679,
+    524
+   ],
+   "xz": [
+    -1020,
+    -578
+   ],
+   "m": 613,
+   "walk": 652,
+   "up": -12,
+   "slope": 19,
+   "why": "in the lee, on his way from a hull"
+  },
+  {
+   "kind": "crate",
+   "at": [
+    671,
+    550
+   ],
+   "xz": [
+    -765,
+    -657
+   ],
+   "m": 386,
+   "walk": 401,
+   "up": 8,
+   "slope": 17,
+   "why": "fell from a hull, on the line behind it",
+   "first": true,
+   "eased": 0
+  },
+  {
+   "kind": "crate",
+   "at": [
+    677,
+    488
+   ],
+   "xz": [
+    -1373,
+    -598
+   ],
+   "m": 966,
+   "walk": 1038,
+   "up": 51,
+   "slope": 22,
+   "why": "fell from a hull, on the line behind it"
+  },
+  {
+   "kind": "crate",
+   "at": [
+    730,
+    546
+   ],
+   "xz": [
+    -804,
+    -78
+   ],
+   "m": 576,
+   "walk": 601,
+   "up": 106,
+   "slope": 22,
+   "why": "fell from a hull, on the line behind it"
+  },
+  {
+   "kind": "crate",
+   "at": [
+    723,
+    626
+   ],
+   "xz": [
+    -20,
+    -147
+   ],
+   "m": 528,
+   "walk": 610,
+   "up": -9,
+   "slope": 20,
+   "why": "fell from a hull, on the line behind it"
+  },
+  {
+   "kind": "crate",
+   "at": [
+    753,
+    604
+   ],
+   "xz": [
+    -235,
+    147
+   ],
+   "m": 671,
+   "walk": 697,
+   "up": 16,
+   "slope": 21,
+   "why": "fell from a hull, on the line behind it"
+  },
+  {
+   "kind": "box",
+   "at": [
+    661,
+    594
+   ],
+   "xz": [
+    -333,
+    -755
+   ],
+   "m": 267,
+   "walk": 277,
+   "up": -19,
+   "slope": 1,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    710,
+    456
+   ],
+   "xz": [
+    -1686,
+    -275
+   ],
+   "m": 1294,
+   "walk": 1400,
+   "up": 68,
+   "slope": 27,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    781,
+    546
+   ],
+   "xz": [
+    -804,
+    422
+   ],
+   "m": 1002,
+   "walk": 1047,
+   "up": 73,
+   "slope": 26,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    652,
+    580
+   ],
+   "xz": [
+    -471,
+    -843
+   ],
+   "m": 348,
+   "walk": 361,
+   "up": -20,
+   "slope": 4,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    764,
+    547
+   ],
+   "xz": [
+    -794,
+    255
+   ],
+   "m": 846,
+   "walk": 890,
+   "up": 54,
+   "slope": 27,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    774,
+    563
+   ],
+   "xz": [
+    -637,
+    353
+   ],
+   "m": 882,
+   "walk": 943,
+   "up": 138,
+   "slope": 28,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    810,
+    556
+   ],
+   "xz": [
+    -706,
+    706
+   ],
+   "m": 1241,
+   "walk": 1892,
+   "up": 52,
+   "slope": 23,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    670,
+    581
+   ],
+   "xz": [
+    -461,
+    -667
+   ],
+   "m": 174,
+   "walk": 179,
+   "up": 14,
+   "slope": 13,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    694,
+    463
+   ],
+   "xz": [
+    -1618,
+    -431
+   ],
+   "m": 1208,
+   "walk": 1301,
+   "up": 39,
+   "slope": 25,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    697,
+    444
+   ],
+   "xz": [
+    -1804,
+    -402
+   ],
+   "m": 1396,
+   "walk": 1503,
+   "up": 90,
+   "slope": 19,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "box",
+   "at": [
+    641,
+    453
+   ],
+   "xz": [
+    -1716,
+    -951
+   ],
+   "m": 1380,
+   "walk": 1445,
+   "up": 13,
+   "slope": 21,
+   "why": "the emptiest spot left"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    706,
+    550
+   ],
+   "xz": [
+    -765,
+    -314
+   ],
+   "m": 399,
+   "walk": 414,
+   "up": 63,
+   "slope": 27,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    727,
+    568
+   ],
+   "xz": [
+    -588,
+    -108
+   ],
+   "m": 430,
+   "walk": 448,
+   "up": 27,
+   "slope": 24,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    802,
+    628
+   ],
+   "xz": [
+    0,
+    627
+   ],
+   "m": 1200,
+   "walk": 1256,
+   "up": 24,
+   "slope": 28,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    736,
+    611
+   ],
+   "xz": [
+    -167,
+    -20
+   ],
+   "m": 539,
+   "walk": 566,
+   "up": -4,
+   "slope": 29,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    688,
+    543
+   ],
+   "xz": [
+    -833,
+    -490
+   ],
+   "m": 422,
+   "walk": 438,
+   "up": 46,
+   "slope": 28,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    680,
+    567
+   ],
+   "xz": [
+    -598,
+    -569
+   ],
+   "m": 199,
+   "walk": 206,
+   "up": 33,
+   "slope": 25,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    777,
+    588
+   ],
+   "xz": [
+    -392,
+    382
+   ],
+   "m": 883,
+   "walk": 928,
+   "up": 133,
+   "slope": 23,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    663,
+    567
+   ],
+   "xz": [
+    -598,
+    -735
+   ],
+   "m": 300,
+   "walk": 308,
+   "up": 2,
+   "slope": 13,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    662,
+    469
+   ],
+   "xz": [
+    -1559,
+    -745
+   ],
+   "m": 1173,
+   "walk": 1232,
+   "up": 7,
+   "slope": 25,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    663,
+    534
+   ],
+   "xz": [
+    -922,
+    -735
+   ],
+   "m": 561,
+   "walk": 583,
+   "up": -12,
+   "slope": 19,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    718,
+    536
+   ],
+   "xz": [
+    -902,
+    -196
+   ],
+   "m": 577,
+   "walk": 610,
+   "up": 2,
+   "slope": 15,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    706,
+    478
+   ],
+   "xz": [
+    -1471,
+    -314
+   ],
+   "m": 1075,
+   "walk": 1155,
+   "up": 71,
+   "slope": 26,
+   "why": "closes an empty stretch"
+  },
+  {
+   "kind": "berry",
+   "at": [
+    749,
+    533
+   ],
+   "xz": [
+    -931,
+    108
+   ],
+   "m": 800,
+   "walk": 832,
+   "up": 110,
+   "slope": 27,
+   "why": "closes an empty stretch"
+  }
+ ]
+}
