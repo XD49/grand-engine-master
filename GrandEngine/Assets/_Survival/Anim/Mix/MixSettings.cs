@@ -152,6 +152,7 @@ namespace GE.Survival.AnimMix
         public bool groundFeet = true;
         [Tooltip("The hips drop at most this far so the lower foot reaches its ground, m")] public float maxHipDrop = 0.12f;
         [Tooltip("The hips follow in, s")] public float hipDampS = 0.08f;
+        [Tooltip("KNEES-1: the same with anim.knee_reach on, s (the firm ground under loose snow is more uneven than its top)")] public float kneeHipS = 0.2f;
         [Tooltip("A foot on the ground tilts to the slope by this share")] public float footTilt = 0.8f;
 
         [Header("Roll (ANIM-1d item 4: the game's dive plays a roll clip; MoveAct still moves the body)")]

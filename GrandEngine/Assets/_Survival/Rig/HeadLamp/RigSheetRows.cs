@@ -11,6 +11,7 @@ namespace GE.Survival.Rig
         static void Rows()
         {
             SwStatic("gear.head_lamp", () => HeadLamp.SwitchOn, v => HeadLamp.SwitchOn = v); // off: no head light is made
+            SwStatic("anim.knee_reach", () => PlayerRig.KneeReach, v => PlayerRig.KneeReach = v); // KNEES-1, off: his feet on the loose snow's top, as before
             Where<HeadLampSettings>(() => new[] { HeadLampSettings.Live });
             H<HeadLampSettings>("lamp.drain_per_s", s => s.drainPerS, (s, v) => s.drainPerS = v);
             H<HeadLampSettings>("lamp.flicker_share", s => s.flickerShare, (s, v) => s.flickerShare = v);
