@@ -376,4 +376,4 @@ anim.knee_hips_s,0.2,s his hips take to follow the ground under his feet with an
 shoes.cost_stick,4,sticks for a pair of snowshoes (FOREST-ITEMS-A stand-in; director tunes),0,99
 shoes.cost_cloth,2,cloth for a pair of snowshoes (FOREST-ITEMS-A stand-in; director tunes),0,99
 shoes.kpa,4,kPa of his weight on the snow in snowshoes (real: about 4; boots 15 to 25; lower = he sinks less),0.5,30
-shoes.track_x,1.3,times as wide a packed trail as in boots (FOREST-ITEMS-A stand-in),1,3
+shoes.track_x,1.3,times as wide a print as in boots; the packed trail itself has points 50 cm apart and hardly shows it (FOREST-ITEMS-A stand-in),1,3

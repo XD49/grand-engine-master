@@ -156,8 +156,8 @@
 ### Snowshoes
 
 - **Its name in the file:** `gear.snowshoes`
-- **What it does:** the bench makes a pair of snowshoes from 4 sticks and 2 cloth. He wears them at once. Wide feet spread his weight, so he sinks less in loose snow, walks faster in it, and packs a wider but shallower trail. On a packed trail or bare ground they change nothing. They never wear out.
-- **Default: OFF.** Off means no recipe, and he sinks as before. It needs the bench: `craft.slice,1`.
+- **What it does:** the bench makes a pair of snowshoes from 4 sticks and 2 cloth. He wears them at once. Wide feet spread his weight, so he sinks less in loose snow, walks faster in it, and packs a shallower trail. On a packed trail or bare ground they change nothing. They never wear out.
+- **Default: OFF.** Off means no recipe, and he sinks as before. It needs the bench: `craft.slice,1`. It looks right only with `anim.knee_reach,1`; without that his feet ride on top of the snow, as in boots.
 - **To turn it on:** write `gear.snowshoes,1`
 - **To turn it off again:** delete the row, or write `gear.snowshoes,0`
 

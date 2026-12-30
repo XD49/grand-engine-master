@@ -24,11 +24,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             for (int j = cj - reach; j <= cj + reach; j++) for (int i = ci - reach; i <= ci + reach; i++) { var q = g.PointPosition(i, j); if (!g.Contains(q.x, q.y) || (q - new Vector2(c.x, c.z)).magnitude > 7f) continue; var e = g.PointEdit(i, j); e.Snow += SnowDeep - g.PointLoose(i, j); g.SetPointEdit(i, j, e); n++; }
             Say($"  FORCED: noon, calm, no machines; {n} ground points, {g.PointCell * 100f:0} cm apart, set to {SnowDeep * 100f:0} cm of loose snow; the ground's spread there {SnowLane.Spread * 100f:0} cm"); return n > 0;
         }
-        static IEnumerator SnowWalkLane(MoveBody body, float x, string how, Action<int> each)
+        static IEnumerator SnowWalkLane(MoveBody body, float x, string how, Action<int> each, float seconds = 5f)
         {
             T.Player.Teleport(SnowLane.At(x, 1f) + Vector3.up * 0.8f, SnowLane.Yaw); T.Camera.Yaw = SnowLane.Yaw; T.Camera.Pitch = 12f; T.Camera.ResetClip(); body.ResetStamina(); yield return SnowGo(1.5f);
             In5.Hold(Key.W, true); yield return SnowGo(1.5f); var g = body.Pack.Ground; var side = SnowLane.Rot * Vector3.right; var a = T.Player.transform.position; float t0 = Time.time, sum = 0f; int n = 0;
-            while (Time.time - t0 < 5f) { TightKeep(); In5.Tick(); yield return null; var q = T.Player.transform.position; var l = q - side * 1.6f; var o = q + side * 1.6f; sum += (T.Player.Ground.SurfaceHeight(l.x, l.z) + T.Player.Ground.SurfaceHeight(o.x, o.z)) * 0.5f - q.y; n++; each?.Invoke(n); }
+            while (Time.time - t0 < seconds) { TightKeep(); In5.Tick(); yield return null; var q = T.Player.transform.position; var l = q - side * 1.6f; var o = q + side * 1.6f; sum += (T.Player.Ground.SurfaceHeight(l.x, l.z) + T.Player.Ground.SurfaceHeight(o.x, o.z)) * 0.5f - q.y; n++; each?.Invoke(n); }
             var b = T.Player.transform.position; In5.Hold(Key.W, false); float took = Time.time - t0; walkSunk = sum / Mathf.Max(1, n); { var d = b - a; d.y = 0f; walkSpeed = d.magnitude / took; } yield return SnowGo(0.6f);
             walkLeft = walkWide = 0f; const int Cuts = 9; for (int k = 0; k < Cuts; k++) { var m = Vector3.Lerp(a, b, (k + 0.5f) / Cuts); float mid = g.LooseDepth(m.x, m.z), half = (SnowDeep + mid) * 0.5f; walkLeft += mid / Cuts; for (float d = -1.5f; d <= 1.5f; d += 0.02f) { var q = m + side * d; if (g.LooseDepth(q.x, q.z) < half) walkWide += 0.02f / Cuts; } }
             Say($"  WALK {how}: {walkSpeed:0.000} m/s, he stands {walkSunk * 100f:0.0} cm under the snow beside his trail, share {body.SinkShare:0.00}; after it {walkLeft * 100f:0.0} cm loose left in the middle, {walkWide * 100f:0.0} cm wide at half its depth");

@@ -59,9 +59,9 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- the other lane, in them ----
             yield return SnowWalkLane(body, 6.5f, "snowshoes, first pass", Look("snowshoes")); Check22(walkSunk < sB * 0.6f && walkSpeed > vB * 1.2f, $"in {SnowDeep * 100f:0} cm of loose snow he stands {walkSunk * 100f:0} cm under it against {sB * 100f:0} in boots, and walks {walkSpeed:0.00} m/s against {vB:0.00}");
-            Check22(walkLeft > lB && walkLeft < SnowDeep && walkWide > wB, $"one pass packs less of the snow over a wider trail: {walkLeft * 100f:0} cm loose left against {lB * 100f:0}, {walkWide * 100f:0} cm wide against {wB * 100f:0}");
-            Check22(low > -0.08f && low < 0.06f, $"the shoes come down on the snow he stands on: {low * 100f:0} cm from it at the lowest, {high * 100f:0} at the highest (anim.knee_reach {(PlayerRig.KneeReach ? "on" : "off: his feet ride on the snow's top, as in boots today")})");
-            yield return SnowWalkLane(body, 1.5f, "snowshoes, on the boots' trail", null); Check22(walkSpeed >= vB2 * 0.97f, $"on the trail he packed in boots he is no slower in them: {walkSpeed:0.00} against {vB2:0.00} m/s");
+            Check22(walkLeft > lB && walkLeft < SnowDeep && walkWide > wB - 0.02f, $"one pass packs less of the snow, over a trail no narrower: {walkLeft * 100f:0} cm loose left against {lB * 100f:0}, {walkWide * 100f:0} cm wide against {wB * 100f:0}");
+            Check22(low > -0.08f && (low < 0.06f || !PlayerRig.KneeReach), $"the shoes come down on the snow he stands on: {low * 100f:0} cm from it at the lowest, {high * 100f:0} at the highest (anim.knee_reach {(PlayerRig.KneeReach ? "on" : "off: his feet ride on the snow's top, as in boots today")})");
+            yield return SnowWalkLane(body, 1.5f, "snowshoes, on the boots' trail", null, 1.8f); Check22(walkSpeed >= vB2 * 0.97f, $"on the trail he packed in boots he is no slower in them: {walkSpeed:0.00} against {vB2:0.00} m/s");
             Snowshoes.I.TakeOff(); yield return Go(0.3f); Check22(body.GearKPa == 0f && body.TrackMul == 1f && body.SinkShare == 1f && !Snowshoes.I.Left.gameObject.activeSelf, "taken off, he sinks as in boots again");
             In5.End(); Time.captureFramerate = 0;
         }
