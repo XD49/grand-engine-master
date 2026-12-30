@@ -109,6 +109,35 @@ namespace GE.Survival.Loop.EditorTools
             Check(footDown == -2 && !low && whyLow.Contains("under the build's level"), $"C: the ground 1 m under level 0: nothing stands on it yet ('{whyLow}')");
             C.Level0 = real0;
 
+            // ===== C2. step 3: the hammer (the switch still on) =====
+            var bag = g.GetComponent<LoopInventory>(); var pack = bag.Inv; var none = GridBuild.Piece.None;
+            Check(g.Hammers == 0 && g.Holding == none && !g.HammerInHand, "H: on: no hammer yet, no build mode");
+            int hs0 = pack.CountOf("stick"), hc0 = pack.CountOf("cobble");
+            GridBuild.GateB = true; yield return Frames(3);
+            Check(g.HammersMade == 1 && g.Hammers == 1 && pack.CountOf("stick") == hs0 - 1 && pack.CountOf("cobble") == hc0 - 1 && g.Holding == none, $"H: on: B with no hammer makes one from its recipe row (1 stick, 1 rock taken: sticks {hs0} -> {pack.CountOf("stick")}, rocks {hc0} -> {pack.CountOf("cobble")}); not yet in the hand, so no build mode ('{g.LastLine}')");
+            int hslot = -1; for (int i = 0; i < pack.Slots.Length; i++) if (!pack.Slots[i].Empty && pack.Slots[i].Id == GridBuild.HammerId) hslot = i;
+            Check(hslot >= 0 && hslot < pack.BarSlots, $"H: on: the hammer lies on the bar (place {hslot + 1})");
+            if (hslot >= 0)
+            {
+                bag.Select(hslot); yield return Frames(3);
+                Check(g.HammerInHand && g.Holding != none, $"H: on: the hammer in the hand is build mode (holding {g.Holding}; '{g.LastLine}')");
+                var held0 = g.Holding; GridBuild.GateNext = true; yield return Frames(3); var held1 = g.Holding; GridBuild.GatePrev = true; yield return Frames(3);
+                Check(held1 != held0 && held1 != none && g.Holding == held0, $"H: on: the wheel walks the pieces ({held0} -> {held1} -> {g.Holding})");
+                GridBuild.GateB = true; yield return Frames(3);
+                Check(g.HammersMade == 1 && g.Holding == held0, "H: on: B with the hammer in the hand makes no second one and changes no piece");
+                var HS = g.SetSlab(On(12f, -8f), 0f, g.slabR); var hw = g.SetWall(HS, K, 0); int hcost = g.CostOf(GridBuild.Piece.Wall); float add = HammerSettings.Live.mendHp;
+                hw.Damage(hw.MaxHp * 0.5f); yield return Frames(2);
+                Check(Near(hw.Hp, hw.MaxHp * 0.5f) && g.BackOf(hw) == GE.Survival.Frame.HammerRule.Back(hcost, hw.Hp, hw.MaxHp) && g.BackOf(hw) < hcost, $"H: on: a piece at {hw.Hp:0} of {hw.MaxHp:0} holds {g.BackOf(hw)} of its {hcost}");
+                int st = pack.CountOf("stick"), held = g.BackOf(hw), hits = 0, paidAll = 0;
+                while (hw.Hp < hw.MaxHp && hits < 40) { float before = hw.Hp; int s0 = pack.CountOf("stick"); if (!g.MendHit(hw)) break; hits++; paidAll += s0 - pack.CountOf("stick"); if (hw.Hp > before + add + 0.01f) break; }
+                Check(Near(hw.Hp, hw.MaxHp) && paidAll == hcost - held && st - pack.CountOf("stick") == paidAll && g.MendPaid == paidAll, $"H: on: mended to full in {hits} hits of {add:0}; it took {paidAll} stick(s), what the piece no longer held ({hcost} - {held}); '{g.LastMend}'");
+                hw.Damage(hw.MaxHp * 0.8f); yield return Frames(2); int back = g.BackOf(hw); st = pack.CountOf("stick");
+                g.GiveBack(hw); HS.Walls.Remove(hw); Object.Destroy(hw.gameObject); yield return Frames(2);
+                Check(back >= 1 && back < hcost && pack.CountOf("stick") == st + back && g.TakenBack == back && g.TakenLost == hcost - back, $"H: on: taken down damaged: {back} of {hcost} sticks back, {g.TakenLost} lost ('{g.LastMend}')");
+                bag.Select(hslot); yield return Frames(3);
+                Check(!g.HammerInHand && g.Holding == none, $"H: on: the hammer out of the hand ends build mode ('{g.LastLine}')");
+            }
+
             // ===== D. the switch off again =====
             FrameSwitchSet(false);
             var D = g.SetSlab(On(-12f, 4f), 0f, g.slabR); var d0 = g.SetWall(D, K, 0);

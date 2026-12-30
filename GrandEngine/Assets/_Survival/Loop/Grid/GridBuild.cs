@@ -133,6 +133,7 @@ namespace GE.Survival.Loop.Grid
         }
         string Hint()
         {
+            if (FrameOn) return HintFrame();
             if (Holding != Piece.None) return $"BUILD {Name(Holding)}: B next piece   left mouse: set   right mouse: take back{(Holding == Piece.Stair ? "   R: turn" : "")}";
             var h = hintPrev?.Invoke(); return (string.IsNullOrEmpty(h) ? "" : h + "    ") + "B: build";
         }
@@ -141,6 +142,7 @@ namespace GE.Survival.Loop.Grid
         void Keys()
         {
             var kb = Keyboard.current; var ms = Mouse.current; bool locked = Cursor.lockState == CursorLockMode.Locked && !inv.PackShown;
+            if (FrameOn) { KeysFrame(kb, ms, locked); return; } // BUILD-1 step 3: the hammer in the hand is build mode (GridHammer.cs)
             if (GateB || (kb != null && kb.bKey.wasPressedThisFrame && locked)) { GateB = false; Cycle(); }
             if (Holding == Piece.None) { GateLeft = GateRight = GateTurn = false; return; }
             if (Holding == Piece.Stair && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; stairTurn = (stairTurn + 1) % 4; StairTurns++; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
@@ -217,9 +219,9 @@ namespace GE.Survival.Loop.Grid
             if (w != null)
             {
                 if (w.Blocking && !CanTake(w, out var why)) { Refuse(why); return; }
-                foreach (var s in Slabs) s.Walls.Remove(w); if (w.Stage < 3) Give(w, w.Stair ? Piece.Stair : Piece.Wall); Destroy(w.gameObject); Removed++;
+                bool byHealth = ByHealth(w); /* BUILD-1 step 3 */ foreach (var s in Slabs) s.Walls.Remove(w); if (byHealth) GiveBack(w); else if (w.Stage < 3) Give(w, w.Stair ? Piece.Stair : Piece.Wall); Destroy(w.gameObject); Removed++;
                 ReshapeAround(w.S, w.K, w.Level); WindDrop(w); Support(w.S, w.transform.position);
-                Say(w.Stage < 3 ? $"the {(w.Stair ? "stair" : "wall piece")} taken down: its sticks back ({Have("stick")} sticks)" : "the broken piece cleared"); Sfx.Play("log_drop_snow", w.Mid, 0.5f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
+                Say(byHealth ? $"the {(w.Stair ? "stair" : "wall piece")} {LastMend}" : w.Stage < 3 ? $"the {(w.Stair ? "stair" : "wall piece")} taken down: its sticks back ({Have("stick")} sticks)" : "the broken piece cleared"); Sfx.Play("log_drop_snow", w.Mid, 0.5f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
             }
             var sl = AimedSlab();
             if (sl != null)
@@ -877,12 +879,12 @@ namespace GE.Survival.Loop.Grid
 
         // HUD-1 step 2: for the one HUD
         public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{Name(Holding).ToLowerInvariant()}: set it" : $"{Name(Holding).ToLowerInvariant()}: {aimWhy}";
-        public string BuildLine => Holding == Piece.None ? "" : $"{Cost(Holding)}     right mouse: take back{(Holding == Piece.Stair ? "     R: turn" : "")}     B: next";
+        public string BuildLine => Holding == Piece.None ? "" : $"{Cost(Holding)}     right mouse: take back{(Holding == Piece.Stair ? "     R: turn" : "")}     {(FrameOn ? "wheel: next     hold F: mend" : "B: next")}";
         void OnGUI()
         {
             if (Holding == Piece.None || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { fontSize = 15 }; st.normal.textColor = aimOk ? new Color(0.75f, 1f, 0.75f) : new Color(1f, 0.75f, 0.7f);
-            string s = $"BUILD: {Name(Holding)}   ({Cost(Holding)})   {(aimOk ? "left mouse: set it" : aimWhy)}   right mouse: take back{(Holding == Piece.Stair ? "   R: turn" : "")}   B: next";
+            string s = $"BUILD: {Name(Holding)}   ({Cost(Holding)})   {(aimOk ? "left mouse: set it" : aimWhy)}   right mouse: take back{(Holding == Piece.Stair ? "   R: turn" : "")}   {(FrameOn ? "wheel: next   hold F: mend" : "B: next")}";
             GUI.Label(new Rect(Screen.width * 0.5f - 420f, Screen.height * 0.5f + 40f, 840f, 26f), s, st);
         }
     }
