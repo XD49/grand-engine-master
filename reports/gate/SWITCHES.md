@@ -115,6 +115,16 @@
 - **To turn it on:** write `crash.fires_at_wreck,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.fires_at_wreck,0`
 
+### The forest stands where the land says (12 km land)
+
+- **Its name in the file:** `land.biomes_by_land`
+- **What it does:** the 12 km land is divided into biomes by its own height, steepness, water, wind shelter and hollows (the rows of `biome_rules.csv`). The dead tree forest fills every place its row fits, and he starts deep inside the largest forest patch near the land's middle, with the crash beside him.
+- **Default: OFF.** Off, the forest is one round patch about 600 m across at the old start.
+- **It works only with the 12 km land and the dead forest on** (`land12k` and `deadForest` in the land's settings). On today's land it changes nothing.
+- **Start a new world after changing it.** The start moves, and a saved world would not fit it.
+- **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
+
 ### The rifle lies where he sees it on waking
 
 - **Its name in the file:** `crash.rifle_in_sight`
