@@ -72,16 +72,16 @@ namespace GE.Survival.LoopScene.EditorTools
             }
             else Check(false, "the crash gave the forest its lane");
             {   // the river: the nearest running water inside the forest, seen from the dry bank
-                float best = 1e9f; var wet = wake; for (float z = -RiverLookM; z <= RiverLookM; z += 4f) for (float x = -RiverLookM; x <= RiverLookM; x += 4f) { var q = wake + new Vector2(x, z); float m = (q - wake).magnitude; if (m >= best || f.Share(q.x, q.y) < 0.5f || !t.Gen.Valley.RunningAt(q.x, q.y)) continue; best = m; wet = q; }
-                if (best > 1e8f) Say($"  NO running water inside the forest within {RiverLookM:0} m: no still by the river on this seed");
-                else { float bc = 1e9f; var at = wet; for (int a = 0; a < 36; a++) for (float m = 5f; m <= 14f; m += 1f) { var v = Quaternion.Euler(0f, a * 10f, 0f) * Vector3.forward; var q = wet + new Vector2(v.x, v.z) * m; if (WetAt(t, q)) continue; float c = t.Gen.SlopeDeg(q.x, q.y) + m; if (c < bc) { bc = c; at = q; } } at = OffTrunk(t, at); Say($"  the river: nearest running water in the forest {best:0} m from where he wakes"); spots.Add(("6_by_the_river", at, Yaw(wet - at) + 35f)); }
+                float best = 1e9f; var wet = wake; bool river = true; for (int turn2 = 0; turn2 < 2 && best > 1e8f; turn2++) for (float z = -RiverLookM; z <= RiverLookM; z += 4f) for (float x = -RiverLookM; x <= RiverLookM; x += 4f) { var q = wake + new Vector2(x, z); float m = (q - wake).magnitude; if (m >= best || f.Share(q.x, q.y) < 0.5f || !((river = turn2 == 0) ? t.Gen.Valley.RunningAt(q.x, q.y) : WetAt(t, q))) continue; best = m; wet = q; }
+                if (best > 1e8f) Say($"  NO water inside the forest within {RiverLookM:0} m: no still by the river on this seed");
+                else { float bc = 1e9f; var at = wet; for (int a = 0; a < 36; a++) for (float m = 5f; m <= 14f; m += 1f) { var v = Quaternion.Euler(0f, a * 10f, 0f) * Vector3.forward; var q = wet + new Vector2(v.x, v.z) * m; if (WetAt(t, q)) continue; float c = t.Gen.SlopeDeg(q.x, q.y) + m; if (c < bc) { bc = c; at = q; } } at = OffTrunk(t, at); Say($"  the river: {(river ? "nearest running water in the forest" : "NONE in the forest on this seed; the nearest standing water")} {best:0} m from where he wakes"); spots.Add((river ? "6_by_the_river" : "6_by_the_pond", at, Yaw(wet - at) + 35f)); }
             }
             int fog0 = t.FogStepNow; foreach (bool clear in new[] { false, true })
             {
-                var kind = clear ? GE.Survival.Snow.WeatherKind.Clear : GE.Survival.Snow.WeatherKind.Calm; if (clear) t.SetFogStep(4); sn.SetWeatherNow(kind); Say($"  FORCED for these stills: midday, the weather {kind}{(clear ? ", the game's fog step 'the weather's own'" : ", the game's own white day fog")}");
+                var kind = clear ? GE.Survival.Snow.WeatherKind.Clear : GE.Survival.Snow.WeatherKind.Snowfall; if (clear) t.SetFogStep(4); sn.SetWeatherNow(kind); Say($"  FORCED for these stills: midday, the weather {kind}{(clear ? ", the game's fog step 'the weather's own'" : ", the day's own snowfall and its fog")}");
                 foreach (var s in spots)
                 {
-                    pl.Teleport(s.name == "1_wake" ? wakeAt : new Vector3(s.at.x, t.Gen.Height(s.at.x, s.at.y) + 1f, s.at.y), s.yaw); t.Camera.ResetView(s.yaw); ClockQuiet(); for (var it = Wait(7f); it.MoveNext();) { if (sn.Weather.Kind != kind) sn.SetWeatherNow(kind); yield return null; }
+                    pl.Teleport(s.name == "1_wake" ? wakeAt : new Vector3(s.at.x, t.Gen.Height(s.at.x, s.at.y) + 1f, s.at.y), s.yaw); t.Camera.ResetView(s.yaw); ClockQuiet(); for (var it = Wait(clear ? 7f : 12f); it.MoveNext();) { if (sn.Weather.Kind != kind) sn.SetWeatherNow(kind); yield return null; }
                     var fc = t.Camera; var cam = fc ? fc.Cam : Camera.main; Still(cam, $"seed{t.Seed}_{(clear ? "clear" : "fog")}_{s.name}"); var p = pl.transform.position; Say($"  still {(clear ? "clear" : "fog")} {s.name}: he stands at {p.x:0}, {p.z:0}, {(new Vector2(p.x, p.z) - wake).magnitude:0} m from where he wakes; fog {RenderSettings.fogStartDistance:0} to {RenderSettings.fogEndDistance:0} m; trees within 30 m {f.Near(p.x, p.z, 30f).Count}"); if (!clear && s.name[0] > '1') Ends(t, $"at {s.name}");
                 }
             }

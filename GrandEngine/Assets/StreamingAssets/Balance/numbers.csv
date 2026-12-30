@@ -243,7 +243,6 @@ haul.look_side_m,2.2,m,0,4
 haul.look_up_m,2.4,m,0.5,5
 haul.look_s,0.35,s,0.05,2
 haul.alone_kg_real,3,kg (only with haul.one_weight on; home 12-29),0.5,50
-drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (the Lead 30 Dec; 0 = no cap),0,1000
 drops.stick,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.kindling,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.stone,1,times,1,3
