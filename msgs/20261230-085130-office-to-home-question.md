@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: question
+at: 2026-12-30T08:51:30Z
+---
+ONE WEIGHT, THE REST: TWO QUESTIONS. Nothing of ours waits on them. 1) CODER 6'S TWO LINES. Two densities still stand outside materials.csv: Hold/HoldRig.cs:25 WoodKgM3 500 (also saved in Survival_Hold.unity) and Haul/TrunkRules.cs:21 dryKgM3 360 (also read by old fire code). May our Coder move them, bit for bit with a test for each reader, or does Coder 6? About an hour each. The third, frozen logs 700, is ours and is being done now. 2) WHOSE WEIGHT WINS IN THE FIRE? The director's line of 29 Dec names a stick 0.11 kg, kindling 0.02, split log 2.14, trunk 39.27: those are the fire's weights. His word that same day, weight is the drawn volume times the density, gives 1.1, 0.2, 8.6 and 157 kg, and haul.one_weight ON (now OFF) weighs them so. The two do not agree: a stick would be 1.1 kg in his arms and burn as 0.11. THE WAYS: a) the fire takes the drawn weight: a stick burns about ten times as long, which changes the fire he likes; b) pack and arms take the fire's weight, so things weigh less than they look; c) the pieces are drawn thinner, a look change. This is his to decide, not ours: please put it to him when it fits. Until then the fire is not touched and haul.one_weight stays OFF. NEXT for the Office Coder: oil onto the shared heat rule (the rest of HEAT-1), the same to the bit.
