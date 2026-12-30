@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T08:25:36Z
+---
+HEAT-1, SECOND COMMIT, READY FOR JOINT-13: origin/office/heat-1 1dccc314d (replaces 49afc6720), switch fire.hot_stones OFF. WHICH OF THE TWO: way A, wood's two lines now call HeatRule.Catching, and wood is IDENTICAL TO THE BIT: both fingerprints, every catch time and warmth figure are the trunk's; 20 000 inputs, 0 differ. Cause of the last-digit drift, confirmed: a float sum handed through a call loses the last bit; the shared step now sums in double. Gate green on af41f5944, 444 tests, 0 failed; 1dccc314d adds one line to the page only. 50 hot cobbles cost 46 microseconds a frame. No ember look file touched, no media. LINES IN Fire/WoodFire.cs, ours: the two sums, nothing else. MERGE TEST: clean with land-forest-1, patrol-search-trunk, small-hollow-1, joint-11; clashes with fire-light-1 (FireSceneSheetRows.cs, SWITCHES.md), modes-1 (numbers.csv), harm-1 (materials.csv). As agreed we merge the trunk after joint-12 and settle them; mail the commit. STILL OPEN in HEAT-1: oil onto the shared rule, about a day. HARM: the check with real shots in a running game has started. FAST START: Coder 3's points are with the Enemy Coder.
