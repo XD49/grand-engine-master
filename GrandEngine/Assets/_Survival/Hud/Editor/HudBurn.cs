@@ -35,8 +35,11 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         static ColdBody body; static OneRig one; static NightHealth h; static WoodFireRig rig; static GameHud hud; static Vector3 fire, dir, wake; static NightSettings st;
+        static float yaw = float.NaN, pitch = 12f; // the quiet start sets his view to one fixed way every frame: this check's own view is set after it
+        static void Place(Vector3 q, float y) { yaw = y; one.Move.Place(q, y); }
         static void Keep()
         {
+            if (!float.IsNaN(yaw) && one) { one.Valley.Camera.Yaw = yaw; one.Valley.Camera.Pitch = pitch; }
             if (body) { body.Hold = true; body.Warmth = body.Health = 100f; }
             if (embers && rig) foreach (var p in rig.W.Pieces) for (int i = 0; i < p.S.Length; i++) if (p.S[i].S == SegState.Burning) p.S[i].S = SegState.Ember;
         }
@@ -47,7 +50,7 @@ namespace GE.Survival.Hud.EditorTools
         static string Line { get { foreach (var n in hud.OnScreen) if (n == HudParts.Message) return hud.Written(n); return ""; } }
         static BurnSigns B => BurnSigns.I; static float Edge => B ? B.Edge : 0f; static float Crackle => B ? B.Crackle : 0f;
         // turn: where the fire is from his view, degrees: 0 ahead, 90 to his right
-        static void Stand(float m, float turn = 0f) { var q = fire + dir * m; q.y = wake.y; one.Move.Place(q, Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg - turn); }
+        static void Stand(float m, float turn = 0f) { var q = fire + dir * m; q.y = wake.y; Place(q, Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg - turn); }
         static bool Free(Vector3 q) => !Physics.CheckCapsule(q + Vector3.up * 0.5f, q + Vector3.up * 1.6f, 0.3f, ~0, QueryTriggerInteraction.Ignore) || Mine(q);
         static bool Mine(Vector3 q) { foreach (var c in Physics.OverlapCapsule(q + Vector3.up * 0.5f, q + Vector3.up * 1.6f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(one.Valley.Player.transform)) return false; return true; }
 
@@ -56,7 +59,7 @@ namespace GE.Survival.Hud.EditorTools
             float up = Time.realtimeSinceStartup;
             while (!(one = Object.FindAnyObjectByType<OneRig>()) || one.Valley == null || !one.Valley.Player || !one.Move || one.Clock == null || !(h = Object.FindAnyObjectByType<NightHealth>()) || !(body = Object.FindAnyObjectByType<ColdBody>()) || !(rig = Object.FindAnyObjectByType<WoodFireRig>()) || !rig.Ready || !(hud = Object.FindAnyObjectByType<GameHud>()))
             { if (Time.realtimeSinceStartup - up > 900f) { Check(false, "the world came up (waited 900 s)"); yield break; } yield return null; }
-            var ns = Object.FindAnyObjectByType<NightScene>(); while (!ns.Settings) yield return null; st = ns.Settings; yield return Wait(6f); wake = Me;
+            var ns = Object.FindAnyObjectByType<NightScene>(); while (!ns.Settings) yield return null; st = ns.Settings; yield return Wait(6f); wake = Me; EditorApplication.update -= Step; EditorApplication.update += Step; // last in line
             Say($"=== BURN-SIGN-1, batch {Application.isBatchMode}; FORCED: warmth and health held, he is moved by code; clock {one.Clock.Face}; the burn starts at {st.fireBurnTouchM} m, the faint edge at {BurnSigns.S.nearM} m");
             // the hull fire: the nearest flame to where he wakes
             float w0 = Time.time; while (h.FlameGap > 12f && Time.time - w0 < 30f) yield return null;
@@ -103,7 +106,7 @@ namespace GE.Survival.Hud.EditorTools
             BurnSigns.On = false; Stand(0.05f); yield return Wait(1.5f); Check(Edge == 0f && Crackle == 0f && Line != BurnSigns.Say, "switched off again while he burns: all signs are gone");
         }
         // the flame nearest to him, which may not be the one he walked up to, is put at this angle of his view
-        static IEnumerator Turn(float turn) { yield return null; var d = h.FlameSpot - new Vector2(Me.x, Me.z); one.Move.Place(Me, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg - turn); yield return Wait(1f); }
+        static IEnumerator Turn(float turn) { yield return null; var d = h.FlameSpot - new Vector2(Me.x, Me.z); Place(Me, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg - turn); yield return Wait(1f); }
         static void Where() { var c = one.Valley.Camera; var d = h.FlameSpot - new Vector2(Me.x, Me.z); float a = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; Say($"read-out: the nearest flame lies {Mathf.DeltaAngle(c.transform.eulerAngles.y, a):0} degrees off the camera's own facing, {Mathf.DeltaAngle(c.Yaw, a):0} off the look he steers, {Mathf.DeltaAngle(one.Valley.Player.transform.eulerAngles.y, a):0} off his body; middle of the wood {d.magnitude:0.00} m off"); }
         static IEnumerator Out(string of, float far)
         {
@@ -113,7 +116,7 @@ namespace GE.Survival.Hud.EditorTools
         }
         static IEnumerator Snap(string name)
         {
-            Directory.CreateDirectory(pics); var fc = one.Valley.Camera; fc.Pitch = 30f; yield return Wait(0.3f); Say($"picture {name}: gap {h.FlameGap:0.00} m, burn {h.BurnPerS:0.0} a second, edge {Edge:0.00}, side {(B ? B.Side : 0f):0.00}, words '{Line}'");
+            Directory.CreateDirectory(pics); var fc = one.Valley.Camera; pitch = 30f; yield return Wait(0.3f); Say($"picture {name}: gap {h.FlameGap:0.00} m, burn {h.BurnPerS:0.0} a second, edge {Edge:0.00}, side {(B ? B.Side : 0f):0.00}, words '{Line}'");
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) yield break;
             var cam = fc.Cam; var rt = new RenderTexture(1920, 1080, 24); var old = cam.targetTexture; LoopInventory.StillCam = cam; LoopInventory.StillMode = true; cam.targetTexture = rt; var swapped = new List<Canvas>();
             foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && (c.name.StartsWith("Burn edge") || c.name.StartsWith("Cold frost"))) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = cam.nearClipPlane * 1.1f; swapped.Add(c); }
