@@ -77,7 +77,7 @@ namespace GE.Survival.Loop.Grid
         static List<(string id, int n)> HammerParts()
         {
             var l = new List<(string, int)>(); var t = TableReader.Get("recipes"); var row = t != null ? t[HammerId] : null; if (row == null) return null;
-            foreach (var part in row.Text("parts").Split(';')) { var kv = part.Split(':'); if (kv.Length == 2 && int.TryParse(kv[1], out int n) && n > 0) l.Add((kv[0].Trim(), n)); }
+            foreach (var kv in row.Pairs("parts")) { int n = Mathf.RoundToInt(kv.Value); if (n > 0) l.Add((kv.Key, n)); }
             return l;
         }
         static string HammerCost() { var l = HammerParts(); if (l == null) return "no hammer row in recipes.csv"; string s = ""; foreach (var (id, n) in l) s += (s == "" ? "" : ", ") + $"{n} {id}"; return s; }
