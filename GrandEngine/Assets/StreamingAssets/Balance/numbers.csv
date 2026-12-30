@@ -306,6 +306,7 @@ fire.shadow_fade_s,0.8,seconds,0,10
 crash.low_berm_share,0.5,how much of a bank's height is left with crash.low_berm on (stand-in),0,1
 crash.low_berm_clear_m,2.5,m: no bank stands this near a hull with crash.low_berm on (stand-in),0,10
 crash.low_berm_ease_m,2.5,m more until a bank has its height again (stand-in),0.1,10
+crash.low_berm_rock_m,10,m: no lone boulder or edge rock stands this near a hull with crash.low_berm on (stand-in),0,40
 search.circle_m,14,m from the thing they search (PATROL-SEARCH-1 stand-in; director tunes),4,40
 search.stop_s,4,seconds they stop and sweep (PATROL-SEARCH-1 stand-in; director tunes),0.5,30
 search.held_s,3,seconds without getting on before a machine gives its stop up (PATROL-SEARCH-1 stand-in; director tunes),0.5,30

@@ -626,7 +626,7 @@ namespace GE.Survival.CrashWatch
                 float t = len > 0.01f ? Vector2.Dot(p.At - a, b - a) / (len * len) : 0.5f; p.PivotY = Mathf.LerpUnclamped(ha, hb, t) - p.Sink; // the bed's own line under the pivot, also when the pivot lies past the bed's end
             }
             // side banks along the main gouge, in runs with gaps; none beside the mid body's own wide cut
-            float off = half + R.GougeRimM + 2f; int run = 0; float midS = -999f; if (Type == 0) foreach (var p in Puts) if (p.Name == "Hauler_Mid" && !p.Wake) midS = p.S;
+            float off = half + R.GougeRimM + 2f + LowBerm.AsideM; int run = 0; float midS = -999f; if (Type == 0) foreach (var p in Puts) if (p.Name == "Hauler_Mid" && !p.Wake) midS = p.S;
             if (CrashBerm.Find("side", null, out var sb)) for (int side = -1; side <= 1; side += 2)
                 for (float s = 5f; s < far - 6f;)
                 {
