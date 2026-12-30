@@ -34,7 +34,7 @@
 ### Soot on the snow
 
 - **Its name in the file:** `snow.soot`
-- **What it does:** soot is a mark in the snow itself, not a sheet or a heap laid on it. Fires, torches and the crash can blacken the snow. New snow covers it slowly, for now at the same pace in calm weather and in a blizzard (rows `snow.soot_fade_calm_day` and `snow.soot_fade_blizzard_day`, where 0 = never fades). Digging the snow away takes the soot with it.
+- **What it does:** soot is a mark in the snow itself, not a sheet or a heap laid on it. Fires, torches and the crash can blacken the snow. New snow covers it slowly, for now at the same pace in calm weather and in a blizzard (rows `snow.soot_fade_calm_day` and `snow.soot_fade_blizzard_day`, where 0 = never fades). Digging the snow away takes the soot with it. On bare ground soot shows as charred earth, about half as strong as on snow (row `snow.soot_on_bare_ground`, where 0 = none there). The crash's torn earth is left as it is.
 - **Default: OFF.** Off is the snow exactly as before. Every playground, but it only fades where the day clock runs.
 - **To turn it on:** write `snow.soot,1`
 - **To turn it off again:** delete the row, or write `snow.soot,0`
@@ -168,6 +168,14 @@
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.trail_reread,1`
 - **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
+
+### Machines: they do not turn back at a ledge
+
+- **Its name in the file:** `enemy.steady_way`
+- **What it does:** machines spread out and push each other as they walk. Today that can shove one off a low ledge it cannot step back up, so it walks back round and falls off again. With this on it is not pushed off there. Their map is also made again when the snow on your trail changed while it was being made.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.steady_way,1`
+- **To turn it off again:** delete the row, or write `enemy.steady_way,0`
 
 ### Machines: deep water is closed
 
