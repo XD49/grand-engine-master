@@ -44,6 +44,7 @@ namespace GE.Survival.AnimMix
         public float PalmUpDeg { get; private set; }      // angle between the left palm's normal and the rifle's up, deg (0 = flat under it)
         public float LeftHandError { get; private set; } // m between the left wrist and its place on the rifle, after the IK
         public System.Func<float, float, float> Ground;  // the ground's height (the host's height map); boxes with colliders (steps) are found by a ray
+        public System.Func<bool> KneeReach; // KNEES-1: his feet reach under the loose snow: the hips follow in kneeHipS
         public bool LockedL => lockL.Planted; public bool LockedR => lockR.Planted;
         public int LockFrames { get; private set; } public int LockedFrames { get; private set; } public int Releases { get; private set; } public int PullReleases { get; private set; }
         public float HipDrop { get; private set; }
@@ -753,17 +754,22 @@ namespace GE.Survival.AnimMix
         // SLEEPER-1 (the red line 'the rifle while walking and aiming'): the walk clips swing his hips, and the chest, both arms and the
         // rifle with them: 4 to 24 deg to the left once a step. While he aims and walks the chest is turned back about the up axis, so
         // the rifle keeps the line it has when he stands and aims (that standing line is remembered, so nothing jumps as he sets off)
-        float aimKeepW, aimStandErr; public float AimKeepDeg { get; private set; }
+        // AIM-LINE-1: the hold is whole from the first frame he moves. It starts from the line the rifle had in the frame before, and eases to the standing line
+        // over 0.2 s, so nothing jumps (it used to fade in over those 0.2 s, and the walk's first swing got through: 13 deg)
+        float aimKeepW, aimStandErr, aimFrom, aimFromT = 9f, aimShownYaw; bool aimShown, aimMoved; public float AimKeepDeg { get; private set; }
         void AimKeep(float aimYaw)
         {
             var s = Settings; float dt = Time.deltaTime; AimKeepDeg = 0f;
             bool can = s.aimKeep > 0f && AimW > 0.99f && stowW <= 0f && relaxW <= 0f && reachT < 0f && HandsLayerW <= 0f && haveHandR && handR && chestB;
-            if (!can) { aimKeepW = 0f; return; }
+            if (!can) { aimKeepW = 0f; aimShown = aimMoved = false; return; }
             var f = handR.rotation * s.gripRot * Vector3.forward; f.y = 0f; if (f.sqrMagnitude < 0.04f) return;
             float err = Mathf.DeltaAngle(aimYaw, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg); bool mv = State == "Move" || State == "CrouchMove" || turnT >= 0f /* TURN-AIM: a turn step swings his chest too: the rifle went 15 to 18 deg off the view in it */;
             if (!mv && aimKeepW <= 0f && turnT < 0f) aimStandErr = Mathf.Clamp(Mathf.Lerp(aimStandErr, err, 1f - Mathf.Exp(-dt / 0.15f)), -10f, 10f);
-            aimKeepW = Mathf.MoveTowards(aimKeepW, mv ? 1f : 0f, dt / 0.2f);
-            float corr = Mathf.Clamp(aimStandErr - err, -35f, 35f) * Mathf.SmoothStep(0f, 1f, aimKeepW) * s.aimKeep;
+            if (mv && !aimMoved) { aimFrom = aimShown ? Mathf.DeltaAngle(aimYaw, aimShownYaw) : err; aimFromT = 0f; } aimMoved = mv; aimFromT += dt;
+            aimKeepW = mv ? 1f : Mathf.MoveTowards(aimKeepW, 0f, dt / 0.2f);
+            float line = Mathf.LerpAngle(aimFrom, aimStandErr, Mathf.SmoothStep(0f, 1f, aimFromT / 0.2f));
+            float corr = Mathf.Clamp(Mathf.DeltaAngle(err, line), -35f, 35f) * Mathf.SmoothStep(0f, 1f, aimKeepW) * s.aimKeep;
+            aimShown = true; aimShownYaw = aimYaw + err + corr;
             if (Mathf.Abs(corr) < 0.01f) return;
             chestB.rotation = Quaternion.AngleAxis(corr, Vector3.up) * chestB.rotation; AimKeepDeg = corr;
         }
@@ -959,7 +965,7 @@ namespace GE.Survival.AnimMix
             float stepUp = s.groundFeet && Walker.Move.sqrMagnitude > 0.01f ? Mathf.Clamp(Mathf.Max(gl, gr) - bodyY, 0f, 0.35f) - StepHigh : 0f;
             float backFoot = hipWant;
             if (stepUp > 0f) hipWant = Mathf.Max(hipWant - stepUp, -HipsUp);
-            hip = Mathf.Lerp(hip, hipWant, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, s.hipDampS))); HipDrop = hip;
+            hip = Mathf.Lerp(hip, hipWant, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, KneeReach != null && KneeReach() ? s.kneeHipS : s.hipDampS))); HipDrop = hip;
             hips.position += Vector3.down * hip * feetW;
             // a foot goes up onto its step in full, down only as far as the hips let it (the trailing foot on a stair pushes off, it does not reach back down)
             // 2f: the foot's way up onto its ground and its way back out of a wall are eased (footRiseMs): the ground under a toe that swings over the side of a rock is 40 cm higher from one frame to the next

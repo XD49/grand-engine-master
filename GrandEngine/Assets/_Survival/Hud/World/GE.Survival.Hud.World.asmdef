@@ -3,6 +3,7 @@
     "rootNamespace": "GE.Survival.Hud",
     "references": [
         "GE.Survival.Hud",
+        "GE.Survival.Rig",
         "GE.Survival.Core",
         "GE.Survival.Move",
         "GE.Survival.Fire",

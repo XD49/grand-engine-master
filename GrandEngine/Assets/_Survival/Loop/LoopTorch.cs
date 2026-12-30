@@ -189,22 +189,33 @@ namespace GE.Survival.Loop
         // a small fire's own rule: the flame keeps if its own heat and its neighbours' cover the need, which grows with the wind
         public static bool Keeps(WoodFire w, WoodPiece p, int i, float windMs)
         {
-            return p.S[i].QOther + OwnKw(w, p, i) >= w.KeepNeed(p.Cm) * (1f + w.Set.windKeep * windMs);
+            return p.S[i].QOther + OwnKw(w, p, i) >= w.KeepNeed(WindCm(p)) * (1f + w.Set.windKeep * windMs);
         }
 
         // the wind that blows it out, m/s
         public static float OutAtMs(WoodFire w, WoodPiece p)
         {
-            return (OwnKw(w, p, 0) / Mathf.Max(1e-6f, w.KeepNeed(p.Cm)) - 1f) / Mathf.Max(1e-6f, w.Set.windKeep);
+            return (OwnKw(w, p, 0) / Mathf.Max(1e-6f, w.KeepNeed(WindCm(p))) - 1f) / Mathf.Max(1e-6f, w.Set.windKeep);
         }
 
         // the heat the flame gives back to its own wood. Judged at the stick's own thickness, without fire.fat_sticks:
         // the thicker the wood counts, the more heat it asks to stay alight, and a fat torch went out in the light wind of any night
         static float OwnKw(WoodFire w, WoodPiece p, int i)
         {
-            float thin = p.Cm / Mathf.Max(0.1f, p.FireCm);
-            return w.Set.selfShare * w.Set.kjPerKg * 2f * p.S[i].Kg0 * thin * thin / w.LifeS(p.Cm);
+            float cm = WindCm(p);
+            float thin = cm / Mathf.Max(0.1f, p.FireCm);
+            float kg = p.S[i].Kg0 * thin * thin;
+            // a thicker stick is judged as the found one: that one's part length too
+            if (cm < p.Cm) kg *= FoundPartM * p.S.Length / Mathf.Max(0.01f, p.Len);
+            return w.Set.selfShare * w.Set.kjPerKg * 2f * kg / w.LifeS(cm);
         }
+
+        // the wind sees no stick as thicker than a found one: a split stick (2.5 cm) stands the same wind (the Lead 12-30, a stand-in)
+        static float WindCm(WoodPiece p) => p.Kind == "stick" ? Mathf.Min(p.Cm, Found.cm) : p.Cm;
+
+        static readonly (string kind, float cm, float len) Found = System.Array.Find(WoodFire.Kinds, k => k.kind == "stick");
+        // the length of one of its parts, as the fire cuts a stick into parts
+        static readonly float FoundPartM = Found.len / Mathf.Max(1, Mathf.CeilToInt(Found.len / 0.35f - 0.01f));
     }
 
     public sealed class LoopTorch : MonoBehaviour
@@ -227,6 +238,8 @@ namespace GE.Survival.Loop
             public float NearM = 9f;
             public int TossN;
             public bool Laid;
+            // MODES-1: laid at his feet to draw a weapon: it burns on by the torch's own rule, not by a loose stick's
+            public bool KeepLit;
         }
 
         public static readonly TorchSettings S = new TorchSettings();
@@ -333,8 +346,23 @@ namespace GE.Survival.Loop
             if (!known && !p.Held) return false;
             if (!p.Held || !rig.Hands.Contains(p))
             {
+                if (known && t.KeepLit)
+                {
+                    if (t.Alight && !UnderSnow(w, p))
+                    {
+                        Count(Burn(w, p, t, dt, windMs, -1f));
+                        return true;
+                    }
+                    t.KeepLit = false;
+                }
                 if (known && t.Alight) LetGo(p, t);
                 return false;
+            }
+            if (known && t.KeepLit)
+            {
+                // picked up again: the hand may have it by the other end now
+                t.KeepLit = false;
+                t.Alight = false;
             }
             if (!Array.Exists(p.S, s => s.S == SegState.Burning))
             {
@@ -343,6 +371,34 @@ namespace GE.Survival.Loop
             }
             if (!known) Torches[p] = t = new Torch();
             if (!t.Alight) Take(p, t, known);
+            Count(Burn(w, p, t, dt, windMs, GripM(p, t)));
+            return true;
+        }
+
+        /// <summary>A burning stick that leaves his hand now goes on as a torch where it lies, and keeps its flame in the wind a torch
+        /// keeps it in. Snow over it, or a new hand on it, ends that</summary>
+        public void KeepLit(WoodPiece p)
+        {
+            if (p != null && Torches.TryGetValue(p, out var t) && t.Alight) t.KeepLit = true;
+        }
+
+        void Count(Went went)
+        {
+            if (went == Went.BlownOut) BlownOut++;
+            if (went == Went.Spent) Spent++;
+        }
+
+        public static bool UnderSnow(WoodFire w, WoodPiece p)
+        {
+            foreach (var s in p.S) if (s.S == SegState.Burning && (s.Buried || s.Cover >= w.Set.coverOutShare)) return true;
+            return false;
+        }
+
+        public enum Went { On, BlownOut, Spent }
+
+        // one step of a torch. grip: how far the hand is from the hand's end, m; -1: no hand on it
+        public static Went Burn(WoodFire w, WoodPiece p, Torch t, float dt, float windMs, float grip)
+        {
             float left = Mathf.Max(0f, TorchRule.Left(p) - S.burnGs * 0.001f * dt / Mathf.Max(1e-4f, FullKg(p)));
             float cool = dt / Mathf.Max(0.05f, S.fadeS);
             t.FadeS += dt;
@@ -351,7 +407,6 @@ namespace GE.Survival.Loop
             int i = TorchRule.Part(p, t.HandAtA, TorchRule.Front(p, left));
             var g = p.S[i];
             g.Rate = w.Set.aloneBurn;
-            float grip = GripM(p, t);
             t.NearM = grip >= 0f ? left * p.Len - grip - S.handM : 9f;
             t.Fist = grip >= 0f ? Mathf.Clamp01((grip + S.handM) / p.Len) : 0f;
             float share = TorchRule.FlameShare(t.NearM, S.lowM, S.handM, S.lowKw);
@@ -362,7 +417,6 @@ namespace GE.Survival.Loop
             if (!keeps)
             {
                 g.S = SegState.Ember;
-                BlownOut++;
             }
             if (spent)
             {
@@ -371,7 +425,6 @@ namespace GE.Survival.Loop
                 g.Heat = 0f;
                 g.Kw = 0f;
                 g.CanCatch = false;
-                Spent++;
             }
             p.S[i] = g;
             if (!keeps || spent)
@@ -379,7 +432,7 @@ namespace GE.Survival.Loop
                 t.Alight = false;
                 t.KgAtDrop = p.Kg;
             }
-            return true;
+            return spent ? Went.Spent : keeps ? Went.On : Went.BlownOut;
         }
 
         static float FullKg(WoodPiece p)

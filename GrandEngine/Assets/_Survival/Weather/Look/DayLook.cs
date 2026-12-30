@@ -59,9 +59,13 @@ namespace GE.Survival.WeatherLook
             // ... and the day grey (one knob): the air toward a cool mid grey, the ground a touch under the air and less tied to it
             float gk = Mathf.Clamp01(s.dayGrey) * d;
             var air = Color.Lerp(RenderSettings.fogColor, s.greyAir, gk) * Mathf.Lerp(1f, s.blizzardAirMult, Blizzard * d); air.a = 1f;
+            // DAY-DIM-1 (look.day_dim, off): the calm day a little darker, all its parts by one scale; off, no line below writes anything new
+            DayDim.Set(rig.LitFrame == Time.frameCount ? d * (1f - Mathf.Clamp01(Blizzard)) : 0f, air);
+            if (DayDim.Now < 1f) { air = DayDim.Dim(air); RenderSettings.ambientLight = DayDim.Dim(RenderSettings.ambientLight); if (rig.Sun) rig.Sun.intensity *= DayDim.Light; }
             RenderSettings.fogColor = air; if (cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = air;
             float shade = Mathf.Lerp(1f, s.greyGroundShade, gk);
             Shader.SetGlobalVector(idWxPk, new Vector4(s.packedKeepDay, s.packedFeatherDay, 0f, 0f));
+            if (DayDim.Now < 1f) shade *= DayDim.Light / DayDim.Now; // the shader takes this colour as an amount of light, not as a screen colour
             Shader.SetGlobalVector(idWx, new Vector4(air.r * shade, air.g * shade, air.b * shade, Mathf.Lerp(s.groundToAir, s.greyGroundToAir, gk) * d));
 
             // the flakes: grey by day so they show on white
@@ -69,7 +73,7 @@ namespace GE.Survival.WeatherLook
             if (flakes)
             {
                 var m = flakes.main; if (!flakeKept) { flake0 = m.startColor.color; flakeKept = true; }
-                var g = new Color(s.flakeGrey, s.flakeGrey * 1.02f, s.flakeGrey * 1.05f, s.flakeAlpha);
+                var g = new Color(s.flakeGrey, s.flakeGrey * 1.02f, s.flakeGrey * 1.05f, s.flakeAlpha); if (DayDim.Now < 1f) g = DayDim.Dim(g);
                 m.startColor = Color.Lerp(flake0, g, d);
             }
             Haze(cam, s.blizzardEdge * Blizzard * d, air, s.edgeLow);
@@ -77,6 +81,7 @@ namespace GE.Survival.WeatherLook
 
         void Off()
         {
+            DayDim.None();
             Shader.SetGlobalVector(idWx, Vector4.zero);
             if (flakes && flakeKept) { var m = flakes.main; m.startColor = flake0; }
             if (haze) haze.gameObject.SetActive(false);
