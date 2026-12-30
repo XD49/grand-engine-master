@@ -23,7 +23,7 @@ namespace GE.Survival.Frame.Tests
             foreach (var id in new[] { "wall", "floor", "stair", "column_2", "beam", "brace", "rock_block", "door", "window" }) Assert.That(t.Has(id), Is.True, id);
             Assert.That(t["wall"].Whole("health"), Is.EqualTo(60), "today's wall"); Assert.That(t["wall"].Whole("cost"), Is.EqualTo(3)); Assert.That(t["wall"].Text("pay"), Is.EqualTo("stick"));
             Assert.That(t["wall"].Whole("steps"), Is.EqualTo(2), "a wall is 1 m: two steps of 0.5 m"); Assert.That(t["half_wall"].Whole("steps"), Is.EqualTo(1));
-            Assert.That(t["floor"].Whole("cost"), Is.EqualTo(2), "today's floor unit");
+            Assert.That(t["floor"].Whole("cost"), Is.EqualTo(2), "today's floor unit"); Assert.That(t["wall"].Number("wind_share"), Is.EqualTo(1f), "today's wall stops the wind whole"); Assert.That(t["floor"].Number("wind_share"), Is.EqualTo(0f), "a floor shelters nothing today"); foreach (var r in t.Rows) Assert.That(r.Number("kg"), Is.EqualTo(0f), r.Id + ": paid by count until the plank tier has rows");
             foreach (var r in t.Rows) Assert.That(FrameSheet.CountsAs(r.Text("kind"), out _), Is.True, r.Id + " has a place in the count");
         }
 

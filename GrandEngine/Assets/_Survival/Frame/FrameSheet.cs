@@ -8,6 +8,9 @@ namespace GE.Survival.Frame
 {
     // BUILD-1: the two sheets of the build system (StreamingAssets/Tables), read by the table reader like every other table.
     //   pieces.csv       one row per piece he can place: its kind, material, health, cost, height in steps of 0.5 m, menu family, what it may stand on
+    //                    kg: what it takes of `pay` by weight (0: paid by count, as every piece today). wind_share: how much of the wind it stops (1: all, today's wall and stair).
+    //                    Two tiers (director, 31 Dec): a stick piece and a plank piece are two rows with their own material, kg, health and wind_share; the count reads
+    //                    the reach of a row's material from frame_reach.csv. No second code path.
     //   frame_reach.csv  one row per material: the numbers of the support count (FrameCount). No reach number is written in code.
     // Nothing reads them in the game yet: the switch grid.frame is off and GridBuild has not been touched (see FrameSheetRows).
     public static class FrameSheet
@@ -20,8 +23,8 @@ namespace GE.Survival.Frame
 
         static void Tables()
         {
-            TableReader.Define(new TableSpec(Pieces).Text("kind", maxLen: 12).Text("material", maxLen: 24).Whole("health", 1, 100000).Whole("cost", 1, 99).Text("pay", maxLen: 24)
-                .Whole("steps", 0, 8).Text("family", maxLen: 12).List("stands_on", maxItems: 8, mayBeEmpty: false, maxLen: 12).Text("source", maxLen: 300, mayBeEmpty: true));
+            TableReader.Define(new TableSpec(Pieces).Text("kind", maxLen: 12).Text("material", maxLen: 24).Whole("health", 1, 100000).Whole("cost", 1, 99).Text("pay", maxLen: 24).Number("kg", 0f, 500f)
+                .Whole("steps", 0, 8).Number("wind_share", 0f, 1f).Text("family", maxLen: 12).List("stands_on", maxItems: 8, mayBeEmpty: false, maxLen: 12).Text("source", maxLen: 300, mayBeEmpty: true));
             TableReader.Define(new TableSpec(Reach).Whole("reach_flat", 0, 4).Whole("reach_beam", 1, 40).Whole("stack_max", 1, 80).Whole("reach_wall", 0, 1)
                 .Whole("braced_most", 1, 3).Whole("knee_line", 1, 4).Whole("both_ends", 0, 1).Whole("wall_cost_halves", 2, 8).Text("source", maxLen: 300, mayBeEmpty: true));
         }
