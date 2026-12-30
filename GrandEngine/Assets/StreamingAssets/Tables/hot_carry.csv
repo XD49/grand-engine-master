@@ -1,0 +1,2 @@
+id,name,material,kg,start_c,out_c,filled_from,cold,note
+embers_tin,tin of embers,embers,0.5,600,60,empty_tin,empty_tin,stand-in: embers from a wood fire at its fire_low; out at 60 C

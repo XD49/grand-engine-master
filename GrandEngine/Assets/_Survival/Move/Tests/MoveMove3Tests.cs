@@ -54,6 +54,8 @@ namespace GE.Survival.Move.Tests
             Assert.That(MoveRules.SinkShare(s.bearing, s.sledge), Is.LessThan(0.1f));
             Assert.That(MoveRules.KPa(s.box), Is.GreaterThan(15f));
             Assert.AreEqual(1f, MoveRules.SinkShare(s.bearing, s.box), 1e-4f, "small wheels go through");
+            Assert.That(MoveRules.SinkShare(s.bearing, 4f), Is.InRange(0.25f, 0.6f), "snowshoes, about 4 kPa, sink part way");
+            Assert.AreEqual(1f, MoveRules.SinkShare(s.bearing, 20f), 1e-4f, "boots go through");
             // the sledge in the deep patch: what it pushes through is a skin, so it keeps most of its speed; the box does not
             float patch = MoveCourse.PatchDepth;
             var sl = MoveRules.Ground(s.ground, s.sledge, patch * MoveRules.SinkShare(s.bearing, s.sledge), GroundKind.FrozenSoil);
