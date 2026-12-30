@@ -50,7 +50,7 @@ namespace GE.Survival.Fire.Tests
             float cool = HeatRule.TimeS(r, kg, 0f);
             Assert.That(cool, Is.InRange(30f * 60f, 3f * 3600f), "out of the fire it keeps warm for about an hour");
             float c = HeatRule.Step(-10f, r, kg, 750f, 1f, -10f, tau);
-            Assert.AreEqual(to + (-10f - to) * UnityEngine.UnityEngine.Mathf.Exp(-1f), c, 0.05f, "one time constant: 63 % of the way");
+            Assert.AreEqual(to + (-10f - to) * UnityEngine.Mathf.Exp(-1f), c, 0.05f, "one time constant: 63 % of the way");
         }
 
         [Test]
