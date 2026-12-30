@@ -80,6 +80,14 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The crash's trees are real wood
+
+- **Its name in the file:** `crash.real_logs`
+- **What it does:** the trunks the crash felled and the burnt trunks near the wreck become real logs when he is within 18 m: he cuts, drags and burns them. Past 26 m an untouched one is a picture again. The burnt trees that still stand can be felled. The broken stumps stay pictures.
+- **Default: OFF.** Off, all of them are pictures with a hard shape.
+- **To turn it on:** write `crash.real_logs,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.real_logs,0`
+
 ### The crash lies on the forest's side
 
 - **Its name in the file:** `crash.forest_side`
@@ -88,6 +96,16 @@
 - **Start a new world after changing it.** The crash moves, and a saved world would not fit it.
 - **To turn it off:** write `crash.forest_side,0` (read as Play starts)
 - **To turn it on again:** delete the row, or write `crash.forest_side,1`
+
+### The wreck's fires stand at the wreck
+
+- **Its name in the file:** `crash.fires_at_wreck`
+- **What it does:** each fire burns 3 to 5 m from a piece of the wreck, and the fires are spread over the whole wreck. As many fires as today, with today's hours. The two by the hull where he wakes stay.
+- **Default: OFF.** Off, the fires run up the slide from where he wakes, even where the wreck lies the other way.
+- **The night walk changes with it:** the fires lie closer together, and the far one is nearer. How the walk feels is the director's to judge.
+- **Start a new world after changing it.** The fires move, and a saved world would not fit them.
+- **To turn it on:** write `crash.fires_at_wreck,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.fires_at_wreck,0`
 
 ### The rifle lies where he sees it on waking
 
