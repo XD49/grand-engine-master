@@ -88,53 +88,52 @@ s.note(4.9, 0.3, "open underneath: 1.1 m at this edge", sz=12, mid=False)
 legend(p, 455, [(WOOD, "column, beam, wall"), (FLOOR, "floor"), ("#b9aa97", "a foot in the ground"), (GROUND, "the land, never changed")]); p.save()
 
 # ---------- 2. a cliff
-p = Pic("2_cliff_overhang", 900, 430, "2. Off a cliff: beams reach 4 squares past the last column, floors 3 more"); s = Side(p, 330, 190)
+p = Pic("2_cliff_overhang", 900, 430, "2. Off a cliff: a beam goes 3 squares past the last column, a floor 1 more"); s = Side(p, 330, 190)
 g = lambda x: 0.0 if x <= 1.2 else -9.0
-s.ground([(-7, 0), (1.2, 0), (1.25, -4.6), (4, -5.0), (12, -5.0)]); s.levels(-4, 8.4, [1]); s.squares(-3, 8, 1)
-s.column(-3, 1, 1, g); s.column(0, 1, 1, g)
-for b in (-3, -1, 1, 3): s.beam(b, 1, 2)
-s.floor(5, 1, 3); s.wall(4, 1, 1); s.wall(-3, 1, 1)
-for i in range(4): s.note(1.5 + i, 1.45, str(i + 1), GHOST, 13)
-for i in range(3): s.note(5.5 + i, 1.45, str(i + 1), "#5c7fa3", 13)
-s.p.rect(s.X(8) + 1, s.Y(1), M - 2, 0.1 * M, None, BAD, 2, True); s.note(8.5, 1.45, "no", BAD, 13)
-s.note(3, 2.9, "a wall may stand this far out: on a beam", sz=12); s.note(6.6, 0.45, "floor only: walk on it,", sz=12); s.note(6.6, 0.12, "no wall", sz=12)
+s.ground([(-7, 0), (1.2, 0), (1.25, -4.6), (4, -5.0), (12, -5.0)]); s.levels(-3, 6.4, [1]); s.squares(-2, 6, 1)
+s.column(-2, 1, 1, g); s.column(0, 1, 1, g)
+for b in (-2, 0, 2): s.beam(b, 1, 2)
+s.floor(4, 1, 1); s.wall(3, 1, 1); s.wall(-2, 1, 1)
+for i in range(3): s.note(1.5 + i, 1.45 if i < 2 else 2.25, str(i + 1), GHOST, 13)
+s.note(4.5, 1.45, "1", "#5c7fa3", 13)
+s.p.rect(s.X(5) + 1, s.Y(1), M - 2, 0.1 * M, None, BAD, 2, True); s.note(5.5, 1.45, "no", BAD, 13)
+s.note(3.5, 2.9, "a wall may stand this far out: on a beam", sz=12); s.note(6.2, 0.45, "floor only: walk on it, no wall", sz=12, mid=False)
 s.note(0.5, -0.8, "last column", "#ffffff", 12)
 legend(p, 415, [(WOOD, "beam, column, wall"), (FLOOR, "floor"), (BAD, "refused: too far")]); p.save()
 
 # ---------- 3. a hollow
-p = Pic("3_deck_over_hollow", 900, 430, "3. A deck over a hollow: 8 squares of beam between two columns"); s = Side(p, 140, 170)
-def g(x): return -3.2 * math.sin(math.pi * min(max((x - 1) / 10.0, 0), 1)) if 1 < x < 11 else 0.0
-s.ground([(-2, 0)] + [(x / 4, g(x / 4)) for x in range(4, 45)] + [(15, 0)]); s.levels(0, 13.4, [1]); s.squares(0, 13, 1)
-s.column(1, 1, 2, g); s.column(10, 1, 2, g)
-for b in (0, 2, 4, 6, 8, 10): s.beam(b, 1, 2)
-for i in range(8): s.note(2.5 + i, 1.45, str(i + 1), GHOST, 13)
-s.wall(1, 1, 1); s.wall(10, 1, 1)
-s.note(6, -1.2, "nothing touches the hollow", "#ffffff", 13)
-s.note(6, 2.7, "walls may stand anywhere on the beams", sz=12)
-s.note(6, -3.9, "A third column under the middle would let the two halves stand if one end is gnawed.", sz=12)
+p = Pic("3_deck_over_hollow", 900, 430, "3. A deck over a hollow: 3 squares of beam from each column, 6 clear between them"); s = Side(p, 200, 170)
+def g(x): return -3.2 * math.sin(math.pi * min(max((x - 2) / 6.0, 0), 1)) if 2 < x < 8 else 0.0
+s.ground([(-3, 0)] + [(x / 4, g(x / 4)) for x in range(8, 33)] + [(13, 0)]); s.levels(0, 10.4, [1]); s.squares(0, 10, 1)
+s.column(1, 1, 1, g); s.column(8, 1, 1, g)
+for b in (1, 3, 5, 7): s.beam(b, 1, 2)
+for i, lab in enumerate("123321"): s.note(2.5 + i, 1.45, lab, GHOST, 13)
+s.wall(1, 1, 1); s.wall(8, 1, 1)
+s.note(5, -1.0, "nothing touches the hollow", "#ffffff", 13)
+s.note(5, 2.7, "walls may stand anywhere on the beams", sz=12)
+s.note(5, -3.9, "A wider hollow needs a column in it.", "#ffffff", 12)
 legend(p, 415, [(WOOD, "beam, column, wall"), (GROUND, "the land")]); p.save()
 
 # ---------- 4. the rule
 p = Pic("4_the_rule", 900, 560, "4. The rule: what holds, counted in squares")
-rows = [("A floor holds 3 squares from a column top, a wall top or a beam.", "f"), ("A line of beams holds 4 squares past its last column...", "o"), ("...and 8 squares between two columns.", "b"), ("A wall or a column holds if what it stands on holds.", "w")]
+rows = [("Without a beam: 1 square past what holds it.", "f"), ("Along a wood beam: 3 squares past its column.", "o"), ("Between two columns: 3 from each, so 6 clear.", "b"), ("A wall or a column stands on a beam, not on a floor. A floor beside a beam gets its 1.", "w")]
 for r, (txt, kind) in enumerate(rows):
     s = Side(p, 70, 122 + r * 125); p.text(14, 62 + r * 125, txt, 14, bold=True); g = lambda x: -1.0
     s.p.line(s.X(-0.5), s.Y(-1), s.X(17), s.Y(-1), GROUND, 3)
     if kind == "f":
-        s.column(0, 0, 1, g); s.floor(0, 0, 4)
-        for i in range(3): s.note(1.5 + i, 0.3, str(i + 1), "#5c7fa3")
-        s.p.rect(s.X(4) + 1, s.Y(0), M - 2, 0.1 * M, None, BAD, 2, True); s.note(4.5, 0.3, "no", BAD)
+        s.column(1, 0, 1, g); s.floor(0, 0, 3); s.note(0.5, 0.3, "1", "#5c7fa3"); s.note(2.5, 0.3, "1", "#5c7fa3")
+        s.p.rect(s.X(3) + 1, s.Y(0), M - 2, 0.1 * M, None, BAD, 2, True); s.note(3.5, 0.3, "no", BAD)
     if kind == "o":
-        s.column(0, 0, 1, g); s.beam(-1, 0, 2); s.beam(1, 0, 2); s.beam(3, 0, 2)
-        for i in range(4): s.note(1.5 + i, 0.3, str(i + 1), GHOST)
-        s.p.rect(s.X(5) + 1, s.Y(0), 2 * M - 2, 0.22 * M, None, BAD, 2, True); s.note(6, 0.3, "no", BAD)
+        s.column(0, 0, 1, g); s.beam(0, 0, 2); s.beam(2, 0, 2)
+        for i in range(3): s.note(1.5 + i, 0.3, str(i + 1), GHOST)
+        s.p.rect(s.X(4) + 1, s.Y(0), 2 * M - 2, 0.22 * M, None, BAD, 2, True); s.note(5, 0.3, "no", BAD)
     if kind == "b":
-        s.column(0, 0, 1, g); s.column(9, 0, 1, g)
-        for b in range(0, 10, 2): s.beam(b, 0, 2)
-        for i in range(8): s.note(1.5 + i, 0.3, str(i + 1), GHOST)
+        s.column(0, 0, 1, g); s.column(7, 0, 1, g)
+        for b in range(0, 8, 2): s.beam(b, 0, 2)
+        for i, lab in enumerate("123321"): s.note(1.5 + i, 0.3, lab, GHOST)
     if kind == "w":
-        s.column(0, 0, 1, g); s.beam(0, 0, 2); s.beam(2, 0, 2); s.wall(3, 0, 1); s.note(4.3, 0.5, "holds", GHOST, mid=False)
-        s.column(8, 0, 1, g); s.floor(8, 0, 3); s.p.rect(s.X(10.25), s.Y(1), 0.5 * M, M, None, BAD, 2, True); s.note(12.6, 0.45, "no wall on a floor", BAD)
+        s.column(0, 0, 1, g); s.beam(0, 0, 2); s.beam(2, 0, 2); s.wall(3, 0, 1); s.floor(4, 0, 1); s.note(4.5, 0.3, "1", "#5c7fa3")
+        s.column(8, 0, 1, g); s.floor(8, 0, 2); s.p.rect(s.X(9.25), s.Y(1), 0.5 * M, M, None, BAD, 2, True); s.note(10.3, 0.45, "no wall on a floor", BAD, mid=False)
 p.save()
 
 # ---------- 5. two turned builds from above
@@ -167,24 +166,22 @@ p = Pic("6_ghost_before_placing", 900, 430, "6. What he is shown before he click
 t = math.tan(math.radians(20)); g = lambda x: -(x - 1) * t - 0.2
 s.ground([(-2, g(-2)), (16, g(16))]); s.levels(0, 13.5, [1]); s.squares(0, 13, 1)
 s.column(1, 1, 2, g); s.beam(1, 1, 2); s.beam(3, 1, 2)
-x0 = 5.25; s.p.rect(s.X(x0), s.Y(1), 0.5 * M, 3 * M, "#cfe9d6", GHOST, 2, True)
-s.p.poly([(s.X(x0), s.Y(g(x0))), (s.X(x0 + 0.5), s.Y(g(x0 + 0.5))), (s.X(x0 + 0.5), s.Y(-2)), (s.X(x0), s.Y(-2))], "#a9cdb3", GHOST, 1, True)
-s.note(7.0, 0.2, "column: 2 + 1 = 3 m", GHOST, 13, mid=False); s.note(7.0, -0.2, "0.4 m of it in the ground", GHOST, 13, mid=False)
-s.p.rect(s.X(5) + 1, s.Y(1), 2 * M - 2, 0.22 * M, "#cfe9d6", GHOST, 2, True); s.note(6, 1.5, "beam: 4 of 4 past the column", GHOST, 13)
-s.p.rect(s.X(7) + 1, s.Y(1), 2 * M - 2, 0.22 * M, "#f6d5d2", BAD, 2, True); s.note(9.6, 1.5, "6 past the column (4 at most): set a column", BAD, 13, mid=False)
+s.note(2.5, 1.45, "1", GHOST); s.note(3.5, 1.45, "2", GHOST); s.note(4.5, 1.45, "3", GHOST)
+s.p.rect(s.X(5) + 1, s.Y(1), 2 * M - 2, 0.22 * M, "#f6d5d2", BAD, 2, True); s.note(5.1, 2.2, "beam: 5 past the column (3 at most): set a column", BAD, 13, mid=False)
+x0 = 6.25; s.p.rect(s.X(x0), s.Y(0.78), 0.5 * M, 3.3 * M, "#cfe9d6", GHOST, 2, True)
+s.p.poly([(s.X(x0), s.Y(g(x0))), (s.X(x0 + 0.5), s.Y(g(x0 + 0.5))), (s.X(x0 + 0.5), s.Y(-3)), (s.X(x0), s.Y(-3))], "#a9cdb3", GHOST, 1, True)
+s.note(7.2, 0.2, "column: 2 + 2 = 4 m", GHOST, 13, mid=False); s.note(7.2, -0.2, "0.9 m of it in the ground", GHOST, 13, mid=False)
 legend(p, 415, [("#cfe9d6", "it fits: length, how much sinks, how far from its support"), ("#f6d5d2", "it does not: why, in words")]); p.save()
 
 # ---------- 7. what falls
 p = Pic("7_what_falls", 900, 430, "7. A foot is gnawed: what falls, and in what order"); s = Side(p, 250, 230)
 t = math.tan(math.radians(20)); g = lambda x: -(x) * t
 s.ground([(-5, g(-5)), (13, g(13))])
-s.column(0, 0, 1, g); s.p.rect(s.X(4.25), s.Y(0), 0.5 * M, 2 * M, None, BAD, 2, True); s.note(4.5, -1.0, "X", BAD, 20)
+s.column(0, 0, 1, g); s.p.rect(s.X(6.25), s.Y(0), 0.5 * M, 3 * M, None, BAD, 2, True); s.note(6.5, -1.4, "X", BAD, 20)
 s.beam(0, 0, 2); s.beam(2, 0, 2); s.beam(4, 0, 2); s.beam(6, 0, 2)
-for i in range(8):
-    ok = i <= 4; s.wall(i, 0, 1, WOOD if ok else "#f6d5d2")
-    s.note(i + 0.5, 0.3 - 0.0, "", INK)
-for i, lab in ((5, "1"), (6, "2"), (7, "3")): s.note(i + 0.5, 1.4, lab, BAD, 15)
-s.note(2.5, 1.9, "holds: 4 squares past the column that is left", GHOST, 13)
-s.note(8.6, 1.3, "creaks 0.6 s, then falls,", BAD, 13, mid=False); s.note(8.6, 0.95, "nearest the break first,", BAD, 13, mid=False); s.note(8.6, 0.6, "one every 0.3 s; walls go with it", BAD, 13, mid=False)
+for i in range(8): s.wall(i, 0, 1, WOOD if i <= 3 else "#f6d5d2")
+s.note(7, 1.4, "1st", BAD, 15); s.note(5, 1.4, "2nd", BAD, 15)
+s.note(2.0, 1.9, "holds: 3 squares past the column that is left", GHOST, 13)
+s.note(8.6, 1.3, "creaks 0.6 s, then falls,", BAD, 13, mid=False); s.note(8.6, 0.95, "nearest the break first,", BAD, 13, mid=False); s.note(8.6, 0.6, "a beam every 0.3 s; walls go with it", BAD, 13, mid=False)
 legend(p, 415, [(WOOD, "holds"), ("#f6d5d2", "falls"), (BAD, "the gnawed column")]); p.save()
 print(sorted(os.listdir(OUT)))

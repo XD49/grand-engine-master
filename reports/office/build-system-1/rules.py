@@ -8,6 +8,11 @@
 #          A support of a beam line: a column under it, or its end against a beam that itself lies between two supports.
 # RULE 3 "fading strength" (Valheim's way): a column top has 100 less UP for every metre of height; every square sideways
 #          costs SIDE (along a beam: SIDE_BEAM); a piece holds while it has MIN or more.
+# RULE H "his rule" (the director, 30 Dec; THE PICK): without a beam a piece reaches 1 square past what holds it; along a wood
+#          beam, 3. Our reading: a beam holds when both its squares are at most 3 squares, counted along beam squares (round
+#          corners too), from a square with a column under it; a floor holds on a column top or 1 square (4 ways) from a
+#          column top or from a beam that holds. Nothing more between two columns: 3 from each side.
+# RULE H- the same, but a beam counts only along its own straight line, from a column under that line.
 # In every rule a wall holds if what it stands on holds.
 import itertools
 D4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -71,7 +76,25 @@ def rule3(cols, beams, floors):
             v = st[c] - (SIDE_BEAM if (q in bs and c in bs) else SIDE)
             if v >= MIN and v > st.get(q, -1): st[q] = v; todo.append(q)
     return {s for s in bs if s in st}, {s for s in floors if s in st}
-RULES = (("1 reach", rule1), ("2 reach and span", rule2), ("3 fading strength", rule3))
+NOBEAM, BEAM = 1, 3
+def his_floors(cols, held, floors):
+    out = {f for f in floors if f in cols}
+    return out | {f for f in floors if any((f[0] + d[0], f[1] + d[1]) in held or (f[0] + d[0], f[1] + d[1]) in cols for d in D4)} if NOBEAM == 1 else out
+def ruleH(cols, beams, floors):
+    live = [tuple(b) for b in beams]
+    while True:
+        bs = {s for b in live for s in b}; d = bfs({s: 0 for s in cols if s in bs}, bs, BEAM)
+        keep = [b for b in live if b[0] in d and b[1] in d]
+        if len(keep) == len(live): break
+        live = keep
+    held = {s for b in live for s in b}; return held, his_floors(cols, held, floors)
+def ruleHs(cols, beams, floors):
+    held = set(); allb = [tuple(sorted(b)) for b in beams]
+    for run in lines(beams):
+        sup = [i for i, s in enumerate(run) if s in cols]; ok = {s for i, s in enumerate(run) if any(abs(i - j) <= BEAM for j in sup)}
+        held |= {s for b in allb if b[0] in run and b[1] in run and b[0] in ok and b[1] in ok for s in b}
+    return held, his_floors(cols, held, floors)
+RULES = (("H  his rule (pick)", ruleH), ("H- straight only", ruleHs), ("1 flat 3 (20 Dec)", rule1), ("2 reach and span", rule2), ("3 fading strength", rule3))
 def show(name, cols, beams, floors, walls=()):
     bs = {s for b in beams for s in b}; res = []
     for rn, r in RULES:
@@ -90,7 +113,7 @@ def fewest(n, hts, rule):
             hb, hf = rule({c: hts(c) for c in cs}, b, fl)
             if len(hb) == len(bs) and len(hf) == len(fl): return k, cs
     return None, None
-print(f"numbers: floor reach 3; rule 2: a beam line {OUT} out past a support, {SPAN} between two; rule 3: 100 at the ground, -{UP} a metre up, -{SIDE} a square sideways (-{SIDE_BEAM} along a beam), holds from {MIN}\n")
+print(f"numbers: rule H: {NOBEAM} without a beam, {BEAM} along a wood beam; rules 1 to 3: floor reach 3; rule 2: a beam line {OUT} out past a support, {SPAN} between two; rule 3: 100 at the ground, -{UP} a metre up, -{SIDE} a square sideways (-{SIDE_BEAM} along a beam), holds from {MIN}\n")
 # --- A. the hut on 20 degrees: 3 x 3, beams round the edge with walls on them, a floor in the middle; row j = 0 uphill
 h20 = lambda c: 1 if c[1] == 0 else 2
 c4 = {c: h20(c) for c in ((0, 0), (2, 0), (0, 2), (2, 2))}
@@ -103,16 +126,19 @@ h6 = lambda c: 1 + c[1] // 2
 c9 = {(i, j): h6((i, j)) for i in (0, 3, 5) for j in (0, 3, 5)}
 show("\nB. 6 x 6 on 20 degrees, 9 columns by eye, beams round the edge (10), walls on the edge (20), 16 floors inside", *hut(6, c9))
 show("B2. the same on the 4 corner columns only", *hut(6, {c: h6(c) for c in ((0, 0), (5, 0), (0, 5), (5, 5))}))
-for rn, r in RULES[:2]: k, cs = fewest(6, h6, r); print(f"   fewest columns for the whole 6 x 6, rule {rn}: {k} at {cs}")
+for rn, r in RULES[:4]: k, cs = fewest(6, h6, r); print(f"   fewest columns for the whole 6 x 6, rule {rn}: {k} at {cs}")
 # --- C. off a cliff: columns at x = 0 and x = -3 on the cliff top (1 m), a line of beams and then floors straight out
 print("\nC. OFF A CLIFF: a line straight out past the last column (at x = 0), one square wide")
 for rn, r in RULES:
     bm = fm = 0
     for nb in range(0, 8):
         for nf in range(0, 8):
-            beams = [((-3, 0), (-2, 0)), ((-1, 0), (0, 0))] + [((1 + 2 * i, 0), (2 + 2 * i, 0)) for i in range(nb)]; fl = {(1 + 2 * nb + i, 0) for i in range(nf)}
-            hb, hf = r({(0, 0): 1, (-3, 0): 1}, beams, fl)
-            if len(hb) == 4 + 2 * nb and len(hf) == nf: bm = max(bm, 2 * nb); fm = max(fm, 2 * nb + nf)
+            for lay in (0, 1):                  # 0: the first beam starts past the column; 1: a beam lies on the column and goes on out
+                beams = [((-3 - lay, 0), (-2 - lay, 0)), ((-1 - lay, 0), (0 - lay, 0))] + [((1 - lay + 2 * i, 0), (2 - lay + 2 * i, 0)) for i in range(nb)]
+                last = 2 * nb - lay if nb else 0; fl = {(last + 1 + i, 0) for i in range(nf)}
+                if nb == 0 and lay: continue
+                hb, hf = r({(0, 0): 1, (-3 - lay, 0): 1}, beams, fl)
+                if len(hb) == 4 + 2 * nb and len(hf) == nf: bm = max(bm, last); fm = max(fm, last + nf)
     f0 = max(nf for nf in range(8) if len(r({(0, 0): 1}, [], {(i, 0) for i in range(nf + 1)})[1]) == nf + 1)
     print(f"   rule {rn:18}: floors alone reach {f0} m out; beams reach {bm} m out (walls may stand that far); beams then floors: a deck {fm} m out")
 # --- D. a bridge between two columns
@@ -138,3 +164,18 @@ c3 = dict(c4); del c3[(2, 2)]
 show("\nF. ONE FOOT GNAWED: the hut of A without its downhill corner column (2, 2)", *hut(3, c3))
 c2 = dict(c3); del c2[(0, 2)]
 show("F2. both downhill columns gone", *hut(3, c2))
+
+# --- G. what stands today (flat 3) and what his rule does to it: a room of walls with a roof of floor units
+print("\nG. A ROOM: walls round the edge, a roof of floor units over all of it; roof squares that hold")
+for n in (3, 4, 5, 6, 8):
+    edge = {(i, j) for i in range(n) for j in range(n) if i in (0, n - 1) or j in (0, n - 1)}; fl = {(i, j) for i in range(n) for j in range(n)}
+    a = len(ruleH({c: 2 for c in edge}, [], fl)[1]); b = len(rule1({c: 2 for c in edge}, [], fl)[1])
+    print(f"   {n} x {n} outside ({n - 2} x {n - 2} clear inside): his rule {a} of {n * n}, today {b} of {n * n}")
+print("   a platform on ONE post: his rule", len(ruleH({(0, 0): 1}, [], {(i, j) for i in range(-4, 5) for j in range(-4, 5)})[1]), "squares, today", len(rule1({(0, 0): 1}, [], {(i, j) for i in range(-4, 5) for j in range(-4, 5)})[1]))
+# a 5 x 5 room with one beam line across the middle, on the wall tops
+n = 5; edge = {(i, j) for i in range(n) for j in range(n) if i in (0, n - 1) or j in (0, n - 1)}
+bm = [((0, 2), (1, 2)), ((2, 2), (3, 2))]; fl = {(i, j) for i in range(n) for j in range(n)} - {s for b in bm for s in b}
+hb, hf = ruleH({c: 2 for c in edge}, bm, fl); print(f"   5 x 5 room with two beams across the middle: beam squares {len(hb)} of 4, roof {len(hf)} of {len(fl)}")
+n = 8; edge = {(i, j) for i in range(n) for j in range(n) if i in (0, n - 1) or j in (0, n - 1)}
+bm = [((i, j), (i + 1, j)) for j in (2, 5) for i in (0, 2, 4, 6)]; fl = {(i, j) for i in range(n) for j in range(n)} - {s for b in bm for s in b}
+hb, hf = ruleH({c: 2 for c in edge}, bm, fl); print(f"   8 x 8 room (6 clear) with two beam lines across: beam squares {len(hb)} of 16, roof {len(hf)} of {len(fl)}")

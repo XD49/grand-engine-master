@@ -14,22 +14,52 @@ A design. Nothing is built, no game file changed, nothing was run in the game.
 | Wood beam, 2 long | Lies at the top of a level; you walk on it. Walls and columns may stand on it |
 | Rock block | The only foundation: one full block, its foot sinks in. Carries everything; closes the space under a floor |
 
-**The rule, three sentences**
+**The rule, in your words (30 December)**
 
 1. A piece holds if what it stands on holds.
-2. A floor holds 3 squares from a column top, a wall top or a beam. (Today's rule.)
-3. A line of beams holds 4 squares past its last column, and 8 squares between two columns.
+2. **Without a beam: 1 square** past what holds it.
+3. **Along a wood beam: 3 squares** past its column. Another material may get another number.
 
-So a floor alone still reaches 3, as today. With beams you build longer: walls 4 squares out over a cliff and a deck 7 out, or 8 clear squares between two columns. A floor carries no wall, so a house needs beams under its walls, and beams need real columns: one column no longer holds a house.
+This replaces the flat 3 squares of 20 December.
+
+**What we read into it** (say if any is wrong)
+
+| Left open | Our reading |
+|---|---|
+| Where "3" starts | The column's own square is 0; three squares of beam past it. A beam is 2 long, so the first beam lies over the column and one more follows |
+| A floor at a beam's end | Gets its 1 square: 4 in all, the last one floor only, no wall |
+| Between two columns | 3 from each: 6 clear squares. No extra number |
+| A beam against a beam | Allowed. The count runs on from the column and never starts again |
+| A wall hanging sideways | 1 square, like a floor: a door 1 or 2 wide stands, 3 wide needs a beam (question 1) |
+
+**What it does**
+
+| Build | Result |
+|---|---|
+| One column alone | Holds a cross of 5 floor squares; a full 3 by 3 floor only if corners count (question 3). Never the walls |
+| 3 by 3 hut on a slope, walls on beams | 4 corner columns hold it. The fewest is 2, or 4 by question 2 |
+| 6 by 6 | 9 columns by eye and one beam line across the middle. The fewest is 5, or 6 by question 2 |
+| Off a cliff | Walls 3 squares out, floor 1 more |
+| Between two columns | 6 clear squares with beams, 2 with floor alone |
+| A platform on a tower | 1 square round the column, at any height |
+
+**What you have played that changes.** All behind the switch, so nothing changes until it is on.
+
+| Today | Under your rule |
+|---|---|
+| A roof over a room up to 6 squares clear inside | Holds only up to 2 clear. A room 3 clear loses its middle square, 4 clear loses 4, 6 clear loses 16, unless a beam or a post is under it |
+| A platform of 25 squares on one post | 5 squares |
+| A floor 3 squares out past a wall | 1 square |
+| A wall row hanging sideways any length | 1 square, if question 1 is yes |
 
 **On the land**
 
 | Where | What happens |
 |---|---|
 | Flat ground | As today. Columns are not needed |
-| Slopes of 10, 20, 35 degrees | The first piece fixes the level. A 3 by 3 hut stands on 4 columns of 1 and 2 m. A 6 by 6 needs columns up to 2, 3 and 5 m |
-| Cliff edge | Beams 4 out, floors 3 more |
-| Hollow | 8 squares of beam from rim to rim; wider needs a column in the hollow |
+| Slopes of 10, 20, 35 degrees | The first piece fixes the level. A 3 by 3 hut stands on 4 columns of 1 and 2 m. A 6 by 6 needs columns up to 2, 3 and 5 m long |
+| Cliff edge | Beams 3 out, a floor 1 more |
+| Hollow | 6 clear squares of beam from rim to rim; wider needs a column in the hollow |
 | Rock step | Like a slope: columns or rock blocks below the step |
 | Frozen pond | A foot on ice or in water is refused. You bridge it from the shore |
 | Deep snow | A foot goes down to the earth under the snow, so melting never leaves it hanging |
@@ -46,11 +76,13 @@ So a floor alone still reaches 3, as today. With beams you build longer: walls 4
 
 **Five questions for you**
 
-1. **Open underside?** Machines walk under a raised floor; rock blocks close it. Our pick: yes.
-2. **A hole round a tree?** A floor may leave one square out for a standing tree. Our pick: yes.
-3. **A longest column?** The rule lets a column go 9 m down a cliff if you can pay for it. Our pick: no limit; its cost is the limit.
-4. **Fire on a wood floor?** Our pick: at first a fire burns only on the ground or on a rock block.
-5. **A bite through the floor?** Our pick: no. A floor stops a bite from below, so they must gnaw.
+1. **Walls sideways: 1 square too?** A wall piece with nothing under it would hold only beside a wall that stands. Today a wall row hangs sideways without end. Our pick: yes, 1; a wider opening takes a beam.
+2. **A beam joined to a beam: does the count run on round the corner?** If yes, a hut stands on 2 columns and still stands with both downhill columns gnawed. If each straight line needs its own column, it needs 4, and a gnawed corner drops 2 walls. Our pick: each straight line needs its own column. It is the harder game and easy to see.
+3. **Does a floor's 1 square count corners?** With corners one column holds a 3 by 3 floor; without, a cross of 5. Our pick: no corners, as floors count today.
+4. **Open underside?** Machines walk under a raised floor; rock blocks close it. Our pick: yes.
+5. **A hole round a tree?** A floor may leave one square out for a standing tree. Our pick: yes.
+
+Decided by us, not asked: no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below.
 
 Seven rough pictures go with this page (shapes and counts only).
 
@@ -58,76 +90,105 @@ Seven rough pictures go with this page (shapes and counts only).
 
 ## For the coders
 
-- **READ** = seen in the code at trunk `db621ca97`, paths under `GrandEngine/Assets/_Survival`. **READ (OC)** = read by the Office Coder for this page (`grid-facts.md` in the notes folder), not by me. **WORKED OUT** = computed by `rules.py` here or `frame_sums.py` in GRID-FRAME-1. **CHECKED** = looked up on the web. **GUESSED** = my judgement.
+- **READ** = seen in the code at trunk `db621ca97`, paths under `GrandEngine/Assets/_Survival`. **READ (OC)** = read by the Office Coder for this page (`grid-facts.md` in the notes folder), not by me. **WORKED OUT** = computed by `rules.py` here or `frame_sums.py` in GRID-FRAME-1. **GUESSED** = my judgement.
 - Base: `office/grid-frame-1` `bd503520f` (what `Loop/Grid` has today, the foot sums, the forest sums). **[F]** = `survival/play-forest-1` `835e42435`.
 - What the order FIXES is not reopened.
 
 ## 1. Structural integrity
 
-### The rule (the pick)
+### The rule (the director's, 30 Dec; the base version)
 
-> **A piece holds if what it stands on holds.**
-> **A floor holds 3 squares from a column top, a wall top or a beam.**
-> **A line of beams holds 4 squares past its last column, and 8 squares between two columns.**
+> "I think without beam = 1 square extended max. But with beam we can go to 3 ( other material might be able to go further )"
 
-| Piece | Number | In his words |
+| Piece | Reach | Counted |
 |---|---|---|
-| Floor | 3 from a support | as today (20 Dec) |
-| Beam, past its last column | 4 squares | two beams |
-| Beam, between two columns | 8 squares | four beams |
-| Column, wall, stair, rock block | none | hold if what is under them holds; walls beside each other as today |
+| Floor, wood | 1 | squares (4 ways) from a column top, a wall top, a rock block or a beam that holds |
+| Beam, wood | 3 | squares of beam from a square with a column, wall top or rock block under it |
+| Wall hanging sideways, wood | 1 | squares from a wall piece that stands on something (OUR READING, question 1) |
+| Column, wall, stair, rock block | none | hold if what is under them holds |
 
-- **What carries what:** ground carries rock block, column, wall. Rock block and column carry everything. A beam carries walls, columns and stairs. A wall top carries a floor or a beam. A floor carries nothing but him and a box, as today.
-- **A support for a beam line** is a column, wall top or rock block under it, or its end lying against a beam that sits on a support or between two.
-- **Height:** no limit on a column stack, as wall stacks have none today (READ `Loop/Grid/GridBuild.cs:296-320`).
-- **What it does to what he has played: nothing.** Floors keep 3 (READ `:55, 457-470`). Walls keep today's rule. Only the new pieces get the new numbers. This withdraws question 1 of GRID-FRAME-1 (walls under one rule): the order fixes walls as they are.
-- **Why the beam is the "integrity":** a floor carries no wall. So a house needs beams under its walls, and beams need a column at their end or two columns. One column can still hold a patch of floor, as one wall post does today, but not a house.
+- **One value per material** (a row of the materials table): `reach` for lying on its own, `beam reach` for a beam of it.
+- **What carries what:** ground carries rock block, column, wall. Rock block and column carry everything. A beam carries walls, columns and stairs. A wall top carries a floor or a beam. A floor carries nothing but him and a box.
+- **Height:** no limit on a stack, as today (READ `Loop/Grid/GridBuild.cs:296-320`).
+- **Replaces:** `floorReachN = 3` (READ `:55, 457-470`) and the sideways-unlimited `Held` chain for walls (READ `:343-353`).
 
-### Three rules, six builds
+**Our readings of what his words leave open.** WORKED OUT where a number follows.
 
-WORKED OUT, `rules.txt`. Rule 1 is GRID-FRAME-1's (everything lying reaches 3). Rule 2 is the pick. Rule 3 is the fading strength of Valheim's kind: 100 at the ground, less 10 a metre up, less 25 a square sideways (12 along a beam), holds from 10.
-
-| Build | 1. Reach 3 for all | 2. Reach and span (pick) | 3. Fading strength |
-|---|---|---|---|
-| Hut 3 x 3 on 20 degrees, 4 corner columns, walls on beams | holds | holds | holds |
-| The same hut on one corner column | 7 of 8 walls hold | **4 of 8 walls hold** | all hold |
-| The same hut on one column under the middle | all hold | **no wall holds**, the floor does | all hold |
-| Fewest columns for the whole hut | 1 | **2** | 1 |
-| 6 x 6 on 9 columns by eye | holds | holds | holds |
-| 6 x 6 on its 4 corner columns | 4 floors fall | **holds** (beams span the sides) | 2 floors fall |
-| Off a cliff: walls how far out | 2 m | **4 m** | 6 m |
-| Off a cliff: deck how far out | 3 m | **7 m** (4 of beam, 3 of floor) | 6 m |
-| Bridge between two columns: floors alone | 6 m | 6 m | 4 m |
-| Bridge between two columns: beams | 6 m | **8 m** | 10 m |
-| Platform on a tower 1 / 3 / 5 / 8 m high: floor reach | 3 / 3 / 3 / 3 | 3 / 3 / 3 / 3 | 3 / 2 / 1 / 0 |
-| Hut loses one downhill corner column | nothing falls | nothing falls | nothing falls |
-| Hut loses both downhill columns | nothing falls | **2 walls and their beam fall** | nothing falls |
-
-**Why rule 2**
-- **Rule 1 has no beams to speak of.** A beam reaches no farther than a floor, a bridge is no longer with beams than without, and one column holds a hut.
-- **Rule 3 breaks a fixed rule.** "Floor on any wall height, 3 m reach" does not survive a strength that fades with height: on a 5 m tower the floor reaches 1. Its numbers can be tuned, but then he must read colours to know what holds. He cannot predict it by counting.
-- **Rule 2 is counted on one hand:** 3 for a floor, two beams out, four beams between. Beams build longer (8 against 6, 7 m off a cliff against 3). A house needs real columns under its walls.
-- **Its weak spot:** nothing weighs anything. A wall at the far end of a beam costs nothing. That is the price of a rule he can count.
-
-### How other games do it (method only)
-
-CHECKED on the web, 30 Dec; community pages, not the makers' own.
-
-| Game | Method | Source |
+| Open | Reading | What follows |
 |---|---|---|
-| Valheim | A support number spreads from the ground and fades with each piece: a cap per material, a loss going up and a bigger loss going sideways. Wood: 100, loses 1/8 up, 1/5 sideways. Stone: a high cap, but loses everything in one sideways step. Weight plays no part. The best colour is blue | gamever.io "Why your Valheim build collapsed"; valheim.fandom.com "Stone structures", "Wood iron structures" |
-| 7 Days to Die | Each block has a mass and a load it can hold sideways; a block's reach is load divided by mass (wood about 8 blocks). Straight up is unlimited | 7daystodie.fandom.com "Max Load"; gamever.io "How structural integrity works in 7 Days to Die" |
-| Rust | A percentage per piece: full on the ground, less the farther up or out. Shown when he looks at a piece with the hammer | xgamingserver.com "Rust base building guide"; rust.facepunch.com devblog 35 |
-| Conan Exiles | Foundations on the ground are full; each piece away loses some; at nothing it falls; a piece at 20 or less takes no more | xgamingserver.com "Conan Exiles building guide"; conanexiles.com wiki copy |
+| Where 3 starts | The supported square is 0 | Beams are 2 long, so 3 past a column is one beam lying over the column plus one more. A beam laid wholly past the column plus a second would be 4: refused. He gets 3 only by starting on the column |
+| A floor at a beam's end | Gets its 1 | Deck 4 out, the last square floor only |
+| Between two columns | 3 from each | 6 clear squares; no span number |
+| A beam against a beam | Allowed; the count never restarts | Two versions run below: the count runs on round a corner (H), or a straight line needs a column under itself (H-). Question 2 |
+| A floor's 1: corners | 4 ways, as today's count (READ `:34`) | One column holds a cross of 5, not a 3 x 3 of 9. Question 3 |
 
-- All four are of rule 3's kind: a number that fades from the ground. None counts squares between two supports.
-- **On home's "similar to Valheim":** in Valheim nothing snaps to a grid, and support fades with height. Ours is a grid with whole levels and a count that does not fade with height. The likeness is only that columns and beams carry.
-- I could not confirm Valheim's full colour scale (green, yellow, red) or Conan's exact loss per piece from these pages, so the page does not state them.
+**"One column holds a 3 x 3", plainly.** One column holds 5 floor squares, or all 9 if corners count. It holds no wall of the hut in either case, because walls need a beam and a beam needs a column under it.
 
+### Six builds through his rule
+
+WORKED OUT, `rules.py` (output `rules.txt`). H = his rule with the count running round corners. H- = the same, each straight beam line needing its own column. The hut is 3 x 3 with beams round the edge, walls on the beams, one floor in the middle.
+
+| Build | H | H- |
+|---|---|---|
+| Hut on 20 degrees, 4 corner columns | holds | holds |
+| Hut on one corner column | 6 of 8 walls | 2 of 8 walls |
+| Hut on one column under the middle | no wall; the floor holds | the same |
+| Fewest columns for the hut | 2 | 4 |
+| 6 x 6, 9 columns by eye | 1 inner floor of 16 falls | the same |
+| 6 x 6 on its 4 corner columns | 4 inner floors fall | 8 walls and 8 floors fall |
+| Fewest columns for the 6 x 6 | 5 | 6 |
+| Off a cliff: floor alone / walls / deck | 1 / 3 / 4 m | the same |
+| Bridge, clear gap: floor alone / beams | 2 / 6 m | the same |
+| Platform on a tower of any height | 1 square | the same |
+| Hut loses one downhill corner column | nothing falls | 2 walls and their beam |
+| Hut loses both downhill columns | nothing falls | 4 walls and their beams |
+
+- **The 6 x 6** needs something under its middle: one beam line across (two beams) holds all 16 inner floors with the 9 columns.
+- **H- is our pick for question 2.** Under H a hut stands on its two uphill columns alone, so gnawing a foot costs nothing; under H- every gnawed corner shows.
+
+### What stands today and would fall
+
+WORKED OUT (`rules.txt`, part G). Today = flat 3 (READ `:55`).
+
+| Build | Today | His rule |
+|---|---|---|
+| Roof over a walled room, 3 x 3 or 4 x 4 outside | all | all |
+| 5 x 5 outside (3 clear) | 25 of 25 | 24: the middle falls |
+| 6 x 6 outside (4 clear) | 36 of 36 | 32 |
+| 8 x 8 outside (6 clear) | 64 of 64 | 48 |
+| The 5 x 5 with two beams across | | all |
+| The 8 x 8 with two beam lines across | | all |
+| A platform on one post | 25 squares | 5 |
+| A floor out past a wall | 3 | 1 |
+| A wall row hanging sideways (question 1) | any length | 1 |
+
+- Builds are not saved (point 8), so nothing built before the switch is carried into it. In a running game the switch would crumble what no longer holds.
+
+### His rule beside the others
+
+Short. 1 = flat 3 for all (20 Dec, GRID-FRAME-1). 2 = "reach and span" (floors 3, beams 4 out and 8 between two columns; my earlier pick). 3 = strength fading from the ground.
+
+| Build | His (H) | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Fewest columns, hut | 2 | 1 | 2 | 1 |
+| Fewest columns, 6 x 6 | 5 | 3 | 3 | not run |
+| Walls out off a cliff | 3 | 2 to 3 | 4 | 6 |
+| Deck out off a cliff | 4 | 3 | 7 | 6 |
+| Bridge with beams | 6 | 6 | 8 | 10 |
+| Bridge, floor alone | 2 | 6 | 6 | 4 |
+| Platform on an 8 m tower | 1 | 3 | 3 | 0 |
+
+- **His is the only one where a beam is clearly worth more than a floor** in every row (3 against 1), and the only one where a 6 x 6 needs something under its middle.
+- **Where rule 2 is better:** one place. A bridge of 8 against 6, and a 6 x 6 standing on its corner columns. It costs one more number ("between two columns: 8") on top of his two. Not proposed.
+- **Rule 3** would need colours to read; not proposed.
+
+### Other games
+
+Taken out of this page. The Office Coder writes the research on Valheim's building and Minecraft's fences as its own page (`office/build-research-1`); what it changes here is taken in when it arrives.
 
 **How he sees it.** What, not how it looks.
-- **Before placing (picture 6):** the ghost says the level; for a column its length in parts and how much of it sinks; for a beam or floor its count from the support ("4 of 4"); and when it does not fit, why, in words, with what to do ("6 past the column (4 at most): set a column").
-- **After placing:** a piece at the end of its count (a floor at 3, a beam at 4) is the one that falls first. Whether that is shown on the piece is his to say; the count is known to the game for every piece.
+- **Before placing (picture 6):** the ghost says the level; for a column its length in parts and how much of it sinks; for a beam or floor its count from the support ("4 of 4"); and when it does not fit, why, in words, with what to do ("5 past the column (3 at most): set a column").
+- **After placing:** a piece at the end of its count (a floor at 1, a beam at 3) is the one that falls first. Whether that is shown on the piece is his to say; the count is known to the game for every piece.
 - **Today:** the game already says "2 from a wall top (3 at most)" when a floor is set (READ `Loop/Grid/GridBuild.cs:423`), and the refusal reasons in words (`:296-320`).
 
 **What falls, in what order (picture 7).** READ, today's two mechanisms, kept:
@@ -147,11 +208,11 @@ Foot and column sums are WORKED OUT in GRID-FRAME-1 (`frame_sums.txt`), forest s
 | Landscape | How a build starts | What the columns do | Refused, and what he is told |
 |---|---|---|---|
 | Flat ground | As today; walls straight on the ground | Not needed | As today |
-| Slope 10 / 20 / 35 (picture 1) | First piece fixes level 0 | Whole metres down to the lowest ground under the foot; the rest sinks: at most 1.1 / 1.2 / 1.35 m (1.5 m turned 45). 3 x 3 hut: 4 columns of 1 and 2 m. 6 x 6: tallest 2 / 3 / 5 m | A wall straight on the slope, as today "not flat here"; add "set a column or a rock block" |
-| Cliff edge (picture 2) | On the top | Beams 4 past the last column, walls that far; floors 3 more: a deck 7 m out. A column from the overhang goes down to the ground below, however deep | The 5th beam square: "6 past the column (4 at most): set a column" |
-| Hollow (picture 3) | On one rim | 8 squares of beam rim to rim; wider: a column in the hollow, as long as it is deep | Nothing new |
+| Slope 10 / 20 / 35 (picture 1) | First piece fixes level 0 | Whole metres down to the lowest ground under the foot; the rest sinks: at most 1.1 / 1.2 / 1.35 m (1.5 m turned 45). 3 x 3 hut: 4 columns of 1 and 2 m. 6 x 6: 9 columns and a beam line across, tallest 2 / 3 / 5 m | A wall straight on the slope, as today "not flat here"; add "set a column or a rock block" |
+| Cliff edge (picture 2) | On the top | Beams 3 past the last column, walls that far; a floor 1 more: a deck 4 m out. A column from the overhang goes down to the ground below, however deep | The next beam: "5 past the column (3 at most): set a column" |
+| Hollow (picture 3) | On one rim | 6 clear squares of beam rim to rim; wider: a column in the hollow, as long as it is deep | Nothing new |
 | Rock step | On the upper side, or below with columns up to it | As a slope: the foot finds the lowest ground. A rock block under the step's edge sinks up to its own depth | A wall on the step's edge: "not flat here" |
-| Frozen pond | On the shore | Beams 4 out over the ice, or 8 across a narrow arm | A foot on ice or water: "ice does not carry a build" (GUESSED pick: the ice can break, and a hole floods) |
+| Frozen pond | On the shore | Beams 3 out over the ice, or 6 across a narrow arm | A foot on ice or water: "ice does not carry a build" (GUESSED pick: the ice can break, and a hole floods) |
 | Deep snow | Level 0 from the earth, not the snow | The foot goes through the snow to the earth | Nothing; the snow round a foot is left as it lies |
 | Thick dead forest [F] | Anywhere a first piece fits | Only column squares must be free on the ground; a floor may leave a hole round a tree | A floor or beam on a square a trunk stands in: "a tree stands there: leave the square open, or fell it" |
 | Wreck piece | Beside it | Columns and rock blocks as on any ground | A square a wreck piece fills; a beam resting on the wreck: "the wreck carries nothing" (rock is the only foundation) |
@@ -244,9 +305,10 @@ What four builds would cost (WORKED OUT from these rows):
 |---|---|---|
 | First shelter on flat ground: 3 x 3, walls 2 high with a door, a roof of floor units | 60 | 0 |
 | The same hut on a 20 degree slope: 4 columns (6 m), 4 beams | 62 | 14 |
-| 6 x 6 on 20 degrees: 9 columns (18 m), 10 beams, walls 2 high, roof | 218 | 38 |
+| 6 x 6 on 20 degrees: 9 columns (18 m), 10 beams round and 2 across, walls 2 high, roof | 210 | 42 |
 | A lookout 5 m up: 4 columns of 5 m, 4 beams, a floor | 2 | 28, plus the way up |
 
+- The roofs here hold under his rule: a 3 x 3 roof on its walls, and the 6 x 6 roof with one beam line across under it (READ `rules.txt`, part G: an 8 x 8 needs two).
 - So the first shelter is sticks only, about two pack loads, as today. Slopes and height cost logs. That makes a tower a project by hauling, without a height rule.
 - Not known: how many logs he can carry or haul at once, and how long gathering takes. An "evening's work" cannot be checked from the code.
 
@@ -266,7 +328,7 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 |---|---|---|
 | 1. One level per build; pieces as rows of a table | Today's pieces on one level | 1 |
 | 2. Columns 1 and 2: the foot reads the earth and sinks; a column top holds a floor | **A floor on columns on a slope** | 2 |
-| 3. The beam and the counts 4 and 8; walls on beams; the ghost's words | A hut on a slope, an overhang, a bridge | 3 |
+| 3. The beam; reach as a value per material (floor 1, beam 3) in place of the flat 3; walls on beams; the ghost's words | A hut on a slope, an overhang, a bridge | 3 |
 | 4. The rock block; the grid shown on the level's plane with a level key | A closed underside; building in the air without guessing | 2 to 3 |
 | 5. Turning in 15-degree steps, the line-up toggle, which build he adds to | Two builds at two angles | 2 |
 | 6. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 4.5 |
@@ -280,22 +342,25 @@ Not counted: holes round trees if question 2 is yes (in step 3, about half a day
 
 ## The five questions
 
-1. **Open underside?** Pick: yes; rock blocks close it.
-2. **A hole round a standing tree?** Pick: yes.
-3. **A longest column?** Pick: none; cost is the limit.
-4. **Fire on a wood floor?** Pick: ground and rock block only, until fire can burn a build.
-5. **A bite through a floor from below?** Pick: no; they must gnaw.
+1. **Walls sideways: 1 square too?** Pick: yes.
+2. **Beam count round a corner, or a column under every straight line?** Pick: a column under every straight line (H-).
+3. **Does a floor's 1 count corners?** Pick: no.
+4. **Open underside?** Pick: yes; rock blocks close it.
+5. **A hole round a standing tree?** Pick: yes.
+
+Decided by us, his to overrule: no longest column; a fire only on the ground or a rock block at first; a floor stops a bite from below.
 
 ## Weak points
 
-- **Nothing was run in the game.** The six builds are a model on squares, one level at a time.
-- **4 and 8 are my numbers**, picked so beams count in whole beams and a bridge beats a floor.
-- **A beam's end against a supported beam counts as a support.** It is why the hut stands with one column gone, and the least obvious part of the rule for a player.
+- **Nothing was run in the game.** The builds are a model on squares, one level at a time.
+- **Five readings of his two sentences are ours** (the table in point 1). Three change play and are asked.
+- **A beam is 2 long and his number is 3.** So 3 is reached only by laying the first beam over the column. A player who lays it past the column gets 2. The ghost's count must make that plain.
 - **Nothing weighs anything.** A wall at the far end of a beam costs nothing.
+- **Walls at 1 sideways was not run in the script**, only reasoned: a door 1 or 2 wide stands, 3 wide falls in the middle.
 - **The facts marked READ (OC)** I took from the Office Coder's note and did not check in the code.
 - **Costs and days are guesses.** Gathering and hauling rates were not read.
-- **The forest sums** are for the dead forest only; the living forest was not read.
-- **The other games' numbers** are from community pages and change with patches.
+- **The forest sums** are for the dead forest only.
+- **The other games** are not in this page any more; the research page is not in yet.
 - **Not designed here:** how anything looks, the bench as a 1 x 2 piece beyond "it may start a build", doors, roofs that slope.
 
 ## Pictures
@@ -303,9 +368,9 @@ Not counted: holes round trees if question 2 is yes (in step 3, about half a day
 In `office-stills/build-system-1/` (SVG and PNG, 35 to 86 KB each as PNG). Each looked at.
 
 1. `1_slope_20`: the hut on a 20 degree slope, levels, sunk feet.
-2. `2_cliff_overhang`: beams 4 out, floors 3 more, the refused square.
-3. `3_deck_over_hollow`: 8 squares of beam between two columns.
-4. `4_the_rule`: the three sentences as four small drawings.
+2. `2_cliff_overhang`: beams 3 out, a floor 1 more, the refused square.
+3. `3_deck_over_hollow`: 6 clear squares of beam between two columns.
+4. `4_the_rule`: his rule as four small drawings.
 5. `5_two_builds_from_above`: a straight and a turned build on the machines' 1 m map: 5 columns close 5 map squares straight, 11 turned 30 degrees.
 6. `6_ghost_before_placing`: the ghost says a column's length and how much sinks, a beam's count, and why not.
 7. `7_what_falls`: a gnawed column: what holds, what falls, in what order.
