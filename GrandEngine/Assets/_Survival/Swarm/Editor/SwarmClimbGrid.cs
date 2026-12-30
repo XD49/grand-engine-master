@@ -65,7 +65,7 @@ namespace GE.Survival.Swarm.EditorTools
         static readonly Collider[] near = new Collider[48]; static bool Touch(Vector3 p, float m) { int n = Physics.OverlapSphereNonAlloc(p, m, near, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (SwarmFace.Solid(near[i])) return true; return false; }
         static IEnumerator Watch(string name, int r, float secs, Seen s, bool gnaws = false, Vector3? him = null, int n = 12)
         {
-            rig.Clear(); life.settings.gnawDps = gnaws ? gnaw0 : 0f; if (him.HasValue) rig.Host.Player.Place(him.Value, 0f); BreakBase = slab.Walls.Count(w => w && !w.Blocking); yield return Known(); Random.InitState(100);
+            rig.Clear(); life.settings.gnawDps = gnaws ? gnaw0 : 0f; if (him.HasValue) rig.Host.Player.Teleport(him.Value, 0f); BreakBase = slab.Walls.Count(w => w && !w.Blocking); yield return Known(); Random.InitState(100); if (him.HasValue) Say($"note     he stands {rig.Host.Player.transform.position.y - Mid.y:0.00} m up");
             var me = Mid; var at = new Vector3(me.x, 0f, me.z - 24f); at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z); s.Send = rig.SpawnGroup(at, me - at, n, SwarmRig.Shape.Clump); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k)) s.Climbers++;
             int notes = 0; int u0 = rig.HighClimbs, o0 = rig.HighOver, f0 = rig.HighFalls, g0 = life.Gnaws; var up = new float[SwarmRig.Max]; var was = new bool[SwarmRig.Max]; var In = new HashSet<int>(); var walk = new HashSet<int>(); rig.FallWhy.Clear();
             for (float t = 0f; t < secs; t += Time.deltaTime)
