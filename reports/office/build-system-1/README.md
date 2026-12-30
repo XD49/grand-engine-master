@@ -13,8 +13,7 @@ A design. Nothing is built, no game file changed, nothing was run in the game.
 - **Every piece has health and a material.** The world acts on the material: a bite, the axe, a bullet, wind and the reach of 1 and 3 all read the same sheet row for "wood" or "rock".
 - **A damaged piece holds as far as a whole one** until it is gone. So what stands never depends on a number you cannot see.
 - **Take-down gives back by health.** A wall of 3 sticks: above 5/6 health all 3, above half 2, above 1/6 one.
-- **The hammer mends.** Each hit mends a little. Mending past one of those lines costs one stick, so you never get back more than you paid.
-- **Mending against gnawing:** you mend 10 health a second, one machine gnaws 6. You hold against one and lose to two, with both hands busy.
+- **The hammer mends**, 10 health a second against 6 gnawed per machine. Mending past one of those lines costs one stick, so you never get back more than you paid.
 
 **What is new.** Four pieces and one way of counting.
 
@@ -53,28 +52,30 @@ This replaces the flat 3 squares of 20 December.
 
 **Roofs: the biggest change to your play (picture 8).** A roof square holds on a wall top or 1 square from one. So a room 2 squares clear inside needs nothing; wider needs beams.
 
-| Room, outside | Clear inside | Beams for the roof |
-|---|---|---|
-| 3 by 3, 4 by 4 | 1, 2 | none |
-| 5 by 5 | 3 | 2, in one line from a wall |
-| 6 by 6 | 4 | 2, in one line from a wall |
-| 8 by 8 | 6 | 8, in two lines wall to wall |
+Rooms 3 by 3 and 4 by 4 outside need none; 5 by 5 and 6 by 6 need 2 beams in one line from a wall; 8 by 8 needs 8, in two lines wall to wall.
 
 A beam may rest on a wall top, and the wall then counts as its column. You do not need columns to roof a room built of walls. The first beam must lie on the wall top; a beam laid only inside the room falls.
 
-**On the land.** The first piece fixes the level; columns go down to the ground. A 3 by 3 hut stands on 4 columns on a 20 degree slope. Off a cliff: beams 3 out, a floor 1 more. Over a hollow: 6 clear squares. A foot on ice or in water is refused. In thick dead forest a floor may leave a hole round a standing tree.
+**On the land.** The first piece fixes the level; columns go down to the ground. Off a cliff: beams 3 out, a floor 1 more. Over a hollow: 6 clear squares. A foot on ice or in water is refused.
 
-**Turning.** Our pick stays: each build turns freely in 15-degree steps. Two builds never share a piece; to join them you extend one. Raised floors do not change this pick.
+**More pieces (your question, 30 December; pictures 10 and 11).** One rule joins them: everything sits in the middle of its square. Posts, walls, columns, rock blocks, doors and windows are one family and reach out to each other as fences do. Roofs and stairs take their shape from their own kind beside them.
 
-**What you see.** Every piece says its reach left, in words and a colour, on the ghost before you place and on standing pieces while you hold one. Colours are yours to choose.
+| Piece | What it is | When |
+|---|---|---|
+| Door | 1 wide, 2 high, two half leaves that stay inside its own square. It stands in a straight wall line, never in a corner. Shut, machines can only gnaw it | first |
+| Window | A 1 by 1 opening in the second level, with a shutter. You shoot out; no body fits through | first |
+| Hatch and ladder | A floor square that opens, a ladder under it. One square of ground for any height; a stair needs one per metre. Machines cannot use it | first |
+| Stairs | Two side by side join into one wide stair. A turn is a floor square as a landing: no new piece | first |
+| Sloped roof | One piece; the game shapes slope, ridge and corners. Sides slope on all four, so no triangle wall is needed | last |
+| Gate 2 wide, railing, half wall | | later |
 
-**Enemies.** About 4 to 5 days in their code. The space under a raised floor is open to them. They gather under you and gnaw the columns; what loses its hold creaks and falls, nearest the break first. Today they could bite you through a floor 1 m up; the plan closes that.
+**A flat roof is enough for the first build**, and you have it today. A sloped roof gives the look, and at 1 up per 1 square it is too steep for machines to walk on. It gives no more room inside and holds no further: it needs the same beams.
 
-**Cold and fire.** A floor is already a roof against falling snow where that switch is on. It gives no wind shelter today, and wood laid on a raised floor falls through it. Both are in the plan. Snow load: not worth it.
+**Turning, what you see, enemies, cold.** Each build turns in 15-degree steps. Every piece says its reach left on the ghost. Machines gather under a raised floor and gnaw the columns; what loses its hold creaks and falls. Wind and falling snow go through an open door, window or hatch and stop at a shut one, by the same test as a wall today.
 
-**Size (guesses).** About 22 to 28 days in ten steps, each of which you can play, all behind one switch that is off. Saving builds comes early, as step 2: they are not saved at all today. The hammer is step 3. A floor on columns on a slope is playable after about 8 days.
+**Size (guesses).** About 32 to 41 days in thirteen steps, each of which you can play, all behind one switch that is off. Saving builds comes early, as step 2: they are not saved at all today. The hammer is step 3. A floor on columns on a slope is playable after about 8 days.
 
-**Seven questions for you** (6 and 7 are new)
+**Nine questions for you** (8 and 9 are new)
 
 1. **Walls sideways: 1 square too?** A wall piece with nothing under it would hold only beside a wall that stands. Today a wall row hangs sideways without end. Our pick: yes, 1; a wider opening takes a beam.
 2. **What holds a beam?** Our pick, as one sentence to build by: **"A beam holds if a column or a wall stands under its own row, at most 3 squares along."** The other way: "a beam also holds if it touches a beam that holds, counting on from that beam's column." With ours a hut needs a column at every corner, and a gnawed corner drops 2 walls. With the other a hut stands on 2 columns and loses nothing when both downhill columns are gnawed.
@@ -83,10 +84,12 @@ A beam may rest on a wall top, and the wall then counts as its column. You do no
 5. **A hole round a tree?** A floor may leave one square out for a standing tree. Our pick: yes.
 6. **What comes back at take-down?** Our pick: the nearest whole number, so a 1-log beam above half health gives its log back. Your stand-in was rounded down: then one scratch on a 1-log beam loses the log.
 7. **May you mend a piece while it is being gnawed?** Our pick: yes, at 10 a second against 6 per machine. The other way: no mending until the piece has had 3 quiet seconds.
+8. **The roof for the first build?** Our pick: flat, as today; the sloped roof comes last. The other way: the sloped roof before the enemies' step, about 3 to 4 days earlier work.
+9. **A shut door and the machines?** Our pick: they can only gnaw it, like a wall. The other way: they push it open after a while.
 
 Decided by us, not asked: a damaged piece holds as far as a whole one; no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below.
 
-Nine rough pictures go with this page (shapes and counts only).
+Eleven rough pictures go with this page (shapes and counts only).
 
 ---
 
@@ -448,6 +451,89 @@ His words and the five fixed points: `origin/inbox msgs/20261230-132752-home-to-
 - **Health on a piece:** without the hammer, only the lean and the cracks as today, on every piece. With the hammer, the aimed piece shows a bar and one line: "wall, wood, 42 of 60. Back: 2 of 3 sticks. Mend: 1 stick".
 - The hammer is made by hand (stick + rock, home's stand-in). No bench is needed in reach (his 16 Dec ruling).
 
+## 7b. More pieces: door, window, roof, stair, hatch (the director's question, 30 Dec)
+
+His words: "Can you propose other building modul we need too ? Doors and window ? How it wrap by the fence system. Roofs ? Stair ?" The set is the Lead's proposal; checked against the code here. GUESSED unless marked.
+
+**What joins today.** READ `Loop/Grid/GridWall.cs:7-11, 18, 106-109`, `GridBuild.cs:40-44`.
+
+| | Today |
+|---|---|
+| A wall piece alone | A pole 0.5 x 0.5 m, 1 m high, in the middle of its square |
+| A neighbour on a side | An arm from the pole to the square's edge, 0.375 m thick, 0.875 m high (1.0 with a piece above) |
+| Two opposite neighbours | No pole, one straight arm across |
+| Corner, end, T, cross | The pole stays, with an arm to each neighbour |
+| A stair | One square, 1 m up, four steps of 0.25 m (45 degrees). "No pole, no arms, no joining." R turns it; its high side faces his look or a floor or wall top beside it. Nothing stands on it. It stands on the ground or on a held wall piece |
+| A stair and the machines | A wall piece to them: they climb or gnaw it, they do not walk it. They climb a wall whose top is 1.5 m or lower (`Swarm/SwarmRig.cs:35`) |
+| His body | 1.8 m high, 0.7 m wide (`Move/MoveSettings.cs:24-25`). NOT READ: a machine's width |
+
+**The joining rule (picture 10).**
+- **Wall family:** post, wall, column, rock block, door, window, and later the gate. Each asks its four neighbours; a family member there gets an arm. This is today's `Shape(neighbours)` with more kinds answering "yes".
+- **A door or window needs two family neighbours in line**, and none on its other two sides. Its frame is the two arms' ends. In a corner, at an end or at a T it is refused, with the reason on the ghost.
+- **Roof and stair** ask only their own kind.
+
+**Door.**
+- **Size:** one square, levels 0 and 1 (2 m). He is 1.8 m: one level is too low.
+- **The opening:** the neighbours' arms end at the square's edges, so the opening is the square, 1.0 m, less two jambs: about 0.9 m. He is 0.7 m: he fits.
+- **The swing:** the door stands on the square's middle line. One leaf of 0.9 m, open at a right angle, would reach 0.4 m into the next square and hit what stands there. **Two half leaves of 0.45 m stay inside the square** (0.45 is under 0.5). They open away from him, both ways.
+- **Machines:** shut, it is a wall cell 2 m high: too high to climb (1.5 m), so they go round or gnaw it. They do not open it (question 9). Open, the square is open ground to them. Their map is made again at most every 0.2 s (READ `SwarmRig.cs:27`), so a door that opens or shuts is seen within that time. This settles the "not read" of the gate row below.
+- **Saved:** open or shut, one bit on its row.
+- It replaces the 1-wide part of the gate row; the gate 2 wide stays "later".
+
+**Window.**
+- One square on level 1: sill at 1 m, top at 2 m. His eye is inside that band, so he shoots out standing.
+- The opening is smaller than a body (about 0.6 x 0.6 m). **This matters:** a bare gap above a 1 m wall would be climbed (top at 1.0 m, under 1.5 m). The window is a standing wall cell to the machines, open or shut.
+- The shutter is a collider that is there or not. Bullets, wind and sight follow it; nothing is special-cased.
+
+**Stairs.**
+- **Side by side:** two stairs with the same facing drop the side between them and read as one wide stair. Look only; each stays its own piece.
+- **A turn:** a floor unit is the landing, and the next stair starts from it with another facing. That works with today's rule (a stair's high side may face a floor), so no corner piece is needed.
+- **To level 2:** a stair covers 1 m in one square. The second stair stands on a wall piece in the next square (READ: "on a held wall piece"). So 2 m up takes 2 squares in a line, plus a landing to turn.
+
+**Hatch and ladder.**
+- **Hatch:** a floor unit that opens. Shut, it is a floor in every rule (he stands on it; it stops a bite from below, as the plan has it).
+- **Ladder:** one square per level, under the hatch. It has no body sideways; he climbs it with forward and looks up or down.
+- **Squares:** one square of ground for any height. A stair: one per metre and a landing.
+- **Machines:** they climb walls up to 1.5 m and know no ladder (READ). The ladder is not a wall cell, so they cannot climb it; they can gnaw it.
+- NOT READ: whether his mover can climb. If not, that is the larger part of the work, in `Move/` (home's).
+
+**Roof.**
+- **Flat, today:** floor units on the wall tops. A unit is a full square and the wall under it is 0.375 m thick, so the eave lies 0.31 m outside the wall's face without any new piece. NOT READ: whether the arm under a floor rises from 0.875 to the full 1.0 m; if not, there is a slit of about 4 cm under a flat roof today.
+- **Sloped, one piece:** "roof". A roof square's height is its distance in squares to the roof's nearest edge, times the rise. That one sum gives the slope, the ridge and the corners, for any outline, also an L. At an L's inner corner the roof dips to the eave's height (picture 10); it is closed, but it is a valley. The result is a roof that slopes on all four sides.
+- **Why not a gable:** a roof that slopes on two sides needs a triangle wall under each end: two more shapes at 1 per 1, four at 1 per 2, and a rule for which end. Later, if he wants the look.
+- **The eave and the gap:** the outer roof squares lie on the wall squares. Their low edge is at the wall top on the square's outer edge, and they are solid down to the wall top. So nothing is open between wall and roof.
+- **The rise:**
+
+| | 1 up per 1 square (45 degrees) | 1 up per 2 squares (27 degrees) |
+|---|---|---|
+| Peak over a 5 x 5 | 2 m (WORKED OUT: the middle square is 2 from the edge) | 1 m |
+| Peak over an 8 x 8 | 3 m | 1.5 m |
+| Machines | Cannot walk it: 1.0 m a square is over their 0.9 m limit (READ `SwarmRig.cs:29`) | Walk it |
+| Him | NOT READ: his slope limit is at least 50 degrees by one line (`Move/MoveRig.cs:166`) | Walks it |
+
+  **Pick: 1 per 1.**
+- **The reach rule:** a roof square counts as a floor square in the plan, whatever its height. So the roofs table stands as it is: rooms 3 x 3 and 4 x 4 outside need nothing; 5 x 5 and 6 x 6 need two beams in one line on the wall tops; 8 x 8 needs two lines (READ `rules.txt`, part G). That is a room 3, 4 and 6 clear. The beams lie at wall-top height, like tie beams.
+- **What the slope truly gives:** the look; at 1 per 1, a roof machines cannot walk; a loft only if a floor is laid on the beams. Not more room (walls 2 high already give 2 m over his 1.8 m), not more reach, and no snow rule: falling snow asks only whether a body is above.
+- **So a flat roof is enough for the first build.**
+
+**Wind and falling snow through openings.** No special case.
+- Wind: the shelter rays hit the colliders in the walls' list (READ (OC) `GridBuild.cs:381-397`). An open leaf, shutter or hatch has moved or dropped its collider, so the ray passes. Each of these pieces puts its colliders in that list as a wall does.
+- Falling snow: where the roof test is on, it asks for a body above (READ (OC)). An open hatch has none.
+
+**Cost, health, size.** Stand-ins, his to tune. Health per piece as in 7a: by the piece's row, harmed through wood's shares.
+
+| Piece | Cost | Health | Days |
+|---|---|---|---|
+| Door | 4 sticks | 120 (two levels of wall) | 2 to 2.5 |
+| Window | 3 sticks | 60 | 1 to 1.5 |
+| Stairs joining | as today | 60 | 0.5 |
+| Hatch | 2 sticks | 40 | 1 |
+| Ladder, a level | 2 sticks | 40 | 2 to 3, most of it his climbing |
+| Sloped roof, a square | 2 sticks | 40 | 3 to 4 |
+| Later: gate 2 wide | | | 1.5 to 2.5 |
+| Later: railing, half wall | | | 0.5 to 1 each |
+| Later: gable and its triangle walls | | | 1.5 to 2 |
+
 ## 8. Save, and co-op later
 
 - **Builds are not saved today** (READ (OC): no save code in `GridBuild.cs`; `One/OneSave.cs:8-11`). The whole system needs a save before it reaches the real land.
@@ -469,13 +555,18 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 | 5. The beam; reach read from the material's row (1 and 3) in place of the flat 3; walls on beams; beams on wall tops; the ghost's words | A hut on a slope, an overhang, a bridge, a roof on beams | 3 |
 | 6. The rock block; the grid shown on the level's plane with a level key | A closed underside; building in the air without guessing | 2 to 3 |
 | 7. **Health on every piece, damage through the material's shares, take-down by health, mending** | He mends a bitten wall and takes a hut down for its wood | 2.5 to 3 |
-| 8. Turning in 15-degree steps, the line-up toggle, which build he adds to; the angle is saved as a count of steps | Two builds at two angles | 2 to 2.5 |
-| 9. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 5 |
-| 10. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
-| Together | | 22 to 28 |
+| 8. **Door and window** (7b): the wall family, leaves and shutter, the machines' map, open or shut saved | A hut he walks into and shoots out of | 3 to 4 |
+| 9. **Hatch and ladder, stairs joining** (7b) | An upper floor by one square of ladder | 3.5 to 4.5 |
+| 10. Turning in 15-degree steps, the line-up toggle, which build he adds to; the angle is saved as a count of steps | Two builds at two angles | 2 to 2.5 |
+| 11. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 5 |
+| 12. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
+| 13. **The sloped roof** (7b) | A hut with a roof machines cannot walk | 3 to 4 |
+| Together | | 32 to 41 |
 
+- **Why doors come after health (step 7):** a door is gnawed and its state is saved; both exist by then.
+- **Why the sloped roof is last:** the flat roof does the work; the slope is look and one enemy rule.
 - **Why the hammer is step 3:** every later piece is placed through it, so its menu and paying are tested with today's pieces first.
-- **Why health is step 7, before the enemies:** the machines of step 9 gnaw columns and floors, which have no health today.
+- **Why health is step 7, before the enemies:** the machines of step 11 gnaw columns and floors, which have no health today.
 - Step 7 needs `harm.materials` (office/harm-1, harm-2) in trunk; if it is not, the step uses share 1 and reads the sheet later.
 - **Why the save is step 2:** columns add a length and turning adds an angle to what is saved. With the save in place first, each later step adds its own field and is tested through a save and a load. Done last, it would be written against four new kinds of piece at once.
 
@@ -483,14 +574,14 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 
 | Thing | What it would be | Days (guess) |
 |---|---|---|
-| A gate piece | Sits in the middle of a square and joins as a wall does. Open, it has no body and he walks through; closed, it is a wall piece that is gnawed. Under the reach rule it holds and carries as a wall, open or shut. The machines' map must read an open gate as an open square and be told when it changes (NOT READ: when their map is read again) | 1.5 to 2.5 |
+| A gate piece | Sits in the middle of a square and joins as a wall does. Open, it has no body and he walks through; closed, it is a wall piece that is gnawed. Under the reach rule it holds and carries as a wall, open or shut. The 1-wide case is the door of 7b; this row is the gate 2 wide. The machines' map reads an open gate as open squares; it is made again at most every 0.2 s (READ `SwarmRig.cs:27`) | 1.5 to 2.5 |
 | A bench range | Building only within some distance of the bench. Valheim's is about 20 m (OC). Ours today: the bench starts a grid, he reaches 9 m (READ (OC) `:48`), a grid reaches 4 m past its pieces | not priced |
 
 Not counted: holes round trees if question 5 is yes (in step 4, about half a day), fire that burns a build, enemies on floors, co-op.
 
 **Whose files:** `Loop/Grid/` and `Swarm/` have owners at home; the fire's files are the Office Coder's. The office wrote none of this.
 
-## The seven questions
+## The nine questions
 
 1. **Walls sideways: 1 square too?** Pick: yes.
 2. **Beam count round a corner, or a column under every straight line?** Pick: a column under every straight line (H-).
@@ -499,6 +590,8 @@ Not counted: holes round trees if question 5 is yes (in step 4, about half a day
 5. **A hole round a standing tree?** Pick: yes.
 6. **Back at take-down: nearest, or rounded down?** Pick: nearest.
 7. **Mend while gnawed?** Pick: yes, 10 a second against 6 per machine.
+8. **The roof for the first build: flat, or sloped early?** Pick: flat; sloped last.
+9. **A shut door: only gnawed, or pushed open?** Pick: only gnawed.
 
 Decided by us, his to overrule: health changes nothing in the reach; no longest column; a fire only on the ground or a rock block at first; a floor stops a bite from below.
 
@@ -516,7 +609,8 @@ Decided by us, his to overrule: health changes nothing in the reach; no longest 
 - **The low uphill wall** is a sum, not a test: whether a machine steps onto a wall square at all was not read.
 - **The diagonal gap and the gate** rest on a fact not read: how and when the machines' map is read.
 - **The hammer part's numbers** (health per piece, 10 a second, the keys) are stand-ins. The free keys were not read; the crafting reach of 5 m is a stand-in. `harm.materials` is on office branches, not in trunk.
-- **Not designed here:** how anything looks, the bench as a 1 x 2 piece beyond "it may start a build", doors, roofs that slope.
+- **Not designed here:** how anything looks, the bench as a 1 x 2 piece beyond "it may start a build".
+- **The new pieces of 7b** are a model on paper. Not read: a machine's width, whether his mover can climb a ladder, his slope limit, and whether a floor closes on the wall under it. The door's 0.9 m opening and the window's 0.6 m are my sizes.
 
 ## Pictures
 
@@ -531,6 +625,8 @@ In `office-stills/build-system-1/` (SVG and PNG, 35 to 86 KB each as PNG). Each 
 7. `7_what_falls`: a gnawed column: what holds, what falls, in what order.
 8. `8_roofs_from_above`: a 5 x 5 and a 6 x 6 room: the square that falls, and the two beams that hold the roof.
 9. `9_build_mode_menu`: his view with the hammer out: the bar, the menu's four groups, the ghost with its line, the outlined logs, a damaged wall's bar (PNG only, `draw9.py`).
+10. `10_how_pieces_join`: from above: the wall family straight, at a corner, a T and a cross; a door and a window in line; a door in a corner refused; stairs side by side; the roof's heights (PNG only, `draw10.py`).
+11. `11_hut_5x5`: a 5 by 5 hut from the side and in rough 3D, with door, window, sloped roof, stair, hatch and ladder (PNG only, `draw10.py`).
 
 They show shapes and counts only. Thickness, colours and how the ghost looks are not decided by them.
 
