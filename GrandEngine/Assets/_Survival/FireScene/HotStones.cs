@@ -116,6 +116,23 @@ namespace GE.Survival.FireScene
             foreach (var kv in redo) kept[kv.Key] = kv.Value;
         }
 
+        /// <summary>FOREST-ITEMS-B (home's hot stone): he picks a cobble up. Its number is forgotten, so the empty place gives no more
+        /// warmth; returns the C it had (airC when it had none). key: the stone's thing key, else the thing (as Tend knows it). Off: airC</summary>
+        public static float Taken(object key, float airC)
+        {
+            if (!On || key == null || !kept.TryGetValue(key, out var k)) return airC;
+            kept.Remove(key); return k.C;
+        }
+
+        /// <summary>FOREST-ITEMS-B: he sets a carried cobble down at c (C, what it held when it left his hands): it starts at that heat
+        /// and Tend steps it from there by the one heat rule. thing: the laid object, if not the key itself (for whether it still lies).
+        /// Off, or c not above the air by keepC: nothing</summary>
+        public static void Put(object key, Vector3 at, float c, float kg, float airC, double nowS, object thing = null)
+        {
+            if (!On || key == null || c - airC <= S.keepC) return;
+            kept[key] = new Kept { C = c, S = nowS, Kg = kg > 0f ? kg : S.stoneKg, At = at, Until = double.NaN, Obj = thing ?? key };
+        }
+
         /// <summary>The warmth the warm cobbles give at a point, C added to what the body feels: what each loses to the air, as heat by the
         /// wood's own law. Off: 0</summary>
         public static float FeltC(Vector3 at, float airC, float feltCPerKw)

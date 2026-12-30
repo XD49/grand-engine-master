@@ -155,5 +155,38 @@ namespace GE.Survival.FireScene.Tests
             Debug.Log($"HOTSTONES COST 50 cobbles: {us:F2} us per frame (Tend + one felt warmth), {frames} frames, check {sink:F0}");
             Assert.Less(us, 2000.0, "far under a frame's budget");
         }
+
+        [Test]
+        public void ATakenCobbleLeavesNoWarmthBehindAndSaysWhatItHeld()
+        {
+            HotStones.On = true; var w = FireAt(Vector3.zero, 10f); var s = Stones((a, new Vector3(0.4f, 0f, 0f)));
+            for (int i = 0; i <= 60; i++) HotStones.Tend(w, s, -10f, i * 10f);
+            float hot = HotStones.C(a, -10f);
+            Assert.AreEqual(hot, HotStones.Taken(a, -10f), "the heat it had goes with him");
+            Assert.AreEqual(0, HotStones.Warm);
+            Assert.AreEqual(0f, HotStones.FeltC(new Vector3(0.9f, 0f, 0f), -10f, 2.75f), "the empty place is cold");
+            Assert.AreEqual(-10f, HotStones.Taken(b, -10f), "one never kept: the air");
+        }
+
+        [Test]
+        public void ACobbleSetDownHotStartsAtItsHeatAndCoolsFromThere()
+        {
+            HotStones.On = true; var at = new Vector3(3f, 0f, 0f);
+            HotStones.Put(a, at, 300f, 2f, -10f, 100f);
+            Assert.AreEqual(300f, HotStones.C(a, -10f));
+            Assert.Greater(HotStones.FeltC(at + new Vector3(0.6f, 0f, 0f), -10f, 2.75f), 0f, "laid in a ring, it warms");
+            HotStones.Tend(new WoodFire(null), Stones((a, at)), -10f, 100f + 1800f);
+            float later = HotStones.C(a, -10f);
+            Assert.Less(later, 300f); Assert.AreEqual(Rock(300f, 0f, 0f, 0f, 1800f), later, 0.5f, "the one heat rule from 300 C");
+        }
+
+        [Test]
+        public void OffPutAndTakenDoNothing()
+        {
+            HotStones.On = false;
+            HotStones.Put(a, Vector3.zero, 300f, 2f, -10f, 0f);
+            Assert.AreEqual(0, HotStones.Warm);
+            Assert.AreEqual(-10f, HotStones.Taken(a, -10f));
+        }
     }
 }
