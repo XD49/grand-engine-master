@@ -31,8 +31,11 @@ namespace GE.Survival.Camp
             {
                 int k = 310 + 8 * i; float a = Hash(t.Cell, k) * Mathf.PI * 2f, u = Hash(t.Cell, k + 1), r = K.LitterWideM * 1.6f * u * u; var at = mid + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; // most near the middle, a few well out
                 var off = at - from; if (off.magnitude < r0 + 0.15f) at = from + (off.sqrMagnitude > 1e-4f ? off.normalized : way) * (r0 + 0.15f);
-                bool stick = Hash(t.Cell, k + 2) < K.LitterStick; float s = Hash(t.Cell, k + 3), len = Mathf.Lerp(K.LitterLongLo, K.LitterLongHi, s * s) * (stick ? 1f : 0.6f), cm = stick ? Mathf.Lerp(1.7f, 4.4f, 0.5f * s + 0.5f * Hash(t.Cell, k + 4)) : Mathf.Lerp(0.7f, 1.5f, Hash(t.Cell, k + 4));
+                bool stick = Hash(t.Cell, k + 2) < K.LitterStick; float s = Hash(t.Cell, k + 3), len = Mathf.Lerp(K.LitterLongLo, K.LitterLongHi, stick ? s : 0.6f * s * s), cm = stick ? Mathf.Lerp(1.3f, 3f, 0.5f * s + 0.5f * Hash(t.Cell, k + 4)) : Mathf.Lerp(0.7f, 1.5f, Hash(t.Cell, k + 4));
                 into.Add(new Bit { At = at, Yaw = lie + 140f * (Hash(t.Cell, k + 5) - 0.5f), LenM = Mathf.Max(0.15f, len), Cm = cm, Kind = stick ? "stick" : "twig", SinkM = Hash(t.Cell, k + 6) < K.LitterBuried ? 0.3f + 0.4f * Hash(t.Cell, k + 7) : 0f });
+                // a forked branch: the next piece lies with one end against this one and leaves it at 25 to 50 degrees
+                if (!stick || i + 1 >= n || Hash(t.Cell, k + 2) >= K.LitterStick * K.LitterFork) continue; var m = into[into.Count - 1]; i++; float side = Hash(t.Cell, k + 7) < 0.5f ? -1f : 1f, y2 = m.Yaw + side * (25f + 25f * Hash(t.Cell, k + 8)), l2 = m.LenM * 0.45f;
+                Vector2 Dir(float y) => new Vector2(Mathf.Sin(y * Mathf.Deg2Rad), Mathf.Cos(y * Mathf.Deg2Rad)); into.Add(new Bit { At = m.At + Dir(m.Yaw) * (0.08f * m.LenM) + Dir(y2) * (0.5f * l2), Yaw = y2, LenM = l2, Cm = Mathf.Min(1.5f, 0.6f * m.Cm), Kind = "twig", SinkM = 0f });
             }
         }
 
