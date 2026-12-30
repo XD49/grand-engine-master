@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GE.Survival.Terrain.EditorTools
 {
     // LAND-12K-1 stage 3's gate: the dead forest on today's land and on the 12 km one, seeds 1 to 8, and on the 12 km one the four worst crash rings too (Hard), nothing played.
-    //   -executeMethod GE.Survival.Terrain.EditorTools.DeadForestGate.CheckAndQuit -forestOut <file>
+    //   -executeMethod GE.Survival.Terrain.EditorTools.DeadForestGate.CheckAndQuit -forestOut <file> [-forestGeo: the forest where the land's own rule puts it (FOREST-GEO-1), the 12 km lands only]
     public static class DeadForestGate
     {
         static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
@@ -30,15 +30,17 @@ namespace GE.Survival.Terrain.EditorTools
         public static void CheckAndQuit()
         {
             int bad = 0, known = 0, rockWater = 0, rockBank = 0; var o = new List<string>(); void Say(string s) { o.Add(s); Debug.Log("FORG " + s); } void Check(bool ok, string s) { if (!ok) bad++; Say((ok ? "PASS " : "FAIL ") + s); }
+            bool geo = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-forestGeo") >= 0; bool geoWas = LandGeo.On; LandGeo.On = geo;
             try
             {
                 var asset = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"); Check(!asset.shape.valley.deadForest, "the asset's own switch is off");
-                foreach (bool big in new[] { false, true }) foreach (int seed in big ? Enumerable.Range(1, 8).Concat(Hard) : Enumerable.Range(1, 8)) if (Asked(big, seed))
+                foreach (bool big in new[] { false, true }) foreach (int seed in big ? Enumerable.Range(1, 8).Concat(Hard) : Enumerable.Range(1, 8)) if (Asked(big, seed) && (big || !geo))
                 {
-                    int bad0 = bad; string w = $"{(big ? "12 km" : "today")} seed {seed}: "; var t = Object.Instantiate(asset); t.shape.valley.land12k = big; t.shape.valley.deadForest = false; var at = t.StartPlaceM(seed);
+                    int bad0 = bad; string w = $"{(big ? "12 km" : "today")} seed {seed}: "; var t = Object.Instantiate(asset); t.shape.valley.land12k = big; t.shape.valley.deadForest = geo; var at = t.StartPlaceM(seed); t.shape.valley.deadForest = false;
                     var g = t.GameLand(seed); Check(g.Valley.Forest == null, w + "no forest with the switch off"); ulong g0 = Ground(g, at), w0 = Winds(g, at);
                     int sc0 = TerrainTrees.TreesNear(g, at.x, at.y, 500f).Count;
-                    t.shape.valley.deadForest = true; t.WithForest(g); var f = g.Valley.Forest; Check(f != null, w + "a forest with it on"); if (f == null) continue; Say("  " + f.Summary());
+                    t.shape.valley.deadForest = true; if (geo) g = t.GameLand(seed); else t.WithForest(g); var f = g.Valley.Forest;
+                    if (geo) { var lg = g.Valley.Geo; Check(lg != null && lg.StartCell >= 0, w + "the land's own rule gives a start: " + lg?.Summary()); if (lg == null || lg.StartCell < 0) continue; Check(lg.At(at.x, at.y) == "dead_tree_forest" && lg.Start == at, w + $"the start is in the biome {lg.At(at.x, at.y)}, {at.magnitude:0} m from home, which is in {lg.At(0f, 0f)}"); int off = 0, n9 = 0; for (float z = -2000f; z <= 2000f; z += 25f) for (float x = -2000f; x <= 2000f; x += 25f) { n9++; bool inB = lg.At(at.x + x, at.y + z) == "dead_tree_forest"; if (f.Share(at.x + x, at.y + z) > 0.5f && !inB) off++; } Check(off == 0, w + $"{off} of {n9} places within 2 km carry the forest outside its biome; it is {100f * lg.ShareOfLand("dead_tree_forest"):0.0} % of the land"); } Check(f != null, w + "a forest with it on"); if (f == null) continue; Say("  " + f.Summary());
                     // deeper snow among the live trees, the born snow of before on the burnt ground (the first night's)
                     g.WaterLevel(at.x, at.y, out _, out float snB); g.Valley.Forest = null; g.WaterLevel(at.x, at.y, out _, out float sn0); int deep = 0, dry = 0; var some = f.Near(f.Centre.x, f.Centre.y, 430f).Where(q => !q.Burnt && f.Alive(q.Pos.x, q.Pos.y) >= 1f).Take(500).ToList(); var was = some.Select(q => { g.WaterLevel(q.Pos.x, q.Pos.y, out _, out float s); return s; }).ToList(); g.Valley.Forest = f;
                     for (int k = 0; k < some.Count; k++) { g.WaterLevel(some[k].Pos.x, some[k].Pos.y, out _, out float s); dry++; if (Mathf.Abs(s - was[k] * f.K.SnowMul) < 1e-4f) deep++; } Check(snB == sn0 && dry > 100 && deep == dry, w + $"the snow is x{f.K.SnowMul} at {deep} of {dry} live trees; at the start as before ({sn0:0.00}, {snB:0.00})");
@@ -47,7 +49,7 @@ namespace GE.Survival.Terrain.EditorTools
                     var l = f.Near(f.Centre.x, f.Centre.y, 430f); var live = l.Where(q => !q.Burnt).ToList();
                     Check(f.Share(at.x, at.y) > 0.99f, w + $"the start stands inside it (share {f.Share(at.x, at.y):0.00})");
                     int inside = 0; for (float z = -600f; z <= 600f; z += 10f) for (float x = -600f; x <= 600f; x += 10f) if (f.Share(f.Centre.x + x, f.Centre.y + z) > 0.5f) inside++; float across = 2f * Mathf.Sqrt(inside * 100f / Mathf.PI);
-                    Check(across > 480f && across < 720f, w + $"about 600 m across: {across:0} m"); { string s = w + $"{100f * f.DryShare:0} % of its ground can carry trees"; if (big) Check(f.DryShare > 0.7f, s); else Say("  " + s + " (no limit on today's land: Lead 29 Dec)"); }
+                    if (!geo) Check(across > 480f && across < 720f, w + $"about 600 m across: {across:0} m"); { string s = w + $"{100f * f.DryShare:0} % of its ground can carry trees"; if (big && !geo) Check(f.DryShare > 0.7f, s); else Say("  " + s + " (no limit on today's land: Lead 29 Dec, nor where the land's own rule puts it)"); }
                     int wet = l.Count(q => g.WaterLevel(q.Pos.x, q.Pos.y) > g.Height(q.Pos.x, q.Pos.y)); Check(wet == 0, w + $"{wet} trees in water");
                     float liveNear = live.Count == 0 ? 0f : live.Min(q => (q.Pos - at).magnitude); Check(liveNear >= f.K.StartBurntM, w + $"no tree he can fell within {f.K.StartBurntM:0} m of the start: nearest {liveNear:0} m"); Check(l.All(q => (q.Pos - at).magnitude >= f.K.StartClearM), w + "the start itself is bare");
                     // spacing where it is full forest, live trees
@@ -101,7 +103,7 @@ namespace GE.Survival.Terrain.EditorTools
                 }
             }
             catch (System.Exception e) { bad++; Say("FAIL " + e); }
-            Check(rockWater > 20 && rockBank > 20, $"the river rule was tried in the water ({rockWater} points) and on the bank ({rockBank}) over all lands");
+            LandGeo.On = geoWas; if (!geo) Check(rockWater > 20 && rockBank > 20, $"the river rule was tried in the water ({rockWater} points) and on the bank ({rockBank}) over all lands");
             Say((bad == 0 ? "GATE PASS" : $"GATE FAIL {bad}") + (known > 0 ? $", {known} KNOWN FAULT (today's land, seed 8: Lead 30 Dec)" : "")); var p = Arg("-forestOut"); if (p != null) File.WriteAllLines(p, o); EditorApplication.Exit(bad == 0 ? 0 : 1);
         }
     }

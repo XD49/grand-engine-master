@@ -107,6 +107,7 @@ crash.injectors,1,injectors,0,10
 pack.most_injectors,2,injectors,0,20
 soldier.injector_share,0.125,share,0,1
 soldier.food_share,0.25,share,0,1
+box.steam_foot_x,2,times thicker at the foot of a buried box's steam,1,4
 soldier.cloth_least,1,cloth,0,10
 soldier.cloth_most,2,cloth,0,10
 clothes.cloth,3,cloth,1,50

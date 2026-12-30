@@ -18,6 +18,9 @@ namespace GE.Survival.Core
         public static int ActedFrame = -9; // the last frame a press or hold of F did something
         public static void Acted() => ActedFrame = Time.frameCount;
         public static bool Passes(Ray ray, Vector3 at, float within) { float t = Vector3.Dot(at - ray.origin, ray.direction); return t > 0f && Vector3.Distance(ray.GetPoint(t), at) <= within; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { CoreClaim = null; CoreWord = ""; ActedFrame = -9; CrossHas.Clear(); }
+        // ONE-F-1 (Lead 12-29: two F prompts at the buried box): a thing that answers F and is what he looks at says so every frame with Own(); while Owned nobody else answers F
+        // or shows a prompt for it (its own line over the bar does)
+        static int ownFrame = -9; public static void Own() => ownFrame = Time.frameCount; public static bool Owned => Time.frameCount - ownFrame <= 1;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { CoreClaim = null; CoreWord = ""; ActedFrame = ownFrame = -9; CrossHas.Clear(); }
     }
 }
