@@ -134,7 +134,7 @@ namespace GE.Survival.CrashWatch
         public GameObject Build(Transform root, Func<float, float, float> groundY, Material mat)
         {
             var go = new GameObject("Felled trees of the lane (no wood)"); go.transform.SetParent(root, true); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); Laid = Skipped = 0;
-            var v = new List<Vector3>(); var nm = new List<Vector3>(); var ix = new List<int>(); float wk = SizeLook.Wood; var o = new Vector3(legs[0].B.x, groundY(legs[0].B.x, legs[0].B.y), legs[0].B.y); go.transform.position = o;
+            var v = new List<Vector3>(); var nm = new List<Vector3>(); var uv = new List<Vector2>(); var ix = new List<int>(); float wk = SizeLook.Wood; var o = new Vector3(legs[0].B.x, groundY(legs[0].B.x, legs[0].B.y), legs[0].B.y); go.transform.position = o;
             foreach (var t in Trunks)
             {
                 float len = Vector2.Distance(t.Foot, t.Tip), y0 = groundY(t.Foot.x, t.Foot.y), y1 = groundY(t.Tip.x, t.Tip.y), up = 0f, hang = 0f; int n = Mathf.Max(2, Mathf.CeilToInt(len));
@@ -142,20 +142,20 @@ namespace GE.Survival.CrashWatch
                 for (int i = 0; i <= n; i++) { float k = i / (float)n; var p = Vector2.Lerp(t.Foot, t.Tip, k); hang = Mathf.Max(hang, Mathf.Lerp(y0, y1, k) + up - groundY(p.x, p.y)); }
                 if (hang > R.FloatM) { Skipped++; continue; }
                 float r0 = t.ButtM * wk, r1 = t.TopM * wk; var a = new Vector3(t.Foot.x, y0 + up + r0 * 0.4f, t.Foot.y); var b = new Vector3(t.Tip.x, y1 + up + r1 * 0.4f, t.Tip.y); // a little more than a quarter of it lies in the snow
-                Pole(v, nm, ix, a - o, b - o, r0, r1);
+                Pole(v, nm, uv, ix, a - o, b - o, r0, r1);
                 var c = new GameObject("felled trunk"); c.transform.SetParent(go.transform, false); c.transform.SetPositionAndRotation(a, Quaternion.FromToRotation(Vector3.up, (b - a).normalized)); var cc = c.AddComponent<CapsuleCollider>(); cc.radius = 0.5f * (r0 + r1); cc.height = (b - a).magnitude; cc.center = Vector3.up * cc.height * 0.5f; Laid++;
             }
-            foreach (var s in Stubs) { float y = groundY(s.At.x, s.At.y), r = s.ButtM * wk; var foot = new Vector3(s.At.x, y - 0.6f, s.At.y); var ax = Quaternion.AngleAxis(s.LeanDeg, new Vector3(Mathf.Cos(s.LeanYaw * Mathf.Deg2Rad), 0f, -Mathf.Sin(s.LeanYaw * Mathf.Deg2Rad))) * Vector3.up; Pole(v, nm, ix, foot - o, foot + ax * (0.6f + s.HighM) - o, r, r * 0.86f); }
-            var m = new Mesh { name = "felled trees", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(v); m.SetNormals(nm); m.SetTriangles(ix, 0); m.RecalculateBounds(); go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = mat; return go;
+            foreach (var s in Stubs) { float y = groundY(s.At.x, s.At.y), r = s.ButtM * wk; var foot = new Vector3(s.At.x, y - 0.6f, s.At.y); var ax = Quaternion.AngleAxis(s.LeanDeg, new Vector3(Mathf.Cos(s.LeanYaw * Mathf.Deg2Rad), 0f, -Mathf.Sin(s.LeanYaw * Mathf.Deg2Rad))) * Vector3.up; Pole(v, nm, uv, ix, foot - o, foot + ax * (0.6f + s.HighM) - o, r, r * 0.86f); }
+            var m = new Mesh { name = "felled trees", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(v); m.SetNormals(nm); m.SetUVs(0, uv); m.SetTriangles(ix, 0); m.RecalculateBounds(); go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = mat; return go;
         }
-        static void Pole(List<Vector3> v, List<Vector3> nm, List<int> ix, Vector3 a, Vector3 b, float r0, float r1)
+        static void Pole(List<Vector3> v, List<Vector3> nm, List<Vector2> uv, List<int> ix, Vector3 a, Vector3 b, float r0, float r1)
         {
-            const int n = 7; var q = Quaternion.FromToRotation(Vector3.up, (b - a).normalized); int s = v.Count;
-            for (int i = 0; i < n; i++) { float an = i * Mathf.PI * 2f / n; var d = q * new Vector3(Mathf.Cos(an), 0f, Mathf.Sin(an)); v.Add(a + d * r0); v.Add(b + d * r1); nm.Add(d); nm.Add(d); }
-            for (int i = 0; i < n; i++) { int k = (i + 1) % n, a0 = s + 2 * i, a1 = a0 + 1, c0 = s + 2 * k, c1 = c0 + 1; ix.Add(a0); ix.Add(a1); ix.Add(c0); ix.Add(c0); ix.Add(a1); ix.Add(c1); }
+            const int n = 7; var q = Quaternion.FromToRotation(Vector3.up, (b - a).normalized); int s = v.Count; float len = (b - a).magnitude / CharBark.TileM, round = CharBark.Rounds(r0), slip = s * 0.137f % 1f; /* CHAR-BARK-1: the first edge is laid twice, so the picture meets itself; each stem starts at its own place in it */
+            for (int i = 0; i <= n; i++) { float an = i * Mathf.PI * 2f / n; var d = q * new Vector3(Mathf.Cos(an), 0f, Mathf.Sin(an)); v.Add(a + d * r0); v.Add(b + d * r1); nm.Add(d); nm.Add(d); uv.Add(new Vector2(round * i / n, slip)); uv.Add(new Vector2(round * i / n, slip + len)); }
+            for (int i = 0; i < n; i++) { int k = i + 1, a0 = s + 2 * i, a1 = a0 + 1, c0 = s + 2 * k, c1 = c0 + 1; ix.Add(a0); ix.Add(a1); ix.Add(c0); ix.Add(c0); ix.Add(a1); ix.Add(c1); }
             for (int e = 0; e < 2; e++)
             {   // both ends closed
-                var nn = q * (e == 0 ? Vector3.down : Vector3.up); int c = v.Count; v.Add(e == 0 ? a : b); nm.Add(nn); for (int i = 0; i < n; i++) { v.Add(v[s + 2 * i + e]); nm.Add(nn); }
+                var nn = q * (e == 0 ? Vector3.down : Vector3.up); int c = v.Count; v.Add(e == 0 ? a : b); nm.Add(nn); uv.Add(Vector2.zero); float re = (e == 0 ? r0 : r1) / CharBark.TileM; for (int i = 0; i < n; i++) { v.Add(v[s + 2 * i + e]); nm.Add(nn); float an = i * Mathf.PI * 2f / n; uv.Add(new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * re); }
                 for (int i = 0; i < n; i++) { int k = (i + 1) % n; ix.Add(c); if (e == 0) { ix.Add(c + 1 + i); ix.Add(c + 1 + k); } else { ix.Add(c + 1 + k); ix.Add(c + 1 + i); } }
             }
         }
