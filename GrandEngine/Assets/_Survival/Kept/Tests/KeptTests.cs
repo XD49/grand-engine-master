@@ -308,7 +308,7 @@ namespace GE.Survival.Kept.Tests
                 var ms = new MemoryStream(); var w = new BinaryWriter(ms); w.Write(123); long before = ms.Length;
                 KeptSave.WriteTail(w); w.Flush();
                 Assert.AreEqual(before, ms.Length, "not one byte"); Assert.AreEqual(0, KeptWorld.BytesWritten); Assert.AreEqual(0, KeptWorld.IdsMade); Assert.AreEqual(0, KeptWorld.Worlds);
-                ms.Position = 0; Assert.IsFalse(KeptSave.ReadTail(new BinaryReader(ms))); Assert.AreEqual(0, ms.Position, "nothing read"); Assert.IsFalse(KeptWorld.Exists);
+                ms.Position = 0; Assert.IsFalse(KeptSave.ReadTail(new BinaryReader(ms))); Assert.AreEqual(0, ms.Position, "nothing read"); Assert.IsFalse(KeptWorld.Exists); Assert.AreEqual(0, KeptWorld.TailsRead);
             }
             finally { KeptWorld.On = was; KeptWorld.Reset(); }
         }
@@ -334,6 +334,143 @@ namespace GE.Survival.Kept.Tests
                 Assert.IsFalse(KeptSave.ReadTail(new BinaryReader(old))); Assert.AreEqual(1, s.Count); Assert.AreEqual(1, loaded);
                 // another land: an empty store
                 var other = KeptWorld.For("seed 2"); Assert.AreNotSame(s, other); Assert.AreEqual(0, other.Count);
+            }
+            finally { KeptWorld.On = was; KeptWorld.Reset(); }
+        }
+
+        // ---- the world save (One/OneSave.cs) with the section's two calls in it ----
+        // a host that stands still: the same pages and the same place every time it is asked (no clock, no falling snow)
+        sealed class FrozenHost : GE.Survival.Core.IWindowSave
+        {
+            public bool Refuse;
+            public bool Windowed => true; public bool SaveKeysTaken { get; set; }
+            public UnityEngine.Vector3 WorldPos(UnityEngine.Vector3 l) => l; public UnityEngine.Vector3 LocalPos(UnityEngine.Vector3 w) => w;
+            public int WriteWindow(BinaryWriter w) { w.Write(0x57494E44); for (int k = 0; k < 500; k++) w.Write(k * 0.37f); return 3; }
+            public bool ReadWindow(BinaryReader r, out string why)
+            {
+                why = ""; if (Refuse) { why = "refused"; return false; }
+                if (r.ReadInt32() != 0x57494E44) { why = "not this host's window"; return false; }
+                for (int k = 0; k < 500; k++) if (r.ReadSingle() != k * 0.37f) { why = "a page differs"; return false; }
+                return true;
+            }
+        }
+        static GE.Survival.One.OneSave.Rest SomeRest() => new GE.Survival.One.OneSave.Rest
+        { Player = new UnityEngine.Vector3(1.5f, 2.5f, -3.5f), Yaw = 77f, Weather = 2, WindDeg = 190f, TimeScale = 1.5f, FireLit = true, FirePos = new UnityEngine.Vector3(4f, 5f, 6f), ClockT = 0.31f, ClockPaused = true };
+        // TODAY'S writer and reader, copied from the trunk's One/OneSave.cs at 923c1fb4a (before the two calls went in): the file a
+        // build without the store writes, and the way it reads
+        static byte[] TodaysWrite(FrozenHost host, GE.Survival.One.OneSave.Rest r)
+        {
+            var ms = new MemoryStream(); var w = new BinaryWriter(ms);
+            w.Write(0x31574F53); w.Write(1); host.WriteWindow(w);
+            w.Write(r.Player.x); w.Write(r.Player.y); w.Write(r.Player.z); w.Write(r.Yaw); w.Write(r.Weather); w.Write(r.WindDeg); w.Write(r.TimeScale);
+            w.Write(r.FireLit); w.Write(r.FirePos.x); w.Write(r.FirePos.y); w.Write(r.FirePos.z); w.Write(r.ClockT); w.Write(r.ClockPaused);
+            w.Flush(); return ms.ToArray();
+        }
+        static GE.Survival.One.OneSave.Rest TodaysRead(byte[] bytes, FrozenHost host)
+        {
+            var rd = new BinaryReader(new MemoryStream(bytes));
+            if (rd.ReadInt32() != 0x31574F53 || rd.ReadInt32() != 1) return null;
+            if (!host.ReadWindow(rd, out _)) return null;
+            var r = new GE.Survival.One.OneSave.Rest();
+            r.Player = new UnityEngine.Vector3(rd.ReadSingle(), rd.ReadSingle(), rd.ReadSingle()); r.Yaw = rd.ReadSingle(); r.Weather = rd.ReadInt32(); r.WindDeg = rd.ReadSingle(); r.TimeScale = rd.ReadSingle();
+            r.FireLit = rd.ReadBoolean(); r.FirePos = new UnityEngine.Vector3(rd.ReadSingle(), rd.ReadSingle(), rd.ReadSingle()); r.ClockT = rd.ReadSingle(); r.ClockPaused = rd.ReadBoolean();
+            return r;
+        }
+        static void SameRest(GE.Survival.One.OneSave.Rest a, GE.Survival.One.OneSave.Rest b, string when)
+        {
+            Assert.IsNotNull(b, when + ": the world did not load");
+            Assert.AreEqual(a.Player, b.Player, when); Assert.AreEqual(a.Yaw, b.Yaw, when); Assert.AreEqual(a.Weather, b.Weather, when); Assert.AreEqual(a.WindDeg, b.WindDeg, when); Assert.AreEqual(a.TimeScale, b.TimeScale, when);
+            Assert.AreEqual(a.FireLit, b.FireLit, when); Assert.AreEqual(a.FirePos, b.FirePos, when); Assert.AreEqual(a.ClockT, b.ClockT, when); Assert.AreEqual(a.ClockPaused, b.ClockPaused, when);
+        }
+        static byte[] WorldSave(FrozenHost host, GE.Survival.One.OneSave.Rest r, out int pages) { var ms = new MemoryStream(); pages = GE.Survival.One.OneSave.WriteWorld(ms, host, r); return ms.ToArray(); }
+        static GE.Survival.One.OneSave.Rest WorldLoad(byte[] bytes, FrozenHost host, out string why) => GE.Survival.One.OneSave.ReadWorld(new MemoryStream(bytes), host, out why);
+
+        [Test]
+        public void Switch_off_the_world_save_is_todays_file_to_the_byte()
+        {
+            bool was = KeptWorld.On;
+            try
+            {
+                KeptWorld.On = false; KeptWorld.Reset(); var host = new FrozenHost(); var rest = SomeRest();
+                var today = TodaysWrite(host, rest); var off = WorldSave(host, rest, out int pages);
+                CollectionAssert.AreEqual(today, off, "switch off: today's file, byte for byte"); Assert.AreEqual(3, pages);
+                Assert.AreEqual(0, KeptWorld.BytesWritten); Assert.IsFalse(KeptWorld.Exists); Assert.AreEqual(0, KeptWorld.IdsMade);
+                // and it reads as today, with nothing said and no store made
+                var logs = new List<string>(); UnityEngine.Application.LogCallback on = (m, st, t) => { if (m.StartsWith("KEPT")) logs.Add(m); }; UnityEngine.Application.logMessageReceived += on;
+                try { SameRest(rest, WorldLoad(off, host, out _), "switch off"); } finally { UnityEngine.Application.logMessageReceived -= on; }
+                Assert.AreEqual(0, logs.Count); Assert.IsFalse(KeptWorld.Exists);
+                // switch on: the same file first, then the section and nothing else
+                KeptWorld.On = true; var s = KeptWorld.For("seed 1"); s.Make(1, KeptId.Name("wood"), 5f, 1f, 5f, 0f, 2, 1.0);
+                var withSection = WorldSave(host, rest, out pages);
+                Assert.Greater(withSection.Length, today.Length); for (int k = 0; k < today.Length; k++) if (withSection[k] != today[k]) Assert.Fail($"switch on: byte {k} of today's part differs");
+                var section = Bytes(s); Assert.AreEqual(today.Length + section.Length, withSection.Length);
+                for (int k = 0; k < section.Length; k++) if (withSection[today.Length + k] != section[k]) Assert.Fail($"the section's byte {k} differs");
+                Assert.AreEqual(section.Length, KeptWorld.BytesWritten);
+            }
+            finally { KeptWorld.On = was; KeptWorld.Reset(); }
+        }
+
+        [Test]
+        public void A_save_made_with_the_switch_on_loads_on_todays_reader()
+        {
+            bool was = KeptWorld.On;
+            try
+            {
+                KeptWorld.On = true; KeptWorld.Reset(); var host = new FrozenHost(); var rest = SomeRest();
+                var s = KeptWorld.For("seed 1"); var w = World(4, 200); for (int k = 0; k < w.Count; k += 2) s.MarkGone(w[k].Id, Layer, w[k].Kind, w[k].X, w[k].Y, w[k].Z, 1.0);
+                var withSection = WorldSave(host, rest, out _);
+                SameRest(rest, TodaysRead(withSection, host), "today's reader, a save with the section"); // it stops before the section and never looks at it
+                // and the build with the store, switch off, reads it as today's too: no store, nothing said
+                KeptWorld.On = false; KeptWorld.Reset();
+                SameRest(rest, WorldLoad(withSection, host, out _), "switch off, a save with the section"); Assert.IsFalse(KeptWorld.Exists);
+            }
+            finally { KeptWorld.On = was; KeptWorld.Reset(); }
+        }
+
+        [Test]
+        public void An_old_a_cut_or_a_newer_section_never_blocks_a_load()
+        {
+            bool was = KeptWorld.On;
+            try
+            {
+                KeptWorld.On = true; KeptWorld.Reset(); var host = new FrozenHost(); var rest = SomeRest();
+                var s = KeptWorld.For("seed 1"); var w = World(4, 60); for (int k = 0; k < w.Count; k += 2) s.MarkGone(w[k].Id, Layer, w[k].Kind, w[k].X, w[k].Y, w[k].Z, 1.0);
+                s.Make(1, KeptId.Name("wood"), 5f, 1f, 5f, 0f, 2, 1.0);
+                var full = WorldSave(host, rest, out _); int head = TodaysWrite(host, rest).Length; int rowsInFile = s.Count;
+                var logs = new List<string>(); UnityEngine.Application.LogCallback on = (m, st, t) => { if (m.StartsWith("KEPT")) logs.Add(m); }; UnityEngine.Application.logMessageReceived += on;
+                try
+                {
+                    // what the pages' own lists gave the store during the load stands in here as one row put in before each read
+                    KeptRow Pages() { s.Clear(); return s.AddWaiting(Layer, KeptId.Name("cobble"), KeptState.Gone, 9f, float.NaN, 9f, 3.0); }
+                    void Load(byte[] bytes, bool sectionRead, string when)
+                    {
+                        var fromPages = Pages(); logs.Clear(); int reads = KeptWorld.TailsRead; GE.Survival.One.OneSave.Rest got = null;
+                        Assert.DoesNotThrow(() => got = WorldLoad(bytes, host, out _), when);
+                        SameRest(rest, got, when);
+                        Assert.AreEqual(1, logs.Count, when + ": one line in the log, got: " + string.Join(" | ", logs));
+                        Assert.AreEqual(sectionRead ? 1 : 0, KeptWorld.TailsRead - reads, when);
+                        if (sectionRead) Assert.AreEqual(rowsInFile, s.Count, when);
+                        else { Assert.AreEqual(1, s.Count, when + ": the store keeps what the pages gave"); Assert.IsTrue(s.TryGet(fromPages.Id, out _), when); }
+                    }
+                    Load(full, true, "the whole save");
+                    var old = new byte[head]; Array.Copy(full, old, head); Load(old, false, "today's save, no section");
+                    // cut at EVERY byte of the section
+                    for (int n = head + 1; n < full.Length; n++) { var cut = new byte[n]; Array.Copy(full, cut, n); Load(cut, false, $"cut after {n - head} of {full.Length - head} section bytes"); }
+                    // a newer version of the section
+                    var newer = (byte[])full.Clone(); newer[head + 4] = 2; Load(newer, false, "a newer section version");
+                    // not a section at all, a wrong length, damaged rows (an id twice, a count that lies)
+                    var junk = (byte[])full.Clone(); junk[head] ^= 0x55; Load(junk, false, "other bytes after the world");
+                    var badLen = (byte[])full.Clone(); badLen[head + 11] = 0x80; Load(badLen, false, "a negative length");
+                    var twice = new KeptStore(); twice.Make(1, 5, 0f, 0f, 0f, 0f, 1, 1.0); var one = Bytes(twice); // one row, then the same row again
+                    int rowAt = 12 + 4 + 12 + 4, rowLen = one.Length - rowAt; var dbl = new byte[one.Length + rowLen]; Array.Copy(one, dbl, one.Length); Array.Copy(one, rowAt, dbl, one.Length, rowLen);
+                    BitConverter.GetBytes(dbl.Length - 12).CopyTo(dbl, 8); BitConverter.GetBytes(2).CopyTo(dbl, rowAt - 4);
+                    var sameIdTwice = new byte[head + dbl.Length]; Array.Copy(full, sameIdTwice, head); Array.Copy(dbl, 0, sameIdTwice, head, dbl.Length); Load(sameIdTwice, false, "an id twice");
+                    var lie = (byte[])full.Clone(); BitConverter.GetBytes(int.MaxValue).CopyTo(lie, head + 12); Load(lie, false, "a counter count that lies");
+                    // a refused window (another land) is today's refusal, and the section is not looked at
+                    host.Refuse = true; logs.Clear(); Pages();
+                    Assert.IsNull(WorldLoad(full, host, out string why)); Assert.AreEqual("refused", why); Assert.AreEqual(0, logs.Count); Assert.AreEqual(1, s.Count);
+                }
+                finally { UnityEngine.Application.logMessageReceived -= on; }
             }
             finally { KeptWorld.On = was; KeptWorld.Reset(); }
         }

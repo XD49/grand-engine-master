@@ -25,7 +25,7 @@ namespace GE.Survival.Kept
         }
 
         // counted for the switch's off proof (all 0 with the switch off)
-        public static long BytesWritten; public static int Worlds;
+        public static long BytesWritten; public static int Worlds, TailsRead;
         public static long IdsMade => store != null ? store.IdsMade : 0;
         public static bool Exists => store != null;
 
@@ -35,7 +35,7 @@ namespace GE.Survival.Kept
 
         // Play begins: nothing of the last Play stays (the switch itself is the sheet reader's to set)
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Reset() { store = null; world = null; BytesWritten = 0; Worlds = 0; Loaded = null; }
+        public static void Reset() { store = null; world = null; BytesWritten = 0; Worlds = 0; TailsRead = 0; Loaded = null; }
     }
 
     static class KeptSheetRows

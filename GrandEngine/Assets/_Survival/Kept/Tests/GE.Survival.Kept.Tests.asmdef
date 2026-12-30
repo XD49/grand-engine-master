@@ -4,6 +4,7 @@
     "references": [
         "GE.Survival.Core",
         "GE.Survival.Kept",
+        "GE.Survival.One",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

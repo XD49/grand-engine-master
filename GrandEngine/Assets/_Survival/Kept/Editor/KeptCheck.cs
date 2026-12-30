@@ -33,7 +33,7 @@ namespace GE.Survival.Kept.EditorTools
         {
             Application.logMessageReceived -= OnLog; if (why != "done") fails++;
             bool ok = fails == 0 && errors == 0;
-            Log($"KEPT {name}: {(ok ? "PASS" : "FAIL")} (fails {fails}, errors {errors}, {why})");
+            Log($"KEPT {(name.StartsWith("scene") ? "scene" : name)}: {(ok ? "PASS" : "FAIL")} (fails {fails}, errors {errors}, {why})");
             Directory.CreateDirectory(Out); File.WriteAllText(Path.Combine(Out, name + ".txt"), string.Join("\n", lines) + "\n");
             return ok;
         }
@@ -142,6 +142,7 @@ namespace GE.Survival.Kept.EditorTools
             var args = System.Environment.GetCommandLineArgs();
             for (int k = 0; k < args.Length - 1; k++) if (args[k] == "-keptSeeds") { var p = args[k + 1].Split('-'); int.TryParse(p[0], out a); b = a; if (p.Length > 1) int.TryParse(p[1], out b); }
             for (int s = a; s <= b; s++) seeds.Enqueue(s);
+            if (switchOn) name = $"scene_seeds_{a}-{b}"; // the file; the last line still says which
             wasOn = KeptWorld.On; running = true; phase = 0;
             Log($"switch kept.store {(on ? "ON" : "OFF")}, seeds {a} to {b}");
             EditorApplication.update += Step;
@@ -197,17 +198,13 @@ namespace GE.Survival.Kept.EditorTools
             }
         }
         static List<ItemThing> Made() { var l = new List<ItemThing>(); foreach (var th in R.GetComponentsInChildren<ItemThing>()) if (th) l.Add(th); return l; }
-        static byte[] Save(bool tail)
-        {
-            var ms = new MemoryStream(); OneSave.WriteWorld(ms, T, new OneSave.Rest { Player = T.Player.transform.position });
-            if (tail) KeptSave.WriteTail(new BinaryWriter(ms));
-            return ms.ToArray();
-        }
+        // the world save as the game writes it (One/OneSave.cs makes the section's two calls itself)
+        static byte[] Save() { var ms = new MemoryStream(); OneSave.WriteWorld(ms, T, new OneSave.Rest { Player = T.Player.transform.position }); return ms.ToArray(); }
         static bool Load(byte[] bytes, out bool tail)
         {
-            var ms = new MemoryStream(bytes); tail = false; var rest = OneSave.ReadWorld(ms, T, out string why);
-            if (rest == null) { Log($"seed {seed}: the save was not read: {why}"); return false; }
-            tail = KeptSave.ReadTail(new BinaryReader(ms)); return true;
+            int reads = KeptWorld.TailsRead; var rest = OneSave.ReadWorld(new MemoryStream(bytes), T, out string why); tail = KeptWorld.TailsRead > reads;
+            if (rest == null) Log($"seed {seed}: the save was not read: {why}");
+            return rest != null;
         }
         // the store against today's list, and against the things that are made right now
         static void Compare(string when, int want, Dictionary<ulong, string> ids)
@@ -247,14 +244,14 @@ namespace GE.Survival.Kept.EditorTools
             yield return WalkTo(home); yield return Settle();
             Compare("back again", ids.Count, ids);
             // the save: today's bytes, then the section
-            var withTail = Save(true); KeptWorld.On = false; var plain = Save(false); long offBytes = KeptWorld.BytesWritten; var plainTail = Save(true); KeptWorld.On = true;
-            Check($"seed {seed}: the save is today's bytes ({plain.Length}) plus the things section ({withTail.Length - plain.Length} bytes); with the switch off the same call writes nothing more", StartsWith(withTail, plain) && withTail.Length > plain.Length && Same(plain, plainTail) && offBytes == withTail.Length - plain.Length);
+            var withTail = Save(); long onBytes = KeptWorld.BytesWritten; KeptWorld.On = false; var plain = Save(); long offBytes = KeptWorld.BytesWritten; KeptWorld.On = true;
+            Check($"seed {seed}: the save is today's bytes ({plain.Length}) plus the things section ({withTail.Length - plain.Length} bytes); the switch turned off writes nothing more", StartsWith(withTail, plain) && withTail.Length > plain.Length && onBytes == withTail.Length - plain.Length && offBytes == onBytes);
             Check($"seed {seed}: the compare ran at the save and found nothing ({R.KeptCompares} compares, {R.KeptDiffSaves} with a difference)", R.KeptCompares > 0 && R.KeptDiffSaves == 0);
             // load it
             bool ok = Load(withTail, out bool tail); yield return Settle(); yield return Frames(5);
             Check($"seed {seed}: the save with the section loads (section read: {tail})", ok && tail);
             Compare("after the load", ids.Count, ids);
-            var again = Save(true);
+            var again = Save();
             Check($"seed {seed}: save, load, save gives the same section ({again.Length - plain.Length} bytes)", again.Length - plain.Length == withTail.Length - plain.Length && SameTail(again, withTail, withTail.Length - plain.Length));
             // a save of today's build: no section; the pages' own lists fill the store
             ok = Load(plain, out tail); yield return Settle(); yield return Frames(5);
@@ -275,12 +272,12 @@ namespace GE.Survival.Kept.EditorTools
             float win = T.Window.Page * T.Window.Pages * T.Ground.Cell, away = win + R.radiusM + 200f;
             yield return WalkTo(home + new Vector3(away, 0f, 0f)); yield return Settle();
             yield return WalkTo(home); yield return Settle();
-            var plain = Save(false); var withCall = Save(true);
-            bool ok = Load(withCall, out bool tail); yield return Settle();
+            var plain = Save();
+            bool ok = Load(plain, out bool tail); yield return Settle();
             Log($"seed {seed}: {made.Count} things made, {took} taken, walked away and back, saved {plain.Length} bytes, loaded {ok}");
             Check($"seed {seed}, switch off: no store was made", !KeptWorld.Exists && KeptWorld.Store == null && R.KeptStoreNow == null && KeptWorld.Worlds == 0);
             Check($"seed {seed}, switch off: no id was made ({KeptWorld.IdsMade} made ids, {withId} of {made.Count} things carry a grown id)", KeptWorld.IdsMade == 0 && withId == 0 && took >= 3);
-            Check($"seed {seed}, switch off: no byte was written ({KeptWorld.BytesWritten}); the save with the section's call is the save without it", KeptWorld.BytesWritten == 0 && Same(plain, withCall) && !tail);
+            Check($"seed {seed}, switch off: no byte was written ({KeptWorld.BytesWritten}) and no section read", KeptWorld.BytesWritten == 0 && KeptWorld.TailsRead == 0 && ok && !tail);
             Check($"seed {seed}, switch off: no compare ran ({R.KeptCompares})", R.KeptCompares == 0);
         }
     }

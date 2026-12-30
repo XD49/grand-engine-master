@@ -21,18 +21,23 @@ namespace GE.Survival.Kept
             Write(w, s); w.Flush();
             if (at >= 0) KeptWorld.BytesWritten += w.BaseStream.Position - at;
         }
-        // false: no section there (an older save, or the switch is off): the store is filled from the pages' own lists as they come in
+        // After today's reader has read the world. NEVER throws and never stops a load: whatever is wrong with the section, the world
+        // has loaded as today and the store keeps what the pages' own lists gave it. One line in the log says which case it was.
+        // false: no section was read (an older save, a cut or damaged or newer section, or the switch is off).
         public static bool ReadTail(BinaryReader r)
         {
-            var s = KeptWorld.Store; if (s == null) return false;
+            var s = KeptWorld.Store; if (s == null) return false; // the switch is off: nothing read, nothing said
+            string why;
             try
             {
-                if (r.BaseStream.CanSeek && r.BaseStream.Length - r.BaseStream.Position < 12) return false;
-                if (!Read(r, s, out string why)) { if (why != null) UnityEngine.Debug.LogWarning("KEPT: the save's things section was not read: " + why); return false; }
+                if (r.BaseStream.CanSeek && r.BaseStream.Position >= r.BaseStream.Length) why = "the save has no things section (made before the store, or with it off)";
+                else if (Read(r, s, out why)) { KeptWorld.TailsRead++; UnityEngine.Debug.Log($"KEPT: the save's things section is read: {s.Count} rows"); KeptWorld.RaiseLoaded(); return true; }
+                else why ??= "what follows the world is not a things section";
             }
-            catch (EndOfStreamException) { return false; }
-            KeptWorld.RaiseLoaded();
-            return true;
+            catch (EndOfStreamException) { why = "the things section is cut short"; }
+            catch (Exception e) { why = "the things section is damaged (" + e.GetType().Name + ")"; }
+            UnityEngine.Debug.LogWarning("KEPT: " + why + "; the world loaded as before, the store is filled from the pages' own lists");
+            return false;
         }
 
         public static void Write(BinaryWriter w, KeptStore s)
@@ -75,9 +80,10 @@ namespace GE.Survival.Kept
             why = null;
             if (r.ReadInt32() != Magic) return false;
             int version = r.ReadInt32(), len = r.ReadInt32();
-            if (len < 0) { why = "its length is wrong"; return false; }
-            var body = r.ReadBytes(len); if (body.Length != len) { why = "it is cut short"; return false; }
-            if (version != Version) { why = $"it is version {version}, this build reads {Version}"; return false; }
+            if (len < 0) { why = "the things section's length is wrong"; return false; }
+            if (r.BaseStream.CanSeek && len > r.BaseStream.Length - r.BaseStream.Position) { why = "the things section is cut short"; return false; }
+            var body = r.ReadBytes(len); if (body.Length != len) { why = "the things section is cut short"; return false; }
+            if (version != Version) { why = $"the things section is version {version}, this build reads {Version}"; return false; }
             var rows = new List<KeptRow>(); var counters = new List<KeyValuePair<int, ulong>>();
             try
             {
@@ -94,11 +100,14 @@ namespace GE.Survival.Kept
                     b.BaseStream.Position = on;
                     if (row.Grown) { row.Layer = b.ReadUInt32(); row.BornX = b.ReadSingle(); row.BornY = b.ReadSingle(); row.BornZ = b.ReadSingle(); row.FromFile = true; }
                     int np = b.ReadByte();
-                    for (int p = 0; p < np; p++) { byte tag = b.ReadByte(); (row.Parts ??= new SortedDictionary<byte, byte[]>())[tag] = b.ReadBytes(b.ReadInt32()); }
+                    for (int p = 0; p < np; p++) { byte tag = b.ReadByte(); int pl = b.ReadInt32(); if (pl < 0 || pl > b.BaseStream.Length - b.BaseStream.Position) throw new EndOfStreamException(); (row.Parts ??= new SortedDictionary<byte, byte[]>())[tag] = b.ReadBytes(pl); }
                     rows.Add(row);
                 }
             }
-            catch (EndOfStreamException) { why = "its rows are cut short"; return false; }
+            catch (EndOfStreamException) { why = "the things section's rows are cut short"; return false; }
+            catch (Exception e) when (e is ArgumentException || e is IOException || e is OverflowException || e is OutOfMemoryException) { why = "the things section's rows are damaged"; return false; }
+            var ids = new HashSet<ulong>();
+            foreach (var row in rows) if (row.Id != 0 && !(row.Grown && KeptId.IsMade(row.Id)) && !ids.Add(row.Id)) { why = "the things section holds an id twice"; return false; }
             s.Clear();
             foreach (var c in counters) s.RaiseCounter(c.Key, c.Value);
             foreach (var row in rows)

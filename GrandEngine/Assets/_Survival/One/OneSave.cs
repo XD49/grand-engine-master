@@ -84,6 +84,7 @@ namespace GE.Survival.One
             int pages = host.WriteWindow(w);
             W(w, host.WorldPos(r.Player)); w.Write(r.Yaw); w.Write(r.Weather); w.Write(r.WindDeg); w.Write(r.TimeScale);
             w.Write(r.FireLit); W(w, host.WorldPos(r.FirePos)); w.Write(r.ClockT); w.Write(r.ClockPaused);
+            GE.Survival.Kept.KeptSave.WriteTail(w); // KEPT-1: the things section; kept.store off = not one byte
             return pages;
         }
         // the window goes back where it stood (the host moves the world with it); positions come back local to the new zero point
@@ -96,6 +97,7 @@ namespace GE.Survival.One
             var r = new Rest();
             r.Player = host.LocalPos(V(rd)); r.Yaw = rd.ReadSingle(); r.Weather = rd.ReadInt32(); r.WindDeg = rd.ReadSingle(); r.TimeScale = rd.ReadSingle();
             r.FireLit = rd.ReadBoolean(); r.FirePos = host.LocalPos(V(rd)); r.ClockT = rd.ReadSingle(); r.ClockPaused = rd.ReadBoolean();
+            GE.Survival.Kept.KeptSave.ReadTail(rd); // KEPT-1: never throws, never stops a load; kept.store off = nothing read
             return r;
         }
 
