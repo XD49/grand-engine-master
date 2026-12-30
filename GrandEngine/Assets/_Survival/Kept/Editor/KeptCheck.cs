@@ -33,7 +33,7 @@ namespace GE.Survival.Kept.EditorTools
         {
             Application.logMessageReceived -= OnLog; if (why != "done") fails++;
             bool ok = fails == 0 && errors == 0;
-            Log($"KEPT {(name.StartsWith("scene") ? "scene" : name.StartsWith("long") ? "long" : name)}: {(ok ? "PASS" : "FAIL")} (fails {fails}, errors {errors}, {why})");
+            Log($"KEPT {(name.StartsWith("scene") ? "scene" : name.StartsWith("long") ? "long" : name.StartsWith("made") ? "made" : name)}: {(ok ? "PASS" : "FAIL")} (fails {fails}, errors {errors}, {why})");
             Directory.CreateDirectory(Out); File.WriteAllText(Path.Combine(Out, name + ".txt"), string.Join("\n", lines) + "\n");
             return ok;
         }
@@ -138,6 +138,9 @@ namespace GE.Survival.Kept.EditorTools
         // KEPT-1 gaps: one long run a seed: many things taken, also far out, several saves and loads in a row, the store's cost. -keptLand12k: the 12 km land
         public static void Long() { longRun = true; Play("long", true); }
         static bool longRun, land12k;
+        // KEPT-2: switch kept.made ON too, in Play: things laid by hand by three makers and wood pieces get rows; taken, burnt, split, frozen with their page, saved, loaded
+        public static void MadeThings() { madeRun = true; Play("made", true); }
+        static bool madeRun, wasMade;
         static void Play(string n, bool switchOn)
         {
             if (EditorApplication.isPlaying) { Debug.LogError("KEPT check: stop Play first"); return; }
@@ -147,13 +150,13 @@ namespace GE.Survival.Kept.EditorTools
             for (int s = a; s <= b; s++) seeds.Enqueue(s);
             land12k = System.Array.IndexOf(args, "-keptLand12k") >= 0; if (longRun) { name = $"long_seeds_{a}-{b}{(land12k ? "_12k" : "")}"; LimitS = 2400; } else LimitS = 600;
             if (switchOn && !longRun) name = $"scene_seeds_{a}-{b}"; // the file; the last line still says which
-            wasOn = KeptWorld.On; running = true; phase = 0;
+            wasOn = KeptWorld.On; wasMade = KeptWorld.Made; running = true; phase = 0; if (madeRun) name = $"made_seeds_{a}-{b}";
             Log($"switch kept.store {(on ? "ON" : "OFF")}, seeds {a} to {b}");
             EditorApplication.update += Step;
         }
         static void Step()
         {
-            if (!running) { if (!EditorApplication.isPlaying) { EditorApplication.update -= Step; KeptWorld.On = wasOn; EditorApplication.Exit(End() ? 0 : 1); } return; }
+            if (!running) { if (!EditorApplication.isPlaying) { EditorApplication.update -= Step; KeptWorld.On = wasOn; KeptWorld.Made = wasMade; EditorApplication.Exit(End() ? 0 : 1); } return; }
             if (phase == 2) { if (!EditorApplication.isPlaying) phase = 0; return; }
             if (phase == 0)
             {
@@ -161,13 +164,14 @@ namespace GE.Survival.Kept.EditorTools
                 seed = seeds.Dequeue(); EditorSceneManager.OpenScene(ScenePath);
                 var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); t.newSeedEachPlay = false; t.seed = seed; t.shape.valley.fromNet = true; t.streamWindow = true; // in memory only
                 if (land12k) { var f = t.shape.valley.GetType().GetField("land12k"); if (f == null) { Check("this build has the 12 km land", false); running = false; return; } object v = t.shape.valley; f.SetValue(v, true); if (t.shape.valley.GetType().IsValueType) { var sf = t.shape.GetType().GetField("valley"); object sh = t.shape; sf.SetValue(sh, v); if (t.shape.GetType().IsValueType) t.GetType().GetField("shape").SetValue(t, sh); } }
-                KeptWorld.On = on; run = null; stack.Clear(); T = null; R = null; t0 = EditorApplication.timeSinceStartup; phase = 1;
+                KeptWorld.On = on; KeptWorld.Made = madeRun; run = null; stack.Clear(); T = null; R = null; t0 = EditorApplication.timeSinceStartup; phase = 1;
                 EditorApplication.isPlaying = true; return;
             }
             if (EditorApplication.timeSinceStartup - t0 > LimitS) { Check($"seed {seed}: done in {LimitS:0} s", false); Leave(); return; }
             if (!EditorApplication.isPlaying) return;
             if (KeptWorld.On != on) KeptWorld.On = on; // a personal switches file must not turn the check's switch
-            run ??= longRun ? SeedLong() : on ? SeedOn() : SeedOff();
+            if (KeptWorld.Made != madeRun) KeptWorld.Made = madeRun;
+            run ??= madeRun ? SeedMade() : longRun ? SeedLong() : on ? SeedOn() : SeedOff();
             try
             {
                 if (stack.Count == 0) stack.Push(run);
@@ -339,6 +343,77 @@ namespace GE.Survival.Kept.EditorTools
             Log($"seed {seed}: COST main thread: {mainMs:0.00} ms over {frames} frames = {(frames > 0 ? mainMs / frames : 0):0.0000} ms a frame, the worst frame {worstMs:0.000} ms; the compare at a save, the worst {saveMsMax:0.00} ms");
             Log($"seed {seed}: COST worker thread (never the frame): ids {idMs:0} ms for {cells} cells = {(cells > 0 ? idMs / cells : 0):0.00} ms a cell, beside {(cells > 0 ? placeMs / cells : 0):0.00} ms a cell for the placing itself");
             Log($"seed {seed}: COST save: {saveBytes} bytes, of them the things section {sectionBytes} = {(ids.Count > 0 ? sectionBytes / (float)ids.Count : 0f):0.0} bytes a taken thing ({(saveBytes > 0 ? 100f * sectionBytes / saveBytes : 0f):0.00} % of the file); the run {sec:0} s");
+        }
+        // KEPT-2: made and laid things
+        static IEnumerator SeedMade()
+        {
+            yield return Ready();
+            var s = R.KeptStoreNow; var home = T.Player.transform.position;
+            Check($"seed {seed}: switches kept.store and kept.made are on, the store is there", KeptWorld.MadeOn && s != null && T.Windowed);
+            if (s == null || !T.Windowed) yield break;
+            bool hookedByPlay = GE.Survival.Kept.Wood.KeptWood.Hooked; if (!hookedByPlay) GE.Survival.Kept.Wood.KeptWood.Hook();
+            Check($"seed {seed}: Play's start hung the wood's hook on the fire by itself", hookedByPlay);
+            int Laid() { int n = 0; foreach (var r in s.Rows) if (r.Has(KeptRow.PartLaid)) n++; return n; }
+            int Wood() { int n = 0; foreach (var r in s.Rows) if (r.Has(KeptRow.PartWood)) n++; return n; }
+            Vector3 On(float dx, float dz) { var p = home + new Vector3(dx, 0f, dz); p.y = GroundY(p) + 0.05f; return p; }
+            // ---- things laid by hand, by three makers ----
+            int laid0 = Laid(); var things = new List<ItemThing>(); int[] makers = { 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2 }; int right = 0;
+            for (int k = 0; k < makers.Length; k++)
+            {
+                KeptWorld.MakerNow = makers[k]; var th = R.SetByHand("cobble", On(3f + 0.6f * k, 2f), 30f * k, 500000 + k); KeptWorld.MakerNow = 0;
+                if (th && KeptId.IsMade(th.Grown) && KeptId.Maker(th.Grown) == makers[k] && s.TryGet(th.Grown, out var row) && row.Has(KeptRow.PartLaid) && row.PartInt(KeptRow.PartLaid) == 500000 + k) right++;
+                things.Add(th);
+            }
+            var ids = new HashSet<ulong>(); foreach (var th in things) if (th) ids.Add(th.Grown);
+            Check($"seed {seed}: 12 things laid by makers 0, 1 and 2: each has a made id of its maker and its row ({right} of 12), no id twice ({ids.Count}), rows {Laid() - laid0}", right == 12 && ids.Count == 12 && Laid() - laid0 == 12);
+            var d = R.KeptCompare(); int before = d.Laid;
+            Check($"seed {seed}: the laid things against their rows: {d}", d.Laid == d.LaidSame + d.LaidLate && d.LaidPaired == 0 && d.LaidEnded == 0 && d.Differences == 0);
+            int took = 0; for (int k = 0; k < 12 && took < 3; k += 4) if (R.Take(things[k])) took++;
+            yield return Frames(3); d = R.KeptCompare();
+            Check($"seed {seed}: {took} laid things taken: their rows ended (rows {Laid() - laid0}); the rest: {d}", took == 3 && Laid() - laid0 == 9 && d.Laid == before - 3 && d.LaidSame == d.Laid && d.LaidEnded == 0);
+            // ---- wood ----
+            var rig = Object.FindFirstObjectByType<GE.Survival.FireScene.WoodFireRig>();
+            Check($"seed {seed}: the scene has a fire rig with its wood", rig != null && rig.W != null);
+            if (rig == null || rig.W == null) yield break;
+            var W = rig.W; var first = GE.Survival.Kept.Wood.KeptWood.LookNow();
+            Log($"seed {seed}: the wood that lay before the check: {first} (a late id: made before the hook, or without MakeOf)");
+            int calls0 = GE.Survival.Kept.Wood.KeptWood.HookCalls; var mine = new List<GE.Survival.Fire.WoodPiece>(); string[] kinds = { "stick", "log", "stick", "twig" };
+            for (int k = 0; k < 10; k++) { var a0 = On(-3f - 0.5f * k, -2f); var p = W.Make(kinds[k % 4], 0.2f, a0, a0 + new Vector3(0.4f, 0f, 0f)); W.Pieces.Add(p); mine.Add(p); }
+            int withId = 0; var woodIds = new Dictionary<int, ulong>(); foreach (var p in mine) { ulong id = GE.Survival.Kept.Wood.KeptWood.IdOf(p); if (KeptId.IsMade(id) && s.TryGet(id, out var row) && row.PartInt(KeptRow.PartWood) == p.Id) withId++; woodIds[p.Id] = id; }
+            Check($"seed {seed}: 10 wood pieces made: the fire's hook ran {GE.Survival.Kept.Wood.KeptWood.HookCalls - calls0} times, each piece has its made id and row ({withId} of 10)", withId == 10 && GE.Survival.Kept.Wood.KeptWood.HookCalls - calls0 == 10);
+            yield return Frames(5); var w = GE.Survival.Kept.Wood.KeptWood.LookNow();
+            Check($"seed {seed}: a look: {w}", w.Lost == 0 && w.Ended == 0 && w.Same >= 10 && w.Rows == w.Pieces);
+            // one burns away, one is split in two
+            W.Pieces.Remove(mine[0]); woodIds.Remove(mine[0].Id); ulong splitId = woodIds[mine[1].Id]; W.Pieces.Remove(mine[1]); woodIds.Remove(mine[1].Id);
+            for (int k = 0; k < 2; k++) { var a0 = On(-3.5f, -2f - 0.3f * (k + 1)); var p = W.Make("log", 0.2f, a0, a0 + new Vector3(0.2f, 0f, 0f)); W.Pieces.Add(p); woodIds[p.Id] = GE.Survival.Kept.Wood.KeptWood.IdOf(p); }
+            w = GE.Survival.Kept.Wood.KeptWood.LookNow();
+            Check($"seed {seed}: one piece burnt away and one split in two: two rows ended, the halves have new ids: {w}", w.Ended == 2 && w.Lost == 0 && !s.TryGet(splitId, out _) && w.Rows == w.Pieces);
+            // the pages leave: the wood is frozen with them, the rows wait
+            float win = T.Window.Page * T.Window.Pages * T.Ground.Cell, away = win + R.radiusM + 200f; int rows0 = Wood();
+            yield return WalkTo(home + new Vector3(away, 0f, 0f)); yield return Settle();
+            w = GE.Survival.Kept.Wood.KeptWood.LookNow();
+            Check($"seed {seed}: {away:0} m away, {rig.FrozenPieceCount} pieces frozen with their pages: every row waits: {w}", rig.FrozenPieceCount >= 10 && w.Ended == 0 && w.Lost == 0 && w.LateId == 0 && Wood() == rows0);
+            yield return WalkTo(home); yield return Settle();
+            w = GE.Survival.Kept.Wood.KeptWood.LookNow();
+            Check($"seed {seed}: back again, {rig.FrozenPieceCount} still frozen: {w}", w.Ended == 0 && w.Lost == 0 && w.LateId == 0 && Wood() == rows0);
+            // save, load, save
+            long b0 = KeptWorld.BytesWritten; var bytes = Save(); int section = (int)(KeptWorld.BytesWritten - b0);
+            KeptWorld.Made = false; KeptWorld.On = false; var plain = Save(); KeptWorld.On = true; KeptWorld.Made = true;
+            Check($"seed {seed}: the save is today's bytes ({plain.Length}) plus the things section ({section} bytes for {s.Count} rows: {Laid()} laid, {Wood()} wood)", StartsWith(bytes, plain) && bytes.Length == plain.Length + section);
+            Check($"seed {seed}: no look found a lost row ({GE.Survival.Kept.Wood.KeptWood.Looks} looks, {GE.Survival.Kept.Wood.KeptWood.DiffLooks} with one); the items' compare found nothing ({R.KeptDiffSaves})", GE.Survival.Kept.Wood.KeptWood.DiffLooks == 0 && R.KeptDiffSaves == 0);
+            bool ok = Load(bytes, out bool tail); yield return Settle(); yield return Frames(5);
+            w = GE.Survival.Kept.Wood.KeptWood.LookNow(); int sameId = 0, seen = 0;
+            var all = new List<GE.Survival.Fire.WoodPiece>(W.Pieces); foreach (var f in rig.FrozenPagesNow) all.AddRange(f.Pieces);
+            foreach (var p in all) if (woodIds.TryGetValue(p.Id, out ulong id)) { seen++; if (GE.Survival.Kept.Wood.KeptWood.IdOf(p) == id) sameId++; }
+            Check($"seed {seed}: after the load (section read: {tail}) every piece took the row of its number: {w}; my pieces with the id they had {sameId} of {seen} (made {woodIds.Count})", ok && tail && w.LateId == 0 && w.Ended == 0 && w.Lost == 0 && w.ByNumber + w.Same == w.Pieces && seen == woodIds.Count && sameId == seen);
+            d = R.KeptCompare();
+            Check($"seed {seed}: after the load the laid things still have their rows: {d}", d.Laid == before - 3 && d.LaidSame + d.LaidPaired == d.Laid && d.LaidLate == 0 && d.LaidEnded == 0 && d.Differences == 0);
+            var again = Save();
+            Check($"seed {seed}: save, load, save gives the same section ({section} bytes)", SameTail(again, bytes, section));
+            // today's file (both switches off) loads with them on: the wood comes back from the pages and gets rows again
+            ok = Load(plain, out tail); yield return Settle(); yield return Frames(5); w = GE.Survival.Kept.Wood.KeptWood.LookNow(); d = R.KeptCompare();
+            Check($"seed {seed}: today's file loads with both switches on (section read: {tail}); wood: {w}; laid: {d.Laid} with a row {d.LaidSame + d.LaidPaired + d.LaidLate}", ok && !tail && w.Lost == 0 && w.Rows == w.Pieces && d.Differences == 0);
+            Log($"seed {seed}: COST the wood's looks: {GE.Survival.Kept.Wood.KeptWood.Ms:0.00} ms over {GE.Survival.Kept.Wood.KeptWood.Looks} looks (at a save, never in a frame); the hook ran {GE.Survival.Kept.Wood.KeptWood.HookCalls} times; ids made {KeptWorld.IdsMade}; counters: {string.Join(", ", System.Linq.Enumerable.Select(s.Counters, c => $"maker {c.Key}: {c.Value}"))}");
         }
         static bool SameTail(byte[] a, byte[] b, int n) { if (n <= 0 || a.Length < n || b.Length < n) return false; for (int k = 1; k <= n; k++) if (a[a.Length - k] != b[b.Length - k]) return false; return true; }
 

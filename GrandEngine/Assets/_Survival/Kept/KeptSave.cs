@@ -17,6 +17,7 @@ namespace GE.Survival.Kept
         public static void WriteTail(BinaryWriter w)
         {
             var s = KeptWorld.Store; if (s == null) return; // the switch is off: not one byte
+            if (KeptWorld.MadeOn) KeptWorld.RaiseSaving();
             long at = w.BaseStream.CanSeek ? w.BaseStream.Position : -1;
             Write(w, s); w.Flush();
             if (at >= 0) KeptWorld.BytesWritten += w.BaseStream.Position - at;

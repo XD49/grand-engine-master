@@ -11,6 +11,12 @@ namespace GE.Survival.Kept
     public static class KeptWorld
     {
         public static bool On;
+        // KEPT-2, switch kept.made (works only with kept.store on): the things that are MADE and laid get rows too, in shadow
+        public static bool Made; public static bool MadeOn => On && Made;
+        // who makes the things made from here on: 0 the world (the game lays it), 1 and up a player of this save. Nothing in Play sets
+        // it yet (one player, and his hand makes no id of its own in this piece); the tests and the batch check do
+        public static int MakerNow;
+        public static double Now; // the ground's play time as the items last saw it: the as-of of a row made where no ground is at hand
         static KeptStore store; static string world;
 
         // null while the switch is off
@@ -32,10 +38,14 @@ namespace GE.Survival.Kept
         // the save's things section has just replaced the store's rows: a user puts back what only it knows
         public static event Action Loaded;
         internal static void RaiseLoaded() => Loaded?.Invoke();
+        // the save is about to write the things section: a user that fills the store by LOOKING (the wood) looks now. An error in a
+        // user's look is said and never reaches the save
+        public static event Action Saving;
+        internal static void RaiseSaving() { try { Saving?.Invoke(); } catch (Exception e) { UnityEngine.Debug.LogException(e); } }
 
         // Play begins: nothing of the last Play stays (the switch itself is the sheet reader's to set)
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Reset() { store = null; world = null; BytesWritten = 0; Worlds = 0; TailsRead = 0; Loaded = null; }
+        public static void Reset() { store = null; world = null; BytesWritten = 0; Worlds = 0; TailsRead = 0; Loaded = null; Saving = null; MakerNow = 0; Now = 0; }
     }
 
     static class KeptSheetRows
@@ -43,6 +53,7 @@ namespace GE.Survival.Kept
         static void Rows()
         {
             SheetRows.SwStatic("kept.store", () => KeptWorld.On, v => KeptWorld.On = v); // KEPT-1, off: no store, no id, no byte; the items as before
+            SheetRows.SwStatic("kept.made", () => KeptWorld.Made, v => KeptWorld.Made = v); // KEPT-2, off: no row for a made or laid thing, the wood's hook stays empty
         }
     }
 }

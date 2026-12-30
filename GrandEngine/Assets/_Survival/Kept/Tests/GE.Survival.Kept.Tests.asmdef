@@ -5,6 +5,9 @@
         "GE.Survival.Core",
         "GE.Survival.Kept",
         "GE.Survival.One",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene",
+        "GE.Survival.Kept.Wood",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
