@@ -311,7 +311,15 @@ loot.most_lying,40,drops lying about at most; the oldest goes,1,200
 loot.take_m,1.3,m; a drop is taken by walking this near,0.2,5
 fire.charcoal_yield,0.25,share of the charred wood left (stand-in),0,1
 fire.charcoal_wait_s,60,seconds after the last glow (stand-in),2,3600
-fire.charcoal_heat_x,1.8,times the heat of the same weight of wood (stand-in),1,5
+fire.charcoal_heat_x,2.3,times the heat of the same weight of wood (stand-in),1,5
+fire.charcoal_burn_cm,12,cm the fire counts a lump as while it burns: thicker burns slower; not its size (stand-in),2,30
 fire.charcoal_lump_cm,6,cm as the fire counts it; drawn twice as thick (stand-in),2,20
 fire.charcoal_lump_m,0.2,m (stand-in),0.05,0.34
 fire.charcoal_near_m,1.5,m: a glow this near keeps the wood a fire's (stand-in),0.3,5
+fire.charcoal_grey,0.28,how light a lump's black is: 0 = pure black; 1 = white (stand-in; read as the world opens),0.02,1
+fire.charcoal_ash_grey,0.66,how light the ash on it is (stand-in; read as the world opens),0.02,1
+fire.charcoal_ash_share,0.4,more = more of a lump under ash (stand-in; read as the world opens),0,1
+fire.charcoal_uneven,0.3,share a lump is drawn smaller or bigger than its weight says (stand-in),0,0.6
+fire.charcoal_crust,0.2,how much light a glowing lump's crust takes at night; 1 = as by day (stand-in),0,1
+fire.charcoal_glow,3,times the glow of burning wood in a lump's cracks (stand-in),0,10
+fire.charcoal_flame,0.25,flame height against the same heat of wood (stand-in),0,1

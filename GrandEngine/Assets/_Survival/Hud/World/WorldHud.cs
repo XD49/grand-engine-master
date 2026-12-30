@@ -352,7 +352,10 @@ namespace GE.Survival.Hud
                 return;
             }
             string what = a.Stone ? a.Name : $"{a.Name}, {WoodFireRig.State(a)}";
-            if (haul && haul.On && HaulStock.Material(a) != null) what += ", " + HaulRules.Kg(ArmfulSettings.KgOf(a));
+            // a cold lump needs no more words
+            bool coal = CharcoalLook.Is(a) && !a.AnyHot;
+            if (coal) what = a.Name;
+            if (!coal && haul && haul.On && HaulStock.Material(a) != null) what += ", " + HaulRules.Kg(ArmfulSettings.KgOf(a));
             bool take = fire.Dragged == null && (bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _)); // ONE-WORLD-1 (the Lead 12-26): no take prompt while he drags a tree; F only answers "Q lets the tree go" then
             Say(s, take ? "F" : null, take ? "take " + what : what);
             s.PromptAt = EndNearCross(a.A, a.B); // PLAY-FIX-6 (5; the director 12-28): at the end he looks at, not at the middle

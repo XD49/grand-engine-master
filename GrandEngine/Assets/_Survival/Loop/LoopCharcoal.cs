@@ -19,7 +19,8 @@ namespace GE.Survival.Loop
     {
         public float yield = 0.25f;
         public float waitS = 60f;
-        public float heatX = 1.8f;
+        public float heatX = 2.3f;
+        public float burnCm = 12f;
         public float lumpCm = 6f;
         public float lumpM = 0.2f;
         public float nearM = 1.5f;
@@ -33,6 +34,7 @@ namespace GE.Survival.Loop
             SheetRows.H<CharcoalSettings>("fire.charcoal_yield", s => s.yield, (s, v) => s.yield = v);
             SheetRows.H<CharcoalSettings>("fire.charcoal_wait_s", s => s.waitS, (s, v) => s.waitS = v);
             SheetRows.H<CharcoalSettings>("fire.charcoal_heat_x", s => s.heatX, (s, v) => s.heatX = v);
+            SheetRows.H<CharcoalSettings>("fire.charcoal_burn_cm", s => s.burnCm, (s, v) => s.burnCm = v);
             SheetRows.H<CharcoalSettings>("fire.charcoal_lump_cm", s => s.lumpCm, (s, v) => s.lumpCm = v);
             SheetRows.H<CharcoalSettings>("fire.charcoal_lump_m", s => s.lumpM, (s, v) => s.lumpM = v);
             SheetRows.H<CharcoalSettings>("fire.charcoal_near_m", s => s.nearM, (s, v) => s.nearM = v);
@@ -226,17 +228,20 @@ namespace GE.Survival.Loop
         }
 
         static float Heat(string kind) => kind == CharcoalRule.Kind ? S.heatX : 1f;
+        static float Thick(string kind) => kind == CharcoalRule.Kind ? S.burnCm / S.lumpCm : 1f;
 
         void Awake()
         {
             I = this;
             rule = new CharcoalRule(S);
             FuelHeat.Of = Heat;
+            FuelHeat.Thick = Thick;
         }
 
         void OnDestroy()
         {
             if (FuelHeat.Of == Heat) FuelHeat.Of = null;
+            if (FuelHeat.Thick == Thick) FuelHeat.Thick = null;
             if (rig) rig.PageBack -= OnBack;
             if (I == this) I = null;
         }
