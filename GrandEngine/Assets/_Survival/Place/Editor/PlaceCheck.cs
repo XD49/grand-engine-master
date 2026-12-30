@@ -10,7 +10,7 @@ using UnityEngine;
 namespace GE.Survival.Place.EditorTools
 {
     // PLACE-1 step 1: places.csv worked out over many seeds on both lands, beside today's sleepers, every place judged again with today's own questions.
-    //   -batchmode -nographics -executeMethod GE.Survival.Place.EditorTools.PlaceCheck.RunAndQuit [-pcSeeds=1-40] [-pcLand=both|12|old] [-pcTag=x] [-pcForest: the 12 km land with its forest where the land's own rule puts it (FOREST-GEO-1); without it the rows that ask for forest are left out]  ->  reports/office/place-1/check_<tag>.txt
+    //   -batchmode -nographics -executeMethod GE.Survival.Place.EditorTools.PlaceCheck.RunAndQuit [-pcSeeds=1-40] [-pcLand=both|12|old] [-pcTag=x] [-pcForest: the 12 km land with its forest where the land's own rule puts it (FOREST-GEO-1); without it the rows that ask for forest are left out] [-pcWhy: for each row with a key, what its spots fail on, and how many would fit with other reaches of the steepness question]  ->  reports/office/place-1/check_<tag>.txt
     // RED (exit 1): a broken must, a row whose key count is not reached, another place the second time, a refused row, another answer than today's to the same question. Fewer than count, or than today: listed, not red.
     // The Watcher's eye is the stand-in of CwStartPlaces and PlaceMeasure, the same for both sides.
     public static class PlaceCheck
@@ -24,7 +24,7 @@ namespace GE.Survival.Place.EditorTools
 
         public static void RunAndQuit()
         {
-            int a = 1, b = 40; string land = "both", tag = "office"; forest = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pcForest") >= 0;
+            int a = 1, b = 40; string land = "both", tag = "office"; forest = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pcForest") >= 0; why = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pcWhy") >= 0;
             foreach (var x in System.Environment.GetCommandLineArgs()) { if (x.StartsWith("-pcTag=")) tag = x.Substring(7); if (x.StartsWith("-pcLand=")) land = x.Substring(8); if (x.StartsWith("-pcSeeds=")) { var q = x.Substring(9).Split('-'); a = int.Parse(q[0]); b = int.Parse(q[q.Length - 1]); } }
             try
             {
@@ -52,7 +52,7 @@ namespace GE.Survival.Place.EditorTools
                 foreach (var r in rules)
                 {
                     Placed p = null; string why = null; double nm = Ms(() => p = w.Place(r, out why)); if (p == null) { Red($"seed {seed}: {why}"); continue; }
-                    all += Key(p); for (int i = 0; i < p.At.Count; i++) Judge(w, r, p, i, seed, crash, eye); if (p.KeyShort) Red($"seed {seed} {r.Id}: {p.At.Count} placed, {r.Key} must exist");
+                    all += Key(p); for (int i = 0; i < p.At.Count; i++) Judge(w, r, p, i, seed, crash, eye); if (p.KeyShort) Red($"seed {seed} {r.Id}: {p.At.Count} placed, {r.Key} must exist"); if (why && r.Key > 0) Why(w, r, p, seed);
                     if (!byRow.TryGetValue(r.Id, out var got)) byRow[r.Id] = got = new List<int>(); got.Add(p.At.Count); if (forest && w.Points.TryGetValue("first_crash", out var home)) foreach (var q in p.At) Say($"   {r.Id} {(q - home).magnitude:0} m from the wreck, game x z {q.x:0} {q.y:0}");
                     if (r.Id != "sleeper_first") { Say($"seed {seed} {r.Id}: {p.At.Count} of {p.Wanted}, dropped: {(p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped))}, {nm:0} ms"); continue; }
                     sum.Today += today.Count; sum.New += p.At.Count; if (p.At.Count < today.Count) sum.Fewer++; sum.TodayMs += tm; sum.NewMs += nm; sum.TodayMost = System.Math.Max(sum.TodayMost, tm); sum.NewMost = System.Math.Max(sum.NewMost, nm);
@@ -89,6 +89,19 @@ namespace GE.Survival.Place.EditorTools
             float st = CrashWatchSleepers.Steepest(g, q.x, q.y, r.SlopeReachM); if (st > r.SlopeDeg) bad += $" {st:0.0} degrees;"; float wd = g.Info(q.x, q.y, r.WaterM + 4f).WaterDist; if (wd <= r.WaterM) bad += $" water at {wd:0.0} m;";
             if (r.SeenBy == "watcher" && !CrashWatchRocks.LandSeen(g, eye, q.x, q.y)) bad += " not seen;"; for (int k = 0; k < i; k++) if ((p.At[k] - q).magnitude < r.ApartM) bad += $" {(p.At[k] - q).magnitude:0} m from place {k + 1};";
             if (bad.Length > 0) Red($"seed {seed} {r.Id} place {i + 1} breaks a must:{bad}");
+        }
+        // for a row that must exist: of 4,096 spots of its ring, what they fail on (in this order), and how many of the rest pass the steepness at each reach; "fit" = how many of those stand far enough apart
+        static bool why;
+        static void Why(PlaceWorld w, PlaceRule r, Placed p, int seed)
+        {
+            var g = w.Land; var from = From(w, r); if (from.Count == 0) return; System.Func<float, float, bool> ground = null; if (r.Ground.Length > 0) w.Grounds.TryGetValue(r.Ground, out ground); var off = new List<Vector2>(); if (r.ClearM > 0f) foreach (var u in r.Above) off.AddRange(w.Place(u, out _).At);
+            int noGround = 0, near = 0, wet = 0; var left = new List<Vector2>(); for (int k = 0; k < 4096; k++)
+            {
+                var q = PlaceChooser.Spot(r, seed, from, k); if (ground != null && !ground(q.x, q.y)) { noGround++; continue; } if (off.Exists(o => (o - q).magnitude < r.ClearM)) { near++; continue; }
+                if (g.WaterLevel(q.x, q.y) > g.Height(q.x, q.y) || !LandAsk.Dry(g, q.x, q.y, r.WaterM)) { wet++; continue; } left.Add(q);
+            }
+            string t = ""; foreach (float reach in new[] { 2f, 4f, 6f, 8f, 12f }) { var won = new List<Vector2>(); int n = 0; foreach (var q in left) if (g.SlopeDeg(q.x, q.y) <= r.SlopeDeg && LandAsk.Flat(g, q.x, q.y, reach, r.SlopeDeg)) { n++; if (!won.Exists(o => (o - q).magnitude < r.ApartM)) won.Add(q); } t += $" {reach:0} m: {n} (fit {won.Count}),"; }
+            Say($"seed {seed} {r.Id} why: {p.At.Count} placed, key {r.Key}; of 4096 spots {noGround} not on its ground, {near} too near another kind, {wet} at water, {left.Count} left; of these no step over {r.SlopeDeg:0} degrees within{t.TrimEnd(',')}; the row asks {r.SlopeReachM:0} m and {r.Tries} spots");
         }
         static List<Vector2> From(PlaceWorld w, PlaceRule r) => w.Points.TryGetValue(r.From, out var p) ? new List<Vector2> { p } : w.Place(r.Above.Find(q => q.Id == r.From), out _).At;
         static string Reaches(TerrainGen g, Vector2 p) { string s = "asked to"; foreach (float q in new[] { 5f, 10f, 20f, 25f, 27f, 29f, 33f, 40f, 64f }) { float d = g.Info(p.x, p.y, q).WaterDist; s += $" {q:0} m: {(d >= q ? "none" : d.ToString("0.0"))},"; } return s.TrimEnd(','); }
