@@ -2334,7 +2334,7 @@ namespace GE.Survival.CrashWatch
             if (!fogLut) { fogLut = new Texture2D(LutN, 1, TextureFormat.RGBA32, false, true) { name = "CW fog by distance", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; lutPx = new Color32[LutN]; }
             for (int i = 0; i < LutN; i++) { byte b = (byte)Mathf.RoundToInt(255f * FogShare((i + 0.5f) / LutN * LutMaxM)); lutPx[i] = new Color32(b, b, b, 255); }
             fogLut.SetPixels32(lutPx); fogLut.Apply(false);
-            float lit = Mathf.Lerp(0.07f, 1f, day); var sun = RenderSettings.sun; Vector4 sd = sun ? -sun.transform.forward : new Vector3(0.3f, 0.8f, 0.3f);
+            float lit = Mathf.Lerp(0.07f, 1f, day) * GE.Survival.WeatherLook.DayDim.Light; var sun = RenderSettings.sun; Vector4 sd = sun ? -sun.transform.forward : new Vector3(0.3f, 0.8f, 0.3f);
             void Set(Material m, Color c, float sh, float li) { if (!m) return; m.SetColor("_Color", c); m.SetColor("_Air", air); m.SetFloat("_Show", sh); m.SetFloat("_Lit", li); m.SetVector("_SunDir", sd); m.SetTexture("_FogLut", fogLut); m.SetFloat("_LutMax", LutMaxM); }
             Set(bodyMat, S.bodyColour, show, lit); Set(haloMat, S.haloColour, show, lit);
             Set(landMat, Color.white, show * S.landShowMul, lit); Set(eyeMat, S.eyeColour, 1f, 1f);

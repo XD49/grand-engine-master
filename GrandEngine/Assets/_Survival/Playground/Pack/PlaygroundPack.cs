@@ -616,6 +616,7 @@ namespace GE.Survival.Playground
             Digits(kb);
             var ms = Mouse.current;
             if (ms == null) return;
+            if (GE.Survival.Hud.HudBatteries.Over(ms.position.ReadValue())) return;
             if (ms.leftButton.wasPressedThisFrame) View.Press(ms.position.ReadValue(), false);
             else if (ms.rightButton.wasPressedThisFrame) View.Press(ms.position.ReadValue(), true);
         }
