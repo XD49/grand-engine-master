@@ -371,7 +371,7 @@
 - **Default: OFF.** Off is the building of today.
 - **To turn it on:** write `grid.frame,1`
 - **To turn it off again:** delete the row, or write `grid.frame,0`
-- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins.
+- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold B (a stand-in key: the pack reads Q with no claim) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece.
 
 ### One pack and make window
 

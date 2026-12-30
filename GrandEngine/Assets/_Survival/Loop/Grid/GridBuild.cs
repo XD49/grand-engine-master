@@ -92,6 +92,7 @@ namespace GE.Survival.Loop.Grid
             Keys();
             if ((readT += Time.deltaTime) >= reReadS) { readT = 0f; foreach (var s in Slabs) Read(s); }
             Aim(); Ghost(); Views(); BoxesTick(); FloorsTick(); SagTick();
+            if (FrameOn || NearMarked > 0) NearMarksTick(); // BUILD-1 step 3: a mark under what the held piece would take from the ground
         }
 
         // ---------------- GRID-1b: the playground never blocks on gathering (director 12-19 "no stone") ----------------
@@ -170,17 +171,19 @@ namespace GE.Survival.Loop.Grid
             return BuildSticks.Counts(rig.Live, wood ? wood.BundleOf(rig.Live) : 1) ? rig.Live : null;
         }
         LoopWood wood;
-        int Have(string id) => BuildSticks.Have(inv.Inv.CountOf(id), id == "stick" && HandStick() != null);
+        int Have(string id) => BuildSticks.Have(inv.Inv.CountOf(id), id == "stick" && HandStick() != null) + NearCount(id); // BUILD-1 step 3: with grid.frame on, what lies near counts too
         List<object> Pay(string id, int n)
         {
             var took = new List<object>();
             var hand = id == "stick" ? HandStick() : null;
             // the hand's first: taking from the pack puts a bar's stick back into its place
-            if (BuildSticks.HandPays(inv.Inv.CountOf(id), n, hand != null) && rig.PutAway(hand))
+            bool near = FrameOn && inv.Inv.CountOf(id) + (hand != null ? 1 : 0) < n; // BUILD-1 step 3: what the pack and the hand lack comes from what lies near (GridHammer.cs)
+            if ((near ? hand != null : BuildSticks.HandPays(inv.Inv.CountOf(id), n, hand != null)) && rig.PutAway(hand))
             {
                 rig.W.Pieces.Remove(hand);
                 took.Add(hand);
             }
+            if (near) { while (took.Count < n && inv.Inv.CountOf(id) > 0) took.Add(inv.TakeOne(id)); TakeNear(id, n - took.Count, took); }
             while (took.Count < n) took.Add(inv.TakeOne(id));
             return took;
         }
@@ -875,17 +878,19 @@ namespace GE.Survival.Loop.Grid
             g.transform.SetParent(parent, false); g.transform.localPosition = local; g.transform.localScale = scale; g.GetComponent<MeshRenderer>().sharedMaterial = m; return g;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        void OnDisable() { BreakCells.UnregisterStack(this); UnhookSave(); OneRig.DebugSaved -= OnDebugSaved; OneRig.DebugLoaded -= OnDebugLoaded; LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
+        void OnDisable() { UnhookF(); CloseMenu(Piece.None); BreakCells.UnregisterStack(this); UnhookSave(); OneRig.DebugSaved -= OnDebugSaved; OneRig.DebugLoaded -= OnDebugLoaded; LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
 
         // HUD-1 step 2: for the one HUD
         public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{Name(Holding).ToLowerInvariant()}: set it" : $"{Name(Holding).ToLowerInvariant()}: {aimWhy}";
-        public string BuildLine => Holding == Piece.None ? "" : $"{Cost(Holding)}     right mouse: take back{(Holding == Piece.Stair ? "     R: turn" : "")}     {(FrameOn ? "wheel: next     hold F: mend" : "B: next")}";
+        public string BuildLine => Holding == Piece.None ? "" : $"{(FrameOn ? PayLine(Holding) : Cost(Holding))}     right mouse: take back{(Holding == Piece.Stair ? "     R: turn" : "")}     {(FrameOn ? $"wheel: next     hold {MenuKey}: all pieces     hold F: mend{(HealthLine != "" ? "     " + HealthLine : "")}" : "B: next")}";
         void OnGUI()
         {
+            if (FrameOn && menuOpen && !menuByGate) MenuGUI(); // BUILD-1 step 3: the pieces in four columns
             if (Holding == Piece.None || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { fontSize = 15 }; st.normal.textColor = aimOk ? new Color(0.75f, 1f, 0.75f) : new Color(1f, 0.75f, 0.7f);
             string s = $"BUILD: {Name(Holding)}   ({Cost(Holding)})   {(aimOk ? "left mouse: set it" : aimWhy)}   right mouse: take back{(Holding == Piece.Stair ? "   R: turn" : "")}   {(FrameOn ? "wheel: next   hold F: mend" : "B: next")}";
             GUI.Label(new Rect(Screen.width * 0.5f - 420f, Screen.height * 0.5f + 40f, 840f, 26f), s, st);
+            if (FrameOn) { string hl = HealthLine; GUI.Label(new Rect(Screen.width * 0.5f - 420f, Screen.height * 0.5f + 64f, 840f, 26f), PayLine(Holding) + (hl != "" ? "      " + hl : ""), st); }
         }
     }
 }

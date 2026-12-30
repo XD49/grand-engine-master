@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.Frame;
+using GE.Survival.Fire;
+using GE.Survival.Items;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static GE.Survival.Core.SheetRows;
@@ -16,11 +18,20 @@ namespace GE.Survival.Loop.Grid
     //   - Take-down gives what the piece still holds (HammerRule.Back: cost x health share, rounded up). Mending pays one material
     //     at each line crossed (HammerRule.Mend). A build begun with the switch off keeps today's rules.
     //   - STAND-IN, marked: B makes the hammer from its recipe row while the pack's make window does not yet give things.
-    // The mending numbers are rows of numbers.csv (grid.mend_hp, grid.mend_s).
+    // Second part:
+    //   - F: while the hammer is in the hand and he aims at a piece that can be mended, F is the hammer's (LoopInventory.FClaimed): the
+    //     pack takes nothing with that hold. The wheel: with something in the hands it is the hold's (it turns the held piece), so the
+    //     builder walks no piece then.
+    //   - The menu: hold the menu key and the pieces show in four columns (pieces.csv's family: frame, walls, floors; camp); let go over
+    //     a piece, or click it. STAND-IN, marked: the key is B, not Q: the pack reads Q with no claim (tap puts down, hold puts all down).
+    //   - Paying from near: what the pack and the hand lack is taken from what lies within grid.near_m of him (sticks of the wood world,
+    //     land things that go into the pack one at a time). A disc under each thing the held piece would take (STAND-IN for an outline).
+    //   - The health line: the piece aimed at, its health and what it still holds.
+    // The numbers are rows of numbers.csv (grid.mend_hp, grid.mend_s, grid.near_m, grid.menu_hold_s).
     public sealed class HammerSettings
     {
         public static readonly HammerSettings Live = new HammerSettings();
-        public float mendHp = 6f, mendS = 0.6f;
+        public float mendHp = 6f, mendS = 0.6f, nearM = 5f, menuHoldS = 0.25f;
     }
     static class HammerSheetRows
     {
@@ -29,6 +40,8 @@ namespace GE.Survival.Loop.Grid
             Where<HammerSettings>(Live);
             H<HammerSettings>("grid.mend_hp", s => s.mendHp, (s, v) => s.mendHp = v);
             H<HammerSettings>("grid.mend_s", s => s.mendS, (s, v) => s.mendS = v);
+            H<HammerSettings>("grid.near_m", s => s.nearM, (s, v) => s.nearM = v);
+            H<HammerSettings>("grid.menu_hold_s", s => s.menuHoldS, (s, v) => s.menuHoldS = v);
         }
         static IEnumerable<HammerSettings> Live() { yield return HammerSettings.Live; }
     }
@@ -40,36 +53,40 @@ namespace GE.Survival.Loop.Grid
         public int Hammers => inv && inv.Inv != null ? inv.Inv.CountOf(HammerId) : 0;
         public int HammersMade, MendHits, MendPaid, TakenBack, TakenLost; public string LastMend = "";
         public static bool GateNext, GatePrev, GateMend; // the gate's presses
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetHammerGate() { GateNext = GatePrev = GateMend = false; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetHammerGate() { GateNext = GatePrev = GateMend = GateMenu = false; GateAim = null; }
         Piece lastHeld; float mendT;
         static readonly Piece[] hammerOrder = { Piece.Slab, Piece.Wall, Piece.Floor, Piece.Stair, Piece.Box, Piece.BigSlab }; // today's pieces, in today's order
 
         void KeysFrame(Keyboard kb, Mouse ms, bool locked)
         {
+            HookF();
             bool b = GateB || (kb != null && kb.bKey.wasPressedThisFrame && locked); GateB = false;
             if (!HammerInHand)
             {
+                if (menuOpen) CloseMenu(Piece.None); menuDownAt = -1f; GateMenu = false;
                 if (Holding != Piece.None) { lastHeld = Holding; Holding = Piece.None; Say("the hammer is out of the hand: build mode off"); }
                 if (b) { if (Hammers > 0) Say("take the hammer in the hand to build (its place on the bar)"); else MakeHammer(); }
                 GateLeft = GateRight = GateTurn = GateNext = GatePrev = GateMend = false; mendT = 0f; return;
             }
             if (Holding == Piece.None) { Holding = lastHeld != Piece.None ? lastHeld : Slabs.Count == 0 ? Piece.Slab : Piece.Wall; stairTurn = 0; SayPiece(); }
-            float wheel = ms != null && locked ? ms.scroll.ReadValue().y : 0f;
+            MenuKeys(kb, locked);
+            if (menuOpen) { GateLeft = GateRight = GateTurn = GateNext = GatePrev = GateMend = false; mendT = 0f; return; } // the menu up: nothing is set, taken or mended under it
+            float wheel = ms != null && locked && HandsFree ? ms.scroll.ReadValue().y : 0f; // something in the hands: the wheel is the hold's (it turns the held piece)
             if (GateNext || wheel < 0f) { GateNext = false; Step(1); } else if (GatePrev || wheel > 0f) { GatePrev = false; Step(-1); }
             if (Holding == Piece.Stair && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; stairTurn = (stairTurn + 1) % 4; StairTurns++; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
             if (GateLeft || (ms != null && ms.leftButton.wasPressedThisFrame && locked)) { GateLeft = false; Left(); }
             if (GateRight || (ms != null && ms.rightButton.wasPressedThisFrame && locked)) { GateRight = false; Right(); }
-            MendTick(GateMend || (kb != null && kb.fKey.isPressed && locked));
+            MendTick(GateMend || (kb != null && kb.fKey.isPressed && locked && !LoopInventory.CoreOwnsF));
         }
         public void Step(int by)
         {
             int i = System.Array.IndexOf(hammerOrder, Holding); if (i < 0) i = 0;
             Holding = hammerOrder[((i + by) % hammerOrder.Length + hammerOrder.Length) % hammerOrder.Length]; stairTurn = 0; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f);
         }
-        void SayPiece() => Say($"build: {Name(Holding)} ({Cost(Holding)})   left mouse: set   right mouse: take down   hold F: mend{(Holding == Piece.Stair ? "   R: turn" : "")}   wheel: next piece");
+        void SayPiece() => Say($"build: {Name(Holding)} ({Cost(Holding)})   left mouse: set   right mouse: take down   hold F: mend{(Holding == Piece.Stair ? "   R: turn" : "")}   wheel: next piece   hold {MenuKey}: all pieces");
         string HintFrame()
         {
-            if (Holding != Piece.None) return $"BUILD {Name(Holding)}: wheel: next piece   left mouse: set   right mouse: take down   hold F: mend{(Holding == Piece.Stair ? "   R: turn" : "")}";
+            if (Holding != Piece.None) return $"BUILD {Name(Holding)}: wheel: next piece   left mouse: set   right mouse: take down   hold F: mend{(Holding == Piece.Stair ? "   R: turn" : "")}   hold {MenuKey}: all pieces";
             var h = hintPrev?.Invoke(); return (string.IsNullOrEmpty(h) ? "" : h + "    ") + (Hammers > 0 ? "hammer in the hand: build" : $"B: make a hammer ({HammerCost()})");
         }
 
@@ -107,7 +124,7 @@ namespace GE.Survival.Loop.Grid
         }
         void MendTick(bool hold)
         {
-            var w = hold ? AimedWall() : null;
+            var w = hold ? AimedNow : null;
             if (!ByHealth(w) || w.Stage >= 3 || w.Hp >= w.MaxHp) { mendT = 0f; return; }
             LoopInventory.FActedFrame = Time.frameCount; // this F is the hammer's
             if ((mendT += Time.deltaTime) < HammerSettings.Live.mendS) return;
@@ -124,5 +141,164 @@ namespace GE.Survival.Loop.Grid
             w.Restore(hp); MendHits++; LastMend = $"mended to {hp:0} of {w.MaxHp:0}{(pay > 0 ? $", {pay} {need} taken" : "")}"; Say(LastMend); Sfx.Play("log_drop_snow", w.Mid, 0.35f, 1.4f);
             return true;
         }
+        // ---------------- F and the wheel: one reader each ----------------
+        bool HandsFree => rig.Hands.Count == 0 && rig.Dragged == null;
+        GridWall aimedNow; int aimedFrame = -1;
+        public static GridWall GateAim; // the gate's aim: this piece is under the crosshair
+        GridWall AimedNow { get { if (GateAim) return GateAim; if (aimedFrame != Time.frameCount) { aimedFrame = Time.frameCount; aimedNow = AimedWall(); } return aimedNow; } }
+        /// <summary>May this piece be mended now (a piece of a frame build, standing, under full health)</summary>
+        public static bool Mendable(GridWall w) => ByHealth(w) && w.Stage < 3 && w.Hp < w.MaxHp;
+        /// <summary>The hammer in the hand and a piece to mend under the crosshair: F is the hammer's, the pack takes nothing with it</summary>
+        public bool MendClaims => FrameOn && isActiveAndEnabled && rig && one != null && !menuOpen && HammerInHand && Mendable(AimedNow);
+        bool fHooked; System.Func<bool> fPrev, fMine;
+        public bool FHooked => fHooked;
+        void HookF() { if (fHooked) return; fHooked = true; fPrev = LoopInventory.FClaimed; var prev = fPrev; fMine = () => (prev != null && prev()) || (this && MendClaims); LoopInventory.FClaimed = fMine; }
+        void UnhookF() { if (!fHooked) return; fHooked = false; if (LoopInventory.FClaimed == fMine) LoopInventory.FClaimed = fPrev; fMine = fPrev = null; }
+
+        // ---------------- the menu (STAND-IN key: B; the pack reads Q with no claim) ----------------
+        public static Key MenuKey = Key.B;
+        public static readonly string[] MenuFamilies = { "frame", "walls", "floors", "camp" };
+        public static bool GateMenu; // the gate's press: opens it, or closes it with no pick
+        bool menuOpen, menuByGate; float menuDownAt = -1f; Piece menuHover = Piece.None;
+        public bool MenuOpen => menuOpen; public int MenuOpens, MenuPicks;
+        /// <summary>The menu column of a piece: its row's family (pieces.csv); today's pieces with no row: the slabs frame, the ammo box camp</summary>
+        public string FamilyOf(Piece p) { var r = Row(p); return r != null ? r.Text("family") : p == Piece.Slab || p == Piece.BigSlab ? "frame" : p == Piece.Floor ? "floors" : p == Piece.Box ? "camp" : "walls"; }
+        public List<Piece> MenuColumn(string family) { var l = new List<Piece>(); foreach (var p in hammerOrder) if (FamilyOf(p) == family) l.Add(p); return l; }
+        void MenuKeys(Keyboard kb, bool locked)
+        {
+            var mk = kb != null ? kb[MenuKey] : null; bool down = mk != null && mk.isPressed;
+            if (GateMenu) { GateMenu = false; if (menuOpen) CloseMenu(Piece.None); else OpenMenu(); }
+            if (!menuOpen)
+            {
+                if (mk != null && mk.wasPressedThisFrame && locked) menuDownAt = Time.unscaledTime;
+                if (!down) menuDownAt = -1f;
+                else if (menuDownAt >= 0f && Time.unscaledTime - menuDownAt >= HammerSettings.Live.menuHoldS) OpenMenu(false);
+            }
+            else if (!menuByGate && !down) CloseMenu(menuHover); // let go over a piece: that piece
+        }
+        public void OpenMenu(bool byGate = true)
+        {
+            if (menuOpen || !HammerInHand) return;
+            menuOpen = true; menuByGate = byGate; menuHover = Piece.None; menuDownAt = -1f; MenuOpens++;
+            if (!byGate) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+        }
+        public void CloseMenu(Piece pick)
+        {
+            if (!menuOpen) return; menuOpen = false; menuDownAt = -1f;
+            if (!menuByGate && inv && !inv.PackShown) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            if (pick != Piece.None) { Holding = pick; stairTurn = 0; MenuPicks++; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f); }
+        }
+        /// <summary>The piece picked in the open menu (a click, or the gate)</summary>
+        public bool MenuPick(Piece p) { if (!menuOpen || System.Array.IndexOf(hammerOrder, p) < 0) return false; CloseMenu(p); return true; }
+        void MenuGUI()
+        {
+            const float cw = 200f, rh = 44f, pad = 12f; int rows = 1; foreach (var f in MenuFamilies) rows = Mathf.Max(rows, MenuColumn(f).Count);
+            float w = cw * MenuFamilies.Length + pad * 2f, h = pad * 2f + 32f + rows * (rh + 4f) + 24f; var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
+            GUI.Box(r, GUIContent.none);
+            var head = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            var btn = new GUIStyle(GUI.skin.button) { fontSize = 13, alignment = TextAnchor.MiddleLeft };
+            var hover = Piece.None;
+            for (int c = 0; c < MenuFamilies.Length; c++)
+            {
+                float x = r.x + pad + c * cw; GUI.Label(new Rect(x, r.y + pad, cw - 6f, 26f), MenuFamilies[c].ToUpperInvariant(), head);
+                var col = MenuColumn(MenuFamilies[c]);
+                for (int i = 0; i < col.Count; i++)
+                {
+                    var p = col[i]; var br = new Rect(x, r.y + pad + 32f + i * (rh + 4f), cw - 6f, rh); int n = NeedN(p), have = Have(Need(p));
+                    var old = GUI.color; GUI.color = p == Holding ? new Color(0.75f, 1f, 0.75f) : have >= n ? Color.white : new Color(1f, 0.75f, 0.7f);
+                    bool hit = GUI.Button(br, $"{Name(p)}\n{n} {Need(p)}{(n == 1 ? "" : "s")}  (you have {have})", btn); GUI.color = old;
+                    if (hit) { MenuPick(p); return; }
+                    if (br.Contains(Event.current.mousePosition)) hover = p;
+                }
+            }
+            if (Event.current.type == EventType.Repaint) menuHover = hover;
+            GUI.Label(new Rect(r.x + pad, r.yMax - pad - 20f, w - pad * 2f, 20f), $"let go of {MenuKey} over a piece, or click it");
+        }
+
+        // ---------------- paying from what lies near ----------------
+        struct NearThing { public WoodPiece Wood; public ItemThing Item; public Vector3 At; public float D; }
+        readonly Dictionary<string, List<NearThing>> nearOf = new Dictionary<string, List<NearThing>>(); float nearAt = -1f; ItemsRig itemsRig; float itemsTriedAt = -9f;
+        public int PaidNear, NearMarked;
+        public void NearForget() { nearOf.Clear(); }
+        int Own(string id) => BuildSticks.Have(inv.Inv.CountOf(id), id == "stick" && HandStick() != null);
+        List<NearThing> NearList(string id)
+        {
+            if (nearAt < 0f || Time.unscaledTime - nearAt > 0.2f) { nearOf.Clear(); nearAt = Time.unscaledTime; }
+            if (nearOf.TryGetValue(id, out var l)) return l;
+            nearOf[id] = l = new List<NearThing>(); float r = HammerSettings.Live.nearM;
+            if (!FrameOn || r <= 0f || !rig || rig.W == null || one == null || one.Valley == null || !one.Valley.Player) return l;
+            var me = Me; var me2 = new Vector2(me.x, me.z); if (!wood) wood = rig.GetComponent<LoopWood>();
+            foreach (var p in rig.W.Pieces)
+            {
+                if (p == null || p.Held || p.Carried || p.Fixed || LoopInventory.IdOf(p) != id) continue;
+                float d = Vector2.Distance(new Vector2(p.Mid.x, p.Mid.z), me2); if (d > r) continue;
+                if (id == "stick" ? !BuildSticks.Counts(p, wood ? wood.BundleOf(p) : 1) : !inv.OneHand(p, out _)) continue;
+                l.Add(new NearThing { Wood = p, At = p.Mid, D = d });
+            }
+            if (!itemsRig && Time.unscaledTime - itemsTriedAt > 2f) { itemsTriedAt = Time.unscaledTime; itemsRig = FindAnyObjectByType<ItemsRig>(); }
+            if (itemsRig && itemsRig.Table != null) foreach (var t in itemsRig.InReach(me2, id, r))
+            {
+                if (!t || t.Row < 0 || t.Row >= itemsRig.Table.rows.Count) continue; var row = itemsRig.Table.rows[t.Row];
+                if (LoopInventory.InvId(row) != id || Mathf.Max(1, row.count) != 1) continue; // a thing that gives several at once is not paid with: none may be lost
+                var at = t.transform.position; l.Add(new NearThing { Item = t, At = at, D = Vector2.Distance(new Vector2(at.x, at.z), me2) });
+            }
+            l.Sort((a, b) => a.D.CompareTo(b.D));
+            return l;
+        }
+        /// <summary>Things of this kind lying within grid.near_m of him that a piece may be paid with (0 with the switch off)</summary>
+        public int NearCount(string id) => FrameOn ? NearList(id).Count : 0;
+        void TakeNear(string id, int n, List<object> took)
+        {
+            if (n <= 0) return;
+            foreach (var t in new List<NearThing>(NearList(id)))
+            {
+                if (n <= 0) break; object o = null;
+                if (t.Wood != null) { if (rig.W.Pieces.Remove(t.Wood)) o = t.Wood; }
+                else if (t.Item) { var row = itemsRig.Table.rows[t.Item.Row]; if (itemsRig.Take(t.Item)) { itemsRig.Pack.Use(ItemsPack.Into(row), Mathf.Max(1, row.count)); Loose.Remove(t.Item); o = id; } } // the pack carries a land thing as its id
+                if (o != null) { took.Add(o); n--; PaidNear++; }
+            }
+            nearOf.Clear();
+        }
+        /// <summary>Where the piece's cost comes from, for the line by the ghost</summary>
+        public string PayLine(Piece p)
+        {
+            string id = Need(p); int n = NeedN(p), own = Own(id), near = NearCount(id); string ids = n == 1 ? id : id + "s";
+            return own >= n ? $"{n} {ids} from the pack (you have {own})" : own + near >= n ? $"{n} {ids}: {own} from the pack, {n - own} from the ground near you" : $"{n} {ids}: you have {own}, {near} lie within {HammerSettings.Live.nearM:0} m";
+        }
+        public int HaveOf(string id) => Have(id);
+        /// <summary>The gate's hand: the cost of a piece paid as a set piece pays it; the things taken</summary>
+        public List<object> PayNow(Piece p) => Have(Need(p)) < NeedN(p) ? null : Pay(Need(p), NeedN(p));
+        readonly List<Transform> nearMarks = new List<Transform>();
+        void NearMarksTick()
+        {
+            int k = 0;
+            if (FrameOn && Holding != Piece.None && !menuOpen && root)
+            {
+                string id = Need(Holding); int lack = NeedN(Holding) - Own(id);
+                if (lack > 0 && NearCount(id) >= lack) foreach (var t in NearList(id))
+                {
+                    if (k >= lack) break;
+                    if (k >= nearMarks.Count)
+                    {
+                        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = "near mark (BUILD-1 stand-in)"; Destroy(go.GetComponent<Collider>());
+                        go.transform.SetParent(root, false); go.transform.localScale = new Vector3(0.5f, 0.01f, 0.5f);
+                        var mr = go.GetComponent<MeshRenderer>(); mr.sharedMaterial = ghostOk; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; nearMarks.Add(go.transform);
+                    }
+                    var at = t.At; at.y = G(at.x, at.z) + 0.03f; nearMarks[k].position = at; if (!nearMarks[k].gameObject.activeSelf) nearMarks[k].gameObject.SetActive(true); k++;
+                }
+            }
+            for (int i = k; i < nearMarks.Count; i++) if (nearMarks[i] && nearMarks[i].gameObject.activeSelf) nearMarks[i].gameObject.SetActive(false);
+            NearMarked = k;
+        }
+
+        // ---------------- the health line ----------------
+        public string HealthLineOf(GridWall w)
+        {
+            if (!ByHealth(w)) return ""; var p = w.Stair ? Piece.Stair : Piece.Wall; int cost = NeedN(p); string need = Need(p);
+            if (w.Stage >= 3) return $"{Name(p)}: broken   right mouse: clear it";
+            return $"{Name(p)}: {w.Hp:0} of {w.MaxHp:0} health, holds {BackOf(w)} of {cost} {need}s{(w.Hp < w.MaxHp ? "   hold F: mend" : "")}";
+        }
+        /// <summary>The piece under the crosshair while the hammer is in the hand, or ""</summary>
+        public string HealthLine => FrameOn && HammerInHand && !menuOpen ? HealthLineOf(AimedNow) : "";
     }
 }

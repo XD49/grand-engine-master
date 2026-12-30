@@ -134,8 +134,44 @@ namespace GE.Survival.Loop.EditorTools
                 hw.Damage(hw.MaxHp * 0.8f); yield return Frames(2); int back = g.BackOf(hw); st = pack.CountOf("stick");
                 g.GiveBack(hw); HS.Walls.Remove(hw); Object.Destroy(hw.gameObject); yield return Frames(2);
                 Check(back >= 1 && back < hcost && pack.CountOf("stick") == st + back && g.TakenBack == back && g.TakenLost == hcost - back, $"H: on: taken down damaged: {back} of {hcost} sticks back, {g.TakenLost} lost ('{g.LastMend}')");
+                // ---- step 3, second part: the menu, F, the health line, paying from near ----
+                string Col(string f) => string.Join(",", g.MenuColumn(f));
+                Check(Col("frame") == "Slab,BigSlab" && Col("walls") == "Wall,Stair" && Col("floors") == "Floor" && Col("camp") == "Box", $"H2: the menu's four columns: frame [{Col("frame")}], walls [{Col("walls")}], floors [{Col("floors")}], camp [{Col("camp")}]");
+                var mh = g.Holding; int ref0 = g.Refused, pl0 = g.Placed;
+                g.OpenMenu(); GridBuild.GateLeft = true; GridBuild.GateNext = true; yield return Frames(3);
+                Check(g.MenuOpen && g.Holding == mh && g.Refused == ref0 && g.Placed == pl0, "H2: with the menu up nothing is set and the wheel walks no piece");
+                bool picked = g.MenuPick(GridBuild.Piece.Floor); yield return Frames(2);
+                Check(picked && !g.MenuOpen && g.Holding == GridBuild.Piece.Floor && g.MenuPicks == 1, $"H2: a pick in the menu is the piece in the hammer ({g.Holding}; '{g.LastLine}')");
+                g.OpenMenu(); yield return Frames(2); bag.Select(hslot); yield return Frames(3);
+                Check(!g.MenuOpen && g.Holding == none, "H2: the hammer out of the hand closes the menu");
                 bag.Select(hslot); yield return Frames(3);
-                Check(!g.HammerInHand && g.Holding == none, $"H: on: the hammer out of the hand ends build mode ('{g.LastLine}')");
+                var hw2 = g.SetWall(HS, K, 0); yield return Frames(2); GridBuild.GateAim = hw2; yield return Frames(2);
+                Check(g.FHooked && LoopInventory.FClaimed != null && !g.MendClaims && !g.HealthLineOf(hw2).Contains("mend") && g.HealthLine == g.HealthLineOf(hw2), $"H2: a whole piece under the crosshair: nothing to mend, F stays the pack's ('{g.HealthLine}')");
+                hw2.Damage(hw2.MaxHp * 0.5f); yield return Frames(2);
+                Check(g.MendClaims && LoopInventory.FClaimed() && g.HealthLine.Contains($"{hw2.Hp:0} of {hw2.MaxHp:0} health, holds {g.BackOf(hw2)} of {hcost}") && g.HealthLine.Contains("hold F: mend"), $"H2: a damaged piece under the crosshair: F is the hammer's, the pack is told so ('{g.HealthLine}')");
+                int mh0 = g.MendHits; float hp0 = hw2.Hp; GridBuild.GateMend = true; yield return Seconds(HammerSettings.Live.mendS * 2.6f); GridBuild.GateMend = false; yield return Frames(2);
+                Check(g.MendHits >= mh0 + 2 && hw2.Hp > hp0 + add, $"H2: F held on it for {HammerSettings.Live.mendS * 2.6f:0.0} s mends it hit by hit ({g.MendHits - mh0} hits, {hp0:0} -> {hw2.Hp:0})");
+                GridBuild.GateAim = null; HS.Walls.Remove(hw2); Object.Destroy(hw2.gameObject); yield return Frames(2);
+                g.NearForget(); int n0 = g.NearCount("stick"); var mp = pl.transform.position; var laid = new System.Collections.Generic.List<GE.Survival.Fire.WoodPiece>();
+                for (int i = 0; i < 5; i++)
+                {
+                    var a = On(mp.x + (i < 4 ? 2f : 9f), mp.z + i * 0.3f) + Vector3.up * 0.06f;
+                    var q = W.W.MakeOf("stick", 3f, 0.9f, 0f, a - Vector3.forward * 0.45f, a + Vector3.forward * 0.45f); W.W.Pieces.Add(q); W.PlaceAt(q, a, Vector3.forward); laid.Add(q);
+                }
+                yield return Frames(3); g.NearForget();
+                Check(g.NearCount("stick") == n0 + 4, $"H2: 4 sticks laid 2 m from him count, the one at 9 m does not (near {n0} -> {g.NearCount("stick")}; grid.near_m {HammerSettings.Live.nearM:0})");
+                var keptS = new System.Collections.Generic.List<object>(); while (pack.CountOf("stick") > 0) keptS.Add(bag.TakeOne("stick"));
+                yield return Frames(3); g.NearForget(); int nearS = g.NearCount("stick");
+                Check(g.HammerInHand && g.HaveOf("stick") == nearS && nearS >= 4 && g.PayOf(g.Holding) == "stick" && g.NearMarked == g.CostOf(g.Holding), $"H2: the pack empty of sticks: he has what lies near ({nearS}); {g.NearMarked} marked for the {g.Holding} ('{g.PayLine(g.Holding)}')");
+                int pn0 = g.PaidNear, wp0 = W.W.Pieces.Count; var tookN = g.PayNow(GridBuild.Piece.Wall); g.NearForget();
+                Check(tookN != null && tookN.Count == hcost && !tookN.Contains(null) && g.PaidNear == pn0 + hcost && g.NearCount("stick") == nearS - hcost && W.W.Pieces.Count == wp0 - hcost, $"H2: a wall paid from the ground: {hcost} sticks taken from what lay near ({nearS} -> {g.NearCount("stick")})");
+                pack.Add("stick", keptS[0]); pack.Add("stick", keptS[1]); g.NearForget(); pn0 = g.PaidNear; nearS = g.NearCount("stick");
+                var tookM = g.PayNow(GridBuild.Piece.Wall); g.NearForget();
+                Check(tookM != null && tookM.Count == hcost && !tookM.Contains(null) && pack.CountOf("stick") == 0 && g.PaidNear == pn0 + hcost - 2 && g.NearCount("stick") == nearS - (hcost - 2), $"H2: 2 sticks in the pack: those first, the missing {hcost - 2} from the ground (near {nearS} -> {g.NearCount("stick")})");
+                Check(g.PayNow(GridBuild.Piece.Wall) == null, $"H2: nothing in the pack and {g.NearCount("stick")} near: a wall of {hcost} is not paid");
+                for (int i = 2; i < keptS.Count; i++) pack.Add("stick", keptS[i]); foreach (var q in laid) W.W.Pieces.Remove(q); g.NearForget();
+                bag.Select(hslot); yield return Frames(3);
+                Check(!g.HammerInHand && g.Holding == none && !g.MendClaims && g.NearMarked == 0, $"H: on: the hammer out of the hand ends build mode ('{g.LastLine}')");
             }
 
             // ===== D. the switch off again =====
