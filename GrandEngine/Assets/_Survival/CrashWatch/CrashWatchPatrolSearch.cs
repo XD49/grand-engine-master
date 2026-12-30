@@ -34,7 +34,7 @@ namespace GE.Survival.CrashWatch
             int part = hn < 12f ? Mathf.Min(parts - 1, (int)(hn / (12f / parts))) : -1; Burning();
             // each part of the night holds one visit; it waits there until something draws it, and is lost with its part. A shot or a light far from any route counts from the wreck, as a fire does
             if (part != partDone) { if (partOpen) Debug.Log($"CW search: part {partDone + 1} of {parts} of the night is over (clock {one.Clock.Face}); nothing drew a patrol in it"); partFirst = partDone == -1 && Visits == 0; partDone = part; partOpen = part >= 0; }
-            bool shot = Gun && shotsWas >= 0 && Gun.Shots > shotsWas; if (Gun && !Swarm) shotsWas = Gun.Shots; var me = Me(); float lightM = OwnLight(me, out string lightBy); if (lightM > 0f && OwnDark) Raise(HisLight, me);
+            int shots = Gun ? ShotCount() : 0; bool shot = Gun && shotsWas >= 0 && shots > shotsWas; if (Gun && !Swarm) shotsWas = shots; var me = Me(); float lightM = OwnLight(me, out string lightBy); if (lightM > 0f && OwnDark) Raise(HisLight, me);
             if (partOpen && dueT < 0f)
             {
                 string by = partFirst ? "the crash" : FireWithin(Wreck(), S.fireSeeM, out _) || FireWithin(me, S.sightFireNearM, out _) && Flat(me - Wreck()).magnitude < S.routeFarM ? "a fire" : shot && Flat(me - Wreck()).magnitude < S.hearShotM ? "a shot" : lightM > 0f && OwnDark && Flat(me - Wreck()).magnitude < S.routeFarM ? "his light (" + lightBy + ")" : null;
@@ -102,7 +102,7 @@ namespace GE.Survival.CrashWatch
         void SearchTick()
         {
             var me = Me(); float now = Time.time, dt = Time.deltaTime; if (ownPendN > 0 && now >= ownPendT) OwnSpawn(ownPendN, ownPendRoute); Burning();
-            if (Gun) { if (shotsWas < 0 || Gun.Shots < shotsWas) shotsWas = Gun.Shots; else if (Gun.Shots != shotsWas) { shotsWas = Gun.Shots; Raise(Shot, me); } }
+            if (Gun) { int shots = ShotCount(); if (shotsWas < 0 || shots < shotsWas) shotsWas = shots; else if (shots != shotsWas) { shotsWas = shots; Raise(Shot, me); } }
             bool dark = OwnDark, byFire = FireWithin(me, S.sightFireNearM, out _), down = cb && cb.Dying, fighting = false; float litM = Mathf.Max(byFire ? S.sightLitM : 0f, OwnLight(me, out string lightBy)); bool lit = litM > 0f; int alive = 0; var mid = Vector3.zero; firstMine = -1;
             for (int k = 0; k < Swarm.Count; k++)
             {

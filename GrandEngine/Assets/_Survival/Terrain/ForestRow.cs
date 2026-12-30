@@ -16,8 +16,12 @@ namespace GE.Survival.Terrain
             SnagButtHi, SnagHighLo, SnagHighHi, StumpButtLo, StumpButtHi, StumpHighLo, StumpHighHi, BurntStandShare,
             BurntFadeM, StartClearM, StartBurntM, FullShelter, WindShare, SnowMul,
             FootFlare, StubLo, StubHi, StubLongLo, StubLongHi, FallenShare, FallenLongLo, FallenLongHi, FallenGapM,
-            BrokenShare, BrokenLo, BrokenHi, LeanUsual, BarkDark, BarkLight, BarkBrown, LitterLo, LitterHi, LitterSkew, LitterOffM, LitterWideM, LitterBuried, LitterStick, LitterLongLo, LitterLongHi;
+            BrokenShare, BrokenLo, BrokenHi, LeanUsual, BarkDark, BarkLight, BarkBrown, LitterLo, LitterHi, LitterSkew, LitterOffM, LitterWideM, LitterBuried, LitterStick, LitterStickRate;
         public float PoleAndSnag; // the shares of poles and snags together: the rest are stumps
+        // FOREST-ROCKS-1 (director 12-30, "someplace have like 20 sticks under 1 tree. It just too much. I think have some around"): at most this many sticks (twigs: their own cap,
+        // 0 = off) in any circle of litter_area_m radius and within litter_area_m of one trunk, the sum of every tree's litter; what is over goes litter_spread_lo_m to _hi_m out
+        // from its tree onto free forest ground, so the total stays. 0 = off (the litter as before). Not readonly: the count tool tries other caps
+        public float LitterCapArea, LitterCapTree, LitterTwigCap, LitterAreaM, LitterSpreadLoM, LitterSpreadHiM;
         ForestRow(TableRow r)
         {
             Id = r.Id;
@@ -36,7 +40,8 @@ namespace GE.Survival.Terrain
             BrokenShare = r.Number("broken_share"); BrokenLo = r.Number("broken_at_lo"); BrokenHi = r.Number("broken_at_hi"); LeanUsual = r.Number("lean_usual_deg");
             BarkDark = r.Number("bark_dark"); BarkLight = r.Number("bark_light"); BarkBrown = r.Number("bark_brown"); LitterLo = r.Number("litter_lo");
             LitterHi = r.Number("litter_hi"); LitterSkew = r.Number("litter_skew"); LitterOffM = r.Number("litter_off_m"); LitterWideM = r.Number("litter_wide_m");
-            LitterBuried = r.Number("litter_buried"); LitterStick = r.Number("litter_stick_share"); LitterLongLo = r.Number("litter_long_lo_m"); LitterLongHi = r.Number("litter_long_hi_m");
+            LitterBuried = r.Number("litter_buried"); LitterStick = r.Number("litter_stick_share"); LitterStickRate = r.Number("litter_stick_rate"); // FOREST-ROCKS-1 (director 12-30): the share of the ground's sticks that lie (1 = all, as before)
+            float Opt(string c) => r.Has(c) ? r.Number(c) : 0f; LitterCapArea = Opt("litter_cap_area"); LitterCapTree = Opt("litter_cap_tree"); LitterTwigCap = Opt("litter_twig_cap"); LitterAreaM = Opt("litter_area_m"); LitterSpreadLoM = Opt("litter_spread_lo_m"); LitterSpreadHiM = Opt("litter_spread_hi_m");
             PoleAndSnag = PoleShare + SnagShare;
         }
         /// <summary>A forest's row, or null with an error in the log when the table has none: then no forest stands</summary>
@@ -65,6 +70,9 @@ namespace GE.Survival.Terrain
             .Number("broken_share", 0f, 1f).Number("broken_at_lo", 0.1f, 1f).Number("broken_at_hi", 0.1f, 1f).Number("lean_usual_deg", 0f, 20f)
             .Number("bark_dark", 0.02f, 1f).Number("bark_light", 0.02f, 1f).Number("bark_brown", 0f, 1f).Number("litter_lo", 0f, 40f)
             .Number("litter_hi", 0f, 40f).Number("litter_skew", 0.2f, 8f).Number("litter_off_m", 0f, 6f).Number("litter_wide_m", 0.1f, 5f)
-            .Number("litter_buried", 0f, 1f).Number("litter_stick_share", 0f, 1f).Number("litter_long_lo_m", 0.1f, 3f).Number("litter_long_hi_m", 0.1f, 3f));
+            .Number("litter_buried", 0f, 1f).Number("litter_stick_share", 0f, 1f).Number("litter_stick_rate", 0f, 1f)
+            // FOREST-ROCKS-1 (director 12-30, "20 sticks under 1 tree"): the litter caps; empty = not set = 0 = off (the litter as before)
+            .Optional("litter_cap_area", 0f, 40f, whole: true).Optional("litter_cap_tree", 0f, 40f, whole: true).Optional("litter_twig_cap", 0f, 40f, whole: true)
+            .Optional("litter_area_m", 0f, 10f).Optional("litter_spread_lo_m", 0f, 30f).Optional("litter_spread_hi_m", 0f, 30f));
     }
 }

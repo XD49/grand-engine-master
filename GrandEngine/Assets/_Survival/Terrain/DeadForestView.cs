@@ -138,8 +138,8 @@ namespace GE.Survival.Terrain
         {
             feet = wrong = 0; foreach (var t in tiles.Values) if (t.Feet) { var o = t.Go.transform.position; var v = t.Feet.vertices; feet += v.Length / (2 * FootN); for (int i = 0; i < v.Length; i++) { var q = v[i] + o; if (!T.Ground.Contains(q.x, q.z)) continue; float s = T.Ground.SurfaceHeight(q.x, q.z); if ((i & 1) == 0 ? q.y < s + 0.01f : q.y > s + 0.02f) wrong++; } }
         }
-        /// <summary>How far a trunk goes on under its foot, m: through the snow, 0.3 m into the ground, and the fall of a steep slope across its width</summary>
-        public static float RootM(float footY, float landY, float r0) => Mathf.Max(0f, footY - landY) + 0.3f + 0.7f * r0;
+        /// <summary>How far a trunk goes on under its foot, m: through the snow, 0.45 m into the ground, and across its width the fall of the steepest slope it may stand on plus the tilt of the strongest lean</summary>
+        public static float RootM(float footY, float landY, float r0) => Mathf.Max(0f, footY - landY) + 0.45f + 1.1f * r0;
         static Mesh rootMesh; static float rootFlare; public const int RootLow = 16; // the first 16 points of the root: lower rim and snow line in turn
         // the part under the snow of a tree the axe planted: a unit tube, drawn only (no collider, and the axe's own trunk is as it was)
         public GameObject Root(Transform tree, Vector3 foot, float buttCm)

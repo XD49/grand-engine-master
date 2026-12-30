@@ -17,7 +17,12 @@ namespace GE.Survival.LoopScene.EditorTools
             if (!eyesRun.MoveNext()) { step = 5; dieWanted = false; liftAt = -1000f; }
         }
         // a way over the land that a walker can take: 2 m steps, none steeper than 40 degrees, dry. A straight line may end at a cliff (seed 1 after crash-wood-near: 2.9 m, then 12.7 m)
-        static List<Vector2> WayOver(TerrainOne t, Vector2 from, Vector2 to)
+        // a drop he would see and keep away from: within reach m that way the land falls faster than 45 degrees
+        static bool DropAhead(TerrainOne t, Vector2 me, Vector2 d, float reach)
+        {
+            float y = t.Gen.Height(me.x, me.y); for (float m = 0.5f; m <= reach; m += 0.5f) { var q = me + d * m; float b = t.Gen.Height(q.x, q.y); if (y - b > 0.5f) return true; y = b; } return false;
+        }
+        static List<Vector2> WayOver(TerrainOne t, Vector2 from, Vector2 to, List<Vector2> hit = null)
         {
             const float C = 2f; float far = (to - from).magnitude; int half = Mathf.CeilToInt((far * 0.5f + 120f) / C), W = half * 2 + 1; var mid = (from + to) * 0.5f; Vector2 At(int n) => mid + new Vector2(n % W - half, n / W - half) * C; int Of(Vector2 q) => Mathf.Clamp(Mathf.RoundToInt((q.y - mid.y) / C) + half, 0, W - 1) * W + Mathf.Clamp(Mathf.RoundToInt((q.x - mid.x) / C) + half, 0, W - 1);
             var h = new Dictionary<int, float>(); float H(int n) { if (!h.TryGetValue(n, out float y)) { var q = At(n); h[n] = y = WetAt(t, q) ? float.NaN : t.Gen.Height(q.x, q.y); } return y; }
@@ -28,7 +33,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 int x = n % W, y = n / W; for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
                 {
                     if (dx == 0 && dy == 0 || x + dx < 0 || y + dy < 0 || x + dx >= W || y + dy >= W) continue; int m = (y + dy) * W + x + dx; float run = C * Mathf.Sqrt(dx * dx + dy * dy), rise = Mathf.Abs(H(m) - H(n)); if (!(rise <= run * 0.84f)) continue;
-                    float g = cost[n] + run + rise * 1.5f; if (cost.TryGetValue(m, out float was) && was <= g) continue; if (cost.ContainsKey(m)) open.Remove((was + (At(m) - to).magnitude, m)); cost[m] = g; back[m] = n; open.Add((g + (At(m) - to).magnitude, m));
+                    float g = cost[n] + run + rise * 1.5f; for (int k = 0; k < 4; k++) { int ex = x + dx + (k == 0 ? 1 : k == 1 ? -1 : 0), ey = y + dy + (k == 2 ? 1 : k == 3 ? -1 : 0); if (ex < 0 || ey < 0 || ex >= W || ey >= W) continue; if (H(m) - H(ey * W + ex) > C) g += 15f; } /* beside an edge: only if there is no other way */ if (hit != null) { var q = At(m); foreach (var b in hit) if ((q - b).sqrMagnitude < 4f) g += 40f; } /* what stopped him before: the land knows no hull */ if (cost.TryGetValue(m, out float was) && was <= g) continue; if (cost.ContainsKey(m)) open.Remove((was + (At(m) - to).magnitude, m)); cost[m] = g; back[m] = n; open.Add((g + (At(m) - to).magnitude, m));
                 }
             }
             return null;
@@ -66,17 +71,19 @@ namespace GE.Survival.LoopScene.EditorTools
             sn.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm);
             {
                 float edge = 0f; for (float m = 10f; m < 400f; m += 1f) { var q = wake + dir * m; if (f.Alive(q.x, q.y) > 0.5f) { edge = m; break; } } Check(edge > 0f, $"the live forest begins {edge:0} m from where he wakes, toward its middle");
-                var goal = wake + dir * (edge + 60f); var last = wake; float t0w = Time.time, stuckT = Time.time, turn = 0f, turnT = 0f, gone = 0f, fell = 0f, y0 = wakeAt.y; int stuck = 0, leg = 0; var way = WayOver(t, wake, goal); { float l = 0f; if (way != null) for (int i = 1; i < way.Count; i++) l += (way[i] - way[i - 1]).magnitude; Check(way != null, $"there is a dry way no steeper than 40 degrees from his wake place into the live forest: {l:0} m, {(goal - wake).magnitude:0} m straight"); if (way == null) way = new List<Vector2> { goal }; } bool there = false, reachedEdge = false; Vector2 mark = wake;
+                var goal = wake + dir * (edge + 60f); var last = wake; float t0w = Time.time, stuckT = Time.time, turn = 0f, turnT = 0f, gone = 0f, fell = 0f, y0 = wakeAt.y; int stuck = 0, leg = 0, edges = 0; var hit = new List<Vector2>(); var way = WayOver(t, wake, goal); { float l = 0f; if (way != null) for (int i = 1; i < way.Count; i++) l += (way[i] - way[i - 1]).magnitude; Check(way != null, $"there is a dry way no steeper than 40 degrees from his wake place into the live forest: {l:0} m, {(goal - wake).magnitude:0} m straight"); if (way == null) way = new List<Vector2> { goal }; } bool there = false, reachedEdge = false; Vector2 mark = wake;
                 Vector2 Next(Vector2 me) { int near = leg; for (int i = leg; i < Mathf.Min(way.Count, leg + 12); i++) if ((way[i] - me).sqrMagnitude < (way[near] - me).sqrMagnitude) near = i; leg = near; return (way[Mathf.Min(way.Count - 1, leg + 2)] - me).normalized; }
                 while (Time.time - t0w < 300f)
                 {
+                    if (!pl) { Check(false, $"he died on the walk after {gone:0} m, at {last.x:0}, {last.y:0}: the scene started again"); yield break; }
                     var p = pl.transform.position; var me = new Vector2(p.x, p.z); gone += (me - last).magnitude; last = me; if ((goal - me).magnitude < 3f) { there = true; break; } if (!reachedEdge && f.Alive(me.x, me.y) > 0.5f) { reachedEdge = true; Say($"  he is among live trees after {Time.time - t0w:0} s, {(me - wake).magnitude:0} m from his wake place"); }
-                    var d = Next(me); if (Time.time < turnT) { var v = Quaternion.Euler(0f, turn, 0f) * new Vector3(d.x, 0f, d.y); d = new Vector2(v.x, v.z); }
-                    if (Time.time - stuckT > 1.5f) { if ((me - mark).magnitude < 1.2f) { stuck++; turn = (stuck % 2 == 0 ? 1f : -1f) * (60f + 25f * (stuck % 4)); turnT = Time.time + 2.5f; } mark = me; stuckT = Time.time; }
+                    var d = Next(me); var d0 = d; if (Time.time < turnT) { var v = Quaternion.Euler(0f, turn, 0f) * new Vector3(d.x, 0f, d.y); d = new Vector2(v.x, v.z); }
+                    if (Time.time - stuckT > 1.5f) { if ((me - mark).magnitude < 1.2f) { stuck++; hit.Add(me + d0 * 1.2f); var w2 = WayOver(t, me, goal, hit); if (w2 != null) { way = w2; leg = 0; } turn = (stuck % 2 == 0 ? 1f : -1f) * (60f + 25f * (stuck % 4)); turnT = Time.time + 1.2f; } mark = me; stuckT = Time.time; }
                     if (WetAt(t, me + d * 3f)) { turn = turn == 0f ? 75f : turn; turnT = Time.time + 2f; }
+                    if (DropAhead(t, me, d, 2f)) { edges++; d = d0; if (DropAhead(t, me, d, 2f)) { d = (way[Mathf.Min(way.Count - 1, leg + 1)] - me).normalized; if (DropAhead(t, me, d, 1.5f)) { bool ok = false; for (int k = 1; k <= 8 && !ok; k++) { float a = (k % 2 == 0 ? 1f : -1f) * 22.5f * ((k + 1) / 2); var v = Quaternion.Euler(0f, a, 0f) * new Vector3(d0.x, 0f, d0.y); var e2 = new Vector2(v.x, v.z); if (!DropAhead(t, me, e2, 2f)) { d = e2; ok = true; } } if (!ok) d = -d0; } } }
                     pl.Controller.Move(new Vector3(d.x, 0f, d.y) * (2.5f * Mathf.Min(0.1f, Time.deltaTime))); float yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; t.Camera.ResetView(yaw); float y = pl.transform.position.y; fell = Mathf.Max(fell, y0 - y); y0 = y; yield return null;
                 }
-                var e = pl.transform.position; Check(there && reachedEdge, $"the walk from his wake place to 60 m inside the live forest (his own body pushed, no key): {gone:0} m in {Time.time - t0w:0} s, stopped by things {stuck} times, the most he dropped in one frame {fell:0.00} m; ended {(goal - new Vector2(e.x, e.z)).magnitude:0} m from the goal");
+                var e = pl.transform.position; Check(there && reachedEdge, $"the walk from his wake place to 60 m inside the live forest (his own body pushed, no key): {gone:0} m in {Time.time - t0w:0} s, stopped by things {stuck} times, turned from an edge in {edges} frames, the most he dropped in one frame {fell:0.00} m; ended {(goal - new Vector2(e.x, e.z)).magnitude:0} m from the goal");
                 Check(Mathf.Abs(e.y - t.Ground.SurfaceHeight(e.x, e.z)) < 2f, "he still stands on the ground"); Ends(t, "where the walk ends"); BigRocks(t);
             }
             // the six places
