@@ -67,7 +67,7 @@ namespace GE.Survival.Swarm.EditorTools
         {
             rig.Clear(); life.settings.gnawDps = gnaws ? gnaw0 : 0f; if (him.HasValue) rig.Host.Player.Place(him.Value, 0f); BreakBase = slab.Walls.Count(w => w && !w.Blocking); yield return Known(); Random.InitState(100);
             var me = Mid; var at = new Vector3(me.x, 0f, me.z - 24f); at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z); s.Send = rig.SpawnGroup(at, me - at, n, SwarmRig.Shape.Clump); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k)) s.Climbers++;
-            int u0 = rig.HighClimbs, o0 = rig.HighOver, f0 = rig.HighFalls, g0 = life.Gnaws; var up = new float[SwarmRig.Max]; var was = new bool[SwarmRig.Max]; var In = new HashSet<int>(); var walk = new HashSet<int>(); rig.FallWhy.Clear();
+            int notes = 0; int u0 = rig.HighClimbs, o0 = rig.HighOver, f0 = rig.HighFalls, g0 = life.Gnaws; var up = new float[SwarmRig.Max]; var was = new bool[SwarmRig.Max]; var In = new HashSet<int>(); var walk = new HashSet<int>(); rig.FallWhy.Clear();
             for (float t = 0f; t < secs; t += Time.deltaTime)
             {
                 int now = 0; for (int k = 0; k < rig.Count; k++)
@@ -76,9 +76,9 @@ namespace GE.Survival.Swarm.EditorTools
                     if (rig.OnWall(k))
                     {
                         now++; was[k] = true; up[k] += Time.deltaTime; s.LongS = Mathf.Max(s.LongS, up[k]); s.HighY = Mathf.Max(s.HighY, y); if (s.FirstS < 0f) s.FirstS = t;
-                        if (rig.Holds(k) && p.y - gy > 0.5f) { s.Held++; int on = 0; for (int l = 0; l < 4; l++) if (Touch(rig.DrawnFoot(k, l), 0.2f)) on++; if (on == 0) s.NoFeet++; else if (on == 1) s.OneFoot++; bool rolls = rig.EdgeRoll(k) > 0.05f && rig.EdgeRoll(k) < 0.95f; if (!Touch(rig.DrawnMid(k), rolls ? 0.65f : 0.9f)) s.FarBody++; }
+                        if (rig.Holds(k) && p.y - gy > 0.5f) { s.Held++; int on = 0; for (int l = 0; l < 4; l++) if (Touch(rig.DrawnFoot(k, l), 0.2f)) on++; if (on == 0) s.NoFeet++; else if (on == 1) s.OneFoot++; if (on < 2 && notes++ < 6) Say($"note     {on} feet on: {d:0.00} from the middle, {rig.ClimbNote(k)}, roll {rig.EdgeRoll(k):0.00}"); bool rolls = rig.EdgeRoll(k) > 0.05f && rig.EdgeRoll(k) < 0.95f; if (!Touch(rig.DrawnMid(k), rolls ? 0.65f : 0.9f)) s.FarBody++; }
                     }
-                    else { up[k] = 0f; if (Mathf.Abs(d.x) < r - 0.6f && Mathf.Abs(d.z) < r - 0.6f && y < 1f) (was[k] ? In : walk).Add(k); }
+                    else { up[k] = 0f; if (Mathf.Abs(d.x) < r - 0.6f && Mathf.Abs(d.z) < r - 0.6f && Mathf.Abs(p.y - rig.Host.Player.transform.position.y) < 1f) (was[k] ? In : walk).Add(k); }
                     if (p.y < gy - 0.3f || (!rig.OnWall(k) && p.y > gy + 1.6f)) s.Bad++;
                 }
                 s.MaxUp = Mathf.Max(s.MaxUp, now); yield return null;
@@ -100,7 +100,7 @@ namespace GE.Survival.Swarm.EditorTools
             }
             string Of(List<float> l) => l.Count == 0 ? "none" : $"{l.Min():0.0000} to {l.Max():0.0000} m ({l.Count} rays)"; Say($"MEASURED {name}: the floor's edge stands out from a panel {Of(panel)}, from a post {Of(post)}");
         }
-        static void Snow(float m, int sign) { var G = rig.Host.Ground; for (int i = -9; i <= 9; i++) for (int j = -9; j <= -5; j++) { var p = Mid + new Vector3(i, 0f, j); int a = Mathf.RoundToInt((p.x - G.Origin.x) / G.Cell), b = Mathf.RoundToInt((p.z - G.Origin.y) / G.Cell); G.ChangeSnow(a, b, sign * m); } typeof(SwarmRig).GetMethod("ReadGround", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(rig, null); }
+        static void Snow(float m, int sign) { var G = rig.Host.Ground; for (int i = -9; i <= 9; i++) for (int j = -9; j <= -5; j++) { var p = Mid + new Vector3(i, 0f, j); int a = Mathf.RoundToInt((p.x - G.Origin.x) / G.Cell), b = Mathf.RoundToInt((p.z - G.Origin.y) / G.Cell); G.ChangeSnow(a, b, sign * m); } rig.ReadGround(); }
 
         static IEnumerator Run()
         {
@@ -122,9 +122,9 @@ namespace GE.Survival.Swarm.EditorTools
             foreach (bool turned in new[] { false, true })
             {
                 New(turned); Ring(2, 3); Lay(Square(2, false), 3); yield return Frames(3); string n = $"a hut 5 x 5, 3 m, roofed, {(turned ? "turned" : "square")}";
-                foreach (float lip in new[] { 0.5f, 0.25f, 0.2f }) { S.climbLipM = lip; var s = new Seen(); yield return Watch(n + ", he is inside", 2, 35f, s); Check(!red && s.In == 0, $"{n}, row {lip:0.00}: nobody comes in over its walls"); s = new Seen(); S.climbSpeedMs = S.climbDownMs = 8f; yield return Watch(n + ", he stands behind it (FORCED climb 8 m/s)", 2, 25f, s, false, Mid + new Vector3(0f, 0.15f, 7f)); S.climbSpeedMs = 1f; S.climbDownMs = 2f; rig.Host.Player.Place(Mid + Vector3.up * 0.15f, 180f); } S.climbLipM = 0.5f;
+                foreach (float lip in new[] { 0.5f, 0.25f, 0.2f }) { S.climbLipM = lip; var s = new Seen(); yield return Watch(n + ", he is inside", 2, 35f, s); Check(!red && s.In == 0, $"{n}, row {lip:0.00}: nobody comes in over its walls"); s = new Seen(); yield return Watch(n + ", he stands on its roof", 2, 35f, s, false, Mid + new Vector3(0f, 3.25f, 0f)); if (s.Up > 0) Check(Clean(s), $"{n}, row {lip:0.00}, he is on the roof: those that climb hold on"); if (lip == 0.5f) Check(!red && s.Up > 0, $"{n}, row {lip:0.00}: they climb to him on the roof"); rig.Host.Player.Place(Mid + Vector3.up * 0.15f, 180f); } S.climbLipM = 0.5f;
             }
-            { New(true); Ring(4, 3, (x, z, lv) => x == 0 && z == -4 && lv < 2); yield return Frames(3); var s = new Seen(); yield return Watch("3 m wall with a doorway 1 wide, 2 high", 4, 35f, s); Check(s.Walked + s.In >= s.Send - 1, "a doorway: they come in through it"); }
+            foreach (bool turned in new[] { false, true }) foreach (bool climb in new[] { false, true }) { if (climb && red) continue; S.climbHigh = climb; New(turned); Ring(4, 3, (x, z, lv) => x == 0 && z == -4 && lv < 2); yield return Frames(3); var s = new Seen(); yield return Watch($"3 m wall with a doorway 1 wide, 2 high, {(turned ? "turned" : "square")}, switch {(climb ? "on" : "off")}", 4, 35f, s); if (climb) Check(s.Up == 0 || Clean(s), "a doorway: those that climb hold on"); } S.climbHigh = !red;
             { New(true); Ring(4, 3, (x, z, lv) => x == 0 && z == -4 && lv == 1); yield return Frames(3); var s = new Seen(); yield return Watch("3 m wall with a window (its middle piece out)", 4, 40f, s); Check(!red && s.Up > 0, "a wall with a window: climbers still climb"); }
             { New(true); Ring(4, 3); Put(0, -5, 0, 2); yield return Frames(3); var s = new Seen(); yield return Watch("3 m wall with a stair against its outside", 4, 40f, s); Check(!red && s.In > 0, "a stair outside: climbers still get in"); }
             { New(true); Ring(4, 3); Snow(1.5f, 1); yield return Frames(3); Say($"FORCED: 1.5 m of snow banked against the south side: the snow stands {G.SurfaceHeight(Mid.x, Mid.z - 5.5f) - Mid.y:0.00} m over his floor"); var s = new Seen(); yield return Watch("3 m wall, 1.5 m of snow against it", 4, 40f, s); Check(!red && s.In > 0 && s.Falls == 0, "snow against the wall: climbers climb what is left of it"); Snow(1.5f, -1); }

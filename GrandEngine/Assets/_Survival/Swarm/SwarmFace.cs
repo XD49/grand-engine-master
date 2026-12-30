@@ -17,6 +17,14 @@ namespace GE.Survival.Swarm
             for (int i = 0; i < n; i++) if ((best < 0f || hits[i].distance < best) && Solid(hits[i].collider)) best = hits[i].distance;
             return best;
         }
+        // the same, and which way the face looks there (level): a wall that does not stand square to the map is climbed square to itself
+        public static bool Face(Vector3 from, Vector3 dir, float len, out Vector3 at, out Vector3 outward)
+        {
+            int n = Physics.RaycastNonAlloc(from, dir, hits, len, ~0, QueryTriggerInteraction.Ignore), b = -1; for (int i = 0; i < n; i++) if ((b < 0 || hits[i].distance < hits[b].distance) && Solid(hits[i].collider)) b = i;
+            at = outward = Vector3.zero; if (b < 0) return false; at = hits[b].point; outward = hits[b].normal; outward.y = 0f; if (outward.magnitude < 0.5f) return false; outward.Normalize(); return true;
+        }
+        // the highest solid over a place, looked for from 'from' down to 'low'; NaN = none
+        public static float TopAt(Vector3 p, float from, float low) { float d = Ray(new Vector3(p.x, from, p.z), Vector3.down, from - low); return d < 0f ? float.NaN : from - d; }
         public const float EveryM = 0.5f;
         // foot: on the ground outside the face; inward: level, at the face; lenM: how far in to look; topY: the height to reach. faceM: how far in the deepest part of the face is
         public static bool Climbable(Vector3 foot, Vector3 inward, float lenM, float topY, float lipM, out float faceM)
