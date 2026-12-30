@@ -7,13 +7,14 @@ namespace GE.Survival.Core
     public static class SnowJoints
     {
         public struct Apart { public float Fine, Ground; public int FineN, GroundN; public Vector3 FineAt, GroundAt; public override string ToString() => $"fine to fine {Fine * 1000f:0.00} mm of {FineN} shared points, fine to ground {Ground * 1000f:0.00} mm of {GroundN}"; }
+        // a sheet (PrintSheets) is left out: it is a copy of still pieces, and a piece drawn again leaves its old points in it, undrawn, until the sheet is made again
         /// <summary>every fine piece within r of at: its points against the same points of its neighbours, and those on the edge of the trodden part against the ground's own mesh</summary>
         public static Apart Measure(SnowPrints pr, GroundChunks ch, Vector3 at, float r)
         {
             var o = new Apart(); var d = pr.Data; var seen = new Dictionary<Vector2Int, (float y, MeshFilter of)>(); var ground = new Dictionary<int, (Vector3[] v, int w, int i0, int j0)>(); float f = d.Cell / pr.Div;
             foreach (var mf in pr.GetComponentsInChildren<MeshFilter>())
             {
-                if (!mf.name.StartsWith("Snow prints ") || !mf.sharedMesh || mf.sharedMesh.vertexCount == 0) continue; var b = mf.sharedMesh.bounds.center + mf.transform.position; if ((new Vector2(b.x, b.z) - new Vector2(at.x, at.z)).magnitude > r + 4f) continue;
+                if (!mf.name.StartsWith("Snow prints ") || mf.name.StartsWith("Snow prints sheet") || !mf.sharedMesh || mf.sharedMesh.vertexCount == 0) continue; var b = mf.sharedMesh.bounds.center + mf.transform.position; if ((new Vector2(b.x, b.z) - new Vector2(at.x, at.z)).magnitude > r + 4f) continue;
                 var mine = new Dictionary<Vector2Int, float>(); foreach (var q in mf.sharedMesh.vertices) { var w = q + mf.transform.position; if ((new Vector2(w.x, w.z) - new Vector2(at.x, at.z)).magnitude <= r) mine[new Vector2Int(Mathf.RoundToInt((w.x - d.Origin.x) / f), Mathf.RoundToInt((w.z - d.Origin.y) / f))] = w.y; }
                 foreach (var kv in mine)
                 {
