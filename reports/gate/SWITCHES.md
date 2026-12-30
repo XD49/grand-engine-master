@@ -34,7 +34,7 @@
 ### Soot on the snow
 
 - **Its name in the file:** `snow.soot`
-- **What it does:** soot is a mark in the snow itself, not a sheet or a heap laid on it. Fires, torches and the crash can blacken the snow. New snow covers it slowly, for now at the same pace in calm weather and in a blizzard (rows `snow.soot_fade_calm_day` and `snow.soot_fade_blizzard_day`, where 0 = never fades). Digging the snow away takes the soot with it. On bare ground soot shows as charred earth, about half as strong as on snow (row `snow.soot_on_bare_ground`, where 0 = none there). The crash's torn earth is left as it is.
+- **What it does:** soot is a mark in the snow itself, not a sheet or a heap laid on it. Fires, torches and the crash can blacken the snow. New snow covers it slowly, for now at the same pace in calm weather and in a blizzard (rows `snow.soot_fade_calm_day` and `snow.soot_fade_blizzard_day`, where 0 = never fades). Digging the snow away takes the soot with it. On bare ground thin soot darkens the ground and full soot is near-black char (row `snow.soot_on_bare_ground`, where 0 = none there). The crash's torn earth is left as it is.
 - **Default: OFF.** Off is the snow exactly as before. Every playground, but it only fades where the day clock runs.
 - **To turn it on:** write `snow.soot,1`
 - **To turn it off again:** delete the row, or write `snow.soot,0`
