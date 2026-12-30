@@ -439,7 +439,8 @@ The item rows are READ from `Items/ItemTable.cs`.
 | The first three sleepers | D | The top step |
 | The first crash site | E | The one special case: placed first (3.3) |
 | Swarm bodies | F | READ: they come from a sleeper (`Swarm/SwarmSleeper.cs`). NOT READ: home's "every night" |
-| Patrols | F | NOT READ: no patrol code found in this checkout |
+| The first night's patrol | F | READ `CrashWatch/CrashWatchPatrol.cs:13-21`: walks in on a fixed route a while after he takes the axe, on the first night only. So "every night" is not built |
+| The five ammo cases at the first crash | C | Fixed places today (same file) |
 
 **Fits none: not spawned.**
 - **What he made, laid or dropped** (a stick or log he put down, a wall, a fire): never cleaned up, never returned. It has a made id (KEPT-2).
@@ -536,5 +537,5 @@ Each step is its own branch and its own switch, OFF. Off is today's game to the 
 - **How many spots pass the sleepers' rule is not known.** The saving on the sleepers rests on stopping at the third that fits; step 0 counts it.
 - **"Biome" for the boxes is read as the four tiers, and "range" as boxes per 600 m district.** If the director means another thing by either, the row's `where` and `scope` change, not the system.
 - **The boxes' numbers in 3.8 are stand-ins.**
-- **Spawn types (3.9):** home's six types wait for the director's answer. Not read: whether an edge rock wears out, where and when swarm bodies and patrols are made beyond "from a sleeper", and the forest's litter code. `back_days` = 20 is a guess. The thaw ladder's rows are empty: his. No fixed sun direction was found, and the shade rule gives nothing in the dead forest.
+- **Spawn types (3.9):** home's six types wait for the director's answer. Not read: whether an edge rock wears out, when swarm bodies are made beyond "from a sleeper", and the forest's litter code. `back_days` = 20 is a guess. The thaw ladder's rows are empty: his. No fixed sun direction was found, and the shade rule gives nothing in the dead forest.
 - **Type A at the same spot** means a stick lies again exactly where he took it. He asked for that; at a camp it can read as a dispenser.
