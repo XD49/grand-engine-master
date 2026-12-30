@@ -27,8 +27,16 @@ namespace GE.Survival.LoopScene.EditorTools
             foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType("GE.Survival.CrashWatch.CrashWatchRestart", false); if (t != null) blackUp = t.GetProperty("BlackUp"); }
             Application.logMessageReceived += Heard; t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Step; EditorApplication.delayCall += () => { black0 = Time.realtimeSinceStartup; SleeperStart.Play(); };
         }
+        // where the black goes: every silence over 1.5 s before the picture, with the line before it, the line that ended it and how many frames it took (1 = one long step)
+        static float gapAt; static int gapFrame; static string gapWas = "the press"; static bool gapEnd;
+        static void Gap(string s)
+        {
+            if (gapEnd || s.StartsWith("L12S")) return; float now = Time.realtimeSinceStartup; int f = Time.frameCount; string Cut(string q) { q = q.Replace('\n', ' '); return q.Length > 90 ? q.Substring(0, 90) : q; }
+            string was = gapWas; float at = gapAt; int fr = gapFrame; gapAt = now; gapFrame = f; gapWas = s; if (at > 0f && now - at > 1.5f) Say($"  GAP {now - at:0.0} s, {f - fr} frames, to [{now - black0:0.0} s]: after \"{Cut(was)}\", ended by \"{Cut(s)}\"");
+        }
         static void Heard(string s, string st, LogType t)
         {
+            Gap(s);
             if (t == LogType.Exception || t == LogType.Error || t == LogType.Assert) errors.Add(s + " | " + (st ?? "").Split('\n')[0]);
             if (s.StartsWith("TERRAIN seed") || s.StartsWith("BIOME ") || s.StartsWith("CW ") && s.Contains(" ms")) Say($"  [{Time.realtimeSinceStartup - black0:0.0} s] {(s.Length > 900 ? s.Substring(0, 900) : s)}");
         }
@@ -273,7 +281,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (step == 0 && t && t.Ready && !black)
                 {
                     step = 1; liftAt = now; var p = t.Player.transform.position; woke = new Vector2(p.x, p.z); var v = t.Gen.Valley; float g = t.Ground.SurfaceHeight(p.x, p.z);
-                    Say($"BLACK {now - black0:0.0} s from the press; the net {v.Net.BuildMs / 1000f:0.0} s, the land and its first window {t.GenerateMs / 1000f:0.0} s, near ground {t.RingMs / 1000f:0.0} s, far land {t.Far.BuildMs / 1000f:0.0} s; memory {System.GC.GetTotalMemory(false) / 1048576} MB managed, {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB in all");
+                    gapEnd = true; Say($"BLACK {now - black0:0.0} s from the press; the net {v.Net.BuildMs / 1000f:0.0} s, the land and its first window {t.GenerateMs / 1000f:0.0} s, near ground {t.RingMs / 1000f:0.0} s, far land {t.Far.BuildMs / 1000f:0.0} s; memory {System.GC.GetTotalMemory(false) / 1048576} MB managed, {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB in all");
                     Check(waterAt >= 0f && waterDark, waterAt < 0f ? $"the water's sheets are still on their way at the first picture ({t.WaterBodies} hang)" : $"every water sheet hung before the first picture: {t.WaterBodies} sheets, the last {waterAt - black0:0.0} s from the press"); { bool again = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kSecond") >= 0, read = NetKeep.LastSaid.StartsWith("read"), kept = read || NetKeep.LastSaid.StartsWith("made:"); Check(NetKeep.Never || (!on ? NetKeep.LastSaid == "made, not kept" : again ? read : kept), (!on ? "today's land makes its net and keeps no file: " : again ? "a second start reads its net: " : "a start keeps its net: ") + NetKeep.LastSaid); } if (t.Gen.Valley?.Net != null) { var nn = t.Gen.Valley.Net; Say($"  net size: {nn.N} by {nn.N} cells of {nn.Cell:0.0} m, {nn.Rivers.Count} river lines, {(nn.N * (long)nn.N * 20L + 65536L) / 1048576f:0} MB of numbers; {nn.Tries} looks for a start, asked seed {nn.Seed}, used {nn.UsedSeed}; made or read in {nn.BuildMs / 1000.0:0.0} s, its erosion {nn.ErodeMs / 1000.0:0.0} s"); } Say($"  the net: {NetKeep.LastSaid}; Unity programs on the PC now: {System.Diagnostics.Process.GetProcessesByName("Unity").Length}");
                     Check(t.Land12kOn == on, $"the switch is {(on ? "on" : "off")}"); Say($"  he is at {p}, the start place {t.StartSite}, the land's middle {t.LandMiddle}, its edge {t.LandEdgeM:0} m from there");
                     Check(t.InsideEdge(p), "he is inside the edge"); Check(Mathf.Abs(p.y - g) < 3f, $"he stands on the ground: {p.y - g:0.00} m over it"); Check(new Vector2(p.x - t.StartSite.x, p.z - t.StartSite.z).magnitude < 210f, "he is within 210 m of the start place"); { float off = (new Vector2(p.x, p.z) - Wake(t)).magnitude; if (t.Gen.CrashAt.HasValue) Check(off < 5f, $"he wakes where the game says the crash is: {off:0.0} m from it"); else Say($"  no crash place named by the land: the start place stands for it, {off:0} m from him"); } Check(!(v.WaterLevel(p.x, p.z) > g + 0.1f), "he is not in water");
