@@ -362,6 +362,7 @@ drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white re
 search.circle_m,14,m from the thing they search (PATROL-SEARCH-1 stand-in; director tunes),4,40
 search.stop_s,4,seconds they stop and sweep (PATROL-SEARCH-1 stand-in; director tunes),0.5,30
 search.held_s,3,seconds without getting on before a machine gives its stop up (PATROL-SEARCH-1 stand-in; director tunes),0.5,30
+search.walk_s,30,seconds on the way to a stop at most (PATROL-SEARCH-1 stand-in; director tunes),1,120
 search.step_deg,40,degrees round the circle to the next stop (PATROL-SEARCH-1 stand-in; director tunes),5,180
 search.mouth_m,7,m out from the hull's open end where one looks in (PATROL-SEARCH-1 stand-in; director tunes),3,20
 search.for_s,120,seconds with nothing found before they leave (PATROL-SEARCH-1 stand-in; director tunes),10,900

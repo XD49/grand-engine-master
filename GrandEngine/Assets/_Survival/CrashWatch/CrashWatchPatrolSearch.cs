@@ -74,8 +74,20 @@ namespace GE.Survival.CrashWatch
         bool Blocked(Vector3 p) { quiet = true; bool b = RockAt(p.x, p.z); quiet = false; return b; }
         readonly Vector3[] movedAt = new Vector3[SwarmRig.Max]; readonly float[] movedT = new float[SwarmRig.Max]; // when it last got on, to see one that is held up
         readonly Vector3[] ringGoal = new Vector3[SwarmRig.Max]; readonly bool[] hasGoal = new bool[SwarmRig.Max];
-        void NextPlace(int k, bool first) { atMouth[k] = !first && k == firstMine && r.HullNightLaid && Flat(ringAt - r.HullBodyAt).magnitude < S.searchCircleM && stops[k] % 3 == 1; if (!first && !atMouth[k]) ringDeg[k] += S.searchStepDeg; ringGoal[k] = RingGoal(k, atMouth[k]); hasGoal[k] = true; goT[k] = movedT[k] = Time.time; movedAt[k] = Swarm.Pos[k]; standing[k] = false; Swarm.Leaving[k] = false; }
-        int firstMine;
+        void NextPlace(int k, bool first) { atMouth[k] = !first && k == firstMine && r.HullNightLaid && Flat(ringAt - r.HullBodyAt).magnitude < S.searchCircleM && stops[k] % 3 == 1; if (!first && !atMouth[k]) ringDeg[k] += S.searchStepDeg; ringGoal[k] = RingGoal(k, atMouth[k]); hasGoal[k] = true; wayT[k] = 0f; goT[k] = movedT[k] = Time.time; movedAt[k] = Swarm.Pos[k]; standing[k] = false; Swarm.Leaving[k] = false; }
+        int firstMine; readonly bool[] otherWay = new bool[SwarmRig.Max]; static readonly float[] wayDeg = { 30f, 20f, 45f, 10f, 60f }; readonly float[] wayT = new float[SwarmRig.Max]; readonly Vector3[] wayAt = new Vector3[SwarmRig.Max]; float now0 => Time.time;
+        /// <summary>the next bit of its walk to a goal: out by the open end if it is in the hull, else round on the circle, never straight across the thing they search</summary>
+        Vector3 Way(int k, Vector3 p, Vector3 goal)
+        {
+            if (r.HullNightLaid && Flat(p - r.HullBodyAt).magnitude < S.searchMouthM * 0.75f && Flat(goal - r.HullBodyAt).magnitude > S.searchMouthM * 0.75f) { var m = r.HullBodyAt + Flat(r.WakeView).normalized * S.searchMouthM; m.y = G(m.x, m.z); if (OnMap(m)) return m; }
+            var a = Flat(p - ringAt); var b = Flat(goal - ringAt); if (a.magnitude > S.searchCircleM * 2f || a.sqrMagnitude < 0.01f || b.sqrMagnitude < 0.01f) return goal;
+            // a blocked line hands the walk to the swarm's shared path, and that leads to the middle: each bit must be open from where it stands
+            float turn = Vector3.SignedAngle(a, b, Vector3.up); bool Open(Vector3 q) => OnMap(q) && !Blocked(q) && LineClear(p + Vector3.up * 0.6f, q + Vector3.up * 0.6f);
+            if (Mathf.Abs(turn) < 45f && !otherWay[k] && Open(goal)) return goal;
+            if (now0 < wayT[k]) return wayAt[k]; wayT[k] = now0 + 0.5f; float side = (turn < 0f ? -1f : 1f) * (otherWay[k] ? -1f : 1f); 
+            for (int q = 0; q < wayDeg.Length; q++) for (float m = 1f; m < 1.65f; m += 0.2f) { var w = ringAt + Quaternion.Euler(0f, side * wayDeg[q], 0f) * a.normalized * S.searchCircleM * m; w.y = G(w.x, w.z); if (Open(w)) return wayAt[k] = w; }
+            return wayAt[k] = goal;
+        }
 
         /// <summary>does it see him now? In the dark: he is in its light, or a fire or his own light shows him and he is in its front cone. By day the front cone</summary>
         bool SeesNow(int k, Vector3 me, bool dark, bool lit, float litM, bool attacking, out bool fast)
@@ -125,7 +137,7 @@ namespace GE.Survival.CrashWatch
             if (fighting) ringT = Mathf.Max(ringT, now - 1f);
             if (hunt == Hunt.Walk && NearestTo(ringAt) < S.searchCircleM * 1.4f) { hunt = Hunt.Ring; ringT = now; for (int k = 0; k < Swarm.Count; k++) if (Mine(k) && own[k] == Own.Job) NextPlace(k, true); Debug.Log($"CW search: they circle {ringKind.Place} (clock {one.Clock.Face}, {now - WokeAt:0} s after waking)"); }
             if (hunt == Hunt.Ring && !fighting && now - ringT >= S.searchForS) { hunt = Hunt.Home; SearchEnds++; SearchLastS = now - ringT; for (int k = 0; k < Swarm.Count; k++) if (Mine(k) && own[k] == Own.Job) { Free(k); hasGoal[k] = false; standing[k] = false; } Debug.Log($"CW search: nothing found for {S.searchForS:0} s; {alive} go back to their route (clock {one.Clock.Face})"); }
-            { var o = Flat(mid - ringAt); o = o.sqrMagnitude > 1f ? o.normalized : Vector3.forward; Swarm.Target = hunt == Hunt.Home ? ringAt + o * (S.routeFarM + 60f) : ringAt; if (hunt == Hunt.Home) for (int k = 0; k < Swarm.Count; k++) if (Mine(k) && own[k] == Own.Job) { Swarm.RunTo[k] = Swarm.Target; Swarm.HasRunTo[k] = 1; } }
+            { var o = Flat(mid - ringAt); o = o.sqrMagnitude > 1f ? o.normalized : Vector3.forward; Swarm.Target = hunt == Hunt.Home ? ringAt + o * (S.routeFarM + 60f) : ringAt; if (hunt == Hunt.Home) for (int k = 0; k < Swarm.Count; k++) if (Mine(k) && own[k] == Own.Job) { Swarm.RunTo[k] = Way(k, Swarm.Pos[k], Swarm.Target); Swarm.HasRunTo[k] = 1; } }
             Lights(me, dark, now);
         }
         static readonly Interest LastSeen = new Interest("last seen", "where he was last seen", "searcher", false, s => new InterestN { strength = s.shotStrength, carryM = 0f, validS = 0f }); Vector3 lastSeen;
@@ -138,8 +150,8 @@ namespace GE.Survival.CrashWatch
             {
                 if (!standing[k])
                 {
-                    Swarm.RunTo[k] = ringGoal[k]; Swarm.HasRunTo[k] = 1; Swarm.Leaving[k] = false; ahead += 35f * Mathf.Sin(now * 1.1f + k * 2f); if (Flat(p - movedAt[k]).magnitude > 0.8f) { movedAt[k] = p; movedT[k] = now; }
-                    if (Flat(ringGoal[k] - p).magnitude < 1.6f) { standing[k] = true; stopT[k] = now; SearchStops++; if (atMouth[k]) SearchMouth++; stops[k]++; } else if (now - goT[k] > 14f || now - movedT[k] > S.searchHeldS) { SearchSkips++; stops[k]++; NextPlace(k, false); }
+                    Swarm.RunTo[k] = Way(k, p, ringGoal[k]); Swarm.HasRunTo[k] = 1; Swarm.Leaving[k] = false; ahead += 35f * Mathf.Sin(now * 1.1f + k * 2f); if (Flat(p - movedAt[k]).magnitude > 0.8f) { movedAt[k] = p; movedT[k] = now; }
+                    if (Flat(ringGoal[k] - p).magnitude < 1.6f) { standing[k] = true; otherWay[k] = false; stopT[k] = now; SearchStops++; if (atMouth[k]) SearchMouth++; stops[k]++; } else if (now - movedT[k] > S.searchHeldS && !otherWay[k]) { otherWay[k] = true; wayT[k] = 0f; movedT[k] = now; } else if (now - goT[k] > S.searchWalkS || now - movedT[k] > S.searchHeldS) { otherWay[k] = false; SearchSkips++; stops[k]++; NextPlace(k, false); }
                 }
                 else
                 {
