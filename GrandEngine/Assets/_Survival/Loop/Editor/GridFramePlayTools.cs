@@ -170,6 +170,7 @@ namespace GE.Survival.Loop.EditorTools
                 Check(tookM != null && tookM.Count == hcost && !tookM.Contains(null) && pack.CountOf("stick") == 0 && g.PaidNear == pn0 + hcost - 2 && g.NearCount("stick") == nearS - (hcost - 2), $"H2: 2 sticks in the pack: those first, the missing {hcost - 2} from the ground (near {nearS} -> {g.NearCount("stick")})");
                 Check(g.PayNow(GridBuild.Piece.Wall) == null, $"H2: nothing in the pack and {g.NearCount("stick")} near: a wall of {hcost} is not paid");
                 for (int i = 2; i < keptS.Count; i++) pack.Add("stick", keptS[i]); foreach (var q in laid) W.W.Pieces.Remove(q); g.NearForget();
+                yield return GridExtrasChecks(g, o); // the pieces of other files (GridExtrasCheck.cs)
                 bag.Select(hslot); yield return Frames(3);
                 Check(!g.HammerInHand && g.Holding == none && !g.MendClaims && g.NearMarked == 0, $"H: on: the hammer out of the hand ends build mode ('{g.LastLine}')");
             }

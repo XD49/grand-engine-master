@@ -61,7 +61,7 @@ namespace GE.Survival.Loop.Grid
         public int StairsLaid, StairTurns; int stairTurn; public static bool GateTurn;
         public void Restep() { foreach (var s in Slabs) foreach (var w in s.Walls) if (w && w.Stair) w.Restep(stairStepM); }
 
-        public enum Piece { None, Wall, Box, Slab, BigSlab, Floor, Stair }
+        public enum Piece { None, Wall, Box, Slab, BigSlab, Floor, Stair, Extra /* BUILD-1 step 3: a piece of another file (GridExtras.cs); only with grid.frame on */ }
         public Piece Holding { get; private set; }
         public sealed class Cell { public Vector2Int K; public Vector3 At; public bool Valid; public float Spread; public AmmoBox Box; public float Lo; /* BUILD-1: the lowest ground of its five heights */ }
         public sealed class Slab { public bool Frame; public float Level0; /* BUILD-1 (grid.frame): one level for the whole build, see Foot */ public Vector3 At; public float Yaw, R; public Transform Root; public readonly Dictionary<Vector2Int, Cell> Cells = new Dictionary<Vector2Int, Cell>(); public readonly List<GridWall> Walls = new List<GridWall>(); public readonly List<GridFloor> Floors = new List<GridFloor>(); public int ValidN; public MeshFilter View; }
@@ -91,7 +91,7 @@ namespace GE.Survival.Loop.Grid
             if (LoopRig.MouseHint != hintMine) { hintPrev = LoopRig.MouseHint; hintMine = Hint; LoopRig.MouseHint = hintMine; }
             Keys();
             if ((readT += Time.deltaTime) >= reReadS) { readT = 0f; foreach (var s in Slabs) Read(s); }
-            Aim(); Ghost(); Views(); BoxesTick(); FloorsTick(); SagTick();
+            Aim(); Ghost(); ExtraGhostTick(); Views(); BoxesTick(); FloorsTick(); SagTick();
             if (FrameOn || NearMarked > 0) NearMarksTick(); // BUILD-1 step 3: a mark under what the held piece would take from the ground
         }
 
@@ -657,6 +657,7 @@ namespace GE.Survival.Loop.Grid
         {
             aimHas = false; aimOk = false; aimWhy = ""; aimSlab = null; aimCell = null; aimFloor = null;
             if (Holding == Piece.None) return;
+            if (Holding == Piece.Extra) { ExtraAim(); return; }
             var cam = one.Valley.Camera; var ray = cam ? cam.AimRay : new Ray(Camera.main.transform.position, Camera.main.transform.forward);
             // the ground under the crosshair: march, then halve
             float lo = 0f, hi = -1f, step = 0.25f;
@@ -881,16 +882,16 @@ namespace GE.Survival.Loop.Grid
         void OnDisable() { UnhookF(); CloseMenu(Piece.None); BreakCells.UnregisterStack(this); UnhookSave(); OneRig.DebugSaved -= OnDebugSaved; OneRig.DebugLoaded -= OnDebugLoaded; LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
 
         // HUD-1 step 2: for the one HUD
-        public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{Name(Holding).ToLowerInvariant()}: set it" : $"{Name(Holding).ToLowerInvariant()}: {aimWhy}";
-        public string BuildLine => Holding == Piece.None ? "" : $"{(FrameOn ? PayLine(Holding) : Cost(Holding))}     right mouse: take back{(Holding == Piece.Stair ? "     R: turn" : "")}     {(FrameOn ? $"wheel: next     hold {MenuKey}: all pieces     hold F: mend{(HealthLine != "" ? "     " + HealthLine : "")}" : "B: next")}";
+        public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{HeldName.ToLowerInvariant()}: set it" : $"{HeldName.ToLowerInvariant()}: {aimWhy}";
+        public string BuildLine => Holding == Piece.None ? "" : $"{(FrameOn ? HeldPay : Cost(Holding))}     right mouse: take back{(HeldTurns ? "     R: turn" : "")}     {(FrameOn ? $"wheel: next     hold {MenuKey}: all pieces     hold F: mend{(HealthLine != "" ? "     " + HealthLine : "")}" : "B: next")}";
         void OnGUI()
         {
             if (FrameOn && menuOpen && !menuByGate) MenuGUI(); // BUILD-1 step 3: the pieces in four columns
             if (Holding == Piece.None || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { fontSize = 15 }; st.normal.textColor = aimOk ? new Color(0.75f, 1f, 0.75f) : new Color(1f, 0.75f, 0.7f);
-            string s = $"BUILD: {Name(Holding)}   ({Cost(Holding)})   {(aimOk ? "left mouse: set it" : aimWhy)}   right mouse: take back{(Holding == Piece.Stair ? "   R: turn" : "")}   {(FrameOn ? "wheel: next   hold F: mend" : "B: next")}";
+            string s = $"BUILD: {HeldName}   ({HeldCost})   {(aimOk ? "left mouse: set it" : aimWhy)}   right mouse: take back{(HeldTurns ? "   R: turn" : "")}   {(FrameOn ? "wheel: next   hold F: mend" : "B: next")}";
             GUI.Label(new Rect(Screen.width * 0.5f - 420f, Screen.height * 0.5f + 40f, 840f, 26f), s, st);
-            if (FrameOn) { string hl = HealthLine; GUI.Label(new Rect(Screen.width * 0.5f - 420f, Screen.height * 0.5f + 64f, 840f, 26f), PayLine(Holding) + (hl != "" ? "      " + hl : ""), st); }
+            if (FrameOn) { string hl = HealthLine; GUI.Label(new Rect(Screen.width * 0.5f - 420f, Screen.height * 0.5f + 64f, 840f, 26f), (Holding == Piece.Extra ? "" : PayLine(Holding)) + (hl != "" ? "      " + hl : ""), st); }
         }
     }
 }

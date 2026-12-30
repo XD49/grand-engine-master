@@ -69,13 +69,14 @@ namespace GE.Survival.Loop.Grid
                 GateLeft = GateRight = GateTurn = GateNext = GatePrev = GateMend = false; mendT = 0f; return;
             }
             if (Holding == Piece.None) { Holding = lastHeld != Piece.None ? lastHeld : Slabs.Count == 0 ? Piece.Slab : Piece.Wall; stairTurn = 0; SayPiece(); }
-            MenuKeys(kb, locked);
+            ExtraStillThere(); MenuKeys(kb, locked);
             if (menuOpen) { GateLeft = GateRight = GateTurn = GateNext = GatePrev = GateMend = false; mendT = 0f; return; } // the menu up: nothing is set, taken or mended under it
             float wheel = ms != null && locked && HandsFree ? ms.scroll.ReadValue().y : 0f; // something in the hands: the wheel is the hold's (it turns the held piece)
-            if (GateNext || wheel < 0f) { GateNext = false; Step(1); } else if (GatePrev || wheel > 0f) { GatePrev = false; Step(-1); }
+            if (GateNext || wheel < 0f) { GateNext = false; StepWithExtras(1); } else if (GatePrev || wheel > 0f) { GatePrev = false; StepWithExtras(-1); }
             if (Holding == Piece.Stair && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; stairTurn = (stairTurn + 1) % 4; StairTurns++; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
-            if (GateLeft || (ms != null && ms.leftButton.wasPressedThisFrame && locked)) { GateLeft = false; Left(); }
-            if (GateRight || (ms != null && ms.rightButton.wasPressedThisFrame && locked)) { GateRight = false; Right(); }
+            if (Holding == Piece.Extra && extra is IBuildExtraAt && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; extraTurn = (extraTurn + 1) % 4; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
+            if (GateLeft || (ms != null && ms.leftButton.wasPressedThisFrame && locked)) { GateLeft = false; if (Holding == Piece.Extra) ExtraLeft(); else Left(); }
+            if (GateRight || (ms != null && ms.rightButton.wasPressedThisFrame && locked)) { GateRight = false; if (!ExtraRight() && Holding != Piece.Extra) Right(); }
             MendTick(GateMend || (kb != null && kb.fKey.isPressed && locked && !LoopInventory.CoreOwnsF));
         }
         public void Step(int by)
@@ -83,10 +84,10 @@ namespace GE.Survival.Loop.Grid
             int i = System.Array.IndexOf(hammerOrder, Holding); if (i < 0) i = 0;
             Holding = hammerOrder[((i + by) % hammerOrder.Length + hammerOrder.Length) % hammerOrder.Length]; stairTurn = 0; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f);
         }
-        void SayPiece() => Say($"build: {Name(Holding)} ({Cost(Holding)})   left mouse: set   right mouse: take down   hold F: mend{(Holding == Piece.Stair ? "   R: turn" : "")}   wheel: next piece   hold {MenuKey}: all pieces");
+        void SayPiece() => Say($"build: {HeldName} ({HeldCost})   left mouse: set   right mouse: take down   hold F: mend{(HeldTurns ? "   R: turn" : "")}   wheel: next piece   hold {MenuKey}: all pieces");
         string HintFrame()
         {
-            if (Holding != Piece.None) return $"BUILD {Name(Holding)}: wheel: next piece   left mouse: set   right mouse: take down   hold F: mend{(Holding == Piece.Stair ? "   R: turn" : "")}   hold {MenuKey}: all pieces";
+            if (Holding != Piece.None) return $"BUILD {HeldName}: wheel: next piece   left mouse: set   right mouse: take down   hold F: mend{(HeldTurns ? "   R: turn" : "")}   hold {MenuKey}: all pieces";
             var h = hintPrev?.Invoke(); return (string.IsNullOrEmpty(h) ? "" : h + "    ") + (Hammers > 0 ? "hammer in the hand: build" : $"B: make a hammer ({HammerCost()})");
         }
 
@@ -159,7 +160,7 @@ namespace GE.Survival.Loop.Grid
         public static Key MenuKey = Key.B;
         public static readonly string[] MenuFamilies = { "frame", "walls", "floors", "camp" };
         public static bool GateMenu; // the gate's press: opens it, or closes it with no pick
-        bool menuOpen, menuByGate; float menuDownAt = -1f; Piece menuHover = Piece.None;
+        bool menuOpen, menuByGate; float menuDownAt = -1f; Piece menuHover = Piece.None; IBuildExtra menuHoverX;
         public bool MenuOpen => menuOpen; public int MenuOpens, MenuPicks;
         /// <summary>The menu column of a piece: its row's family (pieces.csv); today's pieces with no row: the slabs frame, the ammo box camp</summary>
         public string FamilyOf(Piece p) { var r = Row(p); return r != null ? r.Text("family") : p == Piece.Slab || p == Piece.BigSlab ? "frame" : p == Piece.Floor ? "floors" : p == Piece.Box ? "camp" : "walls"; }
@@ -174,30 +175,32 @@ namespace GE.Survival.Loop.Grid
                 if (!down) menuDownAt = -1f;
                 else if (menuDownAt >= 0f && Time.unscaledTime - menuDownAt >= HammerSettings.Live.menuHoldS) OpenMenu(false);
             }
-            else if (!menuByGate && !down) CloseMenu(menuHover); // let go over a piece: that piece
+            else if (!menuByGate && !down) { if (menuHoverX != null) MenuPick(menuHoverX); else CloseMenu(menuHover); } // let go over a piece: that piece
         }
         public void OpenMenu(bool byGate = true)
         {
             if (menuOpen || !HammerInHand) return;
-            menuOpen = true; menuByGate = byGate; menuHover = Piece.None; menuDownAt = -1f; MenuOpens++;
+            menuOpen = true; menuByGate = byGate; menuHover = Piece.None; menuHoverX = null; menuDownAt = -1f; MenuOpens++;
             if (!byGate) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
         }
         public void CloseMenu(Piece pick)
         {
             if (!menuOpen) return; menuOpen = false; menuDownAt = -1f;
             if (!menuByGate && inv && !inv.PackShown) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
-            if (pick != Piece.None) { Holding = pick; stairTurn = 0; MenuPicks++; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f); }
+            if (pick != Piece.None) { Holding = pick; if (pick != Piece.Extra) extra = null; stairTurn = 0; MenuPicks++; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f); }
         }
         /// <summary>The piece picked in the open menu (a click, or the gate)</summary>
         public bool MenuPick(Piece p) { if (!menuOpen || System.Array.IndexOf(hammerOrder, p) < 0) return false; CloseMenu(p); return true; }
+        /// <summary>A piece of another file picked in the open menu</summary>
+        public bool MenuPick(IBuildExtra x) { if (!menuOpen || x == null || !BuildExtras.All.Contains(x)) return false; extra = x; extraTurn = 0; CloseMenu(Piece.Extra); return true; }
         void MenuGUI()
         {
-            const float cw = 200f, rh = 44f, pad = 12f; int rows = 1; foreach (var f in MenuFamilies) rows = Mathf.Max(rows, MenuColumn(f).Count);
+            const float cw = 200f, rh = 44f, pad = 12f; int rows = 1; foreach (var f in MenuFamilies) rows = Mathf.Max(rows, MenuColumn(f).Count + MenuExtras(f).Count);
             float w = cw * MenuFamilies.Length + pad * 2f, h = pad * 2f + 32f + rows * (rh + 4f) + 24f; var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             GUI.Box(r, GUIContent.none);
             var head = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             var btn = new GUIStyle(GUI.skin.button) { fontSize = 13, alignment = TextAnchor.MiddleLeft };
-            var hover = Piece.None;
+            var hover = Piece.None; IBuildExtra hoverX = null;
             for (int c = 0; c < MenuFamilies.Length; c++)
             {
                 float x = r.x + pad + c * cw; GUI.Label(new Rect(x, r.y + pad, cw - 6f, 26f), MenuFamilies[c].ToUpperInvariant(), head);
@@ -210,8 +213,17 @@ namespace GE.Survival.Loop.Grid
                     if (hit) { MenuPick(p); return; }
                     if (br.Contains(Event.current.mousePosition)) hover = p;
                 }
+                var xs = MenuExtras(MenuFamilies[c]); // the pieces of other files, after the builder's own
+                for (int i = 0; i < xs.Count; i++)
+                {
+                    var x2 = xs[i]; var br = new Rect(x, r.y + pad + 32f + (col.Count + i) * (rh + 4f), cw - 6f, rh);
+                    var old = GUI.color; GUI.color = Holding == Piece.Extra && extra == x2 ? new Color(0.75f, 1f, 0.75f) : Color.white;
+                    bool hit = GUI.Button(br, $"{x2.Name}\n{x2.Cost}", btn); GUI.color = old;
+                    if (hit) { MenuPick(x2); return; }
+                    if (br.Contains(Event.current.mousePosition)) hoverX = x2;
+                }
             }
-            if (Event.current.type == EventType.Repaint) menuHover = hover;
+            if (Event.current.type == EventType.Repaint) { menuHover = hover; menuHoverX = hoverX; }
             GUI.Label(new Rect(r.x + pad, r.yMax - pad - 20f, w - pad * 2f, 20f), $"let go of {MenuKey} over a piece, or click it");
         }
 
@@ -272,7 +284,7 @@ namespace GE.Survival.Loop.Grid
         void NearMarksTick()
         {
             int k = 0;
-            if (FrameOn && Holding != Piece.None && !menuOpen && root)
+            if (FrameOn && Holding != Piece.None && Holding != Piece.Extra && !menuOpen && root)
             {
                 string id = Need(Holding); int lack = NeedN(Holding) - Own(id);
                 if (lack > 0 && NearCount(id) >= lack) foreach (var t in NearList(id))
