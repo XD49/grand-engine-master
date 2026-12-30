@@ -88,23 +88,33 @@ Shader "GE/Survival/GroundVertexLit"
                 return lerp(lerp(Hash21(c), Hash21(c + float2(1, 0)), u.x), lerp(Hash21(c + float2(0, 1)), Hash21(c + 1), u.x), u.y);
             }
 
+            // SOOT-3: the same noise with the height as a third way, so what it draws does not stretch down a wall
+            float FleckNoise(float3 p)
+            {
+                float y = floor(p.y), v = p.y - y; float2 o = float2(37, 17);
+                return lerp(ValueNoise(p.xz + y * o), ValueNoise(p.xz + (y + 1) * o), v * v * (3 - 2 * v));
+            }
+
             // SOOT-1: how black the snow is here, 0..1. Fine 0.25 m cells near him, 4 m averages past them; the edge is broken by noise of the world's own, so it never follows the cells
             half Soot(float3 p, float ny)
             {
                 float d = distance(p, _WorldSpaceCameraPos), nr = 1 - smoothstep(_GE_Soot.z, _GE_Soot.w, d); float2 off = abs(p.xz - _GE_SootWin.xy); nr *= max(off.x, off.y) < _GE_SootWin.z ? 1 : 0;
-                float k = 0; float2 q = p.xz + p.y * float2(1.3, 0.9); // SOOT-3: the flecks run by the height too, so they do not stretch into streaks down a wall
+                float k = 0;
                 if (nr > 0)
                 {
-                    float2 w = float2(ValueNoise(q * 2.3 + 5.1), ValueNoise(q * 2.3 + 41.7)) - 0.5;                        // the place read wanders by up to 0.12 m
+                    float2 w = float2(ValueNoise(p.xz * 2.3 + 5.1), ValueNoise(p.xz * 2.3 + 41.7)) - 0.5;                        // the place read wanders by up to 0.12 m
                     float s = SAMPLE_TEXTURE2D_LOD(_GE_SootNear, sampler_GE_SootNear, (p.xz + w * 0.24 + 0.125) * _GE_SootWin.w, 0).r * _GE_Soot.y;
-                    float nz = ValueNoise(q * 1.7 + 9.3) * 0.5 + ValueNoise(q * 6.1 + 23.9) * 0.32 + ValueNoise(q * 17.0 + 3.7) * 0.18;
-                    k = saturate(s + (nz - 0.5) * 1.1 * saturate(s * 4) * saturate(1.7 - s)) * (1 - _GE_SootFarWin.w * (1 - smoothstep(0.25, 0.75, ValueNoise(q * 0.9 + 61.3) * 0.45 + ValueNoise(q * 3.7 + 12.9) * 0.35 + ValueNoise(q * 11.0 + 31.1) * 0.2))); // the middle too is flecked, never one flat black
+                    if (s > 0)
+                    {
+                        float nz = FleckNoise(p * 1.7 + 9.3) * 0.5 + FleckNoise(p * 6.1 + 23.9) * 0.32 + FleckNoise(p * 17.0 + 3.7) * 0.18;
+                        k = saturate(s + (nz - 0.5) * 1.1 * saturate(s * 4) * saturate(1.7 - s)) * (1 - _GE_SootFarWin.w * (1 - smoothstep(0.25, 0.75, FleckNoise(p * 0.9 + 61.3) * 0.45 + FleckNoise(p * 3.7 + 12.9) * 0.35 + FleckNoise(p * 11.0 + 31.1) * 0.2))); // the middle too is flecked, never one flat black
+                    }
                 }
                 if (nr < 1)
                 {
                     float2 uv = (p.xz - _GE_SootFarWin.xy) * _GE_SootFarWin.z; float f = 0;
                     if (all(uv > 0) && all(uv < 1)) f = SAMPLE_TEXTURE2D_LOD(_GE_SootFar, sampler_GE_SootFar, uv, 0).r;
-                    k = lerp(saturate(f + (ValueNoise(q * 0.31 + 2.2) - 0.5) * 0.5 * saturate(f * 3) * saturate(1.4 - f)) * (1 - _GE_SootFarWin.w * 0.5), k, nr);
+                    k = lerp(saturate(f + (ValueNoise(p.xz * 0.31 + 2.2) - 0.5) * 0.5 * saturate(f * 3) * saturate(1.4 - f)) * (1 - _GE_SootFarWin.w * 0.5), k, nr);
                 }
                 return k * lerp(0.35, 1, smoothstep(0.3, 0.8, ny)); // and little of it holds on a steep wall
             }
@@ -115,7 +125,9 @@ Shader "GE/Survival/GroundVertexLit"
                 if (i.cover.y > 0.5)
                 {
                     float2 q = i.positionWS.xz * _EdgeScale;
-                    float nz = ValueNoise(q) * 0.65 + ValueNoise(q * 3.1 + 17.3) * 0.35;           // 0..1, two octaves
+                    if (s > 0)
+                    {
+                        float nz = FleckNoise(p) * 0.65 + FleckNoise(p * 3.1 + 17.3) * 0.35;           // 0..1, two octaves
                     float c = i.cover.x + (nz - 0.5) * _EdgeNoise;
                     half t = smoothstep(0.5 - _EdgeSoft, 0.5 + _EdgeSoft, c);
                     // LEVEL-PACK: uv0.y - 1 = how much the top is packed snow (levelled, trodden, scoured crust): a duller, cooler white,
