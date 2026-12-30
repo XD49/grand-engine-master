@@ -200,7 +200,34 @@ Shader "GE/Survival/GroundVertexLit"
             ENDHLSL
         }
 
-        UsePass "Universal Render Pipeline/Lit/SHADOWCASTER"
+        // SNOW-SQUARE: Lit's shadow pass, but a point sunk under the fine snow (uv1.y = 1: GroundChunks.Rebuild) throws no shadow, nor any triangle it is part of: the slanted border
+        // of the sunk part drew a thin line in the shape of the 0.5 m squares round every footprint by day. The fine snow over it throws its own
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ZWrite On ZTest LEqual ColorMask 0 Cull Off
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            float3 _LightDirection, _LightPosition;
+            float4 vert (float4 p : POSITION, float3 n : NORMAL, float2 u : TEXCOORD1) : SV_POSITION
+            {
+                float3 w = TransformObjectToWorld(p.xyz), nw = TransformObjectToWorldNormal(n);
+                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                float3 l = normalize(_LightPosition - w);
+                #else
+                float3 l = _LightDirection;
+                #endif
+                float4 c = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(w, nw, l)));
+                return u.y > 0.5 ? asfloat(0x7fc00000).xxxx : c;
+            }
+            half4 frag () : SV_Target { return 0; }
+            ENDHLSL
+        }
         UsePass "Universal Render Pipeline/Lit/DEPTHONLY"
         UsePass "Universal Render Pipeline/Lit/DEPTHNORMALS"
     }

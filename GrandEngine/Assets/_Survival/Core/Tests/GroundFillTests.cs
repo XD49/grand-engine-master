@@ -84,7 +84,7 @@ namespace GE.Survival.Core.Tests
             {
                 if (!ch.Drawn(cx, cz)) { undrawn++; continue; }
                 var o = OldFill(d, look, cx * n, cz * n, n, new GroundChunks.MeshArrays()); int w = Mathf.Min(cx * n + n, d.Nx - 1) - cx * n + 1;
-                if (ch.HideUnder != null) for (int k = 0; k < o.VertexCount; k++) { int i = cx * n + k % w, j = cz * n + k / w; if (ch.HideUnder(i, j)) o.Vertices[k].y = Mathf.Min(d.FirmAt(i, j), d.GroundAt(i, j)) - GroundChunks.HiddenDrop; }
+                if (ch.HideUnder != null) for (int k = 0; k < o.VertexCount; k++) { int i = cx * n + k % w, j = cz * n + k / w; if (ch.HideUnder(i, j)) { o.Vertices[k].y = Mathf.Min(d.FirmAt(i, j), d.GroundAt(i, j)) - GroundChunks.HiddenDrop; o.Bend[k].y = 1f; } }
                 var m = ch.ChunkFilter(cx, cz).sharedMesh; Assert.AreEqual(o.VertexCount, m.vertexCount, at + ": points"); Assert.AreEqual(o.IndexCount, m.triangles.Length, at + ": triangles");
                 pts += Compare(o, m.vertices, m.normals, m.colors, m.uv, m.uv2, m.triangles, $"{at}, chunk {cx},{cz}");
             }

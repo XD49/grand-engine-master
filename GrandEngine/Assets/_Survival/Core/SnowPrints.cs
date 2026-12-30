@@ -55,7 +55,7 @@ namespace GE.Survival.Core
             drawnTop = new float[data.Nx * data.Nz]; System.Array.Fill(drawnTop, float.NaN);
             Data.CellChanged += OnCellChanged;
             Data.Shifted += OnShifted; Data.PageExported += OnPageOut; Data.PageImported += OnPageIn; Data.Reloading += OnReloading;
-            if (chunks) chunks.HideUnder = Dropped;
+            rim = new byte[data.Nx * data.Nz]; if (chunks) { chunks.HideUnder = Dropped; chunks.JointTop = Joint; }
         }
 
         // ---- TERRAIN-1b: the ground window moved (di, dj) ground points; the world moved back by as many cells ----
@@ -79,7 +79,7 @@ namespace GE.Survival.Core
             lift.Clear(); foreach (var kv in nl) lift[kv.Key] = kv.Value;
             var nh = new List<int>(hidden.Count);
             foreach (var n in hidden) { int i = n % Data.Nx - di, j = n / Data.Nx - dj; if (Data.InRange(i, j)) nh.Add(Data.Index(i, j)); }
-            hidden.Clear(); hidden.UnionWith(nh);
+            hidden.Clear(); hidden.UnionWith(nh); System.Array.Clear(rim, 0, rim.Length); foreach (var n in hidden) Rim(n % Data.Nx, n / Data.Nx);
             fillAt.Clear();
             // the tile meshes: kept in place (ONE-WORLD-1 1b) and renumbered when the move is whole tiles, else drawn again
             int tilesZ = Mathf.CeilToInt((Data.Nz - 1) / (float)TileCells);
@@ -136,7 +136,8 @@ namespace GE.Survival.Core
         public void Clear()
         {
             if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; Data.Reloading -= OnReloading; } LoadEnds();
-            if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)Dropped) chunks.HideUnder = null;
+            if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)Dropped) { chunks.HideUnder = null; chunks.JointTop = null; }
+            if (rim != null) System.Array.Clear(rim, 0, rim.Length);
             sheets?.Clear(); foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
             meshes.Clear(); press.Clear(); lift.Clear(); offI = offJ = 0; hidden.Clear(); dirty.Clear(); Rebuilds = 0;
         }
@@ -150,7 +151,7 @@ namespace GE.Survival.Core
             if (on == Drawn) return; Drawn = on; sheets?.Show(on);
             foreach (var m in meshes.Values) if (m) m.gameObject.SetActive(on && m.sharedMesh && m.sharedMesh.vertexCount > 0);
             if (!chunks) return;
-            chunks.HideUnder = on ? Dropped : (System.Func<int, int, bool>)null;
+            chunks.HideUnder = on ? Dropped : (System.Func<int, int, bool>)null; chunks.JointTop = on ? Joint : (System.Func<int, int, float, float>)null;
             foreach (var n in hidden) chunks.Touch(n % Data.Nx, n / Data.Nx);
             chunks.Flush();
         }
@@ -384,7 +385,7 @@ namespace GE.Survival.Core
 
         void Hide(int i, int j)
         {
-            if (!hidden.Add(Data.Index(i, j))) return;
+            if (!hidden.Add(Data.Index(i, j))) return; Rim(i, j);
             if (chunks) chunks.Touch(i, j);
             MarkTiles(i, j);
         }
@@ -393,10 +394,31 @@ namespace GE.Survival.Core
         void OnCellChanged(int i, int j)
         {
             if (Data.PressedAt(i, j) > 0f) Hide(i, j); // PACKED-BASE: pressed over the born crust, not the crust itself
-            int ix = Data.Index(i, j); if (!hidden.Contains(ix)) return;
+            int ix = Data.Index(i, j); bool own = hidden.Contains(ix); if (!own && (GroundChunks.OldSquare || rim[ix] == 0)) return; // SNOW-SQUARE: a point the edge stands on counts too: it is not trodden, but the fine piece ends on it
             // fix 1: a box mark (drift, snowfall) that left this point's drawn top as it was does not re-mark its tiles
             if (Data.InRegionMark && RedrawEps > 0f && drawnTop != null && !float.IsNaN(drawnTop[ix]) && Mathf.Abs(UntouchedTopAt(i, j) - drawnTop[ix]) <= RedrawEps) { SkippedMarks++; return; }
-            MarkTiles(i, j);
+            MarkTiles(i, j); if (!own && Data.InRegionMark && chunks && NearJoint(i, j)) chunks.Redraw(i, j);
+        }
+        // SNOW-SQUARE: fine pieces and ground pieces are drawn again at different moments, each when IT moved 3 mm, so along a shared edge they stood up to 6 mm apart (dark dashes in the shape of the squares).
+        // Every shared point has one height now (drawnTop), and it changes for all at once: whoever draws first after it moved more than RedrawEps sets it, the others read it.
+        // rim: 1 = a trodden ground point or one beside it. Past JointFarM the ground keeps its own, coarser redraw (EpsFor): no more redraws there than before
+        byte[] rim; const float JointFarM = 30f; readonly List<int> again = new List<int>();
+        void Rim(int i, int j) { for (int b = Mathf.Max(0, j - 1); b <= Mathf.Min(Data.Nz - 1, j + 1); b++) for (int a = Mathf.Max(0, i - 1); a <= Mathf.Min(Data.Nx - 1, i + 1); a++) rim[Data.Index(a, b)] = 1; }
+        bool NearJoint(int i, int j) { float x = Data.Origin.x + i * Data.Cell - Focus.x, z = Data.Origin.y + j * Data.Cell - Focus.z; return x * x + z * z < JointFarM * JointFarM; }
+        float Shared(int i, int j)
+        {
+            int ix = Data.Index(i, j); float now = UntouchedTopAt(i, j), was = drawnTop[ix]; if (!float.IsNaN(was) && Mathf.Abs(now - was) <= RedrawEps) return was;
+            drawnTop[ix] = now; return now;
+        }
+        float Joint(int i, int j, float y) => GroundChunks.OldSquare || rim[Data.Index(i, j)] == 0 || IsHidden(i, j) ? y : JointMoved(i, j);
+        float JointMoved(int i, int j) { float was = drawnTop[Data.Index(i, j)], y = Shared(i, j); if (y != was && !float.IsNaN(was)) MarkTiles(i, j); return y; }
+        // the height a piece draws its ground point at. On its own border, if that moves a height another piece still stands on, that piece is drawn again too
+        float PieceTop(int i, int j, int tx, int tz)
+        {
+            int ix = Data.Index(i, j); bool bx = i % TileCells == 0, bz = j % TileCells == 0; if (GroundChunks.OldSquare || rim[ix] == 0 || IsHidden(i, j) && !bx && !bz) { float t = UntouchedTopAt(i, j); drawnTop[ix] = t; return t; }
+            float was = drawnTop[ix], y = Shared(i, j); if (float.IsNaN(was) || y == was) return y;
+            for (int b = bz ? j / TileCells - 1 : tz; b <= (bz ? j / TileCells : tz); b++) for (int a = bx ? i / TileCells - 1 : tx; a <= (bx ? i / TileCells : tx); a++) if ((a != tx || b != tz) && a >= 0 && b >= 0 && a < tilesX && meshes.ContainsKey(b * tilesX + a)) again.Add(b * tilesX + a);
+            if (!IsHidden(i, j) && chunks && NearJoint(i, j)) chunks.Redraw(i, j); return y;
         }
         public int SkippedMarks { get; private set; } // fix 1: box marks that changed nothing drawn (gates)
 
@@ -415,7 +437,7 @@ namespace GE.Survival.Core
         {
             if (dirty.Count == 0 || Data == null) return;
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            foreach (var t in dirty) BuildOne(t);
+            for (int round = 0; dirty.Count > 0 && round < 4; round++) { order.Clear(); order.AddRange(dirty); foreach (var t in order) { BuildOne(t); dirty.Remove(t); } Again(); }
             dirty.Clear(); if (loading) LoadEnds();
             LastFullFlushMs = (float)sw.Elapsed.TotalMilliseconds; // not a frame's cost: the budgeted flush is (LastFlushMs)
         }
@@ -439,8 +461,9 @@ namespace GE.Survival.Core
                 if (!near && LastTiles > LastNearTiles && sw.Elapsed.TotalMilliseconds >= BudgetMs) break; // at least one far tile a frame, as before
                 BuildOne(t); dirty.Remove(t); LastTiles++; if (near) LastNearTiles++;
             }
-            LastFlushMs = (float)sw.Elapsed.TotalMilliseconds;
+            Again(); LastFlushMs = (float)sw.Elapsed.TotalMilliseconds;
         }
+        void Again() { foreach (var t in again) dirty.Add(t); again.Clear(); }
         readonly List<int> order = new List<int>();
         float TileDist(int t, float span)
         {
@@ -609,7 +632,6 @@ namespace GE.Survival.Core
             int key = tz * tilesX + tx;
             vs.Clear(); ns.Clear(); cs.Clear(); uvs.Clear(); bends.Clear(); tris.Clear(); // reused: no garbage per tile
             int ci0 = tx * TileCells, cj0 = tz * TileCells, ci1 = Mathf.Min(ci0 + TileCells, Data.Nx - 1), cj1 = Mathf.Min(cj0 + TileCells, Data.Nz - 1);
-            if (drawnTop != null) for (int pj = cj0; pj <= cj1; pj++) for (int pi = ci0; pi <= ci1; pi++) drawnTop[Data.Index(pi, pj)] = UntouchedTopAt(pi, pj);
             float f = Fine; int w = Div + 1;
             Color snow = look != null ? GroundChunks.ToLinear(look.snow) : Color.white;
             // the heights of the tile's fine points (and a ring of one around them for the normals), worked out once
@@ -620,7 +642,7 @@ namespace GE.Survival.Core
             if (tops == null || tops.Length < pwid * phei) { tops = new float[pwid * phei]; norms = new Vector3[pwid * phei]; bent = new float[pwid * phei]; }
             using (pHeights.Auto())
             {
-                for (int b2 = 0; b2 < phei; b2++) for (int a2 = 0; a2 < pwid; a2++) tops[b2 * pwid + a2] = UntouchedTopAt(px0 + a2, pz0 + b2);
+                for (int b2 = 0; b2 < phei; b2++) for (int a2 = 0; a2 < pwid; a2++) { int pi = px0 + a2, pj = pz0 + b2; tops[b2 * pwid + a2] = pi >= ci0 && pi <= ci1 && pj >= cj0 && pj <= cj1 ? PieceTop(pi, pj, tx, tz) : UntouchedTopAt(pi, pj); }
                 if (ChunkNormals) for (int b2 = cj0; b2 <= cj1; b2++) for (int a2 = ci0; a2 <= ci1; a2++) norms[(b2 - pz0) * pwid + a2 - px0] = ChunkNormal(a2, b2);
                 if (GroundBend) for (int b2 = cj0; b2 <= cj1; b2++) for (int a2 = ci0; a2 <= ci1; a2++) bent[(b2 - pz0) * pwid + a2 - px0] = BendAt(a2, b2);
                 for (int b2 = 0; b2 < hhei; b2++) for (int a2 = 0; a2 < hwid; a2++)

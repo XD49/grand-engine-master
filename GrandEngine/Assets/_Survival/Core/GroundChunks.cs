@@ -38,6 +38,13 @@ namespace GE.Survival.Core
         public System.Func<int, int, bool> HideUnder;
         public const float HiddenDrop = 0.3f;
         // mark the chunks around a point for a rebuild (a hidden point changed)
+        // SNOW-SQUARE: the height of a ground point the fine snow's edge stands on, as the fine snow draws it, so the two never part (SnowPrints.Joint). And: draw the pieces this point is part of again, in a box change too
+        [System.NonSerialized] public System.Func<int, int, float, float> JointTop; public static bool OldSquare; // OldSquare (checks only): both faults as they were before the mend
+        public void Redraw(int i, int j)
+        {
+            if (Data == null || filters == null || !Data.InRange(i, j)) return; int x1 = Mathf.Min(i / CellsPerChunk, ChunksX - 1), z1 = Mathf.Min(j / CellsPerChunk, ChunksZ - 1), x0 = i > 0 ? Mathf.Min((i - 1) / CellsPerChunk, ChunksX - 1) : x1, z0 = j > 0 ? Mathf.Min((j - 1) / CellsPerChunk, ChunksZ - 1) : z1;
+            for (int cz = z0; cz <= z1; cz++) for (int cx = x0; cx <= x1; cx++) Mark(cz * ChunksX + cx);
+        }
         public void Touch(int i, int j) { if (Data != null && filters != null) OnCellChanged(i, j); }
 
         LookSettings look; Material material; MaterialPropertyBlock block;
@@ -484,7 +491,8 @@ namespace GE.Survival.Core
                 for (int v = 0; v < a.VertexCount; v++)
                 {
                     int gi = ci0 + v % w, gj = cj0 + v / w;
-                    if (HideUnder(gi, gj)) a.Vertices[v].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop;
+                    if (HideUnder(gi, gj)) { a.Vertices[v].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop; if (!OldSquare) a.Bend[v].y = 1f; } // uv1.y = 1: no shadow (the shader's shadow pass)
+                    else if (JointTop != null) a.Vertices[v].y = JointTop(gi, gj, a.Vertices[v].y);
                 }
             }
             if (TimeParts) { pHide.End(); pSend.Begin(); }
