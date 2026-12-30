@@ -8,14 +8,17 @@ Office, 30 December. Ordered by home (mail `20261230-115555`). A study from the 
 - **The building grid already waits for it.** A build square is refused today when its ground is uneven. When you level it with the dig tool, the square turns valid within half a second. Your idea does that levelling by itself.
 - **Today you cannot build on a slope steeper than about 10 to 14 degrees.** With your idea you can.
 - **Snow, footprints and packed trails ride along.** They lie on the ground as a layer and move up or down with it.
-- **Some things do not follow by themselves:** sticks, stones and logs already lying there, trees, the wreck's pieces, a burning fire, and the enemies' map. Each would float, sink or be buried. The simple rule: a square with something on it does not move.
+- **Loose things must be made to follow:** sticks, stones, logs and the forest's litter lie everywhere, so they cannot be a reason to refuse a square. They are lifted or settled with the ground. For loose wood the game has that rule already; for the other things it is a small new piece of code.
+- **Four things refuse a square:** a tree or stump standing on it, a wreck piece, a burning fire, and water close by.
+- **In the dead forest a tree must refuse only its own square.** If every tree within 2 m refused, 14 squares in 100 would be left in a normal patch of forest, and no room for a 3 by 3 build. With "only its own square", 90 in 100 are left, and 4 places in 10 take a 3 by 3 build. For more room you fell trees first.
+- **The enemies' map does not follow by itself either.** It gets one call after each change.
 - **A step in the ground is not a wall.** The ground cannot make an upright face. A half-metre step comes out as a short bank, half a metre long and 45 degrees steep. You walk up it, and so do the machines. A one-metre step comes out as a 63-degree bank: closed to you and to them.
 - **Snapping every square near a piece (your shape a) does not give a flat floor under a big build.** On a 20-degree slope a 6 by 6 build stands on 5 different levels. That is the nature of a slope, not a fault of the code.
 - **One flat floor under a whole build moves a lot of earth.** A 6 by 6 build on a 20-degree slope would cut 1.4 m into the hill and move 64 cubic metres. On 10 degrees it is 0.7 m and 31 cubic metres.
 - **Posts and walls already standing do not move with the ground.** So a square that carries a piece must never change. The first piece on a square fixes its level.
 - **The save has a place for it already**, and it is small.
 
-**My pick.** Only the square that gets a piece is levelled, to the nearest half metre, and only if nothing lies or stands on it. One metre round it the ground slopes back to the natural land, with no step on the outside. The more you build, the more squares are level: the terraces grow with the build, as you said. Price: about 5 to 7 days for the real land (a guess), mostly for the things that do not follow by themselves.
+**My pick.** Only the square that gets a piece is levelled, to the nearest half metre, and only if no tree, wreck piece, fire or water is in the way. Loose things on it ride along. One metre round it the ground slopes back to the natural land, with no step on the outside. The more you build, the more squares are level: the terraces grow with the build, as you said. Price: about 6 to 8 days for the real land (a guess), mostly for the things that do not follow by themselves.
 
 **The smallest thing to try first.** In the building test scene, behind a switch that is off: placing a piece levels its own square. About 2 days (a guess). You would see at once whether half steps look right.
 
@@ -69,9 +72,10 @@ So a changed square is not a new layer to invent. The question is who reads the 
 | Footprints and packed trails | Yes | READ: packed and loose are numbers of the same point (`:82`); the fine prints hear changes (`Core/SnowPrints.cs:56`) |
 | Drifting snow | Yes | READ `Snow/ValleyDrift.cs:76, 118` reads `GroundAt`. GUESSED: snow will gather at the foot of risers |
 | The player | Yes | He walks on the collider (`Core/Walker.cs:135`) |
-| Fire wood, held and laid pieces | Partly | READ `Core/RestRule.cs:22-40`: a piece wakes and settles when its ground is "dug, levelled or melted". But in the fire scene ground that **rises** under a piece buries it (`:36-38`, `FireScene/WoodBodies.cs:86`) |
+| Loose wood: sticks, logs, kindling, held and laid pieces | Down: yes. Up: **buried** | READ `Core/RestRule.cs:22-40`: a piece wakes and settles when its ground is "dug, levelled or melted". But where the rule is set to bury (`FireScene/WoodBodies.cs:86`, `Bury = true`), ground that **rises** under a piece leaves it where it lies (`RestRule.cs:36-38`). The lift exists: `IRestPiece.Lift` (`:18`), used when the rule is not set to bury |
+| The forest's litter [F] | As loose wood | READ `Camp/ForestLitter.cs:65` [F]: laid as the game's own wood when he comes near, at the surface of that moment. A piece not laid yet takes the new ground by itself; a laid one is loose wood |
 | Soot on snow | GUESSED yes | It is kept per snow point (`Core/SnowSoot.cs:83`); not read further |
-| Items lying (sticks, stones, logs of the item sheet) | **No** | READ `Items/ItemsRig.cs:218-221, 262`: the height is asked once, when the thing is made. It follows only after its cell left and came back |
+| Things of the item sheet (stones, rocks, reeds and the rest) | **No** | READ `Items/ItemsRig.cs:218-221, 262`: the height is asked once, when the thing is made. No call seats a made thing again; it follows only after its cell left and came back. A rock has a body that sleeps until `ItemThing.Disturb` wakes it (`:17`): that lets it fall when the ground drops, and does not lift it when the ground rises |
 | Trees and stumps | **No** | READ `Terrain/TerrainTrees.cs:82, 123`: once, when made |
 | Cover rocks, crash pieces, sleepers | **No** (GUESSED) | Laid once; `CrashWatch/CrashWatchRig.cs:2272` asks the height when it lays. Not read piece by piece |
 | Enemies standing | Yes for their bodies (GUESSED), **no for their map** | READ `Swarm/SwarmRig.cs:185-201`: the 1 m map's heights are read at the start and when a scene hands over solids (`:474`), not when the ground changes. A call for a box exists (`:187`) and the ice scene uses it (`Loop/IcePlay/IceField.cs:216`) |
@@ -79,7 +83,37 @@ So a changed square is not a new layer to invent. The question is who reads the 
 | Building pieces | **No** | See point 6 |
 | The item placer, the rocks' and sleepers' rules | No, and they should not | READ: they ask the pure function (`Items/ItemPlacer.cs:212, 256`). A levelled square must not change what the seed places |
 
-**What that means.** Each "No" is a thing that floats or sinks by up to the height moved. The cheap rule, GUESSED: a square with a thing, a tree, a rock, a fire or water near it is not moved. The swarm map needs one call after each change.
+**What that means.** Each "No" is a thing that floats or sinks by up to the height moved.
+
+**Corrected 30 Dec (the Lead):** the first version said "a square with a thing on it is not moved". That fails in the forest: 1,000 to 2,000 placed things lie within 125 m of him, plus the litter, so nearly every square would be refused. Loose things must move with the ground.
+
+| Loose thing | The call that lifts or settles it | Exists? |
+|---|---|---|
+| Loose wood and litter, ground goes **down** | `RestRule`: the piece wakes, falls, freezes again | Yes (READ `RestRule.cs:22-27`) |
+| Loose wood and litter, ground goes **up** | `IRestPiece.Lift(dy)`, then wake | The call exists (`:18`); the fire scene's rule buries instead (`Bury = true`). **To write:** a rise made by levelling lifts, a rise by snowfall still buries. A few lines in `Core/RestRule.cs` or `FireScene/WoodBodies.cs` |
+| Things of the item sheet | none | **To write** in `Items/ItemsRig.cs`: for the changed box, every made thing whose spot lies in it is set to the new surface (the same `SurfaceY` it was made with). The thing's saved place is its x and z, so nothing in the save changes |
+| The swarm's map | `SwarmRig.ReadGround(min, max)` | Yes (`Swarm/SwarmRig.cs:187`); it must be called |
+
+**What still refuses a square**, GUESSED: a tree or stump on it, a wreck piece, a burning fire, water within 2 m. These cannot ride along: a tree's and a wreck piece's place is worked out from the seed, a fire's snow and soot are bound to its points, and water floods lowered ground.
+
+**How much forest that leaves.** WORKED OUT by `forest_room.py` (output `forest_room.txt`) from the dead forest's own rule [F]: cells of 3.4 m, one tree at most per cell, moved up to 0.36 of a cell, a tree in 72 of 100 cells in a normal patch (35 in the thinnest, 95 in the thickest; `Terrain/DeadForest.cs:16, 78-81` [F], `Tables/forests.csv` row `dead_tree`). Share of places left free, in per cent:
+
+| Patch of forest | A tree refuses | One square | A 3 x 3 build | A 6 x 6 build |
+|---|---|---|---|---|
+| Thinnest (3.0 trees per 100 m2) | its own square | 95 | 69 | 24 |
+| | squares within 1 m | 76 | 43 | 10 |
+| | squares within 2 m | 46 | 20 | 3 |
+| Normal (6.2) | its own square | 90 | 41 | 3 |
+| | squares within 1 m | 53 | 12 | 0 |
+| | squares within 2 m | 14 | 1 | 0 |
+| Thickest (8.2) | its own square | 86 | 26 | 0 |
+| | squares within 1 m | 39 | 2 | 0 |
+| | squares within 2 m | 3 | 0 | 0 |
+
+- **"Within 2 m" closes the forest**: 14 squares in 100 in a normal patch, 3 in the thickest.
+- **So a tree should refuse only the square it stands on.** In the sloped rim beside it, the ground point nearest a trunk is left as it is, so the tree's foot does not move.
+- **A 6 x 6 build needs felled trees in any patch but the thinnest.** That holds without any levelling too: the trees stand in the way of the walls. Whether a stump refuses like a tree is his to say; here it is counted as one.
+- The sum leaves out the forest's 1.8 m least gap between trees (a little more room than shown) and the living forest, whose spacing was not read.
 
 ### 3. Saving
 
@@ -178,7 +212,7 @@ WORKED OUT: so when the ground of a square with a post moves, the post stays whe
 - The level is the half metre nearest the natural height at the square's middle, so no point moves more than about 0.55 m up to 35 degrees.
 - The rim: the metre outside the square slopes back to the natural ground, except toward a square that is already levelled or frozen.
 - Between two levelled squares the riser is the ground's own bank (0.5 m = 45 degrees).
-- Squares with an item, a tree, a rock, a fire, a crash piece or water within 2 m are refused (point 2).
+- Loose things on the square and its rim ride along (point 2). A square is refused only for a tree or stump on it, a wreck piece, a burning fire, or water within 2 m.
 - After each change: the swarm map is read again for the box (`SwarmRig.cs:187`).
 - No "every square within 2": it moves five times the squares for the same build (WORKED OUT: 96 against 36 for a 6 x 6), and each moved square is one more place where a thing can float. The terraces still grow with the build, square by square.
 
@@ -187,13 +221,16 @@ WORKED OUT: so when the ground of a square with a post moves, the post stays whe
 | Part | Days |
 |---|---|
 | The smallest version: in the building test scene, one switch, off. A ground piece levels its own square and rim; free squares only; check that off changes nothing | 2 |
-| The real land's window: the refusal rules for things, trees, rocks, fires, water; the swarm map's re-read | 2 to 3 |
+| The real land's window: the refusal rules for trees, wreck pieces, fires, water; the swarm map's re-read | 2 |
+| Loose things ride along: the item sheet's things seated again, loose wood lifted on a rise, with a check that nothing floats or sinks after 100 levelled squares in the forest | 1 to 2 |
 | Proofs: save and load with levelled squares, the frame's cost for one change (the test of point 1), turned builds at 15 degrees | 1 to 2 |
-| Together | 5 to 7 |
+| Together | 6 to 8 |
+
+"Loose things ride along" is the day or two the correction adds.
 
 Not in that price: an upright riser as a drawn piece (look question 1), healing old terraces, co-op.
 
-**Whose files.** The ground layer is called, not changed: `GroundData.ChangeGround` is public. The new lines would be in `Loop/Grid/` and one call into `Swarm/`; both have owners at home. `Terrain/` and `Snow/` need no line (GUESSED until the smallest version is built).
+**Whose files.** The ground layer is called, not changed: `GroundData.ChangeGround` is public. The new lines would be in `Loop/Grid/` and one call into `Swarm/` (owners at home), in `Items/ItemsRig.cs` (office), and a few in `Core/RestRule.cs` or `FireScene/WoodBodies.cs` (their owners). `Terrain/` and `Snow/` need no line (GUESSED until the smallest version is built).
 
 ### Weak points
 
@@ -204,3 +241,5 @@ Not in that price: an upright riser as a drawn piece (look question 1), healing 
 - **The building grid is in test scenes only today** (GRID-PATH-1, READ there). How it comes to the real land is not part of this study.
 - **The sums are on a plane.** Real slopes are uneven; the squares and risers will scatter round these numbers.
 - **"Within 2" and "the bench is one square" are my reading** of his sentence.
+- **The forest sum is for the dead forest only**, from its rule, not from a count in the game. The living forest's spacing and the cover rocks' were not read.
+- **Whether a made item has a body that physics can move** was read only for rocks (`ItemsRig.cs:17`); the page assumes every made thing can simply be set to the new height.
