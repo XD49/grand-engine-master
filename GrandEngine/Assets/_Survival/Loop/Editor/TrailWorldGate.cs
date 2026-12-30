@@ -36,6 +36,9 @@ namespace GE.Survival.Loop.EditorTools
             while (((wp = WorldPlayer.I) == null || !wp.Rig || !wp.Rig.Mix || wp.Gun == null || !wp.Gun.Ready) && Time.time - t < 240f) yield return null;
             if (wp == null || !wp.Rig || !wp.Rig.Mix) { Check(false, "0: the one player did not come up in the crash world"); SleeperStart.Set(false); Done(); yield break; }
             var rig = wp.Rig; var mix = rig.Mix; var pl = rig.Player.transform; var cam = rig.Cam; var one = Object.FindAnyObjectByType<OneRig>();
+            KeepAlive();
+            yield return BlackLifts();
+            if (!lifted) yield break;
             Time.captureFramerate = 30; yield return Seconds(6f);
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             var body = rig.Player.GetComponent<MoveBody>(); var feet = WorldFeet.I;
