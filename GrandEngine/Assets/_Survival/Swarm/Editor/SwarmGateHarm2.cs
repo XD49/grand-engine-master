@@ -85,7 +85,10 @@ namespace GE.Survival.Swarm.EditorTools
                 IBreakCell cell = null; foreach (var c in BreakCells.All) if (c is SwarmWallCell && c.Blocking && Mathf.Abs(c.Bounds.center.x - 6f) < 3f) { cell = c; break; }
                 float wx = cell != null ? cell.Bounds.center.x : 6f, wz = cell != null ? cell.Bounds.center.z : -16f;
                 var plank = Piece(OnGround(rig, wx, wz + 1.2f), 0, false); pl.Place(OnGround(rig, wx, wz - 5f) + Vector3.up * 0.1f, 0f); yield return Frames(3);
-                br = SwarmBreaker.Make(OnGround(rig, wx, wz + 18f), Vector3.back); t = Time.time;
+                br = SwarmBreaker.Make(OnGround(rig, wx, wz + 18f), Vector3.back); yield return null; yield return null;
+                { const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public; var ty = typeof(SwarmBreaker); // a charge along the row's way, no wind-up (as EnemyGroundGate.Launch): left to hunt him it never charged in 25 s
+                  ty.GetField("yaw", Any).SetValue(br, 180f); ty.GetMethod("Go", Any).Invoke(br, new object[] { SwarmBreaker.State.Charge }); }
+                t = Time.time;
                 while (br && br.Smashed == 0 && Time.time - t < 25f) yield return null;
                 yield return Frames(2);
                 d["smash (plank)"] = plank.DamageTaken; d["smash broke it"] = plank.Stage >= 3 ? 1f : 0f;
