@@ -1,0 +1,128 @@
+
+== the plan today (no count upward): reach 9; out + up on one foot 1000000, held from both sides 1000000; a lone column 1000000 m, tied 1000000 m
+   1. a beam 9 out on a 2 m column; a column on the beam at 9 out stands 58 m up from the beam
+   1. a beam 9 out on a 2 m column; a column on the beam at 5 out stands 58 m up from the beam
+   1. a beam 9 out on a 2 m column; a column on the beam at 1 out stands 58 m up from the beam
+   1b. a 1 m column on the tip and a new beam on it: the new beam goes 9 squares further out
+   1c. a 10 m column, a beam on its top, a column on the beam one square out: its top stands 80 m over the ground
+   2. an 18 clear bridge on 2 m columns; a column on it 9 from a column stands 58 m up from the beam
+   2. an 18 clear bridge on 2 m columns; a column on it 5 from a column stands 58 m up from the beam
+   2. an 18 clear bridge on 2 m columns; a column on it 1 from a column stands 58 m up from the beam
+   2. the bridge with that column in its middle: stands 13 of 13 m of column or wall, 20 of 20 beam squares; least count left 999982
+      foot (0, 0) gnawed: 10 more m of column or wall fall, 10 beam squares fall
+      foot (19, 0) gnawed: 1 more m of column or wall fall, 10 beam squares fall
+   3. a lone column stands 80 m
+
+== the Lead's draft, as written: reach 9; out + up on one foot 12, held from both sides 18; a lone column 10 m, tied 20 m
+   1. a beam 9 out on a 2 m column; a column on the beam at 9 out stands 3 m up from the beam
+   1. a beam 9 out on a 2 m column; a column on the beam at 5 out stands 7 m up from the beam
+   1. a beam 9 out on a 2 m column; a column on the beam at 1 out stands 11 m up from the beam
+   1b. a 1 m column on the tip and a new beam on it: the new beam goes 2 squares further out
+   1c. a 10 m column, a beam on its top, a column on the beam one square out: its top stands 21 m over the ground
+   2. an 18 clear bridge on 2 m columns; a column on it 9 from a column stands 9 m up from the beam
+   2. an 18 clear bridge on 2 m columns; a column on it 5 from a column stands 13 m up from the beam
+   2. an 18 clear bridge on 2 m columns; a column on it 1 from a column stands 17 m up from the beam
+   2. the bridge with that column in its middle: stands 13 of 13 m of column or wall, 20 of 20 beam squares; least count left 0
+      foot (0, 0) gnawed: 10 more m of column or wall fall, 10 beam squares fall
+      foot (19, 0) gnawed: 7 more m of column or wall fall, 10 beam squares fall
+   3. a lone column stands 10 m
+   4. two columns 2 clear apart, tied by a beam line at 10 m: they stand 20 m
+   4. two columns 2 clear apart, tied by a beam line at 5 m: they stand 15 m
+   4. two columns 2 clear apart, tied by a beam line at 20 m: they stand 10 m
+   4. the two-column frame, 20 m, tied at 10 m: stands 40 of 40 m of column or wall, 4 of 4 beam squares; least count left 17
+      foot (0, 0) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+      foot (3, 0) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+   5. four columns, 20 m, tied along x at 10 m and along y at 9 m: stands 80 of 80 m of column or wall, 16 of 16 beam squares; least count left 17
+      foot (0, 0) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+      foot (0, 3) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+      foot (3, 0) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+      foot (3, 3) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+   5b. the same with ties along x only: stands 80 of 80 m of column or wall, 8 of 8 beam squares; least count left 17
+      foot (0, 0) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+      foot (0, 3) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+      foot (3, 0) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+      foot (3, 3) gnawed: 10 more m of column or wall fall, 0 beam squares fall
+   6. the 5 x 5 hut on a slope (columns 1 and 2 m), 1 floor(s) of 2 m walls, beams round each level: stands 38 of 38 m of column or wall, 32 of 32 beam squares; least count left 7
+   6. the 5 x 5 hut on a slope (columns 1 and 2 m), 2 floor(s) of 2 m walls, beams round each level: stands 70 of 70 m of column or wall, 48 of 48 beam squares; least count left 7
+      foot (0, 0) gnawed: 16 more m of column or wall fall, 12 beam squares fall
+      foot (0, 4) gnawed: 17 more m of column or wall fall, 12 beam squares fall
+      foot (4, 0) gnawed: 16 more m of column or wall fall, 12 beam squares fall
+      foot (4, 4) gnawed: 17 more m of column or wall fall, 12 beam squares fall
+   6. the 5 x 5 hut on a slope (columns 1 and 2 m), 3 floor(s) of 2 m walls, beams round each level: stands 102 of 102 m of column or wall, 64 of 64 beam squares; least count left 7
+   placing order (12 random orders each, pieces that do not hold yet are tried again): hut True  four-column tower True  bridge True
+
+== the draft + 'nothing on one foot stands higher than a lone column': reach 9; out + up on one foot 12, held from both sides 18; a lone column 10 m, tied 20 m
+   1. a beam 9 out on a 2 m column; a column on the beam at 9 out stands 3 m up from the beam
+   1. a beam 9 out on a 2 m column; a column on the beam at 5 out stands 7 m up from the beam
+   1. a beam 9 out on a 2 m column; a column on the beam at 1 out stands 8 m up from the beam
+   1b. a 1 m column on the tip and a new beam on it: the new beam goes 2 squares further out
+   1c. a 10 m column, a beam on its top, a column on the beam one square out: its top stands None m over the ground
+   2. an 18 clear bridge on 2 m columns; a column on it 9 from a column stands 9 m up from the beam
+   2. an 18 clear bridge on 2 m columns; a column on it 5 from a column stands 13 m up from the beam
+   2. an 18 clear bridge on 2 m columns; a column on it 1 from a column stands 17 m up from the beam
+   2. the bridge with that column in its middle: stands 13 of 13 m of column or wall, 20 of 20 beam squares; least count left 0
+      foot (0, 0) gnawed: 10 more m of column or wall fall, 10 beam squares fall
+      foot (19, 0) gnawed: 7 more m of column or wall fall, 10 beam squares fall
+   3. a lone column stands 10 m
+   4. two columns 2 clear apart, tied by a beam line at 10 m: they stand 20 m
+   4. two columns 2 clear apart, tied by a beam line at 5 m: they stand 15 m
+   4. two columns 2 clear apart, tied by a beam line at 20 m: they stand 10 m
+   4. the two-column frame, 20 m, tied at 10 m: stands 40 of 40 m of column or wall, 4 of 4 beam squares; least count left 17
+      foot (0, 0) gnawed: 29 more m of column or wall fall, 0 beam squares fall
+      foot (3, 0) gnawed: 29 more m of column or wall fall, 0 beam squares fall
+   5. four columns, 20 m, tied along x at 10 m and along y at 9 m: stands 80 of 80 m of column or wall, 16 of 16 beam squares; least count left 17
+      foot (0, 0) gnawed: 19 more m of column or wall fall, 0 beam squares fall
+      foot (0, 3) gnawed: 19 more m of column or wall fall, 0 beam squares fall
+      foot (3, 0) gnawed: 19 more m of column or wall fall, 0 beam squares fall
+      foot (3, 3) gnawed: 19 more m of column or wall fall, 0 beam squares fall
+   5b. the same with ties along x only: stands 80 of 80 m of column or wall, 8 of 8 beam squares; least count left 17
+      foot (0, 0) gnawed: 29 more m of column or wall fall, 0 beam squares fall
+      foot (0, 3) gnawed: 29 more m of column or wall fall, 0 beam squares fall
+      foot (3, 0) gnawed: 29 more m of column or wall fall, 0 beam squares fall
+      foot (3, 3) gnawed: 29 more m of column or wall fall, 0 beam squares fall
+   6. the 5 x 5 hut on a slope (columns 1 and 2 m), 1 floor(s) of 2 m walls, beams round each level: stands 38 of 38 m of column or wall, 32 of 32 beam squares; least count left 7
+   6. the 5 x 5 hut on a slope (columns 1 and 2 m), 2 floor(s) of 2 m walls, beams round each level: stands 70 of 70 m of column or wall, 48 of 48 beam squares; least count left 7
+      foot (0, 0) gnawed: 16 more m of column or wall fall, 12 beam squares fall
+      foot (0, 4) gnawed: 17 more m of column or wall fall, 12 beam squares fall
+      foot (4, 0) gnawed: 16 more m of column or wall fall, 12 beam squares fall
+      foot (4, 4) gnawed: 17 more m of column or wall fall, 12 beam squares fall
+   6. the 5 x 5 hut on a slope (columns 1 and 2 m), 3 floor(s) of 2 m walls, beams round each level: stands 102 of 102 m of column or wall, 64 of 64 beam squares; least count left 7
+   placing order (12 random orders each, pieces that do not hold yet are tried again): hut True  four-column tower True  bridge True
+
+== two values only: one foot 12, two feet 20: reach 9; out + up on one foot 12, held from both sides 20; a lone column 12 m, tied 20 m
+   1. a beam 9 out on a 2 m column; a column on the beam at 9 out stands 3 m up from the beam
+   1. a beam 9 out on a 2 m column; a column on the beam at 5 out stands 7 m up from the beam
+   1. a beam 9 out on a 2 m column; a column on the beam at 1 out stands 10 m up from the beam
+   1b. a 1 m column on the tip and a new beam on it: the new beam goes 2 squares further out
+   1c. a 10 m column, a beam on its top, a column on the beam one square out: its top stands 12 m over the ground
+   2. an 18 clear bridge on 2 m columns; a column on it 9 from a column stands 11 m up from the beam
+   2. an 18 clear bridge on 2 m columns; a column on it 5 from a column stands 15 m up from the beam
+   2. an 18 clear bridge on 2 m columns; a column on it 1 from a column stands 18 m up from the beam
+   2. the bridge with that column in its middle: stands 15 of 15 m of column or wall, 20 of 20 beam squares; least count left 0
+      foot (0, 0) gnawed: 12 more m of column or wall fall, 10 beam squares fall
+      foot (19, 0) gnawed: 9 more m of column or wall fall, 10 beam squares fall
+   3. a lone column stands 12 m
+   4. two columns 2 clear apart, tied by a beam line at 10 m: they stand 20 m
+   4. two columns 2 clear apart, tied by a beam line at 5 m: they stand 15 m
+   4. two columns 2 clear apart, tied by a beam line at 20 m: they stand 12 m
+   4. the two-column frame, 20 m, tied at 10 m: stands 40 of 40 m of column or wall, 4 of 4 beam squares; least count left 19
+      foot (0, 0) gnawed: 25 more m of column or wall fall, 0 beam squares fall
+      foot (3, 0) gnawed: 25 more m of column or wall fall, 0 beam squares fall
+   5. four columns, 20 m, tied along x at 10 m and along y at 9 m: stands 80 of 80 m of column or wall, 16 of 16 beam squares; least count left 19
+      foot (0, 0) gnawed: 17 more m of column or wall fall, 0 beam squares fall
+      foot (0, 3) gnawed: 17 more m of column or wall fall, 0 beam squares fall
+      foot (3, 0) gnawed: 17 more m of column or wall fall, 0 beam squares fall
+      foot (3, 3) gnawed: 17 more m of column or wall fall, 0 beam squares fall
+   5b. the same with ties along x only: stands 80 of 80 m of column or wall, 8 of 8 beam squares; least count left 19
+      foot (0, 0) gnawed: 25 more m of column or wall fall, 0 beam squares fall
+      foot (0, 3) gnawed: 25 more m of column or wall fall, 0 beam squares fall
+      foot (3, 0) gnawed: 25 more m of column or wall fall, 0 beam squares fall
+      foot (3, 3) gnawed: 25 more m of column or wall fall, 0 beam squares fall
+   6. the 5 x 5 hut on a slope (columns 1 and 2 m), 1 floor(s) of 2 m walls, beams round each level: stands 38 of 38 m of column or wall, 32 of 32 beam squares; least count left 7
+   6. the 5 x 5 hut on a slope (columns 1 and 2 m), 2 floor(s) of 2 m walls, beams round each level: stands 70 of 70 m of column or wall, 48 of 48 beam squares; least count left 7
+      foot (0, 0) gnawed: 16 more m of column or wall fall, 12 beam squares fall
+      foot (0, 4) gnawed: 17 more m of column or wall fall, 12 beam squares fall
+      foot (4, 0) gnawed: 16 more m of column or wall fall, 12 beam squares fall
+      foot (4, 4) gnawed: 17 more m of column or wall fall, 12 beam squares fall
+   6. the 5 x 5 hut on a slope (columns 1 and 2 m), 3 floor(s) of 2 m walls, beams round each level: stands 102 of 102 m of column or wall, 64 of 64 beam squares; least count left 7
+   placing order (12 random orders each, pieces that do not hold yet are tried again): hut True  four-column tower True  bridge True

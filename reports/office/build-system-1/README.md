@@ -95,6 +95,21 @@ A beam may rest on a wall top, and the wall then counts as its column. You do no
 - **Machines climb any wall top up to 1.5 m.** So a wall of 1.5 does not stop them; 2 m still does.
 - **On a slope** the hut sits 0.5 lower: columns 0.5 and 1.5 m instead of 1 and 2.
 
+**PROPOSAL, not decided: how far up (your two questions of 30 December; picture 14).**
+
+You asked what happens to a wall on the far end of an overhanging beam, how far up we can build, and whether two columns joined by a beam can be stronger. Today's plan has a hole there: nothing counts upward, so a wall on a beam's tip could go up without end. This would close it:
+
+- **On a beam held from one side:** squares out plus metres up are 12 at most. On the tip, 9 out, a wall goes 3 m up. At 5 out, 7 m.
+- **On a beam held from both sides:** 18 at most. In the middle of an 18 clear bridge, 9 m up.
+- **A lone column stands 10 m.** Nothing held by one foot stands higher than that.
+- **Columns tied by a beam stand 20 m.** Yes, we can do that: a column rises 10 m above its highest tie, 20 m at most.
+- **The count never starts again.** A column on a beam does not give the next beam a fresh 9.
+- **Two columns that stand on the same overhanging beam gain nothing by a tie.** Both hang from one foot.
+- **A gnawed foot:** a frame of two columns loses that column, and the other drops back to 10 m. A tower of four columns tied both ways loses only that column.
+- **A normal hut never meets a limit**, with two or three floors, on a slope.
+- **Like Valheim?** It takes their idea, that going out and up uses up support. But it stays a count you can see, and a column on the ground still costs nothing up to its limit.
+- **Cost:** about 2.5 to 3.5 days more, inside the column and beam steps.
+
 **A flat roof is enough for the first build**, and you have it today. A sloped roof gives the look, and at 1 up per 1 square it is too steep for machines to walk on. It gives no more room inside and holds no further: it needs the same beams. Your idea is in: a wall under a roof grows up until it meets it, which also gives a two-sided roof with closed ends.
 
 **Turning, what you see, enemies, cold.** Each build turns in 15-degree steps. Every piece says its reach left on the ghost. Machines gather under a raised floor and gnaw the columns; what loses its hold creaks and falls. Wind and falling snow go through an open door, window or hatch and stop at a shut one, by the same test as a wall today.
@@ -105,7 +120,7 @@ A beam may rest on a wall top, and the wall then counts as its column. You do no
 
 Decided by us, not asked: a damaged piece holds as far as a whole one; no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below.
 
-Thirteen rough pictures go with this page (shapes and counts only).
+Fourteen rough pictures go with this page (shapes and counts only).
 
 ---
 
@@ -698,6 +713,62 @@ His words: "I think we also should have a 0.5 blocks too. For fence and wall and
 
 **Size.** GUESSED: 3.5 to 5 days in all. 1 to 1.5 in step 1 (heights as steps); 2 to 3 in step 6 (the half pieces, the arm by shared height, picking the half step); 0.5 in step 11.
 
+## 7d. PROPOSAL, not decided: how far up (his questions, 30 Dec; picture 14)
+
+His words: "What would happen to wall that stand on the outmost furthest beam in a cantalever beam ? Can that wall or column go up to the top? How far can we build up ? Should we use similar to valheim system ?" and "But when to column come up together and it connect with beam it create more structure integrity ... can we do that ?"
+
+WORKED OUT on paper: `rules_up.py`, output `rules_up.txt`. Whole metres, no floors, walls counted as columns. Nothing was played.
+
+**The hole is real.** Under the plan as decided, nothing counts upward:
+- A column on a beam's tip stands at any height (the model stopped at 58 m).
+- A 1 m column on the tip gives a new beam a fresh 9 squares, and so on without end.
+
+**The rule proposed** (the Lead's draft, plus one addition). Wood; each number is a value on the material's row.
+
+| # | Rule | Value |
+|---|---|---|
+| 1 | On a beam row with one column on the ground under it: squares out from that column + metres up from the beam | 12 at most |
+| 2 | On a beam row with two or more columns on the ground under it: the same sum, out counted from the nearest | 18 at most |
+| 3 | A lone column on the ground | 10 m |
+| 4 | A column on the ground that is tied: it rises 10 m above its highest tie | 20 m at most |
+| 5 | The count never starts again: a column on a beam hands its count on to a beam on its top | |
+| 6 | **Added:** nothing held by one foot stands higher over that foot's ground than a lone column (10 m); by a row with two feet, 20 m | |
+
+- **A tie, in one sentence:** a beam row that holds and lies over two or more columns that stand on the ground. It must sit at 10 m or lower to be built at all; a tie at the top only does not work, because the columns cannot get there untied.
+- **Why rule 6.** The draft as written lets a 10 m column take a beam on its top and a column one square out: 21 m on one foot, beside a lone limit of 10. With it a gnawed frame also keeps its upper half hanging from the tie. Rule 6 closes both.
+- **Two columns on the same overhanging beam, tied:** gain nothing. It falls out of the rule: neither stands on the ground. I see no fairer reading that stays simple. One could count a tie between columns hanging from two different feet; I would not.
+
+**The cases** (rules 1 to 6; `rules_up.txt`, third block).
+
+| Case | What stands | One foot gnawed |
+|---|---|---|
+| Tip: a beam 9 out on a 2 m column | a column 3 m up on the tip; 7 m at 5 out; 8 m at 1 out (rule 6) | all falls |
+| A 1 m column on the tip, a new beam on it | the new beam goes 2 squares further, not 9 | |
+| Bridge, 18 clear, on 2 m columns | 9 m up in the middle; 13 m at 5 from a column; 17 m at 1 | its half falls, 10 squares. A 9 m column in the middle falls whole on the gnawed side; on the other side it keeps 3 m |
+| Lone tower | 10 m | all |
+| Frame: two columns, a tie at 10 m | 20 m. Tie at 5 m: 15 m. Tie at 20 m only: 10 m | 30 of 40 m of column fall: the gnawed one, and the other's top 10 m. The tie stays, hanging from the stump |
+| Tower: four columns, ties one way at 10 m and the other way at 9 m | 20 m | only the gnawed column falls, 20 of 80 m. The other three keep 20 m |
+| The same tower, ties one way only | 20 m | 30 of 80 m: the gnawed column and its partner's top |
+| The 5 x 5 hut on a slope, one, two and three floors | everything; the least count left is 7 | a quarter: 16 or 17 of 70 m of wall and 12 of 48 beam squares, on both floors. The same share as before |
+
+- **Does the fall feel fair?** GUESSED yes. A frame that loses a foot drops to what a lone column may be. A tower tied both ways shrugs off one foot, which pays for the extra ties. The harsh one is the two-column frame: one foot costs three quarters of it.
+- **A normal hut never meets a limit.** Three floors of 2 m walls on 2 m columns stand 8 m. A fourth reaches 10 m, a fifth is refused unless its beam rows lie over two columns (by rule 6; four and five floors were not run).
+- **Order of placing:** it does not matter. The answer is grown from the ground, so it is one answer for a set of pieces. Checked: 12 random orders each for the hut, the tower and the bridge end in the same build.
+- **An awkward point:** two beams cannot share the square over a column. Ties that cross at a column sit one level apart (a half step, with 7c).
+
+**What I would change in the numbers.**
+- **Two values instead of four: one foot 12, two feet 20**, for both the sum and the height. Run as the fourth block: a lone column 12 m, the bridge's middle 11 m up, a gnawed frame loses 26 of 40 m. Nearly the same, and he has two numbers to tune.
+- Rule 6 is needed in either case.
+- **Simpler still, limits on height alone (10 and 20):** not enough. The tip would take 8 m instead of 3, and the never-ending overhang of rule 5 would stay open.
+
+**Like Valheim?** It takes their idea: out and up use up support, and two feet are worth more than one. It does not take their loss per piece: a column on the ground still costs nothing up to its limit, and a deck is as long on a tall column as on a short one.
+
+**On the ghost.** On an aimed top: "3 m more up here". On a column: "10 m: tie it to go higher". Refused: "too high for one foot (10 m)" or "too far out and up (13 of 12)".
+
+**Days.** GUESSED 2.5 to 3.5 more: the count in the support pass 1.5 to 2 (step 5), ties and limits for columns 0.5 to 1 (step 4), the ghost's words 0.5. Not in the plan's total until he chooses.
+
+**Weak.** The model has no floors, no half steps and no walls hanging sideways. A wall is a column here. How a floor square spends the count (1, like a square out) is GUESSED and not run.
+
 ## 8. Save, and co-op later
 
 - **Builds are not saved today** (READ (OC): no save code in `GridBuild.cs`; `One/OneSave.cs:8-11`). The whole system needs a save before it reaches the real land.
@@ -803,6 +874,7 @@ In `office-stills/build-system-1/` (SVG and PNG, 35 to 86 KB each as PNG). Each 
 11. `11_hut_5x5`: a 5 by 5 hut from the side and in rough 3D, with door, window, sloped roof, stair, hatch and ladder (PNG only, `draw10.py`).
 12. `12_valheim_beside_ours`: the five builds as lengths to one scale: ours, Valheim wood and core wood, both readings (PNG only, `draw12.py`).
 13. `13_half_steps`: a wall beside a half wall and a wall a half step up; a floor at 0.5 with a half stair and a 0.5 gap; the 20 degree hut in whole metres and in half steps (PNG only, `draw13.py`).
+14. `14_how_far_up_proposal`: the proposal's four cases side by side with their heights, and the four-column tower (PNG only, `draw14.py`).
 
 They show shapes and counts only. Thickness, colours and how the ghost looks are not decided by them.
 
