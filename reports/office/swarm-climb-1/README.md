@@ -41,7 +41,7 @@ I ran the new and the old code twice each with the switch off: 40 machines, 40 s
 
 ## Not proven, not clean
 
-- Tried only in the playground with its own test walls: not on his grid buildings, not at the wreck, not in the game's world.
+- This page is about the playground's own test walls. His grid buildings: see `reports/office/climb-grid-1/README.md`. Not tried at the wreck or in the game's world.
 - Not tried together with `enemy.steady_way`. Climbers on their climbing map do not use its rule.
 - No machine crossed a roof at the normal climbing speed; at 1 m/s round was always shorter there.
 
