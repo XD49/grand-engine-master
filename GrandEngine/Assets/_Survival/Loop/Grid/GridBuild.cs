@@ -43,7 +43,7 @@ namespace GE.Survival.Loop.Grid
     //     or a floor / wall top beside it at its top's height; R turns it. A floor beside its high side, one level up, is held by
     //     it as by a wall top. Its support gone, it drops (FLOOR-1b). stairSticks sticks.
     [DefaultExecutionOrder(9600)]
-    public sealed class GridBuild : MonoBehaviour, IWallStack
+    public sealed partial class GridBuild : MonoBehaviour, IWallStack
     {
         [Header("the slab")] public float slabR = 4f, bigSlabR = 8f, cellM = 1f, flatSpreadM = 0.25f, reReadS = 0.5f; public int slabStones = 3;
         [Header("the pieces")] public int wallSticks = 3, boxSticks = 2; public float reachM = 9f, wallHp = 60f;
@@ -84,6 +84,7 @@ namespace GE.Survival.Loop.Grid
             if (!rig) { rig = GetComponent<WoodFireRig>(); inv = GetComponent<LoopInventory>(); gun = GetComponent<LoopGun>(); one = FindAnyObjectByType<OneRig>(); }
             if (!rig || !rig.Ready || !inv || inv.Inv == null || one == null || one.Valley == null || !one.Valley.Player) return;
             if (!root) Make();
+            SaveTick(); // BUILD-1 step 2: the builds in the save (nothing with grid.frame off)
             if (gun) LoopGun.TriggerTaken = () => Holding != Piece.None;
             if (!stocked && (!gun || gun.Ready)) Stock();
             if (stonesDueT > 0f && Time.time >= stonesDueT) { stonesDueT = 0f; LayStones(); }
@@ -237,7 +238,7 @@ namespace GE.Survival.Loop.Grid
             for (int i = 0; i < NeedN(p); i++) inv.Inv.Add(Need(p), Need(p) == "stick" ? (object)rig.W.MakeOf("stick", 3f, 0.9f, 0f, Me, Me + Vector3.right) : null);
         }
         void Refuse(string why) { Refused++; Say(why); Sfx.Play("cant_thud", Me, 0.35f); }
-        void Say(string s) { LastLine = s; rig.Say(s, 3f); }
+        void Say(string s) { if (restoring) return; /* BUILD-1 step 2: a load sets pieces without a word */ LastLine = s; rig.Say(s, 3f); }
         Vector3 Me => one.Valley.Player.transform.position;
         float CamYaw() { var f = one.Valley.Camera ? one.Valley.Camera.AimRay.direction : one.Valley.Player.transform.forward; return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg; }
         float G(float x, float z) => one.Dig && one.Dig.Fine != null ? one.Dig.Fine.SurfaceHeight(x, z) : one.Valley.Ground.SurfaceHeight(x, z);
@@ -872,7 +873,7 @@ namespace GE.Survival.Loop.Grid
             g.transform.SetParent(parent, false); g.transform.localPosition = local; g.transform.localScale = scale; g.GetComponent<MeshRenderer>().sharedMaterial = m; return g;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        void OnDisable() { BreakCells.UnregisterStack(this); LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
+        void OnDisable() { BreakCells.UnregisterStack(this); UnhookSave(); LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
 
         // HUD-1 step 2: for the one HUD
         public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{Name(Holding).ToLowerInvariant()}: set it" : $"{Name(Holding).ToLowerInvariant()}: {aimWhy}";

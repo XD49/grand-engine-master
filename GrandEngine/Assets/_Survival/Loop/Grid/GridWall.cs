@@ -201,6 +201,8 @@ namespace GE.Survival.Loop.Grid
             int s = Hp <= 0f ? 3 : Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0;
             if (s > Stage) SetStage(s);
         }
+        // BUILD-1 step 2: a load gives a piece the health it had (and the look that goes with it)
+        public void Restore(float hp) { Hp = Mathf.Clamp(hp, 0f, MaxHp); int s = Hp <= 0f ? 3 : Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0; if (s > Stage) { _ = Bounds; SetStage(s); } }
         public void SetStage(int s)
         {
             Stage = s;
@@ -208,7 +210,7 @@ namespace GE.Survival.Loop.Grid
             if (s >= 3)
             {
                 // it falls apart: a stump, nothing to stop a body or the wind
-                body.gameObject.SetActive(false); stump.SetActive(Level == 0); // a piece up a stack leaves no stump in the air (SWARM-3b cascade)
+                body.gameObject.SetActive(false); stump.SetActive(Level == 0 || Grounded); // a piece up a stack leaves no stump in the air (SWARM-3b cascade)
                 foreach (var c in Colliders) c.enabled = false;
                 BreakCells.Changed();
                 Sfx.Play("wood_crack", Mid, 0.9f, 0.85f); Sfx.Play("log_drop_snow", Mid, 0.7f);
