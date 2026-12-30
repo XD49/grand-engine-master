@@ -15,7 +15,7 @@ namespace GE.Survival.CrashWatch
     // from a probe). Off: Attach returns before anything is made - the world is as before.
     // A scale test: grey-box models (LD CrashSite_v02, Art Watcher_v04), no gaze, no head turn, no gameplay.
     [DefaultExecutionOrder(7000)]
-    public sealed class CrashWatchRig : MonoBehaviour
+    public sealed partial class CrashWatchRig : MonoBehaviour
     {
         public static bool ProbeKeepBank; public static bool ProbeHearthOff; /* a probe (the fire-alone night): the hull fire's wood is carried into the open, so the rule that holds it where it lies in the hull must let go (it pulled the wood back 58 m every step: the Checker's find, 12-25) */
         public static bool ForceOn;                 // a probe's switch (the asset on disk stays off)
@@ -2317,7 +2317,7 @@ namespace GE.Survival.CrashWatch
             if (PlayOn && one != null && S && BanksRemoved == 0) BankOffTick();
             ZoneWindTick();
             if (PlayOn && one != null && S && MazeRemoved == 0) MazeOffTick();
-            JumpLate(); NanGuard();
+            JumpLate(); WallOutLate(); NanGuard();
             if (ProbeClearAir) { RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 30000f; }
             if (!Built || hideWatcher) return;
             float day = one && one.Clock != null ? one.Clock.Light : 1f;

@@ -239,6 +239,7 @@ namespace GE.Survival.CrashWatch
         {
             SwStatic("crash.forest_side", () => CrashLayout.ForestSideOn, v => CrashLayout.ForestSideOn = v); // CRASH-FOREST-SIDE-1, off: the crash on any side of the start; read as Play starts, before the land is cut
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
+            SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
             SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)
         }
         public readonly Dictionary<string, float> Mine = new Dictionary<string, float>(); public readonly List<string> MineRefused = new List<string>(); public string MineFrom = "";
