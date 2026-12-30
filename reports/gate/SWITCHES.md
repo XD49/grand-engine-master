@@ -304,3 +304,11 @@
 - **Default: OFF.** Off is the fire of today: charred wood stays where it is.
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
+
+### One pack and make window
+
+- **Its name in the file:** `play.one_window`
+- **What it does:** work in progress on the one window he approved on 30 Dec (pack, equipment, make). So far, with it on, the pack shows 6 places to a row (30 places, 6 x 5), and moving a stack goes through the one new move rule that can never lose or double a thing. The equipment slots, the make list and its queue come in the next steps. No look of its own yet: the game's own pack style.
+- **Default: OFF.** Off means the pack ten to a row and the bench list, exactly as today.
+- **To turn it on:** write `play.one_window,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `play.one_window,0`
