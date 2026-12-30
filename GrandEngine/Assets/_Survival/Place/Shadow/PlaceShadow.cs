@@ -12,13 +12,13 @@ namespace GE.Survival.Place
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Hook() { PlaceSwitch.ShadowOn = Begin; if (PlaceSwitch.Shadow) Begin(); Places.OnAsk += PlaceStart.Begin; if (Places.Asked) PlaceStart.Begin(); }
-        static void Begin() { var go = new GameObject("PLACE-1 shadow"); DontDestroyOnLoad(go); go.AddComponent<PlaceShadow>(); }
+        static void Begin() { var go = new GameObject("PLACE-1 shadow"); DontDestroyOnLoad(go); go.AddComponent<PlaceShadow>(); Places.Ask(); }
 
         Transform doneFor;
         void Update()
         {
             if (!PlaceSwitch.Shadow) { Destroy(gameObject); return; }
-            var r = CrashWatchRig.I; if (!r || !r.CrashRoot || doneFor == r.CrashRoot || !CrashWatchSleepers.Picked || r.S.watcherOn && !r.Built) return; // the rows ask what the Watcher sees, so its eye must stand
+            var r = CrashWatchRig.I; if (!r || !r.CrashRoot || doneFor == r.CrashRoot || !CrashWatchSleepers.Picked || r.S.watcherOn && !r.Built || !Places.Ready) return; // the rows ask what the Watcher sees, so its eye must stand
             doneFor = r.CrashRoot; Say(r);
         }
         public static PlaceWorld World(int seed, GE.Survival.Terrain.TerrainGen g, Vector3 crash, Vector3 eye)
@@ -31,7 +31,9 @@ namespace GE.Survival.Place
             foreach (var rule in PlaceRule.All(TableReader.Get("places"), faults))
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew(); var p = w.Place(rule, out var why); double ms = sw.Elapsed.TotalMilliseconds; if (p == null) { faults.Add("PLACE-1 " + why); continue; }
-                sb.Append($"PLACE-1 shadow seed {w.Seed} {rule.Id}: {p.At.Count} of {rule.Count} places in {ms:0} ms, wishes dropped: {(p.Dropped.Count == 0 ? "none" : string.Join(", ", p.Dropped))}{(p.KeyShort ? $"; KEY SHORT, {rule.Key} must exist" : "")}; from the crash:"); foreach (var q in p.At) sb.Append(F(q)); sb.Append('\n');
+                sb.Append($"PLACE-1 shadow seed {w.Seed} {rule.Id}: {p.At.Count} of {rule.Count} places in {ms:0} ms, wishes dropped: {(p.Dropped.Count == 0 ? "none" : string.Join(", ", p.Dropped))}{(p.KeyShort ? $"; KEY SHORT, {rule.Key} must exist" : "")}; from the crash:"); foreach (var q in p.At) sb.Append(F(q)); 
+                var calls = Places.Of(rule.Id); bool same = calls.Count == p.At.Count; for (int i = 0; same && i < calls.Count; i++) same = calls[i].At == p.At[i]; var used = new List<int>(); foreach (var c in calls) used.Add(c.Id); // the two calls others build on
+                sb.Append($"; Places.Of gives {(same ? "the same" : "NOT THE SAME")}, the next spare not within 100 m of the crash:{(Places.NextSpare(rule.Id, new Vector2(r.SpawnAt.x, r.SpawnAt.z), 100f, used, out var next) ? $" number {next.Id}{F(next.At)}" : " none")}\n");
             }
             sb.Append($"PLACE-1 shadow seed {w.Seed}: today's sleepers, unchanged:"); foreach (var s in CrashWatchSleepers.Spots) sb.Append(F(new Vector2(s.At.x, s.At.z)));
             Debug.Log(sb.ToString()); foreach (var f in faults) Debug.LogError(f);
