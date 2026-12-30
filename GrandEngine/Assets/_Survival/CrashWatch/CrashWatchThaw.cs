@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+using GE.Survival.FireScene;
+using GE.Survival.One;
+using GE.Survival.Thaw;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace GE.Survival.CrashWatch
+{
+    // THAW-1 (the director 31 Dec): the thaw sites of the world, steps 1 to 3 (Thaw/ThawWorld.cs, Tables/thaw_sites.csv). This file is only
+    // the scene side: the ice and what is in it when he is near, the fire's warmth at the ice, the world's clock, and once thawed a place to
+    // search like any other (CrashWatchSearch). The sleeper is not in here. Switch thaw.sites, OFF.
+    // Where sites lie: the office's placement (PLACE-1) sets Places; until then SeededPlaces, a rule, nothing by hand.
+    public static class CrashWatchThaw
+    {
+        public static bool On;
+        /// <summary>The placement's answer for this world; null = the stand-in rule below</summary>
+        public static System.Func<CrashWatchRig, IThawPlaces> Places;
+        /// <summary>A further must for the stand-in: may a site lie here? (the forest's, when it is in this land). Null = anywhere good</summary>
+        public static System.Func<float, float, bool> Allowed;
+        /// <summary>A site whose row draws the patrol is thawing: who, where, how strongly, and for how long since the last call, s. Office/patrol-signals-1 listens when it is in; nobody does now</summary>
+        public static System.Action<ThawSite, Vector3, float, float> Calls;
+        public static ThawWorld World { get; private set; } public static List<ThawKind> Kinds { get; private set; } public static int Thawed { get; private set; } public static int Emptied { get; private set; }
+        // the stand-in's ring round the crash and the ground it takes; what is drawn near him; how far he must be for one to come back
+        const float FromM = 60f, ToM = 450f, WaterM = 8f, EvenDeg = 12f, SeenM = 110f, GoneM = 140f, AwayM = 80f, FlameM = 4.5f, EveryS = 0.5f, WordM = 4f;
+
+        public sealed class Look { public ThawSite Site; public int Come; public Transform Root, Ice; public Material IceMat; public BoxCollider Body; public CrashWatchSearch.Spot Spot; public Renderer[] In; }
+        public static readonly List<Look> Shown = new List<Look>();
+        static Transform madeFor; static float next, clockWas, saidAt; static Material grey, dark; static string mine = "";
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { World = null; Kinds = null; Shown.Clear(); madeFor = null; next = saidAt = 0f; clockWas = -1f; mine = ""; Thawed = Emptied = 0; grey = dark = null; Places = null; Allowed = null; Calls = null; }
+
+        // even dry ground all over the block's own circle, off the wreck and off the sleepers: read from the land itself, so it needs no loaded ground
+        public static bool Ground(CrashWatchRig r, ThawKind k, Vector2 q)
+        {
+            if (Allowed != null && !Allowed(q.x, q.y)) return false; var g = r.T.Gen; float R = 0.5f * Mathf.Max(k.Size.x, k.Size.z) + 1.5f, h0 = g.Height(q.x, q.y), most = Mathf.Tan(EvenDeg * Mathf.Deg2Rad) * R;
+            for (int a = 0; a < 8; a++) { float w = a * Mathf.PI / 4f; if (Mathf.Abs(g.Height(q.x + Mathf.Sin(w) * R, q.y + Mathf.Cos(w) * R) - h0) > most) return false; }
+            if (g.Info(q.x, q.y, WaterM + 4f).WaterDist <= WaterM) return false;
+            foreach (var s in CrashWatchSleepers.Spots) if (new Vector2(s.At.x - q.x, s.At.z - q.y).magnitude < 60f) return false;
+            return true;
+        }
+        static void Make(CrashWatchRig r)
+        {
+            Clear(); Kinds = ThawKind.All(); var mid = new Vector2(r.SpawnAt.x, r.SpawnAt.z);
+            World = new ThawWorld(r.T.Seed, Places?.Invoke(r) ?? new SeededPlaces(r.T.Seed, mid, FromM, ToM, (k, q) => Ground(r, k, q))); World.Make(Kinds); clockWas = -1f; Thawed = Emptied = 0;
+            var b = new System.Text.StringBuilder(); foreach (var s in World.Sites) b.Append($" {s.Kind.Id} {(s.At - mid).magnitude:0} m;"); Debug.Log($"THAW sites, seed {r.T.Seed}: {World.Sites.Count} laid{(Places != null ? "" : " by the stand-in rule")}:{b}{(World.Short.Count > 0 ? " SHORT: " + string.Join(", ", World.Short) : "")}");
+        }
+        static void Clear() { foreach (var l in Shown) Hide(l); Shown.Clear(); World = null; }
+
+        public static void Tick(CrashWatchRig r)
+        {
+            if (!On || !r.CrashLaid || !r.CrashRoot) { if (World != null) { Clear(); madeFor = null; } return; }
+            if (r.S.sleepersOn && !CrashWatchSleepers.Picked) return; // the sleepers' places first: the sites keep off them
+            if (madeFor != r.CrashRoot) { madeFor = r.CrashRoot; Make(r); }
+            var one = r.One; if (!r.T.Player || !one || one.Clock == null) return; var him3 = r.T.Player.transform.position; Words(r, him3);
+            if (Time.time < next) return; next = Time.time + EveryS;
+            var cs = one.Clock.S; float t = one.Clock.T, cyc = DayClock.CycleS(cs), dt = clockWas < 0f ? 0f : Mathf.Repeat(t - clockWas, cyc); clockWas = t; if (dt > 0.9f * cyc) dt = 0f; /* the clock set back a little: not a day gone by */
+            var him = new Vector2(him3.x, him3.z); World.Step(dt, him, AwayM);
+            foreach (var s in World.Sites)
+            {
+                float d = (s.At - him).magnitude; var l = Shown.Find(x => x.Site == s);
+                if (l != null && (l.Come != s.Come || d > GoneM)) { Hide(l); Shown.Remove(l); l = null; }
+                if (l == null && d < SeenM && r.T.Ground != null && r.T.Ground.Contains(s.At.x, s.At.y)) { l = Show(r, s); Shown.Add(l); }
+                if (l == null) continue;
+                if (!s.Thawed)
+                {
+                    bool flame = Flame(r.Fire, l); if (World.Warm(s, flame ? IceC(r.Fire, l) : 0f, flame, dt, DayClock.NightS(cs))) { Thawed++; Debug.Log($"THAW {s.Kind.Id} {s.N + 1} is thawed: {string.Join(", ", s.Left.ConvertAll(x => $"{x.word} x{x.n}"))}"); GE.Survival.Core.Sfx.Play("ice_crack", l.Root.position, 1f, 0.8f); }
+                    if (s.Rate > 0f && s.Kind.Draws > 0f) Calls?.Invoke(s, l.Root.position, s.Kind.Draws, dt);
+                    Ice(l);
+                }
+                if (s.Thawed) Search(l, DayClock.CycleS(cs));
+            }
+        }
+        // ---- the fire at it ----
+        static bool Flame(WoodFireRig fire, Look l)
+        {
+            if (!fire || fire.W == null) return false; foreach (var g in fire.W.Groups) { if (g.Burning <= 0 || g.Held || g.Kw - g.CarriedKw <= 0.05f) continue; var d = g.At - l.Root.position; d.y = 0f; if (d.magnitude <= FlameM + g.Radius) return true; } return false;
+        }
+        // the warmest of the block's four sides at half its height: he may set the fire on any side
+        static float IceC(WoodFireRig fire, Look l)
+        {
+            var z = l.Site.Kind.Size; float c = 0f; for (int i = 0; i < 4; i++) { var side = i < 2 ? l.Root.right * ((i == 0 ? 0.5f : -0.5f) * z.x) : l.Root.forward * ((i == 2 ? 0.5f : -0.5f) * z.z); c = Mathf.Max(c, fire.W.FeltC(l.Root.position + side + Vector3.up * (z.y * 0.5f))); } return c;
+        }
+        // ---- what he reads: plain words, no numbers; never over another line ----
+        static void Words(CrashWatchRig r, Vector3 him)
+        {
+            var fire = r.Fire; var cam = r.T.Camera ? r.T.Camera.Cam : Camera.main; if (!fire || !cam || CrashWatchDeath.Down) return; string now = fire.SayNow; if (now.Length > 0 && now != mine) return;
+            foreach (var l in Shown)
+            {
+                if (l.Site.Thawed) continue; var d = l.Root.position - him; d.y = 0f; if (d.magnitude > WordM + 0.5f * l.Site.Kind.Size.z) continue;
+                if (Vector3.Angle(cam.transform.forward, l.Root.position + Vector3.up * (0.5f * l.Site.Kind.Size.y) - cam.transform.position) > 25f) continue;
+                string w = l.Site.Kind.Word, say = l.Site.Rate > 0f ? $"{w}: the ice is melting" : l.Site.IceC > 0f ? $"{w}: this fire is too weak or too far off to melt the ice" : l.Site.Thaw > 0f ? $"{w}: half in the ice still, the fire is out" : $"{w}, shut in ice: a fire beside it melts it";
+                if (say == mine && now.Length > 0 && Time.unscaledTime < saidAt + 0.3f) return; mine = say; saidAt = Time.unscaledTime; fire.Say(say, 0.5f); return;
+            }
+        }
+        // ---- the look: grey stand-ins ----
+        static Look Show(CrashWatchRig r, ThawSite s)
+        {
+            var k = s.Kind; var lit = Shader.Find("Universal Render Pipeline/Lit"); if (!grey) { grey = new Material(lit) { name = "Thaw site (grey-box)", color = new Color(0.36f, 0.37f, 0.38f) }; dark = new Material(lit) { name = "Thaw site, emptied (grey-box)", color = new Color(0.17f, 0.175f, 0.18f) }; }
+            var root = new GameObject($"Thaw: {k.Id} {s.N + 1}").transform; float y = r.GroundY(s.At.x, s.At.y); for (int i = 0; i < 4; i++) { var c = Quaternion.Euler(0f, s.FaceDeg + i * 90f, 0f) * Vector3.forward * (0.45f * (i % 2 == 0 ? k.Size.z : k.Size.x)); y = Mathf.Min(y, r.GroundY(s.At.x + c.x, s.At.y + c.z)); }
+            root.SetPositionAndRotation(new Vector3(s.At.x, y, s.At.y), Quaternion.Euler(0f, s.FaceDeg, 0f)); // on the lowest of its corners: no side hangs
+            var l = new Look { Site = s, Come = s.Come, Root = root };
+            if (k.Model == "machine") { Box(root, new Vector3(0f, 0.62f, -0.1f), new Vector3(0.7f, 0.5f, 1.1f)); Box(root, new Vector3(0f, 0.8f, 0.6f), new Vector3(0.4f, 0.32f, 0.4f)); for (int i = 0; i < 4; i++) Box(root, new Vector3((i % 2 == 0 ? -1f : 1f) * 0.42f, 0.27f, i < 2 ? -0.5f : 0.4f), new Vector3(0.14f, 0.54f, 0.14f)); }
+            else { var src = Resources.Load<GameObject>("CrashWatch/" + k.Model); if (!src) Debug.LogError("THAW: model missing: " + k.Model); else { var go = Object.Instantiate(src, root, false); foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.Destroy(c); } }
+            l.In = root.GetComponentsInChildren<Renderer>(true); foreach (var m in l.In) m.sharedMaterial = s.Emptied ? dark : grey;
+            l.Body = root.gameObject.AddComponent<BoxCollider>();
+            if (!s.Thawed)
+            {
+                var ice = GameObject.CreatePrimitive(PrimitiveType.Cube); ice.name = "ice"; Object.Destroy(ice.GetComponent<Collider>()); l.Ice = ice.transform; l.Ice.SetParent(root, false);
+                var m = new Material(lit) { name = "Thaw ice (grey-box)", renderQueue = (int)RenderQueue.Transparent }; m.SetFloat("_Surface", 1f); m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.SetFloat("_Smoothness", 0.9f); l.IceMat = m; var mr = ice.GetComponent<Renderer>(); mr.sharedMaterial = m; mr.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            Ice(l); return l;
+        }
+        static void Box(Transform root, Vector3 at, Vector3 size) { var b = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; Object.Destroy(b.GetComponent<Collider>()); b.SetParent(root, false); b.localPosition = at; b.localScale = size; }
+        // the ice shrinks and clears with the thaw; gone, only what was in it is solid
+        static void Ice(Look l)
+        {
+            var z = l.Site.Kind.Size; float t = l.Site.Thaw;
+            if (l.Site.Thawed || !l.Ice)
+            {
+                if (l.Ice) { Object.Destroy(l.Ice.gameObject); Object.Destroy(l.IceMat); l.Ice = null; } if (!l.Body || l.In.Length == 0) return; var b = new Bounds(); bool any = false;
+                foreach (var m in l.In) { var o = m.localBounds; for (int i = 0; i < 8; i++) { var p = l.Root.InverseTransformPoint(m.transform.TransformPoint(o.center + Vector3.Scale(o.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)))); if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p); } }
+                l.Body.center = b.center; l.Body.size = b.size * 0.9f; return;
+            }
+            var s = Vector3.Scale(z, new Vector3(Mathf.Lerp(1f, 0.72f, t), Mathf.Lerp(1f, 0.8f, t), Mathf.Lerp(1f, 0.8f, t))); l.Ice.localScale = s + Vector3.up * 0.4f; l.Ice.localPosition = Vector3.up * (0.5f * s.y - 0.2f); // 0.4 m of it stands in the snow
+            l.IceMat.SetColor("_BaseColor", new Color(0.72f, 0.84f, 0.92f, Mathf.Lerp(0.72f, 0.18f, t))); l.Body.center = Vector3.up * (0.5f * s.y); l.Body.size = s;
+        }
+        // ---- thawed: a place to search like any other; emptied, its days run ----
+        static void Search(Look l, float dayS)
+        {
+            var find = CrashWatchSearch.I; var s = l.Site; if (s.Emptied || !find || !find.Laid) return;
+            if (l.Spot != null && l.Spot.Searched) { World.Empty(s, dayS); Emptied++; foreach (var m in l.In) if (m) m.sharedMaterial = dark; Drop(l); Debug.Log($"THAW {s.Kind.Id} {s.N + 1} is emptied: back at another place after {s.Kind.BackDays:0.#} days"); return; }
+            if (l.Spot != null && find.Spots.Contains(l.Spot)) return; // laid again after a restart of the search: put back
+            l.Spot = new CrashWatchSearch.Spot { Row = new CrashWatchSettings.Find { name = "thaw " + s.Kind.Id, model = CrashWatchSettings.FindModel.KitBag, holds = "" }, Word = s.Kind.Word, At = l.Root.position + Vector3.up * 0.35f, Look = l.In };
+            l.Spot.Left = s.Left; find.Spots.Add(l.Spot);
+        }
+        static void Drop(Look l) { if (l.Spot != null && CrashWatchSearch.I) CrashWatchSearch.I.Spots.Remove(l.Spot); l.Spot = null; }
+        static void Hide(Look l) { Drop(l); if (l.IceMat) Object.Destroy(l.IceMat); if (l.Root) Object.Destroy(l.Root.gameObject); }
+    }
+}
