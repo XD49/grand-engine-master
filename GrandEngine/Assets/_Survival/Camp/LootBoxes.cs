@@ -11,8 +11,8 @@ namespace GE.Survival.Camp
 {
     // BOX-LOOT-1 (the director, 29 Dec: "we can have more box in the world giving more things"): what a box holds is data, StreamingAssets/Tables.
     //   box_items.csv: the drop table's own four columns: source, item, count (2, or 1-3), chance (against the other rows of the same source)
-    //   box_pools.csv: a kind of box, a source it gives from, how many different rows of that source (least to most)
-    //   box_biomes.csv: a biome (LandBiome's word), the kind of box there, the fewest there may be however small it is, boxes a square km of dry land (least to most), the share on ledges and at cliff feet, how far
+    //   box_pools.csv: a pool (a biome's row names the one its boxes give from), a source it gives from, how many different rows of that source (least to most)
+    //   box_biomes.csv: a biome (LandBiome's word), the kind of box there (its looks), the pool it gives from, the fewest there may be however small it is, boxes a square km of dry land (least to most), the share on ledges and at cliff feet, how far
     //     from each other and from the crash, the steepest ground. A biome with no row gets no box
     //   box_kinds.csv: how far a kind's steam is made for, how near he is when it exists, what counts as a cliff beside it (this much up or down within that)
     // A new kind of box or a new thing in one is a row; no name of either stands in code. All numbers are stand-ins.
@@ -20,17 +20,17 @@ namespace GE.Survival.Camp
     {
         static void Tables()
         {
-            TableReader.Define(new TableSpec("box_pools").Text("box", 40).Text("source", 60).Whole("least", 0, 20).Whole("most", 0, 20));
+            TableReader.Define(new TableSpec("box_pools").Text("pool", 40).Text("source", 60).Whole("least", 0, 20).Whole("most", 0, 20));
             TableReader.Define(new TableSpec("box_items").Text("source", 60).Text("item", 60).Text("count", 9).Number("chance", 0f, 1000f));
-            TableReader.Define(new TableSpec("box_biomes").Text("box", 40).Whole("least", 0, 1000).Number("least_km2", 0f, 50f).Number("most_km2", 0f, 50f).Number("ledge_share", 0f, 1f).Number("apart_m", 0f, 5000f).Number("crash_m", 0f, 5000f).Number("slope_deg", 1f, 45f));
+            TableReader.Define(new TableSpec("box_biomes").Text("box", 40).Text("pool", 40).Whole("least", 0, 1000).Number("least_km2", 0f, 50f).Number("most_km2", 0f, 50f).Number("ledge_share", 0f, 1f).Number("apart_m", 0f, 5000f).Number("crash_m", 0f, 5000f).Number("slope_deg", 1f, 45f));
             TableReader.Define(new TableSpec("box_kinds").Number("steam_m", 10f, 1000f).Number("near_m", 20f, 230f).Number("cliff_m", 1f, 200f).Number("cliff_within_m", 2f, 60f));
         }
     }
 
-    /// <summary>One box of the world: which one (the save knows it by Id), its kind (the tables' word), where it is, and how its looks follow open or shut</summary>
+    /// <summary>One box of the world: which one (the save knows it by Id), its kind (how it looks), its pool (what its biome gives), where it is, and how its looks follow open or shut</summary>
     public sealed class LootBox
     {
-        public int Id; public string Kind; public Vector3 At; public float DropM = 1.2f; public bool Open; public Action<bool> Show;
+        public int Id; public string Kind, Pool; public Vector3 At; public float DropM = 1.2f; public bool Open; public Action<bool> Show;
         public bool Here = true; // its ground is there and he is near: its things may lie. The world's boxes come and go (WorldBoxes)
         public readonly Dictionary<int, ItemThing> Lying = new Dictionary<int, ItemThing>(); // by member number: the dropped things not picked up
     }
@@ -50,15 +50,16 @@ namespace GE.Survival.Camp
             items = rig; T = land; foreach (var r in TableReader.Get("box_items").Rows) if (items.Table.Row(r.Text("item")) == null) Debug.LogError($"BOXES: box_items row {r.Id}: {r.Text("item")} has no row in the item table; it cannot be dropped");
         }
 
-        /// <summary>What a box gives: the same world seed, box and kind give the same things on every PC</summary>
-        public static List<(string item, int n)> Contents(string kind, int seed, int boxId)
+        /// <summary>What a box gives: the same world seed, box and pool give the same things on every PC. The pool is its biome's (box_biomes.csv)</summary>
+        public static List<(string item, int n)> Contents(string pool, int seed, int boxId) => Contents(pool, seed, boxId, TableReader.Get("box_pools").Rows, TableReader.Get("box_items").Rows);
+        public static List<(string item, int n)> Contents(string pool, int seed, int boxId, IReadOnlyList<TableRow> pools, IReadOnlyList<TableRow> things)
         {
-            var got = new List<(string, int)>(); ulong s = Mix((ulong)(uint)seed << 32 | (uint)boxId); foreach (char ch in kind) s = Mix(s ^ ch);
+            var got = new List<(string, int)>(); ulong s = Mix((ulong)(uint)seed << 32 | (uint)boxId); foreach (char ch in pool) s = Mix(s ^ ch);
             float R() { s = Mix(s); return (s >> 40) / (float)(1UL << 24); }
             int Pick(int a, int b) => b <= a ? a : a + Mathf.Min(b - a, Mathf.FloorToInt(R() * (b - a + 1)));
-            foreach (var p in TableReader.Get("box_pools").Rows)
+            foreach (var p in pools)
             {
-                if (p.Text("box") != kind) continue; var left = new List<TableRow>(); foreach (var r in TableReader.Get("box_items").Rows) if (r.Text("source") == p.Text("source") && r.Number("chance") > 0f) left.Add(r);
+                if (p.Text("pool") != pool) continue; var left = new List<TableRow>(); foreach (var r in things) if (r.Text("source") == p.Text("source") && r.Number("chance") > 0f) left.Add(r);
                 for (int k = Pick(p.Whole("least"), p.Whole("most")); k > 0 && left.Count > 0; k--)
                 {
                     float sum = 0f; foreach (var r in left) sum += r.Number("chance"); float at = R() * sum; int i = 0; while (i < left.Count - 1 && (at -= left[i].Number("chance")) >= 0f) i++;
@@ -75,9 +76,9 @@ namespace GE.Survival.Camp
         }
         internal static ulong Mix(ulong z) { z += 0x9E3779B97F4A7C15UL; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL; z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL; return z ^ (z >> 31); }
 
-        public LootBox Add(int id, string kind, Vector3 at, float dropM, Action<bool> show)
+        public LootBox Add(int id, string kind, string pool, Vector3 at, float dropM, Action<bool> show)
         {
-            var b = new LootBox { Id = id, Kind = kind, At = at, DropM = dropM, Show = show }; All.Add(b); if (opened.ContainsKey(id)) dirty = true; return b;
+            var b = new LootBox { Id = id, Kind = kind, Pool = pool, At = at, DropM = dropM, Show = show }; All.Add(b); if (opened.ContainsKey(id)) dirty = true; return b;
         }
         /// <summary>The world is laid again from the start: no box, none opened (the camp has taken the things set by hand away)</summary>
         public void Clear() { All.Clear(); opened.Clear(); humps.Clear(); dirty = false; }
@@ -93,14 +94,14 @@ namespace GE.Survival.Camp
         public void OpenBox(LootBox b)
         {
             if (b.Open) return; b.Open = true; opened[b.Id] = new Vector2(b.At.x, b.At.z); Lay(b);
-            var c = Contents(b.Kind, T.Seed, b.Id); if (c.Count == 0) Debug.LogError($"BOXES: box {b.Id} of kind {b.Kind} is empty: no rows for it in box_pools.csv and box_items.csv");
-            string what = string.Join(", ", c.ConvertAll(x => $"{x.n} {x.item}")); Debug.Log($"BOXES: box {b.Id} ({b.Kind}) dropped {what}"); PlayLog.Note($"box {b.Id} dropped {what}");
+            var c = Contents(b.Pool, T.Seed, b.Id); if (c.Count == 0) Debug.LogError($"BOXES: box {b.Id} of pool {b.Pool} is empty: no rows for it in box_pools.csv and box_items.csv");
+            string what = string.Join(", ", c.ConvertAll(x => $"{x.n} {x.item}")); Debug.Log($"BOXES: box {b.Id} ({b.Pool}) dropped {what}"); PlayLog.Note($"box {b.Id} dropped {what}");
         }
 
         // each thing has its own fixed place round the box; one that was picked up, or lies there already, is not laid again
         void Lay(LootBox b)
         {
-            int n = 0, all = 0; var c = Contents(b.Kind, T.Seed, b.Id); foreach (var x in c) all += x.n; float turn = (Mix((ulong)(uint)T.Seed ^ (ulong)(uint)b.Id << 32) >> 40) / (float)(1UL << 24) * 360f;
+            int n = 0, all = 0; var c = Contents(b.Pool, T.Seed, b.Id); foreach (var x in c) all += x.n; float turn = (Mix((ulong)(uint)T.Seed ^ (ulong)(uint)b.Id << 32) >> 40) / (float)(1UL << 24) * 360f;
             foreach (var x in c) for (int k = 0; k < x.n && n < MaxPer; k++, n++)
             {
                 int member = MemberBase + b.Id * MaxPer + n; if (items.Taken.Contains(ItemsRig.KeyOf(-999999, -999999, x.item, 0, member)) || b.Lying.TryGetValue(member, out var t) && t) continue;

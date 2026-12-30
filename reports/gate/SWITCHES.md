@@ -220,8 +220,8 @@
 ### Things in the buried box
 
 - **Its name in the file:** `box.loot`
-- **What it does:** the buried box gives things. When it is opened they fall on the ground round it, and he picks them up like any other thing. The first box holds 1 lens, 2 power cells and 2 wire: with the cloth that lies round the wreck, enough for his first head lamp. The 2 wire is a stand-in the director has not judged yet (row `first_wire`). It also lies 60 to 100 m from where he wakes at the crash, not round the old camp point. More boxes lie out in the world, their number and spots picked by the seed. What a box holds is written in `StreamingAssets/Tables/box_items.csv` and `box_pools.csv`; how many lie in each biome in `box_biomes.csv`; how far their steam and body reach in `box_kinds.csv`.
-- **Default: OFF.** Off means one box, where it did lie, and it opens empty.
+- **What it does:** the buried box gives things. When it is opened they fall on the ground round it, and he picks them up like any other thing. No box is put down by hand: every box, the nearest one too, comes from its biome's row and the seed, and looks and steams like every other. How many lie in each biome, how far from the crash and from each other, and which pool they give from is in `StreamingAssets/Tables/box_biomes.csv`; what a pool gives in `box_pools.csv` and `box_items.csv` (the start biome's pool gives the head lamp's lens, wire and power cell often); how far their steam and body reach in `box_kinds.csv`.
+- **Default: OFF.** Off means one box, where it did lie, and it opens empty. With it on that box is not there, so `light.box_lamp` gives nothing.
 - **To turn it on:** write `box.loot,1`. Read as Play starts.
 - **To turn it off again:** delete the row, or write `box.loot,0`
 

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace GE.Survival.Camp
 {
-    public struct BoxSite { public int Id; public string Kind, Biome; public Vector3 At; public bool Ledge, Forced; }
+    public struct BoxSite { public int Id; public string Kind, Pool, Biome; public Vector3 At; public bool Ledge, Forced; }
 
     // BOX-LOOT-1 (the director, 29 Dec: "every biome we have the range for the box to spawn"): where the world's boxes lie. box_biomes.csv gives each biome its boxes a
     // square km; the seed picks the number inside the range and the spots. Pure: the same seed, crash and tables give the same boxes; runs on a worker thread
@@ -37,12 +37,12 @@ namespace GE.Survival.Camp
                     if ((p - crash).sqrMagnitude < clear * clear || Near(p, apart) || !Flat(p, out float h)) continue;
                     bool cliff = false; for (int a = 0; a < 16 && !cliff; a++) { float q = a * Mathf.PI / 8f; cliff = Mathf.Abs(v.Height(p.x + Mathf.Sin(q) * within, p.y + Mathf.Cos(q) * within) - h) >= rise; } if (cliff != (pass == 0)) continue;
                     if (v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y)) continue;
-                    got.Add(new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Ledge = cliff }); n++; if (cliff) onLedge++;
+                    got.Add(new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Pool = r.Text("pool"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Ledge = cliff }); n++; if (cliff) onLedge++;
                 }
                 // the biome's fewest (Lead 29 Dec) goes before the two distances: on a small biome the crash can shut out every place, so then the place furthest from the crash that is flat, dry and reached
                 for (; n < r.Whole("least"); n++)
                 {
-                    float best = -1f; BoxSite b = default; foreach (var (_, p) in all) { float d = (p - crash).sqrMagnitude; if (d <= best || Near(p, 60f) || !Flat(p, out float h) || v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y)) continue; best = d; b = new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Forced = true }; }
+                    float best = -1f; BoxSite b = default; foreach (var (_, p) in all) { float d = (p - crash).sqrMagnitude; if (d <= best || Near(p, 60f) || !Flat(p, out float h) || v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y)) continue; best = d; b = new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Pool = r.Text("pool"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Forced = true }; }
                     if (best < 0f) { note?.Add($"{r.Id}: FEWER THAN ITS LEAST: {n} of {r.Whole("least")}, no flat dry place that can be reached"); break; } got.Add(b); note?.Add($"{r.Id}: for its least, one box laid {Mathf.Sqrt(best):0} m from the crash (the rule asks {clear:0} m, and {apart:0} m from another)");
                 }
                 note?.Add($"{r.Id}: {km2:0.00} km2 dry, {rate:0.00} a km2, {want} wanted, {n} laid, {onLedge} of them on a ledge or at a cliff's foot ({ledges} wanted there)");

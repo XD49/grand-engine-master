@@ -19,8 +19,9 @@ namespace GE.Survival.Camp
         public LootBox BoxOf(int id) => all.Find(b => b.Site.Id == id)?.Box;
         public bool HasBody(int id) => all.Find(b => b.Site.Id == id)?.Root;
 
-        public void Begin(Expedition e, LootBoxes b, OneRig o, TerrainOne t, WoodFireRig r) { ex = e; boxes = b; one = o; T = t; rig = r; FKey.CrossHas.Add(OnCross); }
-        void OnDestroy() { FKey.CrossHas.Remove(OnCross); Clear(); if (mat) Destroy(mat); }
+        public void Begin(Expedition e, LootBoxes b, OneRig o, TerrainOne t, WoodFireRig r) { ex = e; boxes = b; one = o; T = t; rig = r; FKey.CrossHas.Add(OnCross); fPrev = GE.Survival.Loop.LoopInventory.FClaimed; claim = () => (fPrev != null && fPrev()) || FKey.Owned; GE.Survival.Loop.LoopInventory.FClaimed = claim; }
+        System.Func<bool> fPrev, claim; // ONE-F-1: while a box owns F the bag takes nothing with it
+        void OnDestroy() { FKey.CrossHas.Remove(OnCross); if (claim != null && GE.Survival.Loop.LoopInventory.FClaimed == claim) GE.Survival.Loop.LoopInventory.FClaimed = fPrev; Clear(); if (mat) Destroy(mat); }
         bool OnCross(Ray ray, float pad) => aimed != null && FKey.Passes(ray, aimed.Box.At + Vector3.up * ex.settings.boxSize.y * 0.5f, ex.settings.boxSize.x * 0.5f + pad);
         public void Clear() { work = null; Laid = false; Sites.Clear(); Note.Clear(); aimed = null; foreach (var b in all) if (b.Root) Destroy(b.Root.gameObject); all.Clear(); Bodies = 0; }
         public void Lay(Vector3 crash)
@@ -44,7 +45,7 @@ namespace GE.Survival.Camp
             var p = one.Valley.Player.transform;
             if (Time.time >= nextLook)
             {
-                nextLook = Time.time + 0.5f; var f = ex.Loot; if (f != null) { bool here = T.Ground.Contains(f.At.x - 5f, f.At.z - 5f) && T.Ground.Contains(f.At.x + 5f, f.At.z + 5f); if (here != f.Here) boxes.Near(f, here); } // the first box's things too lie only while its ground is there
+                nextLook = Time.time + 0.5f;
                 foreach (var b in all)
                 {
                     float d = Flat(p.position - b.Site.At), near = TableReader.Get("box_kinds")[b.Site.Kind].Number("near_m"); bool ground = T.Ground.Contains(b.Site.At.x - 5f, b.Site.At.z - 5f) && T.Ground.Contains(b.Site.At.x + 5f, b.Site.At.z + 5f);
@@ -53,7 +54,7 @@ namespace GE.Survival.Camp
             }
             Keys(p); if (Bodies > 0) BoxParts.LightSteam(one, ex.settings); foreach (var b in all) if (b.Root) Tick(b);
         }
-        LootBox Add(BoxSite s) { var z = ex.settings.boxSize; var b = boxes.Add(s.Id, s.Kind, s.At, Mathf.Max(z.x, z.z) * 0.5f + 0.7f, open => Show(s.Id, open)); b.Here = false; return b; }
+        LootBox Add(BoxSite s) { var z = ex.settings.boxSize; var b = boxes.Add(s.Id, s.Kind, s.Pool, s.At, Mathf.Max(z.x, z.z) * 0.5f + 0.7f, open => Show(s.Id, open)); b.Here = false; return b; }
         void Show(int id, bool open) { var b = all.Find(x => x.Site.Id == id); if (b == null || !b.Root) return; if (open) { b.OpenAt = Time.time - 60f; if (!b.Lid) b.Lid = BoxParts.Lid(b.T, mat, out b.Inner); } else { Drop(b); Make(b); } }
         void Drop(Body b) { boxes.Near(b.Box, false); Destroy(b.Root.gameObject); b.Root = null; b.Lid = null; b.OpenAt = -1f; b.Hold = 0f; if (aimed == b) aimed = null; Bodies--; }
         void Make(Body b)
@@ -73,7 +74,7 @@ namespace GE.Survival.Camp
             if (!open || !b.Lid) return; float t = Time.time - b.OpenAt; b.Lid.parent.localRotation = Quaternion.Euler(0f, 0f, 110f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.4f)));
             if (b.Inner) { b.Inner.intensity = 3f * Mathf.Clamp01(1f - (t - 0.3f) / 2.5f); if (b.Inner.intensity <= 0f) { Destroy(b.Inner.gameObject); b.Inner = null; } }
         }
-        // the first box's own keys and words (Expedition.OpenBox): F held digs it out, then opens it
+        // the old buried box's own keys and words (Expedition.OpenBox): F held digs it out, then opens it
         void Keys(Transform p)
         {
             aimed = null; var s = ex.settings; var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return; var cf = cam.transform.forward; cf.y = 0f;

@@ -55,7 +55,7 @@ namespace GE.Survival.Camp
             if (!ns.Settings.freeDay && one.Snow != null && one.Snow.Weather != null && (one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Clear || one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Calm)) one.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Snowfall);
             if (camp.StonesLaid != laidFor && camp.StonesLaid > 0) { laidFor = camp.StonesLaid; Lay(); }
             if (!root) return;
-            if (boxDue && CrashPlace != null && CrashPlace().wake is Vector3 wake) { boxDue = false; BoxRoundCrash(wake); world.Lay(wake); }
+            if (boxDue && CrashPlace != null && CrashPlace().wake is Vector3 wake) { boxDue = false; world.Lay(wake); }
             if (ns.House && ns.House.gameObject.activeSelf) ns.House.gameObject.SetActive(false); // the one far light is this one
             Glow(); Hum(); Dig(); Lamp(); SteamTick();
         }
@@ -135,9 +135,10 @@ namespace GE.Survival.Camp
             // the nearest wall: the bearing whose land rises most within 40 m
             float bestV = -1f; for (int b = 0; b < 32; b++) { var d = Dir(b * 11.25f); float v = 0f; for (float r = 4f; r <= 40f; r += 4f) v = Mathf.Max(v, (H(c.x + d.x * r, c.z + d.z * r) - c.y) / r); if (v > bestV) { bestV = v; WallDeg = b * 11.25f; } }
             Maze(c); FarLight(c); if (boxes) { world.Clear(); boxes.Clear(); }
-            // BOX-LOOT-1: in the crash world the first box lies round the crash, laid once he has his place there (still in the black); with box.loot off, or with no crash, round the camp as before
-            boxDue = boxes && CrashPlace != null && CrashPlace().crash; if (!boxDue) { Box(c); if (world) world.Lay(c); }
-            Debug.Log($"PULL-1 laid: wall at {WallDeg:0} deg; maze {MazeN} boulders at {Flat(MazeAt - c):0} m; far light {Flat(LightAt - c):0} m at {Deg(LightAt - c):0} deg; {(boxDue ? "the box waits for the crash" : $"box {Flat(BoxAt - c):0} m at {Deg(BoxAt - c):0} deg under {SnowOverBoxM * 100f:0} cm of snow")}");
+            // BOX-LOOT-1 (the director, 30 Dec: "No hand place anymore"): with box.loot on there is no box of its own here: every box, the nearest too, is the world's, by box_biomes.csv and the seed (WorldBoxes). They keep off the crash, so they wait
+            // until he has his place there (still in the black); in a world with no crash, off the camp. Off: the one empty box, as before
+            boxDue = boxes && CrashPlace != null && CrashPlace().crash; if (!boxes) Box(c); else if (!boxDue) world.Lay(c);
+            Debug.Log($"PULL-1 laid: wall at {WallDeg:0} deg; maze {MazeN} boulders at {Flat(MazeAt - c):0} m; far light {Flat(LightAt - c):0} m at {Deg(LightAt - c):0} deg; {(boxes ? "no box of its own: the boxes are the world's" : $"box {Flat(BoxAt - c):0} m at {Deg(BoxAt - c):0} deg under {SnowOverBoxM * 100f:0} cm of snow")}");
         }
         static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
         static float Deg(Vector3 v) => Mathf.Repeat(Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, 360f);
@@ -247,43 +248,9 @@ namespace GE.Survival.Camp
         }
 
         // the box: 60-100 m out, well round from the light and off the wall, reachable from home, flat; laid on the bare ground under a hump
-        LootBoxes boxes; WorldBoxes world; LootBox loot; bool boxDue; public WorldBoxes World => world; public LootBoxes Boxes => boxes; public LootBox Loot => loot;
+        LootBoxes boxes; WorldBoxes world; bool boxDue; public WorldBoxes World => world; public LootBoxes Boxes => boxes;
         /// <summary>BOX-LOOT-1: is this a world with a crash, and where he wakes there (null: not laid yet). Set by LoopScene/World/CrashPlace.cs</summary>
         public static System.Func<(bool crash, Vector3? wake)> CrashPlace;
-        public string BoxSpotNote { get; private set; } = "";
-        // the first box's place with box.loot on: the same rule as Box (dry, flat, he can walk there, off the far light), from the crash; the walk may bend round what is in the way (up to twice the straight line), on a spot with
-        // nothing solid on it. No spot in the ring: a wider one, said as a warning. None at all: no box, said as an error; never a place nobody looked at
-        void BoxRoundCrash(Vector3 c)
-        {
-            float lightDeg = Deg(LightAt - c); var found = new List<(float s, Vector3 p)>(); float from = settings.boxM.x, to = settings.boxM.z, most = Mathf.Max(to, settings.boxWidenM.y); var g = T.Ground;
-            int looked = 0, off = 0, wet = 0, steep = 0, noWay = 0, solid = 0; string what = ""; var hit = new Collider[1];
-            while (true)
-            {
-                found.Clear(); var walk = camp.WalksFrom(c, to + 30f);
-                for (int b = 0; b < 72; b++)
-                {
-                    float deg = b * 5f; if (Off(deg, lightDeg) < 90f) continue; var d = Dir(deg); // the wall's bearing is the old camp's: not asked here
-                    for (float m = from; m <= to; m += 5f)
-                    {
-                        var p = c + d * m; p.y = H(p.x, p.z); looked++; if (!g.Contains(p.x - 5f, p.z - 5f) || !g.Contains(p.x + 5f, p.z + 5f)) { off++; continue; }
-                        if (Wet(p.x, p.z) || (T.Gen.Valley != null && T.Gen.Valley.WaterWithin(p.x, p.z, 10f))) { wet++; continue; }
-                        if (SlopeDeg(p.x, p.z) > 15f) { steep++; continue; }
-                        float way = walk(p); if (way < 0f || way > 2f * m) { noWay++; continue; } // no walk there, or more than twice round
-                        found.Add((Mathf.Abs(m - settings.boxM.y) + Off(deg, lightDeg + 180f) * 0.1f, p));
-                    }
-                }
-                found.Sort((a, b) => a.s != b.s ? a.s.CompareTo(b.s) : a.p.x != b.p.x ? a.p.x.CompareTo(b.p.x) : a.p.z.CompareTo(b.p.z));
-                foreach (var f in found)
-                {
-                    if (Physics.OverlapSphereNonAlloc(new Vector3(f.p.x, Surf(f.p.x, f.p.z) + 1.5f, f.p.z), 1.2f, hit, ~0, QueryTriggerInteraction.Ignore) > 0) { solid++; what = hit[0].name; continue; }
-                    BoxSpotNote = $"box {Flat(f.p - c):0} m from where he wakes, {found.Count} spots passed the land's rule in {from:0} to {to:0} m";
-                    if (from > settings.boxM.x) Debug.LogWarning($"PULL-1 box: no spot within {settings.boxM.z:0} m of the crash passes, the ring was widened: {BoxSpotNote}");
-                    Debug.Log("PULL-1 " + BoxSpotNote); BoxAtSpot(c, f.p); return;
-                }
-                if (to >= most) break; from = to + 5f; to = Mathf.Min(most, to + Mathf.Max(5f, settings.boxWidenM.x));
-            }
-            BoxSpotNote = $"no box: no spot passes within {most:0} m of the crash; {looked} looked at: off the ground's window {off}, water {wet}, steeper than 15 deg {steep}, no walk, or over twice round {noWay}, something solid on it {solid} (the last: {what})"; Debug.LogError("PULL-1 " + BoxSpotNote);
-        }
         void Box(Vector3 c)
         {
             float lightDeg = Deg(LightAt - c), mazeDeg = WallDeg; Vector3 best = c + Dir(lightDeg + 180f) * settings.boxM.y; float bestS = float.MaxValue;
@@ -308,7 +275,6 @@ namespace GE.Survival.Camp
             if (!boxMat) { boxMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "buried box" }; boxMat.SetColor("_BaseColor", new Color(0.46f, 0.465f, 0.47f)); boxMat.SetFloat("_Smoothness", 0.3f); boxMat.SetFloat("_Metallic", 0.1f);
                 boxMat.EnableKeyword("_EMISSION"); boxMat.SetColor("_EmissionColor", new Color(0.46f, 0.465f, 0.47f) * settings.boulderLift); } // mid grey in the grey day (Lead 12-17)
             box.GetComponent<MeshRenderer>().sharedMaterial = boxMat;
-            if (boxes) loot = boxes.Add(0, settings.boxKind, BoxAt, Mathf.Max(settings.boxSize.x, settings.boxSize.z) * 0.5f + 0.7f, ShowOpen); else loot = null;
             // one small warm glowing slit on its side: it reads as a machine, not a rock (Lead 12-17)
             var slit = GameObject.CreatePrimitive(PrimitiveType.Cube); slit.name = "warm slit"; Destroy(slit.GetComponent<Collider>()); slit.transform.SetParent(box.transform, false);
             slit.transform.localPosition = new Vector3(0.3f, 0.505f, 0f); slit.transform.localScale = new Vector3(0.3f, 0.02f, 0.09f); // on the top face, at the end that stands out (Lead 12-17)
@@ -460,15 +426,7 @@ namespace GE.Survival.Camp
             if (steam) steam.Emit(30);
             Sfx.Play("stone_clack", boxT.position, 1f, 0.55f); if (BoxLamp) Sfx.Play("lamp_on", boxT.position, 0.5f, 0.8f); // a heavy lid clunk, then the lamp's click
             PlayLog.Note($"box opened at {BoxAt.x:0},{BoxAt.z:0}");
-            if (boxes && loot != null) boxes.OpenBox(loot); // BOX-LOOT-1: its things fall round it, on the ground
             TakeLamp();
-        }
-        // a load: the box as the save has it, with no sound and no glow
-        void ShowOpen(bool open)
-        {
-            if (!boxT || open == BoxOpen) return;
-            if (open) { openT = Time.time - 60f; LidOn(); return; }
-            openT = -1f; if (lid) Destroy(lid.parent.gameObject); if (inner) Destroy(inner.gameObject); lid = null; inner = null; if (steam) steam.Play(); if (slitLight) slitLight.enabled = true; if (hum) hum.volume = settings.humVol * Sfx.Master;
         }
         void LidOn()
         {
