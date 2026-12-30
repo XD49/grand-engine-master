@@ -77,11 +77,15 @@ namespace GE.Survival.Hud.EditorTools
                 if (burnAt < 0f) { if (h.BurnPerS <= 0f) { near = Mathf.Min(near, Gap(SegState.Burning, out _)); early = Mathf.Max(early, Edge); soundEarly |= B && B.FirstTicks > ticks0; } else { burnAt = Gap(SegState.Burning, out _); tBurn = Time.time; } }
                 if (burnAt >= 0f && Edge > 0.7f && edgeLate < 0f) edgeLate = Time.time - tBurn;
             }
-            float u = Time.time + 5f, low = 1f, bLow = 1f, bHigh = 0f; int beats = 0; float was = 0f; yield return Wait(0.5f); int g0 = B ? B.Grunts : 0; bool sameLine = true;
-            while (Time.time < u) { yield return null; if (h.BurnPerS <= 0f) continue; float b = B ? B.Beat : 0f; low = Mathf.Min(low, Edge); if (b > was + 0.3f) beats++; was = b; bLow = Mathf.Min(bLow, b); bHigh = Mathf.Max(bHigh, b); if (edgeLate < 0f && Edge > 0.7f) edgeLate = Time.time - tBurn; sameLine &= Line == word; }
+            float u = Time.time + 5f, low = 1f, bLow = 1f, bHigh = 0f, deep = 0f, rimLow = 1f, rimHigh = 0f; bool falls = true; int beats = 0; float was = 0f; yield return Wait(0.5f); int g0 = B ? B.Grunts : 0; bool sameLine = true;
+            while (Time.time < u) { yield return null; if (h.BurnPerS <= 0f) continue; float b = B ? B.Beat : 0f; low = Mathf.Min(low, Edge); if (b > was + 0.3f) beats++; was = b; bLow = Mathf.Min(bLow, b); bHigh = Mathf.Max(bHigh, b); if (edgeLate < 0f && Edge > 0.7f) edgeLate = Time.time - tBurn; sameLine &= Line == word;
+                if (!B) continue; deep = Mathf.Max(deep, B.At(0.125f, 0.5f), B.At(0.5f, 0.125f), B.At(0.875f, 0.5f), B.At(0.5f, 0.875f)); float rim = B.At(0f, 0.5f); rimLow = Mathf.Min(rimLow, rim); rimHigh = Mathf.Max(rimHigh, rim);
+                for (int i = 1; i <= 12; i++) falls &= B.At(i * 0.01f, 0.5f) < B.At((i - 1) * 0.01f, 0.5f) + 1e-4f && B.At(0.5f, i * 0.01f) < B.At(0.5f, (i - 1) * 0.01f) + 1e-4f;
+            }
             Check(B && early == 0f && !soundEarly && near < st.fireBurnTouchM + 0.1f, $"walking in: no sign before it hurts, down to {near:0.00} m from the flame (it hurts at {burnAt:0.00} m)");
             Check(edgeLate >= 0f && edgeLate <= 0.3f && low >= 0.8f, $"it hurts: the edge is strong after {edgeLate:0.00} s ({low:0.00} at the least)");
-            Check(beats >= 7 && bLow < 0.05f && bHigh > 0.9f, $"it beats: {beats} times in 4.5 s, between {bLow:0.00} and {bHigh:0.00}");
+            Check(beats >= 7 && beats <= 10 && bLow < 0.05f && bHigh > 0.9f, $"it beats: {beats} times in 4.5 s, between {bLow:0.00} and {bHigh:0.00}");
+            Check(B && falls && deep < 0.01f && rimHigh < 0.95f && rimLow > 0.45f, $"it is strongest at the very rim (covers {rimLow:0.00} to {rimHigh:0.00} there), fades all the way in, and is gone 12 % in ({deep:0.00} left)");
             Check(B && B.FirstTicks == ticks0 + 1 && B.Grunts - g0 >= 2, $"it hurts: the first-tick sound {(B ? B.FirstTicks - ticks0 : 0)} time, then {(B ? B.Grunts - g0 : 0)} grunts in 4.5 s");
             Check(BurnSigns.DarkShare < 0.1f, $"while he burns the burn edge takes the dark hurt edge's place ({BurnSigns.DarkShare:0.00} of it left)");
             Check(sameLine, $"no words come: the message line says '{Line}', as before he burned"); Check(Mathf.Abs(h.BurnPerS - offRate) < 0.01f, $"the rule meanwhile: {h.BurnPerS:0.0} health a second, as with the switch off");
@@ -90,7 +94,7 @@ namespace GE.Survival.Hud.EditorTools
             // embers
             Stand(far); yield return Wait(1f); embers = true; yield return Wait(1f); Say("FORCED: every flame turned to embers"); int t1 = B ? B.FirstTicks : 0; Stand(0.05f); yield return Wait(3f);
             Check(h.OnEmbers && Mathf.Abs(h.BurnPerS - st.emberBurnHpPerS) < 0.01f, $"on embers the rule takes {h.BurnPerS:0.0} health a second (the ember rate; a flame that licks up for a frame adds nothing)");
-            Check(Edge > 0.4f && Edge < 0.7f && B && B.FirstTicks == t1 + 1, $"on embers: the same signs, weaker (edge {Edge:0.00})"); if (pics != null) yield return Snap("night_4_embers_beat_strongest", 0.95f);
+            Check(Edge > 0.4f && Edge < 0.6f && B && B.FirstTicks == t1 + 1, $"on embers: the same signs, weaker (edge {Edge:0.00})"); if (pics != null) yield return Snap("night_4_embers_beat_strongest", 0.95f);
             yield return Out("the embers", far); embers = false; Relight();
             if (pics != null)
             {

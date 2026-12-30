@@ -9,7 +9,7 @@ Reworked after the director's word (30 Dec): no warning near a fire and no words
 | | Screen edge | Sound |
 |---|---|---|
 | Near a fire, not hurt | none | none |
-| Burning | a deep red rim with a black band inside it, beating about twice a second and closing in at each beat | first tick: `wood_catch_fire` and a grunt (`fall_grunt_hurt_light`); then a grunt about every 2 s |
+| Burning | the screen's rim goes red, strongest at the very edge, fading inward into a soft dark shade; it comes in about 12 % of the screen and beats a little under twice a second | first tick: `wood_catch_fire` and a grunt (`fall_grunt_hurt_light`); then a grunt about every 2 s |
 | On embers (1 health a second) | the same, about half as strong | the same, quieter, a grunt about every 4 s |
 | Stepped out | gone in about 0.4 s | no new sound |
 
@@ -39,7 +39,6 @@ Gate PASSED; red run (the switch stays off) 9 FAILED, as it should.
 
 ## For the director to look at
 
-- At the top of each beat the red covers about a third of the screen. The middle, where he is, stays clear. Too much?
 - Is the beat plain enough by night, and not too much by day?
 - Are the flare and the grunts right?
 
