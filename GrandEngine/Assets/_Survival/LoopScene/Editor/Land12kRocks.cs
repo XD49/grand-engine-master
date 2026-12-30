@@ -143,6 +143,17 @@ namespace GE.Survival.LoopScene.EditorTools
                     int a30 = 0, c30 = 0, a120 = 0, c120 = 0; foreach (var a in all) { float d = (a - me).magnitude; if (d <= 30f) a30++; if (d <= 120f) a120++; } foreach (var a in sticks) { float d = (a - me).magnitude; if (d <= 30f) c30++; if (d <= 120f) c120++; }
                     Say($"ROCKS {tag}: STICKS by the forest's rule within 30 / 120 m: without the cut {a30} / {a120}, with litter_stick_rate {rate} {c30} / {c120} (share {(a120 > 0 ? (float)c120 / a120 : 0f):0.00})");
                 }
+                {   // Lead 12-30: at the wake the nearest rock no farther than the nearest stick; at a spot a rock no more than about twice a stick's way; a far spot named by its kind
+                    float rw = Nth(cob, me, 1), sw = Nth(sticks, me, 1); int twice = 0; var far = new List<string>(); var tk = new List<ForestTree>();
+                    foreach (var c in spots)
+                    {
+                        float r1 = Nth(cob, c, 1), s1 = Nth(sticks, c, 1); if (r1 <= 2f * Mathf.Max(s1, 2f)) { twice++; continue; }
+                        tk.Clear(); int tr10 = df != null ? df.Near(c.x, c.y, 10f, tk).Count : 0; float steep = 0f; for (int i = 0; i < 16; i++) { float an = i * Mathf.PI / 8f; for (float rr = 2f; rr <= 10f; rr += 2f) steep = Mathf.Max(steep, land.SlopeDeg(c.x + Mathf.Cos(an) * rr, c.y + Mathf.Sin(an) * rr)); }
+                        far.Add($"rock {M(r1)} m, stick {M(s1)} m; dead trees within 10 m {tr10}, steepest within 10 m {steep:0} deg{(land.WaterWithin(c.x, c.y, 10f) ? ", water within 10 m" : "")}");
+                    }
+                    Say($"ROCKS {tag}: FIND at the wake place the nearest rock {M(rw)} m against the nearest stick {M(sw)} m: {(rw <= sw ? "no farther" : "farther")}; at {spots.Count} spots a rock within twice a stick's way (at least 4 m): {twice}");
+                    foreach (var f in far) Say($"ROCKS {tag}:   a far spot: {f}");
+                }
                 Say($"ROCKS {tag}: EASY sticks ({(df != null ? "the forest's ground rule" : "loose pieces")}) {Row(sticks, "stick")}");
             }
             step = 5; liftAt -= 100f;
