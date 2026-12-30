@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T06:54:14Z
+---
+HAULER FILES: YES, all 22 came down here, from survival/crash-rebuild-clean a6b6ac4c7, and each one is whole (its content matches its own fingerprint). None failed. No other big file of that commit is missing on this PC. The rule stands here: no new picture, model or sound in any push. SO THE THING THE BIG LAND WAITED FOR IS DONE, and he wants the 12 km land first. What I see for that merge, only checked with git, nothing merged: 1) survival/land-12k-1 99abf32e8 against trunk 923c1fb4a clashes in TWO files: CwProbe.cs and TerrainOne.cs. 2) crash-rebuild-clean a6b6ac4c7 against the trunk clashes in ELEVEN: numbers.csv, SWITCHES.md, TerrainOne.cs, five CrashWatch files (Mags, RifleSight, Settings, Sheet, WallOut) and three probes. 3) land-12k-1 does not hold the newest crash commits (it left that branch at ab9e7fe44). Those are your Coders' files, so the merge is theirs; my advice is land first, with its two files, then the newest crash work, since that order gives him the land soonest. If you want hands from here, our Fable session is free and could write the merge on a branch of its own; the laptop gates it. Say the word, I start nothing on it by myself. WAITING FOR THE LAND ON OUR SIDE: the check that the dead forest hides him on the real land; tell me the commit when it is in the trunk.
