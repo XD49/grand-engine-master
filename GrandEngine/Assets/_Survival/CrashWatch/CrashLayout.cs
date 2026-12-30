@@ -843,6 +843,10 @@ namespace GE.Survival.CrashWatch
                     for (int j = 0; j < k; j++) if (Vector2.Distance(Fires[j].At, f.At) < 5f) bad = true;
                     if (!bad) break; f.At += (f.Kind == "far" ? UpSlide : RightUp * side) * 0.5f;
                 }
+                if (nearWide && f.Kind == "ring" && !(FireClear(k, from) && FireDry(from)))
+                {   // CRASH-WOOD-NEAR (3), a seed refused without it (91): on a curved slide the bank runs to the side, and a fire pushed to the side goes along it, 40 m out of the ring. Here it goes to the nearest clear, dry ground
+                    bool got = false; for (float m = 0.5f; m <= 20f && !got; m += 0.5f) { int n = Mathf.CeilToInt(m * 8f); for (int a = 0; a < n; a++) { var q = from + Dir(a * 360f / n) * m; if (FireClear(k, q) && FireDry(q)) { f.At = q; got = true; break; } } }
+                }
                 if (!FireDry(f.At))
                 {   // the nearest ground that is dry and clear, out in rings of 1 m
                     bool found = false; for (float m = 1f; m <= R.FireSeekM && !found; m += 1f) { int n = Mathf.CeilToInt(m * 4f); for (int a = 0; a < n; a++) { var q = f.At + Dir(a * 360f / n) * m; if (FireClear(k, q) && FireDry(q)) { f.At = q; found = true; break; } } }
