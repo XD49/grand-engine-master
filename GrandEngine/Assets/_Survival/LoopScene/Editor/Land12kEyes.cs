@@ -28,7 +28,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 int x = n % W, y = n / W; for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
                 {
                     if (dx == 0 && dy == 0 || x + dx < 0 || y + dy < 0 || x + dx >= W || y + dy >= W) continue; int m = (y + dy) * W + x + dx; float run = C * Mathf.Sqrt(dx * dx + dy * dy), rise = Mathf.Abs(H(m) - H(n)); if (!(rise <= run * 0.84f)) continue;
-                    float g = cost[n] + run + rise * 1.5f; if (hit != null) { var q = At(m); foreach (var b in hit) if ((q - b).sqrMagnitude < 4f) g += 40f; } // what stopped him before: the land knows no hull if (cost.TryGetValue(m, out float was) && was <= g) continue; if (cost.ContainsKey(m)) open.Remove((was + (At(m) - to).magnitude, m)); cost[m] = g; back[m] = n; open.Add((g + (At(m) - to).magnitude, m));
+                    float g = cost[n] + run + rise * 1.5f; if (hit != null) { var q = At(m); foreach (var b in hit) if ((q - b).sqrMagnitude < 4f) g += 40f; } /* what stopped him before: the land knows no hull */ if (cost.TryGetValue(m, out float was) && was <= g) continue; if (cost.ContainsKey(m)) open.Remove((was + (At(m) - to).magnitude, m)); cost[m] = g; back[m] = n; open.Add((g + (At(m) - to).magnitude, m));
                 }
             }
             return null;
