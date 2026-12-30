@@ -1851,7 +1851,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!S || !ns || !ns.Settings || !T || !T.Player || !PlayOn || !S.startZoneOn || ProbeZoneWindOff) { ZoneWindBack(); return; }
             var st = ns.Settings; if (!ZoneWindOn) { WindOutMs = st.nightWindMs; ZoneWindOn = true; zoneSt = st; Debug.Log($"CW zone wind: on; the world's night wind {WindOutMs:0.0} m/s, the starting zone's {S.startZoneNightWindMs:0.0} m/s within {S.startZoneM:0} m of the crash, rising over {S.startZoneEdgeM:0} m more"); }
-            float d = Flat(T.Player.transform.position - SpawnAt).magnitude; ZoneShare = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - S.startZoneM) / Mathf.Max(1f, S.startZoneEdgeM)));
+            float d = Flat(T.Player.transform.position - SiteAt).magnitude; ZoneShare = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - S.startZoneM) / Mathf.Max(1f, S.startZoneEdgeM)));
             ZoneWindNow = Mathf.Lerp(WindOutMs, Mathf.Min(WindOutMs, S.startZoneNightWindMs), ZoneShare); st.nightWindMs = zoneWrote = ZoneWindNow;
         }
         IEnumerator WakeFires(Vector3 body)
@@ -1881,6 +1881,8 @@ namespace GE.Survival.CrashWatch
         void ZoneWindBack() { if (!ZoneWindOn) return; if (zoneSt && Mathf.Approximately(zoneSt.nightWindMs, zoneWrote)) { zoneSt.nightWindMs = WindOutMs; Debug.Log($"CW zone wind: the world's night wind is put back, {WindOutMs:0.0} m/s"); } ZoneWindOn = false; } // by the settings object itself (it outlives the night scene on a scene reload; the Checker 12-27)
         // NIGHT-FIX-1 (director 12-27: "START AT THE HULL"): he wakes at his place in the hull, facing the hull fire; the plan's wake fire out in the open is not laid, so one fire burns at the start.
         // The crash keeps its place (SpawnAt is still where the wreck is laid from); only his body is put in the hull, once the hull night lies. No hull spot (given up): he wakes where he did, by the wake fire.
+        /// <summary>the middle of the crash as the zones and the patrol measure it: with the rebuild his place in the wake hull, which lies up to 200 m off the start centre; else the old start place</summary>
+        public Vector3 SiteAt { get { var l = Lay; return l != null && l.WakePut != null ? new Vector3(l.Stand.x, SpawnAt.y, l.Stand.y) : SpawnAt; } }
         public Vector3 WakeAt => WokeAtHull ? HullBodyAt : SpawnAt; public Vector3 WakeView { get; private set; } = Vector3.forward; List<Vector3> wakeWay; /* where he wakes; things laid "round the wake spot" follow it */
         public static bool ProbeWakeAtSpawn; public bool WokeAtHull { get; private set; } public string WakeNote { get; private set; } = "";
         void WakeAtHull(Vector3 body, Vector3 fAt)
@@ -2052,9 +2054,12 @@ namespace GE.Survival.CrashWatch
         public int CharredTrunks { get; private set; }
         public float ZoneDist(Vector3 p)
         {
-            float d = Flat(p - SpawnAt).magnitude; foreach (var f in ModelFires) d = Mathf.Min(d, Flat(p - f).magnitude);
+            float d = Flat(p - SiteAt).magnitude; foreach (var f in ModelFires) d = Mathf.Min(d, Flat(p - f).magnitude);
             if (HullNightLaid) d = Mathf.Min(d, Flat(p - HullFireAt).magnitude); return d;
         }
+        // 12-30 (the director 12-28: the wreck crashes INTO the forest, wood is easy near it): in the dead forest the crash's lane says what is burnt (crash_lanes.csv: its rings), and the forest plants no live tree there. Its trees are never taken away here.
+        // Any other tree near the crash (the camp's own stand, the land's scatter) still goes, or it would stand among the forest's in a place nobody asked for; on burnt ground it leaves a charred part, in the live forest nothing
+        CrashLane LaneNow => Lay != null ? Lay.Lane : null; readonly HashSet<WoodAxe.Standing> forestTrees = new HashSet<WoodAxe.Standing>();
         Transform charRoot; Material charMat; WoodAxe axe13; float treeT; readonly List<Vector3> charredAt = new List<Vector3>(); public int CharredTwice { get; private set; } bool charSaid;
         public bool HullTree(WoodAxe.Standing t) => hullTrees.Contains(t); // one of the few trees the hull night plants for him to cut
         void TreeZoneTick()
@@ -2062,13 +2067,14 @@ namespace GE.Survival.CrashWatch
             if (!CrashLaid || S.noTreeM <= 0f || Time.time < treeT) return; treeT = Time.time + 0.25f;
             if (!charSaid && Time.timeSinceLevelLoad > 15f) { charSaid = true; Debug.Log($"CW charred stand settled 15 s after the scene loaded: {TreesCleared} trees cleared, {CharredStumps} stumps, {CharredSnags} snags, {CharredTrunks} trunks, {(charRoot ? charRoot.childCount : 0)} parts under its root; {CharredTwice} second lays taken away"); }
             if (!axe13) axe13 = FindAnyObjectByType<WoodAxe>(); if (!axe13) return;
+            var lane = LaneNow; forestTrees.Clear(); if (lane != null && GE.Survival.Camp.ForestWood.I) foreach (var s in GE.Survival.Camp.ForestWood.I.Standing) forestTrees.Add(s);
             for (int i = axe13.Trees.Count - 1; i >= 0; i--)
             {
-                var t = axe13.Trees[i]; if (t == null || t.Falling || !t.Go || t.Swings > 0 || hullTrees.Contains(t) || ZoneDist(t.At) > S.noTreeM) continue;
+                var t = axe13.Trees[i]; if (forestTrees.Contains(t)) continue; if (t == null || t.Falling || !t.Go || t.Swings > 0 || hullTrees.Contains(t) || ZoneDist(t.At) > S.noTreeM) continue;
                 var go = t.Go; axe13.Trees.RemoveAt(i); t.Go = null; Destroy(go.gameObject);
                 // a tree laid AGAIN at a charred place: taken away, nothing new. After a restart the camp planted twice (Camp/CampRig.cs:105 through Loop/LoopRig.NewForest: this clearing took the list's first tree away, which reads there as a new forest), and each lay left its charred parts: 10 parts more than at a first start (the office, 044c93a59)
                 bool twice = false; foreach (var c in charredAt) if (Flat(c - t.At).sqrMagnitude < 0.01f) { twice = true; break; } if (twice) { CharredTwice++; Debug.Log($"CW charred stand: a '{t.Name}' laid again at ({t.At.x:0.0}, {t.At.z:0.0}), {Time.timeSinceLevelLoad:0.0} s after the scene loaded: taken away, no second charred part ({CharredTwice} so far)"); continue; }
-                charredAt.Add(t.At); TreesCleared++;
+                charredAt.Add(t.At); TreesCleared++; if (lane != null && !lane.Burnt(t.At.x, t.At.z)) continue;
                 Charred(t);
             }
         }
@@ -2077,10 +2083,10 @@ namespace GE.Survival.CrashWatch
         {
             if (!charRoot) { charRoot = new GameObject("Charred stand (CW-13a, stand-in look)").transform; charRoot.SetParent(crashRoot ? crashRoot : transform, true); }
             CharMat();
-            Vector3 mid = SpawnAt; if (FirePoints.Count > 0) { mid = Vector3.zero; foreach (var f in FirePoints) mid += f; mid /= FirePoints.Count; }
+            Vector3 mid = SiteAt; if (FirePoints.Count > 0) { mid = Vector3.zero; foreach (var f in FirePoints) mid += f; mid /= FirePoints.Count; }
             var away = Flat(t.At - mid); away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward;
             int hx = Mathf.RoundToInt(t.At.x * 7f) * 73856093 ^ Mathf.RoundToInt(t.At.z * 7f) * 19349663; float u = Mathf.Abs(hx % 1000) / 1000f, v = Mathf.Abs(hx / 1000 % 1000) / 1000f;
-            Vector3 a = SpawnAt, b = HullNightLaid ? HullFireAt : mid, ab = Flat(b - a); float k = ab.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(Flat(t.At - a), ab) / ab.sqrMagnitude) : 0f;
+            Vector3 a = SiteAt, b = HullNightLaid ? HullFireAt : mid, ab = Flat(b - a); float k = ab.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(Flat(t.At - a), ab) / ab.sqrMagnitude) : 0f;
             bool sight = Flat(t.At - (a + ab * k)).magnitude < S.sightLineM;   // the clear sight line from the wake spot to the nose: low stumps only
             bool lie = !sight && u < 0.2f && t.ButtCm >= 15f;
             float h = lie ? t.H : sight || u < 0.6f ? Mathf.Min(0.3f + 0.5f * v, t.H * 0.5f) : Mathf.Min(1.3f + 1.7f * v, t.H * 0.7f);

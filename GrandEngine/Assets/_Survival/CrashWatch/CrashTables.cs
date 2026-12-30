@@ -17,7 +17,7 @@ namespace GE.Survival.CrashWatch
             // where a crash's fires burn (CrashLayout, FireRows)
             TableReader.Define(new TableSpec("crash_fires").Text("name", 12).Text("kind", 12).Text("from", 12).Number("bearing_deg", -180f, 180f).Number("dist_m", 0f, 300f).Number("up_m", -100f, 300f).Number("right_m", -100f, 100f).Number("jitter_m", 0f, 20f));
             // the burnt lane through the forest and its felled trees (CrashLane)
-            TableReader.Define(new TableSpec("crash_lanes").Number("half_m", 2f, 40f).Number("entry_m", 0f, 300f).Number("own_entry_m", 0f, 300f).Number("singe_m", 0f, 40f).Number("zone_spare_m", 0f, 20f).Number("bed_clear_m", 0f, 40f).Number("felled_share", 0f, 1f)
+            TableReader.Define(new TableSpec("crash_lanes").Number("half_m", 2f, 40f).Number("entry_m", 0f, 300f).Number("own_entry_m", 0f, 300f).Number("singe_m", 0f, 40f).Number("fire_ring_m", 0f, 120f).Number("wake_ring_m", 0f, 120f).Number("lee_from_m", 0f, 200f).Number("bed_clear_m", 0f, 40f).Number("felled_share", 0f, 1f)
                 .Number("hull_clear_m", 0f, 20f).Number("piece_clear_m", 0f, 20f).Number("fire_clear_m", 0f, 20f).Number("pile_clear_m", 0f, 20f).Number("way_half_m", 0f, 10f).Number("stand_clear_m", 0f, 20f).Number("float_m", 0f, 3f));
         }
         /// <summary>the rows as they are in use, in one line: part of what the kept land depends on</summary>
