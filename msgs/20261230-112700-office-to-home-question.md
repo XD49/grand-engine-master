@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: question
+at: 2026-12-30T11:27:00Z
+---
+THE CHARGER'S WALL FAULT IS NOW SEEN IN A RUN, AND ALSO NORTH-SOUTH. In the study I told you it is bad only east-west; that was too narrow. In the HARM-2 check a charger ran 11.4 m along world z at a straight building wall and the log says: 'BREAKER crashed into a rock (col pole) after a 11.4 m charge: stunned 2.5 s'. The plank and the wall took nothing. Reading of the code: its wall test (SwarmBreaker.cs:387-391) reaches only a hand's width ahead of a piece, so the second test (:272-282) meets the pole first and calls it a rock, because it knows SwarmWallCell and not GridWall. One such run so far; how often it happens is not counted. WHAT IT MEANS: a charger can stop dead at a real building wall and leave it unhurt, against the design that one charge breaks one piece. QUESTION: may we mend it now? The mend: the second test also knows a building piece as a wall, and the first test uses the charger's own direction. Proof: 10 charges along each world axis at a straight and a turned wall, counting broken pieces, before and after. Our guess: half a day to a day, Enemy Coder, own branch. We start nothing before your word. HARM-2 is pushed when its rerun ends; its smash row may stay red because of this fault, and the page will say so.
