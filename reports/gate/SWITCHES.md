@@ -356,6 +356,27 @@
 - **To turn it on:** write `item.embers_tin,1`
 - **To turn it off again:** delete the row, or write `item.embers_tin,0`
 
+### Berry bush
+
+- **Its name in the file:** `item.berry_bush`
+- **What it does:** a low bush whose tips stand out of the snow. F with the bush aimed takes all its berries; the bush stays, bare, until the berries are back. What a bush gives is `StreamingAssets/Tables/bushes.csv`. The look is a grey stand-in.
+- **It needs:** the office's placement rows, which say where bushes stand and after how many days the berries are back. Without them the switch alone shows no bush. Eating the berries is `item.eat,1`.
+- **Not saved yet:** after a load every bush has its berries again.
+- **Default: OFF.** Off is today: no bush anywhere.
+- **To turn it on:** write `item.berry_bush,1`
+- **To turn it off again:** delete the row, or write `item.berry_bush,0`
+
+### Hot stone in the pack
+
+- **Its name in the file:** `item.hot_stone`
+- **What it does:** a hand rock that lies hot at a fire (over 60 C) is taken hot with F. It warms him from the pack, weaker than the tin of embers but longer, and is an ordinary hand rock again once it is cold. The hottest it is carried at is `start_c` of its row in `StreamingAssets/Tables/hot_carry.csv` (250 C, stand-in). While hot it can not be set down.
+- **It needs:** `fire.rocks,1` and `fire.hot_stones,1`.
+- **Not saved yet:** how hot it is.
+- **Set it before Play, not during it,** when the wind shelter switch is on too.
+- **Default: OFF.** Off is today: a warm rock is taken as a cold one.
+- **To turn it on:** write `item.hot_stone,1`
+- **To turn it off again:** delete the row, or write `item.hot_stone,0`
+
 ### Stone hearth
 
 - **Its name in the file:** `item.hearth`

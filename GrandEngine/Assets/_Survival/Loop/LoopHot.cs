@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GE.Survival.Loop
 {
     // FOREST-ITEMS-B: cools the hot things he carries and lets him feel them (HotCarry has the rule). It exists only while somebody needs
-    // it (HotCarry.Need): the embers tin's switch or the heater's. With nobody, what he feels is as before.
+    // it (HotCarry.Need): a hot thing's switch or the heater's. With nobody, what he feels is as before.
     [DefaultExecutionOrder(-542)]
     public sealed class LoopHot : MonoBehaviour
     {
@@ -87,7 +87,7 @@ namespace GE.Survival.Loop
             bag.Inv.Remove(t);
             LoopEat.Leave(bag, one, t.Kind.Cold);
             WentOut++;
-            rig.Say($"the {t.Kind.Name} is out: nothing hot in it now");
+            rig.Say(t.Kind.FilledFrom == null ? $"the {t.Kind.Name} is cold now" : $"the {t.Kind.Name} is out: nothing hot in it now");
         }
     }
 }

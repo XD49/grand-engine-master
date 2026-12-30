@@ -32,7 +32,7 @@ namespace GE.Survival.Items.Tests
             var carry = Carry(); Assert.IsNotNull(carry, "the carry table asset");
             var rows = Load("things").Rows.Where(r => r.Text("today") == "carry").ToList();
             // new things go in things.csv only, after the old ones (CarrySettings.cs): the rows past the asset's are exactly these
-            CollectionAssert.AreEqual(Parts.Append("charcoal").Append("head_lamp").Append("empty_tin").Append("berries").Append("embers_tin"), rows.Skip(carry.weights.Count).Select(r => r.Id).ToArray(), "one carry row a carry-table row, then the new things");
+            CollectionAssert.AreEqual(Parts.Append("charcoal").Append("head_lamp").Append("empty_tin").Append("berries").Append("embers_tin").Append("hot_stone"), rows.Skip(carry.weights.Count).Select(r => r.Id).ToArray(), "one carry row a carry-table row, then the new things");
             for (int i = 0; i < carry.weights.Count; i++)
             {
                 var r = rows[i]; var c = carry.weights[i];
