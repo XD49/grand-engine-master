@@ -317,4 +317,4 @@ fire.charcoal_lump_m,0.2,m (stand-in),0.05,0.34
 fire.charcoal_near_m,1.5,m: a glow this near keeps the wood a fire's (stand-in),0.3,5
 drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (the Lead 30 Dec; 0 = no cap),0,1000
 drop.rifle_rarity,0,the first rifle's rarity: 0 normal 1 rare 2 special 3 unique; its beam and its word take that row's colour in Tables/rarities.csv (the director 30 Dec: normal = white),0,3
-drop.beam_edge,0.5,how dark the soft edge behind the beam is so white reads on white fog; 0 = none (stand-in),0,1
+drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white reads on white fog; 0 = none (stand-in),0,1
