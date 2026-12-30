@@ -61,7 +61,7 @@ namespace GE.Survival.CrashWatch
         void MoveRifle(Vector3 to, Vector3 along)
         {
             var d = to - RifleAt; rifleLie.RotateAround(RifleAt, Vector3.up, Vector3.SignedAngle(Flat(rifleAlong), Flat(along), Vector3.up)); rifleLie.position += d; rifleAlong = along;
-            foreach (var l in new[] { dropBeam, dropGlow }) if (l) for (int i = 0; i < l.positionCount; i++) l.SetPosition(i, l.GetPosition(i) + d); RifleAt = to;
+            foreach (var l in new[] { dropBeam, dropGlow, dropEdge }) if (l) for (int i = 0; i < l.positionCount; i++) l.SetPosition(i, l.GetPosition(i) + d); RifleAt = to;
         }
     }
 }

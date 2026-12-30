@@ -94,11 +94,12 @@ namespace GE.Survival.Loop
             pitsSeen = true;
             var fc = FireCentre(me); if (Vector2.Distance(fc, fireAt) > 2f) { fireAt = fc; fireState = -1; }
             int st = FireState();
+            bool tell = LoopTorch.Tells(rig, fireAt, st); // TORCH-1: only a fire he stands at and sees, never the torch
             if (fireState >= 0 && st != fireState)
             {
-                if (st == 1 && fireState == 2) Word("the fire is down to embers: feed it", LoopSound.FireEmbers);
-                else if (st == 0) Word("the fire is dead", LoopSound.FireDies);
-                else if (st == 2) Word("the fire catches", LoopSound.FireCatches);
+                if (st == 1 && fireState == 2) { if (tell) Word("the fire is down to embers: feed it", LoopSound.FireEmbers); }
+                else if (st == 0) { if (tell) Word("the fire is dead", LoopSound.FireDies); }
+                else if (st == 2) { if (tell) Word("the fire catches", LoopSound.FireCatches); }
             }
             fireState = st;
 

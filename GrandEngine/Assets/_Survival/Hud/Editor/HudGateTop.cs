@@ -204,10 +204,11 @@ namespace GE.Survival.Hud.EditorTools
             ("6", -18f, 8f, -90f, 1f, true, false, "burning frostbite wet"),
             ("7", -18f, 8f, -90f, -1f, false, true, "fedhot"),
             ("8", -18f, 12f, 180f, 0.6f, false, false, "burning frostbite wet oiled heavy heated sheltered fedhot"),
+            ("9", -18f, 8f, -90f, -1f, false, false, "wet heated fedhot headlight"),
         };
         static IEnumerator Cases()
         {
-            Log("-- the page's eight cases, over a light and a dark grey");
+            Log("-- the page's eight cases and the head light's, over a light and a dark grey");
             string to = Out + "top/";
             Directory.CreateDirectory(to);
             var cam = UnityEngine.Object.FindAnyObjectByType<Camera>();
@@ -231,6 +232,7 @@ namespace GE.Survival.Hud.EditorTools
                 B.sheltered = c.signs.Contains("sheltered");
                 B.fedHot = c.signs.Contains("fedhot");
                 B.fedCold = c.signs.Contains("fedcold");
+                B.headLight = c.signs.Contains("headlight");
                 B.oilLeftS = 45f;
                 B.fedLeftS = B.fedCold ? 30f : 240f;
                 B.fedFullS = B.fedCold ? 45f : 300f;
@@ -250,7 +252,7 @@ namespace GE.Survival.Hud.EditorTools
             }
             B.light = 1f;
             cam.backgroundColor = had;
-            Say(Directory.GetFiles(to, "case_*.png").Length == 16, "sixteen pictures are written");
+            Say(Directory.GetFiles(to, "case_*.png").Length == 18, "eighteen pictures are written");
         }
     }
 }

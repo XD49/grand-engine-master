@@ -65,10 +65,25 @@ namespace GE.Survival.Swarm.EditorTools
         static IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
         static Color32[] Render(string file, bool jpg = false, float dark = 0f)
         {
-            if (Dry) return null; var cam = T.Camera.Cam; var rt = RenderTexture.GetTemporary(W, H, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
-            var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); var px = tex.GetPixels32();
+            if (Dry) return null; var cam = T.Camera.Cam; var ct = cam.transform; var cp = ct.position; var cr = ct.rotation; if (eyeAt.HasValue) { ct.position = eyeAt.Value; ct.rotation = Quaternion.LookRotation(eyeTo - eyeAt.Value); } var rt = RenderTexture.GetTemporary(W, H, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); RenderTexture.active = null; cam.targetTexture = old; ct.SetPositionAndRotation(cp, cr); RenderTexture.ReleaseTemporary(rt); var px = tex.GetPixels32();
             if (dark > 0f) { for (int i = 0; i < px.Length; i++) { px[i].r = (byte)Mathf.Lerp(px[i].r, 5f, dark); px[i].g = (byte)Mathf.Lerp(px[i].g, 4f, dark); px[i].b = (byte)Mathf.Lerp(px[i].b, 5f, dark); } tex.SetPixels32(px); } // the game draws the bite's dark blink on the screen, not in the camera: laid on here, the same strength
             tex.Apply(); if (file != null) { File.WriteAllBytes(Path.Combine(dir, file), jpg ? tex.EncodeToJPG(92) : tex.EncodeToPNG()); taken++; } Object.DestroyImmediate(tex); return px;
+        }
+        static Vector3? eyeAt; static Vector3 eyeTo; // set: the picture is taken from here (time stands), not from the game's camera
+        // how he stands, measured: the body's state, his knees (180 = straight) and his back (0 = upright)
+        static bool Pose(string when)
+        {
+            var mb = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(x => x.GetType().Name == "MixBody"); var an = mb ? mb.GetComponentInChildren<Animator>() : null; if (!an || !an.isHuman) { Say($"  pose {when}: no body found"); return false; }
+            Vector3 P(HumanBodyBones b) => an.GetBoneTransform(b).position; float Knee(HumanBodyBones a, HumanBodyBones b, HumanBodyBones c) => Vector3.Angle(P(a) - P(b), P(c) - P(b)); object G(string n) => mb.GetType().GetProperty(n)?.GetValue(mb) ?? mb.GetType().GetField(n)?.GetValue(mb);
+            float l = Knee(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot), r = Knee(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot), back = Vector3.Angle(P(HumanBodyBones.Neck) - P(HumanBodyBones.Hips), Vector3.up), hips = P(HumanBodyBones.Hips).y - Mathf.Min(P(HumanBodyBones.LeftFoot).y, P(HumanBodyBones.RightFoot).y);
+            var p = T.Player.transform.position; bool good = l > 140f && r > 140f && back < 25f; Say($"  pose {when}: {(good ? "stands" : "BENT")}: state {G("State")}, crouched {G("Crouched")}, on the ground {T.Player.Grounded}, his feet {(p.y - T.Ground.SurfaceHeight(p.x, p.z)) * 100f:0} cm over the snow, knees {l:0} and {r:0} deg, back {back:0} deg from upright, hips {hips:0.00} m over his feet, animator speed {an.speed:0.00}, {G("Dbg")}"); return good;
+        }
+        // the game's own way: he is put by the rifle and takes it
+        static IEnumerator TakeTheRifle()
+        {
+            var cw = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(x => x.GetType().Name == "CrashWatchPatrol"); if (!cw) { Check(false, "the rifle's script is found"); yield break; }
+            var t = cw.GetType(); var at = (Vector3)t.GetProperty("RifleAt").GetValue(cw); one.Move.Place(On(at), T.Player.transform.eulerAngles.y); yield return Wait(1f); t.GetMethod("TakeRifle").Invoke(cw, null); yield return Wait(3f); Check((bool)t.GetProperty("HasRifle").GetValue(cw), "he took the rifle"); 
         }
         static float Differ(Color32[] a, Color32[] b) { int n = 0; for (int i = 0; i < a.Length; i++) if (Mathf.Abs(a[i].r - b[i].r) > 2 || Mathf.Abs(a[i].g - b[i].g) > 2 || Mathf.Abs(a[i].b - b[i].b) > 2) n++; return 100f * n / a.Length; }
         static readonly System.Reflection.FieldInfo eye = typeof(SwarmRig).GetField("hotMat", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
@@ -79,7 +94,7 @@ namespace GE.Survival.Swarm.EditorTools
             float t = Time.time; Color32[] a = null, b = null;
             if (pair) { SwarmGlow.IceBlue = false; yield return Frames(4); Check(!EyeBlue(), $"{name}: OFF, the eyes are warm"); a = Render(name + "_OFF.png", false, dark); }
             SwarmGlow.IceBlue = true; yield return Frames(4); Check(EyeBlue(), $"{name}: ON, the eyes are blue"); b = Render(name + "_ON.png", false, dark);
-            if (pair) { SwarmGlow.IceBlue = false; yield return Frames(4); var c = Render(null, false, dark); if (a != null) Say($"  {name}: {Differ(a, b):0.00} % of the picture changes with the switch; {Differ(a, c):0.00} % between two OFF pictures of the same moment"); }
+            if (pair) { SwarmGlow.IceBlue = false; yield return Frames(4); var c = Render(null, false, dark); if (a != null) Say($"  {name}: {Differ(a, b):0.00} % of the picture changes with the switch; {Differ(a, c):0.00} % between two OFF pictures of the same moment"); if (a != null) Check(Differ(a, c) < 0.5f, $"{name}: nothing but the switch changes the picture"); }
             Check(Time.time == t, $"{name}: time stood still"); SwarmGlow.IceBlue = false;
         }
         static void Freeze() => Time.timeScale = 0f; static void Go() => Time.timeScale = 1f;
@@ -96,7 +111,7 @@ namespace GE.Survival.Swarm.EditorTools
         static Vector3 On(Vector3 p) { p.y = T.Ground.SurfaceHeight(p.x, p.z); return p; }
 
         // ---------------- places ----------------
-        static float FireM(Vector3 p) { float m = 1e9f; foreach (var g in wood.W.Groups) if (g.Kw > 3f) m = Mathf.Min(m, Flat(g.At - p).magnitude); return m; }
+        static Vector3 wreck; static float FireM(Vector3 p) { float m = 1e9f; foreach (var g in wood.W.Groups) if (g.Kw > 3f) m = Mathf.Min(m, Flat(g.At - p).magnitude); return m; }
         static bool Free(Vector3 q) => T.Ground.Contains(q.x, q.z) && rig.InWindow(q) && rig.Reachable(q) && !Physics.CheckCapsule(q + Vector3.up * 0.7f, q + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore);
         // he stands at q and looks along deg: are the spots (right, ahead) free and seen from about his camera
         static bool View(Vector3 q, float deg, Vector2[] spots, List<Vector3> into)
@@ -109,11 +124,11 @@ namespace GE.Survival.Swarm.EditorTools
             put = new List<Vector3>(); at = Vector3.zero; deg = 0f; var home = T.Player.transform.position;
             if (byFire)
             {
-                foreach (var g in wood.W.Groups.Where(x => x.Kw > 3f).OrderBy(x => Flat(x.At - home).magnitude).ToList())
+                foreach (var g in wood.W.Groups.Where(x => x.Kw > 3f && Flat(x.At - wreck).magnitude > 25f).OrderBy(x => Flat(x.At - home).magnitude).ToList())
                     foreach (float m in new[] { 1.8f, 2.4f, 3f }) for (int a = 0; a < 24; a++)
                     {
                         var q = On(g.At + Dir(a * 15f) * m); if (!Free(q)) continue;
-                        foreach (float off in new[] { 70f, -70f, 100f, -100f, 50f, -50f }) { float d = a * 15f + 180f + off; if (View(q, d, spots, put)) { at = q; deg = d; Say($"  by the fire of {g.Kw:0} kW at ({g.At.x:0.0}, {g.At.z:0.0}), {m:0.0} m from it, the fire {Mathf.Abs(off):0} degrees to his {(off > 0 ? "left" : "right")}"); return true; } }
+                        foreach (float off in new[] { 70f, -70f, 100f, -100f, 50f, -50f }) { float d = a * 15f + 180f + off; if (Vector3.Angle(Dir(d), Flat(wreck - q)) < 60f) continue; /* the wreck's panel changes by itself: never in the picture */ if (View(q, d, spots, put)) { at = q; deg = d; Say($"  by the fire of {g.Kw:0} kW at ({g.At.x:0.0}, {g.At.z:0.0}), {m:0.0} m from it, the fire {Mathf.Abs(off):0} degrees to his {(off > 0 ? "left" : "right")}"); return true; } }
                     }
                 return false;
             }
@@ -124,8 +139,17 @@ namespace GE.Survival.Swarm.EditorTools
             }
             return false;
         }
+        // far off (the ground in memory is only the land round him): the crash world's own jump, which holds him until the land there stands
+        static IEnumerator Far(Vector3 at)
+        {
+            MonoBehaviour cw = null; foreach (var b in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (b.GetType().Name == "CrashWatchRig") cw = b; if (!cw) { Check(false, "the crash world's jump is found"); yield break; }
+            var f = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public; Clear(); hold = false; cw.StartCoroutine((IEnumerator)cw.GetType().GetMethod("JumpTo", f).Invoke(cw, new object[] { at }));
+            var busy = cw.GetType().GetProperty("Jumping", f); float t = Time.realtimeSinceStartup; while ((bool)busy.GetValue(cw) && Time.realtimeSinceStartup - t < 40f) { Keep(); yield return null; }
+            yield return Wait(3f); while ((!rig.FlowReady || !rig.InWindow(T.Player.transform.position)) && Time.realtimeSinceStartup - t < 60f) { Keep(); yield return null; }
+            Say($"  taken to ({T.Player.transform.position.x:0}, {T.Player.transform.position.z:0}), {Flat(T.Player.transform.position - at).magnitude:0.0} m from the spot asked for, in {Time.realtimeSinceStartup - t:0.0} s; the machines' map there {(rig.FlowReady && rig.InWindow(T.Player.transform.position) ? "ready" : "NOT READY")}");
+        }
         static void Clear() { mine.Clear(); track = -1; side = 16f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) rig.Remove(k); }
-        static IEnumerator Stand(Vector3 at, float deg) { Clear(); hold = true; yaw = deg; pitch = 12f; one.Move.Place(at, deg); yield return Wait(1.5f); }
+        static IEnumerator Stand(Vector3 at, float deg) { Clear(); hold = true; yaw = deg; pitch = 12f; one.Move.Place(at, deg); yield return Wait(1.5f); Pose("placed for a picture"); }
         static void Put(IEnumerable<Vector3> places) { foreach (var p in places) { var d = T.Player.transform.position - p; int k = rig.Spawn(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); if (k >= 0) mine.Add(k); } }
         static IEnumerator Hunted(float s) { float u = Time.time + s; while (Time.time < u) { life.Call(T.Player.transform.position, 60f); Keep(); yield return null; } }
         // only the clock is set: the weather is the game's own for that hour (its night brings its own), as he would see it
@@ -139,6 +163,22 @@ namespace GE.Survival.Swarm.EditorTools
         }
         static readonly Vector2[] group = { new Vector2(-1.5f, 8.5f), new Vector2(2.5f, 10f), new Vector2(0.8f, 12.5f), new Vector2(5f, 14.5f) }, far = { new Vector2(-3f, 20f), new Vector2(2f, 23f), new Vector2(6f, 26f), new Vector2(0f, 30f) }, near = { new Vector2(1.2f, 4.5f) };
 
+        static IEnumerator Cobbles()
+        {
+            Clear(); hold = false; GE.Survival.Fire.WoodGroup fire = null; float ang = 0f;
+            foreach (var g in wood.W.Groups.Where(x => x.Kw > 3f).OrderBy(x => Flat(x.At - T.Player.transform.position).magnitude)) { for (int a = 0; a < 24 && fire == null; a++) { var c = On(g.At + Dir(a * 15f) * 2f); if (Free(On(g.At + Dir(a * 15f) * 3.2f)) && !Blocked(c + Vector3.up * 1.65f, g.At + Vector3.up * 0.4f)) { fire = g; ang = a * 15f; } } if (fire != null) break; }
+            Check(fire != null, "6: a fire with a clear view"); if (fire == null) yield break;
+            bool r0 = GE.Survival.FireScene.FireRocks.On, s0 = GE.Survival.Items.ItemRule.SmallCobble, w0 = GE.Survival.FireScene.ArmfulSettings.OneWeight;
+            GE.Survival.FireScene.FireRocks.On = GE.Survival.Items.ItemRule.SmallCobble = GE.Survival.FireScene.ArmfulSettings.OneWeight = true; // what the rows fire.rocks and haul.one_weight set, but for the weight in the pack (nothing is carried here)
+            one.Move.Place(On(fire.At + Dir(ang) * 3.2f), ang + 180f); yield return Wait(3f); float ring = Mathf.Clamp(fire.Radius + 0.2f, 0.5f, 0.9f); var laid = new List<object>();
+            for (int i = 0; i < 12; i++) { var p = On(fire.At + Dir(i * 30f) * ring); laid.Add(GE.Survival.FireScene.FireRocks.Lay(p, i * 47f)); } yield return Wait(1f);
+            var found = new List<GE.Survival.FireScene.FireRocks.Stone>(); GE.Survival.FireScene.FireRocks.Find(fire.At, ring + 0.4f, found); string size = found.Count > 0 ? $"{found[0].Size.x * 100f:0} x {found[0].Size.y * 100f:0} x {found[0].Size.z * 100f:0} cm" : "none";
+            Check(found.Count >= 12 && Mathf.Abs(found[0].Size.x * found[0].Size.y * found[0].Size.z - 0.14f * 0.09f * 0.12f) < 1e-4f, $"6: {found.Count} cobbles lie round the fire of {fire.Kw:0} kW, {ring:0.0} m from its middle, each {size}");
+            Freeze(); yield return Frames(3); eyeAt = On(fire.At + Dir(ang) * 2f) + Vector3.up * 1.65f; eyeTo = fire.At + Vector3.up * 0.15f; Render("6_cobbles_round_a_fire.png"); eyeAt = null; Go();
+            foreach (var o in laid) if (o != null) GE.Survival.FireScene.FireRocks.Unlay(o);
+            GE.Survival.FireScene.FireRocks.On = r0; GE.Survival.Items.ItemRule.SmallCobble = s0; GE.Survival.FireScene.ArmfulSettings.OneWeight = w0;
+        }
+
         static IEnumerator Run()
         {
             Say($"=== ICE-BLUE stills, {SystemInfo.graphicsDeviceName}, batch {Application.isBatchMode}"); float up = Time.realtimeSinceStartup;
@@ -148,7 +188,7 @@ namespace GE.Survival.Swarm.EditorTools
                 foreach (var r in Object.FindObjectsByType<SwarmRig>(FindObjectsSortMode.None)) if (r.name.Contains("CW-17 patrol") && r.FlowReady && r.Host != null && r.Host.Player) { rig = r; life = r.GetComponent<SwarmLife>(); }
                 one = Object.FindAnyObjectByType<OneRig>(); T = Object.FindAnyObjectByType<TerrainOne>(); wood = Object.FindAnyObjectByType<WoodFireRig>(); yield return null;
             }
-            body = Object.FindAnyObjectByType<ColdBody>(); yield return Wait(5f); var home = T.Player.transform.position; float began = Time.realtimeSinceStartup; Check(!SwarmGlow.IceBlue, "the switch is OFF by default");
+            body = Object.FindAnyObjectByType<ColdBody>(); yield return Wait(5f); var home = T.Player.transform.position; float began = Time.realtimeSinceStartup; Check(!SwarmGlow.IceBlue, "the switch is OFF by default"); wreck = home; Pose("as he woke, nothing touched yet"); yield return TakeTheRifle(); Pose("with the rifle, by the rifle's place"); one.Move.Place(home, 0f); yield return Wait(2f); if (!Pose("with the rifle, back where he woke")) Say("  NOTE he stands bent, as the game itself has him now (MixBody, not this tool): the pictures show him so");
             Say("FORCED: he and the machines are put in place by code, warmth and health are held, the clock is set, other machines are taken away"); yield return Hour(22f, 40f);
 
             // 1: a group at night, by a fire and away from it
@@ -165,7 +205,7 @@ namespace GE.Survival.Swarm.EditorTools
                 yield return Stand(biteAt, biteDeg); Put(bitePut); track = mine.FirstOrDefault(); side = 50f; yield return Bite(false); bool got = Time.timeScale == 0f; Check(got, "2: a bite wound up");
                 if (got)
                 {
-                    yield return Frames(3); int s = InFrame("2a_bite_wind_up"); Check(s == 1, "2a: the biter is seen"); yield return Shoot("2a_bite_wind_up", true); Go(); yield return Bite(true); got = Time.timeScale == 0f; Check(got, "2b: the bite landed");
+                    yield return Frames(3); int s = InFrame("2a_bite_wind_up"); Check(s == 1, "2a: the biter is seen"); yield return Shoot("2a_bite_wind_up", true); { float nm = SwarmGlow.NearM; SwarmGlow.NearM = 0f; yield return Shoot("2a_bite_wind_up_plain_ring", false); SwarmGlow.NearM = nm; } Go(); yield return Bite(true); got = Time.timeScale == 0f; Check(got, "2b: the bite landed");
                     if (got) { yield return Frames(3); InFrame("2b_bite_lands"); yield return Shoot("2b_bite_lands", true, 0.45f); Go(); }
                 }
                 Go();
@@ -175,7 +215,7 @@ namespace GE.Survival.Swarm.EditorTools
             SwarmSleeper sl = null; bool ok = false; Vector3 slAt = Vector3.zero; float slDeg = 0f; var sleepers = SwarmSleeper.All.Where(x => x && !x.Taken).OrderBy(x => Flat(x.transform.position - home).magnitude).ToList(); Check(sleepers.Count > 0, $"3: {sleepers.Count} sleepers stand in the world");
             foreach (var x in sleepers)
             {
-                if (ok) break; sl = x; own = x.transform; int off = 0, full = 0, hid = 0; string by = "";
+                if (ok) break; sl = x; own = x.transform; yield return Far(x.Front + x.transform.forward * 8f); int off = 0, full = 0, hid = 0; string by = "";
                 foreach (float m in new[] { 5.5f, 6.5f, 4.5f, 7.5f, 3.5f }) foreach (float a in new[] { 20f, -20f, 35f, -35f, 0f, 50f, -50f })
                 {
                     if (ok) break; var q = On(sl.Front + Quaternion.Euler(0f, a, 0f) * sl.transform.forward * m); var d = Flat(sl.Front - q); slDeg = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - 14f;
@@ -197,8 +237,8 @@ namespace GE.Survival.Swarm.EditorTools
                 // 4: from behind with the core on his back, a machine in the frame
                 if (place)
                 {
-                    yield return Stand(biteAt, biteDeg); sl.TakeNow(T.Player.transform); rig.Frozen = true; var p = On(biteAt + Dir(biteDeg) * 5f + Dir(biteDeg + 90f) * 1.8f); Put(new[] { p }); yield return Hunted(1.5f); Freeze(); yield return Frames(3);
-                    int s = InFrame("4_core_on_his_back"); Check(s == 1 && sl.CarriedShown, "4: the core is on his back and the machine is seen"); yield return Shoot("4_core_on_his_back", false); Go(); rig.Frozen = false; sl.Refreeze(); life.Lost = false; yield return Wait(0.5f); Check(!sl.CarriedShown, "the core is back in the sleeper");
+                    yield return Far(biteAt); yield return Stand(biteAt, biteDeg); sl.TakeNow(T.Player.transform); rig.Frozen = true; var p = On(biteAt + Dir(biteDeg) * 5f + Dir(biteDeg + 90f) * 1.8f); Put(new[] { p }); yield return Hunted(1.5f); Freeze(); yield return Frames(3);
+                    int s = InFrame("4_core_on_his_back"); Check(s == 1 && sl.CarriedShown, "4: the core is on his back and the machine is seen"); yield return Shoot("4a_core_from_behind", false); var me = T.Player.transform.position; eyeTo = me + Vector3.up * 1.25f; var ball = GameObject.Find("carried core"); var behind = Vector3.ProjectOnPlane(ball.transform.position - ball.GetComponent<SwarmCarried>().Body.GetBoneTransform(HumanBodyBones.Hips).position, Vector3.up).normalized; eyeAt = eyeTo + Quaternion.AngleAxis(80f, Vector3.up) * behind * 2.4f; if (Blocked(eyeTo, eyeAt.Value)) eyeAt = eyeTo + Quaternion.AngleAxis(-80f, Vector3.up) * behind * 2.4f; Check(!Blocked(eyeTo, eyeAt.Value), "4b: a clear view from the side"); yield return Shoot("4b_core_from_the_side", false); eyeAt = eyeTo + behind * 2.4f; Check(!Blocked(eyeTo, eyeAt.Value), "4c: a clear view from straight behind"); yield return Shoot("4c_core_from_straight_behind", false); eyeAt = null; Go(); rig.Frozen = false; sl.Refreeze(); life.Lost = false; yield return Wait(0.5f); Check(!sl.CarriedShown, "the core is back in the sleeper");
                 }
             }
 
@@ -207,6 +247,9 @@ namespace GE.Survival.Swarm.EditorTools
             if (Find(false, far, out var dayAt, out float dayDeg, out var dayPut))
             { yield return Stand(dayAt, dayDeg); rig.Frozen = true; Put(dayPut); yield return Hunted(1.5f); Freeze(); yield return Frames(3); int s = InFrame("5_white_day"); Check(s >= 3, $"5: {s} of {mine.Count} machines are in the frame with nothing solid before them (the fog may still hide them)"); yield return Shoot("5_white_day", true); Go(); rig.Frozen = false; }
             else Check(false, "5: a place with a clear view");
+
+            // 6: hand-size cobbles round a fire, from his eye height at 2 m (the Office Lead, 29 Dec)
+            yield return Hour(22f, 40f); yield return Cobbles();
 
             // the films, last: a stopped run still has the pictures
             if (Arg("-iceClip") && place)

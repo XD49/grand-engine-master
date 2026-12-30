@@ -57,13 +57,18 @@ namespace GE.Survival.Hud.EditorTools
             if (type == LogType.Log || type == LogType.Warning) return;
             errors.Add(msg);
         }
+        // a run longer than this is stopped, s
+        static double mostS = 3000;
+        // the clock the waits count on: the real one, or the game's own where a gate runs the game on a fixed step
+        static double NowS => EditorApplication.isPlaying && Time.captureDeltaTime > 0f ? Time.timeAsDouble : EditorApplication.timeSinceStartup;
+
         static void Tick()
         {
             int code = -1;
             try
             {
                 Loop.EditorTools.GateInput.Tick();
-                if (EditorApplication.timeSinceStartup - t0 > 3000) throw new Exception("timeout");
+                if (EditorApplication.timeSinceStartup - t0 > mostS) throw new Exception("timeout");
                 while (jobs.Count > 0)
                 {
                     var top = jobs.Peek();
@@ -93,8 +98,8 @@ namespace GE.Survival.Hud.EditorTools
         }
         static IEnumerator Wait(double s)
         {
-            double to = EditorApplication.timeSinceStartup + s;
-            while (EditorApplication.timeSinceStartup < to) yield return null;
+            double to = NowS + s;
+            while (NowS < to) yield return null;
         }
         static IEnumerator Play(bool on)
         {

@@ -32,9 +32,14 @@ namespace GE.Survival.Swarm
             H<BreakerSettings>("enemy.charger_wade_m", s => s.waterCloseM, (s, v) => s.waterCloseM = v); // ENEMY-GROUND-1: only with enemy.water_closes on
             Sw<SwarmRig>("enemy.slope_every_frame", r => r.settings.slopeEveryFrame, (r, v) => r.settings.slopeEveryFrame = v);
             Sw<SwarmRig>("enemy.slope_stretch", r => r.settings.slopeStretch, (r, v) => r.settings.slopeStretch = v);
+            Sw<SwarmRig>("enemy.steady_way", r => r.settings.steadyWay, (r, v) => r.settings.steadyWay = v); // SWARM-FLIP-1
             Sw<SwarmRig>("enemy.trail_reread", r => r.settings.trailReread, (r, v) => r.settings.trailReread = v);
             Sw<SwarmRig>("enemy.water_closes", r => r.settings.waterCloses, (r, v) => { if (r.settings.waterCloses == v) return; r.settings.waterCloses = v; r.ReadGround(); }); // the map is read again
             SwStatic("enemy.ice_blue_glow", () => SwarmGlow.IceBlue, v => SwarmGlow.IceBlue = v); // ICE-BLUE, off: the orange glows as before
+            H<SwarmRig>("enemy.glow_ring_share", _ => SwarmGlow.RingShare, (_, v) => SwarmGlow.RingShare = v); // ICE-BLUE ring: these four only with enemy.ice_blue_glow on
+            H<SwarmRig>("enemy.glow_size", _ => SwarmGlow.GlowSize, (_, v) => SwarmGlow.GlowSize = v);
+            H<SwarmRig>("enemy.glow_strength", _ => SwarmGlow.GlowStrength, (_, v) => SwarmGlow.GlowStrength = v);
+            H<SwarmRig>("enemy.glow_ring_bright", _ => SwarmGlow.RingBright, (_, v) => SwarmGlow.RingBright = v);
             H<BreakerSettings>("charger.health", s => s.hp, (s, v) => s.hp = v);
             H<BreakerSettings>("charger.shell_share", s => s.armourX, (s, v) => s.armourX = v);
             H<BreakerSettings>("charger.hit", s => s.hurt, (s, v) => s.hurt = v);
@@ -49,7 +54,12 @@ namespace GE.Survival.Swarm
             H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);
             H<SleeperSettings>("sleeper.heat_full_c", s => s.fullC, (s, v) => s.fullC = v);
             H<SleeperSettings>("sleeper.take_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
+            H<SwarmRig>("enemy.glow_near_m", _ => SwarmGlow.NearM, (_, v) => SwarmGlow.NearM = v);
+            H<SwarmRig>("enemy.glow_near_size", _ => SwarmGlow.NearSize, (_, v) => SwarmGlow.NearSize = v);
+            H<SwarmRig>("enemy.glow_near_bright", _ => SwarmGlow.NearBright, (_, v) => SwarmGlow.NearBright = v);
             H<SleeperSettings>("sleeper.carried_core_warm", s => s.carriedCoreWarm, (s, v) => s.carriedCoreWarm = v); // ICE-BLUE: only with enemy.ice_blue_glow on
+            H<SleeperSettings>("sleeper.carried_glow_m", s => s.carriedGlowM, (s, v) => s.carriedGlowM = v); // these two only with enemy.ice_blue_glow on
+            H<SleeperSettings>("sleeper.carried_glow_strength", s => s.carriedGlowStrength, (s, v) => s.carriedGlowStrength = v);
             for (int w = 0; w < 9; w++)
             {
                 int i = w; H<RaidClockSettings>($"raid.wave{i + 1}_at_s", s => i < s.atS.Length ? s.atS[i] : float.NaN, (s, v) => { if (i < s.atS.Length) s.atS[i] = v; });

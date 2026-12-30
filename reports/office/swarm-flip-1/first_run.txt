@@ -1,0 +1,49 @@
+=== SWARM-FLIP-1 gate, batch True
+ok     the switch is OFF by default
+ok     home's spot lies on the map
+  the map: 128 x 128 cells of 1.0 m, a step costs 1 on flat ground; fan share 0.40, up to 0.9 m up and 2.5 m down a step
+  target 30 m at 0 deg:  NE none none h 0.00  SE none none h 0.00  SW 64 N h 21.66  NW 62 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 23 deg:  NE none none h 0.00  SE none none h 0.00  SW 80 N h 21.66  NW 78 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 45 deg:  NE none none h 0.00  SE none none h 0.00  SW 96 N h 21.66  NW 94 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 68 deg:  NE none none h 0.00  SE none none h 0.00  SW 94 N h 21.66  NW 92 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 90 deg:  NE none none h 0.00  SE none none h 0.00  SW 90 N h 21.66  NW 88 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 113 deg:  NE none none h 0.00  SE none none h 0.00  SW 99 SW h 21.66  NW 101 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 135 deg:  NE none none h 0.00  SE none none h 0.00  SW 99 SW h 21.66  NW 101 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 158 deg:  NE none none h 0.00  SE none none h 0.00  SW 86 SW h 21.66  NW 88 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 180 deg:  NE none none h 0.00  SE none none h 0.00  SW 68 SW h 21.66  NW 70 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 203 deg:  NE none none h 0.00  SE none none h 0.00  SW 76 SW h 21.66  NW 78 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 225 deg:  NE none none h 0.00  SE none none h 0.00  SW 84 SW h 21.66  NW 86 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 248 deg:  NE none none h 0.00  SE none none h 0.00  SW 76 SW h 21.66  NW 78 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 270 deg:  NE none none h 0.00  SE none none h 0.00  SW 60 NW h 21.66  NW 58 W h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 293 deg:  NE none none h 0.00  SE none none h 0.00  SW 78 NW h 21.66  NW 76 NW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 315 deg:  NE none none h 0.00  SE none none h 0.00  SW 86 NW h 21.66  NW 84 NW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 30 m at 338 deg:  NE none none h 0.00  SE none none h 0.00  SW 78 NW h 21.66  NW 76 NW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 0 deg:  NE none none h 0.00  SE none none h 0.00  SW 94 N h 21.66  NW 92 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 23 deg:  NE none none h 0.00  SE none none h 0.00  SW 124 N h 21.66  NW 122 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 45 deg:  NE none none h 0.00  SE none none h 0.00  SW 146 N h 21.66  NW 144 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 68 deg:  NE none none h 0.00  SE none none h 0.00  SW 154 N h 21.66  NW 152 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 90 deg:  NE none none h 0.00  SE none none h 0.00  SW 143 N h 21.66  NW 141 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 113 deg:  NE none none h 0.00  SE none none h 0.00  SW 153 SW h 21.66  NW 155 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 135 deg:  NE none none h 0.00  SE none none h 0.00  SW 147 SW h 21.66  NW 149 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 158 deg:  NE none none h 0.00  SE none none h 0.00  SW 126 SW h 21.66  NW 128 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 180 deg:  NE none none h 0.00  SE none none h 0.00  SW 96 SW h 21.66  NW 98 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 203 deg:  NE none none h 0.00  SE none none h 0.00  SW 116 SW h 21.66  NW 118 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 225 deg:  NE none none h 0.00  SE none none h 0.00  SW 124 SW h 21.66  NW 126 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 248 deg:  NE none none h 0.00  SE none none h 0.00  SW 116 SW h 21.66  NW 118 SW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 270 deg:  NE none none h 0.00  SE none none h 0.00  SW 90 NW h 21.66  NW 88 W h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 293 deg:  NE none none h 0.00  SE none none h 0.00  SW 118 NW h 21.66  NW 116 NW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 315 deg:  NE none none h 0.00  SE none none h 0.00  SW 126 NW h 21.66  NW 124 NW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  target 45 m at 338 deg:  NE none none h 0.00  SE none none h 0.00  SW 118 NW h 21.66  NW 116 NW h 21.65; one-way ledges within 4 m 0, 30 m 0
+  taken:  target 30 m at 0 deg:  NE none none h 0.00  SE none none h 0.00  SW 64 N h 21.66  NW 62 N h 21.65; one-way ledges within 4 m 0, 30 m 0
+  0 one-way ledges beside a way within 40 m; 0 of them taken, 3 m apart, 15 m or more from the target
+FAILED enough ledges to try
+  FORCED starts at ledges, switch OFF: 0 rounds, 0 machines circle (3 or more; the most 0), 0 reach the target in 0.0 s on average; slides 0, drifts held 0
+  the same, switch ON:  0 rounds, 0 machines circle (3 or more; the most 0), 0 reach the target in 0.0 s on average; slides 0, drifts held 0
+  six groups from 30 m off, switch OFF: 0 rounds, 0 machines circle (3 or more; the most 0), 44 reach the target in 33.2 s on average; 48 machines, slides 945, drifts held 0
+  the same, switch ON:  0 rounds, 0 machines circle (3 or more; the most 0), 43 reach the target in 34.3 s on average; 48 machines, slides 1226, drifts held 0
+FAILED far fewer rounds with the switch on (0 off, 0 on)
+ok     no machine circles with the switch on (3 rounds or more: 0 off, 0 on)
+FAILED as many or more reach the target (0 and 44 off, 0 and 43 on)
+FAILED FORCED: the ground read again while a map is made, switch OFF: the finished map counts as current, as today (current True, made again True)
+ok     FORCED: the ground read again while a map is made, switch ON: it is made once more (current False, made again True)
+RESULT SWARM-FLIP-1 gate: 4 FAILED

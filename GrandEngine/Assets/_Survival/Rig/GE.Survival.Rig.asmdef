@@ -6,6 +6,7 @@
         "GE.Survival.Move",
         "GE.Survival.Anim",
         "GE.Survival.AnimMix",
+        "GE.Survival.Hud",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

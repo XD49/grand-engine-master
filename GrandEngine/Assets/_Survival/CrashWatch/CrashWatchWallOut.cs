@@ -31,5 +31,27 @@ namespace GE.Survival.CrashWatch
             var to = woHasFree && Flat(woFree - me).magnitude < 60f ? woFree : HullBodyAt; woHeldT = -1f; WallOuts++; WallOutNote = $"he hung in the wreck's wall at ({me.x:0.00}, {me.y:0.00}, {me.z:0.00}); set back to ({to.x:0.00}, {to.y:0.00}, {to.z:0.00}), {Vector3.Distance(me, to):0.0} m";
             pl.Teleport(to + Vector3.up * 0.03f, pl.transform.eulerAngles.y); ClearFall(); JumpGraceUntil = Time.time + JumpGraceS; woAt = to; Debug.Log("CW wall out: " + WallOutNote);
         }
+        // WALL-SOLID-1 (12-30): the cause mended. A walk-in hull is two skins 12 to 26 cm apart, solid from both sides, with nothing between them: whoever slips through one skin hangs in the gap. With crash.wall_solid on
+        // each face of a hull gets a solid piece behind it that reaches just past the middle of the wall, so there is no gap to be in. It starts 1 cm under the skin: every line still meets the skin first, and nothing is drawn
+        public static bool WallSolidOn; Transform wallRoot; public int WallSolidN { get; private set; }
+        void WallSolid()
+        {
+            if (wallRoot) { Destroy(wallRoot.gameObject); wallRoot = null; } WallSolidN = 0; if (!WallSolidOn || !crashRoot) return; var sw = System.Diagnostics.Stopwatch.StartNew(); Physics.SyncTransforms();
+            wallRoot = new GameObject("HULL walls solid (WALL-SOLID-1)").transform; string by = ""; float thin = 9f, thick = 0f;
+            foreach (var c in HullWalls)
+            {
+                if (!(c is MeshCollider mc) || !mc.sharedMesh || !mc.sharedMesh.isReadable) continue; var v = mc.sharedMesh.vertices; var t = mc.sharedMesh.triangles; var tm = mc.transform.localToWorldMatrix; int n0 = WallSolidN, none = 0;
+                for (int k = 0; k + 2 < t.Length / 2; k += 3) // the first half: the second is the same faces turned round
+                {
+                    Vector3 a = tm.MultiplyPoint3x4(v[t[k]]), b = tm.MultiplyPoint3x4(v[t[k + 1]]), d = tm.MultiplyPoint3x4(v[t[k + 2]]); var n = Vector3.Cross(b - a, d - a); if (n.magnitude < 0.004f) continue; n.Normalize(); var mid = (a + b + d) / 3f; float gap = 9f;
+                    for (int q = 0; q < 4; q++) { var o = q == 0 ? mid : Vector3.Lerp(mid, q == 1 ? a : q == 2 ? b : d, 0.8f); if (mc.Raycast(new Ray(o - n * 0.002f, -n), out var h, 0.6f)) gap = Mathf.Min(gap, h.distance + 0.002f); }
+                    if (gap > 1f || gap < 0.03f) { none++; continue; } thin = Mathf.Min(thin, gap); thick = Mathf.Max(thick, gap); float deep = gap * 0.55f; var vs = new Vector3[6]; int e = 0;
+                    foreach (var p in new[] { a, b, d }) { var w = Vector3.MoveTowards(p, mid, 0.01f); vs[e] = w - n * 0.01f; vs[e + 3] = w - n * deep; e++; }
+                    var go = new GameObject("HULL_wall_solid"); go.layer = mc.gameObject.layer; go.transform.SetParent(wallRoot, false); var m = new Mesh { vertices = vs, triangles = new[] { 0, 1, 2, 3, 5, 4, 0, 3, 4, 0, 4, 1, 1, 4, 5, 1, 5, 2, 2, 5, 3, 2, 3, 0 } }; var s = go.AddComponent<MeshCollider>(); s.convex = true; s.sharedMesh = m; WallSolidN++;
+                }
+                by += $" {mc.name} {WallSolidN - n0} ({none} without);";
+            }
+            wallRoot.SetParent(crashRoot, true); Physics.SyncTransforms(); Debug.Log($"CW hull walls: {WallSolidN} pieces between the skins, walls {thin * 100f:0} to {thick * 100f:0} cm, in {sw.ElapsedMilliseconds} ms:{by}");
+        }
     }
 }

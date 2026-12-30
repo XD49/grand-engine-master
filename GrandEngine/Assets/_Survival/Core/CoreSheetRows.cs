@@ -20,6 +20,7 @@ namespace GE.Survival.Core
             H<SootSettings>("snow.soot_fade_blizzard_day", s => s.fadeBlizzardDay, (s, v) => s.fadeBlizzardDay = v);
             H<SootSettings>("snow.soot_darkest", s => s.dark, (s, v) => s.dark = v);
             H<SootSettings>("snow.soot_uneven", s => s.uneven, (s, v) => s.uneven = v);
+            H<SootSettings>("snow.soot_on_bare_ground", s => s.onBare, (s, v) => s.onBare = v);
         }
     }
 }

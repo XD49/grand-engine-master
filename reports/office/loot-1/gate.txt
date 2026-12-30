@@ -1,16 +1,24 @@
 === LOOT-1 gate, batch True
 ok     the switch is OFF by default
 ok     OFF = today: 300 forced kills leave 40 machine scraps, the count the old rule gives for the same draws (40), and nothing new is made
-ok     ON: 300 forced kills leave 97 drops and 0 machine scraps
-  what lies there: 10 chip, 6 lens, 27 moving_part, 26 power_cell, 28 wire
-ok     97 of 97 lie on the snow after 3 s
-ok     97 of 97 have their light on, 97 in the colour of their rarity
+ok     ON: 300 forced kills leave 95 drops and 0 machine scraps
+ok     ON: no machine leaves a component
+  what lies there: 8 chip, 13 lens, 36 moving_part, 13 power_cell, 25 wire
+ok     95 of 95 lie on the snow after 3 s
+ok     95 of 95 have their light on, 95 in the colour of their rarity
 ok     at most 40 lie about (40)
-  no machine of the patrol is alive: its real kill is not read
 ok     the charger killed leaves 1 thing: chip
 ok     wire 4 m away stays there
 ok     FORCED: he stands on it: wire in the pack 0 to 3, 0 left lying
 ok     FORCED: the pack full (38 fillers): the lens stays on the snow
 ok     room again: it is taken
+ok     the cost of 40 drops lying, 40 with their light on: 0.045 ms a frame for their own work (limit 0.2, the office's own)
+  the whole frame without drawing: 7.16 ms without them, 7.85 ms with them (it wavers more than they cost)
+ok     he took the rifle
+ok     FORCED: he is put on open ground
+  his aim fell on: Chunk 6,7 ground 5658 times, swarm hit 1 20 times, swarm hit 0 18 times, swarm hit 2 4 times, eye 2 times, swarm hit 3 2 times
+ok     IN PLAY: 8 drops from 22 kills, 0 against the table's things and amounts; by its chances about 7.0 are due: moving_part 2 times (2+3), wire 4 times (4+3+2+2), power_cell 1 times (1), chip 1 times (1)
+ok     IN PLAY: 54 machines of the patrol came in 6 groups (nearest 0.8 m), 22 died by his rifle (5094 rounds, 46 hits)
+ok     IN PLAY: they left 18 things by the table's own chances (2 moving_part, 4 wire, 3 moving_part, 1 power_cell, 1 chip, 3 wire, 2 wire, 2 wire still lying, at most 0.4 m from where one died) and 0 machine scraps
 ok     OFF again: no more parts
 RESULT LOOT-1 gate: PASSED

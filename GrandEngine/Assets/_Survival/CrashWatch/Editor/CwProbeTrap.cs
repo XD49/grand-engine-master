@@ -19,18 +19,19 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!wallWatch || T == null || !T.Player || Time.timeScale == 0f) return; var pl = T.Player; var me = pl.transform.position; string act = pl.TryGetComponent(out GE.Survival.Move.MoveAct ma) ? ma.Now.ToString() : "-";
             wallSteps.Add($"t {Time.time:0.00} ({me.x:0.00}, {me.y:0.00}, {me.z:0.00}) {act}"); if (wallSteps.Count > 60) wallSteps.RemoveAt(0);
             bool bf = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true; bool now = false; string side = "";
-            bool Near(Vector3 d, out string n) { n = ""; foreach (var h in Physics.RaycastAll(me + Vector3.up, d, 0.24f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl.transform) && h.collider.name != "body keep-out") { n = $"{h.collider.name} {h.distance:0.00}"; return true; } return false; }
+            bool Near(Vector3 d, out string n) { n = ""; foreach (var h in Physics.RaycastAll(me + Vector3.up, d, 0.24f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl.transform) && h.collider.name != "body keep-out" && !h.collider.GetComponentInParent<GE.Survival.Swarm.SwarmRig>() /* a machine against him is not a wall (30 Dec: ten false readings) */) { n = $"{h.collider.name} {h.distance:0.00}"; return true; } return false; }
             for (int k = 0; k < 8 && !now; k++) { var d = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward; if (Near(d, out var a) && Near(-d, out var b)) { now = true; side = a + " | " + b; } }
             Physics.queriesHitBackfaces = bf; if (now && !inWall) { inWallN++; Say($"  IN A WALL ({inWallN}): {side}; his last steps:"); for (int i = Mathf.Max(0, wallSteps.Count - 60); i < wallSteps.Count; i += i < wallSteps.Count - 12 ? 6 : 1) Say("  IN A WALL    " + wallSteps[i]); }
             inWall = now;
         }
+        static IEnumerator KeysUp() { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.KeysDead && UnityEditor.EditorApplication.timeSinceStartup - w0 < 600) yield return null; }
         // -cwRoofs <hull name>: set down all over its top, W held 4 s in 8 directions with Space tapped in every other one: does he ever end inside its wall?
         static IEnumerator RunRoofs()
         {
-            var ar = System.Environment.GetCommandLineArgs(); int ir = System.Array.IndexOf(ar, "-cwRoofs"); string hull = ar[ir + 1]; bool dense = ar.Length > ir + 3 && float.TryParse(ar[ir + 2], NumberStyles.Float, CultureInfo.InvariantCulture, out _); float dx = 0f, dz = 0f; if (dense) { dx = float.Parse(ar[ir + 2], CultureInfo.InvariantCulture); dz = float.Parse(ar[ir + 3], CultureInfo.InvariantCulture); } float step = dense ? 0.3f : 1.5f, leg = dense ? 1.8f : 4f; /* with x z: every 0.3 m within 1.6 m of there */ yield return KeysLive(); In5.Begin(); CrashWatchPatrol.ProbeOff = true; var pl = T.Player; Physics.SyncTransforms();
+            var ar = System.Environment.GetCommandLineArgs(); int ir = System.Array.IndexOf(ar, "-cwRoofs"); string hull = ar[ir + 1]; bool dense = ar.Length > ir + 3 && float.TryParse(ar[ir + 2], NumberStyles.Float, CultureInfo.InvariantCulture, out _); float dx = 0f, dz = 0f; if (dense) { dx = float.Parse(ar[ir + 2], CultureInfo.InvariantCulture); dz = float.Parse(ar[ir + 3], CultureInfo.InvariantCulture); } float step = dense ? 0.3f : 1.5f, leg = dense ? 1.8f : 4f; /* with x z: every 0.3 m within 1.6 m of there */ yield return KeysUp(); In5.Begin(); CrashWatchPatrol.ProbeOff = true; var pl = T.Player; Physics.SyncTransforms();
             Collider hc = null; foreach (var c in Object.FindObjectsByType<Collider>()) if (c.name == hull && c.enabled) hc = c; if (!hc) { Say($"RESULT cwRoofs: 1 FAILED: no {hull}"); Done(1); yield break; }
             var b = hc.bounds; var starts = new List<Vector3>(); for (float x = b.min.x + 0.5f; x < b.max.x; x += step) for (float z = b.min.z + 0.5f; z < b.max.z; z += step) if ((!dense || new Vector2(x - dx, z - dz).magnitude < 1.6f) && hc.Raycast(new Ray(new Vector3(x, b.max.y + 1f, z), Vector3.down), out var h, b.size.y + 2f) && h.normal.y > (dense ? 0.5f : 0.7f) && h.point.y > b.min.y + 1.5f) starts.Add(h.point);
-            Say($"=== ROOFS seed {T.Seed} {hull}: {starts.Count} places on top"); int held = 0, runs = 0; bool sp = false; var cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>();
+            Say($"=== ROOFS seed {T.Seed} {hull}: {starts.Count} places on top"); int held = 0, runs = 0; bool sp = false; var cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); int ifz = System.Array.IndexOf(ar, "-cwFuzz"); if (ifz >= 0) { yield return RunFuzz(hull, starts, int.Parse(ar[ifz + 1]), dx, dz, cold); yield break; }
             for (int i = 0; i < starts.Count; i++) for (int k = i % 2; k < 8; k += 2)
             {
                 float yaw = k * 45f; bool jump = (i / 2 + k / 2) % 2 == 0; pl.Teleport(starts[i] + Vector3.up * 0.05f, yaw); T.Camera.ResetView(yaw); yield return Seconds(0.2f); if (cold) { cold.Hold = true; cold.Warmth = cold.Health = 100f; } wallSteps.Clear(); runs++; float t = Time.time; In5.Hold(Key.W, true);
@@ -39,11 +40,33 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             Say($"RESULT cwRoofs seed {T.Seed} {hull}: {(held == 0 && runs > 0 ? "PASS" : $"{held} FAILED")}: {held} of {runs} walks end inside its wall; he was in a wall {inWallN} times; set back by the wall net {CrashWatchRig.I.WallOuts} times (switch {(CrashWatchRig.WallOutOn ? "on" : "off")})"); In5.End(); Done(held == 0 && runs > 0 ? 0 : 1);
         }
+        // -cwFuzz <n>: from those places on the roof, n walks of 7 s with a new heading every 0.25 to 0.9 s, running or not, jumping or not, always turned back toward the place: how a hunted player scrambles. Seeded
+        static IEnumerator RunFuzz(string hull, List<Vector3> starts, int n, float dx, float dz, GE.Survival.FireScene.ColdBody cold)
+        {
+            var pl = T.Player; var rnd = new System.Random(7); float R() => (float)rnd.NextDouble(); int held = 0, done = 0; var r = CrashWatchRig.I; CrashWatchPatrol.ProbeOff = true; CrashWatchPatrol.Lay(r); yield return null; if (starts.Count == 0) { Say("RESULT cwFuzz: 1 FAILED: no place on the roof"); Done(1); yield break; }
+            for (int i = 0; i < n; i++)
+            {
+                var s0 = starts[rnd.Next(starts.Count)]; float yaw = R() * 360f; pl.Teleport(s0 + Vector3.up * 0.05f, yaw); T.Camera.ResetView(yaw); wallSteps.Clear(); yield return Seconds(0.15f); if (cold) { cold.Hold = true; cold.Warmth = cold.Health = 100f; } float t = Time.time, next = 0f; bool jump = false, run = false, slow = i % 2 == 1; /* every other walk: small steps to a point, as one who looks for a thing under him (cw40 came into the wall so) */ float goA = R() * 360f, goM = R() * 1.6f; In5.Hold(Key.W, true); int net0 = r.WallOuts;
+                while (Time.time - t < 7f)
+                {
+                    if (slow)
+                    {
+                        var me = pl.transform.position; var go = new Vector3(dx, 0f, dz) + Quaternion.Euler(0f, goA, 0f) * Vector3.forward * goM; var to = Flat(go - me); if (to.magnitude < 0.3f) { goA = R() * 360f; goM = R() * 1.6f; }
+                        yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 180f * Time.deltaTime); T.Camera.ResetView(yaw); if (Time.time > next) { jump = !jump; next = Time.time + (jump ? 0.06f + R() * 0.2f : 0.05f + R() * 0.25f); } In5.Hold(Key.W, jump);
+                    }
+                    else if (Time.time > next) { next = Time.time + 0.25f + R() * 0.65f; var me = pl.transform.position; float home = Mathf.Atan2(dx - me.x, dz - me.z) * Mathf.Rad2Deg; yaw = new Vector2(dx - me.x, dz - me.z).magnitude > 1.2f ? home + (R() - 0.5f) * 90f : R() * 360f; T.Camera.ResetView(yaw); jump = R() < 0.4f; bool wr = R() < 0.4f; if (wr != run) { run = wr; In5.Hold(Key.LeftShift, run); } In5.Hold(Key.Space, jump); }
+                    In5.Tick(); yield return null;
+                }
+                In5.Hold(Key.W, false); In5.Hold(Key.Space, false); In5.Hold(Key.LeftShift, false); In5.Tick(); yield return Seconds(1.2f); done++;
+                if (inWall && r.InWreckWall(pl.transform.position)) { held++; Say($"  HELD: walk {i} from ({s0.x:0.0}, {s0.y:0.0}, {s0.z:0.0}): he ends in the wall at {pl.transform.position:0.00}"); } else if (r.WallOuts > net0) Say($"  set back by the net in walk {i}: {r.WallOutNote}");
+            }
+            Say($"RESULT cwFuzz seed {T.Seed} {hull}: {(held == 0 && done > 0 ? "PASS" : $"{held} FAILED")}: {held} of {done} scrambles end inside its wall; he was in a wall {inWallN} times; pieces between the skins {r.WallSolidN}; set back by the net {r.WallOuts} times"); In5.End(); Done(held == 0 && done > 0 ? 0 : 1);
+        }
         static IEnumerator RunTrap()
         {
             if (CwRoofs) { yield return RunRoofs(); yield break; }
             var ar = System.Environment.GetCommandLineArgs(); int ix = System.Array.IndexOf(ar, "-cwTrap"); float x = float.Parse(ar[ix + 1], CultureInfo.InvariantCulture), z = float.Parse(ar[ix + 2], CultureInfo.InvariantCulture);
-            yield return KeysLive(); In5.Begin(); CrashWatchPatrol.ProbeOff = true; var pl = T.Player; var r = CrashWatchRig.I; Physics.SyncTransforms();
+            yield return KeysUp(); In5.Begin(); CrashWatchPatrol.ProbeOff = true; var pl = T.Player; var r = CrashWatchRig.I; Physics.SyncTransforms();
             var floors = new List<float>(); foreach (var h in Physics.RaycastAll(new Vector3(x, r.GroundY(x, z) + 12f, z), Vector3.down, 14f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl.transform.root) && h.collider.name != "body keep-out" && r.StandFree(x, h.point.y, z, 1.7f, out _)) floors.Add(h.point.y);
             if (ar.Length > ix + 3 && float.TryParse(ar[ix + 3], NumberStyles.Float, CultureInfo.InvariantCulture, out float yy)) { floors.Clear(); floors.Add(yy); } int traps = 0; Say($"=== TRAP-CHECK seed {T.Seed} at ({x:0.0}, {z:0.0}): {floors.Count} floors he can stand on; the ground there {r.GroundY(x, z):0.00}");
             foreach (float y in floors)
