@@ -270,7 +270,7 @@ namespace GE.Survival.FireScene
             HookShift(); HookFreeze(); // TERRAIN-1b: follow the host's window, freeze the pages that leave it
             if (bound != one.Valley.Ground) Setup();
             if (FireRocks.On) FireRocks.Tend(this, bodies, one.Valley.Player.transform, (x, z) => one.Valley.Ground.SurfaceHeight(x, z), SceneS); // FIRE-ROCKS-1: cobbles round the fire
-            if (HotStones.On && FireRocks.On && one.Snow) HotStones.Tend(W, FireRocks.NearStones, one.Snow.AirC, SceneS); // HEAT-1: the cobbles take and keep the fire's heat
+            if (HotStones.On && FireRocks.On && one.Snow) HotStones.Tend(W, FireRocks.NearStones, one.Snow.AirC, one.Valley.Ground.PlayTime); // HEAT-1: the cobbles take and keep the fire's heat
             if (!helpSet && Snow.HelpReady) { helpSet = true; ApplyHelp(); }
             if (one.Valley.Camera) one.Valley.Camera.LookDownMin = view.lookDownDeg;
             // FIRE2-GATE (Coder 4): the boom drops when looking down at the fire; the tool on the back while the hands hold wood; the debug rows off

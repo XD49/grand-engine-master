@@ -20,7 +20,7 @@ namespace GE.Survival.Items
             foreach (var th in Near(new Vector2(c.x, c.z)))
             {
                 if (!th || th.Row != row) continue; var at = th.transform.position; float dx = at.x - c.x, dz = at.z - c.z; if (dx * dx + dz * dz > r2) continue;
-                into.Add(new FireRocks.Stone { At = at, Yaw = th.transform.eulerAngles.y, Size = size, Thing = th, Kg = th.MassKg });
+                into.Add(new FireRocks.Stone { At = at, Yaw = th.transform.eulerAngles.y, Size = size, Thing = th, Kg = th.MassKg, Key = string.IsNullOrEmpty(th.Key) ? null : th.Key });
             }
         }
         int fireRocksLaid;

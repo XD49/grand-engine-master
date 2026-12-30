@@ -20,7 +20,7 @@ namespace GE.Survival.FireScene
 
     public static class FireRocks
     {
-        public struct Stone { public Vector3 At; public float Yaw; public Vector3 Size; public object Thing; public float Kg; }
+        public struct Stone { public Vector3 At; public float Yaw; public Vector3 Size; public object Thing; public float Kg; public object Key; }
         /// <summary>The switch fire.rocks (my-switches.csv), off by default</summary>
         public static bool On;
         public static readonly FireRocksSettings S = new FireRocksSettings();

@@ -10,7 +10,7 @@ namespace GE.Survival.FireScene.Tests
     {
         readonly object a = new object(), b = new object();
         [SetUp] public void Begin() { HotStones.Forget(); }
-        [TearDown] public void End() { HotStones.On = false; HotStones.Forget(); }
+        [TearDown] public void End() { HotStones.On = false; HotStones.Forget(); FireRocks.Lies = null; }
 
         static WoodFire FireAt(Vector3 at, float kw, float radius = 0.3f)
         {
@@ -18,6 +18,7 @@ namespace GE.Survival.FireScene.Tests
             w.Groups.Add(new WoodGroup { At = at, Kw = kw, Radius = radius });
             return w;
         }
+        static float Rock(float c, float src, float exp, float chargeS, float awayS) => HeatRule.Away(c, HeatRule.Of("rock"), 2f, src, exp, -10f, chargeS, awayS);
         List<FireRocks.Stone> Stones(params (object t, Vector3 at)[] s)
         {
             var l = new List<FireRocks.Stone>(); foreach (var (t, at) in s) l.Add(new FireRocks.Stone { At = at, Thing = t, Kg = 2f }); return l;
@@ -75,10 +76,67 @@ namespace GE.Survival.FireScene.Tests
             HotStones.On = true; var w = FireAt(Vector3.zero, 10f);
             for (int i = 0; i <= 60; i++) HotStones.Tend(w, Stones((a, new Vector3(0.4f, 0f, 0f))), -10f, i * 10f);
             Assert.AreEqual(1, HotStones.Warm);
+            FireRocks.Lies = t => false; // taken into the pack: it lies nowhere
             HotStones.Tend(w, Stones(), -10f, 700f);
             Assert.AreEqual(1, HotStones.Warm, "not near and still hot: kept");
             HotStones.Tend(w, Stones(), -10f, 700f + 10f * 3600f);
             Assert.AreEqual(0, HotStones.Warm, "cooled to the air: forgotten");
+        }
+
+        // step 3: away
+        [Test]
+        public void ItsFiresPageLeavesAndItChargesUntilTheFireDiesThenCools()
+        {
+            HotStones.On = true; var w = FireAt(Vector3.zero, 10f); var s = Stones((a, new Vector3(0.4f, 0f, 0f)));
+            for (int i = 0; i <= 30; i++) HotStones.Tend(w, s, -10f, i * 10.0);
+            float c0 = HotStones.C(a, -10f), src = HotStones.WoodFireC(10f);
+            HotStones.FireLeft(Vector3.zero, 300.0 + 1800.0); // the page leaves; the fire dies half an hour later
+            FireRocks.Lies = t => false;                     // the cobble went with its page
+            var gone = new WoodFire(null);
+            HotStones.Tend(gone, Stones(), -10f, 300.0 + 1800.0);
+            Assert.AreEqual(Rock(c0, src, 1f, 1800f, 1800f), HotStones.C(a, -10f), 0.5f, "charged by its fire for the half hour");
+            Assert.Greater(HotStones.C(a, -10f), c0);
+            HotStones.Tend(gone, Stones(), -10f, 300.0 + 1800.0 + 3600.0);
+            Assert.AreEqual(Rock(c0, src, 1f, 1800f, 5400f), HotStones.C(a, -10f), 0.5f, "then an hour of cooling");
+        }
+
+        [Test]
+        public void WithoutItsFireLeavingATakenCobbleOnlyCools()
+        {
+            HotStones.On = true; var w = FireAt(Vector3.zero, 10f); var s = Stones((a, new Vector3(0.4f, 0f, 0f)));
+            for (int i = 0; i <= 30; i++) HotStones.Tend(w, s, -10f, i * 10.0);
+            float c0 = HotStones.C(a, -10f);
+            FireRocks.Lies = t => false; HotStones.Tend(w, Stones(), -10f, 310.0); // taken
+            HotStones.FireLeft(Vector3.zero, 310.0 + 1800.0);                      // its fire's page leaves later: not its fire any more
+            HotStones.Tend(new WoodFire(null), Stones(), -10f, 310.0 + 1800.0);
+            Assert.Less(HotStones.C(a, -10f), c0);
+            Assert.AreEqual(Rock(Rock(c0, 0f, 0f, 0f, 10f), 0f, 0f, 0f, 1800f), HotStones.C(a, -10f), 0.5f);
+        }
+
+        [Test]
+        public void HeWalksOffAndTheFireBurnsOnItStillCharges()
+        {
+            HotStones.On = true; var w = FireAt(Vector3.zero, 10f); var s = Stones((a, new Vector3(0.4f, 0f, 0f)));
+            for (int i = 0; i <= 30; i++) HotStones.Tend(w, s, -10f, i * 10.0);
+            float c0 = HotStones.C(a, -10f);
+            FireRocks.Lies = t => true; // it lies on, he is just too far to list it
+            HotStones.Tend(w, Stones(), -10f, 300.0 + 600.0);
+            Assert.AreEqual(Rock(c0, HotStones.WoodFireC(10f), 1f, 600f, 600f), HotStones.C(a, -10f), 0.5f);
+        }
+
+        [Test]
+        public void ItsPageComesBackAndTheSameCobbleIsFoundByItsKey()
+        {
+            HotStones.On = true; var w = FireAt(Vector3.zero, 10f);
+            var key = "cell:cobble:0.1"; System.Func<object, List<FireRocks.Stone>> one = t => new List<FireRocks.Stone> { new FireRocks.Stone { At = new Vector3(0.4f, 0f, 0f), Thing = t, Kg = 2f, Key = key } };
+            for (int i = 0; i <= 30; i++) HotStones.Tend(w, one(a), -10f, i * 10.0);
+            float c0 = HotStones.C(key, -10f);
+            HotStones.FireLeft(Vector3.zero, 300.0 + 600.0); FireRocks.Lies = t => false;
+            var gone = new WoodFire(null);
+            HotStones.Tend(gone, new List<FireRocks.Stone>(), -10f, 300.0 + 1200.0);
+            HotStones.Tend(gone, one(b), -10f, 300.0 + 1800.0); // back: a new thing with the same key, the fire long dead
+            Assert.AreEqual(1, HotStones.Warm, "one cobble, not two");
+            Assert.AreEqual(Rock(c0, HotStones.WoodFireC(10f), 1f, 600f, 1800f), HotStones.C(key, -10f), 0.5f, "charged 10 min, then cooled 20");
         }
     }
 }

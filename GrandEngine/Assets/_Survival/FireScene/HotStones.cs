@@ -9,14 +9,17 @@ namespace GE.Survival.FireScene
     // from the strongest wood group by (edge / distance)^2 of the group's own temperature (wood's fire_low..fire_high moved by its kW),
     // and loses it to the air. It gives back what it loses as felt warmth by the wood's own law (feltCPerKw / d^2 per kW, 1/d^2 past 0.5 m).
     // Kept sparse: only a cobble warmer than the air by more than keepC has a number. Off: nothing here runs, the warmth is the wood's alone.
-    // Gaps named on the page: a cobble keeps its number only while it lies (in the pack it is a bare id, no state yet); a fire he has
-    // left does not charge its cobbles (step 3, from WoodFireAway's DiesAt).
+    // Step 3 (away): when a burning fire's page leaves the window, the cobbles it was charging go on taking its heat, as it was then,
+    // until the fire dies (WoodFireAway's DiesAt, game time), then cool; they are found again by their thing's key when the page is back.
+    // Gaps named on the page: a cobble keeps its number only while it lies (in the pack it is a bare id, no state yet: taken, it cools);
+    // a cobble whose page leaves without its fire's page (the fire across a page border) only cools.
     public sealed class HotStonesSettings
     {
         public float edgeM = 0.15f;      // past the wood group's own radius, a cobble this close touches its flames, m
         public float kwAtHigh = 30f;     // a wood fire of this kW burns at the row's fire_high (stand-in: well above his normal fire, to be measured)
         public float keepC = 0.5f;       // a cobble within this of the air forgets its number, C
         public float stoneKg = 2f;       // when the thing gives no weight, kg (things.csv cobble)
+        public float fireSameM = 0.5f;   // a frozen fire this close to the group a cobble last took heat from is that fire, m
     }
 
     public static class HotStones
@@ -24,12 +27,21 @@ namespace GE.Survival.FireScene
         /// <summary>The switch fire.hot_stones (my-switches.csv), off by default</summary>
         public static bool On;
         public static readonly HotStonesSettings S = new HotStonesSettings();
-        struct Kept { public float C, S, Kg; public Vector3 At; }
+        // C now and when (game s); its weight and place; the source it last took heat from (C, the share it saw, the group's middle);
+        // Until: the game time its fire dies, set when the fire's page froze with it (NaN: no frozen fire charges it)
+        struct Kept { public float C, Kg, Src, Exp; public double S, Until; public Vector3 At, FireAt; public object Obj; }
         static readonly Dictionary<object, Kept> kept = new Dictionary<object, Kept>();
         static readonly List<object> drop = new List<object>();
+        static readonly HashSet<object> seen = new HashSet<object>();
+        static readonly List<KeyValuePair<object, Kept>> redo = new List<KeyValuePair<object, Kept>>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Forget(); }
         /// <summary>Drops every kept number (a new world, a load, a test)</summary>
-        public static void Forget() { kept.Clear(); drop.Clear(); }
+        public static void Forget() { kept.Clear(); drop.Clear(); seen.Clear(); redo.Clear(); }
+
+        // a cobble is known by its thing's key (the same cobble made again when its page comes back), else by the thing itself
+        static object KeyOf(FireRocks.Stone s) => s.Key ?? s.Thing;
+        // gone: taken into the pack, or made away with its page (ItemsRig answers whether a thing still lies)
+        static bool Gone(object o) => o == null || (FireRocks.Lies != null ? !FireRocks.Lies(o) : o is Object u && !u);
 
         /// <summary>A cobble's temperature now, C (the air when it has no number)</summary>
         public static float C(object thing, float airC) => thing != null && kept.TryGetValue(thing, out var k) ? k.C : airC;
@@ -39,43 +51,69 @@ namespace GE.Survival.FireScene
         public static float WoodFireC(float kw) => HeatRule.FireC(kw, HeatRule.At("wood", "fire_low", 600f), HeatRule.At("wood", "fire_high", 900f), S.kwAtHigh);
 
         /// <summary>The strongest heat a point takes from the fire: its source C and the share it sees</summary>
-        public static void Source(WoodFire w, Vector3 at, out float sourceC, out float exposure)
+        public static void Source(WoodFire w, Vector3 at, out float sourceC, out float exposure) => Source(w, at, out sourceC, out exposure, out _);
+        static void Source(WoodFire w, Vector3 at, out float sourceC, out float exposure, out Vector3 fireAt)
         {
-            sourceC = 0f; exposure = 0f; if (w == null) return; float best = 0f;
+            sourceC = 0f; exposure = 0f; fireAt = at; if (w == null) return; float best = 0f;
             foreach (var g in w.Groups)
             {
                 float kw = Mathf.Max(0f, g.Kw - g.CarriedKw); if (kw <= 0f || g.Held) continue;
                 var d = at - g.At; float e = HeatRule.Exposure(new Vector2(d.x, d.z).magnitude, g.Radius + S.edgeM), c = WoodFireC(kw);
-                if (e * c > best) { best = e * c; sourceC = c; exposure = e; }
+                if (e * c > best) { best = e * c; sourceC = c; exposure = e; fireAt = g.At; }
             }
         }
 
-        /// <summary>WoodFireRig.Update: step every cobble near him from its last step to now</summary>
-        public static void Tend(WoodFire w, IReadOnlyList<FireRocks.Stone> stones, float airC, float nowS)
+        /// <summary>WoodFireFreeze, as a page with a burning fire leaves the window: the cobbles that fire was charging go on taking its
+        /// heat (as it was then) until the fire dies at diesAt (game s; WoodFireAway's death time), then cool. Off: nothing</summary>
+        public static void FireLeft(Vector3 fireAt, double diesAt)
+        {
+            if (!On || kept.Count == 0) return;
+            redo.Clear();
+            foreach (var kv in kept)
+            {
+                var k = kv.Value; if (k.Exp <= 0f || !double.IsNaN(k.Until)) continue;
+                var d = k.FireAt - fireAt; if (d.x * d.x + d.z * d.z > S.fireSameM * S.fireSameM) continue;
+                k.Until = diesAt; redo.Add(new KeyValuePair<object, Kept>(kv.Key, k));
+            }
+            foreach (var kv in redo) kept[kv.Key] = kv.Value;
+        }
+
+        /// <summary>WoodFireRig.Update: step every cobble near him from its last step to now (game s)</summary>
+        public static void Tend(WoodFire w, IReadOnlyList<FireRocks.Stone> stones, float airC, double nowS)
         {
             if (!On || stones == null) return;
             var rock = HeatRule.Of("rock"); if (!rock.Known) return;
+            seen.Clear();
             foreach (var s in stones)
             {
-                if (s.Thing == null) continue;
+                var key = KeyOf(s); if (key == null) continue; if (!seen.Add(key)) { key = s.Thing; if (key == null || !seen.Add(key)) continue; } // two with one key: each by its thing
                 float kg = s.Kg > 0f ? s.Kg : S.stoneKg;
-                bool had = kept.TryGetValue(s.Thing, out var k);
-                if (!had) k = new Kept { C = airC, S = nowS };
-                Source(w, s.At, out float src, out float exp);
-                float c = HeatRule.Step(k.C, rock, kg, src, exp, airC, Mathf.Max(0f, nowS - k.S));
-                if (Mathf.Abs(c - airC) <= S.keepC && exp <= 0f) { if (had) kept.Remove(s.Thing); continue; }
-                kept[s.Thing] = new Kept { C = c, S = nowS, Kg = kg, At = s.At };
+                bool had = kept.TryGetValue(key, out var k);
+                if (!had) k = new Kept { C = airC, S = nowS, Until = double.NaN };
+                // back from away: it charged until its fire died, then cooled; from now on the fire it lies by (if any) is the live one
+                float c = !double.IsNaN(k.Until) ? HeatRule.Away(k.C, rock, kg, k.Src, k.Exp, airC, (float)(k.Until - k.S), (float)(nowS - k.S)) : k.C;
+                if (!double.IsNaN(k.Until)) { k.C = c; k.S = nowS; }
+                Source(w, s.At, out float src, out float exp, out var fireAt);
+                c = HeatRule.Step(k.C, rock, kg, src, exp, airC, (float)System.Math.Max(0.0, nowS - k.S));
+                if (Mathf.Abs(c - airC) <= S.keepC && exp <= 0f) { if (had) kept.Remove(key); continue; }
+                kept[key] = new Kept { C = c, S = nowS, Kg = kg, At = s.At, Src = src, Exp = exp, FireAt = fireAt, Until = double.NaN, Obj = s.Thing };
             }
-            // a cobble no longer near (taken, or he walked off): it is forgotten when it has cooled; one taken into the pack loses its number
-            drop.Clear();
+            // a cobble no longer in the list: he walked off (it lies on, by a live fire: still charged by it), its page left with its
+            // fire (charged until that fire died, FireLeft), or it was taken (its thing gone with no frozen fire: it only cools)
+            drop.Clear(); redo.Clear();
             foreach (var kv in kept)
             {
-                bool near = false; foreach (var s in stones) if (ReferenceEquals(s.Thing, kv.Key)) { near = true; break; }
-                if (near) continue;
-                var k = kv.Value; float c = HeatRule.Step(k.C, rock, k.Kg, 0f, 0f, airC, Mathf.Max(0f, nowS - k.S));
-                if (c - airC <= S.keepC || kv.Key is Object o && !o) drop.Add(kv.Key);
+                if (seen.Contains(kv.Key)) continue;
+                var k = kv.Value; float dt = (float)System.Math.Max(0.0, nowS - k.S), c; bool charging;
+                if (!double.IsNaN(k.Until)) { c = HeatRule.Away(k.C, rock, k.Kg, k.Src, k.Exp, airC, (float)(k.Until - k.S), dt); charging = nowS < k.Until; }
+                else if (!Gone(k.Obj)) { Source(w, k.At, out float src, out float exp); c = HeatRule.Step(k.C, rock, k.Kg, src, exp, airC, dt); k.Src = src; k.Exp = exp; charging = exp > 0f; }
+                else { c = HeatRule.Step(k.C, rock, k.Kg, 0f, 0f, airC, dt); k.Exp = 0f; charging = false; }
+                if (c - airC <= S.keepC && !charging) { drop.Add(kv.Key); continue; }
+                if (!double.IsNaN(k.Until) && !charging) { k.Exp = 0f; k.Until = double.NaN; } // its fire died: from here it only cools
+                k.C = c; k.S = nowS; redo.Add(new KeyValuePair<object, Kept>(kv.Key, k));
             }
             foreach (var t in drop) kept.Remove(t);
+            foreach (var kv in redo) kept[kv.Key] = kv.Value;
         }
 
         /// <summary>The warmth the warm cobbles give at a point, C added to what the body feels: what each loses to the air, as heat by the
