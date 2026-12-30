@@ -1,0 +1,70 @@
+using System;
+using System.Collections.Generic;
+using GE.Survival.Core;
+
+[assembly: GE.Survival.Core.TablesFrom(typeof(GE.Survival.Frame.FrameSheet))]
+
+namespace GE.Survival.Frame
+{
+    // BUILD-1: the two sheets of the build system (StreamingAssets/Tables), read by the table reader like every other table.
+    //   pieces.csv       one row per piece he can place: its kind, material, health, cost, height in steps of 0.5 m, menu family, what it may stand on
+    //   frame_reach.csv  one row per material: the numbers of the support count (FrameCount). No reach number is written in code.
+    // Nothing reads them in the game yet: the switch grid.frame is off and GridBuild has not been touched (see FrameSheetRows).
+    public static class FrameSheet
+    {
+        public const string Pieces = "pieces", Reach = "frame_reach";
+        /// <summary>The kinds a piece row may name, and the words stands_on may use (ground and the kinds a piece may stand on)</summary>
+        public static readonly string[] Kinds = { "column", "block", "wall", "door", "window", "stair", "beam", "floor", "brace" };
+        public static readonly string[] Under = { "ground", "block", "column", "beam", "wall" };
+        public static readonly string[] Families = { "frame", "walls", "floors" };
+
+        static void Tables()
+        {
+            TableReader.Define(new TableSpec(Pieces).Text("kind", maxLen: 12).Text("material", maxLen: 24).Whole("health", 1, 100000).Whole("cost", 1, 99).Text("pay", maxLen: 24)
+                .Whole("steps", 0, 8).Text("family", maxLen: 12).List("stands_on", maxItems: 8, mayBeEmpty: false, maxLen: 12).Text("source", maxLen: 300, mayBeEmpty: true));
+            TableReader.Define(new TableSpec(Reach).Whole("reach_flat", 0, 4).Whole("reach_beam", 1, 40).Whole("stack_max", 1, 80).Whole("reach_wall", 0, 1)
+                .Whole("braced_most", 1, 3).Whole("knee_line", 1, 4).Whole("both_ends", 0, 1).Whole("wall_cost_halves", 2, 8).Text("source", maxLen: 300, mayBeEmpty: true));
+        }
+
+        /// <summary>A material's numbers for the count, from its row of frame_reach.csv</summary>
+        public static FrameNumbers Numbers(TableRow r) => new FrameNumbers
+        {
+            FlatSquares = r.Whole("reach_flat"), BeamM = r.Whole("reach_beam"), StackM = r.Whole("stack_max"), WallSquares = r.Whole("reach_wall"),
+            BracedMost = r.Whole("braced_most"), KneeLine = r.Whole("knee_line"), BothEnds = r.Whole("both_ends"), WallCostHalves = r.Whole("wall_cost_halves"),
+        };
+        /// <summary>The numbers of a material as loaded this Play; null if the sheet has no row for it</summary>
+        public static FrameNumbers Numbers(string material) { var r = TableReader.Get(Reach)[material]; return r == null ? null : Numbers(r); }
+
+        /// <summary>How the count sees a piece kind. A rock block is a stack like a column. A stair is a cell that holds as a wall does and braces nothing
+        /// (the page's script has no stair: this is BUILD-1's reading of "a stair is a wall piece", to be checked when the stair comes)</summary>
+        public static bool CountsAs(string kind, out FrameKind k)
+        {
+            switch (kind)
+            {
+                case "column": case "block": k = FrameKind.Column; return true;
+                case "wall": k = FrameKind.Wall; return true;
+                case "door": case "stair": k = FrameKind.Door; return true;
+                case "window": k = FrameKind.Window; return true;
+                case "beam": k = FrameKind.Beam; return true;
+                case "floor": k = FrameKind.Floor; return true;
+                case "brace": k = FrameKind.Brace; return true;
+            }
+            k = FrameKind.Column; return false;
+        }
+
+        /// <summary>What the reader's limits cannot say about a pieces table: a kind, family or stands_on word that is not one of ours. Empty: the table is sound</summary>
+        public static List<string> Faults(Table pieces)
+        {
+            var f = new List<string>();
+            foreach (var r in pieces.Rows)
+            {
+                if (Array.IndexOf(Kinds, r.Text("kind")) < 0) f.Add($"pieces.csv {r.Id}: kind {r.Text("kind")} is none of {string.Join(" ", Kinds)}");
+                if (Array.IndexOf(Families, r.Text("family")) < 0) f.Add($"pieces.csv {r.Id}: family {r.Text("family")} is none of {string.Join(" ", Families)}");
+                foreach (var u in r.List("stands_on")) if (Array.IndexOf(Under, u) < 0) f.Add($"pieces.csv {r.Id}: stands_on {u} is none of {string.Join(" ", Under)}");
+                bool lies = r.Text("kind") == "beam" || r.Text("kind") == "floor";
+                if (lies != (r.Whole("steps") == 0)) f.Add($"pieces.csv {r.Id}: steps {r.Whole("steps")}: only a beam or a floor lies at a step line (0)");
+            }
+            return f;
+        }
+    }
+}

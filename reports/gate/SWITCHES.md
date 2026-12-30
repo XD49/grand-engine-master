@@ -304,3 +304,11 @@
 - **Default: OFF.** Off is the fire of today: charred wood stays where it is.
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
+
+### The frame: the new way of building
+
+- **Its name in the file:** `grid.frame`
+- **What it does:** nothing you can see yet. It is the switch for the new build system (columns, beams, braces and the counted rule for what holds). So far only the count and its two sheets exist behind it, and the game does not ask them: with this switch on or off you build exactly as today. Each later step of the build plan comes alive behind this switch.
+- **Default: OFF.** Off is the building of today.
+- **To turn it on:** write `grid.frame,1`
+- **To turn it off again:** delete the row, or write `grid.frame,0`
