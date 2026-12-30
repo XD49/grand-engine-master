@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using GE.Survival.CrashWatch;
 using GE.Survival.Fire;
@@ -200,39 +199,53 @@ namespace GE.Survival.Hud.EditorTools
             Climb = WorldPlayer.I.Rig.Climber;
             Free = WorldPlayer.I.Rig.Free;
             var me = O.Valley.Player.transform;
-            var ledges = new List<Spot>();
-            var steep = new List<Spot>();
-            Scan(me.position, ledges, steep);
+            // the gate's own walls: the ledges round his start are other ones in each world, and none of 18 gave a climb
             bool tried = false;
-            foreach (var s in ledges.OrderByDescending(q => q.Height > 0.7f && q.Height < 1.95f).ThenBy(q => (q.Feet - me.position).sqrMagnitude).Take(18))
+            foreach (float high in new[] { 1.5f, 1f, 2.2f })
             {
-                float yaw = Mathf.Atan2(s.Into.x, s.Into.z) * Mathf.Rad2Deg;
-                O.Move.Place(s.Feet, yaw);
-                O.Valley.Camera.ResetView(yaw);
+                var spot = me.position;
+                O.Move.Place(spot, 0f);
+                O.Valley.Camera.ResetView(0f);
                 yield return Kept(1);
+                var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                wall.name = "gate wall (MODES-1)";
+                wall.transform.localScale = new Vector3(5f, high + 2f, 4f);
+                wall.transform.position = Ground(spot + Vector3.forward * 1.6f) + Vector3.forward * 2f + Vector3.up * (high - (high + 2f) * 0.5f);
+                Physics.SyncTransforms();
+                yield return Frames(5);
+                int starts = Climb.Starts;
                 GateInput.Hold(Key.W, true);
-                GateInput.Hold(Key.Space, true);
-                yield return Frames(4);
+                double from = NowS;
+                bool on = false;
+                while (NowS - from < 5 && !on)
+                {
+                    yield return null;
+                    on = Climb.Mix.Climbing || Free && Free.OnWall;
+                    GateInput.Hold(Key.Space, !on && NowS - from > 0.4 && (NowS - from) % 0.7 < 0.1);
+                }
                 GateInput.Hold(Key.Space, false);
-                yield return Until(() => Climb.Mix.Climbing || Free && Free.OnWall, 2);
-                bool on = Climb.Mix.Climbing || Free && Free.OnWall;
-                Log($"   Space at {s.On}, {s.Height:0.00} m high: {(on ? "he climbs" : "no climb")}; hands '{WorldPlayer.I.Rig.HandsFull}', starts {Climb.Starts}, low top {Climb.LowTop}");
+                Log($"   the gate's wall, {high} m: {(on ? "he climbs" : "no climb")} after {NowS - from:0.0} s; hands '{WorldPlayer.I.Rig.HandsFull}', starts {starts} -> {Climb.Starts}, {Vector3.Distance(me.position, spot):0.0} m from where he stood");
                 if (on)
                 {
                     tried = true;
                     int nos = LoopModes.Refusals;
                     yield return GateInput.Tap(LoopModes.SwitchKey);
-                    Say(!LoopModes.WeaponOut && LoopModes.Refusals == nos + 1, $"Tab while he climbs ({s.On}, {s.Height:0.0} m) is a no: " + ModeNow());
+                    Say(!LoopModes.WeaponOut && LoopModes.Refusals == nos + 1, $"Tab while he climbs is a no: " + ModeNow());
                 }
                 GateInput.Hold(Key.W, false);
                 yield return Kept(3);
-                if (!on) continue;
-                yield return GateInput.Tap(LoopModes.SwitchKey);
-                yield return Wait(1);
-                Say(LoopModes.WeaponOut && !OnHisBack, "after the climb Tab works again: " + ModeNow());
-                break;
+                if (on)
+                {
+                    yield return GateInput.Tap(LoopModes.SwitchKey);
+                    yield return Wait(1);
+                    Say(LoopModes.WeaponOut && !OnHisBack, "after the climb Tab works again: " + ModeNow());
+                }
+                Object.Destroy(wall);
+                O.Move.Place(spot, 0f);
+                yield return Kept(1);
+                if (on) break;
             }
-            Say(tried, $"a climb was found to press Tab in ({ledges.Count} ledges)");
+            Say(tried, "he climbed a wall of the gate, Tab pressed on it");
         }
     }
 }

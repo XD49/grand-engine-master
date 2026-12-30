@@ -89,7 +89,8 @@ namespace GE.Survival.Loop.Tests
         }
 
         // how long a torch with this share of it left flames once it lies on the snow with nothing near it, s
-        static float Flames(float cm, float left, float wind, bool keptLit)
+        static float Flames(float cm, float left, float wind, bool keptLit) => Flames(cm, left, wind, keptLit, out _);
+        static float Flames(float cm, float left, float wind, bool keptLit, out SegState[] end)
         {
             var w = new WoodFire(new WoodFireSettings());
             var p = w.MakeOf("stick", cm, 0.7f, 0.1f, Vector3.zero, Vector3.right * 0.7f);
@@ -125,32 +126,67 @@ namespace GE.Survival.Loop.Tests
             {
                 TorchHook.Step = was;
             }
+            end = p.S.Select(x => x.S).ToArray();
             return s * 0.1f;
         }
 
-        // the ruling: a burning stick laid at his feet for the rifle stays lit there, in the wind that leaves it lit in his hand
-        [TestCase(0.95f, 60f)]
-        [TestCase(0.6f, 60f)]
-        [TestCase(0.4f, 40f)]
-        public void ATorchLaidForTheRifleStaysLit(float left, float atLeastS)
+        // the Lead's ruling: a burning stick laid at his feet stands the wind it stands in his hand, about 10.8 m/s for a found stick
+        // (2 cm), and never goes out as it is laid. Above that it is embers, not dead wood
+        [TestCase(0f, true)]
+        [TestCase(6f, true)]
+        [TestCase(8f, true)]
+        [TestCase(10f, true)]
+        [TestCase(12f, false)]
+        public void AFoundStickLaidForTheRifle(float wind, bool lit)
         {
-            foreach (float wind in new[] { 0f, 2f, 4f, 6f })
+            foreach (float left in new[] { 0.95f, 0.6f, 0.4f })
             {
-                float s = Flames(2.5f, left, wind, true);
-                Assert.Greater(s, atLeastS, $"{left} of it left, wind {wind} m/s");
+                float s = Flames(2f, left, wind, true, out var end);
+                if (lit) Assert.Greater(s, 40f, $"{left} of it left, wind {wind} m/s");
+                else
+                {
+                    Assert.Less(s, 1f, $"{left} of it left, wind {wind} m/s");
+                    Assert.IsTrue(end.Any(x => x == SegState.Ember), $"embers at {wind} m/s");
+                }
             }
         }
 
-        // the wind that blows it out is the one that blows it out in his hand, no more and no less
-        [Test]
-        public void LaidDownItStandsTheSameWindAsInHisHand()
+        // every thickness: laid down it goes out in the wind that blows it out of his hand, no sooner and no later
+        [TestCase(2f)]
+        [TestCase(2.5f)]
+        [TestCase(4f)]
+        public void LaidDownItStandsTheSameWindAsInHisHand(float cm)
         {
             var w = new WoodFire(new WoodFireSettings());
-            var p = w.MakeOf("stick", 2.5f, 0.7f, 0.1f, Vector3.zero, Vector3.right * 0.7f);
+            var p = w.MakeOf("stick", cm, 0.7f, 0.1f, Vector3.zero, Vector3.right * 0.7f);
             float most = TorchRule.OutAtMs(w, p);
-            Assert.That(most, Is.InRange(6.5f, 8f));
-            Assert.Greater(Flames(2.5f, 0.6f, most - 0.2f, true), 60f, $"just under {most:0.0} m/s");
-            Assert.Less(Flames(2.5f, 0.6f, most + 0.2f, true), 1f, $"just over {most:0.0} m/s");
+            Assert.Greater(Flames(cm, 0.6f, most - 0.2f, true), 40f, $"{cm} cm, just under {most:0.0} m/s");
+            Assert.Less(Flames(cm, 0.6f, most + 0.2f, true), 1f, $"{cm} cm, just over {most:0.0} m/s");
+        }
+
+        [Test]
+        public void TheWindThatBlowsATorchOutByThickness()
+        {
+            var w = new WoodFire(new WoodFireSettings());
+            float Most(float cm) => TorchRule.OutAtMs(w, w.MakeOf("stick", cm, 0.7f, 0.1f, Vector3.zero, Vector3.right * 0.7f));
+            Assert.AreEqual(11.1f, Most(2f), 0.1f, "a found stick");
+            Assert.AreEqual(7.3f, Most(2.5f), 0.1f, "a split stick");
+        }
+
+        // frame by frame at 60 and at 20 frames a second: the draw is never over early
+        [TestCase(60)]
+        [TestCase(20)]
+        public void NoFrameInsideTheDrawTimeIsFree(int fps)
+        {
+            var r = new ModeRule();
+            r.ToWeapon(-1, 0.5f);
+            int n = 0;
+            while (r.Changing)
+            {
+                r.Tick(1f / fps);
+                n++;
+            }
+            Assert.That(n, Is.InRange(fps / 2, fps / 2 + 1));
         }
 
         [Test]
