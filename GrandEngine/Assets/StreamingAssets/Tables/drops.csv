@@ -6,7 +6,7 @@ small_chip,small_rare,chip,1,1,1
 small_lens,small_rare,lens,1,1,1
 charger_chip,charger_sure,chip,1,1,1
 charger_lens,charger_sure,lens,1,1,1
-thaw_soldier_cloth,thaw_soldier_cloth,cloth,1,2,3
+thaw_soldier_cloth,thaw_soldier_cloth,scrap,1,2,3
 thaw_soldier_ammo,thaw_soldier_ammo,magazine,1,1,1
 thaw_soldier_coat,thaw_soldier_coat,coat,1,1,1
 thaw_crate_lens,thaw_crate_lens,lens,1,1,1

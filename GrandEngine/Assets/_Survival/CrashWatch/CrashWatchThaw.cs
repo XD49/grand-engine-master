@@ -63,7 +63,7 @@ namespace GE.Survival.CrashWatch
                 if (l == null) continue;
                 if (!s.Thawed)
                 {
-                    bool flame = Flame(r.Fire, l); if (World.Warm(s, flame ? IceC(r.Fire, l) : 0f, flame, dt, DayClock.NightS(cs))) { Thawed++; Debug.Log($"THAW {s.Kind.Id} {s.N + 1} is thawed: {string.Join(", ", s.Left.ConvertAll(x => $"{x.word} x{x.n}"))}"); GE.Survival.Core.Sfx.Play("ice_crack", l.Root.position, 1f, 0.8f); }
+                    bool flame = Flame(r.Fire, l); if (World.Warm(s, flame ? IceC(r.Fire, l) : 0f, flame, dt, DayClock.NightS(cs))) { Thawed++; for (int i = 0; i < s.Left.Count; i++) if (s.Left[i].word == "scrap") s.Left[i] = ("cloth", s.Left[i].n); /* the search's word for it */ Debug.Log($"THAW {s.Kind.Id} {s.N + 1} is thawed: {string.Join(", ", s.Left.ConvertAll(x => $"{x.word} x{x.n}"))}"); GE.Survival.Core.Sfx.Play("ice_crack", l.Root.position, 1f, 0.8f); }
                     if (s.Rate > 0f && s.Kind.Draws > 0f) Calls?.Invoke(s, l.Root.position, s.Kind.Draws, dt);
                     Ice(l);
                 }
@@ -87,7 +87,7 @@ namespace GE.Survival.CrashWatch
             foreach (var l in Shown)
             {
                 if (l.Site.Thawed) continue; var d = l.Root.position - him; d.y = 0f; if (d.magnitude > WordM + 0.5f * l.Site.Kind.Size.z) continue;
-                if (Vector3.Angle(cam.transform.forward, l.Root.position + Vector3.up * (0.5f * l.Site.Kind.Size.y) - cam.transform.position) > 25f) continue;
+                var to = l.Root.position - cam.transform.position; to.y = 0f; var look = cam.transform.forward; look.y = 0f; if (Vector3.Angle(look, to) > 30f) continue; // he faces it; how far he looks down does not matter
                 string w = l.Site.Kind.Word, say = l.Site.Rate > 0f ? $"{w}: the ice is melting" : l.Site.IceC > 0f ? $"{w}: this fire is too weak or too far off to melt the ice" : l.Site.Thaw > 0f ? $"{w}: half in the ice still, the fire is out" : $"{w}, shut in ice: a fire beside it melts it";
                 if (say == mine && now.Length > 0 && Time.unscaledTime < saidAt + 0.3f) return; mine = say; saidAt = Time.unscaledTime; fire.Say(say, 0.5f); return;
             }

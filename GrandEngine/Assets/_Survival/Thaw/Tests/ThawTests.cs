@@ -46,11 +46,11 @@ namespace GE.Survival.Thaw.Tests
         }
         [Test] public void TheTable_ThreeSteps_EachGivesThingsTheGameHas()
         {
-            var all = ThawKind.All(); Assert.AreEqual(3, all.Count); var things = TableReader.Get("things"); var words = new HashSet<string> { "cloth" };
+            var all = ThawKind.All(); Assert.AreEqual(3, all.Count); var things = TableReader.Get("things"); 
             foreach (var k in all)
             {
                 Assert.Less(k.StallC, k.FullC, k.Id); Assert.IsNotEmpty(DropTable.Roll(k.Gifts, new System.Random(1)), k.Id);
-                foreach (var l in TableReader.Get("drop_lists").Rows.Where(r => r.Text("source") == k.Gifts)) foreach (var d in TableReader.Get("drops").Rows.Where(r => r.Text("list") == l.Id)) Assert.IsTrue(words.Contains(d.Text("item")) || things.Has(d.Text("item")), d.Text("item"));
+                foreach (var l in TableReader.Get("drop_lists").Rows.Where(r => r.Text("source") == k.Gifts)) foreach (var d in TableReader.Get("drops").Rows.Where(r => r.Text("list") == l.Id)) Assert.IsTrue(things.Has(d.Text("item")), d.Text("item"));
             }
             Assert.AreEqual(new[] { false, false, true }, all.Select(k => k.Draws > 0f).ToArray());
         }
