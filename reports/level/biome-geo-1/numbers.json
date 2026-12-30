@@ -1,0 +1,1493 @@
+{
+ "1": {
+  "seed": 1,
+  "eased": {},
+  "short_before": [],
+  "biomes": {
+   "Dead tree forest": {
+    "km2": 14.2,
+    "land_pct": 12.5,
+    "tier1_pct": 23.7,
+    "in_tiers_pct": [
+     94,
+     6,
+     0,
+     0
+    ],
+    "patches": 26,
+    "largest_ha": 382,
+    "half_in_patches_of_ha": 132,
+    "half_across_m": 1297,
+    "longest_line_m": 2774,
+    "slope_mid": 26,
+    "up": [
+     -48,
+     29,
+     99
+    ]
+   },
+   "Frozen river and lake flats": {
+    "km2": 6.9,
+    "land_pct": 6.1,
+    "tier1_pct": 12.3,
+    "in_tiers_pct": [
+     100,
+     0,
+     0,
+     0
+    ],
+    "patches": 16,
+    "largest_ha": 134,
+    "half_in_patches_of_ha": 71,
+    "half_across_m": 952,
+    "longest_line_m": 1950,
+    "slope_mid": 3,
+    "up": [
+     -80,
+     -36,
+     21
+    ]
+   },
+   "Open snowfield": {
+    "km2": 7.9,
+    "land_pct": 7.0,
+    "tier1_pct": 13.8,
+    "in_tiers_pct": [
+     98,
+     2,
+     0,
+     0
+    ],
+    "patches": 19,
+    "largest_ha": 235,
+    "half_in_patches_of_ha": 193,
+    "half_across_m": 1569,
+    "longest_line_m": 3411,
+    "slope_mid": 23,
+    "up": [
+     -51,
+     9,
+     81
+    ]
+   },
+   "Bare ridges": {
+    "km2": 12.9,
+    "land_pct": 11.5,
+    "tier1_pct": 3.0,
+    "in_tiers_pct": [
+     13,
+     38,
+     26,
+     23
+    ],
+    "patches": 66,
+    "largest_ha": 82,
+    "half_in_patches_of_ha": 28,
+    "half_across_m": 596,
+    "longest_line_m": 1676,
+    "slope_mid": 30,
+    "up": [
+     57,
+     215,
+     419
+    ]
+   },
+   "Cliffs and scree": {
+    "km2": 17.3,
+    "land_pct": 15.3,
+    "tier1_pct": 7.6,
+    "in_tiers_pct": [
+     25,
+     39,
+     25,
+     11
+    ],
+    "patches": 45,
+    "largest_ha": 1024,
+    "half_in_patches_of_ha": 1024,
+    "half_across_m": 3611,
+    "longest_line_m": 3745,
+    "slope_mid": 44,
+    "up": [
+     20,
+     173,
+     626
+    ]
+   },
+   "Drift hollows": {
+    "km2": 7.1,
+    "land_pct": 6.3,
+    "tier1_pct": 8.2,
+    "in_tiers_pct": [
+     65,
+     16,
+     5,
+     14
+    ],
+    "patches": 38,
+    "largest_ha": 130,
+    "half_in_patches_of_ha": 23,
+    "half_across_m": 547,
+    "longest_line_m": 2421,
+    "slope_mid": 20,
+    "up": [
+     -32,
+     65,
+     423
+    ]
+   },
+   "Storm coast": {
+    "km2": 17.2,
+    "land_pct": 15.2,
+    "tier1_pct": 28.7,
+    "in_tiers_pct": [
+     94,
+     6,
+     0,
+     0
+    ],
+    "patches": 1,
+    "largest_ha": 1719,
+    "half_in_patches_of_ha": 1719,
+    "half_across_m": 4678,
+    "longest_line_m": 5127,
+    "slope_mid": 16,
+    "up": [
+     -80,
+     -38,
+     105
+    ]
+   },
+   "Sheltered high slopes": {
+    "km2": 15.3,
+    "land_pct": 13.6,
+    "tier1_pct": 2.3,
+    "in_tiers_pct": [
+     8,
+     62,
+     28,
+     1
+    ],
+    "patches": 31,
+    "largest_ha": 625,
+    "half_in_patches_of_ha": 138,
+    "half_across_m": 1325,
+    "longest_line_m": 2519,
+    "slope_mid": 34,
+    "up": [
+     90,
+     161,
+     266
+    ]
+   },
+   "Open high slopes": {
+    "km2": 3.3,
+    "land_pct": 3.0,
+    "tier1_pct": 0.4,
+    "in_tiers_pct": [
+     7,
+     60,
+     32,
+     0
+    ],
+    "patches": 17,
+    "largest_ha": 105,
+    "half_in_patches_of_ha": 34,
+    "half_across_m": 663,
+    "longest_line_m": 2254,
+    "slope_mid": 26,
+    "up": [
+     89,
+     184,
+     278
+    ]
+   },
+   "Crown basins": {
+    "km2": 6.5,
+    "land_pct": 5.8,
+    "tier1_pct": 0.0,
+    "in_tiers_pct": [
+     0,
+     1,
+     10,
+     88
+    ],
+    "patches": 12,
+    "largest_ha": 466,
+    "half_in_patches_of_ha": 466,
+    "half_across_m": 2437,
+    "longest_line_m": 2647,
+    "slope_mid": 15,
+    "up": [
+     296,
+     360,
+     444
+    ]
+   },
+   "Crown shelves": {
+    "km2": 4.1,
+    "land_pct": 3.6,
+    "tier1_pct": 0.0,
+    "in_tiers_pct": [
+     0,
+     19,
+     27,
+     54
+    ],
+    "patches": 8,
+    "largest_ha": 108,
+    "half_in_patches_of_ha": 98,
+    "half_across_m": 1115,
+    "longest_line_m": 1921,
+    "slope_mid": 6,
+    "up": [
+     292,
+     360,
+     435
+    ]
+   }
+  },
+  "start": [
+   743,
+   575
+  ],
+  "start_patch_ha": 197,
+  "start_deep": 378,
+  "old_start": [
+   736,
+   634
+  ],
+  "start_moves_m": 582,
+  "old_start_in": "Frozen river and lake flats",
+  "new_start_up": 6,
+  "new_start_slope": 13,
+  "new_start_from_middle": 1148,
+  "new_start_walk_from_old": 614,
+  "new_start_to_ice": 687,
+  "near_border_100m_pct": 71,
+  "near_border_100m_pct_map_A": 81,
+  "tier1_pct_of_land": 50,
+  "daughters": [
+   {
+    "place": "The Cut",
+    "no": 1,
+    "first": false,
+    "tier": 1,
+    "at": [
+     200,
+     498
+    ],
+    "fortress": false,
+    "walk": 6741,
+    "biome": "Drift hollows",
+    "kept": "Far hills",
+    "share_250m": 50,
+    "from_new_start_m": 5377,
+    "from_old_start_m": 5421
+   },
+   {
+    "place": "Great Step",
+    "no": 3,
+    "first": false,
+    "tier": 2,
+    "at": [
+     494,
+     650
+    ],
+    "fortress": false,
+    "walk": 2952,
+    "biome": "Crown shelves",
+    "kept": "Mountain foot",
+    "share_250m": 93,
+    "from_new_start_m": 2550,
+    "from_old_start_m": 2378
+   },
+   {
+    "place": "Still Lake",
+    "no": 2,
+    "first": false,
+    "tier": 1,
+    "at": [
+     1008,
+     1168
+    ],
+    "fortress": false,
+    "walk": 5983,
+    "biome": "Storm coast",
+    "kept": "Storm coast",
+    "share_250m": 62,
+    "from_new_start_m": 6368,
+    "from_old_start_m": 5875
+   },
+   {
+    "place": "Still Lake",
+    "no": 2,
+    "first": false,
+    "tier": 1,
+    "at": [
+     294,
+     182
+    ],
+    "fortress": false,
+    "walk": 6531,
+    "biome": "Storm coast",
+    "kept": "Storm coast",
+    "share_250m": 82,
+    "from_new_start_m": 5850,
+    "from_old_start_m": 6198
+   },
+   {
+    "place": "The Cut",
+    "no": 1,
+    "first": false,
+    "tier": 1,
+    "at": [
+     964,
+     730
+    ],
+    "fortress": false,
+    "walk": 2647,
+    "biome": "Drift hollows",
+    "kept": "Valley floor",
+    "share_250m": 56,
+    "from_new_start_m": 2646,
+    "from_old_start_m": 2425
+   },
+   {
+    "place": "The Cut",
+    "no": 1,
+    "first": false,
+    "tier": 1,
+    "at": [
+     606,
+     1144
+    ],
+    "fortress": false,
+    "walk": 5888,
+    "biome": "Drift hollows",
+    "kept": "Far valleys",
+    "share_250m": 68,
+    "from_new_start_m": 5738,
+    "from_old_start_m": 5160
+   },
+   {
+    "place": "The Cut",
+    "no": 1,
+    "first": false,
+    "tier": 1,
+    "at": [
+     460,
+     1082
+    ],
+    "fortress": false,
+    "walk": 7440,
+    "biome": "Drift hollows",
+    "kept": "Far hills",
+    "share_250m": 68,
+    "from_new_start_m": 5693,
+    "from_old_start_m": 5159
+   },
+   {
+    "place": "Still Lake",
+    "no": 2,
+    "first": false,
+    "tier": 1,
+    "at": [
+     448,
+     90
+    ],
+    "fortress": false,
+    "walk": 6133,
+    "biome": "Storm coast",
+    "kept": "Storm coast",
+    "share_250m": 65,
+    "from_new_start_m": 5565,
+    "from_old_start_m": 6035
+   },
+   {
+    "place": "The Cut",
+    "no": 1,
+    "first": false,
+    "tier": 1,
+    "at": [
+     262,
+     334
+    ],
+    "fortress": false,
+    "walk": 5987,
+    "biome": "Dead tree forest",
+    "kept": "Far hills",
+    "share_250m": 13,
+    "from_new_start_m": 5274,
+    "from_old_start_m": 5500
+   },
+   {
+    "place": "Still Lake",
+    "no": 2,
+    "first": false,
+    "tier": 1,
+    "at": [
+     924,
+     1030
+    ],
+    "fortress": false,
+    "walk": 4388,
+    "biome": "Frozen river and lake flats",
+    "kept": "Open slopes",
+    "share_250m": 81,
+    "from_new_start_m": 4801,
+    "from_old_start_m": 4298
+   },
+   {
+    "place": "The Cut",
+    "no": 1,
+    "first": false,
+    "tier": 1,
+    "at": [
+     788,
+     1148
+    ],
+    "fortress": false,
+    "walk": 5848,
+    "biome": "Dead tree forest",
+    "kept": "Far valleys",
+    "share_250m": 30,
+    "from_new_start_m": 5635,
+    "from_old_start_m": 5065
+   },
+   {
+    "place": "White Table",
+    "no": 7,
+    "first": true,
+    "tier": 4,
+    "at": [
+     470,
+     972
+    ],
+    "fortress": false,
+    "walk": 5758,
+    "biome": "Bare ridges",
+    "kept": "Black walls",
+    "share_250m": 56,
+    "from_new_start_m": 4724,
+    "from_old_start_m": 4217
+   },
+   {
+    "place": "The Cut",
+    "no": 1,
+    "first": false,
+    "tier": 1,
+    "at": [
+     684,
+     390
+    ],
+    "fortress": false,
+    "walk": 2698,
+    "biome": "Dead tree forest",
+    "kept": "Open slopes",
+    "share_250m": 56,
+    "from_new_start_m": 1904,
+    "from_old_start_m": 2446
+   },
+   {
+    "place": "Still Lake",
+    "no": 2,
+    "first": false,
+    "tier": 1,
+    "at": [
+     844,
+     890
+    ],
+    "fortress": false,
+    "walk": 2796,
+    "biome": "Frozen river and lake flats",
+    "kept": "Open slopes",
+    "share_250m": 84,
+    "from_new_start_m": 3243,
+    "from_old_start_m": 2724
+   },
+   {
+    "place": "The Cut",
+    "no": 1,
+    "first": true,
+    "tier": 1,
+    "at": [
+     842,
+     626
+    ],
+    "fortress": false,
+    "walk": 1077,
+    "biome": "Drift hollows",
+    "kept": "Open slopes",
+    "share_250m": 44,
+    "from_new_start_m": 1092,
+    "from_old_start_m": 1042
+   },
+   {
+    "place": "Wind Gap",
+    "no": 6,
+    "first": true,
+    "tier": 3,
+    "at": [
+     1102,
+     510
+    ],
+    "fortress": true,
+    "walk": 4110,
+    "biome": "Sheltered high slopes",
+    "kept": "High basins",
+    "share_250m": 72,
+    "from_new_start_m": 3577,
+    "from_old_start_m": 3789
+   },
+   {
+    "place": "Great Step",
+    "no": 3,
+    "first": false,
+    "tier": 2,
+    "at": [
+     1150,
+     386
+    ],
+    "fortress": true,
+    "walk": 5099,
+    "biome": "Storm coast",
+    "kept": "Upper valleys",
+    "share_250m": 52,
+    "from_new_start_m": 4399,
+    "from_old_start_m": 4731
+   },
+   {
+    "place": "Still Lake",
+    "no": 2,
+    "first": true,
+    "tier": 1,
+    "at": [
+     570,
+     496
+    ],
+    "fortress": false,
+    "walk": 2151,
+    "biome": "Open snowfield",
+    "kept": "Open slopes",
+    "share_250m": 54,
+    "from_new_start_m": 1865,
+    "from_old_start_m": 2116
+   },
+   {
+    "place": "Closed Bowl",
+    "no": 5,
+    "first": true,
+    "tier": 3,
+    "at": [
+     668,
+     938
+    ],
+    "fortress": false,
+    "walk": 3480,
+    "biome": "Crown shelves",
+    "kept": "High walls",
+    "share_250m": 67,
+    "from_new_start_m": 3634,
+    "from_old_start_m": 3054
+   },
+   {
+    "place": "Still Lake",
+    "no": 2,
+    "first": false,
+    "tier": 1,
+    "at": [
+     550,
+     294
+    ],
+    "fortress": false,
+    "walk": 3888,
+    "biome": "Frozen river and lake flats",
+    "kept": "Open slopes",
+    "share_250m": 53,
+    "from_new_start_m": 3342,
+    "from_old_start_m": 3800
+   },
+   {
+    "place": "Long Spur",
+    "no": 8,
+    "first": true,
+    "tier": 4,
+    "at": [
+     300,
+     768
+    ],
+    "fortress": false,
+    "walk": 7341,
+    "biome": "Crown shelves",
+    "kept": "High shelves",
+    "share_250m": 58,
+    "from_new_start_m": 4737,
+    "from_old_start_m": 4472
+   },
+   {
+    "place": "Great Step",
+    "no": 3,
+    "first": true,
+    "tier": 2,
+    "at": [
+     660,
+     824
+    ],
+    "fortress": false,
+    "walk": 2319,
+    "biome": "Bare ridges",
+    "kept": "Broken foot",
+    "share_250m": 47,
+    "from_new_start_m": 2573,
+    "from_old_start_m": 2006
+   },
+   {
+    "place": "Great Step",
+    "no": 3,
+    "first": false,
+    "tier": 2,
+    "at": [
+     1220,
+     658
+    ],
+    "fortress": false,
+    "walk": 5071,
+    "biome": "Storm coast",
+    "kept": "Upper valleys",
+    "share_250m": 65,
+    "from_new_start_m": 4747,
+    "from_old_start_m": 4751
+   },
+   {
+    "place": "Lone Hill",
+    "no": 4,
+    "first": true,
+    "tier": 2,
+    "at": [
+     854,
+     450
+    ],
+    "fortress": true,
+    "walk": 2250,
+    "biome": "Bare ridges",
+    "kept": "High ridges",
+    "share_250m": 68,
+    "from_new_start_m": 1639,
+    "from_old_start_m": 2143
+   }
+  ],
+  "split": "15 5 2 2",
+  "rules": "both",
+  "wrong_order": [],
+  "forest_that_stays_if_wind_turns_round_pct": 24,
+  "land_that_stays_pct": 52
+ },
+ "2": {
+  "seed": 2,
+  "eased": {},
+  "short_before": [],
+  "biomes": {
+   "Dead tree forest": {
+    "km2": 10.0,
+    "land_pct": 8.9,
+    "tier1_pct": 18.7,
+    "in_tiers_pct": [
+     93,
+     7,
+     0,
+     0
+    ],
+    "patches": 26,
+    "largest_ha": 350,
+    "half_in_patches_of_ha": 197,
+    "half_across_m": 1582,
+    "longest_line_m": 2539,
+    "slope_mid": 25,
+    "up": [
+     -19,
+     41,
+     102
+    ]
+   },
+   "Frozen river and lake flats": {
+    "km2": 6.7,
+    "land_pct": 6.0,
+    "tier1_pct": 13.4,
+    "in_tiers_pct": [
+     100,
+     0,
+     0,
+     0
+    ],
+    "patches": 16,
+    "largest_ha": 116,
+    "half_in_patches_of_ha": 71,
+    "half_across_m": 949,
+    "longest_line_m": 1950,
+    "slope_mid": 3,
+    "up": [
+     -50,
+     -11,
+     56
+    ]
+   },
+   "Open snowfield": {
+    "km2": 7.9,
+    "land_pct": 7.1,
+    "tier1_pct": 15.1,
+    "in_tiers_pct": [
+     95,
+     5,
+     0,
+     0
+    ],
+    "patches": 23,
+    "largest_ha": 241,
+    "half_in_patches_of_ha": 176,
+    "half_across_m": 1495,
+    "longest_line_m": 3509,
+    "slope_mid": 22,
+    "up": [
+     -22,
+     33,
+     97
+    ]
+   },
+   "Bare ridges": {
+    "km2": 15.8,
+    "land_pct": 14.1,
+    "tier1_pct": 3.7,
+    "in_tiers_pct": [
+     12,
+     40,
+     26,
+     23
+    ],
+    "patches": 55,
+    "largest_ha": 132,
+    "half_in_patches_of_ha": 60,
+    "half_across_m": 874,
+    "longest_line_m": 2205,
+    "slope_mid": 31,
+    "up": [
+     84,
+     221,
+     446
+    ]
+   },
+   "Cliffs and scree": {
+    "km2": 16.3,
+    "land_pct": 14.6,
+    "tier1_pct": 4.3,
+    "in_tiers_pct": [
+     13,
+     34,
+     36,
+     17
+    ],
+    "patches": 28,
+    "largest_ha": 1275,
+    "half_in_patches_of_ha": 1275,
+    "half_across_m": 4030,
+    "longest_line_m": 4049,
+    "slope_mid": 44,
+    "up": [
+     61,
+     217,
+     667
+    ]
+   },
+   "Drift hollows": {
+    "km2": 8.1,
+    "land_pct": 7.2,
+    "tier1_pct": 9.8,
+    "in_tiers_pct": [
+     60,
+     25,
+     14,
+     1
+    ],
+    "patches": 49,
+    "largest_ha": 50,
+    "half_in_patches_of_ha": 22,
+    "half_across_m": 528,
+    "longest_line_m": 1460,
+    "slope_mid": 20,
+    "up": [
+     -1,
+     75,
+     380
+    ]
+   },
+   "Storm coast": {
+    "km2": 17.2,
+    "land_pct": 15.4,
+    "tier1_pct": 31.1,
+    "in_tiers_pct": [
+     89,
+     9,
+     1,
+     0
+    ],
+    "patches": 1,
+    "largest_ha": 1722,
+    "half_in_patches_of_ha": 1722,
+    "half_across_m": 4682,
+    "longest_line_m": 5166,
+    "slope_mid": 16,
+    "up": [
+     -50,
+     -10,
+     131
+    ]
+   },
+   "Sheltered high slopes": {
+    "km2": 15.2,
+    "land_pct": 13.6,
+    "tier1_pct": 3.1,
+    "in_tiers_pct": [
+     10,
+     66,
+     24,
+     0
+    ],
+    "patches": 39,
+    "largest_ha": 206,
+    "half_in_patches_of_ha": 63,
+    "half_across_m": 899,
+    "longest_line_m": 2352,
+    "slope_mid": 32,
+    "up": [
+     94,
+     165,
+     272
+    ]
+   },
+   "Open high slopes": {
+    "km2": 4.0,
+    "land_pct": 3.6,
+    "tier1_pct": 0.6,
+    "in_tiers_pct": [
+     7,
+     77,
+     16,
+     0
+    ],
+    "patches": 17,
+    "largest_ha": 68,
+    "half_in_patches_of_ha": 40,
+    "half_across_m": 713,
+    "longest_line_m": 1607,
+    "slope_mid": 33,
+    "up": [
+     91,
+     153,
+     248
+    ]
+   },
+   "Crown basins": {
+    "km2": 4.5,
+    "land_pct": 4.1,
+    "tier1_pct": 0.0,
+    "in_tiers_pct": [
+     0,
+     7,
+     43,
+     50
+    ],
+    "patches": 14,
+    "largest_ha": 140,
+    "half_in_patches_of_ha": 58,
+    "half_across_m": 857,
+    "longest_line_m": 2009,
+    "slope_mid": 14,
+    "up": [
+     296,
+     368,
+     439
+    ]
+   },
+   "Crown shelves": {
+    "km2": 6.3,
+    "land_pct": 5.6,
+    "tier1_pct": 0.0,
+    "in_tiers_pct": [
+     0,
+     0,
+     0,
+     100
+    ],
+    "patches": 5,
+    "largest_ha": 376,
+    "half_in_patches_of_ha": 376,
+    "half_across_m": 2189,
+    "longest_line_m": 3637,
+    "slope_mid": 5,
+    "up": [
+     345,
+     432,
+     474
+    ]
+   }
+  },
+  "start": [
+   455,
+   697
+  ],
+  "start_patch_ha": 350,
+  "start_deep": 254,
+  "old_start": [
+   602,
+   802
+  ],
+  "start_moves_m": 1771,
+  "old_start_in": "Frozen river and lake flats",
+  "new_start_up": 18,
+  "new_start_slope": 12,
+  "new_start_from_middle": 1996,
+  "new_start_walk_from_old": 1816,
+  "new_start_to_ice": 536,
+  "near_border_100m_pct": 71,
+  "near_border_100m_pct_map_A": 82,
+  "tier1_pct_of_land": 44
+ },
+ "4": {
+  "seed": 4,
+  "eased": {},
+  "short_before": [],
+  "biomes": {
+   "Dead tree forest": {
+    "km2": 9.5,
+    "land_pct": 8.4,
+    "tier1_pct": 18.7,
+    "in_tiers_pct": [
+     94,
+     6,
+     0,
+     0
+    ],
+    "patches": 28,
+    "largest_ha": 325,
+    "half_in_patches_of_ha": 82,
+    "half_across_m": 1021,
+    "longest_line_m": 3431,
+    "slope_mid": 23,
+    "up": [
+     -21,
+     37,
+     99
+    ]
+   },
+   "Frozen river and lake flats": {
+    "km2": 5.1,
+    "land_pct": 4.5,
+    "tier1_pct": 10.6,
+    "in_tiers_pct": [
+     100,
+     0,
+     0,
+     0
+    ],
+    "patches": 18,
+    "largest_ha": 99,
+    "half_in_patches_of_ha": 53,
+    "half_across_m": 820,
+    "longest_line_m": 1941,
+    "slope_mid": 2,
+    "up": [
+     -49,
+     -13,
+     57
+    ]
+   },
+   "Open snowfield": {
+    "km2": 7.8,
+    "land_pct": 6.9,
+    "tier1_pct": 15.9,
+    "in_tiers_pct": [
+     97,
+     3,
+     0,
+     0
+    ],
+    "patches": 15,
+    "largest_ha": 221,
+    "half_in_patches_of_ha": 206,
+    "half_across_m": 1619,
+    "longest_line_m": 2401,
+    "slope_mid": 22,
+    "up": [
+     -26,
+     32,
+     91
+    ]
+   },
+   "Bare ridges": {
+    "km2": 16.4,
+    "land_pct": 14.6,
+    "tier1_pct": 3.9,
+    "in_tiers_pct": [
+     11,
+     36,
+     30,
+     23
+    ],
+    "patches": 52,
+    "largest_ha": 137,
+    "half_in_patches_of_ha": 60,
+    "half_across_m": 871,
+    "longest_line_m": 2323,
+    "slope_mid": 32,
+    "up": [
+     87,
+     224,
+     447
+    ]
+   },
+   "Cliffs and scree": {
+    "km2": 15.5,
+    "land_pct": 13.7,
+    "tier1_pct": 4.2,
+    "in_tiers_pct": [
+     13,
+     35,
+     35,
+     17
+    ],
+    "patches": 36,
+    "largest_ha": 859,
+    "half_in_patches_of_ha": 859,
+    "half_across_m": 3308,
+    "longest_line_m": 3950,
+    "slope_mid": 44,
+    "up": [
+     61,
+     215,
+     665
+    ]
+   },
+   "Drift hollows": {
+    "km2": 7.7,
+    "land_pct": 6.9,
+    "tier1_pct": 10.2,
+    "in_tiers_pct": [
+     63,
+     23,
+     14,
+     0
+    ],
+    "patches": 46,
+    "largest_ha": 49,
+    "half_in_patches_of_ha": 18,
+    "half_across_m": 481,
+    "longest_line_m": 1549,
+    "slope_mid": 21,
+    "up": [
+     2,
+     74,
+     357
+    ]
+   },
+   "Storm coast": {
+    "km2": 17.3,
+    "land_pct": 15.3,
+    "tier1_pct": 31.9,
+    "in_tiers_pct": [
+     89,
+     10,
+     1,
+     0
+    ],
+    "patches": 1,
+    "largest_ha": 1727,
+    "half_in_patches_of_ha": 1727,
+    "half_across_m": 4689,
+    "longest_line_m": 5274,
+    "slope_mid": 17,
+    "up": [
+     -49,
+     -8,
+     138
+    ]
+   },
+   "Sheltered high slopes": {
+    "km2": 17.8,
+    "land_pct": 15.8,
+    "tier1_pct": 3.8,
+    "in_tiers_pct": [
+     10,
+     62,
+     27,
+     1
+    ],
+    "patches": 42,
+    "largest_ha": 295,
+    "half_in_patches_of_ha": 121,
+    "half_across_m": 1240,
+    "longest_line_m": 2686,
+    "slope_mid": 33,
+    "up": [
+     93,
+     165,
+     269
+    ]
+   },
+   "Open high slopes": {
+    "km2": 4.7,
+    "land_pct": 4.1,
+    "tier1_pct": 0.9,
+    "in_tiers_pct": [
+     9,
+     75,
+     14,
+     1
+    ],
+    "patches": 26,
+    "largest_ha": 49,
+    "half_in_patches_of_ha": 20,
+    "half_across_m": 510,
+    "longest_line_m": 1303,
+    "slope_mid": 33,
+    "up": [
+     89,
+     144,
+     249
+    ]
+   },
+   "Crown basins": {
+    "km2": 4.9,
+    "land_pct": 4.4,
+    "tier1_pct": 0.0,
+    "in_tiers_pct": [
+     0,
+     7,
+     41,
+     52
+    ],
+    "patches": 10,
+    "largest_ha": 117,
+    "half_in_patches_of_ha": 84,
+    "half_across_m": 1035,
+    "longest_line_m": 1960,
+    "slope_mid": 15,
+    "up": [
+     295,
+     380,
+     443
+    ]
+   },
+   "Crown shelves": {
+    "km2": 6.0,
+    "land_pct": 5.3,
+    "tier1_pct": 0.0,
+    "in_tiers_pct": [
+     0,
+     0,
+     1,
+     99
+    ],
+    "patches": 6,
+    "largest_ha": 542,
+    "half_in_patches_of_ha": 542,
+    "half_across_m": 2628,
+    "longest_line_m": 4431,
+    "slope_mid": 4,
+    "up": [
+     367,
+     441,
+     476
+    ]
+   }
+  },
+  "start": [
+   659,
+   857
+  ],
+  "start_patch_ha": 325,
+  "start_deep": 386,
+  "old_start": [
+   494,
+   658
+  ],
+  "start_moves_m": 2534,
+  "old_start_in": "Frozen river and lake flats",
+  "new_start_up": 29,
+  "new_start_slope": 14,
+  "new_start_from_middle": 1974,
+  "new_start_walk_from_old": 2590,
+  "new_start_to_ice": 1130,
+  "near_border_100m_pct": 72,
+  "near_border_100m_pct_map_A": 82,
+  "tier1_pct_of_land": 43
+ },
+ "19": {
+  "seed": 19,
+  "eased": {},
+  "short_before": [],
+  "biomes": {
+   "Dead tree forest": {
+    "km2": 12.8,
+    "land_pct": 11.4,
+    "tier1_pct": 20.6,
+    "in_tiers_pct": [
+     93,
+     7,
+     0,
+     0
+    ],
+    "patches": 41,
+    "largest_ha": 183,
+    "half_in_patches_of_ha": 57,
+    "half_across_m": 849,
+    "longest_line_m": 2411,
+    "slope_mid": 26,
+    "up": [
+     -52,
+     28,
+     101
+    ]
+   },
+   "Frozen river and lake flats": {
+    "km2": 5.9,
+    "land_pct": 5.2,
+    "tier1_pct": 10.1,
+    "in_tiers_pct": [
+     100,
+     0,
+     0,
+     0
+    ],
+    "patches": 9,
+    "largest_ha": 177,
+    "half_in_patches_of_ha": 153,
+    "half_across_m": 1396,
+    "longest_line_m": 2245,
+    "slope_mid": 2,
+    "up": [
+     -82,
+     -43,
+     10
+    ]
+   },
+   "Open snowfield": {
+    "km2": 9.8,
+    "land_pct": 8.7,
+    "tier1_pct": 16.3,
+    "in_tiers_pct": [
+     97,
+     3,
+     0,
+     0
+    ],
+    "patches": 18,
+    "largest_ha": 505,
+    "half_in_patches_of_ha": 505,
+    "half_across_m": 2535,
+    "longest_line_m": 2931,
+    "slope_mid": 24,
+    "up": [
+     -55,
+     5,
+     88
+    ]
+   },
+   "Bare ridges": {
+    "km2": 15.7,
+    "land_pct": 14.0,
+    "tier1_pct": 4.3,
+    "in_tiers_pct": [
+     16,
+     40,
+     27,
+     17
+    ],
+    "patches": 49,
+    "largest_ha": 143,
+    "half_in_patches_of_ha": 50,
+    "half_across_m": 800,
+    "longest_line_m": 2578,
+    "slope_mid": 31,
+    "up": [
+     64,
+     188,
+     415
+    ]
+   },
+   "Cliffs and scree": {
+    "km2": 16.5,
+    "land_pct": 14.6,
+    "tier1_pct": 7.7,
+    "in_tiers_pct": [
+     27,
+     37,
+     26,
+     9
+    ],
+    "patches": 28,
+    "largest_ha": 464,
+    "half_in_patches_of_ha": 443,
+    "half_across_m": 2376,
+    "longest_line_m": 4107,
+    "slope_mid": 44,
+    "up": [
+     22,
+     167,
+     641
+    ]
+   },
+   "Drift hollows": {
+    "km2": 7.4,
+    "land_pct": 6.6,
+    "tier1_pct": 9.1,
+    "in_tiers_pct": [
+     71,
+     24,
+     5,
+     0
+    ],
+    "patches": 39,
+    "largest_ha": 72,
+    "half_in_patches_of_ha": 24,
+    "half_across_m": 557,
+    "longest_line_m": 1372,
+    "slope_mid": 21,
+    "up": [
+     -29,
+     49,
+     344
+    ]
+   },
+   "Storm coast": {
+    "km2": 17.4,
+    "land_pct": 15.4,
+    "tier1_pct": 28.5,
+    "in_tiers_pct": [
+     95,
+     5,
+     0,
+     0
+    ],
+    "patches": 1,
+    "largest_ha": 1739,
+    "half_in_patches_of_ha": 1739,
+    "half_across_m": 4706,
+    "longest_line_m": 5098,
+    "slope_mid": 16,
+    "up": [
+     -81,
+     -40,
+     94
+    ]
+   },
+   "Sheltered high slopes": {
+    "km2": 13.1,
+    "land_pct": 11.6,
+    "tier1_pct": 2.1,
+    "in_tiers_pct": [
+     9,
+     66,
+     25,
+     0
+    ],
+    "patches": 40,
+    "largest_ha": 183,
+    "half_in_patches_of_ha": 68,
+    "half_across_m": 928,
+    "longest_line_m": 2676,
+    "slope_mid": 33,
+    "up": [
+     90,
+     160,
+     272
+    ]
+   },
+   "Open high slopes": {
+    "km2": 4.5,
+    "land_pct": 4.0,
+    "tier1_pct": 1.3,
+    "in_tiers_pct": [
+     17,
+     71,
+     12,
+     0
+    ],
+    "patches": 15,
+    "largest_ha": 92,
+    "half_in_patches_of_ha": 47,
+    "half_across_m": 773,
+    "longest_line_m": 1882,
+    "slope_mid": 33,
+    "up": [
+     84,
+     137,
+     222
+    ]
+   },
+   "Crown basins": {
+    "km2": 3.9,
+    "land_pct": 3.5,
+    "tier1_pct": 0.0,
+    "in_tiers_pct": [
+     0,
+     17,
+     42,
+     42
+    ],
+    "patches": 14,
+    "largest_ha": 115,
+    "half_in_patches_of_ha": 52,
+    "half_across_m": 815,
+    "longest_line_m": 1813,
+    "slope_mid": 15,
+    "up": [
+     292,
+     346,
+     418
+    ]
+   },
+   "Crown shelves": {
+    "km2": 5.6,
+    "land_pct": 5.0,
+    "tier1_pct": 0.0,
+    "in_tiers_pct": [
+     0,
+     0,
+     18,
+     82
+    ],
+    "patches": 2,
+    "largest_ha": 557,
+    "half_in_patches_of_ha": 557,
+    "half_across_m": 2663,
+    "longest_line_m": 3441,
+    "slope_mid": 4,
+    "up": [
+     318,
+     399,
+     445
+    ]
+   }
+  },
+  "start": [
+   582,
+   559
+  ],
+  "start_patch_ha": 183,
+  "start_deep": 319,
+  "old_start": [
+   558,
+   692
+  ],
+  "start_moves_m": 1325,
+  "old_start_in": "Frozen river and lake flats",
+  "new_start_up": 25,
+  "new_start_slope": 15,
+  "new_start_from_middle": 1177,
+  "new_start_walk_from_old": 1368,
+  "new_start_to_ice": 735,
+  "near_border_100m_pct": 72,
+  "near_border_100m_pct_map_A": 81,
+  "tier1_pct_of_land": 52
+ }
+}

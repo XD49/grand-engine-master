@@ -572,3 +572,9 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - New: order_sum.py (numbers.json, tier_order) and order_draw.py. density_spread.py now measures 'he passes a daughter' from her wall, so 'before' is 21 min, not 24.
 - The climb gained nothing from the new spread (18 -> 18 min). Outward 21 -> 13.
 - SYS-LANDMARKS-1 still stands on the older places.
+
+## 30 Dec, BIOME-GEO-1
+- Page: reports/level/biome-geo-1. Rule in geo.py, maps and counts in geo_draw.py. The kept version ld-biome-1 is untouched. Pictures are NOT in git, by order.
+- Seed 1 cannot hold 14/6/2/2 at 35 degrees. Map D uses 15/5/2/2 (daughters_seed1.json, made by density_place.py with that split).
+- Wind from the top left is my pick. The daughters and tiers still count from today's start.
+- Only seeds 1, 2, 4, 19. No full count.
