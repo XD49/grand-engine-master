@@ -73,19 +73,29 @@ A beam may rest on a wall top, and the wall then counts as its column. You do no
 | Hatch and ladder | A floor square that opens, a ladder under it. One square of ground for any height; a stair needs one per metre. Machines cannot use it | first |
 | Stairs | Two side by side join into one wide stair. A turn is a floor square as a landing: no new piece | first |
 | Sloped roof | One piece; the game shapes slope, ridge and corners. It slopes on all four sides, or on two with the end walls grown up to it (your idea) | last |
-| Gate 2 wide, railing, half wall | | later |
+| Gate 2 wide, railing | | later |
+
+**Half steps upward (your decision, 30 December; picture 13).** Everything snaps to 0.5 m in height; the squares on the ground stay 1 m.
+
+- **New half pieces:** half wall, half rock block, half stair, and columns in half metres. Each costs and holds half of the full piece, rounded up: a half wall is 2 sticks.
+- **Joining stays one rule:** two pieces side by side join over the height they share. A wall a half step up joins its neighbour over 0.5 m only.
+- **Picking the half step:** aim at the lower or upper half of a piece's side, or at a top. The level key moves the ghost a half step.
+- **A 0.5 step is not walked.** You step 0.35 m at most, so it takes a half stair or a pull up with Space.
+- **A 0.5 gap may be left open:** it is a slit. You shoot through it; no body fits.
+- **Machines climb any wall top up to 1.5 m.** So a wall of 1.5 does not stop them; 2 m still does.
+- **On a slope** the hut sits 0.5 lower: columns 0.5 and 1.5 m instead of 1 and 2.
 
 **A flat roof is enough for the first build**, and you have it today. A sloped roof gives the look, and at 1 up per 1 square it is too steep for machines to walk on. It gives no more room inside and holds no further: it needs the same beams. Your idea is in: a wall under a roof grows up until it meets it, which also gives a two-sided roof with closed ends.
 
 **Turning, what you see, enemies, cold.** Each build turns in 15-degree steps. Every piece says its reach left on the ghost. Machines gather under a raised floor and gnaw the columns; what loses its hold creaks and falls. Wind and falling snow go through an open door, window or hatch and stop at a shut one, by the same test as a wall today.
 
-**Size (guesses).** About 33 to 43 days in thirteen steps, each of which you can play, all behind one switch that is off. Saving builds comes early, as step 2: they are not saved at all today. The hammer is step 3. A floor on columns on a slope is playable after about 8 days.
+**Size (guesses).** About 37 to 48 days in thirteen steps, each of which you can play, all behind one switch that is off. Saving builds comes early, as step 2: they are not saved at all today. The hammer is step 3. A floor on columns on a slope is playable after about 8 days.
 
 **Decided by your answers (30 December):** the rule above (1, 2, 3); the underside stays open and rock blocks close it (4); a floor may leave one square out for a standing tree (5); take-down rounds up (6); you may mend a piece while it is gnawed (7); a flat roof first, the sloped one later (8); machines only gnaw a shut door (9). **No question is open.**
 
 Decided by us, not asked: a damaged piece holds as far as a whole one; no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below.
 
-Twelve rough pictures go with this page (shapes and counts only).
+Thirteen rough pictures go with this page (shapes and counts only).
 
 ---
 
@@ -566,8 +576,82 @@ His words: "Can you propose other building modul we need too ? Doors and window 
 | Ladder, a level | 2 sticks | 40 | 2 to 3, most of it his climbing |
 | Sloped roof, a square | 2 sticks | 40 | 3 to 4 |
 | Later: gate 2 wide | | | 1.5 to 2.5 |
-| Later: railing, half wall | | | 0.5 to 1 each |
+| Later: railing | | | 0.5 to 1 |
 | With the sloped roof: the two-sided form, walls grown up to it | | | 1 to 1.5 |
+
+## 7c. Half steps upward (the director's decision, 30 Dec; picture 13)
+
+His words: "I think we also should have a 0.5 blocks too. For fence and wall and floor can snap to 0.5 too. Everything can be place on verticle grid of 0.5 instead of 1". Read as: upward everything snaps to 0.5 m; half-high pieces exist; the ground grid stays 1 m.
+
+**Data.** Height is a whole count of 0.5 m steps. A piece has `at` (its base, in steps from the build's level 0) and its own height in steps.
+
+| Piece | Height in steps |
+|---|---|
+| Wall, post, stair, rock block | 2 |
+| Half wall, half stair, half rock block | 1 |
+| Column | 1 to 4 (0.5 to 2 m), one piece |
+| Door | 4 |
+| Window | 2, on a wall of 2 under it |
+| Floor, beam, roof | lie at a step line; a floor is 0.08 m thick (READ `GridFloor.cs:14`) |
+
+- **It goes in with step 1, before the save of step 2**, so no save ever holds whole-metre levels.
+- **What assumes 1 m today (READ, `Loop/Grid`):**
+  - `GridWall.cs:18`: `PoleH = 1f, ArmH = 0.875f, LevelH = 1f` as constants; `PoleH` in 5 more lines (pole, top, stair shape).
+  - `GridBuild.cs`: `LevelH` in 3 lines (`:283, 285, 323`); a piece's `Level` in 25 places; **25 places that step one level** (`Level - 1`, `lv + 1`: what is under, what is on top, a floor on a wall top, a stair's high side).
+  - `GridFloor.cs`: a `Level` and a `TopY`; nothing else.
+  - Four test probes in `CrashWatch/Editor` use `LevelH` (not ours; they read the constant).
+- **The change:** "one level up or down" becomes "the piece whose base is my top" and "the piece whose top is my base". A cell holds pieces as runs of steps that may not overlap. Size: **1 to 1.5 days on step 1.** GUESSED.
+
+**Joining: one rule.** Two family pieces side by side join over the height they share.
+- The arm between them runs from the higher base to the lower top, and stops 0.125 m under that top unless a piece stands on it, as today's arm does (READ `GridWall.cs:18, 89`).
+- Nothing shared: no arm.
+- The pole is left out only where two opposite neighbours share the piece's whole height (today's straight rule). Else it stays.
+- **Shapes added: none by hand.** Pole and arm become boxes with a height in steps; today they are fixed at 1.0 and 0.875 m.
+- A wall offset by a half joins each neighbour over 0.5 m. A half wall's arm is half high.
+- Hanging sideways (reach 1) needs a shared step with the neighbour that holds it.
+
+**Placing.**
+- The ghost's base comes from what he aims at. A top: the ghost stands on it. A side: the lower or the upper half of the aimed step decides the base. The ground: base 0, the foot sinks.
+- The level key of step 6 moves the ghost and the shown grid by half steps. The ghost says its base ("1.5 m").
+- Two pieces never share a step in one square: refused, with the reason.
+- **A 0.5 gap between a wall and a floor above, or between two walls: allowed.** It needs no rule: what is not there is open.
+  - Wind and falling snow: by the same body tests as today, so they pass where the test line passes. NOT READ: how fine those tests are.
+  - A bite: reach is 1.35 m sideways and 1.5 m in height, stopped by a body between (READ `Swarm/SwarmLife.cs:24, 344, 358`). Through a gap in line, it can land.
+  - A body: he is 1.8 by 0.7 m and does not fit. A machine: GUESSED no; its body height was not read.
+  - So a gap is a slit to shoot through, cheaper than a window, and it leaks wind.
+
+**Stairs.** READ `Move/MoveAct.cs:9, 20`: his walk steps a ledge under 0.35 m; from 0.35 to 1.1 m he pulls up with Space in 1 s for a little stamina.
+- So 0.5 m is not walked. It is a pull up, or a **half stair**: one square, 0.5 up in two steps of 0.25 (today's step height, READ `GridBuild.cs:40-44`).
+- A full stair may stand on a half block and end at 1.5.
+
+**Machines.** READ `Swarm/SwarmRig.cs:29, 35`: they walk a step of 0.9 m per cell and climb a wall whose top is 1.5 m or lower.
+- A half wall (0.5) and a wall of 1 are climbed, as a wall of 1 is today.
+- **A wall of 1.5 m is climbed too** ("this high or lower"). Only 2 m stops them. On the uphill side of a slope a 2 m wall stands 1.64 m over the ground at 20 degrees: still enough. He can now add a half to a wall that stands too low uphill.
+- A floor at 0.5 or under 0.9 is within their walking step. Today they do not walk floors at all (READ (OC)); once they do (not counted), a low floor is a step to them, not a wall.
+- Under a floor: the open underside stays (his answer 4). NOT READ: a machine's body height, so from which floor height they fit under. One value, in the enemies' step.
+- Headroom: he needs 1.8 m (READ `GridBuild.cs:323, 445`). Under a floor at 1.5 he cannot stand; the game already refuses a piece where he stands.
+- A door is 4 steps and may start on any step. On a half block its sill is 0.5 up: a pull up in the doorway. The ghost says so; it is not refused.
+- Size: **half a day on the enemies' step.**
+
+**Reach.** Sideways unchanged: 1 and 4 m, counted along pieces at the same height. Upward nothing costs, so nothing changes. A piece holds if its base lies on the top of a piece that holds.
+
+**What gets better.**
+- **Slopes.** The 20 degree hut: columns 0.5 and 1.5 m, were 1 and 2; the floor 0.6 m over the uphill ground, was 1.1. WORKED OUT in picture 13 (the ground falls 0.73 m between the two column rows).
+- It does not save logs: a column costs per started metre (0.5 m: 1 log; 1.5 m: 2). 6 logs for the four columns, as before.
+- A rock block foundation can be 0.5 high. A wall can be topped up by a half.
+
+**Cost and health: half of the full piece, rounded up.** GUESSED from the full pieces' stand-ins.
+
+| Piece | Cost | Health |
+|---|---|---|
+| Half wall | 2 sticks (of 3) | 30 |
+| Half stair | 2 sticks | 30 |
+| Half rock block | 3 cobbles (of 6) | 300 |
+| Column, per 0.5 m | 1 log per started metre | 60 |
+
+- **The gain, watched:** two half walls cost 4 and a wall 3, so halves never pay. Pieces are never split or joined, and each gives back at most its own cost (rounded up from its own health). So no order of building and taking down gains anything.
+
+**Size.** GUESSED: 3.5 to 5 days in all. 1 to 1.5 in step 1 (heights as steps); 2 to 3 in step 6 (the half pieces, the arm by shared height, picking the half step); 0.5 in step 11.
 
 ## 8. Save, and co-op later
 
@@ -583,20 +667,20 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 
 | Step | He can play | Days |
 |---|---|---|
-| 1. One level per build; pieces as rows of a table with material and health | Today's pieces on one level | 1 |
+| 1. One level per build; pieces as rows of a table with material and health; **height as a count of 0.5 m steps** (7c) | Today's pieces on one level | 2 to 2.5 |
 | 2. **The save**: a build's origin, angle, level 0 and its pieces, each with kind, square, level, health and a length field | Today's builds are still there after a load | 2 |
 | 3. **The hammer**: build mode on the bar, the menu, paying from the pack and from what lies near with the outline | He builds today's pieces with the hammer | 2.5 to 3 |
 | 4. Columns 1 and 2: the foot reads the earth and sinks; a column top holds a floor; the length is saved | **A floor on columns on a slope** | 2 to 2.5 |
 | 5. The beam; reach read from the material's row (1 and 3) in place of the flat 3; walls on beams; beams on wall tops; the ghost's words | A hut on a slope, an overhang, a bridge, a roof on beams | 3 |
-| 6. The rock block; the grid shown on the level's plane with a level key | A closed underside; building in the air without guessing | 2 to 3 |
+| 6. The rock block; the grid shown on the level's plane with a level key; **the half pieces** (half wall, half block, half stair, columns in halves), joined over the shared height (7c) | A closed underside; building in the air without guessing; a hut a half step off the slope | 4 to 6 |
 | 7. **Health on every piece, damage through the material's shares, take-down by health, mending** | He mends a bitten wall and takes a hut down for its wood | 2.5 to 3 |
 | 8. **Door and window** (7b): the wall family, leaves and shutter, the machines' map, open or shut saved | A hut he walks into and shoots out of | 3 to 4 |
 | 9. **Hatch and ladder, stairs joining** (7b) | An upper floor by one square of ladder | 3.5 to 4.5 |
 | 10. Turning in 15-degree steps, the line-up toggle, which build he adds to; the angle is saved as a count of steps | Two builds at two angles | 2 to 2.5 |
-| 11. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 5 |
+| 11. Enemies (point 5), with half walls and low floors | Machines under the hut, gnawing its feet | 4.5 to 5.5 |
 | 12. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
 | 13. **The sloped roof** (7b), on four sides or two, walls grown up to it | A hut with a roof machines cannot walk | 4 to 5.5 |
-| Together | | 33 to 42.5 |
+| Together | | 36.5 to 47.5 |
 
 - **Why doors come after health (step 7):** a door is gnawed and its state is saved; both exist by then.
 - **Why the sloped roof is last:** the flat roof does the work; the slope is look and one enemy rule.
@@ -642,6 +726,7 @@ Decided by us, his to overrule: health changes nothing in the reach; no longest 
 - **Readings of his sentences that are still ours** (the table in point 1): where 3 starts, a floor at a beam's end, 3 from each of two columns. The other two he has answered.
 - **The Valheim comparison is a model from guides, not their game.** Two readings of the sum differ by two to three times. How a corner touch passes support there is remembered, not sourced. I ran nothing in Valheim.
 - **Take-down and mending were tried in random orders and reasoned**, not proved by a checker; the piece sizes tried were cost 1 to 4.
+- **Half steps (7c)** are a design on paper. Not read: a machine's body height, how fine the wind and snow tests are, and what else outside `Loop/Grid` reads a level (only the four probes were found by name).
 - **Walls grown up to a roof** is a design on paper: how the wall's shape is made, and whether today's arm really meets a floor above, were not read beyond the two heights in `GridWall.cs`.
 - **A beam is 2 long and his number is 3.** So 3 is reached only by laying the first beam over the column. A player who lays it past the column gets 2. The ghost's count must make that plain.
 - **Nothing weighs anything.** A wall at the far end of a beam costs nothing.
@@ -672,6 +757,7 @@ In `office-stills/build-system-1/` (SVG and PNG, 35 to 86 KB each as PNG). Each 
 10. `10_how_pieces_join`: from above: the wall family straight, at a corner, a T and a cross; a door and a window in line; a door in a corner refused; stairs side by side; the roof's heights (PNG only, `draw10.py`).
 11. `11_hut_5x5`: a 5 by 5 hut from the side and in rough 3D, with door, window, sloped roof, stair, hatch and ladder (PNG only, `draw10.py`).
 12. `12_valheim_beside_ours`: the five builds as lengths to one scale: ours, Valheim wood and core wood, both readings (PNG only, `draw12.py`).
+13. `13_half_steps`: a wall beside a half wall and a wall a half step up; a floor at 0.5 with a half stair and a 0.5 gap; the 20 degree hut in whole metres and in half steps (PNG only, `draw13.py`).
 
 They show shapes and counts only. Thickness, colours and how the ghost looks are not decided by them.
 
