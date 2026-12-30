@@ -6,7 +6,7 @@ namespace GE.Survival.FireScene
 {
     // FIRE step 4: the one snow grid behind the wood fire's IWoodSnow. The snow that falls and drifts onto the fire is the same layer
     // the walker sinks into and the chunks draw; the fire melts it there, so a pit shows round a strong fire and a weak one is covered.
-    public sealed class GridWoodSnow : IWoodSnow, IWoodSnowRing, IWoodSnowRim
+    public sealed class GridWoodSnow : IWoodSnow, IWoodSnowRing, IWoodSnowRim, IWoodSnowBowl
     {
         readonly SnowField field;
         public GridWoodSnow(SnowField f) { field = f; }
@@ -51,6 +51,46 @@ namespace GE.Survival.FireScene
                 D.AddSnowQuiet(i, j, want - t); if (i < a0) a0 = i; if (j < b0) b0 = j; if (i > a1) a1 = i; if (j > b1) b1 = j;
             }
             if (a1 >= 0) D.MarkSnowChanged(a0, b0, a1, b1);
+        }
+        // SMALL-HOLLOW-1: a small fire's hollow lies in the footprints' fine layer (home's SnowPrints.PressBowl); the grid keeps its snow
+        public System.Func<GE.Survival.Core.SnowPrints> Prints; // set by the rig; none: no small hollows
+        public System.Action<float, float, float, float> Moved; // the box where a hollow's floor moved: the wood lying there looks again
+        GE.Survival.Core.SnowPrints Layer() { var p = Prints?.Invoke(); return p && p.Data == field.Data ? p : null; }
+        public float LooseAt(Vector2 xz) => field.Data.LooseDepth(xz.x, xz.y);
+        // the soft rims only (a bowl is one): a foot's own print is no fire's hollow
+        static float Pressed(GE.Survival.Core.SnowPrints p, float x, float z) => p.PressDepth(x, z) > 0f ? 0f : Mathf.Max(0f, p.UntouchedTop(x, z) - p.TopHeight(x, z));
+        public float BowlAt(Vector2 xz, out float radiusM)
+        {
+            radiusM = 0f; var p = Layer(); if (p == null) return 0f; float d = Pressed(p, xz.x, xz.y); if (d < 0.02f) return 0f;
+            // half as deep: the middle of the soft edge
+            float sum = 0f; for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f, r = 0f; while (r < 0.8f && Pressed(p, xz.x + Mathf.Sin(a) * r, xz.y + Mathf.Cos(a) * r) > 0.5f * d) r += 0.02f; sum += r; }
+            radiusM = Mathf.Max(0.05f, sum / 8f - 0.5f * FirePits.LeastEdgeM); return d;
+        }
+        public bool Bowl(Vector2 xz, float radiusM, float depthM, float edgeM)
+        {
+            var p = Layer(); if (p == null) return false;
+            if (p.PressBowl(new Vector3(xz.x, 0f, xz.y), radiusM, depthM, edgeM) > 0) { float r = radiusM + edgeM; Moved?.Invoke(xz.x - r, xz.y - r, xz.x + r, xz.y + r); return true; }
+            return depthM < 0.03f || p.UntouchedTop(xz.x, xz.y) - p.TopHeight(xz.x, xz.y) > 0.5f * depthM; // nothing new to press: is it there
+        }
+        readonly System.Collections.Generic.List<(long K, float M, float Packed)> took = new System.Collections.Generic.List<(long K, float M, float Packed)>();
+        public float Sink(Vector2 xz, float r0, float r1, float rimM, float k0, float k1)
+        {
+            var D = field.Data; float c = D.Cell, r2 = r1 + Mathf.Max(0.01f, rimM), had = LooseAt(xz); took.Clear();
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((xz.x - r2 - D.Origin.x) / c)), i1 = Mathf.Min(D.Nx - 1, Mathf.CeilToInt((xz.x + r2 - D.Origin.x) / c));
+            int j0 = Mathf.Max(0, Mathf.FloorToInt((xz.y - r2 - D.Origin.y) / c)), j1 = Mathf.Min(D.Nz - 1, Mathf.CeilToInt((xz.y + r2 - D.Origin.y) / c));
+            int a0 = int.MaxValue, b0 = int.MaxValue, a1 = -1, b1 = -1;
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                float dx = D.Origin.x + i * c - xz.x, dz = D.Origin.y + j * c - xz.y, d = Mathf.Sqrt(dx * dx + dz * dz); if (d > r2) continue;
+                float was = 1f - k0 * (1f - Mathf.SmoothStep(0f, 1f, (d - r0) / Mathf.Max(0.01f, rimM))), now = 1f - k1 * (1f - Mathf.SmoothStep(0f, 1f, (d - r1) / Mathf.Max(0.01f, rimM))); if (was <= 1e-4f) continue;
+                int n = D.Index(i, j); float t = field.DepthOf(n) * (1f - Mathf.Max(0f, now) / was); if (t <= 0f) continue;
+                float l = D.LooseAt(i, j); D.AddSnowQuiet(i, j, -t); l -= D.LooseAt(i, j); if (l > 0f) took.Add((((long)i << 32) | (uint)j, l, 0f));
+                if (i < a0) a0 = i; if (j < b0) b0 = j; if (i > a1) a1 = i; if (j > b1) b1 = j;
+            }
+            if (a1 < 0) return 0f; D.MarkSnowChanged(a0, b0, a1, b1);
+            // what is pressed there (the hollow, footprints) fills by the loose snow that went, or it would be drawn into the ground
+            var p = Layer(); if (p != null && took.Count > 0) p.Fill(took, 1f);
+            return Mathf.Max(0f, had - LooseAt(xz));
         }
         // the drift window's own shelter (the upwind horizon: a wall, a bank, a rise); outside the window: open
         public float ShelterAt(Vector2 xz) => ShelterAt(xz, false);

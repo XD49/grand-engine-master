@@ -18,7 +18,16 @@ namespace GE.Survival.Haul
     [Serializable]
     public sealed class TrunkSettings
     {
-        [Tooltip("Dry wood per m3 of trunk, kg. Spruce: specific gravity 0.35-0.36 (USDA Wood Handbook); its water comes on top by its wetness")] public float dryKgM3 = 360f;
+        /// <summary>Dry wood per m3 of trunk, kg. Spruce: specific gravity 0.35-0.36 (USDA Wood Handbook); its water comes on top by its wetness. ONE-WEIGHT remainder (home 12-30): the row wood_dry_trunk in Tables/materials.csv (360 as before; its own row, not wood's 500)</summary>
+        public float dryKgM3 => Density("wood_dry_trunk", 360f);
+        static float Density(string material, float before) // ONE-WEIGHT remainder (home 12-30): the density from Tables/materials.csv, as Fire/Materials.KgM3 reads it; a missing row keeps the number before
+        {
+            try { var t = TableReader.Get("materials"); if (t.Has(material) && t[material].Has("density")) return t[material].Number("density"); }
+            catch (System.Collections.Generic.KeyNotFoundException) { }
+            if (told.Add(material)) Debug.LogWarning($"MATERIALS: no density for {material} in Tables/materials.csv; {before} kg/m3 as before");
+            return before;
+        }
+        static readonly System.Collections.Generic.HashSet<string> told = new System.Collections.Generic.HashSet<string>();
         [Tooltip("Water / dry wood of the debug trunk (a dead standing tree: the fire scene's deadWet)")] public float spawnWet = 0.12f;
         [Header("The axe on a lying trunk")]
         [Tooltip("One round cut off an end, m (0.33 m of the 0.40 m dead tree = about 15 kg dry: one round, one load in the hands)")] public float cutM = 0.33f;

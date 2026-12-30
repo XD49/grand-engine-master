@@ -162,6 +162,15 @@ namespace GE.Survival.Fire
         [Tooltip("SOFT-RIM (Lead 12-17): the snow round a pit slopes down to its edge over this band, m (0 = the hard 0.5 m cell step)")] public float pitRimM = 1f;
         [Tooltip("Heat the cold takes off a snow face, kW/m2: the edge stops where radShare x kW / (4 pi d^2) falls to this (1 kW ~0.8 m, 5 kW ~1.7 m, 10 kW ~2.4 m)")] public float pitLossKwM2 = 0.08f;
         [Tooltip("Game speed-up of the edge over plain physics (play time, not the burn clock or the day clock; 0 = no pit growth)")] public float pitSpeedUp = 150f;
+        [Header("SMALL-HOLLOW-1 (switch fire.small_hollow, off): a small fire's hollow, read only with the switch on")]
+        [Tooltip("Under this a fire melts a small hollow; from here it goes over into today's pit, kW")] public float hollowKw = 2.5f;
+        [Tooltip("The hollow starts this wide, m radius (hotter: wider, up to pitStartM)")] public float hollowStartM = 0.1f;
+        [Tooltip("... and grows to this at 1 kW (hotter: wider, up to pitStartM)")] public float hollowM = 0.25f;
+        [Tooltip("... in this many seconds at 1 kW")] public float hollowGrowS = 180f;
+        [Tooltip("It sinks through the loose snow in this many seconds")] public float hollowSinkS = 60f;
+        [Tooltip("Its soft edge, m (at least 0.15: the drawn points are 0.1 m apart)")] public float hollowEdgeM = 0.15f;
+        [Tooltip("Wood longer than the hollow is wide lies over its edge: it gets no deeper than this under it, m")] public float hollowHangM = 0.06f;
+        [Tooltip("A fire grown hotter turns its hollow into today's pit over this many seconds")] public float hollowToPitS = 60f;
         [Tooltip("A burning segment this much under the snow has no air: it drops to embers and cannot flare again")] [Range(0f, 1f)] public float coverOutShare = 0.6f;
         [Tooltip("Snow against hot wood draws this much heat per m2 of its side when fully covered, kW")] public float coverKwM2 = 12f;
         [Tooltip("Share of the snow a covered segment melts that soaks into it (x its cover)")] [Range(0f, 1f)] public float meltWetShare = 0.5f;
@@ -702,7 +711,7 @@ namespace GE.Survival.Fire
                 if (look)
                 {
                     g.Roofed = Roofs.Count > 0 && RoofedAt(g.At);
-                    if (Snow != null) { float rs = SegR(p, i), c = Snow.SurfaceAt(new Vector2(g.At.x, g.At.z)) - g.At.y; g.Cover = Mathf.Clamp01(c / Mathf.Max(rs, s.coverMinM)); g.Buried = c >= rs + s.buryOverM; }
+                    if (Snow != null) { float rs = SegR(p, i), c = Snow.SurfaceAt(new Vector2(g.At.x, g.At.z)) - Pits.Drop(this, new Vector2(g.At.x, g.At.z)) - g.At.y; g.Cover = Mathf.Clamp01(c / Mathf.Max(rs, s.coverMinM)); g.Buried = c >= rs + s.buryOverM; }
                 }
                 float snow = NoFallOn(p, g) ? 0f : fell * side * (1f - 0.5f * (was + g.Cover)); // TRUNK-MERGE-1: sleeping wood asks ROOF-1's roof too (null hooks: g.Roofed, as before)
                 if (g.Roofed && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * t);
@@ -764,7 +773,7 @@ namespace GE.Survival.Fire
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; if (g.S == SegState.Ash) continue;
-                    float rs = SegR(p, i); var xz = new Vector2(g.At.x, g.At.z); float c = Snow.SurfaceAt(xz) - g.At.y;
+                    float rs = SegR(p, i); var xz = new Vector2(g.At.x, g.At.z); float c = Snow.SurfaceAt(xz) - Pits.Drop(this, xz) - g.At.y;
                     // COVER-AXIS (Lead 12-13, Coder 4): cover = snow standing over the piece's middle line, over its radius (at least
                     // coverMinM): wood resting ON the snow (sunk a few mm, a print's rim) is not covered; a twig needs about as much snow
                     // over it as its size says, not 8 mm. Buried = the snow over its top by buryOverM (unchanged)
@@ -774,7 +783,7 @@ namespace GE.Survival.Fire
                         float kg = g.Kw * (s.meltShare + (1f - s.meltShare) * g.Cover) * dt / s.meltKjPerKg;
                         g.MeltKg += kg; g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + kg * s.meltWetShare * g.Cover, s.soakMaxWet * g.Kg));
                     }
-                    if (write && g.MeltKg > 0f) { Snow.Melt(xz, r, g.MeltKg / (s.snowRho * area)); MeltedKg += g.MeltKg; g.MeltKg = 0f; }
+                    if (write && g.MeltKg > 0f) { if (!Pits.Took(xz, g.MeltKg / (s.snowRho * area))) Snow.Melt(xz, r, g.MeltKg / (s.snowRho * area)); MeltedKg += g.MeltKg; g.MeltKg = 0f; }
                     p.S[i] = g;
                 }
             }
