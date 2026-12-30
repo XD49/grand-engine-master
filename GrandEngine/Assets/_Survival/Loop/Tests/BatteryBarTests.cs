@@ -52,7 +52,7 @@ namespace GE.Survival.Loop.Tests
         public void TheBarStopsBeforeTheCount()
         {
             Assert.AreEqual(HudBatteries.WideBeside(0), HudBatteries.WideBeside(1));
-            Assert.Less(HudBatteries.WideBeside(3), HudBatteries.WideBeside(1));
+            Assert.AreEqual(HudBatteries.WideBeside(1), HudBatteries.WideBeside(9), "a full bar beside a count is as long as one alone");
             Assert.Less(HudBatteries.WideBeside(12), HudBatteries.WideBeside(3));
             Assert.Greater(HudBatteries.WideBeside(99999), 10f);
         }

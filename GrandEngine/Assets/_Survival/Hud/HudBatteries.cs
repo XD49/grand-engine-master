@@ -64,7 +64,7 @@ namespace GE.Survival.Hud
         static Color C(int r, int g, int b, float a = 1f) => new Color(r / 255f, g / 255f, b / 255f, a);
 
         // stand-ins, px at 1080 in a place of 69: 7 high and a line of 1 round it, clear of the frame's frost
-        const float BarX = 6f, BarY = 55f, BarWide = 57f, BarHigh = 9f, Rim = 1f;
+        const float BarX = 6f, BarY = 55f, BarWide = 57f, BarHigh = 9f, Rim = 1f, EmptyRim = 2f;
         // the count is on the right at the same height: a digit of it, and the room before it
         const float DigitWide = 12f, CountGap = 3f, BarLeast = 18f;
         const float Gap = 10f;
@@ -72,18 +72,18 @@ namespace GE.Survival.Hud
         static readonly Rect plain = new Rect(648f, 516f, 162f, 162f);
         const float PictureWide = 1608f, PictureHigh = 864f, Beam = 6f;
 
-        /// <summary>How long the bar is in a place with this many things: it stops before the count</summary>
+        /// <summary>How long the bar is in a place with this many things: it stops before the count. One thing leaves the room of a digit too, so full bars side by side are as long</summary>
         public static float WideBeside(int count)
         {
-            if (count < 2) return BarWide;
-            return Mathf.Max(BarLeast, BarWide - CountGap - DigitWide * count.ToString().Length);
+            int digits = Mathf.Max(1, count).ToString().Length;
+            return Mathf.Max(BarLeast, BarWide - CountGap - DigitWide * digits);
         }
 
         sealed class Bar
         {
             public RectTransform Back, Track, Left;
             public Image BackInk, LeftInk;
-            public float Share = -1f, Wide = BarWide;
+            public float Share = -1f, Wide = WideBeside(1);
         }
         sealed class Slot
         {
@@ -221,7 +221,8 @@ namespace GE.Survival.Hud
         {
             Put(b.Back, new Rect(x + BarX, y + BarY, b.Wide, BarHigh));
             var inside = new Rect(Rim, Rim, b.Wide - 2f * Rim, BarHigh - 2f * Rim);
-            Put(b.Track, inside);
+            float line = b.Share > 0f ? Rim : EmptyRim;
+            Put(b.Track, new Rect(line, line, b.Wide - 2f * line, BarHigh - 2f * line));
             // it drains toward the left
             inside.width *= b.Share;
             Put(b.Left, inside);
