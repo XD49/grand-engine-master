@@ -68,6 +68,27 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("crash.ammo_cases", Cases, SetCases);
             H<CrashWatchSettings>("crash.case_magazines", CaseMags, SetCaseMags);
             H<CrashWatchSettings>("sleeper.box_magazines", s => s.sleeperBoxMags, (s, v) => s.sleeperBoxMags = R(v));
+            // PATROL-SEARCH-1
+            H<CrashWatchSettings>("search.circle_m", s => s.searchCircleM, (s, v) => s.searchCircleM = v);
+            H<CrashWatchSettings>("search.stop_s", s => s.searchStopS, (s, v) => s.searchStopS = v);
+            H<CrashWatchSettings>("search.held_s", s => s.searchHeldS, (s, v) => s.searchHeldS = v);
+            H<CrashWatchSettings>("search.walk_s", s => s.searchWalkS, (s, v) => s.searchWalkS = v);
+            H<CrashWatchSettings>("search.step_deg", s => s.searchStepDeg, (s, v) => s.searchStepDeg = v);
+            H<CrashWatchSettings>("search.mouth_m", s => s.searchMouthM, (s, v) => s.searchMouthM = v);
+            H<CrashWatchSettings>("search.for_s", s => s.searchForS, (s, v) => s.searchForS = v);
+            H<CrashWatchSettings>("search.beam_deg", s => s.beamDeg, (s, v) => s.beamDeg = v);
+            H<CrashWatchSettings>("search.beam_sweep_deg", s => s.huntSweepDeg, (s, v) => s.huntSweepDeg = v);
+            H<CrashWatchSettings>("search.beam_follow_deg_s", s => s.beamFollowDegS, (s, v) => s.beamFollowDegS = v);
+            H<CrashWatchSettings>("search.beam_bright", s => s.beamBright, (s, v) => s.beamBright = v);
+            H<CrashWatchSettings>("search.beam_haze", s => s.beamHaze, (s, v) => s.beamHaze = v);
+            H<CrashWatchSettings>("search.sight_lit_m", s => s.sightLitM, (s, v) => s.sightLitM = v);
+            H<CrashWatchSettings>("search.sight_lamp_m", s => s.sightLampM, (s, v) => s.sightLampM = v);
+            H<CrashWatchSettings>("search.sight_torch_m", s => s.sightTorchM, (s, v) => s.sightTorchM = v);
+            H<CrashWatchSettings>("search.notice_lit_s", s => s.noticeLitS, (s, v) => s.noticeLitS = v);
+            H<CrashWatchSettings>("search.notice_drain_s", s => s.noticeDrainS, (s, v) => s.noticeDrainS = v);
+            H<CrashWatchSettings>("search.route_far_m", s => s.routeFarM, (s, v) => s.routeFarM = v);
+            H<CrashWatchSettings>("search.route_along_m", s => s.routeAlongM, (s, v) => s.routeAlongM = v);
+            H<CrashWatchSettings>("search.crash_strength", s => s.crashStrength, (s, v) => s.crashStrength = v);
             H<CrashWatchSettings>("crash.injectors", s => s.wreckInjectors, (s, v) => s.wreckInjectors = R(v));
             H<CrashWatchSettings>("pack.most_injectors", s => s.injectorsMost, (s, v) => s.injectorsMost = R(v));
             H<CrashWatchSettings>("soldier.injector_share", s => s.soldierInjector, (s, v) => s.soldierInjector = v);
@@ -230,6 +251,7 @@ namespace GE.Survival.CrashWatch
         static void MySwitches()
         {
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
+            SwStatic("crash.patrol_search", () => CrashWatchPatrol.SearchOn, v => CrashWatchPatrol.SearchOn = v); // PATROL-SEARCH-1, off: OWN-JOB-1 as it is
             SwStatic("crash.wall_solid", () => CrashWatchRig.WallSolidOn, v => CrashWatchRig.WallSolidOn = v); // WALL-SOLID-1, off: nothing between the two skins of a hull's wall
             SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
             SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)

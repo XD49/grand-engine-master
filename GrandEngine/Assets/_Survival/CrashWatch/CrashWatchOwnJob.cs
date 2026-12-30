@@ -81,6 +81,7 @@ namespace GE.Survival.CrashWatch
             if (Time.time - burnT < 1f) return; burnT = Time.time; burning.Clear(); if (!fire || fire.W == null) return;
             void Ask(Vector3 at) { float kw = 0f; foreach (var g in fire.W.Groups) if (Flat(g.At - at).magnitude < 2f) kw += g.Kw; if (kw > 0.5f) { burning.Add(at); Raise(Fire, at); /* the source: a burning fire is a point of interest, seen */ } }
             for (int i = 0; i < r.FirePoints.Count; i++) Ask(r.FirePoints[i]); if (r.HullNightLaid) Ask(r.HullFireAt);
+            if (SearchOn) foreach (var g in fire.W.Groups) if (!g.Held && g.Kw > 0.5f && !FireWithin(g.At, 2f, out _)) { burning.Add(g.At); Raise(Fire, g.At); } // PATROL-SEARCH-1: any fire is a signal, his own too, not only the wreck's
         }
         bool FireWithin(Vector3 p, float m, out Vector3 at) { at = p; float bd = m; bool any = false; foreach (var f in burning) { float d = Flat(f - p).magnitude; if (d < bd) { bd = d; at = f; any = true; } } return any; }
         public bool OwnDark => (one != null && one.Clock != null && one.Clock.Night) || (r && r.FogShare(S.sightDayM) >= S.sightFogShare);
@@ -126,7 +127,7 @@ namespace GE.Survival.CrashWatch
         // where a visit may appear: out of his sight, spawnMinM to spawnMaxM from him, on the fine ground. The plan's routes' far ends (and on outward from them) first, then a ring round him
         bool OwnSpawnPlace(int route, Vector3 me, out Vector3 at, out Vector3 toward)
         {
-            var g = r.T.Ground; float lo = Mathf.Min(S.spawnMinM, S.spawnMaxM), hi = Mathf.Max(S.spawnMinM, S.spawnMaxM);
+            var g = r.T.Ground; float lo = SearchOn ? S.routeFarM * 0.7f : Mathf.Min(S.spawnMinM, S.spawnMaxM), hi = SearchOn ? S.routeFarM * 1.15f : Mathf.Max(S.spawnMinM, S.spawnMaxM); /* PATROL-SEARCH-1: on its far route */
             bool Ok(Vector3 c) { float d = Flat(c - me).magnitude; if (d < lo || d > hi) return false; if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) return false; c.y = G(c.x, c.z); return !SeesAt(c) && !UnderRock(c.x, c.z); }
             for (int i = 0; i < Routes.Length; i++)
             {
