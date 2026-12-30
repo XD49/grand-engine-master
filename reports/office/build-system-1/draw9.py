@@ -47,7 +47,7 @@ d.line((bx[2]+4, bx[1]+7, r[0]+20, r[1]+30), fill=INK, width=1)
 # the ghost beam
 g = box(0, 2, 4, 0.9, 1.05, "#d9f0de", OK, dash=True)
 d.text((g[0]+18, g[1]-46), "beam, wood: 2 past the wall (3 at most)", fill=OK, font=f)
-d.text((g[0]+18, g[1]-24), "2 logs: 1 carried, 1 near (3 in reach)", fill=OK, font=f)
+d.text((g[0]+18, g[1]-24), "2 logs: 1 carried, 1 near (3 within crafting reach)", fill=OK, font=f)
 # logs near him
 def log(x, z, mark):
     a = P(x, z); b = P(x + 1.1, z + 0.3)
@@ -76,11 +76,12 @@ for gi, (gname, items) in enumerate(groups):
     y += 34
 d.text((52, 262), "beam: 2 logs  (1 carried, 3 near)", fill=OK, font=fs)
 # the bar
-bw = 84; x0 = 640 - 4 * bw
-for i in range(8):
+bw = 68; x0 = 500 - 5 * bw
+for i in range(10):
     r = (x0 + i * bw, 660, x0 + i * bw + bw - 6, 718); sel = i == 2
     d.rectangle(r, outline=OK if sel else INK, width=4 if sel else 1)
-    if i < 4: d.text((r[0] + 6, r[1] + 20), ["axe", "match", "hammer", "torch"][i], fill=INK, font=fs)
-d.text((x0, 728), "the work bar: the hammer is picked = build mode. No piece is ever on the bar or in the pack.", fill=INK, font=fs)
-d.text((1010, 668), "left: place    right: take down", fill=INK, font=fs); d.text((1010, 690), "hold a key on a piece: mend", fill=INK, font=fs)
+    d.text((r[0] + 5, r[1] + 3), "1234567890"[i], fill="#777", font=fs)
+    if i < 4: d.text((r[0] + 5, r[1] + 26), ["axe", "match", "hammer", "torch"][i], fill=INK, font=fs)
+d.text((x0, 728), "the work bar, keys 1 to 0: the hammer is picked = build mode. Tab to fight mode ends it. No piece is ever on the bar or in the pack.", fill=INK, font=fs)
+d.text((900, 668), "left: place    right: take down", fill=INK, font=fs); d.text((900, 690), "hold a key on a piece: mend", fill=INK, font=fs)
 out = sys.argv[1]; os.makedirs(out, exist_ok=True); im.save(os.path.join(out, "9_build_mode_menu.png")); print("ok")

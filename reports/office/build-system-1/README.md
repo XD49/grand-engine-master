@@ -8,8 +8,8 @@ A design. Nothing is built, no game file changed, nothing was run in the game.
 
 **The hammer (your decision, 30 December; picture 9)**
 
-- **Holding the hammer is build mode.** The grid shows, a ghost follows your aim, and a small menu picks the piece. Put it away and build mode ends. Pieces are never in the pack or on the bar. The bench is a hammer piece.
-- **Placing pays at once**, from the pack and from what lies within 2 m of you. A log is taken from your hands first, then the nearest. The logs that will go are outlined before you click.
+- **Holding the hammer is build mode.** The grid shows, a ghost follows your aim, and a small menu picks the piece. Put it away and build mode ends; Tab to fight mode ends it too. Pieces are never in the pack or on the bar. The bench is a hammer piece.
+- **Placing pays at once**, from the pack and from what lies near you, as far as crafting reaches (5 m for now). A log is taken from your hands first, then the nearest. The logs that will go are outlined before you click.
 - **Every piece has health and a material.** The world acts on the material: a bite, the axe, a bullet, wind and the reach of 1 and 3 all read the same sheet row for "wood" or "rock".
 - **A damaged piece holds as far as a whole one** until it is gone. So what stands never depends on a number you cannot see.
 - **Take-down gives back by health.** A wall of 3 sticks: above 5/6 health all 3, above half 2, above 1/6 one.
@@ -427,7 +427,7 @@ His words and the five fixed points: `origin/inbox msgs/20261230-132752-home-to-
 - A piece at 0 is gone; it is built again at full cost.
 
 **Paying from what lies near.**
-- Reach: 2 m from his body, the pick-up reach (READ `ItemsRig.cs:37`). NOT READ: whether crafting uses the same number; home's order says it should be the same.
+- Reach: the crafting sheet's reach, the one value for both (stand-in 5 m; PACK-WINDOW-1 builds it). No second number. Today's pick-up reach of 2 m is not used for this.
 - Order: the pack; then what he holds or hauls; then what lies near, the nearest to him first. Ties go to the lower id, so a load and a guest agree.
 - Never taken: a piece lying in a fire or burning, and anything in another build.
 - **He sees it first:** while the ghost shows, the pieces that will be taken are outlined, and the ghost's line says "2 logs: 1 carried, 1 near (3 in reach)". Short: the ghost is red and says "1 log short".
@@ -436,7 +436,7 @@ His words and the five fixed points: `origin/inbox msgs/20261230-132752-home-to-
 
 | Action | Stand-in |
 |---|---|
-| Build mode | The hammer in the hand, from the work bar |
+| Build mode | The hammer in the hand, from the work bar (10 slots, keys 1 to 0). Decided: Tab switches work mode and fight mode, and going to fight mode ends build mode |
 | Next piece in the category | Mouse wheel |
 | The menu | Hold Q: four groups, a piece each on the wheel |
 | Place | Left mouse |
@@ -515,7 +515,7 @@ Decided by us, his to overrule: health changes nothing in the reach; no longest 
 - **The other games' facts are the Office Coder's.** I read no source myself; their note says which numbers have one source only.
 - **The low uphill wall** is a sum, not a test: whether a machine steps onto a wall square at all was not read.
 - **The diagonal gap and the gate** rest on a fact not read: how and when the machines' map is read.
-- **The hammer part's numbers** (health per piece, 10 a second, the keys) are stand-ins. The crafting reach and the free keys were not read. `harm.materials` is on office branches, not in trunk.
+- **The hammer part's numbers** (health per piece, 10 a second, the keys) are stand-ins. The free keys were not read; the crafting reach of 5 m is a stand-in. `harm.materials` is on office branches, not in trunk.
 - **Not designed here:** how anything looks, the bench as a 1 x 2 piece beyond "it may start a build", doors, roofs that slope.
 
 ## Pictures
