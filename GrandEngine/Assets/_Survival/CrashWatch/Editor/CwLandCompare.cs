@@ -64,7 +64,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             int code = 0; try
             {
-                bool on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw12k") >= 0; var t = CwLayerSheets.LandSet(on);
+                bool on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw12k") >= 0; var t = CwLayerSheets.LandSet(on); CrashLayout.ReadSheet(); // Make alone reads no sheet, the game's cut does
                 for (int id = 1; id <= 12; id++)
                 {
                     var g = t.GameLand(id); if (t.bornSnowM > 0f) g.BornSnowM = t.bornSnowM; var site = CwLayerSheets.At(t, id); g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); if (!l.Ok) { Debug.Log($"CWCUT seed {id:00} REFUSED"); continue; } CrashLayout.Dress(g, l);
@@ -87,16 +87,17 @@ namespace GE.Survival.CrashWatch.EditorTools
             try
             {
                 float eyeOver = 0f; foreach (var a in System.Environment.GetCommandLineArgs()) if (a.StartsWith("-cwEyeOver=")) eyeOver = float.Parse(a.Substring(11), System.Globalization.CultureInfo.InvariantCulture);
-                float offM = CrashLayout.R.OffFlatM; foreach (int run in new[] { 0, 1, 2 })
+                var ids = new List<int>(); foreach (var a in System.Environment.GetCommandLineArgs()) if (a.StartsWith("-cwSeeds=")) foreach (var x in a.Substring(9).Split(',')) ids.Add(int.Parse(x)); bool only = ids.Count > 0; /* -cwSeeds=1,2,3: those seeds, the 12 km land with the rule only */ if (!only) for (int i = 1; i <= 12; i++) ids.Add(i);
+                float offM = CrashLayout.R.OffFlatM; foreach (int run in only ? new[] { 2 } : new[] { 0, 1, 2 })
                 {
                     bool on = run > 0; var t = CwLayerSheets.LandSet(on); CrashLayout.R.OffFlatM = run == 2 ? offM : 0f; string land = run == 0 ? "TODAY" : run == 1 ? "12KM-CENTRE" : "12KM-OFF"; int refused = 0, walkBad = 0;
-                    for (int id = 1; id <= 12; id++)
+                    foreach (int id in ids)
                     {
                         var sw = System.Diagnostics.Stopwatch.StartNew(); var g = t.GameLand(id); double made = sw.Elapsed.TotalSeconds; var site = CwLayerSheets.At(t, id); g.Stamps = new LandStamps(); var c0 = new Vector2(site.x, site.z);
                         // the land about the start place, before anything is cut
                         string rel = ""; foreach (float r in new[] { 60f, 100f, 200f }) { float lo = float.MaxValue, hi = float.MinValue, sum = 0f; int n = 0, wet = 0, over25 = 0; for (float z = -r; z <= r; z += 4f) for (float x = -r; x <= r; x += 4f) { if (x * x + z * z > r * r) continue; var p = c0 + new Vector2(x, z); float h = g.BareHeight(p.x, p.y), sl = Slope(g, p); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); sum += sl; n++; if (Wet(g, p)) wet++; if (sl > 25f) over25++; } rel += $" r{r:0}: relief {hi - lo:0.0} m, mean slope {sum / n:0.0}, over 25 deg {100f * over25 / n:0} %, water {100f * wet / n:0} %;"; }
                         float wind = CrashLayout.WindTowardDeg(g, site); sw.Restart(); var l = CrashLayout.Make(g, site, wind); double lay = sw.Elapsed.TotalSeconds;
-                        if (!l.Ok) { refused++; code = 1; Debug.Log($"CWCMP {land} seed {id:00} REFUSED as {tn[l.Type]}; {string.Join("; ", l.Notes)} |{rel} wind toward {wind:0}"); }
+                        if (!l.Ok && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwWhy") >= 0) foreach (float m in new[] { 200f, 240f, 300f }) Debug.Log($"CWCMP {land} seed {id:00} WHY {CrashLayout.Why(g, site, wind, m)}"); if (!l.Ok) { refused++; code = 1; Debug.Log($"CWCMP {land} seed {id:00} REFUSED as {tn[l.Type]}; {string.Join("; ", l.Notes)} |{rel} wind toward {wind:0}"); }
                         else
                         {
                             float meanS = 0f, maxS = 0f; int ns = 0, outside = 0; float farthest = 0f; string walk = ""; int bad = 0; string far = "";

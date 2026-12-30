@@ -80,6 +80,31 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The crash lies on the forest's side
+
+- **Its name in the file:** `crash.forest_side`
+- **What it does:** on the 12 km land, the search for the crash place begins on the side of the start where the dead forest lies. On rough or wet land the crash can still end on another side. On today's land it does nothing.
+- **Default: OFF.** Off, the crash lies on any side, as before.
+- **Start a new world after changing it.** The crash moves, and a saved world would not fit it.
+- **To turn it on:** write `crash.forest_side,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.forest_side,0`
+
+### The rifle lies where he sees it on waking
+
+- **Its name in the file:** `crash.rifle_in_sight`
+- **What it does:** as the start's black lifts, the rifle goes to the nearest free place that his wake picture shows and that he can walk to: outside in a fire's light first, then outside, then on the hull's floor. If there is none, it stays where it lay.
+- **Default: OFF.** Off, it lies on the way in from the old wake spot, where the hull hides its beam as he wakes.
+- **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
+
+### Out of the hull's wall
+
+- **Its name in the file:** `crash.wall_out`
+- **What it does:** if he hangs inside the wreck's double wall, where his body cannot be, and has not moved for about a second, he is set back on the last place he stood free.
+- **Default: OFF.** Off, he can hang between the two skins of the hull with no way out, and freeze there (seen once, seed 1, the mid hull).
+- **To turn it on:** write `crash.wall_out,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.wall_out,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`

@@ -212,6 +212,7 @@ haul.look_side_m,2.2,m,0,4
 haul.look_up_m,2.4,m,0.5,5
 haul.look_s,0.35,s,0.05,2
 haul.alone_kg_real,3,kg (only with haul.one_weight on; home 12-29),0.5,50
+drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (the Lead 30 Dec; 0 = no cap),0,1000
 drops.stick,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.kindling,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.stone,1,times,1,3
@@ -233,6 +234,7 @@ check.walk_ms,2.175,m/s,2.153,2.197
 check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
 forest.big_rock_bank_m,6,m,0,30
+crash.own_gouge_full_share,0.7,share,0,1
 check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84
 check.raid_last_s,108,seconds,106.92,109.08

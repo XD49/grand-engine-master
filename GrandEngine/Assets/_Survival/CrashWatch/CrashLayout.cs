@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GE.Survival.Core;
 using GE.Survival.Terrain;
 using UnityEngine;
 
@@ -14,7 +15,6 @@ namespace GE.Survival.CrashWatch
         public static class R
         {
             public static string WakeHull = "Hauler_Nose";   // OPEN ANSWER 2: is the wake hull always the nose? One rule: this name.
-            public static float FarFireM = 127f;             // OPEN ANSWER 1: the far fire, m from his place up the slide. 0 = no far fire.
             public static float FireDryM = 2f, FireSeekM = 60f; // LAYER 7 (Lead 12-28): no fire on water or ice; one of the ring or the far one that would stand nearer to water than the first goes to the nearest dry ground, looked for this far out
             public static float FireOffBankM = 0.5f;         // OPEN ANSWER 3: every fire keeps this clear of a bank's foot (the three fires moved by half a metre).
             // LAYER 3 (director 12-28: every seed a different wreck; only the wake place and the items beside it stay). Each range is a stand-in, both ends named.
@@ -41,10 +41,11 @@ namespace GE.Survival.CrashWatch
             public static float SideWingFlatDeg = 15f;       // STAND-IN: the ground its wings go into is at most this steep (Art: "near flat"), and keeps the water margin
             public static float GroupEvenM = 3f;                                  // a hull lying free of the line: the land under it may be this uneven at most
             public static float TurnStepDeg = 10f, TurnCostPerDeg = 0.05f;        // the site search may also turn the slide inside the range above; each degree off the seed's own angle costs this much unevenness
-            public static float NearFireM = 5f, NearFireDeg = -5f, SecondFireM = 14f, SecondFireDeg = 20f; // from the wake hull's open edge; degrees clockwise of up the slide
+            // the fires' places: Tables/crash_fires.csv, one row a fire
             public static float PileUpM = 0.5f, PileLeftM = 2.5f; // the wood pile, from the open edge
             public static float OwnGougeFullShare = 0.7f; // STAND-IN (5b), owed to the balance sheet as crash.own_gouge_full_share (LAYERS.md): a fallen hull's own gouge starts at the hull's middle, so the hull hides its near half; it keeps its full depth over this share of its length and runs out over the rest (0 = runs out from the middle on, as before)
-            public static float GougeDeepM = 0.5f, GougeRimM = 2.5f, BankHighM = 1.0f, BankRimM = 3.0f, NoseBankHighM = 2.0f, NoseBankRimM = 5.5f, BedRimM = 3f;
+            public static float GougeDeepM = 0.5f, GougeRimM = 2.5f, BedRimM = 3f; // the berms' numbers: Tables/berms.csv
+            public static float ForestFanDeg = 90f; // CRASH-FOREST-SIDE-1 (stand-in): with crash.forest_side on, the first place tried lies within this fan, half each side of the line from the start centre to the dead forest's middle
             public static float WakeLandDeg = 25f;           // GUARD (director 12-29, stand-in): the site search takes land under the wake place (his place, its three fires, the pile) up to this steep; the crash cuts a shelf there
             public static float ShelfFromDeg = 10f, ShelfTiltDeg = 3f, ShelfSpareM = 1.5f, ShelfFillM = 0.6f; // THE SHELF (stand-ins): cut when the land under the pile or the near fire is steeper than the first; it leans at most the second; it holds the pile and the near fire with this much to spare; it is raised over the land by at most the last, sloping down from the bed's edge where more would be needed
             public static float DriftHours = 3f, DriftWindMs = 12f, DriftMaxShare = 3f, DriftMarginM = 40f, DriftEdgeM = 10f, DriftWallEaseM = 1.5f, DriftFireClearM = 2.5f, DriftWayHalfM = 1.5f, DriftFloorShare = 0.6f; /* the snow thins to nothing over DriftWallEaseM toward a piece; within DriftFireClearM of a fire and DriftWayHalfM of his way out of the wake hull no drift builds (the even cover at most) */ // SNOW LIE (layer 6, stand-ins): the one wind works this long at this speed on the shaped land with the pieces standing on it; a drift is at most this many times the even cover; the patch reaches this far past the pieces and eases to the even cover over its last metres. No snow lies under a piece.
@@ -70,7 +71,7 @@ namespace GE.Survival.CrashWatch
             public Vector2 Corner(int e) { var f = Fwd; return At + f * (e < 2 ? F.AlongLo : F.AlongHi) + new Vector2(f.y, -f.x) * (e % 2 == 0 ? F.AcrossLo : F.AcrossHi); }
             public bool Inside(Vector2 p, float margin) { var d = p - At; var f = Fwd; var r = new Vector2(f.y, -f.x); float a = Vector2.Dot(d, f), c = Vector2.Dot(d, r); return a > F.AlongLo - margin && a < F.AlongHi + margin && c > F.AcrossLo - margin && c < F.AcrossHi + margin; }
         }
-        public struct FirePlace { public string Kind; public Vector2 At; public float MovedM; }
+        public struct FirePlace { public string Kind, Name; public bool AtWake; public Vector2 At; public float MovedM; }
         // what the seed rolled: the slide's angle off the wind, the line's shape (0 straight, 1 curved, 2 broken fan), its bend, the two gaps, which hull lies far
         public float OffWindDeg = float.NaN, RolledOffWindDeg, BendDeg, Gap1, Gap2, NearS, FarS, LineLen; public int Type, Shape; public string NearHull, FarHull; // Type: 0 slide, 1 broken in the air, 2 tumbled; LineLen: how long the wake hull's own line is
         public static int TypeOf(int seed) { float a = Mathf.Max(0f, R.TypeSlideOdds), b = Mathf.Max(0f, R.TypeBrokenOdds), c = Mathf.Max(0f, R.TypeTumbledOdds), u = H01(seed, 40, 20) * (a + b + c); return u < a ? 0 : u < a + b ? 1 : 2; }
@@ -82,15 +83,18 @@ namespace GE.Survival.CrashWatch
         // LAYER 5: the crash cuts the land. The land's maker calls this before the ground is made, on every Rebuild (a restart makes the same land and the same layout again).
         static readonly System.Action<TerrainGen, Vector3> maker = CutLand;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Hook() { Current = null; LandStamps.Makers.Remove(maker); LandStamps.Makers.Add(maker); LandStamps.Keys.Remove(keyOf); LandStamps.Keys.Add(keyOf); }
+        // CRASH-FOREST-SIDE-1 (Lead 12-29, OFF): the seed's first place lies on the dead forest's side. It sets the FIRST place only: on rough or wet land the search may still end on another side. No forest, or today's land = as before
+        public static bool ForestSideOn = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashForestSide") >= 0; public Vector2 FirstTry; // FirstTry: the first place tried, world xz
         // what the crash's stamps depend on besides the seed and the land: the switches and the rolled odds. Kept land (LAND-KEEP-1) is only taken again when this is the same
         static readonly System.Func<string> keyOf = KeyOf;
-        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn) && CrashWatchRig.RebuildOn(s); return on ? $"crash rebuild {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{CrashLane.Key}/{(s ? s.noTreeM : 0f)}" : "crash as played"; }
+        public static void ReadSheet() { R.OwnGougeFullShare = CrashWatchSheet.Early("crash.own_gouge_full_share", R.OwnGougeFullShare); } // the land is cut before the rig loads the sheet
+        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn), all = CrashWatchRig.RebuildOn(s, false); /* the land's own settings are in the key beside this, so its 12 km switch is not asked here */ if (on) ReadSheet(); return on ? $"crash rebuild{(all ? "" : " on the 12 km land only")} {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{CrashTables.Key("crash_lanes")}/{CrashTables.Key("crash_fires")}/{CrashTables.Key("berms")}/{(s ? s.noTreeM : 0f)}{(ForestSideOn ? $"/forest side {R.ForestFanDeg}" : "")}" : "crash as played"; }
         public CrashLane Lane; // layer 7: null without a forest
         static void CutLand(TerrainGen g, Vector3 site)
         {
-            Current = null; var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); if (!CrashWatchRig.SwitchedOn(s) || (s && !s.crashOn) || !CrashWatchRig.RebuildOn(s)) { CrashLane.Give(g, null, 0f); return; } // the one switch off: the land is not cut, the played crash site stands on it as before
+            Current = null; var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); if (!CrashWatchRig.SwitchedOn(s) || (s && !s.crashOn) || !CrashWatchRig.RebuildOn(s, g.Shape.valley.land12k && g.Shape.valley.fromNet)) { CrashLane.Give(g, null, 0f); return; } // the one switch off: the land is not cut, the played crash site stands on it as before
             var camp = Resources.Load<GE.Survival.Camp.CampSettings>("Camp/CampSettings"); // the camp's own numbers when they can be read; its defaults else (36 bearings, 160 m, 25 degrees)
-            float wind = camp ? WindTowardDeg(g, site, camp.bearings, camp.landLookM, camp.landSteepDeg) : WindTowardDeg(g, site);
+            ReadSheet(); float wind = camp ? WindTowardDeg(g, site, camp.bearings, camp.landLookM, camp.landSteepDeg) : WindTowardDeg(g, site);
             Current = Make(g, site, wind); if (Current.Ok && Current.WakePut != null) g.CrashAt = Current.Stand; /* the cold's zero height and the fog's floor are read where he wakes */ Debug.Log($"CW layout: {Current.Describe()} [the land cut with own_gouge_full_share {R.OwnGougeFullShare}]"); Current.Lane = CrashLane.Give(g, Current, s ? s.noTreeM : 90f); /* before the snow's lie: the forest holds more snow */ Dress(g, Current);
         }
         // layers 5b and 6 on a cut land: where the earth lies torn, and the snow's lie
@@ -179,7 +183,7 @@ namespace GE.Survival.CrashWatch
             for (float a = R.SlideOffWindLoDeg; a <= R.SlideOffWindHiDeg + 0.01f; a += R.TurnStepDeg) { if (Mathf.Abs(a - roll) > 1f) turns.Add(a); if (Mathf.Abs(-a - roll) > 1f) turns.Add(-a); }
             // THE 12 KM LAND: its start centre is a level dry circle on every seed, kept for a home. There the search begins at a place the seed picks off that circle, and no place on the circle is taken.
             bool off = R.OffFlatM > 0f && g.Shape.valley.land12k && g.Shape.valley.fromNet; float up0 = 0f, right0 = 0f;
-            if (off) { float b0 = 360f * H01(g.Seed, 40, 30) - windToward - 180f, m0 = Mathf.Lerp(R.FirstPlaceLoM, R.FirstPlaceHiM, H01(g.Seed, 40, 31)); up0 = m0 * Mathf.Cos(b0 * Mathf.Deg2Rad); right0 = m0 * Mathf.Sin(b0 * Mathf.Deg2Rad); }
+            if (off) { float b0 = (ForestSideOn && g.Valley?.Forest != null ? Bearing(g.Valley.Forest.Centre - new Vector2(site.x, site.z)) + (H01(g.Seed, 40, 30) - 0.5f) * R.ForestFanDeg : 360f * H01(g.Seed, 40, 30)) - windToward - 180f, m0 = Mathf.Lerp(R.FirstPlaceLoM, R.FirstPlaceHiM, H01(g.Seed, 40, 31)); up0 = m0 * Mathf.Cos(b0 * Mathf.Deg2Rad); right0 = m0 * Mathf.Sin(b0 * Mathf.Deg2Rad); }
             var first = Plan(g, site, windToward, up0, right0, roll); float leastRough = float.MaxValue;
             if (off ? first.RoughM <= EvenEnoughM && first.OffFlat(g) : !first.Ok || first.RoughM <= EvenEnoughM) best = first;
             else
@@ -205,7 +209,23 @@ namespace GE.Survival.CrashWatch
             // SIDE-LYING never moves the site: the place is found with every hull upright; then, at that place, the rolled hulls are laid on their sides (both, else one alone). If the place does not hold that way they lie upright.
             if (best.Ok && best.SideWanted > 0)
                 foreach (int mask in new[] { 3, 1, 2 }) { var sl = Plan(g, site, windToward, best.ShiftUpM, best.ShiftRightM, best.OffWindDeg, false, mask); if (sl.Ok && sl.RoughM <= EvenEnoughM && sl.SideLaid > 0 && (!off || sl.OffFlat(g))) { best = sl; break; } }
-            return best.Finish(g);
+            best.FirstTry = first.Site + first.Up * up0 + new Vector2(first.Up.y, -first.Up.x) * right0; return best.Finish(g);
+        }
+        // a reading for a refused seed (CwLandCompare -cwWhy): every place out to searchM round the start centre, off the circle, and what stops it. Nothing is cut or taken
+        public static string Why(TerrainGen g, Vector3 site, float windToward, float searchM)
+        {
+            int n = Mathf.RoundToInt(searchM / SearchStepM), all = 0, wet = 0, rough = 0, lean = 0, near = 0, good = 0; float least = 999f, leastC = 0f, nearest = 9999f; var by = new int[6]; string low = "";
+            for (int j = -n; j <= n; j++) for (int i = -n; i <= n; i++)
+            {
+                float up = j * SearchStepM, right = i * SearchStepM, c = Mathf.Sqrt(up * up + right * right); if (c > searchM + 0.5f || c < R.OffFlatM) continue;
+                for (float turn = -R.SlideOffWindHiDeg; turn <= R.SlideOffWindHiDeg + 0.01f; turn += R.TurnStepDeg)
+                {
+                    if (Mathf.Abs(turn) < R.SlideOffWindLoDeg - 0.01f) continue; all++; var l = Plan(g, site, windToward, up, right, turn); if (l.RoughM > 1e6f) { wet++; continue; }
+                    bool off = l.OffFlat(g); if (l.RoughM > EvenEnoughM) { rough++; if (off) { for (int k = 0; k < 6; k++) if (l.RoughM <= 9.5f + k * 0.5f) by[k]++; if (l.RoughM < least) { least = l.RoughM; leastC = c; } } continue; }
+                    if (off) { good++; nearest = Mathf.Min(nearest, c); if (low.Length < 200) low += $" {c:0} m out {l.RoughM:0.0};"; } else { bool onC = false; foreach (var k in l.Kernel()) if (Vector2.Distance(k, l.Site) < R.OffFlatM + R.OffFlatSpareM) onC = true; if (onC) near++; else lean++; }
+                }
+            }
+            return $"out to {searchM:0} m: {all} places and turns; water, or a guard fails {wet}; over {EvenEnoughM:0} m uneven {rough}; even but he would wake on the start circle {near}; even but a piece on land over {R.WakeLandDeg:0} deg {lean}; GOOD {good}{(good > 0 ? $", the nearest {nearest:0} m out:{low}" : "")}; too uneven only, the least {least:0.00} m at {leastC:0} m out; would pass (evenness) at 9.5 / 10 / 10.5 / 11 / 11.5 / 12 m: {string.Join(" / ", by)}";
         }
         // the whole wake place (his place, its fires, the pile) lies off the flat start circle, with the spare; and no piece lies on land over WakeLandDeg (the site is on land up to 25 degrees)
         bool OffFlat(TerrainGen g) { foreach (var p in Puts) { var c = p.Centre; float gx = (g.BareHeight(c.x + 2f, c.y) - g.BareHeight(c.x - 2f, c.y)) * 0.25f, gz = (g.BareHeight(c.x, c.y + 2f) - g.BareHeight(c.x, c.y - 2f)) * 0.25f; if (Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg > R.WakeLandDeg) return false; } /* the bare land, before the cut */ foreach (var k in Kernel()) if (Vector2.Distance(k, Site) < R.OffFlatM + R.OffFlatSpareM) return false; return true; }
@@ -337,7 +357,7 @@ namespace GE.Survival.CrashWatch
         {
             foreach (var p in Puts) if (Clash(p, q, gap)) return false;
             Vector2 ga = q.G0 - q.Fwd * q.GougeM, gb = q.G0; float gw = Mathf.Max(0.5f, q.F.GougeWidth * 0.5f) + R.GougeRimM, m = R.WaterMarginM + GridSlackM;
-            var mid = q.W((q.F.DugA + q.F.DugB) * 0.5f); var ahead = q.Fwd * (q.F.LowAlongHi - Vector2.Dot(mid - q.At, q.Fwd) + 1.5f); Vector2 ba = q.W(q.F.DugA) + ahead, bb = q.W(q.F.DugB) + ahead; float br = 1f + R.NoseBankRimM;
+            var mid = q.W((q.F.DugA + q.F.DugB) * 0.5f); var ahead = q.Fwd * (q.F.LowAlongHi - Vector2.Dot(mid - q.At, q.Fwd) + 1.5f); Vector2 ba = q.W(q.F.DugA) + ahead, bb = q.W(q.F.DugB) + ahead; float br = WidestAhead;
             foreach (var k in Kernel()) if (q.Inside(k, R.KernelClearM) || SegDist(k, ga, gb) < gw + 0.75f || SegDist(k, ba, bb) < br + R.FireOffBankM + 0.25f) return false;
             for (float s = 0f; s <= LineLen; s += 3f) if (q.Inside(PathAt(s, 0f), WakePut.F.GougeWidth * 0.5f + 1f)) return false; // never across the wake hull's own line
             foreach (var p in Puts)
@@ -349,7 +369,7 @@ namespace GE.Survival.CrashWatch
             if (Water.At(ga) < gw + m || Water.At((ga + gb) * 0.5f) < gw + m || Water.At(ba) < br + m || Water.At(bb) < br + m) return false;
             if (!DryWalk(WakePut.Centre, q.Centre)) return false;
             // the ground out from a side-lying hull's open end stays clear: of this hull and its bank ahead when another's open end is there, of every piece and bank when it is this one's
-            foreach (var p in Puts) if (p.Side != null) for (float k = 0f; k <= R.SideOpenClearM; k += 1f) { var o = p.OpenAt + p.OpenOut * k; if (q.Inside(o, 0.5f) || (q.Side == null && SegDist(o, ba, bb) < 0.6f + R.BankRimM * 1.2f)) return false; }
+            foreach (var p in Puts) if (p.Side != null) for (float k = 0f; k <= R.SideOpenClearM; k += 1f) { var o = p.OpenAt + p.OpenOut * k; if (q.Inside(o, 0.5f) || (q.Side == null && SegDist(o, ba, bb) < 0.6f + SideFalloff * 1.2f)) return false; }
             if (q.Side != null && !SideFits(g, q)) return false;
             return HullRange(g, q) <= R.GroupEvenM;
         }
@@ -384,11 +404,14 @@ namespace GE.Survival.CrashWatch
             float hc = 0f, ho = 0f; for (int k = 0; k < 9; k++) { float dx = (k % 3 - 1) * 1.5f, dz = (k / 3 - 1) * 1.5f; hc += g.BareHeight(closed.x + dx, closed.y + dz); ho += g.BareHeight(open.x + dx, open.y + dz); }
             return Mathf.Atan2((ho - hc) / 9f, 2f * half) * Mathf.Rad2Deg;
         }
+        static float SideFalloff => CrashBerm.Find("side", null, out var s) ? s.Falloff : 0f; // how far a side berm falls away: the room the fires and the free-lying hulls ask for
+        // the widest berm any hull pushes ahead of itself: the room a free-lying hull is asked to keep, whichever hull it is
+        static float WidestAhead { get { float w = 0f; foreach (var r in TableReader.Get("berms").Rows) if (r.Id.StartsWith("ahead", System.StringComparison.Ordinal)) w = Mathf.Max(w, new CrashBerm.Shape(r).Reach); return w; } }
         // the bank a sliding hull pushed up ahead of its dug-in edge: its two ends and how far it reaches (plain rim)
         void BankAhead(Put p, out Vector2 a, out Vector2 b, out float reach)
         {
-            var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + 1.5f); bool noseP = p.Name == "Hauler_Nose";
-            a = p.W(p.F.DugA) + ahead; b = p.W(p.F.DugB) + ahead; reach = noseP ? 1f + R.NoseBankRimM : 0.6f + R.BankRimM * 1.2f;
+            var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + 1.5f); 
+            a = p.W(p.F.DugA) + ahead; b = p.W(p.F.DugB) + ahead; reach = CrashBerm.Find("ahead", p.Name, out var bs) ? bs.Reach : 0f;
         }
         // a hull laid on a side: Art's model for it, turned; the pivot stands over its bed, so its "sink" is under zero
         bool LaySide(Put q, int side, float roll, float sink)
@@ -461,8 +484,24 @@ namespace GE.Survival.CrashWatch
             foreach (var k in Kernel()) if (Vector2.Distance(c, k) < r + R.KernelClearM) return false;
             return true;
         }
-        IEnumerable<Vector2> Kernel() { yield return Stand; yield return Pile; foreach (var f in Fires) if (f.Kind == "hull" || f.Kind == "near" || f.Kind == "second") yield return f.At; }
-        static bool Wakeish(string kind) => kind == "hull" || kind == "near" || kind == "second";
+        // ---- the fires, one row each (Tables/crash_fires.csv). A new fire is a new row
+        //   from: open_edge  bearing_deg (clockwise of up the slide) and dist_m from the wake hull's open edge. These belong to the wake place: they never move, and the seed is refused if they do not fit. The first two are the near one and the second
+        //         line       up_m along the slide's line and right_m off it, each moved up to jitter_m by the seed; goes to dry ground by itself
+        //         stand      dist_m from his place up the slide, on the line when it bends; goes to dry ground by itself
+        //   name: as the sheet and the settings know it (F1 to F8). kind: what the notes call it. The hull's own fire is a mark on the hull model, no row
+        static List<TableRow> FireRows(string from) { var l = new List<TableRow>(); foreach (var r in TableReader.Get("crash_fires").Rows) if (r.Text("from") == from) l.Add(r); return l; }
+        void FiresAtWake(float upDeg) { foreach (var r in FireRows("open_edge")) Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name"), AtWake = true, At = OpenEdge + Dir(upDeg + r.Number("bearing_deg")) * r.Number("dist_m") }); }
+        void FiresAlong()
+        {
+            int k = 0; foreach (var r in FireRows("line")) { float j = r.Number("jitter_m"); Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name"), At = PathAt(r.Number("up_m") + Jit(Seed, 20 + k, 11, j), r.Number("right_m") + Jit(Seed, 20 + k, 13, j)) }); k++; }
+            foreach (var r in FireRows("stand"))
+            {   // as far from his place as ever; on a curved line it lies on the line, not off beside it
+                float m = r.Number("dist_m"); var at = Stand + UpSlide * m; if (Type == 0 && BendDeg != 0f) { float s = m * 0.8f; while (s < m * 1.4f && Vector2.Distance(PathAt(s, 0f), Stand) < m) s += 0.25f; at = PathAt(s, 0f); }
+                Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name"), At = at });
+            }
+        }
+        static float WakeFiresReach() { float m = 0f; foreach (var r in FireRows("open_edge")) m = Mathf.Max(m, r.Number("dist_m") * Mathf.Cos(r.Number("bearing_deg") * Mathf.Deg2Rad)); return m; } // up the slide from the open edge
+        IEnumerable<Vector2> Kernel() { yield return Stand; yield return Pile; foreach (var f in Fires) if (f.AtWake) yield return f.At; }
         // which pieces, where, which turn; the fire places. True when every piece and fire stands on dry land.
         // THE WAKE KERNEL never moves by seed: he wakes at the same place in the wake hull, its fire, the two near fires and the pile at the same offsets from the hull. All else is rolled from the seed.
         bool Place(TerrainGen g)
@@ -473,12 +512,13 @@ namespace GE.Survival.CrashWatch
             Type = TypeOf(Seed); Shape = Type != 0 ? 0 : Mathf.Min(2, (int)(H01(Seed, 40, 1) * 3f)); BendDeg = Type == 0 && Shape == 1 ? Sgn(Seed, 40, 5) * Mathf.Lerp(R.BendLoDeg, R.BendHiDeg, H01(Seed, 40, 6)) : 0f;
             Gap1 = Mathf.Lerp(R.HullGapNearLoM, R.HullGapNearHiM, H01(Seed, 40, 3)); Gap2 = Mathf.Lerp(R.HullGapFarLoM, R.HullGapFarHiM, H01(Seed, 40, 4)); NearS = Gap1; FarS = Gap1 + Gap2;
             var wf = CrashPieces.FactsOf(R.WakeHull); if (wf == null) { Ok = false; Notes.Add("REFUSED: the wake hull " + R.WakeHull + " cannot be read"); return true; }
+            if (FireRows("open_edge").Count < 2) { Ok = false; Notes.Add("REFUSED: crash_fires.csv has not the wake place's two fires (from open_edge)"); return true; }
             var others = new List<string> { "Hauler_Nose", "Hauler_Mid", "Hauler_Tail" }; others.Remove(R.WakeHull); if (H01(Seed, 40, 2) < 0.5f) others.Reverse();
             NearHull = others[0]; FarHull = others[1];
             if (Type == 0)
             {
                 // GUARD: the next hull's own front bank stays clear of the wake place's second fire, so that fire never has to move
-                var hf = CrashPieces.FactsOf(others[0]); float fireS = -wf.AlongLo + R.SecondFireM * Mathf.Cos(R.SecondFireDeg * Mathf.Deg2Rad), need = hf == null ? 0f : fireS + R.FireOffBankM + 0.6f + R.BankRimM * 1.2f + 1.5f + hf.LowAlongHi + 1f;
+                var hf = CrashPieces.FactsOf(others[0]); float fireS = -wf.AlongLo + WakeFiresReach(), need = hf == null ? 0f : fireS + R.FireOffBankM + 0.6f + SideFalloff * 1.2f + 1.5f + hf.LowAlongHi + 1f;
                 if (NearS < need) { NearS = need; Gap1 = need; FarS = NearS + Gap2; }
                 LineLen = FarS + 26f;
             }
@@ -488,9 +528,8 @@ namespace GE.Survival.CrashWatch
             if (!measuring) { float room = wf.GougeWidth * 0.5f + R.GougeRimM + R.WaterMarginM + GridSlackM; for (float s = 0f; s <= LineLen; s += 8f) if (Water.At(PathAt(s, 0f)) < room) return false; } // quick: the line itself is too near water
             // the kernel's fires and pile, from the wake hull alone
             HullFire = WakePut.W(wf.Fire); OpenEdge = nose + UpSlide * (-wf.AlongLo); float ub = Bearing(UpSlide);
-            Fires.Add(new FirePlace { Kind = "hull", At = HullFire });
-            Fires.Add(new FirePlace { Kind = "near", At = OpenEdge + Dir(ub + R.NearFireDeg) * R.NearFireM });
-            Fires.Add(new FirePlace { Kind = "second", At = OpenEdge + Dir(ub + R.SecondFireDeg) * R.SecondFireM });
+            Fires.Add(new FirePlace { Kind = "hull", Name = "F0", AtWake = true, At = HullFire });
+            FiresAtWake(ub);
             Pile = OpenEdge + UpSlide * R.PileUpM - RightUp * R.PileLeftM;
             // the two other hulls. SLIDE: on the line, which lies far, how far, on or off the line, how turned. BROKEN and TUMBLED: free of the line.
             if (Type == 0)
@@ -522,16 +561,9 @@ namespace GE.Survival.CrashWatch
                 if (!laid && Ok) return false; // no room for a small piece here: this place is not taken
             }
             if (!Ok) return true;
-            // the middle ring by the line, and the far fire (layer 7: their places are not settled)
-            var ring = new (float up, float right)[] { (30f, -15f), (44f, 16f), (58f, 12f), (70f, -12f), (62f, 2f) };
-            for (int k = 0; k < ring.Length; k++) Fires.Add(new FirePlace { Kind = "ring", At = PathAt(ring[k].up + Jit(Seed, 20 + k, 11, 2f), ring[k].right + Jit(Seed, 20 + k, 13, 2f)) });
-            if (R.FarFireM > 0f)
-            {   // the far fire, as far from his place as ever; on a curved line it lies on the line (layer 7), not off beside it
-                var at = Stand + UpSlide * R.FarFireM; if (Type == 0 && BendDeg != 0f) { float s = R.FarFireM * 0.8f; while (s < R.FarFireM * 1.4f && Vector2.Distance(PathAt(s, 0f), Stand) < R.FarFireM) s += 0.25f; at = PathAt(s, 0f); }
-                Fires.Add(new FirePlace { Kind = "far", At = at });
-            }
+            FiresAlong();
             foreach (var p in Puts) for (int c = 0; c < 5; c++) if (!Dry(g, c == 4 ? p.At : p.Corner(c))) return false;
-            foreach (var f in Fires) if (Wakeish(f.Kind) && !Dry(g, f.At)) return false; // the ring and the far fire move to dry ground themselves (MoveFires)
+            foreach (var f in Fires) if (f.AtWake && !Dry(g, f.At)) return false; // the ring and the far fire move to dry ground themselves (MoveFires)
             land = g;
             return true;
         }
@@ -595,18 +627,18 @@ namespace GE.Survival.CrashWatch
             }
             // side banks along the main gouge, in runs with gaps; none beside the mid body's own wide cut
             float off = half + R.GougeRimM + 2f; int run = 0; float midS = -999f; if (Type == 0) foreach (var p in Puts) if (p.Name == "Hauler_Mid" && !p.Wake) midS = p.S;
-            for (int side = -1; side <= 1; side += 2)
+            if (CrashBerm.Find("side", null, out var sb)) for (int side = -1; side <= 1; side += 2)
                 for (float s = 5f; s < far - 6f;)
                 {
-                    float len = 12f + H01(Seed, run, 31) * 7f, gap = 5f + H01(Seed, run, 32) * 3f, s1 = Mathf.Min(s + len, far - 4f); run++;
+                    float len = sb.RunLo + H01(Seed, run, 31) * (sb.RunHi - sb.RunLo), gap = sb.GapLo + H01(Seed, run, 32) * (sb.GapHi - sb.GapLo), s1 = Mathf.Min(s + len, far - 4f); run++;
                     if (Mathf.Abs((s + s1) * 0.5f - midS) > 17f + len * 0.5f)
                     {
-                        float hi = R.BankHighM * (0.8f + 0.4f * H01(Seed, run, 33)); var a = PathAt(s, side * off); var b = PathAt(s1, side * off); float brim = SoftRim(g, a, b, R.BankRimM, hi);
-                        bool hits = false; foreach (var kp in Kernel()) if (SegDist(kp, a, b) < 0.4f + brim + R.FireOffBankM + 0.25f) hits = true; // GUARD: no bank at the wake place's fires or pile
-                        if (Type != 0) foreach (var hp in Puts) { if (!hp.WalkIn || hp.Wake) continue; foreach (var e in Edge(hp, 3f)) if (SegDist(e, a, b) < 0.4f + brim + 1f) hits = true; for (int e = 0; e <= 4; e++) if (hp.Inside(Vector2.Lerp(a, b, e / 4f), 1f)) hits = true; } // nor where a fallen hull lies
-                        foreach (var hp in Puts) if (hp.Side != null) for (float k = 0f; k <= R.SideOpenClearM; k += 1f) if (SegDist(hp.OpenAt + hp.OpenOut * k, a, b) < 0.4f + brim) hits = true; // nor out from a side-lying hull's open end
+                        float hi = sb.HighAt(H01(Seed, run, 33)); var a = PathAt(s, side * off); var b = PathAt(s1, side * off); float brim = SoftRim(g, a, b, sb.Falloff, hi);
+                        bool hits = false; foreach (var kp in Kernel()) if (SegDist(kp, a, b) < sb.Half + brim + R.FireOffBankM + 0.25f) hits = true; // GUARD: no bank at the wake place's fires or pile
+                        if (Type != 0) foreach (var hp in Puts) { if (!hp.WalkIn || hp.Wake) continue; foreach (var e in Edge(hp, 3f)) if (SegDist(e, a, b) < sb.Half + brim + 1f) hits = true; for (int e = 0; e <= 4; e++) if (hp.Inside(Vector2.Lerp(a, b, e / 4f), 1f)) hits = true; } // nor where a fallen hull lies
+                        foreach (var hp in Puts) if (hp.Side != null) for (float k = 0f; k <= R.SideOpenClearM; k += 1f) if (SegDist(hp.OpenAt + hp.OpenOut * k, a, b) < sb.Half + brim) hits = true; // nor out from a side-lying hull's open end
                         if (hits) { s = s1 + gap; continue; }
-                        Stamp(g, new LandStamp { Name = "side bank", Mode = LandStampMode.Add, A = a, B = b, HalfWidth = 0.4f, Rim = brim, Depth = hi, DepthB = hi }); Banks.Add((a, b, 0.4f + brim));
+                        Stamp(g, CrashBerm.Stamp(sb, "side bank", a, b, hi, brim)); Banks.Add((a, b, sb.Half + brim));
                     }
                     s = s1 + gap;
                 }
@@ -614,8 +646,8 @@ namespace GE.Survival.CrashWatch
             foreach (var p in Puts)
             {
                 if (!p.WalkIn || p.Side != null) continue; /* a hull on its side rolled there: it pushed no bank ahead */ var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var a = p.W(p.F.DugA); var b = p.W(p.F.DugB); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + 1.5f);
-                bool noseP = p.Name == "Hauler_Nose"; float hi = noseP ? R.NoseBankHighM : R.BankHighM * 1.2f, rim = noseP ? R.NoseBankRimM : R.BankRimM * 1.2f, hw = noseP ? 1f : 0.6f; rim = SoftRim(g, a + ahead, b + ahead, rim, hi);
-                Stamp(g, new LandStamp { Name = "bank ahead of " + p.Name, Mode = LandStampMode.Add, A = a + ahead, B = b + ahead, HalfWidth = hw, Rim = rim, Depth = hi, DepthB = hi }); Banks.Add((a + ahead, b + ahead, hw + rim));
+                if (!CrashBerm.Find("ahead", p.Name, out var ab)) continue; float hi = ab.HighAt(H01(Seed, Puts.IndexOf(p), 34)), rim = SoftRim(g, a + ahead, b + ahead, ab.Falloff, hi);
+                Stamp(g, CrashBerm.Stamp(ab, "bank ahead of " + p.Name, a + ahead, b + ahead, hi, rim)); Banks.Add((a + ahead, b + ahead, ab.Half + rim));
             }
             // THE SHELF (director 12-29): on steep land the crash cuts a flat place beside the wake hull's open end for the pile and the near fire.
             // It lies at the level of the hull's bed there, so he steps out onto it; the uphill side is cut, the downhill side filled. On gentle land there is none.
@@ -715,7 +747,7 @@ namespace GE.Survival.CrashWatch
         {
             for (int k = 1; k < Fires.Count; k++)
             {
-                var f = Fires[k]; if (Wakeish(f.Kind)) continue; var from = f.At; float side = Vector2.Dot(f.At - WakePut.At, RightUp) >= 0f ? 1f : -1f; // the wake place's fires never move
+                var f = Fires[k]; if (f.AtWake) continue; var from = f.At; float side = Vector2.Dot(f.At - WakePut.At, RightUp) >= 0f ? 1f : -1f; // the wake place's fires never move
                 for (int n = 0; n < 40; n++)
                 {
                     bool bad = FootOfBank(f.At) < R.FireOffBankM; foreach (var p in Puts) if (p.Inside(f.At, 2.5f)) bad = true;
@@ -738,11 +770,11 @@ namespace GE.Survival.CrashWatch
             Range("fires at the start", Fires.Count, 8, 10); Range("his place to the hull fire, m", standFire, 1.2f, 1.5f); Range("near fire from the open edge, m", nearM, 4f, 6f); Range("second fire from the open edge, m", secM, 12f, 16f);
             Range("fires in the middle ring (40 to 70 m)", ringN, 3, 5); Range("far fires (100 to 130 m)", farN, 0, 1); Range("nearest two fires, m", minPair, 4f, 45f); Range("the pile from his place, m", pileM, 5f, 7f);
             foreach (var f in Fires) if (f.Kind != "hull" && Vector2.Distance(f.At, Pile) < 4f) { Ok = false; Notes.Add("OUT OF RANGE: a fire stands under 4 m from the pile"); }
-            foreach (var f in Fires) if (!Wakeish(f.Kind) && !FireDry(f.At)) { Ok = false; Notes.Add($"OUT OF RANGE: the {f.Kind} fire has no dry ground within {R.FireSeekM:0} m"); }
+            foreach (var f in Fires) if (!f.AtWake && !FireDry(f.At)) { Ok = false; Notes.Add($"OUT OF RANGE: the {f.Kind} fire has no dry ground within {R.FireSeekM:0} m"); }
             // GUARD of layer 4 (director 12-29): the crash may lie on steep land, up to R.WakeLandDeg under the wake place; the shelf makes the ground for the fire and the pile
             if (own != null && WakeLandWasDeg > R.WakeLandDeg + 0.05f) { Ok = false; Notes.Add($"OUT OF RANGE: the land under the wake place slopes {WakeLandWasDeg:0.0} degrees (limit {R.WakeLandDeg:0})"); }
             // GUARDS of layer 3: the wake place's fires stand clear without being moved; no two pieces overlap; clear ground all round each walk-in hull
-            foreach (var f in Fires) { if (f.Kind != "near" && f.Kind != "second") continue; bool bad = FootOfBank(f.At) < R.FireOffBankM; foreach (var p in Puts) if (p.Inside(f.At, 2.5f)) bad = true; if (bad) { Ok = false; Notes.Add($"OUT OF RANGE: the {f.Kind} fire of the wake place is not clear of a piece or a bank"); } }
+            foreach (var f in Fires) { if (!f.AtWake || f.Kind == "hull") continue; bool bad = FootOfBank(f.At) < R.FireOffBankM; foreach (var p in Puts) if (p.Inside(f.At, 2.5f)) bad = true; if (bad) { Ok = false; Notes.Add($"OUT OF RANGE: the {f.Kind} fire of the wake place is not clear of a piece or a bank"); } }
             for (int i = 0; i < Puts.Count; i++) for (int j = 0; j < Puts.Count; j++)
             {
                 if (i == j) continue; var a = Puts[i]; var b = Puts[j]; float gap = a.WalkIn || b.WalkIn ? R.HullClearM : R.PieceGapM; bool hit = b.Inside(a.Centre, gap); for (int e = 0; e < 4 && !hit; e++) hit = b.Inside(a.Corner(e), gap);

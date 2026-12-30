@@ -361,11 +361,25 @@ namespace GE.Survival.CrashWatch
         // the Lead 12-28: machines must always have a way to him, so a bank within bankOpenNearHullM of the hull fire stays open to them (closing those shut his place by the hull fire: 0 bites in a whole night)
         bool BankOpen(Collider c) => CrashWatchRig.WalkBank(c) && (!BanksBlock || (r.HullNightLaid && Mathf.Sqrt(c.bounds.SqrDistance(r.HullFireAt)) < (banksAll ? 0f : S.bankOpenNearHullM)));
         bool BanksBlock => Swarm && Swarm.settings.groundRules; // ENEMY-GROUND-1: a drift bank or berm that stands in a machine's body band is closed to them too (they go round; he walks over)
+        // the Lead 12-29 (the office's find: a machine stood 75 s at a wing piece, open on the map and shut to the body): the map and the body rule read ONE height band over the ground, the body's.
+        // In the rebuild only: today's wreck keeps its two bands (his ruling).
+        public const float BodyLoM = 0.20f, BodyHiM = 1.15f, BodyRoundM = 0.25f; public static bool ProbeOldBand; bool OneBand => r.Lay != null && !ProbeOldBand;
         bool WreckAt(float x, float z)
         {
             if (!WreckBlocks || WreckOnMap <= 0 || !r.CrashRoot || x < wreckAll.min.x || x > wreckAll.max.x || z < wreckAll.min.z || z > wreckAll.max.z) return false;
-            float gy = G(x, z); int n = Physics.OverlapBoxNonAlloc(new Vector3(x, gy + 0.65f, z), new Vector3(0.45f, 0.3f, 0.45f), wreckHits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+            bool one1 = OneBand; float gy = one1 ? Mathf.Max(G(x, z), r.FloorTop(x, z)) : G(x, z), lo = one1 ? BodyLoM : 0.35f, hi = one1 ? BodyHiM : 0.95f; int n = Physics.OverlapBoxNonAlloc(new Vector3(x, gy + (lo + hi) * 0.5f, z), new Vector3(0.45f, (hi - lo) * 0.5f, 0.45f), wreckHits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) { var c = wreckHits[i]; if (!c || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill") continue; if (quiet) return true; WreckCellsClosed++; wreckBy[c.name] = wreckBy.TryGetValue(c.name, out int k) ? k + 1 : 1; return true; }
+            if (one1 && BodyShutInCell(x, z)) { if (!quiet) { WreckCellsClosed++; const string e = "(an edge the body cannot stand at)"; wreckBy[e] = wreckBy.TryGetValue(e, out int k) ? k + 1 : 1; } return true; }
+            return false;
+        }
+        public string BodyNote(Vector3 p) { quiet = true; bool cell = RockAt(p.x, p.z); quiet = false; string s = $"body {(BodyIn(p.x, p.z) ? "INSIDE steel" : "free")}, asked at its own middle the map says {(cell ? "closed" : "open")}; free to"; for (int a = 0; a < 360; a += 45) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward * 0.15f; if (!BodyIn(p.x + d.x, p.z + d.z)) s += " " + a; } return s; } // a gate's
+        // a cell is open only if the body can stand all over it (its middle, its edges, its corners and between): the one band alone left 20 of 396 machines held at a cell's edge (gate -cwRound, seed 1).
+        // One wide look first; the 25 places are asked only next to steel
+        bool BodyShutInCell(float x, float z)
+        {
+            float half = Swarm ? Swarm.settings.flowCellM * 0.5f : 0.5f, w = half + BodyRoundM; int n = Physics.OverlapBoxNonAlloc(new Vector3(x, Mathf.Max(G(x, z), r.FloorTop(x, z)) + 0.7f, z), new Vector3(w, 1.4f, w), wreckHits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore); bool near = n >= wreckHits.Length;
+            for (int i = 0; i < n && !near; i++) near = BodyWall(wreckHits[i]); if (!near) return false;
+            for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) if (BodyIn(x + i * half * 0.5f, z + j * half * 0.5f)) return true; // a quarter cell apart, so no thin rib fits between two places
             return false;
         }
         // HULL-NIGHT-BUGS-1 B (probe only; -cwThrough): every 0.5 s each living machine's place is tested: is its body (a 15 cm ball at knee and at chest height) inside a solid of the wreck,
@@ -390,17 +404,30 @@ namespace GE.Survival.CrashWatch
         int BitersAdd(int k) { if (k >= 0) bitersIn.Add(k); return bitersIn.Count; }
         bool BodyWall(Collider c) => c && !c.isTrigger && (r.BenchSolids.Contains(c) || (!c.attachedRigidbody && c.transform.IsChildOf(r.CrashRoot) && !CrashWatchRig.WalkBank(c) && c.name != "HULL_floor_fill")); // a built bench (BENCH-SPOT) is a wall too
         public Vector3 LastHeldAt { get; private set; } public float LastHeldT { get; private set; } = -99f;
-        bool BodyIn(float x, float z)
+        bool BodyIn(float x, float z, float round = BodyRoundM)
         {
             float y = Mathf.Max(G(x, z), r.FloorTop(x, z));
-            foreach (float up in new[] { 0.45f, 0.9f }) { int n = Physics.OverlapSphereNonAlloc(new Vector3(x, y + up, z), 0.25f, bodyHits, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (BodyWall(bodyHits[i])) return true; }
+            if (OneBand) { int m = Physics.OverlapCapsuleNonAlloc(new Vector3(x, y + BodyLoM + BodyRoundM, z), new Vector3(x, y + BodyHiM - BodyRoundM, z), round, bodyHits, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < m; i++) if (BodyWall(bodyHits[i])) return true; return false; } // one whole body: a thin tip of steel fitted between the two balls
+            foreach (float up in new[] { BodyLoM + BodyRoundM, BodyHiM - BodyRoundM }) { int n = Physics.OverlapSphereNonAlloc(new Vector3(x, y + up, z), BodyRoundM, bodyHits, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (BodyWall(bodyHits[i])) return true; }
             return false;
         }
         // the step as it wants it; else along one axis only (it slides on the wall); else it stays. One already inside may move freely (its way out)
+        // The rebuild's: a step dead along x or z has no sideways part, so 'slide along the other axis' was no step at all, for ever (gate -cwRound, 13 cm from a rib, 60 s): it turns off the wall by an angle.
+        // And where every full-width step is shut but the map holds the cell open (a tip of steel between the cell's 25 places, each at most 18 cm from a free one), its shoulder may brush the tip: BodyCoreM must stay
+        // clear, so steel goes at most 18 cm into its side, never through it. Without that it stood for ever (seed 3)
+        public const float BodyCoreM = 0.07f; static readonly float[] TurnOff = { 0f, 45f, -45f, 90f, -90f }; public int BodyBrushed { get; private set; }
+        Vector3 BodyRound(Vector3 from, Vector3 to)
+        {
+            var st = Flat(to - from); Vector3 At(float turn) { var q = from + Quaternion.Euler(0f, turn, 0f) * st; return new Vector3(q.x, to.y, q.z); }
+            foreach (float turn in TurnOff) { if (Mathf.Abs(turn) > 50f) continue; var q = At(turn); if (!BodyIn(q.x, q.z)) { BodyPushes++; return q; } }
+            foreach (float turn in TurnOff) { var q = At(turn); if (!BodyIn(q.x, q.z, BodyCoreM)) { BodyPushes++; BodyBrushed++; return q; } }
+            BodyHeld++; LastHeldAt = from; LastHeldT = Time.time; return new Vector3(from.x, to.y, from.z);
+        }
         Vector3 BodyOut(Vector3 from, Vector3 to)
         {
             if (!r || !r.CrashRoot || !r.InCrashBox(to) || !BodyIn(to.x, to.z)) return to;
-            if ((from - to).sqrMagnitude < 1e-8f || BodyIn(from.x, from.z)) return to;
+            if ((from - to).sqrMagnitude < 1e-8f || (BodyIn(from.x, from.z) && (!OneBand || BodyIn(from.x, from.z, BodyCoreM) || !BodyIn(to.x, to.z, BodyCoreM)))) return to;
+            if (OneBand) return BodyRound(from, to);
             if (!BodyIn(to.x, from.z)) { BodyPushes++; return new Vector3(to.x, to.y, from.z); }
             if (!BodyIn(from.x, to.z)) { BodyPushes++; return new Vector3(from.x, to.y, to.z); }
             BodyHeld++; LastHeldAt = from; LastHeldT = Time.time; return new Vector3(from.x, to.y, from.z);

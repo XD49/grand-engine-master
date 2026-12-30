@@ -232,9 +232,9 @@ Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt acr
 | gouge depth | 0.05 m at the far end to 0.5 m at the Nose | How deep the slide cut is. |
 | gouge rim | 2.5 m | How softly the gouge's edge blends out. |
 | gouge width | Nose 7.3, Mid 22.0, Tail 8.1 m | From each piece's size (wider of its dug-in edge and its width). |
-| side bank height | 1.0 m | The pushed-up banks beside the slide. |
-| side bank rim | 3.0 m | Their soft edge. |
-| bank ahead of the Nose | 2.0 m high, 5.5 m rim | The pile the Nose pushed up where it stopped. |
+| side bank height | 1.0 m (row `side` of berms.csv) | The pushed-up banks beside the slide. |
+| side bank rim | 3.0 m (the same row) | Their soft edge. |
+| bank ahead of the Nose | 2.0 m high, 5.5 m rim (row `ahead_hauler_nose`) | The pile the Nose pushed up where it stopped. |
 | bed rim | 3 m | Soft edge of the level bed under each hull. |
 | hull sink | 0.25 m | How deep each hull sits (Art allows 10 to 40 cm; Mid 35). |
 | bed lean share | 0.7 | A bed follows the land's lean up to this share of Art's tilt limit. |
@@ -399,10 +399,11 @@ Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cw
 - It gives the forest its two answers inside the stamp maker: burnt (91 m round his wake place and every fire, and 5 m past the lane) and kept free (the lane, the pieces, the fires, the pile, his ways).
 - The felled trees are the forest's own trees that stood there. They lie the way the hull slid, turned outward, with broken stumps. Charred, solid, no wood in them, no axe.
 - Off the forest switch there is no lane.
+- Felled trunks on the 12 km land, seeds 1 to 12: 22, 54, 39, 33, 46, 35, 23, 47, 43, 71, 60, 51. The limit to act on is under 10 (Lead 29 Dec).
 - Agreed with Coder 4: the answers are read once (a kept land's old workers may still ask), and the forest's bald spot round the start goes when the crash gives its shape. In his branch at 6c208a16c.
 - One Play gate and stills: `CwProbe.RunAndQuit -cwLane -cwSeed N [-cw12k] [-cwNoForest]`. The far cut: `-cwFarCut`.
 
-### Owed row for the numbers sheet (its file is with the office from 29 Dec)
+### In the numbers sheet since 29 Dec (was owed); read early by CrashWatchSheet.Early, the land is cut before the sheet loads
 - `crash.own_gouge_full_share,0.7,share,0,1`, home CrashLayout.R.OwnGougeFullShare.
 - The land is cut BEFORE the rig loads the sheet, so this number must be read at the land's making too. Written after it, it changes nothing.
 - A working version of both is in e53242ace (CrashWatchSheet.cs line 105 and `Early`, line 302).
@@ -410,17 +411,50 @@ Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cw
 ### The far cut (seed 9, Tail, a clear day, 29 Dec)
 - The torn earth does pop in. At 200 and 160 m from it none is drawn, at 130 and 120 m all of it is.
 - From the low ground the haze hides the change: the eye cannot find the earth at 130 m either. It takes a long lens and stretched contrast.
-- From a slope above the haze the air is clear, and there he would most likely see it come. Not caught in a still.
-- Proposed, not built: a dark patch on the far ground under each hull's cut.
+- From a slope above the haze the air is clear and he sees it come: at 200 and 160 m the hull stands on plain snow, at 130 m its torn earth and its snow bank are there (`s9_far_*_slope`, made with `-cwFarHigh`). It is small in the picture, about 30 of 1280 pixels wide.
+- In the same stills the far ground meets the near ground in a straight-edged step of tint.
+- Proposed, not built, waits for the Lead: a dark patch on the far ground under each hull's cut.
 - The stills: `s9_far_*`; the `_longlens` ones are a test view from 25 m over him, not his. The snowfall was held off for them.
 
 ### Weak points
 - Far hulls stand on plain white ground until he is about 130 m from them (above).
-- The burnt ground's edge is a hard step: at the last burnt metre the snow goes from 1 to 1.4 times deep. Coder 4's `Alive()` would have to fade it.
+- The burnt ground's edge is no longer a hard step: the forest's deeper snow and its shelter come in over 25 m (Coder 4's `BurntOffM`, filled by CrashLane).
 - The snow in the lane is white, not sooted.
 - The trunks and stumps are flat black tubes with no snow on them. Look pass.
 - On broken and tumbled crashes the ring fires still burn on open ground along the wake hull's line, not by the other hulls.
 - A ring fire or the far fire can lie across a river from him. No order speaks of it.
+
+## The one berm, and the crash's numbers as rows (director 29 Dec)
+
+- The rule: a berm is the ground's own height surface, never a mesh laid on it. It is solid, takes tracks and the snow's rules, and machines path over it.
+- One function lays it for any wreck or crater: `CrashWatch/CrashBerm.cs`. Its height, width and falloff are a row of `Tables/berms.csv`.
+- Three tables in `GrandEngine/Assets/StreamingAssets/Tables/`: `berms.csv` (side, ahead, ahead_<piece>), `crash_fires.csv` (one row a fire: where it stands, its name), `crash_lanes.csv` (the burnt lane and its felled trees; row `crash`).
+- A new fire, berm or lane is a new row, no code. A file with one bad cell is refused whole and the Console names the line and the column. The last good copy on that PC is used instead.
+- The rows hold the same numbers as the code did. Checked: the land and layout on 20 seeds for the berms, on 10 for the fires and lane.
+- The files are read by the shared `Core/TableReader.cs`. `CrashWatch/CrashTables.cs` only names the columns and their limits.
+- Not a row yet: how much wood a fire starts with. It stays in the settings and the numbers sheet, by the fire's name. A new fire gets the settings' plain size.
+- With the rebuild on, the crash lays no loose snow heap in the narrow gaps beside the hull any more: it was drawn snow he walked through. A gap under a hull's steel is still closed, by debris that is drawn. A gap in the open stays open.
+- That breaks the letter of the 25 Dec order (no gap of 0.5 to 1.0 m within 15 m of the hull). The walk test goes into each such gap and out again.
+- With the rebuild off, today's crash keeps its heaps as played.
+- Test: `CwProbe.RunAndQuit -cwBerm -cwRebuild [-cw12k] -cwSeed N`. He walks over every berm both ways each 3 m; the whole berm is asked on a 10 cm grid if it is solid.
+- Result, seeds 1 and 5 on today's land and 1, 19, 40 on the 12 km land: 0 pass-throughs, held 0 times, 0 berm meshes on the hulls. Held in 0 open gaps.
+- A changed row changes the crash, no code: side berm 1 to 1.6 m gives 1.71 m of rise (was 1.03); a new fire row burns as F9; a lane 28 m wide fells 102 trees (was 22).
+- `crash.own_gouge_full_share` from the sheet, 0.7 to 0.2: seed 9 Tail 71 to 26 % torn, seed 12 Mid 69 to 22 %. The Nose stays.
+- Those sheet numbers are from a rerun with the hull models loaded. The first report's run had no models, so its line "the land was cut with that value" was wrong.
+- The drifts at the feet of the cover rocks stay their own solid meshes for now (Lead, 29 Dec).
+
+## No drawn ground that is not solid, and machines that never stick (Lead 29 Dec)
+
+- Gaps: every gap under 1.0 m within 15 m of his place is walked, the ones left open too. Seeds 1, 5, 9: held 0, slipped under a hull 0. No ground had to be raised.
+- Solid check, part of `-cwBerm`: every mesh named or coloured as snow or ground is asked each 10 cm if it is solid. It is RED on all three seeds. What is left is not this folder's: the snow lumps on the frozen dead (`Camp/FrozenDead.cs`) and the dug patch at the buried box (`Camp/Expedition.cs`).
+- The struts under the steel lean 4 degrees at most in the rebuild (was 16): one stood out past its solid box on seed 5.
+- After that mend the strut is gone from the red list on seed 5: 7 meshes, 8.0 m2 left, none from this folder. The planted fault (`-cwPlantGhost`) is written, not run yet.
+- Snow or ground meshes that share more than 2 m2: only cover rocks with their own drifts, 4 to 7 pairs a seed.
+- Machines: `-cwRound -cwRebuild`. 12 machines are sent round each piece from four sides and 12 to him, 396 a seed. None may stay within 1 m of one spot for more than 10 s.
+- Result, seeds 1, 2, 3, 5, 9: 1980 sent, 0 stuck, 12 of 12 reached him on each. With the old two height bands, seed 1: 24 stuck.
+- What it took, all in `CrashWatchPatrol.cs` and only with the rebuild on: one height band (0.20 to 1.15 m) for the map and the body; a cell is open only if the body can stand at 25 places in it; a blocked step turns off the wall by 45 or 90 degrees; a shoulder may brush a steel tip by at most 18 cm, the middle never.
+- Not explained: one machine on seed 9 and one on seed 2 stood at the hull slice before the last mend. The swarm's fan-out is suspected (it looks 1.5 and 3 m ahead, past a thin wall). Both seeds now pass with it on and off, so nothing is proven. The gate prints the fan-out's say if it comes back.
+- Seen once, not the wreck's: seed 3 at (119.42, -303.02), a machine circled the corner of four map cells on open snow. The office has it.
 
 ## Layer 8: the contents (director approved the tier 1 list 29 Dec; not built, waits for layers 6 and 7 to pass)
 
@@ -439,3 +473,39 @@ Director, 28 Dec: by a low chance, a hull can be found standing about the forest
 ## Layer 8: rule noted, not built
 
 Loot that lies outside the outline needs its own check in its own layer: never on water or ice; if the place is wet, move to the nearest dry ground.
+
+## The 12 km land with the real models, 20 seeds (30 Dec)
+
+Made on c32e9222d in the night of 30 Dec, with the one wind. It takes the place of the table of 29 Dec, which had other wind bearings and so other crash places.
+
+| Seed | Crash | Dry walk to every piece | Spread in height | Steepest step on foot | Steepest land under a piece | Felled trunks | Sleepers |
+|---|---|---|---|---|---|---|---|
+| 1 | placed | yes | 5.8 m | 8.5° | 17.6° | 22 | 3 of 3 |
+| 2 | placed | yes | 8.1 m | 7.0° | 15.4° | 59 | 3 of 3 |
+| 3 | placed | yes | 5.1 m | 6.0° | 14.7° | 45 | 3 of 3 |
+| 4 | placed | yes | 25.0 m | 10.5° | 20.7° | 14 | 3 of 3 |
+| 5 | placed | yes | 11.2 m | 8.0° | 24.6° | 46 | 3 of 3 |
+| 6 | placed | yes | 12.6 m | 7.0° | 19.0° | 50 | 3 of 3 |
+| 7 | placed | yes | 14.6 m | 8.5° | 17.9° | 21 | 3 of 3 |
+| 8 | placed | yes | 2.4 m | 6.0° | 5.4° | 29 | 3 of 3 |
+| 9 | placed | yes | 22.9 m | 11.0° | 20.0° | 50 | 3 of 3 |
+| 10 | placed | yes | 33.7 m | 11.0° | 24.3° | 33 | 3 of 3 |
+| 11 | placed | yes | 11.6 m | 7.0° | 24.4° | 60 | 3 of 3 |
+| 12 | placed | yes | 26.7 m | 9.5° | 18.5° | 48 | 3 of 3 |
+| 19 | placed | yes | 2.4 m | 35.0° | 12.4° | 42 | 3 of 3 |
+| 21 | placed | yes | 3.8 m | 3.5° | 12.7° | 56 | 3 of 3 |
+| 24 | placed | yes | 2.9 m | 2.0° | 7.9° | 51 | 3 of 3 |
+| 28 | placed | yes | 9.9 m | 5.0° | 14.8° | 52 | 3 of 3 |
+| 31 | placed | yes | 3.7 m | 6.0° | 15.7° | 56 | 3 of 3 |
+| 40 | placed | yes | 6.6 m | **no dry way to the far fire** | 19.5° | **0** | 3 of 3 |
+| 85 | placed | yes | 1.4 m | 7.0° | 6.7° | 36 | 3 of 3 |
+| 91 | **refused** | - | - | - | - | no lane | 3 of 3 |
+
+- Seed 40: no tree stands along the lane, so no trunk lies felled. The limit is 10. It had 64 before the one wind. The check also finds no dry way to its far fire (127 m).
+- Seed 4 is the next lowest: 14 felled, from 31 trees.
+- Seed 19: the steepest step to the far fire is 35.0°, right at the limit of 35°.
+- Land numbers from `CwLandCompare.RunAndQuit -cwSeeds=...`, trunks and sleepers from a play run of each seed (`-cwLane -cw12k -cwNoForce -cwNoStills`).
+- Those play runs do not force the rebuild: `land12k` turns the crash rule on by itself, and no hand list is read there. `land12k` off: seed 8 is refused as before, and the land is the trunk's on seeds 1 to 8 (Land12kGate, trunk 7e582e781).
+- Seed 91: 9248 places and turns tried. 4359 fail on water or a guard, 4889 are too uneven. The least uneven has 9.00 m against a limit of 9 m. Out to 300 m none is better. At 9.5 m, 175 would pass the evenness.
+- A refused seed still plays: the crash is laid at its first place, the land is not cut, there is no lane, and the log has an error.
+- Proposed, not built: only when nothing passes at 9 m, take the least uneven place up to 9.5 m. No placed seed would move.
