@@ -15,7 +15,7 @@ namespace GE.Survival.CrashWatch
     {
         public static bool SearchOn; public static readonly Interest Crash = new Interest("crash", "the crash", "wreck searcher", false, s => new InterestN { strength = s.crashStrength, carryM = 500f, validS = 5f });
         enum Hunt : byte { Out, Walk, Ring, Home }
-        Hunt hunt; Vector3 ringAt; Interest ringKind; float ringT, huntSayT; int partDone = int.MinValue; float dueT = -1f; string dueWhy = ""; Transform beamRoot; Material beamMat;
+        Hunt hunt; Vector3 ringAt; Interest ringKind; float ringT, huntSayT; int partDone = int.MinValue; float dueT = -1f; string dueWhy = ""; bool partOpen, partFirst; Transform beamRoot; Material beamMat;
         readonly float[] fill = new float[SwarmRig.Max], ringDeg = new float[SwarmRig.Max], stopT = new float[SwarmRig.Max], goT = new float[SwarmRig.Max], beamYaw = new float[SwarmRig.Max], fullest = new float[SwarmRig.Max], sawFor = new float[SwarmRig.Max]; readonly int[] stops = new int[SwarmRig.Max]; readonly bool[] standing = new bool[SwarmRig.Max], atMouth = new bool[SwarmRig.Max], lineOk = new bool[SwarmRig.Max];
         sealed class Lamp { public Light L; public LineRenderer Ray; } readonly List<Lamp> lamps = new List<Lamp>();
         // read-outs (gates)
@@ -24,7 +24,7 @@ namespace GE.Survival.CrashWatch
         /// <summary>the light a machine carries reaches this far, m</summary>
         public float BeamM => S.sightNightM;
 
-        void SearchBegin() { hunt = Hunt.Out; partDone = int.MinValue; dueT = -1f; ringKind = null; SearchFound = SearchBroken = SearchLost = SearchStops = SearchMouth = SearchSkips = SearchEnds = 0; SearchLastS = 0f; FirstFoundAfterS = SeenBeforeS = -1f; for (int k = 0; k < fill.Length; k++) { fill[k] = 0f; standing[k] = false; } LampsOff(); }
+        void SearchBegin() { hunt = Hunt.Out; partDone = int.MinValue; dueT = -1f; partOpen = partFirst = false; ringKind = null; SearchFound = SearchBroken = SearchLost = SearchStops = SearchMouth = SearchSkips = SearchEnds = 0; SearchLastS = 0f; FirstFoundAfterS = SeenBeforeS = -1f; for (int k = 0; k < fill.Length; k++) { fill[k] = 0f; standing[k] = false; } LampsOff(); }
         void LampsOff() { foreach (var l in lamps) { if (l.L) l.L.enabled = false; if (l.Ray) l.Ray.enabled = false; } }
 
         // when a patrol sets out: each equal part of every night, if something draws it. The crash draws the one of the part he falls in
@@ -32,18 +32,28 @@ namespace GE.Survival.CrashWatch
         {
             float hn = Mathf.Repeat(one.Clock.HourNow - r.S.startHour, 24f); int parts = Mathf.Max(1, S.nightVisits); if (partDone == int.MinValue) { partDone = -1; Raise(Crash, Wreck()); }
             int part = hn < 12f ? Mathf.Min(parts - 1, (int)(hn / (12f / parts))) : -1; Burning();
-            if (part != partDone)
+            // each part of the night holds one visit; it waits there until something draws it, and is lost with its part. A shot or a light far from any route counts from the wreck, as a fire does
+            if (part != partDone) { if (partOpen) Debug.Log($"CW search: part {partDone + 1} of {parts} of the night is over (clock {one.Clock.Face}); nothing drew a patrol in it"); partFirst = partDone == -1 && Visits == 0; partDone = part; partOpen = part >= 0; }
+            bool shot = Gun && shotsWas >= 0 && Gun.Shots > shotsWas; if (Gun && !Swarm) shotsWas = Gun.Shots; var me = Me(); float lightM = OwnLight(me, out string lightBy); if (lightM > 0f && OwnDark) Raise(HisLight, me);
+            if (partOpen && dueT < 0f)
             {
-                bool first = partDone == -1 && Visits == 0; partDone = part;
-                if (part >= 0 && dueT < 0f)
+                string by = partFirst ? "the crash" : FireWithin(Wreck(), S.fireSeeM, out _) || FireWithin(me, S.sightFireNearM, out _) && Flat(me - Wreck()).magnitude < S.routeFarM ? "a fire" : shot && Flat(me - Wreck()).magnitude < S.hearShotM ? "a shot" : lightM > 0f && OwnDark && Flat(me - Wreck()).magnitude < S.routeFarM ? "his light (" + lightBy + ")" : null;
+                if (by != null)
                 {
-                    bool fires = FireWithin(Wreck(), S.fireSeeM, out _); if (!first && !fires) { Debug.Log($"CW search: part {part + 1} of {parts} of the night (clock {one.Clock.Face}): nothing draws a patrol (no fire within {S.fireSeeM:0} m of the wreck)"); return; }
                     // where it walks its route when the signal comes: by seed and turn, 0 to routeAlongM from the point nearest to the signal
-                    float along = (float)new System.Random(r.T.Seed * 811 + Visits * 37 + 3).NextDouble() * S.routeAlongM, ms = Mathf.Max(0.5f, Swarm && Swarm.WalkMs > 0f ? Swarm.WalkMs : 2.3f); Visits++;
-                    dueT = Time.time + along / ms; dueWhy = first ? "the crash" : "a fire"; Debug.Log($"CW search: {dueWhy} draws a patrol (clock {one.Clock.Face}); it is {along:0} m along its route from the nearest point, {along / ms:0} s at {ms:0.0} m/s");
+                    float along = (float)new System.Random(r.T.Seed * 811 + Visits * 37 + 3).NextDouble() * S.routeAlongM, ms = Mathf.Max(0.5f, Swarm && Swarm.WalkMs > 0f ? Swarm.WalkMs : 2.3f); Visits++; partOpen = false;
+                    dueT = Time.time + along / ms; dueWhy = by; Debug.Log($"CW search: {dueWhy} draws a patrol (clock {one.Clock.Face}, part {part + 1} of {parts}); it is {along:0} m along its route from the nearest point, {along / ms:0} s at {ms:0.0} m/s");
                 }
             }
             if (dueT >= 0f && Time.time >= dueT && !held) { dueT = -1f; if (Patrol1AtS < 0f) Patrol1AtS = Time.time - WokeAt; SpawnPatrol(S.patrolN, (r.T.Seed + Visits) % Routes.Length); if (hunt == Hunt.Home) hunt = Hunt.Out; }
+        }
+        public static readonly Interest HisLight = new Interest("light", "his light", "light searcher", true, s => new InterestN { strength = s.fireStrength * 0.9f, carryM = s.fireSeeM, validS = 1f });
+        /// <summary>the light he carries: from how far it shows him in the dark, m (0 = none): the head light that is on, a burning stick in his hand</summary>
+        float OwnLight(Vector3 me, out string by)
+        {
+            by = ""; float m = 0f; if (GE.Survival.Rig.HeadLamp.Shining().On) { m = S.sightLampM; by = "the head light"; }
+            if (S.sightTorchM > m && fire && fire.W != null) foreach (var g in fire.W.Groups) if (g.Held && g.Kw > 0.1f && Flat(g.At - me).magnitude < 2f) { m = S.sightTorchM; by = "a burning stick in his hand"; break; }
+            return m;
         }
         Vector3 Wreck() => r.HullNightLaid ? r.HullFireAt : r.SpawnAt;
 
@@ -66,12 +76,12 @@ namespace GE.Survival.CrashWatch
         void NextPlace(int k, bool first) { atMouth[k] = !first && k == firstMine && r.HullNightLaid && Flat(ringAt - r.HullBodyAt).magnitude < S.searchCircleM && stops[k] % 3 == 1; if (!first && !atMouth[k]) ringDeg[k] += S.searchStepDeg; ringGoal[k] = RingGoal(k, atMouth[k]); hasGoal[k] = true; goT[k] = Time.time; standing[k] = false; Swarm.Leaving[k] = false; }
         int firstMine;
 
-        /// <summary>does it see him now? In the dark: he is in its light, or a fire lights him and he is in its front cone. By day the front cone</summary>
-        bool SeesNow(int k, Vector3 me, bool dark, bool lit, bool attacking, out bool fast)
+        /// <summary>does it see him now? In the dark: he is in its light, or a fire or his own light shows him and he is in its front cone. By day the front cone</summary>
+        bool SeesNow(int k, Vector3 me, bool dark, bool lit, float litM, bool attacking, out bool fast)
         {
             var p = Swarm.Pos[k]; var to = Flat(me - p); float d = to.magnitude; fast = lit || !dark; bool see = false;
-            if (d < 1.2f || attacking) see = d <= (dark && !lit ? S.sightNightM * 1.5f : Mathf.Max(S.sightDayM, S.sightLitM));
-            else { float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; if (dark && d <= S.sightNightM && Mathf.Abs(Mathf.DeltaAngle(yaw, beamYaw[k])) <= S.beamDeg * 0.5f) see = true; if (!see && (lit || !dark) && d <= (dark ? S.sightLitM : S.sightDayM) && Mathf.Abs(Mathf.DeltaAngle(yaw, Swarm.Yaw(k))) <= S.sightConeDeg * 0.5f) see = true; }
+            if (d < 1.2f || attacking) see = d <= (dark && !lit ? S.sightNightM * 1.5f : Mathf.Max(S.sightDayM, litM));
+            else { float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; if (dark && d <= S.sightNightM && Mathf.Abs(Mathf.DeltaAngle(yaw, beamYaw[k])) <= S.beamDeg * 0.5f) see = true; if (!see && (lit || !dark) && d <= (dark ? litM : S.sightDayM) && Mathf.Abs(Mathf.DeltaAngle(yaw, Swarm.Yaw(k))) <= S.sightConeDeg * 0.5f) see = true; }
             return see && LineClear(p + Vector3.up * 0.6f, me + Vector3.up * 1.1f);
         }
 
@@ -79,14 +89,14 @@ namespace GE.Survival.CrashWatch
         {
             var me = Me(); float now = Time.time, dt = Time.deltaTime; if (ownPendN > 0 && now >= ownPendT) OwnSpawn(ownPendN, ownPendRoute); Burning();
             if (Gun) { if (shotsWas < 0 || Gun.Shots < shotsWas) shotsWas = Gun.Shots; else if (Gun.Shots != shotsWas) { shotsWas = Gun.Shots; Raise(Shot, me); } }
-            bool dark = OwnDark, lit = FireWithin(me, S.sightFireNearM, out _), down = cb && cb.Dying, fighting = false; int alive = 0; var mid = Vector3.zero; firstMine = -1;
+            bool dark = OwnDark, byFire = FireWithin(me, S.sightFireNearM, out _), down = cb && cb.Dying, fighting = false; float litM = Mathf.Max(byFire ? S.sightLitM : 0f, OwnLight(me, out string lightBy)); bool lit = litM > 0f; int alive = 0; var mid = Vector3.zero; firstMine = -1;
             for (int k = 0; k < Swarm.Count; k++)
             {
                 if (!Mine(k)) continue; if (firstMine < 0) firstMine = k; var p = Swarm.Pos[k]; float d = Flat(p - me).magnitude;
                 if (ownGen[k] != Swarm.Gen[k]) { ownGen[k] = Swarm.Gen[k]; own[k] = Own.Job; seenT[k] = -99f; sightT[k] = now + (k % 5) * 0.03f; nearT[k] = now; fill[k] = fullest[k] = 0f; standing[k] = hasGoal[k] = false; beamYaw[k] = Swarm.Yaw(k); if (hunt == Hunt.Ring || hunt == Hunt.Walk) { ringDeg[k] = k * 137f; goT[k] = now; } }
                 if ((d <= S.removeFarM && hunt != Hunt.Home) || (hunt == Hunt.Home && Flat(p - ringAt).magnitude < S.routeFarM * 0.6f) || SeesAt(p)) nearT[k] = now;
                 else if (now - nearT[k] >= (hunt == Hunt.Home ? 3f : S.removeUnseenS)) { Free(k); own[k] = Own.Job; Swarm.Remove(k); OwnRemoved++; continue; }
-                alive++; mid += p; bool fast = false; if (now >= sightT[k]) { sightT[k] = now + 0.1f; lineOk[k] = !down && SeesNow(k, me, dark, lit, own[k] == Own.Attack, out fast); if (lineOk[k]) seenT[k] = now; } fast = lit || !dark;
+                alive++; mid += p; bool fast = false; if (now >= sightT[k]) { sightT[k] = now + 0.1f; lineOk[k] = !down && SeesNow(k, me, dark, lit, litM, own[k] == Own.Attack, out fast); if (lineOk[k]) seenT[k] = now; } fast = lit || !dark;
                 bool sees = lineOk[k];
                 if (own[k] == Own.Attack)
                 {
@@ -96,7 +106,7 @@ namespace GE.Survival.CrashWatch
                 else
                 {
                     float was = fill[k]; fill[k] = Mathf.Clamp01(fill[k] + (sees ? dt / Mathf.Max(0.05f, fast ? S.noticeLitS : S.noticeS) : -dt / Mathf.Max(0.05f, S.noticeDrainS))); if (sees) sawFor[k] += dt; fullest[k] = Mathf.Max(fullest[k], fill[k]);
-                    if (was <= 0f && fill[k] > 0f) { own[k] = Own.Notice; OwnSaw++; sawFor[k] = 0f; fullest[k] = 0f; noticeT[k] = now; GE.Survival.Core.Sfx.Play("core_whine_rise", p + Vector3.up * 0.5f, S.noticeVol, Random.Range(2.2f, 2.6f)); Debug.Log($"CW search: machine {k} begins to notice him at {d:0} m ({(lit ? "lit by a fire" : dark ? "in its light" : "by day")}) (clock {one.Clock.Face})"); }
+                    if (was <= 0f && fill[k] > 0f) { own[k] = Own.Notice; OwnSaw++; sawFor[k] = 0f; fullest[k] = 0f; noticeT[k] = now; GE.Survival.Core.Sfx.Play("core_whine_rise", p + Vector3.up * 0.5f, S.noticeVol, Random.Range(2.2f, 2.6f)); Debug.Log($"CW search: machine {k} begins to notice him at {d:0} m ({(byFire ? "lit by a fire" : lit ? "lit by " + lightBy : dark ? "in its light" : "by day")}) (clock {one.Clock.Face})"); }
                     if (own[k] == Own.Notice)
                     {
                         var to = Flat(me - p); to = to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward; if (sees) { Swarm.RunTo[k] = p + to * 0.5f; } Swarm.Leaving[k] = true; Swarm.HasRunTo[k] = 1; float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; if (sees) beamYaw[k] = Mathf.MoveTowardsAngle(beamYaw[k], want, S.beamFollowDegS * dt);

@@ -370,6 +370,8 @@ search.beam_follow_deg_s,25,degrees a second the light follows him while they no
 search.beam_bright,60,brightness of the light (PATROL-SEARCH-1 stand-in; director tunes),0,2000
 search.beam_haze,0.22,how strong the ray shows in the fog (PATROL-SEARCH-1 stand-in; director tunes),0,1
 search.sight_lit_m,30,m he is seen from in the dark when a fire lights him (PATROL-SEARCH-1 stand-in; director tunes),1,200
+search.sight_lamp_m,30,m he is seen from in the dark when his head light is on; 0 = it does not show him (PATROL-SEARCH-1 stand-in; director tunes),0,200
+search.sight_torch_m,30,m he is seen from in the dark with a burning stick in his hand; 0 = it does not show him (PATROL-SEARCH-1 stand-in; director tunes),0,200
 search.notice_lit_s,0.7,seconds to notice him by a fire or by day (PATROL-SEARCH-1 stand-in; director tunes),0,10
 search.notice_drain_s,2,seconds for a full noticing to drain (PATROL-SEARCH-1 stand-in; director tunes),0.1,30
 search.route_far_m,110,m from the wreck to the patrol's far route (PATROL-SEARCH-1 stand-in; director tunes),40,130

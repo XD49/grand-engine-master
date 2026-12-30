@@ -104,6 +104,21 @@
 - **To turn it on:** write `crash.wall_solid,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.wall_solid,0`
 
+### The snow banks at the wreck are lower and further off
+
+- **What it does:** the banks of snow and torn earth round the wreck are half as high, and none stands within 2.5 m of a hull. So nothing blocks the way in and out, or the view.
+- **Default: OFF.** Off, the banks are as Art made them: up to 2 m high, and some touch the hull's open ends.
+- **Start a new world after changing it.** The ground changes.
+
+### The patrol searches with lights
+
+- **Its name in the file:** `crash.patrol_search`
+- **What it does:** a fire, a shot or the crash draws the patrol. They circle it, stop, and sweep it with lights. In the dark they see only what is in their light, or what a fire or his own light shows. He has a moment to get out of the light before they are sure. Once sure, they always attack. With nothing found for 2 minutes they leave.
+- **Default: OFF.** Off, the patrol walks its short route by the clock and carries no light.
+- **Its numbers:** the rows that begin with `search.` in the numbers table. All are first guesses.
+- **To turn it on:** write `crash.patrol_search,1`
+- **To turn it off again:** delete the row, or write `crash.patrol_search,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`
