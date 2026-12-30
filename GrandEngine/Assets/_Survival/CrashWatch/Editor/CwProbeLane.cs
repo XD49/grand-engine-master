@@ -52,6 +52,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var f = T.Gen.Valley?.Forest; var lane = L.Lane; Vector3 P3(Vector2 v, float up) => new Vector3(v.x, r.GroundY(v.x, v.y) + up, v.y);
             LSay($"=== LAYER 7, seed {T.Seed}, {(T.Land12kOn ? "the 12 km land" : "today's land")}, the forest {(f != null ? "ON" : "off")}: {L.Rolled()}");
             if (CwFarCut) { yield return FarCut(r, L, Wait); Done(0); yield break; }
+            if (HasArg("-cwTrunks")) { if (lane == null) { LSay("NO LANE"); Done(1); yield break; } yield return Trunks(r, L, lane, Wait); LSay($"RESULT trunks seed {seed}: {(laneBad == 0 ? "PASS" : laneBad + " FAILED")}"); Done(laneBad == 0 ? 0 : 1); yield break; }
             {
                 float t = Time.time; while (r.S.sleepersOn && !CrashWatchSleepers.Picked && Time.time - t < 60f) { Keep(); yield return null; }
                 int ok = 0; string s = ""; foreach (var q in CrashWatchSleepers.Spots) { if (q.Ok) ok++; s += $" {Flat(q.At - r.SpawnAt).magnitude:0} m{(q.FromList ? " FROM THE LIST" : "")};"; }
