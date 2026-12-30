@@ -301,6 +301,8 @@ namespace GE.Survival.Hud.EditorTools
                 O.Move.Place(Ground(he + new Vector3(0f, 0f, 26f)), 90f);
                 yield return Until(() => pages > 0, 30);
                 yield return Kept(1);
+                var left = Wood.W.Pieces.FirstOrDefault(q => Vector2.Distance(new Vector2(q.Mid.x, q.Mid.z), new Vector2(away.x, away.z)) < 0.5f);
+                Say(left != null && OverSnow(left) < 0.06f && OverSnow(left) > -0.04f, $"a second after he is back its stick lies on the floor: {(left != null ? OverSnow(left) * 100f : -99f):0.0} cm over the drawn snow");
                 Wood.PageBack -= back;
                 var ha = HoleOf(away);
                 Log($"away: its page came back {pages} time(s), it burnt {gone:0} s without him; {Hole(away)}; drawn, cm: {Cms(wasA, Drawn(away))}");

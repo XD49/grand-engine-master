@@ -231,6 +231,12 @@ namespace GE.Survival.FireScene
             if (!GE.Survival.Fire.FirePits.SmallOn) return;
             foreach (var r in f.Fires) { var at = r.At + corner; W.Pits.Away(W, new Vector2(at.x, at.z), r.FrozeKw > 0f ? r.FrozeKw : r.Kw, (float)(System.Math.Min(now, r.DiesAt > 0 ? r.DiesAt : now) - frozenAt)); }
             foreach (var p in f.Pieces) foreach (var g in p.S) if (g.Charred && g.S != SegState.Ash) { W.Pits.Found(W, new Vector2(g.At.x, g.At.z)); break; }
+            // the hollow went deeper while its wood was away: the wood comes down to the floor
+            foreach (var p in f.Pieces)
+            {
+                if (p.Held || W.Pits.Drop(W, new Vector2(p.Mid.x, p.Mid.z)) <= 0f) continue;
+                if (Mathf.Min(p.A.y - SnowTop(p.A.x, p.A.z), p.B.y - SnowTop(p.B.x, p.B.z)) - VisR(p) > 0.03f) bodies?.Put(p, true);
+            }
         }
         Vector3 OnSurface(Vector3 at) { at.y = bound.SurfaceHeight(at.x, at.z); return at; }
         WoodPiece Lay(string kind, Vector3 at, float yawDeg)
