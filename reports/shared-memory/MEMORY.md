@@ -240,3 +240,4 @@
 - [Fire light = warmth reach](fire-light-matches-warmth.md) — 30 Dec DECIDED: light edge lies on the warm edge; warmth is the master
 - [Charcoal from dead fires](charcoal-from-dead-fires.md) — 30 Dec DECIDED: fire that dies with wood left gives charcoal = better fuel; ash is never a material
 - [Coder 6 state 30 Dec](coder6-state-30-dec.md) — torch-1, charcoal-1, soot-fire-1: heads and what each waits for
+- [Patrol: one behaviour, no script](patrol-one-behaviour-no-script.md) — 30 Dec DECIDED: signal draws, they search ~2 min, seeing him starts the fight, fire light reveals him, back next night; burn warning yes
