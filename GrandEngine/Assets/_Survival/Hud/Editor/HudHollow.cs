@@ -576,6 +576,7 @@ namespace GE.Survival.Hud.EditorTools
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             var ms = new[] { new List<float>(), new List<float>() };
+            var flush = new[] { new List<(float Ms, float Flush, int Tiles)>(), new List<(float Ms, float Flush, int Tiles)>() };
             for (int round = 0; round < 8; round++)
             {
                 int on = round % 2;
@@ -596,6 +597,8 @@ namespace GE.Survival.Hud.EditorTools
                     if (Time.frameCount == seenF) continue;
                     seenF = Time.frameCount;
                     ms[on].Add(Time.unscaledDeltaTime * 1000f);
+                    // what the drawn snow's fine tiles took of that same frame
+                    flush[on].Add((Time.unscaledDeltaTime * 1000f, Fine.LastFlushMs, Fine.LastFlushMs > 0f ? Fine.LastTiles : 0));
                 }
                 var holes = Wood.W.Pits.Pits.Where(q => q.Live).ToArray();
                 Log($"   round {round}, {(on == 1 ? "on" : "off")}: {holes.Length} holes, {holes.Count(q => q.Hollow)} of them small hollows");
@@ -605,6 +608,9 @@ namespace GE.Survival.Hud.EditorTools
             {
                 var s = ms[on].OrderBy(x => x).ToList();
                 Log($"{(on == 1 ? "on " : "off")}: {s.Count} frames, middle {s[s.Count / 2]:0.00} ms, one in a hundred over {s[s.Count * 99 / 100]:0.0} ms, mean {s.Average():0.00} ms");
+                var slow = flush[on].OrderByDescending(x => x.Ms).Take(Mathf.Max(1, s.Count / 100)).ToList();
+                var drew = flush[on].Where(x => x.Tiles > 0).ToList();
+                Log($"{(on == 1 ? "on " : "off")}: the fine tiles were built again in {drew.Count} frames, {(drew.Count > 0 ? drew.Average(x => x.Tiles) : 0):0.0} tiles and {(drew.Count > 0 ? drew.Average(x => x.Flush) : 0):0.0} ms each time, at most {(drew.Count > 0 ? drew.Max(x => x.Tiles) : 0)} tiles, {(drew.Count > 0 ? drew.Max(x => x.Flush) : 0):0.0} ms; of the slowest {slow.Count} frames {slow.Count(x => x.Tiles > 0)} did, {slow.Average(x => x.Flush):0.0} ms of each on the mean");
             }
             QualitySettings.vSyncCount = vs;
             Application.targetFrameRate = fps;
