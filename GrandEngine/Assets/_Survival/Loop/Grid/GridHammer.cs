@@ -228,31 +228,33 @@ namespace GE.Survival.Loop.Grid
         }
 
         // ---------------- paying from what lies near ----------------
-        struct NearThing { public WoodPiece Wood; public ItemThing Item; public Vector3 At; public float D; }
+        struct NearThing { public WoodPiece Wood; public ItemThing Item; public Vector3 At; public float D, Kg; }
         readonly Dictionary<string, List<NearThing>> nearOf = new Dictionary<string, List<NearThing>>(); float nearAt = -1f; ItemsRig itemsRig; float itemsTriedAt = -9f;
         public int PaidNear, NearMarked;
         public void NearForget() { nearOf.Clear(); }
         int Own(string id) => BuildSticks.Have(inv.Inv.CountOf(id), id == "stick" && HandStick() != null);
-        List<NearThing> NearList(string id)
+        // byKg (BuildPay): every free piece of the kind, a log too, with its weight; else only what one hand takes, as a set piece pays
+        List<NearThing> NearList(string id, bool byKg = false)
         {
+            string key = byKg ? id + " kg" : id;
             if (nearAt < 0f || Time.unscaledTime - nearAt > 0.2f) { nearOf.Clear(); nearAt = Time.unscaledTime; }
-            if (nearOf.TryGetValue(id, out var l)) return l;
-            nearOf[id] = l = new List<NearThing>(); float r = HammerSettings.Live.nearM;
+            if (nearOf.TryGetValue(key, out var l)) return l;
+            nearOf[key] = l = new List<NearThing>(); float r = HammerSettings.Live.nearM;
             if (!FrameOn || r <= 0f || !rig || rig.W == null || one == null || one.Valley == null || !one.Valley.Player) return l;
             var me = Me; var me2 = new Vector2(me.x, me.z); if (!wood) wood = rig.GetComponent<LoopWood>();
             foreach (var p in rig.W.Pieces)
             {
-                if (p == null || p.Held || p.Carried || p.Fixed || LoopInventory.IdOf(p) != id) continue;
+                if (p == null || p.Held || p.Carried || p.Fixed || p == rig.Dragged || p.AnyHot || p.AllAsh || (byKg ? p.Kind != id && LoopInventory.IdOf(p) != id : LoopInventory.IdOf(p) != id)) continue; // never one in a fire or burnt out
                 float d = Vector2.Distance(new Vector2(p.Mid.x, p.Mid.z), me2); if (d > r) continue;
-                if (id == "stick" ? !BuildSticks.Counts(p, wood ? wood.BundleOf(p) : 1) : !inv.OneHand(p, out _)) continue;
-                l.Add(new NearThing { Wood = p, At = p.Mid, D = d });
+                if (!byKg && (id == "stick" ? !BuildSticks.Counts(p, wood ? wood.BundleOf(p) : 1) : !inv.OneHand(p, out _))) continue;
+                l.Add(new NearThing { Wood = p, At = p.Mid, D = d, Kg = p.Kg });
             }
             if (!itemsRig && Time.unscaledTime - itemsTriedAt > 2f) { itemsTriedAt = Time.unscaledTime; itemsRig = FindAnyObjectByType<ItemsRig>(); }
             if (itemsRig && itemsRig.Table != null) foreach (var t in itemsRig.InReach(me2, id, r))
             {
                 if (!t || t.Row < 0 || t.Row >= itemsRig.Table.rows.Count) continue; var row = itemsRig.Table.rows[t.Row];
-                if (LoopInventory.InvId(row) != id || Mathf.Max(1, row.count) != 1) continue; // a thing that gives several at once is not paid with: none may be lost
-                var at = t.transform.position; l.Add(new NearThing { Item = t, At = at, D = Vector2.Distance(new Vector2(at.x, at.z), me2) });
+                if (LoopInventory.InvId(row) != id || (!byKg && Mathf.Max(1, row.count) != 1)) continue; // by count a thing that gives several at once is not paid with: none may be lost
+                var at = t.transform.position; l.Add(new NearThing { Item = t, At = at, D = Vector2.Distance(new Vector2(at.x, at.z), me2), Kg = Mathf.Max(1, row.count) * KgOfOne(id) });
             }
             l.Sort((a, b) => a.D.CompareTo(b.D));
             return l;
@@ -264,12 +266,17 @@ namespace GE.Survival.Loop.Grid
             if (n <= 0) return;
             foreach (var t in new List<NearThing>(NearList(id)))
             {
-                if (n <= 0) break; object o = null;
-                if (t.Wood != null) { if (rig.W.Pieces.Remove(t.Wood)) o = t.Wood; }
-                else if (t.Item) { var row = itemsRig.Table.rows[t.Item.Row]; if (itemsRig.Take(t.Item)) { itemsRig.Pack.Use(ItemsPack.Into(row), Mathf.Max(1, row.count)); Loose.Remove(t.Item); o = id; } } // the pack carries a land thing as its id
-                if (o != null) { took.Add(o); n--; PaidNear++; }
+                if (n <= 0) break; int c0 = took.Count; TakeThing(id, t, took); if (took.Count > c0) n--;
             }
             nearOf.Clear();
+        }
+        // one thing off the ground, for a cost
+        void TakeThing(string id, NearThing t, List<object> took)
+        {
+            object o = null;
+            if (t.Wood != null) { if (rig.W.Pieces.Remove(t.Wood)) o = t.Wood; }
+            else if (t.Item) { var row = itemsRig.Table.rows[t.Item.Row]; if (itemsRig.Take(t.Item)) { itemsRig.Pack.Use(ItemsPack.Into(row), Mathf.Max(1, row.count)); Loose.Remove(t.Item); o = id; } } // the pack carries a land thing as its id
+            if (o != null) { took.Add(o); PaidNear++; }
         }
         /// <summary>Where the piece's cost comes from, for the line by the ghost</summary>
         public string PayLine(Piece p)

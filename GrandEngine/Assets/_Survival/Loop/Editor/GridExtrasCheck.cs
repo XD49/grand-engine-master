@@ -88,6 +88,24 @@ namespace GE.Survival.Loop.EditorTools
             BuildExtras.All.Remove(hearth); yield return Frames(3);
             Check(g.Holding != GridBuild.Piece.Extra && g.Holding != GridBuild.Piece.None && g.HeldExtra == null, $"X: it leaves the list while held: the hammer holds a piece of the builder's again ({g.Holding})");
             BuildExtras.All.Remove(bench); BuildExtras.Placed -= onPlaced; BuildExtras.Gone -= onGone; foreach (var m in bench.Made) if (m) Object.Destroy(m);
+            // ---- the one place for costs (BuildPay): by count and by weight, the pack first, then what lies near ----
+            var wallCost = BuildPay.CostOf("wall"); Check(wallCost.Count == 1 && wallCost[0].Id == "stick" && wallCost[0].Count == g.CostOf(GridBuild.Piece.Wall) && wallCost[0].Kg == 0f && BuildPay.CostOf("no such row").Count == 0, $"P: the wall's row costs {(wallCost.Count > 0 ? wallCost[0].ToString() : "?")}; a row that is not there costs nothing");
+            var me = pl.position; var logs = new List<GE.Survival.Fire.WoodPiece>();
+            for (int i = 0; i < 3; i++)
+            {
+                var a = new Vector3(me.x - 2f - (i == 2 ? 9f : 0f), me.y + 0.12f, me.z + i * 0.5f);
+                var q = W.W.MakeOf("log", 18f, 1.2f, 0f, a - Vector3.forward * 0.6f, a + Vector3.forward * 0.6f); W.W.Pieces.Add(q); W.PlaceAt(q, a, Vector3.forward); logs.Add(q);
+            }
+            yield return Frames(3); g.NearForget(); float oneLog = logs[0].Kg, nearKg = g.KgNear("log");
+            Check(oneLog > 0f && Mathf.Abs(nearKg - 2f * oneLog) < 0.05f, $"P: two logs of {oneLog:0.0} kg lie 2 m from him, a third 11 m away: {nearKg:0.0} kg near");
+            var costKg = new List<BuildPay.Part> { new BuildPay.Part { Id = "log", Kg = oneLog * 1.5f }, new BuildPay.Part { Id = "stick", Count = 2 } };
+            int sticks0 = g.HaveOf("stick"), wp0 = W.W.Pieces.Count; bool can = BuildPay.Can(costKg, out string whyP); string line = BuildPay.Line(costKg);
+            var tookP = new List<object>(); bool paid = BuildPay.Take(costKg, out whyP, tookP); g.NearForget();
+            Check(can && paid && whyP == "" && tookP.Count == 4 && W.W.Pieces.Count == wp0 - 2 && g.HaveOf("stick") == sticks0 - 2 && g.KgNear("log") < 0.01f, $"P: {oneLog * 1.5f:0.0} kg of log and 2 sticks: taken whole (2 logs, 2 sticks: {tookP.Count} things) ('{line}')");
+            int sticks1 = g.HaveOf("stick"); bool again = BuildPay.Take(costKg, out whyP);
+            Check(!again && whyP.Contains("kg log") && g.HaveOf("stick") == sticks1, $"P: no log left near: nothing is taken, not the sticks either ('{whyP}')");
+            foreach (var q in logs) W.W.Pieces.Remove(q); foreach (var x in tookP) if (x is GE.Survival.Fire.WoodPiece wpz && wpz.Kind == "stick") I.Inv.Add("stick", wpz);
+            g.NearForget();
             GridBuild.GateLeft = GridBuild.GateRight = GridBuild.GateTurn = false; g.Hold(start); yield return Frames(2);
         }
     }
