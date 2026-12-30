@@ -4,7 +4,6 @@ using GE.Survival.Core;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.One;
-using GE.Survival.Snow;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -46,23 +45,19 @@ namespace GE.Survival.Loop
             set
             {
                 on = value;
+                HotCarry.Need("item.embers_tin", value);
                 if (Application.isPlaying) Match();
             }
         }
         public static LoopEmbers I { get; private set; }
 
         public int Filled { get; private set; }
-        public int WentOut { get; private set; }
-        /// <summary>The degrees his hot things add to what he feels now</summary>
-        public float WarmC { get; private set; }
 
         List<HotKind> kinds;
         LoopInventory bag;
         WoodFireRig rig;
         OneRig one;
-        SnowRig snow;
         Transform man;
-        readonly List<HotThing> gone = new List<HotThing>();
         float heldS = -1f;
         // F must come up before it fills again
         bool spent;
@@ -87,14 +82,12 @@ namespace GE.Survival.Loop
 
         void OnDestroy()
         {
-            WarmC = 0f;
             if (I == this) I = null;
         }
 
         bool Ready()
         {
             if (!one) one = FindAnyObjectByType<OneRig>();
-            if (one && one.Snow && one.Snow != snow && one.Snow.ExtraHeat != null) JoinHeat(one.Snow);
             if (!bag)
             {
                 bag = FindAnyObjectByType<LoopInventory>();
@@ -102,26 +95,9 @@ namespace GE.Survival.Loop
                 rig = bag.GetComponent<WoodFireRig>();
                 ClaimF();
             }
-            if (!bag.Ready || !one || !snow || rig.W == null) return false;
+            if (!bag.Ready || !one || rig.W == null) return false;
             man = one.Valley.Player.transform;
             return true;
-        }
-
-        // Once a world, over the fires' own heat. Camp/WindShelter goes over this one in its turn: with that switch on, turn this one on
-        // before play, not in the middle of it, or the wind is counted twice for the fires
-        void JoinHeat(SnowRig s)
-        {
-            snow = s;
-            var fires = s.ExtraHeat;
-            s.ExtraHeat = chest => fires(chest) + AtHim(chest);
-        }
-
-        // his own chest only: a raider beside him is not warmed by what is in his pack
-        float AtHim(Vector3 chest)
-        {
-            if (!this || !man || WarmC <= 0f) return 0f;
-            var d = chest - man.position;
-            return d.x * d.x + d.z * d.z < 0.04f && Mathf.Abs(d.y) < 2.5f ? WarmC : 0f;
         }
 
         // While he can fill, F is not the bag's. The hook stays in its chain for good; it answers no once this object is gone
@@ -134,20 +110,7 @@ namespace GE.Survival.Loop
         void Update()
         {
             if (!Ready()) return;
-            double now = one.Valley.Ground.PlayTime;
-            float air = snow.AirC;
-            HotCarry.Cool(bag.Inv, air, now, gone);
-            foreach (var t in gone) GoOut(t);
-            WarmC = HotCarry.FeltC(bag.Inv, air, rig.W.Set.feltCPerKw);
-            Fill(now);
-        }
-
-        void GoOut(HotThing t)
-        {
-            bag.Inv.Remove(t);
-            LoopEat.Leave(bag, one, t.Kind.Cold);
-            WentOut++;
-            rig.Say($"the {t.Kind.Name} is out: nothing hot in it now");
+            Fill(one.Valley.Ground.PlayTime);
         }
 
         /// <summary>A test holds F</summary>

@@ -26,7 +26,8 @@ namespace GE.Survival.Loop.Tests
         [TearDown]
         public void Back()
         {
-            HotCarry.InHeater = null;
+            HotCarry.Heater = null;
+            HotCarry.HeaterOut = null;
             HotCarry.PackShare = 0.5f;
         }
 
@@ -69,8 +70,26 @@ namespace GE.Survival.Loop.Tests
             var bag = new Bag();
             bag.Add("embers_tin", tin);
             float pack = HotCarry.FeltC(bag, Air, PerKw);
-            HotCarry.InHeater = t => t == tin;
+            // still in the bag as well: counted once
+            HotCarry.Heater = tin;
             Assert.AreEqual(pack * 2f, HotCarry.FeltC(bag, Air, PerKw), 1e-4f);
+            bag.Remove(tin);
+            Assert.AreEqual(pack * 2f, HotCarry.FeltC(bag, Air, PerKw), 1e-4f);
+        }
+
+        [Test]
+        public void TheHeatersThingCoolsAndSaysOnceThatItIsOut()
+        {
+            var tin = new HotThing(Tin(), 600f, 0.0);
+            int said = 0;
+            HotCarry.Heater = tin;
+            HotCarry.HeaterOut = t => said++;
+            Assert.IsFalse(HotCarry.CoolHeater(Air, 600.0));
+            Assert.That(tin.C, Is.LessThan(tin.FirstC));
+            Assert.IsTrue(HotCarry.CoolHeater(Air, 90000.0));
+            Assert.IsNull(HotCarry.Heater);
+            Assert.IsFalse(HotCarry.CoolHeater(Air, 90001.0));
+            Assert.AreEqual(1, said);
         }
 
         [Test]

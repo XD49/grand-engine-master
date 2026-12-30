@@ -70,13 +70,16 @@ namespace GE.Survival.Loop
     public sealed class HotThing
     {
         public readonly HotKind Kind;
+        /// <summary>Its temperature now, and when it was made or last refilled</summary>
         public float C { get; private set; }
+        public float FirstC { get; private set; }
         double at;
 
         public HotThing(HotKind kind, float c, double nowS)
         {
             Kind = kind;
             C = c;
+            FirstC = c;
             at = nowS;
         }
 
@@ -93,6 +96,7 @@ namespace GE.Survival.Loop
         public void Refill(double nowS)
         {
             C = Kind.StartC;
+            FirstC = C;
             at = nowS;
         }
 
@@ -107,27 +111,56 @@ namespace GE.Survival.Loop
 
         /// <summary>The share of a hot thing's warmth he feels from the pack (numbers.csv item.hot_pack_share)</summary>
         public static float PackShare = 0.5f;
-        /// <summary>The heater's side (FOREST-ITEMS-A) sets these two: is this thing in the heater's place, and the share he feels then</summary>
-        public static Func<HotThing, bool> InHeater;
+        /// <summary>The heater's side (FOREST-ITEMS-A): the hot thing in it, outside the bag (null: empty), and the share of it he feels</summary>
+        public static HotThing Heater;
         public static float HeaterShare = 1f;
+        /// <summary>Called with the heater's thing once it is out; Heater is null by then</summary>
+        public static Action<HotThing> HeaterOut;
 
+        // who needs the cooling and the warmth: the embers tin's switch, the heater's. Nobody: nothing runs
+        static readonly HashSet<string> needs = new HashSet<string>();
+        public static bool On => needs.Count > 0;
+        public static void Need(string who, bool on)
+        {
+            if (on) needs.Add(who);
+            else needs.Remove(who);
+            if (Application.isPlaying) LoopHot.Match();
+        }
+
+        // the needs stay: the switches are set before this runs or after it, by their own files
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => InHeater = null;
+        static void ResetStatics()
+        {
+            Heater = null;
+            HeaterOut = null;
+        }
 
-        public static float ShareOf(HotThing t) => InHeater != null && InHeater(t) ? HeaterShare : PackShare;
+        static float Felt(HotThing t, float share, float airC, float feltCPerKw) => feltCPerKw * t.Kw(airC) / (NearM * NearM) * share;
 
         /// <summary>The degrees all his hot things add to what he feels</summary>
         public static float FeltC(Bag bag, float airC, float feltCPerKw)
         {
-            float sum = 0f;
+            float sum = Heater != null ? Felt(Heater, HeaterShare, airC, feltCPerKw) : 0f;
             foreach (var slot in bag.Slots)
             {
                 foreach (var o in slot.Things)
                 {
-                    if (o is HotThing t) sum += feltCPerKw * t.Kw(airC) / (NearM * NearM) * ShareOf(t);
+                    if (o is HotThing t && t != Heater) sum += Felt(t, PackShare, airC, feltCPerKw);
                 }
             }
             return sum;
+        }
+
+        /// <summary>Cools the heater's to now. True once, as it goes out</summary>
+        public static bool CoolHeater(float airC, double nowS)
+        {
+            var t = Heater;
+            if (t == null) return false;
+            t.Cool(airC, nowS);
+            if (!t.Out) return false;
+            Heater = null;
+            HeaterOut?.Invoke(t);
+            return true;
         }
 
         /// <summary>Cools all of them to now. Those that went out are listed in gone and are still in the bag</summary>
@@ -138,7 +171,7 @@ namespace GE.Survival.Loop
             {
                 foreach (var o in slot.Things)
                 {
-                    if (!(o is HotThing t)) continue;
+                    if (!(o is HotThing t) || t == Heater) continue;
                     t.Cool(airC, nowS);
                     if (t.Out) gone.Add(t);
                 }
