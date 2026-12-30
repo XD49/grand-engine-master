@@ -1,8 +1,8 @@
 id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes,ground,per_km2,clear_m,note
 sleeper_first,world,3,0,256,150,first_crash,300,600,20,25,25,watcher,way_25;turn_60,,,,
 old_hull,world,5,3,1024,450,first_crash,300,1700,18,12,20,,,forest,,120,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved
-ritual_place,world,1,1,512,0,first_crash,700,1200,10,12,20,,,forest,,200,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved
-machine,world,3,2,1024,500,first_crash,900,1700,12,8,20,,,forest,,200,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved; small dead machine
+ritual_place,world,1,1,4096,0,first_crash,700,1200,10,6,20,,,forest,,200,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved
+machine,world,3,2,4096,500,first_crash,900,1700,12,6,20,,,forest,,200,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved; small dead machine
 soldier,world,8,4,1024,250,old_hull,100,300,25,3,20,,,forest,,80,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved; frozen soldier
 crate,world,5,3,1024,350,old_hull,150,400,22,4,20,,,forest,,100,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved; frozen crate or small wreck
 loot_box,world,1000,0,1024,150,first_crash,150,1700,28,2,20,,,forest,0.44,90,the rate of 29 Dec: about one for each square of 1.5 km a side (0.44 a km2)
