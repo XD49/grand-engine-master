@@ -23,10 +23,49 @@ namespace GE.Survival.Loop.EditorTools
             for (int i = 0; i < 16; i++)
             {
                 float yaw = i * 22.5f; var d = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; bool clear = !Physics.SphereCast(at + Vector3.up * 1.0f, 0.45f, d, out _, far, ~0, QueryTriggerInteraction.Ignore);
-                float y0 = wp.T.Ground.SurfaceHeight(at.x, at.z); for (float m = 1f; clear && m <= far; m += 1f) { var p = at + d * m; if (Mathf.Abs(wp.T.Ground.SurfaceHeight(p.x, p.z) - y0) > 0.6f) clear = false; }
+                float y0 = wp.T.Ground.SurfaceHeight(at.x, at.z); for (float m = 1f; clear && m <= far; m += 1f) { var p = at + d * m; if (FlameM(p) < 2f) clear = false; /* the ball flies over a low fire */ if (Mathf.Abs(wp.T.Ground.SurfaceHeight(p.x, p.z) - y0) > 0.6f) clear = false; }
                 float off = Mathf.Abs(Mathf.DeltaAngle(yaw, wantYaw)); if (clear && off < bestOff) { bestOff = off; best = yaw; found = true; }
             }
             return best;
+        }
+        // how far the nearest burning piece of wood lies from a place, flat, m
+        static float FlameM(Vector3 at)
+        {
+            var fire = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>();
+            float best = 999f;
+            if (!fire || fire.W == null) return best;
+            foreach (var p in fire.W.Pieces)
+            {
+                if (p.Held || !p.AnyBurning) continue;
+                var d = p.Mid - at;
+                d.y = 0f;
+                best = Mathf.Min(best, d.magnitude - p.Len * 0.5f);
+            }
+            return best;
+        }
+        // he wakes 1.3 m from the hull fire and the rifle lies near it: the walks start on open ground, 6 m or more from any flame, with 12 m free ahead
+        static bool ClearGround(WorldPlayer wp, Vector3 from, float wantYaw, out Vector3 at)
+        {
+            at = from;
+            var ground = wp.T.Ground;
+            for (float r = 6f; r <= 40f; r += 2f)
+            {
+                for (int k = 0; k < 16; k++)
+                {
+                    var q = from + Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward * r;
+                    if (!ground.Contains(q.x, q.z)) continue;
+                    q.y = ground.SurfaceHeight(q.x, q.z);
+                    if (FlameM(q) < 6f) continue;
+                    // a roof, a bank or a part of the hull over the ground
+                    if (Physics.Raycast(q + Vector3.up * 30f, Vector3.down, out var hit, 60f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > q.y + 0.15f) continue;
+                    if (Physics.CheckCapsule(q + Vector3.up * 0.7f, q + Vector3.up * 1.5f, 0.45f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    OpenWay(wp, q, wantYaw, 12f, out bool open);
+                    if (!open) continue;
+                    at = q;
+                    return true;
+                }
+            }
+            return false;
         }
         static IEnumerator SleeperWorldRun()
         {
@@ -36,6 +75,9 @@ namespace GE.Survival.Loop.EditorTools
             if (wp == null || !wp.Rig || !wp.Rig.Mix) { Check(false, "0: the one player did not come up in the crash world"); SleeperStart.Set(false); Done(); yield break; }
             var rig = wp.Rig; var mix = rig.Mix; var pl = rig.Player.transform; var cam = rig.Cam; var gun = wp.Gun;
             Check(gun != null && gun.Ready, "0: the crash world handed the rifle over (LoopGun ready)");
+            KeepAlive();
+            yield return BlackLifts();
+            if (!lifted) yield break;
             Time.captureFramerate = 30;
             yield return Seconds(6f); // the crash world lays its site and stands him at it
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
@@ -51,6 +93,10 @@ namespace GE.Survival.Loop.EditorTools
             // ===== 2. the rifle in his hands =====
             if (gun != null && gun.Ready)
             {
+                // since 137d72026 he starts with empty hands: the rifle lies at the hull's mouth
+                var pat = GE.Survival.CrashWatch.CrashWatchPatrol.I; float wr = Time.time; while (pat && !pat.Armed && Time.time - wr < 40f) yield return null;
+                if (pat && !pat.HasRifle) { rig.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, pl.eulerAngles.y); yield return Seconds(0.6f); pat.TakeRifle(); yield return Seconds(0.6f); }
+                Check(pat && pat.HasRifle, "2: FORCED: set down at the lying rifle, the game's own TakeRifle gives it to him");
                 float w = Time.time; while (Time.time - w < 5f && (!wp.RifleOut || mix.RifleStowed || mix.Reaching)) yield return null;
                 var held = gun.Held;
                 Check(wp.RifleOut && !mix.RifleStowed, $"2: the rifle is in his hands (out {wp.RifleOut}, on his back {mix.RifleStowed})");
@@ -80,6 +126,14 @@ namespace GE.Survival.Loop.EditorTools
                     Check(tw2 < 12f, $"2: standing and aiming, the view jumps {jump:+0;-0} deg: the rifle stays along the view through the turn step (at most {tw2:0} deg off; limit 12)");
                 }
                 // an open way first (he wakes facing the crash fire and its boulders: at a rock the body turns the rifle away, its own rule, and he does not walk)
+                float flameWas = FlameM(pl.position);
+                bool cleared = ClearGround(wp, pl.position, pl.eulerAngles.y + 180f, out var clearAt);
+                if (cleared)
+                {
+                    rig.Player.Teleport(clearAt + Vector3.up * 0.1f, pl.eulerAngles.y);
+                    yield return Seconds(0.8f);
+                }
+                Check(cleared, $"2: FORCED: set down on open ground for the walks ({flameWas:0.0} m from the nearest flame before, {FlameM(pl.position):0.0} m now)");
                 float way = OpenWay(wp, pl.position, pl.eulerAngles.y + 180f, 12f, out bool open); float viewWas = cam.Yaw; cam.ResetView(way);
                 { var tl = new System.Text.StringBuilder(); float t0 = Time.time, turnWorst = 0f, settled = -1f; // the turn itself: the view jumps, he steps round standing and aiming
                   while (Time.time - t0 < 1.0f) { yield return null; float a2 = held ? Vector3.Angle(held.forward, cam.transform.forward) : 0f; var b2 = mix.transform.forward; b2.y = 0f; var v2 = cam.transform.forward; v2.y = 0f; turnWorst = Mathf.Max(turnWorst, a2); if (a2 < 6f) { if (settled < 0f) settled = Time.time - t0; } else settled = -1f;
@@ -116,6 +170,7 @@ namespace GE.Survival.Loop.EditorTools
             }
 
             // ===== 3. crouch =====
+            float crouchFlame = FlameM(pl.position);
             float up = HeadUp(mix, pl); yield return GateInput.Tap(Key.LeftCtrl); yield return Seconds(1.2f); float low = HeadUp(mix, pl);
             Check(mix.Crouched && up - low > 0.25f, $"3: Left Ctrl, no direction held: he crouches (head {up:0.00} to {low:0.00} m over his feet)");
             Shot("sleeper_4_crouched", pl.position + pl.right * 2.2f + Vector3.up * 1.0f + pl.forward * 1.0f, pl.position + Vector3.up * 0.7f, "SLEEPER-1: crouched (Left Ctrl)");
@@ -125,6 +180,7 @@ namespace GE.Survival.Loop.EditorTools
             GateInput.Hold(Key.W, false); yield return Seconds(0.4f);
             Debug.Log($"LOOPC     crouch walk: top speed {cTop:0.00} m/s, lowest speed share {cShare:0.00}, the body's walk speed {mix.WalkSpeed:0.00}, crouch speed {mix.Settings.crouchSpeed:0.00}, states {cState}, on his hands {(rig.Body ? rig.Body.Hands : false)}, slope {(rig.Body ? rig.Body.SlopeDeg : 0f):0} deg, hands layer {mix.HandsLayerW:0.00}, snow share {(rig.Body ? rig.Body.SpeedShare : 1f):0.00}, sunk {(rig.Body ? rig.Body.Sunk : 0f):0.00} m");
             float cd = Vector3.Distance(c0, pl.position); Check(mix.Crouched && cd > 0.5f && cd < 4.5f, $"3: W crouched: he moves low and slower ({cd:0.0} m in 2 s, still crouched {mix.Crouched})");
+            Check(Mathf.Min(crouchFlame, FlameM(pl.position)) > 1.5f, $"3: he crouched clear of any fire ({crouchFlame:0.0} m from the nearest flame at the start, {FlameM(pl.position):0.0} m at the end)");
             yield return GateInput.Tap(Key.LeftCtrl); yield return Seconds(1.2f);
             Check(!mix.Crouched && HeadUp(mix, pl) > up - 0.1f, $"3: Left Ctrl again: he stands (head {HeadUp(mix, pl):0.00} m)");
 
