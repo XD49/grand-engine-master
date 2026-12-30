@@ -188,6 +188,7 @@ enemy.climb_lip_m,0.5,a part of a wall standing out this far in m stops them the
 enemy.climb_max_m,0,the highest wall they climb in m; 0 = any height; works only with enemy.climb_high on (SWARM-CLIMB-1 stand-in; director tunes),0,50
 watch.hide_storm_wind_ms,10,m/s; a blizzard hides him from the Watcher only when its own wind is at least this (an ordinary night has 6; only with the switch watch.poor_sight on; office stand-in),0,50
 watch.hide_trees_m,6,m; trees standing within this of him count toward hiding him (only with the switch watch.poor_sight on; office stand-in),0,50
+watch.hide_tree_min_m,1.5,m; a tree lower than this is a stump and does not count toward hiding him (only with watch.poor_sight on; office stand-in),0,10
 watch.hide_trees_n,3,trees that near hide him from the Watcher; 0 = trees never do (only with watch.poor_sight on; office stand-in),0,50
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3
