@@ -35,11 +35,11 @@ Office, 30 December. Ordered by home (mail `20261230-085419`), after the directo
 2. **You tune the sheet while a save exists.** My pick: an old save keeps the places of its rare things, and only a new world gets the new sheet. The other way: old saves move their rare things, also ones the player has already found.
 3. **A sleeper comes back.** My pick: at the next spot of the world's reserve list that is not near you and not near a used place, wherever that is. The other way: always the nearest free spot to you, which makes it easy to find.
 
-**Spawn types (30 Dec, your words: "How many types of spawn and respawn be?").** Six. Every thing gets one, in one column of the sheet.
+**Spawn types (decided by you, 30 Dec: "six site type is right").** Six. Every thing gets one, in one column of the sheet.
 
 | Type | What is in it | Comes back? |
 |---|---|---|
-| **A. Ground pickup** | Sticks, twigs, cobbles, reeds, grass tufts, bark, boughs; later a mushroom | **Yes.** Same spot, 20 days after you took it, while you are away |
+| **A. Ground pickup** | Sticks, twigs, cobbles, reeds, grass tufts, bark, boughs | **Yes.** Same spot, 20 days after you took it, while you are away |
 | **B. Worked resource** | Trees, log jams, big rocks, boulders | No. It stays until used up (trees: "at the end", your word of 18 Dec) |
 | **C. Find** | Dead machines, crash debris, later boxes and loot | No. Once |
 | **D. Thaw site** | From a small quiet one (your frozen soldier) up to the sleeper. Many per world | **Yes, all.** At a spare place of the same kind, after its days (yours to set) |
@@ -47,7 +47,7 @@ Office, 30 December. Ordered by home (mail `20261230-085419`), after the directo
 | **F. Roaming enemy** | Swarm, patrols | Not placed. Made by its own rule, without end |
 
 - **Just on the ground.** A is as simple as you asked: no causes, no new spots, and a cap per small area so no tree has 20 sticks under it.
-- **A pickup can be tied to the ground.** A row already says where: which ground, how steep, how near water or a tree. "No sunlight" for a mushroom would be: under thick living spruces. It costs almost nothing and you can see why it grows there. In the dead forest there is no shade, so none grows there.
+- **A pickup can be tied to the ground.** A row already says where: which ground, how steep, how near water or a tree. New conditions wait until you take up the biomes.
 - **Thaw sites are a ladder you fill in.** Each step is a row: its size, whether it draws the Watcher, how many per world, days until it is back. A small one needs only dry, even ground; the sleeper keeps today's full rules. The sheet has the columns; the steps and numbers are yours.
 - **Not spawned at all:** what you made, laid or dropped (it stays for good), and what a machine drops when it dies.
 - **To add a new thing, pick its type.** The type says when it is placed, what is saved and whether it returns. Then it gets its row of numbers.
@@ -354,7 +354,7 @@ The box next to the start comes out of the same row as every other. No rule in t
 
 ### 3.9 Spawn types (30 Dec; replaces "things that come back")
 
-The director's words and home's six types: `origin/inbox msgs/20261230-125241-…` and `…-125716-home-to-office-order.md`. His answer to the six is pending. Causes, new spots, rounds and folding are withdrawn.
+The director's words and home's six types: `origin/inbox msgs/20261230-125241-…` and `…-125716-home-to-office-order.md`. The six types are decided (director, 30 Dec: "six site type is right"); the mushroom was only a suggestion and is left out. Causes, new spots, rounds and folding are withdrawn.
 
 One sheet column, `spawn`, values A to F. READ = seen in the code (`Items/` on `office/kept-2`, the rest on trunk `db621ca97`).
 
@@ -389,15 +389,7 @@ One sheet column, `spawn`, values A to F. READ = seen in the code (`Items/` on `
 - the tree's kind: live spruce, burnt dead, dead snag;
 - distance to its own kind (`spacingM`), group size (`patch`), and for open pieces distance to a tree.
 
-**Shade, for "no sunlight, like a mushroom": three ways.**
-
-| | Cost per candidate | What he sees | Dead forest |
-|---|---|---|---|
-| The slope faces away from the sun | The slope test's height readings again; no new call. But NOT FOUND: a fixed sun direction to face away from | Nothing he can read: under snow a north slope looks like any slope | Works, unseen |
-| Under thick living trees: at least K live spruces within R m | A few cached tree-cell lookups (`Items/LandFacts.cs:145-180`); the "under a tree" place does one already | Mushrooms in the dark under spruces. Reads at once | **No shade.** The tree's kind comes from the ground: live spruce only in Spruce, bare trunks in Burned (READ `LandFacts.cs:155`). No mushrooms there |
-| Under an overhang or at a cliff's foot | Several height readings toward the sun per candidate; the dearest. The land is a height per point (`Height(x, z)`), so a true overhang cannot exist; only "steep ground just south" | Reads right at a rock wall, but such spots are few | Works |
-
-**Pick: under thick living trees.** One new place value, `Shade`, with K and R in the row's two metre columns. The other two can be added later as more values of the same column.
+No new condition is proposed here: he discusses biomes after building and crafting.
 
 #### D: thaw sites
 
@@ -537,5 +529,5 @@ Each step is its own branch and its own switch, OFF. Off is today's game to the 
 - **How many spots pass the sleepers' rule is not known.** The saving on the sleepers rests on stopping at the third that fits; step 0 counts it.
 - **"Biome" for the boxes is read as the four tiers, and "range" as boxes per 600 m district.** If the director means another thing by either, the row's `where` and `scope` change, not the system.
 - **The boxes' numbers in 3.8 are stand-ins.**
-- **Spawn types (3.9):** home's six types wait for the director's answer. Not read: whether an edge rock wears out, when swarm bodies are made beyond "from a sleeper", and the forest's litter code. `back_days` = 20 is a guess. The thaw ladder's rows are empty: his. No fixed sun direction was found, and the shade rule gives nothing in the dead forest.
+- **Spawn types (3.9):** not read: whether an edge rock wears out, when swarm bodies are made beyond "from a sleeper", and the forest's litter code. `back_days` = 20 is a guess. The thaw ladder's rows are empty: his.
 - **Type A at the same spot** means a stick lies again exactly where he took it. He asked for that; at a camp it can read as a dispenser.
