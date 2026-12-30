@@ -342,6 +342,29 @@ namespace GE.Survival.Core
             return n;
         }
 
+        // SNOW-BOWL: a soft round bowl (a small fire's hollow): `depthM` under the untouched snow top out to `radiusM`, then up to the
+        // top over `edgeM` (smoothstep). It only ever deepens: call it again with a larger depthM (the whole depth, not a step) as it
+        // grows; steps under 2 mm wait until they add up. Never below the firm ground. Drawn only: the 0.5 m grid and its snow stay
+        // as they are, the walk does not take it for trail, a footprint in it stays one. Fine points are `Fine` (0.1 m) apart, so an
+        // edge under 0.15 m is drawn as 0.15. It is kept as every press is: it goes and comes with its page and its save, no time
+        // or weather fills it, and a shovel load thrown on it does (Fill). The depth is under the top as it is NOW: snow that falls
+        // lifts the floor with it, so to hold a floor at one height pass PressBowl(..., UntouchedTop(x, z) - floorY, ...) each time.
+        // Returns the points it changed (0 = nothing to draw again).
+        public int PressBowl(Vector3 centre, float radiusM, float depthM, float edgeM)
+        {
+            if (Data == null || depthM <= 0.005f || radiusM < 0f) return 0;
+            float edge = Mathf.Max(edgeM, 1.5f * Fine), reach = radiusM + edge; int c = Mathf.CeilToInt(reach / Fine), n = 0;
+            int ci = Mathf.RoundToInt((centre.x - Data.Origin.x) / Fine), cj = Mathf.RoundToInt((centre.z - Data.Origin.y) / Fine);
+            for (int fj = cj - c; fj <= cj + c; fj++) for (int fi = ci - c; fi <= ci + c; fi++)
+            {
+                float px = Data.Origin.x + fi * Fine, pz = Data.Origin.y + fj * Fine, dx = px - centre.x, dz = pz - centre.z, r = Mathf.Sqrt(dx * dx + dz * dz);
+                if (r >= reach || !Data.Contains(px, pz)) continue;
+                float cut = depthM * (1f - Mathf.SmoothStep(0f, 1f, (r - radiusM) / edge)); if (cut <= 0.005f) continue;
+                if (PressPoint(fi, fj, px, pz, UntouchedTop(px, pz) - cut, true)) n++;
+            }
+            return n;
+        }
+
         // SNOW-PLATE: no print on ground steeper than he can stand on (the move rules' limit, handed over each frame by Loop/WorldFeet; 50 deg without it): pushing at a face pressed a cut into
         // it whose walls ran up to the high side. The slope is of the snow as it was before any tread, so his own trench walls do not count;
         // a point on a cell's edge is refused if a cell on either side is too steep. 0 = everywhere, as before. Old prints stay as saved.
