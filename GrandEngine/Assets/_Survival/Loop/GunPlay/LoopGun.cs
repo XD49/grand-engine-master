@@ -585,6 +585,7 @@ namespace GE.Survival.Loop.GunPlay
                 Empties++; Snd("rifle_empty", "cant_thud", Muzzle, 0.45f); Say(f.Kind == GunFrame.Launcher ? "no shells: walk over the pile" : "empty, and no magazines: walk over the pile"); return;
             }
             f.Mag--; Shots++; lastShotT = Time.time; flashT = Time.time; NewPull();
+            GE.Survival.FireScene.FireSignals.Shot(this, Muzzle, Time.time); // SIGNALS-1 (signals.list)
             var aimPt = AimPoint(out _); var o = Muzzle; var d0 = (aimPt - o).normalized;
             int many = 1 + 2 * Count(GunMod.Spread); float k = Pow(GunMod.Spread); blastSndN = 0;
             if (f.Kind == GunFrame.Pistol)
@@ -633,6 +634,7 @@ namespace GE.Survival.Loop.GunPlay
         void RifleRound()
         {
             var f = Cur; bool burstStart = Time.time - lastShotT > 1.5f / Mathf.Max(0.5f, rifleRps); f.Mag--; Shots++; RifleShots++; lastShotT = Time.time; flashT = Time.time;
+            GE.Survival.FireScene.FireSignals.Shot(this, Muzzle, Time.time); // SIGNALS-1 (signals.list)
             NewPull(); // each round is a pull: rule 2 (one burst blast per enemy) counts per round
             var aimPt = AimPoint(out _); var o = Muzzle; var d0 = (aimPt - o).normalized;
             var d = RifleCone(d0, (rifleSpreadDeg + Bloom) * (Aiming ? 0.5f : 1f)); // aiming halves the cone

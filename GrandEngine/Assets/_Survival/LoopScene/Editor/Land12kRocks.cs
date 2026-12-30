@@ -16,6 +16,17 @@ namespace GE.Survival.LoopScene.EditorTools
 
         static string Three(Vector2 me, List<Vector2> at) { var n = new int[3]; foreach (var a in at) { float d = (a - me).magnitude; for (int i = 0; i < 3; i++) if (d <= RocksR[i]) n[i]++; } return $"{n[0]} / {n[1]} / {n[2]}"; }
 
+        // FOREST-ROCKS-1: the capped litter over the whole forest (the trees worked out, not the placed tiles), dry and outside every trunk, as the game's
+        static GE.Survival.Camp.LitterField ToolField(DeadForest df, TerrainOne t)
+        {
+            var near = new List<ForestTree>(); float search = ItemPlacer.TrunkSearchM(df.K);
+            return new GE.Survival.Camp.LitterField(df.K, (x, z, r, l) => { df.Near(x, z, r, l); return true; }, at => t.Gen.Valley.Wind(at.x, at.y, out _), at =>
+            {
+                if (t.Gen.Valley.WaterWithin(at.x, at.y, 0.3f)) return true; near.Clear(); df.Near(at.x, at.y, search, near);
+                foreach (var tr in near) if (ItemPlacer.OutsideTrunkM(df.K, tr, at) < 0.15f) return true; return false;
+            });
+        }
+
         static void RocksStep(TerrainOne t, float now)
         {
             var rig = Object.FindAnyObjectByType<ItemsRig>();
@@ -73,10 +84,10 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (!byAt.TryGetValue(Vector2Int.RoundToInt(p * 10f), out var th)) { missing++; continue; }
                 made++; if (th.gameObject.activeInHierarchy) live++;
                 var tp = th.transform.position; float g = t.Ground.SurfaceHeight(tp.x, tp.z); if (tp.y > g - 0.1f && tp.y < g + 0.5f) onGround++;
-                if (df != null && df.Near(tp.x, tp.z, 0.4f, near).Count > 0) inTree++; near.Clear();
+                if (df != null) { float hs = ItemPlacer.StoneHalfM(row); df.Near(tp.x, tp.z, ItemPlacer.TrunkSearchM(df.K), near); foreach (var tr in near) if (ItemPlacer.OutsideTrunkM(df.K, tr, new Vector2(tp.x, tp.z)) < hs) { inTree++; break; } } near.Clear();
                 float d = (p - me).magnitude; if (th.gameObject.activeInHierarchy && d < best) { best = d; nearest = th; }
             }
-            Say($"ROCKS {tag}: of those within 120 m the rig made {made}, not made {missing} (pages further than {rig.radiusM} m are not made), active {live}, on the ground (0.1 m under to 0.5 m over) {onGround}, inside a dead tree's trunk {inTree}; hidden in rock {rig.HiddenInRock}");
+            Say($"ROCKS {tag}: of those within 120 m the rig made {made}, not made {missing} (pages further than {rig.radiusM} m are not made), active {live}, on the ground (0.1 m under to 0.5 m over) {onGround}, inside a dead tree (its middle within a trunk's drawn radius, the foot's flare and a fallen tree's length counted, plus the stone's half size) {inTree}; hidden in rock {rig.HiddenInRock}");
             int byHand = 0; foreach (var th in rig.ByHand) if (th && th.Id == "cobble" && (th.At - me).magnitude <= 120f) byHand++;
             Say($"ROCKS {tag}: cobbles laid by hand (not the rule) within 120 m: {byHand}");
 
@@ -119,8 +130,10 @@ namespace GE.Survival.LoopScene.EditorTools
             // 5. how EASY (Lead 12-30, "find easy as stick"): metres to the nearest and the third rock and stick, from the wake place and from 20 forest spots
             {
                 var sticks = new List<Vector2>(); var lit = new List<GE.Survival.Camp.ForestLitter.Bit>(); var trees = new List<ForestTree>();
-                if (df != null) { df.Near(me.x, me.y, 125f, trees); foreach (var tr in trees) { GE.Survival.Camp.ForestLitter.Under(df.K, tr, t.Gen.Valley.Wind(tr.Pos.x, tr.Pos.y, out _), lit); foreach (var b in lit) if (b.Kind == "stick") sticks.Add(b.At); } }
+                GE.Survival.Camp.LitterField fld = df != null && GE.Survival.Camp.LitterField.On(df.K) ? ToolField(df, t) : null; var swF = System.Diagnostics.Stopwatch.StartNew(); // FOREST-ROCKS-1: the sticks as the game lays them (capped when the forest's row says so)
+                if (df != null) { df.Near(me.x, me.y, 125f, trees); foreach (var tr in trees) { if (fld != null) fld.Final(tr, lit); else GE.Survival.Camp.ForestLitter.Under(df.K, tr, t.Gen.Valley.Wind(tr.Pos.x, tr.Pos.y, out _), lit); foreach (var b in lit) if (b.Kind == "stick") sticks.Add(b.At); } }
                 else { var wr = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); if (wr && wr.W != null) foreach (var p in wr.W.Pieces) if (!p.Stone && p.Kind == "stick") sticks.Add(new Vector2(p.Mid.x, p.Mid.z)); }
+                swF.Stop();
                 const float Far = 35f; float Nth(List<Vector2> at, Vector2 c, int n) { var d = new List<float>(); foreach (var a in at) { float m = (a - c).magnitude; if (m <= Far) d.Add(m); } d.Sort(); return d.Count >= n ? d[n - 1] : float.PositiveInfinity; }
                 string M(float v) => float.IsInfinity(v) ? $">{Far:0}" : v.ToString("0.0");
                 var spots = new List<Vector2>(); var rnd = new System.Random(t.Seed * 7919 + 17); var tn = new List<ForestTree>();
@@ -167,6 +180,65 @@ namespace GE.Survival.LoopScene.EditorTools
                     }
                 }
                 Say($"ROCKS {tag}: EASY sticks ({(df != null ? "the forest's ground rule" : "loose pieces")}) {Row(sticks, "stick")}");
+                if (df != null)
+                {   // FOREST-ROCKS-1 (director 12-30, "someplace have like 20 sticks under 1 tree"): heaps before and after, sticks, twigs and rocks; where the biggest comes from
+                    var K = df.K; var trk = new List<int>(); for (int k = 0; k < trees.Count; k++) if ((trees[k].Pos - me).magnitude <= 120f) trk.Add(k);
+                    List<(Vector2 at, int tree)> Lay(GE.Survival.Camp.LitterField f, string kind)
+                    {
+                        var l = new List<(Vector2, int)>(); for (int k = 0; k < trees.Count; k++) { var tr = trees[k]; if (f != null) f.Final(tr, lit); else GE.Survival.Camp.ForestLitter.Under(K, tr, t.Gen.Valley.Wind(tr.Pos.x, tr.Pos.y, out _), lit); foreach (var b in lit) if (b.Kind == kind && (b.At - me).magnitude <= 120f) l.Add((b.At, k)); }
+                        return l;
+                    }
+                    string Heaps(List<(Vector2 at, int tree)> pts, bool who)
+                    {
+                        const float A = 1.5f; var grid = new Dictionary<Vector2Int, List<int>>(); Vector2Int Key(Vector2 p) => new Vector2Int(Mathf.FloorToInt(p.x / A), Mathf.FloorToInt(p.y / A));
+                        for (int i = 0; i < pts.Count; i++) { var k = Key(pts[i].at); if (!grid.TryGetValue(k, out var l)) grid[k] = l = new List<int>(); l.Add(i); }
+                        List<int> In(Vector2 c, float r) { var o = new List<int>(); var k = Key(c); for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) if (grid.TryGetValue(new Vector2Int(k.x + i, k.y + j), out var l)) foreach (var x in l) if ((pts[x].at - c).sqrMagnitude <= r * r) o.Add(x); return o; }
+                        // under one tree: within 1.5 m of a standing trunk's bark (a fallen one: of its whole length)
+                        int tMax = 0, tOwn = 0; foreach (var ti in trk)
+                        {
+                            var tr = trees[ti]; float r0 = tr.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood; int n = 0, own = 0;
+                            if (tr.Kind == ForestTreeKind.Fallen) { foreach (var x in pts) if (ItemPlacer.OutsideTrunkM(K, tr, x.at) + ItemPlacer.TrunkReachM(K, tr) - r0 <= A) { n++; if (x.tree == ti) own++; } }
+                            else foreach (var x in In(tr.Pos, A + r0)) if ((pts[x].at - tr.Pos).magnitude - r0 <= A) { n++; if (pts[x].tree == ti) own++; }
+                            if (n > tMax) { tMax = n; tOwn = own; }
+                        }
+                        // in any 1.5 m circle: centres on a 0.5 m grid near every piece; then places by the biggest first, each piece in one place only
+                        var cs = new HashSet<Vector2Int>(); foreach (var x in pts) { var g = new Vector2Int(Mathf.RoundToInt(x.at.x * 2f), Mathf.RoundToInt(x.at.y * 2f)); for (int j = -3; j <= 3; j++) for (int i = -3; i <= 3; i++) cs.Add(new Vector2Int(g.x + i, g.y + j)); }
+                        var cl = new List<(int n, Vector2 c)>(); foreach (var g in cs) { var c = new Vector2(g.x * 0.5f, g.y * 0.5f); int n = In(c, A).Count; if (n > 1) cl.Add((n, c)); }
+                        cl.Sort((a, b) => b.n.CompareTo(a.n)); int cMax = cl.Count > 0 ? cl[0].n : (pts.Count > 0 ? 1 : 0); var used = new bool[pts.Count]; int o3 = 0, o5 = 0, o10 = 0; string from = "";
+                        foreach (var e in cl)
+                        {
+                            var l = In(e.c, A); int n = 0; foreach (var x in l) if (!used[x]) n++; if (n <= 3) continue; foreach (var x in l) used[x] = true; o3++; if (n > 5) o5++; if (n > 10) o10++;
+                            if (who && from == "") { var by = new Dictionary<int, int>(); bool fall = false; foreach (var x in l) { by.TryGetValue(pts[x].tree, out int v); by[pts[x].tree] = v + 1; if (trees[pts[x].tree].Kind == ForestTreeKind.Fallen) fall = true; } int big = 0; foreach (var v in by.Values) big = Mathf.Max(big, v); from = $"; the biggest place ({n}): from {by.Count} trees, the most from one {big}{(fall ? ", a fallen tree's among them" : "")}"; }
+                        }
+                        return $"{pts.Count} within 120 m; most under one tree {tMax} (its own litter {tOwn}); most in a 1.5 m circle {cMax}; places with more than 3 / 5 / 10: {o3} / {o5} / {o10}{from}";
+                    }
+                    float rate = K.LitterCapArea, rtree = K.LitterCapTree, rtwig = K.LitterTwigCap;
+                    K.LitterCapArea = 0f; K.LitterTwigCap = 0f; var s0 = Lay(null, "stick"); var w0 = Lay(null, "twig"); K.LitterCapArea = rate; K.LitterTwigCap = rtwig;
+                    Say($"ROCKS {tag}: HEAPS sticks before (no cap): {Heaps(s0, true)}");
+                    Say($"ROCKS {tag}: HEAPS twigs before (no cap): {Heaps(w0, true)}");
+                    if (fld != null) { var s1 = Lay(fld, "stick"); Say($"ROCKS {tag}: HEAPS sticks after (cap {rate:0} a 1.5 m circle, {rtree:0} a tree, the game's own): {Heaps(s1, true)}; moved {fld.Moved} of {fld.Pieces} pieces, forced {fld.Forced}; laying {trees.Count} trees took {swF.Elapsed.TotalMilliseconds:0} ms ({swF.Elapsed.TotalMilliseconds / Mathf.Max(1, trees.Count):0.00} ms a tree)"); }
+                    var w1 = rtwig > 0f && fld != null ? Lay(fld, "twig") : null; if (w1 != null) Say($"ROCKS {tag}: HEAPS twigs after (cap {rtwig:0}): {Heaps(w1, false)}");
+                    // other caps, the same trees (to pick from)
+                    var before = new List<Vector2>(); foreach (var x in s0) before.Add(x.at);
+                    foreach (var cap in new[] { 2f, 3f, 4f, 5f })
+                    {
+                        K.LitterCapArea = cap; K.LitterCapTree = cap; K.LitterTwigCap = cap; var f = ToolField(df, t); var sw = System.Diagnostics.Stopwatch.StartNew(); var sc = Lay(f, "stick"); sw.Stop(); var wc = Lay(f, "twig");
+                        var sl = new List<Vector2>(); foreach (var x in sc) sl.Add(x.at);
+                        Say($"ROCKS {tag}: HEAPS cap {cap:0}: sticks {Heaps(sc, false)}; moved {f.Moved}, forced {f.Forced}, {sw.Elapsed.TotalMilliseconds:0} ms | twigs {Heaps(wc, false)} | {Row(sl, "stick")}");
+                    }
+                    K.LitterCapArea = rate; K.LitterCapTree = rtree; K.LitterTwigCap = rtwig;
+                    Say($"ROCKS {tag}: WAY to a stick before the cap: {Row(before, "stick")}");
+                    // rocks: the groups before (0.6 m, patchR) and as now
+                    var tb = Object.Instantiate(table); tb.rows[rc].member12kR = 0.6f; tb.rows[rc].bank12kR = 0f; var pz = new ItemPlacer(tb, land, t.Seed) { Hidden = new HashSet<string>(rig.Hidden) };
+                    var pl = pz.Area(new Rect(me.x - 125f, me.y - 125f, 250f, 250f)); Object.DestroyImmediate(tb);
+                    var r0l = new List<(Vector2, int)>(); var rb = new List<Vector2>(); foreach (var it in pl) if (it.Id == "cobble") { var p2 = new Vector2(it.At.x, it.At.z); rb.Add(p2); if ((p2 - me).magnitude <= 120f) r0l.Add((p2, -1)); }
+                    var r1l = new List<(Vector2, int)>(); foreach (var p2 in cob) if ((p2 - me).magnitude <= 120f) r1l.Add((p2, -1));
+                    Say($"ROCKS {tag}: HEAPS rocks before (groups 0.6 m, banks {row.patchR} m): {Heaps(r0l, false)}");
+                    Say($"ROCKS {tag}: HEAPS rocks after (groups {row.member12kR} m, banks {(row.bank12kR > 0f ? row.bank12kR : row.patchR)} m): {Heaps(r1l, false)}");
+                    Say($"ROCKS {tag}: WAY to a rock before the wider groups: {Row(rb, "rock")}");
+                    float worst = 0f; foreach (var c in spots) worst = Mathf.Max(worst, Nth(cob, c, 1)); var was = new Dictionary<string, float> { { "12km_forest_seed1", 5.5f }, { "12km_forest_seed2", 7.5f }, { "12km_forest_seed4", 5.6f }, { "12km_forest_seed19", 5.7f } };
+                    Say($"ROCKS {tag}: BAR by metres: the worst spot's nearest rock {M(worst)} m{(was.TryGetValue(tag, out var w) ? $" (afc983793: {w:0.0} m): {(worst <= w + 0.05f ? "no worse" : "WORSE")}" : "")}");
+                }
             }
             step = 5; liftAt -= 100f;
         }

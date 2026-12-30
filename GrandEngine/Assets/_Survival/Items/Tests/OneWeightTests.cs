@@ -81,6 +81,19 @@ namespace GE.Survival.Items.Tests
         static WoodPiece Piece(string kind) { var w = new WoodFire(new WoodFireSettings()); float len = WoodFire.Kinds.First(k => k.kind == kind).len; return w.Make(kind, 0.1f, Vector3.zero, Vector3.forward * len); } // at its standard length
 
         [Test]
+        public void TheLogJamWeighsAsBeforeWithItsDensityInTheTable()
+        {
+            // ONE-WEIGHT remainder (home 12-30): the frozen log's 700 moved from ItemShapes into the row wood_frozen; the log jam's mass is the same to the bit
+            Assert.AreEqual(700f, Materials.KgM3("wood_frozen", -1f), "the row wood_frozen in Tables/materials.csv");
+            foreach (var size in new[] { new Vector3(3f, 0.9f, 1.4f), new Vector3(2.2f, 1.3f, 1f), new Vector3(4.5f, 0.6f, 2f) })
+            {
+                var row = new ItemRule { id = "log_jam", shape = GreyShape.LogPile, size = size };
+                float d = size.y / 2.5f, old = 4f * Mathf.PI * d * d * 0.25f * size.x * 700f;
+                Assert.AreEqual(old, GE.Survival.Items.ItemShapes.MassKg(row), "log jam " + size);
+            }
+        }
+
+        [Test]
         public void OffEveryPieceWeighsWhatTheFireCounts()
         {
             SizeLook.Set(true, 2f, 1f, 1f); WoodFireRig.RadiusHook = p => p.Kind == "stick" ? 1.6f : 1f;
