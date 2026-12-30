@@ -1,0 +1,33 @@
+commit bf5859d3cd8ad5e7e4d69eeb4bd3e6657a50d1dd, reference: the trunk's land at 3ef998a2c, run 29 Dec 2026 17:16
+the asset's own switch is off
+PASS OFF seed 1: 12 of 12 facts the trunk's; made in 3.8 s, window 2.0 s; within 60 m of the start: 18.2 m of height, 42 % under 10 deg, 32.3 % water; 81 far points wet; tries 1, start found
+PASS OFF seed 2: 12 of 12 facts the trunk's; made in 2.9 s, window 1.8 s; within 60 m of the start: 64.9 m of height, 9 % under 10 deg, 5.6 % water; 191 far points wet; tries 1, start found
+PASS OFF seed 3: 12 of 12 facts the trunk's; made in 2.7 s, window 1.9 s; within 60 m of the start: 11.0 m of height, 78 % under 10 deg, 25.9 % water; 159 far points wet; tries 1, start found
+PASS OFF seed 4: 12 of 12 facts the trunk's; made in 2.6 s, window 1.7 s; within 60 m of the start: 13.6 m of height, 59 % under 10 deg, 28.6 % water; 201 far points wet; tries 1, start found
+PASS OFF seed 5: 12 of 12 facts the trunk's; made in 2.3 s, window 1.8 s; within 60 m of the start: 9.8 m of height, 89 % under 10 deg, 11.7 % water; 99 far points wet; tries 1, start found
+PASS OFF seed 6: 12 of 12 facts the trunk's; made in 2.5 s, window 1.7 s; within 60 m of the start: 9.5 m of height, 66 % under 10 deg, 42.3 % water; 103 far points wet; tries 1, start found
+PASS OFF seed 7: 12 of 12 facts the trunk's; made in 2.5 s, window 2.3 s; within 60 m of the start: 34.8 m of height, 38 % under 10 deg, 0.0 % water; 134 far points wet; tries 1, start found
+PASS OFF seed 8: 12 of 12 facts the trunk's; made in 2.5 s, window 2.1 s; within 60 m of the start: 95.1 m of height, 1 % under 10 deg, 0.0 % water; 87 far points wet; tries 1, start found
+PASS ON seed 1: the start circle is dry, 6 m of height at most, nine tenths under 10 deg: 0.0 % water, 5.6 m, 97 %
+PASS ON seed 1: another land (0 facts alike); start place 0,0; net 3370066151324332483; far heights 18064552760646005799; far water 14411013806753569167; made in 15.0 s, window 0.9 s; within 60 m of the start: 5.6 m of height, 97 % under 10 deg, 0.0 % water; 422 far points wet; tries 1, start found
+PASS ON seed 2: the start circle is dry, 6 m of height at most, nine tenths under 10 deg: 0.0 % water, 3.4 m, 96 %
+PASS ON seed 2: another land (0 facts alike); start place 0,0; net 10556152767257776837; far heights 2875023898211426200; far water 15219345944122437387; made in 15.0 s, window 0.8 s; within 60 m of the start: 3.4 m of height, 96 % under 10 deg, 0.0 % water; 412 far points wet; tries 1, start found
+PASS ON seed 3: the start circle is dry, 6 m of height at most, nine tenths under 10 deg: 0.0 % water, 0.0 m, 100 %
+PASS ON seed 3: another land (0 facts alike); start place 0,0; net 542249358247552759; far heights 1027237235157697410; far water 8053251388799576102; made in 14.8 s, window 0.9 s; within 60 m of the start: 0.0 m of height, 100 % under 10 deg, 0.0 % water; 251 far points wet; tries 1, start found
+PASS ON seed 4: the start circle is dry, 6 m of height at most, nine tenths under 10 deg: 0.0 % water, 0.1 m, 100 %
+PASS ON seed 4: another land (0 facts alike); start place 0,0; net 5617755815312600718; far heights 6866275116292562229; far water 10222854801111693765; made in 15.0 s, window 0.7 s; within 60 m of the start: 0.1 m of height, 100 % under 10 deg, 0.0 % water; 267 far points wet; tries 1, start found
+PASS ON seed 5: the start circle is dry, 6 m of height at most, nine tenths under 10 deg: 0.0 % water, 0.1 m, 100 %
+PASS ON seed 5: another land (0 facts alike); start place 0,0; net 9966313081531784797; far heights 10170048050006993446; far water 6730924978973422351; made in 14.7 s, window 0.9 s; within 60 m of the start: 0.1 m of height, 100 % under 10 deg, 0.0 % water; 280 far points wet; tries 1, start found
+PASS ON seed 6: the start circle is dry, 6 m of height at most, nine tenths under 10 deg: 0.0 % water, 0.0 m, 100 %
+PASS ON seed 6: another land (0 facts alike); start place 0,0; net 12221516716347577440; far heights 4433822476683535864; far water 15902295671376005412; made in 14.7 s, window 1.0 s; within 60 m of the start: 0.0 m of height, 100 % under 10 deg, 0.0 % water; 140 far points wet; tries 1, start found
+PASS ON seed 7: the start circle is dry, 6 m of height at most, nine tenths under 10 deg: 0.0 % water, 0.0 m, 100 %
+PASS ON seed 7: another land (0 facts alike); start place 0,0; net 8786600785512852048; far heights 15463701163884481301; far water 3006164806235440976; made in 15.3 s, window 1.1 s; within 60 m of the start: 0.0 m of height, 100 % under 10 deg, 0.0 % water; 294 far points wet; tries 1, start found
+PASS ON seed 8: the start circle is dry, 6 m of height at most, nine tenths under 10 deg: 0.0 % water, 0.7 m, 100 %
+PASS ON seed 8: another land (0 facts alike); start place 0,0; net 9365789196742459191; far heights 9103858142746397844; far water 15774756221316537957; made in 14.8 s, window 0.6 s; within 60 m of the start: 0.7 m of height, 100 % under 10 deg, 0.0 % water; 358 far points wet; tries 1, start found
+PASS OFF seed 1: compiled jobs 2531789266050396126 in 2.7 s, plain C# 2531789266050396126 in 4.4 s
+PASS ON seed 1: compiled jobs 3370066151324332483 in 15.1 s, plain C# 3370066151324332483 in 23.9 s
+PASS OFF seed 2: compiled jobs 14283164111262394901 in 2.7 s, plain C# 14283164111262394901 in 4.3 s
+PASS ON seed 2: compiled jobs 10556152767257776837 in 15.3 s, plain C# 10556152767257776837 in 25.0 s
+PASS OFF seed 3: compiled jobs 4776399931116305014 in 2.7 s, plain C# 4776399931116305014 in 4.4 s
+PASS ON seed 3: compiled jobs 542249358247552759 in 14.9 s, plain C# 542249358247552759 in 23.9 s
+GATE PASS

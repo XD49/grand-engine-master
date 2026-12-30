@@ -309,9 +309,12 @@ namespace GE.Survival.Snow
         // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
         // FIRESHELTER: the one-point form is the FIRE's (its only caller): rays at campfire height, so a knee-high wall shelters it.
         public float ShelterAt(Vector3 fireGround) => FireShelterAt(fireGround);
-        public float FireShelterAt(Vector3 fireGround) => Rays(settings.felt, bound, fireGround, WindToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls, ExtraShare);
+        public float FireShelterAt(Vector3 fireGround) => WithStand(fireGround, Rays(settings.felt, bound, fireGround, WindToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls, ExtraShare));
         // a body: rays at its knee and chest (x tall = its height / 1.8 m), as the felt cold has always read them
-        public float ShelterAt(Vector3 feet, float tall) => Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls, ExtraShare);
+        public float ShelterAt(Vector3 feet, float tall) => WithStand(feet, Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls, ExtraShare));
+        // LAND-12K-1: the shelter a stand of trees gives at a place (0..1; null = none). The better of it and the rays counts; the cold's and the fire's own rules are as they were
+        public System.Func<Vector3, float> StandShelter;
+        float WithStand(Vector3 at, float rays) => StandShelter == null ? rays : Mathf.Max(rays, Mathf.Clamp01(StandShelter(at)));
         // LEAN-TO 1 (Coder 4, the Lead's OK 12-13): more walls the shelter rays meet (a built lean-to's back wall); the owner adds
         // and removes its own colliders
         public readonly List<Collider> ExtraWalls = new List<Collider>();

@@ -70,17 +70,26 @@ namespace GE.Survival.CrashWatch
             SayAll(kind == Fire ? $"job fire watcher: walks up to the burning fire at ({at.x:0}, {at.z:0}), {Flat(at - mid).magnitude:0} m off{(r.HullNightLaid && Flat(at - r.HullFireAt).magnitude < 1f ? " (THE HULL FIRE)" : "")}" : $"job {kind.Job}: walks to {kind.Place} at ({at.x:0}, {at.z:0}), {Flat(at - mid).magnitude:0} m off");
         }
 
-        Vector3 Me() => one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SpawnAt;
+        Vector3 Me() => one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SiteAt;
         void OwnBegin() { beat.Clear(); spots.Clear(); lookers = false; OwnHullNearM = -1f; burning.Clear(); points.Clear(); cur = Fire; curN = Fire.N(S); beatAt = 0; sinceWatch = 0; squad = Squad.Route; squadBegun = false; shotsWas = -1; ownPendN = 0; ownPendSaid = false; probeShotDone = false; probeShotN = 0; probeShotT = 0f; burnT = -9f; OwnSaw = OwnLost = OwnHeard = OwnWatches = OwnRemoved = OwnHeld = 0; for (int k = 0; k < ownGen.Length; k++) ownGen[k] = -1; }
         // a raid begins (or the patrol is cleared): no machine stays held by me
         void OwnRelease() { if (!Swarm) return; for (int k = 0; k < Swarm.Count; k++) { if (Swarm.IsAlive(k) && !Swarm.FromRaid[k] && ownGen[k] == Swarm.Gen[k]) { Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; } own[k] = Own.Job; } lookers = false; if (squad != Squad.Route) { squad = Squad.Route; squadT = Time.time; } }
 
+        // a gate's: with one site the list gives the same fire points in the same order as the rig's own fields, which the patrol read before
+        public static readonly bool ProbePlaces = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwPlaces") >= 0; public static int PlacesAsked, PlacesWrong;
+        void PlacesSame()
+        {
+            var was = new List<Vector3>(r.FirePoints); if (r.HullNightLaid) was.Add(r.HullFireAt); int i = 0; bool ok = true; foreach (var p in r.Places) if (p.Kind == PlaceKind.CrashFire || p.Kind == PlaceKind.HullFire) { ok &= i < was.Count && was[i] == p.At; i++; } ok &= i == was.Count;
+            if (r.HullNightLaid) ok &= r.PlaceNear(PlaceKind.Opening, r.HullBodyAt, out var o) && o.At == r.HullBodyAt && o.Out == Flat(r.WakeView).normalized;
+            PlacesAsked++; if (!ok) PlacesWrong++; if (!ok || PlacesAsked == 1 || PlacesAsked % 60 == 0) Debug.Log($"CWPROBE   PLACES: {(PlacesWrong == 0 ? "PASS" : "FAIL")} asked {PlacesAsked} times, {PlacesWrong} not the same as the rig's own fields; {r.Places.Count} entries, {was.Count} fires");
+        }
         // the fires that burn now (a crash fire or the hull fire with more than half a kW of wood within 2 m), read once a second
         void Burning()
         {
             if (Time.time - burnT < 1f) return; burnT = Time.time; burning.Clear(); if (!fire || fire.W == null) return;
             void Ask(Vector3 at) { float kw = 0f; foreach (var g in fire.W.Groups) if (Flat(g.At - at).magnitude < 2f) kw += g.Kw; if (kw > 0.5f) { burning.Add(at); Raise(Fire, at); /* the source: a burning fire is a point of interest, seen */ } }
-            for (int i = 0; i < r.FirePoints.Count; i++) Ask(r.FirePoints[i]); if (r.HullNightLaid) Ask(r.HullFireAt);
+            foreach (var p in r.Places) if (p.Kind == PlaceKind.CrashFire || p.Kind == PlaceKind.HullFire) Ask(p.At); // CRASH-KINDS: every site's fires, from the rig's one list
+            if (ProbePlaces) PlacesSame();
             if (SearchOn) foreach (var g in fire.W.Groups) if (!g.Held && g.Kw > 0.5f && !FireWithin(g.At, 2f, out _)) { burning.Add(g.At); Raise(Fire, g.At); } // PATROL-SEARCH-1: any fire is a signal, his own too, not only the wreck's
         }
         bool FireWithin(Vector3 p, float m, out Vector3 at) { at = p; float bd = m; bool any = false; foreach (var f in burning) { float d = Flat(f - p).magnitude; if (d < bd) { bd = d; at = f; any = true; } } return any; }
@@ -113,11 +122,11 @@ namespace GE.Survival.CrashWatch
             for (int i = 0; i < n; i++)
                 for (int t = 0; t < 10; t++)
                 {
-                    float ang = a0 + i * 360f / n + ((float)rng.NextDouble() - 0.5f) * 50f, m = Mathf.Lerp(lo, hi, (float)rng.NextDouble()); var p = r.SpawnAt + Quaternion.Euler(0f, ang, 0f) * Vector3.forward * m;
+                    float ang = a0 + i * 360f / n + ((float)rng.NextDouble() - 0.5f) * 50f, m = Mathf.Lerp(lo, hi, (float)rng.NextDouble()); var p = r.SiteAt + Quaternion.Euler(0f, ang, 0f) * Vector3.forward * m;
                     if (!OnMap(p) || UnderRock(p.x, p.z)) continue; p.y = G(p.x, p.z); beat.Add(p); break;
                 }
-            if (beat.Count == 0) beat.Add(r.SpawnAt + Vector3.forward * lo);
-            string s = ""; foreach (var p in beat) s += $" ({p.x:0}, {p.z:0}) {Flat(p - r.SpawnAt).magnitude:0} m;"; Debug.Log($"CW own job: the route, {beat.Count} points round the crash by seed {r.T.Seed}:{s}");
+            if (beat.Count == 0) beat.Add(r.SiteAt + Vector3.forward * lo);
+            string s = ""; foreach (var p in beat) s += $" ({p.x:0}, {p.z:0}) {Flat(p - r.SiteAt).magnitude:0} m;"; Debug.Log($"CW own job: the route, {beat.Count} points round the crash by seed {r.T.Seed}:{s}");
         }
         float NearestTo(Vector3 w) { float near = float.MaxValue; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k) && !Swarm.FromRaid[k]) near = Mathf.Min(near, Flat(Swarm.Pos[k] - w).magnitude); return near; }
 
@@ -131,14 +140,14 @@ namespace GE.Survival.CrashWatch
             bool Ok(Vector3 c) { float d = Flat(c - me).magnitude; if (d < lo || d > hi) return false; if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) return false; c.y = G(c.x, c.z); return !SeesAt(c) && !UnderRock(c.x, c.z); }
             for (int i = 0; i < Routes.Length; i++)
             {
-                var e = Ld(Routes[(route + i) % Routes.Length][0]); var o = Flat(e - r.SpawnAt); o = o.sqrMagnitude > 1f ? o.normalized : Vector3.forward;
-                for (float ext = 0f; ext <= 60f; ext += 15f) { var c = e + o * ext; if (Ok(c)) { c.y = G(c.x, c.z); at = c; toward = Flat(r.SpawnAt - c).normalized; return true; } }
+                var e = Ld(Routes[(route + i) % Routes.Length][0]); var o = Flat(e - r.SiteAt); o = o.sqrMagnitude > 1f ? o.normalized : Vector3.forward;
+                for (float ext = 0f; ext <= 60f; ext += 15f) { var c = e + o * ext; if (Ok(c)) { c.y = G(c.x, c.z); at = c; toward = Flat(r.SiteAt - c).normalized; return true; } }
             }
             float a0 = (r.T.Seed * 53 + Spawned * 97) % 360;
             for (int ring = 0; ring < 3; ring++) for (int a = 0; a < 16; a++)
             {
                 var c = me + Quaternion.Euler(0f, a0 + a * 22.5f, 0f) * Vector3.forward * Mathf.Lerp(lo, hi, 0.25f + ring * 0.25f);
-                if (Ok(c)) { c.y = G(c.x, c.z); at = c; toward = Flat(r.SpawnAt - c).normalized; return true; }
+                if (Ok(c)) { c.y = G(c.x, c.z); at = c; toward = Flat(r.SiteAt - c).normalized; return true; }
             }
             at = me; toward = Vector3.forward; return false;
         }
@@ -155,7 +164,7 @@ namespace GE.Survival.CrashWatch
             ownPendN = 0; ownPendSaid = false; LastSpawnAt = at;
             int made = Swarm.SpawnGroup(at, toward, want, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; UnmarkWalkedOff();
             if (S.patrolCueVol > 0f) { var d = Flat(at - me); if (d.sqrMagnitude > 1f) { GE.Survival.Core.Sfx.Play("wave_cue_legs", me + d.normalized * Mathf.Min(20f, d.magnitude) + Vector3.up, S.patrolCueVol); Cues++; } }
-            Debug.Log($"CW own job: {made} of {n} appear at ({at.x:0}, {at.z:0}), {Flat(at - me).magnitude:0} m from him and out of his sight, {Flat(at - r.SpawnAt).magnitude:0} m from the wake spot, at {one.Clock.Face}; {alive + made} patrol machines alive (the most is {PatrolCap})");
+            Debug.Log($"CW own job: {made} of {n} appear at ({at.x:0}, {at.z:0}), {Flat(at - me).magnitude:0} m from him and out of his sight, {Flat(at - r.SiteAt).magnitude:0} m from the wake spot, at {one.Clock.Face}; {alive + made} patrol machines alive (the most is {PatrolCap})");
             return made;
         }
 

@@ -5,6 +5,8 @@
 // which ledge by Art's wall rule (reports/art/art-mm-2/ART-MM-2.md: the macro picture, 7.3 m, also shifts value and roughness).
 // _Post 1: a post. Art's post picture holds three 0.5 m faces side by side; each side of each post takes one of them, centred on the part.
 // _DayAir: by day the snow is lifted to the air colour (GroundVertexLit, WX-DAY) and an ordinary Lit part is not, so it reads black against
+// _UseUV 1 (CRASH-REBUILD-1 layer 5, Art's page ART-HAULER-TEX-1): a model with its own skin. All three maps are read by the mesh's UV0, the normal
+// map stands on the mesh's own tangents (green up), and the macro picture is off whatever _MacroK says. The mask's channels, the snow, the lighting and the day air are as for a plate.
 // it; this is the share of that same lift the part takes. Bare ground has the rule too (PIT-LIGHT), but by a global the fog step turns off.
 Shader "GE/Survival/WallPlate"
 {
@@ -16,6 +18,7 @@ Shader "GE/Survival/WallPlate"
         [NoScaleOffset] _Mask ("Mask: R metal, G ledge, B snow rim noise, A smoothness", 2D) = "black" {}
         [NoScaleOffset] _Macro ("Macro: R value, G roughness, B which ledges hold snow", 2D) = "gray" {}
         _TileM ("The plate repeats every, m", Float) = 1.6
+        [ToggleUI] _UseUV ("A model's own skin: the maps by UV0, the mesh's tangents, no macro", Float) = 0
         [ToggleUI] _Post ("A post: three 0.5 m faces side by side in the picture", Float) = 0
         _MacroM ("The macro repeats every, m", Float) = 7.3
         _Origin ("The plate's corner in the world, m", Vector) = (0,0,0,0)
@@ -32,9 +35,9 @@ Shader "GE/Survival/WallPlate"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            half4 _Tint; half4 _SnowCol; float4 _Origin; float _TileM; float _MacroM; float _Post; half _BumpK; half _MacroK; half _Snow; half _SnowUp; half _DayAir;
+            half4 _Tint; half4 _SnowCol; float4 _Origin; float _TileM; float _MacroM; float _Post; float _UseUV; half _BumpK; half _MacroK; half _Snow; half _SnowUp; half _DayAir;
         CBUFFER_END
-        struct A { float4 p : POSITION; float3 n : NORMAL; };
+        struct A { float4 p : POSITION; float3 n : NORMAL; float4 t : TANGENT; float2 uv : TEXCOORD0; };
         ENDHLSL
 
         Pass
@@ -73,6 +76,10 @@ Shader "GE/Survival/WallPlate"
                     float f = floor(frac(sin(dot(round(c.xz * 2), float2(12.99, 78.23))) * 437.58) * 3) + side; f -= 3 * floor(f / 3);
                     o.m.x = 0.2667 + 0.5333 * f + dot(o.ws - c, o.u);
                 }
+                if (_UseUV > 0.5)
+                {   // the model's own skin: its UV0 (the fragment divides by _TileM, so times it here), its own tangent and the bitangent that goes with it
+                    o.u = normalize(TransformObjectToWorldDir(a.t.xyz)); o.v = normalize(cross(o.n, o.u) * a.t.w * GetOddNegativeScale()); o.m = a.uv.xyxy * _TileM;
+                }
                 return o;
             }
             half4 frag (V i) : SV_Target
@@ -80,7 +87,8 @@ Shader "GE/Survival/WallPlate"
                 float2 uv = i.m.xy / _TileM; float3 n = normalize(i.n);
                 half3 col = SAMPLE_TEXTURE2D(_Colour, sampler_Colour, uv).rgb * _Tint.rgb; half4 k = SAMPLE_TEXTURE2D(_Mask, sampler_Mask, uv); half3 mc = SAMPLE_TEXTURE2D(_Macro, sampler_Macro, i.m.zw / _MacroM).rgb;
                 half3 nt = UnpackNormalScale(SAMPLE_TEXTURE2D(_Bump, sampler_Bump, uv), _BumpK);
-                col *= lerp(1, 0.78 + 0.44 * mc.r, _MacroK); half gloss = saturate(k.a - (0.30 * mc.g - 0.15) * _MacroK);
+                half macroK = _UseUV > 0.5 ? 0 : _MacroK; if (_UseUV > 0.5) mc = half3(0.5, 0.5, 0.5);
+                col *= lerp(1, 0.78 + 0.44 * mc.r, macroK); half gloss = saturate(k.a - (0.30 * mc.g - 0.15) * macroK);
                 // snow: on the plate's ledges (Art's rule), and where the face points up
                 half ledge = saturate((mc.b + 0.35 * k.g - 0.82) * 9) * k.g * saturate(_Snow * 2);
                 half up = saturate((0.55 * smoothstep(_SnowUp, _SnowUp + 0.2, n.y) + k.b - 0.93 - 0.55 * (1 - _Snow)) * 12) * step(0.001, _Snow); // at 1 Art's rule; less snow draws back to patches

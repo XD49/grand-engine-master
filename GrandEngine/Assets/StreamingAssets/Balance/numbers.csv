@@ -325,6 +325,8 @@ check.hits_small,2,hits,1.98,2.02
 check.walk_ms,2.175,m/s,2.153,2.197
 check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
+forest.big_rock_bank_m,6,m,0,30
+crash.own_gouge_full_share,0.7,share,0,1
 check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84
 check.raid_last_s,108,seconds,106.92,109.08
@@ -378,6 +380,6 @@ search.notice_lit_s,0.7,seconds to notice him by a fire or by day (PATROL-SEARCH
 search.notice_drain_s,2,seconds for a full noticing to drain (PATROL-SEARCH-1 stand-in; director tunes),0.1,30
 search.route_far_m,110,m from the wreck to the patrol's far route (PATROL-SEARCH-1 stand-in; director tunes),40,130
 search.route_along_m,150,m at most along the route when a signal comes (PATROL-SEARCH-1 stand-in; director tunes),0,2000
-search.crash_strength,1.5,how strong the crash draws them (a fire 1, a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
+search.crash_strength,1.5,how strong the crash draws them (a fire 1; a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
 signals.fire_every_s,1,s: how often burning fires are written to the signals list (signals.list),0.1,10
 signals.shot_keep_s,3,s: how long a shot stays on the signals list (signals.list),0.5,60

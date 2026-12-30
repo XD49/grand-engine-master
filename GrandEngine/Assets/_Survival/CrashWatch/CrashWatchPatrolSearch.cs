@@ -55,7 +55,8 @@ namespace GE.Survival.CrashWatch
             if (S.sightTorchM > m && fire && fire.W != null) foreach (var g in fire.W.Groups) if (g.Held && g.Kw > 0.1f && Flat(g.At - me).magnitude < 2f) { m = S.sightTorchM; by = "a burning stick in his hand"; break; }
             return m;
         }
-        Vector3 Wreck() => r.HullNightLaid ? r.HullFireAt : r.SpawnAt;
+        Vector3 Wreck() => r.PlaceNear(PlaceKind.HullFire, r.SiteAt, out var h) ? h.At : r.SiteAt;
+        bool Mouth(Vector3 near, out Vector3 at, out Vector3 way) { bool any = r.PlaceNear(PlaceKind.Opening, near, out var o); at = o.At; way = o.Out; return any; } // CRASH-KINDS: the opening nearest to where they search
 
         void RingRound(Interest kind, Vector3 at, string why)
         {
@@ -67,19 +68,19 @@ namespace GE.Survival.CrashWatch
         // its next place: on the circle, on the map, on open ground; every third stop of the first one: the open end of the hull
         Vector3 RingGoal(int k, bool mouth)
         {
-            if (mouth) { var m = r.HullBodyAt + Flat(r.WakeView).normalized * S.searchMouthM; m.y = G(m.x, m.z); if (OnMap(m) && !Blocked(m)) return m; }
+            if (mouth && Mouth(ringAt, out var hull, out var way)) { var m = hull + way * S.searchMouthM; m.y = G(m.x, m.z); if (OnMap(m) && !Blocked(m)) return m; }
             for (int t = 0; t < 12; t++) { for (float m = 1f; m <= 1.31f; m += 0.15f) { var p = ringAt + Quaternion.Euler(0f, ringDeg[k], 0f) * Vector3.forward * S.searchCircleM * m; p.y = G(p.x, p.z); if (OnMap(p) && !Blocked(p)) return p; } ringDeg[k] += 30f; SearchSkips++; }
             var q = ringAt + Quaternion.Euler(0f, ringDeg[k], 0f) * Vector3.forward * S.searchCircleM; q.y = G(q.x, q.z); return q;
         }
         bool Blocked(Vector3 p) { quiet = true; bool b = RockAt(p.x, p.z); quiet = false; return b; }
         readonly Vector3[] movedAt = new Vector3[SwarmRig.Max]; readonly float[] movedT = new float[SwarmRig.Max]; // when it last got on, to see one that is held up
         readonly Vector3[] ringGoal = new Vector3[SwarmRig.Max]; readonly bool[] hasGoal = new bool[SwarmRig.Max];
-        void NextPlace(int k, bool first) { atMouth[k] = !first && k == firstMine && r.HullNightLaid && Flat(ringAt - r.HullBodyAt).magnitude < S.searchCircleM && stops[k] % 3 == 1; if (!first && !atMouth[k]) ringDeg[k] += S.searchStepDeg; ringGoal[k] = RingGoal(k, atMouth[k]); hasGoal[k] = true; wayT[k] = 0f; goT[k] = movedT[k] = Time.time; movedAt[k] = Swarm.Pos[k]; standing[k] = false; Swarm.Leaving[k] = false; }
+        void NextPlace(int k, bool first) { atMouth[k] = !first && k == firstMine && Mouth(ringAt, out var hull, out _) && Flat(ringAt - hull).magnitude < S.searchCircleM && stops[k] % 3 == 1; if (!first && !atMouth[k]) ringDeg[k] += S.searchStepDeg; ringGoal[k] = RingGoal(k, atMouth[k]); hasGoal[k] = true; wayT[k] = 0f; goT[k] = movedT[k] = Time.time; movedAt[k] = Swarm.Pos[k]; standing[k] = false; Swarm.Leaving[k] = false; }
         int firstMine; readonly bool[] otherWay = new bool[SwarmRig.Max]; static readonly float[] wayDeg = { 30f, 20f, 45f, 10f, 60f }; readonly float[] wayT = new float[SwarmRig.Max]; readonly Vector3[] wayAt = new Vector3[SwarmRig.Max]; float now0 => Time.time;
         /// <summary>the next bit of its walk to a goal: out by the open end if it is in the hull, else round on the circle, never straight across the thing they search</summary>
         Vector3 Way(int k, Vector3 p, Vector3 goal)
         {
-            if (r.HullNightLaid && Flat(p - r.HullBodyAt).magnitude < S.searchMouthM * 0.75f && Flat(goal - r.HullBodyAt).magnitude > S.searchMouthM * 0.75f) { var m = r.HullBodyAt + Flat(r.WakeView).normalized * S.searchMouthM; m.y = G(m.x, m.z); if (OnMap(m)) return m; }
+            if (Mouth(ringAt, out var hull, out var way) && Flat(p - hull).magnitude < S.searchMouthM * 0.75f && Flat(goal - hull).magnitude > S.searchMouthM * 0.75f) { var m = hull + way * S.searchMouthM; m.y = G(m.x, m.z); if (OnMap(m)) return m; }
             var a = Flat(p - ringAt); var b = Flat(goal - ringAt); if (a.magnitude > S.searchCircleM * 2f || a.sqrMagnitude < 0.01f || b.sqrMagnitude < 0.01f) return goal;
             // a blocked line hands the walk to the swarm's shared path, and that leads to the middle: each bit must be open from where it stands
             float turn = Vector3.SignedAngle(a, b, Vector3.up); bool Open(Vector3 q) => OnMap(q) && !Blocked(q) && LineClear(p + Vector3.up * 0.6f, q + Vector3.up * 0.6f);
@@ -155,7 +156,7 @@ namespace GE.Survival.CrashWatch
                 }
                 else
                 {
-                    var look = atMouth[k] ? r.HullBodyAt : ringAt; var to = Flat(look - p).normalized; Swarm.RunTo[k] = p + to * 0.5f; if (Vector3.Angle(Quaternion.Euler(0f, ahead, 0f) * Vector3.forward, to) > 25f) { Swarm.HasRunTo[k] = 1; Swarm.Leaving[k] = true; } else { Swarm.RunTo[k] = p; Swarm.HasRunTo[k] = 1; Swarm.Leaving[k] = true; }
+                    var look = atMouth[k] && Mouth(ringAt, out var hull, out _) ? hull : ringAt; var to = Flat(look - p).normalized; Swarm.RunTo[k] = p + to * 0.5f; if (Vector3.Angle(Quaternion.Euler(0f, ahead, 0f) * Vector3.forward, to) > 25f) { Swarm.HasRunTo[k] = 1; Swarm.Leaving[k] = true; } else { Swarm.RunTo[k] = p; Swarm.HasRunTo[k] = 1; Swarm.Leaving[k] = true; }
                     ahead = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg + S.huntSweepDeg * Mathf.Sin((now - stopT[k]) * Mathf.PI * 2f / Mathf.Max(1f, S.searchStopS)); if (now - stopT[k] >= S.searchStopS) NextPlace(k, false);
                 }
             }
