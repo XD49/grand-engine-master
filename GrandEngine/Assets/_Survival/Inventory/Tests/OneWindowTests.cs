@@ -134,7 +134,7 @@ namespace GE.Survival.Inventory.Tests
                 Assert.That(r.Dropped, Is.Empty); Assert.That(r.V.Slots[12].Count, Is.EqualTo(3), "closing forgot the grab");
                 var all = new List<object>(a); for (int i = 0; i < 40; i++) if (i != 12) all.AddRange(r.Fill("x" + i, 1, i));
                 r.Click(12, shift: true); Assert.That(r.V.Slots[12].Count, Is.EqualTo(3), "a full bar takes nothing from a full pack"); Assert.That(r.Said, Is.Not.Empty);
-                r.Click(12, right: true); Assert.That(r.V.Slots[12].Count, Is.EqualTo(3), "nowhere to split into"); Assert.That(r.Said.Count, Is.GreaterThanOrEqualTo(2));
+                r.Click(12, right: true); Assert.That(r.V.Slots[12].Count, Is.EqualTo(3), "nowhere to split into"); Assert.That(r.W.Said, Is.Not.Empty, "the no is said in the help line");
                 r.Once(all);
             } finally { Gone(r); }
         }

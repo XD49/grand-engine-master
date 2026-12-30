@@ -66,8 +66,8 @@ namespace GE.Survival.Inventory
         /// <summary>A pack place, k = 0 .. PackSlots-1 (the inventory's place BarSlots + k)</summary>
         public Rect Pack(int k) => new Rect(GridX + k % (int)Cols * Pitch, GridY + k / (int)Cols * Pitch, Cell, Cell);
         public Rect Weight => new Rect(GridX, GridY + Rows * Pitch + 2f, GridWide, 30f);
-        public Rect Info => new Rect(Middle.x + Pad, Weight.yMax + 12f, Middle.width - 2f * Pad, Mathf.Max(60f, Top + Height - 52f - (Weight.yMax + 12f)));
-        public Rect Help => new Rect(Middle.x + Pad, Top + Height - 40f, Middle.width - 2f * Pad, 30f);
+        public Rect Info => new Rect(Middle.x + Pad, Weight.yMax + 12f, Middle.width - 2f * Pad, Mathf.Max(60f, Top + Height - 60f - (Weight.yMax + 12f)));
+        public Rect Help => new Rect(Middle.x + Pad, Top + Height - 46f, Middle.width - 2f * Pad, 38f); // two lines of key help
 
         // ---- the make side (drawn in step 5; its places are here so the clicks and the tests read one set) ----
         public Rect Mark(int i, int n) => new Rect(Right.xMax - Pad - (n - i) * (MarkWide + 6f) + 6f, Right.y + 12f, MarkWide, MarkHigh);

@@ -11,6 +11,7 @@ Branch `office/pack-window-1`, from trunk `db621ca97`. Switch `play.one_window`,
 | 2 reach | `ffbced9a9` | `Inventory/Make/Reach.cs`: one question, "what stations and materials are in reach", read by the list, the have / need numbers and the queue. Pay at the start, cancel gives everything back, and the queue waits out of reach. |
 | 3 moves | `e6a813836` | `Inventory/Moves.cs`: one move function for drag, split, swap, shift-click, drag out and ctrl-click. With the switch on, the pack draws 6 x 5 and its clicks go through it. |
 | 4 window | `f41d865a7`, `09a56b814` | `Inventory/View/OneWindowLook.cs` (where everything sits, from the slot rows) and `OneWindowView.cs` (draws it, reads the mouse). EQUIPMENT: the slots around a plain figure, dashed when empty, a charge bar on a DEVICE that holds a light. PACK: 6 x 5, the count, the weight line, a box for what the mouse points at (with "worn in X now" for gear), one line of key help. MAKE: the panel and its title only (step 5). I opens it, Esc shuts it, the bar of 10 stays below it. |
+| 5 make side | (this step) | `Inventory/View/OneWindowMake.cs`: station marks (HAND always lit, BENCH lit in its reach), the tabs from `craft_tabs`, the tiles three to a row (lit: can make; dim: short, or held back by the game; dashed: needs a station not in reach), the parts box (have / need, a missing part in red, the part it can make first), the MAKING queue with a cancel on each row. `Hud/World/WindowMake.cs`: the game's side: the bench, the pieces lying by it, and the gives. A no is said in the window's help line for 3 s. |
 
 What is playable with the switch on, so far: the one window on I. Drag, right click (split, or wear / take off on gear), shift click to the bar and back, ctrl click and drag out (dropped at his feet), all through the one move rule. The window gate `HudGate.Window` plays these with the virtual keyboard and mouse.
 
@@ -119,7 +120,13 @@ Home (12-30, `msgs/20261230-134154`): I may change these, only behind `play.one_
 - `Hud/World/GE.Survival.Hud.World.asmdef`: reads `GE.Survival.Camp` (for `FrozenDead.ClothesOn`, read only).
 - `Loop/Editor/GateInput.cs` (a gate tool): a right mouse button.
 
-**Still to change (one line each):**
+- Step 5, `CrashWatch/CraftSlice.cs` (Coder 3): `TakePiece(int)`, 1 line, called only by the window's make, which pays with a piece lying by the bench. `OpenList()`: with the window's switch on, a click on the bench opens the one window instead of the old list (1 line). OFF: `OneWindow.On` is false, the old list opens as before.
+- Step 5, `Loop/LoopInventory.cs`: `DropThings(things)`, 1 line, a make's give-back that found no room laid before him as a bundle (today's bundle). Called only by the window.
+- Step 5, `Hud/World/WorldHud.cs`: the window's make side is fed by the new `Hud/World/WindowMake.cs` (3 lines), its queue ticks each frame with the switch on (1 line), and turning the switch off gives back anything still queued (in the same line as the window's shut).
+
+Not changed after all: `LoopCraft.MakeAxe` (the window gives the axe with the public `LoopCraft.NewAxe()`, as `MakeAxe` does), `CraftSlice.Make` (the window gives through the public `HeadLamp.Wear`, `FrozenDead.SetClothes`, `CrashWatchPatrol.AddMags`), the bench's `bool` (`BenchBuilt` is public), and the powder id (the window maps the row's `powder_tin` to the pack's `"powder tin"` in one place, `Reach.InPack`).
+
+**Still to change (one line each), before step 5:**
 
 1. `CrashWatch/CraftSlice.cs` `Make(int)`: it pays and gives in one step. The window pays at the start, so it needs a give-only entry, `public void Give(string recipe)`, doing what `Make` does after `Spend` (clothes: `fd.SetClothes(true)`; head light: `HeadLamp.I.Wear()`; ammo: `pat.AddMags(mags)`).
 2. `CrashWatch/CraftSlice.cs:159` `Remove(int i)` is private: the window's reader needs to take a lying piece (`public bool Take(int i)`).
@@ -134,6 +141,10 @@ Home (12-30, `msgs/20261230-134154`): I may change these, only behind `play.one_
 11. `Rig/HeadLamp/HeadLamp.cs`: `Worn` and `Power` are public already, so no change. The DEVICE slot's charge bar reads them.
 12. Gun frames (`Loop/GunPlay/LoopGun.cs:418`, Coder 5): the modes already take the rifle's frame. Pistol on 3: one line in `LoopModes` once decided (above).
 13. `One/OneRig.cs:172-175`: the debug weather keys 5 to 8 still fire beside the bar in work mode, as today. Not changed; noted.
+
+**Questions (rows, nothing built on them):**
+- The bench's row (TOOLS, by hand, 6 metal) is shown, but its tile stays dim and says "built by hand at the hull, as today": making it in the window would be the start of a build mode. Is the bench a make or a build?
+- Warm clothes: the row asks 3 cloth. Today's game asks 3 with the coat and 6 without (`FrozenDead.ClothPrice`). With the switch on, the window asks the row's 3. Keep the row, or a second row for "without the coat"?
 
 Not in this job: building (the hammer's row waits hidden), and the torch wrap (no such thing in the game yet).
 

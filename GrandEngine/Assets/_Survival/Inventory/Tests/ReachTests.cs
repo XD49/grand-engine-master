@@ -15,7 +15,7 @@ namespace GE.Survival.Inventory.Tests
             public readonly List<(string id, object t)> feet = new List<(string, object)>();
             public IEnumerable<StationAt> Stations() => stations;
             public IEnumerable<object> LyingNear(string id, Vector3 at, float r) { foreach (var l in lying) if (l.id == id && (l.at - at).magnitude <= r) yield return l.p; }
-            public bool TakeLying(object piece) { int i = lying.FindIndex(l => l.p == piece); if (i < 0) return false; lying.RemoveAt(i); return true; }
+            public object TakeLying(object piece) { int i = lying.FindIndex(l => l.p == piece); if (i < 0) return null; lying.RemoveAt(i); return piece; }
             public void DropAtFeet(string id, object thing) => feet.Add((id, thing));
         }
 

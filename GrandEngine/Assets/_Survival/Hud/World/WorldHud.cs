@@ -129,7 +129,7 @@ namespace GE.Survival.Hud
         {
             bool oneWin = GE.Survival.Inventory.OneWindow.On; // PACK-WINDOW-1 step 4: with the switch on the one window opens instead of the old pack; off: as before
             if (view.Open != (bag.PackShown && !oneWin)) view.Show(bag.PackShown && !oneWin);
-            if (oneWin) Window(); else if (win && win.Open) win.Show(false);
+            if (oneWin) Window(); else if (win) { if (win.Open) win.Show(false); if (win.Queue.Jobs.Count > 0) win.Queue.CancelAll(bag.Inv, make); } // switch off: what was queued goes back
             // MODES-1: no bar in weapon mode. The pack and a list are in the same view: while one is open all of it shows
             LoopModes.HasWeapon = patrol && patrol.HasRifle;
             bool barShown = !LoopModes.WeaponOut || bag.PackShown || bag.ListText != "";
@@ -165,7 +165,7 @@ namespace GE.Survival.Hud
         }
 
         // PACK-WINDOW-1 step 4: the one window, play.one_window only. I opens it (LoopModes.PackKey), Esc closes it; the bar stays below
-        OneWindowView win; float feltC = float.NaN;
+        OneWindowView win; WindowMake make; float feltC = float.NaN;
         void Window()
         {
             if (!win)
@@ -176,7 +176,10 @@ namespace GE.Survival.Hud
                 win.WornByFlag = g => { var h = win.HoldsToday(g); return h == "clothes" && GE.Survival.Camp.FrozenDead.ClothesOn ? "clothes" : h == "head_lamp" && GE.Survival.Rig.HeadLamp.I && GE.Survival.Rig.HeadLamp.I.Worn ? "head_lamp" : h == "rifle" && patrol && patrol.HasRifle ? "rifle" : null; };
                 win.ChargeOf = g => win.Charged(g) && win.WornByFlag(g) == "head_lamp" ? HudBatteries.ShareOf("head_lamp") : -1f;
                 win.Refused += why => Debug.Log("PACK-WINDOW-1: " + why);
+                make = new WindowMake(bag); win.World = make; win.HeldBack = make.HeldBack; win.ReachNow = () => make.Ask(win.Book);
+                win.Queue.Done = j => make.Give(j);
             }
+            win.Queue.Tick(make.Ask(win.Book), Time.deltaTime); // the queue runs with the window shut too, and waits out of the station's reach
             var kb = Keyboard.current;
             if (bag.PackShown && kb != null && kb.escapeKey.wasPressedThisFrame) { bag.PackShown = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             if (win.Open != bag.PackShown) win.Show(bag.PackShown);

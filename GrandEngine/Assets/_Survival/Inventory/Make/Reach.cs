@@ -19,8 +19,8 @@ namespace GE.Survival.Inventory.Make
         IEnumerable<StationAt> Stations();
         /// <summary>The pieces of a kind lying within r of a point, each as itself (the same object every time it is asked)</summary>
         IEnumerable<object> LyingNear(string id, Vector3 at, float r);
-        /// <summary>A lying piece taken up (paid). False: it is gone already</summary>
-        bool TakeLying(object piece);
+        /// <summary>A lying piece taken up (paid): the thing as the pack would carry it (a cancel puts that back). Null: it is gone already</summary>
+        object TakeLying(object piece);
         /// <summary>A thing laid at his feet (a give-back that found no room in the pack)</summary>
         void DropAtFeet(string id, object thing);
     }
@@ -47,6 +47,9 @@ namespace GE.Survival.Inventory.Make
             return r;
         }
 
+        /// <summary>The id a row's part has in the pack, where the game's own id differs (set by the game's side; today: powder_tin is "powder tin" in the pack)</summary>
+        public static System.Func<string, string> InPack = id => id;
+
         public bool StationNear(string id) => near.Contains(id);
 
         /// <summary>The pieces of a kind lying near the stations in reach, each once</summary>
@@ -62,7 +65,7 @@ namespace GE.Survival.Inventory.Make
             lying[id] = l; return l;
         }
 
-        public int Have(string id) => (inv != null ? inv.CountOf(id) : 0) + Lying(id).Count;
+        public int Have(string id) => (inv != null ? inv.CountOf(InPack(id)) : 0) + Lying(id).Count;
 
         public enum Can { Yes, Short, NoStation }
         /// <summary>The tile's state: lit (Yes), dim (Short of material), dashed (NoStation: its station is not in reach)</summary>
@@ -89,13 +92,13 @@ namespace GE.Survival.Inventory.Make
             foreach (var p in k.Parts)
             {
                 int left = p.N;
-                foreach (var piece in new List<object>(Lying(p.Id))) { if (left <= 0) break; if (world.TakeLying(piece)) { paid.Things.Add((p.Id, piece)); left--; } lying[p.Id].Remove(piece); }
+                foreach (var piece in new List<object>(Lying(p.Id))) { if (left <= 0) break; var carried = world.TakeLying(piece); if (carried != null) { paid.Things.Add((InPack(p.Id), carried)); left--; } lying[p.Id].Remove(piece); }
                 for (; left > 0; left--)
                 {
-                    int at = -1; for (int i = inv.Size - 1; i >= 0; i--) if (inv.Slots[i].Id == p.Id && inv.Slots[i].Count > 0) { at = i; break; } // the pack's last place first: the bar keeps its tools
+                    int at = -1; for (int i = inv.Size - 1; i >= 0; i--) if (inv.Slots[i].Id == InPack(p.Id) && inv.Slots[i].Count > 0) { at = i; break; } // the pack's last place first: the bar keeps its tools
                     var t = at >= 0 ? inv.TakeFrom(at) : null;
                     if (at < 0) { paid.GiveBack(inv, world); return null; } // something vanished between the ask and the pay: all back, nothing made
-                    paid.Things.Add((p.Id, t));
+                    paid.Things.Add((InPack(p.Id), t));
                 }
             }
             return paid;

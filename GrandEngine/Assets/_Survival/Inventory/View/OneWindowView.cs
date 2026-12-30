@@ -14,7 +14,7 @@ namespace GE.Survival.Inventory
     // shift click goes to the bar and back, ctrl click drops the stack, a drag out of the window drops at his feet. A grab takes nothing
     // until it lands; closing the window or a hit in between loses nothing. The game's own rules (the hand, laying at his feet) stay with
     // the caller, through Moving and DropOut, as for the old view. The input is given by the caller each frame (the same for a bot).
-    public sealed class OneWindowView : MonoBehaviour
+    public sealed partial class OneWindowView : MonoBehaviour
     {
         public struct Pointer { public Vector2 At; public bool LeftDown, LeftUp, RightDown, Shift, Ctrl; }
 
@@ -38,6 +38,10 @@ namespace GE.Survival.Inventory
         /// <summary>Lay n of a place at his feet (the game's DropOut); the window has checked the place still holds them</summary>
         public Action<int, int> DropOut;
         public event Action<string> Refused;
+        // a no is said in the help line for a few seconds, and told to the caller
+        string said = ""; float saidUntil; const string HelpLine = "drag: move    right click: split / wear    shift click: to the bar and back\nctrl click or drag out: drop    click a recipe: make    I or Esc: close";
+        void No(string why) { said = why; saidUntil = Time.unscaledTime + 3f; Refused?.Invoke(why); }
+        public string Said => Time.unscaledTime < saidUntil ? said : "";
         /// <summary>The bar's places on the screen (InventoryView.PlaceRect), so a drag can end on the bar</summary>
         public InventoryView Bar;
 
@@ -119,6 +123,7 @@ namespace GE.Survival.Inventory
             if (Inv == null || !Open) return;
             var p = new Vector2(m.At.x, SH - m.At.y); Input2D = p;
             int at = At(p); pointed = at >= 0 ? at : -1;
+            if (!grab.Held && MakeClick(p, m)) return; // the make side: tabs, tiles, cancel
             if (grab.Held && !Moves.Still(Inv, grab)) grab = default; // a hit or a make took the whole stack: the grab is forgotten
             if (m.LeftDown && at >= 0 && !Moves.At(Inv, at).Empty)
             {
@@ -134,7 +139,7 @@ namespace GE.Survival.Inventory
                 if (at == Outside) { Drop(g.From, n); return; }
                 Moving?.Invoke(g.From, at);
                 if (!Moves.Still(Inv, g)) return; // the hand took it back meanwhile
-                if (Moves.Drop(Inv, g, at) == Moves.Result.Refused) Refused?.Invoke(Why(g.From, at));
+                if (Moves.Drop(Inv, g, at) == Moves.Result.Refused) No(Why(g.From, at));
                 return;
             }
             if (m.RightDown && at >= 0 && !Moves.At(Inv, at).Empty && !grab.Held) Right(at);
@@ -154,25 +159,25 @@ namespace GE.Survival.Inventory
         void Quick(int place)
         {
             Moving?.Invoke(place, place < Inv.BarSlots ? Inv.BarSlots : 0);
-            if (Moves.Quick(Inv, place) == 0) Refused?.Invoke(place < Inv.BarSlots ? "the pack is full" : "the bar is full");
+            if (Moves.Quick(Inv, place) == 0) No(place < Inv.BarSlots ? "the pack is full" : "the bar is full");
         }
         // right click: gear is worn (the old piece back to the pack) or taken off; any other stack splits, half to an empty place beside it
         void Right(int place)
         {
             var a = Moves.At(Inv, place); string id = a.Id;
-            if (Moves.IsGear(Inv, place)) { int e = EmptyPack(); if (e < 0) { Refused?.Invoke("the pack is full"); return; } Moving?.Invoke(place, e); Moves.Move(Inv, place, e, 1); return; }
+            if (Moves.IsGear(Inv, place)) { int e = EmptyPack(); if (e < 0) { No("the pack is full"); return; } Moving?.Invoke(place, e); Moves.Move(Inv, place, e, 1); return; }
             int slot = SlotFor(id);
             if (slot >= 0)
             {
                 var s = Moves.At(Inv, slot);
-                if (!s.Empty) { int e = EmptyPack(); if (e < 0 && a.Count > 1) { Refused?.Invoke("the pack is full"); return; } if (e >= 0) Moves.Move(Inv, slot, e, 1); }
+                if (!s.Empty) { int e = EmptyPack(); if (e < 0 && a.Count > 1) { No("the pack is full"); return; } if (e >= 0) Moves.Move(Inv, slot, e, 1); }
                 Moving?.Invoke(place, slot);
                 if (Moves.At(Inv, slot).Empty) Moves.Move(Inv, place, slot, 1); else Moves.Move(Inv, place, slot, a.Count); // a full pack: the two change places
                 return;
             }
             if (a.Count < 2) return;
             int to = place < Inv.BarSlots ? EmptyIn(0, Inv.BarSlots) : -1; if (to < 0) to = EmptyPack();
-            if (to < 0) { Refused?.Invoke("no empty place to split into"); return; }
+            if (to < 0) { No("no empty place to split into"); return; }
             Moving?.Invoke(place, to); Moves.Move(Inv, place, to, a.Count / 2);
         }
         int EmptyIn(int lo, int hi) { for (int i = lo; i < hi; i++) if (Inv.Slots[i].Empty) return i; return -1; }
@@ -198,6 +203,7 @@ namespace GE.Survival.Inventory
             midTitle = Write(win, 24, TextAnchor.MiddleLeft, ink, Look.MiddleTitle); midTitle.text = "PACK";
             count = Write(win, 22, TextAnchor.MiddleRight, ink, Look.MiddleTitle);
             rightTitle = Write(win, 24, TextAnchor.MiddleLeft, ink, Look.RightTitle); rightTitle.text = "MAKE";
+            MakeSide();
             var av = Box(win, "avatar", C(40, 44, 50, 0.6f)); Put(av.rectTransform, Look.Avatar); Dashes(av.rectTransform, edge, true);
             var avName = Write(av.rectTransform, 16, TextAnchor.MiddleCenter, dimInk, default); Stretch(avName.rectTransform, 4f); avName.text = "him";
             for (int g = 0; g < Book.Slots.Count; g++) { var o = MakePlace(Look.Gear(g), true); o.Label = Write(win, 14, TextAnchor.UpperCenter, pale, Look.GearName(g)); o.Label.text = Book.Slots[g].Name; gear.Add(o); }
@@ -206,8 +212,8 @@ namespace GE.Survival.Inventory
             gearLine = Write(win, 18, TextAnchor.MiddleLeft, pale, Look.GearLine);
             var ib = Box(win, "pointed at", C(24, 27, 31, 0.9f)); Put(ib.rectTransform, Look.Info);
             info = Write(win, 18, TextAnchor.UpperLeft, ink, new Rect(Look.Info.x + 14f, Look.Info.y + 10f, Look.Info.width - 28f, Look.Info.height - 20f)); info.horizontalOverflow = HorizontalWrapMode.Wrap;
-            help = Write(win, 15, TextAnchor.MiddleLeft, dimInk, Look.Help);
-            help.text = "drag: move    right click: split / wear    shift click: bar and back    ctrl click or drag out: drop    I / Esc: close";
+            help = Write(win, 14, TextAnchor.MiddleLeft, dimInk, Look.Help);
+            help.text = HelpLine;
             ghost = Group(root, "held"); ghost.sizeDelta = new Vector2(OneWindowLook.Cell, OneWindowLook.Cell); ghost.pivot = new Vector2(0.5f, 0.5f);
             var gb = Box(ghost, "edge", moving); Stretch(gb.rectTransform, 0f); var gi = Box(ghost, "back", plate); Stretch(gi.rectTransform, 2f);
             ghostIcon = Picture(ghost, "icon"); Stretch(ghostIcon.rectTransform, 4f); ghostText = Write(ghost, 14, TextAnchor.MiddleCenter, ink, default); Stretch(ghostText.rectTransform, 3f); ghostText.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -253,6 +259,7 @@ namespace GE.Survival.Inventory
         void LateUpdate()
         {
             if (Inv == null || !root || !Open) return;
+            string no = Said; help.text = no.Length > 0 ? no : HelpLine; help.color = no.Length > 0 ? moving : dimInk;
             weight.text = Weight; weight.color = WeightLoud ? moving : ink; feels.text = FeelsLike; gearLine.text = GearLine;
             if (grab.Held)
             {
@@ -261,7 +268,8 @@ namespace GE.Survival.Inventory
                 var ic = IconOf(grab.Id); ghostIcon.enabled = ic; ghostIcon.texture = ic; ghostText.text = (ic ? "" : NameOf(grab.Id)) + (grab.N > 1 ? $"\n{grab.N}" : "");
             }
             else ghost.gameObject.SetActive(false);
-            // the charge bars and the flag gear change without the inventory's version: drawn each frame
+            // the charge bars, the flag gear and the make side change without the inventory's version: drawn each frame
+            DrawMake();
             for (int g = 0; g < gear.Count; g++) DrawGear(g);
             if (shownVersion == Inv.Version && shownPointed == pointed && shownHolding == grab.Held) return;
             shownVersion = Inv.Version; shownPointed = pointed; shownHolding = grab.Held;

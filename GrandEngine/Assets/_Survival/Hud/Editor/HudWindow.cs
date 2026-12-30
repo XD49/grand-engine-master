@@ -55,6 +55,65 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator ClickWith(int place, Key held) { yield return Point(place); GateInput.Hold(held, true); yield return Frames(2); yield return GateInput.Click(); GateInput.Hold(held, false); yield return Frames(3); }
         static int Count(GE.Survival.Inventory.Inventory v, string id) { int n = 0; for (int p = 0; p < Moves.Places(v); p++) { var s = Moves.At(v, p); if (s.Id == id) n += s.Count; } return n; }
 
+        static Vector2 MouseAt(Rect r) => new Vector2(r.center.x, Screen.height - r.center.y);
+        static IEnumerator ClickRect(Rect r) { GateInput.At(MouseAt(r)); yield return Frames(3); yield return GateInput.Click(); }
+        static IEnumerator MakeTile(string recipe) { yield return ClickRect(Win.TabRect(Win.TabOf(recipe))); yield return ClickRect(Win.TileRect(Win.TileOf(recipe))); }
+
+        // PACK-WINDOW-1 step 5: the MAKE side by mouse. An axe by hand with a cancel in the middle, then one again to the end; the bench
+        // built by hand as today, then rifle ammo at it, walking out of its reach in the middle (the queue waits) and back (it ends).
+        static IEnumerator WindowMakes(LoopInventory bag)
+        {
+            var v = bag.Inv; var cs = CraftSlice.I;
+            if (!bag.PackShown) yield return GateInput.Tap(Key.I);
+            yield return Kept(0.5);
+            Say(Win.Open && Win.StationLit(0) && !Win.StationLit(1), "the window: HAND lit, BENCH dark (none built)");
+            int sticks0 = Count(v, "stick"), cobble0 = Count(v, "cobble"), axes0 = Count(v, "axe");
+            if (sticks0 < 1) Lay(v, "stick", 1, v.BarSlots); if (cobble0 < 1) Lay(v, "cobble", 1, v.BarSlots);
+            sticks0 = Count(v, "stick"); cobble0 = Count(v, "cobble");
+            yield return ClickRect(Win.TabRect(Win.TabOf("axe")));
+            GateInput.At(MouseAt(Win.TileRect(Win.TileOf("axe")))); yield return Frames(4);
+            Say(Win.PartsWritten.Contains("/ 1"), $"pointing at the axe: \"{Win.PartsWritten.Replace("\n", " / ")}\"");
+            yield return WindowStill("make_axe_pointed");
+            yield return MakeTile("axe");
+            Say(Win.Queue.Jobs.Count == 1 && Count(v, "stick") == sticks0 - 1 && Count(v, "cobble") == cobble0 - 1, "a click on the axe: paid at the start, in the queue");
+            yield return Kept(1);
+            yield return WindowStill("make_axe_queued");
+            yield return ClickRect(Win.CancelRectOnScreen(0));
+            Say(Win.Queue.Jobs.Count == 0 && Count(v, "stick") == sticks0 && Count(v, "cobble") == cobble0 && Count(v, "axe") == axes0, "cancel in the middle: the stick and the stone are back, no axe");
+            yield return MakeTile("axe");
+            yield return Kept(4);
+            Say(Win.Queue.Jobs.Count == 0 && Count(v, "axe") == axes0 + 1, $"made to the end: axes {axes0} to {Count(v, "axe")}");
+
+            // the bench, built by hand at the hull as today
+            Say(cs, "the crash site's crafting is in this world");
+            if (!cs) yield break;
+            yield return MakeTile("bench");
+            Say(Win.Queue.Jobs.Count == 0 && Win.Said.Contains("by hand"), $"the bench tile says how it is built today: \"{Win.Said}\"");
+            yield return GateInput.Tap(Key.I);
+            int need = 0; for (int i = 0; i < 12 && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); need++; if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
+            bool built = cs.BuildBench(); yield return Kept(2);
+            Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})");
+            if (!cs.BenchBuilt) yield break;
+            Lay(v, CraftSlice.Powder, 2, v.BarSlots); Lay(v, CraftSlice.Metal, 2, v.BarSlots);
+            int mags0 = Count(v, CrashWatchPatrol.MagId), powder0 = Count(v, CraftSlice.Powder);
+            yield return GateInput.Tap(Key.I); yield return Kept(0.5);
+            Say(Win.StationLit(1), "beside the bench: BENCH lit");
+            yield return ClickRect(Win.TabRect(Win.TabOf("ammo")));
+            GateInput.At(MouseAt(Win.TileRect(Win.TileOf("ammo")))); yield return Frames(4);
+            yield return WindowStill("make_ammo_pointed");
+            yield return MakeTile("ammo");
+            Say(Win.Queue.Jobs.Count == 1, $"ammo: paid at the start (powder tins in the pack {powder0} to {Count(v, CraftSlice.Powder)}; one lying by the bench is taken first), in the queue");
+            yield return Kept(1);
+            O.Move.Place(Ground(cs.BenchAt + new Vector3(25f, 0f, 0f)), 270f);
+            yield return Kept(4);
+            Say(Win.Queue.Jobs.Count == 1 && Win.Queue.Waiting && Win.QueueWritten.Contains("waiting") && !Win.StationLit(1), $"25 m away: the queue waits (\"{Win.QueueWritten}\")");
+            yield return WindowStill("make_ammo_waiting");
+            O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f);
+            yield return Kept(4);
+            Say(Win.Queue.Jobs.Count == 0 && Count(v, CrashWatchPatrol.MagId) == mags0 + 1, $"back at the bench: it ended, magazines {mags0} to {Count(v, CrashWatchPatrol.MagId)}");
+            yield return WindowStill("make_ammo_done");
+        }
+
         static IEnumerator RunWindow()
         {
             Say(!OneWindow.On, "play.one_window is off as the game stands");
@@ -151,6 +210,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(!bag.PackShown && !Win.Open && v.Slots[empty].Count == 2, "Esc shut the window mid-drag and nothing moved");
             if (Application.isBatchMode) Log($"   --   the cursor: not checked in batch mode, there is no window to lock it to ({Cursor.lockState})");
             else Say(Cursor.lockState == CursorLockMode.Locked, $"the cursor is locked again ({Cursor.lockState})");
+
+            yield return WindowMakes(bag);
 
             // FIGHT: Tab with the rifle, the sign follows, I does not open the window while the rifle is out... (the bar hides in fight mode)
             yield return GateInput.Tap(LoopModes.SwitchKey);

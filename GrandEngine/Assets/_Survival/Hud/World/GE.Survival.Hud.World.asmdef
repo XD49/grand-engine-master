@@ -18,6 +18,7 @@
         "GE.Survival.WatchGaze",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
+        "GE.Survival.Inventory.Make",
         "GE.Survival.Camp",
         "Unity.InputSystem",
         "UnityEngine.UI"
