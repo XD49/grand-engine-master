@@ -27,7 +27,7 @@ namespace GE.Survival.Kept.EditorTools
         static int errors, fails; static readonly List<string> lines = new List<string>(); static string name;
         static void Log(string s) { lines.Add(s); Debug.Log("KEPT check " + s); }
         static void Check(string what, bool ok) { if (!ok) fails++; Log((ok ? "PASS " : "FAIL ") + what); }
-        static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 8) lines.Add("error: " + msg + " | " + (stack ?? "").Split('\n')[0]); } }
+        static void OnLog(string msg, string stack, LogType type) { if ((type == LogType.Error || type == LogType.Exception) && !(stack ?? "").Contains("UnityEditor.Search.")) { // not the editor's own search index, which fails on a new Library errors++; if (errors < 8) lines.Add("error: " + msg + " | " + (stack ?? "").Split('\n')[0]); } }
         static void Begin(string n) { name = n; errors = 0; fails = 0; lines.Clear(); Application.logMessageReceived += OnLog; }
         static bool End(string why = "done")
         {

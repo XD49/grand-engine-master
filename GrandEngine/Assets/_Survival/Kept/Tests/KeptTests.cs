@@ -345,12 +345,13 @@ namespace GE.Survival.Kept.Tests
             public bool Refuse;
             public bool Windowed => true; public bool SaveKeysTaken { get; set; }
             public UnityEngine.Vector3 WorldPos(UnityEngine.Vector3 l) => l; public UnityEngine.Vector3 LocalPos(UnityEngine.Vector3 w) => w;
-            public int WriteWindow(BinaryWriter w) { w.Write(0x57494E44); for (int k = 0; k < 500; k++) w.Write(k * 0.37f); return 3; }
+            static float Page(int k) { float f = k * 0.37f; return f; } // through a float variable: the same 32 bits written and compared
+            public int WriteWindow(BinaryWriter w) { w.Write(0x57494E44); for (int k = 0; k < 500; k++) w.Write(Page(k)); return 3; }
             public bool ReadWindow(BinaryReader r, out string why)
             {
                 why = ""; if (Refuse) { why = "refused"; return false; }
                 if (r.ReadInt32() != 0x57494E44) { why = "not this host's window"; return false; }
-                for (int k = 0; k < 500; k++) if (r.ReadSingle() != k * 0.37f) { why = "a page differs"; return false; }
+                for (int k = 0; k < 500; k++) if (BitConverter.SingleToInt32Bits(r.ReadSingle()) != BitConverter.SingleToInt32Bits(Page(k))) { why = "a page differs"; return false; }
                 return true;
             }
         }
