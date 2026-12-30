@@ -1,0 +1,2 @@
+id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes
+sleeper_first,world,3,0,256,150,first_crash,300,600,20,25,25,watcher,way_25;turn_60

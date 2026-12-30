@@ -51,9 +51,10 @@ namespace GE.Survival.Place.EditorTools
             Today(L); Point(L); Exact(L); Fast(L); Items(L); Ring(L, false); Ring(L, true); World(L);
         }
         // the Watcher's stand-in eye, as CwStartPlaces has it
-        static Vector3 Eye(Land L)
+        static Vector3 Eye(Land L) => EyeOf(L.G, L.Crash, L.S.searchRadiusM, true);
+        internal static Vector3 EyeOf(TerrainGen g, Vector3 sp, float radius, bool land12k)
         {
-            var g = L.G; var sp = L.Crash; float radius = L.S.searchRadiusM, edge = Land12k.EdgeM; var mid = L.Mid; float best = float.MinValue; var pk = sp;
+            float edge = land12k ? Land12k.EdgeM : TerrainOne.EdgeM; var mid = land12k ? new Vector2(0.5f * Land12k.WorldM, 0.5f * Land12k.WorldM) - g.Valley.SpawnM : Vector2.zero; float best = float.MinValue; var pk = sp;
             for (float z = Mathf.Max(mid.y - edge, sp.z - radius); z <= Mathf.Min(mid.y + edge, sp.z + radius); z += 64f) for (float x = Mathf.Max(mid.x - edge, sp.x - radius); x <= Mathf.Min(mid.x + edge, sp.x + radius); x += 64f)
             { float d = new Vector2(x - sp.x, z - sp.z).magnitude; if (d > radius || d < 500f) continue; float h = g.Height(x, z); if (h > best) { best = h; pk = new Vector3(x, h, z); } }
             var to = new Vector3(sp.x - pk.x, 0f, sp.z - pk.z).normalized; return pk + to * Mathf.Min(900f, new Vector2(sp.x - pk.x, sp.z - pk.z).magnitude * 0.5f) + Vector3.up * 200f;

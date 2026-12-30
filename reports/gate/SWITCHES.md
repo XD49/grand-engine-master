@@ -346,3 +346,11 @@
 - **Default: OFF.** Off is the fire of today: charred wood stays where it is.
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
+
+### Places from the table, written down only
+
+- **Its name in the file:** `place.shadow`
+- **What it does:** when the crash world stands, the game works out the places of the rows in `Tables/places.csv` (today one row, the first sleepers) and writes them in the Console beside the places the sleepers really have (`PLACE-1 shadow ...`). It places nothing and changes nothing in the world.
+- **Default: OFF.** Off, nothing is worked out. The table itself is read at the start, as every table is.
+- **To turn it on:** write `place.shadow,1`
+- **To turn it off again:** delete the row, or write `place.shadow,0`
