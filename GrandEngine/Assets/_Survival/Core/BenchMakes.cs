@@ -17,6 +17,7 @@ namespace GE.Survival.Core
             public Action Made;
         }
         static readonly List<Row> all = new List<Row>();
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => all.Clear(); // no row of an earlier Play stays (Coder 4)
         /// <summary>One row a thing: a second one with the same id takes the first one's place</summary>
         public static void Add(Row r) { all.RemoveAll(x => x.Id == r.Id); all.Add(r); }
         public static void Shown(List<Row> into) { into.Clear(); foreach (var r in all) if (r.Shown()) into.Add(r); }
