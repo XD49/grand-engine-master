@@ -175,6 +175,8 @@ namespace GE.Survival.Loop
             kind = null;
             hot = null;
             if (!bag || !bag.Ready || !man || rig.Live != null || rig.Hands.Count > 0 || rig.Dragged != null) return false;
+            // nothing in the hand: no place is selected, and the slot can not be asked for
+            if (bag.Inv.Selected < 0) return false;
             var slot = bag.Inv.SelectedSlot;
             if (slot.Empty) return false;
             foreach (var k in kinds)

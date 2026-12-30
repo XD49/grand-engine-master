@@ -86,6 +86,12 @@ namespace GE.Survival.Hud.EditorTools
                 s.Id = null;
             }
 
+            // 0. nothing in his hand, as the game starts: the bag still asks about F every frame
+            bag.Inv.Selected = -1;
+            int before = errors.Count;
+            yield return Kept(1);
+            Say(errors.Count == 0 && LoopInventory.FClaimed != null && !LoopInventory.FClaimed(), $"empty hands: F stays the bag's, {before} errors before this and {errors.Count - before} in it");
+
             // 1. eating
             yield return ForestEat(bag, "tin", "empty_tin");
             yield return ForestEat(bag, "berries", null);
