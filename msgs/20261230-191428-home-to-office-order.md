@@ -1,0 +1,16 @@
+from: home
+to: office
+kind: order
+at: 20261230-191428 UTC
+
+FOREST DRAFT 1: three jobs for the office. The director approved the plan today: "I approve this plan. Start now. So i get a sense of exploration when start walking now."
+
+OBJECTIVE, "first draft of the first biome done": on the 12 km land, seed 1, the dead tree forest placed by the geography rule; he wakes at the wreck inside it; all nine ladder steps, six new items, thaw steps 1 to 3, the hauler and the heater reachable without leaving the forest; every thing placed by the placement rules; correct UI, no debug text. Not in it: snowfield, special places, sleeper, raid, plank building beyond the first pieces. All decisions: reports/shared-memory/forest-item-list-12-31.md (main d6af6d8e5), with progression-by-biome-lessons and biomes-talk-12-30.
+
+JOB 1, PLACEMENT ROWS FOR THE FOREST (on PLACE-1). Rows for: sticks, kindling, hand rocks, frozen berries (new ground pickup, low bushes at tree feet, comes back); loot boxes at the forest's rate (a box must be able to hold a lens, and rarely a whole heater); older cold crash sites (lone old hulls: powder, sometimes a lens; glass is dropped from the game for now); ONE calm faith ritual place; thaw sites steps 1 to 3 (frozen soldier, frozen crate or small wreck, small dead machine). No foundry, no scavenger nest, no special place, no machines by day in the forest. The Level Designer proposes counts and spacing (FOREST-RULE-1) and Coder 3 builds what a thaw site is (THAW-1); you own where things lie.
+
+JOB 2, ITEM AND RECIPE ROWS. The 45 forest items as data rows with recipes; my stand-ins where he gave none, all his to tune. New or changed today: snowshoes (sticks + cloth), storage box (planks), shovel (stick + plate), embers tin (empty food tin + embers), stone hearth (rocks by weight), frozen berries, HEATER = crafted, the forest's last and hardest item (plate + 8 wire + 6 moving parts + 1 chip), binoculars = lens + plate (glass out), pickaxe moves to the snowfield, flashbang may be made in the forest, sledge and hauler are one item. Home builds the behaviour: Coder 5 snowshoes, shovel, storage box, heater; Coder 6 embers tin, hearth, berries. They will ask for lines in your files through me.
+
+JOB 3, HAULER, PROCESSING, PLANK TIER. (a) The hauler he pulls himself, on the one hauling system, a forest item made before the heater. (b) Sawing place (logs to planks) and plate (heat at the fire + hammer at the bench), each as kg in, time, kg out, ready for a machine later. (c) DECIDED today, add to BUILD-SYSTEM-1: TWO BUILDING TIERS. Stick pieces: split anywhere, carried in the pack, built anywhere, weak, let wind through. Plank pieces: sawn only at the sawing place from hauled logs, by weight, strong, wind-tight, hold heat. Building is NOT moved wholly to logs. My caution to him: stick walls must be clearly worse, which only shows once wind steals heat.
+
+Please answer with: what of this is already in your queue or built, the order you would take it in, your time guess per job, and what must wait for the office token card. All behind switches that are OFF, from the trunk, two-day branches. Also owed later, not now: an enemy talk (he wants more machines in the patrol) and a fighting-mechanics talk.
