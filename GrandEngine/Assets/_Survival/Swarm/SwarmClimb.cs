@@ -112,7 +112,7 @@ namespace GE.Survival.Swarm
         // ---- the climb itself: to the foot, up the face, over the edge, along the top, down (climbed, or dropped off) ----
         enum High : byte { No, Walk, Up, Top, Down, Fall }
         readonly High[] high = new High[Max]; readonly Vector3[] highDir = new Vector3[Max], highAt = new Vector3[Max]; readonly int[] highCell = new int[Max]; readonly float[] highT = new float[Max], highV = new float[Max], highFrom = new float[Max]; float[] faceBusy;
-        public string ClimbNote(int k) { if (!InWindow(Pos[k])) return $"off the map at {Pos[k]:0.0}"; int c = Idx(Pos[k]); var pl = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; var f = MapOf(k, pl); var h = pl == main ? mainHigh : toPlayerHigh; return $"{Doing[k]} {high[k]} look {Look[k]} run-to {HasRunTo[k]} at {Pos[k]:0.00} {(f.High ? "climb map" : "plain map")} cost {f.Cost[c]} way {f.Dir[c]:0.0} (climb map cost {(h != null ? h.Cost[c] : -1)}) speed {Vel[k].magnitude:0.0}, sides taken {faceNo[k] / 1000}, not to be reached {faceNo[k] % 1000}"; } // gates
+        public string ClimbNote(int k) { if (!InWindow(Pos[k])) return $"off the map at {Pos[k]:0.0}"; int c = Idx(Pos[k]); var pl = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; var f = MapOf(k, pl); var h = pl == main ? mainHigh : toPlayerHigh; return $"{Doing[k]} {high[k]} look {Look[k]} run-to {HasRunTo[k]} at {Pos[k]:0.00} {(f.High ? "climb map" : "plain map")} cost {f.Cost[c]} way {f.Dir[c]:0.0} (climb map cost {(h != null ? h.Cost[c] : -1)}) speed {Vel[k].magnitude:0.0}, sides taken {faceNo[k] / 1000}, not to be reached {faceNo[k] % 1000}, gave up a side: too late {walkLate[k]}, someone else first {walkLost[k]}"; } // gates
         public bool OnWall(int k) => high[k] >= High.Up;
         public int HighFalls; /* read-out: let go of a wall (it broke, or a small drop) */ public readonly System.Collections.Generic.List<string> FallWhy = new System.Collections.Generic.List<string>(); void Fall(int k, string why) { HighFalls++; if (FallWhy.Count < 40) FallWhy.Add($"{why}: machine {k} at {Pos[k]:0.00}, way {highDir[k]:0.0}, far edge {(edgeFar[k] ? edgeF[k].ToString("0.00") : "none")}, round it {edgeA[k]:0.00}"); high[k] = High.Fall; highV[k] = 0f; climbPitch[k] = 0f; }
         float LandY(Vector3 p, float over) { float g = FeetY(Host.Ground, p.x, p.z), d = SwarmFace.Ray(p + Vector3.up * over, Vector3.down, over + Mathf.Max(0f, p.y - g)); return d >= 0f ? Mathf.Max(g, p.y + over - d) : g; }
@@ -126,6 +126,7 @@ namespace GE.Survival.Swarm
                 }
             return false;
         }
+        readonly float[] walkMax = new float[Max]; readonly int[] walkLate = new int[Max], walkLost = new int[Max]; // the time it has to reach its side; read-outs: too late there, someone else first
         readonly int[] faceNo = new int[Max]; // read-out: the last time it found no side: taken x 1000 + not to be reached
         const int FaceLook = 3; // cells ahead on its way; it looks along the face twice as far as for a low wall (climbSpreadM)
         // its way leads up a side a few steps on: it takes the nearest one there with nobody at its foot (the others may stand and gnaw in front of it). True = it is on its way there
@@ -142,7 +143,7 @@ namespace GE.Survival.Swarm
                 {
                     if (r == 0 && s > 0) continue; int c = b + s * r * (dx != 0 ? fnx : 1) + (t % 2 == 0 ? t / 2 : -(t + 1) / 2) * (dz * fnx + dx), o = c - dz * fnx - dx; if (c < 0 || o < 0 || c >= wall.Length || o >= wall.Length || Mathf.Abs(c % fnx - b % fnx) > r || Mathf.Abs(o % fnx - c % fnx) > 1 || IsUp(o, on.Floor) || !IsUp(c, on.Floor) || faceBusy[c] > now || StepHigh(o, c, on.Floor) < 0) continue;
                     int q = c * 4 + (side ^ 1); if (FootTaken(k, sideAt[q] - sideIn[q] * 0.6f)) { taken++; continue; } if (o != Idx(p) && !LineOpen(p, CellMid(o)) && !LineOpen(p - sideIn[q] * 1.2f, CellMid(o))) { shut++; continue; } // or seen from a step back: that is how it walks along a wall, and round its corner
-                    faceBusy[c] = now + 3f; high[k] = High.Walk; highCell[k] = c; highDir[k] = sideIn[q]; highAt[k] = sideAt[q]; highT[k] = now; return true;
+                    faceBusy[c] = now + 3f; high[k] = High.Walk; highCell[k] = c; highDir[k] = sideIn[q]; highAt[k] = sideAt[q]; highT[k] = now; { var far = sideAt[q] - p; far.y = 0f; walkMax[k] = 3f + 1.5f * far.magnitude / Mathf.Max(0.5f, speed[k] * snowK[k]); } return true; // a side further off gets more time
                 }
             faceNo[k] = taken * 1000 + shut; return false; // every side near is taken: it waits its turn, pressing on
         }
@@ -198,8 +199,8 @@ namespace GE.Survival.Swarm
             {
                 case High.Walk:
                 {
-                    int c = highCell[k]; if (now - highT[k] > 4f || kind[c] == 0) { faceBusy[c] = 0f; high[k] = High.No; return false; }
-                    var m = highAt[k] + d * (fc * 0.5f) - p; m.y = 0f; float along = Vector3.Dot(m, d); var off = m - d * along; if (along < 2.2f && FootTaken(k, highAt[k] - d * 0.6f)) { faceBusy[c] = 0f; high[k] = High.No; return false; } /* someone else got there first: it looks again */ float hit = SwarmFace.Ray(p + Vector3.up * 0.25f, d, fc * 2f);
+                    int c = highCell[k]; if (now - highT[k] > walkMax[k] || kind[c] == 0) { faceBusy[c] = now + 3f; /* not the same one again at once */ walkLate[k]++; high[k] = High.No; return false; }
+                    var m = highAt[k] + d * (fc * 0.5f) - p; m.y = 0f; float along = Vector3.Dot(m, d); var off = m - d * along; if (along < 2.2f && FootTaken(k, highAt[k] - d * 0.6f)) { faceBusy[c] = 0f; walkLost[k]++; high[k] = High.No; return false; } /* someone else got there first: it looks again */ float hit = SwarmFace.Ray(p + Vector3.up * 0.25f, d, fc * 2f);
                     if (off.magnitude < 0.2f && hit >= 0f && hit <= half + 0.12f) { faceBusy[c] = now + (BodyM.x + 0.2f) / Mathf.Max(0.1f, S.climbSpeedMs) + 0.4f; high[k] = High.Up; highT[k] = now; highFrom[k] = p.y; float ty = highAt[k].y, lip = SwarmFace.Ray(new Vector3(p.x, ty - 0.04f, p.z) - d * 0.3f, d, 0.35f + hit); /* a floor on the wall's top: its edge is the one it goes over */ if (lip >= 0f) lip -= 0.3f; else lip = hit; edgeN[k] = p + d * lip; edgeN[k].y = ty; edgeND[k] = d; edgeOut[k] = lip; highV[k] = p.y; edgeA[k] = 0f; FindFar(k, edgeN[k], d); HighClimbs++; Sfx.Play("swarm_scrabble_wood", p, 0.8f, Random.Range(0.9f, 1.1f)); break; }
                     var go = off.magnitude > 0.35f && along < 2.4f ? (off.normalized - d * Mathf.Clamp01(1.7f - along)).normalized : off.magnitude > 0.2f && hit >= 0f && hit < half + 0.3f ? off.normalized : (off * 2f + d).normalized; if (hit >= 0f && hit < half + 0.05f) go = off.normalized; p += go * Mathf.Min(run * dt, 0.5f); p.y = FeetY(Host.Ground, p.x, p.z); gait[k] += run * dt * S.stepsPerM * Mathf.PI * 2f; break;
                 }

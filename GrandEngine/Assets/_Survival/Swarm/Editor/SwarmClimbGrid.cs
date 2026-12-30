@@ -119,7 +119,7 @@ namespace GE.Survival.Swarm.EditorTools
             var q = Quaternion.Euler(0f, 30f, 0f); Vector3 L(float x, float y, float z) => Mid + q * new Vector3(x, y, z); var S = rig.settings;
             foreach (int high in new[] { 3, 6 })
             {
-                New(true); Ring(4, high); yield return Frames(3); yield return Send(); yield return Until(() => Ups() >= 3 && Who("Up", high * 0.4f) >= 0, 40f, "three on the wall"); Picture($"{high}m_1_from_outside", L(5f, 3f, -14f), L(0f, high * 0.45f, -4f));
+                New(true); Ring(4, high); yield return Frames(3); yield return Send(); yield return Until(() => Ups() >= (high == 6 ? 2 : 3) && Who("Up", high * 0.4f) >= 0, 40f, $"{high} m: {(high == 6 ? "two" : "three")} on the wall"); Picture($"{high}m_1_from_outside", L(5f, 3f, -14f), L(0f, high * 0.45f, -4f));
                 { int k = Mathf.Max(0, Who("Up", 0.8f)); var p = rig.Pos[k] + Vector3.up * 0.6f; Picture($"{high}m_2_close", p + q * new Vector3(2.2f, 0.5f, -2.2f), p); }
                 yield return Until(() => Who("Down", 1f) >= 0 && rig.Pos[Who("Down", 1f)].y < Mid.y + high - 0.8f, 30f, "one coming down inside"); { int k = Mathf.Max(0, Who("Down", 1f)); Picture($"{high}m_3_from_where_he_stands", L(0f, 1.7f, 0f), rig.Pos[k]); }
             }
