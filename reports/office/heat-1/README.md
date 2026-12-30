@@ -110,6 +110,7 @@ All lines are in Fire/WoodFire.cs (WF) at 49afc6720 unless named.
   - It records each piece's catch time, when the fire is out, the felt warmth at 1 m every 5 minutes, and a running hash of every segment's heat and wood.
   - The BEFORE fingerprint was taken on the code before the move, and the test asserts it; two runs of one code give the same hash.
   - HeatRuleTests also checks the step against the old lines on 20 000 random inputs.
+  - Why the step works its sum in double, as measured: the same sum in float through a call drifted by a last bit in the editor (the run of 201e4804e: both hashes moved, the last felt figure 4.48364735 → 4.483647), and on Unity's Mono it differed from the old line on 252 of the 20 000 inputs, all in the ember step. Worked in double with the values passed in raw, it matched on all 20 000, and the editor run of af41f5944 gave both BEFORE hashes again: confirmed.
 - **The honest limit:** wood's materials row feeds nothing yet.
   - What it takes to catch, how it cools and what comes in are still WoodFireSettings' numbers and wood's own flame reach. The row's holds/takes/loses cells are empty for wood.
   - The away copy (WoodFireAway.cs:70) keeps its exact solve for long gaps; it is the same law, taken in one jump.
