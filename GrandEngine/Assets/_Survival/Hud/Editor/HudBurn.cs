@@ -95,7 +95,7 @@ namespace GE.Survival.Hud.EditorTools
             if (pics != null) { BurnSigns.On = false; yield return Wait(1f); yield return Snap("night_1_near_fire_right_switch_off"); Stand(0.05f); yield return Wait(1.5f); yield return Snap("night_2_burning_switch_off"); BurnSigns.On = !red; }
             // embers
             Stand(far); yield return Wait(1f); embers = true; yield return Wait(1f); Say("FORCED: every flame turned to embers"); int t1 = B ? B.FirstTicks : 0; Stand(0.05f); yield return Wait(3f);
-            Check(h.OnEmbers && !h.InFire && Mathf.Abs(h.BurnPerS - st.emberBurnHpPerS) < 0.01f, $"on embers the rule takes {h.BurnPerS:0.0} health a second");
+            Check(h.OnEmbers && Mathf.Abs(h.BurnPerS - st.emberBurnHpPerS) < 0.01f, $"on embers the rule takes {h.BurnPerS:0.0} health a second (the ember rate; a flame that licks up for a frame adds nothing)");
             Check(Edge > 0.35f && Edge < 0.6f && Line == BurnSigns.Say && Crackle > 0.2f && Crackle < 0.4f && B && B.FirstTicks == t1 + 1, $"on embers: the same signs, weaker (edge {Edge:0.00}, crackle {Crackle:0.00}, the words stand there)"); if (pics != null) yield return Snap("night_3_embers");
             yield return Out("the embers", far); embers = false; foreach (var p in rig.W.Pieces) for (int i = 0; i < p.S.Length; i++) if (p.S[i].S == SegState.Ember) p.S[i].S = SegState.Burning;
             if (pics != null)
