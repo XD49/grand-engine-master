@@ -127,7 +127,8 @@ namespace GE.Survival.CrashWatch
             laid = true; int seed = r.T.Seed; var mid = r.HullMid; float field = Mathf.Max(8f, S.craftFieldM);
             root = new GameObject("Craft slice (CRAFT-SLICE-1)").transform;
             ReadSpot();
-            int[] want = { Mathf.Max(0, S.craftMetalSmallN), Mathf.Max(0, S.craftLooseClothN), Mathf.Max(0, S.craftLoosePowderN) };
+            bool rows = CrashFinds.Active(r); // WRECK-FINDS-1 (switch, off): the loose pieces and plates are rows of crash_finds, none is laid here
+            int[] want = { rows ? 0 : Mathf.Max(0, S.craftMetalSmallN), rows ? 0 : Mathf.Max(0, S.craftLooseClothN), rows ? 0 : Mathf.Max(0, S.craftLoosePowderN) };
             for (int kind = 0; kind < 3; kind++)
                 for (int i = 0, tries = 0; i < want[kind] && tries < want[kind] * 12; tries++)
                 {
@@ -136,7 +137,7 @@ namespace GE.Survival.CrashWatch
                     if ((Flat(p - BenchAt)).magnitude < 1.5f || !Ground(p, 0f, out var at)) continue;
                     Add((byte)kind, at, U(h, 3) * 360f); i++;
                 }
-            for (int i = 0, tries = 0; i < Mathf.Max(0, S.craftMetalBigN) && tries < 80; tries++)
+            for (int i = 0, tries = 0; !rows && i < Mathf.Max(0, S.craftMetalBigN) && tries < 80; tries++)
             {
                 uint h = Hash(seed, 9000 + tries, 2); float a = U(h, 1) * Mathf.PI * 2f, m = 6f + Mathf.Sqrt(U(h, 2)) * (field - 6f);
                 var p = mid + new Vector3(Mathf.Sin(a) * m, 0f, Mathf.Cos(a) * m);
@@ -159,6 +160,8 @@ namespace GE.Survival.CrashWatch
         void Remove(int i) { var p = Pieces[i]; p.Gone = true; Pieces[i] = p; if (grid.TryGetValue(Cell(p.At), out var l)) l.Remove(i); if (chunks.TryGetValue(ChunkOf(p.At), out var ch)) { ch.In.Remove(i); Touch(ch); } }
         /// <summary>A thing laid on the ground (a drop, a gate): one entry, no object. kind 0 scrap metal, 1 cloth, 2 powder tin</summary>
         public int LayOne(int kind, Vector3 at, float yaw = 0f) => root ? Add((byte)Mathf.Clamp(kind, 0, 2), at, yaw) : -1;
+        /// <summary>One big plate laid by a rule (WRECK-FINDS-1)</summary>
+        public void LayPlate(Vector3 at, float yaw) { if (root) Plates.Add(MakePlate(at, yaw)); }
         public int Lying(int kind) { int n = 0; foreach (var p in Pieces) if (!p.Gone && p.Kind == kind) n++; return n; }
         readonly List<int> nearBuf = new List<int>();
         // the entries within m of a place: only the grid cells it touches are read
