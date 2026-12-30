@@ -180,6 +180,9 @@ namespace GE.Survival.Terrain
         public Vector2? CrashAt;
         public float BareHeight(float x, float z) => Valley != null ? Valley.Height(x, z) : SampleBare(x, z).Height;
         public float Height(float x, float z) { float h = BareHeight(x, z); return Stamps != null && Stamps.Count > 0 ? Stamps.Apply(x, z, h) : h; }
+        /// <summary>Is this place forest? For whoever places things (boxes, old crash sites, ritual and thaw places). True past the soft edge, also on the crash's burnt ground; false
+        /// everywhere when the land has no forest. It says nothing of water or slope. A few reads and no search: ask it thousands of times</summary>
+        public bool InForest(float x, float z) => Valley != null && Valley.Forest != null && Valley.Forest.Share(x, z) > 0.5f;
         // POINT-1: one read: sub-biome, height, slope (1 m steps), the nearest water and its facts, the wind's share. On the old
         // wedge land (no valley) there is no water and no wind share (1)
         public PointInfo Info(float x, float z, float maxWaterM = 64f)

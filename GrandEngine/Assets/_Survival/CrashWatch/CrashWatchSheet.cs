@@ -261,6 +261,8 @@ namespace GE.Survival.CrashWatch
 
         static void MySwitches()
         {
+            SwStatic("crash.fires_at_wreck", () => CrashLayout.FiresAtWreckOn, v => CrashLayout.FiresAtWreckOn = v); // CRASH-FIRES-1, off: the fires stand up the slide by their rows
+            SwStatic("crash.real_logs", () => CrashLogs.On, v => CrashLogs.On = v); // CRASH-LOGS-1, off: the felled and burnt trees of the crash are pictures
             SwStatic("crash.forest_side", () => CrashLayout.ForestSideOn, v => CrashLayout.ForestSideOn = v); // CRASH-FOREST-SIDE-1, off: the crash on any side of the start; read as Play starts, before the land is cut
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
             SwStatic("crash.patrol_search", () => CrashWatchPatrol.SearchOn, v => CrashWatchPatrol.SearchOn = v); // PATROL-SEARCH-1, off: OWN-JOB-1 as it is
