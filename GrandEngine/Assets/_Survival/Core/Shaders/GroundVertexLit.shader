@@ -125,9 +125,7 @@ Shader "GE/Survival/GroundVertexLit"
                 if (i.cover.y > 0.5)
                 {
                     float2 q = i.positionWS.xz * _EdgeScale;
-                    if (s > 0)
-                    {
-                        float nz = FleckNoise(p) * 0.65 + FleckNoise(p * 3.1 + 17.3) * 0.35;           // 0..1, two octaves
+                    float nz = ValueNoise(q) * 0.65 + ValueNoise(q * 3.1 + 17.3) * 0.35;           // 0..1, two octaves
                     float c = i.cover.x + (nz - 0.5) * _EdgeNoise;
                     half t = smoothstep(0.5 - _EdgeSoft, 0.5 + _EdgeSoft, c);
                     // LEVEL-PACK: uv0.y - 1 = how much the top is packed snow (levelled, trodden, scoured crust): a duller, cooler white,
