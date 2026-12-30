@@ -98,7 +98,7 @@ namespace GE.Survival.Swarm
         readonly High[] high = new High[Max]; readonly Vector3[] highDir = new Vector3[Max]; readonly int[] highCell = new int[Max]; readonly float[] highT = new float[Max], highV = new float[Max], highFrom = new float[Max]; float[] faceBusy;
         public string ClimbNote(int k) { if (!InWindow(Pos[k])) return $"off the map at {Pos[k]:0.0}"; int c = Idx(Pos[k]); var pl = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; var f = MapOf(k, pl); var h = pl == main ? mainHigh : toPlayerHigh; return $"{Doing[k]} {high[k]} look {Look[k]} run-to {HasRunTo[k]} at {Pos[k]:0.00} {(f.High ? "climb map" : "plain map")} cost {f.Cost[c]} way {f.Dir[c]:0.0} (climb map cost {(h != null ? h.Cost[c] : -1)}) speed {Vel[k].magnitude:0.0}"; } // gates
         public bool OnWall(int k) => high[k] >= High.Up;
-        void Fall(int k) { high[k] = High.Fall; highV[k] = 0f; climbPitch[k] = 0f; }
+        public int HighFalls; /* read-out: let go of a wall (it broke, or a small drop) */ void Fall(int k) { HighFalls++; high[k] = High.Fall; highV[k] = 0f; climbPitch[k] = 0f; }
         float LandY(Vector3 p, float over) { float g = FeetY(Host.Ground, p.x, p.z), d = SwarmFace.Ray(p + Vector3.up * over, Vector3.down, over + Mathf.Max(0f, p.y - g)); return d >= 0f ? Mathf.Max(g, p.y + over - d) : g; }
         // someone stands at the foot of this side (a gnawer at its work, one about to climb)
         bool FootTaken(int k, int o)
@@ -196,7 +196,7 @@ namespace GE.Survival.Swarm
                     if (under >= 0f && !end) { p.y = Mathf.MoveTowards(p.y, p.y + 0.6f - under, 4f * dt); highV[k] = 1f; break; }
                     if (!stood && now - highT[k] < 1f) break; if (!stood) { Fall(k); break; }
                     // over the far edge: a small drop is jumped, a high one climbed down, its back end to the wall it came over
-                    HighOver++; float land = LandY(p, 0.1f); if (p.y - land <= S.dropM) { Fall(k); break; } high[k] = High.Down; highFrom[k] = p.y; if (!edgeFar[k]) { edgeF[k] = p; edgeFar[k] = true; } edgeF[k].y = p.y; edgeA[k] = 0f; break;
+                    HighOver++; float land = LandY(p + d * half, 0.1f); /* beside the wall, not on it */ if (p.y - land <= S.dropM) { Fall(k); break; } high[k] = High.Down; highFrom[k] = p.y; if (!edgeFar[k]) { edgeF[k] = p; edgeFar[k] = true; } edgeF[k].y = p.y; edgeA[k] = 0f; break;
                 }
                 case High.Down:
                 {

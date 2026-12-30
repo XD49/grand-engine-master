@@ -36,32 +36,32 @@ namespace GE.Survival.Swarm.EditorTools
         static IEnumerator Frames(int n) { while (n-- > 0) yield return null; }
         static IEnumerator Known() { yield return Frames(5); int n = 0; while (rig.settings.climbHigh && !rig.FacesKnown && n++ < 600) yield return null; yield return Frames(90); }
 
-        sealed class Seen { public int Send, Climbers, Up, Over, InByWall, MaxUp, Gnaws, Bad, Stuck; public float UpS, UpM, LongS, HighY; public int Held, NoFeet, OneFoot, FarBody; public int Broken; public string First = ""; public List<int> Out = new List<int>(); }
+        sealed class Seen { public int Send, Climbers, Up, Over, InByWall, MaxUp, Gnaws, Bad, Stuck; public float UpS, UpM, LongS, HighY; public int Falls, Held, NoFeet, OneFoot, FarBody; public int Broken; public string First = ""; public List<int> Out = new List<int>(); }
         // he stands in building i; the seed; so many machines come from 24 m south; what they do for so many seconds
         static IEnumerator Try(int i, int n, float secs, Seen r, float hp = 30f, Vector3? him = null)
         {
             rig.Clear(); foreach (var p in yard.Pieces[i]) { p.Mend(); p.hp = hp; } yard.StandIn(i); foreach (var p in yard.Pieces[i]) p.hp = hp; if (him.HasValue) rig.Host.Player.Place(him.Value, 0f); yield return Known();
-            Random.InitState(100 + i); int u0 = rig.HighClimbs, o0 = rig.HighOver, g0 = life.Gnaws; r.Send = yard.Send(n); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k)) r.Climbers++;
+            Random.InitState(100 + i); int u0 = rig.HighClimbs, o0 = rig.HighOver, f0 = rig.HighFalls, g0 = life.Gnaws; r.Send = yard.Send(n); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k)) r.Climbers++;
             var up = new float[SwarmRig.Max]; var wasUp = new bool[SwarmRig.Max]; var In = new HashSet<int>(); var m = yard.Middle(i); float half = yard.HalfM(i) - 1f, top = SwarmClimbYard.TopM(i);
             for (float t = 0f; t < secs; t += Time.deltaTime)
             {
                 int now = 0; for (int k = 0; k < rig.Count; k++)
                 {
                     if (!rig.IsAlive(k)) continue; var p = rig.Pos[k]; var d = p - m;
-                    if (rig.OnWall(k)) { now++; wasUp[k] = true; up[k] += Time.deltaTime; r.LongS = Mathf.Max(r.LongS, up[k]); r.HighY = Mathf.Max(r.HighY, d.y); if (rig.Holds(k) && d.y > 0.5f) { r.Held++; int on = 0; for (int l = 0; l < 4; l++) if (Touch(rig.DrawnFoot(k, l), 0.2f)) on++; if (on == 0) r.NoFeet++; else if (on == 1) r.OneFoot++; if (!Touch(rig.DrawnMid(k), 0.75f)) r.FarBody++; } if (r.First == "") r.First = $"first on a wall after {t:0.0} s"; } else { up[k] = 0f; if (wasUp[k] && Mathf.Abs(d.x) < half && Mathf.Abs(d.z) < half && d.y < 1f) In.Add(k); }
+                    if (rig.OnWall(k)) { now++; wasUp[k] = true; up[k] += Time.deltaTime; r.LongS = Mathf.Max(r.LongS, up[k]); r.HighY = Mathf.Max(r.HighY, d.y); if (rig.Holds(k) && d.y > 0.5f) { r.Held++; int on = 0; for (int l = 0; l < 4; l++) if (Touch(rig.DrawnFoot(k, l), 0.2f)) on++; if (on == 0) r.NoFeet++; else if (on == 1) r.OneFoot++; bool rolls = rig.EdgeRoll(k) > 0.05f && rig.EdgeRoll(k) < 0.95f; if (!Touch(rig.DrawnMid(k), rolls ? 0.65f : 0.9f)) r.FarBody++; } if (r.First == "") r.First = $"first on a wall after {t:0.0} s"; } else { up[k] = 0f; if (wasUp[k] && Mathf.Abs(d.x) < half && Mathf.Abs(d.z) < half && d.y < 1f) In.Add(k); }
                     float gy = rig.Host.Ground.SurfaceHeight(p.x, p.z); if (p.y < gy - 0.3f || (!rig.OnWall(k) && p.y > gy + 1.6f)) r.Bad++;
                 }
                 r.MaxUp = Mathf.Max(r.MaxUp, now); yield return null;
             }
             for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k) && !In.Contains(k)) { r.Out.Add(k); if (i < 2 && !him.HasValue) Say($"note     climber {k} is not in: {(rig.Pos[k] - m):0.0} from the middle, role {life.RoleOf(k)}, {rig.ClimbNote(k)}"); }
-            r.Up = rig.HighClimbs - u0; r.Over = rig.HighOver - o0; r.Gnaws = life.Gnaws - g0; r.InByWall = In.Count; r.UpS = rig.LastUpS; r.UpM = rig.LastUpM; foreach (var p in yard.Pieces[i]) if (p.Down) r.Broken++;
+            r.Up = rig.HighClimbs - u0; r.Over = rig.HighOver - o0; r.Falls = rig.HighFalls - f0; r.Gnaws = life.Gnaws - g0; r.InByWall = In.Count; r.UpS = rig.LastUpS; r.UpM = rig.LastUpM; foreach (var p in yard.Pieces[i]) if (p.Down) r.Broken++;
         }
         static string Tell(Seen r) => $"{r.Send} sent, {r.Climbers} of them climbers; went up {r.Up} times, over {r.Over}, {r.InByWall} machines got in over the wall; most on the wall at once {r.MaxUp}, highest {r.HighY:0.0} m; gnawed {r.Gnaws} frames, {r.Broken} pieces broken; {r.First}; longest on a wall {r.LongS:0.0} s; body-frames under the ground or in the air {r.Bad}";
 
         // is anything solid this near? (the wall, its top, the roof; not the land)
         static readonly Collider[] near = new Collider[32]; static bool Touch(Vector3 p, float m) { int n = Physics.OverlapSphereNonAlloc(p, m, near, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (SwarmFace.Solid(near[i])) return true; return false; }
-        static string Feet(Seen r) => $"{r.Held} body-frames on the wall more than 0.5 m up: {r.NoFeet} with no foot on it, {r.OneFoot} with one, {r.FarBody} with the body's middle more than 0.75 m from it";
-        static bool Holds(Seen r) => r.Held > 0 && r.NoFeet == 0 && r.OneFoot == 0 && r.FarBody == 0;
+        static string Feet(Seen r) => $"Went up {r.Up} times, over {r.Over}, fell {r.Falls}; {r.Held} body-frames on the wall more than 0.5 m up: {r.NoFeet} with no foot on it, {r.OneFoot} with one, {r.FarBody} with the body's middle too far from it (more than 0.65 m in the roll over an edge, 0.9 m else: walking on a roof it is 0.8 m up)";
+        static bool Holds(Seen r) => r.Held > 0 && r.Falls == 0 && r.Over == r.Up && r.NoFeet == 0 && r.OneFoot == 0 && r.FarBody == 0;
         static IEnumerator Run()
         {
             while (!rig) { rig = Object.FindAnyObjectByType<SwarmRig>(); yield return null; } while (rig.Host == null || !rig.Host.Ready || !rig.Host.Player) yield return null; yield return Frames(120);
