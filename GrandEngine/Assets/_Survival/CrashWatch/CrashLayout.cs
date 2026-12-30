@@ -198,6 +198,8 @@ namespace GE.Survival.CrashWatch
             Debug.LogWarning($"CW crash: SEED {g.Seed} HAS NO CRASH PLACE, said after {sw.Elapsed.TotalSeconds:0.0} s; {string.Join("; ", l.Notes)}");
             return l;
         }
+        // FOREST-GEO-1 (switch land.biomes_by_land): the start lies deep in a forest whose shape follows the land, so its middle and width say nothing. There the crash asks only for the forest itself: he wakes in it and the nose lies in it
+        public static float ForestShareLeast = 0.5f; public static bool ByShare(TerrainGen g) => ForestSideOn && LandGeo.On && g.Shape.valley.land12k && g.Valley?.Forest != null;
         static CrashLayout MakeAt(TerrainGen g, Vector3 site, float windToward, float searchM, float even, out float leastRough)
         {
             CrashLayout best = null; float bestCost = float.MaxValue; int n = Mathf.RoundToInt(searchM / SearchStepM);
@@ -205,7 +207,7 @@ namespace GE.Survival.CrashWatch
             for (float a = R.SlideOffWindLoDeg; a <= R.SlideOffWindHiDeg + 0.01f; a += R.TurnStepDeg) { if (Mathf.Abs(a - roll) > 1f) turns.Add(a); if (Mathf.Abs(-a - roll) > 1f) turns.Add(-a); }
             // THE 12 KM LAND: its start centre is a level dry circle on every seed, kept for a home. There the search begins at a place the seed picks off that circle, and no place on the circle is taken.
             bool off = R.OffFlatM > 0f && g.Shape.valley.land12k && g.Shape.valley.fromNet; float up0 = 0f, right0 = 0f;
-            if (off) { float b0 = (ForestSideOn && g.Valley?.Forest != null ? Bearing(g.Valley.Forest.Centre - new Vector2(site.x, site.z)) + (H01(g.Seed, 40, 30) - 0.5f) * R.ForestFanDeg : 360f * H01(g.Seed, 40, 30)) - windToward - 180f, m0 = Mathf.Lerp(R.FirstPlaceLoM, R.FirstPlaceHiM, H01(g.Seed, 40, 31)); up0 = m0 * Mathf.Cos(b0 * Mathf.Deg2Rad); right0 = m0 * Mathf.Sin(b0 * Mathf.Deg2Rad); }
+            if (off) { float b0 = (ForestSideOn && g.Valley?.Forest != null && !ByShare(g) ? Bearing(g.Valley.Forest.Centre - new Vector2(site.x, site.z)) + (H01(g.Seed, 40, 30) - 0.5f) * R.ForestFanDeg : 360f * H01(g.Seed, 40, 30)) - windToward - 180f, m0 = Mathf.Lerp(R.FirstPlaceLoM, R.FirstPlaceHiM, H01(g.Seed, 40, 31)); up0 = m0 * Mathf.Cos(b0 * Mathf.Deg2Rad); right0 = m0 * Mathf.Sin(b0 * Mathf.Deg2Rad); }
             var first = Plan(g, site, windToward, up0, right0, roll, false, 0, even, true); leastRough = float.MaxValue;
             if (off ? first.RoughM <= even && first.OffFlat(g) : !first.Ok || first.RoughM <= even) best = first;
             else
@@ -601,6 +603,7 @@ namespace GE.Survival.CrashWatch
             // the wake hull. The middle of its line lies on the start site (plus the search's move), whichever way the line is turned.
             var w = New(R.WakeHull, 0f, 0f, 0f); w.At = Site + Up * ShiftUpM + rightW * ShiftRightM - UpSlide * (LineLen * 0.5f); w.Wake = true; WakePut = w; Puts.Add(w); var nose = w.At; Stand = w.W(wf.Stand);
             if (!measuring) { float room = wf.GougeWidth * 0.5f + R.GougeRimM + R.WaterMarginM + GridSlackM; for (float s = 0f; s <= LineLen; s += 8f) if (Water.At(PathAt(s, 0f)) < room) return false; } // quick: the line itself is too near water
+            if (!measuring && ByShare(g) && (g.Valley.Forest.Share(Stand.x, Stand.y) < ForestShareLeast || g.Valley.Forest.Share(nose.x, nose.y) < ForestShareLeast)) { if (Refusals != null) Tally("he would wake, or the nose lie, out of the forest"); return false; }
             // the kernel's fires and pile, from the wake hull alone
             HullFire = WakePut.W(wf.Fire); OpenEdge = nose + UpSlide * (-wf.AlongLo); float ub = Bearing(UpSlide);
             Fires.Add(new FirePlace { Kind = "hull", Name = "F0", AtWake = true, At = HullFire });
