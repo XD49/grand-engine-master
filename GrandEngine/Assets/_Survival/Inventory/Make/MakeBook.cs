@@ -21,10 +21,10 @@ namespace GE.Survival.Inventory.Make
     {
         public static TableSpec Recipes() => new TableSpec("recipes")
             .Text("name", 40).Text("gives", 40).Whole("gives_n", 1, 999).Pairs("parts", 1f, 999f, 8, mayBeEmpty: false)
-            .Text("station", 40).Text("tab", 40).Number("make_s", 0f, 3600f).Number("make_s_window", 0f, 3600f).Text("maker", 40, mayBeEmpty: true);
+            .Text("station", 40).Text("tab", 40).Number("make_s", 0f, 3600f).Number("make_s_window", 0f, 3600f).Text("maker", 40, mayBeEmpty: true).Whole("shown", 0, 1);
         public static TableSpec Stations() => new TableSpec("stations").Text("name", 20).Number("reach_m", 0f, 100f).Number("near_m", 0f, 100f).Whole("always", 0, 1);
         public static TableSpec Tabs() => new TableSpec("craft_tabs").Text("name", 20).Whole("order", 0, 99);
-        public static TableSpec Slots() => new TableSpec("gear_slots").Text("name", 20).Text("side", 10).Whole("order", 0, 99).Text("holds_today", 40, mayBeEmpty: true).Whole("charge", 0, 1);
+        public static TableSpec Slots() => new TableSpec("gear_slots").Text("name", 20).Text("side", 10).Whole("order", 0, 99).Text("holds_today", 40, mayBeEmpty: true).Whole("charge", 0, 1).Whole("key", 0, 9);
         static void Tables() { TableReader.Define(Recipes()); TableReader.Define(Stations()); TableReader.Define(Tabs()); TableReader.Define(Slots()); }
     }
 
@@ -37,7 +37,7 @@ namespace GE.Survival.Inventory.Make
 
     public sealed class Recipe
     {
-        public string Id, Name, Gives, Station, Tab, Maker; public int GivesN; public float MakeS, MakeSWindow;
+        public string Id, Name, Gives, Station, Tab, Maker; public int GivesN; public float MakeS, MakeSWindow; public bool Shown;
         public readonly List<Part> Parts = new List<Part>();
         /// <summary>How long a make takes: the window's stand-in with the switch on, else today's</summary>
         public float Seconds(bool window) => window ? MakeSWindow : MakeS;
@@ -45,7 +45,7 @@ namespace GE.Survival.Inventory.Make
 
     public sealed class Station { public string Id, Name; public float ReachM, NearM; public bool Always; }
     public sealed class Tab { public string Id, Name; public int Order; }
-    public sealed class GearSlot { public string Id, Name, Side, HoldsToday; public int Order; public bool Charge; }
+    public sealed class GearSlot { public string Id, Name, Side, HoldsToday; public int Order, Key; public bool Charge; }
 
     /// <summary>The rows, read once from the tables; From() builds a book from given tables (tests)</summary>
     public sealed class MakeBook
@@ -63,6 +63,10 @@ namespace GE.Survival.Inventory.Make
 
         public Station StationOf(string id) { foreach (var s in Stations) if (s.Id == id) return s; return null; }
         public Recipe RecipeOf(string id) { foreach (var r in Recipes) if (r.Id == id) return r; return null; }
+        // the recipes the window lists: a row with shown 0 waits (the hammer, until build mode exists)
+        public List<Recipe> Listed() => Recipes.FindAll(r => r.Shown);
+        // fight mode: the slot (index in Slots, so gear place Size + index) a number key draws, or -1 (key 1-9 in the row; 0 = none)
+        public int SlotOfKey(int key) { if (key <= 0) return -1; for (int i = 0; i < Slots.Count; i++) if (Slots[i].Key == key) return i; return -1; }
         public Tab TabOf(string id) { foreach (var t in Tabs) if (t.Id == id) return t; return null; }
 
         public static MakeBook From(Table recipes, Table stations, Table tabs, Table slots)
@@ -74,7 +78,7 @@ namespace GE.Survival.Inventory.Make
             if (recipes != null) foreach (var r in recipes.Rows)
             {
                 var k = new Recipe { Id = r.Id, Name = r.Text("name"), Gives = r.Text("gives"), GivesN = r.Whole("gives_n"), Station = r.Text("station"), Tab = r.Text("tab"),
-                                     MakeS = r.Number("make_s"), MakeSWindow = r.Number("make_s_window"), Maker = r.Text("maker") };
+                                     MakeS = r.Number("make_s"), MakeSWindow = r.Number("make_s_window"), Maker = r.Text("maker"), Shown = r.Whole("shown") == 1 };
                 foreach (var p in r.Pairs("parts")) k.Parts.Add(new Part { Id = p.Key, N = UnityEngine.Mathf.RoundToInt(p.Value) });
                 if (b.StationOf(k.Station) == null) b.Faults.Add($"recipes line {r.Line}: station {k.Station} has no row in stations");
                 if (b.TabOf(k.Tab) == null) b.Faults.Add($"recipes line {r.Line}: tab {k.Tab} has no row in craft_tabs");
@@ -82,8 +86,9 @@ namespace GE.Survival.Inventory.Make
             }
             if (slots != null) foreach (var r in slots.Rows)
             {
-                var g = new GearSlot { Id = r.Id, Name = r.Text("name"), Side = r.Text("side"), Order = r.Whole("order"), HoldsToday = r.Text("holds_today"), Charge = r.Whole("charge") == 1 };
+                var g = new GearSlot { Id = r.Id, Name = r.Text("name"), Side = r.Text("side"), Order = r.Whole("order"), HoldsToday = r.Text("holds_today"), Charge = r.Whole("charge") == 1, Key = r.Whole("key") };
                 if (g.Side != "left" && g.Side != "right" && g.Side != "under") b.Faults.Add($"gear_slots line {r.Line}: side {g.Side} is not left, right or under");
+                if (g.Key > 0 && b.SlotOfKey(g.Key) >= 0) b.Faults.Add($"gear_slots line {r.Line}: key {g.Key} is already {b.Slots[b.SlotOfKey(g.Key)].Id}'s");
                 b.Slots.Add(g);
             }
             return b;

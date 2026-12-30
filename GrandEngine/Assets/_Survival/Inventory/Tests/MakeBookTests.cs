@@ -17,7 +17,7 @@ namespace GE.Survival.Inventory.Tests
             var t = TableReader.Parse(s, File.ReadAllText(Path.Combine(Dir, s.Name + ".csv")), s.Name + ".csv");
             Assert.That(t.Refused, Is.False, $"{s.Name}: {t.Why} {string.Join("; ", t.Faults)}"); return t;
         }
-        static MakeBook Book() => MakeBook.From(T(MakeTables.Recipes()), T(MakeTables.Stations()), T(MakeTables.Tabs()), T(MakeTables.Slots()));
+        internal static MakeBook Book() => MakeBook.From(T(MakeTables.Recipes()), T(MakeTables.Stations()), T(MakeTables.Tabs()), T(MakeTables.Slots()));
         static Dictionary<string, float> Sheet()
         {
             var d = new Dictionary<string, float>();
@@ -57,22 +57,40 @@ namespace GE.Survival.Inventory.Tests
             var am = b.RecipeOf("ammo"); Assert.That(PartOf(am, "powder_tin"), Is.EqualTo((int)s["craft.ammo_powder"])); Assert.That(PartOf(am, "metal"), Is.EqualTo((int)s["craft.ammo_metal"]));
             var hl = b.RecipeOf("head_light"); Assert.That(PartOf(hl, "lens"), Is.EqualTo((int)s["lamp.cost_lens"])); Assert.That(PartOf(hl, "wire"), Is.EqualTo((int)s["lamp.cost_wire"])); Assert.That(PartOf(hl, "scrap"), Is.EqualTo((int)s["lamp.cost_cloth"]));
             foreach (var r in b.Recipes) if (r.Station != "hand") Assert.That(r.Station, Is.EqualTo("bench"), r.Id);
+            var be = b.RecipeOf("bench"); Assert.That(be.Station, Is.EqualTo("hand")); Assert.That(PartOf(be, "metal"), Is.EqualTo((int)s["craft.bench_metal"]), "the bench costs what the crash bench costs today");
+            var ha = b.RecipeOf("hammer"); Assert.That(ha.Station, Is.EqualTo("hand")); Assert.That(PartOf(ha, "stick"), Is.EqualTo(1)); Assert.That(PartOf(ha, "cobble"), Is.EqualTo(1));
         }
 
-        [Test] public void TwelveSlotsAndOnlyRealThingsBehindThem()
+        [Test] public void TheHammerWaitsHiddenAndTheBenchStaysUntilItWorks()
         {
-            var b = Book(); Assert.That(b.Slots.Count, Is.EqualTo(12));
-            var real = new HashSet<string> { "clothes", "head_lamp", "axe", "rifle" };
+            var b = Book(); var listed = b.Listed().ConvertAll(r => r.Id);
+            CollectionAssert.DoesNotContain(listed, "hammer", "no tool that does nothing: hidden until build mode exists");
+            CollectionAssert.Contains(listed, "bench", "he can still get a bench with the switch on");
+            foreach (var id in new[] { "axe", "head_light", "clothes", "ammo" }) CollectionAssert.Contains(listed, id);
+            CollectionAssert.DoesNotContain(b.Recipes.ConvertAll(r => r.Id), "torch_wrap", "no torch wrap thing exists today: no row");
+        }
+
+        [Test] public void ThirteenSlotsAndOnlyRealThingsBehindThem()
+        {
+            var b = Book(); Assert.That(b.Slots.Count, Is.EqualTo(13), "the twelve of the layout and the pistol's own slot (director 12-30)");
+            var real = new HashSet<string> { "clothes", "head_lamp", "axe", "rifle", "pistol" };
             foreach (var g in b.Slots) if (g.HoldsToday.Length > 0) Assert.That(real.Contains(g.HoldsToday), $"{g.Id} holds {g.HoldsToday}: not a thing of today");
-            Assert.That(b.Slots.FindAll(g => g.Side == "under").Count, Is.EqualTo(2), "two weapons at most");
+            Assert.That(b.Slots.FindAll(g => g.Side == "under").Count, Is.EqualTo(3), "two weapons and the pistol");
             Assert.That(b.Slots.Find(g => g.Id == "device_1").HoldsToday, Is.EqualTo("head_lamp"), "the head light is a device (stand-in)");
         }
 
         [Test] public void ARowThatPointsAtNothingIsAFault()
         {
-            var r = TableReader.Parse(MakeTables.Recipes(), "id,name,gives,gives_n,parts,station,tab,make_s,make_s_window,maker\nx,X,x,1,stick:1,forge,tools,0,3,\n", "recipes.csv");
+            var r = TableReader.Parse(MakeTables.Recipes(), "id,name,gives,gives_n,parts,station,tab,make_s,make_s_window,maker,shown\nx,X,x,1,stick:1,forge,tools,0,3,,1\n", "recipes.csv");
             var b = MakeBook.From(r, T(MakeTables.Stations()), T(MakeTables.Tabs()), T(MakeTables.Slots()));
             Assert.That(b.Faults.Count, Is.EqualTo(1)); StringAssert.Contains("forge", b.Faults[0]);
+        }
+
+        [Test] public void TwoSlotsOnOneKeyIsAFault()
+        {
+            var g = TableReader.Parse(MakeTables.Slots(), "id,name,side,order,holds_today,charge,key\na,A,under,1,,0,3\nb,B,under,2,,0,3\n", "gear_slots.csv");
+            var b = MakeBook.From(T(MakeTables.Recipes()), T(MakeTables.Stations()), T(MakeTables.Tabs()), g);
+            Assert.That(b.Faults.Count, Is.EqualTo(1)); StringAssert.Contains("key 3", b.Faults[0]); Assert.That(b.SlotOfKey(3), Is.EqualTo(0), "the first row keeps the key");
         }
 
         [Test] public void ThePackIsThirtyByDefault() { var v = new Inventory(); Assert.That(v.PackSlots, Is.EqualTo(30)); Assert.That(v.Size, Is.EqualTo(40)); }
