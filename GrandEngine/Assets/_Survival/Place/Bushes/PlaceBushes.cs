@@ -8,7 +8,8 @@ using UnityEngine;
 
 namespace GE.Survival.Place
 {
-    static class PlaceBushRows { static void Rows() => SheetRows.H<PlaceBushes>("place.bush_near_m", _ => PlaceBushes.NearM, (_, v) => PlaceBushes.NearM = v); }
+    static class PlaceBushRows { static void Rows() { SheetRows.Where<PlaceBushNumbers>(() => PlaceBushNumbers.All); SheetRows.H<PlaceBushNumbers>("place.bush_near_m", _ => PlaceBushes.NearM, (_, v) => PlaceBushes.NearM = v); } }
+    sealed class PlaceBushNumbers { public static readonly PlaceBushNumbers[] All = { new PlaceBushNumbers() }; } // where the sheet finds NearM
 
     /// <summary>
     /// Stands the bushes where Tables/places.csv puts them, and keeps what he picked in the save. A row of places.csv with the id of a row of bushes.csv is a bush: another kind of bush is two rows, no code.
