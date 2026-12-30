@@ -59,6 +59,8 @@ namespace GE.Survival.Hud.EditorTools
         {
             Say(!OneWindow.On, "play.one_window is off as the game stands");
             yield return Play(true);
+            // the editor's own start (its search index) can log an error before the play begins: said here, not counted as the game's
+            if (errors.Count > 0) { Log($"   --   {errors.Count} error(s) logged by the editor before the play began, not counted: {errors[0]}"); errors.Clear(); }
             yield return Until(() =>
             {
                 O = Object.FindAnyObjectByType<OneRig>();
