@@ -45,11 +45,11 @@ namespace GE.Survival.Swarm.EditorTools
         {
             rig.Clear(); if (slab == null) return; foreach (var f in slab.Floors) if (f) Object.DestroyImmediate(f.gameObject); foreach (var w in slab.Walls) if (w) Object.DestroyImmediate(w.gameObject); g.Slabs.Remove(slab); if (slab.View) Object.DestroyImmediate(slab.View.gameObject); if (slab.Root) Object.DestroyImmediate(slab.Root.gameObject); slab = null;
         }
-        // a row of nine pieces across the way of the charge, by the grid's own calls and its own rule
-        static int Row(bool alongX, float yaw)
+        // a row of nine pieces, three cells out from the middle (no piece may stand on the slab stone itself) on the side it comes from, across the way of the charge, by the grid's own calls and its own rule
+        static int Row(bool alongX, float yaw, int cell)
         {
             Down(); slab = g.SetSlab(new Vector3(Mathf.Floor(spot.x) + 0.5f, spot.y, Mathf.Floor(spot.z) + 0.5f), yaw, g.bigSlabR); int put = 0;
-            for (int i = -HalfRow; i <= HalfRow; i++) { var k = alongX ? new Vector2Int(0, i) : new Vector2Int(i, 0); if (!g.PieceOk(slab, k, 0, out string why)) { Say($"note     the grid refuses a piece at {k}: {why}"); continue; } g.SetWall(slab, k, 0); put++; }
+            for (int i = -HalfRow; i <= HalfRow; i++) { var k = alongX ? new Vector2Int(cell, i) : new Vector2Int(i, cell); if (!g.PieceOk(slab, k, 0, out string why)) { Say($"note     the grid refuses a piece at {k}: {why}"); continue; } g.SetWall(slab, k, 0); put++; }
             Physics.SyncTransforms(); return put;
         }
         static int Standing() => slab.Walls.Count(w => w && w.Blocking);
@@ -72,9 +72,9 @@ namespace GE.Survival.Swarm.EditorTools
             fps = f; int before = 0, after = 0, broke = 0, rock = 0, other = 0, none = 0, ran = 0; var on = new List<string>(); string name = $"{(alongX ? "east-west (x)" : "north-south (z)")}, wall {(yaw == 0f ? "square" : $"turned {yaw:0}")}, {f} frames a second";
             for (int n = 0; n < Charges; n++)
             {
-                int put = Row(alongX, yaw); if (put != HalfRow * 2 + 1) { Check(false, $"{name}: the wall of {HalfRow * 2 + 1} pieces stands ({put})"); yield break; } yield return Frames(3);
+                float side = n % 2 == 0 ? 1f : -1f; int cell = side > 0f ? -3 : 3, put = Row(alongX, yaw, cell); if (put != HalfRow * 2 + 1) { Check(false, $"{name}: the wall of {HalfRow * 2 + 1} pieces stands ({put})"); yield break; } yield return Frames(3);
                 // one side then the other; 0.45 m left of the middle to 0.45 m right of it; a little further back each time, so the steps fall differently
-                float side = n % 2 == 0 ? 1f : -1f, off = -0.45f + 0.1f * n, back = 8f + 0.05f * n; var way = (alongX ? Vector3.right : Vector3.forward) * side; var mid = g.CellWorld(slab, Vector2.zero);
+                float off = -0.45f + 0.1f * n, back = 8f + 0.05f * n; var way = (alongX ? Vector3.right : Vector3.forward) * side; var mid = g.CellWorld(slab, alongX ? new Vector2(cell, 0f) : new Vector2(0f, cell));
                 var at = mid - way * back + (alongX ? Vector3.forward : Vector3.right) * off; at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z);
                 var b = SwarmBreaker.Make(at, way); yield return Frames(2); b.transform.position = at; int s0 = Standing();
                 var t = typeof(SwarmBreaker); t.GetField("yaw", Any).SetValue(b, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg); t.GetMethod("Go", Any).Invoke(b, new object[] { SwarmBreaker.State.Charge });
