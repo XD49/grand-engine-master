@@ -97,6 +97,14 @@
 - **To turn it on:** write `crash.wall_out,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.wall_out,0`
 
+### The hull's walls are solid
+
+- **Its name in the file:** `crash.wall_solid`
+- **What it does:** the hulls' walls are two skins with an empty gap of 12 to 26 cm between them. This fills the gap with solid pieces, so he cannot slip into it. Nothing looks different.
+- **Default: OFF.** Off, he can end inside the wall and hang there.
+- **To turn it on:** write `crash.wall_solid,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.wall_solid,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`

@@ -30,7 +30,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var ar = System.Environment.GetCommandLineArgs(); int ir = System.Array.IndexOf(ar, "-cwRoofs"); string hull = ar[ir + 1]; bool dense = ar.Length > ir + 3 && float.TryParse(ar[ir + 2], NumberStyles.Float, CultureInfo.InvariantCulture, out _); float dx = 0f, dz = 0f; if (dense) { dx = float.Parse(ar[ir + 2], CultureInfo.InvariantCulture); dz = float.Parse(ar[ir + 3], CultureInfo.InvariantCulture); } float step = dense ? 0.3f : 1.5f, leg = dense ? 1.8f : 4f; /* with x z: every 0.3 m within 1.6 m of there */ yield return KeysLive(); In5.Begin(); CrashWatchPatrol.ProbeOff = true; var pl = T.Player; Physics.SyncTransforms();
             Collider hc = null; foreach (var c in Object.FindObjectsByType<Collider>()) if (c.name == hull && c.enabled) hc = c; if (!hc) { Say($"RESULT cwRoofs: 1 FAILED: no {hull}"); Done(1); yield break; }
             var b = hc.bounds; var starts = new List<Vector3>(); for (float x = b.min.x + 0.5f; x < b.max.x; x += step) for (float z = b.min.z + 0.5f; z < b.max.z; z += step) if ((!dense || new Vector2(x - dx, z - dz).magnitude < 1.6f) && hc.Raycast(new Ray(new Vector3(x, b.max.y + 1f, z), Vector3.down), out var h, b.size.y + 2f) && h.normal.y > (dense ? 0.5f : 0.7f) && h.point.y > b.min.y + 1.5f) starts.Add(h.point);
-            Say($"=== ROOFS seed {T.Seed} {hull}: {starts.Count} places on top"); int held = 0, runs = 0; bool sp = false; var cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>();
+            Say($"=== ROOFS seed {T.Seed} {hull}: {starts.Count} places on top"); int held = 0, runs = 0; bool sp = false; var cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); int ifz = System.Array.IndexOf(ar, "-cwFuzz"); if (ifz >= 0) { yield return RunFuzz(hull, starts, int.Parse(ar[ifz + 1]), dx, dz, cold); yield break; }
             for (int i = 0; i < starts.Count; i++) for (int k = i % 2; k < 8; k += 2)
             {
                 float yaw = k * 45f; bool jump = (i / 2 + k / 2) % 2 == 0; pl.Teleport(starts[i] + Vector3.up * 0.05f, yaw); T.Camera.ResetView(yaw); yield return Seconds(0.2f); if (cold) { cold.Hold = true; cold.Warmth = cold.Health = 100f; } wallSteps.Clear(); runs++; float t = Time.time; In5.Hold(Key.W, true);
@@ -38,6 +38,23 @@ namespace GE.Survival.CrashWatch.EditorTools
                 In5.Hold(Key.W, false); if (sp) { sp = false; In5.Hold(Key.Space, false); } In5.Tick(); yield return Seconds(0.3f); if (inWall) { held++; Say($"  HELD: from ({starts[i].x:0.0}, {starts[i].y:0.0}, {starts[i].z:0.0}) toward {yaw:0} deg, jumping {jump}: he ends in the wall at {pl.transform.position}"); }
             }
             Say($"RESULT cwRoofs seed {T.Seed} {hull}: {(held == 0 && runs > 0 ? "PASS" : $"{held} FAILED")}: {held} of {runs} walks end inside its wall; he was in a wall {inWallN} times; set back by the wall net {CrashWatchRig.I.WallOuts} times (switch {(CrashWatchRig.WallOutOn ? "on" : "off")})"); In5.End(); Done(held == 0 && runs > 0 ? 0 : 1);
+        }
+        // -cwFuzz <n>: from those places on the roof, n walks of 7 s with a new heading every 0.25 to 0.9 s, running or not, jumping or not, always turned back toward the place: how a hunted player scrambles. Seeded
+        static IEnumerator RunFuzz(string hull, List<Vector3> starts, int n, float dx, float dz, GE.Survival.FireScene.ColdBody cold)
+        {
+            var pl = T.Player; var rnd = new System.Random(7); float R() => (float)rnd.NextDouble(); int held = 0, done = 0; var r = CrashWatchRig.I; if (starts.Count == 0) { Say("RESULT cwFuzz: 1 FAILED: no place on the roof"); Done(1); yield break; }
+            for (int i = 0; i < n; i++)
+            {
+                var s0 = starts[rnd.Next(starts.Count)]; float yaw = R() * 360f; pl.Teleport(s0 + Vector3.up * 0.05f, yaw); T.Camera.ResetView(yaw); wallSteps.Clear(); yield return Seconds(0.15f); if (cold) { cold.Hold = true; cold.Warmth = cold.Health = 100f; } float t = Time.time, next = 0f; bool jump = false, run = false; In5.Hold(Key.W, true); int net0 = r.WallOuts;
+                while (Time.time - t < 7f)
+                {
+                    if (Time.time > next) { next = Time.time + 0.25f + R() * 0.65f; var me = pl.transform.position; float home = Mathf.Atan2(dx - me.x, dz - me.z) * Mathf.Rad2Deg; yaw = new Vector2(dx - me.x, dz - me.z).magnitude > 1.2f ? home + (R() - 0.5f) * 90f : R() * 360f; T.Camera.ResetView(yaw); jump = R() < 0.4f; bool wr = R() < 0.4f; if (wr != run) { run = wr; In5.Hold(Key.LeftShift, run); } In5.Hold(Key.Space, jump); }
+                    In5.Tick(); yield return null;
+                }
+                In5.Hold(Key.W, false); In5.Hold(Key.Space, false); In5.Hold(Key.LeftShift, false); In5.Tick(); yield return Seconds(1.2f); done++;
+                if (inWall && r.InWreckWall(pl.transform.position)) { held++; Say($"  HELD: walk {i} from ({s0.x:0.0}, {s0.y:0.0}, {s0.z:0.0}): he ends in the wall at {pl.transform.position:0.00}"); } else if (r.WallOuts > net0) Say($"  set back by the net in walk {i}: {r.WallOutNote}");
+            }
+            Say($"RESULT cwFuzz seed {T.Seed} {hull}: {(held == 0 && done > 0 ? "PASS" : $"{held} FAILED")}: {held} of {done} scrambles end inside its wall; he was in a wall {inWallN} times; pieces between the skins {r.WallSolidN}; set back by the net {r.WallOuts} times"); In5.End(); Done(held == 0 && done > 0 ? 0 : 1);
         }
         static IEnumerator RunTrap()
         {
