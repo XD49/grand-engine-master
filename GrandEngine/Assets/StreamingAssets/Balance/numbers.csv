@@ -61,6 +61,7 @@ fire.soot_ash_m,0.4,m radius of the middle where the wood burnt through (stand-i
 fire.soot_stick,1.5,soot of one burning stick alone on the snow: a dropped torch (over 1 = wider black and lasts longer) (stand-in),0,4
 fire.soot_stick_m,0.5,m radius of that mark; black to half of it; more where its melted hole is wider (stand-in),0.05,3
 fire.rocks_shield_each,0.1,share,0,1
+mode.draw_s,0.5,s to change between work and weapon mode: no shot and no bar in it (stand-in; read only with play.two_modes on),0,3
 fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
 fire.torch_fade_s,3,seconds (stand-in),0.1,20
 fire.torch_flame_m,0.12,m of the stick alight (stand-in),0.02,1

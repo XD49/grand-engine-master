@@ -1,0 +1,287 @@
+using System;
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.FireScene;
+using GE.Survival.Loop;
+using GE.Survival.Loop.Grid;
+using GE.Survival.Loop.GunPlay;
+using GE.Survival.Move;
+using GE.Survival.One;
+using GE.Survival.Rig;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[assembly: SheetRowsFrom(typeof(ModeSheetRows))]
+
+namespace GE.Survival.Loop
+{
+    public sealed class ModeSettings
+    {
+        // the time a change of mode takes: no shot and no bar in it
+        public float drawS = 0.5f;
+    }
+
+    static class ModeSheetRows
+    {
+        static void Rows()
+        {
+            SheetRows.Where<ModeSettings>(() => new[] { LoopModes.S });
+            SheetRows.H<ModeSettings>("mode.draw_s", s => s.drawS, (s, v) => s.drawS = v);
+            SheetRows.SwStatic("play.two_modes", () => LoopModes.Active, v => LoopModes.Active = v);
+        }
+    }
+
+    // MODES-1 (the director, 12-30, to try in play): two modes on one key. Work mode is the bar as it is, with no gun. In weapon mode
+    // the bar hides and the number keys are fixed. The mode reads on his body: the rifle in his hands or on his back.
+    // Behind play.two_modes, off: nothing here is in the scene and every question below says no.
+    // Who asks: CrashWatchPatrol (the rifle in his hands or not), WorldHud (the bar, the counts).
+    public static class LoopModes
+    {
+        // every key of the modes is here and nowhere else
+        public static Key SwitchKey = Key.X;
+        public const Key FirstWeapon = Key.Digit1;
+        public const Key SecondWeapon = Key.Digit2;
+        public const Key Injector = Key.Digit3;
+        public const Key Throwable = Key.Digit4;
+        public const Key Lamp = Key.Digit5;
+
+        public static readonly ModeSettings S = new ModeSettings();
+        static readonly ModeRule rule = new ModeRule();
+        static bool active;
+
+        /// <summary>play.two_modes</summary>
+        public static bool Active
+        {
+            get => active;
+            set
+            {
+                active = value;
+                if (Application.isPlaying) Match();
+            }
+        }
+        /// <summary>The rifle belongs in his hands. True from the key press on: the draw time is part of it</summary>
+        public static bool WeaponOut => active && rule.Weapon;
+        /// <summary>The change is under way: no shot, no bar</summary>
+        public static bool Changing => active && rule.Changing;
+        /// <summary>He has a weapon to draw. The one HUD says so: it knows the crash site's rifle</summary>
+        public static bool HasWeapon;
+        /// <summary>Presses that did nothing (gates), and why the last one did not</summary>
+        public static int Refusals { get; internal set; }
+        public static string RefusedWhy { get; internal set; } = "";
+        internal static ModeRule Rule => rule;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            rule.Reset();
+            HasWeapon = false;
+            Refusals = 0;
+            RefusedWhy = "";
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Match()
+        {
+            if (active && !ModeKeys.I) UnityEngine.Object.DontDestroyOnLoad(new GameObject("Modes", typeof(ModeKeys)));
+            if (!active && ModeKeys.I) UnityEngine.Object.Destroy(ModeKeys.I.gameObject);
+        }
+    }
+
+    // after the craft list (-600), before the crash site's rifle (-500) and the bag (9000) read the same keys
+    [DefaultExecutionOrder(-550)]
+    public sealed class ModeKeys : MonoBehaviour
+    {
+        public static ModeKeys I { get; private set; }
+        LoopInventory bag;
+        OneRig one;
+        WoodFireRig wood;
+        LoopRig loop;
+        LoopHaul haul;
+        LoopCraft craft;
+        GridBuild grid;
+        float nextLook;
+        bool asked;
+        bool digitsMine;
+        Func<bool> hold;
+        Func<bool> before;
+
+        void Awake()
+        {
+            I = this;
+            hold = () => true;
+        }
+
+        void OnDestroy()
+        {
+            LoopModes.Rule.Reset();
+            GiveDigits();
+            GiveTrigger();
+            if (I == this) I = null;
+        }
+
+        bool Find()
+        {
+            if (bag) return bag.Ready;
+            // a new world: he wakes in work mode
+            LoopModes.Rule.Reset();
+            asked = false;
+            if (Time.unscaledTime < nextLook) return false;
+            nextLook = Time.unscaledTime + 0.5f;
+            bag = FindAnyObjectByType<LoopInventory>();
+            if (!bag) return false;
+            wood = bag.GetComponent<WoodFireRig>();
+            loop = bag.GetComponent<LoopRig>();
+            one = FindAnyObjectByType<OneRig>();
+            return bag.Ready;
+        }
+
+        void Update()
+        {
+            if (!Find()) return;
+            // some of them are made at run time
+            if (!haul) haul = bag.GetComponent<LoopHaul>();
+            if (!craft) craft = bag.GetComponent<LoopCraft>();
+            if (!grid) grid = bag.GetComponent<GridBuild>();
+            var r = LoopModes.Rule;
+            if (!LoopModes.HasWeapon && r.Weapon) r.Reset();
+            if (r.Weapon && HandsFull) r.ToWork(false, LoopModes.S.drawS);
+            if (r.Tick(Time.deltaTime)) BarBack(r.TakePlace());
+            ReadKeys(r);
+            // the bar's own number keys are off in weapon mode and while the mode changes
+            if (r.Weapon || r.Changing) TakeDigits();
+            else GiveDigits();
+            if (r.Weapon && r.Changing) HoldTrigger();
+        }
+
+        void LateUpdate() => GiveTrigger();
+
+        /// <summary>Something he took or began after the draw fills his hands: wood, the rope, a building piece, a place of the bar</summary>
+        bool HandsFull
+        {
+            get
+            {
+                if (bag.Inv.Selected >= 0) return true;
+                if (wood.Live != null || wood.Dragged != null || wood.Hands.Count > 0) return true;
+                if (haul && haul.Roped) return true;
+                if (craft && craft.PlacingBench) return true;
+                return grid && grid.Holding != GridBuild.Piece.None;
+            }
+        }
+
+        void ReadKeys(ModeRule r)
+        {
+            var kb = Keyboard.current;
+            if (kb == null || Time.timeScale <= 0f || bag.PackShown || !CursorGate.Locked || loop && loop.RunOver)
+            {
+                asked = false;
+                return;
+            }
+            if (kb[LoopModes.SwitchKey].wasPressedThisFrame) asked = true;
+            // a piece of the bar is on its way into his hand for two frames: the press waits for it
+            if (asked && !bag.BarMoving)
+            {
+                asked = false;
+                Switch(r);
+                return;
+            }
+            if (!r.Weapon) return;
+            // the first weapon is the one in his hands; the second place is empty, and nothing to throw or inject is built yet
+            if (kb[LoopModes.SecondWeapon].wasPressedThisFrame) No("no second weapon");
+            if (kb[LoopModes.Injector].wasPressedThisFrame) No("the injector is not built in this world");
+            if (kb[LoopModes.Throwable].wasPressedThisFrame) No("nothing to throw");
+            if (!kb[LoopModes.Lamp].wasPressedThisFrame) return;
+            if (HeadLamp.I && HeadLamp.I.Worn) HeadLamp.I.Click();
+            else No("no lamp on his head");
+        }
+
+        void Switch(ModeRule r)
+        {
+            string why = CannotWhy();
+            if (why != "")
+            {
+                No(why);
+                return;
+            }
+            Sfx.Play("cloth_pack_open", Me, 0.35f, 1.3f);
+            if (r.Weapon)
+            {
+                r.ToWork(true, LoopModes.S.drawS);
+                return;
+            }
+            int place = bag.Inv.Selected;
+            EmptyHands(ref place);
+            r.ToWeapon(place, LoopModes.S.drawS);
+        }
+
+        static string CannotWhy()
+        {
+            if (!LoopModes.HasWeapon) return "no weapon";
+            if (MoveAct.Busy) return "he climbs, dives or lies";
+            var him = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig : null;
+            if (!him || !him.Mix) return "";
+            if (him.Mix.Dead) return "dead";
+            if (him.Mix.Climbing || him.Mix.ClimbExiting || him.Free && him.Free.OnWall) return "he climbs";
+            return him.Player.Swimming ? "he swims" : "";
+        }
+
+        // the bar's own cold piece goes back into its place; all else is laid at his feet. A burning stick stays lit there
+        void EmptyHands(ref int place)
+        {
+            bool fromBar = bag.FromBar != null && wood.Live == bag.FromBar && wood.Hands.Count <= 1 && !bag.FromBar.AnyHot;
+            if (!fromBar && (wood.Hands.Count > 0 || wood.Dragged != null))
+            {
+                var lit = new List<Fire.WoodPiece>(wood.Hands);
+                if (wood.DropAll() > 0) LoopSound.Play(LoopSound.PutDown, Me);
+                if (LoopTorch.I) foreach (var p in lit) LoopTorch.I.KeepLit(p);
+                place = -1;
+            }
+            if (haul && haul.Roped) haul.PutKey();
+            if (grid && grid.Holding != GridBuild.Piece.None) grid.Hold(GridBuild.Piece.None);
+            if (bag.Inv.Selected < 0) return;
+            bag.HandBack(bag.Inv.Selected, -1);
+            bag.Inv.Selected = -1;
+        }
+
+        void BarBack(int place)
+        {
+            if (place < 0 || place >= bag.Inv.BarSlots || HandsFull || bag.Inv.Slots[place].Empty) return;
+            bag.Select(place);
+        }
+
+        Vector3 Me => one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position + Vector3.up * 1.1f : transform.position;
+
+        void No(string why)
+        {
+            LoopModes.Refusals++;
+            LoopModes.RefusedWhy = why;
+            Sfx.Play("cant_thud", Me, 0.4f, 0.95f);
+        }
+
+        void TakeDigits()
+        {
+            digitsMine = true;
+            LoopInventory.DigitsTaken = true;
+        }
+
+        void GiveDigits()
+        {
+            if (!digitsMine) return;
+            digitsMine = false;
+            LoopInventory.DigitsTaken = false;
+        }
+
+        // the gun asks this between my Update and my LateUpdate: no shot, no aim, no reload. The one who had it before gets it back
+        // in the same frame, so two who both wrap it never ask each other in a ring
+        void HoldTrigger()
+        {
+            before = LoopGun.TriggerTaken;
+            LoopGun.TriggerTaken = hold;
+        }
+
+        void GiveTrigger()
+        {
+            if (hold != null && LoopGun.TriggerTaken == hold) LoopGun.TriggerTaken = before;
+            before = null;
+        }
+    }
+}

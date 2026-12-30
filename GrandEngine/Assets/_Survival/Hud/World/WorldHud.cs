@@ -123,9 +123,20 @@ namespace GE.Survival.Hud
         }
         Camera Eye => one != null && one.Valley != null && one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main;
 
+        bool barHidden;
+
         void Pack()
         {
             if (view.Open != bag.PackShown) view.Show(bag.PackShown);
+            // MODES-1: no bar in weapon mode. The pack and a list are in the same view: while one is open all of it shows
+            LoopModes.HasWeapon = patrol && patrol.HasRifle;
+            bool barShown = !LoopModes.WeaponOut || bag.PackShown || bag.ListText != "";
+            // only what this hid comes back: with the switch off nothing here touches the view
+            if (barShown == barHidden)
+            {
+                barHidden = !barShown;
+                view.Visible(barShown);
+            }
             for (int i = 0; i < view.Hands.Count; i++)
             {
                 view.Hands[i].Can = bag.HandCan(i);
@@ -219,7 +230,8 @@ namespace GE.Survival.Hud
             s.Magazine = gun.Cur.MagSize;
             if (gun.AmmoOn) s.Spare = gun.FrameNow == GunFrame.Pistol ? gun.Mags : gun.FrameNow == GunFrame.Launcher ? gun.Shells : gun.RifleMags;
             s.Reload = gun.ReloadShare;
-            s.Aim = !gun.PanelOpen;
+            s.Aim = !gun.PanelOpen && !LoopModes.Changing;
+            if (LoopModes.WeaponOut) s.Injectors = bag.Inv.CountOf("injector");
         }
 
         void Watcher()
@@ -392,7 +404,7 @@ namespace GE.Survival.Hud
             // the building keys come with the help (H): only the cost stands here
             if (m == "" && grid) m = OldHud.Help ? grid.BuildLine : Cost(grid.BuildLine);
             if (m == "" && craft) m = craft.Hint;
-            if (m == "" && OldHud.Help && patrol && patrol.Armed && patrol.Gun && !patrol.Gun.enabled) m = "the same number key again: hands empty, the rifle out";
+            if (m == "" && OldHud.Help && !LoopModes.Active && patrol && patrol.Armed && patrol.Gun && !patrol.Gun.enabled) m = "the same number key again: hands empty, the rifle out";
             if (m == "" && OldHud.Help && fire && fire.Hands.Count > 0) m = "in the arms: " + fire.ArmWords() + (fire.Hands.Count > 1 ? "     Q down, hold Q all" : "     Q down");
             s.Message = m;
         }
