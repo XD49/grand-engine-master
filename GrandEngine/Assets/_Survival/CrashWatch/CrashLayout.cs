@@ -843,9 +843,12 @@ namespace GE.Survival.CrashWatch
                     for (int j = 0; j < k; j++) if (Vector2.Distance(Fires[j].At, f.At) < 5f) bad = true;
                     if (!bad) break; f.At += (f.Kind == "far" ? UpSlide : RightUp * side) * 0.5f;
                 }
-                if (nearWide && f.Kind == "ring" && !(FireClear(k, from) && FireDry(from)))
-                {   // CRASH-WOOD-NEAR (3), a seed refused without it (91): on a curved slide the bank runs to the side, and a fire pushed to the side goes along it, 40 m out of the ring. Here it goes to the nearest clear, dry ground
-                    bool got = false; for (float m = 0.5f; m <= 20f && !got; m += 0.5f) { int n = Mathf.CeilToInt(m * 8f); for (int a = 0; a < n; a++) { var q = from + Dir(a * 360f / n) * m; if (FireClear(k, q) && FireDry(q)) { f.At = q; got = true; break; } } }
+                if (nearWide && f.Kind == "ring")
+                {   // CRASH-WOOD-NEAR (3), only for a seed refused without it (91): on a curved slide the straight way to a fire is shorter than the line, and a bank runs to the side, so a fire pushed sideways goes along it. A fire whose row
+                    // puts it 40 m or more up the line goes to the nearest clear, dry ground inside the ring the guard asks for (40 to 70 m from him); the first one only to clear, dry ground
+                    bool inRing = false; foreach (var r in FireRows("line")) if (r.Text("name") == f.Name) inRing = r.Number("up_m") >= 40f;
+                    bool Good(Vector2 q) { float d = Vector2.Distance(Stand, q); return (!inRing || (d >= 40.2f && d <= 69.8f)) && FireClear(k, q) && FireDry(q); }
+                    bool got = Good(from); if (got) f.At = from; for (float m = 0.5f; m <= 30f && !got; m += 0.5f) { int n = Mathf.CeilToInt(m * 8f); for (int a = 0; a < n; a++) { var q = from + Dir(a * 360f / n) * m; if (Good(q)) { f.At = q; got = true; break; } } }
                 }
                 if (!FireDry(f.At))
                 {   // the nearest ground that is dry and clear, out in rings of 1 m
