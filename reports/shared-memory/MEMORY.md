@@ -250,3 +250,5 @@
 - [Lead may assign office work](office-lead-may-assign.md) — 30 Dec: no per-job yes needed for office work from decided designs; size it to the office token card
 - [Ember glow stays](ember-glow-stays.md) — 30 Dec DECIDED: red ember glow by day is right, it shows the wood still burns; never dim it; ask before mending a look he already plays
 - [Lead checks broken things only](lead-checks-broken-only.md) — 30 Dec DECIDED: no look judgements or look orders from the Lead; check a fault is not a feature first (stick rolling, embers, fat sticks)
+- [Placement system](placement-system.md) — 30 Dec: one placement system for the whole game; office writes the plan page, director approves before any build
+- [One weight: fire uses drawn](one-weight-fire-uses-drawn.md) — 30 Dec DECIDED: fire burns the drawn weight (volume x density); sticks last ~10x; he tunes sizes later
