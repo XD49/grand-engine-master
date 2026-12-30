@@ -27,6 +27,8 @@ namespace GE.Survival.FireScene
         // For a listener that already knows this assembly (the patrol)
         /// <summary>Is the list kept now (signals.list)?</summary>
         public static bool Listed => Sig.On;
+        /// <summary>Does a patrol visit any fire (signals.any_fire)?</summary>
+        public static bool AnyFire => Sig.AnyFire;
         /// <summary>How often the fires are written, s: a listener may be this late</summary>
         public static float FiresEveryS => Mathf.Max(0.1f, Sig.Set.fireEveryS);
         /// <summary>The shots so far: the list's count when it is on, else the gun's own. The two do not start together: begin afresh when the switch is turned</summary>

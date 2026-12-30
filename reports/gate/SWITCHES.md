@@ -292,6 +292,15 @@
 - **To turn it on:** write `signals.list,1`
 - **To turn it off again:** delete the row, or write `signals.list,0`
 
+### A patrol visits any fire
+
+- **Its name in the file:** `signals.any_fire`
+- **What it does:** a patrol on its route walks up to a fire that is not the crash's too, such as one he lit elsewhere, and looks at it as it looks at the crash's fires. He is seen from no farther beside such a fire than before.
+- **When it does nothing:** with `crash.patrol_search` on, a patrol already comes to any fire.
+- **Default: OFF.** Off is how it is today: the patrol visits the crash's fires only. It works with `signals.list` on or off.
+- **To turn it on:** write `signals.any_fire,1`
+- **To turn it off again:** delete the row, or write `signals.any_fire,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.

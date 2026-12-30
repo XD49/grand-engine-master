@@ -16,7 +16,7 @@ namespace GE.Survival.Signals.Tests
         List<Signal> Near(SignalKind k, Vector3 at, float m, float now) { Sig.Near(k, at, m, now, got); return got; }
         static WoodGroup G(float x, float kw, bool held = false) => new WoodGroup { At = new Vector3(x, 0f, 0f), Kw = kw, Held = held };
 
-        [Test] public void OffAsTheGameStands() => Assert.IsFalse(Sig.On);
+        [Test] public void OffAsTheGameStands() { Assert.IsFalse(Sig.On); Assert.IsFalse(Sig.AnyFire); }
 
         [Test] public void TwoShotsInOneFrameAreTwo()
         {

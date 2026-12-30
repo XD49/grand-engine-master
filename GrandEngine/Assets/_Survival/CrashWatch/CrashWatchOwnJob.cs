@@ -94,7 +94,14 @@ namespace GE.Survival.CrashWatch
             if (ProbePlaces) PlacesSame();
             if (SearchOn && listed) { int n = burning.Count; FireSignals.AddOthers(0.5f, 2f, now, burning); for (int i = n; i < burning.Count; i++) Raise(Fire, burning[i]); }
             else if (SearchOn) foreach (var g in fire.W.Groups) if (!g.Held && g.Kw > 0.5f && !FireWithin(g.At, 2f, out _)) { burning.Add(g.At); Raise(Fire, g.At); } // PATROL-SEARCH-1: any fire is a signal, his own too, not only the wreck's
+            else if (FireSignals.AnyFire) // SIGNALS-1 (signals.any_fire), the old patrol: a place to visit and nothing more. It is not among the burning, so he is seen from no farther beside it
+            {
+                others.Clear(); others.AddRange(burning); int n = others.Count; bool Near(Vector3 p) { foreach (var q in others) if (Flat(q - p).magnitude < 2f) return true; return false; }
+                if (listed) FireSignals.AddOthers(0.5f, 2f, now, others); else foreach (var x in fire.W.Groups) if (!x.Held && x.Kw > 0.5f && !Near(x.At)) others.Add(x.At);
+                for (int i = n; i < others.Count; i++) Raise(Fire, others[i]);
+            }
         }
+        readonly List<Vector3> others = new List<Vector3>();
         // SIGNALS-1: his shots so far, from the list when it is on, else the gun's own count. Turned during play, the count begins afresh, so old shots are not heard as a new one
         bool shotsListed;
         int ShotCount() { bool l = FireSignals.Listed; if (l != shotsListed) { shotsListed = l; shotsWas = -1; } return FireSignals.Shots(Gun.Shots); }

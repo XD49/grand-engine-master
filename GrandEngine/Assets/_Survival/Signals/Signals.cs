@@ -31,6 +31,8 @@ namespace GE.Survival.Signals
     {
         /// <summary>The switch signals.list (my-switches.csv), off by default: nobody writes and nobody reads</summary>
         public static bool On;
+        /// <summary>The switch signals.any_fire, off by default: the old patrol also visits a fire that is not the crash's. Its own switch, with the list on or off</summary>
+        public static bool AnyFire;
         public static readonly SignalSettings Set = new SignalSettings();
 
         const float SameM = 1f; // a lasting thing found again within this is the same one

@@ -23,6 +23,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static void SignalsWatch()
         {
+            if (HasArg("-cwAnyFire")) AnyFireWatch(); if (!HasArg("-cwSignals")) return;
             differs.Clear(); askedSg = firesSg = mostSg = longSg = raisedSg = shotsSg = wrongSg = 0; shotUntilSg = saidSg = worstSg = waitSg = 0f; doneSg = false; scriptSg = ShotsSg();
             if (burningF == null || burnTF == null || shotsWasF == null || pointsF == null || ringKindF == null || ringTF == null) { Say("SIGNALS FAIL: a field of the patrol has another name now"); return; }
             EditorApplication.update += TickSg; EditorApplication.quitting += () => SumSg("RESULT SIGNALS");
