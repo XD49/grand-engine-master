@@ -85,6 +85,7 @@ namespace GE.Survival.Swarm
                 if (!SwarmFace.Face(f + t * (s * fc) + Vector3.up * 0.25f, ax, fc * 2.1f, out var h, out var n) || Vector3.Dot(-n, ax) < 0.6f) continue;
                 var i = -n; var w = new Vector3(i.z, 0f, -i.x) * WideM; var o = h - i * 0.4f; if (SwarmFace.Ray(o + w, i, 0.65f) < 0.2f || SwarmFace.Ray(o - w, i, 0.65f) < 0.2f) continue;
                 float top = SwarmFace.TopAt(h + i * 0.1f, highTop[c] + 0.5f, f.y); if (float.IsNaN(top) || top - f.y <= settings.maxStepM * fc) continue;
+                int behind = 0; for (int e = -1; e <= 1; e++) { var b = h + i * 0.9f + w * (e * 0.9f); if (SwarmFace.Ray(new Vector3(b.x, top + 0.4f, b.z), Vector3.down, 0.9f) >= 0f) behind++; } if (behind == 1 || behind == 2) continue; // another wall runs in from here: no room to come down beside it. A roof is there all the way, a thin wall not at all
                 var foot = h - i * 0.6f; foot.y = f.y; if (!SwarmFace.Climbable(foot, i, 1.7f, top, settings.climbLipM, out _)) return false; at = new Vector3(h.x, top, h.z); inward = i; return true;
             }
             return false;
@@ -184,7 +185,7 @@ namespace GE.Survival.Swarm
         Vector3 FootOn(int k, Vector3 at)
         {
             if (!Holds(k)) return at; float r; if (high[k] != High.Top) { var i = high[k] == High.Down ? -highDir[k] : highDir[k]; r = SwarmFace.Ray(at - i * 0.3f, i, 0.8f); if (r >= 0f) return Mathf.Abs(r - 0.3f) < 0.12f ? at : at + i * (r - 0.33f); }
-            r = SwarmFace.Ray(at + Vector3.up * 0.3f, Vector3.down, 0.7f); for (int i = 1; r < 0f && i <= 2; i++) { var b = Vector3.Lerp(at, new Vector3(Pos[k].x, at.y, Pos[k].z), i * 0.3f); float u = SwarmFace.Ray(b + Vector3.up * 0.3f, Vector3.down, 0.7f); if (u >= 0f) { at = b; r = u; } } // past the top's end: it steps nearer to its body
+            r = SwarmFace.Ray(at + Vector3.up * 0.3f, Vector3.down, 0.7f); for (int i = 1; r < 0f && i <= 3; i++) { var b = Vector3.Lerp(at, new Vector3(Pos[k].x, at.y, Pos[k].z), i * 0.3f); float u = SwarmFace.Ray(b + Vector3.up * 0.3f, Vector3.down, 0.7f); if (u >= 0f) { at = b; r = u; } } // past the top's end: it steps nearer to its body
             return r < 0f || Mathf.Abs(r - 0.3f) < 0.12f ? at : at + Vector3.up * (0.33f - r);
         }
         // killed up on a wall: the shell drops to what is under it (-1 = lies)
