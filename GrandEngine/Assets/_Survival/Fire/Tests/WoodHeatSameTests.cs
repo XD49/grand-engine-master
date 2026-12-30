@@ -24,7 +24,8 @@ namespace GE.Survival.Fire.Tests
             Lay("log", new Vector3(-0.22f, 0.1f, 0.05f), new Vector3(0.22f, 0.1f, 0.05f));
             Lay("log", new Vector3(0.05f, 0.16f, -0.22f), new Vector3(0.05f, 0.16f, 0.22f));
             var lit = f.Light(first, first.Mid, true);
-            int n = f.Pieces.Count; var caught = new float[n]; for (int i = 0; i < n; i++) caught[i] = -1f;
+            // the eight laid pieces are kept here: a piece burnt to ash leaves f.Pieces, and its last state still counts
+            var ps = f.Pieces.ToArray(); int n = ps.Length; var caught = new float[n]; for (int i = 0; i < n; i++) caught[i] = -1f;
             uint hash = 2166136261u; float outAt = -1f; var felt = new StringBuilder();
             int steps = (int)(40f * 60f / Dt);
             for (int t = 1; t <= steps; t++)
@@ -32,18 +33,21 @@ namespace GE.Survival.Fire.Tests
                 f.Step(Dt, Vector2.right, windMs, fallCmH);
                 float now = t * Dt; bool hot = false;
                 for (int i = 0; i < n; i++)
-                    foreach (var s in f.Pieces[i].S)
+                    foreach (var s in ps[i].S)
                     {
                         if (s.S == SegState.Burning && caught[i] < 0f) caught[i] = now;
                         if (s.S == SegState.Burning || s.S == SegState.Ember) hot = true;
                     }
                 if (!hot && outAt < 0f && t > 10) outAt = now;
                 if (t % 100 == 0)
-                    foreach (var p in f.Pieces) foreach (var s in p.S)
+                {
+                    hash = (hash ^ (uint)f.Pieces.Count) * 16777619u;
+                    foreach (var p in ps) foreach (var s in p.S)
                     {
                         hash = (hash ^ (uint)BitConverter.SingleToInt32Bits(s.Heat)) * 16777619u;
                         hash = (hash ^ (uint)BitConverter.SingleToInt32Bits(s.Kg)) * 16777619u;
                     }
+                }
                 if (t % 3000 == 0) felt.Append(f.FeltC(new Vector3(1f, 1f, 0f)).ToString("R")).Append(' ');
             }
             var o = new StringBuilder($"lit {lit}; caught");
