@@ -92,6 +92,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return Out("the flames", far);
             // the side
             for (int s = -1; s <= 1; s += 2) { float at = 0.45f; for (float m = 1.2f; m > 0.1f && h.FlameGap > at; m -= 0.02f) { Stand(m, 90f * s); yield return null; } yield return Turn(90f * s); Where(); Check(h.BurnPerS <= 0f && Edge > 0.05f && B.Side * s > 0.7f, $"the fire {h.FlameGap:0.00} m to his {(s > 0 ? "right" : "left")}: the faint edge is on that side ({(B ? B.Side : 0f):0.00})"); if (pics != null) yield return Snap(s > 0 ? "night_1_near_fire_right" : "night_1_near_fire_left"); }
+            if (pics != null) { BurnSigns.On = false; yield return Wait(1f); yield return Snap("night_1_near_fire_right_switch_off"); Stand(0.05f); yield return Wait(1.5f); yield return Snap("night_2_burning_switch_off"); BurnSigns.On = !red; }
             // embers
             Stand(far); yield return Wait(1f); embers = true; yield return Wait(1f); Say("FORCED: every flame turned to embers"); int t1 = B ? B.FirstTicks : 0; Stand(0.05f); yield return Wait(3f);
             Check(h.OnEmbers && !h.InFire && Mathf.Abs(h.BurnPerS - st.emberBurnHpPerS) < 0.01f, $"on embers the rule takes {h.BurnPerS:0.0} health a second");

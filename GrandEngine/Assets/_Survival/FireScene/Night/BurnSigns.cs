@@ -33,7 +33,7 @@ namespace GE.Survival.FireScene
         public int Grunts { get; private set; }
 
         float want, wantSide, wantCrackle, wordsT = -9f, gruntT, lastBurnT = -9f; int toldAt = -1; bool ember;
-        Canvas canvas; RawImage ring, left, right; Texture2D ringTex, sideTex; AudioSource loop;
+        Canvas canvas; RawImage ring, left, right, patch; Texture2D ringTex, sideTex, patchTex; AudioSource loop;
 
         public static void Tell(NightHealth h, NightSettings st, OneRig one, ColdBody body)
         {
@@ -68,6 +68,7 @@ namespace GE.Survival.FireScene
             bool on = Edge > 0.001f; if (canvas.enabled != on) canvas.enabled = on; if (!on) return;
             float a = Edge * (Edge > NearFlame + 0.02f ? 0.86f + 0.14f * Mathf.PerlinNoise(Time.time * 7f, 0.5f) : 1f);
             Tint(ring, a * (1f - 0.65f * Mathf.Abs(Side))); Tint(left, a * Mathf.Max(0f, -Side)); Tint(right, a * Mathf.Max(0f, Side));
+            patch.color = new Color(0f, 0f, 0f, Words != "" ? 0.72f : 0f); // amber words on a wall lit by fire could not be read
         }
         static void Tint(RawImage i, float a) => i.color = new Color(1f, 0.42f, 0.07f, a);
 
@@ -78,6 +79,9 @@ namespace GE.Survival.FireScene
             ringTex = Tex(128, 72, (x, y) => { float ex = (x - 0.5f) * 2f, ey = (y - 0.5f) * 2f; return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.2f, Mathf.Sqrt(ex * ex * 0.75f + ey * ey * 0.75f))); });
             sideTex = Tex(128, 4, (x, y) => Mathf.Pow(Mathf.InverseLerp(0.68f, 1f, x), 1.6f)); // strong at the right rim
             ring = Img("ring", ringTex, false); left = Img("left", sideTex, true); right = Img("right", sideTex, false);
+            // a soft dark patch behind the HUD's message line (it stands 0.09 to 0.125 of the height up)
+            patchTex = Tex(64, 16, (x, y) => Mathf.SmoothStep(0f, 1f, Mathf.Min(x, 1f - x) * 5f) * Mathf.SmoothStep(0f, 1f, Mathf.Min(y, 1f - y) * 3f));
+            patch = Img("behind the words", patchTex, false); patch.rectTransform.anchorMin = new Vector2(0.38f, 0.075f); patch.rectTransform.anchorMax = new Vector2(0.62f, 0.14f);
         }
         static Texture2D Tex(int w, int h, System.Func<float, float, float> alpha)
         {
@@ -89,6 +93,6 @@ namespace GE.Survival.FireScene
             var i = new GameObject(n).AddComponent<RawImage>(); var t = i.rectTransform; t.SetParent(canvas.transform, false); t.anchorMin = Vector2.zero; t.anchorMax = Vector2.one; t.offsetMin = t.offsetMax = Vector2.zero;
             i.raycastTarget = false; i.texture = tex; if (flip) i.uvRect = new Rect(1f, 0f, -1f, 1f); return i;
         }
-        void OnDestroy() { if (loop) Sfx.SetLoop(loop, 0f, Vector3.zero); if (ringTex) Destroy(ringTex); if (sideTex) Destroy(sideTex); if (I == this) I = null; }
+        void OnDestroy() { if (loop) Sfx.SetLoop(loop, 0f, Vector3.zero); if (ringTex) Destroy(ringTex); if (sideTex) Destroy(sideTex); if (patchTex) Destroy(patchTex); if (I == this) I = null; }
     }
 }
