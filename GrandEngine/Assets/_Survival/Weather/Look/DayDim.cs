@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace GE.Survival.WeatherLook
 {
-    [System.Serializable] public sealed class DayDimSettings { public float x = 0.85f; }
+    [System.Serializable] public sealed class DayDimSettings { public float x = 0.8f; }
 
     // DAY-DIM-1 (director 12-30: "maybe the day time need to be a bit darker, so the loot and enemy light become the brightest things").
     // One number for the whole game's day: how bright snow and fog look on the screen, as a share of today's. DayLook lays it on the sun, the
