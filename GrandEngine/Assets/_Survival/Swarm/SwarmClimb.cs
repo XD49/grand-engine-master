@@ -129,6 +129,7 @@ namespace GE.Survival.Swarm
                 }
             return false; // every side near is taken: it waits its turn, pressing on
         }
+        const float OffM = 0.05f; float FeetReach(int k, float level) => Mathf.Lerp(level, BodyM.x * 0.5f + OffM, Mathf.Abs(climbPitch[k]) / 80f); // from the body's middle to its feet: on a face it hugs it
         // killed up on a wall: the shell drops to what is under it (-1 = lies)
         readonly float[] cFall = new float[MaxCorpse]; void CorpseFalls(int i, float dt) { cFall[i] += 9.8f * dt; float land = LandY(cPos[i], 0.1f); cPos[i].y -= cFall[i] * dt; if (cPos[i].y <= land) { cPos[i].y = land; cFall[i] = -1f; } }
         bool HighStep(int k, float dt)
@@ -158,12 +159,12 @@ namespace GE.Survival.Swarm
                     if (under >= 0f) { p.y = Mathf.MoveTowards(p.y, p.y + 0.6f - under, 4f * dt); highV[k] = 1f; break; }
                     if (!stood && now - highT[k] < 1f) break; if (!stood) { Fall(k); break; }
                     // over the far edge: a small drop is jumped, a high one climbed down, its back end to the wall it came over
-                    HighOver++; float land = LandY(p, 0.1f); if (p.y - land <= S.dropM) { Fall(k); break; } p += d * (half * 0.5f); high[k] = High.Down; break;
+                    HighOver++; float land = LandY(p, 0.1f); if (p.y - land <= S.dropM) { Fall(k); break; } high[k] = High.Down; highFrom[k] = p.y; break;
                 }
                 case High.Down:
                 {
                     float land = LandY(p, 0.05f); climbPitch[k] = Mathf.MoveTowards(climbPitch[k], -80f, 400f * dt); gait[k] += dt * Mathf.PI * 2f * 4f; p.y -= S.climbDownMs * dt;
-                    if (SwarmFace.Ray(p + Vector3.up * 0.1f, -d, half + 0.6f) < 0f) { Fall(k); break; } if (p.y <= land) { p.y = land; high[k] = High.No; climbPitch[k] = 0f; }
+                    float bk = SwarmFace.Ray(p + Vector3.up * 0.1f, -d, half + 0.6f); if (bk < 0f && p.y < highFrom[k] - 0.6f) { Fall(k); break; } if (bk < half + OffM) p += d * Mathf.Min(3f * dt, half + OffM - Mathf.Max(0f, bk)); if (p.y <= land) { p.y = land; high[k] = High.No; climbPitch[k] = 0f; }
                     break;
                 }
                 case High.Fall:

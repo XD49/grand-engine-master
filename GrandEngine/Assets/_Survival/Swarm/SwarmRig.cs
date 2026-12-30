@@ -1070,7 +1070,8 @@ namespace GE.Survival.Swarm
                     var ry = Quaternion.Euler(0f, yaw[k], 0f);
                     var foot = Pos[k] + ry * new Vector3(h.x * bm.y * 1.7f, 0f, h.z * bm.x * 1.25f + sw * strideM * 0.5f) + Vector3.up * (up * liftM - sinkM[k]);
                     // a knee: the spike bends up and out (two segments)
-                    var knee = (hip + foot) * 0.5f + Vector3.up * (0.16f * z) + ry * new Vector3(Mathf.Sign(h.x) * 0.12f * z, 0f, 0f);
+                    var ku = Vector3.up; if (high[k] >= High.Up) { ry = Quaternion.Euler(-climbPitch[k], yaw[k], 0f); ku = ry * Vector3.up; foot = c + ry * new Vector3(h.x * bm.y * 1.7f, up * liftM - FeetReach(k, belly + bm.z * 0.5f), h.z * bm.x * 1.25f + sw * strideM * 0.5f); } // SWARM-CLIMB-1: its feet are on the face
+                    var knee = (hip + foot) * 0.5f + ku * (0.16f * z) + ry * new Vector3(Mathf.Sign(h.x) * 0.12f * z, 0f, 0f);
                     Seg(ds.Leg, hip, knee, 0.05f * z); Seg(ds.Leg, knee, foot, 0.035f * z);
                 }
             }
