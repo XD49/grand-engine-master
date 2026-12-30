@@ -43,8 +43,6 @@ namespace GE.Survival.Loop
     public sealed class Heater : MonoBehaviour
     {
         public const string ThingId = "heater";
-        /// <summary>The state's name for the HUD</summary>
-        public const string HudName = "heater";
         static bool on;
         /// <summary>gear.heater</summary>
         public static bool On
@@ -185,7 +183,7 @@ namespace GE.Survival.Loop
                 lookT = Time.unscaledTime + 1f;
                 hud = FindAnyObjectByType<GameHud>();
             }
-            if (hud) hud.State.Sign(HudName, LeftS, Mathf.Max(1f, FullS));
+            if (hud && t != null) hud.State.Sign(HudSigns.Heater, LeftS, Mathf.Max(1f, FullS));
         }
         /// <summary>The seconds from this temperature until it is out, by the one heat rule</summary>
         public static float Lasts(HotThing t, float c, float airC)

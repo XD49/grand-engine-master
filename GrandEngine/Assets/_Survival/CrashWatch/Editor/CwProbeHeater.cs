@@ -37,11 +37,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             void Give(string id, int n) { for (int i = 0; i < n; i++) inv.Inv.Add(id, id); }
             int Has(string id) => inv.Inv.CountOf(id);
             int SlotOf(string id) { for (int i = 0; i < inv.Inv.Size; i++) if (!inv.Inv.Slots[i].Empty && inv.Inv.Slots[i].Id == id) return i; return -1; }
+            bool SignOn() { var g = Object.FindAnyObjectByType<GE.Survival.Hud.GameHud>(); if (g && g.Top != null) foreach (var s in g.Top.Signs(true)) if (s.name == GE.Survival.Hud.HudSigns.Heater) return true; return false; }
             yield return ShovelGo(1f);
             if (!want)
             {
                 Give("heater", 1); yield return ShovelGo(0.5f); yield return Tap5(Key.J); yield return ShovelGo(0.3f);
-                Check22(!Heater.I && !LoopHot.I && HotCarry.Heater == null && Has("heater") == 1 && !GameObject.Find("Heater"), "off: FORCED a heater in his pack, nothing is worn, no heat is counted, and J does nothing");
+                Check22(!Heater.I && (LoopHot.I ? HotCarry.On && LoopHot.I.WarmC == 0f : !HotCarry.On) && !SignOn() && HotCarry.Heater == null && Has("heater") == 1 && !GameObject.Find("Heater"), "off: FORCED a heater in his pack, nothing is worn, no heat is counted, and J does nothing");
                 In5.End(); Time.captureFramerate = 0; yield break;
             }
             var H = Heater.I;
@@ -71,7 +72,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var me = T.Player.transform; var open = me.position + Flat(me.position - cs.BenchAt).normalized * 40f; open.y = r.GroundY(open.x, open.z);
             O.Move.Place(open, 0f); T.Camera.Yaw = 0f; yield return ShovelGo(1f);
             yield return Tap5(Key.J); yield return ShovelGo(0.3f);
-            Check22(HotCarry.Heater == null && LoopHot.I && LoopHot.I.WarmC == 0f, "empty: J puts nothing in and it gives no warmth");
+            Check22(HotCarry.Heater == null && LoopHot.I && LoopHot.I.WarmC == 0f && !SignOn(), "empty: J puts nothing in, it gives no warmth and the HUD has no sign for it");
             HotKind kind = null; foreach (var k in HotKind.Read(TableReader.Get("hot_carry"))) if (k.Heat.Known) { kind = k; break; }
             Check22(kind != null, "hot_carry.csv has a hot thing with known heat");
             if (kind == null) { In5.End(); yield break; }
@@ -84,7 +85,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(pack > 0.1f && worn > pack * 1.5f, $"warmer than from the pack: +{pack:0.0} C there, +{worn:0.0} C in the heater");
             Check22(feltWorn - feltPack > (worn - pack) * 0.7f, $"and it reaches what he feels: +{feltPack:0.0} to +{feltWorn:0.0} C");
             Say($"  it lasts {H.LeftS / 60f:0.0} of {H.FullS / 60f:0.0} minutes in this air ({O.Snow.AirC:0} C)");
-            Check22(H.LeftS > 60f && H.LeftS <= H.FullS, "the time left for the HUD's sign is there");
+            yield return ShovelGo(1f); Check22(H.LeftS > 60f && H.LeftS <= H.FullS && SignOn(), "the HUD draws its sign, with the time left");
             ShovelStill("hot_play", 0f, 0f); ShovelStill("hot_side", 1.6f, 1.2f);
 
             // ---- out and in by J ----
@@ -97,6 +98,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- it goes out ----
             int cold = Has(kind.Cold); HotCarry.Heater = new HotThing(kind, kind.OutC + 0.5f, Now() - 60.0); yield return ShovelGo(0.5f);
+            yield return ShovelGo(1f); Check22(!SignOn(), "its sign is gone from the HUD");
             Check22(HotCarry.Heater == null && Has(kind.Cold) == cold + 1 && LoopHot.I.WarmC == 0f && H.Worn, $"FORCED old: it goes out, the {kind.Cold} is back in the pack, no warmth is left, and the heater is whole");
             In5.End(); Time.captureFramerate = 0;
         }
