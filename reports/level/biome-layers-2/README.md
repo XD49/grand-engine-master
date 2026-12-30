@@ -65,7 +65,7 @@ No chance is used. Every number here is my guess.
 
 | Kind | Rule |
 |---|---|
-| First special place | The best burning ground 1.3 to 1.6 km from the start and 2.5 km or more from the gate. It is 15 ha |
+| First special place | The best burning ground 1.2 to 1.6 km from the start and 2.5 km or more from the gate. It is 15 ha |
 | War dead | One mark, 150 m out from each gate. The size of the field is not studied |
 | Ritual places | 10, at least 1.8 km apart. Flat, sheltered ground, 100 m or more from any special place, that sees the massif or a daughter. Every tenth one looks only inside special places |
 | Scavenger nests | 12, at least 900 m apart. Burning ground, geyser fields and iron ridges take turns |
