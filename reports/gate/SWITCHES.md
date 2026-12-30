@@ -118,9 +118,9 @@
 ### The forest stands where the land says (12 km land)
 
 - **Its name in the file:** `land.biomes_by_land`
-- **What it does:** the 12 km land is divided into biomes by its own height, steepness, water, wind shelter and hollows (the rows of `biome_rules.csv`). The dead tree forest fills every place its row fits, and he starts deep inside the largest forest patch near the land's middle, with the crash beside him.
-- **Default: OFF.** Off, the forest is one round patch about 600 m across at the old start.
-- **It works only with the 12 km land and the dead forest on** (`land12k` and `deadForest` in the land's settings). On today's land it changes nothing.
+- **What it does:** he plays on the 12 km land with the dead tree forest. The land is divided into biomes by its own height, steepness, water, wind shelter and hollows (the rows of `biome_rules.csv`). The dead tree forest fills every place its row fits, and he starts deep inside the largest forest patch near the land's middle, with the crash beside him.
+- **Default: OFF.** Off, he plays on today's land, as before.
+- **This one row is enough.** It turns on the 12 km land and the forest for the run; nothing in the land's settings has to be changed.
 - **Start a new world after changing it.** The start moves, and a saved world would not fit it.
 - **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
@@ -301,6 +301,14 @@
 - **Default: OFF**, by the director's word of 29 Dec ("clean slate. We have no light on us"). Off means the box still hums, steams, is dug out and opens with F, but nothing is in it. With this and the hand light both off, U does nothing.
 - **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `light.box_lamp,0`
+
+### Things in the buried box
+
+- **Its name in the file:** `box.loot`
+- **What it does:** the buried box gives things. When it is opened they fall on the ground round it, and he picks them up like any other thing. The first box holds 1 lens, 2 power cells and 2 wire: with the cloth that lies round the wreck, enough for his first head lamp. The 2 wire is a stand-in the director has not judged yet (row `first_wire`). It also lies 60 to 100 m from where he wakes at the crash, not round the old camp point. More boxes lie out in the world, their number and spots picked by the seed. What a box holds is written in `StreamingAssets/Tables/box_items.csv` and `box_pools.csv`; how many lie in each biome in `box_biomes.csv`; how far their steam and body reach in `box_kinds.csv`.
+- **Default: OFF.** Off means one box, where it did lie, and it opens empty.
+- **To turn it on:** write `box.loot,1`. Read as Play starts.
+- **To turn it off again:** delete the row, or write `box.loot,0`
 
 ### Machines: ice blue glow
 

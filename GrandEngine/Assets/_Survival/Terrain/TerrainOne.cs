@@ -60,6 +60,7 @@ namespace GE.Survival.Terrain
         void Awake()
         {
             if (!settings || !body) { Debug.LogError("TerrainOne: settings missing"); enabled = false; return; }
+            settings = settings.ForSwitches(); // FOREST-GEO-1: the switch file alone turns the 12 km land and its forest on
             GE.Survival.Core.SizeLook.Set(settings.sizeC, settings.sizeCWood, settings.sizeCTall, settings.sizeCRock); // SIZE-C
             // ONE-1: the one player (PlayerRig) builds the camera, the walker and the keys in place of this scene's own
             var made = PlayerMaker != null ? PlayerMaker(gameObject) : default; bool onePlayer = made.cam && made.player;

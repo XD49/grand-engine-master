@@ -32,7 +32,7 @@ namespace GE.Survival.Camp
         public float LiftAtS { get; private set; } = -1f;         // this game day's lift start (clock seconds into the cycle)
 
         static readonly int idBareDay = Shader.PropertyToID("_GE_BareDay"), idVD = Shader.PropertyToID("_GE_VeilD"), idVV = Shader.PropertyToID("_GE_VeilV"),
-            idVM = Shader.PropertyToID("_GE_VeilM"), idVC = Shader.PropertyToID("_GE_VeilC");
+            idVM = Shader.PropertyToID("_GE_VeilM"), idVC = Shader.PropertyToID("_GE_VeilC"), idVL = Shader.PropertyToID("_GE_VeilLow");
         FarLand far; TerrainOne T; OneRig one; Material mat; MeshRenderer mr; Vector2 windOff; int liftDay = int.MinValue, dayCount; float lastClockT = -1f;
 
         void LateUpdate()
@@ -149,7 +149,7 @@ namespace GE.Survival.Camp
             mr.enabled = true;
             var fc = RenderSettings.fogColor; mat.SetVector("_VeilCol", new Vector4(fc.r, fc.g, fc.b, 1f - NightW));
             mat.SetVector("_VeilD", new Vector4(LowM, Points.y, Points.z, Points.w)); mat.SetFloat("_VeilCap", Cap);
-            mat.SetVector("_VeilH", T.Settings.startSiteOn ? new Vector4(T.Gen.Height(T.ZeroSite.x, T.ZeroSite.z) + T.Settings.siteFogFloorM, Mathf.Max(1f, T.Settings.siteFogThinM), 1f, T.Settings.siteSkyVeil) : Vector4.zero); mat.SetFloat("_VeilRidge", T.Settings.startSiteOn ? T.Settings.siteRidgeVeil : 0f); // PULL-1: the low fog (new site only)
+            Shader.SetGlobalVector(idVL, T.Settings.startSiteOn ? new Vector4(T.Gen.Height(T.ZeroSite.x, T.ZeroSite.z) + T.Settings.siteFogFloorM, Mathf.Max(1f, T.Settings.siteFogThinM), 1f, T.Settings.siteRidgeVeil) : Vector4.zero); /* GE/BoxSteam pales with height as the land does */ mat.SetVector("_VeilH", T.Settings.startSiteOn ? new Vector4(T.Gen.Height(T.ZeroSite.x, T.ZeroSite.z) + T.Settings.siteFogFloorM, Mathf.Max(1f, T.Settings.siteFogThinM), 1f, T.Settings.siteSkyVeil) : Vector4.zero); mat.SetFloat("_VeilRidge", T.Settings.startSiteOn ? T.Settings.siteRidgeVeil : 0f); // PULL-1: the low fog (new site only)
             mat.SetVector("_VeilV", new Vector4(LowShare, Cap, Points.x, 0f)); mat.SetVector("_VeilM", new Vector4(Slopes.x, Slopes.y, Slopes.z, 0f));
             Shader.SetGlobalVector(idVD, new Vector4(LowM, Points.y, Points.z, Points.w)); Shader.SetGlobalVector(idVV, new Vector4(LowShare, Cap, Points.x, 0f));
             Shader.SetGlobalVector(idVM, new Vector4(Slopes.x, Slopes.y, Slopes.z, 0f));

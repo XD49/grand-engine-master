@@ -22,9 +22,9 @@ namespace GE.Survival.LoopScene.EditorTools
         public static void RunAndQuit()
         {
             on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kOn") >= 0; forest = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kForest") >= 0; dir = Path.GetFullPath(Arg("-l12kOut")); Directory.CreateDirectory(dir); var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = int.TryParse(Arg("-l12kSeed"), out int sd) ? sd : 1;
-            geoWas = LandGeo.On; LandGeo.On = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kGeo") >= 0; // FOREST-GEO-1: the forest and the start by the land's own rule
-            tag = $"{(on ? "12km" : "today")}{(forest ? "_forest" : "")}{(LandGeo.On ? "_geo" : "")}_seed{land.seed}"; File.Delete(Path.Combine(dir, $"start_{tag}.txt"));
-            land.shape.valley.land12k = on; land.shape.valley.deadForest = forest; Say($"=== {tag} ===");
+            geoWas = LandGeo.On; LandGeo.On = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kGeo") >= 0; bool file = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kFile") >= 0; /* -l12kFile: the settings stay off, -mySwitches alone must bring the land and its forest */ if (file) on = forest = true; // FOREST-GEO-1: the forest and the start by the land's own rule
+            tag = $"{(on ? "12km" : "today")}{(forest ? "_forest" : "")}{(file ? "_file" : LandGeo.On ? "_geo" : "")}_seed{land.seed}"; File.Delete(Path.Combine(dir, $"start_{tag}.txt"));
+            land.shape.valley.land12k = on && !file; land.shape.valley.deadForest = forest && !file; Say($"=== {tag} ===");
             foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType("GE.Survival.CrashWatch.CrashWatchRestart", false); if (t != null) blackUp = t.GetProperty("BlackUp"); }
             Application.logMessageReceived += Heard; t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Step; EditorApplication.delayCall += () => { black0 = Time.realtimeSinceStartup; SleeperStart.Play(); };
         }

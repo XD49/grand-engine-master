@@ -77,6 +77,12 @@ namespace GE.Survival.Terrain
         // LAND-12K-1: the start place for a seed, the one place everything asks (the walker, the crash, the camp's cold floor). Never keep it across seeds
         public Vector2 StartPlaceM(int seed) => !startSiteOn ? Vector2.zero : shape.valley.land12k ? LandGeo.On && shape.valley.deadForest && shape.valley.fromNet ? LandGeo.StartOf(seed, ValleyMap.WindTowardOf(shape.valley, seed)) : Land12k.StartM(seed) : startSiteM;
         /// <summary>The bare land the game makes from a seed: the shape at the game's own scale. For tools and gates, so none keeps its own copy of the scale</summary>
+        /// <summary>The settings a start plays with: these, or with land.biomes_by_land on a copy with the 12 km land and its forest on. The asset itself is never changed</summary>
+        public TerrainSettings ForSwitches()
+        {
+            var v = shape.valley; if (!LandGeo.On || !v.fromNet || (v.land12k && v.deadForest)) return this;
+            var c = Instantiate(this); c.name = name; c.shape.valley.land12k = c.shape.valley.deadForest = true; Debug.Log("LAND GEO: the switch land.biomes_by_land puts him on the 12 km land with its forest"); return c;
+        }
         public TerrainGen GameLand(int seed) => WithForest(new TerrainGen(seed, shape) { Scale = shape.valley.land12k ? 1f : TerrainOne.Scales[0], KeepFloorM = shape.valley.land12k ? 0f : TerrainOne.ScaleKeepFloorM[0] });
         /// <summary>The dead forest on a land, when its switch is on (made once; the game's land and the tools' go through here)</summary>
         public TerrainGen WithForest(TerrainGen g) { if (g.Valley != null) { if (!shape.valley.deadForest) g.Valley.Forest = null; else if (g.Valley.Forest == null) { var row = ForestRow.Of("dead_tree"); if (row != null) g.Valley.Forest = new DeadForest(g.Valley, g.Seed, StartPlaceM(g.Seed), row, g.Valley.Geo); } } return g; }
