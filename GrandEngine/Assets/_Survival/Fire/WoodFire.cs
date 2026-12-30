@@ -47,7 +47,7 @@ namespace GE.Survival.Fire
     public sealed class WoodPiece
     {
         // FIRE-FAT-STICKS-1: the thickness the fire counts (burning, catching, fuel). Cm with fire.fat_sticks off; Cm, R, the look, the body and the gaps never change with it
-        public float FireCm => Cm * WoodFire.FireK(Kind);
+        public float FireCm => Cm * WoodFire.FireK(Kind) * FuelHeat.ThickOf(Kind);
         public string Kind; public float Cm, Len; public string Name => WoodFire.NameHook?.Invoke(this) ?? WoodFire.NameOf(Kind); public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
         // HAUL-WEIGHT-1: a rock, an ore lump or metal: hauled like wood, never warm and never burning. Read from the kind, so every copy has it
         public static bool IsStone(string kind) => kind == "rock" || kind == "ore" || kind == "metal" || kind == "plate" || kind == "glow_scrap";
