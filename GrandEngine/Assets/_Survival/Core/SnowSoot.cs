@@ -13,7 +13,7 @@ namespace GE.Survival.Core
         [Tooltip("Snow this deep holds the soot: taking it away takes the soot with it, m")] public float deepM = 0.05f;
         [Tooltip("The darkest tone: how much of the snow's own white the blackest soot hides, 0..1 (0.93 read as an ink blot)")] public float dark = 0.86f;
         [Tooltip("How uneven full soot is: the palest flecks in the middle of a mark keep this much of the soot off, 0..1")] public float uneven = 0.45f;
-        [Tooltip("How strong soot is on bare ground (charred earth), a share of its strength on snow, 0..1. 0 = bare ground keeps its own look")] public float onBare = 0.5f;
+        [Tooltip("How much of bare ground's own look full soot hides (near-black char), 0..1. 0 = bare ground keeps its own look")] public float onBare = 0.9f;
         [Tooltip("Full soot's colour: a cold grey-black, never pure black")] public Color colour = new Color(0.115f, 0.12f, 0.132f);
         [Tooltip("The fine cells give way to the coarse far ones between these distances from the camera, m")] public Vector2 farM = new Vector2(60f, 100f);
     }
