@@ -94,17 +94,25 @@ namespace GE.Survival.Loop.EditorTools
 
         static IEnumerator GridSaveRun()
         {
+            // Found by this check (31 Dec): on the grid pad under the runner the falling snow's look (Weather/Look/SnowIntensity.cs, home's) gets a place that is
+            // not a number, every frame: 'transform.position assign attempt ... NaN', an assertion in its turn, and 'Invalid worldAABB' for its three snow objects.
+            // The trunk's own grid checks log the same. Those errors are counted apart and left out of this check's count only when nothing of a build is out of bounds;
+            // every other error still fails the check.
+            int aabb = 0; string otherErr = "";
+            void Bounds(string m, string st, LogType ty)
+            {
+                if (ty != LogType.Error && ty != LogType.Exception && ty != LogType.Assert) return;
+                if (m.StartsWith("Invalid worldAABB") || m.StartsWith("Invalid localAABB") || (st ?? "").Contains("WeatherLook.SnowIntensity")) aabb++; else if (otherErr == "") otherErr = m;
+            }
+            Application.logMessageReceived += Bounds;
             float t = Time.time; LoopGun gun = null; GridBuild g = null; BuildPlayRules bp = null;
             while ((W == null || !W.Ready || I == null || I.Inv == null || (bp = Object.FindAnyObjectByType<BuildPlayRules>()) == null || bp.Relaid < 3 || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || (g = Object.FindAnyObjectByType<GridBuild>()) == null) && Time.time - t < 60f) yield return null;
             if (g == null || gun == null) { Check(false, "the grid pad did not come up"); Done(); yield break; }
             var o = O; var pl = o.Valley.Player; gun.SetRush(false); Time.captureFramerate = 30; yield return Seconds(2f);
             Vector3 On(float x, float z) => new Vector3(x, o.Valley.Ground.SurfaceHeight(x, z), z);
             pl.Place(On(0f, -30f) + Vector3.up * 0.2f, 0f); yield return Frames(4);
-            // the grid pad logs 'Invalid worldAABB' errors by itself under the runner (the trunk's own grid checks too): they are counted apart, and
-            // left out of this check's error count only when nothing of a build is what is out of bounds
-            int aabb = 0; void Bounds(string m, string st, LogType ty) { if (m.StartsWith("Invalid worldAABB") || m.StartsWith("Invalid localAABB")) aabb++; }
-            Application.logMessageReceived += Bounds; yield return Seconds(4f);
-            Debug.Log($"LOOPC GRIDSAVE before any build is set: {errors} errors logged, {aabb} of them 'Invalid worldAABB' ({firstError})");
+            yield return Seconds(4f);
+            Debug.Log($"LOOPC GRIDSAVE before any build is set: {errors} errors logged, {aabb} of them the pad's snow out of bounds (first other: {(otherErr == "" ? "none" : otherErr)})");
 
             int n = GridSaveBuild(g, On(12f, -12f), On(-12f, -12f), out var A, out var B); yield return Seconds(2f);
             var then = GridLook(g);
@@ -141,6 +149,16 @@ namespace GE.Survival.Loop.EditorTools
             said = g.LoadBuilds(save + ".none"); Check(said.Contains("no builds file") && GridSame(hurt, GridLook(g), out _) == "", $"a save without a builds file: \"{said}\"");
             var a99 = (float[])a1.Clone(); a99[0] = 99f; int no = g.Restore(a99, Vector3.zero, out why);
             Check(no == -1 && why.Contains("version") && GridSame(hurt, GridLook(g), out _) == "", $"numbers of another version are refused, nothing set: \"{why}\"");
+            // ---- F5 and F9 themselves: OneRig tells the builder (home's yes of 30 Dec) ----
+            bool fixedG = !(o.Valley is IWindowSave wz && wz.Windowed); string f5 = Path.Combine(dir, "f5.sav"); var now5 = GridLook(g);
+            string s5 = o.SaveDebug(f5);
+            Check(fixedG && File.Exists(GridBuild.BuildsPath(f5)) && g.LastFileSay.Contains("build"), $"F5 with the switch on (fixed ground: {fixedG}): \"{s5}\", and the builder: \"{g.LastFileSay}\"");
+            foreach (var w in g.Slabs[g.Slabs.Count - 1].Walls.ToArray()) if (w) w.Damage(w.MaxHp * 3f);
+            yield return Frames(4); Check(GridSame(now5, GridLook(g), out _) != "", "then a build is smashed");
+            string l5 = o.LoadDebug(f5); yield return Seconds(2f);
+            string d5 = GridSame(now5, GridLook(g), out _); Check(d5 == "", $"F9 with the switch on brings the builds back as they stood: \"{l5}\", and the builder: \"{g.LastFileSay}\"{(d5 == "" ? "" : " [" + d5 + "]")}");
+            FrameSwitchSet(false); string f6 = Path.Combine(dir, "f6.sav"); if (File.Exists(GridBuild.BuildsPath(f6))) File.Delete(GridBuild.BuildsPath(f6));
+            string s6 = o.SaveDebug(f6); Check(File.Exists(f6) && !File.Exists(GridBuild.BuildsPath(f6)), $"F5 with the switch off writes no builds file: the save is today's (\"{s6}\")");
             FrameSwitchSet(false);
             Application.logMessageReceived -= Bounds;
             var far = new List<string>(); bool ours = false;
@@ -150,7 +168,7 @@ namespace GE.Survival.Loop.EditorTools
                 bool mine = tr.GetComponentInParent<GridWall>() || tr.GetComponentInParent<GridFloor>() || g.Slabs.Any(sl => sl.Root && tr.IsChildOf(sl.Root)) || g.Boxes.Any(bx => bx.Root && tr.IsChildOf(bx.Root));
                 ours |= mine; if (far.Count < 6) far.Add($"{tr.name}{(tr.parent ? " under " + tr.root.name : "")} at ({q.x:0.#}, {q.y:0.#}, {q.z:0.#}){(mine ? " (OF A BUILD)" : "")}");
             }
-            Debug.Log($"LOOPC GRIDSAVE 'Invalid worldAABB' errors: {aabb} of {errors} logged; out of bounds now: {(far.Count == 0 ? "nothing" : string.Join("; ", far))}");
+            Debug.Log($"LOOPC GRIDSAVE the pad's snow out of bounds: {aabb} of {errors} errors logged (first other: {(otherErr == "" ? "none" : otherErr)}); out of bounds now: {(far.Count == 0 ? "nothing" : string.Join("; ", far))}");
             Check(!ours, "nothing of a build is out of bounds");
             if (!ours) errors -= Mathf.Min(errors, aabb); // the pad's own, not the save's
             Done();
@@ -163,8 +181,10 @@ namespace GE.Survival.Loop.EditorTools
             if (W == null || !W.Ready || I == null || O == null || O.Valley == null) { Check(false, $"seed {seed}: the seeded world did not come up"); Done(); yield break; }
             var o = O; var gd = o.Valley.Ground; var pl = o.Valley.Player; Time.captureFramerate = 30; yield return Seconds(4f);
             bool win = o.Valley is IWindowSave ws && ws.Windowed; Check(win, $"seed {seed}: the ground is the game's moving window, so the save is the game's own whole-world save"); if (!win) { Done(); yield break; }
-            var g = Object.FindAnyObjectByType<GridBuild>(); bool added = !g; if (added) g = W.gameObject.AddComponent<GridBuild>();
-            Debug.Log($"LOOPC GRIDSAVE seed {seed}: the builder {(added ? "is NOT in this scene: the check added it" : "is in this scene")}");
+            // the builder in the seeded world: none with the switch off (the scene is today's), there with it on
+            Check(GridBuildHome.Last == "off" && !Object.FindAnyObjectByType<GridBuild>(), $"seed {seed}: with the switch off no builder is in the seeded world (the look at the scene's start said \"{GridBuildHome.Last}\")");
+            FrameSwitchSet(true); string look = GridBuildHome.Look(W); var g = Object.FindAnyObjectByType<GridBuild>(); FrameSwitchSet(false);
+            Check(look == "added" && g, $"seed {seed}: with the switch on the same look puts the builder in (\"{look}\")"); if (!g) { Done(); yield break; }
             yield return Seconds(2f);
             string dir = Path.Combine(Application.temporaryCachePath, "grid_save_world_" + seed); Directory.CreateDirectory(dir);
 
