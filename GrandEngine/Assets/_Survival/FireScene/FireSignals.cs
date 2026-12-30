@@ -20,5 +20,8 @@ namespace GE.Survival.FireScene
             for (int i = 0; i < groups.Count; i++) { var g = groups[i]; if (g.Kw > 0f) Sig.Keep(SignalKind.Fire, by, g.At, g.Kw, g.Held, now, every * 2.5f); }
             Sig.End(SignalKind.Fire, by);
         }
+
+        /// <summary>The gun's one line at each place it fires. It stands here because the gun's assembly knows this one already</summary>
+        public static void Shot(object by, Vector3 at, float now) { if (Sig.On) Sig.Once(SignalKind.Shot, by, at, 1f, now, Sig.Set.shotKeepS); }
     }
 }
