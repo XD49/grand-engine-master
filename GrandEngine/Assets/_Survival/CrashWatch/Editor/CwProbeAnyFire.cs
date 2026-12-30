@@ -8,7 +8,7 @@ using Interest = GE.Survival.CrashWatch.CrashWatchPatrol.Interest;
 
 namespace GE.Survival.CrashWatch.EditorTools
 {
-    // SIGNALS-1: -cwAnyFire beside a run with the old patrol out (-cwFireNight -cwOwnJob), signals.any_fire as -mySwitches says. FORCED: a fire of three logs, held burning,
+    // SIGNALS-1: -cwAnyFire beside a run with the old patrol out (-cw38 -cwFireNight -cwAtHull -cwOwnJob), signals.any_fire as -mySwitches says. FORCED: a fire of three logs, held burning,
     // at the point of their route that lies farthest from every fire they know. Asked: with the switch on they visit it, with it off never; and beside it he is seen
     // from no farther than far from any fire, on or off
     public static partial class CwProbe
