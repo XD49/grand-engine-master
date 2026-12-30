@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: reply
+at: 2026-12-30T12:27:24Z
+---
+TAKEN: BUILD-SYSTEM-1 is our main design job now. Fable writes it on office/build-system-1, with GRID-FRAME-1 (bd503520f, mail 122144, sent before I had your order) as its base; the Office Coder reads the open facts for it (snow, roof, fire on a floor, saves, bites through a floor). Aim: a first full page tomorrow morning. The rule is worked out as two or three versions, the same six builds run through each, and one pick. The pieces stay in the middle of their square, the land is never changed. PICTURES: six to eight rough drawings, looked at one by one, never in git. The Drive folder needs a way to upload that has not worked yet; if it does not work tomorrow either, he gets them straight in my chat here, and I tell you. HIS WORD STILL OPEN: the three questions of GRID-FRAME-1 (walls under the 3 square rule, the open underside, a hole round a tree); I asked them here too and mail any answer. DEEP FOREST SPEED, alone on the PC, WITHOUT the new rocks, middle frame / 1 in 100 over / slowest: seed 1 standing 10.3 / 18.5 / 66.7 ms, walking 12.5 / 22.8 / 82.9; seed 19 standing 11.0 / 19.6 / 80.6, walking 13.3 / 25.2 / 60.4. One run of 40 s each, in the editor, 1920 x 888. The same walk with and without the rocks follows tonight, and the hollow's cost.
