@@ -31,9 +31,11 @@ Ten lumps, 1.38 kg, gave 12.9 kW: 9.3 kW a kilo. The wood gave 2.0. That is 4.7 
 
 **The Lead's stand-in ruling, 30 Dec:** about twice a log's power a kilo, and it burns longer.
 
-**Tried at home, NOT in this version:** `fire.charcoal_heat_x` 2.3 and a new row `fire.charcoal_burn_cm` 12, the thickness the fire counts for burning only. It needs one line in `Fire/WoodFire.cs` (`FireCm`), the office's file. Size and weight stay.
+**In this version (stand-ins):** `fire.charcoal_heat_x` 2.3 and a new row `fire.charcoal_burn_cm` 12, the thickness the fire counts for burning only. Size and weight stay. It uses one line in `Fire/WoodFire.cs` (`FireCm`), the office's file, put in by the Lead's leave as its own commit, bbfd6910d. With nothing set, every wood kind burns as before to the last bit (`FuelHeatLineTests`).
 
-| the plain tests | now (6 cm, 1.8) | with the line (12 cm, 2.3) |
+**Gap, older than this:** a fire he walks away from (`WoodFireAway.cs`) does not read the charcoal heat row. It counts the lumps' heat as plain wood's.
+
+| the plain tests | before (6 cm, 1.8) | this version (12 cm, 2.3) |
 |---|---|---|
 | power a kilo against a log | 4.7 times | 2.0 times |
 | life against a log | 0.38 | 1.15 |

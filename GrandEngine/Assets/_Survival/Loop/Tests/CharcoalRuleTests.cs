@@ -140,6 +140,88 @@ namespace GE.Survival.Loop.Tests
             Assert.AreEqual(0, Look(1000f));
         }
 
+        // the Lead 30 Dec: about twice a log's power a kilo, and it burns longer than a log
+        [Test]
+        public void ItGivesTwiceALogsPowerAKiloAndBurnsLonger()
+        {
+            Fresh();
+            FuelHeat.Of = kind => kind == CharcoalRule.Kind ? set.heatX : 1f;
+            FuelHeat.Thick = kind => kind == CharcoalRule.Kind ? set.burnCm / set.lumpCm : 1f;
+            try
+            {
+                var log = Log(0f, SegState.Burning);
+                var lump = CharcoalRule.Lump(w, set, new Vector3(50f, 0f, 0f), Vector3.forward, CharcoalRule.LumpKg(set));
+                w.Pieces.Add(lump);
+                State(lump, SegState.Burning);
+                float cm = lump.Cm;
+                float kg = lump.Kg;
+                w.Step(0.01f, Vector2.up, 0f);
+                float times = Kw(lump) / kg / (Kw(log) / log.Kg);
+                Debug.Log($"charcoal against a log: {times:0.00} times the power a kilo, {w.LifeS(lump.FireCm) / w.LifeS(log.FireCm):0.00} times the life");
+                Assert.AreEqual(2f, times, 0.2f);
+                Assert.Greater(w.LifeS(lump.FireCm), w.LifeS(log.FireCm));
+                Assert.AreEqual(set.lumpCm, cm, "its size is its own");
+            }
+            finally
+            {
+                FuelHeat.Of = null;
+                FuelHeat.Thick = null;
+            }
+        }
+        static float Kw(WoodPiece p)
+        {
+            float kw = 0f;
+            foreach (var g in p.S) kw += g.Kw;
+            return kw;
+        }
+
+        // the lumps lit on five sticks and on two logs: with the thickness the fire counts now, and with the old one
+        [Test]
+        public void LumpsStillCatchAndBurnAway() => OnSticks(set.burnCm);
+        [Test]
+        public void SoDoLumpsAsThickAsTheyAre() => OnSticks(set.lumpCm);
+
+        void OnSticks(float burnCm)
+        {
+            Fresh();
+            FuelHeat.Of = kind => kind == CharcoalRule.Kind ? set.heatX : 1f;
+            FuelHeat.Thick = kind => kind == CharcoalRule.Kind ? burnCm / set.lumpCm : 1f;
+            try
+            {
+                for (int k = 0; k < 6; k++)
+                {
+                    var dir = new Vector3(Mathf.Sin(k * 2.4f), 0f, Mathf.Cos(k * 2.4f));
+                    var p = CharcoalRule.Lump(w, set, new Vector3(0f, 0.06f, 0.2f) + dir * 0.1f, dir, CharcoalRule.LumpKg(set));
+                    w.Pieces.Add(p);
+                    lumps.Add(p);
+                }
+                Sticks(5);
+                float caught = -1f;
+                float most = 0f;
+                float t = 0f;
+                for (int k = 0; k < 100000; k++)
+                {
+                    w.Step(0.1f, Vector2.up, 0f);
+                    t += 0.1f;
+                    if (caught < 0f && lumps.Exists(p => p.AnyHot)) caught = t;
+                    float kw = 0f;
+                    foreach (var p in lumps) kw += Kw(p);
+                    most = Mathf.Max(most, kw);
+                    if (!w.Pieces.Exists(p => p.AnyHot)) break;
+                }
+                float left = 0f;
+                foreach (var p in lumps) left += p.Kg;
+                Debug.Log($"six lumps on five sticks, counted {burnCm} cm thick: the first catches after {caught:0} s, at most {most:0.0} kW, out after {t:0} s, {left:0.00} of {6f * CharcoalRule.LumpKg(set):0.00} kg left");
+                Assert.Greater(caught, 0f);
+                Assert.Less(left, 0.6f * CharcoalRule.LumpKg(set));
+            }
+            finally
+            {
+                FuelHeat.Of = null;
+                FuelHeat.Thick = null;
+            }
+        }
+
         // the fire's own rule from the match to the lumps: a log with two sticks goes out early and leaves most of the log charred
         [Test]
         public void ARealFireGoesOutAndItsLumpsBurnInTheNextOne()
