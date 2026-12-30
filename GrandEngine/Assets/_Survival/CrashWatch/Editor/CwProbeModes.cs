@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace GE.Survival.CrashWatch.EditorTools
 {
-    // MODES-1, the crash site's part: is the rifle in his hands or on his back, by the game's own keys (F, the number keys, X). -cw31 -cw38 -cwModes -cwSeed 1,
+    // MODES-1, the crash site's part: is the rifle in his hands or on his back, by the game's own keys (F, the number keys, the mode's key); and which key closes the craft list. -cw31 -cw38 -cwModes -cwSeed 1,
     // once with play.two_modes,1 in the -mySwitches file and once without. Each side asks the same steps and wants its own answers.
     // FORCED and said in the lines: the day, calm weather, no patrol, he is set down at the lying rifle, an axe in his bar.
     public static partial class CwProbe
@@ -24,7 +24,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             string Is() => $"gun in his hands {pat.Gun.enabled}, slot {inv.Inv.Selected}, WeaponOut {LoopModes.WeaponOut}, {pat.BodyRifleDrawn()} gun renderers drawn on him";
             Check22(LoopModes.Active == want, $"the game's switch is as the file says ({LoopModes.Active})");
             Check22(pat && inv && !pat.HasRifle && !pat.Gun.enabled, "before he takes it: no gun in his hands");
-            yield return Tap(Key.X); yield return Go(0.8f); Check22(!pat.Gun.enabled && !LoopModes.WeaponOut, $"X before he has a rifle: no gun ({Is()})");
+            var mode = want ? LoopModes.SwitchKey : Key.X; yield return Tap(mode); yield return Go(0.8f); Check22(!pat.Gun.enabled && !LoopModes.WeaponOut, $"{mode} before he has a rifle: no gun ({Is()})");
 
             T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, T.Player.Yaw); yield return Go(0.6f); inv.Inv.Selected = -1; yield return Go(0.3f);
             yield return Tap(Key.F); yield return Go(0.4f); if (!pat.HasRifle) { bool took = pat.TakeRifle(); Say($"  FORCED: F did not take it, taken by the game's own call: {took}"); yield return Go(0.4f); }
@@ -38,14 +38,23 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Tap(key); yield return Go(0.4f); Check22(inv.Inv.Selected == at && !pat.Gun.enabled, $"the axe's key: the axe in hand, no gun ({Is()})");
             yield return Tap(key); yield return Go(0.4f); Check22(inv.Inv.Selected < 0 && pat.Gun.enabled == !want, want ? $"the same key again: empty hands, the rifle stays on his back ({Is()})" : $"the same key again: empty hands, the rifle out, as today ({Is()})");
 
-            if (!want) { bool was = pat.Gun.enabled; yield return Tap(Key.X); yield return Go(0.8f); Check22(pat.Gun.enabled == was, $"X does nothing ({Is()})"); }
+            if (!want) { bool was = pat.Gun.enabled; yield return Tap(mode); yield return Go(0.8f); Check22(pat.Gun.enabled == was, $"X does nothing ({Is()})"); }
             else
             {
-                yield return Tap(key); yield return Go(0.4f); In5.Hold(Key.X, true); float t0 = Time.time, on = -1f; while (Time.time - t0 < 2f) { TightKeep(); In5.Tick(); yield return null; if (Time.time - t0 > 0.1f) In5.Hold(Key.X, false); if (on < 0f && pat.Gun.enabled) on = Time.time - t0; }
-                Check22(on >= 0f && on < 0.4f && pat.Gun.enabled && inv.Inv.Selected < 0, $"X with the axe in hand: the rifle comes to his hands {on:0.00} s after the press, inside the draw time ({Is()})");
+                yield return Tap(key); yield return Go(0.4f); In5.Hold(mode, true); float t0 = Time.time, on = -1f; while (Time.time - t0 < 2f) { TightKeep(); In5.Tick(); yield return null; if (Time.time - t0 > 0.1f) In5.Hold(mode, false); if (on < 0f && pat.Gun.enabled) on = Time.time - t0; }
+                Check22(on >= 0f && on < 0.4f && pat.Gun.enabled && inv.Inv.Selected < 0, $"{mode} with the axe in hand: the rifle comes to his hands {on:0.00} s after the press, inside the draw time ({Is()})");
                 yield return Tap(key); yield return Go(0.4f); Check22(pat.Gun.enabled, $"the axe's key in weapon mode does not put it away ({Is()})");
-                yield return Tap(Key.X); yield return Go(0.9f); Check22(!pat.Gun.enabled && pat.HasRifle && inv.Inv.Selected == at, $"X again: on his back, the axe back in his hand ({Is()})");
+                yield return Tap(mode); yield return Go(0.9f); Check22(!pat.Gun.enabled && pat.HasRifle && inv.Inv.Selected == at, $"{mode} again: on his back, the axe back in his hand ({Is()})");
                 Check22(pat.BodyRifleDrawn() > 0, "and it is still drawn on him");
+            }
+            // the craft list: the pack's key closes it and opens the pack; with the modes on Tab leaves it alone
+            Core.CursorGate.Driven = false; var cs = CraftSlice.I; if (cs) { var by = cs.BenchAt + Vector3.forward * 1.3f; by.y = CrashWatchRig.I.SeenY(by.x, by.z); T.Player.Teleport(by + Vector3.up * 0.1f, T.Player.Yaw); yield return Go(0.6f); cs.OpenList(); yield return Go(0.3f); }
+            Check22(cs && cs.ListOpen, "FORCED: he stands by the bench and its list is opened by the gate's own call");
+            if (cs && cs.ListOpen)
+            {
+                bool outWas = LoopModes.WeaponOut; if (want) { yield return Tap(Key.Tab); yield return Go(0.4f); Check22(cs.ListOpen && !inv.PackShown && LoopModes.WeaponOut == outWas, $"Tab on the open list: it stays open, no pack, no change of mode (list {cs.ListOpen}, pack {inv.PackShown}, {Is()})"); }
+                yield return Tap(LoopModes.PackKey); yield return Go(0.4f); Check22(!cs.ListOpen && inv.PackShown, $"{LoopModes.PackKey} on the open list: it closes and the pack opens (list {cs.ListOpen}, pack {inv.PackShown})");
+                yield return Tap(LoopModes.PackKey); yield return Go(0.3f); Check22(!inv.PackShown, $"{LoopModes.PackKey} again: the pack closes");
             }
             Core.CursorGate.Driven = oldGate; In5.End(); Time.captureFramerate = 0;
         }
