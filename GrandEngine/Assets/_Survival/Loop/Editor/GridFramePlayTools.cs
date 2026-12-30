@@ -1,0 +1,121 @@
+using System.Collections;
+using System.Linq;
+using GE.Survival.Core;
+using GE.Survival.Loop.BuildPlay;
+using GE.Survival.Loop.Grid;
+using GE.Survival.Loop.GunPlay;
+using UnityEngine;
+
+namespace GE.Survival.Loop.EditorTools
+{
+    // BUILD-1 step 1 (switch grid.frame): the build grid with the switch off and on, side by side on Survival_GridPlay.
+    // GridFrameGate runs without a window. It sets the pieces through GridBuild's own calls (not by aim: the aim is the
+    // old gates' part), so what is shown here is the rule: where a piece stands, what holds it, what it costs.
+    //   A (switch off): a build of today: every square on its own ground, levels of 1 m.
+    //   B (switch on): a frame build: one level for the build, levels counted in half metres, values from Tables/pieces.csv.
+    //   C (switch on): the same build with the ground 1 m over and 1 m under its level 0 (the level is moved, not the land).
+    //   D (switch off again): a new build is a build of today; A and B keep what they were set as.
+    public static partial class LoopTools
+    {
+        public static void GridFrameGate()
+        {
+            running = true; errors = 0; firstError = ""; fails.Clear();
+            Application.logMessageReceived += OnLog;
+            MakeGridPlay(); UnityEditor.SceneManagement.EditorSceneManager.OpenScene(GridPlayScenePath);
+            jobs.Clear(); jobs.Push(GridFrameRun()); t0 = UnityEditor.EditorApplication.timeSinceStartup;
+            UnityEditor.EditorApplication.update += Step;
+            UnityEditor.EditorApplication.delayCall += () => UnityEditor.EditorApplication.isPlaying = true;
+        }
+        static void FrameSwitchSet(bool on)
+        {
+            var h = SheetRows.switches.Find(x => x.Name == "grid.frame");
+            if (h == null) { Check(false, "the switch grid.frame is in the list"); return; }
+            h.Set(SheetRows.StaticSwitch.One, on ? 1f : 0f);
+        }
+
+        static IEnumerator GridFrameRun()
+        {
+            float t = Time.time; LoopGun gun = null; GridBuild g = null; BuildPlayRules bp = null;
+            while ((W == null || !W.Ready || I == null || I.Inv == null || (bp = Object.FindAnyObjectByType<BuildPlayRules>()) == null || bp.Relaid < 3 || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || (g = Object.FindAnyObjectByType<GridBuild>()) == null) && Time.time - t < 60f) yield return null;
+            if (g == null || gun == null) { Check(false, "the grid pad did not come up"); Done(); yield break; }
+            var o = O; var pl = o.Valley.Player; gun.SetRush(false);
+            Time.captureFramerate = 30;
+            yield return Seconds(2f);
+            Vector3 On(float x, float z) => new Vector3(x, o.Valley.Ground.SurfaceHeight(x, z), z);
+            pl.Place(On(0f, -30f) + Vector3.up * 0.2f, 0f); yield return Frames(4); // away from every square used below
+            var K = new Vector2Int(1, 0); var K2 = new Vector2Int(2, 0); var K3 = new Vector2Int(3, 0);
+            bool Near(float a, float b) => Mathf.Abs(a - b) < 0.002f;
+
+            // ===== A. the switch off: a build of today =====
+            Check(!GridBuild.FrameOn, "A: the switch grid.frame is off as the scene starts");
+            var A = g.SetSlab(On(-12f, -12f), 0f, g.slabR);
+            float gA = A.Cells[K].At.y;
+            var a0 = g.SetWall(A, K, 0); var a1 = g.SetWall(A, K, 1);
+            Check(!A.Frame && Near(a0.transform.position.y, gA - 0.03f) && Near(a1.transform.position.y, gA - 0.03f + 1f) && a0.Level == 0 && a1.Level == 1,
+                $"A: off: a piece stands on its own square's ground ({a0.transform.position.y - gA:0.000} m), the next 1 m up, levels 0 and 1");
+            Check(a0.MaxHp == g.wallHp && g.CostOf(GridBuild.Piece.Wall) == g.wallSticks && g.CostOf(GridBuild.Piece.Floor) == g.floorSticks && g.CostOf(GridBuild.Piece.Stair) == g.stairSticks && g.PayOf(GridBuild.Piece.Wall) == "stick",
+                $"A: off: health {a0.MaxHp} and costs {g.CostOf(GridBuild.Piece.Wall)} / {g.CostOf(GridBuild.Piece.Floor)} / {g.CostOf(GridBuild.Piece.Stair)} sticks from the component, as today");
+            var af = g.SetFloor(A, K, 2, g.BaseY(A, K, 2)); yield return null;
+            Check(af.Dist == 0 && Near(af.TopY, gA - 0.03f + 2f) && g.Hanging(A) == 0 && g.PiecesHigh(a0.transform.position, out _) == 2 && a0.RowId == "" && !a0.Grounded,
+                $"A: off: a floor on the stack's top at {af.TopY - gA:0.00} m, held; the swarm's height here {g.PiecesHigh(a0.transform.position, out _)}");
+
+            // ===== B. the switch on: a frame build =====
+            FrameSwitchSet(true);
+            Check(GridBuild.FrameOn, "B: the switch grid.frame is on");
+            var rows = TableReader.Get("pieces");
+            Check(rows != null && rows["wall"] != null && rows["floor"] != null && rows["stair"] != null, "B: Tables/pieces.csv is read and has the rows wall, floor, stair");
+            if (rows == null) { FrameSwitchSet(false); Done(); yield break; }
+            var B = g.SetSlab(On(12f, -12f), 0f, g.slabR);
+            var c0 = B.Cells[Vector2Int.zero];
+            Check(B.Frame && Near(B.Level0, c0.Lo + c0.Spread - 0.03f), $"B: on: the first piece fixes level 0 at the highest ground under its square, sunk 3 cm ({B.Level0:0.000})");
+            int foot = g.Foot(B, K);
+            Check(foot == 0 && g.PieceOk(B, K, 0, out _), $"B: on flat ground a square's foot is level 0 (foot {foot})");
+            var b0 = g.SetWall(B, K, 0);
+            Check(Near(b0.transform.position.y, B.Level0) && b0.Grounded && b0.Level == 0 && b0.High == 2 && b0.RowId == "wall" && b0.MaxHp == rows["wall"].Number("health"),
+                $"B: on: the piece stands on the build's level ({b0.transform.position.y - B.Level0:0.000} m off it), is 2 half-metre steps high, health {b0.MaxHp} from the sheet");
+            bool half = g.PieceOk(B, K, 1, out string whyHalf); bool top = g.PieceOk(B, K, 2, out _);
+            Check(!half && top, $"B: on: the next piece goes 2 steps up (level 2), not 1 ('{whyHalf}')");
+            var b1 = g.SetWall(B, K, 2);
+            Check(Near(b1.transform.position.y, B.Level0 + 1f) && !b1.Grounded && g.Hanging(B) == 0, $"B: on: it stands 1 m over level 0 and is held ({g.Hanging(B)} hanging)");
+            Check(g.PiecesHigh(b0.transform.position, out var topB) == 2 && (Object)topB == b1, $"B: on: the swarm's height here is still counted in pieces: {g.PiecesHigh(b0.transform.position, out _)}");
+            bool f3 = g.FloorOk(B, K, 3, g.BaseY(B, K, 3), out _); bool f4 = g.FloorOk(B, K, 4, g.BaseY(B, K, 4), out string whyF);
+            Check(!f3 && f4, $"B: on: a floor goes on the wall top at level 4 (2 m), not at 3 ('{whyF}')");
+            var bf = g.SetFloor(B, K, 4, g.BaseY(B, K, 4)); var bf2 = g.SetFloor(B, K2, 4, g.BaseY(B, K2, 4)); yield return null;
+            Check(bf.Dist == 0 && bf2.Dist == 1 && Near(bf.TopY, B.Level0 + 2f) && b1.Capped && bf.RowId == "floor", $"B: on: the floor's top {bf.TopY - B.Level0:0.00} m over level 0, on the wall top; the unit beside it 1 away");
+            Check(!g.CanTake(b0, out string whyTake), $"B: on: the lower piece is not taken from under the upper one ('{whyTake}')");
+            Check(g.StairOk(B, K3, 0, out _), "B: on: a stair goes on the ground");
+            var bs = g.SetWall(B, K3, 0, 0);
+            Check(bs.Stair && bs.RowId == "stair" && bs.Grounded && Near(bs.transform.position.y, B.Level0), "B: on: the stair stands on the build's level");
+            Check(g.CostOf(GridBuild.Piece.Wall) == rows["wall"].Whole("cost") && g.CostOf(GridBuild.Piece.Floor) == rows["floor"].Whole("cost") && g.CostOf(GridBuild.Piece.Stair) == rows["stair"].Whole("cost") && g.PayOf(GridBuild.Piece.Wall) == rows["wall"].Text("pay") && g.CostOf(GridBuild.Piece.Slab) == g.slabStones,
+                $"B: on: costs from the sheet: wall {g.CostOf(GridBuild.Piece.Wall)}, floor {g.CostOf(GridBuild.Piece.Floor)}, stair {g.CostOf(GridBuild.Piece.Stair)} {g.PayOf(GridBuild.Piece.Wall)}s; the slab still {g.CostOf(GridBuild.Piece.Slab)} stones");
+            // a broken lower piece: the upper one drops, as today
+            b0.Damage(b0.MaxHp * 10f); yield return Frames(3);
+            Check(!b1.Blocking, "B: on: the lower piece broken, the upper one drops (no hold)");
+            // A is still a build of today while the switch is on
+            var a2 = g.SetWall(A, K2, 0);
+            Check(!A.Frame && a2.Level == 0 && Near(a2.transform.position.y, A.Cells[K2].At.y - 0.03f) && a2.RowId == "", "B: on: the build set before the switch keeps today's rules (its own ground, no row)");
+
+            // ===== C. the ground over and under the build's level =====
+            var C = g.SetSlab(On(12f, 4f), 0f, g.slabR);
+            float real0 = C.Level0;
+            C.Level0 = real0 - 1f; // as if the first piece stood 1 m downhill of this square
+            int footUp = g.Foot(C, K); bool sunk = g.PieceOk(C, K, 0, out string whySunk); bool onIt = g.PieceOk(C, K, footUp, out _);
+            Check(footUp == 2 && !sunk && onIt, $"C: the ground 1 m over level 0: the square's foot is level {footUp}; level 0 is refused ('{whySunk}')");
+            var cu = g.SetWall(C, K, footUp);
+            Check(cu.Grounded && Near(cu.transform.position.y, C.Level0 + 1f) && g.Hanging(C) == 0 && g.PiecesHigh(cu.transform.position, out _) == 1, $"C: uphill the piece stands one level up, on the ground, held; '{g.LastLine}'");
+            C.Level0 = real0 + 1f; // as if the first piece stood 1 m uphill of this square
+            int footDown = g.Foot(C, K2); bool low = g.PieceOk(C, K2, footDown, out string whyLow);
+            Check(footDown == -2 && !low && whyLow.Contains("under the build's level"), $"C: the ground 1 m under level 0: nothing stands on it yet ('{whyLow}')");
+            C.Level0 = real0;
+
+            // ===== D. the switch off again =====
+            FrameSwitchSet(false);
+            var D = g.SetSlab(On(-12f, 4f), 0f, g.slabR); var d0 = g.SetWall(D, K, 0);
+            Check(!GridBuild.FrameOn && !D.Frame && Near(d0.transform.position.y, D.Cells[K].At.y - 0.03f) && g.CostOf(GridBuild.Piece.Wall) == g.wallSticks, "D: off again: a new build is a build of today");
+            var b2 = g.SetWall(B, K2, 0);
+            Check(B.Frame && b2.Grounded && Near(b2.transform.position.y, B.Level0), "D: off again: the frame build keeps its one level");
+            Debug.Log("LOOPC GRIDFRAME heights: A wall " + (a0.transform.position.y - gA).ToString("0.000") + " over its ground; B level 0 " + B.Level0.ToString("0.000") + ", ground of its squares " + string.Join(" ", B.Cells.Values.Where(c => c.K.y == 0).OrderBy(c => c.K.x).Select(c => (c.At.y - B.Level0).ToString("0.000"))));
+            Done();
+        }
+    }
+}

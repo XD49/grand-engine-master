@@ -308,7 +308,7 @@
 ### The frame: the new way of building
 
 - **Its name in the file:** `grid.frame`
-- **What it does:** nothing you can see yet. It is the switch for the new build system (columns, beams, braces and the counted rule for what holds). So far only the count and its two sheets exist behind it, and the game does not ask them: with this switch on or off you build exactly as today. Each later step of the build plan comes alive behind this switch.
+- **What it does:** it is the switch for the new build system; each step of the build plan comes alive behind it. So far, step 1: a build begun while it is on has ONE level. The stone slab fixes it at the highest ground under its own square, and every wall, stair and floor stands on that level or a whole metre over it, instead of each square on its own ground. On flat ground you see almost no difference. Uphill a wall piece stands sunk in the ground and says how far its top is over the ground; where the ground lies more than 25 cm under the build's level a piece is refused, until columns come (step 4). Cost and health of wall, stair and floor come from the sheet `Tables/pieces.csv` (today's values). A build begun while the switch was off keeps today's rules.
 - **Default: OFF.** Off is the building of today.
 - **To turn it on:** write `grid.frame,1`
 - **To turn it off again:** delete the row, or write `grid.frame,0`

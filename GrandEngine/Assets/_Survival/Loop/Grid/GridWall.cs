@@ -21,6 +21,9 @@ namespace GE.Survival.Loop.Grid
         public float Hp { get; private set; }
         public int Stage { get; private set; } // 0 whole, 1 leaning, 2 cracked, 3 broken
         public GridBuild.Slab S; public Vector2Int K; public int Level;
+        // BUILD-1 (grid.frame): in a frame build Level counts half-metre steps from the build's level 0 and High is the piece's own
+        // height in steps; Grounded: it was set on the ground; RowId: its row of Tables/pieces.csv. In a build of today all three stay unset.
+        public bool Grounded; public int High = 2; public string RowId = "";
         public bool Capped { get; set; } // FLOOR-1: a standing floor unit rests on its top (GridBuild.Support sets it)
         // STAIR-1 (director 12-20): a stair is a wall piece in every rule (held, broken, gnawed, the swarm's wall) with steps for a
         // body: Face = the D4 side its high end is on (he walks up toward it), StepM = the rise a step (1 m / a whole number of steps)
