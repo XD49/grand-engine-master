@@ -16,3 +16,5 @@ Decided:
 
 **Open:** where the heater comes from (23 Dec, fire maker corpse or not). Numbers are his to judge in play ([[feel-is-the-directors-to-judge]]).
 **How to apply:** design only until HEAT-1 is in; NOT on the office's closed list, so the build is home work after HEAT-1. HEAT-1 must not block it: a thing keeps its temperature while held or in the pack.
+
+**31 Dec DECIDED:** the heater is a CRAFTED item (machine components, hardest craft until then, or a rare find in crates / thaw sites); he does not wake with it. See [[forest-item-list-12-31]].

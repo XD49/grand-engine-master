@@ -257,3 +257,4 @@
 - [Biomes talk 30 Dec](biomes-talk-12-30.md) — tier 1 first, forest = centre tier 1 biome, tier 1 = ~50% of content, TRY biomes from geography, keep the 15-landform version
 - [Machine world lore](machine-world-lore-12-31.md) — 31 Dec DECIDED: war hundreds of years gone, machines do their duty; war dead before each foundry; faith ritual places; no dead towns
 - [Progression by biome lessons](progression-by-biome-lessons.md) — 31 Dec DECIDED: forest teaches explore/gather/build/craft, snowfield teaches combat; key items go slowly; height tiers are not progression
+- [Forest item list + draft 1 objective](forest-item-list-12-31.md) — 31 Dec DECIDED: 44 items, heater crafted = last forest item, plank tier, 8 picks, meaning of "first draft of biome 1 done"
