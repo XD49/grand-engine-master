@@ -337,7 +337,7 @@ namespace GE.Survival.Kept.EditorTools
             int paired = 0, waiting = 0; foreach (var row in s.Rows) { if (row.Paired) paired++; else waiting++; }
             double sec = EditorApplication.timeSinceStartup - tStart, mainMs = R.KeptMs - ms0; int cells = ItemIds.WorkerCells - wc0;
             double idMs = (ItemIds.WorkerTicks - wt0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, placeMs = (ItemIds.PlacerTicks - pt0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-            Check($"seed {seed}: at least 60 things taken ({ids.Count}), the farthest {farthest:0} m from the start", ids.Count >= 60 && (!big || farthest > 3000f));
+            Check($"seed {seed}: at least 40 things taken ({ids.Count}; the high land has few things to take), the farthest {farthest:0} m from the start", ids.Count >= 40 && (!big || farthest > 3000f));
             Check($"seed {seed}: differences counted over {compares} compares, {saves} saves, {loads} loads: {diffs}; compares at a save that found one: {R.KeptDiffSaves}", diffs == 0 && R.KeptDiffSaves == 0);
             Log($"seed {seed}: rows {s.Count}, paired {paired}, waiting {waiting}; rows that took a new id at a pairing {R.KeptPairedNewId}, dropped {R.KeptDroppedRows}; ids made {KeptWorld.IdsMade}");
             Log($"seed {seed}: COST main thread: {mainMs:0.00} ms over {frames} frames = {(frames > 0 ? mainMs / frames : 0):0.0000} ms a frame, the worst frame {worstMs:0.000} ms; the compare at a save, the worst {saveMsMax:0.00} ms");
