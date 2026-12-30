@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using GE.Survival.Core;
-using GE.Survival.Loop;
+using GE.Survival.Loop.GunPlay;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
