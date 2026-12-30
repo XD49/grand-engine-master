@@ -15,8 +15,8 @@ using UnityEngine.InputSystem;
 
 namespace GE.Survival.Hud.EditorTools
 {
-    // MODES-1: the play world, played by keys. He wakes, takes the rifle, X, a shot only after the draw time, X back, X with a burning
-    // stick in his hand at night, X while he climbs. The rifle's part needs the crash site's half of MODES-1 (Coder 3).
+    // MODES-1: the play world, played by keys. He wakes, takes the rifle, Tab, a shot only after the draw time, Tab back, Tab with a burning
+    // stick in his hand at night, Tab while he climbs. The rifle's part needs the crash site's half of MODES-1 (Coder 3).
     // Pictures go to GE_TORCH_OUT, outside git.
     public static partial class HudGate
     {
@@ -55,12 +55,15 @@ namespace GE.Survival.Hud.EditorTools
             foreach (var l in Object.FindObjectsByType<GE.Survival.Swarm.SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
             foreach (var death in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) death.enabled = false;
             Say(!Object.FindAnyObjectByType<ModeKeys>(), "off: nothing of it is in the scene");
+            var bag = Object.FindAnyObjectByType<LoopInventory>();
+            yield return ModePack(bag, "off", Key.Tab, Key.I);
             LoopModes.Active = true;
             LoopTorch.On = true;
             yield return Kept(1);
+            yield return ModePack(bag, "on", Key.I, Key.X);
             Say(!LoopModes.WeaponOut && BarShown, "he wakes in work mode, the bar shown");
             yield return GateInput.Tap(LoopModes.SwitchKey);
-            Say(!LoopModes.WeaponOut && LoopModes.RefusedWhy == "no weapon", "X without a weapon is a no: " + ModeNow());
+            Say(!LoopModes.WeaponOut && LoopModes.RefusedWhy == "no weapon", "Tab without a weapon is a no: " + ModeNow());
 
             var patrol = CrashWatchPatrol.I;
             O.Move.Place(patrol.RifleAt + Vector3.up * 0.1f, 90f);
@@ -74,7 +77,6 @@ namespace GE.Survival.Hud.EditorTools
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f);
             O.Move.Place(Ground(O.Valley.Player.transform.position + new Vector3(25f, 0f, -12f)), 90f);
             yield return Kept(3);
-            var bag = Object.FindAnyObjectByType<LoopInventory>();
             int place = Enumerable.Range(0, bag.Inv.BarSlots).FirstOrDefault(i => bag.Inv.Slots[i].Empty);
             bag.Inv.Selected = -1;
             yield return TorchStill("work_day", true);
@@ -85,20 +87,33 @@ namespace GE.Survival.Hud.EditorTools
             GateInput.Hold(LoopModes.SwitchKey, true);
             yield return Until(() => LoopModes.WeaponOut, 1);
             double at = NowS;
-            Say(LoopModes.WeaponOut, $"X: the rifle comes round, {at - t:0.00} s after the key");
+            Say(LoopModes.WeaponOut, $"Tab: the rifle comes round, {at - t:0.00} s after the key");
             GateInput.Hold(LoopModes.SwitchKey, false);
             GateInput.Mouse(true);
-            yield return Until(() => !LoopModes.Changing, 3);
-            Say(ModeGun.RifleShots == shots, $"no shot in the draw time ({NowS - at:0.00} s, trigger held): " + ModeNow());
+            // held on past the draw: the first shot may come in the very frame the draw ends, so its time is what is judged
+            double drawn = -1;
+            double first = -1;
+            while (NowS - at < 2 && first < 0)
+            {
+                yield return null;
+                if (drawn < 0 && !LoopModes.Changing) drawn = NowS - at;
+                if (ModeGun.RifleShots > shots) first = NowS - at;
+            }
             GateInput.Mouse(false);
             yield return Frames(3);
-            Say(NowS - at < LoopModes.S.drawS + 0.2, $"the draw takes {LoopModes.S.drawS} s");
+            Say(first < 0 || first >= LoopModes.S.drawS - 0.04, $"trigger held from the key on: the first shot {first:0.00} s after the rifle began to come (-1: none in 2 s), the draw over at {drawn:0.00} s");
+            Say(drawn > LoopModes.S.drawS - 0.04 && drawn < LoopModes.S.drawS + 0.2, $"the draw takes {LoopModes.S.drawS} s");
             shots = ModeGun.RifleShots;
             yield return GateInput.Click();
             yield return Wait(0.3);
             Say(ModeGun.RifleShots > shots, $"after it he shoots ('{ModeGun.BusyLine}'): " + ModeNow());
             Say(!BarShown && !OnHisBack, "weapon mode: no bar, the rifle in his hands: " + ModeNow());
             yield return TorchStill("weapon_day", true);
+            yield return GateInput.Tap(Key.I);
+            yield return GateInput.Tap(LoopModes.SwitchKey);
+            Say(bag.PackShown && BarShown && LoopModes.WeaponOut, "the pack open in weapon mode: Tab does nothing: " + ModeNow());
+            yield return GateInput.Tap(Key.I);
+            Say(!bag.PackShown && !BarShown && LoopModes.WeaponOut, "I closes it, weapon mode goes on: " + ModeNow());
             int nos = LoopModes.Refusals;
             yield return GateInput.Tap(LoopModes.FirstWeapon);
             Say(LoopModes.Refusals == nos && bag.Inv.Selected < 0, "1: the rifle stays, the bar does not move");
@@ -109,7 +124,7 @@ namespace GE.Survival.Hud.EditorTools
 
             yield return GateInput.Tap(LoopModes.SwitchKey);
             yield return Wait(1);
-            Say(!LoopModes.WeaponOut && BarShown && OnHisBack && !ModeGun.enabled, "X back: the bar, the rifle on his back: " + ModeNow());
+            Say(!LoopModes.WeaponOut && BarShown && OnHisBack && !ModeGun.enabled, "Tab back: the bar, the rifle on his back: " + ModeNow());
             shots = ModeGun.RifleShots;
             yield return GateInput.Click();
             yield return Wait(0.3);
@@ -133,7 +148,22 @@ namespace GE.Survival.Hud.EditorTools
             GateInput.End();
         }
 
-        // a burning stick in his hand, X: it lies at his feet and burns on
+        // which key is the pack's, and that another one is not
+        static IEnumerator ModePack(LoopInventory bag, string side, Key pack, Key other)
+        {
+            yield return GateInput.Tap(other);
+            Say(!bag.PackShown, $"{side}: {other} does not open the pack");
+            yield return GateInput.Tap(pack);
+            Say(bag.PackShown, $"{side}: {pack} opens the pack");
+            int nos = LoopModes.Refusals;
+            if (LoopModes.Active) yield return GateInput.Tap(LoopModes.SwitchKey);
+            if (LoopModes.Active) Say(bag.PackShown && LoopModes.Refusals == nos && !LoopModes.WeaponOut, $"{side}: Tab does nothing while it is open");
+            yield return GateInput.Tap(pack);
+            Say(!bag.PackShown, $"{side}: {pack} closes it");
+            yield return GateInput.Click();
+        }
+
+        // a burning stick in his hand, Tab: it lies at his feet and burns on
         static IEnumerator ModeStick(bool torch)
         {
             string of = torch ? "fire.torch on" : "fire.torch off";
@@ -141,15 +171,15 @@ namespace GE.Survival.Hud.EditorTools
             yield return IntoHand(p);
             yield return Kept(4);
             if (torch) yield return TorchStill("stick_before");
-            Log($"{of}, before X: {Parts(p)}; wind {Wood.WindMs:0.0} m/s");
+            Log($"{of}, before Tab: {Parts(p)}; wind {Wood.WindMs:0.0} m/s");
             yield return GateInput.Tap(LoopModes.SwitchKey);
-            Say(LoopModes.WeaponOut && Wood.Live != p, $"{of}: X lays it down and draws: " + ModeNow());
+            Say(LoopModes.WeaponOut && Wood.Live != p, $"{of}: Tab lays it down and draws: " + ModeNow());
             foreach (int s in new[] { 1, 5, 20, 60 })
             {
                 yield return Kept(s == 1 ? 1 : s == 5 ? 4 : s == 20 ? 15 : 40);
                 bool lit = p.S.Any(q => q.S == SegState.Burning);
                 float m = Vector3.Distance(p.Mid, O.Valley.Player.transform.position);
-                string words = $"{of}: {s} s after X it {(lit ? "burns" : "is OUT")}, {m:0.0} m from him; {Parts(p)}; cover {p.S.Max(q => q.Cover):0.00}, buried {p.S.Any(q => q.Buried)}; wind {Wood.WindMs:0.0} m/s";
+                string words = $"{of}: {s} s after Tab it {(lit ? "burns" : "is OUT")}, {m:0.0} m from him; {Parts(p)}; cover {p.S.Max(q => q.Cover):0.00}, buried {p.S.Any(q => q.Buried)}; wind {Wood.WindMs:0.0} m/s";
                 // without the torch rules it is today's loose stick, and the wind may have it: said, not judged
                 if (torch) Say(lit, words);
                 else Log(words);
@@ -174,7 +204,7 @@ namespace GE.Survival.Hud.EditorTools
             var steep = new List<Spot>();
             Scan(me.position, ledges, steep);
             bool tried = false;
-            foreach (var s in ledges.Where(q => q.Height > 1.3f && q.Height < 2.4f).OrderBy(q => (q.Feet - me.position).sqrMagnitude).Take(10))
+            foreach (var s in ledges.OrderByDescending(q => q.Height > 0.7f && q.Height < 1.95f).ThenBy(q => (q.Feet - me.position).sqrMagnitude).Take(18))
             {
                 float yaw = Mathf.Atan2(s.Into.x, s.Into.z) * Mathf.Rad2Deg;
                 O.Move.Place(s.Feet, yaw);
@@ -182,25 +212,27 @@ namespace GE.Survival.Hud.EditorTools
                 yield return Kept(1);
                 GateInput.Hold(Key.W, true);
                 GateInput.Hold(Key.Space, true);
-                yield return Until(() => Climb.Mix.Climbing || Free && Free.OnWall, 2);
+                yield return Frames(4);
                 GateInput.Hold(Key.Space, false);
+                yield return Until(() => Climb.Mix.Climbing || Free && Free.OnWall, 2);
                 bool on = Climb.Mix.Climbing || Free && Free.OnWall;
+                Log($"   Space at {s.On}, {s.Height:0.00} m high: {(on ? "he climbs" : "no climb")}; hands '{WorldPlayer.I.Rig.HandsFull}', starts {Climb.Starts}, low top {Climb.LowTop}");
                 if (on)
                 {
                     tried = true;
                     int nos = LoopModes.Refusals;
                     yield return GateInput.Tap(LoopModes.SwitchKey);
-                    Say(!LoopModes.WeaponOut && LoopModes.Refusals == nos + 1, $"X while he climbs ({s.On}, {s.Height:0.0} m) is a no: " + ModeNow());
+                    Say(!LoopModes.WeaponOut && LoopModes.Refusals == nos + 1, $"Tab while he climbs ({s.On}, {s.Height:0.0} m) is a no: " + ModeNow());
                 }
                 GateInput.Hold(Key.W, false);
                 yield return Kept(3);
                 if (!on) continue;
                 yield return GateInput.Tap(LoopModes.SwitchKey);
                 yield return Wait(1);
-                Say(LoopModes.WeaponOut && !OnHisBack, "after the climb X works again: " + ModeNow());
+                Say(LoopModes.WeaponOut && !OnHisBack, "after the climb Tab works again: " + ModeNow());
                 break;
             }
-            Say(tried, $"a climb was found to press X in ({ledges.Count} ledges)");
+            Say(tried, $"a climb was found to press Tab in ({ledges.Count} ledges)");
         }
     }
 }

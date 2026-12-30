@@ -3,6 +3,7 @@ using GE.Survival.Fire;
 using GE.Survival.Loop;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.Loop.Tests
 {
@@ -66,6 +67,27 @@ namespace GE.Survival.Loop.Tests
             Assert.IsFalse(LoopModes.Changing);
         }
 
+        [Test]
+        public void TabIsThePackWithTheSwitchOffAndTheModeWithItOn()
+        {
+            Assert.AreEqual(Key.Tab, LoopModes.PackKeyWith(false));
+            Assert.AreEqual(Key.I, LoopModes.PackKeyWith(true));
+            Assert.AreEqual(Key.Tab, LoopModes.SwitchKey);
+            Assert.AreEqual(Key.Tab, LoopModes.PackKey, "off as the game stands");
+            Assert.AreEqual("Tab", LoopModes.PackKeyName);
+        }
+
+        [Test]
+        public void NoDrawBehindAScreen()
+        {
+            Assert.IsTrue(LoopModes.KeyCounts(false, false, true, true, false));
+            Assert.IsFalse(LoopModes.KeyCounts(true, false, true, true, false), "the pack is open");
+            Assert.IsFalse(LoopModes.KeyCounts(false, true, true, true, false), "a list is open");
+            Assert.IsFalse(LoopModes.KeyCounts(false, false, false, true, false), "the mouse is free");
+            Assert.IsFalse(LoopModes.KeyCounts(false, false, true, false, false), "a list closed on this same press");
+            Assert.IsFalse(LoopModes.KeyCounts(false, false, true, true, true), "Alt+Tab");
+        }
+
         // how long a torch with this share of it left flames once it lies on the snow with nothing near it, s
         static float Flames(float cm, float left, float wind, bool keptLit)
         {
@@ -112,12 +134,23 @@ namespace GE.Survival.Loop.Tests
         [TestCase(0.4f, 40f)]
         public void ATorchLaidForTheRifleStaysLit(float left, float atLeastS)
         {
-            foreach (float wind in new[] { 0f, 2f, 4f, 6f, 8f })
+            foreach (float wind in new[] { 0f, 2f, 4f, 6f })
             {
                 float s = Flames(2.5f, left, wind, true);
                 Assert.Greater(s, atLeastS, $"{left} of it left, wind {wind} m/s");
-                TestContext.WriteLine($"{left} left, wind {wind}: {s:0} s, as a loose stick {Flames(2.5f, left, wind, false):0} s");
             }
+        }
+
+        // the wind that blows it out is the one that blows it out in his hand, no more and no less
+        [Test]
+        public void LaidDownItStandsTheSameWindAsInHisHand()
+        {
+            var w = new WoodFire(new WoodFireSettings());
+            var p = w.MakeOf("stick", 2.5f, 0.7f, 0.1f, Vector3.zero, Vector3.right * 0.7f);
+            float most = TorchRule.OutAtMs(w, p);
+            Assert.That(most, Is.InRange(6.5f, 8f));
+            Assert.Greater(Flames(2.5f, 0.6f, most - 0.2f, true), 60f, $"just under {most:0.0} m/s");
+            Assert.Less(Flames(2.5f, 0.6f, most + 0.2f, true), 1f, $"just over {most:0.0} m/s");
         }
 
         [Test]

@@ -5,6 +5,7 @@
         "GE.Survival.Loop",
         "GE.Survival.Fire",
         "GE.Survival.Inventory",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

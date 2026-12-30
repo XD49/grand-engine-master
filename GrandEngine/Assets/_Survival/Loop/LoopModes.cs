@@ -38,7 +38,12 @@ namespace GE.Survival.Loop
     public static class LoopModes
     {
         // every key of the modes is here and nowhere else
-        public static Key SwitchKey = Key.X;
+        // Tab is the director's pick (12-30): easy to understand. The pack gives it up and opens on I, only while the switch is on
+        public const Key SwitchKey = Key.Tab;
+        public static Key PackKey => PackKeyWith(active);
+        public static Key PackKeyWith(bool twoModes) => twoModes ? Key.I : Key.Tab;
+        /// <summary>The pack's key as the help lines write it</summary>
+        public static string PackKeyName => active ? "I" : "Tab";
         public const Key FirstWeapon = Key.Digit1;
         public const Key SecondWeapon = Key.Digit2;
         public const Key Injector = Key.Digit3;
@@ -65,6 +70,9 @@ namespace GE.Survival.Loop
         public static bool Changing => active && rule.Changing;
         /// <summary>He has a weapon to draw. The one HUD says so: it knows the crash site's rifle</summary>
         public static bool HasWeapon;
+        /// <summary>The mode key counts only in the open world: no pack, no list, the mouse his own now and in the frame before (a list
+        /// that closed on this same press is no reason to draw), and not as a part of Alt+Tab</summary>
+        public static bool KeyCounts(bool packOpen, bool listOpen, bool mouseHis, bool mouseWasHis, bool alt) => !packOpen && !listOpen && mouseHis && mouseWasHis && !alt;
         /// <summary>Presses that did nothing (gates), and why the last one did not</summary>
         public static int Refusals { get; internal set; }
         public static string RefusedWhy { get; internal set; } = "";
@@ -101,6 +109,7 @@ namespace GE.Survival.Loop
         GridBuild grid;
         float nextLook;
         bool asked;
+        bool mouseWasHis;
         bool digitsMine;
         Func<bool> hold;
         Func<bool> before;
@@ -153,7 +162,11 @@ namespace GE.Survival.Loop
             if (r.Weapon && r.Changing) HoldTrigger();
         }
 
-        void LateUpdate() => GiveTrigger();
+        void LateUpdate()
+        {
+            GiveTrigger();
+            mouseWasHis = CursorGate.Locked;
+        }
 
         /// <summary>Something he took or began after the draw fills his hands: wood, the rope, a building piece, a place of the bar</summary>
         bool HandsFull
@@ -171,7 +184,7 @@ namespace GE.Survival.Loop
         void ReadKeys(ModeRule r)
         {
             var kb = Keyboard.current;
-            if (kb == null || Time.timeScale <= 0f || bag.PackShown || !CursorGate.Locked || loop && loop.RunOver)
+            if (kb == null || Time.timeScale <= 0f || loop && loop.RunOver || !LoopModes.KeyCounts(bag.PackShown, bag.ListText != "", CursorGate.Locked, mouseWasHis, kb.altKey.isPressed))
             {
                 asked = false;
                 return;
