@@ -53,6 +53,11 @@ fire.rock_lasts_each,0.05,share,0,1
 fire.rock_reach_m,1.5,m,0.1,5
 fire.rocks_most,8,cobbles,0,30
 fire.rocks_at_start,4,cobbles,0,30
+fire.light_range_x,1.3,x the far light's distance to the warm edge (only with fire.light_follows_warmth on),1.05,3
+fire.light_edge_seen,0.048,lamp units: the light on the snow at the warm edge (intensity x 1/d2 x cos); the least he sees on the night snow (only with fire.light_follows_warmth on),0.005,1
+fire.light_far_height_x,0.5,x the warm edge (only with fire.light_follows_warmth on),0.1,2
+fire.light_near_most,0.6,share of today's light near the fire (only with fire.light_follows_warmth on),0.1,1
+fire.light_max_intensity,60,far light intensity (only with fire.light_follows_warmth on),1,500
 fire.soot_per_min,0.1,soot a fire leaves per burning minute (1 = the full look; a night is 10 minutes) (stand-in),0,4
 fire.soot_full_kg,12,kg of wood burnt through for 1 more in the middle (stand-in),0.1,500
 fire.soot_edge_m,0.8,m past the edge of the fire's melted hole over which its soot thins out to nothing (the Lead's stand-in),0.1,6
