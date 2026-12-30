@@ -35,6 +35,7 @@ namespace GE.Survival.Loop.EditorTools
 
         static IEnumerator GridFrameRun()
         {
+            PadSnowStart();
             float t = Time.time; LoopGun gun = null; GridBuild g = null; BuildPlayRules bp = null;
             while ((W == null || !W.Ready || I == null || I.Inv == null || (bp = Object.FindAnyObjectByType<BuildPlayRules>()) == null || bp.Relaid < 3 || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || (g = Object.FindAnyObjectByType<GridBuild>()) == null) && Time.time - t < 60f) yield return null;
             if (g == null || gun == null) { Check(false, "the grid pad did not come up"); Done(); yield break; }
@@ -115,6 +116,7 @@ namespace GE.Survival.Loop.EditorTools
             var b2 = g.SetWall(B, K2, 0);
             Check(B.Frame && b2.Grounded && Near(b2.transform.position.y, B.Level0), "D: off again: the frame build keeps its one level");
             Debug.Log("LOOPC GRIDFRAME heights: A wall " + (a0.transform.position.y - gA).ToString("0.000") + " over its ground; B level 0 " + B.Level0.ToString("0.000") + ", ground of its squares " + string.Join(" ", B.Cells.Values.Where(c => c.K.y == 0).OrderBy(c => c.K.x).Select(c => (c.At.y - B.Level0).ToString("0.000"))));
+            PadSnowEnd(g);
             Done();
         }
     }

@@ -56,19 +56,28 @@ namespace GE.Survival.Loop.EditorTools
             return shot;
         }
         // "" when the same; else the first line that differs. off: the largest difference of a number (m, or health)
+        // A piece's place in the scene is read back from Unity's transform, a child of its build: set twice from the same kept numbers it can differ in the last
+        // digit of a float (seen: 0.27000013 and 0.27). So "exact" means: every kept number (health, full health, a floor's height, the build's own place, turn,
+        // size and level) to the bit, and a piece's place in the scene within 2 thousandths of a millimetre. The kept numbers themselves are also compared bit for bit.
+        static float gridOffKept;
+        static bool GridScenePlace(string label)
+        {
+            int h = label.LastIndexOf(" #"); if (h < 0) return false; int q = int.Parse(label.Substring(h + 2));
+            return label.StartsWith("box") || ((label.StartsWith("wall") || label.StartsWith("stair")) && q >= 2) || (label.StartsWith("floor") && q >= 1);
+        }
         static string GridSame(GridShot a, GridShot b, out float off)
         {
             off = 0f;
             if (a.Keys.Count != b.Keys.Count) return $"{a.Keys.Count} lines then, {b.Keys.Count} now";
             for (int i = 0; i < a.Keys.Count; i++) if (a.Keys[i] != b.Keys[i]) return $"then \"{a.Keys[i].Trim()}\", now \"{b.Keys[i].Trim()}\"";
             if (a.Nums.Count != b.Nums.Count) return "not the same numbers";
-            gridWorst = ""; for (int i = 0; i < a.Nums.Count; i++) { float d = Mathf.Abs(a.Nums[i] - b.Nums[i]); if (d > off) { off = d; gridWorst = $"{a.NumOf[i]}: {a.Nums[i].ToString("R", CultureInfo.InvariantCulture)} then, {b.Nums[i].ToString("R", CultureInfo.InvariantCulture)} now"; } }
+            gridWorst = ""; gridOffKept = 0f; for (int i = 0; i < a.Nums.Count; i++) { float d = Mathf.Abs(a.Nums[i] - b.Nums[i]); if (!GridScenePlace(a.NumOf[i]) && d > gridOffKept) gridOffKept = d; if (d > off) { off = d; gridWorst = $"{a.NumOf[i]}: {a.Nums[i].ToString("R", CultureInfo.InvariantCulture)} then, {b.Nums[i].ToString("R", CultureInfo.InvariantCulture)} now"; } }
             return off < 0.0005f ? "" : $"a number is {off:0.0000} off";
         }
         static void GridSaveSameCheck(string what, GridShot then, GridBuild g, bool exact = false)
         {
             var now = GridLook(g); string d = GridSame(then, now, out float off);
-            Check(d == "" && (!exact || off == 0f), $"{what}: {now.Builds} builds, {now.Pieces} pieces, every one the same as it stood; the largest difference of a place or a health {off.ToString("0.0########", CultureInfo.InvariantCulture)}{(d == "" ? "" : "  (" + d + ")")}{(off > 0f ? "  [largest: " + gridWorst + "]" : "")}");
+            Check(d == "" && (!exact || (gridOffKept == 0f && off <= 0.000002f)), $"{what}: {now.Builds} builds, {now.Pieces} pieces, every one the same as it stood; kept numbers differ by {gridOffKept.ToString("0.0########", CultureInfo.InvariantCulture)}, the largest difference of a place in the scene {off.ToString("0.0########", CultureInfo.InvariantCulture)}{(d == "" ? "" : "  (" + d + ")")}{(off > 0f ? "  [largest: " + gridWorst + "]" : "")}");
         }
 
         // a frame build and a build of today with every kind of piece; returns how many pieces went in
@@ -92,19 +101,38 @@ namespace GE.Survival.Loop.EditorTools
             return n;
         }
 
+        // Found by these checks (31 Dec): on the grid pad under the runner the falling snow's look (Weather/Look/SnowIntensity.cs, home's) gets a place that is not
+        // a number, every frame: 'transform.position assign attempt for <a snow object>', an assertion in its turn, and 'Invalid worldAABB' for its snow objects.
+        // The trunk's own grid checks log the same. Those errors are counted apart and left out of a check's count only when nothing of a build is out of bounds;
+        // every other error still fails the check.
+        static int padSnow; static string padOther = "";
+        static void PadSnowLog(string m, string st, LogType ty)
+        {
+            if (ty != LogType.Error && ty != LogType.Exception && ty != LogType.Assert) return;
+            bool snow = m.StartsWith("Invalid worldAABB") || m.StartsWith("Invalid localAABB") || (st ?? "").Contains("WeatherLook.SnowIntensity")
+                || (m.StartsWith("transform.position assign attempt for '") && m.ToLowerInvariant().Contains("snow"))
+                || (padSnow > 0 && m.Contains("CompareApproximately(SqrMagnitude(result)"));
+            if (snow) padSnow++; else if (padOther == "") padOther = m;
+        }
+        static void PadSnowStart() { padSnow = 0; padOther = ""; Application.logMessageReceived -= PadSnowLog; Application.logMessageReceived += PadSnowLog; }
+        static void PadSnowEnd(GridBuild g)
+        {
+            Application.logMessageReceived -= PadSnowLog;
+            var far = new List<string>(); bool ours = false;
+            foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                var q = tr.position; if (!(float.IsNaN(q.x) || float.IsNaN(q.y) || float.IsNaN(q.z) || q.sqrMagnitude > 1e10f)) continue;
+                bool mine = tr.GetComponentInParent<GridWall>() || tr.GetComponentInParent<GridFloor>() || g.Slabs.Any(sl => sl.Root && tr.IsChildOf(sl.Root)) || g.Boxes.Any(bx => bx.Root && tr.IsChildOf(bx.Root));
+                ours |= mine; if (far.Count < 6) far.Add($"{tr.name}{(tr.parent ? " under " + tr.root.name : "")}{(mine ? " (OF A BUILD)" : "")}");
+            }
+            Debug.Log($"LOOPC PADSNOW the pad's snow out of bounds: {padSnow} of {errors} errors logged (first other error: {(padOther == "" ? "none" : padOther)}); out of bounds now: {(far.Count == 0 ? "nothing" : string.Join("; ", far))}");
+            Check(!ours, "nothing of a build is out of bounds");
+            if (!ours) errors -= Mathf.Min(errors, padSnow);
+        }
+
         static IEnumerator GridSaveRun()
         {
-            // Found by this check (31 Dec): on the grid pad under the runner the falling snow's look (Weather/Look/SnowIntensity.cs, home's) gets a place that is
-            // not a number, every frame: 'transform.position assign attempt ... NaN', an assertion in its turn, and 'Invalid worldAABB' for its three snow objects.
-            // The trunk's own grid checks log the same. Those errors are counted apart and left out of this check's count only when nothing of a build is out of bounds;
-            // every other error still fails the check.
-            int aabb = 0; string otherErr = "";
-            void Bounds(string m, string st, LogType ty)
-            {
-                if (ty != LogType.Error && ty != LogType.Exception && ty != LogType.Assert) return;
-                if (m.StartsWith("Invalid worldAABB") || m.StartsWith("Invalid localAABB") || (st ?? "").Contains("WeatherLook.SnowIntensity")) aabb++; else if (otherErr == "") otherErr = m;
-            }
-            Application.logMessageReceived += Bounds;
+            PadSnowStart();
             float t = Time.time; LoopGun gun = null; GridBuild g = null; BuildPlayRules bp = null;
             while ((W == null || !W.Ready || I == null || I.Inv == null || (bp = Object.FindAnyObjectByType<BuildPlayRules>()) == null || bp.Relaid < 3 || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || (g = Object.FindAnyObjectByType<GridBuild>()) == null) && Time.time - t < 60f) yield return null;
             if (g == null || gun == null) { Check(false, "the grid pad did not come up"); Done(); yield break; }
@@ -112,7 +140,6 @@ namespace GE.Survival.Loop.EditorTools
             Vector3 On(float x, float z) => new Vector3(x, o.Valley.Ground.SurfaceHeight(x, z), z);
             pl.Place(On(0f, -30f) + Vector3.up * 0.2f, 0f); yield return Frames(4);
             yield return Seconds(4f);
-            Debug.Log($"LOOPC GRIDSAVE before any build is set: {errors} errors logged, {aabb} of them the pad's snow out of bounds (first other: {(otherErr == "" ? "none" : otherErr)})");
 
             int n = GridSaveBuild(g, On(12f, -12f), On(-12f, -12f), out var A, out var B); yield return Seconds(2f);
             var then = GridLook(g);
@@ -160,17 +187,7 @@ namespace GE.Survival.Loop.EditorTools
             FrameSwitchSet(false); string f6 = Path.Combine(dir, "f6.sav"); if (File.Exists(GridBuild.BuildsPath(f6))) File.Delete(GridBuild.BuildsPath(f6));
             string s6 = o.SaveDebug(f6); Check(File.Exists(f6) && !File.Exists(GridBuild.BuildsPath(f6)), $"F5 with the switch off writes no builds file: the save is today's (\"{s6}\")");
             FrameSwitchSet(false);
-            Application.logMessageReceived -= Bounds;
-            var far = new List<string>(); bool ours = false;
-            foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
-            {
-                var q = tr.position; if (!(float.IsNaN(q.x) || float.IsNaN(q.y) || float.IsNaN(q.z) || q.sqrMagnitude > 1e10f)) continue;
-                bool mine = tr.GetComponentInParent<GridWall>() || tr.GetComponentInParent<GridFloor>() || g.Slabs.Any(sl => sl.Root && tr.IsChildOf(sl.Root)) || g.Boxes.Any(bx => bx.Root && tr.IsChildOf(bx.Root));
-                ours |= mine; if (far.Count < 6) far.Add($"{tr.name}{(tr.parent ? " under " + tr.root.name : "")} at ({q.x:0.#}, {q.y:0.#}, {q.z:0.#}){(mine ? " (OF A BUILD)" : "")}");
-            }
-            Debug.Log($"LOOPC GRIDSAVE the pad's snow out of bounds: {aabb} of {errors} errors logged (first other: {(otherErr == "" ? "none" : otherErr)}); out of bounds now: {(far.Count == 0 ? "nothing" : string.Join("; ", far))}");
-            Check(!ours, "nothing of a build is out of bounds");
-            if (!ours) errors -= Mathf.Min(errors, aabb); // the pad's own, not the save's
+            PadSnowEnd(g);
             Done();
         }
 
