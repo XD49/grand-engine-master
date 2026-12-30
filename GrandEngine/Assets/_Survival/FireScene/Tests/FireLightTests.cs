@@ -4,14 +4,21 @@ using UnityEngine;
 
 namespace GE.Survival.FireScene.Tests
 {
-    // FIRE-LIGHT-1: with the switch on, the snow at the warm edge gets fire.light_edge_share of the light at 1 m for every fire size
-    // (the seen end follows the warmth), the snow at 0.5, 1 and 2 m never more than fire.light_near_most of today's, and the warm edge
-    // itself is left as it is. Off by default.
+    // FIRE-LIGHT-1: with the switch on, the snow at the warm edge gets fire.light_edge_seen of light (the least he sees on the night
+    // snow) for every fire size and less past it, unless that would make the snow at 0.5, 1 or 2 m brighter than fire.light_near_most
+    // of today's (that comes first); the warm edge itself is left as it is. Off by default.
     public class FireLightTests
     {
-        [TearDown] public void Reset() { FireLight.On = false; var s = FireLight.S; s.edgeShare = 0.05f; s.rangeX = 1.3f; s.farHeightX = 0.5f; s.nearMost = 0.7f; s.maxIntensity = 60f; }
-        // today's lamp as FireView lights a flaming fire: range and height over a spread of piles and flames
-        static readonly (float r0, float h0)[] Today = { (2.2f, 0.15f), (3f, 0.3f), (4.5f, 0.5f), (6f, 0.9f) };
+        [TearDown] public void Reset() { FireLight.On = false; var s = FireLight.S; s.edgeLight = 0.06f; s.rangeX = 1.3f; s.farHeightX = 0.5f; s.nearMost = 0.7f; s.maxIntensity = 60f; }
+        // today's lamp as FireView lights a fire: range and height over a spread of piles and flames (the last two: a wood fire's, small and big)
+        static readonly (float r0, float h0)[] Today = { (2.2f, 0.15f), (3f, 0.3f), (4.5f, 0.5f), (6f, 0.9f), (6.5f, 0.9f), (15.3f, 0.9f) };
+        static readonly float[] Kw = { 1f, 2.5f, 4.7f, 8f, 18f, 26f, 40f };
+        static float I0(float kw) => 4.4f * Mathf.Sqrt(kw);   // about FireView's intensity for a wood fire (26 kW: 22.4 on the card)
+        static float NearRatio(FireLight.Plan p, float i0, float r0, float h0)
+        {
+            float most = 0f; foreach (var d in FireLight.NearAt) most = Mathf.Max(most, FireLight.Total(p, p.near * i0, r0, h0, d) / (FireLight.S.nearMost * i0 * FireLight.FloorLight(d, h0, r0)));
+            return most;
+        }
 
         [Test]
         public void OffByDefault() => Assert.That(FireLight.On, Is.False);
@@ -20,46 +27,43 @@ namespace GE.Survival.FireScene.Tests
         public void NearTheFireNeverBrighterThanTodayAtHalfOneAndTwoMetres()
         {
             var set = new WoodFireSettings();
-            foreach (float kw in new[] { 1f, 2.5f, 8f, 18f, 40f })
+            foreach (float kw in Kw)
                 foreach (var (r0, h0) in Today)
                 {
-                    float edge = WoodFire.WarmEdgeM(set, kw); var p = FireLight.For(r0, h0, edge);
-                    foreach (var d in FireLight.NearAt)
-                    {
-                        float today = FireLight.FloorLight(d, h0, r0), on = FireLight.Total(p, p.near, r0, h0, d);
-                        Assert.That(on, Is.LessThanOrEqualTo(FireLight.S.nearMost * today * 1.0001f + 1e-7f), $"{kw} kW, lamp {r0} m / {h0} m up: at {d} m");
-                    }
+                    float edge = WoodFire.WarmEdgeM(set, kw), i0 = I0(kw); var p = FireLight.For(i0, r0, h0, edge);
+                    Assert.That(NearRatio(p, i0, r0, h0), Is.LessThanOrEqualTo(1.0001f), $"{kw} kW, lamp {r0} m / {h0} m up");
                 }
         }
 
         [Test]
-        public void TheWarmEdgeGetsTheSameShareOfTheLightAtOneMetreForEverySize()
+        public void TheWarmEdgeGetsTheSeenLightAndLessPastIt()
         {
-            var set = new WoodFireSettings();
-            foreach (float kw in new[] { 1f, 2.5f, 8f, 18f, 40f })
+            var set = new WoodFireSettings(); float T = FireLight.S.edgeLight;
+            foreach (float kw in Kw)
                 foreach (var (r0, h0) in Today)
                 {
-                    float edge = WoodFire.WarmEdgeM(set, kw); var p = FireLight.For(r0, h0, edge);
-                    float at1 = FireLight.Total(p, 1f, r0, h0, 1f), atE = FireLight.Total(p, 1f, r0, h0, edge);
-                    if (FireLight.FloorLight(edge, h0, r0) < FireLight.S.edgeShare * FireLight.FloorLight(1f, h0, r0))
-                        Assert.That(atE / at1, Is.EqualTo(FireLight.S.edgeShare).Within(1e-3f), $"{kw} kW, lamp {r0} / {h0}: the share at the edge");
-                    Assert.That(FireLight.Total(p, 1f, r0, h0, edge + 0.5f), Is.LessThan(atE), $"{kw} kW: darker past the edge");
-                    Assert.That(p.farRange, Is.GreaterThan(edge), $"{kw} kW: the far light reaches past the edge");
+                    float edge = WoodFire.WarmEdgeM(set, kw), i0 = I0(kw); var p = FireLight.For(i0, r0, h0, edge);
+                    float atE = FireLight.Total(p, p.near * i0, r0, h0, edge);
+                    Assert.That(atE, Is.LessThanOrEqualTo(T * 1.001f), $"{kw} kW, lamp {r0} / {h0}: no more than the seen light at the edge");
+                    if (NearRatio(p, i0, r0, h0) < 0.999f && p.near > 0.021f)
+                        Assert.That(atE, Is.EqualTo(T).Within(T * 0.01f), $"{kw} kW, lamp {r0} / {h0}: the seen light at the edge");
+                    Assert.That(FireLight.Total(p, p.near * i0, r0, h0, edge + 0.3f), Is.LessThan(T), $"{kw} kW, lamp {r0} / {h0}: unseen 0.3 m past the edge");
                 }
         }
 
         [Test]
-        public void TodaysLowLampAloneEndsShortOfTheEdge()
-        {   // why the far light: today's lamp's light at the warm edge is under the share at 1 m for a big fire, however strong it is
-            float edge = WoodFire.WarmEdgeM(new WoodFireSettings(), 18f);
-            Assert.That(FireLight.FloorLight(edge, 0.5f, 4.5f), Is.LessThan(FireLight.S.edgeShare * FireLight.FloorLight(1f, 0.5f, 4.5f)));
+        public void ABigFiresLowLampIsTurnedDownSoItEndsAtTheEdge()
+        {   // today the big wood fire's light was seen 1 m past its warm edge (card, 12-30)
+            float edge = WoodFire.WarmEdgeM(new WoodFireSettings(), 26.1f);
+            Assert.That(22.43f * FireLight.FloorLight(edge, 0.9f, 15.3f), Is.GreaterThan(FireLight.S.edgeLight), "today: more than the seen light at the edge");
+            Assert.That(FireLight.For(22.43f, 15.3f, 0.9f, edge).near, Is.LessThan(1f));
         }
 
         [Test]
-        public void LessNearMostIsDimmerNear()
+        public void LessNearMostIsNeverBrighterNear()
         {
-            var a = FireLight.For(3f, 0.3f, 5f); FireLight.S.nearMost = 0.4f; var b = FireLight.For(3f, 0.3f, 5f);
-            Assert.That(b.near, Is.LessThan(a.near)); Assert.That(b.farPerNear, Is.EqualTo(a.farPerNear).Within(1e-6f), "the far light keeps its share of the near one");
+            FireLight.S.nearMost = 0.4f; var p = FireLight.For(5.43f, 6.5f, 0.9f, 4f);
+            Assert.That(NearRatio(p, 5.43f, 6.5f, 0.9f), Is.LessThanOrEqualTo(1.0001f));
         }
     }
 }

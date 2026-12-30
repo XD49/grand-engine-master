@@ -14,7 +14,7 @@ namespace GE.Survival.LoopScene.EditorTools
 {
     // FIRE-LIGHT-1 (home 12-29, 12-30; mended after the first window run, Lead 12-30): a windowed run on the card. Seed 1, the darkest
     // night, the camp fire small (about 5 kW) then big (about 18 kW and up). For each size, time stopped (the fire and its flicker held):
-    // OFF, a sweep of fire.light_edge_share, ON at the sheet's share. Every reading is four top-down pictures in one frame: the fire's
+    // OFF, a sweep of fire.light_edge_seen, ON at the sheet's number. Every reading is four top-down pictures in one frame: the fire's
     // lamps on and off, as the screen shows it and in linear light before the tone curve. Lamps on minus off is the fire's own light
     // (sky, moon and the tone curve out). The SEEN END is where that difference on the screen falls under a 1 % step (VisT): what his
     // eye picks out on the night snow; it must lie on the warm edge within 0.3 m. Also: the fire's own light near it at 0.5, 1, 2 m (ON
@@ -24,7 +24,7 @@ namespace GE.Survival.LoopScene.EditorTools
     // Run: -executeMethod GE.Survival.LoopScene.EditorTools.LoopGate.FireLightRun (a window: it renders). Read only: the sheet is not written.
     public static partial class LoopGate
     {
-        static readonly float[] sweep = { 0.01f, 0.02f, 0.035f, 0.05f, 0.08f, 0.13f, 0.2f };
+        static readonly float[] sweep = { 0.03f, 0.04f, 0.05f, 0.06f, 0.075f, 0.09f, 0.11f };
         public static void FireLightRun()
         {
             seed = 1; sweepMode = true; frameN = 0;
@@ -50,11 +50,11 @@ namespace GE.Survival.LoopScene.EditorTools
             clk.Set(bt); clk.Paused = true;
             var awayDir = Flat(fire - ex.LightAt).normalized; if (awayDir.sqrMagnitude < 0.5f) awayDir = Vector3.forward;
             O.Move.Place(G(fire + awayDir * 25f), 0f); yield return Seconds(1f);
-            bool onWas = FireLight.On; float levelWas = FireLight.S.edgeShare;
+            bool onWas = FireLight.On; float levelWas = FireLight.S.edgeLight;
             var fits = new List<float>();
             // the mend (Lead 12-30): a real small fire first (it only grows), then the big one. For each size the fire and its flicker are
             // held still (time stopped) for OFF, the sweep and ON: one moment, so OFF against ON is the switch alone. ON is checked at the
-            // sheet's share (the number this commit sets); the sweep says which share would put the seen end on the warm edge.
+            // sheet's edge light (the number this commit sets); the sweep says which would put the seen end on the warm edge.
             foreach (var (tag, kw, maxKw, n) in new[] { ("small", 4.5f, 7f, 2), ("big", 18f, 40f, 26) })
             {
                 yield return FeedTo(fire, kw, maxKw, n);
@@ -63,11 +63,11 @@ namespace GE.Survival.LoopScene.EditorTools
                 Shot($"fl_{tag}_off", off.eye, off.look, $"FIRE-LIGHT-1 {tag} fire {off.kw:0.0} kW, fire.light_follows_warmth OFF, warm edge {off.edge:0.0} m");
                 FL($"{tag} OFF: {Line(off)}");
                 FireLight.On = true; var pts = new List<(float lv, float m5, float edge)>();
-                foreach (var lv in sweep) { FireLight.S.edgeShare = lv; yield return Frames(4); var r = LightEnds(fire, null); pts.Add((lv, r.vis, r.edge)); FL($"{tag} ON share {lv:0.000}: {Line(r)}"); }
-                float fit = Fit(pts); fits.Add(fit); FL($"{tag} ON: the share that puts the seen end on the warm edge {fit:0.0000}");
-                FireLight.S.edgeShare = levelWas; yield return Frames(4); var on = LightEnds(fire, tag + "_on");
-                Shot($"fl_{tag}_on", on.eye, on.look, $"FIRE-LIGHT-1 {tag} fire {on.kw:0.0} kW, fire.light_follows_warmth ON (share {levelWas:0.0000}), warm edge {on.edge:0.0} m");
-                FL($"{tag} ON at the sheet's share {levelWas:0.0000}: {Line(on)}");
+                foreach (var lv in sweep) { FireLight.S.edgeLight = lv; yield return Frames(4); var r = LightEnds(fire, null); pts.Add((lv, r.vis, r.edge)); FL($"{tag} ON edge light {lv:0.000}: {Line(r)}"); }
+                float fit = Fit(pts); fits.Add(fit); FL($"{tag} ON: the edge light that puts the seen end on the warm edge {fit:0.0000}");
+                FireLight.S.edgeLight = levelWas; yield return Frames(4); var on = LightEnds(fire, tag + "_on");
+                Shot($"fl_{tag}_on", on.eye, on.look, $"FIRE-LIGHT-1 {tag} fire {on.kw:0.0} kW, fire.light_follows_warmth ON (edge light {levelWas:0.0000}), warm edge {on.edge:0.0} m");
+                FL($"{tag} ON at the sheet's edge light {levelWas:0.0000}: {Line(on)}");
                 FL($"{tag} plan: {on.plan}");
                 Time.timeScale = 1f;
                 float hisOn = 0f, hisOff = 0f;
@@ -80,8 +80,8 @@ namespace GE.Survival.LoopScene.EditorTools
                 Check(on.burnt <= off.burnt + 0.002f && hisOn <= hisOff + 0.0005f, $"FIRELIGHT {tag}: no more burnt out near the fire with the switch on");
             }
             float one = fits.Count == 2 && fits[0] > 0f && fits[1] > 0f ? Mathf.Sqrt(fits[0] * fits[1]) : -1f;
-            FL($"fitted fire.light_edge_share {one:0.0000} (small {fits[0]:0.0000}, big {fits[1]:0.0000}); the sheet has {levelWas:0.0000}");
-            FireLight.On = onWas; FireLight.S.edgeShare = levelWas; clk.Paused = false; Time.timeScale = 1f;
+            FL($"fitted fire.light_edge_seen {one:0.0000} (small {fits[0]:0.0000}, big {fits[1]:0.0000}); the sheet has {levelWas:0.0000}");
+            FireLight.On = onWas; FireLight.S.edgeLight = levelWas; clk.Paused = false; Time.timeScale = 1f;
             GateInput.End(); EditorApplication.update -= GateInput.Tick;
             sweepMode = false; Done();
         }
@@ -126,7 +126,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (!v.isActiveAndEnabled || Flat(v.transform.position - at).magnitude > 1.5f) continue;
                 if (v.Lamp && v.Lamp.enabled) { lamps.Add(v.Lamp); if (e.range == 0f) { e.range = v.Lamp.range; e.inten = v.Lamp.intensity; } }
                 if (v.FarLight && v.FarLight.enabled) { lamps.Add(v.FarLight); if (e.farRange == 0f) { e.farRange = v.FarLight.range; e.farInten = v.FarLight.intensity; } }
-                if (v.Lamp) { var pl = FireLight.For(v.Lamp.range, v.Lamp.transform.localPosition.y, v.PoolM); plan.Append($"[view pool {v.PoolM:0.00} m, near h {v.Lamp.transform.localPosition.y:0.00} r {v.Lamp.range:0.0} i {v.Lamp.intensity:0.00} {(v.Lamp.enabled ? "on" : "off")}, far {(v.FarLight && v.FarLight.enabled ? $"h {v.FarLight.transform.localPosition.y:0.00} r {v.FarLight.range:0.0} i {v.FarLight.intensity:0.00}" : "none")}; For: near x{pl.near:0.000}, far per near {pl.farPerNear:0.000}, far h {pl.farH:0.00} r {pl.farRange:0.0}] "); }
+                if (v.Lamp) { var pl = v.LastPlan; plan.Append($"[view pool {v.PoolM:0.00} m, near h {v.Lamp.transform.localPosition.y:0.00} r {v.Lamp.range:0.0} i {v.Lamp.intensity:0.00} {(v.Lamp.enabled ? "on" : "off")}, far {(v.FarLight && v.FarLight.enabled ? $"h {v.FarLight.transform.localPosition.y:0.00} r {v.FarLight.range:0.0} i {v.FarLight.intensity:0.00}" : "none")}; asked: near x{pl.near:0.000}, far per near {pl.farPerNear:0.000}, far h {pl.farH:0.00} r {pl.farRange:0.0}] "); }
             }
             e.plan = plan.ToString();
             var fcam = O.Valley.Camera; var cam = fcam.GetComponent<Camera>(); fcam.enabled = false;

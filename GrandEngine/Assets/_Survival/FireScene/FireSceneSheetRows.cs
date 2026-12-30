@@ -52,7 +52,7 @@ namespace GE.Survival.FireScene
             H<WoodFireSettings>("fire.match_cm", s => s.fatMatchCm, (s, v) => s.fatMatchCm = v); // FIRE-FAT-STICKS-1: read only with fire.fat_sticks on
             SwStatic("fire.fat_sticks", () => WoodFire.FatSticksOn, v => WoodFire.FatSticksOn = v); // FIRE-FAT-STICKS-1, off: the fire counts sticks and kindling as before
             H<FireLightSettings>("fire.light_range_x", s => s.rangeX, (s, v) => s.rangeX = v); // FIRE-LIGHT-1: the far light's range = its distance to the warm edge x this
-            H<FireLightSettings>("fire.light_edge_share", s => s.edgeShare, (s, v) => s.edgeShare = v); // FIRE-LIGHT-1: the snow at the warm edge gets this share of the light at 1 m
+            H<FireLightSettings>("fire.light_edge_seen", s => s.edgeLight, (s, v) => s.edgeLight = v); // FIRE-LIGHT-1: the light on the snow at the warm edge (lamp units): the least he sees
             H<FireLightSettings>("fire.light_far_height_x", s => s.farHeightX, (s, v) => s.farHeightX = v); // FIRE-LIGHT-1: the falloff: the far light's height = the warm edge x this
             H<FireLightSettings>("fire.light_near_most", s => s.nearMost, (s, v) => s.nearMost = v); // FIRE-LIGHT-1: the near strength: at most this share of today's light at 0.5 / 1 / 2 m
             H<FireLightSettings>("fire.light_max_intensity", s => s.maxIntensity, (s, v) => s.maxIntensity = v);

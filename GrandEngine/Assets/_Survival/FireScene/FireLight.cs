@@ -5,20 +5,22 @@ namespace GE.Survival.FireScene
     // FIRE-LIGHT-1 (home 12-29, director: "Yes fire light reach as far as it warmth"; home 12-30: the light near the fire never brighter
     // than today, and the burnt-out yellow round a fire mended). With fire.light_follows_warmth on, a flame's light on the snow ends where
     // its warmth ends. The warm edge (WoodFire.WarmEdgeM: where the felt gain falls to 0) is the master and is not changed; the light is.
-    // A low point light falls off as 1 / d^3 on the snow, so no strength moves its seen end out (the end is read against the snow at 1 m):
-    // the falloff is changed instead, by a second, higher light over the fire (fire.light_far_height_x x the warm edge up) whose pool is
-    // broad and flat. Today's near light is turned down (fire.light_near_most of today's, at most) and the far one is set so that
-    //  - the snow at the warm edge gets fire.light_edge_share of the light on the snow at 1 m (the one number fitted on the card,
-    //    FireLightGate: the 5 % line PlayFixGate reads lands on the warm edge), and
-    //  - the snow at 0.5, 1 and 2 m gets no more than fire.light_near_most of today's light there, the far light counted in.
+    // What his eye sees is the light itself, not a share of the light at 1 m: on the night snow the fire's own light shows as long as it
+    // lifts the snow by a step on the screen, and that step comes at about the same light for every fire (window check, 12-30: about
+    // 0.004 of linear screen light for a 1 % step, small fire and big). So the light at the warm edge is set to fire.light_edge_seen
+    // (lamp units: intensity x the floor's 1 / d^2 x cos, as URP lights the snow), and it falls off past it:
+    //  - today's low lamp is turned down until alone it gives no more than that at the edge (a big fire's already reached past it), and
+    //    never more than fire.light_near_most of today's at 0.5, 1 and 2 m;
+    //  - a second, higher lamp over the fire (fire.light_far_height_x x the warm edge up, its range just past the edge) tops the edge
+    //    up to the number where the low lamp alone falls short (a small fire's).
     // Off: FireView's light as before, to the last bit (the far light is not even made).
     // The light is round: the warm edge is round too (the pool's edge depends on kW only); wind and walls scale the warmth inside it
     // (WindShelter's heat keep), they do not move the edge.
     public sealed class FireLightSettings
     {
         [Tooltip("The far light's range = its distance to the snow at the warm edge x this (a point light fades to nothing at its range)")] public float rangeX = 1.3f;
-        [Tooltip("The light on the snow at the warm edge, as a share of the light on the snow at 1 m (fitted: the 5 % line on the edge)")] public float edgeShare = 0.05f;
-        [Tooltip("The far light's height over the fire = the warm edge x this: higher is a flatter, broader pool (the falloff); raised by itself when a big fire's edge is too far for it")] public float farHeightX = 0.5f;
+        [Tooltip("The light on the snow at the warm edge, lamp units (intensity x 1 / d^2 x cos): the least he sees on the night snow (fitted on the card: the seen end on the warm edge)")] public float edgeLight = 0.06f;
+        [Tooltip("The far light's height over the fire = the warm edge x this: higher is a flatter, broader pool (the falloff)")] public float farHeightX = 0.5f;
         [Tooltip("Near the fire (0.5, 1, 2 m) at most this share of today's light, the far light counted in (below 1 mends the burnt-out yellow)")] public float nearMost = 0.7f;
         [Tooltip("The far light at most this intensity (a huge fire stays a fire, not a flood lamp)")] public float maxIntensity = 60f;
     }
@@ -38,20 +40,26 @@ namespace GE.Survival.FireScene
         }
 
         public struct Plan { public float near, farPerNear, farRange, farH; }
-        /// <summary>From today's lamp (range r0, h0 up) and the warm edge: the share of today's intensity the near lamp keeps, and the far
-        /// lamp: its intensity per unit of the near lamp's (kept) intensity, its range and its height</summary>
-        public static Plan For(float r0, float h0, float edgeM)
+        /// <summary>From today's lamp (intensity i0 without its flicker, range r0, h0 up) and the warm edge: the share of today's intensity
+        /// the near lamp keeps, and the far lamp: its intensity per unit of the near lamp's (kept) intensity, its range and its height.
+        /// boost: the day's lift of the lamp (FireView.DayBoost), so the edge number holds the same share of it</summary>
+        public static Plan For(float i0, float r0, float h0, float edgeM, float boost = 1f)
         {
-            var p = new Plan { near = 1f }; if (edgeM <= 0.05f || r0 <= 0f) return p;
-            h0 = Mathf.Max(0.05f, h0); float q = Mathf.Max(0f, S.edgeShare);
+            var p = new Plan { near = 1f }; if (edgeM <= 0.05f || r0 <= 0f || i0 <= 1e-4f) return p;
+            h0 = Mathf.Max(0.05f, h0); float T = Mathf.Max(0f, S.edgeLight) * Mathf.Max(1f, boost), m = Mathf.Clamp01(S.nearMost);
             p.farH = Mathf.Max(0.5f, edgeM * Mathf.Max(0.05f, S.farHeightX)); p.farRange = Mathf.Sqrt(edgeM * edgeM + p.farH * p.farH) * Mathf.Max(1.05f, S.rangeX);
-            // a big fire's edge is far: a far lamp that low lights the edge under q of what it gives at 1 m, and no share of it makes the edge q. Raised until it can (at most 2 x the edge up)
-            for (int up = 0; up < 40 && p.farH < 2f * edgeM && FloorLight(edgeM, p.farH, p.farRange) < 1.5f * q * FloorLight(1f, p.farH, p.farRange); up++)
-            { p.farH *= 1.1f; p.farRange = Mathf.Sqrt(edgeM * edgeM + p.farH * p.farH) * Mathf.Max(1.05f, S.rangeX); }
-            float g01 = FloorLight(1f, h0, r0), g0e = FloorLight(edgeM, h0, r0), gf1 = FloorLight(1f, p.farH, p.farRange), gfe = FloorLight(edgeM, p.farH, p.farRange);
-            float den = gfe - q * gf1; float k = den > 1e-9f ? Mathf.Max(0f, q * g01 - g0e) / den : 0f;   // far per near: edge = q x (the light at 1 m)
-            float keep = 1f; foreach (var d in NearAt) { float g0 = FloorLight(d, h0, r0), gf = FloorLight(d, p.farH, p.farRange); if (g0 + k * gf > 1e-9f) keep = Mathf.Min(keep, g0 / (g0 + k * gf)); }
-            p.near = Mathf.Clamp01(Mathf.Clamp01(S.nearMost) * keep); p.farPerNear = k; return p;
+            float g0e = FloorLight(edgeM, h0, r0), gfe = FloorLight(edgeM, p.farH, p.farRange);
+            // the near lamp: at most m, alone no more than T at the edge, and with the far lamp that tops the edge up no more than m of today near
+            float n = m; if (g0e > 1e-9f) n = Mathf.Min(n, T / (i0 * g0e));
+            if (gfe > 1e-9f) foreach (var d in NearAt)
+            {
+                float g0 = FloorLight(d, h0, r0), gf = FloorLight(d, p.farH, p.farRange), den = g0 - g0e * gf / gfe;
+                if (den > 1e-9f) n = Mathf.Min(n, (m * g0 - T * gf / (gfe * i0)) / den);
+            }
+            n = Mathf.Clamp(n, 0.02f, 1f);
+            float far = gfe > 1e-9f ? Mathf.Max(0f, T - n * i0 * g0e) / gfe : 0f;
+            foreach (var d in NearAt) { float g0 = FloorLight(d, h0, r0), gf = FloorLight(d, p.farH, p.farRange); if (gf > 1e-9f) far = Mathf.Min(far, Mathf.Max(0f, (m - n) * i0 * g0 / gf)); }
+            p.near = n; p.farPerNear = far / (n * i0); return p;
         }
         /// <summary>The light on the snow d m out: the near lamp (intensity nearI) and the far one as planned</summary>
         public static float Total(Plan p, float nearI, float r0, float h0, float d) => nearI * (FloorLight(d, Mathf.Max(0.05f, h0), r0) + p.farPerNear * FloorLight(d, p.farH, p.farRange));

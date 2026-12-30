@@ -648,11 +648,13 @@ namespace GE.Survival.FireScene
                 lamp.transform.localPosition = new Vector3(0f, Mathf.Clamp(0.3f * H, 0.15f, 0.5f), 0f);
             }
             farK = 0f;
-            if (FireLight.On && PoolM > 0f && !dead && flameShare > 0f)
-            {   // FIRE-LIGHT-1: the near lamp turned down (never brighter than today at 0.5 / 1 / 2 m) and a high far lamp whose broad pool
-                // ends at the warm edge (FireLight.For); both by the flame share, so the coals' own glow below the flame is left as it is
-                var pl = FireLight.For(lamp.range, lamp.transform.localPosition.y, PoolM);
-                lamp.intensity *= Mathf.Lerp(1f, pl.near, flameShare); farK = pl.farPerNear * flameShare; farRange = pl.farRange; farH = pl.farH;
+            float fs = OnWood ? 1f : flameShare;   // a wood fire's whole light comes through the glow (its flame share is near 0): all of it follows
+            if (FireLight.On && PoolM > 0f && !dead && fs > 0f && lamp.enabled)
+            {   // FIRE-LIGHT-1: the near lamp turned down (never brighter than today at 0.5 / 1 / 2 m) and a high far lamp, so the light at
+                // the warm edge is the least he sees and falls off past it (FireLight.For); by the flame share on a fire without wood, so
+                // the coals' own glow below the flame is left as it is. Planned on the lamp without its flicker: both lamps keep it
+                var pl = FireLight.For(lamp.intensity / Mathf.Max(0.05f, flicker), lamp.range, lamp.transform.localPosition.y, PoolM, DayBoost()); LastPlan = pl;
+                lamp.intensity *= Mathf.Lerp(1f, pl.near, fs); farK = pl.farPerNear * fs; farRange = pl.farRange; farH = pl.farH;
             }
         }
 
@@ -671,6 +673,7 @@ namespace GE.Survival.FireScene
             farLamp.transform.localPosition = new Vector3(0f, farH, 0f);
         }
         public Light FarLight => farLamp;
+        [System.NonSerialized] public FireLight.Plan LastPlan;   // FIRE-LIGHT-1: the plan last used (for gates)
 
         // FLAME LOOK: the flame's height for the output. The class limits (2.5 / 8 / 22 kW) land on knee / waist / chest steps:
         // Small 0.35 -> 0.75 m, Steady 0.75 -> 1.25 m, Big 1.25 m up to 1.8 m; Ember shows no flame unless wood on it is lit
