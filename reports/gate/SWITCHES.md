@@ -88,6 +88,14 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The crash's trees are real wood
+
+- **Its name in the file:** `crash.real_logs`
+- **What it does:** the trunks the crash felled and the burnt trunks near the wreck become real logs when he is within 18 m: he cuts, drags and burns them. Past 26 m an untouched one is a picture again. The burnt trees that still stand can be felled. The broken stumps stay pictures.
+- **Default: OFF.** Off, all of them are pictures with a hard shape.
+- **To turn it on:** write `crash.real_logs,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.real_logs,0`
+
 ### The crash lies on the forest's side
 
 - **Its name in the file:** `crash.forest_side`
@@ -97,6 +105,16 @@
 - **To turn it off:** write `crash.forest_side,0` (read as Play starts)
 - **To turn it on again:** delete the row, or write `crash.forest_side,1`
 
+### The wreck's fires stand at the wreck
+
+- **Its name in the file:** `crash.fires_at_wreck`
+- **What it does:** each fire burns 3 to 5 m from a piece of the wreck, and the fires are spread over the whole wreck. As many fires as today, with today's hours. The two by the hull where he wakes stay.
+- **Default: OFF.** Off, the fires run up the slide from where he wakes, even where the wreck lies the other way.
+- **The night walk changes with it:** the fires lie closer together, and the far one is nearer. How the walk feels is the director's to judge.
+- **Start a new world after changing it.** The fires move, and a saved world would not fit them.
+- **To turn it on:** write `crash.fires_at_wreck,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.fires_at_wreck,0`
+
 ### The rifle lies where he sees it on waking
 
 - **Its name in the file:** `crash.rifle_in_sight`
@@ -104,6 +122,16 @@
 - **Default: OFF.** Off, it lies on the way in from the old wake spot, where the hull hides its beam as he wakes.
 - **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
+
+### What lies at the wreck, by rule
+
+- **Its name in the file:** `crash.finds_by_rule`
+- **What it does:** the coat, scrap, cloth, ammo cases, bags, lockers and dead crew lie round the wreck's parts by the rows of one table (crash_finds.csv), wherever those parts lie in this world. He is given no axe. Hand rocks lie in sight of where he wakes, and with a stick one of them makes the axe. At least three of the eight lie within 7 m of a fire that burns on the first night (columns lit_n and lit_m of the table).
+- **Default: OFF.** Off, the old typed list lies in its old places, and the axe is given. Those places do not follow the wreck's parts.
+- **It needs the crafting slice:** without `craft.slice,1` the loose scrap, cloth, powder and plates are missing.
+- **Start a new world after changing it.** The finds move, and a saved world would not fit them.
+- **To turn it on:** write `crash.finds_by_rule,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.finds_by_rule,0`
 
 ### Out of the hull's wall
 

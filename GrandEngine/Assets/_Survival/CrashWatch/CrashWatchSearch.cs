@@ -113,7 +113,7 @@ namespace GE.Survival.CrashWatch
             Clear(); I = this; one = FindAnyObjectByType<OneRig>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || Aimed != null || tookFrame == Time.frameCount; }
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross);
-            laid = false; extrasLaid = false; wholeAt = r ? r.ModelWholeN : 0; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
+            CrashFinds.Begin(r); laid = false; extrasLaid = false; wholeAt = r ? r.ModelWholeN : 0; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
             if (!GetComponent<ClothesTeach>()) gameObject.AddComponent<ClothesTeach>(); // CLOTHES-CRAFT-1
             CraftSlice.Lay(r); // CRAFT-SLICE-1
         }
@@ -159,7 +159,8 @@ namespace GE.Survival.CrashWatch
             var sh = Shader.Find("Universal Render Pipeline/Lit");
             if (!mat) mat = new Material(sh) { name = "Crash find (grey-box)", color = new Color(0.36f, 0.37f, 0.38f) };
             if (!done) done = new Material(sh) { name = "Crash find, searched (grey-box)", color = new Color(0.17f, 0.175f, 0.18f) };
-            foreach (var row in S.finds)
+            bool byRule = CrashFinds.Active(r); if (byRule) CrashFinds.LayNear(r, "nose"); // WRECK-FINDS-1: the rest once the wreck stands whole (Update)
+            else foreach (var row in S.finds)
             {
                 if (row == null || row.model == CrashWatchSettings.FindModel.AmmoCase) continue; // the cases: the patrol lays them (a tap of F)
                 var src = Resources.Load<GameObject>("CrashWatch/" + ModelOf(row.model)); if (!src) { Debug.LogError("CW-18: model missing: " + ModelOf(row.model)); continue; }
@@ -188,7 +189,7 @@ namespace GE.Survival.CrashWatch
             // the wreck's injectors: which crewmen, the seed says
             var crew = Spots.FindAll(x => x.Row.model == CrashWatchSettings.FindModel.CrewSlumped || x.Row.model == CrashWatchSettings.FindModel.CrewSide); int sd = r.T.Seed;
             crew.Sort((a, b) => Hash(sd, Mathf.RoundToInt(a.Row.at.x * 10f), Mathf.RoundToInt(a.Row.at.y * 10f), 7).CompareTo(Hash(sd, Mathf.RoundToInt(b.Row.at.x * 10f), Mathf.RoundToInt(b.Row.at.y * 10f), 7)));
-            for (int i = 0; i < crew.Count && i < S.wreckInjectors; i++) crew[i].Left.Add(("injector", 1));
+            for (int i = 0; !byRule && i < crew.Count && i < S.wreckInjectors; i++) crew[i].Left.Add(("injector", 1));
             foreach (var x in Spots) x.Holds = string.Join(", ", x.Left.ConvertAll(q => q.n > 1 ? $"{q.word} x{q.n}" : q.word));
             // the model's own orange markers where a real prop now lies are put away (no double)
             MarkersHidden = 0;
@@ -199,6 +200,22 @@ namespace GE.Survival.CrashWatch
                 if (t.name.StartsWith("MRK_Crew_") || t.name.EndsWith("Locker")) { mr.enabled = false; MarkersHidden++; }
             }
             Debug.Log($"CW-18 search: {Spots.Count} places to search laid; {MarkersHidden} of the model's markers put away");
+        }
+        /// <summary>one more place to search (WRECK-FINDS-1), as the typed ones</summary>
+        public Spot AddSpot(string name, CrashWatchSettings.FindModel model, Vector3 place, float yaw, string holds)
+        {
+            var src = Resources.Load<GameObject>("CrashWatch/" + ModelOf(model)); if (!src) { Debug.LogError("CW-18: model missing: " + ModelOf(model)); return null; }
+            var row = new CrashWatchSettings.Find { name = name, model = model, at = new Vector2(place.x - r.SpawnAt.x, place.z - r.SpawnAt.z), holds = holds };
+            var root = new GameObject($"Find: {name}").transform; root.SetPositionAndRotation(place, Quaternion.Euler(0f, yaw, 0f));
+            var go = Instantiate(src, root, false); go.name = ModelOf(model); foreach (var col in go.GetComponentsInChildren<Collider>(true)) Destroy(col);
+            var sp = new Spot { Row = row, Root = root, At = place + Vector3.up * 0.35f, Look = go.GetComponentsInChildren<Renderer>(true), Holds = holds }; foreach (var mr in sp.Look) mr.sharedMaterial = mat;
+            sp.Left.AddRange(Parse(holds)); Spots.Add(sp); return sp;
+        }
+        // WRECK-FINDS-1: what lies in sight once the wreck stands whole, the Mid's and the Tail's when the fine ground lies there; one part a frame at the most
+        float ruleNext; void RuleTick()
+        {
+            if (!laid || CrashFinds.Finished || Time.time < ruleNext) return; if (CraftSlice.On && !CraftSlice.I.Laid) return; ruleNext = Time.time + 0.5f;
+            foreach (var near in new[] { "nose", "sight", "mid", "tail" }) if (CrashFinds.LayNear(r, near)) return;
         }
         void Clear() { foreach (var s in Spots) if (s.Root) Destroy(s.Root.gameObject); Spots.Clear(); Aimed = null; HoldT = 0f; Searches = 0; }
         bool OnCross(Ray ray, float pad) { var s = InAim(); return s != null && LoopInventory.Passes(ray, s.At, 0.3f + pad); } // CORE-F-1b
@@ -234,7 +251,8 @@ namespace GE.Survival.CrashWatch
         {
             if (!r || !r.CrashLaid || one == null) return;
             if (!laid) { if (S.hullNight && !r.HullNightLaid && !r.HullNightGivenUp && Time.time - beganAt < 40f) return; LaySpots(); if (r.HullNightLaid) r.LayPlugs(); /* 12-25: the gaps read again with the search spots guarded */ }
-            if (laid && !extrasLaid && (r.ModelWholeN > wholeAt || Time.time - beganAt > 45f)) { extrasLaid = true; LayExtras(); }
+            if (laid && !extrasLaid && (r.ModelWholeN > wholeAt || Time.time - beganAt > 45f)) { extrasLaid = true; if (!CrashFinds.Active(r)) LayExtras(); }
+            if (extrasLaid && CrashFinds.Active(r)) RuleTick();
             if (CrashWatchDeath.Down) { if (moving && Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); moving = false; Aimed = null; HoldT = 0f; return; } // no prompt and no search while he lies dead
             var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (LoopInventory.CoreOwnsF) needUp = true;
             if (moving && (best != Aimed || !hold || needUp)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
