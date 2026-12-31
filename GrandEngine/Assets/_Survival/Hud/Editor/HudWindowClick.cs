@@ -79,8 +79,8 @@ namespace GE.Survival.Hud.EditorTools
             OneWindow.On = true; yield return Kept(0.3);
 
             // the bench list (as the old list stands; held open by hand, there is no bench yet)
-            if (craft) { craft.ListShown = true; yield return Frames(2); yield return FreeClick(); Say(!clickTook && CursorGate.ScreenHeld, "the bench list (LoopCraft): a click does not reach the capture"); craft.ListShown = false; yield return Frames(3); }
-            else Log("   --   no LoopCraft in this scene: its list not checked");
+            if (craft && craft.TheBench != null) { craft.ListShown = true; yield return Frames(2); yield return FreeClick(); Say(!clickTook && CursorGate.ScreenHeld, "the bench list (LoopCraft): a click does not reach the capture"); craft.ListShown = false; yield return Frames(3); }
+            else Log("   --   no LoopCraft bench in this world (the crash world's bench list is CraftSlice's, below): the old LoopCraft list is not checked here; WorldHud reads its ListShown");
             if (CraftSlice.I)
             {
                 var p = typeof(CraftSlice).GetProperty("ListOpen"); p.SetValue(CraftSlice.I, true);
@@ -92,6 +92,13 @@ namespace GE.Survival.Hud.EditorTools
             else Log("   --   no CraftSlice: its list not checked");
 
             // the build menu
+            if (grid)
+            {
+                var v = bag.Inv; if (grid.Hammers == 0) Lay(v, GridBuild.HammerId, 1, 0);
+                int slot = -1; for (int i = 0; i < v.BarSlots; i++) if (!v.Slots[i].Empty && v.Slots[i].Id == GridBuild.HammerId) slot = i;
+                if (slot >= 0 && v.Selected != slot) bag.Select(slot); yield return Kept(1);
+                Say(grid.HammerInHand, $"the hammer is in his hand for the menu (bar place {slot + 1})");
+            }
             if (grid) { grid.OpenMenu(true); yield return Frames(3); yield return FreeClick(); Say(!clickTook && CursorGate.ScreenHeld && grid.MenuOpen, "the build menu: a click does not reach the capture"); grid.CloseMenu(GridBuild.Piece.None); yield return Frames(3); }
             else Log("   --   no build grid in this scene: its menu not checked");
 
