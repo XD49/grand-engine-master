@@ -510,6 +510,17 @@
 - **To turn it on:** write `forest.litter_back,1`
 - **To turn it off again:** delete the row, or write `forest.litter_back,0`
 
+### Felled trees stay felled after a load
+
+- **Its name in the file:** `tree.kept`
+- **What it does:** a forest tree he felled stays felled after the game is started anew and the save is loaded; a tree with strokes in it keeps them and its notch. A load of an older save brings back the trees he felled after it.
+- **It needs:** `kept.store,1` (the rows are in that part of the save), and the forest (`land.biomes_by_land,1`). Without the store it does nothing and says so once in the log.
+- **Not covered:** trees that are not the forest's: the camp's, the ones by the wreck and its hull, the patrol's stand, the ones round a sleeper.
+- **Turn it on with a new game.** A save made without it does not know what was felled: those trees stand again beside their wood, as today.
+- **Default: OFF.** Off is today: a new start forgets every felled tree.
+- **To turn it on:** write `kept.store,1` and `tree.kept,1`
+- **To turn it off again:** delete the row, or write `tree.kept,0`
+
 ### Hand rocks come back
 
 - **Its name in the file:** `forest.rocks_back`

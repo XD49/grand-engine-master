@@ -33,6 +33,7 @@ namespace GE.Survival.Camp
             SwStatic("forest.rocks_back", () => GE.Survival.Items.ItemsRig.Back, v => GE.Survival.Items.ItemsRig.Back = v); // ROCKS-BACK-1, off: a hand rock he picked up never comes back
             Where<GE.Survival.Items.ItemsRig.BackNumbers>(() => GE.Survival.Items.ItemsRig.BackNumbers.All);
             H<GE.Survival.Items.ItemsRig.BackNumbers>("forest.rocks_back_days", _ => GE.Survival.Items.ItemsRig.BackDays, (_, v) => GE.Survival.Items.ItemsRig.BackDays = v);
+            SwStatic("tree.kept", () => KeptTrees.On, v => KeptTrees.On = v); // TREE-HARM-1 part 1, off: a felled or notched forest tree is forgotten when the game starts anew, so it stands again after a load
             SwStatic("box.loot", () => LootBoxes.On, v => LootBoxes.On = v); // BOX-LOOT-1, off: the box opens and nothing is in it
         }
         static IEnumerable<CampSettings> CampSettingsLive() { var c = FindAnyObjectByType<CampRig>(); if (c && c.settings) yield return c.settings; yield break; }
