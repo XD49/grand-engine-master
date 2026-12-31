@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.FireScene;
 using GE.Survival.Hud;
@@ -14,6 +15,8 @@ namespace GE.Survival.Loop
     // embers; later the hot stone and the heat cell), never a name here. How the hot thing cools and warms is HotCarry's, the one heat rule: in the
     // heater he feels all of it, from the pack a part. It burns nothing, drains nothing and never wears out.
     // Behind gear.heater, OFF: nothing of this exists. ON: the bench makes one, and one found whole goes on him by itself.
+    // HEATER-2 (gear.heater_2, OFF): it holds several hot things, of any kind. What they give and how long they last is HotCarry's; here is what J
+    // does with them, the words, the sign's time and the glow.
     public sealed class HeaterSettings
     {
         public static readonly HeaterSettings Live = new HeaterSettings();
@@ -136,6 +139,11 @@ namespace GE.Survival.Loop
         /// <summary>J: the hot thing chosen in the bar goes in, and what was in comes back to the pack as hot as it is. With no hot thing chosen, what is in comes out</summary>
         public void Use()
         {
+            if (HotCarry.Two || HotCarry.InHeater.Count > 1)
+            {
+                UseMany();
+                return;
+            }
             var bag = inv.Inv;
             var was = HotCarry.Heater;
             int place = bag.Selected;
@@ -163,11 +171,89 @@ namespace GE.Survival.Loop
         }
         void Back(HotThing t) => inv.Inv.Add(t.Kind.Id, t);
 
+        // ---------------- HEATER-2: several in it ----------------
+        /// <summary>J with several places: the chosen one goes in; full, it changes places with the weakest one; with none chosen the weakest one comes out</summary>
+        void UseMany()
+        {
+            var bag = inv.Inv;
+            int place = bag.Selected;
+            if (place >= 0 && !bag.Slots[place].Empty && bag.Slots[place].Things[bag.Slots[place].Count - 1] is HotThing hot)
+            {
+                bag.TakeFrom(place);
+                HotThing back = null;
+                if (HotCarry.InHeater.Count >= HotCarry.Room)
+                {
+                    back = Weakest();
+                    HotCarry.TakeOut(back);
+                }
+                HotCarry.PutIn(hot);
+                if (back != null) Back(back);
+                Say($"the {hot.Kind.Name} is in the heater{(back != null ? $", and a {back.Kind.Name} is out" : "")}: {HotCarry.InHeater.Count} of {HotCarry.Room}, {About()}");
+                return;
+            }
+            var was = Weakest();
+            if (was == null)
+            {
+                Say("the heater is empty: choose a hot thing in the bar, then J");
+                return;
+            }
+            if (!bag.HasRoom(was.Kind.Id))
+            {
+                Say("no room in the pack for it");
+                return;
+            }
+            HotCarry.TakeOut(was);
+            Back(was);
+            Say($"the {was.Kind.Name} is out of the heater{Still()}");
+        }
+        /// <summary>The one in it that warms him least now; by its warmth and not its temperature, for a tin nearly spent is still hotter than a full stone</summary>
+        public HotThing Weakest()
+        {
+            HotThing worst = null;
+            float least = 0f;
+            foreach (var t in HotCarry.InHeater)
+            {
+                float c = HotCarry.FromHeaterC(t, one.Snow.AirC, fire.W.Set.feltCPerKw);
+                if (worst != null && c >= least) continue;
+                worst = t;
+                least = c;
+            }
+            return worst;
+        }
+        string About()
+        {
+            float m = HotCarry.HeaterLeftS(one.Snow.AirC) / 60f;
+            return m < 1f ? "less than a minute" : $"about {m:0} min";
+        }
+        string Still()
+        {
+            int n = HotCarry.InHeater.Count;
+            return n == 0 ? ", and it is empty" : $": {n} still in it, {About()}";
+        }
+        // what is in it as if each were full hot: the sign's full length. Made anew only when what is in it changes
+        readonly List<HotThing> held = new List<HotThing>(), fresh = new List<HotThing>();
+        float FreshS(float air)
+        {
+            bool same = held.Count == HotCarry.InHeater.Count;
+            for (int i = 0; same && i < held.Count; i++) same = held[i] == HotCarry.InHeater[i];
+            if (!same)
+            {
+                held.Clear();
+                fresh.Clear();
+                foreach (var t in HotCarry.InHeater)
+                {
+                    held.Add(t);
+                    fresh.Add(new HotThing(t.Kind, t.Kind.StartC, 0.0));
+                }
+            }
+            return HotClock.AllS(fresh, air);
+        }
+
         // HotCarry says it went out: its cold thing (the empty tin) goes back to the pack
         void WentOut(HotThing t)
         {
             LoopEat.Leave(inv, one, t.Kind.Cold);
-            Say($"the {t.Kind.Name} in the heater is out");
+            Say($"the {t.Kind.Name} in the heater is out{(HotCarry.Two && HotCarry.InHeater.Count > 0 ? Still() : "")}");
         }
 
         // how long it still gives heat, for the HUD's sign
@@ -178,6 +264,13 @@ namespace GE.Survival.Loop
             LeftS = t == null ? 0f : Lasts(t, t.C, air);
             FullS = t == null ? 0f : Lasts(t, t.FirstC, air);
             Glow = t == null ? 0f : Mathf.InverseLerp(HeaterSettings.Live.glowFromC, HeaterSettings.Live.glowFullC, t.C);
+            if (HotCarry.Two && t != null)
+            {
+                LeftS = HotCarry.HeaterLeftS(air);
+                FullS = FreshS(air);
+                Glow = 0f;
+                foreach (var h in HotCarry.InHeater) Glow = Mathf.Max(Glow, Mathf.InverseLerp(h.Kind.OutC, h.Kind.StartC, h.C));
+            }
             if (!hud && Time.unscaledTime >= lookT)
             {
                 lookT = Time.unscaledTime + 1f;
