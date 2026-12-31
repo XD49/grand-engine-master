@@ -114,6 +114,36 @@ namespace GE.Survival.Loop.EditorTools
                     WeightScan("after the pay off the sledge and the rest laid down");
                 }
             }
+            // ---- no piece through a standing trunk: the square with the trunk is refused, the square right beside it goes ----
+            {
+                var g = Object.FindAnyObjectByType<GridBuild>(); var trees = Object.FindAnyObjectByType<TerrainTrees>(); var near = new List<(Vector3 at, float r)>();
+                if (trees) trees.StandingNear(pl.position, 80f, near);
+                Check(g && trees && near.Count > 0, $"T: the land's standing trees are known near him ({near.Count} within 80 m)");
+                if (g && near.Count > 0)
+                {
+                    near.Sort((x, y) => (x.at - pl.position).sqrMagnitude.CompareTo((y.at - pl.position).sqrMagnitude)); bool done = false; string tried = "";
+                    foreach (var tr in near)
+                    {
+                        var c = tr.at; c.y = gd.SurfaceHeight(c.x, c.z); var B = g.SetSlab(c, 0f, g.slabR); yield return Frames(3); if (B == null) { tried += " (no slab)"; continue; }
+                        Vector2Int kT = default; float kd = float.MaxValue; foreach (var kv in B.Cells) { var cw = g.CellWorld(B, kv.Key); float d = new Vector2(cw.x - c.x, cw.z - c.z).magnitude; if (d < kd) { kd = d; kT = kv.Key; } }
+                        bool okT = g.PieceOk(B, kT, g.Foot(B, kT), out string whyT); int beside = 0, besideGo = 0, besideTree = 0; string whyB = "";
+                        foreach (var d4 in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                        { if (!B.Cells.ContainsKey(kT + d4)) continue; beside++; if (g.PieceOk(B, kT + d4, g.Foot(B, kT + d4), out string w4)) besideGo++; else { if (w4 == GridBuild.InTreeWhy) besideTree++; whyB = w4; } }
+                        tried += $" [trunk {(c - pl.position).magnitude:0} m off: '{whyT}', {besideGo}/{beside} beside go]";
+                        if (!okT && whyT == GridBuild.InTreeWhy && besideGo > 0)
+                        {
+                            bool colNo = !g.ColumnOk(B, kT, GridBuild.Piece.ColumnTall, out _, out _, out string whyC);
+                            FrameSwitchSet(false); yield return Frames(2); bool offAsk = !g.PieceOk(B, kT, g.Foot(B, kT), out string whyOff) && whyOff == GridBuild.InTreeWhy; FrameSwitchSet(true); yield return Frames(2);
+                            Check(true, $"T: a wall piece on the square with a standing trunk ({(c - pl.position).magnitude:0} m from him, trunk {tr.r * 2f:0.00} m thick, {kd:0.00} m from the square's middle) is refused: '{whyT}'");
+                            Check(besideGo > 0, $"T: on the squares right beside it a wall piece goes ({besideGo} of {beside}; {besideTree} refused for a tree{(whyB != "" ? ", last other reason '" + whyB + "'" : "")})");
+                            Check(colNo && whyC == GridBuild.InTreeWhy, $"T: a column on the trunk's square is refused too ('{whyC}')");
+                            Check(!offAsk, "T: with the switch off the trunk is not asked, as before");
+                            done = true; break;
+                        }
+                    }
+                    if (!done) Check(false, "T: no trunk gave 'refused on its square, free beside it':" + tried);
+                }
+            }
             foreach (var q in made) w.Pieces.Remove(q);
             Application.logMessageReceived -= WeightLog; FrameSwitchSet(false); one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 0f); yield return Frames(3);
             Done();
