@@ -704,3 +704,32 @@ Seeds of 40 where fewer fit than wanted:
 - The counts are not the director's; the rows are not approved.
 - Real starts were on seed 1 only. The laptop and the director's PC were not measured.
 - No look at the places by eye.
+
+## 11. Sticks and kindling come back, built (31 Dec): `forest.litter_back`, OFF
+
+(Section 10, the bushes, is on `office/place-3-bushes`.)
+
+A stick or a kindling he took from under a dead tree lies there again after 20 game days (`forest.litter_back_days`), at its own place. It is laid when he comes there from more than 34 m off, never while he stands by it. A piece that only rolled or was moved less than 10 m and still lies there is the same piece: no second one is laid. The save keeps what he took and when, and which piece of wood is which one of a tree's.
+
+**The lines touched, for the review** (against `c4352071d`)
+
+- `Camp/ForestLitter.cs`: +48. One block after `LitterField field;`, and in `Work` the call after the new-ground line, the "took it" branch, and two tests where a piece is laid. Each of them asks `Back` (the switch) first.
+- `Camp/ForestWood.cs`: 1 line, `litter?.Drop()` in `OnDestroy`.
+- `Camp/CampSheetRows.cs`: +3 lines (the switch and the days). `GE.Survival.Camp.asmdef`: +`GE.Survival.Place`.
+- `Place/TakenThings.cs`: `TakenAt`, the same line as on `office/place-3-bushes`.
+
+**Proven** (`check_litter.txt`, one real start on seed 1 with the switch on and one with it off, no graphics)
+
+- On: a taken piece is not there after 19 days. After 20 days it does not appear while he stands there; away and back, it lies 0.00 m from its place.
+- On: the save from before he took it has it lying there, the save from after has not. The same number of pieces lies within 12 m before and after each load (113 and 113, 112 and 112).
+- Off: the list is not used and what he took does not come back, as today.
+- Unit tests of Place and Items: 89 of 89. Both starts: 0 errors, no refused sheet.
+
+**Not proven, not covered**
+
+- "Off equals `c4352071d`" rests on reading the lines and on the off run above. The two commits were not compared piece by piece in two starts.
+- A save made without the switch does not say which piece is which. Loaded with the switch on, pieces that lay near him at the save could lie double once. Not tested.
+- The other loose wood (`Items/WoodScatter`, outside the forest's trees) does not come back.
+- Seed 1 only; frame time not measured.
+
+**One row, no code?** Yes: this adds no kind of place. It uses the forest's own rows and one number.
