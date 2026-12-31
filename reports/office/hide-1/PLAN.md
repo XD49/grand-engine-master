@@ -1,5 +1,7 @@
 # HIDE-1: how far they see him, a plan page (Enemy Coder, 31 Dec 2026)
 
+**Answered, 31 Dec: the director chose way c, shorter sight in the forest. It is built as `patrol.forest_sight` on `office/forest-sight-1`; nothing more is built from this page.**
+
 No code is written. This page says what the game does today, what a check would measure, and what has to be decided first.
 "Read" means read in the code of `office/place-2-forest` (it holds joint-11 and the new land). "Sum" means worked out on paper from the forest's sheet. Nothing here was measured in the running game.
 
