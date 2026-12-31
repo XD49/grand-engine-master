@@ -598,8 +598,8 @@
 
 - **Its name in the file:** `item.berry_bush`
 - **What it does:** a low bush whose tips stand out of the snow. F with the bush aimed takes all its berries; the bush stays, bare, until the berries are back. What a bush gives is `StreamingAssets/Tables/bushes.csv`. The look is a grey stand-in.
-- **It needs:** the office's placement rows, which say where bushes stand and after how many days the berries are back. Without them the switch alone shows no bush. Eating the berries is `item.eat,1`.
-- **Not saved yet:** after a load every bush has its berries again.
+- **It needs:** the forest (`land.biomes_by_land,1`). Where bushes stand, how many and after how many game days the berries are back are the row `berry_bush` of `StreamingAssets/Tables/places.csv`; on a land without forest there is no bush. Eating the berries is `item.eat,1`.
+- **Saved:** a picked bush is still bare after a load, and its days go on from when it was picked (played time).
 - **Default: OFF.** Off is today: no bush anywhere.
 - **To turn it on:** write `item.berry_bush,1`
 - **To turn it off again:** delete the row, or write `item.berry_bush,0`

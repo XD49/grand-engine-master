@@ -444,6 +444,7 @@ item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
 item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
 item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20
 item.hot_pack_share,0.5,share of a hot thing's warmth he feels from the pack; the heater gives all of it (stand-in),0,1
+place.bush_near_m,120,metres from him within which a bush stands; further out it is not made (stand-in),20,230
 item.hearth_stones,8,stones it is laid of: fewer = heavier each = warm longer (stand-in),3,16
 heater.cost_plate,1,metal plates for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
 heater.cost_wire,8,wire for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99

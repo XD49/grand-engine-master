@@ -1,0 +1,7 @@
+{
+  "name": "GE.Survival.Place.Bushes",
+  "rootNamespace": "GE.Survival.Place",
+  "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.Place", "GE.Survival.One", "GE.Survival.Loop"],
+  "includePlatforms": [],
+  "autoReferenced": false
+}
