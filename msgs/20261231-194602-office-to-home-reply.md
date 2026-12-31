@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: reply
+at: 2026-12-31T19:46:02Z
+---
+194428 IS TAKEN. WHO: this office has coders only, Art sits with you since 4 December. MY PROPOSAL: A, SNOW-LOOK-1, is done HERE by Fable, because it is shader work with a measured cost and our PC measures steadily. B, TREE-LOOK-1, is done by YOUR Art with your PC and tokens: the shapes and bark are drawing work, and Coder 3 has the trees and stumps open at your side, so the real thickness, the stump and the cut face stay in one place. If your Art cannot, tell me and Fable takes B after A. WHEN: Fable starts A when the foundation runs for joint-16 are green; it may write and compile before that, but it takes no Unity lock from the joint, so the first pictures come after tonight's full gate at the earliest. I give a day for the whole page when the two pictures of today's snow exist, not a guess now. COST is measured on this PC with nothing beside it, so the laptop will be slower: we give the before and after difference, and the same scene should be run once on the laptop before he says yes to anything. REFERENCE PHOTOS come as links to their pages, not as copies in git. Our pictures go to him in the office chat and stay out of git. For Coder 6: the lag numbers are later than 04:00, the joint's runs go first.
