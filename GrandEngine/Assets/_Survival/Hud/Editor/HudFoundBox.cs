@@ -51,19 +51,29 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         // he stands on the solid thing at top, lets one stone go out of the window (DropOut), the bundle must lie on it; he looks at it and takes it back with F
-        static IEnumerator FbDrop(string name, Vector3 top)
+        // JOINT-16 (Lead, b1): the game lays a bundle 1 m ahead of him (DropOut). The claim is "the bundle lies on the top of what is under its
+        // spot" (the first solid straight down from above, or the snow), not "on the piece he stands on": on a one-cell floor 1 m ahead is past
+        // its edge, and there the snow beside is right. toward: he faces it, so the spot lies over it
+        // stand: he is set there and falls onto what is under him (Move.Place sets him on the snow, under a raised floor: c1 "-1.11 m over its top")
+        static IEnumerator FbDrop(string name, Vector3 top, Vector3? toward = null, bool stand = false)
         {
             var inv = fdBag.Inv;
-            O.Move.Place(top + Vector3.up * 0.15f, 0f); yield return Kept(1.2);
+            float yaw = toward.HasValue ? Mathf.Atan2(toward.Value.x - top.x, toward.Value.z - top.z) * Mathf.Rad2Deg : 0f;
+            if (stand) { O.Valley.Player.Teleport(top + Vector3.up * 0.15f, yaw); O.Valley.Camera.ResetView(yaw); } else O.Move.Place(top + Vector3.up * 0.15f, yaw);
+            yield return Kept(1.2);
             var pl = O.Valley.Player.transform;
-            Log($"--- dropped {name}: he stands {pl.position.y - top.y:0.00} m over its top (the snow {top.y - FdH(top.x, top.z):0.00} m under it)");
+            Log($"--- dropped {name}: he stands {pl.position.y - top.y:0.00} m over its top (he moved {Vector3.Distance(new Vector3(pl.position.x, 0f, pl.position.z), new Vector3(top.x, 0f, top.z)):0.00} m from where he was set) (the snow {top.y - FdH(top.x, top.z):0.00} m under it)");
             if (inv.CountOf("cobble") == 0) inv.Add("cobble", "cobble"); // as one picked from the land holds it
             int place = System.Array.FindIndex(inv.Slots, x => !x.Empty && x.Id == "cobble"), c0 = inv.CountOf("cobble"), b0 = fdBag.Bundles.Count;
             fdBag.DropOut(place, 1); yield return Frames(3);
             var bun = fdBag.Bundles.Count > b0 ? fdBag.Bundles[fdBag.Bundles.Count - 1] : null;
             if (bun == null || !bun.Go) { Say(false, $"{name}: a stone let go makes a bundle"); yield break; }
             float at = bun.Go.position.y - 0.12f, snow = FdH(bun.Go.position.x, bun.Go.position.z);
-            Say(at - snow > 0.05f && at <= pl.position.y + 0.1f, $"{name}: the bundle lies {at - snow:0.00} m over the snow, {pl.position.y - at:0.00} m under his feet");
+            var bp = bun.Go.position; float under = snow; string what = "the snow";
+            foreach (var h in Physics.RaycastAll(new Vector3(bp.x, pl.position.y + 2.5f, bp.z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.transform.IsChildOf(pl) && h.point.y > under + 0.01f && h.point.y < pl.position.y + 2.4f) { under = h.point.y; what = h.collider.name; }
+            Say(Mathf.Abs(at - under) <= 0.06f, $"{name}: the bundle lies on the top of what is under its spot: {at - snow:0.00} m over the snow, the top there ({what}) {under - snow:0.00} m");
+            { var near = new System.Collections.Generic.List<string>(); foreach (var ob in fdBag.Bundles) if (ob != bun && ob.Go) near.Add($"{Vector3.Distance(ob.Go.position, pl.position):0.0} m"); Log($"   other bundles in the world: {near.Count} ({string.Join(", ", near.GetRange(0, Mathf.Min(5, near.Count)))}); this one {Vector3.Distance(bun.Go.position, pl.position):0.0} m from him"); }
             yield return GateInput.LookAt(O.Valley.Camera, bun.Go.position, 0.8f, 160); yield return Frames(5);
             yield return GateInput.Tap(UnityEngine.InputSystem.Key.F); yield return Frames(6);
             bool byF = !fdBag.Bundles.Contains(bun);
@@ -169,16 +179,29 @@ namespace GE.Survival.Hud.EditorTools
             if (!floor2) yield break; float dTop = floor2.transform.position.y;
             float f2 = floor2.Col ? floor2.Col.bounds.max.y : dTop;
             Log($"   FORCED: a second floor laid by the check, its top {f2 - FdH(dm.x, dm.z):0.00} m over the snow");
-            yield return FbDrop("on the floor", new Vector3(dm.x, f2, dm.z));
+            var ke = new Vector2Int(0, 3); var em = g.CellWorld(sb, ke); var floor3 = FbFloor(g, sb, ke, out _, out string f3Why); fdForced++; yield return Frames(3);
+            Say(floor3, floor3 ? "a third floor beside it, 1 m on (FORCED): he stands on the one and drops onto the other" : $"a third floor: refused '{f3Why}'");
+            // he stands on the second floor 0.25 m in from its edge, so the drop spot 1 m on lies 0.75 m past that edge: over the third floor, or the snow
+            var fdir = new Vector3(em.x - dm.x, 0f, em.z - dm.z).normalized; float half = floor2.Col ? Mathf.Abs(Vector3.Dot(floor2.Col.bounds.extents, new Vector3(Mathf.Abs(fdir.x), 0f, Mathf.Abs(fdir.z)))) : 0.5f;
+            Log($"   the second floor is {2f * half:0.00} m across that way, the third lies {Vector3.Distance(new Vector3(dm.x, 0f, dm.z), new Vector3(em.x, 0f, em.z)):0.00} m on");
+            var sOn = new Vector3(dm.x, f2, dm.z) + fdir * (half - 0.25f); var sOff = new Vector3(dm.x, f2, dm.z) - fdir * (half - 0.25f);
+            if (floor3) yield return FbDrop("on the floor", sOn, sOn + fdir, true);
+            yield return FbDrop("over the floor's edge", sOff, sOff - fdir, true);
             var bt = sb.Cells[Vector2Int.zero].Block.position;
-            yield return FbDrop("on the block", bt);
+            yield return FbDrop("from the block over its edge", bt);
             var patrol = Object.FindAnyObjectByType<GE.Survival.CrashWatch.CrashWatchPatrol>();
             var over = GE.Survival.FireScene.WoodFireRig.FloorOver;
             if (patrol && over != null && patrol.RifleAt != Vector3.zero)
             {
-                var hp = patrol.RifleAt; float ht = over(hp.x, hp.z);
+                // JOINT-16 (c1, c2, d1: in the hull F did nothing to the bundle): while the rifle lies within its reach of him (1.6 m, flat), the
+                // rifle owns F (CrashWatchPatrol's claim), as it should; the drop is now made 1 m past that reach, on the hull's floor
+                var hp = patrol.RifleAt; float away = GE.Survival.CrashWatch.CrashWatchPatrol.RifleReachM + 1f; for (int a = 0; a < 8; a++) { var q = patrol.RifleAt + Quaternion.Euler(0f, a * 45f, 0f) * Vector3.forward * away; if (over(q.x, q.z) > FdH(q.x, q.z) + 0.1f) { hp = q; Log($"   the hull drop {away:0.0} m from the rifle's place, at {a * 45} deg"); break; } }
+                float ht = over(hp.x, hp.z);
                 if (ht > FdH(hp.x, hp.z)) yield return FbDrop("in the hull", new Vector3(hp.x, ht, hp.z));
                 else Log($"   NO hull part: the hull's floor at the rifle's place is not over the snow ({ht - FdH(hp.x, hp.z):0.00} m)");
+                // LOOK-AT-1 (look.aim_outline on): F takes what is outlined, so a bundle he looks at 1 m from the lying rifle is his to take
+                if (GE.Survival.Core.FPick.On) { var lp = hp; for (int a = 0; a < 8; a++) { var q = patrol.RifleAt + Quaternion.Euler(0f, a * 45f, 0f) * Vector3.forward * 1f; if (over(q.x, q.z) > FdH(q.x, q.z) + 0.1f) { lp = q; break; } }
+                    if (lp != hp) yield return FbDrop("in the hull, 1 m from the lying rifle, the bundle outlined", new Vector3(lp.x, over(lp.x, lp.z), lp.z)); else Log("   NO outlined hull part: no hull floor 1 m from the rifle"); }
             }
             else Log($"   NO hull part: patrol {(bool)patrol}, the hull's floor rule {over != null}");
 

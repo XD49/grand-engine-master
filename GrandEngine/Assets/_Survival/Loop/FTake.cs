@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using GE.Survival.FireScene;
 using GE.Survival.One;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace GE.Survival.Loop
 {
@@ -42,13 +41,13 @@ namespace GE.Survival.Loop
             if (hooked) return;
             hooked = true;
             var before = LoopInventory.FClaimed;
-            LoopInventory.FClaimed = () => before != null && before() || !asking && (Spent() || Winner() != null);
+            LoopInventory.FClaimed = () => before != null && before() || !GE.Survival.Core.FPick.On && !asking && (Spent() || Winner() != null); // LOOK-AT-1: with the arbiter the pack asks there
         }
 
         static bool Spent()
         {
-            var kb = Keyboard.current;
-            if (kb == null || !kb.fKey.isPressed && !kb.fKey.wasReleasedThisFrame) spent = false;
+            if (GE.Survival.Core.FPick.On) return spent = false;
+            if (!GE.Survival.Core.FPick.Held(null) && !GE.Survival.Core.FPick.Up(null)) spent = false; // the switch is off here: the plain key
             return spent;
         }
 
@@ -81,11 +80,20 @@ namespace GE.Survival.Loop
             return best;
         }
 
+        /// <summary>A press of F now would be this one's to answer. It only asks, nothing is taken. For WillAct</summary>
+        public static bool Mine(UnityEngine.Object owner) => GE.Survival.Core.FPick.On ? GE.Survival.Core.FPick.Wins(owner) : !LoopInventory.CoreOwnsF && !Spent() && !Others() && Winner() == owner;
+
         /// <summary>F went down now, and it is this one's to answer. From here to the key's release F is nobody else's</summary>
         public static bool Pressed(UnityEngine.Object owner)
         {
-            var kb = Keyboard.current;
-            if (kb == null || !kb.fKey.wasPressedThisFrame || Spent()) return false;
+            // LOOK-AT-1: with the arbiter on, whose press it is is asked there, and what it is for is FPick.What
+            if (GE.Survival.Core.FPick.On)
+            {
+                if (!GE.Survival.Core.FPick.Down(owner)) return false;
+                GE.Survival.Core.FKey.ActedFrame = Time.frameCount;
+                return true;
+            }
+            if (!GE.Survival.Core.FPick.Down(null) || Spent()) return false;
             if (LoopInventory.CoreOwnsF || Others()) return false;
             if (Winner() != owner) return false;
             spent = true;

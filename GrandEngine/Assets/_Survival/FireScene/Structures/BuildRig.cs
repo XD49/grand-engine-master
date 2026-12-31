@@ -73,10 +73,11 @@ namespace GE.Survival.FireScene.Build
             {
                 if (kb.lKey.wasPressedThisFrame) { if (Preview != null) Preview = null; else if (Hands.HandsEmpty) { Preview = new LeanTo(Vector3.zero, 0f, Ground); MovePreview(); } }
                 Target = Preview == null ? FindTarget() : default;
+                if (Preview == null && Target.s != null && !GE.Survival.Core.FKey.CoreOwns && Hands.Offered(out var off)) GE.Survival.Core.WillAct.Say(GE.Survival.Core.WillAct.Key.F, this, Target.s, Target.s.A, Target.s.B, off.Cm * 0.005f); // LOOK-AT-1
                 if (kb.fKey.wasPressedThisFrame && !GE.Survival.Core.FKey.CoreOwns) // CORE-F-1c: the crosshair on the core: F is the core's
                 {
                     if (Preview != null) { PlacePreview(); Hands.SkipKeysThisFrame(); }
-                    else if (Target.s != null && Hands.Offered(out _)) { TryFill(Target.lt, Target.s); Hands.SkipKeysThisFrame(); }
+                    else if (Target.s != null && Hands.Offered(out _)) { GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, Target.s); TryFill(Target.lt, Target.s); Hands.SkipKeysThisFrame(); }
                 }
             }
             else Target = default;

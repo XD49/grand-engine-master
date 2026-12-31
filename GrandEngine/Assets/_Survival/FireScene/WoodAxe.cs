@@ -93,6 +93,14 @@ namespace GE.Survival.FireScene
         void OnDisable() => DropStumps();
         void OnDestroy() { foreach (var o in new Object[] { aimMat, aimXray, ringMesh }) if (o) Destroy(o); if (bark) Destroy(bark); if (ringMat) Destroy(ringMat); if (chipMat) Destroy(chipMat); if (root) Destroy(root.gameObject); }
 
+        // LOOK-AT-1: what the next strike lands on, told as Hit() has it: the held target, else the crosshair's wood in reach (that one is refused in words)
+        public System.Func<bool> InHand; // set by the loop: the tool stays Axe with the axe in the pack, so the tool alone does not say it is in his hand
+        void Tell(Standing tr, WoodPiece p)
+        {
+            if (tr != null) { GE.Survival.Core.WillAct.Say(GE.Survival.Core.WillAct.Key.Axe, this, tr, tr.Go); return; }
+            if (p == null) { p = rig.Aimed; if (p == null || p.Held || p == rig.Dragged || SegDist(Chest, p.A, p.B) - p.R > pieceReach) return; }
+            GE.Survival.Core.WillAct.Say(GE.Survival.Core.WillAct.Key.Axe, this, p, p.A, p.B, WoodFireRig.VisR(p));
+        }
         void Update()
         {
             if (!rig || !rig.Ready || !one || !one.Ready) return;
@@ -110,6 +118,7 @@ namespace GE.Survival.FireScene
             if (!axe) return;
             Target(out var tr, out var p);
             if (tr != null && TreeHarm.On) LookHealth.Say(tr, tr.At + Vector3.up * 1.2f, 1f - tr.Gone, Flat(tr.At - Chest).magnitude);
+            if (InHand == null || InHand()) Tell(tr, p);
             if (tr != null && tr.Stump) { Label = "stump"; return; }
             if (tr != null) { Label = tr.ButtCm < Cut.oneSwingDiaM * 100f ? "pole" : "tree"; return; }
             if (p == null) return;
@@ -345,6 +354,7 @@ namespace GE.Survival.FireScene
             if (tr != null && tr.Falling) return true;
             if (tr != null)
             {
+                GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.Axe, this, tr); // LOOK-AT-1
                 if (tr.Swings == 0) { var f = Flat(one.Valley.Player.transform.position - tr.At); tr.Face = f.sqrMagnitude > 1e-4f ? f.normalized : Vector3.forward; }
                 SwingsAll++; SwingsFell++; tr.Swings++; Spit(tr.At + Vector3.up * notchY + tr.Face * RadiusAt(tr, notchY), 3);
                 if (TreeHarm.On) { tr.Cuts++; Harm(tr, TreeHarm.Stroke(tr.Gone, StrokesOf(tr)), SaveParts.Me); if (tr.Stump) return true; }
@@ -353,6 +363,7 @@ namespace GE.Survival.FireScene
             }
             var p = held ?? rig.Aimed; if (p == null || p.Held || p == rig.Dragged) return false;
             if (held == null && SegDist(Chest, p.A, p.B) - p.R > pieceReach) return false; // the crosshair's piece, out of the axe's reach
+            GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.Axe, this, p); // LOOK-AT-1
             if (p.Stone || p.Kind == "plank") { rig.Say($"the axe does not cut the {p.Name}"); return true; }
             if (p.AnyHot) { rig.Say("too hot to cut"); return true; }
             SwingsAll++;

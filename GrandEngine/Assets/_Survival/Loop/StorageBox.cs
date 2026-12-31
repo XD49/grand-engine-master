@@ -83,6 +83,8 @@ namespace GE.Survival.Loop
             StandSave.Boxes(this); // PACK-SAVE-1: the boxes' block of the save (save.carried off: nothing)
             FKey.CrossHas.Add(OnCross);
             if (!BuildExtras.All.Contains(this)) BuildExtras.All.Add(this); // C3: the hammer offers the box (the builder reads the list only with grid.frame on)
+            FPick.Register(this, Offers);
+            FPick.Lays["box"] = Lay;
         }
         void OnDestroy()
         {
@@ -304,6 +306,29 @@ namespace GE.Survival.Loop
             g.GetComponent<Renderer>().sharedMaterial = wood;
         }
 
+        // LOOK-AT-1: what F could do here now (Core/FPick)
+        void Offers(List<FPick.Offer> to)
+        {
+            if (Aimed != null && Aimed.Root && !inv.PackShown) to.Add(new FPick.Offer { Kind = "box", What = Aimed, Root = Aimed.Root });
+        }
+        // one with a thing in it, for the check
+        FPick.Laid Lay(Vector3 at)
+        {
+            var b = Build(at, 0f);
+            b.Inside.Add("cobble", "cobble");
+            return new FPick.Laid
+            {
+                What = b,
+                LookAt = () => b.At + Vector3.up * StorageSettings.Live.size.y * 0.5f,
+                State = () => b.Inside.Total.ToString(),
+                Away = () =>
+                {
+                    All.Remove(b);
+                    if (b.Root) Destroy(b.Root.gameObject);
+                }
+            };
+        }
+
         bool OnCross(Ray ray, float pad) => Aimed != null && FKey.Passes(ray, Aimed.At + Vector3.up * 0.35f, 0.55f + pad);
 
         void Update()
@@ -332,17 +357,20 @@ namespace GE.Survival.Loop
             }
             Aim(me);
             if (Aimed == null || inv.PackShown) return;
+            var box = FPick.On ? FPick.Wins(this) ? FPick.What as StorageBox : null : Aimed;
             if (FKey.CoreOwns) { Say(FKey.CoreWord); return; }
+            if (box == null) return; // another thing has the outline
             bool holds = inv.Inv.Selected >= 0 && !inv.Inv.Slots[inv.Inv.Selected].Empty;
-            if (kb != null && kb.fKey.wasPressedThisFrame)
+            if (FPick.Down(this))
             {
                 FKey.Acted();
-                if (holds) PutIn(Aimed, inv.Inv.Selected);
-                else TakeOut(Aimed);
+                WillAct.Did(WillAct.Key.F, this, box);
+                if (holds) PutIn(box, inv.Inv.Selected);
+                else TakeOut(box);
                 return;
             }
-            string what = holds ? $"F: put in the {inv.ShownName(inv.Inv.Slots[inv.Inv.Selected].Id)}" : LastOf(Aimed.Inside, null) is int i && i >= 0 ? $"F: take the {inv.ShownName(Aimed.Inside.Slots[i].Id)}" : "empty";
-            Say($"storage box: {Holds(Aimed)}{what}");
+            string what = holds ? $"F: put in the {inv.ShownName(inv.Inv.Slots[inv.Inv.Selected].Id)}" : LastOf(box.Inside, null) is int i && i >= 0 ? $"F: take the {inv.ShownName(box.Inside.Slots[i].Id)}" : "empty";
+            Say($"storage box: {Holds(box)}{what}");
         }
 
         string Holds(StorageBox b)

@@ -21,6 +21,7 @@
         "GE.Survival.Loop",
         "GE.Survival.Loop.Editor",
         "GE.Survival.CrashWatch",
+        "GE.Survival.Thaw",
         "GE.Survival.Swarm",
         "GE.Survival.WatchGaze",
         "GE.Survival.Inventory",

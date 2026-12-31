@@ -282,6 +282,15 @@
 - **To turn it on:** write `gear.heater,1`
 - **To turn it off again:** delete the row, or write `gear.heater,0`
 
+### Outline on what he will act on
+
+- **Its name in the file:** `look.aim_outline`
+- **What it does:** a thin faint line round the one thing his next press acts on: F, or the left button while the axe is in his hand. Not through walls. One part (`Core/FPick.cs`) picks the one thing F is for: the thing the crosshair is on, else the nearest to its line. The outline and the press both go by it. On it now: the pack (wood, stones, a dropped bundle, the bench, the sledge) and the storage box. The finds, the rifle and ammo cases, places to search, frozen soldiers, buried boxes, berry bushes, warm stones and the embers for the tin have the outline too, but still read the key themselves: two of those side by side can both act on one press. No outline yet: a sleeper's core, mending with the hammer, the fire for a stick in his hand. While the rope is in his hand there is no line, by the Lead's word. More: `reports/look-at-1/README.md`.
+- **Default: OFF.** Off means no line, nothing is picked, and F works as before.
+- **To turn it on:** write `look.aim_outline,1`
+- **To turn it off again:** delete the row, or write `look.aim_outline,0`
+- **Its look:** `look.aim_look` in `numbers.csv` picks a line of `Tables/aim_looks.csv`: 1 pale warm, 2 pale cold, 3 yellow (colour, width, strength; stand-ins)
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`
@@ -409,6 +418,14 @@
 - **Default: OFF.** Off means one box, where it did lie, and it opens empty. With it on that box is not there, so `light.box_lamp` gives nothing.
 - **To turn it on:** write `box.loot,1`. Read as Play starts.
 - **To turn it off again:** delete the row, or write `box.loot,0`
+
+### Boxes by the land's rule alone
+
+- **Its name in the file:** `box.world_rules`
+- **What it does:** the buried boxes are laid by the seed and the land alone. A box no longer keeps a distance from the crash (the sheet's `crash_m` is not read); it only keeps off the ground the wreck itself lies on, with `box.wreck_off_m` (15 m) round its pieces, its fires and its finds, and off ground that another placing rule holds. So boxes can lie nearer to where he wakes. How many lie in a square km is the sheet's, as before. An older save keeps every box he has been near or opened, where it was and as he left it. Needs `box.loot` on.
+- **Default: OFF.** Off means the boxes of today: each keeps its row's distance from the crash.
+- **To turn it on:** write `box.world_rules,1` (and `box.loot,1`). Read as Play starts.
+- **To turn it off again:** delete the row, or write `box.world_rules,0`
 
 ### Machines: ice blue glow
 
@@ -680,11 +697,21 @@
 
 - **Its name in the file:** `pack.pickups_to_pack`
 - **What it does:** a thing that comes in by itself (picked up, looted, made, taken from a storage box) no longer lands on an empty bar place. It joins a stack of its kind wherever that stack lies, the bar too; else it takes a pack place. The bar changes only by his hand. With the pack full the thing is refused and stays where it was, though the bar has room. What he wakes with (the matches) still lies on the bar. A thing that takes the place of the one in his hand stays in his hand: a hot stone gone cold as he lays it, a filled embers tin, the stick he held when he empties his hand.
-- **It needs:** nothing. A made hammer or axe now lands in the pack: he drags it to the bar before he can use it. The hammer's words still say "its place on the bar".
+- **It needs:** nothing. A made hammer or axe now lands in the pack: he drags it to the bar before he can use it. The hammer's words then say it lies in the pack.
 - **Saved:** nothing of its own.
 - **Default: OFF.** Off is today: the bar fills first.
 - **To turn it on:** write `pack.pickups_to_pack,1`
 - **To turn it off again:** delete the row, or write `pack.pickups_to_pack,0`
+
+### One way to put a thing down
+
+- **Its name in the file:** `haul.one_putdown`
+- **What it does:** one put-down path for every thing marked `hauled` = 1 in `StreamingAssets/Tables/things.csv`. Today that is the stone; wood moves onto it after 2 January, and planks and ore follow by a row. With such a thing in the hand, a pale blue ghost of its own shape (the colour of the wood's set-down ghost) shows where it will lie, within the same reach. Q lays it exactly there, turned the way he faces, never at a random turn, and it then sits into its snow dent. Against another thing it rests against it. Out of reach there is no ghost, and Q says "too far".
+- **It needs:** nothing.
+- **Saved:** nothing of its own. The laid stone is kept as before.
+- **Default: OFF.** Off is today: Q lays a stone at the crosshair with a random turn and no ghost.
+- **To turn it on:** write `haul.one_putdown,1`
+- **To turn it off again:** delete the row, or write `haul.one_putdown,0`
 
 ### Hot stone in the pack
 
