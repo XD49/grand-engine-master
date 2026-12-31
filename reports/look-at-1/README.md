@@ -70,3 +70,19 @@ On it now: wood, heavy logs, stones, bundles, the sledge, the bench, the storage
 
 Waiting for their owners: see the second block of `Core/Tests/f_readers.txt`.
 Until a part is moved it cannot stand down, so what it says goes first. Two waiting parts side by side can still both act.
+
+## Where it stands (31 Dec)
+
+This page is the design, and the arbiter, the guard and the check are built to it. The switch is off. What is left is to move the parts that wait: [MOVES.md](MOVES.md).
+
+Two faults are open, both of parts that wait. The check stays red on them until those parts move:
+
+1. A place to search beside an ammo case, F held: `CrashWatchSearch` and `CrashWatchPatrol` both act.
+2. Metal beside an ammo case, F tapped: `CraftSlice` and `CrashWatchPatrol` both act.
+
+To move a part:
+
+1. Change its lines as MOVES.md says, and take it out of `f_readers.txt`.
+2. Run the Core and Loop tests.
+3. Run the check with the switch on: `-batchmode -executeMethod GE.Survival.CrashWatch.EditorTools.CwProbe.RunAndQuit -cw31 -cw38 -cwLook -cwSeed 1 -mySwitches <file>`, the file with `look.aim_outline,1`, `gear.storage_box,1` and `craft.slice,1`. Its last line is `RESULT look at seed 1: PASS` when nothing is open.
+4. Run it once more with `look.aim_outline,0`: PASS.
