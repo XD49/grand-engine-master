@@ -24,7 +24,7 @@ Order of the director through home, 31 December, with his words of 09:00 UTC on 
 
 ## 3. Weak points
 
-1. **An old save.** Trees he felled are noted by their cell, and a missing tree cannot come back or go twice. But litter already laid stays in the save, and with its tree gone it would be a heap without a tree. **So a page of ground that is already in a save made without the fill keeps its trees and gets no new place.** Only ground he has not been to gets the fill.
+1. **An old save.** Trees he felled are noted by their cell, and a missing tree cannot come back or go twice. But litter already laid stays in the save, and with its tree gone it would be a heap without a tree. **So ground he has already seen keeps its trees, and gets a new place only where the footprint holds no tree and no litter** (section 4).
 2. **The forest asks from worker threads, the fill remembers its answers.** They now wait for each other. The tool measures what that costs.
 3. **The litter's cap looks at neighbours.** Where trees are taken out, some pieces of the trees round it lie elsewhere than today. That is only with the switch on.
 4. **The thaw side has rules of its own** (Coder 3's file): spacing against ALL kinds, 60 m off the wreck's sleepers, its number from `thaw_sites.csv`, and a line in the save for every site. Until that changes the fill is not seen in play.
@@ -41,7 +41,12 @@ Order of the director through home, 31 December, with his words of 09:00 UTC on 
 - **Save:** only taken places (row, number, position, when) and spare ones now laid, about 20 to 30 bytes each.
 - **Coming back:** the nearest spare place of its kind to the old one, not near him, not on what he built. None: it waits. Berry bushes come back at their own spot.
 - **No wish rules** in a row without a count. `sleeper_first` stays as it is in `places.csv`.
-- **Tuned numbers and an old save: one row, both ways.** I was wrong before: keeping the old places does not mean saving every place. The save holds the text of the sheet it was made with, about 1 KB, and the row says whether the world uses that or today's sheet (`PlaceFill.SheetOf`). The director decides. When tuned numbers do reach an old save, three guards hold: a taken place keeps its spacing free of its kind until it has come back, nothing new near him, nothing on what he built. The guards and the row in the sheet are not built yet.
+- **Tuned numbers reach an old save: YES (the director, 31 December).** One row, set to yes; what he took or changed stays as he left it. For a later "no" the save would hold the text of its own sheet, about 1 KB (`PlaceFill.SheetOf`). The row and the rules below are not built yet:
+  - **Ground he has not seen:** the new numbers count in full, and the trees in the footprints go as at the start.
+  - **Ground he has seen:** a new place only where its footprint holds no tree and no litter. So nothing vanishes and no heap is left.
+  - **A place the new numbers no longer have, on seen ground:** the thing stays until he uses it, since nothing may vanish. For that the save must hold the seen places too, about 25 bytes each. My reading of the same rule.
+  - A taken place keeps its spacing free of its kind until it has come back; nothing new near him; nothing on what he built.
+- **Yes, this makes a tuning look weak near his home.** Trees stand 2 to 5 m apart, and a soldier needs a circle of 3.8 m, a bush 2 m. Few such circles are free of trees and litter, so near his home he will see little of "more soldiers" and nothing of "fewer". **To judge a tuned number, start a new world or walk to new ground.** The count says how many places had no tree in the way, which is the most that could appear on seen ground.
 
 ## 5. Counts
 
