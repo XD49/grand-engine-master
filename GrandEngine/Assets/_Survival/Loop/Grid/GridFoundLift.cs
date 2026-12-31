@@ -50,7 +50,7 @@ namespace GE.Survival.Loop.Grid
                 liftWood.Clear(); float low = float.MaxValue;
                 foreach (var p in rig.W.Pieces)
                 {
-                    if (p.Held || p.Fixed || p.AllAsh || !InSquare(mid, s.Yaw, (p.A + p.B) * 0.5f)) continue; // by its MIDDLE: a piece that only reaches in with an end would fall off the top again, and be lifted again (run 7: fires beside a block) float lo = Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p);
+                    if (p.Held || p.Fixed || p.AllAsh || !InSquare(mid, s.Yaw, (p.A + p.B) * 0.5f)) continue; float lo = Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p); // by its MIDDLE: a piece that only reaches in with an end would fall off the top again, and be lifted again (run 7: fires beside a block)
                     if (lo > top - LiftLeastM) continue; // it lies on the top already (or over it)
                     liftWood.Add(p); low = Mathf.Min(low, lo);
                 }
