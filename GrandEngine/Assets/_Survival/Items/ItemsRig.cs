@@ -158,7 +158,7 @@ namespace GE.Survival.Items
             if (T == null || !T.Ready || T.Gen == null) return;
             if (T.Gen != gen)
             {
-                ClearAll(); gen = T.Gen; epoch++;
+                ClearAll(); gen = T.Gen; epoch++; TakenForSeed(T.Seed);
                 if (gen.Valley == null) return;
                 ItemShapes.Warm(Table); BuildMsMax = 0f; // the land is (re)made: not a walking frame
                 lock (gate) { workGen = gen; workEpoch = epoch; seed = T.Seed; workHidden = hidden; }
