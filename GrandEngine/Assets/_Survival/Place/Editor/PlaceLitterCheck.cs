@@ -61,13 +61,16 @@ namespace GE.Survival.Place.EditorTools
         static int Lying(Vector2Int c) { int n = 0; if (Laid.Contains(c)) foreach (var d in (System.Array)Laid[c]) if (d != null) n++; return n; }
         // every stick and kindling that really lies round a point, whoever laid it: a double shows here
         static int Wood(Vector2 at) { int n = 0; foreach (var q in Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>().W.Pieces) if (!q.Held && (q.Kind == "stick" || q.Kind == "twig") && (V(q.Mid) - at).magnitude < 12f) n++; return n; }
+        static int Own, Rest; // of the last Split
         // the same count by owner: a tree's litter, and the rest (the general scatter's, a moved one, or a double), and how many lie within 5 cm of another
         static string Split(Vector2 at)
         {
             var mine = new HashSet<WoodPiece>(); int trees = 0; foreach (DictionaryEntry e in Laid) { trees++; var l = (System.Array)e.Value; for (int i = 0; i < l.Length; i++) { var q = P(l, i); if (q != null) mine.Add(q); } }
             var all = new List<WoodPiece>(); foreach (var q in Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>().W.Pieces) if (!q.Held && (q.Kind == "stick" || q.Kind == "twig") && (V(q.Mid) - at).magnitude < 12f) all.Add(q);
-            int own = 0, twin = 0; string rest = ""; int nr = 0; foreach (var q in all) { if (mine.Contains(q)) own++; else if (nr++ < 12) rest += $" {q.Kind} {q.Id} ({q.Mid.x:0.0} {q.Mid.z:0.0});"; foreach (var o in all) if (o != q && (V(o.A) - V(q.A)).magnitude < 0.05f && (V(o.B) - V(q.B)).magnitude < 0.05f) { twin++; break; } }
-            return $"{all.Count} within 12 m: {own} are a tree's litter, {all.Count - own} are not, {twin} lie on another; {trees} trees laid;{rest}";
+            var sc = Object.FindAnyObjectByType<LoopRig>() ? Object.FindAnyObjectByType<LoopRig>().TheScatter : null; var scat = new HashSet<WoodPiece>(); if (sc != null) foreach (var q in sc.Pieces) scat.Add(q);
+            int own = 0, twin = 0, sp = 0; string rest = ""; var other = new List<WoodPiece>(); foreach (var q in all) { if (mine.Contains(q)) own++; else { other.Add(q); if (scat.Contains(q)) sp++; } foreach (var o in all) if (o != q && (V(o.A) - V(q.A)).magnitude < 0.05f && (V(o.B) - V(q.B)).magnitude < 0.05f) { twin++; break; } }
+            other.Sort((a, b) => b.Id.CompareTo(a.Id)); for (int i = 0; i < other.Count && i < 20; i++) rest += $" {(scat.Contains(other[i]) ? "S " : "")}{other[i].Kind} {other[i].Id} ({other[i].Mid.x:0.0} {other[i].Mid.z:0.0});"; Own = own; Rest = other.Count;
+            return $"{all.Count} within 12 m: {own} are a tree's litter, {all.Count - own} are not ({sp} of the general scatter since the last load, {(sc != null ? sc.Cells : 0)} of its cells made), {twin} lie on another; {trees} trees laid; the newest of the others:{rest}";
         }
         static Vector2 V(Vector3 a) => new Vector2(a.x, a.z);
         static IEnumerator All()
@@ -86,7 +89,7 @@ namespace GE.Survival.Place.EditorTools
             Check(found, "a tree with three pieces or more under it"); if (!found) yield break; int all = Lying(c); var p0 = P(c, 0); var p1 = P(c, 1); var a0 = p0.A; var a1 = p1.A; var home = V(a0); var away = home + (home - V(T.StartSite)).normalized * 50f; string kind = p0.Kind;
             Say($"  {all} pieces under it, the first a {p0.Kind} of {p0.Len:0.00} m, {(home - start).magnitude:0} m from where he wakes"); IEnumerator Trip() { yield return GoTo(away, 1f); yield return Frames(60); Check(!Laid.Contains(c), "50 m away nothing lies there"); yield return GoTo(home, 1.5f); yield return Frames(90); }
             string before = Path.Combine(Path.GetDirectoryName(file), "plc_before.sav"), after = Path.Combine(Path.GetDirectoryName(file), "plc_after.sav");
-            yield return GoTo(home, 1.5f); yield return Frames(60); int w0 = Wood(home); Say("  start: " + Split(home)); Say($"  {w0} sticks and twigs lie within 12 m"); Say("  " + O.SaveDebug(before)); yield return Frames(5);
+            yield return GoTo(home, 1.5f); yield return Frames(60); int w0 = Wood(home); Say("  start: " + Split(home)); int own0 = Own, rest0 = Rest; Say($"  {w0} sticks and twigs lie within 12 m"); Say("  " + O.SaveDebug(before)); yield return Frames(5);
             Ask(WoodAsk.Take(p0)); yield return Frames(60); Check(Lying(c) == all - 1 && TakenThings.Count == (on ? 1 : 0), $"one taken: {Lying(c)} of {all} lie, {TakenThings.Count} on the list");
             yield return Trip(); Check(Lying(c) == all - 1 && P(c, 0) == null, $"back again: {Lying(c)} lie, the taken one does not");
             var q1 = P(c, 1); if (q1 != null) { Ask(WoodAsk.Put(q1, q1.A + Vector3.right * 1.5f, q1.B + Vector3.right * 1.5f, false, false)); yield return Frames(60); Check(TakenThings.Count == (on ? 2 : 0), $"another moved 1.5 m: {TakenThings.Count} on the list"); }
@@ -101,9 +104,16 @@ namespace GE.Survival.Place.EditorTools
                 Say("  " + O.SaveDebug(far2)); yield return Frames(5); Say("  " + O.LoadDebug(far2)); yield return Frames(120); yield return GoTo(home, 1.5f); yield return Frames(120);
                 Check(Wood(home) == w1, $"save, load, save, load, then up to the tree: {Wood(home)} within 12 m, {w1} when he last stood here"); Say("  after the four: " + Split(home)); Check(P(c, 0) == null && TakenThings.Count == n1, $"the taken one is still away, {TakenThings.Count} on the list");
             }
+            else
+            {
+                // the switch off, the same two saves and loads and the same walk: what today's game does to the wood by itself
+                yield return GoTo(away, 20f); string o1 = Path.Combine(Path.GetDirectoryName(file), "plc_off.sav"); for (int k = 0; k < 2; k++) { Say("  " + O.SaveDebug(o1)); yield return Frames(5); Say("  " + O.LoadDebug(o1)); yield return Frames(120); }
+                yield return GoTo(home, 1.5f); yield return Frames(120); Say("  after two saves and loads: " + Split(home)); yield return Trip(); Say("  and once away and back, no day passed: " + Split(home));
+            }
+            if (on) { yield return Trip(); Say("  once away and back, no day passed: " + Split(home)); }
             g = T.Ground; g.PlayTime += 19 * day; yield return Frames(30); yield return Trip(); Check(P(c, 0) == null, "after 19 days: not there"); Say("  19 days: " + Split(home));
             g.PlayTime += 1.2 * day; yield return Frames(120); Check(P(c, 0) == null, "after 20 days, while he stands there: nothing appears before his eyes"); yield return Trip(); var b0 = P(c, 0); Say("  20 days: " + Split(home));
-            if (on) { Check(b0 != null && b0.Kind == kind && (V(b0.A) - V(a0)).magnitude < 0.3f, $"away and back after 20 days: it lies there, {(b0 != null ? (V(b0.A) - V(a0)).magnitude : -1f):0.00} m from its place"); Check(P(c, 1) == null, "the moved one still lies beside it: no second one is laid"); Check(Wood(home) == w0, $"and the whole count is as at the start: {Wood(home)} within 12 m, {w0} then"); }
+            if (on) { Check(b0 != null && b0.Kind == kind && (V(b0.A) - V(a0)).magnitude < 0.3f, $"away and back after 20 days: it lies there, {(b0 != null ? (V(b0.A) - V(a0)).magnitude : -1f):0.00} m from its place"); Check(P(c, 1) == null, "the moved one still lies beside it: no second one is laid"); Check(Own == own0 - 1, $"the trees' litter is as at the start but for the moved one: {Own} within 12 m, {own0} then"); Say($"  wood that is not the litter's: {Rest}, {rest0} at the start and the moved one"); }
             else Check(b0 == null, "off, as today: it does not come back");
         }
     }
