@@ -55,10 +55,39 @@ Order of the director through home, 31 December, with his words of 09:00 UTC on 
 
 ## 5. Counts
 
-Not run yet. One run without a scene, seeds 1, 2, 4, 7, 19 and 20: `-executeMethod GE.Survival.Place.EditorTools.PlaceFillCount.RunAndQuit -pfOut <file>`
+One run without a scene: `-executeMethod GE.Survival.Place.EditorTools.PlaceFillCount.RunAndQuit -pfOut <file> [-pfSeeds=1,2]`. Seed 1 is counted (72b347147, green); seeds 2, 4, 7, 19 and 20 follow.
 
-It shows, for bushes 150 and 80 m apart and soldiers 120 and 90 m apart, by this plan and once with today's `clear_m` for the record: the worst way to the nearest laid soldier, crate and bush from 40 random forest places, how many lie within 300 m of the wake place and of those places, how many trees are taken out, and what it costs. The wreck is a circle of 60 m round the wake place there, a stand-in.
+All ways are straight lines from 40 random forest places he can reach on foot. The wreck is a circle of 60 m round the wake place, a stand-in. Soldier, crate and machine also stay 15 m off the wreck's sleepers.
+
+**Seed 1** (9.7 km2 of forest, 96 % of it reached on foot): the way to the nearest LAID one
+
+| Kind | Setting | Laid on the land | Worst | 9 of 10 under | Middle | Within 300 m of the wake place |
+|---|---|---|---|---|---|---|
+| Soldier | 120 m, 12 degrees (plan) | 224 | 365 m | 250 m | 104 m | 5 |
+| Soldier | 120 m, 15 degrees | 256 | 365 m | 226 m | 95 m | 4 |
+| Soldier | 90 m, 12 degrees | 358 | 250 m | 226 m | 81 m | 10 |
+| Soldier | 90 m, 15 degrees | 424 | 253 m | 197 m | 76 m | 12 |
+| Soldier | 120 m, 12 degrees, old `clear_m` | 195 | 544 m | 285 m | 119 m | 4 |
+| Crate | 150 m, 12 degrees (plan) | 161 | 393 m | 238 m | 127 m | 5 |
+| Crate | 150 m, 15 degrees | 193 | 256 m | 233 m | 111 m | 5 |
+| Crate | 150 m, 12 degrees, old `clear_m` | 57 | 1560 m | 796 m | 205 m | 1 |
+| Bush | 150 m (plan) | 398 | 225 m | 126 m | 70 m | 6 |
+| Bush | 80 m | 1073 | 190 m | 78 m | 43 m | 20 |
+| Bush | 150 m, old `clear_m` | 264 | 406 m | 238 m | 117 m | 4 |
+| Machine | 300 m | 50 | 1349 m | 882 m | 428 m | 1 |
+| Old hull | 450 m | 55 | 1119 m | 768 m | 238 m | 1 |
+
+The crate and bush rows are counted with soldiers 120 m apart; the bush at 80 m is laid after the others and moves none of them. The landmark: one, 4.1 km from the wake place.
+
+- **Trees taken out:** 3370 on the whole land (old hulls 1609, soldiers 732, crates 550, bushes 264, machines 176, landmark 39), 56 of them within 300 m of the wake place. With soldiers at 90 m and bushes at 80 m: 4212 and 82. No tree is left in a footprint, no new tree comes; 3 of 28899 in the 1.5 km square round him lie or stand another way.
+- **Few spare places.** Soldiers 224 laid and 68 spare, crates 161 and 43, machines 50 and 10. Within 300 m of the wake place there are no spare soldiers or machines and 1 spare crate. More than two of three are laid because every block with a place has at least one laid. So a thing often comes back far away.
+- **Steep ground is what limits soldiers and crates:** about 80 % of their spots in the forest are too steep or wet. At 15 degrees the thaw side's own question today would refuse 82 of 344 soldier places and 43 of 245 crate places; at 12 it refuses none.
+- **The 15 m off the sleepers cost no place** on this seed: they lie 476 to 591 m from the wake place.
+- **Cost:** a page of 512 m takes 1.1 ms in the middle and 62 ms at most; the first nine round him 97 ms together. So it must be spread out or done while the world loads. In the forest check, 1.5 km square, 2425 ms became 2574 ms.
+- **Fuller:** with 36 spots tried instead of 16 there would be 357 soldiers instead of 292, 252 crates instead of 204, 429 bushes instead of 398.
 
 ## 6. What is proven
 
-The fill and its tests compile outside Unity. No test has run.
+72b347147: all 82 tests of the Place folder green. They cover the spacing inside a kind, footprints between kinds, the same places whichever way the land is walked, a number that gives back its place whatever the spacing, and a laid one in every small part. The count on seed 1 checks the same on the real land and came out green, with no refused sheet.
+
+Not proven: anything in play. Nothing is wired in: no switch, no save, no thaw side, no walking distance (all ways are straight lines).
