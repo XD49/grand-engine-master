@@ -13,7 +13,7 @@ namespace GE.Survival.Loop.Grid
     //   him, so a load and wood that comes in with its ground are covered by the same rule.
     //   - Wood (a fire's pile, burning or not, embers, lying sticks and logs): every loose piece whose middle is over the square goes
     //     up by the same amount, as one pile. They are the same pieces: flames, heat and what is left to burn are not touched.
-    //   - Loose things with a body (a stone, a hot stone, any item lying there): up to the top, their height over the snow kept.
+    //   - Loose things with a body (a stone, a hot stone, any item lying there): up, their underside onto the top.
     //   - WOOD RESTS ON WHAT IS SOLID (FireScene/WoodFireRig.RestY): where a build stands (grid.frame or grid.foundation on), a piece of
     //     wood rests on the solid top under it by the one rule, Core/SolidTop: a floor in a hut, a stone block. So wood he feeds or lays
     //     on a block rests on its top. A stone set down there, and a hearth built there, stand on the top by the same rule.
@@ -27,7 +27,7 @@ namespace GE.Survival.Loop.Grid
     {
         public int LiftedWood, LiftedThings, LiftPasses; float liftT; public readonly Dictionary<int, int> LiftsBy = new Dictionary<int, int>(); // how often each piece of wood was lifted (the check: once)
         static readonly Collider[] liftHits = new Collider[64]; readonly List<WoodPiece> liftWood = new List<WoodPiece>(); readonly HashSet<ItemThing> liftSeen = new HashSet<ItemThing>();
-        const float LiftLeastM = 0.10f; // wood that rests on a top lies up to some cm "in" it by its drawn thickness: that is lying on it, not inside it
+        const float ThingLeastM = 0.03f; const float LiftLeastM = 0.10f; // wood that rests on a top lies up to some cm "in" it by its drawn thickness: that is lying on it, not inside it
         public const string TreeWhy = "a tree stands here: cut the tree first, and its stump";
 
         // once a second: the rule itself, for the builds near him (a load, and wood that comes in with its ground)
@@ -61,8 +61,9 @@ namespace GE.Survival.Loop.Grid
             for (int i = 0; i < n; i++)
             {   // a loose thing with a body that reaches into the block: up to the top, its height over the snow kept
                 var t = liftHits[i] ? liftHits[i].GetComponentInParent<ItemThing>() : null; if (!t || !liftSeen.Add(t) || ItemShapes.IsRock(t.Id)) continue;
-                var p = t.transform.position; float y = top + Mathf.Clamp(p.y - G(p.x, p.z), 0f, 0.3f); if (y - p.y <= LiftLeastM) continue;
-                t.transform.position = new Vector3(p.x, y, p.z); LiftedThings++; moved = true;
+                // its UNDERSIDE onto the top (run 9: "its height over the snow kept" left stones 30 cm in the air: by the fire the snow had melted away under them)
+                var p = t.transform.position; float under = liftHits[i].bounds.min.y; if (top - under <= ThingLeastM) continue;
+                t.transform.position = new Vector3(p.x, p.y + (top - under), p.z); LiftedThings++; moved = true;
             }
             if (moved) Physics.SyncTransforms();
         }

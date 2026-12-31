@@ -36,11 +36,12 @@ namespace GE.Survival.Hud.EditorTools
             if (flDir != "") Directory.CreateDirectory(flDir);
             Begin("foundation_lift.txt", RunFoundationLift());
         }
-        static void FlStill(string name, Vector3 at)
+        static void FlStill(string name, Vector3 at) => FlStillFrom(name, at, at + new Vector3(2.4f, 2.0f, -2.4f));
+        static void FlStillFrom(string name, Vector3 at, Vector3 from)
         {
             if (flDir == "" || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
             var cam = O.Valley.Camera.GetComponent<Camera>(); if (!cam) cam = Camera.main; if (!cam) return; const int w = 1600, h = 900; var tp = cam.transform; var p0 = tp.position; var r0 = tp.rotation;
-            var from = at + new Vector3(2.4f, 2.0f, -2.4f); tp.position = from; tp.rotation = Quaternion.LookRotation(at + Vector3.up * 0.4f - from, Vector3.up);
+            tp.position = from; tp.rotation = Quaternion.LookRotation(at + Vector3.up * 0.4f - from, Vector3.up);
             var rt = RenderTexture.GetTemporary(w, h, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = old;
             var prev = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
             string path = Path.Combine(flDir, name + ".png"); File.WriteAllBytes(path, t.EncodeToPNG()); Object.DestroyImmediate(t); tp.position = p0; tp.rotation = r0; Log($"   still written: {path}");
@@ -91,6 +92,17 @@ namespace GE.Survival.Hud.EditorTools
         // the wood over one square: under a height, and on or over it
         static List<WoodPiece> FlUnder(GridBuild.Slab s, Vector2Int k, float y) => FlWood(s, k).Where(p => Mathf.Max(p.A.y, p.B.y) < y).ToList();
         static List<WoodPiece> FlAtSq(Vector3 cell, float yaw, bool under, float y) => Wood.W.Pieces.Where(p => { if (p.Held) return false; var d = Quaternion.Euler(0f, -yaw, 0f) * ((p.A + p.B) * 0.5f - cell); return Mathf.Abs(d.x) <= 0.5f && Mathf.Abs(d.z) <= 0.5f && (Mathf.Max(p.A.y, p.B.y) < y) == under; }).ToList();
+        // each stone's underside against the block's top (the Lead 1 Jan: the ring's stones seemed to hang in the air)
+        static void FlStonesRest(string when, Vector3 cell, float yaw, float top)
+        {
+            int n = 0, bad = 0; float lo = float.MaxValue, hi = float.MinValue; string each = "";
+            foreach (var t in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None))
+            {
+                var d = Quaternion.Euler(0f, -yaw, 0f) * (t.transform.position - cell); if (Mathf.Abs(d.x) > 0.5f || Mathf.Abs(d.z) > 0.5f || t.transform.position.y < top - 0.5f) continue;
+                var c = t.GetComponentInChildren<Collider>(); float under = (c ? c.bounds.min.y : t.transform.position.y) - top; n++; lo = Mathf.Min(lo, under); hi = Mathf.Max(hi, under); each += $" {under * 100f:0.0}"; if (under > 0.03f || under < -0.03f) bad++;
+            }
+            Say(n > 0 && bad == 0, $"   {when}: each stone's underside against the block's top, cm:{each} ({n} stones, {bad} more than 3 cm off; lowest {lo * 100f:0.0}, highest {hi * 100f:0.0})");
+        }
         static bool FlInSq(GridBuild.Slab s, Vector2Int k, Vector3 p) { var d = Quaternion.Euler(0f, -s.Yaw, 0f) * (p - fdG.CellWorld(s, k)); return Mathf.Abs(d.x) <= 0.5f && Mathf.Abs(d.z) <= 0.5f; }
         static List<WoodPiece> FlWood(GridBuild.Slab s, Vector2Int k) => Wood.W.Pieces.Where(p => !p.Held && FlInSq(s, k, (p.A + p.B) * 0.5f)).ToList();
         struct FlSt { public int N, Burn, Hot, Left; public float Low, High; public override string ToString() => $"{N} pieces, {Burn} with flame, {Hot} hot, {Left} parts not yet ash"; }
@@ -126,6 +138,7 @@ namespace GE.Survival.Hud.EditorTools
             var was = FlWood(s, k); var before = FlState(was); float air = O.Snow.AirC, hotC0 = hot ? LoopHotStone.LyingC(hot, air) : 0f; int ringIn = ring.Count(t => t && FlInSq(s, k, t.transform.position));
             Log($"   {what}: before the block: {before}{(stones ? $"; {ring.Count} ring stones laid ({ringIn} of them inside the square), a hot stone at {hotC0:0} degrees, an unlit stick lying" : "")}");
             FlStill(still + "_1_before", at);
+            var at2 = new Vector2(at.x, at.z); int ring0 = FireRocks.Count(at, FireRocks.Near.ToList()); float shel0 = FireRocks.RingShelter(at2, Vector2.right, FireRocks.Near.ToList());
             g.FoundBlock(s, k, lv); g.FoundRecount(s); fdForced++;
             yield return Kept(3);
             float top = g.BaseY(s, k, lv); var after = FlState(FlWood(s, k)); int ash = 0, beside = 0; string where = "";
@@ -144,7 +157,29 @@ namespace GE.Survival.Hud.EditorTools
                 Say(hot && hot.transform.position.y > top - 0.02f && Mathf.Abs(LoopHotStone.LyingC(hot, air) - hotC0) < 25f, $"   the hot stone: {(hot ? $"{(hot.transform.position.y - top) * 100f:0} cm over the top, {LoopHotStone.LyingC(hot, air):0} degrees (was {hotC0:0})" : "GONE")}");
                 Say(lying != null && Wood.W.Pieces.Contains(lying) && Mathf.Min(lying.A.y, lying.B.y) > top - 0.08f, $"   the unlit stick: {(Wood.W.Pieces.Contains(lying) ? $"lies {(Mathf.Min(lying.A.y, lying.B.y) - top) * 100f:0} cm over the top" : "GONE")}");
             }
+            if (stones)
+            {
+                FlStonesRest("3 s after the lift", g.CellWorld(s, k), s.Yaw, top);
+                // the stones still belong to the fire: the ring's count and its shelter from the wind, as the fire's own rule reads them
+                int ring1 = FireRocks.Count(at, FireRocks.Near.ToList()); float shel1 = FireRocks.RingShelter(at2, Vector2.right, FireRocks.Near.ToList());
+                Say(ring1 == ring0 && Mathf.Abs(shel1 - shel0) < 0.02f, $"   the ring still counts as a ring: {ring1} stones round the fire (before {ring0}), its shelter from the wind {shel1:0.00} (before {shel0:0.00}); the fire's rule sees {FireRocks.Near.Count} stones near him");
+                // how deep a stone stands in a stick (it is set on the block's top, not on wood lying there)
+                float deepest = 0f, ofStone = 0f;
+                foreach (var t in ring.Concat(new[] { hot }))
+                {
+                    if (!t) continue; var c = t.GetComponentInChildren<Collider>(); if (!c) continue; var bd = c.bounds; float rs = Mathf.Min(bd.extents.x, bd.extents.z);
+                    foreach (var p in Wood.W.Pieces)
+                    {
+                        if (p.Held || p.AllAsh) continue; var ab = p.B - p.A; float u = Mathf.Clamp01(Vector3.Dot(bd.center - p.A, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude)); var q = p.A + ab * u;
+                        float flat = (Flat3(q) - Flat3(bd.center)).magnitude, r = WoodFireRig.VisR(p); if (flat > rs + r) continue;
+                        float into = Mathf.Min(bd.max.y, q.y + r) - Mathf.Max(bd.min.y, q.y - r); if (into > deepest) { deepest = into; ofStone = into / Mathf.Max(0.01f, bd.size.y); }
+                    }
+                }
+                Say(ofStone <= 0.5f, $"   the deepest a stone stands in a stick: {deepest * 100f:0.0} cm, {ofStone * 100f:0} % of the stone's height (over half a stone would be told)");
+                bool again = g.BlockOk(s, k, out _, out string whyAgain); Log($"   a second block on the same square (stacked, or raised again): {(again ? "ALLOWED" : "refused: '" + whyAgain + "'")}: the game has no stacking today, so the stones are lifted once");
+            }
             FlStill(still + "_2_after", new Vector3(at.x, top, at.z));
+            if (stones) { var side = Quaternion.Euler(0f, s.Yaw, 0f) * new Vector3(1.2f, 0f, 2.2f); FlStillFrom(still + "_3_after_from_the_side", new Vector3(at.x, top, at.z), new Vector3(at.x, top + 0.5f, at.z) + side); }
             string load = g.FoundLoad(s, k); Say(load != "", $"   taking this block up is refused while it carries them: '{load}'");
         }
 
@@ -396,6 +431,7 @@ namespace GE.Survival.Hud.EditorTools
                 Say(a == hA0 && b == hB0 && up == hUp0 && through == 0, $"   the raised floor after the load: {a} and {b} pieces under it (before {hA0} and {hB0}), {up} lying on it (before {hUp0}), {through} carried up through it");
                 FlStill("C_after_the_load_fire_under_the_floor", Ground(hcA));
             }
+            FlStonesRest("after the load", cellsAt[1], sYaw, tops[1]); FlStillFrom("C_after_the_load_fire_with_ring_from_the_side", new Vector3(cellsAt[1].x, tops[1], cellsAt[1].z), new Vector3(cellsAt[1].x, tops[1] + 0.5f, cellsAt[1].z) + Quaternion.Euler(0f, sYaw, 0f) * new Vector3(1.2f, 0f, 2.2f));
             FlStill("C_after_the_load_fire_with_ring", new Vector3(cellsAt[1].x, tops[1], cellsAt[1].z));
             // a big rock: neither lifted nor a reason to refuse today (the list for after 2 January); one picture, no verdict
             {
