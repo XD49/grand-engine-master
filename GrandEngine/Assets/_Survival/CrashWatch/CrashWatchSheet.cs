@@ -60,6 +60,7 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("zone.start.fires_flame_min_h", s => s.firesFlameMinH, (s, v) => s.firesFlameMinH = v); // PLAY-FIX-6 (2)
             H<CrashWatchSettings>("zone.start.fires_flame_max_h", s => s.firesFlameMaxH, (s, v) => s.firesFlameMaxH = v); // PLAY-FIX-6 (2)
             H<CrashWatchSettings>("forest.big_rock_bank_m", s => GE.Survival.Terrain.DeadForest.BigRockBankM, (s, v) => GE.Survival.Terrain.DeadForest.BigRockBankM = v); // LAND-12K-1 (Coder 4): one number for the whole game, written beside the rig's own
+            H<CrashWatchSettings>("crash.fire_lie_deg", s => CrashLayout.R.FireLieDeg, (s, v) => CrashLayout.R.FireLieDeg = v); // FIRE-LIE-1: read early too, with crash.fires_at_wreck on
             H<CrashWatchSettings>("crash.open_rise_m", s => CrashLayout.R.OpenRiseM, (s, v) => CrashLayout.R.OpenRiseM = v); H<CrashWatchSettings>("crash.open_rise_far_m", s => CrashLayout.R.OpenRiseFarM, (s, v) => CrashLayout.R.OpenRiseFarM = v); // CLEAR-GROUND-1: read early too, with its switch on
             H<CrashWatchSettings>("crash.own_gouge_full_share", s => CrashLayout.R.OwnGougeFullShare, (s, v) => CrashLayout.R.OwnGougeFullShare = v); // CRASH-REBUILD-1: the land is cut before this file is loaded, so CrashLayout asks Early() for it
             // the cold

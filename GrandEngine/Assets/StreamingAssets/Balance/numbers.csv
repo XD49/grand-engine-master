@@ -352,6 +352,7 @@ check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
 forest.big_rock_bank_m,6,m,0,30
 crash.own_gouge_full_share,0.7,share,0,1
+crash.fire_lie_deg,25,degrees,5,60
 crash.open_rise_m,5,m,0,100
 crash.open_rise_far_m,20,m,1,100
 check.charger_hits_open,10,hits,9.9,10.1

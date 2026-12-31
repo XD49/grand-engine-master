@@ -109,6 +109,7 @@
 
 - **Its name in the file:** `crash.fires_at_wreck`
 - **What it does:** each fire burns 3 to 5 m from a piece of the wreck, and the fires are spread over the whole wreck. As many fires as today, with today's hours. The two by the hull where he wakes stay.
+- **Steep ground:** no fire lies where the ground round it is steeper than `crash.fire_lie_deg` (25 degrees), or its wood would slide away. It moves up to 12 m to the nearest even place.
 - **Default: OFF.** Off, the fires run up the slide from where he wakes, even where the wreck lies the other way.
 - **The night walk changes with it:** the fires lie closer together, and the far one is nearer. How the walk feels is the director's to judge.
 - **Start a new world after changing it.** The fires move, and a saved world would not fit them.
