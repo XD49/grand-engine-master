@@ -85,7 +85,7 @@ namespace GE.Survival.Camp
             bool on = S.on;
             NightScene.ColdShiftC = on ? S.coldShiftC : 0f;
             GE.Survival.Snow.SnowRig.ClothesC = !on ? 0f : ClothesOn ? S.clothesC : CoatC;
-            GE.Survival.Loop.LoopCraft.BenchHook = on && !BenchElsewhere ? MakeClothes : (System.Func<bool>)null;
+            GE.Survival.Loop.LoopCraft.BenchHook = on && !BenchElsewhere && !GE.Survival.Inventory.OneWindow.On ? MakeClothes /* WINDOW-ROWS-1: with the one window the clothes are its row (crash_clothes), F at the bench opens it */ : (System.Func<bool>)null;
             GE.Survival.Loop.LoopCraft.BenchLine = on && !BenchElsewhere ? BenchLine : (System.Func<string>)null;
             if (!on) { if (root) Destroy(root.gameObject); laidFor = -1; return; }
             if (!one) { one = FindAnyObjectByType<OneRig>(); T = FindAnyObjectByType<TerrainOne>(); }

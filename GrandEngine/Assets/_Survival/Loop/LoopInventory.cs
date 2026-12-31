@@ -612,12 +612,13 @@ namespace GE.Survival.Loop
         public void ByHand(int i)
         {
             if (!craft) return;
+            if (GE.Survival.Inventory.OneWindow.On) { Say(LoopCraft.WindowWord(i == 0 ? "the axe" : "the bench")); return; } // WINDOW-ROWS-1 (answer 5): the old pack's buttons make nothing with the one window
             if (i == 0) craft.MakeAxe();
             else { PackShown = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; craft.StartBench(); }
         }
         void CraftView()
         {
-            bool on = craft && PackShown; byRoot.gameObject.SetActive(on);
+            bool on = craft && PackShown && !GE.Survival.Inventory.OneWindow.On; byRoot.gameObject.SetActive(on); // WINDOW-ROWS-1: the old pack's buttons are not drawn over the one window
             if (on)
             {
                 bool axeOk = craft.CanAxe, benchOk = LoopCraft.ByHandBenchCan != null ? LoopCraft.ByHandBenchCan() : craft.TheBench == null || (craft.TheBench.Filled == 0 && !craft.TheBench.Built);
