@@ -150,7 +150,7 @@ namespace GE.Survival.Loop.Grid
                 {
                     // no hauling in this scene: back as the smallest thing of the material, into the pack; less than one such thing is gone
                     string small = ids[0]; float sk = KgOfOne(small); int n = sk > 0f ? Mathf.FloorToInt(rest / sk + 1e-3f) : 0;
-                    for (int i = 0; i < n; i++) { if (inv.Inv.Add(small, null) < 0) break; RestBack++; got -= sk; }
+                    for (int i = 0; i < n; i++) { if (inv.Inv.Add(small, small) < 0) break; /* JOINT-16: holds its name, as from the land */ RestBack++; got -= sk; }
                     RestLostKg = Mathf.Max(0f, got - kg);
                 }
             }

@@ -64,8 +64,10 @@ namespace GE.Survival.Hud.EditorTools
             l.Add($"boxes: {(StorageBoxes.I ? StorageBoxes.I.All.Count.ToString() : "none")}");
             if (LoopHearth.I) foreach (var h in LoopHearth.I.All) l.Add($"hearth: at {h.At.x:0.00}, {h.At.z:0.00}, radius {h.R:0.00}, {h.Stones.Count} stones, {h.PaidKg:0.0} kg paid");
             l.Add($"hearths: {(LoopHearth.I ? LoopHearth.I.All.Count.ToString() : "none")}");
-            l.AddRange(CrashWatchThaw.SiteLines());
-            l.Add($"thaw sites: {(CrashWatchThaw.SiteCount >= 0 ? CrashWatchThaw.SiteCount.ToString() : "none")}");
+            // JOINT-16 (Lead, b1): the sites by KIND AND PLACE, only those thawed or emptied; with place.fill the list holds only changed and near
+            // ones, so "site 3" is another site each time and the count follows where he stands: neither is what he carries back
+            if (CrashWatchThaw.World != null) { var ts = new List<string>(); foreach (var s in CrashWatchThaw.World.Sites) if (s.Thaw > 0f || s.Emptied) ts.Add($"thaw site {s.Kind.Id} at {s.At.x:0.0}, {s.At.y:0.0}: thawed {s.Thaw:0.000}, emptied {s.Emptied}, holds {s.Left.Count}"); ts.Sort(System.StringComparer.Ordinal); l.AddRange(ts); }
+            l.Add($"thaw world: {(CrashWatchThaw.World != null ? "there" : "none")}");
             var dead = GE.Survival.Camp.FrozenDead.I; l.Add($"frozen dead: {(dead ? dead.Bodies.FindAll(b => b.Searched).Count + " of " + dead.Bodies.Count + " searched" : "none")}");
             var hot = new List<string>(); foreach (var h in HotCarry.InHeater) hot.Add(ThingLine(h));
             l.Add($"heater: worn {(Heater.I ? Heater.I.Worn.ToString() : "none")}, in it {HotCarry.InHeater.Count}: {string.Join(" | ", hot)}");
@@ -124,6 +126,12 @@ namespace GE.Survival.Hud.EditorTools
             Log("   --   NOT played here: the key N and the question's picture (no window in this run)");
         }
 
+        static bool BodyNear(string a, string b)
+        {
+            var re = new System.Text.RegularExpressions.Regex(@"^body: warmth (-?[0-9.]+), health (-?[0-9.]+)$"); var ma = re.Match(a); var mb = re.Match(b);
+            if (!ma.Success || !mb.Success) return false; var ci = System.Globalization.CultureInfo.InvariantCulture;
+            return Mathf.Abs(float.Parse(ma.Groups[1].Value, ci) - float.Parse(mb.Groups[1].Value, ci)) <= 0.3f && Mathf.Abs(float.Parse(ma.Groups[2].Value, ci) - float.Parse(mb.Groups[2].Value, ci)) <= 0.3f;
+        }
         static IEnumerator RunPackSave(bool write)
         {
             yield return Play(true);
@@ -208,9 +216,13 @@ namespace GE.Survival.Hud.EditorTools
                 if (LoopHearth.I) { hearth = LoopHearth.I.Set(Ground(me + new Vector3(-3f, 0f, 1f)), 0.8f); hearth.PaidKg = 12.5f; }
                 Say(box != null && box.Inside.Total == 9 && hearth != null, $"a storage box 2.2 m from him holds {(box != null ? box.Inside.Total : 0)} things (stones on its place 6, a magazine, a wet stick), a stone hearth of {(hearth != null ? hearth.Stones.Count : 0)} stones 3 m from him");
                 // ---- the world: one thaw site part thawed, another thawed and emptied; two of the frozen dead searched ----
-                int sites = CrashWatchThaw.SiteCount; bool thawSet = CrashWatchThaw.GateSet(0, 0.42f, false) && CrashWatchThaw.GateSet(1, 1f, true);
+                // JOINT-16 (Lead): the two sites NEAREST him, not the list's first two (with place.fill those can lie anywhere)
+                int sites = CrashWatchThaw.SiteCount, n0 = -1, n1 = -1;
+                if (CrashWatchThaw.World != null) { var me2 = new Vector2(me.x, me.z); var tws = CrashWatchThaw.World.Sites; for (int i = 0; i < tws.Count; i++) { float d = (tws[i].At - me2).sqrMagnitude; if (n0 < 0 || d < (tws[n0].At - me2).sqrMagnitude) { n1 = n0; n0 = i; } else if (n1 < 0 || d < (tws[n1].At - me2).sqrMagnitude) n1 = i; }
+                    if (n1 >= 0) Log($"   the two nearest sites: {tws[n0].Kind.Id} {(tws[n0].At - me2).magnitude:0} m, {tws[n1].Kind.Id} {(tws[n1].At - me2).magnitude:0} m from him"); }
+                bool thawSet = n1 >= 0 && CrashWatchThaw.GateSet(n0, 0.42f, false) && CrashWatchThaw.GateSet(n1, 1f, true);
                 var fd = GE.Survival.Camp.FrozenDead.I; int shut = 0; if (fd) for (int i = 0; i < fd.Bodies.Count && shut < 2; i++) { fd.SearchedFromSave(fd.Bodies[i]); shut++; }
-                Say(thawSet && shut == 2, $"the world: {sites} thaw sites, the first set to 0.42 thawed and the second thawed and emptied (set by the check, not by a fire); {shut} of the {(fd ? fd.Bodies.Count : 0)} frozen dead marked searched");
+                Say(thawSet && shut == 2, $"the world: {sites} thaw sites, the nearest set to 0.42 thawed and the next thawed and emptied (set by the check, not by a fire); {shut} of the {(fd ? fd.Bodies.Count : 0)} frozen dead marked searched");
                 // ---- the bar's stick in the hand, his body not full ----
                 bag.Select(3); yield return Kept(2);
                 Cold.Warmth = 61.5f; Cold.Health = 83.25f;
@@ -223,7 +235,9 @@ namespace GE.Survival.Hud.EditorTools
                 // JOINT-16 (the Lead 1 Jan): the stick by count: the bar's sticks and the one in his hands or arms are the 4 he had, and the load gives back 4
                 int sticksHeld = 0; foreach (var hp in Wood.Hands) if (hp != null && hp.Kind == "stick") sticksHeld++;
                 Say(v.CountOf("stick") + sticksHeld == 4, $"the sticks by count before the save: {v.CountOf("stick")} on bar place 4 + {sticksHeld} in his hands or arms = 4");
-                File.WriteAllText(Path.Combine(PackDir, "sticks.txt"), (v.CountOf("stick") + sticksHeld).ToString());
+                // JOINT-16 (pack save a1 counted 5: a stick of the land lay within 3 m): the loose sticks there before the save are written too
+                int looseW = 0; { var hw = O.Valley.Player.transform.position; foreach (var wp in Wood.W.Pieces) if (!wp.Held && wp.Kind == "stick" && Vector3.Distance(wp.Mid, hw) < 3f) looseW++; }
+                File.WriteAllText(Path.Combine(PackDir, "sticks.txt"), $"{v.CountOf("stick") + sticksHeld} {looseW}");
                 var lines = PackLines(bag); File.WriteAllLines(want, lines); int things0 = PackSave.Saved;
                 File.WriteAllText(Path.Combine(PackDir, "arms.txt"), (Wood.Hands.Count - (barStill ? 1 : 0)).ToString());
                 string said = O.SaveDebug(sav);
@@ -251,17 +265,20 @@ namespace GE.Survival.Hud.EditorTools
             foreach (var p in Wood.W.Pieces) if (!p.Held && Vector3.Distance(p.Mid, here) < 3f) { nearAll++; if (p.Kind == "branch") near++; }
             // the third piece is the stick of bar place 4: taking the branches up moved it from the hand into the arms, so it is the arms' (the bar keeps 3)
             Say(PackSave.ArmsLaid == armsWant && near == 2 && nearAll >= armsWant && armsWant >= 2, $"the wood of his arms: {armsWant} pieces saved, {PackSave.ArmsLaid} laid at his feet by the load, {near} branches and {nearAll - near} other loose pieces lie within 3 m (they are not put back into the arms)");
-            { int sw = File.Exists(Path.Combine(PackDir, "sticks.txt")) ? int.Parse(File.ReadAllText(Path.Combine(PackDir, "sticks.txt"))) : -1, held = 0, loose = 0;
+            { var swl = File.Exists(Path.Combine(PackDir, "sticks.txt")) ? File.ReadAllText(Path.Combine(PackDir, "sticks.txt")).Trim().Split(' ') : new[] { "-1" };
+              int sw = int.Parse(swl[0]), land = swl.Length > 1 ? int.Parse(swl[1]) : 0, held = 0, loose = 0;
               foreach (var hp in Wood.Hands) if (hp != null && hp.Kind == "stick") held++;
               foreach (var p in Wood.W.Pieces) if (!p.Held && p.Kind == "stick" && Vector3.Distance(p.Mid, here) < 3f) loose++;
-              Say(bag.Inv.CountOf("stick") + held + loose == sw, $"the sticks by count after the load: {bag.Inv.CountOf("stick")} on the bar + {held} in his hands + {loose} laid at his feet = {sw} saved (not one lost, not one doubled)"); }
+              Say(bag.Inv.CountOf("stick") + held + loose - land == sw, $"the sticks by count after the load: {bag.Inv.CountOf("stick")} on the bar + {held} in his hands + {loose} at his feet - {land} of the land that lay there before the save = {sw} saved (not one lost, not one doubled)"); }
             // the bench comes with its land page a moment later: its line is compared after that
             int same = 0, diff = 0;
             for (int i = 0; i < Mathf.Max(got.Count, wanted.Count); i++)
             {
                 string a = i < wanted.Count ? wanted[i] : "(no line)", b = i < got.Count ? got[i] : "(no line)";
                 if (a.StartsWith("bench:")) continue;
-                if (a == b) same++; else { diff++; Say(false, $"saved  \"{a}\"\n        loaded \"{b}\""); }
+                // JOINT-16 (c1: health 85.9 saved, 86.0 read): his body lives in the frames between the load and this reading; a body line
+                // counts as the same within 0.3 of warmth and of health, any more is a fault
+                if (a == b || BodyNear(a, b)) same++; else { diff++; Say(false, $"saved  \"{a}\"\n        loaded \"{b}\""); }
             }
             Say(diff == 0 && same >= 10, $"every line of what he carried is the same after the load: {same} lines, {diff} differ");
             yield return Until(() => CraftSlice.I && CraftSlice.I.BenchBuilt, 60); yield return Kept(2);

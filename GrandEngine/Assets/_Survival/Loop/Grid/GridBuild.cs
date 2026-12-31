@@ -132,7 +132,7 @@ namespace GE.Survival.Loop.Grid
             var items = FindAnyObjectByType<GE.Survival.Items.ItemsRig>(); if (!items || items.Table == null) return;
             for (int i = 0; i < looseStones; i++)
             {
-                var at = LooseAt + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 0.45f; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + 0.05f;
+                var at = LooseAt + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 0.45f; float snowY = one.Valley.Ground.SurfaceHeight(at.x, at.z); at.y = (SolidTop.Find(at, Mathf.Max(LooseAt.y, snowY) + 1f, snowY, out float top, one.Valley.Player.transform) ? top : snowY) + 0.05f; // FINDS-REST-1: on the floor where one is (the hull's), else on the snow as before
                 var th = items.SetByHand("cobble", at, Random.Range(0f, 360f), 300000 + i); if (th != null) { Loose.Add(th); LooseStonesLaid++; }
             }
             Debug.Log($"GRID loose stones: {LooseStonesLaid} at {LooseAt}");
@@ -247,8 +247,9 @@ namespace GE.Survival.Loop.Grid
         readonly Dictionary<Object, List<object>> paid = new Dictionary<Object, List<object>>();
         void Give(Object piece, Piece p)
         {
-            if (piece && paid.TryGetValue(piece, out var l)) { foreach (var o in l) inv.Inv.Add(Need(p), o); paid.Remove(piece); return; }
-            for (int i = 0; i < NeedN(p); i++) inv.Inv.Add(Need(p), Need(p) == "stick" ? (object)rig.W.MakeOf("stick", 3f, 0.9f, 0f, Me, Me + Vector3.right) : null);
+            if (piece && paid.TryGetValue(piece, out var l)) { foreach (var o in l) inv.Inv.Add(Need(p), o ?? Need(p)); paid.Remove(piece); return; }
+            // JOINT-16: a stone back from a piece holds its name, as one picked from the land does (with nothing in it the window could not drop it)
+            for (int i = 0; i < NeedN(p); i++) inv.Inv.Add(Need(p), Need(p) == "stick" ? (object)rig.W.MakeOf("stick", 3f, 0.9f, 0f, Me, Me + Vector3.right) : Need(p));
         }
         void Refuse(string why) { Refused++; Say(why); Sfx.Play("cant_thud", Me, 0.35f); }
         void Say(string s) { if (restoring) return; /* BUILD-1 step 2: a load sets pieces without a word */ LastLine = s; rig.Say(s, 3f); }
