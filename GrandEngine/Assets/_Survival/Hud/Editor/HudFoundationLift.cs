@@ -45,6 +45,38 @@ namespace GE.Survival.Hud.EditorTools
             var prev = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
             string path = Path.Combine(flDir, name + ".png"); File.WriteAllBytes(path, t.EncodeToPNG()); Object.DestroyImmediate(t); tp.position = p0; tp.rotation = r0; Log($"   still written: {path}");
         }
+        // THE REAL DROP (the Lead 1 Jan): he stands on one square of a floor or of blocks, faces the next, and lets a stick go by the game's
+        // own two ways: out of the window (LoopInventory.DropOut), and from his hand with F. Each stick must lie on the top, not under it.
+        static IEnumerator FlDrop(string name, Vector3 sqA, Vector3 sqB, float top, string still)
+        {
+            var inv = fdBag.Inv; var pl = O.Valley.Player.transform;
+            for (int way = 0; way < 2; way++)
+            {
+                Vector3 stand = way == 0 ? sqA : sqB, target = way == 0 ? sqB : sqA; var d = Flat3(target) - Flat3(stand); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                stand.y = top + 0.15f; O.Move.Place(stand, yaw); yield return Kept(1.2);
+                string how = way == 0 ? "out of the window" : "from his hand with F";
+                if (Mathf.Abs(pl.position.y - top) > 0.2f) { Say(false, $"{name}, {how}: he stands on it ({pl.position.y - top:0.00} m from its top)"); continue; }
+                int place = System.Array.FindIndex(inv.Slots, x => x.Empty);
+                var st = Wood.W.MakeOf("stick", fdBag.settings.stickCm, fdBag.settings.stickLenM, 0f, pl.position, pl.position + Vector3.right);
+                if (place < 0 || inv.AddAt(place, "stick", st) != place) { Say(false, $"{name}, {how}: FORCED: a stick in his pack"); continue; }
+                if (way == 0) { fdBag.DropOut(place, 1); yield return Kept(2.5); }
+                else
+                {
+                    if (place >= inv.BarSlots) { Log($"   {name}, {how}: NOT ASKED: no free bar place for the stick"); inv.TakeFrom(place); continue; }
+                    inv.Selected = place; yield return Kept(1.5);
+                    if (fdBag.FromBar != st) { Log($"   {name}, {how}: NOT ASKED: the stick did not come up into his hand"); continue; }
+                    var aim = target; aim.y = top; yield return GateInput.LookAt(O.Valley.Camera, aim, 0.6f, 160); yield return Frames(5);
+                    yield return GateInput.Tap(UnityEngine.InputSystem.Key.F); yield return Kept(3.5);
+                }
+                var mid = (st.A + st.B) * 0.5f; float low = Mathf.Min(st.A.y, st.B.y) - WoodFireRig.VisR(st), land = FdH(mid.x, mid.z);
+                bool lies = !st.Held && Wood.W.Pieces.Contains(st), over = (Flat3(mid) - Flat3(sqA)).magnitude < 0.5f || (Flat3(mid) - Flat3(sqB)).magnitude < 0.5f;
+                string said = $"{name}, {how}: the stick lies {(low - top) * 100f:0} cm from its top, {low - land:0.00} m over the snow, {(Flat3(mid) - Flat3(target)).magnitude:0.00} m from the middle of the square he faced (he stands {pl.position.y - top:0.00} m over the top)";
+                if (!lies) Say(false, $"{name}, {how}: the stick left him and lies in the world (held {st.Held}; he read '{fdBag.LastSay}')");
+                else if (!over) Log($"   NOT SHOWN: {said}: it came to lie beside the two squares");
+                else Say(low > top - 0.05f && low < top + 0.15f, said);
+                var at = target; at.y = top; FlStill(still + (way == 0 ? "_1_out_of_the_window" : "_2_from_the_hand"), at);
+            }
+        }
         static bool FlInSq(GridBuild.Slab s, Vector2Int k, Vector3 p) { var d = Quaternion.Euler(0f, -s.Yaw, 0f) * (p - fdG.CellWorld(s, k)); return Mathf.Abs(d.x) <= 0.5f && Mathf.Abs(d.z) <= 0.5f; }
         static List<WoodPiece> FlWood(GridBuild.Slab s, Vector2Int k) => Wood.W.Pieces.Where(p => !p.Held && FlInSq(s, k, (p.A + p.B) * 0.5f)).ToList();
         struct FlSt { public int N, Burn, Hot, Left; public float Low, High; public override string ToString() => $"{N} pieces, {Burn} with flame, {Hot} hot, {Left} parts not yet ash"; }
@@ -171,6 +203,19 @@ namespace GE.Survival.Hud.EditorTools
                 Say(g.BlocksOf(cs) == b0, $"the right mouse on the block under the column (the hammer in his hand, aimed at the block's top beside the column): the block {(g.BlocksOf(cs) == b0 ? "stays" : "IS TAKEN UP")}, the column {(cA ? "stands" : "was taken down instead")}; he read '{g.LastLine}'");
             }
             else Log("   the right mouse on the block under the column: not asked (no hammer in his hand)");
+            // the real drop: a floor of two squares and two blocks in a row, laid by the check beside the columns
+            {
+                Vector2Int f1 = new Vector2Int(0, 5), f2 = new Vector2Int(1, 5), b1 = new Vector2Int(0, 3), b2 = new Vector2Int(1, 3);
+                Vector3 pf1 = g.CellWorld(cs, f1), pf2 = g.CellWorld(cs, f2); float fTop = Mathf.Max(FdH(pf1.x, pf1.z), FdH(pf2.x, pf2.z)) + 0.6f;
+                var fl1 = g.SetFloor(cs, f1, 1, fTop); var fl2 = g.SetFloor(cs, f2, 1, fTop); fdForced += 2;
+                g.FoundBlock(cs, b1, 0); g.FoundBlock(cs, b2, 0); g.FoundRecount(cs); fdForced += 2; yield return Kept(1.5);
+                if (fl1 && fl2) { float ft = fl1.Col ? fl1.Col.bounds.max.y : fTop; Log($"   FORCED: a wooden floor of two squares, its top {ft - FdH(pf1.x, pf1.z):0.00} m over the snow, and two blocks in a row");
+                    yield return FlDrop("a stick dropped on a wooden floor", pf1, pf2, ft, "A2_stick_dropped_on_a_floor"); }
+                else Say(false, "FORCED: a wooden floor of two squares for the drop");
+                float bt = g.BaseY(cs, b2, 0); Log($"   the two blocks' tops: {g.BaseY(cs, b1, 0) - FdH(g.CellWorld(cs, b1).x, g.CellWorld(cs, b1).z):0.00} m and {bt - FdH(g.CellWorld(cs, b2).x, g.CellWorld(cs, b2).z):0.00} m over the snow");
+                if (Mathf.Abs(g.BaseY(cs, b1, 0) - bt) < 0.01f) yield return FlDrop("a stick dropped on a stone block", g.CellWorld(cs, b1), g.CellWorld(cs, b2), bt, "A3_stick_dropped_on_a_block");
+                else Log("   NOT ASKED: the two blocks do not stand level with each other");
+            }
             var colsBefore = cs.Walls.Where(w => w).Select(P).OrderBy(x => x).ToList(); int colBlocks = g.BlocksOf(cs), colFloors = cs.Floors.Count(f => f && f.Standing);
             FlStill("A_columns_on_blocks", g.CellWorld(cs, new Vector2(2f, -1.5f)));
 
@@ -279,6 +324,27 @@ namespace GE.Survival.Hud.EditorTools
               int inside = Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None).Where(t => { var d = Quaternion.Euler(0f, -sYaw, 0f) * (t.transform.position - cellsAt[1]); return Mathf.Abs(d.x) <= 0.5f && Mathf.Abs(d.z) <= 0.5f && t.transform.position.y <= tops[1] - 0.02f; }).Count();
               Say(inside == 0 && stonesA >= stonesB, $"   the stones on the block of case 2 after the load: {stonesA} on or over its top (before the save {stonesB}), {inside} inside the block"); }
             FlStill("C_after_the_load_fire_with_ring", new Vector3(cellsAt[1].x, tops[1], cellsAt[1].z));
+            // a big rock: neither lifted nor a reason to refuse today (the list for after 2 January); one picture, no verdict
+            {
+                var here = O.Valley.Player.transform.position;
+                var rock = Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None).Where(t => ItemShapes.IsRock(t.Id)).OrderBy(t => (t.transform.position - here).sqrMagnitude).FirstOrDefault();
+                if (!rock) Log("   a block on a big rock: NOT SHOWN, no big rock is in the world now");
+                else
+                {
+                    var m = Ground(rock.transform.position); O.Move.Place(Ground(m + new Vector3(3f, 0f, -3f)), 0f); yield return Kept(1.5);
+                    var rs = rock.GetComponentsInChildren<Renderer>(); float rTop = rs.Length > 0 ? rs.Max(r => r.bounds.max.y) : m.y, rWide = rs.Length > 0 ? rs.Max(r => Mathf.Max(r.bounds.size.x, r.bounds.size.z)) : 0f;
+                    FlStill("D_big_rock_1_before", m);
+                    bool ok = g.FirstOk(m, 0f, out string why);
+                    if (!ok) Log($"   a block on a big rock ({rock.Id}, {rTop - m.y:0.00} m high, {rWide:0.00} m wide): refused: '{why}'");
+                    else
+                    {
+                        int n0 = g.Slabs.Count; g.FoundSet(0, null, default, m, 0f); yield return Kept(2);
+                        var rsb = n0 < g.Slabs.Count ? g.Slabs[g.Slabs.Count - 1] : null; float top = rsb != null ? g.BaseY(rsb, Vector2Int.zero, g.Foot(rsb, Vector2Int.zero)) : m.y;
+                        Log($"   a block on a big rock ({rock.Id}, {rTop - m.y:0.00} m high, {rWide:0.00} m wide): {(rsb != null ? "set" : "NOT set ('" + g.LastLine + "')")}; the rock {(rock ? $"is still there, its top {(rTop - top) * 100f:0} cm from the block's top (over 0: it sticks out)" : "is gone")}. No rule for this yet");
+                        FlStill("D_big_rock_2_block_on_it", new Vector3(m.x, top, m.z));
+                    }
+                }
+            }
             Log($"   lifted by the rule in this run: {g.LiftedWood} wood pieces, {g.LiftedThings} things, in {g.LiftPasses} passes");
             Say(errors.Count == err0, $"no errors since he woke ({errors.Count - err0}{(errors.Count > err0 ? ": " + errors[err0] : "")})");
         }

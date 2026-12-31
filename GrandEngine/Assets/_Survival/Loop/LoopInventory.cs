@@ -474,7 +474,7 @@ namespace GE.Survival.Loop
             foreach (var t in Inv.Clear())
             {
                 if (!(t is WoodPiece p)) { if (t != null) rest.Add(t); continue; }
-                var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = one.Valley.Ground.SurfaceHeight(pos.x, pos.z);
+                var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = DropY(pos); // FOUNDATION-1: as in DropOut
                 p.Held = false; rig.W.Pieces.Add(p); rig.PlaceAt(p, pos, side); n++;
             }
             Inv.Selected = -1; upNext = null;
@@ -572,7 +572,7 @@ namespace GE.Survival.Loop
                 }
                 // clear of his body, as the bar's next piece is (CAM-DROP)
                 var at = pl.position + pl.forward * (1f + 0.15f * (k / 4)) + pl.right * ((k % 4 - 1.5f) * 0.2f);
-                at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+                at.y = DropY(at); // FOUNDATION-1: from the floor or block he stands on (the wood's rest rule reads this height only where a build stands)
                 p.Held = false;
                 rig.W.Pieces.Add(p);
                 rig.PlaceAt(p, at, pl.right);
