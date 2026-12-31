@@ -36,7 +36,7 @@ namespace GE.Survival.Move.Tests
             foreach (float d in Depths) foreach (float kg in Loads)
             {
                 var g = MoveRules.Ground(s.ground, s.player, d, GroundKind.FrozenSoil); float was = MoveRules.Combine(s.windLoad, g.Speed, 1f, MoveRules.LoadShare(s.windLoad, kg));
-                var got = Step(s, s.player, d, kg); Assert.AreEqual(s.player.walkSpeed * s.climb.walkSpeedMul * was, got.Speed, 0f, $"{d} m, {kg} kg"); Assert.AreEqual(got.Snow, got.Hold, 0f);
+                var got = Step(s, s.player, d, kg); Assert.AreEqual(g.Speed, got.Snow, 0f, $"{d} m"); Assert.AreEqual(MoveRules.LoadShare(s.windLoad, kg), got.Load, 0f, $"{kg} kg"); Assert.AreEqual(s.player.walkSpeed * s.climb.walkSpeedMul * was, got.Speed, 1e-6f, $"{d} m, {kg} kg (the last digit is the order of the products)"); Assert.AreEqual(got.Snow, got.Hold, 0f);
             }
         }
 

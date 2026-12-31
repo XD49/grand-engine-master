@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
 using GE.Survival.Fire;
@@ -70,6 +72,12 @@ namespace GE.Survival.Hud.EditorTools
             O.Snow.SetWeatherNow(WeatherKind.Clear);
             var cs = CraftSlice.I; var g = Object.FindAnyObjectByType<GridBuild>(); var hull = O.Valley.Player.transform.position;
             Say(g, "the builder is in this world"); if (!g) yield break;
+            // PLAY-FIX-4 (the director 12-31): a new world gives no stick in the pack and lays no neat stack; what else it gives is listed
+            for (float w0 = Time.realtimeSinceStartup; g.StockedStones == 0 && Time.realtimeSinceStartup - w0 < 60f;) yield return null; yield return Seconds(3f);
+            { var had = new Dictionary<string, int>(); foreach (var sl in v.Slots) if (!sl.Empty) { had.TryGetValue(sl.Id, out int n0); had[sl.Id] = n0 + sl.Count; } var gun = Object.FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>();
+              Say(Count(v, "stick") == 0 && Count(v, "kindling") == 0 && g.StockedSticks == 0 && g.LooseSticksLaid == 0, $"no stick in his pack at the start and none laid by the builder ({g.StockedSticks} given, {g.LooseSticksLaid} laid)");
+              Log($"   --   LIST in his pack at the start: {string.Join(", ", had.Select(k => k.Value + " " + k.Key))}; {(gun ? $"{gun.Mags} magazines, {gun.Shells} shells" : "no gun")}; the builder laid {g.LooseStonesLaid} stones");
+              var c0 = O.Valley.Player.transform.position; Log("   --   LIST of wood within 20 m of him: " + string.Join(", ", Wood.W.Pieces.Where(p => !p.Held && (p.Mid - c0).magnitude < 20f).GroupBy(p => p.Kind).Select(k => k.Count() + " " + k.Key))); }
             yield return Kept(3);
             bool win = O.Valley is IWindowSave ws && ws.Windowed; Say(win, "the ground is the game's moving window (the seeded world): the save is the game's own");
             string dir = Path.Combine(Application.temporaryCachePath, "bench_piece_gate"); Directory.CreateDirectory(dir);

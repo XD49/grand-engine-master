@@ -27,7 +27,8 @@ namespace GE.Survival.Loop.Grid
         {
             if (!GridBuild.FrameOn) return Last = "off";
             if (FindAnyObjectByType<GridBuild>()) return Last = "was there";
-            rig.gameObject.AddComponent<GridBuild>(); Debug.Log("GRID the builder is in the seeded world (grid.frame is on)"); return Last = "added";
+            var g = rig.gameObject.AddComponent<GridBuild>(); g.startSticks = Mathf.RoundToInt(HammerSettings.Live.startSticks); g.looseSticks = Mathf.RoundToInt(HammerSettings.Live.looseSticks); // PLAY-FIX-4 (the director 12-31: no sticks in his pack, no neat stack by the wreck): the playground's gift, by the sheet here; the pads keep their own numbers
+            Debug.Log("GRID the builder is in the seeded world (grid.frame is on)"); return Last = "added";
         }
 
         float t0 = -1f;
