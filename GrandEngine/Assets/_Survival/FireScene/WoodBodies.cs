@@ -97,7 +97,7 @@ namespace GE.Survival.FireScene
         {
             Rest.Unhook();
             foreach (var b in List) if (b.Go) Kill(b.Go);
-            List.Clear(); map.Clear(); foreach (var r in pads) if (r) Kill(r.gameObject); pads.Clear(); foreach (var b in stoneBoxes) if (b) Kill(b.gameObject); stoneBoxes.Clear();
+            List.Clear(); map.Clear(); foreach (var r in pads) if (r) Kill(r.gameObject); pads.Clear(); foreach (var b in stoneBoxes) if (b) Kill(b.gameObject); stoneBoxes.Clear(); foreach (var b in solidBoxes) if (b) Kill(b.gameObject); solidBoxes.Clear();
             if (unload && made && scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
             if (mat) Kill(mat); made = false;
         }
@@ -367,6 +367,35 @@ namespace GE.Survival.FireScene
             }
             for (int i = n; i < stoneBoxes.Count; i++) if (stoneBoxes[i] && stoneBoxes[i].gameObject.activeSelf) stoneBoxes[i].gameObject.SetActive(false);
             StonesNow = n; Physics.SyncTransforms();
+        }
+        // FOUNDATION-1 (the Lead 1 Jan: "what lies under a raised floor stays under it; what is dropped onto it stays on it"): a build's
+        // stone blocks and floors stand in the wood's own physics scene as plain fixed boxes, so each body knows its side by itself. (The floor
+        // height function cannot say that: it is one height at a spot.) A box that goes or moves wakes the wood that lay on it.
+        readonly List<BoxCollider> solidBoxes = new List<BoxCollider>();
+        public int SolidsNow { get; private set; }
+        public void SetSolids(IList<Vector3> at, IList<Vector3> size, IList<float> yaw)
+        {
+            int n = at.Count; if (n == 0 && SolidsNow == 0) return;
+            Make(); bool any = false;
+            for (int i = 0; i < n; i++)
+            {
+                if (i == solidBoxes.Count) { var g = new GameObject("block or floor of a build"); SceneManager.MoveGameObjectToScene(g, scene); var bx = g.AddComponent<BoxCollider>(); bx.sharedMaterial = mat; g.SetActive(false); solidBoxes.Add(bx); }
+                var b = solidBoxes[i]; var t = b.transform; var rot = Quaternion.Euler(0f, yaw[i], 0f); bool on = b.gameObject.activeSelf;
+                if (on && (t.position - at[i]).sqrMagnitude < 1e-8f && (b.size - size[i]).sqrMagnitude < 1e-8f && Quaternion.Angle(t.rotation, rot) < 0.01f) continue;
+                if (on) WakeOver(t.position, b.size);
+                b.size = size[i]; t.SetPositionAndRotation(at[i], rot); if (!on) b.gameObject.SetActive(true); any = true;
+            }
+            for (int i = n; i < solidBoxes.Count; i++) { var b = solidBoxes[i]; if (!b || !b.gameObject.activeSelf) continue; WakeOver(b.transform.position, b.size); b.gameObject.SetActive(false); any = true; }
+            SolidsNow = n; if (any) Physics.SyncTransforms();
+        }
+        void WakeOver(Vector3 at, Vector3 size)
+        {
+            float r = Mathf.Max(size.x, size.z) * 0.75f;
+            for (int i = 0; i < List.Count; i++)
+            {
+                var b = List[i]; if (b.HeldNow || b.P.AllAsh) continue; var p = b.Pos; float reach = r + b.P.Len * 0.5f;
+                if (p.y > at.y - 0.05f && p.y < at.y + 2f && Mathf.Abs(p.x - at.x) < reach && Mathf.Abs(p.z - at.z) < reach) Rest.Wake(b, "the floor under it went");
+            }
         }
         Rigidbody Pad()
         {

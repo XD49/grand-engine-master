@@ -25,9 +25,9 @@ namespace GE.Survival.Loop.Grid
     // Not in: the land going down (step three), things other than wood and items (the dead, crates, trees).
     public sealed partial class GridBuild
     {
-        public int LiftedWood, LiftedThings, LiftPasses; float liftT;
+        public int LiftedWood, LiftedThings, LiftPasses; float liftT; public readonly Dictionary<int, int> LiftsBy = new Dictionary<int, int>(); // how often each piece of wood was lifted (the check: once)
         static readonly Collider[] liftHits = new Collider[64]; readonly List<WoodPiece> liftWood = new List<WoodPiece>(); readonly HashSet<ItemThing> liftSeen = new HashSet<ItemThing>();
-        const float LiftLeastM = 0.05f;
+        const float LiftLeastM = 0.10f; // wood that rests on a top lies up to some cm "in" it by its drawn thickness: that is lying on it, not inside it
         public const string TreeWhy = "a tree stands here: cut the tree first, and its stump";
 
         // once a second: the rule itself, for the builds near him (a load, and wood that comes in with its ground)
@@ -50,14 +50,14 @@ namespace GE.Survival.Loop.Grid
                 liftWood.Clear(); float low = float.MaxValue;
                 foreach (var p in rig.W.Pieces)
                 {
-                    if (p.Held || p.Fixed || p.AllAsh || !OverSquare(mid, s.Yaw, p)) continue; float lo = Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p);
+                    if (p.Held || p.Fixed || p.AllAsh || !InSquare(mid, s.Yaw, (p.A + p.B) * 0.5f)) continue; float lo = Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p); // by its MIDDLE: a piece that only reaches in with an end would fall off the top again, and be lifted again (run 7: fires beside a block)
                     if (lo > top - LiftLeastM) continue; // it lies on the top already (or over it)
                     liftWood.Add(p); low = Mathf.Min(low, lo);
                 }
-                if (liftWood.Count > 0) { foreach (var p in liftWood) rig.LiftPiece(p, top - low); LiftedWood += liftWood.Count; }
+                if (liftWood.Count > 0) { foreach (var p in liftWood) { rig.LiftPiece(p, top - low); LiftsBy[p.Id] = LiftsBy.TryGetValue(p.Id, out int had) ? had + 1 : 1; } LiftedWood += liftWood.Count; }
             }
             var body = c.Block.Find("body"); if (!body) return; var half = body.localScale * 0.5f - new Vector3(0.01f, 0f, 0.01f);
-            int n = Physics.OverlapBoxNonAlloc(body.position, half, liftHits, body.rotation, ~0, QueryTriggerInteraction.Ignore); liftSeen.Clear(); bool moved = false;
+            int n = Physics.OverlapBoxNonAlloc(body.position, half, liftHits, body.rotation, ~0, QueryTriggerInteraction.Collide); liftSeen.Clear(); bool moved = false; // a lying item's body is a trigger box
             for (int i = 0; i < n; i++)
             {   // a loose thing with a body that reaches into the block: up to the top, its height over the snow kept
                 var t = liftHits[i] ? liftHits[i].GetComponentInParent<ItemThing>() : null; if (!t || !liftSeen.Add(t) || ItemShapes.IsRock(t.Id)) continue;
@@ -106,7 +106,7 @@ namespace GE.Survival.Loop.Grid
             float top = BaseY(s, k, c.BlockLv); var mid = CellWorld(s, k);
             if (rig && rig.W != null) foreach (var p in rig.W.Pieces)
                 if (!p.Held && !p.AllAsh && InSquare(mid, s.Yaw, (p.A + p.B) * 0.5f) && Mathf.Max(p.A.y, p.B.y) > top - 0.1f && Mathf.Min(p.A.y, p.B.y) < top + 1.5f) return "wood or a fire lies on the block: let it burn out or carry the wood off first";
-            int n = Physics.OverlapBoxNonAlloc(new Vector3(mid.x, top + 0.3f, mid.z), new Vector3(0.5f * cellM, 0.3f, 0.5f * cellM), liftHits, Quaternion.Euler(0f, s.Yaw, 0f), ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.OverlapBoxNonAlloc(new Vector3(mid.x, top + 0.3f, mid.z), new Vector3(0.5f * cellM, 0.3f, 0.5f * cellM), liftHits, Quaternion.Euler(0f, s.Yaw, 0f), ~0, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++) { var t = liftHits[i] ? liftHits[i].GetComponentInParent<ItemThing>() : null; if (t && InSquare(mid, s.Yaw, t.transform.position)) return "a stone or another thing lies on the block: pick it up first"; }
             return "";
         }

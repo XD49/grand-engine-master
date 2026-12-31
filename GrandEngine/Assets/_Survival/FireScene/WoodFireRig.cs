@@ -43,6 +43,8 @@ namespace GE.Survival.FireScene
         [Tooltip("At most this many fire-model steps (0.1 s each) a frame: a slow frame makes the fire run slow instead of spiralling")] public int maxStepsPerFrame = 2;
 
         /// <summary>FOUNDATION-1: set by the builder while a build stands (grid.frame or grid.foundation on): is this spot at a build. Null: wood rests as before</summary>
+        /// <summary>FOUNDATION-1: the builds' stone blocks and floors, as fixed boxes for the wood's bodies, which fall in a physics scene of their own (told by the builder; the same list again changes nothing). The bodies' floor function is not touched</summary>
+        public void SolidBoxes(IList<Vector3> at, IList<Vector3> size, IList<float> yaw) => bodies?.SetSolids(at, size, yaw);
         public static System.Func<float, float, bool> SolidNear; System.Predicate<Collider> solidSkip;
         public static System.Func<float, float, float> FloorOver; // HULL-SOLID-1: the height of a solid floor over the ground at (x, z), or a very low number where there is none
 
