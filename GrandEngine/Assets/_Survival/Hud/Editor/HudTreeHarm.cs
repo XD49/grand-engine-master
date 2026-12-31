@@ -8,6 +8,7 @@ using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Inventory;
 using GE.Survival.Loop;
+using GE.Survival.Loop.GunPlay;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.Move;
 using GE.Survival.Terrain;
@@ -75,6 +76,22 @@ namespace GE.Survival.Hud.EditorTools
             Say(thN == n && haul.StrikesOn(big) >= n, $"{w}: the big tree falls in {thN} strokes; the haul's count is {n}, it wrote {haul.StrikesOn(big)}");
         }
 
+        // the gun's own code, called as the shot calls it: n rifle rounds into the trunk, or one shell's blast at its foot
+        static readonly System.Reflection.BindingFlags thF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        static void ThRound(LoopGun g, WoodAxe.Standing s) { var to = s.At + Vector3.up * 1f; var o = to + (O.Valley.Player.transform.position - s.At).normalized * 0.9f; typeof(LoopGun).GetMethod("Pellet", thF).Invoke(g, new object[] { o, (to - o).normalized, g.rifleDamage }); }
+        static void ThBlast(LoopGun g, Vector3 p) => typeof(LoopGun).GetMethod("Blow", thF).Invoke(g, new object[] { p, g.blastR, g.blastDmg, false, 1f, null, -1 });
+        static IEnumerator ThShots()
+        {
+            var g = Object.FindAnyObjectByType<LoopGun>(); if (!g) { Say(false, "no gun in the scene"); yield break; }
+            yield return ThTree(18f, 30f); if (thS == null) yield break; var s = thS; int need = s.Need;
+            TreeHarm.On = false; int w0 = g.MissWood, b0 = g.Blasts, n0 = thAxe.Trees.Count; for (int i = 0; i < 20; i++) ThRound(g, s); ThBlast(g, s.At + new Vector3(0.6f, 0.3f, 0f)); yield return Frames(3);
+            Say(g.MissWood == w0 + 20 && g.Blasts == b0 + 1 && s.Gone == 0f && s.Swings == 0 && !s.Falling && thAxe.Trees.Count == n0, $"OFF: 20 rounds and a blast leave the tree as today ({g.MissWood - w0} hit wood, {s.Gone:0.000} gone)");
+            TreeHarm.On = true; int m0 = g.MissWood; ThRound(g, s); float one = s.Gone; Say(one > 0f && g.MissWood == m0 + 1, $"ON: a round takes {one:0.0000} of a {s.ButtCm:0} cm tree and still sounds and chips as wood");
+            int shots = 1; while (s.Go && !s.Falling && shots < 20000) { ThRound(g, s); shots++; } float want = need * TreeHarm.StrokeHarm / (g.rifleDamage * GE.Survival.Items.Harm.Share(TreeShot.Row, "bullet"));
+            Say(s.Falling && Mathf.Abs(shots - want) <= 1.5f, $"ON: {shots} rounds fell it = {shots / (float)g.rifleMag:0.0} magazines (the axe: {need} strokes)"); yield return Kept(3); Say(!thAxe.Trees.Contains(s), "it is down");
+            yield return ThTree(18f, 30f); if (thS == null) yield break; s = thS; need = s.Need; int bl = 0; while (s.Go && !s.Falling && bl < 200) { ThBlast(g, s.At + new Vector3(0.6f, 0.3f, 0f)); bl++; } Say(s.Falling, $"ON: {bl} shell blasts fell a {s.ButtCm:0} cm tree (the axe: {need} strokes)"); yield return Kept(3);
+        }
+
         static IEnumerator ThRun(bool write)
         {
             yield return Play(true); yield return ForestBegin(); int err0 = errors.Count;
@@ -91,6 +108,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(!SaveParts.Has(TreeBook.Key) && ForestWood.I.Harm.Harmed == 0 && thAxe.Trees.All(t => t.Gone == 0f && t.Cuts == 0 && t.Full == 0), "OFF: nothing of the new rule was written: no share, no block in the save");
             TreeHarm.On = true; yield return Kept(1);
             yield return ThCounts("ON", fistCm, true);
+
+            yield return ThShots();
 
             // one health: half with the axe, the rest with the fists
             yield return ThHand("axe"); yield return ThTree(6f, fistCm); if (thS == null) yield break;

@@ -521,7 +521,7 @@
 ### One health for each tree
 
 - **Its name in the file:** `tree.harm`
-- **What it does:** a tree has one health. The axe and the fists both take from it. It falls to the same number of strokes and blows as today. What he may notice: a tree he first punched falls sooner to the axe, and the other way round. It cracks once when it is about to fall (stand-in sound). A harmed forest tree keeps its harm in a save. Not in yet: bullets and blasts.
+- **What it does:** a tree has one health. The axe and the fists both take from it. It falls to the same number of strokes and blows as today. What he may notice: a tree he first punched falls sooner to the axe, and the other way round. It cracks once when it is about to fall (stand-in sound). A harmed forest tree keeps its harm in a save. Bullets and blasts harm it too: a rifle round very little, a blast much (row `wood_standing`, columns `bullet` and `blast` in Tables/materials.csv, stand-ins). Only trees within about 18 m of him have a body to hit; one farther off is only drawn, as today.
 - **Its number:** `tree.stroke_harm` in numbers.csv (30, a stand-in): what one stroke takes from wood. It changes no stroke count by itself. `tree.near_fall` (0.8): from this share gone it cracks. Three more are the stump's: `tree.stump_high_m`, `tree.stump_share`, `tree.stump_digs`.
 - **Default: OFF.** Off is today.
 - **To turn it on:** write `tree.harm,1`
