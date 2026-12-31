@@ -199,10 +199,10 @@ namespace GE.Survival.CrashWatch
         SleeperBox BoxInReach() { SleeperBox box = null; foreach (var b in Boxes) if (b.In && b.Rifle > 0) box = b; return box; }
         void HoldFTick()
         {
-            var kb = Keyboard.current; if (kb == null) return;
-            if (kb.fKey.wasPressedThisFrame) fDownT = Time.time; if (!kb.fKey.isPressed || LoopInventory.CoreOwnsF) { fDownT = -1f; return; }
+            if (GE.Survival.Core.FPick.Down(this)) fDownT = Time.time; if (!GE.Survival.Core.FPick.Held(this) || LoopInventory.CoreOwnsF) { fDownT = -1f; return; }
             if (!HoldFTakesMore || fDownT < 0f || Time.time - fDownT < HoldAfterS || Time.time - holdBeatT < HoldBeatS) return;
-            var c = CaseInReach(); SleeperBox box = c == null ? BoxInReach() : null;
+            bool pick = GE.Survival.Core.FPick.On; object won = pick ? Picked : null; // LOOK-AT-1: with the arbiter the case or the box is the one he pressed on
+            var c = pick ? won as Case : CaseInReach(); if (pick && !CaseNear(c)) c = null; SleeperBox box = pick ? won as SleeperBox : c == null ? BoxInReach() : null; if (pick && box != null && !(box.In && box.Rifle > 0)) box = null;
             if (c != null)
             {
                 int at = c.Left.FindIndex(x => x.word == "magazine" || x.word == "magazines"); if (at < 0) return; GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, c); holdBeatT = Time.time; tookFrame = Time.frameCount;
@@ -213,7 +213,7 @@ namespace GE.Survival.CrashWatch
             }
             else if (box != null)
             {
-                GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, box); holdBeatT = Time.time; tookFrame = Time.frameCount; if (AddMags(1) <= 0) { Say("no room in the pack"); fDownT = -1f; return; }
+                GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, box); box.ByF++; holdBeatT = Time.time; tookFrame = Time.frameCount; if (AddMags(1) <= 0) { Say("no room in the pack"); fDownT = -1f; return; }
                 box.Rifle--; BoxBeats++; Say($"from the box: a rifle magazine ({PackMags} in the pack); it has {box.Rifle} left"); GE.Survival.Core.Sfx.Play("reload_end", box.Root.position + Vector3.up * 0.4f, 0.55f);
                 if (box.Rifle == 0) { if (box.Closed) box.Closed.SetActive(false); if (box.Open) box.Open.SetActive(true); }
             }
