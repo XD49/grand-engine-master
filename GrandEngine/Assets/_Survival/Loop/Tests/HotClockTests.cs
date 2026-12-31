@@ -256,9 +256,10 @@ namespace GE.Survival.Loop.Tests
         {
             var k = Stone();
             float source = HeatRule.FireC(kw, 600f, 900f, 30f);
-            foreach (float d in new[] { 0f, 0.62f, 0.75f, 1.5f })
+            // 0.62: the hearth ring; then half a metre and more from the wood
+            foreach (float d in new[] { 0f, 0.62f, radius + 0.5f, radius + 0.75f, radius + 1f, radius + 1.5f })
             {
-                float e = HeatRule.Exposure(d, radius + 0.15f);
+                float e = HeatRule.Exposure(d, radius + 0.35f);
                 string line = "";
                 foreach (int m in new[] { 1, 2, 4, 6 }) line += $" {m} min {HeatRule.Step(Air, k.Heat, k.Kg, source, e, Air, m * 60f):0} C;";
                 string words = HotStoneRule.Warming(k, k.Kg, Air, source, e, Air);

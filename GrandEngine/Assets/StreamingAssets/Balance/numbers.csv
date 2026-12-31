@@ -67,7 +67,7 @@ fire.soot_ash_m,0.4,m radius of the middle where the wood burnt through (stand-i
 fire.soot_stick,1.5,soot of one burning stick alone on the snow: a dropped torch (over 1 = wider black and lasts longer) (stand-in),0,4
 fire.soot_stick_m,0.5,m radius of that mark; black to half of it; more where its melted hole is wider (stand-in),0.05,3
 fire.rocks_shield_each,0.1,share,0,1
-fire.stone_edge_m,0.15,m past the wood group's radius where a cobble touches its flames (HEAT-1 stand-in; read only with fire.hot_stones on),0,1
+fire.stone_edge_m,0.35,m past the wood group's radius where a cobble touches its flames (HEAT-1 stand-in; read only with fire.hot_stones on),0,1
 fire.heat_kw_at_high,30,kW at which a wood fire burns at its row's fire_high (HEAT-1: above his fires as measured 12-30 - small 4.7 kW and big 26.1 kW in the FIRE-LIGHT window run - with room to grow; read only with fire.hot_stones on),1,500
 mode.draw_s,0.5,s to change between work and weapon mode: no shot and no bar in it (stand-in; read only with play.two_modes on),0,3
 fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
