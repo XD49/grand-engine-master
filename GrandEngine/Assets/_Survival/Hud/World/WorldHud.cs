@@ -295,6 +295,14 @@ namespace GE.Survival.Hud
             if (!fire || !fire.Ready) return;
             var eye = Eye;
             if (!eye) return;
+            // gear.heater_2: a stone he looks at says how hot it is, before the fire it lies in
+            string stone = LoopHotStone.I ? LoopHotStone.I.WarmWords(out var stoneAt) : Nothing(out stoneAt);
+            if (stone != "")
+            {
+                s.FireWords = stone;
+                s.FireWordsAt = OnScreen(stoneAt);
+                return;
+            }
             if (fire.LastFire == null || fire.LastWords == "")
             {
                 LoadWords(s, eye);
@@ -302,6 +310,11 @@ namespace GE.Survival.Hud
             }
             s.FireWords = fire.LastWords;
             s.FireWordsAt = OnScreen(fire.LastFire.At + eye.transform.right * fire.LastFire.Radius);
+        }
+        static string Nothing(out Vector3 at)
+        {
+            at = default;
+            return "";
         }
         // HAUL-WEIGHT-1: "5 logs · 35 kg" on the same small plate (a fire's words come first): beside the pile or the sledge he
         // looks at; low in the middle, over the message line, for what he carries

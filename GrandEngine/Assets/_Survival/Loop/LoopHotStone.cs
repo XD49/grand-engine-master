@@ -40,6 +40,22 @@ namespace GE.Survival.Loop
             return $"the {k.Name}, about {about:0} C{full}: {how}";
         }
 
+        /// <summary>gear.heater_2: what a stone says while it lies by a fire and he looks at it: how hot, and how long until it is full hot, or that it lies
+        /// too far off. sourceC and exposure: the fire it lies by (HotStones.Source); null: nothing to say</summary>
+        public static string Warming(HotKind k, float kg, float c, float sourceC, float exposure, float airC)
+        {
+            string now = $"stone about {Mathf.Round(c / 10f) * 10f:0} C";
+            if (c >= k.StartC - 1f) return $"{now}: full hot, take it";
+            if (exposure <= 0f) return c > k.OutC ? $"{now}, cooling" : null;
+            float to = GE.Survival.Fire.HeatRule.Settles(k.Heat, sourceC, exposure, airC);
+            float s = to <= k.StartC ? float.MaxValue : GE.Survival.Fire.HeatRule.TimeS(k.Heat, kg, exposure) * Mathf.Log((to - c) / (to - k.StartC));
+            if (s > FarS) return exposure < NothingE ? null : $"{now}: too far from the flames to get full hot";
+            string minutes = s < 60f ? "in under a minute" : $"in about {Mathf.Ceil(s / 60f):0} min";
+            return $"{now}: full hot {minutes}{(exposure < 1f ? ", sooner in the flames" : "")}";
+        }
+        // longer than this is no use to him, s; a fire this faint at the stone is not its fire (stand-ins)
+        const float FarS = 1200f, NothingE = 0.02f;
+
         /// <summary>The temperature it goes into the pack at: never over the row's start_c, or a stone would beat the embers tin</summary>
         public static float Taken(HotKind k, float c) => Mathf.Min(c, k.StartC);
     }
@@ -169,6 +185,23 @@ namespace GE.Survival.Loop
 
         /// <summary>The temperature of a thing lying on the ground, by the fire's own count</summary>
         public static float LyingC(ItemThing t, float airC) => HotStones.C(KeyOf(t), airC);
+
+        /// <summary>gear.heater_2: the words of the stone he looks at, while a fire warms it or it is hot; "" none. For the HUD, beside the stone</summary>
+        public string WarmWords(out Vector3 at)
+        {
+            at = default;
+            if (!HotCarry.Two || !HotStones.On || !Ready() || bag.PackShown || rig.Dragged != null) return "";
+            float air = one.Snow.AirC;
+            if (HotStones.Warm == 0) return "";
+            var t = bag.ItemAimed(out float near);
+            if (!t || new Aim(one).Wood(rig) <= near) return "";
+            HotKind kind = null;
+            foreach (var k in kinds) if (k.FilledFrom == null && k.Heat.Known && k.Cold == t.Id) kind = k;
+            if (kind == null) return "";
+            at = t.transform.position;
+            HotStones.Source(rig.W, at, out float source, out float exposure);
+            return HotStoneRule.Warming(kind, kind.Kg, LyingC(t, air), source, exposure, air) ?? "";
+        }
 
         // the thing the bag would take, when it is hot
         ItemThing Aimed(out HotKind kind, out float c, out float cost)

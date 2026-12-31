@@ -13,8 +13,11 @@ namespace GE.Survival.Loop
         // stand-ins for the director to tune: the hot things the heater holds, and what each further one adds beside the one before it
         public float slots = 3f;
         public float moreGain = 0.5f;
-        // the share of its time a thing gives all its degrees; after it they go one whole degree at a time, the last at its end
-        public float hold = 0.5f;
+        // the share of its time a thing gives all its degrees. 1 (the director 12-31: no fade): all of it, and then it ends at once. Under 1:
+        // after that share they go one whole degree at a time, the last at its end
+        public float hold = 1f;
+        // he is warned this long before the last hot thing of a place is out, s
+        public float warnS = 60f;
     }
 
     static class HotClockSheetRows
@@ -26,6 +29,7 @@ namespace GE.Survival.Loop
             SheetRows.H<HotClockSettings>("heater.slots", s => s.slots, (s, v) => s.slots = v);
             SheetRows.H<HotClockSettings>("item.hot_more_gain", s => s.moreGain, (s, v) => s.moreGain = v);
             SheetRows.H<HotClockSettings>("item.hot_hold_share", s => s.hold, (s, v) => s.hold = v);
+            SheetRows.H<HotClockSettings>("item.hot_warn_s", s => s.warnS, (s, v) => s.warnS = v);
         }
     }
 
@@ -33,7 +37,7 @@ namespace GE.Survival.Loop
     // full-hot one is spent after the minutes of its row (hot_carry.csv heater_min, pack_min). Several in one place slow each other down: the one with
     // the longest left counts whole, each further one adds its share of that times moreGain, then its square, and so on: never past double
     // at 0.5. The heater and the pack are two places and do not slow each other.
-    // What he feels is whole degrees, by the share of its time a thing has left: all of them for the first half, then one less at a time.
+    // What he feels is whole degrees: all of them until the thing is out (item.hot_hold_share 1), so the time left is the only thing to read.
     public static class HotClock
     {
         // the air the minutes of a row are meant in, C
@@ -61,14 +65,35 @@ namespace GE.Survival.Loop
         /// <summary>The seconds it has left alone in the heater, or alone in the pack</summary>
         public static float AloneS(HotThing t, float airC, bool pack = false) => OpenS(t.Kind, t.C, airC) / Faster(t.Kind, pack);
 
+        /// <summary>The share of its time it has left, 0 to 1</summary>
+        public static float Share(HotThing t, float airC)
+        {
+            float all = OpenS(t.Kind, t.Kind.StartC, airC);
+            return t.Out || all <= 0f ? 0f : Mathf.Clamp01(OpenS(t.Kind, t.C, airC) / all);
+        }
+
+        /// <summary>The longest a heater could last in this air: every place of it with a full-hot one of the kind that lasts longest, s</summary>
+        public static float MostS(List<HotKind> kinds, int places, float airC)
+        {
+            float best = 0f;
+            foreach (var k in kinds) if (k.HeaterMin > 0f) best = Mathf.Max(best, OpenS(k, k.StartC, airC) / Faster(k));
+            float sum = 0f;
+            float gain = 1f;
+            for (int n = 0; n < places; n++)
+            {
+                sum += gain;
+                gain *= HotClockSettings.Live.moreGain;
+            }
+            return best * sum;
+        }
+
         /// <summary>The whole degrees one gives now, of so many when full hot; 0 only when it is out</summary>
         public static float Degrees(HotThing t, float full, float airC)
         {
             if (t.Out || full <= 0f) return 0f;
-            float all = OpenS(t.Kind, t.Kind.StartC, airC);
-            float left = all <= 0f ? 0f : OpenS(t.Kind, t.C, airC) / all;
-            float falls = Mathf.Max(0.01f, 1f - HotClockSettings.Live.hold);
-            if (left >= falls) return full;
+            float left = Share(t, airC);
+            float falls = 1f - HotClockSettings.Live.hold;
+            if (falls <= 0f || left >= falls) return full;
             // from the hold to the end in equal times: one degree less each
             return Mathf.Clamp(Mathf.Ceil((full - 1f) * left / falls), 1f, full);
         }

@@ -60,6 +60,8 @@ namespace GE.Survival.Loop.Tests
         {
             HotCarry.Heater = null;
             HotCarry.HeaterOut = null;
+            HotCarry.Kinds = null;
+            HotClockSettings.Live.hold = 1f;
             HotCarry.Two = false;
         }
 
@@ -111,10 +113,19 @@ namespace GE.Survival.Loop.Tests
             var things = new List<HotThing>();
             for (int n = 0; n < stones; n++) things.Add(Full(Stone()));
             for (int n = 0; n < tins; n++) things.Add(Full(Tin()));
+            var again = new List<HotThing>();
+            foreach (var t in things) again.Add(Full(t.Kind));
             float said = HotClock.AllS(things, Air) / 60f;
             float lasted = Run(things, true, Air, out float full, out float first, out string steps);
             System.Console.WriteLine($"log  heater, {stones} stones {tins} tins: {steps} min (told {said:0.0})");
-            Assert.That(full, Is.GreaterThanOrEqualTo(lasted * 0.5f - 0.05f), "full for the first half");
+            Assert.AreEqual(lasted, full, 0.05f, "no fade: full until it ends");
+            // the later trial: the same minutes, full for the first half
+            HotClockSettings.Live.hold = 0.5f;
+            HotCarry.Heater = null;
+            float trial = Run(again, true, Air, out float held, out _, out string fall);
+            System.Console.WriteLine($"log     at 0.5: {fall} min");
+            Assert.AreEqual(lasted, trial, 0.05f);
+            Assert.That(held, Is.GreaterThanOrEqualTo(lasted * 0.5f - 0.05f), "full for the first half");
             Assert.AreEqual(degrees, first, 0.05f);
             Assert.AreEqual(minutes, lasted, 0.3f);
             Assert.AreEqual(said, lasted, 0.3f, "what he is told is what he gets");
@@ -198,9 +209,68 @@ namespace GE.Survival.Loop.Tests
         public void AHalfWarmStoneStartsLower()
         {
             var t = new HotThing(Stone(), 60f, 0.0);
+            Assert.AreEqual(3f, HotClock.Degrees(t, 3f, Air), "no fade: it only has less time");
+            HotClockSettings.Live.hold = 0.5f;
             Assert.AreEqual(2f, HotClock.Degrees(t, 3f, Air), "under half its time left");
             Assert.AreEqual(3f, HotClock.Degrees(new HotThing(Stone(), 90f, 0.0), 3f, Air));
             Assert.AreEqual(0f, HotClock.Degrees(new HotThing(Stone(), 40f, 0.0), 3f, Air));
+        }
+
+        [Test]
+        public void TheRingIsTheClock()
+        {
+            HotCarry.Kinds = new List<HotKind> { Stone(), Tin() };
+            string said = "";
+            foreach (var kind in new[] { Stone(), Tin() })
+            {
+                HotCarry.Heater = null;
+                float was = 0f;
+                for (int n = 0; n < 3; n++)
+                {
+                    HotCarry.PutIn(Full(kind));
+                    float ring = HotCarry.HeaterRing(Air);
+                    Assert.That(ring, Is.GreaterThan(was));
+                    was = ring;
+                    said += $" {kind.Name} {n + 1}: {ring * 100f:0} %;";
+                }
+            }
+            System.Console.WriteLine($"log  the ring:{said}");
+            Assert.AreEqual(1f, HotCarry.HeaterRing(Air), 0.001f, "three tins fill it");
+            // it runs down evenly, and is empty as the heat ends
+            float all = HotCarry.HeaterLeftS(Air);
+            var bag = new Bag();
+            for (int s = 1; s <= all + 5f; s++)
+            {
+                HotCarry.CoolHeater(Air, s);
+                float ring = HotCarry.HeaterRing(Air);
+                Assert.AreEqual(Mathf.Clamp01(1f - s / all), ring, 0.01f);
+                Assert.AreEqual(ring > 0f ? 4f : 0f, HotCarry.FeltC(bag, Air, PerKw));
+            }
+            Assert.AreEqual(0f, HotCarry.HeaterRing(Air));
+        }
+
+        [TestCase("small", 4.7f, 0.25f)]
+        [TestCase("middle", 12f, 0.33f)]
+        [TestCase("big", 26.1f, 0.45f)]
+        public void AStoneByAFire(string fire, float kw, float radius)
+        {
+            var k = Stone();
+            float source = HeatRule.FireC(kw, 600f, 900f, 30f);
+            foreach (float d in new[] { 0f, 0.62f, 0.75f, 1.5f })
+            {
+                float e = HeatRule.Exposure(d, radius + 0.15f);
+                string line = "";
+                foreach (int m in new[] { 1, 2, 4, 6 }) line += $" {m} min {HeatRule.Step(Air, k.Heat, k.Kg, source, e, Air, m * 60f):0} C;";
+                string words = HotStoneRule.Warming(k, k.Kg, Air, source, e, Air);
+                System.Console.WriteLine($"log  {fire} fire, {(d == 0f ? "in the flames" : d + " m from its middle")}:{line} '{words}'");
+                if (d == 0f)
+                {
+                    Assert.That(HeatRule.Step(Air, k.Heat, k.Kg, source, e, Air, 4.6f * 60f), Is.GreaterThanOrEqualTo(k.StartC));
+                    StringAssert.Contains("full hot in about", words);
+                }
+            }
+            StringAssert.Contains("take it", HotStoneRule.Warming(k, k.Kg, 141f, source, 1f, Air));
+            Assert.IsNull(HotStoneRule.Warming(k, k.Kg, Air, 0f, 0f, Air));
         }
 
         [Test]

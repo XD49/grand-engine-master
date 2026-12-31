@@ -182,6 +182,25 @@ namespace GE.Survival.Loop
         /// <summary>Seconds until the last thing in the heater is out (gear.heater_2)</summary>
         public static float HeaterLeftS(float airC) => HotClock.AllS(inHeater, airC);
 
+        static List<HotKind> kinds;
+        /// <summary>The rows of hot_carry.csv</summary>
+        public static List<HotKind> Kinds
+        {
+            get => kinds ?? (kinds = HotKind.Read(TableReader.Get("hot_carry")));
+            set => kinds = value;
+        }
+        /// <summary>THE CLOCK (gear.heater_2), 0 to 1: how full the heater's ring is. Full is the most the heater can hold, all places with the thing that
+        /// lasts longest, so each one put in moves it up by what it adds. It is empty at the moment the heat ends</summary>
+        public static float HeaterRing(float airC)
+        {
+            float most = HotClock.MostS(Kinds, Room, airC);
+            return most <= 0f ? 0f : Mathf.Clamp01(HeaterLeftS(airC) / most);
+        }
+        /// <summary>It is about to end: the last item.hot_warn_s</summary>
+        public static bool HeaterEnding(float airC) => inHeater.Count > 0 && HeaterLeftS(airC) <= HotClockSettings.Live.warnS;
+        /// <summary>Seconds until the last hot thing of the pack is out, as Cool last found them (gear.heater_2)</summary>
+        public static float PackLeftS(float airC) => HotClock.AllS(inPack, airC, true);
+
         // who needs the cooling and the warmth: the embers tin's switch, the heater's. Nobody: nothing runs
         static readonly HashSet<string> needs = new HashSet<string>();
         public static bool On => needs.Count > 0;
@@ -197,6 +216,8 @@ namespace GE.Survival.Loop
         static void ResetStatics()
         {
             inHeater.Clear();
+            inPack.Clear();
+            kinds = null;
             HeaterOut = null;
         }
 

@@ -78,8 +78,43 @@ namespace GE.Survival.Loop
             float air = snow.AirC;
             HotCarry.Cool(bag.Inv, air, now, gone);
             foreach (var t in gone) GoOut(t);
+            bool heated = HotCarry.InHeater.Count > 0;
             HotCarry.CoolHeater(air, now);
+            if (HotCarry.Two) Ends(air, heated);
             WarmC = HotCarry.FeltC(bag.Inv, air, rig.W.Set.feltCPerKw);
+        }
+
+        // gear.heater_2: nothing fades, so the end is told twice: a while before it, and as it comes
+        public int Warned { get; private set; }
+        public int Ended { get; private set; }
+        bool heaterTold;
+        bool packTold;
+        void Ends(float air, bool heated)
+        {
+            bool hot = HotCarry.InHeater.Count > 0;
+            bool near = HotCarry.HeaterEnding(air);
+            if (near && !heaterTold) Warn($"the heater runs out in {About(HotCarry.HeaterLeftS(air))}");
+            heaterTold = near;
+            if (heated && !hot) End("the heater is out: no warmth from it now");
+
+            float left = HotCarry.PackLeftS(air);
+            bool packNear = left > 0f && left <= HotClockSettings.Live.warnS;
+            if (packNear && !packTold) Warn($"the last hot thing in the pack is out in {About(left)}");
+            packTold = packNear;
+            if (gone.Count > 0 && left <= 0f) End(null);
+        }
+        static string About(float s) => s >= 55f ? "a minute" : $"{Mathf.Max(5f, Mathf.Ceil(s / 5f) * 5f):0} seconds";
+        void Warn(string words)
+        {
+            Warned++;
+            rig.Say(words);
+            LoopSound.Play(LoopSound.FireEmbers, man.position);
+        }
+        void End(string words)
+        {
+            Ended++;
+            if (words != null) rig.Say(words);
+            LoopSound.Play(LoopSound.FireDies, man.position);
         }
 
         void GoOut(HotThing t)
