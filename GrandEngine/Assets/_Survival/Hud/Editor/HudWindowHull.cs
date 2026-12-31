@@ -233,13 +233,16 @@ namespace GE.Survival.Hud.EditorTools
                 sent.Clear(); sentGen.Clear(); int k = sw.Spawn(WallIt, 0f); if (k >= 0) { sent.Add(k); sentGen.Add(sw.Gen[k]); }
                 life.enabled = true; yield return Frames(2); life.Call(me, 60f);
                 int b0 = life.Bites, s0 = life.BitesBlocked, w0 = life.WindUps, heard = b0, through = 0, close = 0; float t0 = Time.time, first = -1f, say = 0f; Log($"          the machine is {k}, {life.Hunters} hunt, blocked {Asked<bool>(patrol, "Blocked", WallIt)}"); foreach (var line in sw.MapRound(me, 6).Split('\n')) Log("          " + line); string way = "";
-                while (k >= 0 && Time.time - t0 < 15f && life.Bites == b0)
+                bool heldOver = false; while (k >= 0 && Time.time - t0 < 19f && life.Bites == b0)
                 {
-                    Keep(); yield return null; var him = O.Valley.Player.transform.position; if (!StillMine(sw, 0)) break; bool steel = patrol.SteelBetween(sw.Pos[k], him); if (Time.time - t0 >= say) { say += 1f; Log($"          {Time.time - t0:0} s: {FlatM(sw.Pos[k], him):0.00} m off at ({sw.Pos[k].x:0.0}, {sw.Pos[k].z:0.0}), {sw.Pos[k].y - him.y:+0.00;-0.00} m high, steel between {steel}, {sw.FlowNote(k)}, hunts {life.HuntOf(k) >= 0}, holds a bite {life.BiteOf(k) >= 0}"); }
+                    Keep(); yield return null; var him = O.Valley.Player.transform.position; if (!StillMine(sw, 0)) break;
+                    if (Time.time - t0 < 4f) { sw.Pos[k] = WallIt; if (life.HuntOf(k) < 0) life.Call(him, 60f); } // held against the wall 4 s, in biting reach (by its map it may not stand there and would leave at once); then let go
+                    else if (!heldOver) { heldOver = true; Log($"          held against the wall 4 s: {close} frames in biting reach with steel between, {life.WindUps - w0} wind-ups, {life.BitesBlocked - s0} stopped by it, {life.Bites - b0} bites"); }
+                    bool steel = patrol.SteelBetween(sw.Pos[k], him); if (Time.time - t0 >= say) { say += 1f; Log($"          {Time.time - t0:0} s: {FlatM(sw.Pos[k], him):0.00} m off at ({sw.Pos[k].x:0.0}, {sw.Pos[k].z:0.0}), {sw.Pos[k].y - him.y:+0.00;-0.00} m high, steel between {steel}, {sw.FlowNote(k)}, hunts {life.HuntOf(k) >= 0}, holds a bite {life.BiteOf(k) >= 0}"); }
                     if (steel && FlatM(sw.Pos[k], him) <= life.settings.meleeM) close++;
                     if (life.Bites > heard) { heard = life.Bites; first = Time.time - t0; int bit = life.LastBiter; bool st = bit >= 0 && patrol.SteelBetween(sw.Pos[bit], him); if (st) through++; way = bit < 0 ? "" : $"by machine {bit}{(bit == k ? "" : ", not the one sent")}, {FlatM(sw.Pos[bit], him):0.0} m off, steel between {st}"; }
                 }
-                Say(k >= 0 && FlatM(me, WallHim) < 0.6f && close > 0, $"he stood {FlatM(me, WallHim):0.00} m from that place; for {close} frames it was in biting reach with the wall between");
+                Say(k >= 0 && FlatM(me, WallHim) < 0.6f && heldOver && close > 60, $"he stood {FlatM(me, WallHim):0.00} m from that place; for {close} frames it was in biting reach with the wall between");
                 Say(through == 0, $"no bite through the wall: {life.BitesBlocked - s0} stopped by it, {life.WindUps - w0} wind-ups, {life.Bites - b0} bite(s){(first < 0f ? "" : $" after {first:0.0} s, {way}")}");
                 TakeAway(life); life.enabled = false; yield return Kept(1);
             }
