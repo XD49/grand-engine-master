@@ -17,7 +17,7 @@ using UnityEngine;
 namespace GE.Survival.Place.EditorTools
 {
     // FOREST-SIGHT-1 (patrol.forest_sight) in a real start: both sight rules of the crash patrol, in the forest and outside it, with the switch off and on in one run.
-    //   What is asked is written out here by hand from the rule as it stood before the switch; only the two numbers differ. Needs land.biomes_by_land,1. -executeMethod GE.Survival.Place.EditorTools.PatrolSightCheck.RunAndQuit -pbOut <file> [-pbSeed n]
+    //   What is asked is written out here by hand from the rule as it stood before the switch; only the two numbers differ. Needs land.biomes_by_land,1. -executeMethod GE.Survival.Place.EditorTools.PatrolSightCheck.RunAndQuit -pbOut <file> [-pbSeed n] [-pbRun: the bot run alone]
     // Forced by the check: he is carried, the clock is set, the patrol's own tick is held, one machine's place, front and lamp are written, and a fire is put on the patrol's list of burning fires.
     public static class PatrolSightCheck
     {
@@ -39,7 +39,7 @@ namespace GE.Survival.Place.EditorTools
         }
         static void Step()
         {
-            if (EditorApplication.timeSinceStartup - t0 > 900) { Check(false, "timeout"); Done(); return; } if (!EditorApplication.isPlaying || Time.frameCount == lastF) return; lastF = Time.frameCount;
+            if (EditorApplication.timeSinceStartup - t0 > 1500) { Check(false, "timeout"); Done(); return; } if (!EditorApplication.isPlaying || Time.frameCount == lastF) return; lastF = Time.frameCount;
             if (cold) { cold.Health = 100f; }
             try { if (run.Count == 0) { Done(); return; } var e = run.Peek(); if (!e.MoveNext()) run.Pop(); else if (e.Current is IEnumerator inner) run.Push(inner); } catch (System.Exception x) { Check(false, "exception " + x); Done(); }
         }
@@ -101,7 +101,7 @@ namespace GE.Survival.Place.EditorTools
             float run0 = Time.time, inT = -1f, lastT = seen[k], lastD = -1f, inFar = 0f, lostT = -1f; string lastWhere = "outside"; var from = new Vector2(Me.x, Me.z); float gone = 0f, clear = 0f, clearD = 0f;
             while (Time.time - run0 < 60f && P.Swarm.IsAlive(k))
             {
-                gone += 3.48f * Mathf.Min(Time.deltaTime, 0.05f); var q = from + dir * gone; T.Player.Teleport(new Vector3(q.x, T.Ground.SurfaceHeight(q.x, q.y) + 0.05f, q.y), Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg); yield return null;
+                gone += 3.48f * Time.deltaTime; var q = from + dir * gone; T.Player.Teleport(new Vector3(q.x, T.Ground.SurfaceHeight(q.x, q.y) + 0.05f, q.y), Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg); yield return null;
                 var m = Me; bool inside = T.Gen.InForest(m.x, m.z); if (inside && inT < 0f) inT = Time.time - run0; float d = Vector2.Distance(new Vector2(m.x, m.z), new Vector2(P.Swarm.Pos[k].x, P.Swarm.Pos[k].z));
                 if (Line(P.Swarm.Pos[k], m)) { clear = Time.time; clearD = d; }
                 if (seen[k] > lastT) { lastT = seen[k]; lastD = d; lastWhere = inside ? "in the forest" : "outside"; if (inside) inFar = Mathf.Max(inFar, d); }
@@ -122,6 +122,12 @@ namespace GE.Survival.Place.EditorTools
             // the edge: the nearest places outside, by distance, with 30 m of open land round the first one used
             var edge = new List<Vector2>(); float near = -1f; for (float m = 10f; m < 3000f && edge.Count == 0; m += 10f) for (int a = 0; a < 72; a++) { var q = start + new Vector2(Mathf.Sin(a * 5f * Mathf.Deg2Rad), Mathf.Cos(a * 5f * Mathf.Deg2Rad)) * m; if (T.Gen.InForest(q.x, q.y)) continue; if (near < 0f) near = m; bool open = true; for (int b = 0; b < 8; b++) { var e = q + new Vector2(Mathf.Sin(b * 0.785f), Mathf.Cos(b * 0.785f)) * 30f; if (T.Gen.InForest(e.x, e.y)) open = false; } if (open) { edge.Add(q); break; } }
             Say($"  the nearest place outside the forest is {near:0} m off; the nearest with 30 m of open land round it: {(edge.Count > 0 ? $"{(edge[0] - start).magnitude:0} m, at {edge[0].x:0}, {edge[0].y:0}" : "none within 3 km")}; the swarm's map is {P.Swarm.settings.windowM:0} m wide round ({P.Swarm.Site.x:0}, {P.Swarm.Site.z:0})");
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pbRun") >= 0)
+            {
+                if (edge.Count == 0) { Check(false, "no place outside the forest"); yield break; } Time.captureDeltaTime = 1f / 30f; Say($"  the bot run, at a fixed 30 steps a second; {EditorApplication.timeSinceStartup - t0:0} s used so far"); // so a slow frame changes no speed
+                foreach (bool on in new[] { false, true }) { yield return RunIn(edge[0], on); Say($"  {EditorApplication.timeSinceStartup - t0:0} s used so far"); }
+                Time.captureDeltaTime = 0f; CrashWatchPatrol.ForestSight = on0; CrashWatchPatrol.ProbeHold = false; yield break;
+            }
             Vector3 stand = default; int best = -1; for (int a = 0; a < 16; a++) { var q = start + new Vector2(Mathf.Sin(a * 0.3927f), Mathf.Cos(a * 0.3927f)) * 90f; if (!T.Gen.InForest(q.x, q.y) || !T.Ground.Contains(q.x, q.y)) continue; var at = new Vector3(q.x, T.Ground.SurfaceHeight(q.x, q.y), q.y); int n = 0; for (int b = 0; b < 24; b++) for (float d = 5f; d <= 45f; d += 10f) { var p = at + Quaternion.Euler(0f, b * 15f, 0f) * Vector3.forward * d; if (!T.Ground.Contains(p.x, p.z)) continue; p.y = T.Ground.SurfaceHeight(p.x, p.z); if (Line(p, at)) n++; } if (n > best) { best = n; stand = at; } }
             float fogShare = CrashWatchRig.I.S.sightFogShare; var clock = O.DaySettings.clock;
             for (int place = 0; place < 2; place++)
@@ -130,7 +136,6 @@ namespace GE.Survival.Place.EditorTools
                 for (int light = 0; light < 3; light++) { O.Clock.Set(CrashWatchRig.HourToT(clock, light == 1 ? 21f : 13f)); CrashWatchRig.I.S.sightFogShare = light == 2 ? -1f : 2f; yield return Frames(3); Rules(forest, false, light); Rules(forest, true, light); }
                 CrashWatchRig.I.S.sightFogShare = fogShare;
             }
-            if (edge.Count > 0) { yield return RunIn(edge[0], false); yield return RunIn(edge[0], true); }
             CrashWatchPatrol.ForestSight = on0; CrashWatchPatrol.ProbeHold = false;
         }
     }
