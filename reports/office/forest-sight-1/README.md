@@ -21,7 +21,7 @@ Outside the forest every number is the same with the switch off and on.
 
 - **Unit tests:** 105 of 105.
 - **The rules** (`check_rules.txt`): in the forest and outside, by day, at night and in fog, switch off and on: 12 cases, 27,072 questions each, to both rules. None differs from the rule written out by hand. Off is the rule as it stood before.
-- **One run** (`check_run.txt`), at night, no fire, today's rule. A machine attacks him 4 m outside the forest and he runs straight in at 3.48 m/s.
+- **A run** (`check_run.txt`), at night, no fire, today's rule. A machine attacks him 4 m outside the forest and he runs straight in at 3.48 m/s.
 
 | | switch off | switch on |
 |---|---|---|
@@ -29,11 +29,21 @@ Outside the forest every number is the same with the switch off and on.
 | lost him, after it last saw him | 10.0 s | 10.0 s |
 | lost him, after he started to run | 13.8 s | 11.1 s |
 
-- No error in the log and no refused sheet in either.
+- **The same run with the second rule** (`crash.patrol_search` on), switch off -> on:
+
+| | night, seed 1 | day, seed 1 | night, seed 4 |
+|---|---|---|---|
+| farthest it saw him in the forest | 26.8 -> 14.8 m | 25.7 -> 14.8 m | 26.4 -> 14.9 m |
+| last saw him, after he started to run | 11.3 -> 4.1 s | 11.6 -> 3.9 s | 9.0 -> 2.4 s |
+| lost him, after he started to run | 21.3 -> 14.1 s | 21.6 -> 13.9 s | 19.0 -> 12.4 s |
+
+  It always lost him 10.0 s after it last saw him. By day the trees hid him at 15 to 26 m, before the 20 m or 35 m limit was reached. Files: `check_run_second_night.txt`, `check_run_second_day.txt`, `check_run_second_night_seed4.txt`.
+- No error in the log and no refused sheet in any run.
 
 ## Not proven
 
-- The run was made on one seed, at one place, and only with today's rule. The rule behind `crash.patrol_search` was asked, not run.
+- Today's rule was run at night on seed 1 only. The second rule was not run by day on another seed, nor in fog.
+- By day the trees decided in the run, so the 20 m itself was only met in the rules check.
 - In the run he is carried in a straight line, so no tree slows him.
 - The whole gate has not run on this branch.
 
