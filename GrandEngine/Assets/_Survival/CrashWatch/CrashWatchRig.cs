@@ -874,7 +874,7 @@ namespace GE.Survival.CrashWatch
         // NIGHT-DEATH-2 (Lead 12-28, logging only): what each fire near him does. Every 10 s a line for the hull fire and for every crash fire within 15 m of him; a line the second a fire's
         // flames die and the second its last ember dies; a line for every piece he fed, the second it catches or 60 s on if it has not. A fire = the wood within 1.2 m of its place.
         float fireLogAt, fireLog10At; readonly Dictionary<string, int> fireLogState = new Dictionary<string, int>(); readonly Dictionary<WoodPiece, float> fedLog = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> fedDone = new List<WoodPiece>();
-        string FireRead(Vector3 at, out int state, out float kw)
+        public string FireRead(Vector3 at, out int state, out float kw)
         {
             int burn = 0, ember = 0, cold = 0, pieces = 0; kw = 0f; float kg = 0f, kg0 = 0f, thick = 0f;
             foreach (var p in fire.W.Pieces) { if (p == null || p.Held || Flat(p.Mid - at).magnitude > 1.2f) continue; pieces++; thick = Mathf.Max(thick, p.Cm); foreach (var g in p.S) { kg += g.Kg; kg0 += g.Kg0; if (g.S == SegState.Burning) { burn++; kw += g.Kw; } else if (g.S == SegState.Ember) { ember++; kw += g.Kw; } else if (g.S == SegState.Cold) cold++; } }
@@ -1381,6 +1381,7 @@ namespace GE.Survival.CrashWatch
                 if (Flat(c - PileAt).magnitude < fromThings || (AxeLaid && Flat(c - AxeAt).magnitude < fromThings) || (bench != Vector3.zero && Flat(c - bench).magnitude < fromThings) || Flat(c - home).magnitude < fromThings) return false;
                 if (WayDist(c) < fromWay) return false;
                 foreach (var t in hullTrees) if (Flat(t.At - c).magnitude < gap) return false; foreach (var l in lying) if (Flat(l - c).magnitude < 1f) return false;
+                if (Lay?.Lane is CrashLane ln) { var c2 = new Vector2(c.x, c.z); foreach (var d in ln.Lying) if (CrashLane.Seg(c2, new Vector2(d.A.x, d.A.z), new Vector2(d.B.x, d.B.z)) < 0.5f) return false; foreach (var s in ln.Stubs) if (Vector2.Distance(s.At, c2) < 0.5f) return false; } // nor in a felled trunk of the lane or its stump
                 return true;
             }
             Vector3 Ring(float lo, float hi) { float d = Mathf.Sqrt(Mathf.Lerp(lo * lo, hi * hi, (float)rng.NextDouble())), an = (float)rng.NextDouble() * Mathf.PI * 2f; var c = home + new Vector3(Mathf.Sin(an), 0f, Mathf.Cos(an)) * d; c.y = T.Ground != null && T.Ground.Contains(c.x, c.z) ? G(c.x, c.z) : c.y; return c; }
@@ -2026,6 +2027,7 @@ namespace GE.Survival.CrashWatch
             if (axeBundle != null) inv11.Bundles.Remove(axeBundle); // the Loop cleared its bundles (a new run): lay it again
             Transform pt = Find(crashRoot, "PT_Axe"), haft = Find(crashRoot, "MRK_Axe_Haft"), head = Find(crashRoot, "MRK_Axe_Head");
             if (!haft && !head) { axeNone = true; AxeNote = "the model has no axe marker (MRK_Axe_*): no axe laid"; Debug.LogWarning("CW axe: " + AxeNote); return; }
+            if (CrashFinds.Active(this)) { axeNone = true; if (haft) haft.gameObject.SetActive(false); if (head) head.gameObject.SetActive(false); AxeNote = "no axe is given: he makes it from a stick and a hand rock (crash.finds_by_rule)"; Debug.Log("CW axe: " + AxeNote); return; } // the director's ladder, step 3; the model's own drawn axe goes too, so none is seen that cannot be taken
             Vector3 src = pt ? pt.position : (haft ? haft : head).position; Vector3 wake = WakeAt; float d0 = Flat(src - wake).magnitude;
             Vector3 view = WokeAtHull ? WakeView : ModelFires.Count > 0 && Flat(ModelFires[0] - SpawnAt).sqrMagnitude > 0.01f ? Flat(ModelFires[0] - SpawnAt).normalized : Vector3.forward;
             Vector3 at = d0 <= S.axeWithinM ? src : wake + Quaternion.Euler(0f, 25f, 0f) * view * Mathf.Min(2.2f, S.axeWithinM); bool onWay = false;

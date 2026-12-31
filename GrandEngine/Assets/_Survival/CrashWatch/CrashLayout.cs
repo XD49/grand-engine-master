@@ -181,16 +181,21 @@ namespace GE.Survival.CrashWatch
         public const float SearchM = 200f, SearchStepM = 10f, EvenEnoughM = 9f, SearchPastM = 30f, GridSlackM = 1.5f; public float RoughM, EvenM = EvenEnoughM; // EvenM: the unevenness this place was allowed
         // EVERY SEED MUST PLACE (12-30, seeds 32 and 91: the least uneven place there is just over 9 m): only when no place is even enough, the limit goes up by half metres to R.EvenLastM and the first that gives a place is taken
         [System.ThreadStatic] static bool nearWide;
+        // SEARCH-FAST-1 (31 Dec, seed 91: 153 s and no place). Two savings that cannot change which place is taken: a place over the limit with its hulls alone is dropped before its small pieces are laid (each hull only
+        // adds unevenness); and the repeats with a higher limit remember every place tried: one that failed for another reason stays failed, one too uneven is laid again only when the limit reaches it. false = the search as it was (the test compares both)
+        public static bool FastSearch = true; [System.ThreadStatic] static Dictionary<(float up, float right, float turn), float> tried; const float Dead = float.MaxValue; float tooRough; bool full;
         public static CrashLayout Make(TerrainGen g, Vector3 site, float windToward, float searchM = SearchM)
         {
-            var l = MakeAt(g, site, windToward, searchM, EvenEnoughM, out _);
+            var sw = System.Diagnostics.Stopwatch.StartNew(); var l = MakeAt(g, site, windToward, searchM, EvenEnoughM, out _);
             if (l.Ok) return l;
             try
             {   // refused: first the next hull a little further up the slide, so its bank keeps off the wake place's second fire (seeds 32, 91: that alone refused every place); then rougher ground, by half metres
-                nearWide = true;
-                for (float even = EvenEnoughM; even <= R.EvenLastM + 0.01f; even += 0.5f) { var m = MakeAt(g, site, windToward, searchM, even, out _); if (m.Ok) { m.Notes.Add($"refused at first: the next hull set {m.NearS:0.0} m up the slide{(even > EvenEnoughM ? $", and no place within {EvenEnoughM:0.0} m of unevenness: taken at {m.RoughM:0.0} m, the limit raised to {even:0.0}" : "")}"); return m; } }
+                nearWide = true; tried = FastSearch ? new Dictionary<(float up, float right, float turn), float>() : null; CrashLayout last = null;
+                for (float even = EvenEnoughM; even <= R.EvenLastM + 0.01f; even += 0.5f) { var m = MakeAt(g, site, windToward, searchM, even, out _); if (m.Ok) { m.Notes.Add($"refused at first: the next hull set {m.NearS:0.0} m up the slide{(even > EvenEnoughM ? $", and no place within {EvenEnoughM:0.0} m of unevenness: taken at {m.RoughM:0.0} m, the limit raised to {even:0.0}" : "")}"); return m; } last = m; }
+                if (last != null) l.Notes.AddRange(last.Notes.FindAll(x => x.StartsWith("REFUSED: no place")));
             }
-            finally { nearWide = false; }
+            finally { nearWide = false; tried = null; }
+            Debug.LogWarning($"CW crash: SEED {g.Seed} HAS NO CRASH PLACE, said after {sw.Elapsed.TotalSeconds:0.0} s; {string.Join("; ", l.Notes)}");
             return l;
         }
         static CrashLayout MakeAt(TerrainGen g, Vector3 site, float windToward, float searchM, float even, out float leastRough)
@@ -201,7 +206,7 @@ namespace GE.Survival.CrashWatch
             // THE 12 KM LAND: its start centre is a level dry circle on every seed, kept for a home. There the search begins at a place the seed picks off that circle, and no place on the circle is taken.
             bool off = R.OffFlatM > 0f && g.Shape.valley.land12k && g.Shape.valley.fromNet; float up0 = 0f, right0 = 0f;
             if (off) { float b0 = (ForestSideOn && g.Valley?.Forest != null ? Bearing(g.Valley.Forest.Centre - new Vector2(site.x, site.z)) + (H01(g.Seed, 40, 30) - 0.5f) * R.ForestFanDeg : 360f * H01(g.Seed, 40, 30)) - windToward - 180f, m0 = Mathf.Lerp(R.FirstPlaceLoM, R.FirstPlaceHiM, H01(g.Seed, 40, 31)); up0 = m0 * Mathf.Cos(b0 * Mathf.Deg2Rad); right0 = m0 * Mathf.Sin(b0 * Mathf.Deg2Rad); }
-            var first = Plan(g, site, windToward, up0, right0, roll, false, 0, even); leastRough = float.MaxValue;
+            var first = Plan(g, site, windToward, up0, right0, roll, false, 0, even, true); leastRough = float.MaxValue;
             if (off ? first.RoughM <= even && first.OffFlat(g) : !first.Ok || first.RoughM <= even) best = first;
             else
             {
@@ -217,11 +222,12 @@ namespace GE.Survival.CrashWatch
                     if (pl.far > stopAt) break;
                     foreach (float turn in turns)
                     {
-                        if (pl.far == 0f && turn == roll) continue; var l = Plan(g, site, windToward, pl.up, pl.right, turn, false, 0, even); if (l.RoughM < leastRough) leastRough = l.RoughM; if (l.RoughM > even || (off && !l.OffFlat(g))) continue;
+                        if (pl.far == 0f && turn == roll) continue; var key = (pl.up, pl.right, turn); if (tried != null && tried.TryGetValue(key, out float was) && was > even) { if (was < leastRough) leastRough = was; continue; }
+                        var l = Plan(g, site, windToward, pl.up, pl.right, turn, false, 0, even); if (l.RoughM < leastRough) leastRough = l.RoughM; if (l.RoughM > even || (off && !l.OffFlat(g))) { if (tried != null) tried[key] = l.RoughM > even ? l.RoughM : Dead; continue; }
                         float cost = l.RoughM + 0.05f * pl.far + R.TurnCostPerDeg * Mathf.Abs(turn - roll); if (cost < bestCost) { bestCost = cost; best = l; } stopAt = Mathf.Min(stopAt, pl.far + SearchPastM);
                     }
                 }
-                if (best == null) { best = first; best.Ok = false; best.Notes.Add($"REFUSED: no place within {searchM:0} m of the start is both {R.WaterMarginM:0} m clear of water and even enough ({even:0.0} m); {(leastRough == float.MaxValue ? "no place there is clear of water at all" : $"the least uneven place whose pieces stand dry has {leastRough:0.0} m")}"); }
+                if (best == null) { best = first; best.Ok = false; best.Notes.Add($"REFUSED: no place within {searchM:0} m of the start is both {R.WaterMarginM:0} m clear of water and even enough ({even:0.0} m); {(leastRough == float.MaxValue ? "no place there is clear of water at all" : $"the least uneven place has at least {leastRough:0.0} m")}"); }
             }
             // SIDE-LYING never moves the site: the place is found with every hull upright; then, at that place, the rolled hulls are laid on their sides (both, else one alone). If the place does not hold that way they lie upright.
             if (best.Ok && best.SideWanted > 0)
@@ -261,10 +267,10 @@ namespace GE.Survival.CrashWatch
         // which guard refuses the places that are even enough (CwLandCompare -cwWhy): null = not counted
         public static Dictionary<string, int> Refusals; static void Tally(string s) { Refusals.TryGetValue(s, out int n); Refusals[s] = n + 1; }
         // one candidate place: the pieces and fires placed, the stamps and fire moves worked out WITHOUT touching the land, so its true shape is known before anything is cut
-        static CrashLayout Plan(TerrainGen g, Vector3 site, float windToward, float up, float right, float offWind, bool measure = false, int sideMask = 0, float even = EvenEnoughM)
+        static CrashLayout Plan(TerrainGen g, Vector3 site, float windToward, float up, float right, float offWind, bool measure = false, int sideMask = 0, float even = EvenEnoughM, bool full = false)
         {
-            var l = new CrashLayout { sideMask = sideMask, EvenM = even, Seed = g.Seed, WindToward = windToward, Site = new Vector2(site.x, site.z), ShiftUpM = up, ShiftRightM = right, OffWindDeg = offWind, RolledOffWindDeg = RollOffWind(g.Seed), measuring = measure };
-            l.Water = WaterField.For(g, l.Site); bool dry = l.Place(g); l.RoughM = float.MaxValue;
+            var l = new CrashLayout { sideMask = sideMask, EvenM = even, Seed = g.Seed, WindToward = windToward, Site = new Vector2(site.x, site.z), ShiftUpM = up, ShiftRightM = right, OffWindDeg = offWind, RolledOffWindDeg = RollOffWind(g.Seed), measuring = measure, full = full || measure || sideMask != 0 || Refusals != null || !FastSearch };
+            l.Water = WaterField.For(g, l.Site); bool dry = l.Place(g); l.RoughM = float.MaxValue; if (l.tooRough > 0f) { l.RoughM = l.tooRough; return l; }
             if (!l.Ok || l.WakePut == null || (!dry && !measure)) return l; // a piece or fire stands in water, or a fallen hull found no ground: nothing more to work out
             float rough = l.Rough(g); if (rough > even && !measure) { l.RoughM = rough; return l; } // too uneven: never taken, so its shape is not worked out
             int notes = l.Notes.Count; l.planOnly = true; l.Cut(g); l.planOnly = false; l.MoveFires(); l.Outline(); l.ShapeToWaterM = l.ShapeClear();
@@ -612,6 +618,7 @@ namespace GE.Survival.CrashWatch
                 }
             }
             else if (!Fallen(g, others)) return !Ok; // no ground for a fallen hull here: this place is not taken
+            if (!full && Ok) { float r = Rough(g); if (r > EvenM) { tooRough = r; return false; } } // SEARCH-FAST-1: over the limit with the hulls alone
             // the five small pieces. SLIDE: beside the line. BROKEN: between the hulls. TUMBLED: all round the heap.
             var small = new[] { "Hauler_Engine", "Hauler_WingEnd", "Hauler_HullSlice", "Hauler_Fin", "Hauler_Propeller" };
             var heap = Vector2.zero; int hulls = 0; foreach (var p in Puts) if (p.WalkIn) { heap += p.Centre; hulls++; } heap /= Mathf.Max(1, hulls);

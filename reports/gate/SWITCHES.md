@@ -133,6 +133,16 @@
 - **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
 
+### What lies at the wreck, by rule
+
+- **Its name in the file:** `crash.finds_by_rule`
+- **What it does:** the coat, scrap, cloth, ammo cases, bags, lockers and dead crew lie round the wreck's parts by the rows of one table (crash_finds.csv), wherever those parts lie in this world. He is given no axe. Hand rocks lie in sight of where he wakes, and with a stick one of them makes the axe. At least three of the eight lie within 7 m of a fire that burns on the first night (columns lit_n and lit_m of the table).
+- **Default: OFF.** Off, the old typed list lies in its old places, and the axe is given. Those places do not follow the wreck's parts.
+- **It needs the crafting slice:** without `craft.slice,1` the loose scrap, cloth, powder and plates are missing.
+- **Start a new world after changing it.** The finds move, and a saved world would not fit them.
+- **To turn it on:** write `crash.finds_by_rule,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.finds_by_rule,0`
+
 ### Out of the hull's wall
 
 - **Its name in the file:** `crash.wall_out`
