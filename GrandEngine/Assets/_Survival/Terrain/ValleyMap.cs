@@ -79,7 +79,7 @@ namespace GE.Survival.Terrain
             float th = R(1) * Mathf.PI; ca = Mathf.Cos(th); sa = Mathf.Sin(th); Up = new Vector2(ca, sa);
             pondU = Mathf.Lerp(S.pondOffsetU.x, S.pondOffsetU.y, R(2)); pondV = Mathf.Lerp(S.pondOffsetV.x, S.pondOffsetV.y, R(3));
             sideHi = Mathf.Lerp(S.steepSide.x, S.steepSide.y, R(4)); sideLo = Mathf.Lerp(S.gentleSide.x, S.gentleSide.y, R(5));
-            regionalDeg = S.regionalWindDeg >= 0f ? S.regionalWindDeg : R(6) * 360f; steepPos = R(13) < 0.5f;
+            regionalDeg = WindTowardOf(S, Seed); steepPos = R(13) < 0.5f;
 
             // the river: from riverTopU down through the pond (u = 0) and on to riverEndU, meandering inside the floor (BIOME-1: the Lead
             // 12-16, end to end: it feeds the pond and leaves it down the valley)
@@ -242,6 +242,8 @@ namespace GE.Survival.Terrain
         }
         // ---- the valley frame ----
         float R(int k) => Noise.Hash01(Seed, k, 211, 17);
+        /// <summary>The seed's own regional wind, the bearing it blows TOWARD: known before its land is made (the forest's rule asks it)</summary>
+        public static float WindTowardOf(ValleyShape S, int seed) => S.regionalWindDeg >= 0f ? S.regionalWindDeg : Noise.Hash01(seed, 6, 211, 17) * 360f;
         static float Sq(float v) => v * v;
         static float Gauss(System.Random r) { double a = 1.0 - r.NextDouble(), b = r.NextDouble(); return (float)(System.Math.Sqrt(-2.0 * System.Math.Log(a)) * System.Math.Cos(2.0 * System.Math.PI * b)); }
         static float Smooth(float a, float b, float t) { t = Mathf.Clamp01((t - a) / (b - a)); return t * t * (3f - 2f * t); }
