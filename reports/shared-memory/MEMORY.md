@@ -153,7 +153,7 @@
 - [Climb play verdict 12-22](climb-play-verdict-12-22.md) — low climbs too slow, crawl removed, jump on Space; 12-23: jump height kept, more air time first; shake down by 1/3
 - [Metal look = Frontier v01 pictures](military-painted-metal.md) — 12-23: target look is his Frontier v01 mood pictures (dark frosted steel, warm light); Metal Slug idea withdrawn
 - [UI picks: stamina 1A, HUD right side](ui-ammo-and-stamina-picks.md) — 12-23: stamina line beside him; body = heater only; gun/ammo/injector info on the right of the screen (2A belt + glowing line dropped)
-- [Wreck finds decisions](wreck-finds-decisions.md) — 12-23: coat worn at once (+3), flare lure yes, no hunger bar, food = warmth + stamina but unlike Valheim (OPEN, SYS-FOOD-1), scarf/gloves/goggles cut
+- [Wreck finds decisions](wreck-finds-decisions.md) — 12-23: flare lure yes, no hunger bar, food = warmth + stamina; "coat worn at once" REPLACED 1 Jan: nothing auto-wears, pickups go to the pack (inventory-direction-12-16)
 - [Food + healing system](food-and-healing-system.md) — 12-23: hot/cold food, half-bar health injector, warmth = better regen, fishing/foraging/farming later, no Valheim-style timer (exploring)
 - [Practical UI first](practical-ui-first.md) — 12-23: on-body UI is only an idea to explore; familiar (Valheim-style buff row) first if practical, refine later
 - [Game concept 12-23](game-concept-12-23.md) — cold survival TPS + PoE-style gear from exploration unlocking buildings, vehicles, automation; vehicles modular like weapons; inventory/crafting/hauling polish later
