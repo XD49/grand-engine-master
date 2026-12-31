@@ -47,7 +47,7 @@ All on seed 1, with no exception and no refused sheet.
 - **The spread in play, switch on: green.** At most 3 sticks and 3 twigs of a tree lie within 2.5 m of its trunk, none farther than 7 m, none in a trunk, the hull, water or a fire. The 28 trees the crash took away laid nothing.
 - **Its count holds:** 22 before and after save and load twice, 60 m and 400 m away and back, and with pieces taken. A taken piece comes back after its 600 s.
 - **An old save, switch on: green.** Nothing is laid at once and nothing extra lies there after 12 days.
-- **Switch off: both checks green** as on 0b0cab83c.
+- **Switch off: both checks green** (run on 74ce6b8b3; the commit after it changes only the check). Off takes the code path of today; the wood was not compared piece by piece with 0b0cab83c.
 - **Unit tests:** 475 of 483 passed, 0 failed, 8 skipped (FireScene, Core, Items, One). The full gate was not run here.
 
 Not proven: how it looks, and the checks on other seeds than 1 (the counts above are on five).
