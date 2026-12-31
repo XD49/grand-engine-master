@@ -172,20 +172,21 @@ namespace GE.Survival.Loop
         void Back(HotThing t) => inv.Inv.Add(t.Kind.Id, t);
 
         // ---------------- HEATER-2: several in it ----------------
-        /// <summary>J with several places: the chosen one goes in; full, it changes places with the weakest one; with none chosen the weakest one comes out</summary>
+        /// <summary>J with several places: the chosen one goes in; full, it changes places with the weakest one if it has more left; with none chosen the weakest one comes out</summary>
         void UseMany()
         {
             var bag = inv.Inv;
             int place = bag.Selected;
             if (place >= 0 && !bag.Slots[place].Empty && bag.Slots[place].Things[bag.Slots[place].Count - 1] is HotThing hot)
             {
-                bag.TakeFrom(place);
-                HotThing back = null;
-                if (HotCarry.InHeater.Count >= HotCarry.Room)
+                var back = HotCarry.InHeater.Count >= HotCarry.Room ? Weakest() : null;
+                if (back != null && Left(hot) <= Left(back))
                 {
-                    back = Weakest();
-                    HotCarry.TakeOut(back);
+                    Say($"the heater is full, and all in it last longer than this {hot.Kind.Name}: {About()}");
+                    return;
                 }
+                bag.TakeFrom(place);
+                if (back != null) HotCarry.TakeOut(back);
                 HotCarry.PutIn(hot);
                 if (back != null) Back(back);
                 Say($"the {hot.Kind.Name} is in the heater{(back != null ? $", and a {back.Kind.Name} is out" : "")}: {HotCarry.InHeater.Count} of {HotCarry.Room}, {About()}");
@@ -206,17 +207,19 @@ namespace GE.Survival.Loop
             Back(was);
             Say($"the {was.Kind.Name} is out of the heater{Still()}");
         }
-        /// <summary>The one in it that warms him least now; by its warmth and not its temperature, for a tin nearly spent is still hotter than a full stone</summary>
+        // seconds it has left by itself. Not its temperature: a tin nearly spent is still hotter than a full stone
+        float Left(HotThing t) => HotClock.AloneS(t, one.Snow.AirC);
+        /// <summary>The one in it with the least left</summary>
         public HotThing Weakest()
         {
             HotThing worst = null;
             float least = 0f;
             foreach (var t in HotCarry.InHeater)
             {
-                float c = HotCarry.FromHeaterC(t, one.Snow.AirC, fire.W.Set.feltCPerKw);
-                if (worst != null && c >= least) continue;
+                float s = Left(t);
+                if (worst != null && s >= least) continue;
                 worst = t;
-                least = c;
+                least = s;
             }
             return worst;
         }

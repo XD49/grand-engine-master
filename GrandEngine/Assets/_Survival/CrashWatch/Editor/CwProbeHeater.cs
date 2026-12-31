@@ -112,7 +112,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             HotKind other = null; foreach (var k in HotKind.Read(TableReader.Get("hot_carry"))) if (k.Heat.Known && k.Id != first.Id) other = k;
             Check22(HotCarry.Room == 3 && other != null, $"three places, and a second kind of hot thing ({(other != null ? other.Name : "none")})");
             if (HotCarry.Room != 3 || other == null) yield break;
-            double Now() => O.Valley.Ground.PlayTime; float Air() => O.Snow.AirC; float Gives(HotThing t) => HotCarry.FromHeaterC(t, Air(), 0f);
+            double Now() => O.Valley.Ground.PlayTime; float Air() => O.Snow.AirC; float Alone(HotThing t) => HotClock.AloneS(t, Air()) / 60f;
             var fire = inv.GetComponent<GE.Survival.FireScene.WoodFireRig>(); int In() => HotCarry.InHeater.Count;
             bool Holds(HotThing t) { foreach (var x in HotCarry.InHeater) if (x == t) return true; return false; }
             int PlaceOf(HotThing t) { for (int i = 0; i < inv.Inv.Size; i++) if (inv.Inv.Slots[i].Things.Contains(t)) return i; return -1; }
@@ -131,9 +131,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             ShovelStill("three_play", 0f, 0f); ShovelStill("three_side", 1.6f, 1.2f);
 
             // full: the fourth
-            Check22(weak.C > stone.C && Gives(weak) < Gives(stone), $"the weak {first.Name} is hotter ({weak.C:0} C) than the {other.Name} ({stone.C:0} C) and still warms him less: +{Gives(weak):0.0} against +{Gives(stone):0.0} C");
+            Check22(weak.C > stone.C && Alone(weak) < Alone(stone), $"the weak {first.Name} is hotter ({weak.C:0} C) than the {other.Name} ({stone.C:0} C) and still has less left: {Alone(weak):0.0} against {Alone(stone):0.0} min");
             var fourth = Made(other, 1f); yield return Put(fourth); string said4 = fire.LastSay;
             Check22(In() == 3 && Holds(fourth) && Holds(hot) && Holds(stone) && !Holds(weak) && PlaceOf(weak) >= 0 && PlaceOf(fourth) < 0, $"full: a fourth changes places with the weakest, which is in the pack again: '{said4}'");
+            yield return Put(weak); string said4b = fire.LastSay;
+            Check22(In() == 3 && Holds(fourth) && Holds(hot) && Holds(stone) && PlaceOf(weak) >= 0 && said4b.Contains("full"), $"full, and the weak one again: it is refused in words and stays in the pack: '{said4b}'");
 
             // one goes out, two stay
             inv.TakeOne(first.Id); inv.Inv.Selected = -1; HotCarry.TakeOut(fourth); var dying = new HotThing(first, first.OutC + 0.5f, Now() - 60.0); HotCarry.PutIn(dying);
@@ -142,7 +144,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(H.LeftS > 60f && H.LeftS <= H.FullS, $"the sign's time goes on with the two: {H.LeftS / 60f:0.0} of {H.FullS / 60f:0.0} min");
 
             // none chosen: the weakest comes out, until it is empty
-            var next = Gives(hot) < Gives(stone) ? hot : stone; yield return Tap5(Key.J); yield return ShovelGo(0.2f); string said6 = fire.LastSay;
+            var next = Alone(hot) < Alone(stone) ? hot : stone; yield return Tap5(Key.J); yield return ShovelGo(0.2f); string said6 = fire.LastSay;
             Check22(In() == 1 && !Holds(next) && PlaceOf(next) >= 0, $"J with none chosen: the weakest comes out as hot as it is: '{said6}'");
             inv.Inv.Selected = -1; yield return Tap5(Key.J); yield return ShovelGo(0.2f); string said7 = fire.LastSay;
             Check22(In() == 0 && PlaceOf(hot) >= 0 && PlaceOf(stone) >= 0 && H.Glow == 0f, $"and again: it is empty: '{said7}'");
