@@ -701,7 +701,7 @@ namespace GE.Survival.Swarm
         Dictionary<Vector2Int, int> fineCost = new Dictionary<Vector2Int, int>(), newCost = new Dictionary<Vector2Int, int>(); Dictionary<Vector2Int, Vector2Int> fineIn = new Dictionary<Vector2Int, Vector2Int>(), fineOut = new Dictionary<Vector2Int, Vector2Int>(), newIn = new Dictionary<Vector2Int, Vector2Int>(), newOut = new Dictionary<Vector2Int, Vector2Int>();
         readonly SortedSet<(int c, int x, int y)> fineNext = new SortedSet<(int c, int x, int y)>(); readonly Queue<Vector2Int> fineQ = new Queue<Vector2Int>();
         static readonly Vector2Int[] Eight = { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1), new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1), new Vector2Int(-1, -1) };
-        Vector2Int fineEnd, newEnd, newEndN; Vector3 fineHim, newHim, noneHim; float fineLong, fineBegan = -9f; int fineWalls = -1, newWalls, newStep, newSeed, newStop; bool noneThere; // newStep: 0 none in the making, 1 the places round him, 2 outward to the first cell they can walk to, 3 the way out
+        Vector2Int fineEnd, newEnd, newEndN; Vector3 fineHim, newHim, noneHim; float fineLong, fineBegan = -9f; int fineWalls = -1, yWalls = -1, newWalls, newStep, newSeed, newStop; bool noneThere; // newStep: 0 none in the making, 1 the places round him, 2 outward to the first cell they can walk to, 3 the way out
         /// <summary>gates: body tests asked, ms on the fine map in all, the most in one frame, how many frames, how many were made and the longest one from its start till whole (s); the flood that says which cells have a way in, its longest ms; machine-frames on the fine way in; does he stand where no machine can walk to by the map</summary>
         public int FitAsked { get; private set; } public double FitMs { get; private set; } public double FitMost { get; private set; } public int FineFrames { get; private set; } public int FineMade { get; private set; } public float FineTook { get; private set; } public double ReachMost { get; private set; } public int LastWays { get; private set; } public bool HisShut => hisShut; public bool FineWay => fineCost.Count > 0;
         static Vector2Int FineAt(Vector3 p) => new Vector2Int(Mathf.RoundToInt(p.x / FineM), Mathf.RoundToInt(p.z / FineM));
@@ -732,7 +732,7 @@ namespace GE.Survival.Swarm
             {   // made again when he has moved 40 cm, once a second at most, or when a built wall changed
                 bool known = noneThere || fineCost.Count > 0; var at = noneThere ? noneHim : fineHim;
                 if (known && fineWalls == wallsVer && ((him - at).sqrMagnitude < 0.16f || Time.time - fineBegan < 1f)) return;
-                newStep = 1; newSeed = 0; newHim = him; newWalls = wallsVer; newStop = int.MaxValue; fineBegan = Time.time; newCost.Clear(); newIn.Clear(); newOut.Clear(); fineNext.Clear(); fineQ.Clear();
+                if (yWalls != wallsVer) { yWalls = wallsVer; fineY.Clear(); } newStep = 1; newSeed = 0; newHim = him; newWalls = wallsVer; newStop = int.MaxValue; fineBegan = Time.time; newCost.Clear(); newIn.Clear(); newOut.Clear(); fineNext.Clear(); fineQ.Clear();
             }
             while (newStep > 0 && MsSince(t0) < budget) FineMore();
             double ms = MsSince(t0); FitMs += ms; FitMost = System.Math.Max(FitMost, ms); FineFrames++;
@@ -767,13 +767,19 @@ namespace GE.Survival.Swarm
             (fineCost, newCost) = (newCost, fineCost); (fineIn, newIn) = (newIn, fineIn); (fineOut, newOut) = (newOut, fineOut); fineHim = newHim; fineEnd = newEnd; fineLong = newStop / 40f - 1f; noneThere = false; FineWhole();
         }
         void FineWhole() { newStep = 0; fineWalls = newWalls; FineMade++; FineTook = Mathf.Max(FineTook, Time.time - fineBegan); }
+        // a built wall that stands, by its own shape (the cells above count one that hangs over lower ground as nothing)
+        bool WallIn(Vector3 q)
+        {
+            if (BreakCells.All.Count == 0) return false; float r = Mathf.Max(0.25f, BodyM.x * 0.5f); int n = Physics.OverlapCapsuleNonAlloc(q + Vector3.up * (r + 0.1f), q + Vector3.up * Mathf.Max(r + 0.11f, BodyM.y - r), r, wallHits, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) { var w = WallOfCol(wallHits[i]); if (w != null && w.Blocking) return true; } return false;
+        }
         bool FineStand(Vector2Int n, out float y)
         {
             var q = new Vector3(n.x * FineM, 0f, n.y * FineM); y = 0f; if (!InWindow(q) || wall[Idx(q)] != 0) return false; // a cell with a built wall that stands: never kept, walls come and go
             if (!fineY.TryGetValue(n, out y))
             {
                 FitAsked++; q.y = Host.Ground.SurfaceHeight(q.x, q.z); if (FloorOver != null) q.y = Mathf.Max(q.y, FloorOver(q.x, q.z)); var gc = GroundCall;
-                fineY[n] = y = PlaceShut(q) || gc.WaterCloses(q.x, q.z, Feet) || (SwarmSolids.Count > 0 && SwarmSolids.At(q.x, q.z, Host.Ground)) ? float.NaN : q.y;
+                fineY[n] = y = PlaceShut(q) || WallIn(q) || gc.WaterCloses(q.x, q.z, Feet) || (SwarmSolids.Count > 0 && SwarmSolids.At(q.x, q.z, Host.Ground)) ? float.NaN : q.y;
             }
             return !float.IsNaN(y);
         }

@@ -47,19 +47,20 @@ namespace GE.Survival.Hud.EditorTools
             var sw = patrol.Swarm; T Of<T>(string f) => (T)typeof(SwarmRig).GetField(f, Hidden).GetValue(sw);
             var open = Of<byte[]>("open"); if (open == null) { Log($"   --   {when}: the map is not laid yet"); return -1; }
             var fo = Of<Vector2>("fo"); float fc = Of<float>("fc"); var gc = (SwarmGround)typeof(SwarmRig).GetProperty("GroundCall", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(sw); var feet = (GroundFeet)typeof(SwarmRig).GetProperty("Feet", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(sw);
-            int nx = sw.Nx, late = 0, shut = 0, closed = 0, bench = 0, logs = 0; string where = ""; Physics.SyncTransforms(); uint sum = 2166136261; var him = O.Valley.Player.transform.position;
+            int nx = sw.Nx, late = 0, shut = 0, closed = 0, bench = 0, logs = 0, fells = 0; string where = ""; Physics.SyncTransforms(); uint sum = 2166136261; var him = O.Valley.Player.transform.position;
             for (int c = 0; c < open.Length; c++)
             {
                 bool now = !gc.Closed(fo.x + (c % nx + 0.5f) * fc, fo.y + (c / nx + 0.5f) * fc, feet, sw.Blocked); bool was = open[c] != 0; if (!was) closed++; sum = (sum ^ open[c]) * 16777619;
                 if (now == was) continue;
                 // the bench he built is a wall to a body, and by design their map is not read again for it (BENCH-SPOT): its cells are counted apart
-                float x = fo.x + (c % nx + 0.5f) * fc, z = fo.y + (c / nx + 0.5f) * fc; bool his1 = false, log1 = false; string what = "";
-                foreach (var col in Physics.OverlapBox(new Vector3(x, Mathf.Max(CrashWatchRig.I.GroundY(x, z), CrashWatchRig.I.FloorTop(x, z)) + 0.7f, z), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) { if (col.name.StartsWith("Bench at the wake hull")) his1 = true; if (col.name == "trunk") log1 = true; what += " " + col.name + ";"; }
+                float x = fo.x + (c % nx + 0.5f) * fc, z = fo.y + (c / nx + 0.5f) * fc; bool his1 = false, log1 = false, fell1 = false; string what = "";
+                foreach (var col in Physics.OverlapBox(new Vector3(x, Mathf.Max(CrashWatchRig.I.GroundY(x, z), CrashWatchRig.I.FloorTop(x, z)) + 0.7f, z), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) { if (col.name.StartsWith("Bench at the wake hull")) his1 = true; if (col.name == "trunk") log1 = true; if (col.name == "felled trunk") fell1 = true; what += " " + col.name + ";"; }
                 if (where.Length < 1500) where += $" [({x:0.0}, {z:0.0}) {FlatM(new Vector3(x, 0f, z), him):0.0} m from him, {(was ? "open, the rule closes it" : "closed, the rule opens it")}, by it:{what}]";
-                if (his1 && was) bench++; else if (now && log1) logs++; /* a felled trunk of the wreck near him has become a real log: its old shape is gone, the map is not read again for it, with the switch off too */ else if (now) late++; else shut++;
+                if (his1 && was) bench++; else if (was && fell1) fells++; else if (now && log1) logs++; /* a felled trunk of the wreck near him has become a real log: its old shape is gone, the map is not read again for it, with the switch off too */ else if (now) late++; else shut++;
             }
             int h = Mathf.FloorToInt((him.z - fo.y) / fc) * nx + Mathf.FloorToInt((him.x - fo.x) / fc); bool his = h >= 0 && h < open.Length && open[h] != 0;
             Log($"   --   {when}: the stored map has {closed} closed cells (mark {sum:x8}); the rule says otherwise in {late} closed and {shut} open ones; his own cell is {(his ? "open" : "CLOSED")}; read again after the floor heights {patrol.HullReads} time(s){(patrol.HullOpenNote == "" ? "" : ": " + patrol.HullOpenNote)}");
+            if (fells > 0) Log($"   --   {when}: {fells} more cells are open where a felled trunk of the wreck lies now (counted apart: the map is not read again when one moves, with the switch off too)");
             if (logs > 0) Log($"   --   {when}: {logs} more cells are closed where a felled trunk of the wreck has become a real log"); float hx = fo.x + (h % nx + 0.5f) * fc, hz = fo.y + (h / nx + 0.5f) * fc; string shutBy = ""; foreach (var col in Physics.OverlapBox(new Vector3(hx, Mathf.Max(CrashWatchRig.I.GroundY(hx, hz), CrashWatchRig.I.FloorTop(hx, hz)) + 0.7f, hz), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) shutBy += " " + col.name + ";";
             Log($"   --   {when}: his cell's middle is ({hx:0.0}, {hz:0.0}); closed by the wreck {Asked<bool>(patrol, "WreckAt", hx, hz)}, by rocks, banks or the wreck {Asked<bool>(patrol, "RockAt", hx, hz)}, by water {gc.WaterCloses(hx, hz, feet)}; round it:{shutBy}"); foreach (var line in sw.MapRound(him, 10).Split('\n')) Log("          " + line); benchCells = bench; if (where != "") Log($"   --   {when}: the cells that differ, {bench} of them only by the bench he built:{where}");
             return late + shut;
@@ -80,11 +81,12 @@ namespace GE.Survival.Hud.EditorTools
             for (int i = 0; i < sent.Count; i++)
             {
                 int k = sent[i]; if (!StillMine(sw, i)) { inSince.Remove(k); continue; } var p = sw.Pos[k]; string by = Asked<bool>(patrol, "BodyIn", p.x, p.z, 0.07f) ? "steel" : Asked<bool>(patrol, "UnderRock", p.x, p.z) ? "a rock" : "";
-                foreach (var c in BreakCells.All) if (by == "" && c != null && c.Blocking && c.Bounds.Contains(p + Vector3.up * 0.5f)) by = "a built wall";
+                foreach (var c in BreakCells.All) if (by == "" && c != null && c.Blocking && InWall(c, p + Vector3.up * 0.5f)) by = "a built wall";
                 if (by == "") { inSince.Remove(k); continue; } inNow++; if (!inSince.TryGetValue(k, out float since)) inSince[k] = since = Time.time;
                 if (Time.time - since > inLongest) { inLongest = Time.time - since; inWhere = $" (machine {k} in {by} at ({p.x:0.0}, {p.z:0.0}))"; }
             }
         }
+        static bool InWall(IBreakCell c, Vector3 at) { if (!c.Bounds.Contains(at)) return false; if (!(c is Component w)) return true; foreach (var col in w.GetComponentsInChildren<Collider>()) if (col.enabled && !col.isTrigger && !(col is MeshCollider mc && !mc.convex) && (col.ClosestPoint(at) - at).sqrMagnitude < 1e-8f) return true; return false; } // the wall's own shape: the box round a turned wall is far wider
         static string FineSaid(SwarmRig sw) => $"{sw.FineMade} fine maps made over {sw.FineFrames} frames, {sw.FitMs:0.0} ms in all, the most in one frame {sw.FitMost:0.00} ms, the longest {sw.FineTook:0.00} s from its start till whole; the flood for the ways in at most {sw.ReachMost:0.00} ms";
         static void SayBodies(string when) { Say(inNow == 0 && inLongest < 1f, $"{when}: no machine ends inside steel, a rock or a built wall ({inNow} now; the longest any was {inLongest:0.0} s{inWhere})"); inLongest = 0f; inWhere = ""; inSince.Clear(); }
 
@@ -95,8 +97,8 @@ namespace GE.Survival.Hud.EditorTools
             string name = shut ? "a shut hut round him" : "one built wall before him"; var made = new List<GameObject>(); const float half = 1.6f;
             var end = sw.WayEndNow(me); var toEnd = end - me; toEnd.y = 0f; toEnd = toEnd.sqrMagnitude > 0.01f ? toEnd.normalized : Vector3.right;
             void Slab(Vector3 mid, Quaternion turn, Vector3 size, bool cell) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "built wall of the check"; g.transform.SetPositionAndRotation(mid, turn); g.transform.localScale = size; made.Add(g); if (cell) g.AddComponent<SwarmWallCell>().hp = 1e7f; }
-            if (shut) { for (int a = 0; a < 360; a += 90) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward; Slab(me + d * half + Vector3.up * 1.1f, Quaternion.Euler(0f, a, 0f), new Vector3(half * 2f + 0.2f, 3f, 0.2f), true); } Slab(me + Vector3.up * 2.7f, Quaternion.identity, new Vector3(half * 2f + 0.4f, 0.2f, half * 2f + 0.4f), false); }
-            else Slab(me + toEnd * 1.2f + Vector3.up * 1.1f, Quaternion.LookRotation(toEnd), new Vector3(3f, 3f, 0.2f), true);
+            if (shut) { for (int a = 0; a < 360; a += 90) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward; Slab(me + d * half + Vector3.up * 0.35f, Quaternion.Euler(0f, a, 0f), new Vector3(half * 2f + 0.2f, 4.5f, 0.2f), true); } Slab(me + Vector3.up * 2.7f, Quaternion.identity, new Vector3(half * 2f + 0.4f, 0.2f, half * 2f + 0.4f), false); }
+            else Slab(me + toEnd * 1.2f + Vector3.up * 0.35f, Quaternion.LookRotation(toEnd), new Vector3(3f, 4.5f, 0.2f), true);
             yield return Kept(1); foreach (var line in sw.MapRound(me, 6).Split('\n')) Log("          " + line);
             bool beside = !shut && FlatM(end, me) >= 1.8f; if (!shut && !beside) Log($"   --   {name}: the way to him ends {FlatM(end, me):0.0} m off, on his side of the wall, so they are sent from further off"); var from = beside ? end : SendFrom(patrol, me); sent.Clear(); sentGen.Clear(); for (int i = 0; i < 4; i++) { int k = sw.Spawn(from + Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * (i == 0 ? 0f : 0.9f), 0f); if (k >= 0) { sent.Add(k); sentGen.Add(sw.Gen[k]); } }
             life.enabled = true; yield return Frames(2); double ms0 = sw.FitMs; int b0 = life.Bites, l0 = sw.LastWays, f0 = sw.FitAsked, inside = 0, crossed = 0; float t0 = Time.time, near = 99f; var was = new Dictionary<int, float>();
