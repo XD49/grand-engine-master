@@ -682,7 +682,7 @@ namespace GE.Survival.Loop.GunPlay
         {
             pelletHit.Add(t); bool weak = c && c.name == "eye";
             float hit = dmg * (burst > 0 ? Mathf.Pow(A(GunMod.Burst), burst) : 1f) * (weak ? weakX : 1f);
-            t.Hit(hit, p, weak, FrameNow == GunFrame.Axe ? null : "bullet"); Hits++; HitLog.Add(hit); if (HitLog.Count > 4000) HitLog.RemoveRange(0, 2000);
+            t.Hit(hit, p, weak, FrameNow == GunFrame.Axe ? "cut" : "bullet"); Hits++; HitLog.Add(hit); if (HitLog.Count > 4000) HitLog.RemoveRange(0, 2000);
             float loud = Mathf.Clamp01(hit / damage);
             Spark(p, back, Mathf.RoundToInt(Mathf.Lerp(3f, weak ? 16f : 10f, loud)));
             if (Time.time - hitSndT > 0.03f) { hitSndT = Time.time; if (FrameNow == GunFrame.Axe) Snd("axe_chop_wood", "axe_chop_wood", p, 0.3f + 0.4f * loud, 1.15f); else if (!(t is GunDummy)) Snd("bullet_hit_metal", "bullet_hit", p, 0.2f + 0.35f * loud, Random.Range(0.92f, 1.08f)); /* SIEGE-JOIN: a machine of the swarm: metal */ else Snd("bullet_hit", "stone_clack", p, 0.15f + 0.35f * loud, weak ? 1.25f : 1f); }

@@ -60,5 +60,30 @@ namespace GE.Survival.Items.Tests
             Assert.AreEqual(1f, Harm.Share("metal", null));
             Assert.AreEqual(1f, Harm.Share(null, Harm.Bullet), "a target without a material: the whole hit");
         }
+
+        // HARM-2: the axe cuts, the swarm crushes walls (its smash, the cascade, the gnawing); every share 1, so the same to the bit, off and on
+        sealed class Wall : IMaterial { public string Material => "plank"; }
+        [Test]
+        public void CutAndCrushAreOneForEveryMaterialAndChangeNoHit()
+        {
+            var t = TableReader.Load(TableReader.Spec("materials"), Path.Combine(TableReader.Dir, "materials.csv"), null);
+            foreach (var id in new[] { "wood", "rock", "ore", "metal", "plank", "plate", "charcoal" })
+            {
+                Assert.AreEqual(1f, t[id].Number("cut"), id + " cut");
+                Assert.AreEqual(1f, t[id].Number("crush"), id + " crush");
+            }
+            var wall = new Wall();
+            foreach (var on in new[] { false, true })
+            {
+                Harm.On = on;
+                foreach (var d in Hits)
+                {
+                    Assert.AreEqual(Bits(d), Bits(Harm.Take(d, "metal", Harm.Cut)), $"the axe on metal {d} ({on})");
+                    Assert.AreEqual(Bits(d), Bits(Harm.Take(d, wall, Harm.Crush)), $"a crush on a plank wall {d} ({on})");
+                    Assert.AreEqual(Bits(d), Bits(Harm.Take(d, (object)null, Harm.Crush)), $"a crush on a cell that names no material {d} ({on})");
+                }
+                Assert.AreEqual(Bits(1e6f), Bits(Harm.Take(1e6f, wall, Harm.Crush)), "a smash and a cascade stay a sure break");
+            }
+        }
     }
 }

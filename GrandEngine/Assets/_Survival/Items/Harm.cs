@@ -10,7 +10,7 @@ namespace GE.Survival.Items
     // also as before, to the bit, as x * 1 is x. Nothing here counts crash sites or cores: each target reads its own material.
     public static class Harm
     {
-        public const string Bullet = "bullet", Blast = "blast";
+        public const string Bullet = "bullet", Blast = "blast", Cut = "cut", Crush = "crush"; // HARM-2: the axe cuts; the swarm's smash, cascade and gnawing crush
 
         /// <summary>harm.materials (read at Play start). Off: Take gives the hit back untouched</summary>
         public static bool On;
@@ -32,5 +32,11 @@ namespace GE.Survival.Items
 
         /// <summary>The damage a target of this material takes from a hit of this kind (off, or no kind: the hit as it came)</summary>
         public static float Take(float dmg, string material, string kind) => !On || string.IsNullOrEmpty(kind) ? dmg : dmg * Share(material, kind);
+
+        /// <summary>HARM-2: the same for a target that may say what it is made of (IMaterial: a wall piece); one that does not takes the hit as it came</summary>
+        public static float Take(float dmg, object target, string kind) => Take(dmg, (target as IMaterial)?.Material, kind);
     }
+
+    /// <summary>HARM-2: a thing that says what it is made of: a row of Tables/materials.csv ("plank", "plate")</summary>
+    public interface IMaterial { string Material { get; } }
 }
