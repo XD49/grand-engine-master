@@ -89,7 +89,8 @@ namespace GE.Survival.Hud.EditorTools
             // 3e. right before the block (its side 0.4 m from him): every place in reach is taken
             O.Move.Place(Ground(new Vector3(wb.center.x - half - 0.4f, 0f, wb.center.z)), 90f); yield return Kept(1.5);
             var v = bag.Inv; int n0 = v.CountOf("cobble"), down0 = bag.StonesDown;
-            yield return CoalLook(wb.center); yield return Kept(0.6);
+            // JOINT-16 (a5: the look at the block's middle from 0.4 m met its TOP, where by his rule the stone lies, green): the look goes to its side
+            yield return CoalLook(new Vector3(wb.min.x, wb.min.y + Mathf.Min(0.15f, wb.size.y * 0.3f), wb.center.z)); yield return Kept(0.6);
             bool red = bag.HauledGhostRed; string said = bag.LastSay;
             yield return GateInput.Tap(Key.Q); yield return Kept(1);
             Say(red && said.StartsWith("no room") && bag.StonesDown == down0 && v.CountOf("cobble") == n0 && bag.LastSay.StartsWith("no room"), $"3e. no free place in reach: the ghost shows red ({red}) and says \"{said}\"; Q lays nothing and says \"{bag.LastSay}\"");

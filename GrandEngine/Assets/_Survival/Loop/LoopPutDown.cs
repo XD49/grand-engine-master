@@ -27,7 +27,7 @@ namespace GE.Survival.Loop
 
     public sealed partial class LoopInventory
     {
-        GameObject hGhost; string hGhostId; Material hGhostMat, hGhostNoMat; bool hNoRoom, hNoRoomSaid, hOnTop; Vector3 hNoRoomAt;
+        GameObject hGhost; string hGhostId; Material hGhostMat, hGhostNoMat; bool hNoRoom, hNoRoomSaid, hOnTop, hGhostRed; Vector3 hNoRoomAt;
         /// <summary>HAUL-ONE-PUTDOWN-1: where the thing in his hand would lie now (the ghost and Q read this one answer); false: why not</summary>
         public bool HauledPlace(out string id, out Vector3 at, out float yaw, out string why)
         {
@@ -100,7 +100,7 @@ namespace GE.Survival.Loop
                 foreach (var r in hGhost.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = hGhostMat; r.sharedMaterials = ms; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
             }
             if (!hGhostNoMat) hGhostNoMat = GE.Survival.Hold.HoldRig.Ghostly(OnePutDown.GhostNoRoom);
-            var want = red ? hGhostNoMat : hGhostMat;
+            var want = red ? hGhostNoMat : hGhostMat; hGhostRed = red;
             foreach (var r in hGhost.GetComponentsInChildren<Renderer>(true)) if (r.sharedMaterial != want) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = want; r.sharedMaterials = ms; }
             if (red && !hNoRoomSaid) { hNoRoomSaid = true; Say($"no room to lay the {id} here"); } else if (!red) hNoRoomSaid = false;
             hGhost.SetActive(true); hGhost.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
@@ -114,6 +114,9 @@ namespace GE.Survival.Loop
         {
             if (Inv == null || Inv.Selected < 0 || Inv.Slots[Inv.Selected].Empty || !OnePutDown.Hauled(Inv.Slots[Inv.Selected].Id)) return false;
             if (!HauledPlace(out var id, out var at, out float yaw, out var why)) { if (why != "") Say(why); return true; }
+            // JOINT-16 (put-down a5, 3a: 2.0 cm from the ghost): the ghost is last frame's answer and Q this frame's, with the aim a hair on;
+            // it lies where the green ghost he saw stands, when that is the same place within 10 cm
+            if (hGhost && hGhost.activeSelf && !hGhostRed && hGhostId == id && (hGhost.transform.position - at).sqrMagnitude < 0.01f) { at = hGhost.transform.position; yaw = hGhost.transform.eulerAngles.y; }
             string tid = id; int row = items.Table.rows.FindIndex(r => r.id == tid);
             if (!hOnTop) at.y -= rig.StoneDent(at, items.Table.rows[row].Size, yaw); // on a block's top there is no snow to dent // it sits in its dent (x, z and the turn are the ghost's)
             Inv.TakeFrom(Inv.Selected); StonesDown++; OnePutDown.WorldLaid++;
