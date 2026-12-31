@@ -64,7 +64,7 @@ namespace GE.Survival.Camp
             return GE.Survival.Place.TakenThings.IsGone("litter", id, BackDays, dayS);
         }
         /// <summary>ForestWood calls it as it goes</summary>
-        public void Drop() { if (kept != null) { kept.Reloading -= Reloading; kept.PageExported -= Out; kept.PageImported -= In; } kept = null; }
+        public void Drop() { if (Deadfall.ForestTrunks == trunks) Deadfall.ForestTrunks = null; if (kept != null) { kept.Reloading -= Reloading; kept.PageExported -= Out; kept.PageImported -= In; } kept = null; }
         // FOREST-ROCKS-1: the capped litter of this land: the trees from the placed tiles, dry and outside every trunk
         public static LitterField Field(ForestRow K, TerrainOne T, DeadForestView view)
         {
@@ -74,6 +74,14 @@ namespace GE.Survival.Camp
                 if (T.Gen.Valley.WaterWithin(at.x, at.y, 0.3f)) return true; near.Clear(); view.Near(at.x, at.y, search, near);
                 foreach (var t in near) if (GE.Survival.Items.ItemPlacer.OutsideTrunkM(K, t, at) < 0.15f) return true; return false;
             });
+        }
+
+        // LESS-WOOD-1: what the wreck's trees ask before they lay their wood (forest.wreck_spread): the forest's trunks round a spot
+        Deadfall.TrunksNear trunks; readonly List<ForestTree> asked = new List<ForestTree>();
+        bool Trunks(Vector2 at, float r, List<Deadfall.Trunk> into)
+        {
+            var view = DeadForestView.I; if (!view || view.Forest == null) return true; var K = view.Forest.K; asked.Clear(); if (!view.Near(at.x, at.y, r + GE.Survival.Items.ItemPlacer.TrunkSearchM(K), asked)) return false;
+            foreach (var t in asked) into.Add(new Deadfall.Trunk { A = t.Pos, B = t.Kind == ForestTreeKind.Fallen ? DeadForestView.Tip(t) : t.Pos, R = GE.Survival.Items.ItemPlacer.TrunkReachM(K, t), Stands = t.Kind != ForestTreeKind.Fallen }); return true;
         }
 
         static float Hash(Vector2Int c, int k) { unchecked { uint h = (uint)(c.x * 73856093 ^ c.y * 19349663 ^ k * 83492791); h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return (h & 0xffff) / 65535f; } }
@@ -94,6 +102,7 @@ namespace GE.Survival.Camp
 
         public void Work(WoodFireRig fire, TerrainOne T, DeadForestView view, Vector3 p, HashSet<Vector2Int> felled)
         {
+            if (Deadfall.ForestTrunks == null) Deadfall.ForestTrunks = trunks ??= Trunks;
             var W = fire.W; if (W != builtFor || gen != T.Gen) { builtFor = W; gen = T.Gen; laid.Clear(); used.Clear(); seen = 0; Swept = 0; field = null; }
             if (Back) { BackReady(T.Ground, W); if (quiet > 0) return; }
             Sweep(view); var K = view.Forest.K; gone.Clear();
