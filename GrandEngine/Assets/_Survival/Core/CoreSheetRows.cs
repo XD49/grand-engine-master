@@ -15,6 +15,7 @@ namespace GE.Survival.Core
         {
             SwStatic("cam.tight", () => GE.Survival.Core.FollowCamera.TightOn, v => GE.Survival.Core.FollowCamera.TightOn = v); // CAM-TIGHT-1, off: his camera as before it
             SwStatic("snow.soot", () => SnowSoot.On, v => SnowSoot.On = v); // SOOT-1, off: no soot on the snow
+            SwStatic("save.carried", () => SaveParts.On, v => SaveParts.On = v); // PACK-SAVE-1, off: nothing carried is saved, the save file as before
             Where<SootSettings>(() => new[] { SnowSoot.S });
             H<SootSettings>("snow.soot_fade_calm_day", s => s.fadeCalmDay, (s, v) => s.fadeCalmDay = v);
             H<SootSettings>("snow.soot_fade_blizzard_day", s => s.fadeBlizzardDay, (s, v) => s.fadeBlizzardDay = v);

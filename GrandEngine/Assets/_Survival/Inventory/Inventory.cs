@@ -62,6 +62,8 @@ namespace GE.Survival.Inventory
             Takes = (place, id) => place >= 0 && place < Slots.Length;
         }
         public int Size => Slots.Length;
+        /// <summary>PACK-SAVE-1: the places were filled from a save: the views draw anew</summary>
+        public void Touch() => Version++;
         public Slot SelectedSlot => Slots[Selected];
 
         // where one more of this kind would go: a place of the kind with room (bar first), else the first empty place (bar first); -1 full
