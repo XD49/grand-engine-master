@@ -10,10 +10,6 @@ _Survival/Core/WillAct.cs | 1 | Coder 5 | hands what was done to the arbiter; re
 _Survival/CrashWatch/CraftSlice.cs | 8 | Coder 3 | waits: metal, stock and tube lying in the snow, and the bench's list
 _Survival/Camp/WorldBoxes.cs | 3 | Coder 4 | waits: the buried boxes
 _Survival/Camp/Expedition.cs | 3 | Coder 4 | waits: the first buried box
-_Survival/Loop/FTake.cs | 2 | Coder 6 | waits: the press for the bush and the hot stone
-_Survival/Loop/LoopBushes.cs | 1 | Coder 6 | waits: tells the bush
-_Survival/Loop/LoopHotStone.cs | 1 | Coder 6 | waits: tells the stone
-_Survival/Loop/LoopEmbers.cs | 2 | Coder 6 | waits: filling the tin with embers
 _Survival/Loop/Grid/GridHammer.cs | 1 | the office | waits: mending with the hammer
 _Survival/Swarm/SwarmSleeper.cs | 3 | Enemy Coder | waits: the core. Until then FKey.CoreOwns stops the arbiter while F is the core's
 

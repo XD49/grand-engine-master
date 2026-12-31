@@ -111,21 +111,15 @@ namespace GE.Survival.Loop
         void ClaimF()
         {
             var before = LoopInventory.FClaimed;
-            LoopInventory.FClaimed = () => before != null && before() || this && (heldS >= 0f || spent || CanFill(out _, out _));
+            LoopInventory.FClaimed = () => before != null && before() || this && !FPick.On && (heldS >= 0f || spent || CanFill(out _, out _));
+            // LOOK-AT-1: the pit he could fill the tin from is offered to the one arbiter of F, drawn as the hot piece found in it
+            FPick.Register(this, to => { if (spent || bag.PackShown || !CanFill(out _, out _)) return; to.Add(new FPick.Offer { Kind = "embers", What = pitAimed, A = hotAimed.A, B = hotAimed.B, R = WoodFireRig.VisR(hotAimed) }); });
         }
 
         void Update()
         {
             if (!Ready()) return;
-            if (WillAct.SwitchOn) Tell();
             Fill(one.Valley.Ground.PlayTime);
-        }
-
-        // the embers a held F fills the tin from: the pit, drawn as the hot piece found in it
-        void Tell()
-        {
-            if (spent || bag.PackShown || FKey.CoreOwns || !CanFill(out _, out _)) return;
-            WillAct.Say(WillAct.Key.F, this, pitAimed, hotAimed.A, hotAimed.B, WoodFireRig.VisR(hotAimed));
         }
 
         /// <summary>A test holds F</summary>
@@ -133,8 +127,7 @@ namespace GE.Survival.Loop
 
         void Fill(double now)
         {
-            var kb = Keyboard.current;
-            bool down = gateHold || kb != null && kb.fKey.isPressed && !bag.PackShown;
+            bool down = gateHold || FPick.Held(this) && !bag.PackShown;
             if (!down)
             {
                 if (heldS >= 0f) rig.Say("let go before the tin was full");

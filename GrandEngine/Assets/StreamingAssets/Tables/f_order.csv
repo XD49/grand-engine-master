@@ -1,4 +1,5 @@
 id,name,note
+hot stone,a hot stone,above the stone: the same thing is offered by the pack as a stone
 stone,a stone,a tie goes to the line above: small lying things first
 wood,a piece of wood,sticks and logs
 bundle,a dropped bundle,
@@ -11,3 +12,4 @@ rifle,the rifle lying,
 ammo case,an ammo case,
 sleeper's box,the ammo box at a sleeper,
 station,a place to work at,the sawing place and the fire of processes.csv
+bush,a bush with berries,
