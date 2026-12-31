@@ -132,7 +132,7 @@ namespace GE.Survival.Loop.Grid
             var items = FindAnyObjectByType<GE.Survival.Items.ItemsRig>(); if (!items || items.Table == null) return;
             for (int i = 0; i < looseStones; i++)
             {
-                var at = LooseAt + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 0.45f; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + 0.05f;
+                var at = LooseAt + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 0.45f; float snowY = one.Valley.Ground.SurfaceHeight(at.x, at.z); at.y = (SolidTop.Find(at, Mathf.Max(LooseAt.y, snowY) + 1f, snowY, out float top, one.Valley.Player.transform) ? top : snowY) + 0.05f; // FINDS-REST-1: on the floor where one is (the hull's), else on the snow as before
                 var th = items.SetByHand("cobble", at, Random.Range(0f, 360f), 300000 + i); if (th != null) { Loose.Add(th); LooseStonesLaid++; }
             }
             Debug.Log($"GRID loose stones: {LooseStonesLaid} at {LooseAt}");
