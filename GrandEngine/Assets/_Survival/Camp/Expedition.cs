@@ -55,7 +55,7 @@ namespace GE.Survival.Camp
             if (!ns.Settings.freeDay && one.Snow != null && one.Snow.Weather != null && (one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Clear || one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Calm)) one.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Snowfall);
             if (camp.StonesLaid != laidFor && camp.StonesLaid > 0) { laidFor = camp.StonesLaid; Lay(); }
             if (!root) return;
-            if (boxDue && CrashPlace != null && CrashPlace().wake is Vector3 wake) { boxDue = false; BoxRoundCrash(wake); world.Lay(wake); }
+            if (boxDue && CrashPlace != null && CrashPlace().wake is Vector3 wake) { boxDue = false; if (BoxSites.WorldRules) loot = null; else BoxRoundCrash(wake); world.Lay(wake); }
             if (ns.House && ns.House.gameObject.activeSelf) ns.House.gameObject.SetActive(false); // the one far light is this one
             Glow(); Hum(); Dig(); Lamp(); SteamTick();
         }
@@ -136,7 +136,7 @@ namespace GE.Survival.Camp
             float bestV = -1f; for (int b = 0; b < 32; b++) { var d = Dir(b * 11.25f); float v = 0f; for (float r = 4f; r <= 40f; r += 4f) v = Mathf.Max(v, (H(c.x + d.x * r, c.z + d.z * r) - c.y) / r); if (v > bestV) { bestV = v; WallDeg = b * 11.25f; } }
             Maze(c); FarLight(c); if (boxes) { world.Clear(); boxes.Clear(); }
             // BOX-LOOT-1: in the crash world the first box lies round the crash, laid once he has his place there (still in the black); with box.loot off, or with no crash, round the camp as before
-            boxDue = boxes && CrashPlace != null && CrashPlace().crash; if (!boxDue) { Box(c); if (world) world.Lay(c); }
+            boxDue = boxes && CrashPlace != null && CrashPlace().crash; if (!boxDue) { if (boxes && BoxSites.WorldRules) loot = null; else Box(c); if (world) world.Lay(c); }
             Debug.Log($"PULL-1 laid: wall at {WallDeg:0} deg; maze {MazeN} boulders at {Flat(MazeAt - c):0} m; far light {Flat(LightAt - c):0} m at {Deg(LightAt - c):0} deg; {(boxDue ? "the box waits for the crash" : $"box {Flat(BoxAt - c):0} m at {Deg(BoxAt - c):0} deg under {SnowOverBoxM * 100f:0} cm of snow")}");
         }
         static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
@@ -250,6 +250,8 @@ namespace GE.Survival.Camp
         LootBoxes boxes; WorldBoxes world; LootBox loot; bool boxDue; public WorldBoxes World => world; public LootBoxes Boxes => boxes; public LootBox Loot => loot;
         /// <summary>BOX-LOOT-1: is this a world with a crash, and where he wakes there (null: not laid yet). Set by LoopScene/World/CrashPlace.cs</summary>
         public static System.Func<(bool crash, Vector3? wake)> CrashPlace;
+        /// <summary>BOX-RULES-1: the ground the wreck lies on, with this much round it, m; safe on any thread. Set by LoopScene/World/CrashPlace.cs</summary>
+        public static System.Func<float, System.Func<Vector2, bool>> WreckGround;
         public string BoxSpotNote { get; private set; } = "";
         // the first box's place with box.loot on: the same rule as Box (dry, flat, he can walk there, off the far light), from the crash; the walk may bend round what is in the way (up to twice the straight line), on a spot with
         // nothing solid on it. No spot in the ring: a wider one, said as a warning. None at all: no box, said as an error; never a place nobody looked at

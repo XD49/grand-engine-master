@@ -25,6 +25,8 @@ namespace GE.Survival.Camp
             H<CampSettings>("clothes.cloth", s => s.frozen.scrapsForClothes, (s, v) => s.frozen.scrapsForClothes = R(v));
             H<CampSettings>("clothes.cloth_no_coat", s => s.frozen.scrapsNoCoat, (s, v) => s.frozen.scrapsNoCoat = R(v));
             H<CampSettings>("box.steam_foot_x", s => s.steamFoot, (s, v) => s.steamFoot = v);
+            H<CampSettings>("box.wreck_off_m", s => s.boxWreckOffM, (s, v) => s.boxWreckOffM = v);
+            SwStatic("box.world_rules", () => BoxSites.WorldRules, v => BoxSites.WorldRules = v); // BOX-RULES-1, off: the first box by the crash, the others 300 m off it
             SwStatic("light.hand_from_start", () => Expedition.HandFromStart, v => Expedition.HandFromStart = v); // LIGHT-OFF-1, off: no hand light before the box lamp
             SwStatic("light.box_lamp", () => Expedition.BoxLamp, v => Expedition.BoxLamp = v); // LIGHT-OFF-1, off: the buried box gives no lamp
             SwStatic("box.loot", () => LootBoxes.On, v => LootBoxes.On = v); // BOX-LOOT-1, off: the box opens and nothing is in it

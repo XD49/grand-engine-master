@@ -77,6 +77,7 @@ namespace GE.Survival.Camp
         [Tooltip("Its point light at night (lights the pole's foot)")] public float lightIntensity = 4f;
         [Tooltip("The buried box: nearest / wanted / farthest from the fire, m (Lead: 60-100)")] public Vector3 boxM = new Vector3(60f, 80f, 100f);
         [Tooltip("BOX-LOOT-1: which kind of box (the word in box_pools.csv and box_items.csv) the one buried by the crash is")] public string boxKind = "first";
+        [Tooltip("BOX-RULES-1: a box keeps this far off the wreck's pieces, its fires and the ring its finds lie in, m (stand-in)")] public float boxWreckOffM = 15f;
         [Tooltip("BOX-LOOT-1: when no spot passes in boxM, the ring is widened by this much at a time, at most to the second number, m (guesses)")] public Vector2 boxWidenM = new Vector2(50f, 300f);
         public Vector3 boxSize = new Vector3(1.0f, 0.45f, 0.7f);
         [Tooltip("Snow over its top, m (Lead: 0.4-0.6); the hump feathers out over this, m")] public float buryM = 0.5f, humpFeatherM = 2f;

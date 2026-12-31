@@ -25,8 +25,9 @@ namespace GE.Survival.Camp
         public void Clear() { work = null; Laid = false; Sites.Clear(); Note.Clear(); aimed = null; foreach (var b in all) if (b.Root) Destroy(b.Root.gameObject); all.Clear(); Bodies = 0; }
         public void Lay(Vector3 crash)
         {
+            System.Func<Vector2, bool> wreck = null; string first = null, start = null; if (BoxSites.WorldRules) { wreck = Expedition.WreckGround?.Invoke(ex.settings.boxWreckOffM) ?? (_ => false); first = ex.settings.boxKind; start = BoxSites.StartBiome; }
             Clear(); var gen = T.Gen; int seed = T.Seed; var at = new Vector2(crash.x, crash.z); IReadOnlyList<TableRow> bi = TableReader.Get("box_biomes").Rows, ki = TableReader.Get("box_kinds").Rows; var note = new List<string>();
-            work = Task.Run(() => { var w = System.Diagnostics.Stopwatch.StartNew(); var l = BoxSites.Pick(gen, seed, at, bi, ki, note); note.Add($"{l.Count} boxes, worked out in {w.ElapsedMilliseconds} ms"); return l; });
+            work = Task.Run(() => { var w = System.Diagnostics.Stopwatch.StartNew(); var l = BoxSites.Pick(gen, seed, at, bi, ki, note, wreck, first, start); note.Add($"{l.Count} boxes, worked out in {w.ElapsedMilliseconds} ms"); return l; });
             pending = note;
         }
         List<string> pending;

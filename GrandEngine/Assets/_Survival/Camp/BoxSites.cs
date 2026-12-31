@@ -11,8 +11,13 @@ namespace GE.Survival.Camp
     // square km; the seed picks the number inside the range and the spots. Pure: the same seed, crash and tables give the same boxes; runs on a worker thread
     public static class BoxSites
     {
+        // BOX-RULES-1 (the director, 31 Dec: "Only things relate to the first wreck is the wreck it self. Everything other than that need to be placement rules on the world seed it self"), off: my-switches box.world_rules.
+        // On: crash_m is not read, a box only keeps off the ground the wreck lies on; no box is laid for the crash: one of the start biome's own, by the seed, holds the first box's things; a biome's fewest go by the land. Needs box.loot
+        public static bool WorldRules;
+        /// <summary>The biome the start lies in (land_facts.csv)</summary>
+        public static string StartBiome => TableReader.Get("land_facts")["land12k"]?.Text("start_biome");
         const float Grid = 50f; // one place asked for in every 50 m square
-        public static List<BoxSite> Pick(TerrainGen gen, int seed, Vector2 crash, IReadOnlyList<TableRow> biomes, IReadOnlyList<TableRow> kinds, List<string> note = null)
+        public static List<BoxSite> Pick(TerrainGen gen, int seed, Vector2 crash, IReadOnlyList<TableRow> biomes, IReadOnlyList<TableRow> kinds, List<string> note = null, System.Func<Vector2, bool> wreck = null, string firstKind = null, string startBiome = null)
         {
             var got = new List<BoxSite>(); var v = gen.Valley; if (v == null) return got; var box = LandBiome.Box(v);
             var places = new Dictionary<string, List<(ulong key, Vector2 p)>>(); int nx = Mathf.FloorToInt(box.width / Grid), nz = Mathf.FloorToInt(box.height / Grid);
@@ -34,13 +39,18 @@ namespace GE.Survival.Camp
                 for (int pass = 0; pass < 2; pass++) foreach (var (_, p) in all)
                 {
                     if (pass == 0 ? onLedge >= ledges : n >= want) break;
-                    if ((p - crash).sqrMagnitude < clear * clear || Near(p, apart) || !Flat(p, out float h)) continue;
+                    if ((wreck != null ? wreck(p) : (p - crash).sqrMagnitude < clear * clear) || Near(p, apart) || !Flat(p, out float h)) continue;
                     bool cliff = false; for (int a = 0; a < 16 && !cliff; a++) { float q = a * Mathf.PI / 8f; cliff = Mathf.Abs(v.Height(p.x + Mathf.Sin(q) * within, p.y + Mathf.Cos(q) * within) - h) >= rise; } if (cliff != (pass == 0)) continue;
                     if (v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y)) continue;
                     got.Add(new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Ledge = cliff }); n++; if (cliff) onLedge++;
                 }
                 // the biome's fewest (Lead 29 Dec) goes before the two distances: on a small biome the crash can shut out every place, so then the place furthest from the crash that is flat, dry and reached
-                for (; n < r.Whole("least"); n++)
+                for (; wreck != null && n < r.Whole("least"); n++)
+                { // BOX-RULES-1: by the land alone: the place furthest from the other boxes, the seed's order settles a tie
+                    float best = -1f; BoxSite b = default; foreach (var (_, p) in all) { float d = 1e12f; foreach (var o in got) d = Mathf.Min(d, (new Vector2(o.At.x, o.At.z) - p).sqrMagnitude); if (d <= best || d < 3600f || wreck(p) || !Flat(p, out float h) || v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y)) continue; best = d; b = new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Forced = true }; }
+                    if (best < 0f) { note?.Add($"{r.Id}: FEWER THAN ITS LEAST: {n} of {r.Whole("least")}, no flat dry place that can be reached"); break; } got.Add(b); note?.Add($"{r.Id}: for its least, one box laid where it is furthest from the others");
+                }
+                for (; wreck == null && n < r.Whole("least"); n++)
                 {
                     float best = -1f; BoxSite b = default; foreach (var (_, p) in all) { float d = (p - crash).sqrMagnitude; if (d <= best || Near(p, 60f) || !Flat(p, out float h) || v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y)) continue; best = d; b = new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Forced = true }; }
                     if (best < 0f) { note?.Add($"{r.Id}: FEWER THAN ITS LEAST: {n} of {r.Whole("least")}, no flat dry place that can be reached"); break; } got.Add(b); note?.Add($"{r.Id}: for its least, one box laid {Mathf.Sqrt(best):0} m from the crash (the rule asks {clear:0} m, and {apart:0} m from another)");
@@ -48,6 +58,10 @@ namespace GE.Survival.Camp
                 note?.Add($"{r.Id}: {km2:0.00} km2 dry, {rate:0.00} a km2, {want} wanted, {n} laid, {onLedge} of them on a ledge or at a cliff's foot ({ledges} wanted there)");
             }
             foreach (var kv in places) if (kv.Key != "water") note?.Add($"{kv.Key}: {kv.Value.Count * Grid * Grid * 1e-6f:0.00} km2 dry, no row in box_biomes.csv: no box");
+            if (wreck != null && firstKind != null && got.Count > 0)
+            { // the first box's things: in the first one the seed laid in the start's biome (any biome where the land has none of that name)
+                int i = Mathf.Max(0, got.FindIndex(q => q.Biome == startBiome)); var f = got[i]; f.Kind = firstKind; got[i] = f; note?.Add($"box {f.Id} ({f.Biome}) holds the first box's things");
+            }
             return got;
         }
         static float U(ulong h, int from) => ((h >> from) & 0xFFFFFF) / 16777216f;
