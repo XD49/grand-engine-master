@@ -39,6 +39,14 @@
 - **To turn it on:** write `snow.soot,1`
 - **To turn it off again:** delete the row, or write `snow.soot,0`
 
+### The open snowfield is colder by day
+
+- **Its name in the file:** `cold.open_wind`
+- **What it does:** by day, open ground feels 3 °C colder than the forest in the same clothes, because the wind reaches him there. It comes in over the forest's last 45 m and shows as wind chill. A rock, a wall or a bank upwind takes it away again. A wind strong enough to feel colder than that by itself counts instead; the two never add up. Night and the forest stay as they are, and so does the crash site where he wakes. The rows are `cold.open_day_c` (3) and `cold.open_full_wind_ms` (0.5).
+- **Default: OFF.** It needs the 12 km land with its forest (`land.biomes_by_land`); on today's land it does nothing.
+- **To turn it on:** write `cold.open_wind,1`
+- **To turn it off again:** delete the row, or write `cold.open_wind,0`
+
 ### A darker day
 
 - **Its name in the file:** `look.day_dim`

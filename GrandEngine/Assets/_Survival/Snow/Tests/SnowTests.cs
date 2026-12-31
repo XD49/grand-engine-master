@@ -51,6 +51,18 @@ namespace GE.Survival.Snow.Tests
         }
 
         [Test]
+        public void OpenGroundByDayBitesThreeDegreesAndNeverTwice()
+        {
+            // SNOWFIELD-COLD-1: 3 C in a light wind, less in proportion below the full wind, none in the forest or at night (share 0), and the index alone once it is stronger
+            var s = new FeltSettings(); Felt.Reading R(float ms) => Felt.At(s, -6f, ms, 0f, 0f, 2f);
+            Assert.AreEqual(R(1.2f).FeltC - 3f, Felt.InTheOpen(s, R(1.2f), 1f).FeltC, 1e-4f); Assert.AreEqual(3f, Felt.InTheOpen(s, R(1.2f), 1f).ChillC, 1e-4f);
+            Assert.AreEqual(R(0.25f).FeltC - 1.5f, Felt.InTheOpen(s, R(0.25f), 1f).FeltC, 1e-4f); Assert.AreEqual(R(0f).FeltC, Felt.InTheOpen(s, R(0f), 1f).FeltC, 1e-6f);
+            foreach (float ms in new[] { 0f, 1.2f, 5f, 15f }) Assert.AreEqual(R(ms).FeltC, Felt.InTheOpen(s, R(ms), 0f).FeltC, 0f, "nothing without the open");
+            Assert.AreEqual(R(5f).FeltC, Felt.InTheOpen(s, R(5f), 1f).FeltC, 0f, "a strong wind's own chill is not added to");
+            float was = Felt.InTheOpen(s, R(0f), 1f).FeltC; for (float ms = 0.05f; ms < 6f; ms += 0.05f) { float n = Felt.InTheOpen(s, R(ms), 1f).FeltC; Assert.LessOrEqual(n, was + 1e-4f, "more wind is never warmer"); Assert.Less(was - n, 0.5f, "no sudden step in the wind"); was = n; }
+        }
+
+        [Test]
         public void MeltRingGrowsWithBurnTimeUpToItsCap()
         {
             var f = new FireSettings();

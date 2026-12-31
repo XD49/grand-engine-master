@@ -109,6 +109,8 @@ namespace GE.Survival.Snow
         [Tooltip("A body's shelter rays: low and high height over the feet, m (x the body's height / 1.8 m); the low one counts 0.6")] public float bodyRayLowM = 0.5f, bodyRayHighM = 1.3f;
         [Tooltip("FIRESHELTER: a campfire's shelter rays, low and high over the fire's ground, m: a knee-high wall shelters a fire")] public float fireRayLowM = 0.25f, fireRayHighM = 0.65f;
         [Tooltip("Full shelter takes this share of the wind away")] [Range(0f, 1f)] public float shelterCut = 0.85f;
+        [Tooltip("SNOWFIELD-COLD-1 (switch cold.open_wind): open ground by day feels at least this much colder than the air, deg C")] public float openDayC = 3f;
+        [Tooltip("SNOWFIELD-COLD-1: the wind at which that is full, m/s (below it, less in proportion)")] public float openFullWindMs = 0.5f;
         [Tooltip("Shown as rising / falling when it moves faster than this, deg per real s")] public float trendPerSecond = 0.05f;
     }
 

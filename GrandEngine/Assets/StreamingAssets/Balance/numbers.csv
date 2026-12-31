@@ -34,6 +34,8 @@ cold.health_back_from,50,points,0,100
 cold.coat_c,3,°C,0,30
 cold.clothes_c,6,°C,0,30
 cold.wall_stops,0.85,share,0,1
+cold.open_day_c,3,°C colder by day on open ground than among the trees (switch cold.open_wind),0,15
+cold.open_full_wind_ms,0.5,m/s of wind at which that is full,0.1,10
 look.day_dim_x,0.8,how bright the calm day looks (1 = as before),0.3,1
 snow.soot_fade_calm_day,0.33,soot a day,0,4
 snow.soot_fade_blizzard_day,0.33,soot a day,0,16

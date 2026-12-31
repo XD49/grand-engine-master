@@ -16,6 +16,9 @@ namespace GE.Survival.Snow
         {
             Where<FeltSettings>(FeltSettingsLive);
             H<FeltSettings>("cold.wall_stops", s => s.shelterCut, (s, v) => s.shelterCut = v);
+            H<FeltSettings>("cold.open_day_c", s => s.openDayC, (s, v) => s.openDayC = v);
+            H<FeltSettings>("cold.open_full_wind_ms", s => s.openFullWindMs, (s, v) => s.openFullWindMs = v);
+            SwStatic("cold.open_wind", () => Felt.OpenWindOn, v => Felt.OpenWindOn = v); // SNOWFIELD-COLD-1, off: open ground by day feels as the forest does in light wind
         }
         static IEnumerable<FeltSettings> FeltSettingsLive() { var s = FindAnyObjectByType<SnowRig>(); if (s && s.Settings) yield return s.Settings.felt; yield break; }
     }

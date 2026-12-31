@@ -288,7 +288,11 @@ namespace GE.Survival.Snow
         // ---- the cold ----
         public Felt.Reading ReadingAt(Vector3 feet) => ReadingAt(feet, 1f);
         // `tall` = the body's height / 1.8 m: a short body's shelter rays and chest sit lower (its own wind profile, same rule)
-        public Felt.Reading ReadingAt(Vector3 feet, float tall) => Felt.At(settings.felt, AirC, Weather.WindMs, feet.y, ShelterAt(feet, tall), HeatAt(feet + Vector3.up * (1.2f * tall)), ColdFloorY);
+        public Felt.Reading ReadingAt(Vector3 feet, float tall)
+        {
+            float rays = RayShelterAt(feet, tall); var r = Felt.At(settings.felt, AirC, Weather.WindMs, feet.y, WithStand(feet, rays), HeatAt(feet + Vector3.up * (1.2f * tall)), ColdFloorY);
+            return Felt.OpenWindOn && OpenByDay != null ? Felt.InTheOpen(settings.felt, r, OpenByDay(feet) * (1f - rays)) : r;
+        }
         // CAP-A: the host's cold floor (the river net's start ground), else NaN = the settings' floorY
         public float ColdFloorY => Host is IColdFloor c ? c.ColdFloorY : float.NaN;
 
@@ -311,9 +315,12 @@ namespace GE.Survival.Snow
         public float ShelterAt(Vector3 fireGround) => FireShelterAt(fireGround);
         public float FireShelterAt(Vector3 fireGround) => WithStand(fireGround, Rays(settings.felt, bound, fireGround, WindToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls, ExtraShare));
         // a body: rays at its knee and chest (x tall = its height / 1.8 m), as the felt cold has always read them
-        public float ShelterAt(Vector3 feet, float tall) => WithStand(feet, Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls, ExtraShare));
+        public float ShelterAt(Vector3 feet, float tall) => WithStand(feet, RayShelterAt(feet, tall));
+        public float RayShelterAt(Vector3 feet, float tall) => Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls, ExtraShare);
         // LAND-12K-1: the shelter a stand of trees gives at a place (0..1; null = none). The better of it and the rays counts; the cold's and the fire's own rules are as they were
         public System.Func<Vector3, float> StandShelter;
+        // SNOWFIELD-COLD-1: how open a place is by day, 0..1 (out of the trees x the daylight; null = a land with no forest: nothing is taken)
+        public System.Func<Vector3, float> OpenByDay;
         float WithStand(Vector3 at, float rays) => StandShelter == null ? rays : Mathf.Max(rays, Mathf.Clamp01(StandShelter(at)));
         // LEAN-TO 1 (Coder 4, the Lead's OK 12-13): more walls the shelter rays meet (a built lean-to's back wall); the owner adds
         // and removes its own colliders

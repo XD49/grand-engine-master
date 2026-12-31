@@ -50,7 +50,7 @@ namespace GE.Survival.Camp
             if (!T || !T.Ready || !axe || !view || view.Forest == null) return;
             // a new land or a restart: the axe has made its stand anew, so nothing planted here is left
             if (gen != T.Gen || build != axe.Builds) { foreach (var c in real.Keys) view.Hide(c, false); foreach (var c in felled) view.Hide(c, false); foreach (var kv in burnt) { view.Hide(kv.Key, false); if (kv.Value) Destroy(kv.Value.gameObject); } foreach (var c in lying.Keys) view.Hide(c, false); lying.Clear(); real.Clear(); felled.Clear(); burnt.Clear(); gen = T.Gen; build = axe.Builds; }
-            if (!one) one = FindAnyObjectByType<GE.Survival.One.OneRig>(); if (one && one.Snow && one.Snow != told) { told = one.Snow; told.StandShelter = q => { var f = view ? view.Forest : null; return f != null ? f.K.FullShelter * f.Alive(q.x, q.z) : 0f; }; }
+            if (!one) one = FindAnyObjectByType<GE.Survival.One.OneRig>(); if (one && one.Snow && one.Snow != told) { told = one.Snow; told.StandShelter = q => { var f = view ? view.Forest : null; return f != null ? f.K.FullShelter * f.Alive(q.x, q.z) : 0f; }; /* SNOWFIELD-COLD-1: the crash's burnt ground counts as forest here, so where he wakes the day stays free */ told.OpenByDay = q => { var f = view ? view.Forest : null; return f != null && one ? (1f - f.Share(q.x, q.z)) * one.Clock.Light : 0f; }; }
             if (!fire) fire = FindAnyObjectByType<WoodFireRig>(); if (!fire || fire.W == null) return;
             var p = T.Player.transform.position; litter ??= new ForestLitter(Ask); litter.Work(fire, T, view, p, felled); LiftFar(p, view); gone.Clear();
             foreach (var kv in real)
@@ -75,6 +75,6 @@ namespace GE.Survival.Camp
         }
         /// <summary>The gates: the lower rim points of the trunks standing here as the axe's own and as burnt bodies, in the world</summary>
         public void Ends(List<Vector3> into) { void One(Transform g) { if (!g) return; var r = g.Find("root"); if (!r) { into.Add(g.position + Vector3.up * 99f); return; } var v = r.GetComponent<MeshFilter>().sharedMesh.vertices; for (int i = 0; i < DeadForestView.RootLow; i += 2) into.Add(r.TransformPoint(v[i])); } foreach (var s in real.Values) if (!s.Falling) One(s.Go); foreach (var b in burnt.Values) One(b); }
-        void OnDestroy() { if (told) told.StandShelter = null; if (I == this) I = null; }
+        void OnDestroy() { if (told) { told.StandShelter = null; told.OpenByDay = null; } if (I == this) I = null; }
     }
 }

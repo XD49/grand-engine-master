@@ -33,6 +33,15 @@ namespace GE.Survival.Snow
         }
         public static float MeltRadius(FireSettings f, float burnSeconds) => Mathf.Min(f.maxRadius, f.startRadius + f.growth * Mathf.Sqrt(Mathf.Max(0f, burnSeconds) / 60f));
 
+        // SNOWFIELD-COLD-1 (the director 31 Dec: the snowfield by day feels 3 C colder than the forest; a heater takes it back): open ground by day has a wind that bites openDayC even when
+        // the index above gives nothing yet. openShare = how open the place is by day (0..1: out of the trees x daylight x what the shelter rays leave). The bigger of the two chills counts, never both.
+        public static bool OpenWindOn; // the switch cold.open_wind, off
+        public static Reading InTheOpen(FeltSettings s, Reading r, float openShare)
+        {
+            float bite = s.openDayC * Mathf.Clamp01(r.OpenWindMs / Mathf.Max(0.01f, s.openFullWindMs)) * Mathf.Clamp01(openShare);
+            if (bite > r.ChillC) { r.FeltC -= bite - r.ChillC; r.ChillC = bite; } return r;
+        }
+
         public struct Reading
         {
             public float AirC, WindMs, Shelter, ChillC, HeatC, FeltC;

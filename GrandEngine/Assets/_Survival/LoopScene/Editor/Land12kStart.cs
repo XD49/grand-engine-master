@@ -335,6 +335,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 // the stills: the clock is set to midday, then to midnight, nothing else is forced; 6 s each for the light to settle
                 if (step == 1 && eyes && forest && now - liftAt > 8f) step = 40; if (step == 40) { EyesStep(t); return; }
                 if (step == 1 && framesOnly && forest && now - liftAt > 8f) step = 19; if (step == 19 && t && t.Ready && !black) { FramesStep(t, now); return; } // FOREST-GEO-1: what a frame costs, Land12kFrames.cs
+                if (step == 1 && open && now - liftAt > 6f) step = 60; if (step >= 60) { OpenStep(t, now); return; } // SNOWFIELD-COLD-1, Land12kOpen.cs
                 if (step == 1 && rocks && now - liftAt > 6f) step = 50; if (step == 50) { RocksStep(t, now); return; } // FOREST-ROCKS-1
                 if (step == 1 && quick && now - liftAt > 4f) { step = 5; liftAt -= 100f; }
                 if (step == 1 && now - liftAt > 10f) { step = 2; ClockTo(false); }
