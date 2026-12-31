@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace GE.Survival.Camp
 {
-    public struct BoxSite { public int Id; public string Kind, Biome; public Vector3 At; public bool Ledge, Forced; }
+    public struct BoxSite { public int Id; public string Kind, Pool, Biome; public Vector3 At; public bool Ledge, Forced; }
 
     // BOX-LOOT-1 (the director, 29 Dec: "every biome we have the range for the box to spawn"): where the world's boxes lie. box_biomes.csv gives each biome its boxes a
     // square km; the seed picks the number inside the range and the spots. Pure: the same seed, crash and tables give the same boxes; runs on a worker thread
@@ -28,27 +28,40 @@ namespace GE.Survival.Camp
                 if (kind == null) { note?.Add($"{r.Id}: its box {r.Text("box")} has no row in box_kinds.csv: none laid"); continue; }
                 ulong s = LootBoxes.Mix((ulong)(uint)seed ^ 0xB10EUL << 40); foreach (char ch in r.Id) s = LootBoxes.Mix(s ^ ch); float R() { s = LootBoxes.Mix(s); return U(s, 24); }
                 float km2 = all.Count * Grid * Grid * 1e-6f, rate = Mathf.Lerp(r.Number("least_km2"), r.Number("most_km2"), R()); int want = Mathf.Max(r.Whole("least"), Mathf.FloorToInt(km2 * rate + R())), ledges = Mathf.FloorToInt(want * r.Number("ledge_share") + R()), n = 0, onLedge = 0;
-                all.Sort((a, b) => a.key.CompareTo(b.key)); float slope = Mathf.Tan(r.Number("slope_deg") * Mathf.Deg2Rad), rise = kind.Number("cliff_m"), within = kind.Number("cliff_within_m"), apart = r.Number("apart_m"), clear = r.Number("crash_m");
+                all.Sort((a, b) => a.key.CompareTo(b.key)); float slope = Mathf.Tan(r.Number("slope_deg") * Mathf.Deg2Rad), rise = kind.Number("cliff_m"), within = kind.Number("cliff_within_m"), tree = kind.Number("tree_m"), apart = r.Number("apart_m"), clear = r.Number("crash_m");
                 bool Near(Vector2 p, float m) { foreach (var o in got) if ((new Vector2(o.At.x, o.At.z) - p).sqrMagnitude < m * m) return true; return false; }
+                bool InTree(Vector2 p) => tree > 0f && AtTree(v.Forest, p, tree);
                 bool Flat(Vector2 p, out float h) { h = v.Height(p.x, p.y); float gx = (v.Height(p.x + 1.5f, p.y) - v.Height(p.x - 1.5f, p.y)) / 3f, gz = (v.Height(p.x, p.y + 1.5f) - v.Height(p.x, p.y - 1.5f)) / 3f; return gx * gx + gz * gz <= slope * slope; }
                 for (int pass = 0; pass < 2; pass++) foreach (var (_, p) in all)
                 {
                     if (pass == 0 ? onLedge >= ledges : n >= want) break;
                     if ((p - crash).sqrMagnitude < clear * clear || Near(p, apart) || !Flat(p, out float h)) continue;
                     bool cliff = false; for (int a = 0; a < 16 && !cliff; a++) { float q = a * Mathf.PI / 8f; cliff = Mathf.Abs(v.Height(p.x + Mathf.Sin(q) * within, p.y + Mathf.Cos(q) * within) - h) >= rise; } if (cliff != (pass == 0)) continue;
-                    if (v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y)) continue;
-                    got.Add(new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Ledge = cliff }); n++; if (cliff) onLedge++;
+                    if (v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y) || InTree(p)) continue;
+                    got.Add(new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Pool = r.Text("pool"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Ledge = cliff }); n++; if (cliff) onLedge++;
                 }
                 // the biome's fewest (Lead 29 Dec) goes before the two distances: on a small biome the crash can shut out every place, so then the place furthest from the crash that is flat, dry and reached
                 for (; n < r.Whole("least"); n++)
                 {
-                    float best = -1f; BoxSite b = default; foreach (var (_, p) in all) { float d = (p - crash).sqrMagnitude; if (d <= best || Near(p, 60f) || !Flat(p, out float h) || v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y)) continue; best = d; b = new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Forced = true }; }
+                    float best = -1f; BoxSite b = default; foreach (var (_, p) in all) { float d = (p - crash).sqrMagnitude; if (d <= best || Near(p, 60f) || !Flat(p, out float h) || v.WaterWithin(p.x, p.y, 10f) || !LandBiome.Reached(v, p.x, p.y) || InTree(p)) continue; best = d; b = new BoxSite { Id = got.Count + 1, Kind = r.Text("box"), Pool = r.Text("pool"), Biome = r.Id, At = new Vector3(p.x, h, p.y), Forced = true }; }
                     if (best < 0f) { note?.Add($"{r.Id}: FEWER THAN ITS LEAST: {n} of {r.Whole("least")}, no flat dry place that can be reached"); break; } got.Add(b); note?.Add($"{r.Id}: for its least, one box laid {Mathf.Sqrt(best):0} m from the crash (the rule asks {clear:0} m, and {apart:0} m from another)");
                 }
                 note?.Add($"{r.Id}: {km2:0.00} km2 dry, {rate:0.00} a km2, {want} wanted, {n} laid, {onLedge} of them on a ledge or at a cliff's foot ({ledges} wanted there)");
             }
             foreach (var kv in places) if (kv.Key != "water") note?.Add($"{kv.Key}: {kv.Value.Count * Grid * Grid * 1e-6f:0.00} km2 dry, no row in box_biomes.csv: no box");
             return got;
+        }
+        // the forest's own trees, asked of its rule (nothing need stand yet); a lying trunk counts along its whole length
+        const float LongestTrunk = 20f;
+        public static bool AtTree(DeadForest f, Vector2 p, float m)
+        {
+            if (f == null || f.Share(p.x, p.y) <= 0f) return false;
+            foreach (var t in f.Near(p.x, p.y, LongestTrunk + m))
+            {
+                var d = p - t.Pos; if (t.Kind == ForestTreeKind.Fallen) { float yaw = t.LeanYaw * Mathf.Deg2Rad; var way = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw)); d -= way * Mathf.Clamp(Vector2.Dot(d, way), 0f, t.HeightM); }
+                if (d.sqrMagnitude < m * m) return true;
+            }
+            return false;
         }
         static float U(ulong h, int from) => ((h >> from) & 0xFFFFFF) / 16777216f;
     }

@@ -36,7 +36,7 @@ namespace GE.Survival.Terrain
             using var m = new MemoryStream(); using var w = new BinaryWriter(m); Put(w, s); w.Write(s.giants.Count); foreach (var g in s.giants) { w.Write(g.x); w.Write(g.z); w.Write(g.heightM); w.Write(g.radiusM); }
             w.Flush(); return $"{seed}|{a:N}|{b:N}|{Application.unityVersion}|{Convert.ToBase64String(m.ToArray())}";
         }
-        static ulong Sum(byte[] d, int n) { ulong h = 1469598103934665603UL; int k = 0; for (; k + 8 <= n; k += 8) { h ^= BitConverter.ToUInt64(d, k); h *= 1099511628211UL; } for (; k < n; k++) { h ^= d[k]; h *= 1099511628211UL; } return h; }
+        internal static ulong Sum(byte[] d, int n) { ulong h = 1469598103934665603UL; int k = 0; for (; k + 8 <= n; k += 8) { h ^= BitConverter.ToUInt64(d, k); h *= 1099511628211UL; } for (; k < n; k++) { h ^= d[k]; h *= 1099511628211UL; } return h; }
         static string FileOf(int seed, string key) { var k = System.Text.Encoding.UTF8.GetBytes(key); return Path.Combine(Folder, $"net_{seed}_{Sum(k, k.Length):x16}.bin"); }
 
         /// <summary>The net for a seed: from the disk if this very net is there, else made (and written on another thread)</summary>
@@ -70,8 +70,8 @@ namespace GE.Survival.Terrain
             catch (Exception e) { Debug.LogWarning("NET not kept on the disk: " + e.Message); }
         }
 
-        static void Put<T>(BinaryWriter w, T[] a) where T : struct { if (a == null) { w.Write(-1); return; } w.Write(a.Length); var b = new byte[Buffer.ByteLength(a)]; Buffer.BlockCopy(a, 0, b, 0, b.Length); w.Write(b); }
-        static T[] Take<T>(BinaryReader r) where T : struct { int n = r.ReadInt32(); if (n < 0) return null; var a = new T[n]; int len = Buffer.ByteLength(a); var b = r.ReadBytes(len); if (b.Length != len) throw new EndOfStreamException(); Buffer.BlockCopy(b, 0, a, 0, len); return a; }
+        internal static void Put<T>(BinaryWriter w, T[] a) where T : struct { if (a == null) { w.Write(-1); return; } w.Write(a.Length); var b = new byte[Buffer.ByteLength(a)]; Buffer.BlockCopy(a, 0, b, 0, b.Length); w.Write(b); }
+        internal static T[] Take<T>(BinaryReader r) where T : struct { int n = r.ReadInt32(); if (n < 0) return null; var a = new T[n]; int len = Buffer.ByteLength(a); var b = r.ReadBytes(len); if (b.Length != len) throw new EndOfStreamException(); Buffer.BlockCopy(b, 0, a, 0, len); return a; }
 
         public static byte[] Bytes(ValleyNet n, string key)
         {
