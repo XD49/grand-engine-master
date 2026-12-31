@@ -62,7 +62,7 @@ namespace GE.Survival.Thaw
         public ThawWorld(int seed, IThawPlaces places) { Seed = seed; this.places = places; }
 
         internal static int Name(string s) { unchecked { int h = 17; foreach (char c in s) h = h * 31 + c; return h; } }
-        bool Next(ThawKind k, ref int from, Vector2? him, float awayM, out Vector2 at) { List<Vector2> same = new List<Vector2>(), others = new List<Vector2>(); foreach (var s in Sites) (s.Kind == k ? same : others).Add(s.At); return places.Next(k, ref from, same, others, him, awayM, out at); }
+        bool Next(ThawKind k, ref int from, Vector2? him, float awayM, out Vector2 at, ThawSite leaves = null) { List<Vector2> same = new List<Vector2>(), others = new List<Vector2>(); foreach (var s in Sites) (s.Kind == k && s != leaves ? same : others).Add(s.At); return places.Next(k, ref from, same, others, him, awayM, out at); }
         float Face(ThawSite s) => Mathf.Abs((Seed * 73 + Name(s.Kind.Id) * 7 + s.N * 131 + s.Come * 37) % 360);
         public void Make(IEnumerable<ThawKind> kinds)
         {
@@ -91,6 +91,7 @@ namespace GE.Survival.Thaw
                 if (!s.Emptied || NowS < s.BackAtS || (s.At - him).magnitude < awayM) continue;
                 int from = next.TryGetValue(s.Kind.Id, out int f) ? f : 0; bool got = Next(s.Kind, ref from, him, awayM, out var at);
                 if (!got && f > 0) { from = 0; got = Next(s.Kind, ref from, him, awayM, out at); } // the list is used up: from its start again, past the used places
+                if (!got) { from = 0; got = Next(s.Kind, ref from, him, awayM, out at, s); } // THAW-BACK-1: none that far from the place it leaves: that one is only a thing to lie clear of, not one more of its kind
                 if (!got) { s.BackAtS = NowS + 60.0; continue; } // none free now: asked again a little later
                 next[s.Kind.Id] = from; s.At = at; s.Come++; s.Thaw = 0f; s.Emptied = false; s.Left.Clear(); s.FaceDeg = Face(s); Returned++; moved?.Add(s);
             }

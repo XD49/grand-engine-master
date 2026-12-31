@@ -62,8 +62,18 @@ namespace GE.Survival.Thaw.Tests
             public readonly List<Vector2> At = new List<Vector2>(); public int Wanted(ThawKind k) => rows[k.Id].count;
             public bool Next(ThawKind k, ref int from, IReadOnlyList<Vector2> used, IReadOnlyList<Vector2> others, Vector2? him, float awayM, out Vector2 at)
             {
-                for (int i = from; i < At.Count; i++) { var q = At[i]; if (him.HasValue && (q - him.Value).magnitude < awayM || used.Any(u => (u - q).magnitude < rows[k.Id].apart)) continue; at = q; from = i + 1; return true; }
+                for (int i = from; i < At.Count; i++) { var q = At[i]; if (him.HasValue && (q - him.Value).magnitude < awayM || used.Any(u => (u - q).magnitude < rows[k.Id].apart) || others.Any(o => (o - q).magnitude < 60f)) continue; at = q; from = i + 1; return true; }
                 at = default; return false;
+            }
+        }
+        // THAW-BACK-1: the place it leaves holds no spacing of its kind when nothing farther is free; a farther one is still taken first
+        [Test] public void OnlyAPlaceNearItsOldOneIsFree_ItComesBackThere_AFartherOneGoesFirst()
+        {
+            var him = new Vector2(9999f, 0f); foreach (bool farther in new[] { false, true })
+            {
+                var l = new ListPlaces(); l.At.Add(new Vector2(0f, 0f)); l.At.Add(new Vector2(500f, 0f)); l.At.Add(new Vector2(-30f, 0f)); l.At.Add(new Vector2(-100f, 0f)); l.At.Add(new Vector2(450f, 0f)); if (farther) l.At.Add(new Vector2(0f, 900f));
+                var w = new ThawWorld(1, l); w.Make(new[] { K("machine", 2, 200f) }); var s = w.Sites[0]; s.Thaw = 1f; w.Empty(s, Day); w.Step(3 * Day, him, 80f);
+                Assert.IsFalse(s.Emptied); Assert.AreEqual(farther ? new Vector2(0f, 900f) : new Vector2(-100f, 0f), s.At, "not the one 30 m off, not the one beside the other machine");
             }
         }
         [Test] public void NoSpare_AnEmptiedSiteStaysEmpty_AndTakesAPlaceWhenThereIsOne()
