@@ -1,3 +1,4 @@
+
 # Switches: how to turn things on and off on the laptop
 
 1. **Open the file.** In your play folder, open PowerShell and type `notepad GrandEngine\my-switches.csv`, then press Enter. If Notepad says the file does not exist and asks whether to create it, click **Yes**.
@@ -109,6 +110,8 @@
 
 - **Its name in the file:** `crash.fires_at_wreck`
 - **What it does:** each fire burns 3 to 5 m from a piece of the wreck, and the fires are spread over the whole wreck. As many fires as today, with today's hours. The two by the hull where he wakes stay.
+- **Steep ground:** no fire lies where the ground round it is steeper than `crash.fire_lie_deg` (25 degrees), or its wood would slide away. It moves up to 12 m to the nearest even place.
+- **Level beds:** a burning wreck fire on ground steeper than `crash.fire_bed_deg` (10 degrees) gets a level bed 2 m across in the ground, so its wood does not roll away. You see a small step in the slope round it.
 - **Default: OFF.** Off, the fires run up the slide from where he wakes, even where the wreck lies the other way.
 - **The night walk changes with it:** the fires lie closer together, and the far one is nearer. How the walk feels is the director's to judge.
 - **Start a new world after changing it.** The fires move, and a saved world would not fit them.
@@ -124,6 +127,15 @@
 - **Start a new world after changing it.** The start moves, and a saved world would not fit it.
 - **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
+
+### The wreck's open end faces clear ground
+
+- **Its name in the file:** `crash.clear_ground`
+- **What it does:** on the 12 km land, the ground straight out of the hull he wakes in rises at most 5 m in the first 20 m (`crash.open_rise_m`, `crash.open_rise_far_m` in numbers.csv). A world whose crash already lies so keeps it exactly; else the crash moves or turns to the best place that does.
+- **Default: OFF.** Off, on some worlds (seed 4) he wakes looking at a high bank and must turn aside to walk out.
+- **Start a new world after changing it.** The crash moves, and a saved world would not fit it.
+- **To turn it on:** write `crash.clear_ground,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.clear_ground,0`
 
 ### The patrol sees him from less far in the forest
 
@@ -252,6 +264,15 @@
 - **To turn it on:** write `gear.storage_box,1`
 - **To turn it off again:** delete the row, or write `gear.storage_box,0`
 
+### Heater
+
+- **Its name in the file:** `gear.heater`
+- **What it does:** the bench makes a heater from a metal plate, 8 wire, 6 moving parts and a chip. He wears it at once, at his left hip. It has one place for a hot thing: choose a tin of embers in the bar and press `J`. In the heater all its heat reaches him, from the pack only half. `J` with no hot thing chosen takes it out again. When it has gone cold the empty tin goes back to the pack. The heater itself never wears out.
+- **It needs:** something hot to put in, so `item.embers_tin,1` and what that needs.
+- **Default: OFF.** Off means no heater anywhere.
+- **To turn it on:** write `gear.heater,1`
+- **To turn it off again:** delete the row, or write `gear.heater,0`
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`
@@ -367,8 +388,8 @@
 ### Things in the buried box
 
 - **Its name in the file:** `box.loot`
-- **What it does:** the buried box gives things. When it is opened they fall on the ground round it, and he picks them up like any other thing. The first box holds 1 lens, 2 power cells and 2 wire: with the cloth that lies round the wreck, enough for his first head lamp. The 2 wire is a stand-in the director has not judged yet (row `first_wire`). It also lies 60 to 100 m from where he wakes at the crash, not round the old camp point. More boxes lie out in the world, their number and spots picked by the seed. What a box holds is written in `StreamingAssets/Tables/box_items.csv` and `box_pools.csv`; how many lie in each biome in `box_biomes.csv`; how far their steam and body reach in `box_kinds.csv`.
-- **Default: OFF.** Off means one box, where it did lie, and it opens empty.
+- **What it does:** the buried box gives things. When it is opened they fall on the ground round it, and he picks them up like any other thing. No box is put down by hand: every box, the nearest one too, comes from its biome's row and the seed, and looks and steams like every other. How many lie in each biome, how far from the crash and from each other, and which pool they give from is in `StreamingAssets/Tables/box_biomes.csv`; what a pool gives in `box_pools.csv` and `box_items.csv` (the start biome's pool gives the head lamp's lens, wire and power cell often); how far their steam and body reach, and how far they keep from a tree or a lying trunk, in `box_kinds.csv`.
+- **Default: OFF.** Off means one box, where it did lie, and it opens empty. With it on that box is not there, so `light.box_lamp` gives nothing.
 - **To turn it on:** write `box.loot,1`. Read as Play starts.
 - **To turn it off again:** delete the row, or write `box.loot,0`
 
@@ -391,7 +412,7 @@
 ### Frozen things to thaw
 
 - **Its name in the file:** `thaw.sites`
-- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The counts, times and sizes are rows in thaw_sites.csv.
+- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The times and sizes are rows in thaw_sites.csv; how many there are and where is the rows `soldier`, `crate` and `machine` of places.csv. When a row has no spare place, the emptied one stays empty until there is one.
 - **Default: OFF.** Off, there are none.
 - **Start a new world after changing it.**
 - **To turn it on:** write `thaw.sites,1` (read as Play starts)
@@ -513,7 +534,6 @@
 - **Default: OFF.** Off means every hit is exactly as today.
 - **To turn it on:** write `harm.materials,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `harm.materials,0`
-
 ### The frame: the new way of building
 
 - **Its name in the file:** `grid.frame`
@@ -554,6 +574,79 @@
 - **Default: OFF.** Off is today: no store, no id is made, and the save is today's save byte for byte.
 - **To turn it on:** write `kept.store,1`
 - **To turn it off again:** delete the row, or write `kept.store,0`
+
+### Eating
+
+- **Its name in the file:** `item.eat`
+- **What it does:** he can eat. Take a food from the bar into the hand, stand still and click the left mouse; three seconds later it is eaten. For a while stamina and health come back, but no warmth: these are cold meals. A bite or a fall breaks it off and the food is not lost. An eaten tin leaves an empty tin. The foods and what they give are `StreamingAssets/Tables/foods.csv`.
+- **It needs:** in a world with a gun, `play.two_modes,1` as well: without it no bar place can be taken into the hand there.
+- **Default: OFF.** Off is today: a tin can be carried and not eaten.
+- **To turn it on:** write `item.eat,1`
+- **To turn it off again:** delete the row, or write `item.eat,0`
+
+### Item in the hand
+
+- **Its name in the file:** `item.in_hand`
+- **What it does:** the food, the empty tin and the tin of embers taken from the bar are seen in his left hand. When he eats, the hand goes to his mouth for as long as the eating takes. When he fills the tin, he bends and holds it toward the fire. It shows only: no time, food or warmth changes. What is seen is `StreamingAssets/Tables/hand_looks.csv`; the shapes are stand-ins.
+- **It needs:** `item.eat,1` for eating and `item.embers_tin,1` for filling.
+- **Default: OFF.** Off is today: an empty hand and no movement.
+- **To turn it on:** write `item.in_hand,1`
+- **To turn it off again:** delete the row, or write `item.in_hand,0`
+
+### Tin of embers
+
+- **Its name in the file:** `item.embers_tin`
+- **What it does:** an empty food tin takes embers. The empty tin in the hand, aim at a fire that burns or glows, hold F. In the pack it warms him, less and less, until the embers are out; then it is an empty tin again. What can be carried hot is `StreamingAssets/Tables/hot_carry.csv`.
+- **It needs:** the row `embers` in `Tables/materials.csv` (without it the tin can not be filled and the Console says so), an empty tin (`item.eat,1`), and in a world with a gun `play.two_modes,1`.
+- **Set it before Play, not during it,** when the wind shelter switch is on too.
+- **Default: OFF.** Off is today: nothing hot can be carried.
+- **To turn it on:** write `item.embers_tin,1`
+- **To turn it off again:** delete the row, or write `item.embers_tin,0`
+
+### Berry bush
+
+- **Its name in the file:** `item.berry_bush`
+- **What it does:** a low bush whose tips stand out of the snow. F with the bush aimed takes all its berries; the bush stays, bare, until the berries are back. What a bush gives is `StreamingAssets/Tables/bushes.csv`. The look is a grey stand-in.
+- **It needs:** the forest (`land.biomes_by_land,1`). Where bushes stand, how many and after how many game days the berries are back are the row `berry_bush` of `StreamingAssets/Tables/places.csv`; on a land without forest there is no bush. Eating the berries is `item.eat,1`.
+- **Saved:** a picked bush is still bare after a load, and its days go on from when it was picked (played time).
+- **Default: OFF.** Off is today: no bush anywhere.
+- **To turn it on:** write `item.berry_bush,1`
+- **To turn it off again:** delete the row, or write `item.berry_bush,0`
+
+### Hot stone in the pack
+
+- **Its name in the file:** `item.hot_stone`
+- **What it does:** a hand rock that lies hot at a fire (over 100 C) is taken hot with F. It warms him from the pack, weaker than the tin of embers but longer, and is an ordinary hand rock again once it is cold. The hottest it is carried at is `start_c` of its row in `StreamingAssets/Tables/hot_carry.csv` (400 C, stand-in). Only the best hot thing in the pack warms him; more of them add nothing. Q sets it down as hot as it is, and F takes it up again.
+- **It needs:** `fire.rocks,1` and `fire.hot_stones,1`.
+- **Not saved yet:** how hot it is.
+- **Set it before Play, not during it,** when the wind shelter switch is on too.
+- **Default: OFF.** Off is today: a warm rock is taken as a cold one.
+- **To turn it on:** write `item.hot_stone,1`
+- **To turn it off again:** delete the row, or write `item.hot_stone,0`
+
+### Stone hearth
+
+- **Its name in the file:** `item.hearth`
+- **What it does:** a ring of heavy stones built round a fire. Its cost is the row `hearth` in `StreamingAssets/Tables/pieces.csv`: 40 kg of rock, from the pack first, then from what lies near and on the sledge. It takes the fire's heat and gives it back longer than a ring of cobbles. The loose ring is as before.
+- **It needs:** `fire.rocks,1` and `fire.hot_stones,1`, and `grid.frame,1` with the hammer in the hand (the hammer offers it after its own pieces).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `item.hearth,1`
+- **To turn it off again:** delete the row, or write `item.hearth,0`
+
+### Heater: three places, more degrees, minutes not hours
+
+- **Its name in the file:** `gear.heater_2`
+- **What it does:** the heater holds three hot things, of any kind. He feels the best one; the others make it last longer, never past double. The warmth stays full until the last one is out, then ends at once; he is told a minute before it and as it ends. The clock shows the time left: full is three tins of embers. The degrees and the minutes are columns of `StreamingAssets/Tables/hot_carry.csv`: `heater_c` and `pack_c` (whole degrees), `heater_min` and `pack_min`, `full_c` (full hot, about 4 minutes in the flames for a stone) and `spent_c`. With this switch on, `heater.share` and `item.hot_pack_share` are not read.
+- **The last minute:** the lights on the heater and the strip under its sign on the HUD both turn red.
+- **The timer:** with the crosshair on a rock by a fire he reads how long until it has full heat, in minutes and seconds; or that it is too far off, that the fire dies first, that it is cooling, or what a full one gives.
+- **Taking a stone from a fire:** with the crosshair on it `F` takes the stone, also when burning wood lies nearer; so does it when the wood cannot be taken anyway.
+- **The key:** choose a hot thing in the bar and press `J`: it goes in, and he is told how many are in and how long they last. Full: it changes places with the one that has the least time left, if it has more itself; else he is told the heater is full. With none chosen, the one with the least left comes out. The HUD keeps one sign, for the time left of all of them. The heater sits on the small of his back, with a ring of 12 lights that shows the same time: it runs down to dark and is red in the last minute.
+- **It needs:** `gear.heater,1`, and something hot: `item.embers_tin,1` or `item.hot_stone,1`. The pack part works without the heater.
+- **Numbers to tune:** `heater.slots` (3), `item.hot_more_gain` (0.5), `item.hot_hold_share` (1 = no fade; 0.5 = full for the first half, then a degree less at a time), `item.hot_warn_s` (60), `item.hot_too_far_s` (600: a place where a cold stone needs longer than this is "too far from the fire"), `item.hot_worth_share` (0.25: a stone with less of its time than this is said to be not worth taking).
+- **Set it before Play, not during it.**
+- **Default: OFF.** Off is one place in the heater and the degrees and minutes of before.
+- **To turn it on:** write `gear.heater_2,1`
+- **To turn it off again:** delete the row, or write `gear.heater_2,0`
 
 ### Made and laid things in the store (shadow)
 

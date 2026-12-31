@@ -6,6 +6,7 @@
         "GE.Survival.Core",
         "GE.Survival.Hud",
         "GE.Survival.Fire",
+        "GE.Survival.Food",
         "GE.Survival.Inventory",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",

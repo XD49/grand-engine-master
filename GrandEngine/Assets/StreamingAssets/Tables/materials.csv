@@ -8,3 +8,4 @@ plate,7800,1,1,1,1,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.plate_kg_m3 (steel 
 charcoal,250,1,1,1,1,,,,,,,,CHARCOAL-1 stand-in (home 12-30): wood charcoal in the lump is about 200-300; HARM-1/2: bullet/blast/cut/crush 1 = every hit as today (harm.materials on)
 wood_frozen,700,1,1,1,1,,,,,,,,ONE-WEIGHT remainder (home 12-30): was ItemShapes.FrozenLogKgM3 (a guess: wet frozen spruce; the log jam); HARM-1/2: bullet/blast/cut/crush 1 = every hit as today (harm.materials on)
 wood_dry_trunk,360,1,1,1,1,,,,,,,,ONE-WEIGHT remainder (home 12-30): was Haul TrunkSettings.dryKgM3 (dry spruce for trunks: specific gravity 0.35-0.36; its water comes on top); HARM-1/2: bullet/blast/cut/crush 1 = every hit as today (harm.materials on)
+embers,250,1,1,1,1,,40,1000,5,,,,FOREST-ITEMS-B stand-in (home 12-31): wood embers in the lump; loses 5 W/m2/K through the tin; HARM-1/2: bullet/blast/cut/crush 1 = every hit as today

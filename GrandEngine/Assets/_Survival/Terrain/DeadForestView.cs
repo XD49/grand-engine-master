@@ -146,6 +146,8 @@ namespace GE.Survival.Terrain
         }
         /// <summary>How far a trunk goes on under its foot, m: through the snow, 0.45 m into the ground, and across its width the fall of the steepest slope it may stand on plus the tilt of the strongest lean</summary>
         public static float RootM(float footY, float landY, float r0) => Mathf.Max(0f, footY - landY) + 0.45f + 1.1f * r0;
+        /// <summary>FAR-LAND-1: a drawn trunk goes on this much under its root, m. The far land is drawn lower than the land (0.5 to 0.6 m, more on a slope), so a trunk past the near ground ended over it</summary>
+        public const float FarRootM = 1.8f;
         static Mesh rootMesh; static float rootFlare; public const int RootLow = 16; // the first 16 points of the root: lower rim and snow line in turn
         // the part under the snow of a tree the axe planted: a unit tube, drawn only (no collider, and the axe's own trunk is as it was)
         public GameObject Root(Transform tree, Vector3 foot, float buttCm)
@@ -183,6 +185,10 @@ namespace GE.Survival.Terrain
                 for (int r = 0; r < 3; r++) for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); V.Add(at + q * (r == 0 ? d * (r0 * (1f + flare * (0.6f + Hash(tr.Cell, 60 + i)))) + down : r == 1 ? d * Mathf.Lerp(r0, r1, knee.y / h) + knee : d * r1 + Vector3.up * h)); Nm.Add(q * d); Bv.Add(ToneUv(tone, turn(i), r == 0 ? down.y : r == 1 ? knee.y : h)); }
                 V.Add(at + q * (Vector3.up * h)); Nm.Add(q * Vector3.up); Bv.Add(ToneUv(tone, 0.5f, h));
                 for (int i = 0; i < n; i++) { int k = (i + 1) % n; for (int r = 0; r < 2; r++) { int a0 = b + r * n + i, a1 = a0 + n, c0 = b + r * n + k, c1 = c0 + n; Ix.Add(a0); Ix.Add(a1); Ix.Add(c0); Ix.Add(c0); Ix.Add(a1); Ix.Add(c1); } Ix.Add(b + 3 * n); Ix.Add(b + 2 * n + k); Ix.Add(b + 2 * n + i); }
+                {   // the far root: a plain tube on from the lower rim, under the ground wherever the near ground is drawn, so a near tree looks as it did
+                    int e = V.Count; for (int i = 0; i < n; i++) { V.Add(V[b + i]); Nm.Add(Nm[b + i]); Bv.Add(Bv[b + i]); V.Add(V[b + i] + q * (Vector3.down * FarRootM)); Nm.Add(Nm[b + i]); Bv.Add(Bv[b + i] - new Vector2(0f, 0.5f * FarRootM)); }
+                    for (int i = 0; i < n; i++) { int k = (i + 1) % n, a0 = e + 2 * i, a1 = a0 + 1, c0 = e + 2 * k, c1 = c0 + 1; Ix.Add(a1); Ix.Add(a0); Ix.Add(c1); Ix.Add(c1); Ix.Add(a0); Ix.Add(c0); }
+                }
                 StubsOf(Forest.K, tr, V, Nm, Ix, at, q); while (Bv.Count < V.Count) Bv.Add(ToneUv(tone, 0.13f * (Bv.Count % 7), 0.3f * (Bv.Count % 5)));
             }
             t.Mesh.Clear(); t.Mesh.SetVertices(V); t.Mesh.SetNormals(Nm); t.Mesh.SetUVs(0, Bv); t.Mesh.subMeshCount = 2; t.Mesh.SetTriangles(IxLive, 0); t.Mesh.SetTriangles(IxBurnt, 1); t.Mesh.RecalculateBounds();

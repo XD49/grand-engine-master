@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using GE.Survival.Core;
 using GE.Survival.FireScene;
 using GE.Survival.Loop;
@@ -53,7 +54,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             int In(string what) { int n = 0; foreach (var x in CrashFinds.All) if (x.What == what && (x.Near == "sight" || x.Near == "nose")) n++; return n; } int metal = S.craftBenchMetal + S.craftClothesMetal, cloth = Camp.FrozenDead.I.settings.frozen.scrapsForClothes, stones = Object.FindAnyObjectByType<LoopCraft>().settings.axeStones;
             Check22(In("metal") >= metal, $"metal in sight {In("metal")}, the bench and the first clothes take {metal}"); Check22(In("cloth") >= cloth, $"cloth in sight {In("cloth")}, the first clothes with the coat take {cloth}"); Check22(In("rock") >= stones, $"hand rocks in sight {In("rock")}, an axe takes {stones}");
             // he can walk to each of them
-            O.Move.Place(home, 0f); yield return Wait(4f); int cut = 0, seen = 0, inSight = 0; foreach (var x in CrashFinds.All) if (x.Near == "sight" || x.Near == "nose") { if (r.WayOnFoot(home, x.At) == null) { cut++; Say($"  no way on foot: {x.Row} at ({x.At.x:0.0}, {x.At.z:0.0})"); } if (x.Near == "sight") { inSight++; if (x.What == "rock" ? CrashFinds.SeenAwake(x.At) : CrashFinds.Seen(x.At)) seen++; else Say($"  not in sight from {(x.What == "rock" ? "where he wakes" : "the pile")}: {x.Row} at ({x.At.x:0.0}, {x.At.z:0.0})"); } yield return null; }
+            O.Move.Place(home, 0f); yield return Wait(4f); int cut = 0, seen = 0, inSight = 0; foreach (var x in CrashFinds.All) if (x.Near == "sight" || x.Near == "nose") { if (r.WayOnFoot(home, x.At) == null) { cut++; Say($"  no way on foot: {x.Row} at ({x.At.x:0.0}, {x.At.z:0.0})"); } if (x.Near == "sight") { inSight++; if (x.What == "rock" ? CrashFinds.SeenAwake(x.At) : CrashFinds.Seen(x.At)) seen++; else Say($"  not in sight from {(x.What == "rock" ? "where he wakes" : "the pile")}: {x.Row} at ({x.At.x:0.0}, {x.At.z:0.0})\n    LINE as it was laid: {x.Line}\n    LINE now: {CrashFinds.LineSays(x)}"); } yield return null; }
+            var lies = r.FireWoodLies(); Say("  each fire's wood: " + string.Join("; ", lies.Select(x => $"{x.name} {x.outM:0.0} m out, top {x.upM:+0.00;-0.00} m, {x.alight} of {x.pieces} hot"))); var astray = lies.Where(x => x.outM > 1f || x.upM < -0.3f || x.upM > 0.8f).Select(x => x.name).ToList(); Check22(lies.Count > 0 && astray.Count == 0, $"the wood of {lies.Count - astray.Count} of {lies.Count} fires lies at its fire{(astray.Count > 0 ? "; NOT: " + string.Join(", ", astray) : "")}"); // FIRE-LIE-1
             Check22(cut == 0, $"{cut} with no way on foot from his place"); Check22(seen == inSight, $"{seen} of {inSight} in sight (the rocks from where he wakes, the rest from the pile)");
             // by firelight (the director 12-31): so many of a row's things within so many metres of a fire, a clear line, and that fire in flames now
             foreach (var w in rows.Rows)

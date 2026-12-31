@@ -379,7 +379,7 @@ Weak points: seeds 4, 9 and 11 span 22 to 25 m of height between pieces; seed 8 
 
 Play, rebuild on: seeds 1, 5 and 7 lay 8 of 8 pieces, he wakes in the hull, 3 of 3 sleepers stand. Kept-land restart on seed 1 passes. The other nine seeds have numbers and maps, not play.
 
-Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cwCentre]`; `CwProbe.RunAndQuit -cwSeed N -cwL5 -cw12k`. Sheets stay on disk: `land12k/`, `land12k_centre/`, `layer5_12k/`.
+Tools: `CwLandCompare.RunAndQuit`; `CwLayerSheets.Run -cw12k [-cwCentre]`; `CwProbe.RunAndQuit -cwSeed N -cwL5 -cw12k`. Sheets stay on disk: `land12k/`, `land12k_centre/`, `layer5_12k/`.
 
 ## Layer 7: the fires, their wood, the lane through the dead forest (29 Dec, built behind the rebuild switch)
 

@@ -60,6 +60,9 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("zone.start.fires_flame_min_h", s => s.firesFlameMinH, (s, v) => s.firesFlameMinH = v); // PLAY-FIX-6 (2)
             H<CrashWatchSettings>("zone.start.fires_flame_max_h", s => s.firesFlameMaxH, (s, v) => s.firesFlameMaxH = v); // PLAY-FIX-6 (2)
             H<CrashWatchSettings>("forest.big_rock_bank_m", s => GE.Survival.Terrain.DeadForest.BigRockBankM, (s, v) => GE.Survival.Terrain.DeadForest.BigRockBankM = v); // LAND-12K-1 (Coder 4): one number for the whole game, written beside the rig's own
+            H<CrashWatchSettings>("crash.fire_bed_deg", s => CrashLayout.R.FireBedDeg, (s, v) => CrashLayout.R.FireBedDeg = v); // FIRE-BED-1: read early too, with crash.fires_at_wreck on
+            H<CrashWatchSettings>("crash.fire_lie_deg", s => CrashLayout.R.FireLieDeg, (s, v) => CrashLayout.R.FireLieDeg = v); // FIRE-LIE-1: read early too, with crash.fires_at_wreck on
+            H<CrashWatchSettings>("crash.open_rise_m", s => CrashLayout.R.OpenRiseM, (s, v) => CrashLayout.R.OpenRiseM = v); H<CrashWatchSettings>("crash.open_rise_far_m", s => CrashLayout.R.OpenRiseFarM, (s, v) => CrashLayout.R.OpenRiseFarM = v); // CLEAR-GROUND-1: read early too, with its switch on
             H<CrashWatchSettings>("crash.own_gouge_full_share", s => CrashLayout.R.OwnGougeFullShare, (s, v) => CrashLayout.R.OwnGougeFullShare = v); // CRASH-REBUILD-1: the land is cut before this file is loaded, so CrashLayout asks Early() for it
             // the cold
             H<CrashWatchSettings>("cold.coat_c", s => s.coatC, (s, v) => s.coatC = v);
@@ -164,6 +167,7 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.alive_max", s => s.patrolAliveMax, (s, v) => s.patrolAliveMax = Mathf.RoundToInt(v)); // OWN-JOB-1 cap
             H<CrashWatchSettings>("patrol.remove_unseen_s", s => s.removeUnseenS, (s, v) => s.removeUnseenS = v); // OWN-JOB-1
             H<CrashWatchSettings>("sleeper.count", s => s.sleeperN, (s, v) => s.sleeperN = R(v));
+            H<CrashWatchSettings>("sleeper.search_far_m", s => s.sleeperFarM, (s, v) => s.sleeperFarM = v); // SLEEPER-BACK-1
             H<CrashWatchSettings>("sleeper.thaw_s", s => s.sleeperThawS, (s, v) => s.sleeperThawS = v);
             H<CrashWatchSettings>("drop.rifle_rarity", s => s.dropRifleRarity, (s, v) => s.dropRifleRarity = v);
             H<CrashWatchSettings>("drop.beam_edge", s => s.dropBeamEdge, (s, v) => s.dropBeamEdge = v);
@@ -265,6 +269,7 @@ namespace GE.Survival.CrashWatch
             SwStatic("crash.fires_at_wreck", () => CrashLayout.FiresAtWreckOn, v => CrashLayout.FiresAtWreckOn = v); // CRASH-FIRES-1, off: the fires stand up the slide by their rows
             SwStatic("crash.real_logs", () => CrashLogs.On, v => CrashLogs.On = v); // CRASH-LOGS-1, off: the felled and burnt trees of the crash are pictures
             SwStatic("crash.forest_side", () => CrashLayout.ForestSideOn, v => CrashLayout.ForestSideOn = v); // CRASH-FOREST-SIDE-1, off: the crash on any side of the start; read as Play starts, before the land is cut
+            SwStatic("crash.clear_ground", () => CrashLayout.ClearGroundOn, v => CrashLayout.ClearGroundOn = v); // CLEAR-GROUND-1, off: the wreck's open end may face a rising slope; read as Play starts, before the land is cut
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
             SwStatic("crash.patrol_search", () => CrashWatchPatrol.SearchOn, v => CrashWatchPatrol.SearchOn = v); // PATROL-SEARCH-1, off: OWN-JOB-1 as it is
             SwStatic("patrol.forest_sight", () => CrashWatchPatrol.ForestSight, v => CrashWatchPatrol.ForestSight = v); // FOREST-SIGHT-1, off: the same sight in the forest as outside

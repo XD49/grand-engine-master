@@ -26,6 +26,12 @@ namespace GE.Survival.Hud
         /// <summary>hud.battery_bar</summary>
         public static bool On;
 
+        // HEATER-2, by the same bar: the time a hot thing in the pack has left, and the heater's clock, 0 to 1; under 0: none. Told by WornDevices
+        public static Func<object, float> Heat;
+        public static Func<float> HeaterRing;
+        public static string HeaterId;
+        bool batteries;
+
         sealed class Device
         {
             public string Id;
@@ -130,14 +136,27 @@ namespace GE.Survival.Hud
         public void Draw()
         {
             wornAt.Clear();
-            bool shown = On && pack.IsVisible;
+            float ring = HeaterRing != null ? HeaterRing() : -1f;
+            bool shown = pack.IsVisible && (On || ring >= 0f || AnyHot());
+            // the switch turned with nothing moved in the pack
+            if (batteries != On) version = -1;
+            batteries = On;
             if (root.gameObject.activeSelf != shown) root.gameObject.SetActive(shown);
             if (!shown) return;
             // the parts and the pack may have been laid anew
             if (root.GetSiblingIndex() != root.parent.childCount - 1) root.SetAsLastSibling();
             InPack();
-            Worn();
+            Worn(ring);
         }
+
+        bool AnyHot()
+        {
+            if (Heat == null) return false;
+            foreach (var s in pack.Inv.Slots) if (HeatOf(s) >= 0f) return true;
+            return false;
+        }
+        // the one Q and J would take
+        static float HeatOf(GE.Survival.Inventory.Slot s) => Heat == null || s.Empty ? -1f : Heat(s.Things[s.Count - 1]);
 
         void InPack()
         {
@@ -150,7 +169,13 @@ namespace GE.Survival.Hud
                 var b = bars[i];
                 if (changed)
                 {
-                    b.Share = inv.Slots[i].Empty ? -1f : ShareOf(inv.Slots[i].Id);
+                    b.Share = inv.Slots[i].Empty || !On ? -1f : ShareOf(inv.Slots[i].Id);
+                    b.Wide = WideBeside(inv.Slots[i].Count);
+                }
+                float heat = HeatOf(inv.Slots[i]);
+                if (heat >= 0f)
+                {
+                    b.Share = heat;
                     b.Wide = WideBeside(inv.Slots[i].Count);
                 }
                 bool on = b.Share >= 0f && (pack.Open || i < inv.BarSlots);
@@ -161,7 +186,7 @@ namespace GE.Survival.Hud
             }
         }
 
-        void Worn()
+        void Worn(float ring)
         {
             int n = 0;
             if (pack.Open)
@@ -169,22 +194,30 @@ namespace GE.Survival.Hud
                 var first = At(pack.PlaceRect(pack.Inv.BarSlots));
                 float x = At(pack.PlateRect).xMax + Beam + Gap;
                 Put(title.rectTransform, new Rect(x, first.y - Beam - 22f, pack.PackCell, 20f));
-                foreach (var d in devices)
+                if (On)
                 {
-                    var power = d.Worn();
-                    if (power == null) continue;
+                    foreach (var d in devices)
+                    {
+                        var power = d.Worn();
+                        if (power != null) Place(d.Id, power.Share);
+                    }
+                }
+                if (ring >= 0f) Place(HeaterId, ring);
+
+                void Place(string id, float share)
+                {
                     if (n == slots.Count) slots.Add(MakeSlot());
                     var s = slots[n];
                     var at = new Rect(x, first.y + n * pack.PackPitch, pack.PackCell, pack.PackCell);
                     Put(s.Rt, at);
                     wornAt.Add(new Rect(Screen.width * 0.5f + at.x * U, at.y * U, at.width * U, at.height * U));
-                    var picture = pack.IconOf(d.Id);
+                    var picture = pack.IconOf(id);
                     s.Icon.enabled = picture;
                     s.Icon.texture = picture;
                     s.Icon.color = pack.Metal;
                     if (s.Frame) s.Frame.color = pack.Metal;
-                    s.Name.text = picture ? "" : pack.NameOf(d.Id);
-                    s.Bar.Share = power.Share;
+                    s.Name.text = picture ? "" : pack.NameOf(id);
+                    s.Bar.Share = share;
                     Lay(s.Bar, 0f, 0f);
                     n++;
                 }

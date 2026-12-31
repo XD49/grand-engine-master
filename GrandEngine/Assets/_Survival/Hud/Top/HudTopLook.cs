@@ -10,6 +10,7 @@ namespace GE.Survival.Hud
         public const string Burning = "burning", Frostbite = "frostbite", Wet = "wet", Oiled = "oiled", TooHeavy = "too heavy";
         public const string Heated = "heated", Sheltered = "sheltered", FedHot = "fed hot", FedCold = "fed cold";
         public const string HeadLight = "head light";
+        public const string Heater = "heater";
     }
 
     // UI-TOP-BUILD-1: the top of the screen. Px on a 1920 x 1080 screen. A change here shows at once, in Play too, and stays after Play.
@@ -42,6 +43,8 @@ namespace GE.Survival.Hud
         public Color cold = new Color32(228, 234, 240, 255);
         public Color warm = new Color32(244, 176, 96, 255);
         public Color badTime = new Color32(222, 230, 238, 255);
+        // the last minute of a sign that ends at once: red, as the ring on the heater (the Lead 12-31, stand-in)
+        public Color endTime = new Color32(240, 60, 44, 255);
         public Color timeStrip = new Color32(8, 8, 8, 217);
         public Color hurtLight = new Color32(238, 88, 70, 230);
         public Color hurtDark = new Color32(14, 14, 14, 255);

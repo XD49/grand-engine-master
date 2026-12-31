@@ -76,7 +76,11 @@ namespace GE.Survival.Hud.EditorTools
                     else if (top.Current is IEnumerator inner) jobs.Push(inner);
                     else break;
                 }
-                if (jobs.Count == 0) code = fails.Count == 0 ? 0 : 1;
+                if (jobs.Count == 0)
+                {
+                    Sheets();
+                    code = fails.Count == 0 ? 0 : 1;
+                }
             }
             catch (Exception e)
             {
@@ -90,6 +94,17 @@ namespace GE.Survival.Hud.EditorTools
             foreach (var f in fails) Log("   FAIL " + f);
             File.WriteAllText(Out + file, log.ToString());
             EditorApplication.Exit(code);
+        }
+        // every run ends with this: a refused sheet is replaced by an older copy without a word on the screen, so its run proves nothing
+        static void Sheets()
+        {
+            var refused = new List<string>();
+            foreach (string n in Core.TableReader.Names)
+            {
+                var t = Core.TableReader.Get(n);
+                if (t.Refused) refused.Add(t.Faults.Count > 0 ? t.Faults[0] : n);
+            }
+            Say(refused.Count == 0, $"no sheet is refused{(refused.Count > 0 ? ": " + string.Join("; ", refused) : "")}");
         }
         static IEnumerator Frames(int n)
         {

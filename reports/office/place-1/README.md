@@ -786,3 +786,27 @@ A hand rock he picked up from the ground lies there again after 20 game days (`f
 He takes a rock and picks a bush, goes 225 m from the rock and 150 m from the bush, then save, load, save, load, and back to both. The rock is still away (110 of 111 rocks lie within 60 m), the bush is still bare with 19.99 of its 20 days left, and 2 things are on the list. The litter's fault is not there: both lists are written whole into every save.
 
 The same from 600 m away (`check_twice_600.txt`, the same seed and switches, a longer limit): the ground's window has left both places, he saves, loads, saves, loads and walks back. The rock is still away (110 of 111 rocks within 60 m), the bush is still bare, and 2 things are on the list again (0 while he is far off: they are kept with the ground that was put away). No error in the log and no refused sheet. **One line of the check is red and the fault is the check's:** it allowed 0.3 days between the picking and the way back, and the bush had counted 0.32 (19.68 of 20 days left). By the game's clock he picked at about 1,285 s and was back at about 67 s of the next day; a day is 1,800 s, so 582 s went by, which is 0.32 days. Something held him on the way out for about 8 of those minutes.
+
+## 10. Step 3, built (31 Dec): the berry bushes stand by the sheet
+
+Switch `item.berry_bush`, OFF, and it needs `land.biomes_by_land`. The bush, its berries and the picking are Coder 6's; this step only says where a bush stands and saves what he picked. The branch therefore also holds Coder 6's work.
+
+**Proven**
+
+- 89 unit tests are green (Place and Items).
+- One real start, seed 1 on the forest land ([check_bushes.txt](check_bushes.txt)), no error, no refused sheet:
+  - 13 bushes by the sheet; the nearest is 155 m from where he wakes. He finds none at the wreck.
+  - Picked: bare, 20 days left. Just short of 20 days: bare. Just past: berries again.
+  - A save from before the picking gives a full bush. A save from 3 days after it gives a bare one with 17 days left.
+  - He goes 180 m away and comes back: still bare.
+- Off, the object that stands the bushes is not made. That was read in the code; this branch had no real start with the switch off.
+
+**Not proven**
+
+- Seed 1 only. The game's days were moved on by the check, not played.
+- Frame cost was not measured. A bush has a body only within `place.bush_near_m` (120 m).
+- The count of 13 and the spacing of 150 m are stand-ins.
+
+**One row for a new kind:** another kind of bush is a row in `bushes.csv` and a row with the same name in `places.csv`, no code.
+
+**For the director:** a bush by day in the forest, with the two switches on. The look is a grey stand-in.

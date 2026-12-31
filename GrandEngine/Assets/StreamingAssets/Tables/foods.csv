@@ -1,0 +1,5 @@
+id,name,stamina_s,health_s,lasts_s,leaves,note
+tin,cold tin,1,0.4,45,empty_tin,stand-in: the cold tin of Food/FoodSettings (SYS-FOOD-2); no heating yet
+bar,ration bar,1.5,0.4,75,,stand-in: the cold bar of Food/FoodSettings
+officer,officer's ration,1,0.4,120,empty_tin,stand-in: the cold officer's ration of Food/FoodSettings
+berries,frozen berries,0.5,0.2,30,,stand-in: weaker than a cold tin by half
