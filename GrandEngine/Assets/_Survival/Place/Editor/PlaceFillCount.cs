@@ -33,13 +33,14 @@ namespace GE.Survival.Place.EditorTools
             var spots = new List<Vector2>(); for (int k = 0; spots.Count < RandomN && k < 100000; k++) { var p = new Vector2(Mathf.Lerp(box.xMin, box.xMax, PlaceChooserDraw(seed, k, 1)), Mathf.Lerp(box.yMin, box.yMax, PlaceChooserDraw(seed, k, 2))); if (g.InForest(p.x, p.y) && g.Valley.Tiers.Way(p.x, p.y) == 1) spots.Add(p); }
             // a soldier's fire must not start a siege: thaw sites within 15 m of a wreck's sleeper fall away (home, a stand-in). The sleepers: the row sleeper_first, as places.csv lays them
             sleepers.Clear(); var pf = new List<string>(); var first = PlaceRule.All(TableReader.Get("places"), pf).Find(r => r.Id == "sleeper_first"); if (first != null) sleepers.AddRange(w.Place(first, out _).At); Say($"  the wreck's sleepers: {sleepers.Count}, {string.Join(" ", sleepers.ConvertAll(q => $"{(q - wake).magnitude:0} m"))} from his wake place");
-            foreach (float bush in new[] { 150f, 80f }) foreach (float soldier in new[] { 120f, 90f }) foreach (int off in new[] { 0, 1 })
+            foreach (float bush in new[] { 150f, 80f }) foreach (float soldier in new[] { 120f, 90f }) foreach (int way in new[] { 0, 1, 2 })
             {
-                Say($"  bush apart {bush:0} m, soldier apart {soldier:0} m, {(off == 0 ? "THE PLAN (footprints and a walking step between kinds)" : "FOR THE RECORD, clear_m of places.csv off every kind")}:"); var fills = Fills(seed, w, off, 4, bush, soldier); bool all = bush > 100f == soldier > 100f;
-                foreach (var f in fills) if (all || f.Rule.Id == "soldier" || f.Rule.Id == "crate" || f.Rule.Id == "berry_bush") { if (all) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); One(g, f, l, wake, ms); } Round(f, wake, spots); }
-                if (off == 0) Trees(g, fills, box, wake, deep && all && bush > 100f);
+                int off = way == 1 ? 1 : 0; if (way == 2 && bush < 100f) continue; steep = way == 2 ? 15f : 0f; // 2: soldier and crate at 15 degrees instead of the sheet's 12 (home, 31 Dec)
+                Say($"  bush apart {bush:0} m, soldier apart {soldier:0} m, {(way == 2 ? "THE PLAN WITH 15 DEGREES for soldier and crate" : off == 0 ? "THE PLAN (footprints and a walking step between kinds)" : "FOR THE RECORD, clear_m of places.csv off every kind")}:"); var fills = Fills(seed, w, off, 4, bush, soldier); bool all = way < 2 && bush > 100f == soldier > 100f;
+                foreach (var f in fills) if (all || f.Rule.Id == "soldier" || f.Rule.Id == "crate" || way < 2 && f.Rule.Id == "berry_bush") { if (all || way == 2) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); One(g, f, l, wake, ms); } Round(f, wake, spots); }
+                if (way == 0) Trees(g, fills, box, wake, deep && all && bush > 100f);
             }
-            if (!deep) return;
+            steep = 0f; if (!deep) return;
             // the same places whichever way he walks: page by page from one corner, from the other, and from his wake place outwards
             var whole = Fills(seed, w, 0, 4); var pages = new List<Rect>(); for (float z = box.yMin; z < box.yMax; z += PageM) for (float x = box.xMin; x < box.xMax; x += PageM) pages.Add(new Rect(x, z, PageM, PageM));
             var want = new List<HashSet<int>>(); foreach (var f in whole) want.Add(Ids(f, new List<Rect> { box }));
@@ -56,7 +57,7 @@ namespace GE.Survival.Place.EditorTools
         static bool Gone(PlaceFill f, Vector2 p, Vector2 wake) => (p - wake).magnitude < WreckM || Thaws(f.Rule.Id) && sleepers.Exists(q => (q - p).sqrMagnitude < SleeperM * SleeperM);
         // the evenness the thaw side asks today (CrashWatchThaw.Ground: 12 degrees over its reach), to see if the two sheets disagree
         static bool Even(TerrainGen g, Vector2 q) { const float R = 2.6f; float h0 = g.Height(q.x, q.y), most = Mathf.Tan(12f * Mathf.Deg2Rad) * R; for (int a = 0; a < 8; a++) { float w = a * Mathf.PI / 4f; if (Mathf.Abs(g.Height(q.x + Mathf.Sin(w) * R, q.y + Mathf.Cos(w) * R) - h0) > most) return false; } return true; }
-        const int RandomN = 40;
+        static float steep; const int RandomN = 40;
         // the trees the footprints take out of the forest: counted at every place, laid and spare, but not where the wreck lies
         static void Trees(TerrainGen g, List<PlaceFill> fills, Rect box, Vector2 wake, bool deep)
         {
@@ -86,7 +87,7 @@ namespace GE.Survival.Place.EditorTools
         static List<PlaceFill> Fills(int seed, PlaceWorld w, int off, int per, float bush = 150f, float soldier = 120f)
         {
             var t = TableReader.Get("places_fill"); if (t.Refused) Red("places_fill.csv is refused: " + string.Join("; ", t.Faults)); var faults = new List<string>();
-            var l = PlaceFill.All(t, seed, w.Land, w.Grounds, faults, r => { if (r.Id == "berry_bush") r.ApartM = bush; if (r.Id == "soldier") r.ApartM = soldier; }, per); foreach (var f in faults) Red(f);
+            var l = PlaceFill.All(t, seed, w.Land, w.Grounds, faults, r => { if (r.Id == "berry_bush") r.ApartM = bush; if (r.Id == "soldier") r.ApartM = soldier; if (steep > 0f && (r.Id == "soldier" || r.Id == "crate")) r.SlopeDeg = steep; }, per); foreach (var f in faults) Red(f);
             if (off > 0) { var old = TableReader.Get("places"); foreach (var f in l) { float sheet = 0f; foreach (var r in old.Rows) if (r.Id == f.Rule.Id) sheet = r.Number("clear_m"); f.ClearOf = q => sheet; } } return l;
         }
         static void One(TerrainGen g, PlaceFill f, List<PlaceSpot> l, Vector2 wake, double ms)

@@ -2,6 +2,6 @@ id,count,apart_m,laid_share,slope_deg,slope_reach_m,slope_mean_m,water_m,ground,
 old_hull,,450,,18,12,40,20,forest,10,3,,,stand-ins: a hull part of 20 m; others may lie right outside it - not approved
 ritual_place,1,0,,10,6,,20,forest,10,3,200,,a one-off landmark: placed by the land; the others stay 200 m off it - not approved
 machine,,300,0.67,12,6,,8,forest,1.5,2.5,,4,"the block of thaw_sites.csv, and room for a fire and him beside it - stand-ins"
-soldier,,120,0.67,25,3,,8,forest,1.3,2.5,,2,"the block of thaw_sites.csv, and room for a fire and him beside it - stand-ins"
-crate,,150,0.67,22,4,,8,forest,1.4,2.5,,3,"the block of thaw_sites.csv, and room for a fire and him beside it - stand-ins"
+soldier,,120,0.67,12,3,,8,forest,1.3,2.5,,2,"the block of thaw_sites.csv, and room for a fire and him beside it - stand-ins"
+crate,,150,0.67,12,3,,8,forest,1.4,2.5,,3,"the block of thaw_sites.csv, and room for a fire and him beside it - stand-ins"
 berry_bush,,150,,30,2,,20,forest,1,1,,20,a picked bush is back at its own spot; 20 days is the director's
