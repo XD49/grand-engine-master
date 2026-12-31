@@ -128,6 +128,17 @@
 - **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
 
+### He starts low, not on a shelf in the cliffs
+
+- **Its name in the file:** `land.start_low`
+- **What it does:** he starts in the forest at most 15 m over the low ground (the land's home point by the lake or river), at least 81 m inside the forest's border, and the whole land has one wind, from the north-west (315 degrees). The numbers are the row `land12k_low` of `StreamingAssets/Tables/land_facts.csv` (`start_up_hi_m`, `start_deep_m`, `wind_from_deg`); an empty `start_up_hi_m` means no limit.
+- **Default: OFF.** Off, today's start, by the row `land12k`.
+- **It needs:** the forest (`land.biomes_by_land,1`). Without it, it does nothing.
+- **What moves with it:** the start, the wreck and everything placed from them, the wind, and where the forest stands. The ground's own height does not change.
+- **Start a new world after changing it.** A saved world would not fit it.
+- **To turn it on:** write `land.start_low,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `land.start_low,0`
+
 ### The forest's map is kept on the disk
 
 - **Its name in the file:** `land.biomes_kept`
