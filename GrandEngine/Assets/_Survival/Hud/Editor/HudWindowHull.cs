@@ -72,6 +72,49 @@ namespace GE.Survival.Hud.EditorTools
             return Ground(me + Vector3.right * BiteFromM);
         }
 
+        // every frame of the hull check: is a machine it sent inside steel (a core of 7 cm: a shoulder may brush), a rock or a standing built wall, and for how long
+        static readonly Dictionary<int, float> inSince = new Dictionary<int, float>(); static float inLongest; static string inWhere = ""; static int inNow;
+        static void WatchBodies()
+        {
+            var patrol = CrashWatchPatrol.I; var sw = patrol.Swarm; inNow = 0;
+            for (int i = 0; i < sent.Count; i++)
+            {
+                int k = sent[i]; if (!StillMine(sw, i)) { inSince.Remove(k); continue; } var p = sw.Pos[k]; string by = Asked<bool>(patrol, "BodyIn", p.x, p.z, 0.07f) ? "steel" : Asked<bool>(patrol, "UnderRock", p.x, p.z) ? "a rock" : "";
+                foreach (var c in BreakCells.All) if (by == "" && c != null && c.Blocking && c.Bounds.Contains(p + Vector3.up * 0.5f)) by = "a built wall";
+                if (by == "") { inSince.Remove(k); continue; } inNow++; if (!inSince.TryGetValue(k, out float since)) inSince[k] = since = Time.time;
+                if (Time.time - since > inLongest) { inLongest = Time.time - since; inWhere = $" (machine {k} in {by} at ({p.x:0.0}, {p.z:0.0}))"; }
+            }
+        }
+        static void SayBodies(string when) { Say(inNow == 0 && inLongest < 1f, $"{when}: no machine ends inside steel, a rock or a built wall ({inNow} now; the longest any was {inLongest:0.0} s{inWhere})"); inLongest = 0f; inWhere = ""; inSince.Clear(); }
+
+        /// <summary>He stands where their map has no way to him. A closed hut of built walls stands round him (3.2 m, a roof on it): nobody goes straight in, nobody is inside, nobody bites; the walls hold any gnawing</summary>
+        static IEnumerator Hut(CrashWatchPatrol patrol, Vector3 at, bool shut)
+        {
+            var life = patrol.Life; var sw = patrol.Swarm; TakeAway(life); O.Move.Place(at, 0f); yield return Kept(1.5); var me = O.Valley.Player.transform.position;
+            string name = shut ? "a shut hut round him" : "one built wall before him"; var made = new List<GameObject>(); const float half = 1.6f;
+            var end = sw.WayEndNow(me); var toEnd = end - me; toEnd.y = 0f; toEnd = toEnd.sqrMagnitude > 0.01f ? toEnd.normalized : Vector3.right;
+            void Slab(Vector3 mid, Quaternion turn, Vector3 size, bool cell) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "built wall of the check"; g.transform.SetPositionAndRotation(mid, turn); g.transform.localScale = size; made.Add(g); if (cell) g.AddComponent<SwarmWallCell>().hp = 1e7f; }
+            if (shut) { for (int a = 0; a < 360; a += 90) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward; Slab(me + d * half + Vector3.up * 1.1f, Quaternion.Euler(0f, a, 0f), new Vector3(half * 2f + 0.2f, 3f, 0.2f), true); } Slab(me + Vector3.up * 2.7f, Quaternion.identity, new Vector3(half * 2f + 0.4f, 0.2f, half * 2f + 0.4f), false); }
+            else Slab(me + toEnd * 1.2f + Vector3.up * 1.1f, Quaternion.LookRotation(toEnd), new Vector3(3f, 3f, 0.2f), true);
+            yield return Kept(1); foreach (var line in sw.MapRound(me, 6).Split('\n')) Log("          " + line);
+            bool beside = !shut && FlatM(end, me) >= 1.8f; if (!shut && !beside) Log($"   --   {name}: the way to him ends {FlatM(end, me):0.0} m off, on his side of the wall, so they are sent from further off"); var from = beside ? end : SendFrom(patrol, me); sent.Clear(); sentGen.Clear(); for (int i = 0; i < 4; i++) { int k = sw.Spawn(from + Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * (i == 0 ? 0f : 0.9f), 0f); if (k >= 0) { sent.Add(k); sentGen.Add(sw.Gen[k]); } }
+            life.enabled = true; yield return Frames(2); double ms0 = sw.FitMs; int b0 = life.Bites, l0 = sw.LastWays, f0 = sw.FitAsked, inside = 0, crossed = 0; float t0 = Time.time, near = 99f; var was = new Dictionary<int, float>();
+            while (Time.time - t0 < 25f)
+            {
+                Keep(); WatchBodies(); var him = O.Valley.Player.transform.position; if (life.Hunters == 0) life.Call(him, 60f);
+                for (int i = 0; i < sent.Count; i++)
+                {
+                    if (!StillMine(sw, i)) continue; var q = sw.Pos[sent[i]] - me; near = Mathf.Min(near, FlatM(sw.Pos[sent[i]], him));
+                    if (shut) { if (Mathf.Abs(q.x) < half - 0.1f && Mathf.Abs(q.z) < half - 0.1f) inside++; }
+                    else { float s = Vector3.Dot(q, toEnd) - 1.2f, side = Vector3.Dot(q, Vector3.Cross(Vector3.up, toEnd)); if (was.TryGetValue(sent[i], out float s0) && s0 > 0f && s <= 0f && Mathf.Abs(side) < 1.4f) crossed++; was[sent[i]] = s; }
+                }
+                yield return null;
+            }
+            float took = Time.time - t0; Log($"   --   {name}: his place cut off on their map {sw.HisShut}; {sent.Count} sent; straight in for {sw.LastWays - l0} machine-frames; bites {life.Bites - b0}; the nearest came {near:0.00} m; {(sw.FitAsked - f0) / took:0.0} body tests a second, {(sw.FitMs - ms0) / took:0.00} ms of them a second");
+            if (shut) Say(inside == 0 && life.Bites == b0 && sw.LastWays == l0, $"{name}: nobody goes straight in ({sw.LastWays - l0} machine-frames), nobody is inside ({inside}), no bite ({life.Bites - b0})"); else Say(crossed == 0, $"{name}: nobody goes through it ({crossed})");
+            SayBodies(name); foreach (var g in made) Object.Destroy(g); TakeAway(life); life.enabled = false; yield return Kept(1);
+        }
+
         static bool WallFound; static Vector3 WallHim, WallIt;
         /// <summary>A place at the hull where he and a machine both have room, 1.0 to 1.2 m apart, with a wall of the wreck between them</summary>
         static void FindWall(CrashWatchPatrol patrol, bool closedToo = false)
@@ -137,16 +180,17 @@ namespace GE.Survival.Hud.EditorTools
             O.Move.Place(to + Vector3.up * 0.1f, 0f); var he = to; float t0 = Time.time, next = 0f, longest = 0f; Log($"   --   the way out: he is at ({to.x:0}, {to.z:0}), {FlatM(to, from):0} m off, hidden from {(int)bestHid} of them");
             while (Time.time - t0 < 150f)
             {
-                Keep(); he = O.Valley.Player.transform.position; yield return null; if (Time.time - t0 < next) continue; next += 5f; string row = ""; int inside = 0;
+                Keep(); WatchBodies(); he = O.Valley.Player.transform.position; yield return null; if (Time.time - t0 < next) continue; next += 5f; string row = ""; int inside = 0;
                 for (int i = 0; i < n; i++)
                 {
                     if (!StillMine(sw, i)) { row += $" [{sent[i]} gone]"; continue; }
-                    var p = sw.Pos[sent[i]]; bool now = In(p); ever[i] |= now; if (now) inside++; float went = FlatM(p, last[i]); last[i] = p; held[i] = now && went < 0.5f ? held[i] + 5f : 0f; longest = Mathf.Max(longest, held[i]);
+                    var p = sw.Pos[sent[i]]; bool now = In(p); now |= sw.CutOff(p); ever[i] |= now; if (now) inside++; // under its skin, or on ground the wreck cuts off
+                    float went = FlatM(p, last[i]); last[i] = p; held[i] = now && went < 0.5f ? held[i] + 5f : 0f; longest = Mathf.Max(longest, held[i]);
                     row += $" [{sent[i]} ({p.x:0.0}, {p.z:0.0}) {(now ? "INSIDE" : "out")}, went {went:0.0} m, {FlatM(p, he):0} m from him, {sw.FlowNote(sent[i])}]";
                 }
                 Log($"   --   the way out {Time.time - t0:0} s: {inside} inside, {patrol.HuntNow}, hunting {life.Hunters}, lost him so far {patrol.SearchLost - lost0};{row}");
             }
-            int stay = 0, stuck = 0, came = 0; for (int i = 0; i < n; i++) { if (ever[i]) came++; if (!StillMine(sw, i) || !In(sw.Pos[sent[i]])) continue; stay++; if (held[i] >= 30f) stuck++; }
+            int stay = 0, stuck = 0, came = 0; for (int i = 0; i < n; i++) { if (ever[i]) came++; if (!StillMine(sw, i) || !(In(sw.Pos[sent[i]]) || sw.CutOff(sw.Pos[sent[i]]))) continue; stay++; if (held[i] >= 30f) stuck++; }
             if (noRoof) Log("   --   this wreck has no roofed place open to them, so none can be stuck under it"); else Say(inAtStart > 0, $"some were inside when he left ({inAtStart}; {came} were in at some time)");
             Say(patrol.SearchLost > lost0, $"they lost him ({patrol.SearchLost - lost0} of them)");
             Say(stuck == 0, $"none stays stuck inside: after 150 s {stay} inside, {stuck} of them still for 30 s or more; the longest any stood still inside was {longest:0} s");
@@ -156,12 +200,13 @@ namespace GE.Survival.Hud.EditorTools
 
         static IEnumerator HullAsked(CrashWatchPatrol patrol, LoopInventory bag)
         {
-            callAgain = true; bool on = CrashWatchPatrol.HullOpenOn; Log($"   --   crash.hull_open is {(on ? "ON" : "off")}, seed {CrashWatchRig.I.T.Seed}");
+            callAgain = true; eachFrame = WatchBodies; bool on = CrashWatchPatrol.HullOpenOn; Log($"   --   crash.hull_open is {(on ? "ON" : "off")}, seed {CrashWatchRig.I.T.Seed}");
             int d = MapDiffers("the first start", patrol); if (on) Say(d == 0 && AfterFloors(patrol), $"the machines' map is what the rule says now, read after the last of the hull's floor heights ({(patrol.HullReads > 0 ? "once more" : "its first reading came after them, so none more was due")}; {benchCells} cells differ only by the bench he built)"); else Say(patrol.HullReads == 0, "off: nothing is read again");
             if (on && patrol.HullReads > 0) Say(patrol.HullOpenNote.Contains("behind the black"), "that reading lay behind the black");
             if (!on) { yield return Attack("A, at the bench", false); yield break; }
-            var bench = O.Valley.Player.transform.position; yield return SendFour("A, at the bench", SendFrom(patrol, bench), patrol.Life, "hull_A"); Say(FoundBites, "A, at the bench: they reach him and bite");
-            yield return WayOut(patrol);
+            var bench = O.Valley.Player.transform.position; yield return SendFour("A, at the bench", SendFrom(patrol, bench), patrol.Life, "hull_A"); bool shutThere = patrol.Swarm.HisShut; int fits = patrol.Swarm.FitAsked, inPocket = 0; for (int i = 0; i < sent.Count; i++) if (StillMine(patrol.Swarm, i) && patrol.Swarm.CutOff(patrol.Swarm.Pos[sent[i]])) inPocket++;
+            Log($"   --   A, at the bench: his place cut off on their map {shutThere}; straight in for {patrol.Swarm.LastWays} machine-frames; {inPocket} stand on cut-off ground now; {fits} body tests in all, {patrol.Swarm.FitMs:0.0} ms on them in all; {patrol.Life.Hunters} hunt now"); SayBodies("on the way in"); Say(FoundBites, "A, at the bench: they reach him and bite");
+            yield return WayOut(patrol); SayBodies("on the way out");
             TakeAway(patrol.Life); patrol.Life.enabled = false; yield return Kept(1); O.Move.Place(bench, 270f); yield return Kept(1.5);
 
             FindWall(patrol); Say(WallFound, "a place with the hull's wall between him and a machine");
@@ -181,6 +226,8 @@ namespace GE.Survival.Hud.EditorTools
                 Say(through == 0, $"no bite through the wall: {life.BitesBlocked - s0} stopped by it, {life.WindUps - w0} wind-ups, {life.Bites - b0} bite(s){(first < 0f ? "" : $" after {first:0.0} s, {way}")}");
                 TakeAway(life); life.enabled = false; yield return Kept(1);
             }
+
+            if (shutThere || WallFound) { var at = shutThere ? bench : WallHim; yield return Hut(patrol, at, false); yield return Hut(patrol, at, true); O.Move.Place(bench, 270f); yield return Kept(1.5); }
 
             var save = Path.Combine(Path.GetTempPath(), "hull_open_check.sav");
             Log("   --   " + O.SaveDebug(save)); yield return Kept(1); Log("   --   " + O.LoadDebug(save)); yield return Kept(7); File.Delete(save);

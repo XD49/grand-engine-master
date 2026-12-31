@@ -507,7 +507,7 @@ namespace GE.Survival.Swarm
                 // all sides, not down one file; one backing off, and a raider near its own target (a wall, a guard place), the same
                 else if (back || (ring && dist < 25f && Mathf.Abs(tgt.y - p.y) < 2f && LineOpen(p, tgt)) || (own && (Leaving[k] || OwnLine(k, p, tgt, to, dist)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f && (GateOldMove || LineOpen(p, tgt)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
-                else if (m == Mode.Chase && !ring && !FollowPlayer && LastWay(p, tgt, dist)) { f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist); scramble = true; } // HULL-OPEN-1: the last metres to him, over cells the map calls closed; its body stays out of the steel (BodyRule)
+                else if (m == Mode.Chase && !ring && !FollowPlayer && LastWay(k, p, tgt, dist)) { f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist); scramble = true; } // HULL-OPEN-1: the last metres to him, over cells the map calls closed; its body stays out of the steel (BodyRule)
                 else
                 {
                     var fl = MapOf(k, m == Mode.Chase && !FollowPlayer ? toPlayer : main);
@@ -707,11 +707,22 @@ namespace GE.Survival.Swarm
         }
         bool FitsStraight(Vector3 a, Vector3 b)
         {
-            if (!InWindow(a) || !InWindow(b) || WayShut(a, b)) return false; var gc = GroundCall; var feet = Feet; var d = b - a; d.y = 0f; int n = Mathf.CeilToInt(d.magnitude / (fc * 0.5f));
+            FitAsked++; if (!InWindow(a) || !InWindow(b) || WayShut(a, b)) return false; var gc = GroundCall; var feet = Feet; var d = b - a; d.y = 0f; int n = Mathf.CeilToInt(d.magnitude / (fc * 0.5f));
             for (int i = 0; i <= n; i++) { var q = a + d * (i / (float)Mathf.Max(1, n)); if (wall[Idx(q)] != 0 || gc.WaterCloses(q.x, q.z, feet) || (i < n && SwarmSolids.Count > 0 && SwarmSolids.At(q.x, q.z, Host.Ground))) return false; }
             return true;
         }
-        bool LastWay(Vector3 p, Vector3 him, float dist) => WayShut != null && hisShut && dist < 6f && Mathf.Abs(him.y - p.y) < 1.5f && FitsStraight(p, him);
+        // asked only for a hunter within 6 m of him, five times a second at most for each
+        bool LastWay(int k, Vector3 p, Vector3 him, float dist)
+        {
+            if (WayShut == null || !hisShut || dist >= 6f || Mathf.Abs(him.y - p.y) >= 1.5f) return false;
+            if (fitT == null || fitT.Length != alive.Length) { fitT = new float[alive.Length]; fitOk = new bool[alive.Length]; for (int i = 0; i < fitT.Length; i++) fitT[i] = -9f; }
+            if (Time.time - fitT[k] >= 0.2f) { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); fitT[k] = Time.time; fitOk[k] = FitsStraight(p, him); FitMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; } if (fitOk[k]) LastWays++; return fitOk[k];
+        }
+        float[] fitT; bool[] fitOk; /// <summary>gates: ms spent on the hunters' body tests, in all</summary>
+        public double FitMs { get; private set; }
+        /// <summary>gates: how often a body was tried on a line; how many machine-frames went the last metres straight in; whether he stands where no machine can walk to by the map; whether a place is closed or walled in on the map</summary>
+        public int FitAsked { get; private set; } public int LastWays { get; private set; } public bool HisShut => hisShut;
+        public bool CutOff(Vector3 p) { if (!InWindow(p)) return false; if (reach == null || reachOld) FindReach(); return !reach[Idx(p)]; }
         bool[] reach; bool reachOld = true; readonly Queue<int> reachQ = new Queue<int>();
         void FindReach()
         {
@@ -723,6 +734,8 @@ namespace GE.Survival.Swarm
                 for (int d = 0; d < 4; d++) { int x = cx + (d == 0 ? 1 : d == 1 ? -1 : 0), z = cz + (d == 2 ? 1 : d == 3 ? -1 : 0); if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue; int n = z * fnx + x; if (reach[n] || StepCost(c, n) < 0) continue; reach[n] = true; reachQ.Enqueue(n); }
             }
         }
+        /// <summary>gates: where the way to a place ends</summary>
+        public Vector3 WayEndNow(Vector3 p) { endT = -9f; var e = WayEnd(p); return CellMid(e.y * fnx + e.x); }
         /// <summary>gates: the map round a place, north up: # closed, . open with a way in from the edge, o open but walled in, H the place itself (h where its cell is closed); and which cell the way to it ends at</summary>
         public string MapRound(Vector3 p, int half)
         {

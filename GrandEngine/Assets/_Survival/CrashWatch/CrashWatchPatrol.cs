@@ -541,11 +541,11 @@ namespace GE.Survival.CrashWatch
         // out, so the floor itself stood in their body band and closed the hull's inside. The number of solids does not change after that, so the map was never read again. On: once the heights are there the
         // cells of the wreck's box are read once more, behind the black as it lifts; without that black, at once. Every restart lays a new wreck and works the heights out again, so it is read again too
         public static bool HullOpenOn; public int HullReads { get; private set; } public string HullOpenNote { get; private set; } = ""; int floorsOnMap; bool lifting;
-        /// <summary>does steel, a rock or a drift bank that is closed to them stop a machine's body on the straight line from a to b (up to 0.8 m from b: it bites from there)</summary>
+        /// <summary>does steel, a rock, a built wall or a drift bank that is closed to them stop a machine's body on the straight line from a to b (up to 0.8 m from b: it bites from there)</summary>
         bool BodyStopped(Vector3 a, Vector3 b)
         {
             if (SteelBetween(a, b)) return true; var d = b - a; d.y = 0f; float len = d.magnitude; if (len < 0.01f) return false; d /= len;
-            foreach (var h in Physics.RaycastAll(a + Vector3.up * 0.5f, (b - a).normalized, len, ~0, QueryTriggerInteraction.Ignore)) if (CrashWatchRig.WalkBank(h.collider) && !BankOpen(h.collider)) return true;
+            foreach (var h in Physics.RaycastAll(a + Vector3.up * 0.5f, (b - a).normalized, len, ~0, QueryTriggerInteraction.Ignore)) if ((CrashWatchRig.WalkBank(h.collider) && !BankOpen(h.collider)) || (h.collider.GetComponentInParent<GE.Survival.Core.IBreakCell>() is GE.Survival.Core.IBreakCell w && w.Blocking)) return true; // a built wall, door or block that stands
             for (float m = 0f; m < len - 0.8f; m += 0.2f) { var q = a + d * m; if (BodyIn(q.x, q.z) || (rockCols.Count > 0 && UnderRock(q.x, q.z))) return true; }
             return false;
         }
