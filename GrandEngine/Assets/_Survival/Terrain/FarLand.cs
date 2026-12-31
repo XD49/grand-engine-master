@@ -14,6 +14,8 @@ namespace GE.Survival.Terrain
         public float InnerDrop = 0.5f, OuterDrop = 0.6f;
         public int Tiles => tiles.Count;
         public float BuildMs { get; private set; }
+        /// <summary>FAR-LAND-1: the middle this land is laid round, m: his start place on the 12 km land (to a whole inner tile), the world's middle on today's land</summary>
+        public Vector2 Middle { get; private set; }
 
         sealed class Tile { public Vector2 o; public float size, cell; public int n; public float[] h; public LandKeep.FarTile kept; public Mesh mesh; public bool inner; public ulong mask = ulong.MaxValue; }
         readonly List<Tile> tiles = new List<Tile>();
@@ -22,17 +24,19 @@ namespace GE.Survival.Terrain
         public void Build(TerrainGen g, float patchSize, float farRadius, LookSettings look, Material mat, GroundChunks near, List<LandKeep.FarTile> kept = null, bool keep = false)
         {
             Clear(); gen = g; chunks = near;
+            // FAR-LAND-1: on the 12 km land he starts up to some km from the world's middle, and the ground past the near ring was not drawn there at all. The near ground's focus is his start place
+            var world = GetComponentInParent<TerrainOne>(); Middle = world && world.Land12kOn && near ? new Vector2(Mathf.Round(near.Focus.x / InnerTile) * InnerTile, Mathf.Round(near.Focus.z / InnerTile) * InnerTile) : Vector2.zero;
             float t0 = Time.realtimeSinceStartup;
             float half = Mathf.Ceil(patchSize * 0.5f / InnerTile) * InnerTile;
             for (float z = -half; z < half - 0.01f; z += InnerTile) for (float x = -half; x < half - 0.01f; x += InnerTile)
-                tiles.Add(new Tile { o = new Vector2(x, z), size = InnerTile, cell = InnerCell, inner = true });
+                tiles.Add(new Tile { o = Middle + new Vector2(x, z), size = InnerTile, cell = InnerCell, inner = true });
             float far = Mathf.Ceil(farRadius / OuterTile) * OuterTile;
             for (float z = -far; z < far - 0.01f; z += OuterTile) for (float x = -far; x < far - 0.01f; x += OuterTile)
             {
                 bool inPatch = x >= -half - 0.01f && x + OuterTile <= half + 0.01f && z >= -half - 0.01f && z + OuterTile <= half + 0.01f;
                 // out to MidReach the cells are 8 m: 16 m cells drew a cliff's lip as a saw-tooth in the high view (1c)
                 float mid = new Vector2(x + OuterTile * 0.5f, z + OuterTile * 0.5f).magnitude;
-                if (!inPatch) tiles.Add(new Tile { o = new Vector2(x, z), size = OuterTile, cell = mid < MidReach ? MidCell : OuterCell });
+                if (!inPatch) tiles.Add(new Tile { o = Middle + new Vector2(x, z), size = OuterTile, cell = mid < MidReach ? MidCell : OuterCell });
             }
             // LAND-KEEP-1: the tiles' heights and vertices from the start before this one (never changed after they are made; the triangles follow the near ring and are new)
             if (kept != null && kept.Count == tiles.Count) for (int k = 0; k < tiles.Count; k++) { var t = tiles[k]; var q = kept[k]; if (q.X == t.o.x && q.Z == t.o.y && q.Size == t.size && q.Cell == t.cell) { t.kept = q; t.h = q.H; } }
