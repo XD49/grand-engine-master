@@ -181,7 +181,7 @@ namespace GE.Survival.Hud.EditorTools
             if (!patrol.Swarm) yield break;
             foreach (var l in Object.FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
             var bag = Object.FindAnyObjectByType<LoopInventory>(); var v = bag.Inv; var cs = CraftSlice.I;
-            Say(OneWindow.On && CrashWatchPatrol.SearchOn && cs, $"the play set is in: one window {OneWindow.On}, patrol search {CrashWatchPatrol.SearchOn}, forest sight {CrashWatchPatrol.ForestSight}, clear ground {CrashLayout.ClearGroundOn}, the crash site's crafting {(bool)cs}");
+            Say(OneWindow.On && CrashWatchPatrol.SearchOn && cs, $"seed {CrashWatchRig.I.T.Seed}, the play set is in: one window {OneWindow.On}, patrol search {CrashWatchPatrol.SearchOn}, forest sight {CrashWatchPatrol.ForestSight}, clear ground {CrashLayout.ClearGroundOn}, the crash site's crafting {(bool)cs}");
             if (!OneWindow.On || !cs) yield break;
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f);
             O.Snow.SetWeatherNow(WeatherKind.Clear);
