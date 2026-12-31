@@ -192,7 +192,7 @@ namespace GE.Survival.Hud
                 var x = Of(n.Name);
                 if (x == null || !x.Row.shown) continue;
                 x.Told = true;
-                if (x.Ending != n.Ending && x.Time) x.Time.GetComponent<Graphic>().color = (x.Row.good && !n.Ending ? look.warm : look.badTime) * look.ink;
+                if (x.Ending != n.Ending && x.Time) x.Time.GetComponent<Graphic>().color = (n.Ending ? look.endTime : x.Row.good ? look.warm : look.badTime) * look.ink;
                 x.Ending = n.Ending;
                 x.Share = n.LeftS >= 0f && n.FullS > 0f ? Mathf.Clamp01(n.LeftS / n.FullS) : -1f;
             }
