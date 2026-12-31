@@ -23,7 +23,8 @@ namespace GE.Survival.Loop.Tests
             SpentC = 40f,
             HeaterC = 3f,
             PackC = 1f,
-            CarriedMin = 10f,
+            HeaterMin = 10f,
+            PackMin = 6f,
             Cold = "cobble",
             Heat = new MaterialHeat { HoldsJkgK = 790f, LosesWm2K = 10f, TakesWm2K = 40f, KgM3 = 2600f },
         };
@@ -37,8 +38,9 @@ namespace GE.Survival.Loop.Tests
             OutC = 60f,
             SpentC = 200f,
             HeaterC = 4f,
-            PackC = 1.3f,
-            CarriedMin = 12f,
+            PackC = 1f,
+            HeaterMin = 12f,
+            PackMin = 10f,
             FilledFrom = "empty_tin",
             Cold = "empty_tin",
             Heat = new MaterialHeat { HoldsJkgK = 1000f, LosesWm2K = 5f, TakesWm2K = 40f, KgM3 = 250f },
@@ -61,8 +63,8 @@ namespace GE.Survival.Loop.Tests
             HotCarry.Two = false;
         }
 
-        // runs until all are out: the minutes, and those he feels half a degree or more
-        static float Run(List<HotThing> things, bool heater, float air, out float felt, out float first)
+        // runs until all are out: the minutes, those at the full degrees, and when each step comes
+        static float Run(List<HotThing> things, bool heater, float air, out float full, out float first, out string steps)
         {
             var bag = new Bag();
             var gone = new List<HotThing>();
@@ -72,7 +74,9 @@ namespace GE.Survival.Loop.Tests
                 else bag.Add(t.Kind.Id, t);
             }
             first = HotCarry.FeltC(bag, air, PerKw);
-            felt = 0f;
+            full = 0f;
+            steps = $"+{first:0}";
+            float was = first;
             float end = 0f;
             for (int s = 1; s < 7200; s++)
             {
@@ -80,12 +84,16 @@ namespace GE.Survival.Loop.Tests
                 else HotCarry.Cool(bag, air, s, gone);
                 foreach (var t in gone) bag.Remove(t);
                 float c = HotCarry.FeltC(bag, air, PerKw);
-                if (c <= 0f) break;
+                Assert.AreEqual(Mathf.Round(c), c, "whole degrees only");
+                Assert.That(c, Is.LessThanOrEqualTo(was), "it only falls");
+                if (c < was) steps += $" until {s / 60f:0.0}, +{c:0}";
+                was = c;
                 end = s;
-                if (c >= HotStoneRule.FeltFromC) felt = s;
+                if (c <= 0f) break;
+                if (c >= first) full = s;
             }
             end /= 60f;
-            felt /= 60f;
+            full /= 60f;
             return end;
         }
 
@@ -104,29 +112,31 @@ namespace GE.Survival.Loop.Tests
             for (int n = 0; n < stones; n++) things.Add(Full(Stone()));
             for (int n = 0; n < tins; n++) things.Add(Full(Tin()));
             float said = HotClock.AllS(things, Air) / 60f;
-            float lasted = Run(things, true, Air, out float felt, out float first);
-            System.Console.WriteLine($"log  heater, {stones} stones {tins} tins: +{first:0.0} C, {lasted:0.0} min (felt {felt:0.0}; told {said:0.0})");
+            float lasted = Run(things, true, Air, out float full, out float first, out string steps);
+            System.Console.WriteLine($"log  heater, {stones} stones {tins} tins: {steps} min (told {said:0.0})");
+            Assert.That(full, Is.GreaterThanOrEqualTo(lasted * 0.5f - 0.05f), "full for the first half");
             Assert.AreEqual(degrees, first, 0.05f);
             Assert.AreEqual(minutes, lasted, 0.3f);
             Assert.AreEqual(said, lasted, 0.3f, "what he is told is what he gets");
         }
 
-        [TestCase(1, 0, 1f)]
-        [TestCase(3, 0, 1f)]
-        [TestCase(0, 1, 1.3f)]
-        [TestCase(0, 3, 1.3f)]
-        [TestCase(12, 0, 1f)]
-        public void InThePack(int stones, int tins, float degrees)
+        [TestCase(1, 0, 6f)]
+        [TestCase(2, 0, 9f)]
+        [TestCase(3, 0, 10.5f)]
+        [TestCase(0, 1, 10f)]
+        [TestCase(0, 2, 15f)]
+        [TestCase(0, 3, 17.5f)]
+        [TestCase(1, 1, 11.2f)]
+        [TestCase(12, 0, 12f)]
+        public void InThePack(int stones, int tins, float minutes)
         {
             var things = new List<HotThing>();
             for (int n = 0; n < stones; n++) things.Add(Full(Stone()));
             for (int n = 0; n < tins; n++) things.Add(Full(Tin()));
-            float one = tins > 0 ? 12f : 10f;
-            float lasted = Run(things, false, Air, out float felt, out float first);
-            System.Console.WriteLine($"log  pack, {stones} stones {tins} tins: +{first:0.0} C, {lasted:0.0} min (felt {felt:0.0})");
-            Assert.AreEqual(degrees, first, 0.05f);
-            Assert.That(felt, Is.LessThan(lasted));
-            Assert.That(lasted, Is.LessThanOrEqualTo(2f * one + 0.1f), "never past double");
+            float lasted = Run(things, false, Air, out float full, out float first, out string steps);
+            System.Console.WriteLine($"log  pack, {stones} stones {tins} tins: {steps} min");
+            Assert.AreEqual(1f, first);
+            Assert.AreEqual(minutes, lasted, 0.3f);
         }
 
         [Test]
@@ -134,7 +144,7 @@ namespace GE.Survival.Loop.Tests
         {
             var things = new List<HotThing> { Full(Stone()), new HotThing(Stone(), 45f, 0.0) };
             Assert.That(HotClock.Stretch(things, Air), Is.InRange(1.01f, 1.06f));
-            Assert.AreEqual(10f, Run(things, true, Air, out _, out float first), 0.3f);
+            Assert.AreEqual(10f, Run(things, true, Air, out _, out float first, out _), 0.3f);
             Assert.AreEqual(3f, first, 0.05f, "nor does it pull the hot one down");
         }
 
@@ -149,7 +159,7 @@ namespace GE.Survival.Loop.Tests
             Assert.AreEqual(4f, HotCarry.FeltC(bag, Air, PerKw), 0.05f, "both places are felt");
             var gone = new List<HotThing>();
             HotCarry.Cool(bag, Air, 590.0, gone);
-            Assert.IsEmpty(gone, "five in the pack slow each other");
+            Assert.IsEmpty(gone, "five in the pack slow each other: 6 minutes alone, over 11 together");
             Assert.IsFalse(HotCarry.CoolHeater(Air, 590.0));
             Assert.IsTrue(HotCarry.CoolHeater(Air, 610.0));
         }
@@ -181,7 +191,16 @@ namespace GE.Survival.Loop.Tests
                 if (HotCarry.InHeater.Count == 0) break;
             }
             System.Console.WriteLine($"log  twelve stones, the heater kept full from the pack: {s / 60f:0.0} min");
-            Assert.That(s / 60f, Is.InRange(17.5f, 26f));
+            Assert.That(s / 60f, Is.InRange(17.4f, 24f));
+        }
+
+        [Test]
+        public void AHalfWarmStoneStartsLower()
+        {
+            var t = new HotThing(Stone(), 60f, 0.0);
+            Assert.AreEqual(2f, HotClock.Degrees(t, 3f, Air), "under half its time left");
+            Assert.AreEqual(3f, HotClock.Degrees(new HotThing(Stone(), 90f, 0.0), 3f, Air));
+            Assert.AreEqual(0f, HotClock.Degrees(new HotThing(Stone(), 40f, 0.0), 3f, Air));
         }
 
         [Test]

@@ -13,6 +13,8 @@ namespace GE.Survival.Loop
         // stand-ins for the director to tune: the hot things the heater holds, and what each further one adds beside the one before it
         public float slots = 3f;
         public float moreGain = 0.5f;
+        // the share of its time a thing gives all its degrees; after it they go one whole degree at a time, the last at its end
+        public float hold = 0.5f;
     }
 
     static class HotClockSheetRows
@@ -23,13 +25,15 @@ namespace GE.Survival.Loop
             SheetRows.Where<HotClockSettings>(() => new[] { HotClockSettings.Live });
             SheetRows.H<HotClockSettings>("heater.slots", s => s.slots, (s, v) => s.slots = v);
             SheetRows.H<HotClockSettings>("item.hot_more_gain", s => s.moreGain, (s, v) => s.moreGain = v);
+            SheetRows.H<HotClockSettings>("item.hot_hold_share", s => s.hold, (s, v) => s.hold = v);
         }
     }
 
     // HEATER-2: how long carried hot things last. The heat rule cools them as ever; a carried thing only runs through it faster, so that a
-    // full-hot one is spent after the minutes of its row (hot_carry.csv carried_min). Several in one place slow each other down: the one with
+    // full-hot one is spent after the minutes of its row (hot_carry.csv heater_min, pack_min). Several in one place slow each other down: the one with
     // the longest left counts whole, each further one adds its share of that times moreGain, then its square, and so on: never past double
     // at 0.5. The heater and the pack are two places and do not slow each other.
+    // What he feels is whole degrees, by the share of its time a thing has left: all of them for the first half, then one less at a time.
     public static class HotClock
     {
         // the air the minutes of a row are meant in, C
@@ -46,28 +50,41 @@ namespace GE.Survival.Loop
         }
 
         /// <summary>How many times faster it cools carried</summary>
-        public static float Faster(HotKind k)
+        public static float Faster(HotKind k, bool pack = false)
         {
-            if (k.CarriedMin <= 0f) return 1f;
+            float minutes = pack ? k.PackMin : k.HeaterMin;
+            if (minutes <= 0f) return 1f;
             float open = OpenS(k, k.StartC, RowAirC);
-            return open <= 0f ? 1f : open / (k.CarriedMin * 60f);
+            return open <= 0f ? 1f : open / (minutes * 60f);
         }
 
-        /// <summary>The seconds it has left carried alone</summary>
-        public static float AloneS(HotThing t, float airC) => OpenS(t.Kind, t.C, airC) / Faster(t.Kind);
+        /// <summary>The seconds it has left alone in the heater, or alone in the pack</summary>
+        public static float AloneS(HotThing t, float airC, bool pack = false) => OpenS(t.Kind, t.C, airC) / Faster(t.Kind, pack);
+
+        /// <summary>The whole degrees one gives now, of so many when full hot; 0 only when it is out</summary>
+        public static float Degrees(HotThing t, float full, float airC)
+        {
+            if (t.Out || full <= 0f) return 0f;
+            float all = OpenS(t.Kind, t.Kind.StartC, airC);
+            float left = all <= 0f ? 0f : OpenS(t.Kind, t.C, airC) / all;
+            float falls = Mathf.Max(0.01f, 1f - HotClockSettings.Live.hold);
+            if (left >= falls) return full;
+            // from the hold to the end in equal times: one degree less each
+            return Mathf.Clamp(Mathf.Ceil((full - 1f) * left / falls), 1f, full);
+        }
 
         static readonly List<float> left = new List<float>();
-        static void Longest(List<HotThing> things, float airC)
+        static void Longest(List<HotThing> things, float airC, bool pack)
         {
             left.Clear();
-            foreach (var t in things) left.Add(AloneS(t, airC));
+            foreach (var t in things) left.Add(AloneS(t, airC, pack));
             left.Sort((a, b) => b.CompareTo(a));
         }
 
         /// <summary>How many times longer they last together, by the heat each still holds</summary>
-        public static float Stretch(List<HotThing> things, float airC)
+        public static float Stretch(List<HotThing> things, float airC, bool pack = false)
         {
-            Longest(things, airC);
+            Longest(things, airC, pack);
             if (left.Count == 0 || left[0] <= 0f) return 1f;
             float sum = 0f;
             float gain = 1f;
@@ -80,9 +97,9 @@ namespace GE.Survival.Loop
         }
 
         /// <summary>The seconds until the last of them is out</summary>
-        public static float AllS(List<HotThing> things, float airC)
+        public static float AllS(List<HotThing> things, float airC, bool pack = false)
         {
-            Longest(things, airC);
+            Longest(things, airC, pack);
             if (left.Count == 0 || left[0] <= 0f) return 0f;
             float a = left[0];
             float sum = 0f;
@@ -97,7 +114,7 @@ namespace GE.Survival.Loop
         }
 
         /// <summary>Cools the things of one place together up to now. Those spent on the way stop counting for the others</summary>
-        public static void Cool(List<HotThing> things, float airC, double nowS)
+        public static void Cool(List<HotThing> things, float airC, double nowS, bool pack = false)
         {
             while (true)
             {
@@ -112,11 +129,11 @@ namespace GE.Survival.Loop
                 if (!hot)
                 {
                     // all spent: nothing left to slow, one step to the end
-                    foreach (var t in things) t.CoolCarried(airC, t.BehindS(nowS), 1f);
+                    foreach (var t in things) t.CoolCarried(airC, t.BehindS(nowS), Faster(t.Kind, pack));
                     return;
                 }
-                float by = 1f / Stretch(things, airC);
-                foreach (var t in things) t.CoolCarried(airC, Mathf.Min(StepS, t.BehindS(nowS)), by);
+                float by = 1f / Stretch(things, airC, pack);
+                foreach (var t in things) t.CoolCarried(airC, Mathf.Min(StepS, t.BehindS(nowS)), by * Faster(t.Kind, pack));
             }
         }
     }
