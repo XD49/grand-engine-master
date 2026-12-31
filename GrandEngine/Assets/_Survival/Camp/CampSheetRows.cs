@@ -27,6 +27,9 @@ namespace GE.Survival.Camp
             H<CampSettings>("box.steam_foot_x", s => s.steamFoot, (s, v) => s.steamFoot = v);
             SwStatic("light.hand_from_start", () => Expedition.HandFromStart, v => Expedition.HandFromStart = v); // LIGHT-OFF-1, off: no hand light before the box lamp
             SwStatic("light.box_lamp", () => Expedition.BoxLamp, v => Expedition.BoxLamp = v); // LIGHT-OFF-1, off: the buried box gives no lamp
+            SwStatic("forest.litter_back", () => ForestLitter.Back, v => ForestLitter.Back = v); // LITTER-BACK-1, off: a stick or a kindling he took from under a dead tree never comes back, and nothing of it is saved
+            Where<ForestLitter.Numbers>(() => ForestLitter.Numbers.All);
+            H<ForestLitter.Numbers>("forest.litter_back_days", _ => ForestLitter.BackDays, (_, v) => ForestLitter.BackDays = v);
             SwStatic("box.loot", () => LootBoxes.On, v => LootBoxes.On = v); // BOX-LOOT-1, off: the box opens and nothing is in it
         }
         static IEnumerable<CampSettings> CampSettingsLive() { var c = FindAnyObjectByType<CampRig>(); if (c && c.settings) yield return c.settings; yield break; }

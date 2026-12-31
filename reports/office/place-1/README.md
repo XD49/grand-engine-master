@@ -721,3 +721,42 @@ No seed is short within 2,000 m. Seed 16 found its ritual place in the forest ag
 - The counts are not the director's; the rows are not approved.
 - Real starts were on seed 1 only. The laptop and the director's PC were not measured.
 - No look at the places by eye.
+
+## 11. Sticks and kindling come back, built (31 Dec): `forest.litter_back`, OFF
+
+(Section 10, the bushes, is on `office/place-3-bushes`.)
+
+A stick or a kindling he took from under a dead tree lies there again after 20 game days (`forest.litter_back_days`), at its own place. It is laid when he comes there from more than 34 m off, never while he stands by it. A piece that only rolled or was moved less than 10 m and still lies there is the same piece: no second one is laid. The save keeps what he took and when, and which piece of wood is which one of a tree's.
+
+**Mended after Coder 4's review (31 Dec).** After a load a tree's notes wait until he comes near it. The next save did not write the waiting ones, so after save, load, save, load the wood was laid twice. Now they are written too. A waiting note goes on the page it came from, not on the page of the tree's cell: every note came with a page, so whenever that page is written, in a save or when the ground's window moves on, its notes go with it and none can fall between two pages.
+
+**The lines touched, for the review** (against `c4352071d`)
+
+- `Camp/ForestLitter.cs`: +48. One block after `LitterField field;`, and in `Work` the call after the new-ground line, the "took it" branch, and two tests where a piece is laid. Each of them asks `Back` (the switch) first.
+- `Camp/ForestWood.cs`: 1 line, `litter?.Drop()` in `OnDestroy`.
+- `Camp/CampSheetRows.cs`: +3 lines (the switch and the days). `GE.Survival.Camp.asmdef`: +`GE.Survival.Place`.
+- `Place/TakenThings.cs`: `TakenAt`, the same line as on `office/place-3-bushes`.
+
+**Proven** (`check_litter.txt`, one real start on seed 1 with the switch on and one with it off, no graphics)
+
+- On: a taken piece is not there after 19 days. After 20 days it does not appear while he stands there; away and back, it lies 0.00 m from its place.
+- On: the save from before he took it has it lying there, the save from after has not. The same number of pieces lies within 12 m before and after each load (113 and 113, 112 and 112).
+- Off: the list is not used and what he took does not come back, as today.
+- On, the reviewer's case: he stands 32 m from the tree; save, load, save, load; then he walks up to it. 112 pieces lie within 12 m, as before the saves (without the mend it was 137). The taken piece is still away and comes back after 20 days.
+- Unit tests of Place and Items: 98 of 98. Both starts: 0 errors, no refused sheet.
+
+**Not from this switch: wood that comes twice after a load.** In both starts more sticks and twigs lie within 12 m once he has walked away and back after the loads: 17 more with the switch on (four loads), 11 more with it off (two loads). They are laid by `FireScene/Night/Deadfall.cs`, which keeps 22 of them under each of the 46 dead trees it looks after (12 of them stand by the hull). The run with the switch off shows it: after the loads each tree near him calls 0 pieces its own while 22 lie there, and is owed 6; on the walk away 6 more are laid under each of two trees. Two causes, both in today's game:
+
+- `Deadfall.Tree.Lying` holds the pieces themselves. A load makes every piece anew, so none is known again and the tree counts as bare. It then fills up to its cap a second time.
+- `NightScene.cs:59` takes the clock's step round the day. A load sets the clock a little back, and that counts as nearly a whole day: 3 pieces for each tree at each load.
+
+Nothing was mended here.
+
+**Not proven, not covered**
+
+- "Off equals `c4352071d`" rests on reading the lines and on the off run above. The two commits were not compared piece by piece in two starts.
+- A save made without the switch does not say which piece is which. Loaded with the switch on, pieces that lay near him at the save could lie double once. Not tested.
+- The other loose wood (`Items/WoodScatter`, outside the forest's trees) does not come back.
+- Seed 1 only; frame time not measured.
+
+**One row, no code?** Yes: this adds no kind of place. It uses the forest's own rows and one number.

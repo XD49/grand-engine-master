@@ -38,6 +38,9 @@ namespace GE.Survival.Place
         }
         public static bool IsGone(string kind, ulong id, float backDays, float dayS) { if (DaysLeft(kind, id, backDays, dayS) > 0.0) return true; list.Remove((Kind(kind), id)); return false; }
 
+        /// <summary>When it was taken, in the ground's play seconds; false: it is not in the list</summary>
+        public static bool TakenAt(string kind, ulong id, out double atS) { bool on = list.TryGetValue((Kind(kind), id), out var t); atS = t.AtS; return on; }
+
         static void Out(GroundData.Page page, int i0, int j0)
         {
             if (list.Count == 0) return; float x0 = ground.Origin.x + i0 * ground.Cell, z0 = ground.Origin.y + j0 * ground.Cell, x1 = x0 + page.W * ground.Cell, z1 = z0 + page.H * ground.Cell; List<float> a = null;
