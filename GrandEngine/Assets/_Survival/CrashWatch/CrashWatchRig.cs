@@ -2195,7 +2195,7 @@ namespace GE.Survival.CrashWatch
             {
                 int a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
                 if (cs[a].a <= 0f && cs[b].a <= 0f && cs[c].a <= 0f && cs[d].a <= 0f) continue;
-                bool In(Vector3 p) => Mathf.Abs(p.x) < Inner && Mathf.Abs(p.z) < Inner;
+                var fm = T.Far ? T.Far.Middle : Vector2.zero; bool In(Vector3 p) => Mathf.Abs(p.x - fm.x) < Inner && Mathf.Abs(p.z - fm.y) < Inner; // FAR-LAND-1: round the game's far land's own middle; (0, 0) on today's land
                 if (In(vs[a]) && In(vs[b]) && In(vs[c]) && In(vs[d])) continue;
                 tri.Add(a); tri.Add(c); tri.Add(b); tri.Add(b); tri.Add(c); tri.Add(d);
             }
