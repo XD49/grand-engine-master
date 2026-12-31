@@ -139,6 +139,54 @@ namespace GE.Survival.FireScene.Tests
             Assert.AreEqual(Rock(c0, HotStones.WoodFireC(10f), 1f, 600f, 1800f), HotStones.C(key, -10f), 0.5f, "charged 10 min, then cooled 20");
         }
 
+        // HOT-STONES-SPEED-1: the old way (every frame, no reach, forgotten only with no heat at all) against the new (stepped every
+        // fire.stone_step_s, a farthest reach, forgotten when it would never pass keepC) for the same stone near, in the middle, at the farthest
+        // reach and past it, over a whole fire: an hour of a big fire (26.1 kW, his big fire as measured), then an hour after it died
+        [Test]
+        public void AStoneHeatsAndCoolsAsBeforeNearMiddleAndFar()
+        {
+            HotStones.On = true; var rock = HeatRule.Of("rock"); const float air = -10f, dt = 1f / 30f;
+            var rk = HeatRule.Of("rock"); float reach = HotStones.ReachM(HotStones.WoodFireC(26.1f), 0.3f + HotStones.S.edgeM, air, rk.TakesWm2K, rk.LosesWm2K); // about 38 m
+            var dist = new[] { 0.4f, 3f, reach - 0.5f, reach + 1f }; var names = new[] { "near", "middle", "farthest reach", "past the reach" };
+            var things = new object[dist.Length]; var old = new float[dist.Length]; var most = new float[dist.Length]; var any = new float[dist.Length]; var peak = new float[dist.Length];
+            var l = new List<FireRocks.Stone>();
+            for (int i = 0; i < dist.Length; i++) { things[i] = new object(); old[i] = air; peak[i] = air; l.Add(new FireRocks.Stone { At = new Vector3(dist[i], 0f, 0f), Thing = things[i], Kg = 2f }); }
+            var burning = FireAt(Vector3.zero, 26.1f); var dead = new WoodFire(null);
+            float srcC = HotStones.WoodFireC(26.1f); int frames = (int)(7200f / dt); double last = double.NegativeInfinity;
+            for (int f = 1; f <= frames; f++)
+            {
+                double now = f * dt; bool lit = now <= 3600.0; var w = lit ? burning : dead;
+                HotStones.Tend(w, l, air, now); bool stepped = now - last >= HotStones.S.stepS - 1e-9; if (stepped) last = now; // the frames a step ran
+                for (int i = 0; i < dist.Length; i++)
+                {
+                    float e = lit ? HeatRule.Exposure(dist[i], 0.3f + HotStones.S.edgeM) : 0f; // the old way: every frame, any distance
+                    old[i] = HeatRule.Step(old[i], rock, 2f, lit ? srcC : 0f, e, air, dt);
+                    float d = Mathf.Abs(HotStones.C(things[i], air) - old[i]); any[i] = Mathf.Max(any[i], d); if (stepped) most[i] = Mathf.Max(most[i], d); peak[i] = Mathf.Max(peak[i], old[i]);
+                }
+            }
+            for (int i = 0; i < dist.Length; i++) Debug.Log($"HOTSTONES OLD AND NEW {names[i]} ({dist[i]:0.0} m): largest difference {most[i]:0.000} C when a step runs, {any[i]:0.000} C at any frame (a reading up to one step old), over the whole fire; the old way's warmest {peak[i]:0.0} C, air {air:0} C");
+            // a step uses the fire as it is at the step for the whole quarter second, so by the fire the stone is at most what it gains or loses in one step off
+            Assert.Less(most[0], 0.5f, "near: as before, within one step"); Assert.Less(most[1], 0.5f, "middle: as before, within one step");
+            Assert.Less(any[0], 1f, "near, between two steps: under a degree behind");
+            Assert.LessOrEqual(most[2], HotStones.S.keepC + 0.05f, "at the farthest reach: no more than keepC");
+            Assert.LessOrEqual(most[3], HotStones.S.keepC + 0.05f, "past the reach: what the old way gave it there was no more than keepC");
+        }
+
+        [Test]
+        public void AWarmStoneCarriedPastTheReachKeepsCoolingAndNeverDropsToColdAtOnce()
+        {
+            HotStones.On = true; var w = FireAt(Vector3.zero, 26.1f); const float air = -10f;
+            for (int i = 0; i <= 60; i++) HotStones.Tend(w, Stones((a, new Vector3(0.4f, 0f, 0f))), air, i * 10.0); // ten minutes by the fire
+            float warm = HotStones.C(a, air); Assert.Greater(warm, 100f, "it took the fire's heat");
+            var rk = HeatRule.Of("rock"); var far = new Vector3(HotStones.ReachM(HotStones.WoodFireC(26.1f), 0.3f + HotStones.S.edgeM, air, rk.TakesWm2K, rk.LosesWm2K) + 20f, 0f, 0f);
+            HotStones.Tend(w, Stones((a, far)), air, 600.5);
+            float c1 = HotStones.C(a, air); Assert.Less(warm - c1, 1f, "half a second later, past the reach: it has hardly cooled");
+            HotStones.Tend(w, Stones((a, far)), air, 900.0);
+            float c2 = HotStones.C(a, air); Assert.Less(c2, c1, "it cools"); Assert.Greater(c2, air + 50f, "five minutes on it is still warm");
+            for (int i = 1; i <= 100; i++) HotStones.Tend(w, Stones((a, far)), air, 900.0 + i * 600.0); // with no fire it cools slowly: over an hour each e-fold
+            Assert.AreEqual(air, HotStones.C(a, air), 1e-3f, "hours later it is at the air and forgotten"); Assert.AreEqual(0, HotStones.Warm);
+        }
+
         [Test]
         public void FiftyWarmCobblesInViewCostPerFrame()
         {
