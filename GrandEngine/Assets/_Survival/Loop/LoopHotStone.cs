@@ -35,8 +35,9 @@ namespace GE.Survival.Loop
         public static string Words(HotKind k, float c, float feltC)
         {
             float about = Mathf.Round(c / 10f) * 10f;
+            string full = !HotCarry.Two ? "" : c >= k.StartC - 1f ? ", as hot as it gets" : ", not full hot yet";
             string how = feltC >= FeltFromC ? "it warms you from the pack" : "too weak to feel from the pack, leave it longer by the fire";
-            return $"the {k.Name}, about {about:0} C: {how}";
+            return $"the {k.Name}, about {about:0} C{full}: {how}";
         }
 
         /// <summary>The temperature it goes into the pack at: never over the row's start_c, or a stone would beat the embers tin</summary>
@@ -160,6 +161,7 @@ namespace GE.Survival.Loop
             hot.Cool(air, now);
             HotStones.Put(KeyOf(stone), stone.transform.position, hot.C, hot.Kind.Kg, air, now, stone);
             Laid++;
+            if (HotCarry.Two) rig.Say($"the {hot.Kind.Name} is put down, still about {Mathf.Round(hot.C / 10f) * 10f:0} C");
         }
 
         // a lying thing as HotStones knows it

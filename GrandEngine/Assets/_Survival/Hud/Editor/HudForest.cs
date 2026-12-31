@@ -333,7 +333,8 @@ namespace GE.Survival.Hud.EditorTools
                 HotCarry.Heater = tin;
                 yield return null;
                 yield return null;
-                Say(Mathf.Abs(LoopHot.I.WarmC - 2f * says) < 0.2f, $"in the heater's place it gives {LoopHot.I.WarmC:0.0} C");
+                float times = HotCarry.Two ? tin.Kind.HeaterC / tin.Kind.PackC : 2f;
+                Say(Mathf.Abs(LoopHot.I.WarmC - times * says) < 0.2f, $"in the heater's place it gives {LoopHot.I.WarmC:0.0} C");
                 HotCarry.Heater = null;
                 bag.Inv.Add("embers_tin", tin);
                 // two hours in one step

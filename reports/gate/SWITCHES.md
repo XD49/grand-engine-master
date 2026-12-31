@@ -548,3 +548,14 @@
 - **Default: OFF.** Off is today.
 - **To turn it on:** write `item.hearth,1`
 - **To turn it off again:** delete the row, or write `item.hearth,0`
+
+### Heater: three places, more degrees, minutes not hours
+
+- **Its name in the file:** `gear.heater_2`
+- **What it does:** the heater holds three hot things, of any kind. He feels the best one; the others make it last longer, never past double. The degrees and the minutes are columns of `StreamingAssets/Tables/hot_carry.csv`: `heater_c`, `pack_c`, `carried_min`, `full_c` (full hot, about 4 minutes in the flames for a stone) and `spent_c`. With this switch on, `heater.share` and `item.hot_pack_share` are not read.
+- **It needs:** `gear.heater,1`, and something hot: `item.embers_tin,1` or `item.hot_stone,1`. The pack part works without the heater.
+- **Numbers to tune:** `heater.slots` (3), `item.hot_more_gain` (0.5).
+- **Set it before Play, not during it.**
+- **Default: OFF.** Off is one place in the heater and the degrees and minutes of before.
+- **To turn it on:** write `gear.heater_2,1`
+- **To turn it off again:** delete the row, or write `gear.heater_2,0`

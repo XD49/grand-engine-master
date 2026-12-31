@@ -436,3 +436,5 @@ heater.cost_wire,8,wire for the heater (FOREST-ITEMS-A stand-in; director tunes)
 heater.cost_moving_part,6,moving parts for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
 heater.cost_chip,1,chips for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
 heater.share,1,share of a hot thing's warmth he feels from the heater; the pack gives item.hot_pack_share (FOREST-ITEMS-A stand-in; director tunes),0,1
+heater.slots,3,hot things the heater holds with gear.heater_2 (stand-in; director tunes),1,6
+item.hot_more_gain,0.5,what a second hot thing adds to the time; a third adds this times less again; 0.5 never passes double (stand-in),0,0.9

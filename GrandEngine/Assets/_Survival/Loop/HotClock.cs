@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.Fire;
+using UnityEngine;
+
+[assembly: SheetRowsFrom(typeof(GE.Survival.Loop.HotClockSheetRows))]
+
+namespace GE.Survival.Loop
+{
+    public sealed class HotClockSettings
+    {
+        public static readonly HotClockSettings Live = new HotClockSettings();
+        // stand-ins for the director to tune: the hot things the heater holds, and what each further one adds beside the one before it
+        public float slots = 3f;
+        public float moreGain = 0.5f;
+    }
+
+    static class HotClockSheetRows
+    {
+        static void Rows()
+        {
+            SheetRows.SwStatic("gear.heater_2", () => HotCarry.Two, v => HotCarry.Two = v);
+            SheetRows.Where<HotClockSettings>(() => new[] { HotClockSettings.Live });
+            SheetRows.H<HotClockSettings>("heater.slots", s => s.slots, (s, v) => s.slots = v);
+            SheetRows.H<HotClockSettings>("item.hot_more_gain", s => s.moreGain, (s, v) => s.moreGain = v);
+        }
+    }
+
+    // HEATER-2: how long carried hot things last. The heat rule cools them as ever; a carried thing only runs through it faster, so that a
+    // full-hot one is spent after the minutes of its row (hot_carry.csv carried_min). Several in one place slow each other down: the one with
+    // the longest left counts whole, each further one adds its share of that times moreGain, then its square, and so on: never past double
+    // at 0.5. The heater and the pack are two places and do not slow each other.
+    public static class HotClock
+    {
+        // the air the minutes of a row are meant in, C
+        public const float RowAirC = -10f;
+        // the longest step: a thing that goes out in it stops slowing the others this much too late at most, s
+        const float StepS = 2f;
+
+        /// <summary>The seconds it would last lying in the open, from this temperature until it is out</summary>
+        static float OpenS(HotKind k, float c, float airC)
+        {
+            float end = Mathf.Max(0.5f, k.OutC - airC);
+            float now = c - airC;
+            return now <= end ? 0f : HeatRule.TimeS(k.Heat, k.Kg, 0f) * Mathf.Log(now / end);
+        }
+
+        /// <summary>How many times faster it cools carried</summary>
+        public static float Faster(HotKind k)
+        {
+            if (k.CarriedMin <= 0f) return 1f;
+            float open = OpenS(k, k.StartC, RowAirC);
+            return open <= 0f ? 1f : open / (k.CarriedMin * 60f);
+        }
+
+        /// <summary>The seconds it has left carried alone</summary>
+        public static float AloneS(HotThing t, float airC) => OpenS(t.Kind, t.C, airC) / Faster(t.Kind);
+
+        static readonly List<float> left = new List<float>();
+        static void Longest(List<HotThing> things, float airC)
+        {
+            left.Clear();
+            foreach (var t in things) left.Add(AloneS(t, airC));
+            left.Sort((a, b) => b.CompareTo(a));
+        }
+
+        /// <summary>How many times longer they last together, by the heat each still holds</summary>
+        public static float Stretch(List<HotThing> things, float airC)
+        {
+            Longest(things, airC);
+            if (left.Count == 0 || left[0] <= 0f) return 1f;
+            float sum = 0f;
+            float gain = 1f;
+            foreach (float l in left)
+            {
+                sum += gain * l / left[0];
+                gain *= HotClockSettings.Live.moreGain;
+            }
+            return sum;
+        }
+
+        /// <summary>The seconds until the last of them is out</summary>
+        public static float AllS(List<HotThing> things, float airC)
+        {
+            Longest(things, airC);
+            if (left.Count == 0 || left[0] <= 0f) return 0f;
+            float a = left[0];
+            float sum = 0f;
+            float gain = 1f;
+            // each runs down by the same seconds of its own clock, so the share of a further one shrinks as (l - s) / (a - s)
+            foreach (float l in left)
+            {
+                sum += gain * (l >= a ? a : l - (a - l) * Mathf.Log(a / (a - l)));
+                gain *= HotClockSettings.Live.moreGain;
+            }
+            return sum;
+        }
+
+        /// <summary>Cools the things of one place together up to now. Those spent on the way stop counting for the others</summary>
+        public static void Cool(List<HotThing> things, float airC, double nowS)
+        {
+            while (true)
+            {
+                float longest = 0f;
+                bool hot = false;
+                foreach (var t in things)
+                {
+                    longest = Mathf.Max(longest, t.BehindS(nowS));
+                    hot |= !t.Out;
+                }
+                if (longest <= 0f) return;
+                if (!hot)
+                {
+                    // all spent: nothing left to slow, one step to the end
+                    foreach (var t in things) t.CoolCarried(airC, t.BehindS(nowS), 1f);
+                    return;
+                }
+                float by = 1f / Stretch(things, airC);
+                foreach (var t in things) t.CoolCarried(airC, Mathf.Min(StepS, t.BehindS(nowS)), by);
+            }
+        }
+    }
+}

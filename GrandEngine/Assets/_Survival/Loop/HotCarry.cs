@@ -25,6 +25,11 @@ namespace GE.Survival.Loop
                 .Number("out_c", 0f, 1200f)
                 .OptionalText("filled_from", 40)
                 .Text("cold", 40)
+                .Optional("full_c", 20f, 1200f)
+                .Optional("spent_c", 0f, 1200f)
+                .Optional("heater_c", 0f, 30f)
+                .Optional("pack_c", 0f, 30f)
+                .Optional("carried_min", 0.1f, 600f)
                 .OptionalText("note", 200));
         }
     }
@@ -35,9 +40,27 @@ namespace GE.Survival.Loop
         public string Id;
         public string Name;
         public float Kg;
-        public float StartC;
-        // at this it is out, and becomes its cold thing
-        public float OutC;
+        float startC;
+        float outC;
+        // the hottest it is carried at. With gear.heater_2 the row's full_c, where it has one
+        public float StartC
+        {
+            get => HotCarry.Two && FullC > 0f ? FullC : startC;
+            set => startC = value;
+        }
+        // at this it is out, and becomes its cold thing. With gear.heater_2 the row's spent_c, where it has one
+        public float OutC
+        {
+            get => HotCarry.Two && SpentC > 0f ? SpentC : outC;
+            set => outC = value;
+        }
+        // read only with gear.heater_2: the two above, the degrees a full-hot one gives him from the heater and from the pack, and the
+        // minutes a full-hot one lasts carried alone in air of -10 C
+        public float FullC;
+        public float SpentC;
+        public float HeaterC;
+        public float PackC;
+        public float CarriedMin;
         // what takes the embers (null: it is not filled, it comes hot some other way)
         public string FilledFrom;
         public string Cold;
@@ -58,12 +81,18 @@ namespace GE.Survival.Loop
                     OutC = r.Number("out_c"),
                     FilledFrom = r.Has("filled_from") ? r.Text("filled_from") : null,
                     Cold = r.Text("cold"),
+                    FullC = Or0(r, "full_c"),
+                    SpentC = Or0(r, "spent_c"),
+                    HeaterC = Or0(r, "heater_c"),
+                    PackC = Or0(r, "pack_c"),
+                    CarriedMin = Or0(r, "carried_min"),
                     Material = r.Text("material"),
                     Heat = HeatRule.Of(r.Text("material")),
                 });
             }
             return all;
         }
+        static float Or0(TableRow r, string column) => r.Has(column) ? r.Number(column) : 0f;
     }
 
     // one hot thing, in the pack or in the heater
@@ -93,6 +122,14 @@ namespace GE.Survival.Loop
             at = nowS;
         }
 
+        // HotClock's: the seconds it has not cooled yet, and some of them cooled at the carried pace (by: how much the others slow it)
+        public float BehindS(double nowS) => (float)Math.Max(0.0, nowS - at);
+        public void CoolCarried(float airC, float dt, float by)
+        {
+            C = HeatRule.Step(C, Kind.Heat, Kind.Kg, 0f, 0f, airC, dt * by * HotClock.Faster(Kind));
+            at += dt;
+        }
+
         public void Refill(double nowS)
         {
             C = Kind.StartC;
@@ -112,10 +149,35 @@ namespace GE.Survival.Loop
         /// <summary>The share of a hot thing's warmth he feels from the pack (numbers.csv item.hot_pack_share)</summary>
         public static float PackShare = 0.5f;
         /// <summary>The heater's side (FOREST-ITEMS-A): the hot thing in it, outside the bag (null: empty), and the share of it he feels</summary>
-        public static HotThing Heater;
+        public static HotThing Heater
+        {
+            get => inHeater.Count > 0 ? inHeater[0] : null;
+            set
+            {
+                inHeater.Clear();
+                if (value != null) inHeater.Add(value);
+            }
+        }
         public static float HeaterShare = 1f;
-        /// <summary>Called with the heater's thing once it is out; Heater is null by then</summary>
+        /// <summary>Called with a thing of the heater once it is out; it is no longer in there by then</summary>
         public static Action<HotThing> HeaterOut;
+
+        /// <summary>gear.heater_2, off: the heater holds one thing, and carried things cool and warm as the heat rule says. On: the heater holds
+        /// several, and the degrees and the minutes come from the rows of hot_carry.csv (HotClock)</summary>
+        public static bool Two;
+        static readonly List<HotThing> inHeater = new List<HotThing>();
+        public static IReadOnlyList<HotThing> InHeater => inHeater;
+        public static int Room => Two ? Mathf.Max(1, Mathf.RoundToInt(HotClockSettings.Live.slots)) : 1;
+        /// <summary>Puts one more in; false: it is full</summary>
+        public static bool PutIn(HotThing t)
+        {
+            if (t == null || inHeater.Contains(t) || inHeater.Count >= Room) return false;
+            inHeater.Add(t);
+            return true;
+        }
+        public static bool TakeOut(HotThing t) => inHeater.Remove(t);
+        /// <summary>Seconds until the last thing in the heater is out (gear.heater_2)</summary>
+        public static float HeaterLeftS(float airC) => HotClock.AllS(inHeater, airC);
 
         // who needs the cooling and the warmth: the embers tin's switch, the heater's. Nobody: nothing runs
         static readonly HashSet<string> needs = new HashSet<string>();
@@ -131,52 +193,77 @@ namespace GE.Survival.Loop
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Heater = null;
+            inHeater.Clear();
             HeaterOut = null;
         }
 
         static float Felt(HotThing t, float share, float airC, float feltCPerKw) => feltCPerKw * t.Kw(airC) / (NearM * NearM) * share;
 
-        /// <summary>The degrees one hot thing adds from the pack</summary>
-        public static float FromPackC(HotThing t, float airC, float feltCPerKw) => Felt(t, PackShare, airC, feltCPerKw);
+        // gear.heater_2: so many degrees when full hot, less as it cools towards the air
+        static float FeltByRow(HotThing t, float fullC, float airC) => fullC * Mathf.Clamp01((t.C - airC) / Mathf.Max(1f, t.Kind.StartC - airC));
 
-        /// <summary>The degrees his hot things add to what he feels: the heater's, and the best one of the pack. More of them in the pack
+        /// <summary>The degrees one hot thing adds from the pack</summary>
+        public static float FromPackC(HotThing t, float airC, float feltCPerKw) => Two ? FeltByRow(t, t.Kind.PackC, airC) : Felt(t, PackShare, airC, feltCPerKw);
+        /// <summary>The degrees one hot thing adds from the heater</summary>
+        public static float FromHeaterC(HotThing t, float airC, float feltCPerKw) => Two ? FeltByRow(t, t.Kind.HeaterC, airC) : Felt(t, HeaterShare, airC, feltCPerKw);
+
+        /// <summary>The degrees his hot things add to what he feels: the best one of the heater, and the best one of the pack. More of them in the pack
         /// add nothing (Lead 12-31): a full pack of stones would beat the heater</summary>
         public static float FeltC(Bag bag, float airC, float feltCPerKw)
         {
-            float heater = Heater != null ? Felt(Heater, HeaterShare, airC, feltCPerKw) : 0f;
+            float heater = 0f;
+            foreach (var t in inHeater) heater = Mathf.Max(heater, FromHeaterC(t, airC, feltCPerKw));
             float best = 0f;
             foreach (var slot in bag.Slots)
             {
                 foreach (var o in slot.Things)
                 {
-                    if (o is HotThing t && t != Heater) best = Mathf.Max(best, Felt(t, PackShare, airC, feltCPerKw));
+                    if (o is HotThing t && !inHeater.Contains(t)) best = Mathf.Max(best, FromPackC(t, airC, feltCPerKw));
                 }
             }
             return heater + best;
         }
 
-        /// <summary>Cools the heater's to now. True once, as it goes out</summary>
+        /// <summary>Cools the heater's to now. True as one goes out</summary>
         public static bool CoolHeater(float airC, double nowS)
         {
-            var t = Heater;
-            if (t == null) return false;
-            t.Cool(airC, nowS);
-            if (!t.Out) return false;
-            Heater = null;
-            HeaterOut?.Invoke(t);
-            return true;
+            if (inHeater.Count == 0) return false;
+            if (Two) HotClock.Cool(inHeater, airC, nowS);
+            else inHeater[0].Cool(airC, nowS);
+            bool went = false;
+            for (int i = inHeater.Count - 1; i >= 0; i--)
+            {
+                var t = inHeater[i];
+                if (!t.Out) continue;
+                inHeater.RemoveAt(i);
+                HeaterOut?.Invoke(t);
+                went = true;
+            }
+            return went;
         }
+
+        static readonly List<HotThing> inPack = new List<HotThing>();
 
         /// <summary>Cools all of them to now. Those that went out are listed in gone and are still in the bag</summary>
         public static void Cool(Bag bag, float airC, double nowS, List<HotThing> gone)
         {
             gone.Clear();
+            if (Two)
+            {
+                inPack.Clear();
+                foreach (var slot in bag.Slots)
+                {
+                    foreach (var o in slot.Things) if (o is HotThing h && !inHeater.Contains(h)) inPack.Add(h);
+                }
+                HotClock.Cool(inPack, airC, nowS);
+                foreach (var h in inPack) if (h.Out) gone.Add(h);
+                return;
+            }
             foreach (var slot in bag.Slots)
             {
                 foreach (var o in slot.Things)
                 {
-                    if (!(o is HotThing t) || t == Heater) continue;
+                    if (!(o is HotThing t) || inHeater.Contains(t)) continue;
                     t.Cool(airC, nowS);
                     if (t.Out) gone.Add(t);
                 }
