@@ -190,6 +190,10 @@ namespace GE.Survival.Hud.EditorTools
 
             // ===== a new start of the game: nothing of the last run is in memory =====
             Say(File.Exists(sav) && File.Exists(want), $"the save and the list of the run before are there ({(File.Exists(sav) ? new FileInfo(sav).Length / 1024 : 0)} KB)"); if (!File.Exists(sav) || !File.Exists(want)) yield break;
+            // the question at the start: asked only when this PC has a last save (the F5 file); the check answers "new world" by the one call and loads its own file below
+            bool asked = GE.Survival.Hud.World.StartAsk.Asking; if (asked) { GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, false); yield return null; }
+            if (asked) Say(GE.Survival.Hud.World.StartAsk.Answer == 2 && !GE.Survival.Hud.World.StartAsk.Asking, "the start asked (this PC has a last save); answered \"new world\" by its one call: the question is gone, the new world goes on");
+            else Log($"   --   the start did not ask: this PC has {(File.Exists(OneSave.Path) ? "a last save, but the question was not up" : "no last save (F5 file)")}; \"continue\" is NOT played by this check");
             var fresh = PackLines(bag); Log($"   --   before the load, as a new game starts him: {v.Total} things; {fresh.Find(x => x.StartsWith("rifle:"))}; {fresh.Find(x => x.StartsWith("boxes:"))}; {fresh.Find(x => x.StartsWith("hearths:"))}; {fresh.Find(x => x.StartsWith("frozen dead:"))}; {fresh.Find(x => x.StartsWith("thaw site 1:"))}");
             Say(v.Total < 10 && !(CraftSlice.I && CraftSlice.I.BenchBuilt) && !(StorageBoxes.I && StorageBoxes.I.All.Count > 0) && !(LoopHearth.I && LoopHearth.I.All.Count > 0), $"a new start has nothing of it: {v.Total} things in the pack, no bench, no box, no hearth");
             string loaded = O.LoadDebug(sav); var got = PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
