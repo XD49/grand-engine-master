@@ -405,7 +405,7 @@ namespace GE.Survival.Hud
             }
             var a = fire.Aimed;
             // a stone or the like is on the ground: it is what F takes when no wood is aimed at
-            var thing = a == null || HotCarry.Two && bag.ItemFirst ? bag.ItemAimed(out _) : null;
+            var thing = a == null || LoopHotStone.I && LoopHotStone.I.First ? bag.ItemAimed(out _) : null;
             if (thing)
             {
                 Say(s, "F", "take " + bag.ShownName(thing.Id).ToLowerInvariant());

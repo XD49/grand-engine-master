@@ -212,11 +212,8 @@ namespace GE.Survival.Loop
             if (!HotCarry.Two || !HotStones.On || !Ready() || bag.PackShown || rig.Dragged != null) return "";
             float air = one.Snow.AirC;
             if (HotStones.Warm == 0) return "";
-            var t = bag.ItemAimed(out float near);
-            if (!t || new Aim(one).Wood(rig) <= near) return "";
-            HotKind kind = null;
-            foreach (var k in kinds) if (k.FilledFrom == null && k.Heat.Known && k.Cold == t.Id) kind = k;
-            if (kind == null) return "";
+            var t = Thing(out _, out var kind, out _);
+            if (!t || kind == null) return "";
             at = t.transform.position;
             HotStones.Source(rig.W, at, out float source, out float exposure);
             return HotStoneRule.Warming(kind, kind.Kg, LyingC(t, air), source, exposure, air, FireLeftS(at)) ?? "";
@@ -252,7 +249,39 @@ namespace GE.Survival.Loop
         }
         static float Flat(Vector3 d) => new Vector2(d.x, d.z).magnitude;
 
-        // the thing the bag would take, when it is hot
+        /// <summary>gear.heater_2: F takes the ground thing he looks at and not the wood beside it. For the HUD's sign</summary>
+        public bool First => HotCarry.Two && Ready() && !bag.PackShown && Thing(out _, out _, out _);
+
+        // The ground thing F takes, or null for the wood. The bag's own rule: the nearer aim. gear.heater_2: a stone with something to say (a fire
+        // warms it, or it is hot) also wins over wood when his crosshair is on it, or when he could not take that wood anyway: a burning log lies
+        // so near a stone in the fire that a hair decided it (Coder 2's run). kind: what the stone turns into; past: it won over nearer wood
+        ItemThing Thing(out float near, out HotKind kind, out bool past)
+        {
+            kind = null;
+            past = false;
+            var t = bag.ItemAimed(out near);
+            if (!t) return null;
+            foreach (var k in kinds) if (k.FilledFrom == null && k.Heat.Known && k.Cold == t.Id) kind = k;
+            if (new Aim(one).Wood(rig) > near) return t;
+            if (!HotCarry.Two || kind == null || !HotStones.On || HotStones.Warm == 0) return null;
+            float air = one.Snow.AirC;
+            HotStones.Source(rig.W, t.transform.position, out float source, out float exposure);
+            if (HotStoneRule.Warming(kind, kind.Kg, LyingC(t, air), source, exposure, air) == null) return null;
+            past = true;
+            return OnCrosshair(t) || !CanHave(rig.Aimed) ? t : null;
+        }
+        bool CanHave(WoodPiece p) => bag.OneHand(p, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(p)) || rig.CanTake(p, out _);
+        bool OnCrosshair(ItemThing t)
+        {
+            var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main;
+            if (!cam) return false;
+            var size = items.Table.rows[t.Row].Size;
+            var to = t.transform.position - cam.transform.position;
+            float wide = Mathf.Atan2(Mathf.Max(size.x, size.y, size.z) * 0.5f, to.magnitude) * Mathf.Rad2Deg;
+            return Vector3.Angle(cam.transform.forward, to) <= wide;
+        }
+
+        // the thing this takes: a hot one, or one still warming that won over nearer wood (then kind is null, and the bag would take the wood)
         ItemThing Aimed(out HotKind kind, out float c, out float cost)
         {
             kind = null;
@@ -260,11 +289,11 @@ namespace GE.Survival.Loop
             cost = float.MaxValue;
             if (!HotStones.On || HotStones.Warm == 0) return null;
             if (!bag || !bag.Ready || !one || !items || items.Table == null || !one.Snow || bag.PackShown || rig.Dragged != null) return null;
-            var t = bag.ItemAimed(out float near);
-            if (!t || new Aim(one).Wood(rig) <= near) return null;
+            var t = Thing(out float near, out _, out bool past);
+            if (!t) return null;
             c = LyingC(t, one.Snow.AirC);
             kind = HotStoneRule.Of(kinds, t.Id, c);
-            if (kind == null) return null;
+            if (kind == null && !past) return null;
             cost = near;
             return t;
         }
@@ -274,6 +303,11 @@ namespace GE.Survival.Loop
             var at = t.transform.position;
             var row = items.Table.rows[t.Row];
             var key = KeyOf(t);
+            if (kind == null)
+            {
+                TakeCold(t, row);
+                return;
+            }
             var hot = new HotThing(kind, HotStoneRule.Taken(kind, c), one.Valley.Ground.PlayTime);
             if (bag.Inv.Add(kind.Id, hot) < 0)
             {
@@ -293,6 +327,26 @@ namespace GE.Survival.Loop
             Took++;
             LoopSound.Play(LoopSound.PickUp, at);
             rig.Say(HotCarry.Two ? HotStoneRule.WordsTwo(hot, one.Snow.AirC) : HotStoneRule.Words(kind, hot.C, HotCarry.FromPackC(hot, one.Snow.AirC, rig.W.Set.feltCPerKw)));
+        }
+
+        // as LoopInventory.StoreItem: the bag's own way for a rock
+        void TakeCold(ItemThing t, ItemRule row)
+        {
+            string id = t.Id;
+            var at = t.transform.position;
+            if (!bag.Inv.HasRoom(id))
+            {
+                rig.Say("no room in the pack for it");
+                LoopSound.Play(LoopSound.Refused, at);
+                return;
+            }
+            var key = KeyOf(t);
+            if (!items.Take(t)) return;
+            bag.Inv.Add(id, id);
+            HotStones.Taken(key, one.Snow.AirC);
+            items.Pack.Use(ItemsPack.Into(row), Mathf.Max(1, row.count));
+            LoopSound.Play(LoopSound.PickUp, at);
+            rig.Say($"the {bag.ShownName(id).ToLowerInvariant()}, not hot yet");
         }
 
         HotThing HotInHand()

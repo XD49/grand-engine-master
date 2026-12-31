@@ -77,7 +77,7 @@ namespace GE.Survival.Hud.EditorTools
                 Log($"   {t.Name} fire, looking into it and Q: the rock lies {Flat(t.Laid.transform.position, t.Fire):0.00} m from its middle; it sees {seen * 100f:0} % of a fire of {source:0} C");
                 string words = LoopHotStone.I.WarmWords(out _);
                 Say(words.Contains("full heat in"), $"{t.Name} fire: looking at it he reads '{words}'");
-                Say(bag.ItemFirst && StoneSign() == "F take " + bag.ShownName("cobble").ToLowerInvariant(), $"{t.Name} fire: the sign under it is the stone's too: '{StoneSign()}' ({bag.AimNote()})");
+                Say(LoopHotStone.I.First && StoneSign() == "F take " + bag.ShownName("cobble").ToLowerInvariant(), $"{t.Name} fire: the sign under it is the stone's too: '{StoneSign()}' ({bag.AimNote()})");
                 var sign = Object.FindAnyObjectByType<GameHud>();
                 bool both = sign && sign.OnScreen.Contains(HudParts.FirePlate) && sign.OnScreen.Contains(HudParts.PromptPlate);
                 Say(both && !sign.Drawn(HudParts.FirePlate).Overlaps(sign.Drawn(HudParts.PromptPlate)), $"{t.Name} fire: the timer and the sign are both up and clear of each other{(both ? $": {sign.Drawn(HudParts.FirePlate)}, {sign.Drawn(HudParts.PromptPlate)}" : "")}");
@@ -112,8 +112,17 @@ namespace GE.Survival.Hud.EditorTools
             yield return CoalLook(mid.Laid.transform.position);
             Log($"   he reads '{LoopHotStone.I.WarmWords(out _)}'; F would act on: {bag.AimNote()}");
             yield return StonePicture("stone_middle_full");
+            // FORCED: the aim is on the wood that beats the stone by most, the case a run met by itself once
+            var look = new Aim(O);
+            var rival = Wood.W.Pieces.Where(p => p.AnyHot && !p.Stone && !p.Held && !p.Carried && Flat(p.Mid, mid.Fire) < 1f).OrderBy(p => look.Cost(p.Mid)).FirstOrDefault();
+            Say(rival != null, "there is burning wood beside the stone");
+            Wood.AimTest = rival;
+            yield return Kept(0.3);
+            Log($"   {bag.AimNote()}");
+            Say(LoopHotStone.I.First && LoopHotStone.I.WarmWords(out _).StartsWith("full heat:"), $"with burning wood under his aim too he still reads '{LoopHotStone.I.WarmWords(out _)}'; the sign '{StoneSign()}'");
             yield return GateInput.Tap(Key.F);
             yield return Kept(0.6);
+            Wood.AimTest = null;
             var hot = bag.Inv.Slots.SelectMany(s => s.Things).OfType<HotThing>().FirstOrDefault();
             Say(hot != null, $"F takes it out of the fire; he said '{Wood.LastSay}'");
             if (hot == null) yield break;

@@ -263,8 +263,6 @@ namespace GE.Survival.Loop
             var p = one.Valley.Player.transform.position; var f = cam.transform.forward;
             return items.Pickable(new Vector2(f.x, f.z).normalized, Flat2(cam.transform.position), Flat2(p), out cost);
         }
-        /// <summary>F takes the ground thing, not the wood: it is the nearer aim (TapF's own rule)</summary>
-        public bool ItemFirst => ItemAimed(out float ic) && (rig.Aimed == null || ic < WoodCost(rig.Aimed));
         // gates only: what F would act on now, in words
         public string AimNote()
         {
