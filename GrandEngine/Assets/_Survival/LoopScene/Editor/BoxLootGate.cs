@@ -50,8 +50,8 @@ namespace GE.Survival.LoopScene.EditorTools
         }
         // LOOK-AT-1 (look.aim_outline on in the -mySwitches file): what a press acted on is what was said in that same frame, by the same part; and no frame has two parts that say F
         static readonly List<string> lookRed = new List<string>(); static readonly Dictionary<string, int> lookDid = new Dictionary<string, int>(), lookTwo = new Dictionary<string, int>(); static int lookSaid;
-        static readonly Dictionary<string, int> lookBy = new Dictionary<string, int>(); static Coroutine lookJob; static MonoBehaviour lookHost;
-        static void LookOn(MonoBehaviour host)
+        static readonly Dictionary<string, int> lookBy = new Dictionary<string, int>(); static UnityEngine.LowLevel.PlayerLoopSystem lookLoop;
+        static void LookOn()
         {
             lookRed.Clear(); lookDid.Clear(); lookTwo.Clear(); lookBy.Clear(); lookSaid = 0;
             WillAct.OnDid = (on2, by, what) =>
@@ -59,9 +59,9 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (on2 != WillAct.Key.F) return; string n = by.GetType().Name; lookDid[n] = lookDid.TryGetValue(n, out int c) ? c + 1 : 1; var mine = WillAct.Said.Where(x => x.On == on2 && x.By == by).ToList();
                 if (mine.Count != 1 || !ReferenceEquals(mine[0].What, what) || !mine[0].Root) lookRed.Add($"{n} acted in frame {Time.frameCount}, said by it that frame: {mine.Count}");
             };
-            lookHost = host; lookJob = host.StartCoroutine(LookEach()); // a coroutine goes on after every Update of the frame (a batch run draws no camera, so no drawing hook)
+            // after every LateUpdate of the frame: the first box's keys run in LateUpdate, and a batch run draws no camera, so no drawing hook
+            lookLoop = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop(); var now = lookLoop; now.subSystemList = lookLoop.subSystemList.Append(new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(BoxLootGate), updateDelegate = LookSeen }).ToArray(); UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(now);
         }
-        static IEnumerator LookEach() { while (true) { yield return null; LookSeen(); } }
         static void LookSeen()
         {
             var f = WillAct.Said.Where(s => s.On == WillAct.Key.F).ToList(); if (f.Count > 0) lookSaid++; foreach (var s in f) { string n1 = s.By.GetType().Name; lookBy[n1] = lookBy.TryGetValue(n1, out int c) ? c + 1 : 1; }
@@ -78,7 +78,7 @@ namespace GE.Survival.LoopScene.EditorTools
         static Vector3 lookSide;
         static void LookEnd()
         {
-            if (lookHost && lookJob != null) lookHost.StopCoroutine(lookJob); WillAct.OnDid = null; Say($"  said in {lookSaid} frames ({string.Join(", ", lookBy.Select(x => $"{x.Key} {x.Value}"))}); acted: {string.Join(", ", lookDid.Select(x => $"{x.Key} {x.Value}"))}");
+            UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(lookLoop); WillAct.OnDid = null; Say($"  said in {lookSaid} frames ({string.Join(", ", lookBy.Select(x => $"{x.Key} {x.Value}"))}); acted: {string.Join(", ", lookDid.Select(x => $"{x.Key} {x.Value}"))}");
             Check(lookSaid > 0 && new[] { "Expedition", "WorldBoxes", "FrozenDead" }.All(k => lookDid.ContainsKey(k) && lookBy.ContainsKey(k)), "the first box, a world box and a soldier each said what F did"); Check(lookRed.Count == 0, $"each act was on the thing said in that frame ({lookRed.Count} not)"); foreach (var r in lookRed.Take(5)) Say("  " + r);
             Check(lookTwo.Count == 0, $"no frame has two parts that say F: {(lookTwo.Count == 0 ? "none" : string.Join(", ", lookTwo.Select(x => $"{x.Key} in {x.Value} frames")))}");
         }
@@ -159,7 +159,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 }
                 one.Clock.Set(was); yield return Secs(3f);
             }
-            if (WillAct.SwitchOn) LookOn(one);
+            if (WillAct.SwitchOn) LookOn();
             GateInput.Begin(); yield return Secs(0.5f); var dirTo = new Vector3(box.x - p.position.x, 0f, box.z - p.position.z).normalized; IEnumerator By(Vector3 at, float m) { var s2 = at - dirTo * m; one.Move.Place(new Vector3(s2.x, t.Ground.SurfaceHeight(s2.x, s2.z), s2.z), Mathf.Atan2(dirTo.x, dirTo.z) * Mathf.Rad2Deg); yield return Secs(1.5f); }
             IEnumerator OpenAt(Vector3 at, System.Func<bool> isOpen) { yield return By(at, 2f); yield return GateInput.LookAt(t.Camera, at + Vector3.up * 0.4f); float th = Time.time; bool Bare() => t.Ground.SnowDepth(at.x, at.z) - ex.settings.boxSize.y < -0.1f; for (int n = 0; n < 2 && !isOpen(); n++) { GateInput.Hold(Key.F, true); while (!isOpen() && !(n == 0 && Bare()) && Time.time - th < 60f) yield return null; if (isOpen()) yield return Secs(1.5f); GateInput.Hold(Key.F, false); yield return Secs(0.5f); if (n == 0 && !isOpen()) yield return GateInput.LookAt(t.Camera, at + Vector3.up * 0.4f); } }
             IEnumerator Open() => OpenAt(box, () => ex.BoxOpen);
