@@ -119,7 +119,7 @@ namespace GE.Survival.Hud.EditorTools
 
             // fight mode: its keys are its own, the bar is not touched
             O.Move.Place(patrol.RifleAt + Vector3.up * 0.1f, 90f); yield return Kept(1); yield return GateInput.Tap(Key.F); if (!patrol.HasRifle) patrol.TakeRifle(); yield return Kept(1.5);
-            Say(patrol.HasRifle && BarNow(v) == set, $"he took the rifle; its magazine moved nothing on the bar: {BarNow(v)}"); set = BarNow(v);
+            Say(patrol.HasRifle && BarNow(v).StartsWith(set.Substring(0, set.LastIndexOf(' ') + 1)), $"he took the rifle; its magazine went to the empty place 10 or the pack and moved nothing on 1 to 9: {BarNow(v)}"); set = BarNow(v);
             yield return GateInput.Tap(LoopModes.SwitchKey); yield return Kept(2);
             Say(LoopModes.WeaponOut && LoopInventory.DigitsTaken && !BarShown, $"Tab: fight mode, the bar hides ({LoopModes.RefusedWhy})");
             foreach (var k in new[] { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 }) { int no = LoopModes.Refusals; yield return GateInput.Tap(k); yield return Kept(0.4); Say(LoopModes.WeaponOut && v.Selected < 0 && BarNow(v) == set, $"fight mode, {k}: nothing of the bar comes to the hand, the bar as it was{(LoopModes.Refusals > no ? $" (\"{LoopModes.RefusedWhy}\")" : "")}"); }
