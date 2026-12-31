@@ -121,10 +121,8 @@ namespace GE.Survival.Hud.EditorTools
             var cf = GE.Survival.Inventory.Make.MakeBook.ForestRows ? Win.Book.RecipeOf("clothes_forest") : null;
             if (cf != null)
             {
-                yield return ClickRect(Win.TabRect(Win.TabOf("clothes")));
-                GateInput.At(MouseAt(Win.TileRect(Win.TileOf("clothes_forest")))); yield return Frames(4);
-                int n = cf.Parts.Find(p => p.Id == CraftSlice.Cloth).N;
-                Say(n > 0 && Win.PartsWritten.Contains($"/ {n}"), $"forest.rows on: the forest clothes show their row's price ({n} cloth): \"{Win.PartsWritten.Replace("\n", " / ")}\"");
+                yield return PartsOnScreen(cf);
+                foreach (var id in new[] { "snowshoes", "heater", "shovel", "plate", "hauler" }) { var k = Win.Book.RecipeOf(id); if (k == null) Say(false, $"the row {id} is in the book"); else yield return PartsOnScreen(k); }
             }
             else if (fd && cl != null)
             {
@@ -233,6 +231,19 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(1);
         }
 
+        // the parts the player sees for a row: its tile pointed at in its tab, each line of the box "name  have / need" read off the screen, in the row's order
+        static IEnumerator PartsOnScreen(GE.Survival.Inventory.Make.Recipe k)
+        {
+            int tab = Win.TabOf(k.Id); if (tab < 0) { Say(false, $"{k.Id}: its tab is shown"); yield break; }
+            yield return ClickRect(Win.TabRect(tab));
+            int tile = Win.TileOf(k.Id); if (tile < 0) { Say(false, $"{k.Id}: its tile is in its tab"); yield break; }
+            GateInput.At(MouseAt(Win.TileRect(tile))); yield return Frames(4);
+            string seen = System.Text.RegularExpressions.Regex.Replace(Win.PartsWritten, "<[^>]+>", "");
+            var needs = new List<int>(); foreach (var line in seen.Split('\n')) { var m = System.Text.RegularExpressions.Regex.Match(line.Trim(), @"^(.+?)\s+(\d+) / (\d+)$"); if (m.Success) needs.Add(int.Parse(m.Groups[3].Value)); }
+            bool same = needs.Count == k.Parts.Count; for (int i = 0; same && i < needs.Count; i++) same = needs[i] == k.Parts[i].N;
+            Say(same, $"{k.Id}: the box shows the row's parts ({string.Join(", ", k.Parts.ConvertAll(p => $"{p.Id} {p.N}"))}): \"{seen.Trim().Replace("\n", " / ")}\"");
+        }
+
         static IEnumerator RunWindow()
         {
             Say(!OneWindow.On, "play.one_window is off as the game stands");
@@ -259,14 +270,11 @@ namespace GE.Survival.Hud.EditorTools
             var v = bag.Inv;
 
             // switch off: today's pack key opens the old pack, and no window is made (not with a switch file that has play.one_window on from the start)
-            if (OneWindow.On) Log("   --   the switch file has play.one_window on from the start: the switch-off part is not played");
-            else
-            {
-                yield return GateInput.Tap(LoopModes.PackKey);
-                Say(bag.PackShown && H.Pack.Open && !Win, $"off: {LoopModes.PackKey} opens the old pack, no window");
-                yield return GateInput.Tap(LoopModes.PackKey);
-                Say(!bag.PackShown, $"off: {LoopModes.PackKey} closes it");
-            }
+            if (OneWindow.On) { OneWindow.On = false; Log("   --   the switch file has play.one_window on from the start: the check turns it off for this part and on again after"); yield return Kept(0.5); }
+            yield return GateInput.Tap(LoopModes.PackKey);
+            Say(bag.PackShown && H.Pack.Open && (!Win || !Win.Open), $"off: {LoopModes.PackKey} opens the old pack, no window");
+            yield return GateInput.Tap(LoopModes.PackKey);
+            Say(!bag.PackShown, $"off: {LoopModes.PackKey} closes it");
 
             OneWindow.On = true;
             yield return Kept(1);
