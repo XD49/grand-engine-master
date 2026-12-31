@@ -198,7 +198,7 @@ namespace GE.Survival.Hud.EditorTools
                 Say(PackSave.Unknown == 0, $"no thing of a kind the save does not know ({PackSave.Unknown})");
                 foreach (var s in lines) Log("   --   " + s);
                 // ---- the switch off: the file is today's file, byte for byte (the same moment saved again without the section) ----
-                string offSav = Path.Combine(PackDir, "off.sav"); int section = SaveParts.BytesWritten; SaveParts.On = false; string saidOff = O.SaveDebug(offSav); SaveParts.On = true;
+                string offSav = Path.Combine(PackDir, "off.sav"); long section = SaveParts.BytesWritten; SaveParts.On = false; string saidOff = O.SaveDebug(offSav); SaveParts.On = true;
                 byte[] onB = File.ReadAllBytes(sav), offB = File.ReadAllBytes(offSav); int pre = 0; while (pre < offB.Length && pre < onB.Length && onB[pre] == offB[pre]) pre++;
                 int post = 0; while (post < offB.Length - pre && onB[onB.Length - 1 - post] == offB[offB.Length - 1 - post]) post++;
                 Say(saidOff.StartsWith("saved") && onB.Length > offB.Length && pre + post == offB.Length, $"switch off, the same moment saved again: {offB.Length} bytes, the on file is the same bytes with one piece of {onB.Length - offB.Length} bytes put in at byte {pre} (the section said {section}); nothing else differs");
