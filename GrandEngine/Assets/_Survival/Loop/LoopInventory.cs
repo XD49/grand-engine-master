@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GE.Survival.Core;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Items;
@@ -126,7 +127,9 @@ namespace GE.Survival.Loop
         {
             var kb = Keyboard.current; if (kb == null) return;
             // F: tap = one into the inventory, hold = all of that kind in reach
-            if (CoreOwnsF || (FClaimed != null && FClaimed())) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
+            bool claimed = CoreOwnsF || (FClaimed != null && FClaimed());
+            if (WillAct.SwitchOn && !claimed && !FTold()) AnswerF(true); // LOOK-AT-1: before the release below acts
+            if (claimed) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
             else if (kb.fKey.wasPressedThisFrame && FActedFrame != Time.frameCount) { fDownAt = Time.time; fHeld = false; } // a press that just did something (a building frame filled) does nothing more in the bag
             if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; fDid = rig.Live != null && rig.DipStart(); if (!fDid && !(rig.Live != null && rig.DipRefused > dipRef0)) fDid = (haul && haul.HoldTakeKey()) || GatherAll() > 0; dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
             if (!kb.fKey.isPressed) fDid = false; if (fDid) FActedFrame = Time.frameCount; // it dips or took something (a hold that did nothing still goes on to the core)
@@ -149,33 +152,53 @@ namespace GE.Survival.Loop
         }
         static Key DigitKey(int i) => i == 9 ? Key.Digit0 : Key.Digit1 + i;
 
-        public void TapF()
+        public void TapF() => AnswerF(false);
+
+        // LOOK-AT-1: a part that runs before the pack said this F is its own. Its press marks FActedFrame, and the pack leaves that press
+        static bool FTold()
+        {
+            foreach (var t in WillAct.Said) if (t.On == WillAct.Key.F) return true;
+            return false;
+        }
+        // tell: only say what a tap would act on. Not: the tap itself. True: it was only told, act no further
+        bool Tell(bool tell, object what, Transform root)
+        {
+            if (tell) WillAct.Say(WillAct.Key.F, this, what, root); else WillAct.Did(WillAct.Key.F, this, what);
+            return tell;
+        }
+        bool Tell(bool tell, WoodPiece p)
+        {
+            if (tell) WillAct.Say(WillAct.Key.F, this, p, p.A, p.B, WoodFireRig.VisR(p)); else WillAct.Did(WillAct.Key.F, this, p);
+            return tell;
+        }
+
+        // the one order F goes by, for the tap and for what is told of it
+        void AnswerF(bool tell)
         {
             // F-TAKE-ONLY (director 12-19): F never lets go of, sets down or throws what is held; Q alone does (a dragged tree: Q)
-            if (rig.Dragged != null) { NothingThere("Q lets the tree go"); return; }
+            if (rig.Dragged != null) { if (!Tell(tell, rig.Dragged)) NothingThere("Q lets the tree go"); return; }
             // LOOP-E first: setting the bench ghost, the bench looked at, a dropped bundle, an edge rock
             if (craft)
             {
-                if (craft.PlacingBench) { craft.SetBench(); return; }
-                if (craft.ListShown) { craft.ListShown = false; return; } // F closes the bench's list wherever he looks
-                if (haul && haul.TapF()) return; // LOOP-F: the sledge (rope, a log laid on, one off)
-                if (craft.BenchAimed() && BenchWins()) { craft.UseBench(); return; }
+                if (craft.PlacingBench) { if (!tell) craft.SetBench(); return; }
+                if (craft.ListShown) { if (!tell) craft.ListShown = false; return; } // F closes the bench's list wherever he looks
+                if (tell ? SledgeMay() : haul && haul.TapF()) return; // LOOP-F: the sledge (rope, a log laid on, one off)
+                if (craft.BenchAimed() && BenchWins()) { if (!Tell(tell, craft.TheBench, craft.TheBench.Root)) craft.UseBench(); return; }
             }
-            if (BundleAimed(out var bundle)) { TakeBundle(bundle); return; }
+            if (BundleAimed(out var bundle)) { if (!Tell(tell, bundle, bundle.Go)) TakeBundle(bundle); return; }
             var a = rig.Aimed; var it = ItemAimed(out float itemCost);
             // a ground thing of the land (ITEMS-1) wins when it is the nearer aim; wood is FireRig-scored by the fire rig's own aim
-            if (it && (a == null || itemCost < WoodCost(a))) { StoreItem(it); return; }
-            if (a != null && OneHand(a, out _) && Inv.HasRoom(IdOf(a)) && Store(a)) return;
+            if (it && (a == null || itemCost < WoodCost(a))) { if (!Tell(tell, it, it.transform)) StoreItem(it); return; }
+            if (a == null || rig.Live != null && (a == rig.Live || rig.Hands.Contains(a) || a.Held)) { if (!tell) NothingThere(""); return; }
+            if (Tell(tell, a)) return; // taken, or refused in words
+            if (OneHand(a, out _) && Inv.HasRoom(IdOf(a)) && Store(a)) return;
             // what will not go into the pack (too thick, too long, burning, the pack full) the arms take, or the drag (the fire rig's own
             // F) — but only a take: with a piece in the hands its F set that piece down when nothing takeable was aimed (F-TAKE-ONLY)
-            if (a == null) { NothingThere(""); return; }
-            if (rig.Live != null)
-            {
-                if (a == rig.Live || rig.Hands.Contains(a) || a.Held) { NothingThere(""); return; }
-                if (!rig.StackAimed) { rig.CanTake(a, out var why); NothingThere(string.IsNullOrEmpty(why) ? "" : why); return; }
-            }
+            if (rig.Live != null && !rig.StackAimed) { rig.CanTake(a, out var why); NothingThere(string.IsNullOrEmpty(why) ? "" : why); return; }
             rig.FTap();
         }
+        // the sledge may answer this F. It does not tell its thing yet, so nothing is told rather than the wrong thing
+        bool SledgeMay() => haul && haul.TheSledge != null && (haul.TheSledge.Roped || (haul.On ? haul.OnSledge(0.05f, out _, out _) : haul.SledgeAimed(out _)));
         // F with nothing to take: a soft tick and a short line, the hands keep what they hold
         void NothingThere(string why)
         {

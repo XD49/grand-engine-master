@@ -253,7 +253,7 @@
 ### Outline on what he will act on
 
 - **Its name in the file:** `look.aim_outline`
-- **What it does:** a thin faint line round the one thing his next press acts on: F, or the left button while the axe is in his hand. Not through walls. First version: the storage box, the axe, berry bushes, warm stones by a fire and the embers for the tin say what they will act on; wood, cold stones, the bench, the fire, finds and the rest follow.
+- **What it does:** a thin faint line round the one thing his next press acts on: F, or the left button while the axe is in his hand. Not through walls. First version: the storage box, the axe, the lean-to frame, the pack (wood, stones, a dropped bundle, the bench), berry bushes, warm stones by a fire and the embers for the tin say what they will act on; the sledge, the fire, finds and the rest follow.
 - **Default: OFF.** Off means no line, and nothing is kept.
 - **To turn it on:** write `look.aim_outline,1`
 - **To turn it off again:** delete the row, or write `look.aim_outline,0`
