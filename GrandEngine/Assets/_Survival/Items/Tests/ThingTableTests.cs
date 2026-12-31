@@ -142,7 +142,7 @@ namespace GE.Survival.Items.Tests
             foreach (var l in lines.Skip(1))
             {
                 var c = l.Split(','); string id = c[0];
-                var ids = new System.Collections.Generic.List<string>(); if (id != "bench") ids.Add(c[gives]); // the bench is a build (a hammer piece), not a thing
+                var ids = new System.Collections.Generic.List<string>(); if (id != "bench" && id != "hauler") ids.Add(c[gives]); // the bench is a build (a hammer piece) and the hauler the haul's sledge in the world, not things
                 foreach (int col in new[] { parts, noCoat }) if (col >= 0 && col < c.Length) foreach (var p in c[col].Split(';')) if (p.Trim().Length > 0) ids.Add(p.Split(':')[0].Trim());
                 foreach (var x in ids) if (x.Length > 0) { named++; Assert.IsTrue(t.Has(x), $"recipes.csv {id}: {x} is not a row of things.csv"); }
             }

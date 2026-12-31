@@ -356,8 +356,8 @@ check.walk_ms,2.175,m/s,2.153,2.197
 check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
 forest.big_rock_bank_m,6,m,0,30
-forest.litter_back_days,20,game days until a stick or kindling he took from under a dead tree lies there again (with forest.litter_back),0,200
-forest.rocks_back_days,20,game days until a hand rock he picked up lies there again (with forest.rocks_back),0,200
+forest.litter_back_days,2,game days until a stick or kindling he took from under a dead tree lies there again (with forest.litter_back); the director 31 Dec: a stand-in he tunes,0,200
+forest.rocks_back_days,3,game days until a hand rock he picked up lies there again (with forest.rocks_back); the director 31 Dec: a stand-in he tunes,0,200
 crash.own_gouge_full_share,0.7,share,0,1
 crash.fire_lie_deg,25,degrees,5,60
 crash.fire_bed_deg,10,degrees steeper than this a burning wreck fire gets a level bed (FIRE-BED-1; 90 = never),1,90

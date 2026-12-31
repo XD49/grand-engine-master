@@ -8,4 +8,4 @@ machine_core,machine,core,1,1,1
 machine_wire,machine,wire,1,3,6
 machine_part,machine,moving_part,1,2,4
 machine_chip,machine,chip,0.25,1,1
-crate_heater,crate,heater,0.04,1,1
+crate_heater,crate,heater,0,1,1
