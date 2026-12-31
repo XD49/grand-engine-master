@@ -740,7 +740,7 @@ A hand rock he picked up from the ground lies there again after 20 game days (`f
 
 **The lines touched, for the review** (on `office/items-taken-1` `d763d98c5`)
 
-- `Items/ItemsKeep.cs`: +41. One block after `Remember`, one call in it, one in `HookKeep`, and two in `OnPageOut` (a page whose rocks are all back loses its old list). Each asks `Back` (the switch) first.
+- `Items/ItemsKeep.cs`: +40, -4. One block after `Remember`, one call in it, one in `HookKeep`, and two in `OnPageOut` (a page whose rocks are all back loses its old list). Each asks `Back` (the switch) first.
 - `GE.Survival.Items.asmdef`: +`GE.Survival.One`, +`GE.Survival.Place`.
 - `Camp/CampSheetRows.cs`: +3 lines (the switch and the days).
 
