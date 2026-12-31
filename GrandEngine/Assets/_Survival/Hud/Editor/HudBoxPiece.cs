@@ -42,6 +42,22 @@ namespace GE.Survival.Hud.EditorTools
             GateInput.Right(true); float to = Time.unscaledTime + HammerSettings.Live.takeHoldS + 0.15f; while (Time.unscaledTime < to) yield return null;
             GateInput.Right(false); yield return Frames(4); GridBuild.GateLocked = was;
         }
+        // JOINT-16 (BoxPiece fb-a1: a forest tree stood between the camera and the box, so his crosshair was on the tree): he stands where he
+        // sees the box, as a player steps round a tree; the check tries 12 sides at 2.2 m and takes the first whose crosshair meets the box
+        static IEnumerator BpSee(StorageBox b)
+        {
+            var cam = O.Valley.Camera; var pl = O.Valley.Player.transform;
+            for (int k = 0; k < 12; k++)
+            {
+                var dir = Quaternion.Euler(0f, 30f * k, 0f) * b.Root.forward;
+                O.Move.Place(Ground(b.At + dir * 2.2f), 0f); yield return Kept(k == 0 ? 1 : 0.3);
+                yield return GateInput.LookAt(cam, b.At + Vector3.up * 0.35f, 1f, 240); yield return Frames(3);
+                Collider near = null; float best = 99f;
+                foreach (var h in Physics.RaycastAll(cam.AimRay, 30f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl) && h.distance < best) { best = h.distance; near = h.collider; }
+                if (near && near.transform.IsChildOf(b.Root)) { if (k > 0) Log($"   --   the box seen from side {k + 1} of 12 (something stood in the way from the sides before)"); yield break; }
+            }
+            Log("   --   from no side of 12 does his crosshair meet the box");
+        }
         // what lies under the crosshair as the hammer reads it (the nearest collider on the aim ray, not his own)
         static void BpUnder(GridBuild g, string when)
         {
@@ -123,8 +139,7 @@ namespace GE.Survival.Hud.EditorTools
             Lay(v, CraftSlice.Metal, 2, v.BarSlots); int ms = SlotOf(v, CraftSlice.Metal);
             int moved = ms >= 0 ? sb.PutIn(b, ms) : 0;
             Say(BoxCount(b, CraftSlice.Metal) == 2, $"two wreck metal put in the box ({moved} moved)");
-            var cam = O.Valley.Camera; O.Move.Place(Ground(b.At + b.Root.forward * 2.2f), 0f); yield return Kept(1);
-            yield return GateInput.LookAt(cam, b.At + Vector3.up * 0.35f, 1f, 240); yield return Frames(3);
+            var cam = O.Valley.Camera; yield return BpSee(b);
             int backs0 = sb.BoxBacks; BpUnder(g, "full"); yield return BpHold();
             Say(sb.All.Contains(b) && sb.BoxBacks == backs0 && g.LastExtraWhy.Contains("empty it first"), $"the hammer's right mouse on it while it holds things: it stays, and says \"{g.LastExtraWhy}\"");
 

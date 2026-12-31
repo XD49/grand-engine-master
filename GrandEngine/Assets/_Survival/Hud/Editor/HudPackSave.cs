@@ -158,6 +158,16 @@ namespace GE.Survival.Hud.EditorTools
                 O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f); O.Snow.SetWeatherNow(WeatherKind.Clear);
                 keepWell = false; // his warmth and health are his own here: they are saved
                 var hull = O.Valley.Player.transform.position; var cs = CraftSlice.I; var patrol = CrashWatchPatrol.I; double now = O.Valley.Ground.PlayTime;
+                // ---- a bench, set by the piece's own call well away from the hull ----
+                // JOINT-16 (the Lead 1 Jan; a3: the old line wanted 6 of 9 wreck metal): the bench's one price is 4 sticks (pieces.csv bench, his word
+                // "4 stick to make bench.. that is enough"). It is set FIRST, from 4 sticks of its own, so the pack filled below is the one saved
+                bag.HandBackForLoad(); v.Clear(); v.Selected = -1;
+                { (float cm, float len) bs = (2f, 0.7f); foreach (var k in WoodFire.Kinds) if (k.kind == "stick") bs = (k.cm, k.len); for (int i = 0; i < 4; i++) { var p = Wood.W.MakeOf("stick", bs.cm, bs.len, 0.3f, Vector3.zero, Vector3.right * bs.len); v.Add(LoopInventory.IdOf(p), p); } }
+                v.Add("metal", "metal"); int benchTotal0 = v.Total;
+                var at = Ground(hull + new Vector3(45f, 0f, 20f)); O.Move.Place(Ground(at + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(3);
+                var piece = (IBuildExtraAt)cs; bool okAt = piece.OkAt(at, 90f, out string whyAt); if (okAt) piece.SetAt(at, 90f, out whyAt);
+                yield return Kept(2);
+                Say(okAt && cs.BenchBuilt && v.CountOf("stick") == 0 && v.CountOf("metal") == 1 && v.Total == benchTotal0 - 4, $"a bench is set 2.5 m from him ('{whyAt}'): its price, 4 sticks, paid and nothing else ({v.CountOf("stick")} sticks and {v.CountOf("metal")} of 1 wreck metal left; {benchTotal0} things -> {v.Total})");
                 // ---- the pack and the bar ----
                 bag.HandBackForLoad(); v.Clear(); v.Selected = -1;
                 void Give(string id, int n) { for (int i = 0; i < n; i++) v.Add(id, id); }
@@ -186,11 +196,6 @@ namespace GE.Survival.Hud.EditorTools
                 // ---- the rifle, its magazine part used ----
                 int size = patrol.Gun ? patrol.Gun.Frames[3].MagSize : 0; patrol.RifleFromSave(true, Mathf.Max(1, size / 2 - 1), 1);
                 Say(patrol.HasRifle && patrol.Gun && patrol.Gun.Frames[3].Mag == Mathf.Max(1, size / 2 - 1), $"the rifle in his hands: {(patrol.Gun ? patrol.Gun.Frames[3].Mag : 0)} of {size} rounds in it, {patrol.PackMags} magazines in the pack");
-                // ---- a bench, set by the piece's own call well away from the hull ----
-                var at = Ground(hull + new Vector3(45f, 0f, 20f)); O.Move.Place(Ground(at + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(3);
-                var piece = (IBuildExtraAt)cs; bool okAt = piece.OkAt(at, 90f, out string whyAt); if (okAt) piece.SetAt(at, 90f, out whyAt);
-                yield return Kept(2);
-                Say(okAt && cs.BenchBuilt && Count(v, CraftSlice.Metal) == 3, $"a bench is set 2.5 m from him ('{whyAt}'), 6 of the 9 wreck metal paid: {Count(v, CraftSlice.Metal)} left");
                 // ---- a storage box with things in it and a stone hearth, both beside him ----
                 var me = O.Valley.Player.transform.position; StorageBox box = null; LoopHearth.Hearth hearth = null;
                 if (StorageBoxes.I)
@@ -215,6 +220,10 @@ namespace GE.Survival.Hud.EditorTools
                 for (int i = 0; i < 2; i++) { var br = Wood.W.Make("branch", 0.2f, Vector3.zero, Vector3.right); Wood.W.Pieces.Add(br); Wood.PlaceAt(br, feet.position + feet.forward * 0.7f, feet.right); yield return Kept(1); if (Wood.TakeIntoHand(br)) inArms++; yield return Kept(1); }
                 bool barStill = bag.HandPiece != null;
                 Say(inArms == 2 && Wood.Hands.Count >= 2, $"two branches are in his arms ({Wood.Hands.Count} pieces in the hands{(barStill ? ", the bar's stick among them" : "; the bar's stick went back to its place")})");
+                // JOINT-16 (the Lead 1 Jan): the stick by count: the bar's sticks and the one in his hands or arms are the 4 he had, and the load gives back 4
+                int sticksHeld = 0; foreach (var hp in Wood.Hands) if (hp != null && hp.Kind == "stick") sticksHeld++;
+                Say(v.CountOf("stick") + sticksHeld == 4, $"the sticks by count before the save: {v.CountOf("stick")} on bar place 4 + {sticksHeld} in his hands or arms = 4");
+                File.WriteAllText(Path.Combine(PackDir, "sticks.txt"), (v.CountOf("stick") + sticksHeld).ToString());
                 var lines = PackLines(bag); File.WriteAllLines(want, lines); int things0 = PackSave.Saved;
                 File.WriteAllText(Path.Combine(PackDir, "arms.txt"), (Wood.Hands.Count - (barStill ? 1 : 0)).ToString());
                 string said = O.SaveDebug(sav);
@@ -242,6 +251,10 @@ namespace GE.Survival.Hud.EditorTools
             foreach (var p in Wood.W.Pieces) if (!p.Held && Vector3.Distance(p.Mid, here) < 3f) { nearAll++; if (p.Kind == "branch") near++; }
             // the third piece is the stick of bar place 4: taking the branches up moved it from the hand into the arms, so it is the arms' (the bar keeps 3)
             Say(PackSave.ArmsLaid == armsWant && near == 2 && nearAll >= armsWant && armsWant >= 2, $"the wood of his arms: {armsWant} pieces saved, {PackSave.ArmsLaid} laid at his feet by the load, {near} branches and {nearAll - near} other loose pieces lie within 3 m (they are not put back into the arms)");
+            { int sw = File.Exists(Path.Combine(PackDir, "sticks.txt")) ? int.Parse(File.ReadAllText(Path.Combine(PackDir, "sticks.txt"))) : -1, held = 0, loose = 0;
+              foreach (var hp in Wood.Hands) if (hp != null && hp.Kind == "stick") held++;
+              foreach (var p in Wood.W.Pieces) if (!p.Held && p.Kind == "stick" && Vector3.Distance(p.Mid, here) < 3f) loose++;
+              Say(bag.Inv.CountOf("stick") + held + loose == sw, $"the sticks by count after the load: {bag.Inv.CountOf("stick")} on the bar + {held} in his hands + {loose} laid at his feet = {sw} saved (not one lost, not one doubled)"); }
             // the bench comes with its land page a moment later: its line is compared after that
             int same = 0, diff = 0;
             for (int i = 0; i < Mathf.Max(got.Count, wanted.Count); i++)
