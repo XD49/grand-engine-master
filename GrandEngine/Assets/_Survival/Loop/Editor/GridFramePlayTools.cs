@@ -156,7 +156,7 @@ namespace GE.Survival.Loop.EditorTools
                 for (int i = 0; i < 5; i++)
                 {
                     var a = new Vector3(mp.x + (i < 4 ? 2f : 9f), mp.y + 0.06f, mp.z + i * 0.3f); // at his feet' height: the pad is level here (On gave no height at this spot)
-                    var q = W.W.MakeOf("stick", 3f, 0.9f, 0f, a - Vector3.forward * 0.45f, a + Vector3.forward * 0.45f); W.W.Pieces.Add(q); W.PlaceAt(q, a, Vector3.forward); laid.Add(q);
+                    var q = W.W.MakeOf("stick", 3f, 0.9f, 0f, a - Vector3.forward * 0.45f, a + Vector3.forward * 0.45f); W.W.Pieces.Add(q); laid.Add(q); // lying where it was made, with no body: the rig's rest rule reads no snow height at this far spot of the pad
                 }
                 yield return Frames(3); g.NearForget();
                 Check(g.NearCount("stick") == n0 + 4, $"H2: 4 sticks laid 2 m from him count, the one at 9 m does not (near {n0} -> {g.NearCount("stick")}; grid.near_m {HammerSettings.Live.nearM:0}; he stands at height {mp.y:0.00}, the ground 2 m beside him reads {On(mp.x + 2f, mp.z).y:0.00})");

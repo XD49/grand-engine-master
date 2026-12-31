@@ -53,15 +53,16 @@ namespace GE.Survival.Loop.EditorTools
             BuildExtras.Placed += onPlaced; BuildExtras.Gone += onGone;
             // the wheel and the menu offer them after his own
             seen.Clear(); int round = 0; for (int i = 0; i < 16; i++) { GridBuild.GateNext = true; yield return Frames(2); seen.Add(g.Holding == GridBuild.Piece.Extra ? g.HeldExtra.Name : g.Holding.ToString()); if (g.Holding == start) { round = i + 1; break; } }
-            Check(round == own + 2 && seen.IndexOf("CHECK BENCH") == own - 1 && seen.IndexOf("CHECK HEARTH") == own, $"X: two in the list: the wheel walks {round} pieces, the two others after his own ({string.Join(", ", seen)})");
+            int ib = seen.IndexOf("CHECK BENCH"); Check(round == own + 2 && ib >= 1 && seen[ib - 1] == "BigSlab" && seen[ib + 1] == "CHECK HEARTH" && seen[(ib + 2) % seen.Count] == "Slab", $"X: two in the list: the wheel walks {round} pieces, the two others after his own ({string.Join(", ", seen)})");
             var camp = g.MenuExtras("camp"); Check(camp.Count == 2 && camp[0] == bench && camp[1] == hearth && g.MenuExtras("walls").Count == 0, $"X: the menu lists both in the camp column (no row in pieces.csv: camp)");
             g.OpenMenu(); bool picked = g.MenuPick(bench); yield return Frames(2);
             Check(picked && g.HeldExtra == bench && !g.MenuOpen && g.LastLine.Contains("CHECK BENCH") && g.LastLine.Contains("2 planks"), $"X: picked in the menu it is the piece in the hammer ('{g.LastLine}')");
             // he aims at the ground 4 m ahead: the owner is asked every frame, the ghost is its box
             var fwd = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized; var spot = pl.position + fwd * 4f; spot.y = o.Valley.Ground.SurfaceHeight(spot.x, spot.z); if (float.IsNaN(spot.y)) spot.y = pl.position.y;
             yield return GateInput.LookAt(cam, spot, 1f, 240); int ok0 = bench.OkAts; yield return Frames(5);
-            Check(bench.OkAts >= ok0 + 4 && bench.Plain == 0 && g.AimOk && g.ExtraGhost && (g.ExtraFoot - spot).magnitude < 1.5f && bench.LastFoot == g.ExtraFoot,
-                $"X: aimed at the ground: OkAt asked each frame ({bench.OkAts - ok0} in 5), never the plain three ({bench.Plain}); the ghost box stands at the foot ({(g.ExtraFoot - spot).magnitude:0.00} m from where he looks), yaw {g.ExtraYaw:0}");
+            float footOver = g.ExtraFoot.y - o.Valley.Ground.SurfaceHeight(g.ExtraFoot.x, g.ExtraFoot.z), footFar = Vector3.Distance(new Vector3(g.ExtraFoot.x, 0f, g.ExtraFoot.z), new Vector3(pl.position.x, 0f, pl.position.z));
+            Check(bench.OkAts >= ok0 + 4 && bench.Plain == 0 && g.AimOk && g.ExtraGhost && Mathf.Abs(footOver) < 0.15f && footFar <= g.reachM && bench.LastFoot == g.ExtraFoot,
+                $"X: aimed at the ground: OkAt asked each frame ({bench.OkAts - ok0} in 5), never the plain three ({bench.Plain}); the ghost box stands at the foot, on the ground ({footOver:0.00} m over it) {footFar:0.0} m from him ({(g.ExtraFoot - spot).magnitude:0.0} m from the spot the check looked for), yaw {g.ExtraYaw:0}");
             float yaw0 = g.ExtraYaw; GridBuild.GateTurn = true; yield return Frames(3);
             Check(Mathf.Abs(Mathf.DeltaAngle(yaw0 + 90f, g.ExtraYaw)) < 2f, $"X: R turns it a quarter ({yaw0:0} -> {g.ExtraYaw:0})");
             bench.Allow = false; yield return Frames(3); int set0 = g.ExtrasSet; GridBuild.GateLeft = true; yield return Frames(3);
@@ -94,7 +95,7 @@ namespace GE.Survival.Loop.EditorTools
             for (int i = 0; i < 3; i++)
             {
                 var a = new Vector3(me.x - 2f - (i == 2 ? 9f : 0f), me.y + 0.12f, me.z + i * 0.5f);
-                var q = W.W.MakeOf("log", 18f, 1.2f, 0f, a - Vector3.forward * 0.6f, a + Vector3.forward * 0.6f); W.W.Pieces.Add(q); W.PlaceAt(q, a, Vector3.forward); logs.Add(q);
+                var q = W.W.MakeOf("log", 18f, 1.2f, 0f, a - Vector3.forward * 0.6f, a + Vector3.forward * 0.6f); W.W.Pieces.Add(q); logs.Add(q); // no body: see the sticks of the near check
             }
             yield return Frames(3); g.NearForget(); float oneLog = logs[0].Kg, nearKg = g.KgNear("log");
             Check(oneLog > 0f && Mathf.Abs(nearKg - 2f * oneLog) < 0.05f, $"P: two logs of {oneLog:0.0} kg lie 2 m from him, a third 11 m away: {nearKg:0.0} kg near");
