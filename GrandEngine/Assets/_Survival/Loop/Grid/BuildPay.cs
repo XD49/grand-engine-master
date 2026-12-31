@@ -111,7 +111,7 @@ namespace GE.Survival.Loop.Grid
             if (got > kg + 0.05f)
             {
                 // the rest of the too big piece: loose weight of the same material at his feet (HaulStock counts it near and takes it again)
-                float rest = got - kg; var at = Me + new Vector3(0.6f, 0f, 0.3f); float n0 = HaulStock.KgNear(material, at, 2f);
+                float rest = got - kg; var at = Me + new Vector3(0.6f, 0f, 0.3f); float gy = G(at.x, at.z); at.y = (float.IsNaN(gy) ? Me.y : gy) + 0.15f; float n0 = HaulStock.KgNear(material, at, 2f);
                 HaulStock.Put(material, rest, at);
                 if (HaulStock.KgNear(material, at, 2f) - n0 > rest - 0.05f) { RestLooseKg = rest; got = kg; }
                 else if (ids.Count > 0)

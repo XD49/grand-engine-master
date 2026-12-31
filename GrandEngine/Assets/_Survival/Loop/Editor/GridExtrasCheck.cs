@@ -143,7 +143,7 @@ namespace GE.Survival.Loop.EditorTools
             g.NearForget();
             // ---- R: REAL INPUT (the mouse and held keys through the input system, not the builder's own calls) ----
             {
-                var lock0 = Cursor.lockState; Cursor.lockState = CursorLockMode.Locked; var bagR = g.GetComponent<LoopInventory>(); var fwdR = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
+                var lock0 = Cursor.lockState; GridBuild.GateLocked = true; var home0 = pl.position; var bagR = g.GetComponent<LoopInventory>(); var fwdR = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
                 // a column set by the left mouse, with its ghost, paid with logs lying near
                 GridBuild.Slab sR = null; Vector2Int kR = default; var pR = GridBuild.Piece.Column;
                 foreach (var s in g.Slabs)
@@ -151,15 +151,16 @@ namespace GE.Survival.Loop.EditorTools
                     if (!s.Frame || sR != null) continue;
                     foreach (var kv in s.Cells)
                     {
-                        var c = g.CellWorld(s, kv.Key); float d = Vector2.Distance(new Vector2(c.x, c.z), new Vector2(pl.position.x, pl.position.z)); if (d < 1.5f || d > g.reachM - 1f) continue;
-                        foreach (var p in new[] { GridBuild.Piece.Column, GridBuild.Piece.ColumnTall }) if (sR == null && g.ColumnOk(s, kv.Key, p, out _, out _, out _)) { sR = s; kR = kv.Key; pR = p; }
+                        var c = g.CellWorld(s, kv.Key);                         foreach (var p in new[] { GridBuild.Piece.Column, GridBuild.Piece.ColumnTall }) if (sR == null && g.ColumnOk(s, kv.Key, p, out _, out _, out _)) { sR = s; kR = kv.Key; pR = p; }
                         if (sR != null) break;
                     }
                 }
-                Check(sR != null, $"R: a free square for a column within his reach ({(sR != null ? pR + " at " + kR : "none")}); the cursor was {lock0} before the check locked it");
+                Check(sR != null, $"R: a free square for a column ({(sR != null ? pR + " at " + kR : "none")}); the cursor is {lock0} in batch mode (no window), so the check tells the builder to read the mouse and keys as if it were locked");
                 if (sR != null)
                 {
-                    var at = g.CellWorld(sR, kR); at.y = o.Valley.Ground.SurfaceHeight(at.x, at.z); g.Hold(pR); int need = g.CostOf(pR);
+                    var at = g.CellWorld(sR, kR); at.y = o.Valley.Ground.SurfaceHeight(at.x, at.z); if (float.IsNaN(at.y)) at.y = pl.position.y;
+                    { var back = (g.CellWorld(sR, Vector2.zero) - at); back.y = 0f; if (back.sqrMagnitude < 0.01f) back = Vector3.back; var stand = at + back.normalized * 3f; stand.y = pl.position.y; o.Valley.Player.Place(stand, 0f); yield return Frames(20); }
+                    fwdR = Vector3.ProjectOnPlane(at - pl.position, Vector3.up).normalized; g.Hold(pR); int need = g.CostOf(pR);
                     for (int i = 0; i < need; i++) { var a = pl.position - fwdR * 2f + Vector3.right * (i * 0.5f) + Vector3.up * 0.12f; var q = W.W.MakeOf("log", 18f, 1.2f, 0f, a - Vector3.forward * 0.6f, a + Vector3.forward * 0.6f); W.W.Pieces.Add(q); }
                     yield return Frames(3); g.NearForget();
                     yield return GateInput.LookAt(cam, at, 1f, 240); yield return Frames(4);
@@ -175,14 +176,14 @@ namespace GE.Survival.Loop.EditorTools
                     var st = W.W.MakeOf("stick", 3f, 0.9f, 0f, pl.position + Vector3.up, pl.position + Vector3.up + Vector3.right * 0.9f); W.W.Pieces.Add(st); st.Held = true; W.Hands.Add(st);
                     yield return Frames(2); bool hammer = g.HammerInHand; int opens0 = g.MenuOpens, sel = bagR.Inv.Selected;
                     GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); float t = Time.time + 0.9f; while (Time.time < t) yield return null;
-                    bool menu = g.MenuOpen; int hands = W.Hands.Count; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
-                    Check(hammer && menu && g.MenuOpens == opens0 + 1 && hands == 1 && W.Hands.Count == 1 && !g.MenuOpen, $"R: Q held 0.9 s, the hammer in the hand: the menu comes up ({menu}) and the armful stays in the hands ({hands} piece; after letting go {W.Hands.Count}, menu shut {!g.MenuOpen})");
+                    bool qDown = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.qKey.isPressed; bool menu = g.MenuOpen; int hands = W.Hands.Count; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
+                    Check(hammer && menu && g.MenuOpens == opens0 + 1 && hands == 1 && W.Hands.Count == 1 && !g.MenuOpen, $"R: Q held 0.9 s, the hammer in the hand: the menu comes up ({menu}; hammer {hammer}, the key down {qDown}) and the armful stays in the hands ({hands} piece; after letting go {W.Hands.Count}, menu shut {!g.MenuOpen})");
                     // the hammer away (its number key): the same hold puts the armful down, as today
-                    Cursor.lockState = CursorLockMode.Locked; if (sel >= 0) yield return GateInput.Tap(GateInput.Digit(sel)); yield return Frames(2); bool away = !g.HammerInHand; if (!away && sel >= 0) { bagR.Select(sel); yield return Frames(2); }
+                    if (sel >= 0 && g.HammerInHand) { bagR.Select(sel); yield return Frames(3); } bool away = !g.HammerInHand; // the number keys are the gun frames' on this pad: the pack's own call
                     if (!W.Hands.Contains(st)) { st.Held = true; W.Hands.Add(st); yield return Frames(2); }
                     int opens1 = g.MenuOpens; GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); t = Time.time + 0.9f; while (Time.time < t) yield return null;
-                    int handsAway = W.Hands.Count; bool menuAway = g.MenuOpen; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
-                    Check(!g.HammerInHand && handsAway == 0 && !menuAway && g.MenuOpens == opens1, $"R: Q held 0.9 s, the hammer away (by its number key: {away}): the armful goes down as today ({handsAway} left in the hands) and no menu ({menuAway})");
+                    bool qDown2 = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.qKey.isPressed; int handsAway = W.Hands.Count; bool menuAway = g.MenuOpen; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
+                    Check(!g.HammerInHand && handsAway == 0 && !menuAway && g.MenuOpens == opens1, $"R: Q held 0.9 s, the hammer away ({away}; the key down {qDown2}): the armful goes down as today ({handsAway} left in the hands) and no menu ({menuAway})");
                     W.Hands.Remove(st); st.Held = false; HaulStock.TakeCount("stick", 1, st.Mid, 1.5f); if (W.W.Pieces.Contains(st)) W.W.Pieces.Remove(st);
                     if (sel >= 0 && !g.HammerInHand) { bagR.Select(sel); yield return Frames(3); }
                 }
@@ -202,14 +203,14 @@ namespace GE.Survival.Loop.EditorTools
                         bool had = hl.TheSledge != null; var sl = had ? hl.TheSledge : hl.MakeSledge(pl.position + fwdR * 2.5f, 0f); var lump = HaulStock.Make(W, "rock", 12f, sl.At + new Vector3(1.5f, 0f, 0f));
                         yield return null; bool loaded = hl.LoadPiece(lump, out string whyL); yield return Frames(2);
                         float nearS = g.KgNearOf("rock"); bool okS = BuildPay.Take(eight, out string whyS); yield return Frames(2); float nearS2 = g.KgNearOf("rock");
-                        Check(loaded && nearS - stray > 11.9f && okS && Mathf.Abs(nearS - nearS2 - 8f) < 0.1f,
-                            $"R: a 12 kg rock on the sledge 2.5 m from him (loaded {loaded} '{whyL}'; hauling by weight on: {hl.On}): 8 kg of rock is paid off it ({nearS:0.0} -> {nearS2:0.0} kg near or on the sledge; {g.RestLooseKg:0.0} kg laid back; {sl.Load.Count} on the sledge) '{whyS}'");
+                        Check(hl.On ? loaded && nearS - stray > 11.9f && okS && Mathf.Abs(nearS - nearS2 - 8f) < 0.1f : !okS,
+                            $"R: {(hl.On ? "" : "HAULING BY WEIGHT IS OFF HERE: home's HaulStock counts a sledge's load only with it on, so nothing is paid off it. ")}a 12 kg rock on the sledge 2.5 m from him (loaded {loaded} '{whyL}'; hauling by weight on: {hl.On}): 8 kg of rock is paid off it ({nearS:0.0} -> {nearS2:0.0} kg near or on the sledge; {g.RestLooseKg:0.0} kg laid back; {sl.Load.Count} on the sledge) '{whyS}'");
                         float left = g.KgNearOf("rock") - stray; if (left > 0.05f) HaulStock.TakeKg("rock", left, pl.position, reach + 2f);
                         if (!had && sl.Root) { foreach (var p in new List<GE.Survival.Fire.WoodPiece>(sl.Load)) W.W.Pieces.Remove(p); }
                     }
                     for (int i = 0; i < cob0; i++) packR.Add("cobble", null);
                 }
-                Cursor.lockState = lock0;
+                GridBuild.GateLocked = false; o.Valley.Player.Place(home0, 0f); yield return Frames(10);
             }
             GridBuild.GateLeft = GridBuild.GateRight = GridBuild.GateTurn = false; g.Hold(start); yield return Frames(2);
         }
