@@ -291,6 +291,18 @@ namespace GE.Survival.Loop.Tests
             Assert.AreEqual(150f, HotStoneRule.Taken(Stone(), 300f), "hotter gives nothing more");
         }
 
+        // a refused row is no error on this side: the game quietly goes on with an older copy of the table
+        [Test]
+        public void TheTableInTheGameIsNotRefused()
+        {
+            string tables = Tables();
+            var t = GE.Survival.Core.TableReader.Parse(GE.Survival.Core.TableReader.Spec("hot_carry"), System.IO.File.ReadAllText(tables + "hot_carry.csv"), "hot_carry.csv");
+            Assert.IsEmpty(t.Faults, string.Join("; ", t.Faults));
+            Assert.IsTrue(t.Has("hot_stone") && t.Has("embers_tin"));
+        }
+        static string Tables([System.Runtime.CompilerServices.CallerFilePath] string me = "")
+            => System.IO.Path.GetDirectoryName(me) + "/../../../StreamingAssets/Tables/";
+
         [Test]
         public void TheTimer()
         {

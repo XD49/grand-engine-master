@@ -77,6 +77,7 @@ namespace GE.Survival.Hud.EditorTools
                 Log($"   {t.Name} fire, looking into it and Q: the rock lies {Flat(t.Laid.transform.position, t.Fire):0.00} m from its middle; it sees {seen * 100f:0} % of a fire of {source:0} C");
                 string words = LoopHotStone.I.WarmWords(out _);
                 Say(words.Contains("full heat in"), $"{t.Name} fire: looking at it he reads '{words}'");
+                Say(bag.ItemFirst && StoneSign() == "F take " + bag.ShownName("cobble").ToLowerInvariant(), $"{t.Name} fire: the sign under it is the stone's too: '{StoneSign()}' ({bag.AimNote()})");
                 yield return StonePicture($"stone_{t.Name}_heating");
             }
 
@@ -142,6 +143,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.Tap(LoopModes.PackKey);
             yield return Kept(0.5);
             left = HotCarry.HeaterLeftS(air);
+            Say(hot.Kind.StartC == 150f, $"the table read is the new one: full hot at {hot.Kind.StartC:0} C");
             int warned = LoopHot.I.Warned, ended = LoopHot.I.Ended;
             O.Valley.Ground.PlayTime += Mathf.Max(0f, left - HotClockSettings.Live.warnS - 5f);
             yield return Until(() => LoopHot.I.Warned > warned, 20);
@@ -151,6 +153,14 @@ namespace GE.Survival.Hud.EditorTools
             keepWell = false;
             CursorGate.Driven = false;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+        }
+
+        // the prompt as drawn
+        static string StoneSign()
+        {
+            var sign = Object.FindAnyObjectByType<GameHud>();
+            string Drawn(string part) => sign && sign.OnScreen.Contains(part) ? sign.Written(part) : "";
+            return (Drawn(HudParts.PromptKey) + " " + Drawn(HudParts.PromptWord)).Trim();
         }
 
         // the screen with the HUD on it, where the stills go (GE_CHARCOAL_OUT)
