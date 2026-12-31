@@ -25,7 +25,16 @@ namespace GE.Survival.Hud.EditorTools
             EditorSceneManager.OpenScene(SleeperStart.LoopScene);
             SleeperStart.Set(true);
             System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
-            Begin("hot_stone.txt", RunHotStone());
+            Begin("hot_stone.txt", RunHotStone(false));
+        }
+
+        // the small fire alone, where the logs lie closest to the stone: about 7 minutes, to be started several times over
+        public static void HotStoneSmall()
+        {
+            EditorSceneManager.OpenScene(SleeperStart.LoopScene);
+            SleeperStart.Set(true);
+            System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
+            Begin("hot_stone_small.txt", RunHotStone(true));
         }
 
         sealed class StoneTry
@@ -38,7 +47,7 @@ namespace GE.Survival.Hud.EditorTools
         }
         static readonly int[] stoneMinutes = { 1, 2, 4, 6 };
 
-        static IEnumerator RunHotStone()
+        static IEnumerator RunHotStone(bool small)
         {
             yield return Play(true);
             yield return ForestBegin();
@@ -49,7 +58,7 @@ namespace GE.Survival.Hud.EditorTools
             var items = Object.FindAnyObjectByType<ItemsRig>();
             float full = HotCarry.Kinds.First(k => k.Id == "hot_stone").StartC;
             var tries = new List<StoneTry>();
-            var sizes = new[] { ("small", 2), ("middle", 4), ("big", 6) };
+            var sizes = small ? new[] { ("small", 2) } : new[] { ("small", 2), ("middle", 4), ("big", 6) };
             for (int n = 0; n < sizes.Length; n++)
             {
                 var t = new StoneTry { Name = sizes[n].Item1, Fire = Ground(forestHe + new Vector3(0f, 0f, 10f * n)) };
@@ -85,7 +94,7 @@ namespace GE.Survival.Hud.EditorTools
             }
 
             // the wait, all three at once
-            while (tries.Any(t => t.Laid && t.Told < stoneMinutes.Length))
+            while (tries.Any(t => t.Laid && t.Told < stoneMinutes.Length && !(small && t.FullS >= 0f)))
             {
                 Keep();
                 foreach (var t in tries)
@@ -102,8 +111,8 @@ namespace GE.Survival.Hud.EditorTools
                 yield return null;
             }
             foreach (var t in tries) if (t.Laid) Log($"   {t.Name} fire: full hot ({full:0} C) after {(t.FullS < 0f ? "more than 6" : (t.FullS / 60f).ToString("0.0"))} min");
-            var mid = tries[1];
-            Say(mid.Laid && mid.FullS > 0f && mid.FullS < 330f, "at the middle fire a player's rock is full hot in about 4 minutes, nothing forced");
+            var mid = small ? tries[0] : tries[1];
+            Say(mid.Laid && mid.FullS > 0f && mid.FullS < 330f, $"at the {mid.Name} fire a player's rock is full hot in about 4 minutes, nothing forced");
             if (!mid.Laid) yield break;
 
             // F takes it, and it goes into the heater
@@ -111,7 +120,8 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(1.5);
             yield return CoalLook(mid.Laid.transform.position);
             Log($"   he reads '{LoopHotStone.I.WarmWords(out _)}'; F would act on: {bag.AimNote()}");
-            yield return StonePicture("stone_middle_full");
+            Say(LoopHotStone.I.First && LoopHotStone.I.WarmWords(out _).StartsWith("full heat:") && StoneSign() == "F take " + bag.ShownName("cobble").ToLowerInvariant(), $"looking straight at the full hot stone, nothing forced, he reads '{LoopHotStone.I.WarmWords(out _)}'; the sign '{StoneSign()}'");
+            yield return StonePicture($"stone_{mid.Name}_full");
             // FORCED: the aim is on the wood that beats the stone by most, the case a run met by itself once
             var look = new Aim(O);
             var rival = Wood.W.Pieces.Where(p => p.AnyHot && !p.Stone && !p.Held && !p.Carried && Flat(p.Mid, mid.Fire) < 1f).OrderBy(p => look.Cost(p.Mid)).FirstOrDefault();
