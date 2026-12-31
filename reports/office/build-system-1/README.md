@@ -842,12 +842,12 @@ His words: "Can we add procedule edge decal too ? So event column doesnt look th
 
 | Tier | Which pieces | How it should feel |
 |---|---|---|
-| `round` | The first wall and column, paid in sticks and logs | Round wood: bark on the sides, year rings on the cut ends |
-| `sawn` | The pieces of sawn wood | As the four-columns sketch (picture 18): knots, worn light edges, frost, no two alike |
+| `stick` | The first wall and column, paid in sticks and logs: split anywhere, carried in the pack, built anywhere, weak, lets wind through | Round wood: bark on the sides, year rings on the cut ends |
+| `plank` | The pieces of sawn wood: sawn only at the sawing place at home from hauled logs, paid by weight, strong, wind-tight, holds heat | As the four-columns sketch (picture 18): knots, worn light edges, frost, no two alike |
 
 - **One system for both.** The seed is the same one, from the piece's place. The tier decides only two things: the shape (round stock or square stock, and its two or three variants) and the skin (bark and rings, or grain, knots and worn edges). Frost, snow on top edges, chips and the "no two alike" all come from the shared part and are written once.
-- **A tier is a column in `pieces.csv`, not code.** A new column `tier` on every row (`round`, `sawn`; later tiers are new words, with the shape and skin they name in one small table of looks). The builder reads the row and hands the tier to the look; no piece kind and no file knows a tier by name. A piece changes tier by a change in the sheet.
-- **What follows for today's rows.** `wall`, `stair`, `floor` and the columns are the first tier: `round`. The sawn pieces get their own rows when sawn wood is a cost (the sawing place). The rock block has no wood tier.
+- **A tier is a column in `pieces.csv`, not code.** A column `tier` on every row (`stick`, `plank`, `none`; in the sheet since BUILD-1 ed7d0d459, with `wind_share` beside it; later tiers are new words, with the shape and skin they name in one small table of looks). The builder reads the row and hands the tier to the look; no piece kind and no file knows a tier by name. A piece changes tier by a change in the sheet.
+- **What follows for today's rows.** `wall`, `stair`, `floor` and the columns are the first tier: `stick`. The plank pieces have their own rows (`plank_wall`, `plank_stair`, `plank_floor`, stand-in numbers); no piece of the hammer builds them yet. Building does not move wholly to logs; the hauler and the sawing place cost no planks. The rock block has no wood tier.
 - **Batching.** Two skins are two materials, so two batches instead of one. That is still a handful, as today.
 - **Days.** The round skin (bark, rings on cut ends) and round stock variants add a guess of 1.5 to 2 days to the 3.5 to 5 below, since the worn-edge work is for square stock only.
 
