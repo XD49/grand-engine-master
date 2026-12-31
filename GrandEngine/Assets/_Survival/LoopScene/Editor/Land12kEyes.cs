@@ -101,6 +101,10 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (best > 1e8f) Say($"  NO water inside the forest within {RiverLookM:0} m: no still by the river on this seed");
                 else { float bc = 1e9f; var at = wet; for (int a = 0; a < 36; a++) for (float m = 5f; m <= 14f; m += 1f) { var v = Quaternion.Euler(0f, a * 10f, 0f) * Vector3.forward; var q = wet + new Vector2(v.x, v.z) * m; if (WetAt(t, q)) continue; float c = t.Gen.SlopeDeg(q.x, q.y) + m; if (c < bc) { bc = c; at = q; } } at = OffTrunk(t, at); Say($"  the river: {(river ? "nearest running water in the forest" : "NONE in the forest on this seed; the nearest standing water")} {best:0} m from where he wakes"); spots.Add((river ? "6_by_the_river" : "6_by_the_pond", at, Yaw(wet - at) + 35f)); }
             }
+            {   // RIGHT-START-1: toward the mountain's peak (the land's highest ground), from open ground 30 m on his way to it: is it seen from the start?
+                float top = -1e9f; var peak = wake; for (float z = -6000f; z <= 6000f; z += 40f) for (float x = -6000f; x <= 6000f; x += 40f) { float h = t.Gen.Height(x, z); if (h > top) { top = h; peak = new Vector2(x, z); } }
+                var to = (peak - wake).normalized; var q = OffTrunk(t, SpotAt(t, wake, to, 30f)); spots.Add(("7_mountain", q, Yaw(peak - q))); Say($"  the mountain: peak {peak.x:0}, {peak.y:0}, {(peak - wake).magnitude:0} m from where he wakes, {top - wakeAt.y:0} m over him");
+            }
             int fog0 = t.FogStepNow; foreach (bool clear in new[] { false, true })
             {
                 var kind = clear ? GE.Survival.Snow.WeatherKind.Clear : GE.Survival.Snow.WeatherKind.Snowfall; if (clear) t.SetFogStep(4); sn.SetWeatherNow(kind); Say($"  FORCED for these stills: midday, the weather {kind}{(clear ? ", the game's fog step 'the weather's own'" : ", the day's own snowfall and its fog")}");
