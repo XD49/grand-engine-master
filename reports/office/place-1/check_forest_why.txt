@@ -1,0 +1,1052 @@
+=== seeds 1 to 20; rows: sleeper_first, old_hull, ritual_place, machine, soldier, crate, loot_box, berries
+--- the 12 km land
+   sleeper_first 432 m from the wreck, game x z -192 -206
+   sleeper_first 406 m from the wreck, game x z -270 -816
+   sleeper_first 583 m from the wreck, game x z -1032 -762
+seed 1: today 3 in 785 ms: [440 m, 10 deg, water 64+ m, way 20 deg] [300 m, 11 deg, water 39 m, way 24 deg] [560 m, 12 deg, water 64+ m, way 29 deg] | new 3 in 75 ms, dropped: way_25: [432 m, 19 deg, water 64+ m, way 27 deg] [406 m, 19 deg, water 32 m, way 22 deg] [583 m, 14 deg, water 64+ m, way 47 deg]
+seed 1 old_hull why: 5 placed, key 3; of 4096 spots 3257 not on its ground, 20 too near another kind, 11 at water, 808 left; of these no step over 18 degrees within 2 m: 201 (fit 10), 4 m: 166 (fit 9), 6 m: 128 (fit 9), 8 m: 98 (fit 9), 12 m: 60 (fit 7); the row asks 12 m and 1024 spots
+   old_hull 1100 m from the wreck, game x z -1515 -951
+   old_hull 312 m from the wreck, game x z -520 -805
+   old_hull 1582 m from the wreck, game x z 862 286
+   old_hull 560 m from the wreck, game x z -156 -64
+   old_hull 1245 m from the wreck, game x z 39 622
+seed 1 old_hull: 5 of 5, dropped: none, 39 ms
+RED seed 1 ritual_place: 0 placed, 1 must exist
+seed 1 ritual_place why: 0 placed, key 1; of 4096 spots 2980 not on its ground, 177 too near another kind, 2 at water, 937 left; of these no step over 10 degrees within 2 m: 43 (fit 43), 4 m: 25 (fit 25), 6 m: 12 (fit 12), 8 m: 3 (fit 3), 12 m: 0 (fit 0); the row asks 12 m and 512 spots
+seed 1 ritual_place: 0 of 1, dropped: none, 5 ms
+RED seed 1 machine: 1 placed, 2 must exist
+seed 1 machine why: 1 placed, key 2; of 4096 spots 3556 not on its ground, 125 too near another kind, 1 at water, 414 left; of these no step over 12 degrees within 2 m: 46 (fit 4), 4 m: 29 (fit 4), 6 m: 18 (fit 4), 8 m: 13 (fit 4), 12 m: 7 (fit 2); the row asks 8 m and 1024 spots
+   machine 1643 m from the wreck, game x z 794 499
+seed 1 machine: 1 of 3, dropped: none, 3 ms
+seed 1 soldier why: 8 placed, key 4; of 4096 spots 2490 not on its ground, 67 too near another kind, 57 at water, 1482 left; of these no step over 25 degrees within 2 m: 905 (fit 11), 4 m: 824 (fit 11), 6 m: 757 (fit 11), 8 m: 679 (fit 12), 12 m: 547 (fit 11); the row asks 3 m and 1024 spots
+   soldier 1450 m from the wreck, game x z 685 320
+   soldier 1275 m from the wreck, game x z -1727 -890
+   soldier 1003 m from the wreck, game x z -49 395
+   soldier 201 m from the wreck, game x z -469 -688
+   soldier 297 m from the wreck, game x z -409 -216
+   soldier 549 m from the wreck, game x z -248 -14
+   soldier 962 m from the wreck, game x z -1302 -1045
+   soldier 305 m from the wreck, game x z -751 -686
+seed 1 soldier: 8 of 8, dropped: none, 4 ms
+seed 1 crate why: 5 placed, key 3; of 4096 spots 2613 not on its ground, 333 too near another kind, 3 at water, 1147 left; of these no step over 22 degrees within 2 m: 491 (fit 10), 4 m: 439 (fit 10), 6 m: 378 (fit 8), 8 m: 323 (fit 8), 12 m: 225 (fit 9); the row asks 4 m and 1024 spots
+   crate 150 m from the wreck, game x z -649 -561
+   crate 1681 m from the wreck, game x z 748 616
+   crate 873 m from the wreck, game x z -1350 -747
+   crate 1088 m from the wreck, game x z 54 434
+   crate 1099 m from the wreck, game x z -283 581
+seed 1 crate: 5 of 5, dropped: none, 2 ms
+   loot_box 783 m from the wreck, game x z -1104 24
+seed 1 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 504 m from the wreck, game x z -910 -180
+   berries 664 m from the wreck, game x z -158 66
+   berries 1573 m from the wreck, game x z 661 552
+   berries 1172 m from the wreck, game x z -1669 -287
+   berries 233 m from the wreck, game x z -746 -531
+   berries 656 m from the wreck, game x z -1170 -442
+   berries 1192 m from the wreck, game x z -1671 -786
+   berries 1117 m from the wreck, game x z -1632 -521
+   berries 1305 m from the wreck, game x z -1821 -510
+   berries 414 m from the wreck, game x z -908 -363
+   berries 1430 m from the wreck, game x z -1905 -827
+   berries 1054 m from the wreck, game x z -402 554
+   berries 1428 m from the wreck, game x z 501 509
+seed 1 berries: 13 of 13, dropped: none, 3 ms
+   sleeper_first 407 m from the wreck, game x z -839 1143
+   sleeper_first 534 m from the wreck, game x z -1515 821
+   sleeper_first 580 m from the wreck, game x z -874 1731
+seed 2: today 3 in 579 ms: [300 m, 11 deg, water 64+ m, way 16 deg] [520 m, 8 deg, water 64+ m, way 52 deg] [500 m, 12 deg, water 64+ m, way 39 deg] | new 3 in 169 ms, dropped: way_25: [407 m, 18 deg, water 64+ m, way 46 deg] [534 m, 16 deg, water 64+ m, way 44 deg] [580 m, 16 deg, water 64+ m, way 44 deg]
+seed 2 old_hull why: 5 placed, key 3; of 4096 spots 3672 not on its ground, 4 too near another kind, 11 at water, 409 left; of these no step over 18 degrees within 2 m: 124 (fit 7), 4 m: 109 (fit 7), 6 m: 97 (fit 7), 8 m: 82 (fit 7), 12 m: 68 (fit 6); the row asks 12 m and 1024 spots
+   old_hull 1670 m from the wreck, game x z 325 653
+   old_hull 1013 m from the wreck, game x z -668 2116
+   old_hull 998 m from the wreck, game x z -711 416
+   old_hull 1678 m from the wreck, game x z -408 2735
+   old_hull 339 m from the wreck, game x z -1229 932
+seed 2 old_hull: 5 of 5, dropped: none, 9 ms
+RED seed 2 ritual_place: 0 placed, 1 must exist
+seed 2 ritual_place why: 0 placed, key 1; of 4096 spots 3841 not on its ground, 157 too near another kind, 1 at water, 97 left; of these no step over 10 degrees within 2 m: 13 (fit 13), 4 m: 11 (fit 11), 6 m: 11 (fit 11), 8 m: 8 (fit 8), 12 m: 8 (fit 8); the row asks 12 m and 512 spots
+seed 2 ritual_place: 0 of 1, dropped: none, 0 ms
+seed 2 machine why: 2 placed, key 2; of 4096 spots 3697 not on its ground, 148 too near another kind, 0 at water, 251 left; of these no step over 12 degrees within 2 m: 29 (fit 4), 4 m: 23 (fit 3), 6 m: 21 (fit 3), 8 m: 18 (fit 2), 12 m: 14 (fit 2); the row asks 8 m and 1024 spots
+   machine 1272 m from the wreck, game x z -641 2399
+   machine 1119 m from the wreck, game x z -375 543
+seed 2 machine: 2 of 3, dropped: none, 9 ms
+seed 2 soldier why: 8 placed, key 4; of 4096 spots 2349 not on its ground, 35 too near another kind, 29 at water, 1683 left; of these no step over 25 degrees within 2 m: 1162 (fit 14), 4 m: 1123 (fit 14), 6 m: 1083 (fit 15), 8 m: 1027 (fit 15), 12 m: 953 (fit 15); the row asks 3 m and 1024 spots
+   soldier 299 m from the wreck, game x z -1131 987
+   soldier 1600 m from the wreck, game x z -575 2731
+   soldier 548 m from the wreck, game x z -1107 736
+   soldier 1803 m from the wreck, game x z -320 2828
+   soldier 1561 m from the wreck, game x z 159 553
+   soldier 1188 m from the wreck, game x z -433 2154
+   soldier 1169 m from the wreck, game x z -590 289
+   soldier 1464 m from the wreck, game x z -435 2502
+seed 2 soldier: 8 of 8, dropped: none, 3 ms
+seed 2 crate why: 5 placed, key 3; of 4096 spots 2598 not on its ground, 376 too near another kind, 10 at water, 1112 left; of these no step over 22 degrees within 2 m: 601 (fit 11), 4 m: 559 (fit 12), 6 m: 512 (fit 12), 8 m: 477 (fit 12), 12 m: 403 (fit 11); the row asks 4 m and 1024 spots
+   crate 268 m from the wreck, game x z -1016 1103
+   crate 695 m from the wreck, game x z -1025 605
+   crate 2054 m from the wreck, game x z -263 3084
+   crate 1422 m from the wreck, game x z -583 2538
+   crate 1788 m from the wreck, game x z 389 503
+seed 2 crate: 5 of 5, dropped: none, 2 ms
+seed 2 loot_box: 0 of 0, dropped: none, 0 ms
+   berries 478 m from the wreck, game x z -928 897
+   berries 1613 m from the wreck, game x z -598 -215
+   berries 1411 m from the wreck, game x z -765 -64
+   berries 1374 m from the wreck, game x z 106 934
+   berries 1609 m from the wreck, game x z -702 2791
+   berries 673 m from the wreck, game x z -1174 599
+   berries 1394 m from the wreck, game x z 163 1157
+   berries 1107 m from the wreck, game x z -721 286
+   berries 709 m from the wreck, game x z -920 631
+   berries 1619 m from the wreck, game x z -798 -290
+   berries 1167 m from the wreck, game x z -592 2250
+   berries 1179 m from the wreck, game x z -74 1022
+   berries 755 m from the wreck, game x z -899 1951
+seed 2 berries: 13 of 13, dropped: none, 9 ms
+   sleeper_first 512 m from the wreck, game x z 753 -515
+   sleeper_first 474 m from the wreck, game x z 832 -1197
+   sleeper_first 459 m from the wreck, game x z 394 -1381
+seed 3: today 3 in 1053 ms: [380 m, 7 deg, water 52 m, way 13 deg] [400 m, 9 deg, water 64+ m, way 28 deg] [420 m, 15 deg, water 30 m, way 31 deg] | new 3 in 80 ms, dropped: way_25: [512 m, 15 deg, water 37 m, way 16 deg] [474 m, 11 deg, water 64+ m, way 27 deg] [459 m, 17 deg, water 64+ m, way 31 deg]
+seed 3 old_hull why: 4 placed, key 3; of 4096 spots 3507 not on its ground, 6 too near another kind, 11 at water, 572 left; of these no step over 18 degrees within 2 m: 101 (fit 11), 4 m: 81 (fit 9), 6 m: 62 (fit 10), 8 m: 52 (fit 10), 12 m: 36 (fit 7); the row asks 12 m and 1024 spots
+   old_hull 1234 m from the wreck, game x z 1601 -1356
+   old_hull 323 m from the wreck, game x z 494 -605
+   old_hull 1655 m from the wreck, game x z 444 -2579
+   old_hull 1364 m from the wreck, game x z 878 370
+seed 3 old_hull: 4 of 5, dropped: none, 11 ms
+seed 3 ritual_place why: 1 placed, key 1; of 4096 spots 3503 not on its ground, 1 too near another kind, 33 at water, 559 left; of these no step over 10 degrees within 2 m: 32 (fit 32), 4 m: 25 (fit 25), 6 m: 21 (fit 21), 8 m: 17 (fit 17), 12 m: 13 (fit 13); the row asks 12 m and 512 spots
+   ritual_place 879 m from the wreck, game x z 855 -1702
+seed 3 ritual_place: 1 of 1, dropped: none, 2 ms
+RED seed 3 machine: 1 placed, 2 must exist
+seed 3 machine why: 1 placed, key 2; of 4096 spots 3584 not on its ground, 41 too near another kind, 4 at water, 467 left; of these no step over 12 degrees within 2 m: 26 (fit 5), 4 m: 17 (fit 5), 6 m: 9 (fit 3), 8 m: 7 (fit 2), 12 m: 5 (fit 2); the row asks 8 m and 1024 spots
+   machine 1082 m from the wreck, game x z 557 -2000
+seed 3 machine: 1 of 3, dropped: none, 2 ms
+seed 3 soldier why: 7 placed, key 4; of 4096 spots 3530 not on its ground, 0 too near another kind, 36 at water, 530 left; of these no step over 25 degrees within 2 m: 367 (fit 7), 4 m: 345 (fit 7), 6 m: 323 (fit 7), 8 m: 305 (fit 7), 12 m: 271 (fit 6); the row asks 3 m and 1024 spots
+   soldier 1749 m from the wreck, game x z 243 -2662
+   soldier 1279 m from the wreck, game x z 1681 -1254
+   soldier 83 m from the wreck, game x z 431 -842
+   soldier 1466 m from the wreck, game x z 910 466
+   soldier 338 m from the wreck, game x z 395 -590
+   soldier 1289 m from the wreck, game x z 672 344
+   soldier 1398 m from the wreck, game x z 302 -2315
+seed 3 soldier: 7 of 8, dropped: none, 2 ms
+seed 3 crate why: 4 placed, key 3; of 4096 spots 3558 not on its ground, 181 too near another kind, 8 at water, 349 left; of these no step over 22 degrees within 2 m: 127 (fit 6), 4 m: 116 (fit 6), 6 m: 91 (fit 6), 8 m: 74 (fit 6), 12 m: 55 (fit 6); the row asks 4 m and 1024 spots
+   crate 296 m from the wreck, game x z 254 -699
+   crate 1325 m from the wreck, game x z 452 -2249
+   crate 1722 m from the wreck, game x z 130 -2617
+   crate 1599 m from the wreck, game x z 903 608
+seed 3 crate: 4 of 5, dropped: none, 4 ms
+   loot_box 1329 m from the wreck, game x z 762 367
+seed 3 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 424 m from the wreck, game x z 163 -608
+   berries 1571 m from the wreck, game x z -559 284
+   berries 1529 m from the wreck, game x z -117 -2346
+   berries 611 m from the wreck, game x z -103 -1193
+   berries 1371 m from the wreck, game x z 23 -2228
+   berries 1226 m from the wreck, game x z -126 160
+   berries 1604 m from the wreck, game x z -323 484
+   berries 915 m from the wreck, game x z 1035 -1624
+   berries 1460 m from the wreck, game x z -393 271
+   berries 863 m from the wreck, game x z -265 -434
+   berries 675 m from the wreck, game x z 924 -1400
+   berries 1097 m from the wreck, game x z -260 -84
+   berries 211 m from the wreck, game x z 238 -957
+seed 3 berries: 13 of 13, dropped: none, 4 ms
+   sleeper_first 591 m from the wreck, game x z -501 1186
+   sleeper_first 397 m from the wreck, game x z -310 1124
+   sleeper_first 594 m from the wreck, game x z 672 1226
+seed 4: today 2 in 447 ms: [400 m, 0 deg, water 64+ m, way 36 deg] [300 m, 15 deg, water 64+ m, way 4 deg] | new 3 in 52 ms, dropped: way_25 turn_60: [591 m, 1 deg, water 64+ m, way 36 deg] [397 m, 0 deg, water 64+ m, way 35 deg] [594 m, 16 deg, water 58 m, way 73 deg]
+seed 4 old_hull why: 5 placed, key 3; of 4096 spots 3242 not on its ground, 6 too near another kind, 61 at water, 787 left; of these no step over 18 degrees within 2 m: 257 (fit 12), 4 m: 232 (fit 12), 6 m: 201 (fit 11), 8 m: 174 (fit 11), 12 m: 135 (fit 9); the row asks 12 m and 1024 spots
+   old_hull 1191 m from the wreck, game x z 692 97
+   old_hull 1699 m from the wreck, game x z 1720 654
+   old_hull 753 m from the wreck, game x z -37 380
+   old_hull 859 m from the wreck, game x z 932 970
+   old_hull 519 m from the wreck, game x z 325 663
+seed 4 old_hull: 5 of 5, dropped: none, 21 ms
+RED seed 4 ritual_place: 0 placed, 1 must exist
+seed 4 ritual_place why: 0 placed, key 1; of 4096 spots 3018 not on its ground, 264 too near another kind, 12 at water, 802 left; of these no step over 10 degrees within 2 m: 61 (fit 61), 4 m: 47 (fit 47), 6 m: 25 (fit 25), 8 m: 15 (fit 15), 12 m: 4 (fit 4); the row asks 12 m and 512 spots
+seed 4 ritual_place: 0 of 1, dropped: none, 4 ms
+seed 4 machine why: 3 placed, key 2; of 4096 spots 3364 not on its ground, 128 too near another kind, 51 at water, 553 left; of these no step over 12 degrees within 2 m: 96 (fit 7), 4 m: 79 (fit 7), 6 m: 65 (fit 7), 8 m: 49 (fit 5), 12 m: 30 (fit 5); the row asks 8 m and 1024 spots
+   machine 1483 m from the wreck, game x z 1556 923
+   machine 1286 m from the wreck, game x z 1204 487
+   machine 1374 m from the wreck, game x z -1044 342
+seed 4 machine: 3 of 3, dropped: none, 6 ms
+seed 4 soldier why: 8 placed, key 4; of 4096 spots 1633 not on its ground, 28 too near another kind, 307 at water, 2128 left; of these no step over 25 degrees within 2 m: 1070 (fit 17), 4 m: 971 (fit 16), 6 m: 896 (fit 16), 8 m: 825 (fit 16), 12 m: 667 (fit 15); the row asks 3 m and 1024 spots
+   soldier 698 m from the wreck, game x z 784 1141
+   soldier 1452 m from the wreck, game x z 1468 677
+   soldier 241 m from the wreck, game x z 232 930
+   soldier 802 m from the wreck, game x z 406 387
+   soldier 1014 m from the wreck, game x z 1097 1211
+   soldier 1860 m from the wreck, game x z 1928 862
+   soldier 664 m from the wreck, game x z 125 461
+   soldier 991 m from the wreck, game x z 994 726
+seed 4 soldier: 8 of 8, dropped: none, 2 ms
+seed 4 crate why: 5 placed, key 3; of 4096 spots 1725 not on its ground, 578 too near another kind, 160 at water, 1633 left; of these no step over 22 degrees within 2 m: 675 (fit 13), 4 m: 605 (fit 13), 6 m: 533 (fit 11), 8 m: 469 (fit 11), 12 m: 364 (fit 10); the row asks 4 m and 1024 spots
+   crate 415 m from the wreck, game x z -121 764
+   crate 865 m from the wreck, game x z 870 756
+   crate 956 m from the wreck, game x z 206 174
+   crate 1743 m from the wreck, game x z 1823 978
+   crate 1135 m from the wreck, game x z 956 394
+seed 4 crate: 5 of 5, dropped: none, 6 ms
+   loot_box 986 m from the wreck, game x z 873 529
+seed 4 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 1455 m from the wreck, game x z -1162 376
+   berries 1700 m from the wreck, game x z -474 -481
+   berries 1370 m from the wreck, game x z 1408 762
+   berries 1654 m from the wreck, game x z 1739 1200
+   berries 617 m from the wreck, game x z -152 554
+   berries 1594 m from the wreck, game x z 1662 881
+   berries 1037 m from the wreck, game x z 525 184
+   berries 1345 m from the wreck, game x z 1422 964
+   berries 366 m from the wreck, game x z -167 859
+   berries 597 m from the wreck, game x z 296 564
+   berries 826 m from the wreck, game x z 291 323
+   berries 418 m from the wreck, game x z 307 768
+   berries 563 m from the wreck, game x z -312 725
+seed 4 berries: 13 of 13, dropped: none, 3 ms
+   sleeper_first 525 m from the wreck, game x z -1789 2743
+   sleeper_first 310 m from the wreck, game x z -1355 2374
+   sleeper_first 374 m from the wreck, game x z -899 2612
+seed 5: today 3 in 460 ms: [420 m, 0 deg, water 64+ m, way 19 deg] [440 m, 1 deg, water 64+ m, way 29 deg] [600 m, 1 deg, water 64+ m, way 29 deg] | new 3 in 44 ms, dropped: way_25: [525 m, 8 deg, water 64+ m, way 28 deg] [310 m, 2 deg, water 64+ m, way 31 deg] [374 m, 16 deg, water 64+ m, way 50 deg]
+seed 5 old_hull why: 5 placed, key 3; of 4096 spots 3369 not on its ground, 6 too near another kind, 3 at water, 718 left; of these no step over 18 degrees within 2 m: 174 (fit 16), 4 m: 154 (fit 15), 6 m: 136 (fit 13), 8 m: 119 (fit 11), 12 m: 105 (fit 10); the row asks 12 m and 1024 spots
+   old_hull 1019 m from the wreck, game x z -454 2061
+   old_hull 1476 m from the wreck, game x z -2478 3518
+   old_hull 1161 m from the wreck, game x z -1400 1518
+   old_hull 640 m from the wreck, game x z -1855 2927
+   old_hull 1309 m from the wreck, game x z -1110 3971
+seed 5 old_hull: 5 of 5, dropped: none, 2 ms
+seed 5 ritual_place why: 1 placed, key 1; of 4096 spots 3338 not on its ground, 172 too near another kind, 0 at water, 586 left; of these no step over 10 degrees within 2 m: 68 (fit 68), 4 m: 56 (fit 56), 6 m: 45 (fit 45), 8 m: 43 (fit 43), 12 m: 38 (fit 38); the row asks 12 m and 512 spots
+   ritual_place 820 m from the wreck, game x z -450 2622
+seed 5 ritual_place: 1 of 1, dropped: none, 1 ms
+RED seed 5 machine: 0 placed, 2 must exist
+seed 5 machine why: 0 placed, key 2; of 4096 spots 3382 not on its ground, 134 too near another kind, 4 at water, 576 left; of these no step over 12 degrees within 2 m: 39 (fit 7), 4 m: 27 (fit 6), 6 m: 15 (fit 6), 8 m: 10 (fit 4), 12 m: 7 (fit 2); the row asks 8 m and 1024 spots
+seed 5 machine: 0 of 3, dropped: none, 1 ms
+seed 5 soldier why: 8 placed, key 4; of 4096 spots 2848 not on its ground, 0 too near another kind, 16 at water, 1232 left; of these no step over 25 degrees within 2 m: 617 (fit 13), 4 m: 587 (fit 13), 6 m: 540 (fit 13), 8 m: 504 (fit 14), 12 m: 432 (fit 11); the row asks 3 m and 1024 spots
+   soldier 1384 m from the wreck, game x z -2351 3534
+   soldier 1508 m from the wreck, game x z -1153 4176
+   soldier 551 m from the wreck, game x z -1752 2935
+   soldier 776 m from the wreck, game x z -2006 2915
+   soldier 827 m from the wreck, game x z -632 2144
+   soldier 1640 m from the wreck, game x z -2725 3426
+   soldier 1161 m from the wreck, game x z -1258 1511
+   soldier 769 m from the wreck, game x z -1839 3188
+seed 5 soldier: 8 of 8, dropped: none, 1 ms
+seed 5 crate why: 5 placed, key 3; of 4096 spots 3083 not on its ground, 144 too near another kind, 17 at water, 852 left; of these no step over 22 degrees within 2 m: 210 (fit 12), 4 m: 177 (fit 12), 6 m: 152 (fit 13), 8 m: 126 (fit 12), 12 m: 90 (fit 10); the row asks 4 m and 1024 spots
+   crate 1194 m from the wreck, game x z -2276 3313
+   crate 1405 m from the wreck, game x z -1714 1340
+   crate 799 m from the wreck, game x z -1923 3130
+   crate 1358 m from the wreck, game x z -2162 3694
+   crate 1851 m from the wreck, game x z -2815 3690
+seed 5 crate: 5 of 5, dropped: none, 2 ms
+   loot_box 1155 m from the wreck, game x z -681 1678
+seed 5 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 1071 m from the wreck, game x z -1995 3458
+   berries 714 m from the wreck, game x z -582 2475
+   berries 1533 m from the wreck, game x z -1983 4028
+   berries 1277 m from the wreck, game x z -165 2029
+   berries 928 m from the wreck, game x z -1685 3502
+   berries 1369 m from the wreck, game x z -2521 2121
+   berries 1396 m from the wreck, game x z -1165 4065
+   berries 485 m from the wreck, game x z -1575 3049
+   berries 1081 m from the wreck, game x z -1792 1726
+   berries 1361 m from the wreck, game x z -1318 1312
+   berries 199 m from the wreck, game x z -1204 2861
+   berries 766 m from the wreck, game x z -1758 3262
+   berries 1456 m from the wreck, game x z -2103 3866
+seed 5 berries: 13 of 13, dropped: none, 1 ms
+   sleeper_first 393 m from the wreck, game x z 156 -1767
+   sleeper_first 355 m from the wreck, game x z 176 -1072
+   sleeper_first 481 m from the wreck, game x z 507 -1441
+seed 6: today 3 in 956 ms: [400 m, 8 deg, water 64+ m, way 25 deg] [380 m, 11 deg, water 64+ m, way 16 deg] [300 m, 7 deg, water 57 m, way 25 deg] | new 3 in 64 ms, dropped: none: [393 m, 19 deg, water 64+ m, way 25 deg] [355 m, 17 deg, water 64+ m, way 15 deg] [481 m, 20 deg, water 64+ m, way 25 deg]
+seed 6 old_hull why: 5 placed, key 3; of 4096 spots 3180 not on its ground, 17 too near another kind, 11 at water, 888 left; of these no step over 18 degrees within 2 m: 285 (fit 11), 4 m: 249 (fit 12), 6 m: 231 (fit 13), 8 m: 206 (fit 12), 12 m: 159 (fit 10); the row asks 12 m and 1024 spots
+   old_hull 1067 m from the wreck, game x z -734 -2141
+   old_hull 1171 m from the wreck, game x z -99 -2558
+   old_hull 631 m from the wreck, game x z 108 -769
+   old_hull 1181 m from the wreck, game x z -1152 -1380
+   old_hull 535 m from the wreck, game x z -380 -1741
+seed 6 old_hull: 5 of 5, dropped: none, 10 ms
+seed 6 ritual_place why: 1 placed, key 1; of 4096 spots 3240 not on its ground, 221 too near another kind, 0 at water, 635 left; of these no step over 10 degrees within 2 m: 64 (fit 64), 4 m: 46 (fit 46), 6 m: 35 (fit 35), 8 m: 29 (fit 29), 12 m: 20 (fit 20); the row asks 12 m and 512 spots
+   ritual_place 1117 m from the wreck, game x z -500 -2379
+seed 6 ritual_place: 1 of 1, dropped: none, 0 ms
+seed 6 machine why: 3 placed, key 2; of 4096 spots 3407 not on its ground, 157 too near another kind, 7 at water, 525 left; of these no step over 12 degrees within 2 m: 92 (fit 7), 4 m: 68 (fit 7), 6 m: 54 (fit 6), 8 m: 49 (fit 5), 12 m: 36 (fit 5); the row asks 8 m and 1024 spots
+   machine 1690 m from the wreck, game x z -651 -2942
+   machine 1535 m from the wreck, game x z -136 -2921
+   machine 1343 m from the wreck, game x z -1170 -2001
+seed 6 machine: 3 of 3, dropped: none, 6 ms
+seed 6 soldier why: 8 placed, key 4; of 4096 spots 2064 not on its ground, 41 too near another kind, 33 at water, 1958 left; of these no step over 25 degrees within 2 m: 951 (fit 14), 4 m: 878 (fit 14), 6 m: 803 (fit 13), 8 m: 740 (fit 13), 12 m: 630 (fit 13); the row asks 3 m and 1024 spots
+   soldier 686 m from the wreck, game x z -545 -1773
+   soldier 1089 m from the wreck, game x z -567 -2306
+   soldier 430 m from the wreck, game x z -384 -1515
+   soldier 422 m from the wreck, game x z -226 -1732
+   soldier 1050 m from the wreck, game x z 29 -2444
+   soldier 1424 m from the wreck, game x z -294 -2781
+   soldier 486 m from the wreck, game x z 178 -932
+   soldier 1019 m from the wreck, game x z -781 -2014
+seed 6 soldier: 8 of 8, dropped: none, 5 ms
+seed 6 crate why: 5 placed, key 3; of 4096 spots 2179 not on its ground, 370 too near another kind, 0 at water, 1547 left; of these no step over 22 degrees within 2 m: 493 (fit 13), 4 m: 419 (fit 13), 6 m: 369 (fit 13), 8 m: 318 (fit 11), 12 m: 218 (fit 10); the row asks 4 m and 1024 spots
+   crate 835 m from the wreck, game x z -225 -599
+   crate 972 m from the wreck, game x z -110 -2357
+   crate 1245 m from the wreck, game x z -1001 -2095
+   crate 385 m from the wreck, game x z -102 -1032
+   crate 167 m from the wreck, game x z -87 -1515
+seed 6 crate: 5 of 5, dropped: none, 1 ms
+   loot_box 275 m from the wreck, game x z 74 -1123
+seed 6 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 274 m from the wreck, game x z -244 -1421
+   berries 966 m from the wreck, game x z -494 -2207
+   berries 296 m from the wreck, game x z -164 -1620
+   berries 362 m from the wreck, game x z -233 -1144
+   berries 596 m from the wreck, game x z -200 -1945
+   berries 978 m from the wreck, game x z -313 -2311
+   berries 208 m from the wreck, game x z -53 -1203
+   berries 772 m from the wreck, game x z 107 -626
+   berries 1670 m from the wreck, game x z -1618 -1114
+   berries 1202 m from the wreck, game x z -471 -301
+   berries 912 m from the wreck, game x z -651 -2003
+   berries 579 m from the wreck, game x z -545 -1312
+   berries 1119 m from the wreck, game x z -856 -2080
+seed 6 berries: 13 of 13, dropped: none, 5 ms
+   sleeper_first 549 m from the wreck, game x z -171 1270
+   sleeper_first 507 m from the wreck, game x z 825 947
+   sleeper_first 437 m from the wreck, game x z 394 728
+seed 7: today 3 in 801 ms: [460 m, 0 deg, water 64+ m, way 65 deg] [420 m, 11 deg, water 64+ m, way 39 deg] [520 m, 12 deg, water 64+ m, way 72 deg] | new 3 in 159 ms, dropped: way_25: [549 m, 20 deg, water 64+ m, way 28 deg] [507 m, 16 deg, water 64+ m, way 54 deg] [437 m, 17 deg, water 64+ m, way 70 deg]
+seed 7 old_hull why: 4 placed, key 3; of 4096 spots 3631 not on its ground, 3 too near another kind, 20 at water, 442 left; of these no step over 18 degrees within 2 m: 205 (fit 7), 4 m: 180 (fit 6), 6 m: 163 (fit 6), 8 m: 149 (fit 6), 12 m: 113 (fit 5); the row asks 12 m and 1024 spots
+   old_hull 1482 m from the wreck, game x z 1822 878
+   old_hull 801 m from the wreck, game x z -111 523
+   old_hull 1423 m from the wreck, game x z -785 330
+   old_hull 338 m from the wreck, game x z 114 941
+seed 7 old_hull: 4 of 5, dropped: none, 21 ms
+RED seed 7 ritual_place: 0 placed, 1 must exist
+seed 7 ritual_place why: 0 placed, key 1; of 4096 spots 3646 not on its ground, 144 too near another kind, 3 at water, 303 left; of these no step over 10 degrees within 2 m: 16 (fit 16), 4 m: 7 (fit 7), 6 m: 5 (fit 5), 8 m: 3 (fit 3), 12 m: 2 (fit 2); the row asks 12 m and 512 spots
+seed 7 ritual_place: 0 of 1, dropped: none, 2 ms
+seed 7 machine why: 2 placed, key 2; of 4096 spots 3669 not on its ground, 168 too near another kind, 14 at water, 245 left; of these no step over 12 degrees within 2 m: 37 (fit 5), 4 m: 29 (fit 5), 6 m: 22 (fit 3), 8 m: 18 (fit 3), 12 m: 16 (fit 2); the row asks 8 m and 1024 spots
+   machine 1260 m from the wreck, game x z 1587 849
+   machine 1251 m from the wreck, game x z -492 255
+seed 7 machine: 2 of 3, dropped: none, 7 ms
+seed 7 soldier why: 8 placed, key 4; of 4096 spots 1553 not on its ground, 113 too near another kind, 151 at water, 2279 left; of these no step over 25 degrees within 2 m: 1763 (fit 12), 4 m: 1680 (fit 12), 6 m: 1599 (fit 12), 8 m: 1528 (fit 12), 12 m: 1387 (fit 12); the row asks 3 m and 1024 spots
+   soldier 563 m from the wreck, game x z 53 698
+   soldier 1558 m from the wreck, game x z -936 312
+   soldier 1606 m from the wreck, game x z 1963 980
+   soldier 1357 m from the wreck, game x z -625 239
+   soldier 910 m from the wreck, game x z -321 569
+   soldier 1720 m from the wreck, game x z 2032 728
+   soldier 1411 m from the wreck, game x z 1681 648
+   soldier 142 m from the wreck, game x z 231 1125
+seed 7 soldier: 8 of 8, dropped: none, 10 ms
+seed 7 crate why: 5 placed, key 3; of 4096 spots 2037 not on its ground, 623 too near another kind, 19 at water, 1417 left; of these no step over 22 degrees within 2 m: 799 (fit 9), 4 m: 738 (fit 9), 6 m: 680 (fit 9), 8 m: 626 (fit 9), 12 m: 506 (fit 9); the row asks 4 m and 1024 spots
+   crate 725 m from the wreck, game x z 53 511
+   crate 1129 m from the wreck, game x z -518 465
+   crate 102 m from the wreck, game x z 365 1063
+   crate 1710 m from the wreck, game x z -1088 268
+   crate 1549 m from the wreck, game x z 1916 1218
+seed 7 crate: 5 of 5, dropped: none, 4 ms
+seed 7 loot_box: 0 of 0, dropped: none, 0 ms
+   berries 814 m from the wreck, game x z -191 572
+   berries 1195 m from the wreck, game x z 1549 988
+   berries 1133 m from the wreck, game x z 1501 1163
+   berries 1378 m from the wreck, game x z 1746 1177
+   berries 162 m from the wreck, game x z 526 1131
+   berries 611 m from the wreck, game x z 164 589
+   berries 1618 m from the wreck, game x z 1575 87
+   berries 220 m from the wreck, game x z 202 1020
+   berries 1011 m from the wreck, game x z -453 574
+   berries 1066 m from the wreck, game x z -386 411
+   berries 1469 m from the wreck, game x z 1825 979
+   berries 820 m from the wreck, game x z 1184 1087
+   berries 624 m from the wreck, game x z -58 708
+seed 7 berries: 13 of 13, dropped: none, 3 ms
+   sleeper_first 525 m from the wreck, game x z 4 -1769
+   sleeper_first 402 m from the wreck, game x z 261 -2531
+   sleeper_first 587 m from the wreck, game x z -644 -2349
+seed 8: today 3 in 570 ms: [420 m, 1 deg, water 64+ m, way 18 deg] [460 m, 1 deg, water 42 m, way 29 deg] [580 m, 5 deg, water 64+ m, way 40 deg] | new 3 in 35 ms, dropped: way_25: [525 m, 17 deg, water 64+ m, way 33 deg] [402 m, 1 deg, water 64+ m, way 20 deg] [587 m, 6 deg, water 64+ m, way 43 deg]
+seed 8 spot 61: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 16.28 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 16.3
+seed 8 spot 116: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 24.91 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 24.9
+seed 8 old_hull why: 5 placed, key 3; of 4096 spots 3431 not on its ground, 28 too near another kind, 22 at water, 615 left; of these no step over 18 degrees within 2 m: 203 (fit 12), 4 m: 189 (fit 11), 6 m: 164 (fit 11), 8 m: 141 (fit 9), 12 m: 115 (fit 5); the row asks 12 m and 1024 spots
+   old_hull 1591 m from the wreck, game x z 1195 -3268
+   old_hull 658 m from the wreck, game x z 51 -2938
+   old_hull 1566 m from the wreck, game x z 17 -726
+   old_hull 719 m from the wreck, game x z -111 -1573
+   old_hull 1187 m from the wreck, game x z 122 -3463
+seed 8 old_hull: 5 of 5, dropped: none, 6 ms
+seed 8 ritual_place why: 1 placed, key 1; of 4096 spots 3566 not on its ground, 158 too near another kind, 23 at water, 349 left; of these no step over 10 degrees within 2 m: 64 (fit 64), 4 m: 52 (fit 52), 6 m: 35 (fit 35), 8 m: 30 (fit 30), 12 m: 22 (fit 22); the row asks 12 m and 512 spots
+   ritual_place 983 m from the wreck, game x z 138 -3253
+seed 8 ritual_place: 1 of 1, dropped: none, 0 ms
+RED seed 8 machine: 1 placed, 2 must exist
+seed 8 machine why: 1 placed, key 2; of 4096 spots 3443 not on its ground, 129 too near another kind, 14 at water, 510 left; of these no step over 12 degrees within 2 m: 55 (fit 8), 4 m: 37 (fit 8), 6 m: 25 (fit 5), 8 m: 19 (fit 3), 12 m: 12 (fit 2); the row asks 8 m and 1024 spots
+   machine 1226 m from the wreck, game x z 515 -1207
+seed 8 machine: 1 of 3, dropped: none, 3 ms
+seed 8 soldier why: 8 placed, key 4; of 4096 spots 2311 not on its ground, 144 too near another kind, 53 at water, 1588 left; of these no step over 25 degrees within 2 m: 909 (fit 13), 4 m: 848 (fit 13), 6 m: 781 (fit 13), 8 m: 713 (fit 12), 12 m: 580 (fit 13); the row asks 3 m and 1024 spots
+   soldier 809 m from the wreck, game x z -53 -1481
+   soldier 439 m from the wreck, game x z -26 -1852
+   soldier 1716 m from the wreck, game x z 88 -580
+   soldier 438 m from the wreck, game x z 109 -2693
+   soldier 1411 m from the wreck, game x z 106 -889
+   soldier 810 m from the wreck, game x z 53 -3092
+   soldier 1450 m from the wreck, game x z 1193 -3020
+   soldier 1798 m from the wreck, game x z 1399 -3340
+seed 8 soldier: 8 of 8, dropped: none, 2 ms
+seed 8 crate why: 5 placed, key 3; of 4096 spots 2648 not on its ground, 434 too near another kind, 26 at water, 988 left; of these no step over 22 degrees within 2 m: 398 (fit 12), 4 m: 352 (fit 12), 6 m: 313 (fit 12), 8 m: 267 (fit 11), 12 m: 198 (fit 10); the row asks 4 m and 1024 spots
+   crate 276 m from the wreck, game x z -56 -2565
+   crate 1701 m from the wreck, game x z -214 -596
+   crate 1318 m from the wreck, game x z 39 -976
+   crate 1722 m from the wreck, game x z 1391 -3217
+   crate 895 m from the wreck, game x z 134 -1416
+seed 8 crate: 5 of 5, dropped: none, 1 ms
+   loot_box 1212 m from the wreck, game x z -76 -1077
+seed 8 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 1071 m from the wreck, game x z 48 -3355
+   berries 448 m from the wreck, game x z -205 -1865
+   berries 1408 m from the wreck, game x z -63 -882
+   berries 1219 m from the wreck, game x z 29 -1074
+   berries 400 m from the wreck, game x z -13 -2687
+   berries 895 m from the wreck, game x z -154 -1400
+   berries 1652 m from the wreck, game x z -23 -3942
+   berries 1176 m from the wreck, game x z 982 -1746
+   berries 1336 m from the wreck, game x z 633 -1148
+   berries 194 m from the wreck, game x z 49 -2451
+   berries 1087 m from the wreck, game x z 957 -1905
+   berries 1569 m from the wreck, game x z 919 -1064
+   berries 428 m from the wreck, game x z 212 -2620
+seed 8 berries: 13 of 13, dropped: none, 2 ms
+   sleeper_first 582 m from the wreck, game x z -40 -1278
+   sleeper_first 583 m from the wreck, game x z 355 -837
+   sleeper_first 340 m from the wreck, game x z -156 -388
+seed 9: today 2 in 1011 ms: [360 m, 10 deg, water 32 m, way 22 deg] [380 m, 11 deg, water 64+ m, way 26 deg] | new 3 in 44 ms, dropped: way_25: [582 m, 16 deg, water 64+ m, way 32 deg] [583 m, 15 deg, water 64+ m, way 26 deg] [340 m, 19 deg, water 64+ m, way 20 deg]
+seed 9 old_hull why: 5 placed, key 3; of 4096 spots 3227 not on its ground, 9 too near another kind, 9 at water, 851 left; of these no step over 18 degrees within 2 m: 201 (fit 12), 4 m: 158 (fit 12), 6 m: 136 (fit 12), 8 m: 109 (fit 10), 12 m: 71 (fit 8); the row asks 12 m and 1024 spots
+   old_hull 351 m from the wreck, game x z -193 -1073
+   old_hull 642 m from the wreck, game x z -761 -382
+   old_hull 1374 m from the wreck, game x z -1247 -1630
+   old_hull 895 m from the wreck, game x z -83 162
+   old_hull 1158 m from the wreck, game x z -601 -1814
+seed 9 old_hull: 5 of 5, dropped: none, 8 ms
+RED seed 9 ritual_place: 0 placed, 1 must exist
+seed 9 ritual_place why: 0 placed, key 1; of 4096 spots 3189 not on its ground, 194 too near another kind, 3 at water, 710 left; of these no step over 10 degrees within 2 m: 20 (fit 20), 4 m: 7 (fit 7), 6 m: 4 (fit 4), 8 m: 3 (fit 3), 12 m: 2 (fit 2); the row asks 12 m and 512 spots
+seed 9 ritual_place: 0 of 1, dropped: none, 2 ms
+seed 9 machine why: 2 placed, key 2; of 4096 spots 3463 not on its ground, 149 too near another kind, 10 at water, 474 left; of these no step over 12 degrees within 2 m: 54 (fit 5), 4 m: 43 (fit 4), 6 m: 35 (fit 4), 8 m: 25 (fit 4), 12 m: 16 (fit 3); the row asks 8 m and 1024 spots
+   machine 1391 m from the wreck, game x z -1086 -1808
+   machine 1666 m from the wreck, game x z -822 -2275
+seed 9 machine: 2 of 3, dropped: none, 5 ms
+seed 9 soldier why: 8 placed, key 4; of 4096 spots 1717 not on its ground, 64 too near another kind, 17 at water, 2298 left; of these no step over 25 degrees within 2 m: 1031 (fit 18), 4 m: 921 (fit 16), 6 m: 828 (fit 16), 8 m: 749 (fit 15), 12 m: 560 (fit 15); the row asks 3 m and 1024 spots
+   soldier 416 m from the wreck, game x z -567 -499
+   soldier 1316 m from the wreck, game x z -788 -1908
+   soldier 265 m from the wreck, game x z -359 -946
+   soldier 532 m from the wreck, game x z -275 -1252
+   soldier 147 m from the wreck, game x z -97 -809
+   soldier 1042 m from the wreck, game x z -576 -1701
+   soldier 1472 m from the wreck, game x z -1138 -1870
+   soldier 1177 m from the wreck, game x z -1035 -1568
+seed 9 soldier: 8 of 8, dropped: none, 3 ms
+seed 9 crate why: 5 placed, key 3; of 4096 spots 1935 not on its ground, 408 too near another kind, 17 at water, 1736 left; of these no step over 22 degrees within 2 m: 542 (fit 14), 4 m: 472 (fit 13), 6 m: 392 (fit 12), 8 m: 329 (fit 12), 12 m: 216 (fit 7); the row asks 4 m and 1024 spots
+   crate 627 m from the wreck, game x z -152 -100
+   crate 1704 m from the wreck, game x z -1515 -1826
+   crate 1321 m from the wreck, game x z -1100 -1704
+   crate 102 m from the wreck, game x z -313 -693
+   crate 625 m from the wreck, game x z -446 -1304
+seed 9 crate: 5 of 5, dropped: none, 3 ms
+   loot_box 263 m from the wreck, game x z -288 -470
+seed 9 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 679 m from the wreck, game x z -616 -1272
+   berries 1261 m from the wreck, game x z -1251 -1444
+   berries 1250 m from the wreck, game x z -699 -1876
+   berries 1066 m from the wreck, game x z -809 -1609
+   berries 851 m from the wreck, game x z -347 118
+   berries 393 m from the wreck, game x z -607 -681
+   berries 1085 m from the wreck, game x z -1054 -1412
+   berries 501 m from the wreck, game x z -511 -1128
+   berries 1308 m from the wreck, game x z -986 -1781
+   berries 436 m from the wreck, game x z -138 -294
+   berries 1516 m from the wreck, game x z -1704 -1013
+   berries 1468 m from the wreck, game x z -1508 -1420
+   berries 1399 m from the wreck, game x z -933 -1925
+seed 9 berries: 13 of 13, dropped: none, 7 ms
+   sleeper_first 322 m from the wreck, game x z 235 6
+   sleeper_first 491 m from the wreck, game x z 397 -65
+   sleeper_first 529 m from the wreck, game x z 404 211
+seed 10: today 3 in 713 ms: [460 m, 10 deg, water 62 m, way 18 deg] [520 m, 14 deg, water 64+ m, way 17 deg] [300 m, 7 deg, water 64+ m, way 44 deg] | new 3 in 40 ms, dropped: way_25 turn_60: [322 m, 19 deg, water 64+ m, way 37 deg] [491 m, 18 deg, water 64+ m, way 42 deg] [529 m, 18 deg, water 64+ m, way 20 deg]
+seed 10 old_hull why: 5 placed, key 3; of 4096 spots 3209 not on its ground, 1 too near another kind, 30 at water, 856 left; of these no step over 18 degrees within 2 m: 243 (fit 14), 4 m: 203 (fit 13), 6 m: 171 (fit 12), 8 m: 141 (fit 10), 12 m: 105 (fit 8); the row asks 12 m and 1024 spots
+   old_hull 905 m from the wreck, game x z -394 -836
+   old_hull 1436 m from the wreck, game x z 1325 -244
+   old_hull 1271 m from the wreck, game x z 744 977
+   old_hull 1430 m from the wreck, game x z -177 1443
+   old_hull 316 m from the wreck, game x z 44 303
+seed 10 old_hull: 5 of 5, dropped: none, 14 ms
+RED seed 10 ritual_place: 0 placed, 1 must exist
+seed 10 ritual_place why: 0 placed, key 1; of 4096 spots 3152 not on its ground, 170 too near another kind, 0 at water, 774 left; of these no step over 10 degrees within 2 m: 39 (fit 39), 4 m: 31 (fit 31), 6 m: 20 (fit 20), 8 m: 13 (fit 13), 12 m: 1 (fit 1); the row asks 12 m and 512 spots
+seed 10 ritual_place: 0 of 1, dropped: none, 2 ms
+seed 10 machine why: 2 placed, key 2; of 4096 spots 3307 not on its ground, 151 too near another kind, 48 at water, 590 left; of these no step over 12 degrees within 2 m: 45 (fit 8), 4 m: 34 (fit 7), 6 m: 23 (fit 5), 8 m: 19 (fit 4), 12 m: 15 (fit 4); the row asks 8 m and 1024 spots
+   machine 1067 m from the wreck, game x z 1 1079
+   machine 1587 m from the wreck, game x z -847 -1378
+seed 10 machine: 2 of 3, dropped: none, 17 ms
+seed 10 soldier why: 8 placed, key 4; of 4096 spots 2239 not on its ground, 0 too near another kind, 24 at water, 1833 left; of these no step over 25 degrees within 2 m: 1088 (fit 17), 4 m: 1017 (fit 17), 6 m: 936 (fit 17), 8 m: 851 (fit 15), 12 m: 687 (fit 13); the row asks 3 m and 1024 spots
+   soldier 939 m from the wreck, game x z -655 -732
+   soldier 1254 m from the wreck, game x z -301 1252
+   soldier 1377 m from the wreck, game x z 855 1020
+   soldier 384 m from the wreck, game x z 218 250
+   soldier 31 m from the wreck, game x z -99 44
+   soldier 1620 m from the wreck, game x z -312 1621
+   soldier 813 m from the wreck, game x z -398 -735
+   soldier 1130 m from the wreck, game x z -554 -1013
+seed 10 soldier: 8 of 8, dropped: none, 4 ms
+seed 10 crate why: 5 placed, key 3; of 4096 spots 2581 not on its ground, 349 too near another kind, 24 at water, 1142 left; of these no step over 22 degrees within 2 m: 465 (fit 16), 4 m: 422 (fit 15), 6 m: 369 (fit 13), 8 m: 316 (fit 13), 12 m: 229 (fit 13); the row asks 4 m and 1024 spots
+   crate 812 m from the wreck, game x z -517 -674
+   crate 155 m from the wreck, game x z 46 94
+   crate 1769 m from the wreck, game x z -407 1756
+   crate 1577 m from the wreck, game x z -66 1593
+   crate 1290 m from the wreck, game x z -542 -1191
+seed 10 crate: 5 of 5, dropped: none, 4 ms
+   loot_box 1127 m from the wreck, game x z -866 -798
+seed 10 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 181 m from the wreck, game x z -30 -156
+   berries 1270 m from the wreck, game x z -145 1284
+   berries 1147 m from the wreck, game x z -1069 -577
+   berries 1023 m from the wreck, game x z -543 -900
+   berries 886 m from the wreck, game x z -973 1
+   berries 1682 m from the wreck, game x z -84 1698
+   berries 782 m from the wreck, game x z -216 787
+   berries 244 m from the wreck, game x z -206 -197
+   berries 245 m from the wreck, game x z 137 113
+   berries 973 m from the wreck, game x z -185 984
+   berries 419 m from the wreck, game x z 122 378
+   berries 320 m from the wreck, game x z -140 331
+   berries 1503 m from the wreck, game x z -264 1508
+seed 10 berries: 13 of 13, dropped: none, 4 ms
+   sleeper_first 318 m from the wreck, game x z -1290 -295
+   sleeper_first 581 m from the wreck, game x z -1377 504
+   sleeper_first 501 m from the wreck, game x z -628 -4
+seed 11: today 3 in 569 ms: [400 m, 1 deg, water 64+ m, way 66 deg] [400 m, 12 deg, water 26 m, way 22 deg] [600 m, 11 deg, water 64+ m, way 78 deg] | new 3 in 86 ms, dropped: way_25: [318 m, 1 deg, water 64+ m, way 59 deg] [581 m, 11 deg, water 64+ m, way 77 deg] [501 m, 17 deg, water 48 m, way 31 deg]
+seed 11 old_hull why: 5 placed, key 3; of 4096 spots 3457 not on its ground, 24 too near another kind, 30 at water, 585 left; of these no step over 18 degrees within 2 m: 191 (fit 9), 4 m: 169 (fit 7), 6 m: 150 (fit 7), 8 m: 135 (fit 6), 12 m: 105 (fit 5); the row asks 12 m and 1024 spots
+   old_hull 416 m from the wreck, game x z -891 -362
+   old_hull 1356 m from the wreck, game x z -47 796
+   old_hull 1605 m from the wreck, game x z -1343 -1612
+   old_hull 848 m from the wreck, game x z -430 460
+   old_hull 468 m from the wreck, game x z -1379 -417
+seed 11 old_hull: 5 of 5, dropped: none, 11 ms
+RED seed 11 ritual_place: 0 placed, 1 must exist
+seed 11 ritual_place why: 0 placed, key 1; of 4096 spots 3639 not on its ground, 132 too near another kind, 6 at water, 319 left; of these no step over 10 degrees within 2 m: 16 (fit 16), 4 m: 7 (fit 7), 6 m: 4 (fit 4), 8 m: 3 (fit 3), 12 m: 1 (fit 1); the row asks 12 m and 512 spots
+seed 11 ritual_place: 0 of 1, dropped: none, 3 ms
+seed 11 machine why: 2 placed, key 2; of 4096 spots 3596 not on its ground, 152 too near another kind, 18 at water, 330 left; of these no step over 12 degrees within 2 m: 34 (fit 4), 4 m: 26 (fit 4), 6 m: 14 (fit 2), 8 m: 13 (fit 2), 12 m: 10 (fit 2); the row asks 8 m and 1024 spots
+   machine 1620 m from the wreck, game x z 155 967
+   machine 1072 m from the wreck, game x z -256 601
+seed 11 machine: 2 of 3, dropped: none, 13 ms
+seed 11 soldier why: 8 placed, key 4; of 4096 spots 1298 not on its ground, 181 too near another kind, 157 at water, 2460 left; of these no step over 25 degrees within 2 m: 1433 (fit 14), 4 m: 1331 (fit 14), 6 m: 1245 (fit 15), 8 m: 1167 (fit 15), 12 m: 986 (fit 13); the row asks 3 m and 1024 spots
+   soldier 1262 m from the wreck, game x z -195 827
+   soldier 471 m from the wreck, game x z -732 -274
+   soldier 267 m from the wreck, game x z -1141 -288
+   soldier 1536 m from the wreck, game x z 42 973
+   soldier 578 m from the wreck, game x z -709 376
+   soldier 1537 m from the wreck, game x z -1445 -1525
+   soldier 942 m from the wreck, game x z -449 631
+   soldier 501 m from the wreck, game x z -1292 -495
+seed 11 soldier: 8 of 8, dropped: none, 5 ms
+seed 11 crate why: 5 placed, key 3; of 4096 spots 1857 not on its ground, 643 too near another kind, 95 at water, 1501 left; of these no step over 22 degrees within 2 m: 715 (fit 12), 4 m: 649 (fit 12), 6 m: 594 (fit 12), 8 m: 530 (fit 12), 12 m: 427 (fit 10); the row asks 4 m and 1024 spots
+   crate 1647 m from the wreck, game x z -14 1192
+   crate 1254 m from the wreck, game x z -1367 -1253
+   crate 715 m from the wreck, game x z -664 -564
+   crate 615 m from the wreck, game x z -1155 -636
+   crate 1189 m from the wreck, game x z -165 674
+seed 11 crate: 5 of 5, dropped: none, 5 ms
+   loot_box 1525 m from the wreck, game x z -335 1281
+seed 11 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 1119 m from the wreck, game x z -326 758
+   berries 1446 m from the wreck, game x z -296 1161
+   berries 323 m from the wreck, game x z -857 -195
+   berries 578 m from the wreck, game x z -689 -395
+   berries 505 m from the wreck, game x z -662 -214
+   berries 714 m from the wreck, game x z -490 297
+   berries 1024 m from the wreck, game x z -582 844
+   berries 1143 m from the wreck, game x z -152 572
+   berries 484 m from the wreck, game x z -695 192
+   berries 1168 m from the wreck, game x z -436 919
+   berries 616 m from the wreck, game x z -532 128
+   berries 406 m from the wreck, game x z -1267 -403
+   berries 1313 m from the wreck, game x z -280 981
+seed 11 berries: 13 of 13, dropped: none, 6 ms
+   sleeper_first 489 m from the wreck, game x z -151 1501
+   sleeper_first 584 m from the wreck, game x z -1160 1147
+   sleeper_first 428 m from the wreck, game x z -544 869
+seed 12: today 3 in 607 ms: [560 m, 0 deg, water 64+ m, way 46 deg] [400 m, 15 deg, water 36 m, way 73 deg] [480 m, 15 deg, water 28 m, way 75 deg] | new 3 in 160 ms, dropped: way_25: [489 m, 17 deg, water 64+ m, way 74 deg] [584 m, 1 deg, water 64+ m, way 46 deg] [428 m, 16 deg, water 59 m, way 71 deg]
+seed 12 old_hull why: 5 placed, key 3; of 4096 spots 3216 not on its ground, 13 too near another kind, 61 at water, 806 left; of these no step over 18 degrees within 2 m: 316 (fit 11), 4 m: 288 (fit 11), 6 m: 253 (fit 9), 8 m: 223 (fit 9), 12 m: 180 (fit 8); the row asks 12 m and 1024 spots
+   old_hull 1422 m from the wreck, game x z -956 -81
+   old_hull 944 m from the wreck, game x z 346 1376
+   old_hull 891 m from the wreck, game x z -363 434
+   old_hull 1256 m from the wreck, game x z 397 524
+   old_hull 488 m from the wreck, game x z -115 1383
+seed 12 old_hull: 5 of 5, dropped: none, 20 ms
+RED seed 12 ritual_place: 0 placed, 1 must exist
+seed 12 ritual_place why: 0 placed, key 1; of 4096 spots 2698 not on its ground, 377 too near another kind, 32 at water, 989 left; of these no step over 10 degrees within 2 m: 88 (fit 88), 4 m: 63 (fit 63), 6 m: 45 (fit 45), 8 m: 31 (fit 31), 12 m: 16 (fit 16); the row asks 12 m and 512 spots
+seed 12 ritual_place: 0 of 1, dropped: none, 14 ms
+seed 12 machine why: 3 placed, key 2; of 4096 spots 3309 not on its ground, 165 too near another kind, 42 at water, 580 left; of these no step over 12 degrees within 2 m: 116 (fit 7), 4 m: 104 (fit 7), 6 m: 81 (fit 6), 8 m: 69 (fit 6), 12 m: 58 (fit 5); the row asks 8 m and 1024 spots
+   machine 1035 m from the wreck, game x z 184 612
+   machine 1398 m from the wreck, game x z 782 1056
+   machine 1139 m from the wreck, game x z 493 1632
+seed 12 machine: 3 of 3, dropped: none, 3 ms
+seed 12 soldier why: 8 placed, key 4; of 4096 spots 1439 not on its ground, 100 too near another kind, 208 at water, 2349 left; of these no step over 25 degrees within 2 m: 1405 (fit 16), 4 m: 1328 (fit 16), 6 m: 1244 (fit 15), 8 m: 1157 (fit 14), 12 m: 996 (fit 13); the row asks 3 m and 1024 spots
+   soldier 1008 m from the wreck, game x z -407 304
+   soldier 606 m from the wreck, game x z 11 1313
+   soldier 902 m from the wreck, game x z 256 1595
+   soldier 1350 m from the wreck, game x z -1047 22
+   soldier 1248 m from the wreck, game x z -760 57
+   soldier 1113 m from the wreck, game x z 279 605
+   soldier 702 m from the wreck, game x z -302 657
+   soldier 370 m from the wreck, game x z -229 1239
+seed 12 soldier: 8 of 8, dropped: none, 4 ms
+seed 12 crate why: 5 placed, key 3; of 4096 spots 1694 not on its ground, 474 too near another kind, 177 at water, 1751 left; of these no step over 22 degrees within 2 m: 892 (fit 13), 4 m: 820 (fit 11), 6 m: 753 (fit 11), 8 m: 692 (fit 12), 12 m: 583 (fit 10); the row asks 4 m and 1024 spots
+   crate 1446 m from the wreck, game x z -1196 -21
+   crate 1228 m from the wreck, game x z 258 410
+   crate 1191 m from the wreck, game x z -376 123
+   crate 654 m from the wreck, game x z -414 666
+   crate 1016 m from the wreck, game x z 274 768
+seed 12 crate: 5 of 5, dropped: none, 8 ms
+   loot_box 1602 m from the wreck, game x z 696 2243
+seed 12 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 1253 m from the wreck, game x z -521 43
+   berries 1083 m from the wreck, game x z 310 1889
+   berries 1176 m from the wreck, game x z 370 621
+   berries 1031 m from the wreck, game x z 369 1663
+   berries 1041 m from the wreck, game x z 65 489
+   berries 946 m from the wreck, game x z -846 383
+   berries 829 m from the wreck, game x z 61 788
+   berries 1647 m from the wreck, game x z -1388 -149
+   berries 1279 m from the wreck, game x z 535 1895
+   berries 222 m from the wreck, game x z -379 1349
+   berries 1494 m from the wreck, game x z -1285 -30
+   berries 1563 m from the wreck, game x z 744 2100
+   berries 1495 m from the wreck, game x z 584 2214
+seed 12 berries: 13 of 13, dropped: none, 2 ms
+   sleeper_first 551 m from the wreck, game x z 932 -546
+   sleeper_first 392 m from the wreck, game x z 1517 -160
+   sleeper_first 350 m from the wreck, game x z 1113 311
+seed 13: today 3 in 1291 ms: [400 m, 5 deg, water 64+ m, way 47 deg] [500 m, 11 deg, water 64+ m, way 17 deg] [380 m, 13 deg, water 64+ m, way 26 deg] | new 3 in 69 ms, dropped: way_25: [551 m, 16 deg, water 64+ m, way 22 deg] [392 m, 14 deg, water 26 m, way 54 deg] [350 m, 9 deg, water 64+ m, way 46 deg]
+seed 13 spot 51: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 24.20 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 24.2
+seed 13 spot 64: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 1.59 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: 1.6, 40 m: 1.6, 64 m: 1.6
+seed 13 spot 158: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 4.18 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 4.2
+seed 13 spot 161: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 2.90 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 2.9
+seed 13 spot 191: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 23.59 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: 23.6, 40 m: 23.6, 64 m: 23.6
+seed 13 spot 192: the short question says no water within 25 m, today's distance to it is 14.26 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: 14.3, 29 m: 14.3, 33 m: 14.3, 40 m: 14.3, 64 m: 14.3
+seed 13 spot 193: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 22.90 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 22.9
+seed 13 old_hull why: 5 placed, key 3; of 4096 spots 3416 not on its ground, 13 too near another kind, 4 at water, 663 left; of these no step over 18 degrees within 2 m: 138 (fit 14), 4 m: 109 (fit 15), 6 m: 84 (fit 12), 8 m: 59 (fit 10), 12 m: 31 (fit 7); the row asks 12 m and 1024 spots
+   old_hull 311 m from the wreck, game x z 1385 160
+   old_hull 1062 m from the wreck, game x z 605 877
+   old_hull 1202 m from the wreck, game x z 128 -677
+   old_hull 1465 m from the wreck, game x z 2567 314
+   old_hull 948 m from the wreck, game x z 204 78
+seed 13 old_hull: 5 of 5, dropped: none, 15 ms
+RED seed 13 ritual_place: 0 placed, 1 must exist
+seed 13 ritual_place why: 0 placed, key 1; of 4096 spots 3335 not on its ground, 189 too near another kind, 0 at water, 572 left; of these no step over 10 degrees within 2 m: 16 (fit 16), 4 m: 7 (fit 7), 6 m: 4 (fit 4), 8 m: 2 (fit 2), 12 m: 1 (fit 1); the row asks 12 m and 512 spots
+seed 13 ritual_place: 0 of 1, dropped: none, 2 ms
+RED seed 13 machine: 1 placed, 2 must exist
+seed 13 machine why: 1 placed, key 2; of 4096 spots 3647 not on its ground, 74 too near another kind, 2 at water, 373 left; of these no step over 12 degrees within 2 m: 42 (fit 6), 4 m: 32 (fit 5), 6 m: 23 (fit 3), 8 m: 19 (fit 2), 12 m: 15 (fit 1); the row asks 8 m and 1024 spots
+   machine 1235 m from the wreck, game x z 2310 374
+seed 13 machine: 1 of 3, dropped: none, 5 ms
+seed 13 soldier why: 8 placed, key 4; of 4096 spots 2932 not on its ground, 82 too near another kind, 0 at water, 1082 left; of these no step over 25 degrees within 2 m: 445 (fit 10), 4 m: 399 (fit 10), 6 m: 348 (fit 10), 8 m: 305 (fit 10), 12 m: 238 (fit 9); the row asks 3 m and 1024 spots
+   soldier 466 m from the wreck, game x z 1566 161
+   soldier 1717 m from the wreck, game x z 2811 379
+   soldier 21 m from the wreck, game x z 1163 -27
+   soldier 323 m from the wreck, game x z 1316 237
+   soldier 855 m from the wreck, game x z 347 267
+   soldier 1229 m from the wreck, game x z -61 200
+   soldier 1174 m from the wreck, game x z 2270 300
+   soldier 1421 m from the wreck, game x z -160 -600
+seed 13 soldier: 8 of 8, dropped: none, 2 ms
+seed 13 crate why: 5 placed, key 3; of 4096 spots 2970 not on its ground, 355 too near another kind, 2 at water, 769 left; of these no step over 22 degrees within 2 m: 229 (fit 12), 4 m: 200 (fit 12), 6 m: 176 (fit 11), 8 m: 142 (fit 11), 12 m: 94 (fit 9); the row asks 4 m and 1024 spots
+   crate 104 m from the wreck, game x z 1096 54
+   crate 687 m from the wreck, game x z 463 -119
+   crate 1228 m from the wreck, game x z 2258 481
+   crate 1197 m from the wreck, game x z 44 432
+   crate 877 m from the wreck, game x z 714 726
+seed 13 crate: 5 of 5, dropped: none, 2 ms
+   loot_box 1585 m from the wreck, game x z -323 -635
+seed 13 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 1552 m from the wreck, game x z 972 -1579
+   berries 1109 m from the wreck, game x z 50 135
+   berries 1542 m from the wreck, game x z 1141 -1579
+   berries 815 m from the wreck, game x z 1301 762
+   berries 600 m from the wreck, game x z 1440 485
+   berries 1036 m from the wreck, game x z 235 458
+   berries 187 m from the wreck, game x z 1145 150
+   berries 1252 m from the wreck, game x z 948 -1274
+   berries 1006 m from the wreck, game x z 2042 -493
+   berries 719 m from the wreck, game x z 450 -221
+   berries 1677 m from the wreck, game x z -104 -1157
+   berries 1639 m from the wreck, game x z 143 -1335
+   berries 1326 m from the wreck, game x z -148 254
+seed 13 berries: 13 of 13, dropped: none, 3 ms
+   sleeper_first 513 m from the wreck, game x z 2348 -1054
+   sleeper_first 563 m from the wreck, game x z 2151 -1000
+   sleeper_first 511 m from the wreck, game x z 2969 -794
+seed 14: today 3 in 567 ms: [400 m, 2 deg, water 64+ m, way 11 deg] [300 m, 7 deg, water 64+ m, way 4 deg] [380 m, 1 deg, water 42 m, way 29 deg] | new 3 in 46 ms, dropped: way_25 turn_60: [513 m, 15 deg, water 64+ m, way 51 deg] [563 m, 14 deg, water 64+ m, way 42 deg] [511 m, 9 deg, water 64+ m, way 21 deg]
+seed 14 old_hull why: 5 placed, key 3; of 4096 spots 3781 not on its ground, 0 too near another kind, 0 at water, 315 left; of these no step over 18 degrees within 2 m: 97 (fit 10), 4 m: 86 (fit 10), 6 m: 74 (fit 9), 8 m: 70 (fit 8), 12 m: 53 (fit 8); the row asks 12 m and 1024 spots
+   old_hull 1369 m from the wreck, game x z 3807 -1007
+   old_hull 1062 m from the wreck, game x z 2981 -1520
+   old_hull 1253 m from the wreck, game x z 1668 360
+   old_hull 1210 m from the wreck, game x z 1314 -746
+   old_hull 380 m from the wreck, game x z 2889 -598
+seed 14 old_hull: 5 of 5, dropped: none, 5 ms
+RED seed 14 ritual_place: 0 placed, 1 must exist
+seed 14 ritual_place why: 0 placed, key 1; of 4096 spots 3694 not on its ground, 88 too near another kind, 0 at water, 314 left; of these no step over 10 degrees within 2 m: 9 (fit 9), 4 m: 6 (fit 6), 6 m: 3 (fit 3), 8 m: 2 (fit 2), 12 m: 2 (fit 2); the row asks 12 m and 512 spots
+seed 14 ritual_place: 0 of 1, dropped: none, 1 ms
+RED seed 14 machine: 1 placed, 2 must exist
+seed 14 machine why: 1 placed, key 2; of 4096 spots 3684 not on its ground, 95 too near another kind, 0 at water, 317 left; of these no step over 12 degrees within 2 m: 25 (fit 7), 4 m: 20 (fit 5), 6 m: 18 (fit 3), 8 m: 16 (fit 3), 12 m: 9 (fit 3); the row asks 8 m and 1024 spots
+   machine 1695 m from the wreck, game x z 4130 -1070
+seed 14 machine: 1 of 3, dropped: none, 1 ms
+seed 14 soldier why: 8 placed, key 4; of 4096 spots 3399 not on its ground, 12 too near another kind, 0 at water, 685 left; of these no step over 25 degrees within 2 m: 453 (fit 9), 4 m: 433 (fit 9), 6 m: 401 (fit 9), 8 m: 381 (fit 9), 12 m: 335 (fit 9); the row asks 3 m and 1024 spots
+   soldier 1549 m from the wreck, game x z 3969 -1089
+   soldier 1213 m from the wreck, game x z 1300 -632
+   soldier 1116 m from the wreck, game x z 2852 -1630
+   soldier 325 m from the wreck, game x z 2830 -505
+   soldier 1393 m from the wreck, game x z 1552 443
+   soldier 1146 m from the wreck, game x z 1783 317
+   soldier 1243 m from the wreck, game x z 3684 -980
+   soldier 116 m from the wreck, game x z 2605 -636
+seed 14 soldier: 8 of 8, dropped: none, 2 ms
+seed 14 crate why: 5 placed, key 3; of 4096 spots 3540 not on its ground, 175 too near another kind, 0 at water, 381 left; of these no step over 22 degrees within 2 m: 100 (fit 7), 4 m: 88 (fit 7), 6 m: 81 (fit 7), 8 m: 66 (fit 7), 12 m: 49 (fit 7); the row asks 4 m and 1024 spots
+   crate 178 m from the wreck, game x z 2688 -566
+   crate 1201 m from the wreck, game x z 3670 -881
+   crate 1454 m from the wreck, game x z 1059 -486
+   crate 946 m from the wreck, game x z 1565 -576
+   crate 1416 m from the wreck, game x z 1463 385
+seed 14 crate: 5 of 5, dropped: none, 2 ms
+seed 14 loot_box: 0 of 0, dropped: none, 0 ms
+   berries 1213 m from the wreck, game x z 2875 -1725
+   berries 1344 m from the wreck, game x z 2347 -1902
+   berries 1654 m from the wreck, game x z 1061 -1363
+   berries 1676 m from the wreck, game x z 1022 203
+   berries 817 m from the wreck, game x z 3288 -817
+   berries 486 m from the wreck, game x z 2994 -613
+   berries 278 m from the wreck, game x z 2297 -389
+   berries 1171 m from the wreck, game x z 1361 -349
+   berries 1020 m from the wreck, game x z 2888 -1515
+   berries 1668 m from the wreck, game x z 3438 -1955
+   berries 1074 m from the wreck, game x z 1439 -645
+   berries 1279 m from the wreck, game x z 1234 -498
+   berries 1489 m from the wreck, game x z 2685 -2047
+seed 14 berries: 13 of 13, dropped: none, 2 ms
+   sleeper_first 572 m from the wreck, game x z 2435 -1524
+   sleeper_first 500 m from the wreck, game x z 1722 -2323
+   sleeper_first 521 m from the wreck, game x z 2498 -2191
+seed 15: today 3 in 422 ms: [300 m, 3 deg, water 64+ m, way 4 deg] [500 m, 1 deg, water 64+ m, way 31 deg] [300 m, 6 deg, water 64+ m, way 20 deg] | new 3 in 27 ms, dropped: way_25: [572 m, 1 deg, water 64+ m, way 34 deg] [500 m, 14 deg, water 64+ m, way 22 deg] [521 m, 19 deg, water 64+ m, way 26 deg]
+seed 15 old_hull why: 4 placed, key 3; of 4096 spots 3472 not on its ground, 0 too near another kind, 5 at water, 619 left; of these no step over 18 degrees within 2 m: 146 (fit 11), 4 m: 132 (fit 10), 6 m: 111 (fit 9), 8 m: 92 (fit 7), 12 m: 71 (fit 5); the row asks 12 m and 1024 spots
+   old_hull 1387 m from the wreck, game x z 2731 -3143
+   old_hull 930 m from the wreck, game x z 2615 -2671
+   old_hull 1429 m from the wreck, game x z 3389 -2416
+   old_hull 1422 m from the wreck, game x z 1469 -638
+seed 15 old_hull: 4 of 5, dropped: none, 8 ms
+seed 15 ritual_place why: 1 placed, key 1; of 4096 spots 3541 not on its ground, 120 too near another kind, 0 at water, 435 left; of these no step over 10 degrees within 2 m: 34 (fit 34), 4 m: 23 (fit 23), 6 m: 19 (fit 19), 8 m: 15 (fit 15), 12 m: 11 (fit 11); the row asks 12 m and 512 spots
+   ritual_place 977 m from the wreck, game x z 2464 -2820
+seed 15 ritual_place: 1 of 1, dropped: none, 1 ms
+RED seed 15 machine: 1 placed, 2 must exist
+seed 15 machine why: 1 placed, key 2; of 4096 spots 3695 not on its ground, 164 too near another kind, 0 at water, 237 left; of these no step over 12 degrees within 2 m: 24 (fit 6), 4 m: 21 (fit 5), 6 m: 13 (fit 3), 8 m: 10 (fit 2), 12 m: 8 (fit 1); the row asks 8 m and 1024 spots
+   machine 1234 m from the wreck, game x z 2539 -3069
+seed 15 machine: 1 of 3, dropped: none, 2 ms
+seed 15 soldier why: 8 placed, key 4; of 4096 spots 2652 not on its ground, 143 too near another kind, 6 at water, 1295 left; of these no step over 25 degrees within 2 m: 745 (fit 9), 4 m: 703 (fit 9), 6 m: 654 (fit 9), 8 m: 614 (fit 9), 12 m: 532 (fit 8); the row asks 3 m and 1024 spots
+   soldier 864 m from the wreck, game x z 2492 -2677
+   soldier 1537 m from the wreck, game x z 1606 -465
+   soldier 1145 m from the wreck, game x z 2653 -2908
+   soldier 1326 m from the wreck, game x z 2570 -3156
+   soldier 1440 m from the wreck, game x z 1353 -674
+   soldier 1356 m from the wreck, game x z 3346 -2313
+   soldier 1293 m from the wreck, game x z 1607 -721
+   soldier 1397 m from the wreck, game x z 2868 -3066
+seed 15 soldier: 8 of 8, dropped: none, 1 ms
+seed 15 crate why: 5 placed, key 3; of 4096 spots 2968 not on its ground, 453 too near another kind, 0 at water, 675 left; of these no step over 22 degrees within 2 m: 267 (fit 6), 4 m: 248 (fit 6), 6 m: 226 (fit 6), 8 m: 198 (fit 6), 12 m: 165 (fit 6); the row asks 4 m and 1024 spots
+   crate 1152 m from the wreck, game x z 2742 -2854
+   crate 1701 m from the wreck, game x z 2738 -3491
+   crate 671 m from the wreck, game x z 2275 -2569
+   crate 1602 m from the wreck, game x z 1242 -551
+   crate 1398 m from the wreck, game x z 1642 -600
+seed 15 crate: 5 of 5, dropped: none, 2 ms
+   loot_box 220 m from the wreck, game x z 2013 -1721
+seed 15 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 719 m from the wreck, game x z 2154 -2649
+   berries 1466 m from the wreck, game x z 1755 -501
+   berries 1621 m from the wreck, game x z 515 -1393
+   berries 875 m from the wreck, game x z 2603 -1267
+   berries 1682 m from the wreck, game x z 2557 -3540
+   berries 1299 m from the wreck, game x z 796 -1574
+   berries 1467 m from the wreck, game x z 3450 -2349
+   berries 162 m from the wreck, game x z 2185 -1863
+   berries 265 m from the wreck, game x z 2224 -2132
+   berries 793 m from the wreck, game x z 1895 -2719
+   berries 1325 m from the wreck, game x z 1506 -728
+   berries 192 m from the wreck, game x z 1850 -1951
+   berries 801 m from the wreck, game x z 2312 -1186
+seed 15 berries: 13 of 13, dropped: none, 2 ms
+   sleeper_first 437 m from the wreck, game x z 541 25
+   sleeper_first 523 m from the wreck, game x z 219 -399
+   sleeper_first 455 m from the wreck, game x z 406 461
+seed 16: today 3 in 1047 ms: [480 m, 5 deg, water 64+ m, way 21 deg] [480 m, 11 deg, water 64+ m, way 21 deg] [460 m, 12 deg, water 64+ m, way 34 deg] | new 3 in 9 ms, dropped: none: [437 m, 11 deg, water 64+ m, way 21 deg] [523 m, 16 deg, water 64+ m, way 24 deg] [455 m, 13 deg, water 64+ m, way 22 deg]
+seed 16 old_hull why: 5 placed, key 3; of 4096 spots 3295 not on its ground, 19 too near another kind, 16 at water, 766 left; of these no step over 18 degrees within 2 m: 219 (fit 13), 4 m: 187 (fit 13), 6 m: 154 (fit 11), 8 m: 130 (fit 10), 12 m: 96 (fit 10); the row asks 12 m and 1024 spots
+   old_hull 1426 m from the wreck, game x z -391 -1221
+   old_hull 1382 m from the wreck, game x z -771 1176
+   old_hull 760 m from the wreck, game x z 613 685
+   old_hull 1626 m from the wreck, game x z 709 1626
+   old_hull 1508 m from the wreck, game x z -347 1550
+seed 16 old_hull: 5 of 5, dropped: none, 11 ms
+seed 16 ritual_place why: 1 placed, key 1; of 4096 spots 3024 not on its ground, 91 too near another kind, 0 at water, 981 left; of these no step over 10 degrees within 2 m: 65 (fit 65), 4 m: 41 (fit 41), 6 m: 25 (fit 25), 8 m: 17 (fit 17), 12 m: 11 (fit 11); the row asks 12 m and 512 spots
+   ritual_place 777 m from the wreck, game x z -662 60
+seed 16 ritual_place: 1 of 1, dropped: none, 6 ms
+seed 16 machine why: 3 placed, key 2; of 4096 spots 3551 not on its ground, 87 too near another kind, 11 at water, 447 left; of these no step over 12 degrees within 2 m: 38 (fit 7), 4 m: 30 (fit 5), 6 m: 25 (fit 5), 8 m: 19 (fit 5), 12 m: 13 (fit 3); the row asks 8 m and 1024 spots
+   machine 1692 m from the wreck, game x z -903 -1240
+   machine 1544 m from the wreck, game x z -592 1487
+   machine 1005 m from the wreck, game x z 864 781
+seed 16 machine: 3 of 3, dropped: none, 7 ms
+seed 16 soldier why: 8 placed, key 4; of 4096 spots 2751 not on its ground, 103 too near another kind, 21 at water, 1221 left; of these no step over 25 degrees within 2 m: 778 (fit 13), 4 m: 708 (fit 13), 6 m: 658 (fit 13), 8 m: 615 (fit 13), 12 m: 525 (fit 12); the row asks 3 m and 1024 spots
+   soldier 652 m from the wreck, game x z 435 680
+   soldier 1903 m from the wreck, game x z 768 1900
+   soldier 1240 m from the wreck, game x z -471 -980
+   soldier 1512 m from the wreck, game x z -472 1507
+   soldier 980 m from the wreck, game x z 749 858
+   soldier 1665 m from the wreck, game x z 823 1619
+   soldier 1422 m from the wreck, game x z 648 1430
+   soldier 487 m from the wreck, game x z 482 431
+seed 16 soldier: 8 of 8, dropped: none, 3 ms
+seed 16 crate why: 5 placed, key 3; of 4096 spots 2774 not on its ground, 412 too near another kind, 22 at water, 888 left; of these no step over 22 degrees within 2 m: 387 (fit 13), 4 m: 343 (fit 12), 6 m: 302 (fit 11), 8 m: 264 (fit 11), 12 m: 212 (fit 11); the row asks 4 m and 1024 spots
+   crate 1916 m from the wreck, game x z 936 1843
+   crate 842 m from the wreck, game x z 454 883
+   crate 1104 m from the wreck, game x z 834 950
+   crate 1562 m from the wreck, game x z -676 -1234
+   crate 431 m from the wreck, game x z 249 522
+seed 16 crate: 5 of 5, dropped: none, 2 ms
+   loot_box 200 m from the wreck, game x z -38 245
+seed 16 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 1048 m from the wreck, game x z 420 1116
+   berries 594 m from the wreck, game x z 584 475
+   berries 959 m from the wreck, game x z -832 279
+   berries 1638 m from the wreck, game x z -1123 -963
+   berries 298 m from the wreck, game x z -118 303
+   berries 316 m from the wreck, game x z 349 323
+   berries 1228 m from the wreck, game x z -577 -903
+   berries 1144 m from the wreck, game x z -976 465
+   berries 612 m from the wreck, game x z -474 -59
+   berries 1038 m from the wreck, game x z 573 1044
+   berries 1213 m from the wreck, game x z -708 -779
+   berries 835 m from the wreck, game x z 207 943
+   berries 296 m from the wreck, game x z 51 403
+seed 16 berries: 13 of 13, dropped: none, 3 ms
+   sleeper_first 376 m from the wreck, game x z -710 447
+   sleeper_first 409 m from the wreck, game x z -1029 557
+   sleeper_first 535 m from the wreck, game x z -1053 406
+seed 17: today 3 in 755 ms: [300 m, 5 deg, water 40 m, way 11 deg] [540 m, 15 deg, water 36 m, way 25 deg] [600 m, 15 deg, water 29 m, way 60 deg] | new 3 in 69 ms, dropped: way_25 turn_60: [376 m, 19 deg, water 64+ m, way 19 deg] [409 m, 15 deg, water 64+ m, way 28 deg] [535 m, 12 deg, water 39 m, way 18 deg]
+seed 17 spot 57: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 24.53 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 24.5
+seed 17 spot 70: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 4.14 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 4.1
+seed 17 spot 110: the short question says no water within 25 m, today's distance to it is 21.77 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: 21.8, 33 m: 21.8, 40 m: 21.8, 64 m: 21.8
+seed 17 spot 167: the short question says no water within 25 m, today's distance to it is 8.79 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: 8.8, 29 m: 8.8, 33 m: 8.8, 40 m: 8.8, 64 m: 8.8
+seed 17 spot 185: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 12.74 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: 12.7, 64 m: 12.7
+seed 17 old_hull why: 5 placed, key 3; of 4096 spots 3436 not on its ground, 7 too near another kind, 15 at water, 638 left; of these no step over 18 degrees within 2 m: 171 (fit 16), 4 m: 149 (fit 16), 6 m: 125 (fit 14), 8 m: 96 (fit 10), 12 m: 71 (fit 9); the row asks 12 m and 1024 spots
+   old_hull 1100 m from the wreck, game x z -529 -260
+   old_hull 817 m from the wreck, game x z -114 1373
+   old_hull 1565 m from the wreck, game x z 119 -499
+   old_hull 1231 m from the wreck, game x z -1938 661
+   old_hull 1605 m from the wreck, game x z -2046 1726
+seed 17 old_hull: 5 of 5, dropped: none, 14 ms
+seed 17 ritual_place why: 1 placed, key 1; of 4096 spots 3492 not on its ground, 67 too near another kind, 6 at water, 531 left; of these no step over 10 degrees within 2 m: 34 (fit 34), 4 m: 24 (fit 24), 6 m: 17 (fit 17), 8 m: 15 (fit 15), 12 m: 11 (fit 11); the row asks 12 m and 512 spots
+   ritual_place 1149 m from the wreck, game x z -1601 1558
+seed 17 ritual_place: 1 of 1, dropped: none, 3 ms
+seed 17 machine why: 3 placed, key 2; of 4096 spots 3408 not on its ground, 132 too near another kind, 6 at water, 550 left; of these no step over 12 degrees within 2 m: 39 (fit 6), 4 m: 26 (fit 4), 6 m: 18 (fit 3), 8 m: 17 (fit 3), 12 m: 11 (fit 3); the row asks 8 m and 1024 spots
+   machine 1406 m from the wreck, game x z -2068 429
+   machine 1334 m from the wreck, game x z -682 -510
+   machine 1642 m from the wreck, game x z 633 -108
+seed 17 machine: 3 of 3, dropped: none, 5 ms
+seed 17 soldier why: 7 placed, key 4; of 4096 spots 3109 not on its ground, 95 too near another kind, 56 at water, 836 left; of these no step over 25 degrees within 2 m: 474 (fit 11), 4 m: 443 (fit 11), 6 m: 412 (fit 10), 8 m: 372 (fit 10), 12 m: 323 (fit 9); the row asks 3 m and 1024 spots
+   soldier 1204 m from the wreck, game x z -590 -374
+   soldier 841 m from the wreck, game x z -180 1469
+   soldier 1505 m from the wreck, game x z -1973 1654
+   soldier 1794 m from the wreck, game x z -2272 1719
+   soldier 1622 m from the wreck, game x z -1882 1953
+   soldier 1325 m from the wreck, game x z -2015 548
+   soldier 1596 m from the wreck, game x z -108 -651
+seed 17 soldier: 7 of 8, dropped: none, 7 ms
+seed 17 crate why: 5 placed, key 3; of 4096 spots 3301 not on its ground, 274 too near another kind, 27 at water, 494 left; of these no step over 22 degrees within 2 m: 181 (fit 8), 4 m: 157 (fit 8), 6 m: 127 (fit 8), 8 m: 102 (fit 7), 12 m: 69 (fit 6); the row asks 4 m and 1024 spots
+   crate 1447 m from the wreck, game x z -2148 595
+   crate 1838 m from the wreck, game x z -2208 1900
+   crate 1334 m from the wreck, game x z -1718 1707
+   crate 1809 m from the wreck, game x z -23 -847
+   crate 850 m from the wreck, game x z -270 1545
+seed 17 crate: 5 of 5, dropped: none, 5 ms
+   loot_box 1497 m from the wreck, game x z 574 67
+seed 17 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 830 m from the wreck, game x z -23 369
+   berries 1102 m from the wreck, game x z 312 432
+   berries 1217 m from the wreck, game x z 293 146
+   berries 1595 m from the wreck, game x z 682 61
+   berries 564 m from the wreck, game x z -178 661
+   berries 1508 m from the wreck, game x z -2219 668
+   berries 638 m from the wreck, game x z -1105 1331
+   berries 1457 m from the wreck, game x z -1873 1712
+   berries 1271 m from the wreck, game x z -947 -427
+   berries 1107 m from the wreck, game x z -751 -283
+   berries 963 m from the wreck, game x z -726 1787
+   berries 246 m from the wreck, game x z -934 705
+   berries 1573 m from the wreck, game x z 535 -127
+seed 17 berries: 13 of 13, dropped: none, 4 ms
+   sleeper_first 566 m from the wreck, game x z 326 -301
+   sleeper_first 494 m from the wreck, game x z -598 -165
+   sleeper_first 546 m from the wreck, game x z -202 -522
+seed 18: today 3 in 558 ms: [380 m, 9 deg, water 64+ m, way 28 deg] [340 m, 13 deg, water 64+ m, way 25 deg] [440 m, 15 deg, water 64+ m, way 29 deg] | new 3 in 122 ms, dropped: way_25: [566 m, 15 deg, water 64+ m, way 35 deg] [494 m, 15 deg, water 45 m, way 49 deg] [546 m, 13 deg, water 64+ m, way 17 deg]
+seed 18 old_hull why: 4 placed, key 3; of 4096 spots 3191 not on its ground, 10 too near another kind, 12 at water, 883 left; of these no step over 18 degrees within 2 m: 148 (fit 12), 4 m: 121 (fit 12), 6 m: 97 (fit 11), 8 m: 75 (fit 8), 12 m: 55 (fit 5); the row asks 12 m and 1024 spots
+   old_hull 1653 m from the wreck, game x z 1269 886
+   old_hull 516 m from the wreck, game x z 122 465
+   old_hull 584 m from the wreck, game x z -639 -284
+   old_hull 1068 m from the wreck, game x z 527 855
+seed 18 old_hull: 4 of 5, dropped: none, 13 ms
+RED seed 18 ritual_place: 0 placed, 1 must exist
+seed 18 ritual_place why: 0 placed, key 1; of 4096 spots 3142 not on its ground, 83 too near another kind, 6 at water, 865 left; of these no step over 10 degrees within 2 m: 28 (fit 28), 4 m: 9 (fit 9), 6 m: 2 (fit 2), 8 m: 0 (fit 0), 12 m: 0 (fit 0); the row asks 12 m and 512 spots
+seed 18 ritual_place: 0 of 1, dropped: none, 4 ms
+RED seed 18 machine: 1 placed, 2 must exist
+seed 18 machine why: 1 placed, key 2; of 4096 spots 3510 not on its ground, 70 too near another kind, 1 at water, 515 left; of these no step over 12 degrees within 2 m: 26 (fit 7), 4 m: 13 (fit 5), 6 m: 5 (fit 2), 8 m: 3 (fit 1), 12 m: 3 (fit 1); the row asks 8 m and 1024 spots
+   machine 1639 m from the wreck, game x z 1352 698
+seed 18 machine: 1 of 3, dropped: none, 3 ms
+seed 18 soldier why: 8 placed, key 4; of 4096 spots 1470 not on its ground, 112 too near another kind, 65 at water, 2449 left; of these no step over 25 degrees within 2 m: 1248 (fit 14), 4 m: 1136 (fit 14), 6 m: 1031 (fit 14), 8 m: 927 (fit 14), 12 m: 721 (fit 12); the row asks 3 m and 1024 spots
+   soldier 640 m from the wreck, game x z -69 657
+   soldier 762 m from the wreck, game x z 389 569
+   soldier 376 m from the wreck, game x z 183 214
+   soldier 661 m from the wreck, game x z -781 -144
+   soldier 1887 m from the wreck, game x z 1550 859
+   soldier 277 m from the wreck, game x z -83 292
+   soldier 601 m from the wreck, game x z -554 -416
+   soldier 1524 m from the wreck, game x z 1012 1018
+seed 18 soldier: 8 of 8, dropped: none, 6 ms
+seed 18 crate why: 5 placed, key 3; of 4096 spots 1755 not on its ground, 673 too near another kind, 15 at water, 1653 left; of these no step over 22 degrees within 2 m: 588 (fit 11), 4 m: 519 (fit 11), 6 m: 453 (fit 10), 8 m: 388 (fit 11), 12 m: 299 (fit 10); the row asks 4 m and 1024 spots
+   crate 165 m from the wreck, game x z -61 165
+   crate 783 m from the wreck, game x z 189 731
+   crate 380 m from the wreck, game x z -413 -245
+   crate 823 m from the wreck, game x z -868 -363
+   crate 535 m from the wreck, game x z 256 380
+seed 18 crate: 5 of 5, dropped: none, 2 ms
+   loot_box 259 m from the wreck, game x z -394 75
+seed 18 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 274 m from the wreck, game x z -234 278
+   berries 313 m from the wreck, game x z -438 -75
+   berries 1388 m from the wreck, game x z -1474 -364
+   berries 713 m from the wreck, game x z -648 -480
+   berries 955 m from the wreck, game x z -1017 -357
+   berries 933 m from the wreck, game x z -159 953
+   berries 1019 m from the wreck, game x z -448 992
+   berries 1675 m from the wreck, game x z -1771 -364
+   berries 1235 m from the wreck, game x z -1375 29
+   berries 1336 m from the wreck, game x z -245 1352
+   berries 1487 m from the wreck, game x z 834 1144
+   berries 150 m from the wreck, game x z -275 -45
+   berries 946 m from the wreck, game x z -1045 297
+seed 18 berries: 13 of 13, dropped: none, 2 ms
+   sleeper_first 486 m from the wreck, game x z -268 1303
+   sleeper_first 597 m from the wreck, game x z 211 363
+   sleeper_first 464 m from the wreck, game x z -377 767
+seed 19: today 3 in 590 ms: [300 m, 11 deg, water 38 m, way 19 deg] [580 m, 8 deg, water 32 m, way 30 deg] [500 m, 16 deg, water 64+ m, way 51 deg] | new 3 in 139 ms, dropped: way_25: [486 m, 17 deg, water 64+ m, way 26 deg] [597 m, 14 deg, water 64+ m, way 56 deg] [464 m, 16 deg, water 42 m, way 61 deg]
+seed 19 old_hull why: 5 placed, key 3; of 4096 spots 3604 not on its ground, 6 too near another kind, 10 at water, 476 left; of these no step over 18 degrees within 2 m: 164 (fit 8), 4 m: 145 (fit 8), 6 m: 122 (fit 10), 8 m: 103 (fit 8), 12 m: 68 (fit 6); the row asks 12 m and 1024 spots
+   old_hull 1112 m from the wreck, game x z -946 452
+   old_hull 385 m from the wreck, game x z -264 1155
+   old_hull 798 m from the wreck, game x z 785 620
+   old_hull 724 m from the wreck, game x z -660 818
+   old_hull 414 m from the wreck, game x z -215 624
+seed 19 old_hull: 5 of 5, dropped: none, 13 ms
+seed 19 ritual_place why: 1 placed, key 1; of 4096 spots 3617 not on its ground, 256 too near another kind, 0 at water, 223 left; of these no step over 10 degrees within 2 m: 10 (fit 10), 4 m: 7 (fit 7), 6 m: 4 (fit 4), 8 m: 3 (fit 3), 12 m: 2 (fit 2); the row asks 12 m and 512 spots
+   ritual_place 933 m from the wreck, game x z -868 793
+seed 19 ritual_place: 1 of 1, dropped: none, 2 ms
+seed 19 machine why: 2 placed, key 2; of 4096 spots 3702 not on its ground, 70 too near another kind, 0 at water, 324 left; of these no step over 12 degrees within 2 m: 45 (fit 3), 4 m: 33 (fit 3), 6 m: 28 (fit 2), 8 m: 15 (fit 2), 12 m: 11 (fit 2); the row asks 8 m and 1024 spots
+   machine 1552 m from the wreck, game x z -1262 117
+   machine 1635 m from the wreck, game x z 1665 658
+seed 19 machine: 2 of 3, dropped: none, 2 ms
+seed 19 soldier why: 8 placed, key 4; of 4096 spots 2398 not on its ground, 40 too near another kind, 61 at water, 1597 left; of these no step over 25 degrees within 2 m: 901 (fit 12), 4 m: 836 (fit 12), 6 m: 770 (fit 12), 8 m: 705 (fit 12), 12 m: 579 (fit 13); the row asks 3 m and 1024 spots
+   soldier 220 m from the wreck, game x z -72 1120
+   soldier 949 m from the wreck, game x z -834 603
+   soldier 1292 m from the wreck, game x z -1169 522
+   soldier 482 m from the wreck, game x z -351 678
+   soldier 227 m from the wreck, game x z 51 712
+   soldier 1320 m from the wreck, game x z -1061 233
+   soldier 742 m from the wreck, game x z 769 743
+   soldier 317 m from the wreck, game x z -263 924
+seed 19 soldier: 8 of 8, dropped: none, 3 ms
+seed 19 crate why: 5 placed, key 3; of 4096 spots 2574 not on its ground, 534 too near another kind, 16 at water, 972 left; of these no step over 22 degrees within 2 m: 444 (fit 9), 4 m: 395 (fit 9), 6 m: 342 (fit 9), 8 m: 306 (fit 8), 12 m: 249 (fit 7); the row asks 4 m and 1024 spots
+   crate 27 m from the wreck, game x z 38 961
+   crate 1402 m from the wreck, game x z -1171 258
+   crate 421 m from the wreck, game x z 413 720
+   crate 981 m from the wreck, game x z -895 692
+   crate 662 m from the wreck, game x z -516 604
+seed 19 crate: 5 of 5, dropped: none, 5 ms
+   loot_box 420 m from the wreck, game x z 459 830
+seed 19 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 1519 m from the wreck, game x z -1453 751
+   berries 1535 m from the wreck, game x z 1588 965
+   berries 294 m from the wreck, game x z 344 989
+   berries 469 m from the wreck, game x z -50 482
+   berries 1639 m from the wreck, game x z -1286 -3
+   berries 962 m from the wreck, game x z 960 615
+   berries 347 m from the wreck, game x z -151 1219
+   berries 574 m from the wreck, game x z 593 740
+   berries 1588 m from the wreck, game x z -1418 343
+   berries 826 m from the wreck, game x z -766 835
+   berries 242 m from the wreck, game x z 270 830
+   berries 713 m from the wreck, game x z -617 699
+   berries 1045 m from the wreck, game x z 1099 916
+seed 19 berries: 13 of 13, dropped: none, 3 ms
+   sleeper_first 415 m from the wreck, game x z -382 1090
+   sleeper_first 318 m from the wreck, game x z 287 1129
+   sleeper_first 542 m from the wreck, game x z -91 434
+seed 20: today 3 in 1129 ms: [380 m, 0 deg, water 64+ m, way 26 deg] [400 m, 0 deg, water 64+ m, way 34 deg] [380 m, 13 deg, water 64+ m, way 27 deg] | new 3 in 131 ms, dropped: way_25: [415 m, 4 deg, water 64+ m, way 46 deg] [318 m, 18 deg, water 64+ m, way 25 deg] [542 m, 17 deg, water 64+ m, way 47 deg]
+seed 20 old_hull why: 5 placed, key 3; of 4096 spots 3435 not on its ground, 8 too near another kind, 10 at water, 643 left; of these no step over 18 degrees within 2 m: 161 (fit 9), 4 m: 137 (fit 9), 6 m: 116 (fit 10), 8 m: 87 (fit 8), 12 m: 59 (fit 9); the row asks 12 m and 1024 spots
+   old_hull 1171 m from the wreck, game x z -914 252
+   old_hull 1160 m from the wreck, game x z 1173 1022
+   old_hull 1691 m from the wreck, game x z -1445 110
+   old_hull 1467 m from the wreck, game x z 95 -499
+   old_hull 761 m from the wreck, game x z -198 235
+seed 20 old_hull: 5 of 5, dropped: none, 15 ms
+RED seed 20 ritual_place: 0 placed, 1 must exist
+seed 20 ritual_place why: 0 placed, key 1; of 4096 spots 3668 not on its ground, 153 too near another kind, 6 at water, 269 left; of these no step over 10 degrees within 2 m: 11 (fit 11), 4 m: 9 (fit 9), 6 m: 2 (fit 2), 8 m: 1 (fit 1), 12 m: 1 (fit 1); the row asks 12 m and 512 spots
+seed 20 ritual_place: 0 of 1, dropped: none, 1 ms
+seed 20 machine why: 3 placed, key 2; of 4096 spots 3512 not on its ground, 116 too near another kind, 14 at water, 454 left; of these no step over 12 degrees within 2 m: 40 (fit 8), 4 m: 28 (fit 7), 6 m: 19 (fit 6), 8 m: 15 (fit 4), 12 m: 10 (fit 2); the row asks 8 m and 1024 spots
+   machine 1410 m from the wreck, game x z -1170 200
+   machine 1596 m from the wreck, game x z 1205 -97
+   machine 1364 m from the wreck, game x z -155 -388
+seed 20 machine: 3 of 3, dropped: none, 5 ms
+seed 20 soldier why: 8 placed, key 4; of 4096 spots 2762 not on its ground, 123 too near another kind, 24 at water, 1187 left; of these no step over 25 degrees within 2 m: 740 (fit 12), 4 m: 684 (fit 12), 6 m: 641 (fit 11), 8 m: 588 (fit 11), 12 m: 497 (fit 12); the row asks 3 m and 1024 spots
+   soldier 1503 m from the wreck, game x z -1254 160
+   soldier 910 m from the wreck, game x z -735 449
+   soldier 1767 m from the wreck, game x z -1593 230
+   soldier 629 m from the wreck, game x z -160 361
+   soldier 974 m from the wreck, game x z 988 981
+   soldier 1381 m from the wreck, game x z 1391 859
+   soldier 1195 m from the wreck, game x z -999 331
+   soldier 1568 m from the wreck, game x z 290 -578
+seed 20 soldier: 8 of 8, dropped: none, 3 ms
+seed 20 crate why: 5 placed, key 3; of 4096 spots 2878 not on its ground, 367 too near another kind, 23 at water, 828 left; of these no step over 22 degrees within 2 m: 306 (fit 9), 4 m: 264 (fit 10), 6 m: 226 (fit 9), 8 m: 194 (fit 9), 12 m: 123 (fit 9); the row asks 4 m and 1024 spots
+   crate 942 m from the wreck, game x z 940 793
+   crate 1524 m from the wreck, game x z -1324 236
+   crate 704 m from the wreck, game x z -369 376
+   crate 1439 m from the wreck, game x z 1451 1046
+   crate 1601 m from the wreck, game x z 468 -570
+seed 20 crate: 5 of 5, dropped: none, 7 ms
+   loot_box 1580 m from the wreck, game x z 909 -337
+seed 20 loot_box: 1 of 1, dropped: none, 1 ms
+   berries 249 m from the wreck, game x z 89 729
+   berries 924 m from the wreck, game x z -196 66
+   berries 1305 m from the wreck, game x z 1167 353
+   berries 1607 m from the wreck, game x z 1619 868
+   berries 1421 m from the wreck, game x z 1142 101
+   berries 1488 m from the wreck, game x z 1015 -136
+   berries 601 m from the wreck, game x z 613 915
+   berries 1695 m from the wreck, game x z 1242 -203
+   berries 880 m from the wreck, game x z -543 285
+   berries 1306 m from the wreck, game x z -1056 217
+   berries 1316 m from the wreck, game x z 1327 1057
+   berries 1557 m from the wreck, game x z 1301 90
+   berries 767 m from the wreck, game x z -668 616
+seed 20 berries: 13 of 13, dropped: none, 3 ms
+seed 20 again, made anew: the same places
+seed 18 again, made anew: the same places
+seed 16 again, made anew: the same places
+seed 14 again, made anew: the same places
+seed 12 again, made anew: the same places
+seed 10 again, made anew: the same places
+seed 8 again, made anew: the same places
+seed 6 again, made anew: the same places
+seed 4 again, made anew: the same places
+seed 2 again, made anew: the same places
+=== berries: places a seed, least 13, middle 13, most 13
+=== crate: places a seed, least 4, middle 5, most 5
+=== loot_box: places a seed, least 0, middle 1, most 1
+=== machine: places a seed, least 0, middle 2, most 3
+=== old_hull: places a seed, least 4, middle 5, most 5
+=== ritual_place: places a seed, least 0, middle 0, most 1
+=== sleeper_first: places a seed, least 3, middle 3, most 3
+=== soldier: places a seed, least 7, middle 8, most 8
+=== the 12 km land, 20 seeds: today 58 places, new 60; new fewer than today on 0 seeds; how many a seed got: 3: 20 seeds; wishes dropped: none: 2 seeds, way_25: 14 seeds, way_25 turn_60: 4 seeds; time today 746 ms on the mean, most 1291 (all threads); new 81, most 169 (one thread)
+=== the same question asked today's way and the new way on 5120 spots: water another answer on 0 (by the short question alone it would be 3; today's own question overlooks water that the same question asked to 64 m finds on 11); steepness 0; the straight way 0
+=== 20 RED

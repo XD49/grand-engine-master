@@ -60,6 +60,7 @@ namespace GE.Survival.Terrain
         void Awake()
         {
             if (!settings || !body) { Debug.LogError("TerrainOne: settings missing"); enabled = false; return; }
+            settings = settings.ForSwitches(); // FOREST-GEO-1: the switch file alone turns the 12 km land and its forest on
             GE.Survival.Core.SizeLook.Set(settings.sizeC, settings.sizeCWood, settings.sizeCTall, settings.sizeCRock); // SIZE-C
             // ONE-1: the one player (PlayerRig) builds the camera, the walker and the keys in place of this scene's own
             var made = PlayerMaker != null ? PlayerMaker(gameObject) : default; bool onePlayer = made.cam && made.player;
@@ -143,7 +144,7 @@ namespace GE.Survival.Terrain
         // make the land from the seed and shape; `toStart` puts the walker at the start, else it keeps its place (live shaping)
         public void Rebuild(bool toStart) => Rebuild(toStart, false);
         // LAND-KEEP-1: everything the kept parts are made from
-        string KeepKey() => Key() + "|" + bornSnowM + "|" + ValleyMap.SpruceIslands + ValleyMap.NoHangCut + ValleyMap.NoCrossCut + FarLand.FarSnow + "|" + JsonUtility.ToJson(settings) + "|" + JsonUtility.ToJson(judge) + "|" + LandStamps.KeyNow(); // the last part: what the landmarks' stamps depend on (CRASH-REBUILD-1)
+        string KeepKey() => Key() + "|" + bornSnowM + "|" + ValleyMap.SpruceIslands + ValleyMap.NoHangCut + ValleyMap.NoCrossCut + FarLand.FarSnow + "|" + JsonUtility.ToJson(settings) + "|" + JsonUtility.ToJson(judge) + "|" + LandStamps.KeyNow() + LandGeo.KeyNow(); // the last part: what the landmarks' stamps depend on (CRASH-REBUILD-1)
         // keepLand: a scene's first land only (Awake): the keys that make the land again (End, F6, Home) and live shaping make it as before
         void Rebuild(bool toStart, bool keepLand, bool keepNet = false)
         {
@@ -156,7 +157,7 @@ namespace GE.Survival.Terrain
             float t0 = Time.realtimeSinceStartup;
             NetKeep.On = keepNet && settings.shape.valley.land12k && !have; // cut 2: a start's own land may take its river net from the disk, the 12 km land only (Lead 29 Dec): today's land makes its net at every start, as before
             Gen = new TerrainGen(Seed, settings.shape, have ? LandKeep.Valley : null) { BornSnowM = settings.bornSnowM > 0f ? settings.bornSnowM : bornSnowM, BornPackedM = settings.bornSnowM > 0f ? settings.bornPackedM : 0f, Scale = WorldScale, KeepFloorM = KeepFloorM };
-            NetKeep.On = false; settings.WithForest(Gen); if (Gen.Valley?.Forest != null) { if (!ForestView) { ForestView = new GameObject("Dead forest").AddComponent<DeadForestView>(); ForestView.transform.SetParent(transform, false); ForestView.Bind(this); } Debug.Log(Gen.Valley.Forest.Summary()); DeadForest.Tell(); }
+            NetKeep.On = false; settings.WithForest(Gen); if (Gen.Valley?.Forest != null) { if (!ForestView) { ForestView = new GameObject("Dead forest").AddComponent<DeadForestView>(); ForestView.transform.SetParent(transform, false); ForestView.Bind(this); } if (Gen.Valley.Geo != null) Debug.Log(Gen.Valley.Geo.Summary()); Debug.Log(Gen.Valley.Forest.Summary()); DeadForest.Tell(); }
             LandStamps.Fill(Gen, StartSite); // CRASH-REBUILD-1 (Coder 3, the Lead's grant 12-28): the landmarks' stamps go into the land before anything is made from it
             // LAND-12K-1 cut 1: the water's sheets are counted on other threads while the ground is made (they read the valley's numbers alone, never the stamps)
             WaterOnTheWay = !have && Gen.Valley != null && Application.isPlaying && !WaterAtOnce ? WaterSurfaces.Later(Gen.Valley, new Vector2(toStart ? StartSite.x : keep.x, toStart ? StartSite.z : keep.z)) : null;
@@ -165,12 +166,14 @@ namespace GE.Survival.Terrain
             if (settings.streamWindow || forceWindow)
             {
                 int page = Mathf.RoundToInt(settings.chunkSize / settings.cellSize);
-                Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize, have ? LandKeep.Ground : null); Ground = Window.Data;
+                // FOREST-GEO-1: a start by the land's own rule lies far from the middle: its window is made there once, not made at the middle and moved
+                float pm = page * settings.cellSize; bool there = !have && toStart && Gen.Valley?.Geo != null; int ai = there ? Mathf.RoundToInt(StartSite.x / pm) * page : 0, aj = there ? Mathf.RoundToInt(StartSite.z / pm) * page : 0;
+                Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize, have ? LandKeep.Ground : null, ai, aj); Ground = Window.Data;
             }
             else { Window = null; Ground = have ? LandKeep.Ground.Into(new GroundData(LandKeep.Ground.Origin, LandKeep.Ground.N, LandKeep.Ground.N, LandKeep.Ground.Cell)) : Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
             SnowSoot.Begin(Ground); // SOOT-1: clean snow on a new land
             // PULL-1: a start away from the middle: the window is moved round it before anything stands on it (whole pages)
-            if (!have && Window != null && toStart && StartSite != Vector3.zero)
+            if (!have && Window != null && toStart && StartSite != Vector3.zero && Window.Shifts == 0)
             {
                 float pm = Window.Page * settings.cellSize; int si = Mathf.RoundToInt(StartSite.x / pm), sj = Mathf.RoundToInt(StartSite.z / pm);
                 if (si != 0 || sj != 0) Window.Shift(si * Window.Page, sj * Window.Page);

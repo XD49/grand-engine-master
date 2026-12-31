@@ -107,6 +107,7 @@ crash.injectors,1,injectors,0,10
 pack.most_injectors,2,injectors,0,20
 soldier.injector_share,0.125,share,0,1
 soldier.food_share,0.25,share,0,1
+box.steam_foot_x,2,times thicker at the foot of a buried box's steam,1,4
 soldier.cloth_least,1,cloth,0,10
 soldier.cloth_most,2,cloth,0,10
 clothes.cloth,3,cloth,1,50
@@ -347,6 +348,7 @@ check.walk_ms,2.175,m/s,2.153,2.197
 check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
 forest.big_rock_bank_m,6,m,0,30
+forest.litter_back_days,20,game days until a stick or kindling he took from under a dead tree lies there again (with forest.litter_back),0,200
 crash.own_gouge_full_share,0.7,share,0,1
 check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84

@@ -1,0 +1,7 @@
+{
+  "name": "GE.Survival.Place",
+  "rootNamespace": "GE.Survival.Place",
+  "references": ["GE.Survival.Core", "GE.Survival.Terrain"],
+  "includePlatforms": [],
+  "autoReferenced": false
+}

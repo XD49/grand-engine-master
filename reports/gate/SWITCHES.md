@@ -88,6 +88,14 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The crash's trees are real wood
+
+- **Its name in the file:** `crash.real_logs`
+- **What it does:** the trunks the crash felled and the burnt trunks near the wreck become real logs when he is within 18 m: he cuts, drags and burns them. Past 26 m an untouched one is a picture again. The burnt trees that still stand can be felled. The broken stumps stay pictures.
+- **Default: OFF.** Off, all of them are pictures with a hard shape.
+- **To turn it on:** write `crash.real_logs,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.real_logs,0`
+
 ### The crash lies on the forest's side
 
 - **Its name in the file:** `crash.forest_side`
@@ -96,6 +104,26 @@
 - **Start a new world after changing it.** The crash moves, and a saved world would not fit it.
 - **To turn it off:** write `crash.forest_side,0` (read as Play starts)
 - **To turn it on again:** delete the row, or write `crash.forest_side,1`
+
+### The wreck's fires stand at the wreck
+
+- **Its name in the file:** `crash.fires_at_wreck`
+- **What it does:** each fire burns 3 to 5 m from a piece of the wreck, and the fires are spread over the whole wreck. As many fires as today, with today's hours. The two by the hull where he wakes stay.
+- **Default: OFF.** Off, the fires run up the slide from where he wakes, even where the wreck lies the other way.
+- **The night walk changes with it:** the fires lie closer together, and the far one is nearer. How the walk feels is the director's to judge.
+- **Start a new world after changing it.** The fires move, and a saved world would not fit them.
+- **To turn it on:** write `crash.fires_at_wreck,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.fires_at_wreck,0`
+
+### The forest stands where the land says (12 km land)
+
+- **Its name in the file:** `land.biomes_by_land`
+- **What it does:** he plays on the 12 km land with the dead tree forest. The land is divided into biomes by its own height, steepness, water, wind shelter and hollows (the rows of `biome_rules.csv`). The dead tree forest fills every place its row fits, and he starts deep inside the largest forest patch near the land's middle, with the crash beside him.
+- **Default: OFF.** Off, he plays on today's land, as before.
+- **This one row is enough.** It turns on the 12 km land and the forest for the run; nothing in the land's settings has to be changed.
+- **Start a new world after changing it.** The start moves, and a saved world would not fit it.
+- **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
 
 ### The rifle lies where he sees it on waking
 
@@ -283,6 +311,14 @@
 - **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `light.box_lamp,0`
 
+### Things in the buried box
+
+- **Its name in the file:** `box.loot`
+- **What it does:** the buried box gives things. When it is opened they fall on the ground round it, and he picks them up like any other thing. The first box holds 1 lens, 2 power cells and 2 wire: with the cloth that lies round the wreck, enough for his first head lamp. The 2 wire is a stand-in the director has not judged yet (row `first_wire`). It also lies 60 to 100 m from where he wakes at the crash, not round the old camp point. More boxes lie out in the world, their number and spots picked by the seed. What a box holds is written in `StreamingAssets/Tables/box_items.csv` and `box_pools.csv`; how many lie in each biome in `box_biomes.csv`; how far their steam and body reach in `box_kinds.csv`.
+- **Default: OFF.** Off means one box, where it did lie, and it opens empty.
+- **To turn it on:** write `box.loot,1`. Read as Play starts.
+- **To turn it off again:** delete the row, or write `box.loot,0`
+
 ### Machines: ice blue glow
 
 - **Its name in the file:** `enemy.ice_blue_glow`
@@ -363,6 +399,24 @@
 - **Default: OFF.** Off is the fire of today: charred wood stays where it is.
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
+
+### Sticks and kindling come back in the forest
+
+- **Its name in the file:** `forest.litter_back`
+- **What it does:** a stick or a kindling he took from under a dead tree lies there again after `forest.litter_back_days` game days (numbers.csv, 20), at its own place. It is laid the next time he comes there from more than 34 m off, never while he stands by it. A piece that only rolled a little and still lies there is not laid twice.
+- **It needs:** the forest (`land.biomes_by_land,1`). The big logs, the standing trees and the wood outside the forest are as before.
+- **Saved:** what he took stays taken after a load, and its days go on (played time). Turn it on with a new game: a save made without it could show some sticks double once (not tested).
+- **Default: OFF.** Off is today: what he took does not come back until the game starts anew, and nothing of it is saved.
+- **To turn it on:** write `forest.litter_back,1`
+- **To turn it off again:** delete the row, or write `forest.litter_back,0`
+
+### Places from the table, written down only
+
+- **Its name in the file:** `place.shadow`
+- **What it does:** when the crash world stands, the game works out the places of the rows in `Tables/places.csv` (today one row, the first sleepers) and writes them in the Console beside the places the sleepers really have (`PLACE-1 shadow ...`). It places nothing and changes nothing in the world.
+- **Default: OFF.** Off, nothing is worked out. The table itself is read at the start, as every table is.
+- **To turn it on:** write `place.shadow,1`
+- **To turn it off again:** delete the row, or write `place.shadow,0`
 
 ### One pack and make window
 

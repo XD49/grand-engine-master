@@ -23,6 +23,17 @@ namespace GE.Survival.Terrain.Tests
                 if (round == 1) { a.Shift(page, 0); using var c = new GroundWindow(gen2, page, pages, s.cellSize, copy); c.Shift(page, 0); Same(a.Data, c.Data); }
             }
         }
+        // FOREST-GEO-1: a window made at a far start at once is the one made at the middle and moved there, and the page that comes in next is the same too
+        [Test] public void AWindowMadeAtTheStartIsTheOneMovedThere()
+        {
+            var s = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); int page = Mathf.RoundToInt(s.chunkSize / s.cellSize), pages = Mathf.Max(8, s.windowChunks);
+            var gen = new TerrainGen(1, s.shape) { BornSnowM = s.bornSnowM, BornPackedM = s.bornPackedM };
+            foreach (var (di, dj) in new[] { (-4, 3), (-pages - 2, -pages - 5) })
+            {
+                using var a = new GroundWindow(gen, page, pages, s.cellSize); a.Shift(di * page, dj * page); using var b = new GroundWindow(gen, page, pages, s.cellSize, null, di * page, dj * page);
+                Assert.AreEqual(a.Offset, b.Offset); Assert.AreEqual(a.Shifts, b.Shifts); Same(a.Data, b.Data); a.Shift(page, -page); b.Shift(page, -page); Same(a.Data, b.Data);
+            }
+        }
         // the game's own land today: one patch (streamWindow off)
         [Test] public void APatchFromTheCopyIsTheSame()
         {
