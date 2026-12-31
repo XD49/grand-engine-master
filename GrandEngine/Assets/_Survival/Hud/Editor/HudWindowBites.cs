@@ -69,9 +69,14 @@ namespace GE.Survival.Hud.EditorTools
             string Say1() => $"bites {life.Bites - b0}, stopped by steel {life.BitesBlocked - s0}, wind-ups {life.WindUps - w0}";
             Log($"   --   {name}: he stands at ({me.x:0.0}, {me.y:0.00}, {me.z:0.0}), ground there {O.Valley.Ground.SurfaceHeight(me.x, me.z):0.00}, hull floor {CrashWatchRig.I.FloorTop(me.x, me.z):0.00}; {patrol.BodyNote(me)}. {made} sent from ({from.x:0.0}, {from.z:0.0}), {called} called, {before.Count} others alive; clock {O.Clock.Face}, night or fog {patrol.OwnDark}, in the forest {patrol.InWoods(me)}");
             float t0 = Time.time, next = 0f, alpha = 0f;
+            var lives = Object.FindObjectsByType<SwarmLife>(FindObjectsSortMode.None); int on = 0; foreach (var l in lives) if (l.enabled) on++;
+            Log($"   --   {name}: the hunting script runs again {life.isActiveAndEnabled} ({on} of {lives.Length} in this world run), its machines held still {sw.Frozen}");
+            var nearM = new float[sent.Count]; var nearUp = new float[sent.Count]; for (int i = 0; i < sent.Count; i++) nearM[i] = float.MaxValue;
             while (Time.time - t0 < BiteWaitS && !(life.Bites > b0 && Win.Flashes > f0))
             {
                 Keep();
+                var him = O.Valley.Player.transform.position;
+                for (int i = 0; i < sent.Count; i++) if (StillMine(sw, i)) { float d = FlatM(sw.Pos[sent[i]], him); if (d < nearM[i]) { nearM[i] = d; nearUp[i] = sw.Pos[sent[i]].y - him.y; } }
                 if (Time.time - t0 >= next)
                 {
                     next += 1f; me = O.Valley.Player.transform.position;
@@ -98,6 +103,9 @@ namespace GE.Survival.Hud.EditorTools
                 if (!string.IsNullOrEmpty(to)) { Directory.CreateDirectory(to); File.WriteAllBytes(Path.Combine(to, still + ".png"), shot.EncodeToPNG()); Log($"still {still}.png"); }
             }
             Log($"   --   {name}: {Say1()} in {took:0.0} s; red flashes {Win.Flashes - f0}, the red {alpha:0.00}; the window {(Win.Open ? "open" : "SHUT")}");
+            me = O.Valley.Player.transform.position;
+            for (int i = 0; i < sent.Count; i++)
+                Log($"          machine {sent[i]} at the end: {(StillMine(sw, i) ? $"{FlatM(sw.Pos[sent[i]], me):0.00} m from him, {sw.Pos[sent[i]].y - me.y:+0.00;-0.00} m high" : "gone")}; its nearest in the run {nearM[i]:0.00} m, {nearUp[i]:+0.00;-0.00} m high then (a bite needs {life.settings.meleeM:0.00} m and under 1.5 m of height)");
         }
         static void TakeAway(SwarmLife life) { var sw = life.GetComponent<SwarmRig>(); for (int i = 0; i < sent.Count; i++) if (StillMine(sw, i)) sw.Remove(sent[i]); sent.Clear(); sentGen.Clear(); }
 
