@@ -20,10 +20,9 @@ namespace GE.Survival.FireScene
         public float keepC = 0.5f;       // a cobble within this of the air forgets its number, C
         public float stoneKg = 2f;       // when the thing gives no weight, kg (things.csv cobble)
         public float fireSameM = 0.5f;   // a frozen fire this close to the group a cobble last took heat from is that fire, m
-        // HOT-STONES-SPEED-1 (Coder 5's measure 31 Dec: about 3 ms a frame while he walks): a fire's heat reaches no farther than this from
-        // the group's middle (past it a cobble takes none and, once cold, is forgotten), and the cobbles are stepped this often with the whole
-        // time since (the step is exact for any length, so a stone heats and cools as before)
-        public float reachM = 30f;       // m (at 30 m a big fire's stone settles under 1 C over the air)
+        // HOT-STONES-SPEED-1 (Coder 5's measure 31 Dec: about 3 ms a frame while he walks): the cobbles are stepped this often with the whole
+        // time since (the step is exact for any length, so a stone heats and cools as before). A fire's heat reaches as far as it can warm a
+        // cobble more than keepC over the air (ReachM: it follows edgeM, the rock row and keepC by itself); past it a cobble takes none
         public float stepS = 0.25f;      // s between steps
     }
 
@@ -46,6 +45,17 @@ namespace GE.Survival.FireScene
         // wood's fire_low and fire_high, read from the materials table once per step and not once per cobble and group
         static float woodLo = 600f, woodHi = 900f;
         static void ReadWood() { woodLo = HeatRule.At("wood", "fire_low", 600f); woodHi = HeatRule.At("wood", "fire_high", 900f); }
+        static float takesNow = 40f, losesNow = 10f, airNow = 0f; // the rock row and the air of this step
+
+        /// <summary>How far a fire at fireC with this edge (its radius + edgeM) can warm a cobble more than keepC over the air, m: there its
+        /// share e gives Settles - air = keepC, so e = keepC·loses / (takes·(fireC - air - keepC)) and d = edge / sqrt(e). Infinite when nothing cuts</summary>
+        public static float ReachM(float fireC, float edgeM, float airC, float takes, float loses)
+        {
+            float rise = fireC - airC - S.keepC;
+            if (rise <= 0f) return 0f;
+            if (S.keepC <= 0f || loses <= 0f) return float.PositiveInfinity;
+            return edgeM * Mathf.Sqrt(takes * rise / (S.keepC * loses));
+        }
 
         // a cobble is known by its thing's key (the same cobble made again when its page comes back), else by the thing itself
         static object KeyOf(FireRocks.Stone s) => s.Key ?? s.Thing;
@@ -63,12 +73,13 @@ namespace GE.Survival.FireScene
         public static void Source(WoodFire w, Vector3 at, out float sourceC, out float exposure) { ReadWood(); Source(w, at, out sourceC, out exposure, out _); }
         static void Source(WoodFire w, Vector3 at, out float sourceC, out float exposure, out Vector3 fireAt)
         {
-            sourceC = 0f; exposure = 0f; fireAt = at; if (w == null) return; float best = 0f, reach2 = S.reachM * S.reachM;
+            sourceC = 0f; exposure = 0f; fireAt = at; if (w == null) return; float best = 0f;
             foreach (var g in w.Groups)
             {
                 float kw = Mathf.Max(0f, g.Kw - g.CarriedKw); if (kw <= 0f || g.Held) continue;
-                var d = at - g.At; float d2 = d.x * d.x + d.z * d.z; if (d2 > reach2) continue; // past the farthest reach: none of this fire's heat
-                float e = HeatRule.Exposure(Mathf.Sqrt(d2), g.Radius + S.edgeM), c = HeatRule.FireC(kw, woodLo, woodHi, S.kwAtHigh);
+                float c = HeatRule.FireC(kw, woodLo, woodHi, S.kwAtHigh), edge = g.Radius + S.edgeM, reach = ReachM(c, edge, airNow, takesNow, losesNow);
+                var d = at - g.At; float d2 = d.x * d.x + d.z * d.z; if (d2 > reach * reach) continue; // past its reach: none of this fire's heat
+                float e = HeatRule.Exposure(Mathf.Sqrt(d2), edge);
                 if (e * c > best) { best = e * c; sourceC = c; exposure = e; fireAt = g.At; }
             }
         }
@@ -95,7 +106,7 @@ namespace GE.Survival.FireScene
             if (!double.IsNaN(lastStep) && nowS >= lastStep && nowS - lastStep < S.stepS) return; // a few times a second, with the whole time since
             lastStep = nowS;
             var rock = HeatRule.Of("rock"); if (!rock.Known) return;
-            ReadWood();
+            ReadWood(); takesNow = rock.TakesWm2K; losesNow = rock.LosesWm2K; airNow = airC;
             seen.Clear();
             foreach (var s in stones)
             {

@@ -146,7 +146,7 @@ namespace GE.Survival.FireScene.Tests
         public void AStoneHeatsAndCoolsAsBeforeNearMiddleAndFar()
         {
             HotStones.On = true; var rock = HeatRule.Of("rock"); const float air = -10f, dt = 1f / 30f;
-            float reach = HotStones.S.reachM;
+            var rk = HeatRule.Of("rock"); float reach = HotStones.ReachM(HotStones.WoodFireC(26.1f), 0.3f + HotStones.S.edgeM, air, rk.TakesWm2K, rk.LosesWm2K); // about 38 m
             var dist = new[] { 0.4f, 3f, reach - 0.5f, reach + 1f }; var names = new[] { "near", "middle", "farthest reach", "past the reach" };
             var things = new object[dist.Length]; var old = new float[dist.Length]; var most = new float[dist.Length]; var any = new float[dist.Length]; var peak = new float[dist.Length];
             var l = new List<FireRocks.Stone>();
@@ -169,7 +169,7 @@ namespace GE.Survival.FireScene.Tests
             Assert.Less(most[0], 0.5f, "near: as before, within one step"); Assert.Less(most[1], 0.5f, "middle: as before, within one step");
             Assert.Less(any[0], 1f, "near, between two steps: under a degree behind");
             Assert.LessOrEqual(most[2], HotStones.S.keepC + 0.05f, "at the farthest reach: no more than keepC");
-            Assert.Less(most[3], 1f, "past the reach: what the old way gave it there was under 1 C");
+            Assert.LessOrEqual(most[3], HotStones.S.keepC + 0.05f, "past the reach: what the old way gave it there was no more than keepC");
         }
 
         [Test]
@@ -178,7 +178,7 @@ namespace GE.Survival.FireScene.Tests
             HotStones.On = true; var w = FireAt(Vector3.zero, 26.1f); const float air = -10f;
             for (int i = 0; i <= 60; i++) HotStones.Tend(w, Stones((a, new Vector3(0.4f, 0f, 0f))), air, i * 10.0); // ten minutes by the fire
             float warm = HotStones.C(a, air); Assert.Greater(warm, 100f, "it took the fire's heat");
-            var far = new Vector3(HotStones.S.reachM + 20f, 0f, 0f);
+            var rk = HeatRule.Of("rock"); var far = new Vector3(HotStones.ReachM(HotStones.WoodFireC(26.1f), 0.3f + HotStones.S.edgeM, air, rk.TakesWm2K, rk.LosesWm2K) + 20f, 0f, 0f);
             HotStones.Tend(w, Stones((a, far)), air, 600.5);
             float c1 = HotStones.C(a, air); Assert.Less(warm - c1, 1f, "half a second later, past the reach: it has hardly cooled");
             HotStones.Tend(w, Stones((a, far)), air, 900.0);
