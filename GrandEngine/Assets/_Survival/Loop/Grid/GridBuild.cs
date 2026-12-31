@@ -107,7 +107,7 @@ namespace GE.Survival.Loop.Grid
         void Stock()
         {
             stocked = true; var pl = one.Valley.Player.transform; var me = pl.position;
-            for (int i = 0; i < startStones; i++) if (inv.Inv.Add("cobble", null) >= 0) StockedStones++;
+            for (int i = 0; i < startStones; i++) if (inv.Inv.AddToBar("cobble", null) >= 0) StockedStones++; // JOINT-16: what he wakes with lies on the bar, whatever pack.pickups_to_pack says
             for (int i = 0; i < startSticks; i++) if (inv.Inv.Add("stick", rig.W.MakeOf("stick", 3f, 0.9f, 0f, me, me + Vector3.right)) >= 0) StockedSticks++;
             if (gun) { if (startMags < 999 || startShells < 999) gun.HandOver(); gun.TopUp(startMags, startShells); if (startRifleMags > 0) gun.TopUpRifle(startRifleMags); } // PLAY-FIX-6: 999 = full (the playground); the seeded world reads grid.start_magazines / start_shells / start_rifle_magazines
             var right = Vector3.ProjectOnPlane(pl.right, Vector3.up).normalized; var fwd = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
