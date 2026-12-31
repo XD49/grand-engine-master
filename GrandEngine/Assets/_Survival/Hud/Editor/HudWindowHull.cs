@@ -86,13 +86,41 @@ namespace GE.Survival.Hud.EditorTools
             TakeAway(life); life.enabled = false; yield return Kept(1);
         }
 
+        /// <summary>The four of A are in the hull or at it. He is gone to open ground, 25 m or more off the wreck. Where does each go in 90 s, and does one stay stuck inside?</summary>
+        static IEnumerator WayOut(CrashWatchPatrol patrol)
+        {
+            var r = CrashWatchRig.I; var sw = patrol.Swarm; var life = patrol.Life;
+            bool In(Vector3 p) => r.InCrashBox(p) && r.FloorTop(p.x, p.z) > r.GroundY(p.x, p.z) - 0.05f && !r.OpenSky(p.x, p.z); // on the hull's floor and under its skin
+            float extra = Time.time + 6f; while (Time.time < extra) { Keep(); yield return null; } // the others come in too
+            int n = sent.Count, inAtStart = 0; var was = new Vector3[n]; var wasIn = new bool[n]; var last = new Vector3[n]; var held = new float[n]; var ever = new bool[n];
+            for (int i = 0; i < n; i++) if (StillMine(sw, i)) { was[i] = last[i] = sw.Pos[sent[i]]; wasIn[i] = ever[i] = In(was[i]); if (wasIn[i]) inAtStart++; }
+            Log($"   --   the way out: {inAtStart} of {n} stand inside the hull as he leaves");
+            yield return ToOpenGround(); var he = O.Valley.Player.transform.position; float t0 = Time.time, next = 0f, longest = 0f;
+            while (Time.time - t0 < 90f)
+            {
+                Keep(); yield return null; if (Time.time - t0 < next) continue; next += 5f; string row = ""; int inside = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if (!StillMine(sw, i)) { row += $" [{sent[i]} gone]"; continue; }
+                    var p = sw.Pos[sent[i]]; bool now = In(p); ever[i] |= now; if (now) inside++; float went = FlatM(p, last[i]); last[i] = p; held[i] = now && went < 0.5f ? held[i] + 5f : 0f; longest = Mathf.Max(longest, held[i]);
+                    row += $" [{sent[i]} ({p.x:0.0}, {p.z:0.0}) {(now ? "INSIDE" : "out")}, went {went:0.0} m, {FlatM(p, he):0} m from him, {sw.FlowNote(sent[i])}]";
+                }
+                Log($"   --   the way out {Time.time - t0:0} s: {inside} inside, {patrol.HuntNow}, hunting {life.Hunters}, lost {life.Lost};{row}");
+            }
+            int stay = 0, stuck = 0, came = 0; for (int i = 0; i < n; i++) { if (ever[i]) came++; if (!StillMine(sw, i) || !In(sw.Pos[sent[i]])) continue; stay++; if (held[i] >= 30f) stuck++; }
+            Say(inAtStart > 0, $"some were inside when he left ({inAtStart}; {came} were in at some time)");
+            Say(stuck == 0, $"none stays stuck inside: after 90 s {stay} inside, {stuck} of them still for 30 s or more; the longest any stood still inside was {longest:0} s");
+        }
+
         static IEnumerator HullAsked(CrashWatchPatrol patrol, LoopInventory bag)
         {
             bool on = CrashWatchPatrol.HullOpenOn; Log($"   --   crash.hull_open is {(on ? "ON" : "off")}, seed {CrashWatchRig.I.T.Seed}");
             int d = MapDiffers("the first start", patrol); if (on) Say(d == 0 && patrol.HullReads == 1, "the machines' map is what the rule says now, read once more"); else Say(patrol.HullReads == 0, "off: nothing is read again");
             if (on) Say(patrol.HullOpenNote.Contains("behind the black"), "that reading lay behind the black");
-            yield return Attack("A, at the bench", on);
-            if (!on) yield break;
+            if (!on) { yield return Attack("A, at the bench", false); yield break; }
+            var bench = O.Valley.Player.transform.position; yield return SendFour("A, at the bench", SendFrom(patrol, bench), patrol.Life, "hull_A"); Say(FoundBites, "A, at the bench: they reach him and bite");
+            yield return WayOut(patrol);
+            TakeAway(patrol.Life); patrol.Life.enabled = false; yield return Kept(1); O.Move.Place(bench, 270f); yield return Kept(1.5);
 
             FindWall(patrol); Say(WallFound, "a place with the hull's wall between him and a machine");
             if (WallFound)
