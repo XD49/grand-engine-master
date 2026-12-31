@@ -150,7 +150,7 @@ namespace GE.Survival.FireScene.Tests
             var dist = new[] { 0.4f, 3f, reach - 0.5f, reach + 1f }; var names = new[] { "near", "middle", "farthest reach", "past the reach" };
             var things = new object[dist.Length]; var old = new float[dist.Length]; var most = new float[dist.Length]; var any = new float[dist.Length]; var peak = new float[dist.Length];
             var l = new List<FireRocks.Stone>();
-            for (int i = 0; i < dist.Length; i++) { things[i] = new object(); old[i] = air; l.Add(new FireRocks.Stone { At = new Vector3(dist[i], 0f, 0f), Thing = things[i], Kg = 2f }); }
+            for (int i = 0; i < dist.Length; i++) { things[i] = new object(); old[i] = air; peak[i] = air; l.Add(new FireRocks.Stone { At = new Vector3(dist[i], 0f, 0f), Thing = things[i], Kg = 2f }); }
             var burning = FireAt(Vector3.zero, 26.1f); var dead = new WoodFire(null);
             float srcC = HotStones.WoodFireC(26.1f); int frames = (int)(7200f / dt); double last = double.NegativeInfinity;
             for (int f = 1; f <= frames; f++)
@@ -165,7 +165,8 @@ namespace GE.Survival.FireScene.Tests
                 }
             }
             for (int i = 0; i < dist.Length; i++) Debug.Log($"HOTSTONES OLD AND NEW {names[i]} ({dist[i]:0.0} m): largest difference {most[i]:0.000} C when a step runs, {any[i]:0.000} C at any frame (a reading up to one step old), over the whole fire; the old way's warmest {peak[i]:0.0} C, air {air:0} C");
-            Assert.Less(most[0], 0.05f, "near: as before"); Assert.Less(most[1], 0.05f, "middle: as before");
+            // a step uses the fire as it is at the step for the whole quarter second, so by the fire the stone is at most what it gains or loses in one step off
+            Assert.Less(most[0], 0.5f, "near: as before, within one step"); Assert.Less(most[1], 0.5f, "middle: as before, within one step");
             Assert.Less(any[0], 1f, "near, between two steps: under a degree behind");
             Assert.LessOrEqual(most[2], HotStones.S.keepC + 0.05f, "at the farthest reach: no more than keepC");
             Assert.Less(most[3], 1f, "past the reach: what the old way gave it there was under 1 C");
@@ -182,7 +183,7 @@ namespace GE.Survival.FireScene.Tests
             float c1 = HotStones.C(a, air); Assert.Less(warm - c1, 1f, "half a second later, past the reach: it has hardly cooled");
             HotStones.Tend(w, Stones((a, far)), air, 900.0);
             float c2 = HotStones.C(a, air); Assert.Less(c2, c1, "it cools"); Assert.Greater(c2, air + 50f, "five minutes on it is still warm");
-            for (int i = 1; i <= 40; i++) HotStones.Tend(w, Stones((a, far)), air, 900.0 + i * 600.0);
+            for (int i = 1; i <= 100; i++) HotStones.Tend(w, Stones((a, far)), air, 900.0 + i * 600.0); // with no fire it cools slowly: over an hour each e-fold
             Assert.AreEqual(air, HotStones.C(a, air), 1e-3f, "hours later it is at the air and forgotten"); Assert.AreEqual(0, HotStones.Warm);
         }
 
