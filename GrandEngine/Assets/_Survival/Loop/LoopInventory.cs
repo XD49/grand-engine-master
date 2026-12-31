@@ -143,7 +143,7 @@ namespace GE.Survival.Loop
             if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { rig.FullHelp = !rig.FullHelp; if (one.Dig) one.Dig.HideHud = !rig.FullHelp; }
             // TIER-0 point 5: Tab opens and closes the pack (B no longer does; Tab no longer swaps the hold mode: the mover is picked by
             // the weight, and the hold bench keeps its own debug override, F3 then Tab, there only)
-            // MODES-1: with play.two_modes on Tab is the mode and the pack is on I; LoopModes has the keys
+            // MODES-1: with play.two_modes on Tab is the mode and the pack is on E (PLAY-FIX-1; I before); LoopModes has the keys
             if (kb[LoopModes.PackKey].wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }
             if (!DigitsTaken) for (int i = 0; i < Mathf.Min(10, Inv.BarSlots); i++) if (kb[DigitKey(i)].wasPressedThisFrame) Select(i); // GUN-PLAY-2: the weapon frames own 1-3 in GunPlay
         }
@@ -670,7 +670,7 @@ namespace GE.Survival.Loop
             var mode = StillMode ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay; if (hud.renderMode != mode) hud.renderMode = mode;
             if (drawBy) hud.planeDistance = drawBy.nearClipPlane * 1.05f;
             bool off = loop && loop.RunOver; hud.enabled = !off;
-            packTitle.text = LoopModes.Active ? "pack   (I closes; click two places to swap)" : "pack   (Tab closes; click two places to swap)";
+            packTitle.text = $"pack   ({LoopModes.PackKeyName} closes; click two places to swap)";
             packRoot.gameObject.SetActive(PackShown); CraftView();
             if (PackShown && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {

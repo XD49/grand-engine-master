@@ -66,7 +66,7 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator WindowMakes(LoopInventory bag)
         {
             var v = bag.Inv; var cs = CraftSlice.I;
-            if (!bag.PackShown) yield return GateInput.Tap(Key.I);
+            if (!bag.PackShown) yield return GateInput.Tap(LoopModes.PackKey);
             yield return Kept(0.5);
             Say(Win.Open && Win.StationLit(0) && !Win.StationLit(1), "the window: HAND lit, BENCH dark (none built)");
             int sticks0 = Count(v, "stick"), cobble0 = Count(v, "cobble"), axes0 = Count(v, "axe");
@@ -91,14 +91,14 @@ namespace GE.Survival.Hud.EditorTools
             Say(cs, "the crash site's crafting is in this world");
             if (!cs) { yield return Shut(bag); yield break; }
             Say(Win.TileOf("bench") < 0 && !Win.Book.Listed().Exists(k => k.Id == "bench"), "no bench tile: the bench is a build, built by hand at the hull until the hammer exists");
-            yield return GateInput.Tap(Key.I);
+            yield return GateInput.Tap(LoopModes.PackKey);
             int need = 0; for (int i = 0; i < 12 && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); need++; if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
             bool built = cs.BuildBench(); yield return Kept(2);
             Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})");
             if (!cs.BenchBuilt) { yield return Shut(bag); yield break; }
             Lay(v, CraftSlice.Powder, 2, v.BarSlots); Lay(v, CraftSlice.Metal, 2, v.BarSlots);
             int mags0 = Count(v, CrashWatchPatrol.MagId), powder0 = Count(v, CraftSlice.Powder);
-            yield return GateInput.Tap(Key.I); yield return Kept(0.5);
+            yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
             Say(Win.StationLit(1), "beside the bench: BENCH lit");
             yield return ClickRect(Win.TabRect(Win.TabOf("ammo")));
             GateInput.At(MouseAt(Win.TileRect(Win.TileOf("ammo")))); yield return Frames(4);
@@ -117,7 +117,14 @@ namespace GE.Survival.Hud.EditorTools
 
             // the warm clothes show the price that holds now: today's rule, 3 cloth with the coat worn, 6 without (both in the sheet)
             var fd = GE.Survival.Camp.FrozenDead.I; var cl = Win.Book.RecipeOf("clothes");
-            if (fd && cl != null)
+            // forest.rows on: the forest draft's clothes row shows in place of today's (coat and cloth, one price): it is pointed at and its cloth read
+            var cf = GE.Survival.Inventory.Make.MakeBook.ForestRows ? Win.Book.RecipeOf("clothes_forest") : null;
+            if (cf != null)
+            {
+                yield return PartsOnScreen(cf);
+                foreach (var id in new[] { "snowshoes", "heater", "shovel", "plate", "hauler" }) { var k = Win.Book.RecipeOf(id); if (k == null) Say(false, $"the row {id} is in the book"); else yield return PartsOnScreen(k); }
+            }
+            else if (fd && cl != null)
             {
                 yield return ClickRect(Win.TabRect(Win.TabOf("clothes")));
                 GateInput.At(MouseAt(Win.TileRect(Win.TileOf("clothes")))); yield return Frames(4);
@@ -147,7 +154,7 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator WindowHard(LoopInventory bag)
         {
             var v = bag.Inv; var carry = Resources.Load<CarrySettings>("CarrySettings");
-            if (!bag.PackShown) yield return GateInput.Tap(Key.I);
+            if (!bag.PackShown) yield return GateInput.Tap(LoopModes.PackKey);
             yield return Kept(0.5);
             Say(Win.Open, "the window is open for the hard part");
             if (!Win.Open) { yield return Shut(bag); yield break; }
@@ -224,6 +231,19 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(1);
         }
 
+        // the parts the player sees for a row: its tile pointed at in its tab, each line of the box "name  have / need" read off the screen, in the row's order
+        static IEnumerator PartsOnScreen(GE.Survival.Inventory.Make.Recipe k)
+        {
+            int tab = Win.TabOf(k.Id); if (tab < 0) { Say(false, $"{k.Id}: its tab is shown"); yield break; }
+            yield return ClickRect(Win.TabRect(tab));
+            int tile = Win.TileOf(k.Id); if (tile < 0) { Say(false, $"{k.Id}: its tile is in its tab"); yield break; }
+            GateInput.At(MouseAt(Win.TileRect(tile))); yield return Frames(4);
+            string seen = System.Text.RegularExpressions.Regex.Replace(Win.PartsWritten, "<[^>]+>", "");
+            var needs = new List<int>(); foreach (var line in seen.Split('\n')) { var m = System.Text.RegularExpressions.Regex.Match(line.Trim(), @"^(.+?)\s+(\d+) / (\d+)$"); if (m.Success) needs.Add(int.Parse(m.Groups[3].Value)); }
+            bool same = needs.Count == k.Parts.Count; for (int i = 0; same && i < needs.Count; i++) same = needs[i] == k.Parts[i].N;
+            Say(same, $"{k.Id}: the box shows the row's parts ({string.Join(", ", k.Parts.ConvertAll(p => $"{p.Id} {p.N}"))}): \"{seen.Trim().Replace("\n", " / ")}\"");
+        }
+
         static IEnumerator RunWindow()
         {
             Say(!OneWindow.On, "play.one_window is off as the game stands");
@@ -249,9 +269,10 @@ namespace GE.Survival.Hud.EditorTools
             var bag = Object.FindAnyObjectByType<LoopInventory>();
             var v = bag.Inv;
 
-            // switch off: today's pack key opens the old pack, and no window is made
+            // switch off: today's pack key opens the old pack, and no window is made (not with a switch file that has play.one_window on from the start)
+            if (OneWindow.On) { OneWindow.On = false; Log("   --   the switch file has play.one_window on from the start: the check turns it off for this part and on again after"); yield return Kept(0.5); }
             yield return GateInput.Tap(LoopModes.PackKey);
-            Say(bag.PackShown && H.Pack.Open && !Win, $"off: {LoopModes.PackKey} opens the old pack, no window");
+            Say(bag.PackShown && H.Pack.Open && (!Win || !Win.Open), $"off: {LoopModes.PackKey} opens the old pack, no window");
             yield return GateInput.Tap(LoopModes.PackKey);
             Say(!bag.PackShown, $"off: {LoopModes.PackKey} closes it");
 
@@ -279,18 +300,22 @@ namespace GE.Survival.Hud.EditorTools
             Say(Sign == "WORK" && !LoopModes.WeaponOut, $"the sign says {Sign} in work mode");
             yield return WindowStill("sign_work");
 
-            // I opens the one window; the old pack stays shut; the bar of 10 is below it
-            yield return GateInput.Tap(Key.I);
+            // E opens the one window; the old pack stays shut; the bar of 10 is below it
+            yield return GateInput.Tap(LoopModes.PackKey);
             yield return Kept(0.5);
-            Say(bag.PackShown && Win && Win.Open && !H.Pack.Open, "on: I opens the one window, the old pack stays shut");
+            Say(bag.PackShown && Win && Win.Open && !H.Pack.Open, $"on: {LoopModes.PackKeyName} opens the one window, the old pack stays shut");
             if (!Win || !Win.Open) yield break;
             var wr = Win.WindowRt; var corners = new Vector3[4]; wr.GetWorldCorners(corners);
             float winBottom = Screen.height - RectTransformUtility.WorldToScreenPoint(null, corners[0]).y;
             Say(H.Pack.IsVisible && H.Pack.PlaceRect(0).yMin > winBottom, $"the bar shows below the window (window ends {winBottom:0} px down, bar starts {H.Pack.PlaceRect(0).yMin:0})");
             Say(Win.CountWritten.Contains("/ 30"), $"the count reads \"{Win.CountWritten}\"");
             yield return WindowStill("window_open");
-            yield return Point(lamp);
-            Say(Win.Pointed == lamp && Win.InfoWritten.Length > 0, $"pointing at the lamp: the box says \"{Win.InfoWritten.Replace("\n", " / ")}\"");
+            // gear.head_lamp on: the game takes a lamp laid in the pack and puts it on him (HeadLamp.LookInPack), so it is pointed at where it is, in DEVICE
+            var hl = GE.Survival.Rig.HeadLamp.I; bool tookIt = hl && hl.Worn && v.Slots[lamp].Empty; int lampAt = tookIt ? v.Size + Win.SlotIndex("device_1") : lamp;
+            if (tookIt) Log("   --   gear.head_lamp on: the laid lamp was put on him by the game, so it is pointed at in DEVICE");
+            yield return Point(lampAt);
+            string lampSays = Win.InfoWritten.Length > 0 ? Win.InfoWritten : tookIt ? Win.GearWritten(lampAt - v.Size) : "";
+            Say(Win.Pointed == lampAt && lampSays.Length > 0, $"pointing at the lamp ({(tookIt ? "DEVICE" : "the pack")}): the box says \"{lampSays.Replace("\n", " / ")}\"");
             yield return WindowStill("window_pointed_lamp");
             int rifleSlot = v.Size + Win.SlotIndex("weapon_1");
             yield return Point(rifleSlot);

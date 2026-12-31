@@ -45,6 +45,8 @@ namespace GE.Survival.Hud
             w.hud = hud;
             w.carry = Resources.Load<CarrySettings>("CarrySettings");
             OldHud.Off = true;
+            // PLAY-FIX-1: while one of these is open the screen has the mouse (CursorGate): a click in it never locks the cursor for the camera
+            GE.Survival.Core.CursorGate.ScreenHasMouse = () => w && ((w.bag && w.bag.PackShown) || (w.craft && w.craft.ListShown) || (CraftSlice.I && CraftSlice.I.ListOpen) || (w.grid && w.grid.MenuOpen));
         }
 
         LoopInventory bag;
@@ -164,7 +166,7 @@ namespace GE.Survival.Hud
             else if (m.rightButton.wasPressedThisFrame) view.Press(m.position.ReadValue(), true);
         }
 
-        // PACK-WINDOW-1 step 4: the one window, play.one_window only. I opens it (LoopModes.PackKey), Esc closes it; the bar stays below
+        // PACK-WINDOW-1 step 4: the one window, play.one_window only. E opens it (LoopModes.PackKey; I before PLAY-FIX-1), Esc closes it; the bar stays below
         OneWindowView win; WindowMake make; float feltC = float.NaN;
         int bitesSeen = -1;
         // every bite of a machine so far: the raid's and the patrol's (its own SwarmLife), each counted once

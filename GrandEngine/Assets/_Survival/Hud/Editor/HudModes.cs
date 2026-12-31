@@ -59,7 +59,7 @@ namespace GE.Survival.Hud.EditorTools
             LoopModes.Active = true;
             LoopTorch.On = true;
             yield return Kept(1);
-            yield return ModePack(bag, "on", Key.I, Key.X);
+            yield return ModePack(bag, "on", Key.E, Key.X);
             Say(!LoopModes.WeaponOut && BarShown, "he wakes in work mode, the bar shown");
             yield return GateInput.Tap(LoopModes.SwitchKey);
             Say(!LoopModes.WeaponOut && LoopModes.RefusedWhy == "no weapon", "Tab without a weapon is a no: " + ModeNow());
@@ -108,11 +108,11 @@ namespace GE.Survival.Hud.EditorTools
             Say(ModeGun.RifleShots > shots, $"after it he shoots ('{ModeGun.BusyLine}'): " + ModeNow());
             Say(!BarShown && !OnHisBack, "weapon mode: no bar, the rifle in his hands: " + ModeNow());
             yield return TorchStill("weapon_day", true);
-            yield return GateInput.Tap(Key.I);
+            yield return GateInput.Tap(Key.E);
             yield return GateInput.Tap(LoopModes.SwitchKey);
             Say(bag.PackShown && BarShown && LoopModes.WeaponOut, "the pack open in weapon mode: Tab does nothing: " + ModeNow());
-            yield return GateInput.Tap(Key.I);
-            Say(!bag.PackShown && !BarShown && LoopModes.WeaponOut, "I closes it, weapon mode goes on: " + ModeNow());
+            yield return GateInput.Tap(Key.E);
+            Say(!bag.PackShown && !BarShown && LoopModes.WeaponOut, "E closes it, weapon mode goes on: " + ModeNow());
             int nos = LoopModes.Refusals;
             yield return GateInput.Tap(LoopModes.FirstWeapon);
             Say(LoopModes.Refusals == nos && bag.Inv.Selected < 0, "1: the rifle stays, the bar does not move");
