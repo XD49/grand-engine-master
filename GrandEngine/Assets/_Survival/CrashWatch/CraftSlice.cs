@@ -127,7 +127,8 @@ namespace GE.Survival.CrashWatch
             laid = true; int seed = r.T.Seed; var mid = r.HullMid; float field = Mathf.Max(8f, S.craftFieldM);
             root = new GameObject("Craft slice (CRAFT-SLICE-1)").transform;
             ReadSpot();
-            int[] want = { Mathf.Max(0, S.craftMetalSmallN), Mathf.Max(0, S.craftLooseClothN), Mathf.Max(0, S.craftLoosePowderN) };
+            bool rows = CrashFinds.Active(r); // WRECK-FINDS-1 (switch, off): the loose pieces and plates are rows of crash_finds, none is laid here
+            int[] want = { rows ? 0 : Mathf.Max(0, S.craftMetalSmallN), rows ? 0 : Mathf.Max(0, S.craftLooseClothN), rows ? 0 : Mathf.Max(0, S.craftLoosePowderN) };
             for (int kind = 0; kind < 3; kind++)
                 for (int i = 0, tries = 0; i < want[kind] && tries < want[kind] * 12; tries++)
                 {
@@ -136,7 +137,7 @@ namespace GE.Survival.CrashWatch
                     if ((Flat(p - BenchAt)).magnitude < 1.5f || !Ground(p, 0f, out var at)) continue;
                     Add((byte)kind, at, U(h, 3) * 360f); i++;
                 }
-            for (int i = 0, tries = 0; i < Mathf.Max(0, S.craftMetalBigN) && tries < 80; tries++)
+            for (int i = 0, tries = 0; !rows && i < Mathf.Max(0, S.craftMetalBigN) && tries < 80; tries++)
             {
                 uint h = Hash(seed, 9000 + tries, 2); float a = U(h, 1) * Mathf.PI * 2f, m = 6f + Mathf.Sqrt(U(h, 2)) * (field - 6f);
                 var p = mid + new Vector3(Mathf.Sin(a) * m, 0f, Mathf.Cos(a) * m);
@@ -158,7 +159,11 @@ namespace GE.Survival.CrashWatch
         void Touch(Chunk ch) { if (!ch.Dirty) { ch.Dirty = true; dirty.Add(ch); } }
         void Remove(int i) { var p = Pieces[i]; p.Gone = true; Pieces[i] = p; if (grid.TryGetValue(Cell(p.At), out var l)) l.Remove(i); if (chunks.TryGetValue(ChunkOf(p.At), out var ch)) { ch.In.Remove(i); Touch(ch); } }
         /// <summary>A thing laid on the ground (a drop, a gate): one entry, no object. kind 0 scrap metal, 1 cloth, 2 powder tin</summary>
+        /// <summary>PACK-WINDOW-1 (play.one_window only): a lying piece taken by the window's make, which paid with it. False: gone already</summary>
+        public bool TakePiece(int i) { if (i < 0 || i >= Pieces.Count || Pieces[i].Gone) return false; Remove(i); return true; }
         public int LayOne(int kind, Vector3 at, float yaw = 0f) => root ? Add((byte)Mathf.Clamp(kind, 0, 2), at, yaw) : -1;
+        /// <summary>One big plate laid by a rule (WRECK-FINDS-1)</summary>
+        public void LayPlate(Vector3 at, float yaw) { if (root) Plates.Add(MakePlate(at, yaw)); }
         public int Lying(int kind) { int n = 0; foreach (var p in Pieces) if (!p.Gone && p.Kind == kind) n++; return n; }
         readonly List<int> nearBuf = new List<int>();
         // the entries within m of a place: only the grid cells it touches are read
@@ -320,7 +325,7 @@ namespace GE.Survival.CrashWatch
                 if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.frameCount > openedFrame + 1)
                 {
                     Vector2 m = mouse.position.ReadValue();
-                    if (Over(make[0], m)) Make(0); else if (Over(make[1], m)) Make(1); else if (Rows > 2 && Over(make[2], m)) Make(2); /* HEADLAMP-1 */ else if (!Over(panel, m)) CloseList();
+                    if (Over(make[0], m)) Make(0); else if (Over(make[1], m)) Make(1); else { int hit = -1; for (int i = 2; i < drawn; i++) if (Over(make[i], m)) hit = i; if (hit >= 0) Make(WhichOf(hit)); /* HEADLAMP-1, FOREST-ITEMS */ else if (!Over(panel, m)) CloseList(); }
                 }
                 return;
             }
@@ -385,7 +390,7 @@ namespace GE.Survival.CrashWatch
         public struct Cost { public string Id, Word; public int Have, Want; public bool Met => Have >= Want; }
         public sealed class Recipe { public string Name, Gives, Blocked = ""; public readonly List<Cost> Costs = new List<Cost>(); public bool Done; public bool Ready { get { if (Done || Blocked.Length > 0) return false; foreach (var c in Costs) if (!c.Met) return false; return true; } } }
         int LyingBy(string id) { if (S.craftNearBenchM <= 0f) return 0; int kind = System.Array.IndexOf(Ids, id), n = 0; if (kind < 0) return 0; foreach (int i in Near(BenchAt, S.craftNearBenchM)) if (Pieces[i].Kind == kind) n++; return n; }
-        public int Have(string id) => Pack(id) + LyingBy(id);
+        public int Have(string id) => Pack(id) + LyingBy(id) + BenchMakes.InStores(id, BenchAt); // FOREST-ITEMS: a storage box in reach counts (none stands: 0)
         Cost C(string id, string word, int want) => new Cost { Id = id, Word = word, Have = Have(id), Want = want };
         int MagSize { get { var pat = CrashWatchPatrol.I; return pat && pat.Gun && pat.Gun.Frames != null && pat.Gun.Frames.Length > 3 ? Mathf.Max(1, pat.Gun.Frames[3].MagSize) : 45; } }
         int AmmoMags => Mathf.Max(1, Mathf.RoundToInt(S.craftAmmoRounds / (float)MagSize));
@@ -405,7 +410,16 @@ namespace GE.Survival.CrashWatch
             return k;
         }
         // HEADLAMP-1: the head light, a third row: only with gear.head_lamp, and only once he has held a lens. Made empty and worn at once; its cost is lamp.cost_* in numbers.csv
-        public int Rows => GE.Survival.Rig.HeadLamp.SwitchOn && GE.Survival.Rig.HeadLamp.I && (GE.Survival.Rig.HeadLamp.I.LensHeld || Pack("lens") > 0) ? 3 : 2;
+        bool LampRow => GE.Survival.Rig.HeadLamp.SwitchOn && GE.Survival.Rig.HeadLamp.I && (GE.Survival.Rig.HeadLamp.I.LensHeld || Pack("lens") > 0);
+        // FOREST-ITEMS: after those, whatever the list of further recipes shows (Core.BenchMakes); a recipe's number is 3 and on, in the list's order
+        readonly List<BenchMakes.Row> more = new List<BenchMakes.Row>(); List<BenchMakes.Row> More { get { BenchMakes.Shown(more); return more; } }
+        public int Rows => Mathf.Min((LampRow ? 3 : 2) + More.Count, make.Length);
+        int WhichOf(int row) => row < 2 || (row == 2 && LampRow) ? row : row + (LampRow ? 0 : 1);
+        public Recipe Further(int n)
+        {
+            var m = More; if (n < 0 || n >= m.Count) return null; var r = m[n]; var k = new Recipe { Name = r.Name, Gives = r.Gives, Blocked = r.Blocked(), Done = r.Done() };
+            foreach (var p in r.Parts()) if (p.N >= 1) k.Costs.Add(C(p.Id, p.Word, p.N)); return k;
+        }
         public Recipe HeadLight()
         {
             var z = GE.Survival.Rig.HeadLampSettings.Live; var k = new Recipe { Name = "Head light", Gives = "worn at once, empty: it takes a power cell (U)" }; var l = GE.Survival.Rig.HeadLamp.I; k.Done = l && l.Worn; if (!l) k.Blocked = "not in this world";
@@ -419,6 +433,7 @@ namespace GE.Survival.CrashWatch
             {
                 if (c.Id == "coat") continue; int left = c.Want, kind = System.Array.IndexOf(Ids, c.Id);
                 if (S.craftNearBenchM > 0f && kind >= 0) foreach (int i in new List<int>(Near(BenchAt, S.craftNearBenchM))) { if (left <= 0) break; if (Pieces[i].Kind == kind) { Remove(i); left--; } }
+                while (left > 0 && BenchMakes.TakeFromStore(c.Id, BenchAt)) left--; // then a storage box, then the pack
                 for (; left > 0; left--) inv.TakeOne(c.Id);
             }
         }
@@ -435,6 +450,11 @@ namespace GE.Survival.CrashWatch
             {
                 if (Rows < 3) return false; var k = HeadLight(); if (!k.Ready) { Refuse(k); return false; }
                 Spend(k); GE.Survival.Rig.HeadLamp.I.Wear(); Sfx.Play("pickup_rustle", me, 1f, 0.9f); Say("made the head light: worn, and empty (U puts a power cell in)", 4f); PlayLog.Note("head light made"); return true;
+            }
+            if (which >= 3)
+            {
+                var k = Further(which - 3); if (k == null) return false; var row = more[which - 3]; if (!k.Ready) { Refuse(k); return false; }
+                Spend(k); row.Made?.Invoke(); Sfx.Play("pickup_rustle", me, 1f, 0.8f); Say(row.Said, 4f); PlayLog.Note($"{row.Id} made"); return true;
             }
             var a = Ammo(); if (!a.Ready) { Refuse(a); return false; }
             var pat = CrashWatchPatrol.I; int mags = AmmoMags, got = pat.AddMags(mags);
@@ -467,15 +487,16 @@ namespace GE.Survival.CrashWatch
 
         // ---------------- the list ----------------
         int openedFrame = -9;
-        public void OpenList() { if (ListOpen || !bench) return; ListOpen = true; openedFrame = Time.frameCount; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; ShowList(); Sfx.Play("pickup_rustle", BenchAt, 0.6f, 1.3f); PlayLog.Note("bench list opened"); }
+        public void OpenList() { if (GE.Survival.Inventory.OneWindow.On) { if (inv) inv.PackShown = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; return; } // PACK-WINDOW-1: the one window instead of the old list
+            if (ListOpen || !bench) return; ListOpen = true; openedFrame = Time.frameCount; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; ShowList(); Sfx.Play("pickup_rustle", BenchAt, 0.6f, 1.3f); PlayLog.Note("bench list opened"); }
         public void CloseList() { if (!ListOpen) return; ListOpen = false; if (ListCanvas) ListCanvas.gameObject.SetActive(false); if (!inv || !inv.PackShown) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; } }
         // the list is drawn on its own canvas over the game: a dark plate, one row a recipe (name, what it gives, each cost with have / need), a MAKE button a row
         static readonly Color Ink = new Color(0.86f, 0.88f, 0.9f), Dim = new Color(0.55f, 0.58f, 0.62f), Ok = new Color(0.62f, 0.8f, 0.62f), Miss = new Color(0.86f, 0.52f, 0.36f), Amber = new Color(0.92f, 0.7f, 0.3f);
         public Canvas ListCanvas { get; private set; }
-        RectTransform panel; readonly RectTransform[] make = new RectTransform[3]; readonly UnityEngine.UI.Image[] makeBg = new UnityEngine.UI.Image[3];
-        readonly UnityEngine.UI.Text[] rowName = new UnityEngine.UI.Text[3], rowGives = new UnityEngine.UI.Text[3], rowCost = new UnityEngine.UI.Text[3], rowHave = new UnityEngine.UI.Text[3], makeWord = new UnityEngine.UI.Text[3]; UnityEngine.UI.Text noteText;
+        RectTransform panel; readonly RectTransform[] make = new RectTransform[9]; readonly UnityEngine.UI.Image[] makeBg = new UnityEngine.UI.Image[9];
+        readonly UnityEngine.UI.Text[] rowName = new UnityEngine.UI.Text[9], rowGives = new UnityEngine.UI.Text[9], rowCost = new UnityEngine.UI.Text[9], rowHave = new UnityEngine.UI.Text[9], makeWord = new UnityEngine.UI.Text[9]; UnityEngine.UI.Text noteText;
         /// <summary>The two MAKE buttons as the mouse sees them (screen points, from the bottom left)</summary>
-        public Vector2 MakeAt0, MakeAt1, MakeAt2;
+        public Vector2 MakeAt0, MakeAt1, MakeAt2; public Vector2 MakeAtRow(int i) => ScreenOf((RectTransform)makeWord[i].transform.parent) + new Vector2(77f, -26f) * ListCanvas.scaleFactor;
         bool Over(RectTransform rt, Vector2 screen) => rt && RectTransformUtility.RectangleContainsScreenPoint(rt, screen, ListCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : ListCanvas.worldCamera);
         Vector2 ScreenOf(RectTransform rt) => RectTransformUtility.WorldToScreenPoint(ListCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : ListCanvas.worldCamera, rt.position);
         static string Hex(Color c) => ColorUtility.ToHtmlStringRGB(c);
@@ -494,7 +515,7 @@ namespace GE.Survival.CrashWatch
         {
             var go = new GameObject("Bench list (CRAFT-SLICE-1)"); go.transform.SetParent(root, false); ListCanvas = go.AddComponent<Canvas>(); ListCanvas.renderMode = RenderMode.ScreenSpaceOverlay; ListCanvas.sortingOrder = 500;
             var sc = go.AddComponent<UnityEngine.UI.CanvasScaler>(); sc.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920f, 1080f); sc.matchWidthOrHeight = 1f;
-            const float W = 620f, RowH = 176f; int rows = drawn = Rows; float H = 76f + RowH * rows + 44f;
+            const float W = 620f; int rows = drawn = Rows; float RowH = Mathf.Min(176f, 920f / rows), H = 76f + RowH * rows + 44f;
             var pgo = new GameObject("plate", typeof(RectTransform)); panel = (RectTransform)pgo.transform; panel.SetParent(go.transform, false); panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0.5f); panel.sizeDelta = new Vector2(W, H);
             var bg = pgo.AddComponent<UnityEngine.UI.Image>(); bg.color = new Color(0.05f, 0.06f, 0.075f, 0.94f); bg.raycastTarget = false;
             Tile(panel, "top line", Vector2.zero, new Vector2(W, 3f), Amber, out _);
@@ -517,7 +538,7 @@ namespace GE.Survival.CrashWatch
             Vector2 m = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
             for (int i = 0; i < drawn; i++)
             {
-                var k = i == 0 ? Clothes() : i == 1 ? Ammo() : HeadLight(); rowName[i].text = k.Name; rowGives[i].text = k.Gives; string cost = "", have = "";
+                int wh = WhichOf(i); var k = wh == 0 ? Clothes() : wh == 1 ? Ammo() : wh == 2 ? HeadLight() : Further(wh - 3); if (k == null) continue; rowName[i].text = k.Name; rowGives[i].text = k.Gives; string cost = "", have = "";
                 foreach (var c in k.Costs) { cost += c.Word + "\n"; have += $"<color=#{Hex(k.Done ? Dim : c.Met ? Ok : Miss)}>{c.Have} / {c.Want}</color>\n"; }
                 rowCost[i].text = cost; rowHave[i].text = have; bool ready = k.Ready;
                 makeBg[i].color = ready ? (Over(make[i], m) ? new Color(0.98f, 0.78f, 0.36f) : Amber) : new Color(1f, 1f, 1f, 0.07f);

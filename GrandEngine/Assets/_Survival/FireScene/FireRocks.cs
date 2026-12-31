@@ -20,7 +20,7 @@ namespace GE.Survival.FireScene
 
     public static class FireRocks
     {
-        public struct Stone { public Vector3 At; public float Yaw; public Vector3 Size; public object Thing; }
+        public struct Stone { public Vector3 At; public float Yaw; public Vector3 Size; public object Thing; public float Kg; public object Key; }
         /// <summary>The switch fire.rocks (my-switches.csv), off by default</summary>
         public static bool On;
         public static readonly FireRocksSettings S = new FireRocksSettings();
@@ -72,6 +72,8 @@ namespace GE.Survival.FireScene
         static readonly List<Stone> stones = new List<Stone>(); static readonly List<Vector3> xz = new List<Vector3>();
         static readonly Dictionary<int, int> last = new Dictionary<int, int>(); static WoodFire hooked; static float askT = -1f;
         public static IReadOnlyList<Vector3> Near => xz;
+        /// <summary>HEAT-1: the cobbles near him now, with their things</summary>
+        public static IReadOnlyList<Stone> NearStones => stones;
         /// <summary>Tests: the cobbles as given</summary>
         public static void SetNear(IEnumerable<Vector3> at) { xz.Clear(); xz.AddRange(at); }
         /// <summary>The model's hook (WoodFire.LastsHook): 1 with the switch off</summary>

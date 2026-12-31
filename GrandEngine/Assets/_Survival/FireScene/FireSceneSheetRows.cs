@@ -19,6 +19,7 @@ namespace GE.Survival.FireScene
             Where<ColdSettings>(ColdSettingsLive);
             Where<WoodFireSettings>(WoodFireSettingsLive);
             Where<FireRocksSettings>(() => new[] { FireRocks.S }); // FIRE-ROCKS-1: one set, the game's own
+            Where<HotStonesSettings>(() => new[] { HotStones.S }); // HEAT-1: one set, the game's own
             Where<FireLightSettings>(() => new[] { FireLight.S }); // FIRE-LIGHT-1: one set, the game's own
             H<NightSettings>("world.day_air_c", s => s.mild.dayAirC, (s, v) => s.mild.dayAirC = v);
             H<NightSettings>("world.dusk_air_c", s => s.mild.nightDuskC, (s, v) => s.mild.nightDuskC = v);
@@ -60,7 +61,19 @@ namespace GE.Survival.FireScene
             SwStatic("fire.light_follows_warmth", () => FireLight.On, v => FireLight.On = v); // FIRE-LIGHT-1, off: the fire's light as before
             SwStatic("fire.away_wind", () => WoodFireRig.AwayWind, v => WoodFireRig.AwayWind = v); // FIRE-AWAY-WIND: off, the away fire as before
             SwStatic("fire.burn_signs", () => BurnSigns.On, v => BurnSigns.On = v); // BURN-SIGN-1, off: no edge and no burn sound, as before
+            SwStatic("fire.small_hollow", () => FirePits.SmallOn, v => FirePits.SmallOn = v); // SMALL-HOLLOW-1, off: a small fire melts a 1 m pit at once, as before
+            H<WoodFireSettings>("fire.hollow_kw", s => s.hollowKw, (s, v) => s.hollowKw = v);
+            H<WoodFireSettings>("fire.hollow_start_m", s => s.hollowStartM, (s, v) => s.hollowStartM = v);
+            H<WoodFireSettings>("fire.hollow_m", s => s.hollowM, (s, v) => s.hollowM = v);
+            H<WoodFireSettings>("fire.hollow_grow_s", s => s.hollowGrowS, (s, v) => s.hollowGrowS = v);
+            H<WoodFireSettings>("fire.hollow_sink_s", s => s.hollowSinkS, (s, v) => s.hollowSinkS = v);
+            H<WoodFireSettings>("fire.hollow_edge_m", s => s.hollowEdgeM, (s, v) => s.hollowEdgeM = v);
+            H<WoodFireSettings>("fire.hollow_hang_m", s => s.hollowHangM, (s, v) => s.hollowHangM = v);
+            H<WoodFireSettings>("fire.hollow_to_pit_s", s => s.hollowToPitS, (s, v) => s.hollowToPitS = v);
             SwStatic("fire.rocks", () => FireRocks.On, v => FireRocks.On = v); // FIRE-ROCKS-1, off: no cobble is asked for, laid or counted; the fire as before
+            H<HotStonesSettings>("fire.stone_edge_m", s => s.edgeM, (s, v) => s.edgeM = v); // HEAT-1: read only with fire.hot_stones on
+            H<HotStonesSettings>("fire.heat_kw_at_high", s => s.kwAtHigh, (s, v) => s.kwAtHigh = v);
+            SwStatic("fire.hot_stones", () => HotStones.On, v => HotStones.On = v); // HEAT-1, off: no cobble takes or gives heat; the warmth is the wood's alone
         }
         static IEnumerable<NightSettings> NightSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings; yield break; }
         static IEnumerable<ColdSettings> ColdSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings.cold; foreach (var b in FindObjectsByType<ColdBody>(FindObjectsSortMode.None)) yield return b.Cold; yield break; }

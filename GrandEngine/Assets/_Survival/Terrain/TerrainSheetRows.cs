@@ -9,7 +9,7 @@ namespace GE.Survival.Terrain
     {
         static void Rows()
         {
-            SwStatic("land.biomes_by_land", () => LandGeo.On, v => LandGeo.On = v); // FOREST-GEO-1, off: the forest is a circle round home, the start is home
+            SwStatic("land.biomes_by_land", () => LandGeo.On, v => LandGeo.On = v); // FOREST-GEO-1, off: today's land. On: the 12 km land and its forest too (TerrainSettings.ForSwitches)
         }
     }
 }

@@ -1,0 +1,40 @@
+build      slope turn | shape squares moved  earth m3  most moved m  highest riser m  edge jump m  levels under the build | note
+bench 1x1     10    0 |  (a)      24    24       3.2          0.31             0.50         0.24      1
+bench 1x1     10    0 |  (b)      24    24       2.2          0.31             0.50         0.00      1
+bench 1x1     10    0 |  (c)      24    24       2.3          0.26             0.00         0.00      1 | ring up to 15 deg; ok
+bench 1x1     10   15 |  (a)      20    20       2.9          0.31             0.50         0.24      0
+bench 1x1     10   15 |  (b)      20    20       2.1          0.31             0.50         0.00      0
+bench 1x1     10   15 |  (c)      20    20       2.2          0.27             0.00         0.00      1 | ring up to 16 deg; ok
+bench 1x1     20    0 |  (a)      24    24       3.4          0.33             0.50         0.36      1
+bench 1x1     20    0 |  (b)      24    24       2.0          0.33             0.50         0.00      1
+bench 1x1     20    0 |  (c)      24    24       4.8          0.55             0.00         0.00      1 | ring up to 29 deg; ok
+bench 1x1     20   15 |  (a)      20    20       2.8          0.33             0.50         0.36      0
+bench 1x1     20   15 |  (b)      20    20       1.9          0.33             0.50         0.00      0
+bench 1x1     20   15 |  (c)      20    20       4.6          0.56             0.00         0.00      1 | ring up to 30 deg; ok
+bench 1x1     35    0 |  (a)      24    24       4.9          0.53             1.00         0.40      2
+bench 1x1     35    0 |  (b)      24    24       2.8          0.43             1.00         0.00      2
+bench 1x1     35    0 |  (c)      24    24       9.2          1.05             0.00         0.00      1 | ring up to 46 deg; OVER the 1 m cap: refused, or built in two levels
+bench 1x1     35   15 |  (a)      20    20       4.0          0.53             1.00         0.50      0
+bench 1x1     35   15 |  (b)      20    20       2.7          0.43             1.00         0.00      0
+bench 1x1     35   15 |  (c)      20    20       8.8          1.08             0.00         0.00      1 | ring up to 48 deg; OVER the 1 m cap: refused, or built in two levels
+build 6x6     10    0 |  (a)      96    96      13.4          0.31             0.50         0.24      3
+build 6x6     10    0 |  (b)      96    96      10.8          0.31             0.50         0.00      3
+build 6x6     10    0 |  (c)      96    96      30.9          0.69             0.00         0.00      1 | ring up to 35 deg; ok
+build 6x6     10   15 |  (a)     100   100      13.5          0.31             0.50         0.32      3
+build 6x6     10   15 |  (b)     100   100      10.7          0.31             0.50         0.00      3
+build 6x6     10   15 |  (c)     100   100      30.5          0.81             0.00         0.00      1 | ring up to 39 deg; ok
+build 6x6     20    0 |  (a)      96    96      14.6          0.37             0.50         0.32      5
+build 6x6     20    0 |  (b)      96    96      11.7          0.37             0.50         0.00      5
+build 6x6     20    0 |  (c)      96    96      63.7          1.42             0.00         0.00      1 | ring up to 56 deg; OVER the 1 m cap: refused, or built in two levels
+build 6x6     20   15 |  (a)     100   100      14.6          0.37             0.50         0.32      7
+build 6x6     20   15 |  (b)     100    98      11.7          0.37             0.50         0.00      7
+build 6x6     20   15 |  (c)     100   100      62.9          1.67             0.00         0.00      1 | ring up to 60 deg; OVER the 1 m cap: refused, or built in two levels
+build 6x6     35    0 |  (a)      96    96      19.6          0.53             1.00         0.50      6
+build 6x6     35    0 |  (b)      96    96      15.7          0.53             1.00         0.00      6
+build 6x6     35    0 |  (c)      96    96     122.6          2.73             0.00         0.00      1 | ring up to 70 deg; OVER the 1 m cap: refused, or built in two levels
+build 6x6     35   15 |  (a)     100   100      20.6          0.53             1.00         0.50      8
+build 6x6     35   15 |  (b)     100   100      16.1          0.53             1.00         0.00      8
+build 6x6     35   15 |  (c)     100   100     121.1          3.21             0.00         0.00      1 | ring up to 73 deg; OVER the 1 m cap: refused, or built in two levels
+
+a riser on the ground's 0.5 m points is a ramp 0.5 m long: 0.25 m = 27 deg, 0.5 m = 45 deg, 1.0 m = 63 deg
+today's rule for a build cell (5 heights within 0.25 m, 1 m cell): the steepest slope that passes, cell along the slope 14.0 deg, cell turned 45 10.0 deg

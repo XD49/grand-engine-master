@@ -47,7 +47,7 @@ namespace GE.Survival.Fire
     public sealed class WoodPiece
     {
         // FIRE-FAT-STICKS-1: the thickness the fire counts (burning, catching, fuel). Cm with fire.fat_sticks off; Cm, R, the look, the body and the gaps never change with it
-        public float FireCm => Cm * WoodFire.FireK(Kind);
+        public float FireCm => Cm * WoodFire.FireKOf(this); // FIRE-WEIGHT-1: with haul.one_weight on, as thick as it is drawn
         // CHARCOAL-1: the thickness it burns away as. Catching and keeping its flame read FireCm: a slow fuel is not a hard one to keep lit
         public float LifeCm => FireCm * FuelHeat.ThickOf(Kind);
         public string Kind; public float Cm, Len; public string Name => WoodFire.NameHook?.Invoke(this) ?? WoodFire.NameOf(Kind); public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
@@ -162,6 +162,15 @@ namespace GE.Survival.Fire
         [Tooltip("SOFT-RIM (Lead 12-17): the snow round a pit slopes down to its edge over this band, m (0 = the hard 0.5 m cell step)")] public float pitRimM = 1f;
         [Tooltip("Heat the cold takes off a snow face, kW/m2: the edge stops where radShare x kW / (4 pi d^2) falls to this (1 kW ~0.8 m, 5 kW ~1.7 m, 10 kW ~2.4 m)")] public float pitLossKwM2 = 0.08f;
         [Tooltip("Game speed-up of the edge over plain physics (play time, not the burn clock or the day clock; 0 = no pit growth)")] public float pitSpeedUp = 150f;
+        [Header("SMALL-HOLLOW-1 (switch fire.small_hollow, off): a small fire's hollow, read only with the switch on")]
+        [Tooltip("Under this a fire melts a small hollow; from here it goes over into today's pit, kW")] public float hollowKw = 2.5f;
+        [Tooltip("The hollow starts this wide, m radius (hotter: wider, up to pitStartM)")] public float hollowStartM = 0.1f;
+        [Tooltip("... and grows to this at 1 kW (hotter: wider, up to pitStartM)")] public float hollowM = 0.25f;
+        [Tooltip("... in this many seconds at 1 kW")] public float hollowGrowS = 180f;
+        [Tooltip("It sinks through the loose snow in this many seconds")] public float hollowSinkS = 60f;
+        [Tooltip("Its soft edge, m (at least 0.15: the drawn points are 0.1 m apart)")] public float hollowEdgeM = 0.15f;
+        [Tooltip("Wood longer than the hollow is wide lies over its edge: it gets no deeper than this under it, m")] public float hollowHangM = 0.06f;
+        [Tooltip("A fire grown hotter turns its hollow into today's pit over this many seconds")] public float hollowToPitS = 60f;
         [Tooltip("A burning segment this much under the snow has no air: it drops to embers and cannot flare again")] [Range(0f, 1f)] public float coverOutShare = 0.6f;
         [Tooltip("Snow against hot wood draws this much heat per m2 of its side when fully covered, kW")] public float coverKwM2 = 12f;
         [Tooltip("Share of the snow a covered segment melts that soaks into it (x its cover)")] [Range(0f, 1f)] public float meltWetShare = 0.5f;
@@ -301,6 +310,7 @@ namespace GE.Survival.Fire
             // FIRE-FAT-STICKS-1: the fuel follows the fire's thickness (FireK is 1 with the switch off)
             float r = cm * FireK(kind) / 200f, kg = Mathf.PI * r * r * len * DensityOf(kind); int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.35f - 0.01f));
             var p = new WoodPiece { Kind = kind, Cm = cm, Len = len, A = a, B = b, S = new WoodSeg[n], Id = ++nextId };
+            float d = FireKOf(p) / FireK(kind); kg *= d * d; // FIRE-WEIGHT-1: with haul.one_weight on, the drawn weight from the moment it is made (off: d is 1)
             for (int i = 0; i < n; i++) p.S[i] = new WoodSeg { Kg = kg / n, Kg0 = kg / n, Water = kg / n * wet };
             p.Layout(); return p;
         }
@@ -334,6 +344,7 @@ namespace GE.Survival.Fire
         {
             if (dt <= 0f) return; sw.Restart(); int gc0 = GC.CollectionCount(0); stepN++; lastWindMs = windMs; if (Traces.Count > 0) TraceOutside(stepN);
             var s = Set;
+            if (OneWeightOn || oneWeightWas) { oneWeightWas = OneWeightOn; FireThickAgain(); } // FIRE-WEIGHT-1: cold whole wood takes its drawn fuel (new pieces, a bundle, the switch); off and never on, nothing
             // FIRE step 4: each piece feels the wind the drift feels at it (a wall or a rise upwind keeps it off); Shelter: at the biggest fire
             if (pw.Length < Pieces.Count) pw = new float[Pieces.Count * 2];
             // LAG-1 B: cold wood with no heat in it and nothing hot in reach never uses its wind: with windNearHeat on it is not asked for
@@ -465,7 +476,7 @@ namespace GE.Survival.Fire
                             // DRY-1: it sits on the wood as snow; burnt wood buried in the snow lies in the slush its own heat made, and soaks as before
                             if (g.Charred && g.Cover > 0.5f) g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + snowKgS * dt, s.soakMaxWet * g.Kg));
                             else g.SnowKg = Mathf.Min(g.SnowKg + snowKgS * dt, s.snowCapKgM2 * side);
-                            { float h0 = g.Heat; g.Heat = Mathf.Max(0f, g.Heat + (g.Q - cool * g.Heat) * dt / cap);
+                            { float h0 = g.Heat; g.Heat = HeatRule.Catching(g.Heat, g.Q, cool, cap, dt); // HEAT-1: the shared step, unchanged
                               // SURE-CATCH: fresh wood touching a flame or hot embers never stalls short of ignition; burnt (charred) wood keeps the old rule, so two dying pieces cannot relight each other for ever; the wind's strip keeps its say (none of this at windStripFullMs: a lay in a gale still will not take)
                               if (g.HotTouch != 0 && !g.Charred && s.sureCatchS > 0f) g.Heat = Mathf.Max(g.Heat, h0 + dt * (1f - Mathf.InverseLerp(s.windStripFromMs, s.windStripFullMs, wMs)) / ((g.HotTouch == 1 ? s.sureCatchS : Mathf.Max(s.sureCatchS, s.sureCatchEmberS)) * (1f + s.wetSlow * Mathf.Max(0f, wet)))); }
                             if (!g.CanCatch) g.Heat = Mathf.Min(g.Heat, s.noContactHeatMax); // FOREST step 6: heat alone, under the threshold, never lights it
@@ -478,7 +489,7 @@ namespace GE.Survival.Fire
                             break;
                         case SegState.Ember:
                             if (g.Buried) self = 0f; // no air: the glow dies
-                            g.Heat = Mathf.Max(0f, g.Heat + (g.Q + self - cool * g.Heat - snowKw * s.emberSnowShare - coverKw) * dt / cap);
+                            g.Heat = HeatRule.Catching(g.Heat, g.Q, self, cool, cap, dt, snowKw, s.emberSnowShare, coverKw); // HEAT-1: the shared step, unchanged
                             g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate * eat);
                             if (g.HoldStep == stepN + 1 && !g.Buried) { g.Kg = Mathf.Max(g.Kg, 0.021f * g.Kg0); g.Heat = Mathf.Max(g.Heat, 0.3f); } // EMBER-HOLD: it lives until the wood on it takes
                             if (g.Kg <= 0.02f * g.Kg0) { AshOut.Burnt(this, p, g); g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; }
@@ -518,6 +529,16 @@ namespace GE.Survival.Fire
         public static bool FatSticksOn;
         public static Func<string, float> FireKHook;
         public static float FireK(string kind) => FatSticksOn && FireKHook != null && (kind == "stick" || kind == "twig") ? Mathf.Max(0.1f, FireKHook(kind)) : 1f;
+        // FIRE-WEIGHT-1 (the director 30 Dec: "Fire uses the drawn weight. I will fine tune the size later"): switch haul.one_weight. Off, the fire
+        // counts each piece as before (FireK). On, every wood piece burns as thick as it is drawn: the land's wood size (SizeLook.Wood) x the
+        // piece's own look (DrawnHook: the fat drops, a bundle), so it holds that much more wood (x the factor squared). That one wood is the
+        // weight the pack, the arms, the drag and the bodies read: one weight. Nothing is retuned: burn rate, heat per kg and sizes stay, so
+        // a piece's burn, catch and warmth follow its weight. Stone and planks are drawn as the fire counts them and stay.
+        public static bool OneWeightOn;
+        public static Func<WoodPiece, float> DrawnHook; // the piece's own drawn radius factor (WoodFireRig.RadiusHook; null = 1)
+        /// <summary>How many times thicker the fire counts this piece than its Cm: FireK by kind, or with haul.one_weight on its drawn thickness</summary>
+        public static float FireKOf(WoodPiece p) => OneWeightOn && !p.Stone && p.Kind != "plank" ? Mathf.Max(0.1f, GE.Survival.Core.SizeLook.Wood * (DrawnHook != null ? DrawnHook(p) : 1f)) : FireK(p.Kind);
+        bool oneWeightWas; // the switch as the fuel was last set
         /// <summary>A match cannot light it: off, thicker than tinderCm (as before); on, the fire's thickness at fatMatchCm or more</summary>
         public bool MatchTooThick(WoodPiece p) => FatSticksOn ? p.FireCm >= Set.fatMatchCm : p.Cm > Set.tinderCm;
         /// <summary>FIRE-FAT-STICKS-1: cold, whole pieces take the fuel of the fire's thickness now (the switch or the drops rows changed); a piece
@@ -530,7 +551,7 @@ namespace GE.Survival.Fire
                 float thin = Mathf.PI * p.R * p.R * p.Len * DensityOf(p.Kind), had = 0f; bool whole = true;
                 foreach (var g in p.S) { had += g.Kg0; if (g.S != SegState.Cold || g.Charred || g.Kg < g.Kg0 - 1e-6f) whole = false; }
                 if (!whole || thin <= 0f || had <= 0f) continue;
-                float k = FireK(p.Kind), m = thin * k * k / had; if (Mathf.Abs(m - 1f) < 1e-4f) continue;
+                float k = FireKOf(p), m = thin * k * k / had; if (Mathf.Abs(m - 1f) < 1e-4f) continue;
                 for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Kg *= m; g.Kg0 *= m; g.Water *= m; p.S[i] = g; }
             }
         }
@@ -691,7 +712,7 @@ namespace GE.Survival.Fire
                 if (look)
                 {
                     g.Roofed = Roofs.Count > 0 && RoofedAt(g.At);
-                    if (Snow != null) { float rs = SegR(p, i), c = Snow.SurfaceAt(new Vector2(g.At.x, g.At.z)) - g.At.y; g.Cover = Mathf.Clamp01(c / Mathf.Max(rs, s.coverMinM)); g.Buried = c >= rs + s.buryOverM; }
+                    if (Snow != null) { float rs = SegR(p, i), c = Snow.SurfaceAt(new Vector2(g.At.x, g.At.z)) - Pits.Drop(this, new Vector2(g.At.x, g.At.z)) - g.At.y; g.Cover = Mathf.Clamp01(c / Mathf.Max(rs, s.coverMinM)); g.Buried = c >= rs + s.buryOverM; }
                 }
                 float snow = NoFallOn(p, g) ? 0f : fell * side * (1f - 0.5f * (was + g.Cover)); // TRUNK-MERGE-1: sleeping wood asks ROOF-1's roof too (null hooks: g.Roofed, as before)
                 if (g.Roofed && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * t);
@@ -753,7 +774,7 @@ namespace GE.Survival.Fire
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; if (g.S == SegState.Ash) continue;
-                    float rs = SegR(p, i); var xz = new Vector2(g.At.x, g.At.z); float c = Snow.SurfaceAt(xz) - g.At.y;
+                    float rs = SegR(p, i); var xz = new Vector2(g.At.x, g.At.z); float c = Snow.SurfaceAt(xz) - Pits.Drop(this, xz) - g.At.y;
                     // COVER-AXIS (Lead 12-13, Coder 4): cover = snow standing over the piece's middle line, over its radius (at least
                     // coverMinM): wood resting ON the snow (sunk a few mm, a print's rim) is not covered; a twig needs about as much snow
                     // over it as its size says, not 8 mm. Buried = the snow over its top by buryOverM (unchanged)
@@ -763,7 +784,7 @@ namespace GE.Survival.Fire
                         float kg = g.Kw * (s.meltShare + (1f - s.meltShare) * g.Cover) * dt / s.meltKjPerKg;
                         g.MeltKg += kg; g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + kg * s.meltWetShare * g.Cover, s.soakMaxWet * g.Kg));
                     }
-                    if (write && g.MeltKg > 0f) { Snow.Melt(xz, r, g.MeltKg / (s.snowRho * area)); MeltedKg += g.MeltKg; g.MeltKg = 0f; }
+                    if (write && g.MeltKg > 0f) { if (!Pits.Took(xz, g.MeltKg / (s.snowRho * area))) Snow.Melt(xz, r, g.MeltKg / (s.snowRho * area)); MeltedKg += g.MeltKg; g.MeltKg = 0f; }
                     p.S[i] = g;
                 }
             }

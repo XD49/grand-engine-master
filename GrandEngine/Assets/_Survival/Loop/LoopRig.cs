@@ -80,7 +80,7 @@ namespace GE.Survival.Loop
             int nb = 0; foreach (var t in axe.Trees) if (t.Burnt) nb++; if (nb != paintedN) { paintedN = nb; Look(); } // burnt trees placed by anyone get the look
             Run();
             if (RunOver) return;
-            if (craft && craft.AxeInHand) { Working = null; swingT = 0f; HandHint = ""; } else Hands();
+            if (craft && craft.AxeInHand || ShovelTool.InHand) { Working = null; swingT = 0f; HandHint = ""; } else Hands();
             Shaking();
             // a burnt tree felled any way (the axe too): its wood is marked burnt (the bench refuses it). TIER-0: nothing shatters
             foreach (var t in axe.Trees) if (t.Burnt && t.Falling && !falling.ContainsKey(t)) { int mx = 0; foreach (var pc in rig.W.Pieces) mx = Mathf.Max(mx, pc.Id); falling[t] = mx; struck.Remove(t); BurntFelled++; }
