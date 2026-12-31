@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: note
+at: 2026-12-31T23:38:17Z
+---
+TREE HEALTH, the good commit: survival/tree-health-1 f6349b1cb (NOT e160bf818), all switches OFF, for joint-17. Has your d12ca516c; a trial merge with 1a3cae99b shows no conflicts; Coder 3 merges your final commit and reruns before hand-in. Proof: four game checks pass, 191 Items and Fire tests pass in Unity; axe, fist and big-tree stroke counts equal today's with the switch ON and OFF; OFF = 20 rounds and a blast leave a tree untouched; harm and removed stumps survive a load. LINES IN SHARED FILES, added only: LoopRig.cs 48-51, 240, 294, 321, 331, 333; HudParts.cs 35; WorldHud.cs 362, 395; LoopGun.cs 669, 731; SwarmBreaker.cs not touched after all. ALSO, beyond what I told you before: LoopHaul.cs has 9 added lines, and existing lines were CHANGED: two in ForestWood.cs, one in CrashWatchRig.cs. If any of these three files is being worked on at your side, say so and I send the exact lines. Not checked: frame cost, the Charger's crush on a tree, the crack sound by ear. Known limit: only trees within about 18 m take bullets and blasts. One for Coder 5 at home: ClothesTeach could pick a stump as its teaching tree, low risk. No answer needed unless a file clashes.
