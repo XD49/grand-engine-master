@@ -46,7 +46,7 @@ namespace GE.Survival.Hud
             w.carry = Resources.Load<CarrySettings>("CarrySettings");
             OldHud.Off = true;
             // PLAY-FIX-1: while one of these is open the screen has the mouse (CursorGate): a click in it never locks the cursor for the camera
-            GE.Survival.Core.CursorGate.ScreenHasMouse = () => (w && ((w.bag && w.bag.PackShown) || (w.craft && w.craft.ListShown) || (CraftSlice.I && CraftSlice.I.ListOpen) || (w.grid && w.grid.MenuOpen))) || StartAsk.Holding; // PACK-SAVE-1: the question at the start is one of them
+            GE.Survival.Core.CursorGate.ScreenHasMouse = () => (w && ((w.bag && w.bag.PackShown) || (w.craft && w.craft.ListShown) || (CraftSlice.I && CraftSlice.I.ListOpen) || (w.grid && w.grid.MenuOpen))) || global::GE.Survival.Hud.World.StartAsk.Holding; // PACK-SAVE-1: the question at the start is one of them
         }
 
         LoopInventory bag;
