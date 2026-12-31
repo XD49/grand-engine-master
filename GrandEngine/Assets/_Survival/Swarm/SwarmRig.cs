@@ -507,7 +507,7 @@ namespace GE.Survival.Swarm
                 // all sides, not down one file; one backing off, and a raider near its own target (a wall, a guard place), the same
                 else if (back || (ring && dist < 25f && Mathf.Abs(tgt.y - p.y) < 2f && LineOpen(p, tgt)) || (own && (Leaving[k] || OwnLine(k, p, tgt, to, dist)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f && (GateOldMove || LineOpen(p, tgt)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
-                else if (m == Mode.Chase && !ring && !FollowPlayer && LastWay(k, p, tgt, dist)) { f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist); scramble = true; } // HULL-OPEN-1: the last metres to him, over cells the map calls closed; its body stays out of the steel (BodyRule)
+                else if (m == Mode.Chase && !ring && !FollowPlayer && LastWay(p, tgt, dist, out var last)) { f = last; scramble = true; } // HULL-OPEN-1: the last metres to him
                 else
                 {
                     var fl = MapOf(k, m == Mode.Chase && !FollowPlayer ? toPlayer : main);
@@ -515,7 +515,7 @@ namespace GE.Survival.Swarm
                     else
                     {
                         int c0 = fl.High ? StandCell(k, fl) : Idx(p); f = fl.Dir[c0]; on = fl;
-                        if (fl.Cost[c0] == int.MaxValue) { f = Escape(fl, p); scramble = true; if (f == Vector2.zero) stuck++; } // on a ledge or in a pocket: to the nearest reachable cell
+                        if (fl.Cost[c0] == int.MaxValue) { if (!FineDir(p, fineOut, out f)) f = Escape(fl, p); scramble = true; if (f == Vector2.zero) stuck++; } // on a ledge or in a pocket: to the nearest reachable cell
                     }
                 }
                 if (aimCell[k] >= 0)
@@ -692,36 +692,79 @@ namespace GE.Survival.Swarm
                     }
             return best;
         }
-        /// <summary>HULL-OPEN-1 (crash.hull_open; null = off): does something of the scene stop a machine's body on the straight line between two places. Handed over, the way to a player whose cell no machine can walk
-        /// to ends at the nearest cell they can walk to (from the map's edge) from which a body fits straight to him; from there they go straight in (LastWay). No such cell within 4 m: as without it</summary>
-        public System.Func<Vector3, Vector3, bool> WayShut; Vector2Int endOf = new Vector2Int(int.MinValue, 0), endAt; float endT; bool hisShut; // hisShut: no machine can walk to his own cell on the map
+        /// <summary>HULL-OPEN-1 (crash.hull_open; both null = off): is there steel between two places; can a machine's body not stand at a place (steel, rock, a closed bank). Handed over, the way to a player whose
+        /// cell no machine can walk to ends at the cell (they can walk to it from the map's edge) from which a whole body can walk on to him in steps of 25 cm; there they follow that fine way in, and by it out again.
+        /// No such way within 5 m: as without it. One such map for the one player the swarm hunts, as toPlayer is</summary>
+        public System.Func<Vector3, Vector3, bool> WayShut; public System.Func<Vector3, bool> PlaceShut; bool hisShut; Vector2Int endAt; float endT; int endWalls = -1; Vector3 endHim; float fineLong;
+        const float FineM = 0.25f; const int FineCells = 20; readonly Dictionary<Vector2Int, float> fineY = new Dictionary<Vector2Int, float>(); // the height a body stands at there, NaN = it cannot; kept until the map is read again
+        readonly Dictionary<Vector2Int, int> fineCost = new Dictionary<Vector2Int, int>(); readonly Dictionary<Vector2Int, Vector2Int> fineIn = new Dictionary<Vector2Int, Vector2Int>(), fineOut = new Dictionary<Vector2Int, Vector2Int>();
+        readonly SortedSet<(int c, int x, int y)> fineNext = new SortedSet<(int c, int x, int y)>(); readonly Queue<Vector2Int> fineQ = new Queue<Vector2Int>();
+        static readonly Vector2Int[] Eight = { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1), new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1), new Vector2Int(-1, -1) };
+        /// <summary>gates: body tests asked, ms on the fine map in all and the longest one, how many were made; machine-frames on the fine way in; whether he stands where no machine can walk to by the map, and whether a fine way to him was found</summary>
+        public int FitAsked { get; private set; } public double FitMs { get; private set; } public double FitMost { get; private set; } public int FineMade { get; private set; } public int LastWays { get; private set; } public bool HisShut => hisShut; public bool FineWay => fineCost.Count > 0;
+        static Vector2Int FineAt(Vector3 p) => new Vector2Int(Mathf.RoundToInt(p.x / FineM), Mathf.RoundToInt(p.z / FineM));
         Vector2Int WayEnd(Vector3 to)
         {
-            var c = CellOf(to); hisShut = false; if (WayShut == null) return OpenNear(c); bool old = reachOld; if (old) FindReach(); if (reach[c.y * fnx + c.x]) return c; hisShut = true;
-            if (!old && c == endOf && Time.time - endT < 1f) return endAt; // lines are cast: once a second is enough while he stays in the cell
-            endOf = c; endT = Time.time; endAt = OpenNear(c); var by = new List<(float d, int x, int z)>();
-            for (int z = c.y - 4; z <= c.y + 4; z++) for (int x = c.x - 4; x <= c.x + 4; x++) { if (x < 0 || z < 0 || x >= fnx || z >= fnz || !reach[z * fnx + x]) continue; var m = CellMid(z * fnx + x); m.y = to.y; by.Add(((m - to).sqrMagnitude, x, z)); }
-            by.Sort((a, b) => a.d.CompareTo(b.d));
-            foreach (var (_, x, z) in by) { var m = CellMid(z * fnx + x); m.y = Mathf.Max(hgt[z * fnx + x], FloorOver != null ? FloorOver(m.x, m.z) : -1e9f); if (Mathf.Abs(m.y - to.y) < 1.5f && FitsStraight(m, to)) { endAt = new Vector2Int(x, z); break; } }
-            return endAt;
+            var c = CellOf(to); hisShut = false; if (WayShut == null || PlaceShut == null) { if (fineCost.Count > 0) FineClear(); return OpenNear(c); }
+            bool old = reachOld; if (old) { FindReach(); fineY.Clear(); FineClear(); } if (reach[c.y * fnx + c.x]) return c; hisShut = true;
+            bool anew = old || endWalls != wallsVer; if (!anew && ((to - endHim).sqrMagnitude < 0.16f || Time.time - endT < 1f)) return endAt; // made again when he has moved 40 cm, once a second at most
+            endHim = to; endT = Time.time; endWalls = wallsVer; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); if (!FineMake(to, out endAt)) endAt = OpenNear(c);
+            double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; FitMs += ms; FitMost = System.Math.Max(FitMost, ms); FineMade++; return endAt;
         }
-        bool FitsStraight(Vector3 a, Vector3 b)
+        void FineClear() { fineCost.Clear(); fineIn.Clear(); fineOut.Clear(); }
+        bool FineStand(Vector2Int n, out float y)
         {
-            FitAsked++; if (!InWindow(a) || !InWindow(b) || WayShut(a, b)) return false; var gc = GroundCall; var feet = Feet; var d = b - a; d.y = 0f; int n = Mathf.CeilToInt(d.magnitude / (fc * 0.5f));
-            for (int i = 0; i <= n; i++) { var q = a + d * (i / (float)Mathf.Max(1, n)); if (wall[Idx(q)] != 0 || gc.WaterCloses(q.x, q.z, feet) || (i < n && SwarmSolids.Count > 0 && SwarmSolids.At(q.x, q.z, Host.Ground))) return false; }
+            var q = new Vector3(n.x * FineM, 0f, n.y * FineM); y = 0f; if (!InWindow(q) || wall[Idx(q)] != 0) return false; // a cell with a built wall that stands: never kept, walls come and go
+            if (!fineY.TryGetValue(n, out y))
+            {
+                FitAsked++; q.y = Host.Ground.SurfaceHeight(q.x, q.z); if (FloorOver != null) q.y = Mathf.Max(q.y, FloorOver(q.x, q.z)); var gc = GroundCall;
+                fineY[n] = y = PlaceShut(q) || gc.WaterCloses(q.x, q.z, Feet) || (SwarmSolids.Count > 0 && SwarmSolids.At(q.x, q.z, Host.Ground)) ? float.NaN : q.y;
+            }
+            return !float.IsNaN(y);
+        }
+        bool FineStep(Vector2Int a, Vector2Int d, out Vector2Int b)
+        {
+            b = a + d; if (!FineStand(a, out float ya) || !FineStand(b, out float yb) || Mathf.Abs(yb - ya) > 0.35f) return false;
+            return d.x == 0 || d.y == 0 || (FineStand(new Vector2Int(a.x + d.x, a.y), out _) && FineStand(new Vector2Int(a.x, a.y + d.y), out _)); // never across a corner
+        }
+        // from him outward, nearest first, till the first cell they can walk to (its middle), and 1 m on; then the way out over the same places
+        bool FineMake(Vector3 him, out Vector2Int end)
+        {
+            FineClear(); fineNext.Clear(); end = default; var h = FineAt(him); int stopC = int.MaxValue; Vector2Int endN = default;
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++)
+            {   // where one can stand and bite him: within 75 cm, no steel between
+                var n = new Vector2Int(h.x + x, h.y + z); if (x * x + z * z > 9 || !FineStand(n, out float y) || Mathf.Abs(y - him.y) > 1f || WayShut(new Vector3(n.x * FineM, y, n.y * FineM), him)) continue;
+                int c = Mathf.RoundToInt(10f * Mathf.Sqrt(x * x + z * z)); fineCost[n] = c; fineNext.Add((c, n.x, n.y));
+            }
+            while (fineNext.Count > 0)
+            {
+                var top = fineNext.Min; fineNext.Remove(top); var a = new Vector2Int(top.x, top.y); if (top.c > stopC) break; var p = new Vector3(a.x * FineM, 0f, a.y * FineM);
+                if (stopC == int.MaxValue) { int i = Idx(p); var m = CellMid(i); if (reach[i] && Mathf.Abs(m.x - p.x) < 0.2f && Mathf.Abs(m.z - p.z) < 0.2f) { end = CellOf(p); endN = a; stopC = top.c + 40; } }
+                for (int k = 0; k < 8; k++)
+                {
+                    if (!FineStep(a, Eight[k], out var b) || Mathf.Abs(b.x - h.x) > FineCells || Mathf.Abs(b.y - h.y) > FineCells) continue; int c = top.c + (k < 4 ? 10 : 14);
+                    if (fineCost.TryGetValue(b, out int was) && was <= c) continue; if (fineCost.ContainsKey(b)) fineNext.Remove((was, b.x, b.y)); fineCost[b] = c; fineIn[b] = a; fineNext.Add((c, b.x, b.y));
+                }
+            }
+            if (stopC == int.MaxValue) { FineClear(); return false; }
+            fineLong = stopC / 40f - 1f; fineQ.Clear(); fineQ.Enqueue(endN); fineOut[endN] = endN;
+            while (fineQ.Count > 0) { var a = fineQ.Dequeue(); for (int k = 0; k < 8; k++) if (FineStep(a, Eight[k], out var b) && fineCost.ContainsKey(b) && !fineOut.ContainsKey(b)) { fineOut[b] = a; fineQ.Enqueue(b); } }
             return true;
         }
-        // asked only for a hunter within 6 m of him, five times a second at most for each
-        bool LastWay(int k, Vector3 p, Vector3 him, float dist)
+        // the nearest place of the fine way it stands on (within one step), then two steps on; false = it stands on none
+        bool FineDir(Vector3 p, Dictionary<Vector2Int, Vector2Int> way, out Vector2 f)
         {
-            if (WayShut == null || !hisShut || dist >= 6f || Mathf.Abs(him.y - p.y) >= 1.5f) return false;
-            if (fitT == null || fitT.Length != alive.Length) { fitT = new float[alive.Length]; fitOk = new bool[alive.Length]; for (int i = 0; i < fitT.Length; i++) fitT[i] = -9f; }
-            if (Time.time - fitT[k] >= 0.2f) { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); fitT[k] = Time.time; fitOk[k] = FitsStraight(p, him); FitMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; } if (fitOk[k]) LastWays++; return fitOk[k];
+            f = Vector2.zero; if (fineCost.Count == 0) return false; var n = FineAt(p); var at = n; float bd = float.MaxValue;
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) { var q = new Vector2Int(n.x + x, n.y + z); if (!fineCost.ContainsKey(q)) continue; float d = (new Vector2(q.x * FineM, q.y * FineM) - new Vector2(p.x, p.z)).sqrMagnitude; if (d < bd) { bd = d; at = q; } }
+            if (bd == float.MaxValue) return false; var to = at; for (int i = 0; i < 2; i++) if (way.TryGetValue(to, out var next)) to = next;
+            f = new Vector2(to.x * FineM - p.x, to.y * FineM - p.z); f = f.sqrMagnitude > 1e-4f ? f.normalized : Vector2.zero; return true;
         }
-        float[] fitT; bool[] fitOk; /// <summary>gates: ms spent on the hunters' body tests, in all</summary>
-        public double FitMs { get; private set; }
-        /// <summary>gates: how often a body was tried on a line; how many machine-frames went the last metres straight in; whether he stands where no machine can walk to by the map; whether a place is closed or walled in on the map</summary>
-        public int FitAsked { get; private set; } public int LastWays { get; private set; } public bool HisShut => hisShut;
+        // the last metres to him over cells the map calls closed (its body stays out of the steel by BodyRule too)
+        bool LastWay(Vector3 p, Vector3 him, float dist, out Vector2 f)
+        {
+            f = Vector2.zero; if (!hisShut || fineCost.Count == 0 || dist > FineCells * FineM * 1.5f || !FineDir(p, fineIn, out f)) return false;
+            if (!fineIn.ContainsKey(FineAt(p)) && dist < 1f) f = new Vector2(him.x - p.x, him.z - p.z) / Mathf.Max(0.01f, dist); LastWays++; return true;
+        }
         public bool CutOff(Vector3 p) { if (!InWindow(p)) return false; if (reach == null || reachOld) FindReach(); return !reach[Idx(p)]; }
         bool[] reach; bool reachOld = true; readonly Queue<int> reachQ = new Queue<int>();
         void FindReach()
@@ -735,13 +778,13 @@ namespace GE.Survival.Swarm
             }
         }
         /// <summary>gates: where the way to a place ends</summary>
-        public Vector3 WayEndNow(Vector3 p) { endT = -9f; var e = WayEnd(p); return CellMid(e.y * fnx + e.x); }
+        public Vector3 WayEndNow(Vector3 p) { endT = -9f; endHim = Vector3.zero; var e = WayEnd(p); return CellMid(e.y * fnx + e.x); }
         /// <summary>gates: the map round a place, north up: # closed, . open with a way in from the edge, o open but walled in, H the place itself (h where its cell is closed); and which cell the way to it ends at</summary>
         public string MapRound(Vector3 p, int half)
         {
             FindReach(); var c = CellOf(p); string s = "";
             for (int z = c.y + half; z >= c.y - half; z--) { for (int x = c.x - half; x <= c.x + half; x++) { if (x < 0 || z < 0 || x >= fnx || z >= fnz) { s += " "; continue; } int i = z * fnx + x; s += x == c.x && z == c.y ? (open[i] != 0 ? "H" : "h") : open[i] == 0 ? "#" : reach[i] ? "." : "o"; } s += "\n"; }
-            endT = -9f; var e = WayEnd(p); int ei = e.y * fnx + e.x; return s + $"the way to him ends {e.x - c.x} east, {e.y - c.y} north of his cell: {(open[ei] == 0 ? "CLOSED" : reach[ei] ? "a way in" : "WALLED IN")}; a body fits straight from there to him: {(WayShut == null ? "not asked" : FitsStraight(CellMid(ei), p) ? "yes" : "NO")}";
+            endT = -9f; endHim = Vector3.zero; var e = WayEnd(p); int ei = e.y * fnx + e.x; return s + $"the way to him ends {e.x - c.x} east, {e.y - c.y} north of his cell: {(open[ei] == 0 ? "CLOSED" : reach[ei] ? "a way in" : "WALLED IN")}; {(!hisShut ? "no fine way needed" : fineCost.Count == 0 ? "NO fine way to him within 5 m" : $"a fine way of {fineLong:0.0} m from there to him")}";
         }
         public static bool GateOldMove; // gates: the movement before SWARM-2 (to show the stuck cause)
         public int Slides; // read-out (gates): moves turned into a slide along a closed cell

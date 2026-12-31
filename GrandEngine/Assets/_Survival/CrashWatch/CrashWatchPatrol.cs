@@ -524,7 +524,7 @@ namespace GE.Survival.CrashWatch
                 Debug.Log($"CW bench spot on the map: {(r.BenchSpotSet ? $"its cell is {(RockAt(r.BenchSpotAt.x, r.BenchSpotAt.z) ? "closed" : "OPEN")} to the machines; {(r.AxeLaid ? $"the axe lies {Flat(r.AxeAt - r.BenchSpotAt).magnitude:0.0} m from it" : "the axe is not laid yet")}" : "no spot reserved")}");
                 Debug.Log($"CW steel check: of 16 places 6 m round his hull place, {blk} have a wreck solid or closed bank between them and him; a clear line from (degrees):{(open == "" ? " none" : open)}");
             }
-            bool floors = FloorsLate; if (Swarm && Swarm.WayShut != null != HullOpenOn) Swarm.WayShut = HullOpenOn ? BodyStopped : null; if (!Swarm || !WreckBlocks || !r.CrashRoot || (Time.time < wreckT && !floors)) return; wreckT = Time.time + 5f;
+            bool floors = FloorsLate; if (Swarm && Swarm.WayShut != null != HullOpenOn) { Swarm.WayShut = HullOpenOn ? SteelBetween : null; Swarm.PlaceShut = HullOpenOn ? BodyStuckAt : null; } if (!Swarm || !WreckBlocks || !r.CrashRoot || (Time.time < wreckT && !floors)) return; wreckT = Time.time + 5f;
             if (Swarm.settings.groundRules && Time.time > groundSaidT) { int m = 0; float s0 = 9f, s1 = 0f, k0 = 9f, k1 = 0f; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) { m++; float s = Swarm.SnowShareOf(k), d = Swarm.SinkOf(k); s0 = Mathf.Min(s0, s); s1 = Mathf.Max(s1, s); k0 = Mathf.Min(k0, d); k1 = Mathf.Max(k1, d); }
               if (m > 0) { groundSaidT = Time.time + 30f; Debug.Log($"CW ground (clock {(one && one.Clock != null ? one.Clock.Face : "-")}): {m} machines; the snow leaves them {s0 * 100f:0} to {s1 * 100f:0} % of their speed; drawn {k0 * 100f:0} to {k1 * 100f:0} cm deep in the snow; {Swarm.SnowCostCells} cells of their map cost more for deep snow; drift banks are {(BanksBlock ? "closed" : "open")} to them; the nearest any came to him since the last line {nearHim:0.0} m"); nearHim = 999f; } } int n = 0; var all = new Bounds(r.CrashRoot.position, Vector3.zero);
             foreach (var c in r.CrashRoot.GetComponentsInChildren<Collider>()) { if (c.isTrigger || BankOpen(c) || c.name == "HULL_floor_fill") continue; n++; all.Encapsulate(c.bounds); }
@@ -541,13 +541,12 @@ namespace GE.Survival.CrashWatch
         // out, so the floor itself stood in their body band and closed the hull's inside. The number of solids does not change after that, so the map was never read again. On: once the heights are there the
         // cells of the wreck's box are read once more, behind the black as it lifts; without that black, at once. Every restart lays a new wreck and works the heights out again, so it is read again too
         public static bool HullOpenOn; public int HullReads { get; private set; } public string HullOpenNote { get; private set; } = ""; int floorsOnMap; bool lifting;
-        /// <summary>does steel, a rock, a built wall or a drift bank that is closed to them stop a machine's body on the straight line from a to b (up to 0.8 m from b: it bites from there)</summary>
-        bool BodyStopped(Vector3 a, Vector3 b)
+        /// <summary>can a machine's body not stand there: steel of the wreck, a closed drift bank, a rock</summary>
+        bool BodyStuckAt(Vector3 q)
         {
-            if (SteelBetween(a, b)) return true; var d = b - a; d.y = 0f; float len = d.magnitude; if (len < 0.01f) return false; d /= len;
-            foreach (var h in Physics.RaycastAll(a + Vector3.up * 0.5f, (b - a).normalized, len, ~0, QueryTriggerInteraction.Ignore)) if ((CrashWatchRig.WalkBank(h.collider) && !BankOpen(h.collider)) || (h.collider.GetComponentInParent<GE.Survival.Core.IBreakCell>() is GE.Survival.Core.IBreakCell w && w.Blocking)) return true; // a built wall, door or block that stands
-            for (float m = 0f; m < len - 0.8f; m += 0.2f) { var q = a + d * m; if (BodyIn(q.x, q.z) || (rockCols.Count > 0 && UnderRock(q.x, q.z))) return true; }
-            return false;
+            if (BodyIn(q.x, q.z) || (rockCols.Count > 0 && UnderRock(q.x, q.z))) return true; if (!BanksBlock) return false;
+            int n = Physics.OverlapCapsuleNonAlloc(new Vector3(q.x, q.y + BodyLoM + BodyRoundM, q.z), new Vector3(q.x, q.y + BodyHiM - BodyRoundM, q.z), BodyRoundM, wreckHits, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (CrashWatchRig.WalkBank(wreckHits[i]) && !BankOpen(wreckHits[i])) return true; return false;
         }
         bool FloorsLate => HullOpenOn && WreckOnMap > 0 && floorsOnMap != r.FloorsRead && (lifting || !CrashWatchRestart.BlackUp);
         void WreckBoxAgain(Bounds all)

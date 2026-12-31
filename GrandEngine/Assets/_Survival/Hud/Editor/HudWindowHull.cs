@@ -127,7 +127,8 @@ namespace GE.Survival.Hud.EditorTools
                 for (int a = 0; a < 360; a += 30)
                 {
                     var q = p + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 1.1f; q.y = Mathf.Max(r.GroundY(q.x, q.z), r.FloorTop(q.x, q.z));
-                    if (Mathf.Abs(q.y - p.y) > 0.8f || !Room(q) || (!closedToo && Asked<bool>(patrol, "Blocked", q)) || !patrol.SteelBetween(q, p)) continue; // on a cell closed to it, it would leave at once best = d; WallHim = p; WallIt = q; WallFound = true; break;
+                    if (Mathf.Abs(q.y - p.y) > 0.8f || !Room(q) || (!closedToo && Asked<bool>(patrol, "Blocked", q)) || !patrol.SteelBetween(q, p)) continue; // on a cell closed to it, it would leave at once
+                    best = d; WallHim = p; WallIt = q; WallFound = true; break;
                 }
             }
             if (!WallFound && !closedToo) { FindWall(patrol, true); return; }
@@ -205,7 +206,7 @@ namespace GE.Survival.Hud.EditorTools
             if (on && patrol.HullReads > 0) Say(patrol.HullOpenNote.Contains("behind the black"), "that reading lay behind the black");
             if (!on) { yield return Attack("A, at the bench", false); yield break; }
             var bench = O.Valley.Player.transform.position; yield return SendFour("A, at the bench", SendFrom(patrol, bench), patrol.Life, "hull_A"); bool shutThere = patrol.Swarm.HisShut; int fits = patrol.Swarm.FitAsked, inPocket = 0; for (int i = 0; i < sent.Count; i++) if (StillMine(patrol.Swarm, i) && patrol.Swarm.CutOff(patrol.Swarm.Pos[sent[i]])) inPocket++;
-            Log($"   --   A, at the bench: his place cut off on their map {shutThere}; straight in for {patrol.Swarm.LastWays} machine-frames; {inPocket} stand on cut-off ground now; {fits} body tests in all, {patrol.Swarm.FitMs:0.0} ms on them in all; {patrol.Life.Hunters} hunt now"); SayBodies("on the way in"); Say(FoundBites, "A, at the bench: they reach him and bite");
+            Log($"   --   A, at the bench: his place cut off on their map {shutThere}; straight in for {patrol.Swarm.LastWays} machine-frames; {inPocket} stand on cut-off ground now; {fits} body tests in all, {patrol.Swarm.FineMade} fine maps made, {patrol.Swarm.FitMs:0.0} ms on them in all, the longest {patrol.Swarm.FitMost:0.0} ms; a fine way {patrol.Swarm.FineWay}; {patrol.Life.Hunters} hunt now"); SayBodies("on the way in"); Say(FoundBites, "A, at the bench: they reach him and bite");
             yield return WayOut(patrol); SayBodies("on the way out");
             TakeAway(patrol.Life); patrol.Life.enabled = false; yield return Kept(1); O.Move.Place(bench, 270f); yield return Kept(1.5);
 
