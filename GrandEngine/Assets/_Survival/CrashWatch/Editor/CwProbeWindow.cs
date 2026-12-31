@@ -246,6 +246,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!rowThere && !trial) Say("---- hauler ---- NOT CHECKED: recipes.csv has no such row in this commit");
             else
             {
+                bool forced = rowThere && !MakeBook.ForestRows; if (forced) { MakeBook.ForestRows = true; Say("  FORCED: forest.rows read off in play (the red line above), turned on by the check so that the row itself is tried"); }
                 Begin("hauler"); yield return AtBench(); WinCheck(haul && haul.TheSledge == null, "no sledge stands before");
                 if (rowThere) yield return WindowMakeByName("hauler", inv);
                 else if (haul) { haul.MakeSledge(stand + Quaternion.Euler(0f, face, 0f) * Vector3.right * 1.8f, face); Say("  FORCED, not by the window: the sledge is set down, to try the pull"); }
@@ -264,6 +265,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                     WinCheck(haul.Roped && he > 4f && it > 1.5f, $"W held for 8 s: he walks {he:0.0} m and the sledge comes {it:0.0} m, {gap:0.0} m behind him, a pull of {haul.PullKg:0.0} kg");
                     bool byQ = haul.On; yield return Tap5(byQ ? Key.Q : Key.F); yield return ShovelGo(0.3f); WinCheck(!haul.Roped, (byQ ? "Q" : "F") + " lets the rope go");
                 }
+                if (rowThere && sl != null) WinCheck(Win.HeldBack(WinRecipe("hauler")) == "made already", $"one sledge a game: the row is held back now, '{Win.HeldBack(WinRecipe("hauler"))}'");
+                if (forced) MakeBook.ForestRows = false;
                 End("hauler");
             }
             In5.End(); Time.captureFramerate = 0;
