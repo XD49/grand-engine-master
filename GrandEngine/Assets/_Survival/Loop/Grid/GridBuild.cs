@@ -421,7 +421,7 @@ namespace GE.Survival.Loop.Grid
             if (s.Found) { FoundReach(s, w); s.Dirty = true; } // FOUNDATION-1: walls reach down
             ReshapeAround(s, k, lv); if (!w.Column) WindIn(w); Support(s, w.transform.position);
             Sfx.Play("log_drop_snow", w.Mid, 0.6f); Sfx.Play("wood_crack", w.Mid, 0.15f, 1.4f);
-            if (w.Column) { Say($"a column of {w.High * StepM:0.#} m set: its top at level {lv / Up(s) + 1}, its foot {w.Sink:0.0} m in the earth ({Have("log")} logs near)"); return w; }
+            if (w.Column) { Say($"a column of {w.High * StepM:0.#} m set: its top at level {lv / Up(s) + 1}, {(s.Found && s.Cells.TryGetValue(k, out var cb) && cb.Block ? "its foot on the stone block" : $"its foot {w.Sink:0.0} m in the earth")} ({Have("log")} logs near)"); return w; }
             Say(w.Stair ? $"a stair set{(lv / Up(s) > 0 ? $" (level {lv / Up(s) + 1})" : "")}: {w.Steps} steps of {1f / w.Steps:0.00} m, up toward {(new[] { "+x", "-x", "+z", "-z" })[w.Face]} ({Have("stick")} sticks left)" : $"a wood wall piece set{(lv / Up(s) > 0 ? $" (level {lv / Up(s) + 1})" : "")}: {w.ShapeName}{OverGround(s, k, w)} ({Have("stick")} sticks left)");
             return w;
         }
