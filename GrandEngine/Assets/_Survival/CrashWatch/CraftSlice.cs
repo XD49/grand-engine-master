@@ -24,7 +24,7 @@ namespace GE.Survival.CrashWatch
     // no Update. Each frame only the entries in the grid cells beside him are looked at (a 4 m grid), so thousands lying elsewhere cost nothing.
     // Only a big plate is an object (a still collider, so the crosshair and the axe find it); there are a handful.
     [DefaultExecutionOrder(-600)] // before the Loop's inventory and axe read F and the mouse
-    public sealed class CraftSlice : MonoBehaviour
+    public sealed class CraftSlice : MonoBehaviour, IBuildExtraAt
     {
         public static CraftSlice I { get; private set; }
         /// <summary>The slice runs in this world: the old bench ghost and the F on it stand aside (ClothesTeach)</summary>
@@ -84,16 +84,18 @@ namespace GE.Survival.CrashWatch
             Dig2Rig.AxeAlso = AxeOnPlate;
             LoopCraft.ByHandBench = BuildBench; LoopCraft.ByHandBenchCan = () => CanBuildBench; LoopCraft.ByHandBenchNeeds = () => BenchNeeds;
             FrozenDead.BenchElsewhere = true;
+            if (!BuildExtras.All.Contains(this)) BuildExtras.All.Add(this); // PLAY-FIX-1 (5): the hammer offers the bench (the builder reads the list only with grid.frame on)
         }
         void Clear()
         {
             CloseList(); Pieces.Clear(); grid.Clear(); foreach (var c in chunks.Values) if (c.Mesh) Destroy(c.Mesh); chunks.Clear(); dirty.Clear(); foreach (var p in Plates) if (p.Root) Destroy(p.Root.gameObject); Plates.Clear();
             if (root) Destroy(root.gameObject); root = null; bench = null; BenchSolid = null; stoodSaid = false; ListCanvas = null; panel = null; laid = false; Aimed = -1; BenchAimed = false;
             Taken = PlatesBroken = ClothesMade = AmmoMade = BenchBuilds = 0; builtAt = -9f;
+            if (!keptFromLoad) { kept = null; awayOn = null; } // a new world: no bench. One a load brought stays to be set when this world's things are laid
         }
         void OnDestroy()
         {
-            Clear(); FKey.CrossHas.Remove(OnCross);
+            Clear(); FKey.CrossHas.Remove(OnCross); BuildExtras.All.Remove(this); UnhookSave();
             if (Dig2Rig.AxeAlso == AxeOnPlate) Dig2Rig.AxeAlso = null;
             if (I == this) { FrozenDead.BenchElsewhere = false; LoopCraft.ByHandBench = null; LoopCraft.ByHandBenchCan = null; LoopCraft.ByHandBenchNeeds = null; }
             if (trigMine != null && LoopGun.TriggerTaken == trigMine) LoopGun.TriggerTaken = trigPrev;
@@ -244,22 +246,122 @@ namespace GE.Survival.CrashWatch
         public bool BenchBuilt => bench; float builtAt = -9f; public int BenchBuilds { get; private set; }
         float SpotFarM { get { var me = one.Valley.Player.transform.position; return Flat(BenchAt - me).magnitude; } }
         bool SpotNear => SpotFarM <= Mathf.Max(0.5f, S.craftBenchBuildM);
-        public bool CanBuildBench => laid && !bench && (BenchSpotKnown || ReadSpot()) && SpotNear && Pack(Metal) >= Mathf.Max(0, S.craftBenchMetal);
+        public bool CanBuildBench => !BenchByHammer && laid && !bench && (BenchSpotKnown || ReadSpot()) && SpotNear && Pack(Metal) >= Mathf.Max(0, S.craftBenchMetal);
         public string BenchNeeds => bench ? "built, at the hull" : $"{Mathf.Max(0, S.craftBenchMetal)} scrap metal ({Pack(Metal)}), " + (!BenchSpotKnown && !ReadSpot() ? "at the hull" : SpotNear ? "it goes up here at the hull" : $"it goes up at the hull, {SpotFarM:0} m from here");
         /// <summary>BY HAND, BENCH: wreck metal out of the pack, the bench on its reserved spot</summary>
         public bool BuildBench()
         {
             if (!laid || !inv || inv.Inv == null) return false; var me = one.Valley.Player.transform.position; int need = Mathf.Max(0, S.craftBenchMetal);
+            if (BenchByHammer) { Sfx.Play("cant_thud", me, 0.6f); Say("the work bench is built with the hammer: its build menu has it"); return false; }
             if (bench) { Sfx.Play("cant_thud", me, 0.6f); Say("the bench is built: it stands at the hull"); return false; }
             if (Pack(Metal) < need) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench needs scrap metal {Pack(Metal)} / {need}"); return false; }
             if (!ReadSpot()) { Sfx.Play("cant_thud", me, 0.6f); Say("no place for the bench at the hull yet"); return false; }
             if (!SpotNear) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench goes up at the hull, {SpotFarM:0} m from here: go there to build it"); return false; }
             if (Flat(me - BenchAt).magnitude < 0.9f && Mathf.Abs(me.y - BenchAt.y) < 2f) { Sfx.Play("cant_thud", me, 0.6f); Say("he stands where the bench goes: step aside"); return false; }
             for (int k = 0; k < need; k++) inv.TakeOne(Metal);
+            Raise(me, "bench built by hand"); return true;
+        }
+        // the bench goes up at BenchAt, BenchYaw (paid already): it grows from small, with its sounds and words
+        void Raise(Vector3 me, string note)
+        {
             MakeBench(); builtAt = Time.time; BenchBuilds++; stoodSaid = false; bench.localScale = Vector3.one * 0.05f;
             Sfx.Play("bullet_hit_metal", me, 0.8f, 0.7f); Sfx.Play("stone_drop_snow", BenchAt, 1f, 0.9f); Sfx.Play("bullet_hit_metal", BenchAt, 0.9f, 0.6f);
-            Say("built the bench: left click on it to craft", 5f); PlayLog.Note("bench built by hand"); return true;
+            Say("built the bench: left click on it to craft", 5f); PlayLog.Note(note);
         }
+
+        // ---------------- PLAY-FIX-1 (5): the bench is a piece of the hammer ----------------
+        // The director, 31 Dec: "I think bench need to be build using hammer" (his 30 Dec: a piece with no build range). With grid.frame
+        // on, the build menu lists "Work bench" (Loop/BuildExtras.cs: the builder does the menu, the aim, the turn, the ghost and the
+        // mouse; this file the rest). He sets it where HE aims: on the ground or a floor, turned by R; no reserved spot at the hull
+        // and no range from it. It costs craft.bench_metal wreck metal out of the pack. One bench a world for now.
+        // It stands free where he aims: it is not snapped to the build grid's squares and starts no grid (that is a piece inside the builder).
+        // It cannot be taken back yet: its top is written into the wood's floor read, and that read has no way to forget.
+        // SAVED with the land page under it (GroundData.Page.Extra "bench": where, its height, its turn), as the builder saves its
+        // builds; a page that leaves the window takes the bench out of the scene and brings it back. On fixed ground it is not saved.
+        // With grid.frame off none of this is reached: the builder never reads the list, and the bench is built by hand at the hull as before.
+        public static bool BenchByHammer => GE.Survival.Loop.Grid.GridBuild.FrameOn;
+        public const string BenchKey = "bench"; public const int BenchSaveVersion = 1;
+        (Vector3 at, float yaw)? kept; bool keptFromLoad; GroundData saveData; GroundData.Page awayOn;
+        /// <summary>A bench of this world is away with its land page (he walked far from it): none can be set meanwhile</summary>
+        public bool BenchAway => !bench && kept.HasValue;
+        public int BenchSets { get; private set; } public int BenchLoads { get; private set; }
+        int BenchNeed => Mathf.Max(0, S.craftBenchMetal);
+        string IBuildExtra.Id => GE.Survival.Loop.Grid.GridBuild.BenchId;
+        string IBuildExtra.Name => "Work bench";
+        string IBuildExtra.Cost => r && r.S ? $"{BenchNeed} wreck metal, you have {Pack(Metal)}   (it cannot be moved later)" : ""; // the builder shows this in the menu and on the sign while the ghost shows
+        bool IBuildExtra.Ok(out string why) { why = "aim at the ground or a floor"; return false; }
+        void IBuildExtra.Set(out string why) { why = "aim at the ground or a floor"; }
+        bool IBuildExtra.Back(out string why) { why = ""; return false; }
+        Vector3 IBuildExtraAt.Size => new Vector3(BenchLongM, BenchTopM, BenchDeepM);
+        readonly Collider[] benchHits = new Collider[16];
+        public bool OkAt(Vector3 foot, float yaw, out string why)
+        {
+            why = "";
+            if (!laid || !inv || inv.Inv == null) { why = "not in this world yet"; return false; }
+            if (bench || kept.HasValue) { why = "one work bench a world: yours stands already"; return false; }
+            if (Pack(Metal) < BenchNeed) { why = $"{BenchNeed} wreck metal, you have {Pack(Metal)}"; return false; }
+            var rot = Quaternion.Euler(0f, yaw, 0f); float lo = float.MaxValue, hi = float.MinValue; var g = one.Valley.Ground;
+            foreach (float x in new[] { -BenchLongM * 0.5f, BenchLongM * 0.5f }) foreach (float z in new[] { -BenchDeepM * 0.5f, BenchDeepM * 0.5f })
+            { var q = foot + rot * new Vector3(x, 0f, z); float y = g != null && g.Contains(q.x, q.z) ? g.SurfaceHeight(q.x, q.z) : foot.y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
+            if (hi - lo > 0.3f && Mathf.Abs(foot.y - hi) < 0.5f) { why = "the ground is too steep here"; return false; }
+            int n = Physics.OverlapBoxNonAlloc(foot + Vector3.up * (0.3f + (BenchTopM - 0.3f) * 0.5f), new Vector3(BenchLongM * 0.5f, (BenchTopM - 0.3f) * 0.5f, BenchDeepM * 0.5f), benchHits, rot, ~0, QueryTriggerInteraction.Ignore);
+            var pl = one.Valley.Player.transform;
+            for (int i = 0; i < n; i++) { var c = benchHits[i]; if (!c) continue; if (c.transform.IsChildOf(pl)) { why = "step aside: you stand where it goes"; return false; } why = "something is in the way"; return false; }
+            return true;
+        }
+        public void SetAt(Vector3 foot, float yaw, out string why)
+        {
+            if (!OkAt(foot, yaw, out why)) return;
+            for (int k = 0; k < BenchNeed; k++) inv.TakeOne(Metal);
+            BenchAt = foot; BenchYaw = yaw; BenchSpotKnown = true; BenchNote = "set by him with the hammer"; kept = (foot, yaw); keptFromLoad = false; BenchSets++;
+            Raise(one.Valley.Player.transform.position, "bench set with the hammer"); why = "";
+        }
+        public bool BackAt(Collider aimed, out string why)
+        {
+            why = ""; if (!bench || !aimed || !aimed.transform.IsChildOf(bench)) return false;
+            why = "it stays where it stands (it cannot be moved yet)"; return true;
+        }
+
+        // each frame: listen to the land he stands on (the seeded world's moving window); set a bench a page or a load brought
+        void BenchSaveTick()
+        {
+            var g = BenchByHammer && one && one.Valley is IWindowSave ws && ws.Windowed ? one.Valley.Ground : null;
+            if (g != saveData && (g != null || !kept.HasValue))
+            {
+                UnhookSave(); saveData = g;
+                if (g != null) { g.PageExported += OnPageOut; g.PageImported += OnPageIn; g.Reloading += OnReloading; }
+            }
+            if (!kept.HasValue || bench || awayOn != null || !laid) return;
+            BenchAt = kept.Value.at; BenchYaw = kept.Value.yaw; BenchSpotKnown = true; BenchNote = "set by him with the hammer (from the save or back with its land)"; keptFromLoad = false;
+            MakeBench(); builtAt = -9f; stoodSaid = false; BenchLoads++; BuildExtras.SayPlaced(GE.Survival.Loop.Grid.GridBuild.BenchId, BenchAt, BenchYaw);
+        }
+        void UnhookSave() { if (saveData != null) { saveData.PageExported -= OnPageOut; saveData.PageImported -= OnPageIn; saveData.Reloading -= OnReloading; } saveData = null; }
+        void OnPageOut(GroundData.Page page, int i0, int j0)
+        {
+            var g = saveData; if (g == null) return;
+            var c = new Vector3(g.Origin.x + i0 * g.Cell, 0f, g.Origin.y + j0 * g.Cell); float x1 = c.x + page.W * g.Cell, z1 = c.z + page.H * g.Cell;
+            bool on = bench && kept.HasValue && BenchAt.x >= c.x && BenchAt.x < x1 && BenchAt.z >= c.z && BenchAt.z < z1;
+            if (g.SaveExport)
+            {   // a save reads the page: a copy, nothing taken away; a bench an older save left in this page goes
+                if (on) { (page.Extra ??= new Dictionary<string, float[]>())[BenchKey] = new[] { BenchSaveVersion, BenchAt.x - c.x, BenchAt.y, BenchAt.z - c.z, BenchYaw }; page.Changed = true; }
+                else page.Extra?.Remove(BenchKey);
+                return;
+            }
+            if (!on) return;
+            (page.Extra ??= new Dictionary<string, float[]>())[BenchKey] = new[] { BenchSaveVersion, BenchAt.x - c.x, BenchAt.y, BenchAt.z - c.z, BenchYaw }; page.Changed = true; awayOn = page;
+            BuildExtras.SayGone(GE.Survival.Loop.Grid.GridBuild.BenchId, BenchAt); CloseList(); Destroy(bench.gameObject); bench = null; BenchSolid = null; BenchAimed = false;
+        }
+        void OnPageIn(GroundData.Page page, int i0, int j0)
+        {
+            var g = saveData; if (g == null || !BenchByHammer || page.Extra == null || !page.Extra.TryGetValue(BenchKey, out var a)) return;
+            page.Extra.Remove(BenchKey); if (awayOn == page) awayOn = null;
+            if (a == null || a.Length < 5 || Mathf.RoundToInt(a[0]) != BenchSaveVersion) { Debug.LogWarning("CRAFT bench in the save not set: written by another version"); return; }
+            if (bench) return; // one a world: the one that stands stays
+            kept = (new Vector3(g.Origin.x + i0 * g.Cell + a[1], a[2], g.Origin.y + j0 * g.Cell + a[3]), a[4]); keptFromLoad = true;
+        }
+        // a load is about to replace the whole window: the bench that stands goes, the save's bench comes with its page
+        void OnReloading() { if (bench) { CloseList(); Destroy(bench.gameObject); } bench = null; BenchSolid = null; BenchAimed = false; kept = null; keptFromLoad = false; awayOn = null; }
+
         void MakeBench()
         {
             var best = BenchAt; float yaw = BenchYaw;
@@ -286,6 +388,7 @@ namespace GE.Survival.CrashWatch
         // ---------------- each frame: only what is beside him ----------------
         void Update()
         {
+            BenchSaveTick();
             if (!r || !r.S || !r.CrashLaid || !one || one.Valley == null || !one.Valley.Player || !inv || inv.Inv == null) return;
             if (!laid)
             {   // once the hull night stands (his place and its fire are known) and the search has laid its places, or after a wait
