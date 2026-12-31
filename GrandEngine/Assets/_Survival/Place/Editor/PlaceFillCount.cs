@@ -19,6 +19,7 @@ namespace GE.Survival.Place.EditorTools
         public static void RunAndQuit()
         {
             var a = System.Environment.GetCommandLineArgs(); file = Path.GetFullPath(a[System.Array.IndexOf(a, "-pfOut") + 1]); File.Delete(file); var seeds = new List<int> { 1, 2, 4, 7, 19, 20 }; foreach (var x in a) if (x.StartsWith("-pfSeeds=")) { seeds.Clear(); foreach (var q in x.Substring(9).Split(',')) seeds.Add(int.Parse(q)); }
+            var sheet = TableReader.Get("places_fill"); if (sheet.Refused) { Red("places_fill.csv is refused, nothing counted: " + string.Join("; ", sheet.Faults)); seeds.Clear(); }
             try { foreach (int s in seeds) Seed(s, s == seeds[0]); } catch (System.Exception e) { red++; Say("RED STOPPED " + e); }
             Say(red == 0 ? "=== COUNTED" : $"=== {red} RED"); EditorApplication.Exit(red == 0 ? 0 : 1);
         }

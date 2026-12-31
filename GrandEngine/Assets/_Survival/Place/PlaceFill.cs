@@ -98,7 +98,7 @@ namespace GE.Survival.Place
 
         // ---- the sheet: Tables/places_fill.csv ----
         internal static TableSpec Spec() => new TableSpec("places_fill")
-            .Whole("count", 1, 100, true, 0)                // only for a true one-off landmark; empty: as many as fit
+            .Whole("count", 0, 100, true, 0)                // only for a true one-off landmark; empty: as many as fit
             .Number("apart_m", 0f, 12000f)
             .Number("laid_share", 0.01f, 1f, true, 1f)      // the share of the found places that is laid; the rest is spare, for coming back
             .Number("slope_deg", 1f, 90f).Number("slope_reach_m", 0f, 60f).Number("slope_mean_m", 0f, 200f, true, 0f).Number("water_m", 0f, 60f) // as in places.csv
