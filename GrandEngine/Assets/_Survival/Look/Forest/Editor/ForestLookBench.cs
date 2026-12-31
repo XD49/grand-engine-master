@@ -1,0 +1,253 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using GE.Survival.Core;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.Loop.EditorTools;
+using GE.Survival.LoopScene.EditorTools;
+using GE.Survival.One;
+using GE.Survival.Snow;
+using GE.Survival.Terrain;
+using UnityEditor;
+using UnityEngine;
+
+namespace GE.Survival.Look.Forest.EditorTools
+{
+    // FOREST-LOOK-1: the bench. A real start of the one world (seed 1, the land by its geography, the dead forest), the game's own weather and clock, and fixed cameras.
+    //   -executeMethod GE.Survival.Look.Forest.EditorTools.ForestLookBench.RunAndQuit -flOut <folder> [-flMode scout|all] [-flCams <file>] [-flNums <file>] [-flBest a,b,c] [-flSeed n] [-flCost 0|1]
+    // Needs land.biomes_by_land,1 in the -mySwitches file (the forest the director plays).
+    // The cameras' file: one per line, "name x z overSnowM yawDeg pitchDeg fovDeg" (a b c d by day, e by the fire at night, f in the blizzard).
+    // The numbers' file: "Name=value" for ForestLook's static numbers.
+    // Forced by the bench, and said on every sheet: the clock is paused at midday or midnight, the weather is set by the game's own SetWeatherNow and given 60 s to come in,
+    // he is kept in health and stands 2.5 m behind the camera, time stands still while one camera's pictures are taken (so the falling snow is the same in each).
+    // Stills are taken the HDR way (the camera draws into the screen's HDR format, then is copied down), as StillShot on survival/smoke-colour-1 does.
+    public static class ForestLookBench
+    {
+        struct Cam { public string Name; public float X, Z, Over, Yaw, Pitch, Fov; }
+        static string dir, mode; static int bad, lastF, seedWas; static double t0; static readonly Stack<IEnumerator> run = new Stack<IEnumerator>(); static readonly List<string> errors = new List<string>();
+        static TerrainOne T; static OneRig O; static ColdBody cold; static readonly Dictionary<string, Cam> cams = new Dictionary<string, Cam>(); static string[] best;
+        const int W = 1920, H = 1080;
+        static readonly string[] Levers = { "airmist", "airglow", "airshafts", "airsnow", "airsky", "snowcap", "hoar", "wood", "sway", "lowfog", "tonesteps", "veil", "sparkle", "shade", "ridges", "fireshadow", "skylight", "grade" };
+        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+        static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        static void Say(string s) { Debug.Log("FLB " + s); File.AppendAllText(Path.Combine(dir, "bench.txt"), s + "\n"); }
+        static void Check(bool ok, string s) { if (!ok) bad++; Say((ok ? "PASS " : "FAIL ") + s); }
+        static void Heard(string m, string st, LogType t) { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) errors.Add(m); }
+        static float F(string s) => float.Parse(s, Inv);
+
+        // This worktree's Library was copied from another worktree; some of its imported assets did not load (the valley's settings came back null). Imports the game's folders anew.
+        public static void Reimport()
+        {
+            const string v = "Assets/_Survival/Settings/ValleySettings.asset"; bool before = AssetDatabase.LoadAssetAtPath<Object>(v);
+            AssetDatabase.ImportAsset(v, ImportAssetOptions.ForceUpdate); bool one = AssetDatabase.LoadAssetAtPath<Object>(v);
+            if (!one) { AssetDatabase.ImportAsset("Assets/_Survival", ImportAssetOptions.ForceUpdate | ImportAssetOptions.ImportRecursive); AssetDatabase.ImportAsset("Assets/Settings", ImportAssetOptions.ForceUpdate | ImportAssetOptions.ImportRecursive); }
+            int nulls = 0, all = 0; foreach (var g in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Survival", "Assets/Settings" })) { all++; if (!AssetDatabase.LoadMainAssetAtPath(AssetDatabase.GUIDToAssetPath(g))) nulls++; }
+            int bare = 0; foreach (var f in Directory.GetFiles("Assets/_Survival", "*.asset", SearchOption.AllDirectories)) if (!AssetDatabase.LoadMainAssetAtPath(f.Replace('\\', '/'))) { bare++; Debug.Log("FLB does not load: " + f); }
+            Debug.Log($"FLB reimport: the valley settings loaded before {before}, after its own import {one}, now {(bool)AssetDatabase.LoadAssetAtPath<Object>(v)}; {nulls} of {all} found settings objects null; {bare} .asset files do not load");
+        }
+        public static void RunAndQuit()
+        {
+            dir = Path.GetFullPath(Arg("-flOut")); Directory.CreateDirectory(dir); File.Delete(Path.Combine(dir, "bench.txt")); File.Delete(Path.Combine(dir, "shots.csv")); File.Delete(Path.Combine(dir, "cost.csv"));
+            mode = Arg("-flMode") ?? "scout"; best = (Arg("-flBest") ?? "airmist,airglow,airshafts,airsnow,airsky,lowfog,fireshadow,skylight,snowcap,wood,sway,shade").Split(',');
+            string cf = Arg("-flCams"); if (cf != null) foreach (var line in File.ReadAllLines(cf)) { var q = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (q.Length < 7 || q[0].StartsWith("#")) continue; cams[q[0]] = new Cam { Name = q[0], X = F(q[1]), Z = F(q[2]), Over = F(q[3]), Yaw = F(q[4]), Pitch = F(q[5]), Fov = F(q[6]) }; }
+            string nf = Arg("-flNums"); if (nf != null) foreach (var line in File.ReadAllLines(nf)) { var q = line.Split('='); if (q.Length != 2 || line.StartsWith("#")) continue; var f = typeof(ForestLook).GetField(q[0].Trim(), BindingFlags.Static | BindingFlags.Public); if (f == null) { Debug.LogError("FLB no number " + q[0]); continue; } if (f.FieldType == typeof(Color)) { var c = q[1].Split(','); f.SetValue(null, new Color(F(c[0]), F(c[1]), F(c[2]))); } else f.SetValue(null, F(q[1])); }
+            var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = int.TryParse(Arg("-flSeed"), out int sd) ? sd : 1; land.shape.valley.land12k = land.shape.valley.deadForest = true;
+            Say($"  assets: land {(land ? land.name : "NULL")}, valley settings {(AssetDatabase.LoadAssetAtPath<Object>("Assets/_Survival/Settings/ValleySettings.asset") ? "there" : "NULL")}, main objects at the land's path {AssetDatabase.LoadAllAssetsAtPath(LoopSceneTools.TerrainPath).Length}");
+            Say($"=== FOREST-LOOK-1 bench, mode {mode}, seed {land.seed}, {cams.Count} cameras, {SystemInfo.graphicsDeviceName}, {SystemInfo.processorType} ===");
+            Application.logMessageReceived += Heard; t0 = EditorApplication.timeSinceStartup; run.Push(All()); EditorApplication.update += Step; EditorApplication.delayCall += SleeperStart.Play;
+        }
+        static void Done()
+        {
+            EditorApplication.update -= Step; Application.logMessageReceived -= Heard; ForestLook.AllOff(); Time.timeScale = 1f; Time.captureFramerate = 0;
+            var land = LoopSceneTools.Land(); land.seed = seedWas; land.shape.valley.land12k = land.shape.valley.deadForest = false; SleeperStart.Set(false);
+            Check(errors.Count == 0, $"no error in the log ({errors.Count})"); for (int k = 0; k < errors.Count && k < 12; k++) Say("  " + errors[k]); Say(bad == 0 ? "PASS" : $"{bad} red"); EditorApplication.Exit(bad == 0 ? 0 : 1);
+        }
+        static void Step()
+        {
+            if (EditorApplication.timeSinceStartup - t0 > 3000) { Check(false, "timeout"); Done(); return; }
+            if (!EditorApplication.isPlaying || Time.frameCount == lastF) return; lastF = Time.frameCount;
+            if (cold) { cold.Health = 100f; cold.Hold = true; }
+            try { if (run.Count == 0) { Done(); return; } var e = run.Peek(); if (!e.MoveNext()) run.Pop(); else if (e.Current is IEnumerator inner) run.Push(inner); } catch (System.Exception x) { Check(false, "exception " + x); Done(); }
+        }
+        static IEnumerator Frames(int n) { for (int k = 0; k < n; k++) yield return null; }
+        static IEnumerator Secs(float s) { float t = Time.time; while (Time.time < t + s) yield return null; }
+        static float Y(float x, float z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z);
+
+        // ---------------- the levers ----------------
+        static void Lever(string n, bool on)
+        {
+            switch (n)
+            {
+                case "airmist": ForestLook.AirMist = on; break; case "airglow": ForestLook.AirGlow = on; break; case "airshafts": ForestLook.AirShafts = on; break; case "airsnow": ForestLook.AirSnow = on; break; case "airsky": ForestLook.AirSky = on; break;
+                case "snowcap": ForestLook.SnowCap = on; break; case "hoar": ForestLook.Hoar = on; break; case "wood": ForestLook.Wood = on; break; case "sway": ForestLook.Sway = on; break;
+                case "lowfog": ForestLook.LowFog = on; break; case "tonesteps": ForestLook.ToneSteps = on; break; case "veil": ForestLook.Veil = on; break; case "sparkle": ForestLook.Sparkle = on; break;
+                case "shade": ForestLook.Shade = on; break; case "ridges": ForestLook.Ridges = on; break; case "fireshadow": ForestLook.FireShadow = on; break; case "skylight": ForestLook.SkyLight = on; break;
+                case "grade": ForestLook.Grade = on; break; case "control": ForestLook.Control = on; break; default: throw new System.Exception("no lever " + n);
+            }
+        }
+        /// <summary>"today" = every switch off; "control" = the bench's shaders in, every lever 0; "best" = the combined set; else one lever alone</summary>
+        static void Set(string set)
+        {
+            ForestLook.AllOff();
+            if (set == "best") foreach (var b in best) Lever(b, true); else if (!set.StartsWith("today")) Lever(set, true);
+            ForestLook.Ensure();
+        }
+
+        // ---------------- the pictures ----------------
+        static Camera Aim(Cam c, out Vector3 pos, out Quaternion rot, out float fov)
+        {
+            var cam = T.Camera.Cam; pos = cam.transform.position; rot = cam.transform.rotation; fov = cam.fieldOfView;
+            if (Game(c)) return cam; // a camera whose name begins with g: the game's own camera behind him, left where the game put it
+            cam.transform.SetPositionAndRotation(new Vector3(c.X, Y(c.X, c.Z) + c.Over, c.Z), Quaternion.Euler(c.Pitch, c.Yaw, 0f)); cam.fieldOfView = c.Fov; return cam;
+        }
+        static void Shot(Cam c, string set, string state, float fogMul = 1f, string forced = "")
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) { Check(false, "no graphics device"); return; }
+            var cam = Aim(c, out var pos, out var rot, out float fov);
+            float end = RenderSettings.fogEndDistance; if (fogMul != 1f) RenderSettings.fogEndDistance = end * fogMul;
+            var hdr = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var plain = RenderTexture.GetTemporary(W, H, 0);
+            var target = cam.targetTexture; cam.targetTexture = hdr; cam.Render(); cam.targetTexture = target; Graphics.Blit(hdr, plain);
+            RenderTexture.active = plain; var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply(); RenderTexture.active = null;
+            RenderTexture.ReleaseTemporary(hdr); RenderTexture.ReleaseTemporary(plain);
+            string name = $"{state}_{c.Name}_{set}{(fogMul != 1f ? "_fogx" + fogMul.ToString("0.#", Inv) : "")}.png"; File.WriteAllBytes(Path.Combine(dir, name), tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            var w = O.Snow.Weather; var fc = RenderSettings.fogColor;
+            File.AppendAllText(Path.Combine(dir, "shots.csv"), string.Format(Inv, "{0},{1},{2},{3},{4},{5},{6:0},{7:0.0},{8:0.0},{9:0.00} {10:0.00} {11:0.00},{12:0.0},{13:0.0},{14},{15}\n", name, c.Name, set, state, w.Kind, O.Clock.Night ? "night" : "day", O.Clock.T, RenderSettings.fogStartDistance, RenderSettings.fogEndDistance, fc.r, fc.g, fc.b, w.WindMs, w.FallCmPerHour, ForestLook.Live ? ForestLook.Live.GroundMats : 0, forced));
+            RenderSettings.fogEndDistance = end; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
+        }
+        static bool Game(Cam c) => c.Name.StartsWith("g");
+        static IEnumerator Stand(Cam c)
+        {
+            if (Game(c)) { T.Player.Teleport(new Vector3(c.X, Y(c.X, c.Z) + 0.05f, c.Z), c.Yaw); T.Camera.ResetView(c.Yaw); T.Camera.Pitch = c.Pitch; yield return Secs(4f); yield break; }
+            var back = Quaternion.Euler(0f, c.Yaw, 0f) * Vector3.back * 2.5f; float x = c.X + back.x, z = c.Z + back.z;
+            T.Player.Teleport(new Vector3(x, Y(x, z) + 0.05f, z), c.Yaw); yield return Secs(4f);
+        }
+        static void Light(bool night, WeatherKind k)
+        {
+            var c = O.Clock; float day = DayClock.DayS(c.S); c.Paused = true; c.Set(night ? day + DayClock.NightS(c.S) * 0.5f : day * 0.5f); O.SetWeatherNow(k);
+        }
+        static IEnumerator Series(Cam c, string state, bool levers)
+        {
+            yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+            var sets = new List<string> { "today" }; if (levers) { sets.Add("control"); sets.AddRange(Levers); }
+            sets.Add("best"); sets.Add("today_again");
+            foreach (var s in sets) { Set(s); yield return Frames(6); Shot(c, s, state); }
+            Time.timeScale = 1f; Say($"  {state} {c.Name}: {sets.Count} pictures");
+        }
+
+        // ---------------- the cost ----------------
+        // One camera's whole draw (culling, shadows, the opaque pass, post) into a 1920x1080 HDR target, n times, the GPU made to finish by reading one pixel back. Not the game's whole frame.
+        static double Draws(Camera cam, RenderTexture rt, Texture2D one, int n)
+        {
+            for (int k = 0; k < 3; k++) cam.Render(); RenderTexture.active = rt; one.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);
+            var sw = System.Diagnostics.Stopwatch.StartNew(); for (int k = 0; k < n; k++) cam.Render(); RenderTexture.active = rt; one.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); sw.Stop(); RenderTexture.active = null;
+            return sw.Elapsed.TotalMilliseconds / n;
+        }
+        static IEnumerator Cost(Cam c, string state)
+        {
+            yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+            var sets = new List<string> { "today", "today2", "control" }; sets.AddRange(Levers); sets.Add("best");
+            var got = new Dictionary<string, List<double>>(); foreach (var s in sets) got[s] = new List<double>();
+            var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            for (int round = 0; round < 7; round++)
+                foreach (var s in sets)
+                {
+                    Set(s); yield return Frames(5);
+                    var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
+                    double ms = Draws(cam, rt, one, 30); cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
+                    if (round > 0) got[s].Add(ms); // the first round warms the shaders' variants
+                }
+            RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); Set("today"); yield return Frames(4); Time.timeScale = 1f;
+            foreach (var s in sets) { var l = got[s]; l.Sort(); File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "{0},{1},{2},{3:0.000},{4:0.000},{5:0.000}\n", state, c.Name, s, l[l.Count / 2], l[0], l[l.Count - 1])); }
+            Say($"  cost {state} {c.Name}: today {got["today"][3]:0.000} ms, best {got["best"][3]:0.000} ms a draw (median of 6 rounds of 30)");
+        }
+
+        // ---------------- the fire ----------------
+        static IEnumerator Fire(Cam c)
+        {
+            var rig = Object.FindAnyObjectByType<WoodFireRig>(); if (!rig || !rig.Ready) { Check(false, "no wood fire rig"); yield break; }
+            // a place in front of the camera with no trunk within 2 m: a fire is not laid against a tree
+            var forest = T.Gen.Valley.Forest; Vector3 at = default; float bestD = -1f;
+            for (float f = 5f; f <= 8f; f += 0.5f) for (float r = -2.5f; r <= 2.5f; r += 0.5f)
+            {
+                var p = new Vector3(c.X, 0f, c.Z) + Quaternion.Euler(0f, c.Yaw, 0f) * new Vector3(r, 0f, f); float near = 9f;
+                foreach (var t in forest.Near(p.x, p.z, 4f)) near = Mathf.Min(near, (t.Pos - new Vector2(p.x, p.z)).magnitude);
+                // and no trunk standing between the camera and the fire
+                var c2 = new Vector2(c.X, c.Z); var p2 = new Vector2(p.x, p.z); var mid = (c2 + p2) * 0.5f;
+                foreach (var t in forest.Near(mid.x, mid.y, 6f)) { float u = Mathf.Clamp01(Vector2.Dot(t.Pos - c2, p2 - c2) / (p2 - c2).sqrMagnitude); near = Mathf.Min(near, (t.Pos - (c2 + (p2 - c2) * u)).magnitude * 1.6f); }
+                near -= 0.15f * Mathf.Abs(r) + 0.1f * (f - 5f); if (near > bestD) { bestD = near; at = p; }
+            }
+            at.y = Y(at.x, at.z) + 0.05f;
+            string[] lay = { "twig", "twig", "twig", "twig", "stick", "stick", "stick", "branch", "branch", "log", "log", "log" }; WoodPiece first = null;
+            for (int k = 0; k < lay.Length; k++)
+            {
+                var d = Quaternion.Euler(0f, 37f * k, 0f) * Vector3.forward * (0.12f + 0.02f * k); var up = Vector3.up * 0.04f * k;
+                var p = rig.W.Make(lay[k], 0.12f, at - d + up, at + d + up); rig.W.Pieces.Add(p); first ??= p;
+            }
+            Say($"  the fire at {at}: {rig.W.Light(first, first.Mid, true)}"); yield return Secs(45f);
+        }
+
+        // ---------------- the run ----------------
+        static IEnumerator All()
+        {
+            var black = typeof(GE.Survival.CrashWatch.CrashWatchRig).Assembly.GetType("GE.Survival.CrashWatch.CrashWatchRestart").GetProperty("BlackUp", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            while (!T || !T.Ready || (bool)black.GetValue(null)) { if (!T) T = Object.FindAnyObjectByType<TerrainOne>(); yield return null; }
+            O = Object.FindAnyObjectByType<OneRig>(); cold = Object.FindAnyObjectByType<ColdBody>();
+            foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "FallHurt") Object.DestroyImmediate(mb);
+            Time.captureFramerate = 30; yield return Frames(30);
+            var me = T.Player.transform.position; var forest = T.Gen.Valley.Forest;
+            Say($"he wakes at {me.x:0.0}, {me.y:0.0}, {me.z:0.0}; land by its geography {(LandGeo.On ? "on" : "OFF")}; {(forest != null ? forest.Summary() : "NO FOREST")}");
+            Check(forest != null && DeadForestView.I, "the dead forest is there"); if (forest == null) yield break;
+            Check(!ForestLook.Any && !ForestLook.Live, "every look switch is off at the start and the look object is not made");
+            Light(false, WeatherKind.Snowfall); yield return Secs(60f);
+
+            if (mode == "scout") { yield return Scout(me, forest); yield break; }
+            if (mode == "air")
+            {   // a short run for the air alone: day at a, b and behind him; night by the fire at e and behind him
+                string[] daySets = { "today", "airmist", "airsky", "airsnow", "best" }, nightSets = { "today", "airglow", "airshafts", "airsnow", "best" };
+                foreach (var n in new[] { "a", "b", "g1" }) { yield return Stand(cams[n]); Time.timeScale = 0f; yield return Frames(3); foreach (var s in daySets) { Set(s); yield return Frames(6); Shot(cams[n], s, "day"); } Set("today"); Time.timeScale = 1f; }
+                Light(true, WeatherKind.Snowfall); yield return Stand(cams["e"]); yield return Secs(50f); yield return Fire(cams["e"]);
+                foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Point && l.isActiveAndEnabled) Say($"  point light {l.name}: intensity {l.intensity:0.00}, range {l.range:0.0}, colour {l.color}, at {l.transform.position}");
+                foreach (var n in new[] { "e", "g2" }) { yield return Stand(cams[n]); Time.timeScale = 0f; yield return Frames(3); foreach (var s in nightSets) { Set(s); yield return Frames(6); Shot(cams[n], s, "night"); } Set("today"); Time.timeScale = 1f; }
+                yield break;
+            }
+            foreach (var n in new[] { "a", "b", "c", "d", "e", "f" }) if (!cams.ContainsKey(n)) { Check(false, "no camera " + n); yield break; }
+            // the white day, snow falling
+            foreach (var n in new[] { "a", "b", "c", "d" }) yield return Series(cams[n], "day", true);
+            // the fog thinned: forced (the fog's end times 2.5), and the game's own calm and clear days
+            foreach (var n in new[] { "a", "b" }) { yield return Stand(cams[n]); Time.timeScale = 0f; foreach (var s in new[] { "today", "best" }) { Set(s); yield return Frames(6); Shot(cams[n], s, "day", 2.5f, "fog end x2.5 (forced)"); } Set("today"); Time.timeScale = 1f; }
+            if (Arg("-flCost") != "0") yield return Cost(cams["a"], "day");
+            Light(false, WeatherKind.Calm); yield return Secs(60f); foreach (var n in new[] { "a", "b" }) yield return Series(cams[n], "calm", false);
+            Light(false, WeatherKind.Clear); yield return Secs(60f); foreach (var n in new[] { "a", "b" }) yield return Series(cams[n], "clear", false);
+            // the blizzard
+            Light(false, WeatherKind.Blizzard); yield return Secs(60f); yield return Series(cams["f"], "blizzard", true);
+            // the night by one fire
+            Light(true, WeatherKind.Snowfall); yield return Stand(cams["e"]); yield return Secs(50f); yield return Fire(cams["e"]); yield return Series(cams["e"], "night", true);
+            if (Arg("-flCost") != "0") yield return Cost(cams["e"], "night");
+            // everything off again: nothing of the bench may be left
+            Set("today"); yield return Frames(5);
+            int left = 0; foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) foreach (var m in r.sharedMaterials) if (m && m.shader && m.shader.name.StartsWith("GE/Survival/Look/")) left++;
+            Check(!ForestLook.Live && left == 0 && DeadForestView.I.Bark.shader.name == "Universal Render Pipeline/Lit" && RenderSettings.ambientMode != UnityEngine.Rendering.AmbientMode.Trilight, $"switches off again: no look object, {left} materials left on a bench shader, the bark on {DeadForestView.I.Bark.shader.name}, ambient {RenderSettings.ambientMode}");
+        }
+
+        // Where to put the cameras: what stands near the place he wakes, how far the forest goes and where the high land is; then either the cameras of the file or eight looks round.
+        static IEnumerator Scout(Vector3 me, DeadForest forest)
+        {
+            var sb = new System.Text.StringBuilder("x,z,kind,heightM,buttCm,leanDeg,leanYaw,broken,burnt,groundY\n");
+            foreach (var t in forest.Near(me.x, me.z, 90f)) sb.AppendFormat(Inv, "{0:0.0},{1:0.0},{2},{3:0.0},{4:0},{5:0},{6:0},{7},{8},{9:0.0}\n", t.Pos.x, t.Pos.y, t.Kind, t.HeightM, t.ButtCm, t.LeanDeg, t.LeanYaw, t.Broken ? 1 : 0, t.Burnt ? 1 : 0, Y(t.Pos.x, t.Pos.y));
+            File.WriteAllText(Path.Combine(dir, "scout_trees.csv"), sb.ToString());
+            for (int k = 0; k < 16; k++)
+            {
+                float yaw = k * 22.5f; var d = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float edge = -1f, top = -99f, topAt = 0f;
+                for (float m = 10f; m <= 1500f; m += 10f) if (forest.Share(me.x + d.x * m, me.z + d.z * m) <= 0.5f) { edge = m; break; }
+                for (float m = 200f; m <= 6000f; m += 100f) { float a = Mathf.Atan2(T.Gen.Height(me.x + d.x * m, me.z + d.z * m) - me.y, m) * Mathf.Rad2Deg; if (a > top) { top = a; topAt = m; } }
+                Say(string.Format(Inv, "  yaw {0:0.0}: forest edge at {1:0} m, highest land {2:0.0} deg up at {3:0} m", yaw, edge, top, topAt));
+            }
+            if (cams.Count > 0) { foreach (var c in cams.Values) { yield return Stand(c); Shot(c, "today", "scout"); } Light(false, WeatherKind.Clear); yield return Secs(60f); foreach (var c in cams.Values) { yield return Stand(c); Shot(c, "today", "scoutclear"); } yield break; }
+            for (int k = 0; k < 8; k++) { var c = new Cam { Name = "yaw" + k * 45, X = me.x, Z = me.z, Over = 1.65f, Yaw = k * 45f, Pitch = 0f, Fov = 60f }; if (k == 0) yield return Stand(c); Shot(c, "today", "scout"); }
+        }
+    }
+}

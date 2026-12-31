@@ -1,0 +1,149 @@
+// FOREST-LOOK-1 (bench, Coder 7): THE AIR. One full-screen layer drawn after the solid world and before the game's own particles. It reads the depth picture, so it
+// lies over EVERYTHING solid (wreck, rocks, far land), not only over the forest's two materials, and needs no line in anyone's shader. All of it is graphics-card work:
+// one draw call, no script work per pixel. Levers (globals written by ForestLook, all 0 = this object is not even made):
+//   _GEF_Air.x  MIST     ground mist with height and depth: thick at the knees, gone above the head, in slow drifting patches
+//   _GEF_Air.y  GLOW     a fire lights the air around it: the fog itself glows warm (in-scatter), strongest near the flame
+//   _GEF_Air.z  SHAFTS   trunks standing in that glow cut dark rays out of it (needs GLOW)
+//   _GEF_Air.w  SNOW     falling snow at three depths that takes the light it falls through (warm near a fire), hidden behind what is nearer
+//   _GEF_Air2.x SKY      the overcast sky and the far haze: lightest low at the horizon, a tone greyer overhead
+// It needs the camera's depth picture (the PC pipeline asset has it on).
+Shader "GE/Survival/Look/ForestAirVeil"
+{
+    SubShader
+    {
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent-10" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Pass
+        {
+            Name "Air"
+            Tags { "LightMode" = "UniversalForward" }
+            Blend One OneMinusSrcAlpha
+            ZTest Always ZWrite Off Cull Off
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.5
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "ForestAir.hlsl"
+
+            half4 _GEF_Air, _GEF_Air2;       // see above; Air2.y = the glow's strength per metre of air, z = the shafts' depth, w = night share 0..1
+            float4 _GEF_AirMist;             // x = the ground's height under this camera, y = mist height m (falls to 1/e), z = thickness per m at the ground, w = patch size m
+            float4 _GEF_AirL0, _GEF_AirL1, _GEF_AirL2, _GEF_AirL3;     // fire lights: xyz place, w = reach m (0 = none)
+            half4 _GEF_AirC0, _GEF_AirC1, _GEF_AirC2, _GEF_AirC3;      // their colour times strength (linear)
+            half4 _GEF_AirSnowCol;           // what a flake sends back under the sky's light alone
+
+            struct V { float4 pos : SV_POSITION; };
+            V vert(float4 v : POSITION) { V o; o.pos = float4(v.xy, UNITY_NEAR_CLIP_VALUE, 1.0); return o; }
+
+            // The light a point source leaves in thin even air along a ray: the sum of 1/d2 from the eye to T (closed form)
+            float GlowAlong(float3 o, float3 dir, float T, float3 L)
+            {
+                float3 q = o - L; float b = dot(q, dir); float c = sqrt(max(dot(q, q) - b * b, 0.02));
+                return (atan((b + T) / c) - atan(b / c)) / c;
+            }
+            half3 LightAt(float3 p, float4 L, half4 C) { float3 d = p - L.xyz; float d2 = dot(d, d); float k = saturate(1.0 - d2 / max(L.w * L.w, 1e-3)); return C.rgb * (k * k / (d2 + 0.25)) * step(0.001, L.w); }
+
+            // How much of the strongest fire's glow reaches this pixel past the trunks: steps on the screen from the pixel toward the fire; a thing that stands about as
+            // far as the fire and higher than its foot is a trunk in the light. Screen-space, so only what is on screen can cast.
+            half Shaft(float2 uv, float3 L, float jitter)
+            {
+                float3 ndc = ComputeNormalizedDeviceCoordinatesWithZ(L, UNITY_MATRIX_VP);
+                float lz = -mul(UNITY_MATRIX_V, float4(L, 1.0)).z; if (lz < 0.3) return 1.0;
+                float2 to = ndc.xy - uv; float len = length(to * float2(_ScaledScreenParams.x / _ScaledScreenParams.y, 1.0));
+                const int N = 20; float open = 0.0, sum = 0.0; float reach = _GEF_Air2.z;
+                for (int k = 0; k < N; k++)
+                {
+                    float f = (k + jitter) / N; float2 s = uv + to * f; // f = 0 at the pixel, 1 at the fire
+                    if (any(s < 0.0) || any(s > 1.0)) { open += 1.0; sum += 1.0; continue; }
+                    float raw = SampleSceneDepth(s); float ez = LinearEyeDepth(raw, _ZBufferParams);
+                    #if !UNITY_REVERSED_Z
+                    raw = lerp(UNITY_NEAR_CLIP_VALUE, 1, raw);
+                    #endif
+                    float3 ws = ComputeWorldSpacePosition(s, raw, UNITY_MATRIX_I_VP);
+                    float away = length(ws.xz - L.xz);
+                    bool trunk = abs(ez - lz) < reach && ws.y > L.y + 0.15 + 0.12 * away && away > 0.35 && f < 0.97;
+                    float w = 0.4 + f; open += trunk ? 0.0 : w; sum += w; // a trunk close to the fire shades more than one at the ray's far end
+                }
+                half sh = open / sum; sh = saturate(sh * 1.35 - 0.1);
+                return lerp(sh, 1.0, saturate(len * 0.45)); // far out on the screen the ray has widened into nothing
+            }
+
+            // One depth of falling snow: a shell r metres from the eye, flakes in cells that fall and drift with the wind
+            half4 Flakes(float3 o, float3 dir, float depth, float r, float seed)
+            {
+                if (depth < r || abs(dir.y) > 0.93) return 0;
+                float3 p = o + dir * r; float t = _GEF_Wind.w; float cell = 0.22 + r * 0.035;
+                float ang = atan2(dir.x, dir.z); float fallMs = 0.9 + 0.25 * seed; float across = dot(_GEF_Wind.xy, float2(cos(ang), -sin(ang))) * min(_GEF_Wind.z, 9.0) * 0.6;
+                float2 g = float2(ang * r + across * t, p.y + fallMs * t + across * t * 0.15) / cell + seed * 17.3;
+                float2 id = floor(g), f = g - id; float h = GefHash(id + seed * 7.1);
+                if (h > 0.55 + 0.4 * saturate(_GEF_Wind.z / 14.0)) return 0; // more flakes in the air in a strong wind
+                float2 c = 0.2 + 0.6 * float2(GefHash(id + 3.7), GefHash(id + 9.1)); c.x += 0.12 * sin(t * (1.0 + h * 2.0) + h * 40.0); // a flake wavers as it falls
+                float2 dd = (f - c) * cell; dd.y *= 1.0 / (1.0 + 0.5 * saturate(_GEF_Wind.z / 10.0)); // a streak in the wind
+                float rad = max(0.007, r * 0.0015) * (0.7 + 0.8 * h);
+                half a = (1.0 - smoothstep(rad * 0.35, rad, length(dd))) * (1.0 - smoothstep(0.82, 0.93, abs(dir.y)));
+                if (a <= 0) return 0;
+                half3 lit = _GEF_AirSnowCol.rgb + (LightAt(p, _GEF_AirL0, _GEF_AirC0) + LightAt(p, _GEF_AirL1, _GEF_AirC1) + LightAt(p, _GEF_AirL2, _GEF_AirC2) + LightAt(p, _GEF_AirL3, _GEF_AirC3)) * 0.8;
+                a *= 0.85 * _GEF_Air.w; return half4(lit * a, a);
+            }
+
+            half4 frag(V i) : SV_Target
+            {
+                float2 uv = i.pos.xy / _ScaledScreenParams.xy;
+                float raw = SampleSceneDepth(uv); bool sky;
+                #if UNITY_REVERSED_Z
+                sky = raw < 1e-6;
+                #else
+                sky = raw > 0.999999; raw = lerp(UNITY_NEAR_CLIP_VALUE, 1, raw);
+                #endif
+                float3 ws = ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP);
+                float3 o = _WorldSpaceCameraPos; float3 ray = ws - o; float depth = length(ray); float3 dir = ray / max(depth, 1e-4);
+                half3 add = 0; half alpha = 0;
+
+                // SKY AND FAR HAZE: under a closed overcast over snow the low air is the lightest thing in the picture and the sky overhead a tone greyer
+                if (_GEF_Air2.x > 0 && (sky || depth > 250.0))
+                {
+                    half up = saturate(dir.y); half low = exp(-up * 7.0);
+                    half3 skyCol = unity_FogColor.rgb * lerp(0.9, 1.07, low) ; half a = (sky ? 0.85 : 0.85 * saturate((depth - 250.0) / 400.0) * low) * _GEF_Air2.x;
+                    add = skyCol * a; alpha = a;
+                }
+
+                // GROUND MIST: thickness falls off with height over the ground; the sum along the ray is closed form. Patches drift with the wind.
+                if (_GEF_Air.x > 0)
+                {
+                    float H = _GEF_AirMist.y; float T = min(depth, 90.0);
+                    float h0 = (o.y - _GEF_AirMist.x) / H; float k = dir.y * T / H;
+                    float along = abs(k) < 1e-3 ? T : T * (1.0 - exp(-k)) / k;
+                    float tau = _GEF_AirMist.z * exp(-max(h0, -1.0)) * along;
+                    float3 mid = o + dir * min(T, 30.0) * 0.6; float2 pp = (mid.xz - _GEF_MistAt.xy) / _GEF_AirMist.w;
+                    float patch = GefNoise(pp) * 0.6 + GefNoise(pp * 2.7 + 3.1) * 0.4;
+                    tau *= lerp(0.35, 1.65, smoothstep(0.25, 0.75, patch)) * _GEF_Air.x * (1.0 - smoothstep(60.0, 90.0, T) * 0.5);
+                    half m = 1.0 - exp(-tau);
+                    add = add * (1.0 - m) + unity_FogColor.rgb * m; alpha = alpha * (1.0 - m) + m;
+                }
+
+                // FIRE GLOW IN THE AIR, and the SHAFTS the trunks cut out of it
+                if (_GEF_Air.y > 0 && _GEF_AirL0.w > 0)
+                {
+                    float T = min(depth, 80.0); float n = InterleavedGradientNoise(i.pos.xy, 0);
+                    half sh = _GEF_Air.z > 0 ? lerp(1.0, Shaft(uv, _GEF_AirL0.xyz, n), _GEF_Air.z) : 1.0;
+                    half3 g = _GEF_AirC0.rgb * GlowAlong(o, dir, T, _GEF_AirL0.xyz) * sh;
+                    if (_GEF_AirL1.w > 0) g += _GEF_AirC1.rgb * GlowAlong(o, dir, T, _GEF_AirL1.xyz);
+                    if (_GEF_AirL2.w > 0) g += _GEF_AirC2.rgb * GlowAlong(o, dir, T, _GEF_AirL2.xyz);
+                    if (_GEF_AirL3.w > 0) g += _GEF_AirC3.rgb * GlowAlong(o, dir, T, _GEF_AirL3.xyz);
+                    add += g * (_GEF_Air2.y * _GEF_Air.y);
+                }
+
+                // FALLING SNOW at three depths, the far one first
+                if (_GEF_Air.w > 0)
+                {
+                    half4 f3 = Flakes(o, dir, depth, 11.0, 3.0), f2 = Flakes(o, dir, depth, 5.5, 2.0), f1 = Flakes(o, dir, depth, 2.4, 1.0);
+                    add = add * (1.0 - f3.a) + f3.rgb; alpha = alpha * (1.0 - f3.a) + f3.a;
+                    add = add * (1.0 - f2.a) + f2.rgb; alpha = alpha * (1.0 - f2.a) + f2.a;
+                    add = add * (1.0 - f1.a) + f1.rgb; alpha = alpha * (1.0 - f1.a) + f1.a;
+                }
+                return half4(add, alpha);
+            }
+            ENDHLSL
+        }
+    }
+}

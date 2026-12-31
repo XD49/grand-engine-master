@@ -1,0 +1,21 @@
+{
+    "name": "GE.Survival.Look.Forest",
+    "rootNamespace": "GE.Survival.Look.Forest",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Terrain",
+        "GE.Survival.Snow",
+        "GE.Survival.One",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
