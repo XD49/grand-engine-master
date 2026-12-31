@@ -143,7 +143,7 @@ namespace GE.Survival.Loop.EditorTools
             g.NearForget();
             // ---- R: REAL INPUT (the mouse and held keys through the input system, not the builder's own calls) ----
             {
-                var lock0 = Cursor.lockState; GridBuild.GateLocked = true; bool inOn = GateInput.On; if (!inOn) { GateInput.Begin(); yield return null; yield return null; } var home0 = pl.position; var bagR = g.GetComponent<LoopInventory>(); var fwdR = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
+                var lock0 = Cursor.lockState; GridBuild.GateLocked = true; bool driven0 = GE.Survival.Core.CursorGate.Driven; GE.Survival.Core.CursorGate.Driven = true; /* the camera turns by the mouse only with a locked cursor */ bool inOn = GateInput.On; if (!inOn) { GateInput.Begin(); yield return null; yield return null; } var home0 = pl.position; var bagR = g.GetComponent<LoopInventory>(); var fwdR = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
                 // a column set by the left mouse, with its ghost, paid with logs lying near
                 GridBuild.Slab sR = null; Vector2Int kR = default; var pR = GridBuild.Piece.Column;
                 foreach (var s in g.Slabs)
@@ -174,17 +174,17 @@ namespace GE.Survival.Loop.EditorTools
                 // hold Q with the hammer in the hand and an armful in the hands: the menu, and the armful stays
                 {
                     var st = W.W.MakeOf("stick", 3f, 0.9f, 0f, pl.position + Vector3.up, pl.position + Vector3.up + Vector3.right * 0.9f); W.W.Pieces.Add(st); st.Held = true; W.Hands.Add(st);
-                    yield return Frames(2); bool hammer = g.HammerInHand; int opens0 = g.MenuOpens, sel = bagR.Inv.Selected;
+                    yield return Frames(2); int cap0 = Time.captureFramerate; Time.captureFramerate = 0; /* the menu's hold is in real seconds, the armful's in game seconds: both clocks run alike here, as in play */ bool hammer = g.HammerInHand; int opens0 = g.MenuOpens, sel = bagR.Inv.Selected;
                     GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); float t = Time.time + 0.9f; while (Time.time < t) yield return null;
                     bool qDown = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.qKey.isPressed; bool menu = g.MenuOpen; int hands = W.Hands.Count; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
-                    Check(hammer && menu && g.MenuOpens == opens0 + 1 && hands == 1 && W.Hands.Count == 1 && !g.MenuOpen, $"R: Q held 0.9 s, the hammer in the hand: the menu comes up ({menu}; hammer {hammer}, the key down {qDown}) and the armful stays in the hands ({hands} piece; after letting go {W.Hands.Count}, menu shut {!g.MenuOpen})");
+                    Check(hammer && menu && g.MenuOpens == opens0 + 1 && hands == 1 && W.Hands.Count == 1 && !g.MenuOpen, $"R: Q held 0.9 s, the hammer in the hand: the menu comes up ({menu}; hammer {hammer}) and the armful stays in the hands ({hands} piece; after letting go {W.Hands.Count}, menu shut {!g.MenuOpen})");
                     // the hammer away (its number key): the same hold puts the armful down, as today
                     if (sel >= 0 && g.HammerInHand) { bagR.Select(sel); yield return Frames(3); } bool away = !g.HammerInHand; // the number keys are the gun frames' on this pad: the pack's own call
                     if (!W.Hands.Contains(st)) { st.Held = true; W.Hands.Add(st); yield return Frames(2); }
                     int opens1 = g.MenuOpens; GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); t = Time.time + 0.9f; while (Time.time < t) yield return null;
                     bool qDown2 = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.qKey.isPressed; int handsAway = W.Hands.Count; bool menuAway = g.MenuOpen; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
-                    Check(!g.HammerInHand && handsAway == 0 && !menuAway && g.MenuOpens == opens1, $"R: Q held 0.9 s, the hammer away ({away}; the key down {qDown2}): the armful goes down as today ({handsAway} left in the hands) and no menu ({menuAway})");
-                    W.Hands.Remove(st); st.Held = false; HaulStock.TakeCount("stick", 1, st.Mid, 1.5f); if (W.W.Pieces.Contains(st)) W.W.Pieces.Remove(st);
+                    Check(!g.HammerInHand && handsAway == 0 && !menuAway && g.MenuOpens == opens1, $"R: Q held 0.9 s, the hammer away ({away}): the armful goes down as today ({handsAway} left in the hands) and no menu ({menuAway})");
+                    Time.captureFramerate = cap0; W.Hands.Remove(st); st.Held = false; HaulStock.TakeCount("stick", 1, st.Mid, 1.5f); if (W.W.Pieces.Contains(st)) W.W.Pieces.Remove(st);
                     if (sel >= 0 && !g.HammerInHand) { bagR.Select(sel); yield return Frames(3); }
                 }
                 // rock by material from what lies near, and from the sledge
@@ -213,7 +213,7 @@ namespace GE.Survival.Loop.EditorTools
                     }
                     while (packR.CountOf("cobble") > 0) { int c = packR.CountOf("cobble"); bagR.TakeOne("cobble"); if (packR.CountOf("cobble") >= c) break; } for (int i = 0; i < cob0; i++) packR.Add("cobble", null);
                 }
-                GridBuild.GateLocked = false; if (!inOn) GateInput.End(); o.Valley.Player.Place(home0, 0f); yield return Frames(10);
+                GridBuild.GateLocked = false; GE.Survival.Core.CursorGate.Driven = driven0; if (!inOn) GateInput.End(); o.Valley.Player.Place(home0, 0f); yield return Frames(10);
             }
             GridBuild.GateLeft = GridBuild.GateRight = GridBuild.GateTurn = false; g.Hold(start); yield return Frames(2);
         }
