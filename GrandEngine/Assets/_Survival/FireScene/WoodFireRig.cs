@@ -454,6 +454,7 @@ namespace GE.Survival.FireScene
             if (p == null) { Say("nothing to light under the crosshair"); return false; }
             if (Matches <= 0) { Say("no matches left"); return false; }
             var r = W.Light(p, near, true);
+            if (r == WoodFire.LightResult.Nothing) { Say(p.Held || p.Carried ? $"the {p.Name} will not take a match in the hands: lay it down first" : $"the {p.Name} will not burn"); return false; } // PLAY-FIX-6: held or carried wood never catches, so no match is spent and it does not say "caught"
             if (r == WoodFire.LightResult.TooThick) { Say($"a match will not light a {p.Name}: put kindling under it"); return false; }
             Matches--; if (r == WoodFire.LightResult.TooWet) { Say($"the {p.Name} is too wet: the match went out"); return false; }
             Say($"the {p.Name} caught ({Matches} matches left)"); if (!CaughtAfter.ContainsKey(p.Id)) CaughtAfter[p.Id] = 0f; return true;

@@ -73,7 +73,7 @@ namespace GE.Survival.Hud.EditorTools
             var cs = CraftSlice.I; var g = Object.FindAnyObjectByType<GridBuild>(); var hull = O.Valley.Player.transform.position;
             Say(g, "the builder is in this world"); if (!g) yield break;
             // PLAY-FIX-4 (the director 12-31): a new world gives no stick in the pack and lays no neat stack; what else it gives is listed
-            for (float w0 = Time.realtimeSinceStartup; g.StockedStones == 0 && Time.realtimeSinceStartup - w0 < 60f;) yield return null; yield return Seconds(3f);
+            for (float w0 = Time.realtimeSinceStartup; !g.StartDone && Time.realtimeSinceStartup - w0 < 60f;) yield return null; yield return Seconds(3f);
             { var had = new Dictionary<string, int>(); foreach (var sl in v.Slots) if (!sl.Empty) { had.TryGetValue(sl.Id, out int n0); had[sl.Id] = n0 + sl.Count; } var gun = Object.FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>();
               Say(Count(v, "stick") == 0 && Count(v, "kindling") == 0 && g.StockedSticks == 0 && g.LooseSticksLaid == 0, $"no stick in his pack at the start and none laid by the builder ({g.StockedSticks} given, {g.LooseSticksLaid} laid)");
               Log($"   --   LIST in his pack at the start: {string.Join(", ", had.Select(k => k.Value + " " + k.Key))}; {(gun ? $"{gun.Mags} magazines, {gun.Shells} shells" : "no gun")}; the builder laid {g.LooseStonesLaid} stones");

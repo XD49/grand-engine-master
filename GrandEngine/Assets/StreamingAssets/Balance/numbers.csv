@@ -17,7 +17,7 @@ zone.start.trees_min_m,8,m (Lead stand-in; director tunes),2,100
 zone.start.trees_max_m,40,m (Lead stand-in; director tunes),5,200
 zone.start.trees_near_n,3,trees (Lead stand-in; director tunes),0,60
 zone.start.trees_near_m,15,m (Lead stand-in; director tunes),3,200
-crash.pile_pieces,8,pieces of wood in the pile by the hull fire,0,30
+crash.pile_pieces,0,pieces of wood in the pile by the hull fire (the director 1 Jan: remove it; it was 8),0,30
 zone.start.lying_n,8,pieces (Lead stand-in; director tunes),0,60
 zone.start.lying_min_m,4,m (Lead stand-in; director tunes),1,100
 zone.start.lying_max_m,15,m (Lead stand-in; director tunes),2,200
@@ -101,7 +101,7 @@ rifle.damage,10,health,1,500
 rifle.rounds_per_s,10,rounds,0.5,30
 rifle.magazine,45,rounds,1,200
 rifle.reload_s,2,seconds,0.2,10
-rifle.start_spare,1,magazines,0,50
+rifle.start_spare,3,magazines (the director 1 Jan: full spare magazines with the first rifle; stand-in; it was 1),0,50
 rifle.most_spare,6,magazines,1,99
 axe.damage,30,health,1,500
 crash.ammo_cases,5,cases,0,5
@@ -452,6 +452,11 @@ grid.menu_hold_s,0.25,s the menu key is held before the pieces show,0.05,2
 grid.take_hold_s,0.3,s the right mouse button is held with the hammer to take a piece back; let go sooner it is a tap and opens the pieces,0.05,2
 grid.start_sticks,0,sticks in his pack at the start of a play in the seeded world (the director 31 Dec: none; it was 60),0,60
 grid.loose_sticks,0,sticks laid in a stack beside him at the start (the director 31 Dec: none; it was 20),0,60
+grid.start_stones,0,stones in his pack at the start of a play in the seeded world (the director 1 Jan: none; it was 12),0,60
+grid.loose_stones,0,stones laid beside him at the start (the director 1 Jan: none; it was 6),0,60
+grid.start_magazines,0,pistol magazines topped up at the start in the seeded world (the director 1 Jan: none; it was full: 16; 999 = full),0,999
+grid.start_shells,0,launcher shells topped up at the start in the seeded world (the director 1 Jan: none; it was full: 20; 999 = full),0,999
+grid.start_rifle_magazines,0,spare rifle magazines topped up at the start in the seeded world (the director 1 Jan: none; 999 = full),0,999
 item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
 item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
 item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20

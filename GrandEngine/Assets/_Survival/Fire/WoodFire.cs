@@ -542,7 +542,7 @@ namespace GE.Survival.Fire
         public static float FireKOf(WoodPiece p) => OneWeightOn && !p.Stone && p.Kind != "plank" ? Mathf.Max(0.1f, GE.Survival.Core.SizeLook.Wood * (DrawnHook != null ? DrawnHook(p) : 1f)) : FireK(p.Kind);
         bool oneWeightWas; // the switch as the fuel was last set
         /// <summary>A match cannot light it: off, thicker than tinderCm (as before); on, the fire's thickness at fatMatchCm or more</summary>
-        public bool MatchTooThick(WoodPiece p) => FatSticksOn ? p.FireCm >= Set.fatMatchCm : p.Cm > Set.tinderCm;
+        public bool MatchTooThick(WoodPiece p) => FatSticksOn ? p.Cm * FireK(p.Kind) >= Set.fatMatchCm : p.Cm > Set.tinderCm; // PLAY-FIX-6 (home 1 Jan): the match asks how thin the wood itself is (its own cm x the kind's factor), never the drawn bundle; the burned weight is untouched
         /// <summary>FIRE-FAT-STICKS-1: cold, whole pieces take the fuel of the fire's thickness now (the switch or the drops rows changed); a piece
         /// that has burned, charred or lost wood keeps what it has</summary>
         public void FireThickAgain()
