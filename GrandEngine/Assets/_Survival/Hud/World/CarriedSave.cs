@@ -49,11 +49,15 @@ namespace GE.Survival.Hud.World
         }
         // ---- WORLD part: the thaw sites (how far each is thawed, emptied or not, what it still holds, when it comes back), in the thaw world's own text ----
         public static int ThawSaved, ThawLoaded;
+        static bool ThawByLand => CrashWatchThaw.Fill || GE.Survival.Place.PlaceLand.On;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void HookThaw()
         {
-            SaveParts.Add(SaveParts.World, "thaw", w => { string text = CrashWatchThaw.SaveText(); if (text == null) throw new InvalidDataException("the thaw sites: not in this world"); w.Write(text); ThawSaved = CrashWatchThaw.SiteCount; },
-                r => { string text = r.ReadString(); if (!CrashWatchThaw.FromSave(text)) throw new InvalidDataException("the thaw sites: not in this world, or the save is another seed's"); ThawLoaded = CrashWatchThaw.SiteCount; });
+            // JOINT-16 (pack save b1, place.fill on: "the thaw sites: not in this world" on every load): with the places from the land the sites
+            // have their saver already (CrashWatchThaw's notes, kept with the places), and the land's load leaves no world for this block to read
+            // into. Then this block writes an empty text and reads nothing, also an older save's text; with place.fill off: as before
+            SaveParts.Add(SaveParts.World, "thaw", w => { if (ThawByLand) { w.Write(""); ThawSaved = CrashWatchThaw.SiteCount; return; } string text = CrashWatchThaw.SaveText(); if (text == null) throw new InvalidDataException("the thaw sites: not in this world"); w.Write(text); ThawSaved = CrashWatchThaw.SiteCount; },
+                r => { string text = r.ReadString(); if (ThawByLand) { ThawLoaded = CrashWatchThaw.SiteCount; return; } if (!CrashWatchThaw.FromSave(text)) throw new InvalidDataException("the thaw sites: not in this world, or the save is another seed's"); ThawLoaded = CrashWatchThaw.SiteCount; });
         }
         static GE.Survival.Rig.HeadLamp Lamp() => Need(GE.Survival.Rig.HeadLamp.I, "the head light");
         static GE.Survival.Rig.Snowshoes Shoes() => Need(GE.Survival.Rig.Snowshoes.I, "the snowshoes");
