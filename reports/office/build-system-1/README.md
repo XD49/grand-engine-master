@@ -838,7 +838,17 @@ His words: "Can we add procedule edge decal too ? So event column doesnt look th
 - frost creeping in from the edges, and snow on the top edges, each column with its own amount;
 - two or three mesh variants of each piece (a hair out of true, a little thinner at the top), picked and turned by the same seed.
 
-**Two tiers, one system (the director's direction, 31 Dec; picture 19; NOT built, he has not said yes to the drawing).**
+**Two tiers, one system (the director's direction, 31 Dec; pictures 19 and 20; he said YES to the look; NOT built: it is this step, after the steps before it).**
+
+**What he said yes to (31 Dec; picture 20, at game size).** His words: "I like it", "Yes thinner pole", "wall need to be thinner than column", "same proportion as what we play test before. Similar to minecraft".
+
+- **Sizes and joining stay exactly today's** (`Loop/Grid/GridWall.cs`): post 0.5 x 0.5 x 1 m, arm 0.375 m thick and 0.875 m high, no post in a straight run. Colliders, health and cost do not change: this step is look only.
+- **Stick tier.** The post is a round log with bark, year rings on its top. The arm is horizontal poles: two rows deep, 5 high, about 18 cm thick each. They run on without a joint across squares. Past an end post or a corner post they stick out about 10 cm, so the cut ends with their rings show.
+- **Plank tier.** A square post; upright boards with two cross boards; worn light edges, knots.
+- **No two alike**, by the per-piece seed, in both tiers.
+- **The poles that stick out are look only: no collider.** To check when it is built: they must not poke into a door's opening or into a neighbour's post. The rule proposed: a pole end sticks out only on a side where the next square holds no piece and no door; beside a post of another run it ends flush.
+- **Batching must hold.** Ten poles as ten renderers per arm would multiply the draws. Proposed: one mesh per arm (the poles built into it, two or three variants), sharing the tier's one material; the seed still comes from the piece's place in the shader. NOT MEASURED.
+- 5 poles of 18 cm are 0.9 m, the arm is 0.875 m high: the poles are about 17.5 cm, or the top one sits a little into the piece above. To settle on the first still.
 
 | Tier | Which pieces | How it should feel |
 |---|---|---|
@@ -896,7 +906,7 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 | 12. Enemies (point 5), with half walls and low floors | Machines under the hut, gnawing its feet | 4.5 to 5.5 |
 | 13. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
 | 14. **The sloped roof** (7b), on four sides or two, walls grown up to it | A hut with a roof machines cannot walk | 4 to 5.5 |
-| 15. **The look of the pieces, one system for both tiers** (7f; pictures 18 and 19): round wood with bark and year rings for the first tier, sawn wood with knots and worn edges for the second; the tier is a column in `pieces.csv`. NOT ordered: nothing is built before he has said yes to the drawing | No two columns look the same; a stick wall reads as round wood, a sawn wall as boards; the same piece looks the same after a load | 5 to 7 |
+| 15. **The look of the pieces, one system for both tiers** (7f; pictures 18 and 19): round wood with bark and year rings for the first tier, sawn wood with knots and worn edges for the second; the tier is a column in `pieces.csv`. He said yes to the look on 31 Dec (picture 20); sizes, joining, colliders, health and cost stay today's | No two columns look the same; a stick wall reads as round wood, a sawn wall as boards; the same piece looks the same after a load | 5 to 7 |
 | Together, without step 15 | | 43 to 56 |
 
 - **Why doors come after health (step 7):** a door is gnawed and its state is saved; both exist by then.
@@ -981,6 +991,7 @@ In `office-stills/build-system-1/`, outside git. Each looked at. Pictures 2, 3, 
 16. `16_braces_towers`: a lone column, a tied pair, a braced pair and three braced columns, with their heights both ways (`draw15.py`).
 18. `18_edge_wear_old_new.png`: four columns as today (old) and four with edge wear, chips, grain shift, frost and snow from each one's place (new). A DRAWN SKETCH (`draw18.py`), not the game and not a shader; it shows the idea, not the final look.
 19. `19_round_and_sawn_wood.png` (the Office Lead's drawing, in `office-stills/build-system-1/`, outside git): the two tiers side by side, round wood with bark and year rings, and sawn wood as picture 18. A drawing, not the game; the director has it and has not said yes.
+20. `20_walls_game_size.png` (the Office Lead's drawing, in `office-stills/build-system-1/`, outside git): both tiers' walls at the game's sizes. The director said yes to it on 31 Dec.
 
 They show shapes and counts only. Thickness, colours and how the ghost looks are not decided by them.
 
