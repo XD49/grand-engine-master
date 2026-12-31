@@ -25,6 +25,9 @@ namespace GE.Survival.Hud.EditorTools
     {
         public static void PackSaveWrite() => PackSaveBegin("pack_save_write.txt", true);
         public static void PackSaveRead() => PackSaveBegin("pack_save_read.txt", false);
+        /// <summary>A third start: the question is answered "new world"; the save file stays as it was</summary>
+        public static void PackSaveNew() { packNew = true; PackSaveBegin("pack_save_new.txt", false); }
+        static bool packNew;
         static void PackSaveBegin(string file, bool write)
         {
             EditorSceneManager.OpenScene(SleeperStart.LoopScene);
@@ -102,10 +105,29 @@ namespace GE.Survival.Hud.EditorTools
             Say(GE.Survival.Hud.World.StartAsk.Answer == 1 && Time.timeScale > 0f && !GE.Survival.Hud.World.StartAsk.Asking, $"answered \"continue\": the question is gone, time runs again (scale {Time.timeScale}); the game said \"{askSaid}\"");
         }
 
+        // run 3: "new world" by the same one call: nothing is loaded and the save file is not touched
+        static IEnumerator NewAtStart()
+        {
+            string sav = GE.Survival.Hud.World.StartAsk.SavePath; if (!File.Exists(sav)) { Say(false, "the save of the run before is not there"); yield break; }
+            var was = File.ReadAllBytes(sav); var stamp = File.GetLastWriteTimeUtc(sav);
+            float t1 = Time.realtimeSinceStartup + 600f; while (Time.realtimeSinceStartup < t1 && !GE.Survival.Hud.World.StartAsk.Holding) yield return null;
+            Say(GE.Survival.Hud.World.StartAsk.Asking && GE.Survival.Hud.World.StartAsk.Holding, "the start asks again (the save of the run before is there)"); if (!GE.Survival.Hud.World.StartAsk.Asking) yield break;
+            var bag = Object.FindAnyObjectByType<LoopInventory>(); int things = bag ? bag.Inv.Total : -1;
+            GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, false);
+            float r0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < r0 + 4f) yield return null;
+            var now = File.ReadAllBytes(sav); bool same = now.Length == was.Length && File.GetLastWriteTimeUtc(sav) == stamp; for (int i = 0; same && i < now.Length; i++) same = now[i] == was[i];
+            bool bench = CraftSlice.I && CraftSlice.I.BenchBuilt; int boxes = StorageBoxes.I ? StorageBoxes.I.All.Count : 0, hearths = LoopHearth.I ? LoopHearth.I.All.Count : 0;
+            Say(GE.Survival.Hud.World.StartAsk.Answer == 2 && GE.Survival.Hud.World.StartAsk.Said == "new world" && !GE.Survival.Hud.World.StartAsk.Asking && Time.timeScale > 0f, $"answered \"new world\": the question is gone, time runs (scale {Time.timeScale}), the game said \"{GE.Survival.Hud.World.StartAsk.Said}\"");
+            Say(SaveParts.Read == 0 && !bench && boxes == 0 && hearths == 0 && bag && bag.Inv.Total == things, $"nothing was loaded: {SaveParts.Read} blocks read, {(bench ? "A BENCH" : "no bench")}, {boxes} boxes, {hearths} hearths, the pack as the start gave it ({things} things, now {(bag ? bag.Inv.Total : -1)})");
+            Say(same, $"the old save file is as it was 4 s later: {now.Length} bytes, the same bytes, the same time stamp (it changes when he next saves with ALT+F5)");
+            Log("   --   NOT played here: the key N and the question's picture (no window in this run)");
+        }
+
         static IEnumerator RunPackSave(bool write)
         {
             yield return Play(true);
             if (errors.Count > 0) { Log($"   --   {errors.Count} error(s) logged by the editor before the play began, not counted: {errors[0]}"); errors.Clear(); }
+            if (packNew) { packNew = false; yield return NewAtStart(); yield break; }
             if (!write) yield return AskAtStart(); // time stands under the question: it is answered before anything waits in game time
             yield return Until(() =>
             {
@@ -233,10 +255,19 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(2); after = PackLines(bag); int drift = 0; for (int i = 0; i < wanted.Count && i < after.Count; i++) if (!wanted[i].StartsWith("body:") && !wanted[i].StartsWith("bench:") && !wanted[i].StartsWith("head light:") && !wanted[i].Contains("hot ") && after[i] != wanted[i]) { drift++; Log($"   --   4 s later: \"{after[i]}\" (saved \"{wanted[i]}\")"); }
             Say(drift == 0, $"4 s of play later the pack, the bar, the box, the hearth, the worn things and the rifle still read the same ({drift} lines moved; his body, the light's cell and the hot things are left out: they live)");
             Say(bag.HandPiece != null || bag.FromBar != null, "the stick of bar place 4 is in his hand again");
+            // ===== save and load twice in a row (the check's own second file): nothing doubles =====
+            {
+                yield return Frames(4); string two = Path.Combine(PackDir, "twice.sav"); var before = PackLines(bag); int total0 = v.Total; string said2 = "";
+                System.Func<int> lying = () => { int n = 0; var me = O.Valley.Player.transform.position; foreach (var p in Wood.W.Pieces) if (p.Kind == "branch" && !p.Held && Vector3.Distance(p.Mid, me) < 3f) n++; return n; };
+                int wood0 = lying(), pieces0 = Wood.W.Pieces.Count;
+                for (int k = 0; k < 2; k++) { said2 += O.SaveDebug(two).Split(':')[0] + ", "; said2 += O.LoadDebug(two) + (k == 0 ? "; " : ""); yield return Frames(6); }
+                var twice = PackLines(bag); int moved2 = 0; for (int i = 0; i < Mathf.Max(before.Count, twice.Count); i++) { string a = i < before.Count ? before[i] : "(no line)", b = i < twice.Count ? twice[i] : "(no line)"; if (a.StartsWith("body:") || a.StartsWith("head light:") || a.Contains("hot ") || a == b) continue; moved2++; Log($"   --   after two saves and loads: \"{b}\" (was \"{a}\")"); }
+                Say(moved2 == 0 && v.Total == total0 && lying() == wood0 && Wood.W.Pieces.Count == pieces0 && PackSave.ArmsWaiting(bag) == 0, $"saved and loaded twice in a row ({said2}): {moved2} lines moved, {total0} -> {v.Total} things in pack and bar (magazines, stones, the cell among them), {wood0} -> {lying()} branches at his feet, {pieces0} -> {Wood.W.Pieces.Count} loose pieces of wood in the world");
+            }
             // ===== a death: nothing is carried over it =====
             int lost = bag.LoseAllOnDeath(); yield return Kept(1);
             Say(v.Total <= 6 && v.CountOf("cobble") == 0, $"a death (the game's own call): {lost} things lost, {v.Total} left in the pack (the respawn's matches): the save is not read by a death");
-            Log("   --   NOT played here: the death's whole way (dying of cold, the black screen, the respawn), ALT+F5 and ALT+F9 by the keys, the question's keys C and N and its picture (no window in this run), \"new world\" at the question, wood carried in the arms, a second player");
+            Log("   --   NOT played here: the death's whole way (dying of cold, the black screen, the respawn), ALT+F5 and ALT+F9 by the keys, the question's keys C and N and its picture (no window in this run), wood carried in the arms, a second player");
         }
     }
 }
