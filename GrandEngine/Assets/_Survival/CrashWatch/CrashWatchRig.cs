@@ -2154,6 +2154,7 @@ namespace GE.Survival.CrashWatch
         }
 
         // ================= the Watcher =================
+        const float FarHoleFrom = 0.8f; // of the near ground's ring: nothing of my far land nearer than this, all of it from the ring's edge on
         TerrainGen builtFor; bool building; Transform watcherRoot, model, artMountain, eyeNode, glow; Mesh farMesh; GameObject farLand;
         Material bodyMat, haloMat, eyeMat, landMat, glowMat; float seatedH = -1f, seatedDrop = -1f; bool seatedArt;
         float figH0 = 304f, bottom0 = 107f, eyeD0 = 5f; Vector3 facing0 = Vector3.forward; bool hideWatcher;
@@ -2343,6 +2344,8 @@ namespace GE.Survival.CrashWatch
             float lit = Mathf.Lerp(0.07f, 1f, day) * GE.Survival.WeatherLook.DayDim.Light; var sun = RenderSettings.sun; Vector4 sd = sun ? -sun.transform.forward : new Vector3(0.3f, 0.8f, 0.3f);
             void Set(Material m, Color c, float sh, float li) { if (!m) return; m.SetColor("_Color", c); m.SetColor("_Air", air); m.SetFloat("_Show", sh); m.SetFloat("_Lit", li); m.SetVector("_SunDir", sd); m.SetTexture("_FogLut", fogLut); m.SetFloat("_LutMax", LutMaxM); }
             Set(bodyMat, S.bodyColour, show, lit); Set(haloMat, S.haloColour, show, lit);
+            // FAR-SHEET-1: on the 12 km land he wakes and walks outside the hole left in my far land round the world's middle, and its 64 m cells rose through the snow round him. There it is not drawn where the near ground is: a round hole that goes with him. Today's land: no such hole, as before
+            if (landMat && T.Player) { var him = T.Player.transform.position; float ring = T.Settings.drawRadius; landMat.SetVector("_Hole", T.Land12kOn ? new Vector4(him.x, him.z, ring * FarHoleFrom, ring) : Vector4.zero); }
             Set(landMat, Color.white, show * S.landShowMul, lit); Set(eyeMat, S.eyeColour, 1f, 1f);
             if (eyeMat) eyeMat.SetFloat("_Dark", 1f);
             if (glowMat) { var c = S.eyeColour; c.a = Mathf.Lerp(S.eyeNight, S.eyeDay, day); glowMat.SetColor("_Color", c); }
