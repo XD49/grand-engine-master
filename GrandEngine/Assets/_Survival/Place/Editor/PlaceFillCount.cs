@@ -38,9 +38,11 @@ namespace GE.Survival.Place.EditorTools
                 int off = way == 1 ? 1 : 0; if (way == 2 && bush < 100f) continue; steep = way == 2 ? 15f : 0f; // 2: soldier and crate at 15 degrees instead of the sheet's 12 (home, 31 Dec)
                 Say($"  bush apart {bush:0} m, soldier apart {soldier:0} m, {(way == 2 ? "THE PLAN WITH 15 DEGREES for soldier and crate" : off == 0 ? "THE PLAN (footprints and a walking step between kinds)" : "FOR THE RECORD, clear_m of places.csv off every kind")}:"); var fills = Fills(seed, w, off, 4, bush, soldier); bool all = way < 2 && bush > 100f == soldier > 100f;
                 foreach (var f in fills) if (all || f.Rule.Id == "soldier" || f.Rule.Id == "crate" || way < 2 && f.Rule.Id == "berry_bush") { if (all || way == 2) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); One(g, f, l, wake, ms); } Round(f, wake, spots); }
-                if (way == 0) Trees(g, fills, box, wake, deep && all && bush > 100f);
+                if (way == 0) Trees(g, fills, box, wake, deep && all && bush > 100f, () => Fills(seed, w, 0, 4));
             }
-            steep = 0f; if (!deep) return;
+            steep = 0f; Say("  LAID AND SPARE, the plan; the soldier 90 m apart with a smaller share laid (Office Lead, 31 Dec):"); var plan = Fills(seed, w, 0, 4); foreach (var f in plan) if (Thaws(f.Rule.Id)) Spares(f, box, wake, spots);
+            var tight = Fills(seed, w, 0, 4, 150f, 90f).Find(f => f.Rule.Id == "soldier"); if (tight != null) foreach (float share in new[] { 0.67f, 0.5f, 0.4f, 0.3f, 0.2f, 0.01f }) { tight.LaidShare = share; Spares(tight, box, wake, spots); }
+            if (!deep) return;
             // the same places whichever way he walks: page by page from one corner, from the other, and from his wake place outwards
             var whole = Fills(seed, w, 0, 4); var pages = new List<Rect>(); for (float z = box.yMin; z < box.yMax; z += PageM) for (float x = box.xMin; x < box.xMax; x += PageM) pages.Add(new Rect(x, z, PageM, PageM));
             var want = new List<HashSet<int>>(); foreach (var f in whole) want.Add(Ids(f, new List<Rect> { box }));
@@ -59,11 +61,13 @@ namespace GE.Survival.Place.EditorTools
         static bool Even(TerrainGen g, Vector2 q) { const float R = 2.6f; float h0 = g.Height(q.x, q.y), most = Mathf.Tan(12f * Mathf.Deg2Rad) * R; for (int a = 0; a < 8; a++) { float w = a * Mathf.PI / 4f; if (Mathf.Abs(g.Height(q.x + Mathf.Sin(w) * R, q.y + Mathf.Cos(w) * R) - h0) > most) return false; } return true; }
         static float steep; const int RandomN = 40;
         // the trees the footprints take out of the forest: counted at every place, laid and spare, but not where the wreck lies
-        static void Trees(TerrainGen g, List<PlaceFill> fills, Rect box, Vector2 wake, bool deep)
+        static void Trees(TerrainGen g, List<PlaceFill> fills, Rect box, Vector2 wake, bool deep, System.Func<List<PlaceFill>> coldFills)
         {
             var forest = g.Valley.Forest; var was = forest.KeepFree; bool Lost(Vector2 p) => (p - wake).magnitude < WreckM; var all = new HashSet<Vector2Int>(); var by = new List<string>(); var near = new List<ForestTree>(); int none = 0, places = 0, close = 0;
             foreach (var f in fills) { int n = 0; foreach (var s in f.In(box)) { if (Gone(f, s.At, wake)) continue; places++; near.Clear(); forest.Near(s.At.x, s.At.y, f.RoomM, near); if (near.Count == 0) none++; foreach (var t in near) if (all.Add(t.Cell)) { n++; if ((t.Pos - wake).magnitude < NearM) close++; } } by.Add($"{f.Rule.Id} {n}"); }
             Say($"      TREES TAKEN OUT: {all.Count} on the whole land ({string.Join(", ", by)}), {close} within {NearM:0} m of his wake place; {none} of {places} places had none in the way"); if (!deep) return;
+            // one question at a time, as a forest worker asks while it makes a tile: how long the lock is held at most (the main thread may wait for it)
+            { var cold = PlaceFill.TreesOff(coldFills(), was, Lost); var each = new List<double>(); var lo = DeadForest.CellOf(wake.x - 768f, wake.y - 768f); var hi = DeadForest.CellOf(wake.x + 768f, wake.y + 768f); for (int z = lo.y; z <= hi.y; z++) for (int x = lo.x; x <= hi.x; x++) if (forest.TreeInCell(new Vector2Int(x, z), out var t)) each.Add(Ms(() => cold(t.Pos.x, t.Pos.y))); each.Sort(); Say($"      ONE QUESTION of a tree to a fill not yet worked out: {each.Count} asked, middle {each[each.Count / 2]:0.0000} ms, 999 of 1000 under {each[each.Count * 999 / 1000]:0.00}, longest {each[each.Count - 1]:0.0} ms, {each.FindAll(q => q > 1).Count} over 1 ms"); }
             var off = PlaceFill.TreesOff(fills, was, Lost); var r0 = new Rect(wake.x - 768f, wake.y - 768f, 1536f, 1536f); var had = new Dictionary<Vector2Int, ForestTree>(); void All(System.Action<ForestTree> a) { var lo = DeadForest.CellOf(r0.xMin, r0.yMin); var hi = DeadForest.CellOf(r0.xMax, r0.yMax); for (int z = lo.y; z <= hi.y; z++) for (int x = lo.x; x <= hi.x; x++) if (forest.TreeInCell(new Vector2Int(x, z), out var t)) a(t); }
             double before = Ms(() => All(t => had[t.Cell] = t)); int kept = 0, other = 0, fresh = 0, inside = 0; double after; forest.KeepFree = off;
             try { after = Ms(() => All(t => { if (!had.TryGetValue(t.Cell, out var o)) fresh++; else if (o.Kind != t.Kind || o.LeanYaw != t.LeanYaw || o.HeightM != t.HeightM) other++; else kept++; foreach (var f in fills) if (f.Any(t.Pos, f.RoomM, Lost)) { inside++; break; } })); } finally { forest.KeepFree = was; }
@@ -76,6 +80,14 @@ namespace GE.Survival.Place.EditorTools
         {
             int n = 0; float best = float.MaxValue; for (float r = NearM; r <= 3000f && best > r; r += 300f) { best = float.MaxValue; int k = 0; foreach (var s in f.In(new Rect(c.x - r, c.y - r, 2f * r, 2f * r))) { if (!f.Laid(s) || Gone(f, s.At, wake)) continue; float d = (s.At - c).magnitude; best = Mathf.Min(best, d); if (d <= NearM) k++; } if (r == NearM) n = k; }
             return (n, best);
+        }
+        // what is laid and what waits as a spare: on the land, round the wake place, and round random places, since a thing comes back away from him
+        static void Spares(PlaceFill f, Rect box, Vector2 wake, List<Vector2> spots)
+        {
+            const float Far = 600f; int laid = 0, spare = 0; foreach (var s in f.In(box)) if (!Gone(f, s.At, wake)) { if (f.Laid(s)) laid++; else spare++; }
+            (int Laid, int Spare) Round(Vector2 c, float r) { int a = 0, b = 0; foreach (var s in f.In(new Rect(c.x - r, c.y - r, 2f * r, 2f * r))) if ((s.At - c).magnitude <= r && !Gone(f, s.At, wake)) { if (f.Laid(s)) a++; else b++; } return (a, b); }
+            var n = new List<int>(); var d = new List<float>(); int none = 0; foreach (var p in spots) { int k = Round(p, Far).Spare; n.Add(k); if (k == 0) none++; d.Add(About(f, p, wake).M); } n.Sort(); d.Sort(); var near = Round(wake, NearM); var wide = Round(wake, Far);
+            Say($"    {f.Rule.Id} {f.Rule.ApartM:0} m, share {f.LaidShare:0.00}: {laid} laid, {spare} spare; way to the nearest laid: worst {M(d[d.Count - 1])}, 9 of 10 under {M(d[d.Count * 9 / 10])}, middle {M(d[d.Count / 2])}; wake place: {near.Laid} laid and {near.Spare} spare within {NearM:0} m, {wide.Laid} and {wide.Spare} within {Far:0} m; spares within {Far:0} m of {spots.Count} random places: middle {n[n.Count / 2]}, least {n[0]}, none at {none}");
         }
         static string M(float d) => d < 3000f ? $"{d:0} m" : "over 3000 m";
         static void Round(PlaceFill f, Vector2 wake, List<Vector2> spots)

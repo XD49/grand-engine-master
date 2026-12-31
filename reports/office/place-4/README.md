@@ -86,6 +86,17 @@ The crate and bush rows are counted with soldiers 120 m apart; the bush at 80 m 
 - **Cost:** a page of 512 m takes 1.1 ms in the middle and 62 ms at most; the first nine round him 97 ms together. So it must be spread out or done while the world loads. In the forest check, 1.5 km square, 2425 ms became 2574 ms.
 - **Fuller:** with 36 spots tried instead of 16 there would be 357 soldiers instead of 292, 252 crates instead of 204, 429 bushes instead of 398.
 
+### How the cost is spread (a plan, nothing built)
+
+The trees need the places first, so this follows how the forest already works: it makes its trees tile by tile on worker threads and shows a tile only when it is done.
+
+1. **While the world loads:** the save's changed places are read first, then the nine pages of 512 m round him are worked out, then the forest starts. Loading waits for them (seed 1: about 0.1 s).
+2. **Later pages** are worked out ahead of him, on a worker, a few cells at a time. The lock is given back between the parts, so the main thread never waits for a whole page. No page is ever worked out in one frame.
+3. **No tree that then vanishes.** The rule asks the places before it makes a tree, and there is no answer "not known yet": a tile whose places are not worked out waits, and is not shown. So a tree is either never there or stays. The litter and the axe ask the same rule.
+4. **The soldiers, crates and bushes** of a page appear only when the page is done, which must be farther out than he can see them.
+
+Two things to watch. The main thread must not ask about ground whose page is not done; near him it always is, unless he is moved far in one step, and then it is loading again. And the longest single question decides how long the lock is held: the count measures it.
+
 ## 6. What is proven
 
 72b347147: all 82 tests of the Place folder green. They cover the spacing inside a kind, footprints between kinds, the same places whichever way the land is walked, a number that gives back its place whatever the spacing, and a laid one in every small part. The count on seed 1 checks the same on the real land and came out green, with no refused sheet.

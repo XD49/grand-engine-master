@@ -15,9 +15,10 @@ namespace GE.Survival.Place
     /// </summary>
     public sealed class PlaceFill
     {
-        public readonly PlaceRule Rule; public readonly float CellM, LaidShare; readonly int seed, reach; readonly uint salt; readonly Vector2 start; readonly PlaceFill[] above;
+        public readonly PlaceRule Rule; public readonly float CellM; float share; readonly int seed, reach; readonly uint salt; readonly Vector2 start; readonly PlaceFill[] above;
         readonly Func<Vector2, bool> ground, cheap, dear; readonly Dictionary<long, bool> found = new Dictionary<long, bool>(); List<PlaceSpot> marks; readonly Rect box;
         /// <summary>The thing's own size (a circle, m) and the step of room round it. Between two kinds only the two sizes and the wider step count; a row's clear_m is how far every other kind stays off it (the landmark)</summary>
+        public float LaidShare { get => share; set { share = value; laid.Clear(); } } // the places stay, only what is laid is drawn anew
         public float FootM, WalkM; public float RoomM => FootM + WalkM;
         /// <summary>How far this row keeps off a row above it; null: the rule above</summary>
         public Func<PlaceFill, float> ClearOf;
@@ -29,7 +30,7 @@ namespace GE.Survival.Place
         /// <param name="above">the rows before it in the sheet: it keeps off their places</param>
         public PlaceFill(PlaceRule r, float laidShare, int seed, Vector2 start, Rect box, IEnumerable<PlaceFill> above, Func<Vector2, bool> ground, Func<Vector2, bool> cheap, Func<Vector2, bool> dear, int perApart = 4)
         {
-            Rule = r; LaidShare = laidShare; this.seed = seed; this.start = start; this.box = box; this.above = new List<PlaceFill>(above).ToArray(); this.ground = ground; this.cheap = cheap; this.dear = dear; salt = PlaceChooser.Salt(r.Id);
+            Rule = r; share = laidShare; this.seed = seed; this.start = start; this.box = box; this.above = new List<PlaceFill>(above).ToArray(); this.ground = ground; this.cheap = cheap; this.dear = dear; salt = PlaceChooser.Salt(r.Id);
             CellM = Mathf.Floor(Mathf.Max(8f, (r.Count > 0 ? 200f : r.ApartM) / perApart) * PerM) / PerM; // whole quarter metres, as the spots
             reach = Mathf.CeilToInt(r.ApartM / CellM);
         }
