@@ -64,6 +64,24 @@ namespace GE.Survival.CrashWatch
             if (looked == 3) { double sx = 0, sz = 0; long h = 17; foreach (var t in Rocks) { if (!t) continue; var p = t.position; sx += p.x; sz += p.z; h = h * 31 + Mathf.RoundToInt(p.x * 100f); h = h * 31 + Mathf.RoundToInt(p.z * 100f); } Debug.Log($"CRASHWATCH cover rocks settled 15 s after the lay: {Rocks.Count} rocks in {Groups.Count} groups; the sum of their places ({sx:0.00}, {sz:0.00}); places code {h}"); }
         }
 
+        // MODEL-TOP-1: a cover rock or its foot drift, and the top of one over a spot. Its solid is its own drawn mesh, so the answer is the drawn face's
+        public static bool IsRock(Transform t) => rocksRoot && t.IsChildOf(rocksRoot);
+        const float GroupReachM = 20f;
+        public static float TopAt(CrashWatchRig r, float x, float z, float below, ref string name)
+        {
+            float top = -1e9f; if (Groups.Count == 0 || !rocksRoot || rocksRoot.parent != r.CrashRoot) return top;
+            foreach (var gr in Groups)
+            {
+                float dx = gr.Spot.x - x, dz = gr.Spot.z - z; if (dx * dx + dz * dz > GroupReachM * GroupReachM) continue;
+                foreach (var go in gr.Made) if (go) foreach (var c in go.GetComponentsInChildren<MeshCollider>())
+                {
+                    var b = c.bounds; if (x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z) continue; float from = Mathf.Min(below, b.max.y + 1f); if (from <= b.min.y) continue;
+                    if (c.Raycast(new Ray(new Vector3(x, from, z), Vector3.down), out var h, from - b.min.y + 1f) && h.point.y > top) { top = h.point.y; name = c.name; }
+                }
+            }
+            return top;
+        }
+
         // ---- LD-ROCK-1 (Level Designer, approved 12-24): the rule for rocks to hide behind, from the seed alone ----
         public sealed class Group { public int Kind, Cx, Cz, K; public Vector3 Spot; public float Rank; public readonly List<Transform> Rocks = new List<Transform>(); public readonly List<GameObject> Made = new List<GameObject>(); }
         public static readonly string[] KindName = { "Lone rock", "Two stones", "Long wall" };

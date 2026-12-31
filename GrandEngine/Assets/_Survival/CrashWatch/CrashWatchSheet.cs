@@ -163,6 +163,7 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.alive_max", s => s.patrolAliveMax, (s, v) => s.patrolAliveMax = Mathf.RoundToInt(v)); // OWN-JOB-1 cap
             H<CrashWatchSettings>("patrol.remove_unseen_s", s => s.removeUnseenS, (s, v) => s.removeUnseenS = v); // OWN-JOB-1
             H<CrashWatchSettings>("sleeper.count", s => s.sleeperN, (s, v) => s.sleeperN = R(v));
+            H<CrashWatchSettings>("sleeper.search_far_m", s => s.sleeperFarM, (s, v) => s.sleeperFarM = v); // SLEEPER-BACK-1
             H<CrashWatchSettings>("sleeper.thaw_s", s => s.sleeperThawS, (s, v) => s.sleeperThawS = v);
             H<CrashWatchSettings>("drop.rifle_rarity", s => s.dropRifleRarity, (s, v) => s.dropRifleRarity = v);
             H<CrashWatchSettings>("drop.beam_edge", s => s.dropBeamEdge, (s, v) => s.dropBeamEdge = v);

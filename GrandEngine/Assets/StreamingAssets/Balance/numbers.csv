@@ -210,6 +210,7 @@ watch.hide_tree_min_m,1.5,m; a tree lower than this is a stump and does not coun
 watch.hide_trees_n,3,trees that near hide him from the Watcher; 0 = trees never do (only with watch.poor_sight on; office stand-in),0,50
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3
+sleeper.search_far_m,700,m from the crash; when the places within 600 m give fewer sleepers than sleeper.count the search goes out this far (Lead stand-in),600,1500
 sleeper.thaw_s,120,seconds,5,1800
 sleeper.heat_none_c,10,°C,0,100
 sleeper.heat_full_c,40,°C,1,150

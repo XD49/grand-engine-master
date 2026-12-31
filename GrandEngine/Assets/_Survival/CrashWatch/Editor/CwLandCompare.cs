@@ -55,7 +55,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (steep) steepN++; if (wet) wetN++; if (hid) hidN++; if (steep || wet || hid) continue; good++;
             }
             int put = 0; var avoid = new List<Vector3> { crash }; var reads = new CrashWatchSleepers.Reads(); while (put < S.sleeperN) { var o = CrashWatchSleepers.Place(S, g, crash, eye, false, seed, avoid, reads); if (!o.Ok) break; put++; avoid.Add(o.At); } // the game's own choice, not a copy of it
-            return $"{put} of {S.sleeperN} placed; {all} candidates: too steep {steepN}, water {wetN}, hidden from the Watcher {hidN}, pass {good}";
+            string how = ""; if (put < S.sleeperN) { var all3 = new List<CrashWatchSleepers.Spot>(); if (CrashWatchSleepers.Together(S, g, crash, eye, seed, S.sleeperN, reads, all3, out float farM)) { put = all3.Count; how = $" (chosen together, out to {farM:0} m)"; } }
+            return $"{put} of {S.sleeperN} placed{how}; {all} candidates: too steep {steepN}, water {wetN}, hidden from the Watcher {hidN}, pass {good}";
         }
 
         // 5b: does each hull's own cut show? On its gouge (as wide as it is cut) and on the 4 m round the hull: how much of it is torn earth, how much of that he sees (under 4 cm of snow), how far the land moved, the snow's lie there.

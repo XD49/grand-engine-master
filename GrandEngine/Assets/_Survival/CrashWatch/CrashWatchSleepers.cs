@@ -73,7 +73,7 @@ namespace GE.Survival.CrashWatch
         public sealed class Reads { internal Read[] At; public double Ms; public int Spots; }
         internal struct Read { public bool Done, Ok; public float Steep, Way, Ice; }
         // the rule without the rig: the land, the crash's place, the Watcher's eye. The place's height is the caller's to set
-        public static Spot Place(CrashWatchSettings S, TerrainGen g, Vector3 crash, Vector3 eye, bool useList, int seed, List<Vector3> avoid, Reads reads = null)
+        public static Spot Place(CrashWatchSettings S, TerrainGen g, Vector3 crash, Vector3 eye, bool useList, int seed, List<Vector3> avoid, Reads reads = null, float farM = 0f)
         {
             if (table == null) Load(); if (reads == null) reads = new Reads();
             bool Far(Vector3 p) { if (avoid != null) foreach (var a in avoid) if (new Vector2(p.x - a.x, p.z - a.z).magnitude < S.sleeperApartM) return false; return true; }
@@ -105,7 +105,7 @@ namespace GE.Survival.CrashWatch
             // with nothing over sleeperWayDeg and no water. The flattest such place nearest 400 m wins
             float bestS = float.MaxValue; Spot best = new Spot { Ok = false, Note = "NO PLACE FOUND" };
             bool Turned(Vector3 q) => TurnedFrom(S, crash, avoid, q);
-            var ring = Ring(S); int n1 = ring.Count; Vector3 Q(int k) => SpotAt(crash, ring, seed, k);
+            var ring = Ring(S, farM); int n1 = ring.Count; Vector3 Q(int k) => SpotAt(crash, ring, seed, k);
             if (reads.At == null) reads.At = new Read[72 * n1]; var at1 = reads.At; var ask = new List<int>(); var may = new bool[at1.Length];
             for (int k = 0; k < at1.Length; k++) { var q = Q(k); may[k] = Far(q) && Turned(q); if (may[k] && !at1[k].Done) ask.Add(k); }
             var sw = System.Diagnostics.Stopwatch.StartNew(); float rayM = S.sleeperRayM, rayDeg = S.sleeperRayDeg, waterM = S.sleeperWaterM;
@@ -122,19 +122,28 @@ namespace GE.Survival.CrashWatch
             }
             return best;
         }
-        static List<float> Ring(CrashWatchSettings S) { var ring = new List<float>(); for (float m = S.sleeperRingM.x; m <= S.sleeperRingM.y; m += 20f) ring.Add(m); return ring; }
+        static List<float> Ring(CrashWatchSettings S, float farM = 0f) { var ring = new List<float>(); for (float m = S.sleeperRingM.x; m <= Mathf.Max(S.sleeperRingM.y, farM); m += 20f) ring.Add(m); return ring; }
         static Vector3 SpotAt(Vector3 crash, List<float> ring, int seed, int k) { int n1 = ring.Count; float rad = (k / n1 * 5f + seed * 37f) * Mathf.Deg2Rad, m = ring[k % n1]; return new Vector3(crash.x + Mathf.Sin(rad) * m, 0f, crash.z + Mathf.Cos(rad) * m); }
         // low = good. He walks round a bank: the straight way only ranks the places (Lead 12-24)
         static float Score(in Read o, float m) => o.Steep + Mathf.Min(o.Way, 45f) * 0.3f + (o.Ice > 0f ? 5f : 0f) + Mathf.Abs(m - 400f) * 0.02f;
         static Spot Made1(TerrainGen g, Vector3 q, in Read o, string note) => new Spot { At = q, SteepDeg = o.Steep, WayDeg = o.Way, IceM = o.Ice, Ok = true, Easy = o.Way <= 15f && o.Ice <= 0f, FromList = false, FaceDeg = Downhill(g, q.x, q.z), Note = note };
         static bool TurnedFrom(CrashWatchSettings S, Vector3 crash, List<Vector3> avoid, Vector3 q) { if (avoid != null) foreach (var a in avoid) { var da = a - crash; if (new Vector2(da.x, da.z).magnitude < 50f) continue; if (Vector3.Angle(new Vector3(da.x, 0f, da.z), new Vector3(q.x - crash.x, 0f, q.z - crash.z)) < S.sleeperTurnDeg) return false; } return true; }
 
+        // the pick when the best places left a sleeper none: first all together within sleeperRingM, and only when that fails all together out to
+        // sleeperFarM (stand-in, Lead 12-31). One rule for every seed; reads: of the pick that failed. farM: how far it had to look
+        public static bool Together(CrashWatchSettings S, TerrainGen g, Vector3 crash, Vector3 eye, int seed, int n, Reads reads, List<Spot> into, out float farM)
+        {
+            farM = S.sleeperRingM.y; if (StepBack(S, g, crash, seed, n, crash, reads, into)) return true; if (S.sleeperFarM <= farM) return false;
+            farM = S.sleeperFarM; var wide = new Reads(); Place(S, g, crash, eye, false, seed, new List<Vector3> { crash }, wide, farM); // this pick reads every spot; its answer is not used
+            bool ok = StepBack(S, g, crash, seed, n, crash, wide, into, farM); reads.Ms += wide.Ms; reads.Spots += wide.Spots; return ok;
+        }
+
         // SLEEPER-BACK-1: the best place first can leave the last sleeper none, all good ground lying within sleeperTurnDeg of the first two (12 km land,
         // seeds 7 and 10). Then, and only then, the choice steps back: the next best place for the one before, until all of them stand. The rule is the
         // same for each place. n places by the rule alone, best first; false = this land has no such n. reads: of the pick that failed, nothing is read again
-        public static bool StepBack(CrashWatchSettings S, TerrainGen g, Vector3 crash, int seed, int n, Vector3 keepOff, Reads reads, List<Spot> into)
+        public static bool StepBack(CrashWatchSettings S, TerrainGen g, Vector3 crash, int seed, int n, Vector3 keepOff, Reads reads, List<Spot> into, float farM = 0f)
         {
-            into.Clear(); var at = reads?.At; if (at == null) return false; var ring = Ring(S); int n1 = ring.Count; var ok = new List<(Vector3 q, float sc, int k)>(); var av = new List<Vector3> { keepOff };
+            into.Clear(); var at = reads?.At; if (at == null) return false; var ring = Ring(S, farM); int n1 = ring.Count; var ok = new List<(Vector3 q, float sc, int k)>(); var av = new List<Vector3> { keepOff };
             bool Far(Vector3 q) { foreach (var a in av) if (new Vector2(q.x - a.x, q.z - a.z).magnitude < S.sleeperApartM) return false; return true; }
             for (int k = 0; k < at.Length; k++) if (at[k].Ok) { var q = SpotAt(crash, ring, seed, k); if (Far(q)) ok.Add((q, Score(at[k], ring[k % n1]), k)); }
             ok.Sort((a, b) => a.sc != b.sc ? a.sc.CompareTo(b.sc) : a.k.CompareTo(b.k)); // as Place picks: the first of equals
@@ -155,7 +164,7 @@ namespace GE.Survival.CrashWatch
                 if (!S.sleeperUseList || r.T.Land12kOn) crashNote = "placed by the rule on the game's own ground (the Level Designer's list is off, or is of another land)"; else if (table != null && table.TryGetValue(r.T.Seed, out var v)) crashNote = $"the list's crash is at ({v[0]:0}, {v[1]:0}), the game's at ({r.SpawnAt.x:0}, {r.SpawnAt.z:0}): {new Vector2(v[0] - r.SpawnAt.x, v[1] - r.SpawnAt.z).magnitude:0} m apart";
                 var reads = new Reads(); for (int i = 0; i < Mathf.Max(0, S.sleeperN); i++) { var s = Place(r, r.T.Seed, avoid, reads); if (!s.Ok)
                     {
-                        var all = new List<Spot>(); if (!Spots.Exists(x => x.FromList) && StepBack(S, r.T.Gen, r.SpawnAt, r.T.Seed, S.sleeperN, r.SpawnAt, reads, all)) { for (int k = 0; k < all.Count; k++) { var o = all[k]; o.At.y = r.GroundY(o.At.x, o.At.z); all[k] = o; } Spots.Clear(); Spots.AddRange(all); Debug.Log($"SLEEPER-1 seed {r.T.Seed}: the best places left none for sleeper {i + 1}: all {S.sleeperN} chosen together"); }
+                        var all = new List<Spot>(); if (!Spots.Exists(x => x.FromList) && Together(S, r.T.Gen, r.SpawnAt, r.EyeAt, r.T.Seed, S.sleeperN, reads, all, out float farM)) { for (int k = 0; k < all.Count; k++) { var o = all[k]; o.At.y = r.GroundY(o.At.x, o.At.z); all[k] = o; } Spots.Clear(); Spots.AddRange(all); Debug.Log($"SLEEPER-1 seed {r.T.Seed}: the best places left none for sleeper {i + 1}: all {S.sleeperN} chosen together, looking out to {farM:0} m"); }
                         else Debug.LogError($"SLEEPER-1 seed {r.T.Seed}: no place found for sleeper {i + 1}"); break;
                     }
                     Spots.Add(s); avoid.Add(s.At); }

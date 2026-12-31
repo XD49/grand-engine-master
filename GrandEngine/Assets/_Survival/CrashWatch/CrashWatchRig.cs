@@ -1299,6 +1299,7 @@ namespace GE.Survival.CrashWatch
                 topFor = crashRoot; topMeshes.Clear();
                 foreach (var mf in crashRoot.GetComponentsInChildren<MeshFilter>())
                 {
+                    if (CrashWatchRocks.IsRock(mf.transform)) continue; // MODEL-TOP-1: the cover rocks hang under the crash out to 500 m and made the grid 950 m wide (29 MB, three times a start); they are asked by their own solids below
                     var mr = mf.GetComponent<MeshRenderer>(); var m = mf.sharedMesh; if (!mr || !mr.enabled || !m || !m.isReadable || mf.name.StartsWith("MRK_") || mf.name.StartsWith("PT_")) continue;
                     var v = m.vertices; var tm = mf.transform.localToWorldMatrix; for (int i = 0; i < v.Length; i++) v[i] = tm.MultiplyPoint3x4(v[i]); topMeshes.Add((mr.bounds, v, m.triangles, mf.name.StartsWith("SCORCH_"), mf.name));
                 }
@@ -1309,8 +1310,7 @@ namespace GE.Survival.CrashWatch
                       for (int zz = z0; zz <= z1; zz++) for (int xx = x0; xx <= x1; xx++) { var l = topCells[xx + zz * topW]; if (l == null) topCells[xx + zz * topW] = l = new List<int>(8); l.Add((mi << 20) | (k / 3)); } } }
                   Debug.Log($"CW fire spot: the drawn crash model read: {topMeshes.Count} meshes, {tris} faces, from ({all.min.x:0}, {all.min.z:0}) to ({all.max.x:0}, {all.max.z:0}), heights {all.min.y:0.0} to {all.max.y:0.0}"); }
             }
-            float top = -1e9f;
-            topName = "";
+            topName = ""; float top = CrashWatchRocks.TopAt(this, x, z, below, ref topName);
             // FEED-LAG-2 (a): only the faces filed under this point's 0.5 m cell are tested (filed once when the model is read), not every face of every mesh over it: a read cost 0.25 ms, and a feed at the hull fire made 432 to 864 of them
             int cx = Mathf.FloorToInt((x - topMin.x) / TopCellM), cz = Mathf.FloorToInt((z - topMin.y) / TopCellM); if (cx < 0 || cz < 0 || cx >= topW || cz >= topH) return top;
             var cell = topCells[cx + cz * topW]; if (cell == null) return top;

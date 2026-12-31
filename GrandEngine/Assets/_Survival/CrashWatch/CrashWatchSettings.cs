@@ -218,6 +218,7 @@ namespace GE.Survival.CrashWatch
         [Tooltip("The check on the game's ground: rays this long, m; nothing steeper than this, degrees; move the sleeper up to this, m")] public float sleeperRayM = 25f, sleeperRayDeg = 20f, sleeperMoveM = 20f;
         [Tooltip("No water within this of a sleeper, m")] public float sleeperWaterM = 25f;
         [Tooltip("Only when the list has no place left: flat dry ground this far from the crash, m")] public Vector2 sleeperRingM = new Vector2(300f, 600f);
+        [Tooltip("Only when the places within sleeperRingM give fewer than sleeperN: the search goes out to this far, m (Lead stand-in 12-31, every seed)")] public float sleeperFarM = 700f;
         [Tooltip("Use the Level Designer's list (Resources/CrashWatch/first_sleepers.txt). Since LD-RAID-GROUND-1 (main f5351c4f8) it is counted on the land the game runs today; off = the rule places them")] public bool sleeperUseList = true;
         [Tooltip("The rule: the straight way from the crash has nothing steeper than this, degrees; sleepers lie at least this many degrees apart as seen from the crash")] public float sleeperWayDeg = 25f, sleeperTurnDeg = 60f;
         [Tooltip("WOOD (Lead 12-24): the land's drawn dead trees within this of a sleeper become trees he can fell, m (0 = off)")] public float sleeperTreesM = 150f;
