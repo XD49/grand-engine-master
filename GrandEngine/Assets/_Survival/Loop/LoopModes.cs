@@ -47,8 +47,9 @@ namespace GE.Survival.Loop
         public static string PackKeyName => active ? "E" : "Tab";
         public const Key FirstWeapon = Key.Digit1;
         public const Key SecondWeapon = Key.Digit2;
-        public const Key Injector = Key.Digit3;
-        public const Key Throwable = Key.Digit4;
+        // C5 (the director's list, 31 Dec): 1 and 2 the weapons, 3 the pistol, 4 the grenades, with the one window on or off; the injector has no key
+        public const Key PistolKey = Key.Digit3;
+        public const Key GrenadeKey = Key.Digit4;
         public const Key Lamp = Key.Digit5;
 
         public static readonly ModeSettings S = new ModeSettings();
@@ -203,11 +204,11 @@ namespace GE.Survival.Loop
                 return;
             }
             if (!r.Weapon) return;
-            // the first weapon is the one in his hands; the second place is empty, and nothing to throw or inject is built yet
+            // the first weapon is the one in his hands; the second place is empty; no pistol to draw and no grenades are built yet (C5: his list, window on or off)
             if (kb[LoopModes.SecondWeapon].wasPressedThisFrame) No("no second weapon");
             if (GE.Survival.Inventory.OneWindow.On) Pistol(kb); // PACK-WINDOW-1 (the director 12-30): the pistol's key from its slot row; the injector gets no key
-            else if (kb[LoopModes.Injector].wasPressedThisFrame) No("the injector is not built in this world");
-            if (kb[LoopModes.Throwable].wasPressedThisFrame) No("nothing to throw");
+            else if (kb[LoopModes.PistolKey].wasPressedThisFrame) No("no pistol");
+            if (kb[LoopModes.GrenadeKey].wasPressedThisFrame) No("no grenades");
             if (!kb[LoopModes.Lamp].wasPressedThisFrame) return;
             if (HeadLamp.I && HeadLamp.I.Worn) HeadLamp.I.Click();
             else No("no lamp on his head");

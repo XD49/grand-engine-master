@@ -131,11 +131,11 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.Tap(LoopModes.FirstWeapon);
             Say(LoopModes.Refusals == nos && bag.Inv.Selected < 0, "1: the rifle stays, the bar does not move");
             yield return GateInput.Tap(LoopModes.SecondWeapon);
-            yield return GateInput.Tap(LoopModes.Injector);
-            yield return GateInput.Tap(LoopModes.Throwable);
+            yield return GateInput.Tap(LoopModes.PistolKey);
+            yield return GateInput.Tap(LoopModes.GrenadeKey);
             // PLAY-FIX-1: with the one window the pistol's slot row owns its key (3): with no pistol there that key does nothing, not a no
             bool pistolKey = GE.Survival.Inventory.OneWindow.On && GE.Survival.Inventory.OneWindow.KeyOf("pistol") == 3;
-            Say(LoopModes.Refusals == nos + (pistolKey ? 2 : 3) && bag.Inv.Selected < 0, (pistolKey ? "2 and 4 are a no each, 3 is the pistol's slot key (no pistol: nothing): " : "2, 3 and 4 are a no each: ") + ModeNow());
+            Say(LoopModes.Refusals == nos + (pistolKey ? 2 : 3) && bag.Inv.Selected < 0, (pistolKey ? "2 and 4 are a no each, 3 is the pistol's slot key (no pistol: nothing): " : "2, 3 and 4 are a no each (no second weapon, no pistol, no grenades): ") + ModeNow());
 
             yield return GateInput.Tap(LoopModes.SwitchKey);
             yield return Wait(1);
