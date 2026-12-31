@@ -8,9 +8,13 @@ namespace GE.Survival.Place
     {
         public PlaceRule Rule; public readonly List<Vector2> At = new List<Vector2>(); public readonly List<string> Dropped = new List<string>(); // the wishes given up, in order
         public readonly List<PlaceSpot> Spots = new List<PlaceSpot>(); // At with their numbers
-        public int Wanted, MustsAsked, WaysAsked; public bool KeyShort => At.Count < Rule.Key;
+        public int Wanted, MustsAsked, WaysAsked, Outside; /* how many of At (the last ones) came from the rings outside the row's ground */ public bool KeyShort => At.Count < Rule.Key;
         internal Vector2[] All; internal int[] Order; internal sbyte[] Ok; internal Func<Vector2, bool> Must; // every spot of the row: a place that comes back is taken from the rest, in the same order
         internal int Seed; internal PlaceSpot SpotOf(int k) => new PlaceSpot { Row = Rule.Id, Id = k, At = All[k], TurnDeg = PlaceChooser.Turn(Rule, Seed, k) };
+        internal void Add(Vector2 p) // a place that is none of the seed's spots: it gets the next number, and stands last in the list
+        {
+            int k = All.Length; Array.Resize(ref All, k + 1); Array.Resize(ref Ok, k + 1); Array.Resize(ref Order, k + 1); All[k] = p; Ok[k] = 1; Order[k] = k; At.Add(p); Spots.Add(SpotOf(k)); Outside++;
+        }
         internal bool Passes(int k) { if (Ok[k] == 0) { MustsAsked++; Ok[k] = (sbyte)(Must(All[k]) ? 1 : -1); } return Ok[k] > 0; }
 
         /// <summary>See Places.NextSpare. The musts and the spacing hold, the wishes are not asked</summary>
@@ -59,11 +63,28 @@ namespace GE.Survival.Place
             return new Vector2(from.x + Mathf.Sin(a) * d, from.y + Mathf.Cos(a) * d);
         }
 
+        /// <summary>The rings outside a row's ground (beyond_m): outward from from_min_m, 25 m from ring to ring and from spot to spot, each ring begun at a side the seed gives. The first that passes wins, so it is the nearest to the point (to 25 m). Wishes are not asked</summary>
+        public const float RingM = 25f;
+        public static void Beyond(Placed res, IReadOnlyList<Vector2> from, Func<Vector2, bool> must)
+        {
+            var r = res.Rule; uint salt = Salt(r.Id); float apart = r.ApartM * r.ApartM; if (r.BeyondM <= 0f) return;
+            for (int ring = 0; res.At.Count < res.Wanted; ring++)
+            {
+                float d = r.FromMinM + ring * RingM; if (d > r.BeyondM) return; int n = Mathf.Max(1, Mathf.CeilToInt(2f * Mathf.PI * d / RingM)); float a0 = H01(res.Seed, salt, ring, 5);
+                for (int i = 0; i < n && res.At.Count < res.Wanted; i++) foreach (var f in from)
+                {
+                    float a = (a0 + i / (float)n) * 2f * Mathf.PI; var p = new Vector2(f.x + Mathf.Sin(a) * d, f.y + Mathf.Cos(a) * d); bool free = res.At.Count < res.Wanted;
+                    foreach (var w in res.At) if ((p - w).sqrMagnitude < apart) { free = false; break; }
+                    if (free && must(p)) res.Add(p);
+                }
+            }
+        }
+
         public static Placed Choose(PlaceRule r, int seed, Vector2 from, Func<Vector2, bool> must, Func<Vector2, float, float> way) => Choose(r, seed, new[] { from }, r.Count, must, (_, p, over) => way(p, over));
         /// <summary>from: the points the ring lies round, one or more; count: how many are wanted (HowMany)</summary>
         public static Placed Choose(PlaceRule r, int seed, IReadOnlyList<Vector2> from, int count, Func<Vector2, bool> must, Func<Vector2, Vector2, float, float> way)
         {
-            if (from.Count == 0) return new Placed { Rule = r, Wanted = count, All = new Vector2[0], Order = new int[0], Ok = new sbyte[0], Must = must };
+            if (from.Count == 0) return new Placed { Rule = r, Seed = seed, Wanted = count, All = new Vector2[0], Order = new int[0], Ok = new sbyte[0], Must = must };
             int n = r.Tries; uint salt = Salt(r.Id); var at = new Vector2[n]; var rank = new float[n]; var order = new int[n];
             for (int k = 0; k < n; k++) { at[k] = Spot(r, seed, from, k); rank[k] = H01(seed, salt, k, 3); order[k] = k; }
             Array.Sort(order, (a, b) => rank[a] != rank[b] ? rank[a].CompareTo(rank[b]) : a.CompareTo(b));

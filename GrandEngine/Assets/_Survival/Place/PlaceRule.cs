@@ -28,7 +28,7 @@ namespace GE.Survival.Place
     {
         public string Id; public int Count, Key, Tries; public float ApartM;
         public string From; public float FromMinM, FromMaxM;               // the named point the ring lies round; or an earlier row's id: a ring round each of its places
-        public string Ground; public float PerKm2, ClearM, BackDays;                 // Ground: a ground the world can name (forest), empty = any. PerKm2 over 0: the count is that many for each km2 of the row's ground, count is then only the most and key the least
+        public string Ground; public float PerKm2, ClearM, BackDays, BeyondM;                 // Ground: a ground the world can name (forest), empty = any. PerKm2 over 0: the count is that many for each km2 of the row's ground, count is then only the most and key the least
         public List<PlaceRule> Above;                                      // the usable rows above it in the table: the ones ClearM keeps off, and the ones From may name
         public float SlopeDeg, SlopeReachM, SlopeMeanM, StepDeg, WaterM; public string SeenBy;  // the musts; SeenBy empty: need not be seen
         public readonly List<PlaceWish> Wishes = new List<PlaceWish>();    // in the order they are dropped
@@ -47,6 +47,7 @@ namespace GE.Survival.Place
             .Text("seen_by", 40, true)
             .List("wishes", 4)
             .Text("ground", 40, true)                       // empty: any ground
+            .Number("beyond_m", 0f, 12000f, true, 0f)       // when its ground gives fewer than wanted: the search goes on outward in rings over any ground, up to this far from the point; every other must holds. 0 or empty: never leaves its ground
             .Number("per_km2", 0f, 1000f, true, 0f)         // 0 or empty: count is the count
             .Number("clear_m", 0f, 2000f, true, 0f)         // not nearer than this to a place of any row above it
             .Number("back_days", 0f, 10000f, true, 0f)      // game days until a taken one is there again; 0 or empty: not by this sheet (a thaw site has its own in thaw_sites.csv)
@@ -55,11 +56,13 @@ namespace GE.Survival.Place
         /// <summary>null and why, when the row says something the code does not know</summary>
         public static PlaceRule Read(TableRow r, out string why)
         {
-            why = null; var p = new PlaceRule { Id = r.Id, Count = r.Whole("count"), Key = r.Whole("key"), Tries = r.Whole("tries"), ApartM = r.Number("apart_m"), From = r.Text("from"), FromMinM = r.Number("from_min_m"), FromMaxM = r.Number("from_max_m"), SlopeDeg = r.Number("slope_deg"), SlopeReachM = r.Number("slope_reach_m"), SlopeMeanM = r.Number("slope_mean_m"), StepDeg = r.Number("step_deg"), WaterM = r.Number("water_m"), SeenBy = r.Text("seen_by"), Ground = r.Text("ground"), PerKm2 = r.Number("per_km2"), ClearM = r.Number("clear_m"), BackDays = r.Number("back_days") };
+            why = null; var p = new PlaceRule { Id = r.Id, Count = r.Whole("count"), Key = r.Whole("key"), Tries = r.Whole("tries"), ApartM = r.Number("apart_m"), From = r.Text("from"), FromMinM = r.Number("from_min_m"), FromMaxM = r.Number("from_max_m"), SlopeDeg = r.Number("slope_deg"), SlopeReachM = r.Number("slope_reach_m"), SlopeMeanM = r.Number("slope_mean_m"), StepDeg = r.Number("step_deg"), WaterM = r.Number("water_m"), SeenBy = r.Text("seen_by"), Ground = r.Text("ground"), PerKm2 = r.Number("per_km2"), BeyondM = r.Number("beyond_m"), ClearM = r.Number("clear_m"), BackDays = r.Number("back_days") };
             if (!r.Has("scope")) why = "scope is empty (write world)";
             else if (p.Key > p.Count) why = $"key {p.Key} is over count {p.Count}";
             else if (p.Tries < p.Count) why = $"tries {p.Tries} is under count {p.Count}";
             else if (p.StepDeg > 0f && p.SlopeMeanM <= 0f) why = "step_deg is only for a row with slope_mean_m (without it slope_deg already is the steepest step)";
+            else if (p.BeyondM > 0f && p.Ground.Length == 0) why = "beyond_m is only for a row with a ground";
+            else if (p.BeyondM > 0f && p.BeyondM <= p.FromMinM) why = $"beyond_m {p.BeyondM} is not over from_min_m {p.FromMinM}";
             else if (p.FromMaxM <= p.FromMinM) why = $"from_max_m {p.FromMaxM} is not over from_min_m {p.FromMinM}";
             else foreach (var w in r.List("wishes"))
             {

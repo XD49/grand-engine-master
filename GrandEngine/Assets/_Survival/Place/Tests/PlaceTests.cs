@@ -31,6 +31,15 @@ namespace GE.Survival.Place.Tests
             var faults = new List<string>(); var r = All("40,30", faults)[0]; Assert.AreEqual(40f, r.SlopeMeanM); Assert.AreEqual(30f, r.StepDeg); r = All(",", faults)[0]; Assert.AreEqual(0f, r.SlopeMeanM); Assert.AreEqual(0f, Rule(Row).SlopeMeanM, "a sheet without the columns is as before"); Assert.IsEmpty(faults);
             CollectionAssert.AreEqual(Go(Rule(Row), 7).At, Go(r, 7).At); Assert.IsEmpty(All(",30", faults)); StringAssert.Contains("step_deg", faults[0]);
         }
+        [Test] public void ARowGoesOnOutsideItsGroundOnlyWhenShortAndNearestFirst([NUnit.Framework.Range(1, 8)] int seed)
+        {
+            string head = Head.Replace("per_km2,", "beyond_m,per_km2,"); PlaceRule R(string beyond, List<string> f) { var l = PlaceRule.All(TableReader.Parse(TableReader.Spec("places"), head + $"a,world,3,0,256,150,p,300,600,20,25,25,,,forest,{beyond},,,,", "test"), f); return l.Count > 0 ? l[0] : null; }
+            var none = new List<string>(); var r = R("2000", none); Assert.IsEmpty(none); Assert.AreEqual(0f, R("", none).BeyondM); R("200", none); StringAssert.Contains("beyond_m", none[0]);
+            var full = Go(r, seed); var was = full.At.ToList(); PlaceChooser.Beyond(full, new[] { C }, _ => true); CollectionAssert.AreEqual(was, full.At); Assert.AreEqual(0, full.Outside); // room enough: nothing is touched
+            bool Far(Vector2 p) => (p - C).magnitude >= 800f; var a = Go(r, seed, Far); Assert.AreEqual(0, a.At.Count); PlaceChooser.Beyond(a, new[] { C }, Far); Assert.AreEqual(3, a.At.Count); Assert.AreEqual(3, a.Outside);
+            Assert.That((a.At[0] - C).magnitude, Is.InRange(799.9f, 825.1f)); for (int i = 0; i < 3; i++) { Assert.AreEqual(256 + i, a.Spots[i].Id); for (int j = 0; j < i; j++) Assert.GreaterOrEqual((a.At[i] - a.At[j]).magnitude, 150f); }
+            var b = Go(r, seed, Far); PlaceChooser.Beyond(b, new[] { C }, Far); CollectionAssert.AreEqual(a.At, b.At); var no = Go(r, seed, _ => false); PlaceChooser.Beyond(no, new[] { C }, _ => false); Assert.AreEqual(0, no.At.Count);
+        }
         [Test] public void AnotherRowOrAnotherOrderChangesNothing()
         {
             var t = TableReader.Parse(TableReader.Spec("places"), Head + "b,world,5,0,64,20,p,10,90,20,5,5,,,,,,,\n" + Row, "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
