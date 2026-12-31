@@ -70,7 +70,14 @@ namespace GE.Survival.Place.EditorTools
             var sc = Object.FindAnyObjectByType<LoopRig>() ? Object.FindAnyObjectByType<LoopRig>().TheScatter : null; var scat = new HashSet<WoodPiece>(); if (sc != null) foreach (var q in sc.Pieces) scat.Add(q);
             int own = 0, twin = 0, sp = 0; string rest = ""; var other = new List<WoodPiece>(); foreach (var q in all) { if (mine.Contains(q)) own++; else { other.Add(q); if (scat.Contains(q)) sp++; } foreach (var o in all) if (o != q && (V(o.A) - V(q.A)).magnitude < 0.05f && (V(o.B) - V(q.B)).magnitude < 0.05f) { twin++; break; } }
             other.Sort((a, b) => b.Id.CompareTo(a.Id)); for (int i = 0; i < other.Count && i < 20; i++) rest += $" {(scat.Contains(other[i]) ? "S " : "")}{other[i].Kind} {other[i].Id} ({other[i].Mid.x:0.0} {other[i].Mid.z:0.0});"; Own = own; Rest = other.Count;
-            return $"{all.Count} within 12 m: {own} are a tree's litter, {all.Count - own} are not ({sp} of the general scatter since the last load, {(sc != null ? sc.Cells : 0)} of its cells made), {twin} lie on another; {trees} trees laid; the newest of the others:{rest}";
+            return $"{all.Count} within 12 m: {own} are a tree's litter, {all.Count - own} are not ({sp} of the general scatter since the last load, {(sc != null ? sc.Cells : 0)} of its cells made), {twin} lie on another; {trees} trees laid; {Dead(at)}; the newest of the others:{rest}";
+        }
+        // the wreck's own dead trees (FireScene/Night/Deadfall) keep wood under them too: how much they laid again, and how much of what they call theirs is still in the world
+        static string Dead(Vector2 at)
+        {
+            var ns = Object.FindAnyObjectByType<NightScene>(); var f = ns ? ns.Fall : null; if (f == null) return "no deadfall"; var W = Object.FindAnyObjectByType<WoodFireRig>().W.Pieces; string o = "";
+            foreach (var t in f.Trees) if ((V(t.At) - at).magnitude < 14f) { int here = 0, lies = 0; foreach (var q in t.Lying) if (W.Contains(q)) here++; foreach (var q in W) if (!q.Held && (q.Kind == "stick" || q.Kind == "twig") && (V(q.Mid) - V(t.At)).magnitude < t.Radius + 1f) lies++; o += $" ({t.At.x:0.0} {t.At.z:0.0}) keeps {t.CapAll}, calls {here} its own, {lies} sticks and twigs lie within {t.Radius + 1f:0} m, owed {t.Acc:0.0};"; }
+            return $"deadfall: {f.Trees.Count} trees, {f.Made} laid, {f.Refilled} of them refills; near here{o}";
         }
         static Vector2 V(Vector3 a) => new Vector2(a.x, a.z);
         static IEnumerator All()
