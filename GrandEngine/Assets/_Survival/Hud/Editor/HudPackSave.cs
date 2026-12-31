@@ -82,10 +82,29 @@ namespace GE.Survival.Hud.EditorTools
         }
         static bool Contains(IReadOnlyList<HotThing> l, HotThing h) { foreach (var x in l) if (x == h) return true; return false; }
 
+        static string askSaid = "";
+        // run 2, first thing: the question at the start, answered "continue" by its one call: the load is the game's own, not the check's
+        static IEnumerator AskAtStart()
+        {
+            askSaid = ""; float t1 = Time.realtimeSinceStartup + 600f; while (Time.realtimeSinceStartup < t1 && !GE.Survival.Hud.World.StartAsk.Holding) yield return null;
+            Say(GE.Survival.Hud.World.StartAsk.Asking && GE.Survival.Hud.World.StartAsk.Holding && Time.timeScale == 0f, $"the start asks \"continue the last save\" or \"new world\" (its file is the check's own) and holds time once the world is up: time scale {Time.timeScale}");
+            if (!GE.Survival.Hud.World.StartAsk.Asking) yield break;
+            var one = Object.FindAnyObjectByType<OneRig>(); var cold = Object.FindAnyObjectByType<ColdBody>(); var bag = Object.FindAnyObjectByType<LoopInventory>();
+            int things = bag ? bag.Inv.Total : -1; bool bench = CraftSlice.I && CraftSlice.I.BenchBuilt; int boxes = StorageBoxes.I ? StorageBoxes.I.All.Count : 0, hearths = LoopHearth.I ? LoopHearth.I.All.Count : 0;
+            Say(things >= 0 && things < 10 && !bench && boxes == 0 && hearths == 0, $"a new start has nothing of it: {things} things in the pack, no bench, {boxes} boxes, {hearths} hearths");
+            float warm0 = cold ? cold.Warmth : 0f; double play0 = one.Valley.Ground.PlayTime; float r0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < r0 + 3f) yield return null;
+            Say(cold && cold.Warmth == warm0 && one.Valley.Ground.PlayTime == play0, $"3 real seconds under the question: his warmth {warm0:0.00} -> {(cold ? cold.Warmth : 0f):0.00}, the world's play time moved {one.Valley.Ground.PlayTime - play0:0.000} s");
+            GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, true);
+            t1 = Time.realtimeSinceStartup + 120f; while (Time.realtimeSinceStartup < t1 && GE.Survival.Hud.World.StartAsk.Said == "") yield return null;
+            askSaid = GE.Survival.Hud.World.StartAsk.Said;
+            Say(GE.Survival.Hud.World.StartAsk.Answer == 1 && Time.timeScale > 0f && !GE.Survival.Hud.World.StartAsk.Asking, $"answered \"continue\": the question is gone, time runs again (scale {Time.timeScale}); the game said \"{askSaid}\"");
+        }
+
         static IEnumerator RunPackSave(bool write)
         {
             yield return Play(true);
             if (errors.Count > 0) { Log($"   --   {errors.Count} error(s) logged by the editor before the play began, not counted: {errors[0]}"); errors.Clear(); }
+            if (!write) yield return AskAtStart(); // time stands under the question: it is answered before anything waits in game time
             yield return Until(() =>
             {
                 O = Object.FindAnyObjectByType<OneRig>();
@@ -107,7 +126,7 @@ namespace GE.Survival.Hud.EditorTools
             if (!SaveParts.On) yield break;
             bool win = O.Valley is IWindowSave ws && ws.Windowed; Say(win, "the ground is the seeded world: the save is the game's own (ALT+F5 and ALT+F9)"); if (!win) yield break;
             Directory.CreateDirectory(PackDir); string sav = Path.Combine(PackDir, "carried.sav"), want = Path.Combine(PackDir, "carried.txt");
-            if (write) yield return Kept(3); // run 2: time stands under the start's question, a wait in game time would never end
+            yield return Kept(3);
 
             if (write)
             {
@@ -192,17 +211,7 @@ namespace GE.Survival.Hud.EditorTools
 
             // ===== a new start of the game: nothing of the last run is in memory =====
             Say(File.Exists(sav) && File.Exists(want), $"the save and the list of the run before are there ({(File.Exists(sav) ? new FileInfo(sav).Length / 1024 : 0)} KB)"); if (!File.Exists(sav) || !File.Exists(want)) yield break;
-            var fresh = PackLines(bag); Log($"   --   before the load, as a new game starts him: {v.Total} things; {fresh.Find(x => x.StartsWith("rifle:"))}; {fresh.Find(x => x.StartsWith("boxes:"))}; {fresh.Find(x => x.StartsWith("hearths:"))}; {fresh.Find(x => x.StartsWith("frozen dead:"))}; {fresh.Find(x => x.StartsWith("thaw site 1:"))}");
-            Say(v.Total < 10 && !(CraftSlice.I && CraftSlice.I.BenchBuilt) && !(StorageBoxes.I && StorageBoxes.I.All.Count > 0) && !(LoopHearth.I && LoopHearth.I.All.Count > 0), $"a new start has nothing of it: {v.Total} things in the pack, no bench, no box, no hearth");
-            // ---- the question at the start, answered "continue" by its one call: the load is the game's own, not the check's ----
-            var ask = GE.Survival.Hud.World.StartAsk.I; float t1 = Time.realtimeSinceStartup + 20f; while (Time.realtimeSinceStartup < t1 && !GE.Survival.Hud.World.StartAsk.Holding) yield return null;
-            Say(GE.Survival.Hud.World.StartAsk.Asking && GE.Survival.Hud.World.StartAsk.Holding && Time.timeScale == 0f, $"the start asks \"continue the last save\" or \"new world\" (its file is the check's own) and holds time: time scale {Time.timeScale}");
-            float warm0 = Cold.Warmth; double play0 = O.Valley.Ground.PlayTime; float r0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < r0 + 3f) yield return null;
-            Say(Cold.Warmth == warm0 && O.Valley.Ground.PlayTime == play0, $"3 real seconds under the question: his warmth {warm0:0.00} -> {Cold.Warmth:0.00}, the world's play time moved {O.Valley.Ground.PlayTime - play0:0.000} s");
-            GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, true);
-            t1 = Time.realtimeSinceStartup + 60f; while (Time.realtimeSinceStartup < t1 && GE.Survival.Hud.World.StartAsk.Said == "") yield return null;
-            Say(GE.Survival.Hud.World.StartAsk.Answer == 1 && Time.timeScale > 0f && !GE.Survival.Hud.World.StartAsk.Asking, $"answered \"continue\": the question is gone, time runs again (scale {Time.timeScale})");
-            string loaded = GE.Survival.Hud.World.StartAsk.Said; var got = PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
+            string loaded = askSaid; var got = PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
             Say(loaded.StartsWith("loaded") && SaveParts.Failed == 0, $"loaded: \"{loaded}\"; {SaveParts.Read} blocks put back, {SaveParts.Skipped} not known, {SaveParts.Failed} failed ('{SaveParts.LastWhy}')");
             int armsWant = int.Parse(File.ReadAllText(Path.Combine(PackDir, "arms.txt"))); int near = 0; var here = O.Valley.Player.transform.position;
             foreach (var p in Wood.W.Pieces) if (p.Kind == "branch" && !p.Held && Vector3.Distance(p.Mid, here) < 3f) near++;
