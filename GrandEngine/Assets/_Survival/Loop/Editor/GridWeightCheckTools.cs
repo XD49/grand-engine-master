@@ -111,7 +111,7 @@ namespace GE.Survival.Loop.EditorTools
                     Check(ok && rest != null && Num(rest.A) && Num(rest.B) && Mathf.Abs(restKg - lgKg * 0.4f) < 0.1f && Mathf.Abs(g.RestLooseKg - lgKg * 0.4f) < 0.1f && g.RestLostKg < 0.01f && Mathf.Abs(rest.Mid.y - gy) < 0.6f && (rest.Mid - pl.position).magnitude < 2.5f,
                         $"S: the rest of the too big piece lies at his feet on real ground: {(rest != null ? $"a {rest.Kind} of {restKg:0.00} kg, {(rest.Mid - pl.position).magnitude:0.0} m from him, {rest.Mid.y - gy:0.00} m over the ground" : "NO piece was laid")} (owed back {lgKg * 0.4f:0.00} kg; the builder says {g.RestLooseKg:0.00} kg laid, {g.RestBack} things into the pack, {g.RestLostKg:0.00} kg gone)");
                     float after = g.KgNearOf("log");
-                    Check(Mathf.Abs(after - stray - lgKg * 0.4f) < 0.1f, $"S: what lies near is the rest and no more ({after:0.00} kg near; {stray:0.00} before)");
+                    Check(Mathf.Abs(after - home - lgKg * 0.4f) < 0.1f, $"S: what lies near is the rest and no more ({after:0.00} kg near; {home:0.00} with the log on the sledge, before the pay)");
                     if (rest != null) w.Pieces.Remove(rest); if (!had) hl.ClearSledge(); yield return Frames(5);
                     WeightScan("after the pay off the sledge and the rest laid down");
                 }
@@ -126,7 +126,7 @@ namespace GE.Survival.Loop.EditorTools
                     near.Sort((x, y) => (x.at - pl.position).sqrMagnitude.CompareTo((y.at - pl.position).sqrMagnitude)); bool done = false; string tried = "";
                     foreach (var tr in near)
                     {
-                        var c = tr.at; c.y = gd.SurfaceHeight(c.x, c.z); var B = g.SetSlab(c, 0f, g.slabR); yield return Frames(3); if (B == null) { tried += " (no slab)"; continue; }
+                        var c = tr.at; c.y = gd.SurfaceHeight(c.x, c.z); var sAt = c - Vector3.right * g.cellM * 2f; sAt.y = gd.SurfaceHeight(sAt.x, sAt.z); var B = g.SetSlab(sAt, 0f, g.slabR); /* the trunk two squares from the slab's own middle */ yield return Frames(3); if (B == null) { tried += " (no slab)"; continue; }
                         Vector2Int kT = default; float kd = float.MaxValue; foreach (var kv in B.Cells) { var cw = g.CellWorld(B, kv.Key); float d = new Vector2(cw.x - c.x, cw.z - c.z).magnitude; if (d < kd) { kd = d; kT = kv.Key; } }
                         bool okT = g.PieceOk(B, kT, g.Foot(B, kT), out string whyT); int beside = 0, besideGo = 0, besideTree = 0; string whyB = "";
                         foreach (var d4 in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
@@ -134,7 +134,7 @@ namespace GE.Survival.Loop.EditorTools
                         tried += $" [trunk {(c - pl.position).magnitude:0} m off: '{whyT}', {besideGo}/{beside} beside go]";
                         if (!okT && whyT == GridBuild.InTreeWhy && besideGo > 0)
                         {
-                            bool colNo = !g.ColumnOk(B, kT, GridBuild.Piece.ColumnTall, out _, out _, out string whyC);
+                            string whyC = ""; bool colNo = false; foreach (var pc in new[] { GridBuild.Piece.Column, GridBuild.Piece.ColumnTall }) if (!colNo && !g.ColumnOk(B, kT, pc, out _, out _, out string w5)) { whyC = w5; colNo = w5 == GridBuild.InTreeWhy; }
                             FrameSwitchSet(false); yield return Frames(2); bool offAsk = !g.PieceOk(B, kT, g.Foot(B, kT), out string whyOff) && whyOff == GridBuild.InTreeWhy; FrameSwitchSet(true); yield return Frames(2);
                             Check(true, $"T: a wall piece on the square with a standing trunk ({(c - pl.position).magnitude:0} m from him, trunk {tr.r * 2f:0.00} m thick, {kd:0.00} m from the square's middle) is refused: '{whyT}'");
                             Check(besideGo > 0, $"T: on the squares right beside it a wall piece goes ({besideGo} of {beside}; {besideTree} refused for a tree{(whyB != "" ? ", last other reason '" + whyB + "'" : "")})");

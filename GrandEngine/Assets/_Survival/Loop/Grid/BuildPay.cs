@@ -144,7 +144,14 @@ namespace GE.Survival.Loop.Grid
                 // the rest of the too big piece: loose weight of the same material at his feet (HaulStock counts it near and takes it again)
                 float rest = got - kg; var at = Me + new Vector3(0.6f, 0f, 0.3f); float gy = G(at.x, at.z); at.y = (float.IsNaN(gy) ? Me.y : gy) + 0.15f; float n0 = HaulStock.KgNear(material, at, 2f);
                 float ry = rig.RestY(at - Vector3.right * 0.3f, at + Vector3.right * 0.3f, 0.1f, null); // where the rig reads no height (the far pad) nothing can be laid
-                if (!float.IsNaN(ry) && !float.IsInfinity(ry)) HaulStock.Put(material, rest, at);
+                if (!float.IsNaN(ry) && !float.IsInfinity(ry))
+                {
+                    // HaulStock.Make sizes the piece by the fire's weight; with haul.one_weight on WoodFire.MakeOf then gives wood its drawn weight,
+                    // so a rest of log came out wood-size-squared times too heavy (found 31 Dec, seed 1: 12.2 kg owed back, 48.8 kg laid).
+                    // What was laid is weighed, and if it is not the rest it is laid again at the size that weighs the rest. Right too once home mends Make.
+                    var ps = rig.W.Pieces; int c0 = ps.Count; HaulStock.Put(material, rest, at);
+                    if (ps.Count == c0 + 1) { var np = ps[c0]; float w1 = GE.Survival.FireScene.ArmfulSettings.KgOf(np); if (w1 > 0.01f && Mathf.Abs(w1 - rest) > 0.05f) { ps.Remove(np); HaulStock.Put(material, rest * rest / w1, at); } }
+                }
                 if (HaulStock.KgNear(material, at, 2f) - n0 > rest - 0.05f) { RestLooseKg = rest; got = kg; }
                 else if (ids.Count > 0)
                 {
