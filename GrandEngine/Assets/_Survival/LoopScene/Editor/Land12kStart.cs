@@ -147,14 +147,15 @@ namespace GE.Survival.LoopScene.EditorTools
                 Cpu(false); ProfileRead(false);
             }
             if (step == 14 && now - stepAt > 10f) { Ends(t, $"on a slope of {t.Gen.SlopeDeg(p.x, p.z):0} degrees"); SlopeStill(t); ToOpen(t); step = 18; stepAt = now; }
-            if (step == 18 && now - stepAt > 12f) { if (!BareSpot(t)) { ToOpen(t); stepAt = now; return; } LayFire(t); ClockTo(true); step = 15; stepAt = now; }
-            if (step == 15 && now - stepAt > 12f) { FireStills(t); snow = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow; nightRig = Object.FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); if (nightRig) nightRig.enabled = false; snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Blizzard); snow.Weather.WindAdd = 0f; Say("  FORCED for the fire's wind: a blizzard, the night scene that sets the weather switched off"); step = 16; stepAt = now; kgFrom = -1f; }
+            if (step == 18 && now - stepAt > 12f) { if (!BareSpot(t)) { ToOpen(t); stepAt = now; return; } ClearSnow(); LayFire(t); FireSnow("just laid"); ClockTo(true); step = 15; stepAt = now; }
+            if (step == 15 && now - stepAt > 12f) { FireSnow("burning 12 s, before the blizzard"); FireStills(t); snow = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow; nightRig = Object.FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); if (nightRig) nightRig.enabled = false; snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Blizzard); snow.Weather.WindAdd = 0f; Say("  FORCED for the fire's wind: a blizzard, the night scene that sets the weather switched off"); step = 16; stepAt = now; kgFrom = -1f; }
             // the fire's own wind in a blizzard, 10 s with the forest's shelter, 10 s with that shelter taken away (the same fire, the same place)
             if (step == 16 || step == 17)
             {
                 float s = now - stepAt; if (s > 5f) { if (kgFrom < 0f) { kgFrom = FireKg(); kgAt = Time.time; windSum = openSum = 0f; windN = 0; } var g = FireGroup(); if (g != null) { windSum += g.WindMs; openSum += snow.Weather.WindMs; windN++; } }
                 if (s > 15f)
                 {
+                    FireSnow(step == 16 ? "after 15 s of blizzard" : "after 30 s of blizzard");
                     float w = windSum / Mathf.Max(1, windN), o = openSum / Mathf.Max(1, windN), eat = (kgFrom - FireKg()) / Mathf.Max(0.1f, Time.time - kgAt) * 60f; Check(windN > 20 && o > 5f, $"a fire burns in a real wind: {windN} readings, {o:0.0} m/s in the open");
                     if (step == 16) { windIn = w / Mathf.Max(0.1f, o); eatIn = eat; Say($"  the fire's own wind {w:0.0} m/s with the forest's shelter, it eats {eat:0.000} kg a minute"); hookWas = snow.StandShelter; snow.StandShelter = null; Say($"  what else shelters the fire there: the land and walls {snow.FireShelterAt(fireAt):0.00}, the forest {Mathf.Clamp01(hookWas != null ? hookWas(fireAt) : 0f):0.00}, the drifted snow and a ring of stones {DriftShelter():0.00}"); step = 17; stepAt = now; kgFrom = -1f; }
                     else { snow.StandShelter = hookWas; float bare = w / Mathf.Max(0.1f, o); Say($"  the fire's own wind {w:0.0} m/s with that shelter taken away (FORCED), it eats {eat:0.000} kg a minute"); Check(windIn < 0.05f && bare > 0.2f, $"the forest shelters a fire: {100f * windIn:0} % of the open wind reaches it, {100f * bare:0} % without the forest's shelter"); snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); if (nightRig) nightRig.enabled = true; step = 5; }
@@ -228,6 +229,25 @@ namespace GE.Survival.LoopScene.EditorTools
             if (least > MostOther && tried.Count < Parts) return false; if (bestOther > 8f) return true; // no spot at all: the fire is laid beside him as before, and the check says what it finds
             spotKnown = true; var stand = bestSpot + Vector3.back * 3f; float sl = 1e9f; for (int a = 0; a < 24; a++) { var q = bestSpot + Quaternion.Euler(0f, 15f * a, 0f) * Vector3.forward * 3f; float s = t.Gen.SlopeDeg(q.x, q.z) + (f.Near(q.x, q.z, 0.8f).Count > 0 ? 90f : 0f); if (s < sl) { sl = s; stand = q; } }
             t.Player.Teleport(new Vector3(stand.x, t.Gen.Height(stand.x, stand.z) + 1.2f, stand.z), 0f); return true;
+        }
+        // the drift's shelter is the angle up to the snow upwind, so the hollow a fire melts for itself shelters it. That is the game's own and right, but it hides what the forest does: the snow is taken away round the fire first
+        // (FORCED), wide enough that its edge is under the least angle that shelters. -l12kPit leaves the snow, to see the hollow at work
+        const float ClearM = 12f;
+        static void ClearSnow()
+        {
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kPit") >= 0) { Say("  the snow round the fire is left (-l12kPit)"); return; }
+            var d = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow.Field.Data; var c = spotKnown ? bestSpot : fireAt; int n = 0, a0 = int.MaxValue, b0 = int.MaxValue, a1 = -1, b1 = -1;
+            for (int j = 0; j < d.Nz; j++) for (int i = 0; i < d.Nx; i++)
+            {
+                float x = d.Origin.x + i * d.Cell - c.x, z = d.Origin.y + j * d.Cell - c.z; if (x * x + z * z > ClearM * ClearM) continue; float s = d.SnowAt(i, j); if (s <= 0f) continue;
+                d.AddSnowQuiet(i, j, -s); n++; a0 = Mathf.Min(a0, i); b0 = Mathf.Min(b0, j); a1 = Mathf.Max(a1, i); b1 = Mathf.Max(b1, j);
+            }
+            if (a1 >= 0) d.MarkSnowChanged(a0, b0, a1, b1); Say($"  FORCED for the fire: the snow taken away within {ClearM:0} m of it, {n} points");
+        }
+        static void FireSnow(string when)
+        {
+            var sn = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow; var w = sn.WindToward.normalized; string up = ""; foreach (float m in new[] { 1f, 2f, 4f }) up += $" {sn.Field.DepthAt(fireAt.x - w.x * m, fireAt.z - w.y * m):0.00}";
+            Say($"  the snow at the fire, {when}: {sn.Field.DepthAt(fireAt.x, fireAt.z):0.00} m deep, 1, 2 and 4 m upwind{up}; the drift and stones shelter {DriftShelter():0.00}; wind toward {sn.WindToward.x:0.00}, {sn.WindToward.y:0.00}");
         }
         static void SlopeStill(TerrainOne t)
         {
