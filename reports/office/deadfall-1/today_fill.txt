@@ -1,0 +1,16 @@
+=== seed 1 ===
+PASS 5 dead trees by the wreck are looked at, of 46; each keeps 22; lying under them: 22 24 23 22 23
+  held 1.72 m from the spot he is carried to (-77.1, -1461.8)
+  no load, 12 days 400 m away (the wreck's ground was put away) and 12 days 60 m away: 44 46 45 44 45 lie under them (at the start: 22 24 23 22 23)
+  after 0 loads, each with 12 days away from the trees: 44 46 45 44 45 lie under them (at the start: 22 24 23 22 23)
+  saved (debug, world): 1296 KB, 32 pages
+  loaded (debug save)
+  after 1 loads, each with 12 days away from the trees: 66 68 67 66 67 lie under them (at the start: 22 24 23 22 23)
+  saved (debug, world): 1343 KB, 32 pages
+  loaded (debug save)
+  after 2 loads, each with 12 days away from the trees: 88 90 89 88 89 lie under them (at the start: 22 24 23 22 23)
+  saved (debug, world): 1390 KB, 32 pages
+  loaded (debug save)
+  after 3 loads, each with 12 days away from the trees: 110 112 111 110 111 lie under them (at the start: 22 24 23 22 23)
+PASS no error in the log (0)
+PASS

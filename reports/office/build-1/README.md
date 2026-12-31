@@ -161,6 +161,67 @@ Stills of the hammer (outside git): `office-stills/build-1/hammer/seed1` (buildi
 - The by-hand BENCH row still shows while a bench owner is in the list: hiding it needs a line in home's `Loop/LoopInventory.cs`.
 - Hold B is a stand-in for hold Q: Q needs one claim in home's `Loop/LoopInventory.cs`.
 
+## Step 4: columns of 1 m and 2 m (99fce2830, de848f9ef)
+
+Behind `grid.frame`. `Loop/Grid/GridColumns.cs`; rows `column_2` and `column_4` of pieces.csv (a row's number is its length in half metres).
+
+- A column stands on the ground of any square of a build, flat or not, also where the ground lies under the build's level. Until now such a square took nothing.
+- Its foot reads the earth under the snow, at the lowest point under the foot. Its top is on the highest whole level its length reaches from there; the rest (under 1 m) sinks into the earth.
+- Its top holds a floor, a wall piece or a stair. Walls do not join it and it stops no wind. In every other rule it is a wall piece: held, health, take-down by health, mending, and a wall to the machines (a stand-in until the plan's step 12).
+- It costs 1 log (1 m) or 2 logs (2 m), taken from what lies near him. Taken down, the logs it still holds are laid beside it.
+- The save keeps its length and its sink as a new kind (4). Kinds 0 to 3 are written as before.
+- With it: no ghost of a new piece while he aims at a damaged piece with the hammer.
+
+### Weak points of step 4
+
+- **Level 0 is still the snow's top, the column reads the earth.** On flat ground under more than about 0.1 m of snow the 1 m column is "too short" and only the 2 m column fits. The plan says level 0 should come from the earth; that changes where step 1's walls stand, so it is not done here. A question for the Lead.
+- A column goes on the ground only: not on a piece, a column or a floor. No 3 m or 4 m column, no half metres.
+- A square with a tree trunk or a wreck piece in it is not refused.
+- Setting it with the mouse, the ghost, and paying with a real log were not run by a check: the check sets it by the builder's own call. The take-down's log was checked; a log that was paid and comes back was not.
+- A wall beside a column does not join it: there is a gap of look, not of rule.
+- Broken, its stump lies at the level under its top metre, which may be in the air on a slope.
+
+## A key change he must feel: hold Q (c4722c929)
+
+With home's yes of 31 Dec, two lines in home's `Loop/LoopInventory.cs`, behind `grid.frame`. Coder 5 reviews it before the joint.
+
+| Q | Hammer away, or the switch off | Hammer in the hand, switch on |
+|---|---|---|
+| Tap | One thing down, or on the fire: as today | As today |
+| Hold 0.25 s | Nothing yet | **The hammer's menu of pieces opens; no armful goes down** |
+| Hold 0.5 s | The whole armful down: as today | The menu is already up |
+
+- The menu key was B as a stand-in. B still takes the next piece.
+- What is new for his hand: with the hammer out, a hold of Q between 0.25 s and 0.5 s used to end as a tap. Now it opens the menu. With the hammer out he cannot drop the whole armful with Q.
+- The by-hand BENCH row of the pack is hidden while a piece with the id `bench` is in the hammer's list. No such piece is in the game yet, so the row shows as today.
+
+Weak points: the id `bench` is my guess of what the bench's owner will name it (`GridBuild.BenchId`). The check proves the claim and the hidden row by the builder's own calls, not by a held key.
+
+## Stand-in cost rows (58e24ef1f) and a cost by material (7f358705a to e8ba8e05a)
+
+`pieces.csv`, a new kind and family `camp`: bench 30 kg logs + 5 kg metal, sawing place 40 kg logs + 10 kg metal, hearth 40 kg of rock by material (as `LoopHearth` today), standing on `fire`. Health and steps in these rows are my stand-ins and nothing reads them yet.
+
+- The storage box: 12 kg of planks, by weight. 12 is my stand-in; the Lead's word of 31 Dec is only that the first box costs planks.
+- **A cost by material.** A cost word that is a row of `materials.csv` and no thing (rock, plank) means anything of that material pays, by weight: the pack's things of that material first, then home's `Loop/HaulStock.cs` for what lies near (only called, not changed). Checked: the pack side. NOT checked: taking from near through `HaulStock`, and whether it counts rocks on the sledge.
+- The same slip may sit in the older pay by one thing's weight: a cobble in the pack has no object of its own, and that take stops when it gets none. Not touched here.
+- "Metal" by weight counts the thing `metal` (20 kg each) only, not scrap. 5 kg of metal therefore takes one whole 20 kg piece.
+
+## The two tiers as rows (ed7d0d459)
+
+The director with home, 31 Dec: stick pieces are weak and let wind through; plank pieces are sawn, paid by weight, strong and wind-tight. In `pieces.csv` a tier is the word in the new `tier` column (`stick`, `plank`, `none`), with `wind_share` beside it. No code knows a tier.
+
+| Stand-in (mine) | Stick | Plank |
+|---|---|---|
+| Wall, stair: health | 60 | 180 |
+| Floor: health | 40 | 120 |
+| Wall, stair: cost | 3 sticks | 8 kg of planks |
+| Floor: cost | 2 sticks | 6 kg of planks |
+| Wind share | 0.5 | 1 |
+| Reach (`frame_reach.csv`): floor, beam, column | 1, 4 m, 8 m (decided 30 Dec) | 2, 6 m, 12 m |
+
+- **Nothing reads these yet.** The game does not read `wind_share`, `tier`, the plank rows or the plank reach row. Today's stick wall still stops the wind whole in play. Letting wind through a stick wall changes what he has played, so it goes behind `grid.frame` when it is built.
+- No piece of the hammer builds a plank row yet, and "plank" is not a thing of the pack (`things.csv` has no row): paying in planks needs the sawing place's output first.
+
 ## Not yet seen by him
 
 | Step | How he turns it on | What to try | What he would see |
@@ -169,6 +230,8 @@ Stills of the hammer (outside git): `office-stills/build-1/hammer/seed1` (buildi
 | 2 | The same switch | In the Playground: build, F5, smash a wall and build another, F9. In the crash world (now with the builder, B picks a piece): the same, and walk far away and back | After F9 exactly what stood at F5: the new piece gone, the smashed one whole |
 | 3: the hammer | The same switch. Make the hammer by hand (its recipe shows only with the switch on) and hold it from the bar | Hold it and aim at the ground by a slab; turn the wheel; hold B; set a wall with sticks lying near and few in the pack; harm a wall and hold F on it | In the hand it is build mode. The wheel walks the pieces, hold B opens the menu of all pieces by family. A green disc marks each stick on the ground the piece would take. Aimed at a wall: its health line; hold F mends it hit by hit for sticks |
 | 3: pieces of other files | The same switch, and the switch of an owner that has added itself (none in the trunk yet) | Turn the wheel past the last piece | The owner's piece with a box ghost, R turns it, left mouse sets it, right mouse takes it back. Seen so far only with the check's two stand-in pieces |
+| 4: columns | The same switch, the hammer in the hand, logs lying within 5 m | On a slope set a slab, turn the wheel to COLUMN 2 M, aim at squares downhill, set four, then floors on their tops | A post from the earth up to the level of the wall tops, its foot in the ground; floors across the posts, level, over the slope |
+| Hold Q for the menu | The same switch, the hammer in the hand | Hold Q a quarter second; let go over a piece. Then put the hammer away and hold Q with an armful | The menu of pieces on Q; with the hammer away the armful drops as before |
 | The builder in the crash world | The same switch | Start the crash world, press B | The build pieces of the grid pad, in the seeded world. Not tried by hand: other keys or the gun may clash there |
 
 Stills: see "The Unity runs of 31 Dec". The older drawn picture `step1-one-level-drawn.png` is drawn from the rule, not from the game.

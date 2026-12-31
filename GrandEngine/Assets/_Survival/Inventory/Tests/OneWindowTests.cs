@@ -124,6 +124,25 @@ namespace GE.Survival.Inventory.Tests
             } finally { Gone(r); }
         }
 
+        // PACK-FLASH-1 (the director 12-31): a machine's hit flashes the open window red; it stays open, the drag goes on, no square is covered
+        [Test] public void AHitMidDragFlashesRedAndKeepsTheWindowAndTheDrag()
+        {
+            var r = new Rig(); try
+            {
+                var a = r.Fill("stick", 3, 12);
+                r.W.Tick(new OneWindowView.Pointer { At = new Vector2(r.W.PlaceRect(12).center.x, 1080f - r.W.PlaceRect(12).center.y), LeftDown = true });
+                r.W.Flash(); r.W.Draw();
+                Assert.That(r.W.Open, "the window stays open"); Assert.That(r.W.Holding, "the grab is kept"); Assert.That(r.W.Flashes, Is.EqualTo(1));
+                Assert.That(r.W.FlashLeft(Time.unscaledTime), Is.EqualTo(1f).Within(1e-4f), "full red just after the hit");
+                Assert.That(r.W.FlashLeft(Time.unscaledTime + PackFlashSettings.Live.seconds + 0.01f), Is.EqualTo(0f), "gone after pack.hurt_flash_s");
+                Assert.That(r.W.FlashBandOrder, Is.EqualTo(0), "behind every panel and square");
+                Assert.That(r.W.FlashBandColour.a, Is.EqualTo(Mathf.Clamp01(PackFlashSettings.Live.strength)).Within(1e-4f), "as strong as pack.hurt_flash");
+                r.W.Tick(new OneWindowView.Pointer { At = new Vector2(r.W.PlaceRect(20).center.x, 1080f - r.W.PlaceRect(20).center.y), LeftUp = true });
+                Assert.That(r.V.Slots[20].Count, Is.EqualTo(3), "the drag lands after the hit"); Assert.That(r.V.Slots[12].Count, Is.EqualTo(0));
+                r.Once(a);
+            } finally { Gone(r); }
+        }
+
         [Test] public void ClosingTheWindowMidDragMovesNothingAndAFullPackRefuses()
         {
             var r = new Rig(); try

@@ -71,6 +71,7 @@ namespace GE.Survival.Loop.EditorTools
             }
             g.Hold(GridBuild.Piece.Wall); yield return Seconds(1f);
             var cam = o.Valley.Camera; var c3 = A.Cells[k3].At;
+            yield return Seconds(4f); // the first picture was grey and without its sticks: the materials were not yet loaded
             yield return GateInput.LookAt(cam, c3 + Vector3.up * 0.1f, 1f, 240); yield return Seconds(0.6f); g.NearForget(); yield return Frames(3);
             Check(g.AimOk && g.NearMarked > 0, $"aimed at the third square: the ghost fits ({g.AimOk}; '{g.AimWhy}'), {g.NearMarked} sticks on the ground marked");
             Shot("step3_build_1_aim.png", $"the hammer in the hand, aimed at the next square: the green ghost of the wall piece, and a green disc under each stick on the ground it would take. The game's line: \"{g.BuildLine}\"");

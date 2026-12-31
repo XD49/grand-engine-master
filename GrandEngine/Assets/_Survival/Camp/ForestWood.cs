@@ -75,6 +75,6 @@ namespace GE.Survival.Camp
         }
         /// <summary>The gates: the lower rim points of the trunks standing here as the axe's own and as burnt bodies, in the world</summary>
         public void Ends(List<Vector3> into) { void One(Transform g) { if (!g) return; var r = g.Find("root"); if (!r) { into.Add(g.position + Vector3.up * 99f); return; } var v = r.GetComponent<MeshFilter>().sharedMesh.vertices; for (int i = 0; i < DeadForestView.RootLow; i += 2) into.Add(r.TransformPoint(v[i])); } foreach (var s in real.Values) if (!s.Falling) One(s.Go); foreach (var b in burnt.Values) One(b); }
-        void OnDestroy() { if (told) told.StandShelter = null; if (I == this) I = null; }
+        void OnDestroy() { litter?.Drop(); if (told) told.StandShelter = null; if (I == this) I = null; }
     }
 }

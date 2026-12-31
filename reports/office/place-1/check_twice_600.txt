@@ -1,0 +1,19 @@
+# 589c794e5: the 600 m round alone, a branch for this check only, not pushed
+=== seed 1 ===
+PASS both switches are on and nothing is taken yet
+PASS a hand rock lies near
+PASS he takes rock -2:-17:cobble:1310768.0
+PASS bush 595 stands with berries, 167 m from the rock
+PASS picked: 2 on the list of times
+PASS 600 m from the bush, 622 m from the rock: neither is there; the ground's window has left the bush and has left the rock's place
+  saved (debug, world): 5525 KB, 151 pages
+  loaded (debug save)
+  0 on the list of times
+  saved (debug, world): 5525 KB, 151 pages
+  loaded (debug save)
+  0 on the list of times
+FAIL save, load, save, load, then to the bush: bare, 19.68 days left, 20.00 at the picking
+PASS and to the rock: it does not lie there, 110 of 111 rocks within 60 m
+PASS 2 on the list of times
+PASS no error in the log (0)
+1 red

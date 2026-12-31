@@ -1,0 +1,57 @@
+=== seed 1 ===
+the switch in the file is on; crash.patrol_search is off; rows 35, 18, in the forest 20, 10
+PASS the patrol's swarm is made
+PASS he starts in the forest
+  the nearest place outside the forest is 180 m off; the nearest with 30 m of open land round it: 210 m, at -226, -1210; the swarm's map is 128 m wide round (-77, -1062)
+PASS he stands in the forest at -43, -1145, 90 m from where he woke
+PASS in the forest, day, the switch off: the old rule sees 35 m, 45 m by a fire
+PASS   the lamp reaches 18 m
+PASS   27072 questions to both rules, 0 not as by hand (686 of the places have a clear line) 
+  farthest seen: old rule 35 m, attacking 35; new rule 35 m, attacking 35, lit by a fire or his own light 35, lit and attacking 35
+PASS in the forest, day, the switch on: the old rule sees 20 m, 30 m by a fire
+PASS   the lamp reaches 10 m
+PASS   27072 questions to both rules, 0 not as by hand (686 of the places have a clear line) 
+  farthest seen: old rule 20 m, attacking 20; new rule 20 m, attacking 20, lit by a fire or his own light 20, lit and attacking 30
+PASS in the forest, night, the switch off: the old rule sees 18 m, 28 m by a fire
+PASS   the lamp reaches 18 m
+PASS   27072 questions to both rules, 0 not as by hand (686 of the places have a clear line) 
+  farthest seen: old rule 18 m, attacking 18; new rule 18 m, attacking 27, lit by a fire or his own light 30, lit and attacking 35
+PASS in the forest, night, the switch on: the old rule sees 10 m, 20 m by a fire
+PASS   the lamp reaches 10 m
+PASS   27072 questions to both rules, 0 not as by hand (686 of the places have a clear line) 
+  farthest seen: old rule 10 m, attacking 10; new rule 10 m, attacking 15, lit by a fire or his own light 30, lit and attacking 30
+PASS in the forest, fog by day, the switch off: the old rule sees 18 m, 28 m by a fire
+PASS   the lamp reaches 18 m
+PASS   27072 questions to both rules, 0 not as by hand (686 of the places have a clear line) 
+  farthest seen: old rule 18 m, attacking 18; new rule 18 m, attacking 27, lit by a fire or his own light 30, lit and attacking 35
+PASS in the forest, fog by day, the switch on: the old rule sees 10 m, 20 m by a fire
+PASS   the lamp reaches 10 m
+PASS   27072 questions to both rules, 0 not as by hand (686 of the places have a clear line) 
+  farthest seen: old rule 10 m, attacking 10; new rule 10 m, attacking 15, lit by a fire or his own light 30, lit and attacking 30
+PASS he stands outside at -225, -1210, 210 m from where he woke
+PASS outside, day, the switch off: the old rule sees 35 m, 45 m by a fire
+PASS   the lamp reaches 18 m
+PASS   27072 questions to both rules, 0 not as by hand (1014 of the places have a clear line) 
+  farthest seen: old rule 35 m, attacking 35; new rule 35 m, attacking 35, lit by a fire or his own light 35, lit and attacking 35
+PASS outside, day, the switch on: the old rule sees 35 m, 45 m by a fire
+PASS   the lamp reaches 18 m
+PASS   27072 questions to both rules, 0 not as by hand (1014 of the places have a clear line) 
+  farthest seen: old rule 35 m, attacking 35; new rule 35 m, attacking 35, lit by a fire or his own light 35, lit and attacking 35
+PASS outside, night, the switch off: the old rule sees 18 m, 28 m by a fire
+PASS   the lamp reaches 18 m
+PASS   27072 questions to both rules, 0 not as by hand (1014 of the places have a clear line) 
+  farthest seen: old rule 18 m, attacking 18; new rule 18 m, attacking 27, lit by a fire or his own light 30, lit and attacking 35
+PASS outside, night, the switch on: the old rule sees 18 m, 28 m by a fire
+PASS   the lamp reaches 18 m
+PASS   27072 questions to both rules, 0 not as by hand (1014 of the places have a clear line) 
+  farthest seen: old rule 18 m, attacking 18; new rule 18 m, attacking 27, lit by a fire or his own light 30, lit and attacking 35
+PASS outside, fog by day, the switch off: the old rule sees 18 m, 28 m by a fire
+PASS   the lamp reaches 18 m
+PASS   27072 questions to both rules, 0 not as by hand (1014 of the places have a clear line) 
+  farthest seen: old rule 18 m, attacking 18; new rule 18 m, attacking 27, lit by a fire or his own light 30, lit and attacking 35
+PASS outside, fog by day, the switch on: the old rule sees 18 m, 28 m by a fire
+PASS   the lamp reaches 18 m
+PASS   27072 questions to both rules, 0 not as by hand (1014 of the places have a clear line) 
+  farthest seen: old rule 18 m, attacking 18; new rule 18 m, attacking 27, lit by a fire or his own light 30, lit and attacking 35
+PASS no error in the log (0)
+PASS

@@ -312,8 +312,10 @@ namespace GE.Survival.Fire
             var p = new WoodPiece { Kind = kind, Cm = cm, Len = len, A = a, B = b, S = new WoodSeg[n], Id = ++nextId };
             float d = FireKOf(p) / FireK(kind); kg *= d * d; // FIRE-WEIGHT-1: with haul.one_weight on, the drawn weight from the moment it is made (off: d is 1)
             for (int i = 0; i < n; i++) p.S[i] = new WoodSeg { Kg = kg / n, Kg0 = kg / n, Water = kg / n * wet };
+            try { MadeHook?.Invoke(this, p); } catch (System.Exception e) { Debug.LogException(e); } // KEPT-2: reads the piece only; null (kept.made off) = nothing; an error in it never reaches the fire
             p.Layout(); return p;
         }
+        public static System.Action<WoodFire, WoodPiece> MadeHook; // KEPT-2 (Kept/Wood/KeptWood.cs): a piece was made
         // WOOD-4 (the director 12-12, yes 12-17): four pieces. kindling (id "twig"), stick, split log (id "log", ~2 kg), round (15-30 kg);
         // the trunk is the stem, cut, not carried. "branch" is gone from play: KindOf never gives it, nothing in the game makes it, the row
         // stays only for the old FireScene gates that lay one by name (shown as "stick"). A 2-5 cm piece is a stick. Thickness still sets the burn.

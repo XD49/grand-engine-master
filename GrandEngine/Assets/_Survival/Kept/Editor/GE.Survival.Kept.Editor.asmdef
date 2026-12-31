@@ -6,7 +6,10 @@
         "GE.Survival.Terrain",
         "GE.Survival.Items",
         "GE.Survival.One",
-        "GE.Survival.Kept"
+        "GE.Survival.Kept",
+        "GE.Survival.Kept.Wood",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene"
     ],
     "includePlatforms": [
         "Editor"

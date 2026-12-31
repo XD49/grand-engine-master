@@ -27,6 +27,7 @@ namespace GE.Survival.Kept
         public int Count = 1;
         public double AsOf;
         public float BornX, BornY, BornZ; // Born rows: where the seed laid it (BornY is NaN when an old list gave no height)
+        public const byte PartWood = 1, PartLaid = 2; // KEPT-2: whose made thing it is: a wood piece (its number today, 4 bytes), an item laid by hand (its member number)
         public SortedDictionary<byte, byte[]> Parts; // the part blocks (Fuel, Container, Placeable, Enemy): none yet, kept and written back as they are
 
         // not saved
@@ -35,6 +36,9 @@ namespace GE.Survival.Kept
 
         public bool Is(KeptState s) => (State & s) != 0;
         public bool Grown => Is(KeptState.Born);
+        public bool Has(byte part) => Parts != null && Parts.ContainsKey(part);
+        public int PartInt(byte part) => Parts != null && Parts.TryGetValue(part, out var b) && b.Length >= 4 ? System.BitConverter.ToInt32(b, 0) : 0;
+        public void SetPart(byte part, int v) => (Parts ??= new SortedDictionary<byte, byte[]>())[part] = System.BitConverter.GetBytes(v);
         public KeptRow Clone() { var r = (KeptRow)MemberwiseClone(); if (Parts != null) { r.Parts = new SortedDictionary<byte, byte[]>(); foreach (var kv in Parts) r.Parts[kv.Key] = (byte[])kv.Value.Clone(); } return r; }
     }
 }

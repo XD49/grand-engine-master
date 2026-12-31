@@ -1,0 +1,74 @@
+# forest.litter_back,1 (7880e467d)
+=== seed 1 ===
+the switch is on; back after 20 days of 1800 s
+PASS the list is in use and empty
+PASS a tree with three pieces or more under it
+  5 pieces under it, the first a twig of 0.50 m, 20 m from where he wakes
+  start: 113 within 12 m: 47 are a tree's litter, 66 are not (0 of the general scatter since the last load, 69 of its cells made), 0 lie on another; 68 trees laid
+  113 sticks and twigs lie within 12 m
+  saved (debug, world): 703 KB, 17 pages
+PASS one taken: 4 of 5 lie, 1 on the list
+PASS 50 m away nothing lies there
+PASS back again: 4 lie, the taken one does not
+PASS another moved 1.5 m: 2 on the list
+  saved (debug, world): 914 KB, 23 pages
+  loaded (debug save)
+PASS the save from before: 0 on the list, 5 of 5 lie
+PASS the taken one lies there again
+PASS none lies double after the load: 113 within 12 m, 113 at the save
+  loaded (debug save)
+PASS the save from after: 2 on the list (2 at the save), 3 lie, the taken one does not
+PASS none lies double after the load: 112 within 12 m, 112 at the save
+PASS he stands 32.2 m from the tree and its wood still lies
+  saved (debug, world): 914 KB, 23 pages
+  loaded (debug save)
+PASS loaded there: its wood lies (102, 102 before) and its notes wait
+  saved (debug, world): 914 KB, 23 pages
+  loaded (debug save)
+PASS save, load, save, load, then up to the tree: 112 within 12 m, 112 when he last stood here
+  after the four: 112 within 12 m: 45 are a tree's litter, 67 are not (0 of the general scatter since the last load, 112 of its cells made), 0 lie on another; 55 trees laid
+PASS the taken one is still away, 2 on the list
+PASS 50 m away nothing lies there
+  once away and back, no day passed: 129 within 12 m: 45 are a tree's litter, 84 are not (0 of the general scatter since the last load, 112 of its cells made), 0 lie on another; 55 trees laid
+PASS 50 m away nothing lies there
+PASS after 19 days: not there
+  19 days: 129 within 12 m: 45 are a tree's litter, 84 are not (0 of the general scatter since the last load, 112 of its cells made), 0 lie on another; 55 trees laid
+PASS after 20 days, while he stands there: nothing appears before his eyes
+PASS 50 m away nothing lies there
+  20 days: 130 within 12 m: 46 are a tree's litter, 84 are not (0 of the general scatter since the last load, 112 of its cells made), 0 lie on another; 55 trees laid
+PASS away and back after 20 days: it lies there, 0.00 m from its place
+PASS the moved one still lies beside it: no second one is laid
+PASS the trees' litter is as at the start but for the moved one: 46 within 12 m, 47 then
+  wood that is not the litter's: 84, 66 at the start and the moved one
+PASS no error in the log (0)
+PASS
+
+# forest.litter_back,0 (d29b8f459: the same code, the check also counts the deadfall)
+=== seed 1 ===
+the switch is off; back after 20 days of 1800 s
+PASS the list is not in use and empty
+PASS a tree with three pieces or more under it
+  5 pieces under it, the first a twig of 0.50 m, 20 m from where he wakes
+  start: 113 within 12 m: 47 are a tree's litter, 66 are not (0 of the general scatter since the last load, 69 of its cells made), 0 lie on another; 68 trees laid; deadfall: 46 trees, 198 laid, 0 of them refills; near here (-86.2 -1053.8) keeps 22, calls 22 its own, 22 sticks and twigs lie within 3 m, owed 0.0; (-99.1 -1055.0) keeps 22, calls 22 its own, 22 sticks and twigs lie within 3 m, owed 0.0; (-101.3 -1046.0) keeps 22, calls 22 its own, 22 sticks and twigs lie within 3 m, owed 0.0;
+  113 sticks and twigs lie within 12 m
+  saved (debug, world): 701 KB, 17 pages
+PASS one taken: 4 of 5 lie, 0 on the list
+PASS 50 m away nothing lies there
+PASS back again: 4 lie, the taken one does not
+PASS another moved 1.5 m: 0 on the list
+  saved (debug, world): 911 KB, 23 pages
+  loaded (debug save)
+  saved (debug, world): 911 KB, 23 pages
+  loaded (debug save)
+  after two saves and loads: 112 within 12 m: 10 are a tree's litter, 102 are not (0 of the general scatter since the last load, 112 of its cells made), 0 lie on another; 55 trees laid; deadfall: 46 trees, 204 laid, 6 of them refills; near here (-86.2 -1053.8) keeps 22, calls 0 its own, 22 sticks and twigs lie within 3 m, owed 6.0; (-99.1 -1055.0) keeps 22, calls 0 its own, 22 sticks and twigs lie within 3 m, owed 6.0; (-101.3 -1046.0) keeps 22, calls 0 its own, 22 sticks and twigs lie within 3 m, owed 6.0;
+PASS 50 m away nothing lies there
+  and once away and back, no day passed: 123 within 12 m: 10 are a tree's litter, 113 are not (0 of the general scatter since the last load, 112 of its cells made), 0 lie on another; 55 trees laid; deadfall: 46 trees, 222 laid, 24 of them refills; near here (-86.2 -1053.8) keeps 22, calls 0 its own, 22 sticks and twigs lie within 3 m, owed 6.0; (-99.1 -1055.0) keeps 22, calls 6 its own, 28 sticks and twigs lie within 3 m, owed 0.0; (-101.3 -1046.0) keeps 22, calls 6 its own, 28 sticks and twigs lie within 3 m, owed 0.0;
+PASS 50 m away nothing lies there
+PASS after 19 days: not there
+  19 days: 123 within 12 m: 10 are a tree's litter, 113 are not (0 of the general scatter since the last load, 112 of its cells made), 0 lie on another; 55 trees laid; deadfall: 46 trees, 222 laid, 24 of them refills; near here (-86.2 -1053.8) keeps 22, calls 0 its own, 22 sticks and twigs lie within 3 m, owed 6.0; (-99.1 -1055.0) keeps 22, calls 6 its own, 28 sticks and twigs lie within 3 m, owed 0.0; (-101.3 -1046.0) keeps 22, calls 5 its own, 27 sticks and twigs lie within 3 m, owed 0.0;
+PASS after 20 days, while he stands there: nothing appears before his eyes
+PASS 50 m away nothing lies there
+  20 days: 123 within 12 m: 10 are a tree's litter, 113 are not (0 of the general scatter since the last load, 112 of its cells made), 0 lie on another; 55 trees laid; deadfall: 46 trees, 222 laid, 24 of them refills; near here (-86.2 -1053.8) keeps 22, calls 0 its own, 22 sticks and twigs lie within 3 m, owed 6.0; (-99.1 -1055.0) keeps 22, calls 6 its own, 28 sticks and twigs lie within 3 m, owed 0.0; (-101.3 -1046.0) keeps 22, calls 5 its own, 27 sticks and twigs lie within 3 m, owed 0.0;
+PASS off, as today: it does not come back
+PASS no error in the log (0)
+PASS

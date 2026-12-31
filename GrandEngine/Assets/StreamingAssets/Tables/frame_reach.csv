@@ -1,2 +1,3 @@
 id,reach_flat,reach_beam,stack_max,reach_wall,braced_most,knee_line,both_ends,wall_cost_halves,source
 wood,1,4,8,1,3,2,1,3,the director's answers of 30 Dec (BUILD-SYSTEM-1 section 7e): floor 1; beam 4 m; column 8 m; wall sideways 1; three braced together at most; two braces in a line; one square more between two supports; a wall as a brace costs 3 halves
+plank,2,6,12,1,3,2,1,3,stand-in (31 Dec: plank pieces reach further than stick pieces; these numbers are the office's and nothing builds a plank piece yet)

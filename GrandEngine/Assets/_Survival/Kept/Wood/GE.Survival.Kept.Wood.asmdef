@@ -1,0 +1,19 @@
+{
+    "name": "GE.Survival.Kept.Wood",
+    "rootNamespace": "GE.Survival.Kept.Wood",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene",
+        "GE.Survival.Kept"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

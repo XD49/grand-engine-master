@@ -83,6 +83,11 @@ namespace GE.Survival.Loop
         // F-CLAIM (Lead 12-19, for Coder 4's buried box "hold F to dig"): an aimed object sets this; while it returns true, tap F
         // and hold-F (gather all, dip) do nothing here, so the object owns F
         public static System.Func<bool> FClaimed;
+        // BUILD-1 (home's yes, 31 Dec), set only with grid.frame on. QClaimed: the hammer in his hand has taken this HOLD of Q for its menu of
+        // pieces, so the hold does not put the armful down; a tap of Q still puts one down, and with the hammer away Q is as it was.
+        // HandBenchHidden: the bench is a piece of the hammer now, so the by-hand BENCH row is not shown and makes nothing.
+        public static System.Func<bool> QClaimed, HandBenchHidden;
+        static bool BenchHidden => HandBenchHidden != null && HandBenchHidden();
         // CORE-F-1 (Lead 12-27): the core he aims at within reach owns F: no bag, ammo case or soldier answers the same hold. Beside FClaimed,
         // not in its chain (the chain's owners put back what they found, so a claim hooked in later could be lost)
         public static System.Func<bool> CoreClaim { get => GE.Survival.Core.FKey.CoreClaim; set => GE.Survival.Core.FKey.CoreClaim = value; } public static bool CoreOwnsF => GE.Survival.Core.FKey.CoreOwns; // CORE-F-1c: the rule itself lives in Core/FKey, so the building frame can ask it too
@@ -113,7 +118,7 @@ namespace GE.Survival.Loop
         public static int FActedFrame { get => GE.Survival.Core.FKey.ActedFrame; set => GE.Survival.Core.FKey.ActedFrame = value; } // the last frame a hold or press of F did something (bag, rifle, case, soldier): that same hold never goes on to the core
         public static bool DigitsTaken; // GUN-PLAY-2: set by LoopGun (GunPlay): the number keys pick the weapon frame, not the bar
         public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; HoldAnswers.Clear(); } // AUDIT-STATICS-1: Play starts without a domain reload
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; QClaimed = null; HandBenchHidden = null; HoldAnswers.Clear(); } // AUDIT-STATICS-1: Play starts without a domain reload
         public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
 
         // ---------------- keys ----------------
@@ -128,6 +133,7 @@ namespace GE.Survival.Loop
             if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; rig.DipStop(); }
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
+            if (qDownAt >= 0f && !qHeld && QClaimed != null && QClaimed()) qHeld = true; // BUILD-1: this hold is the hammer's menu: no armful down, and no tap when he lets go
             if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; if (!(haul && haul.HoldPutKey())) rig.QAll(); }
             if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !(haul && haul.PutKey()) && !PutStone()) rig.QTap(); qDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) { int h0 = rig.Hands.Count; rig.ThrowTop(); if (rig.Hands.Count < h0) { LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.Throw, one.Valley.Player.transform.position + Vector3.up); } }
@@ -540,7 +546,8 @@ namespace GE.Survival.Loop
             if (out_ > 0) Say(out_ == 1 ? $"dropped {name}" : $"dropped {name} x{out_}");
         }
         /// <summary>What is made by hand: 0 the axe, 1 the bench. What it takes, and whether he has it</summary>
-        public bool HandCan(int i) => craft && (i == 0 ? craft.CanAxe : LoopCraft.ByHandBenchCan != null ? LoopCraft.ByHandBenchCan() : craft.TheBench == null);
+        public bool HandHidden(int i) => i == 1 && BenchHidden;
+        public bool HandCan(int i) => craft && !HandHidden(i) && (i == 0 ? craft.CanAxe : LoopCraft.ByHandBenchCan != null ? LoopCraft.ByHandBenchCan() : craft.TheBench == null);
         public string HandNeeds(int i)
         {
             if (!craft) return "";
@@ -617,6 +624,7 @@ namespace GE.Survival.Loop
                 byRows[0].box.color = axeOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
                 byRows[0].txt.color = axeOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
                 byRows[0].txt.text = "AXE    " + craft.AxeNeeds;
+                byRows[1].rt.gameObject.SetActive(!BenchHidden);
                 byRows[1].box.color = benchOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
                 byRows[1].txt.color = benchOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
                 if (LoopCraft.ByHandBenchNeeds != null) byRows[1].txt.text = "BENCH    " + LoopCraft.ByHandBenchNeeds(); else
@@ -666,7 +674,7 @@ namespace GE.Survival.Loop
                 var m = Mouse.current.position.ReadValue();
                 var hit = hud.renderMode == RenderMode.ScreenSpaceOverlay ? null : hud.worldCamera;
                 for (int i = 0; i < cells.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(cells[i].rt, m, hit)) { Click(i); break; }
-                if (craft) for (int i = 0; i < byRows.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(byRows[i].rt, m, hit)) { ByHand(i); break; }
+                if (craft) for (int i = 0; i < byRows.Count; i++) if (!HandHidden(i) && RectTransformUtility.RectangleContainsScreenPoint(byRows[i].rt, m, hit)) { ByHand(i); break; }
             }
             // LOOP-F: the bench's list, the sledge ready: a click on it makes the sledge (the cursor is free while it is ready)
             if (craft && craft.ListShown && craft.SledgeReady && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && listRoot.gameObject.activeSelf)

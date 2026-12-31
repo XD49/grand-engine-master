@@ -1,0 +1,20 @@
+# a516ac9fc: rocks, litter and bushes together, a branch for this check only, not pushed
+=== seed 1 ===
+PASS both switches are on and nothing is taken yet
+PASS a hand rock lies near
+PASS he takes rock -2:-17:cobble:1310768.0
+PASS bush 595 stands with berries, 167 m from the rock
+PASS picked: 2 on the list of times
+PASS 150 m from the bush, 225 m from the rock: neither is there; the ground's window holds the bush and holds the rock's place
+  saved (debug, world): 1802 KB, 48 pages
+  loaded (debug save)
+  2 on the list of times
+  saved (debug, world): 1808 KB, 48 pages
+  loaded (debug save)
+  2 on the list of times
+PASS save, load, save, load, then to the bush: bare, 19.99 days left, 20.00 at the picking
+PASS and to the rock: it does not lie there, 110 of 111 rocks within 60 m
+PASS 2 on the list of times
+FAIL timeout
+PASS no error in the log (0)
+1 red

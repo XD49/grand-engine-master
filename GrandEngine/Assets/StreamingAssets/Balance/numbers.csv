@@ -107,6 +107,8 @@ crash.case_magazines,1,magazines,0,20
 sleeper.box_magazines,10,magazines,0,99
 crash.injectors,1,injectors,0,10
 pack.most_injectors,2,injectors,0,20
+pack.hurt_flash,0.35,how strong the red flash of the open pack is when a machine hurts him (0 none; PACK-FLASH-1 stand-in; director tunes),0,1
+pack.hurt_flash_s,0.4,s the red flash of the open pack takes to fade (PACK-FLASH-1 stand-in; director tunes),0.05,3
 soldier.injector_share,0.125,share,0,1
 soldier.food_share,0.25,share,0,1
 box.steam_foot_x,2,times thicker at the foot of a buried box's steam,1,4
@@ -160,6 +162,8 @@ patrol.visit_stay_h,2.5,game hours a later visit stays (Lead stand-in; director 
 patrol.sight_cone_deg,110,degrees the front cone in all (OWN-JOB-1 Lead stand-in; director tunes),10,360
 patrol.sight_day_m,35,m a machine sees by day (OWN-JOB-1 Lead stand-in; director tunes),1,200
 patrol.sight_night_m,18,m a machine sees at night or in fog (OWN-JOB-1 Lead stand-in; director tunes),1,200
+patrol.sight_forest_day_m,20,m a machine sees by day while he stands in the forest (patrol.forest_sight; director 31 Dec),1,200
+patrol.sight_forest_night_m,10,m a machine sees at night or in fog while he stands in the forest; its lamp reaches as far (patrol.forest_sight; director 31 Dec),1,200
 patrol.sight_fog_share,0.6,fog share at the day distance that counts as fog (OWN-JOB-1 Lead stand-in; director tunes),0,1
 patrol.sight_fire_bonus_m,10,m farther seen while he is by a burning fire (OWN-JOB-1 Lead stand-in; director tunes),0,100
 patrol.sight_fire_near_m,6,m from a burning fire that counts as by it (OWN-JOB-1 Lead stand-in; director tunes),0,50
@@ -350,6 +354,8 @@ check.walk_ms,2.175,m/s,2.153,2.197
 check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
 forest.big_rock_bank_m,6,m,0,30
+forest.litter_back_days,20,game days until a stick or kindling he took from under a dead tree lies there again (with forest.litter_back),0,200
+forest.rocks_back_days,20,game days until a hand rock he picked up lies there again (with forest.rocks_back),0,200
 crash.own_gouge_full_share,0.7,share,0,1
 check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84
@@ -422,6 +428,8 @@ plate.cost_metal,3,pieces of wreck metal for one metal plate at the bench (FORES
 box.slots,12,places a storage box has (FOREST-ITEMS-A stand-in; director tunes),1,60
 box.bench_reach_m,5,m from the bench within which it counts what a storage box holds (FOREST-ITEMS-A stand-in),0,20
 box.hand_reach_m,2.4,m from which he can use a storage box (FOREST-ITEMS-A stand-in),0.5,5
+process.work_m,2.5,m from which he works at a station of processes.csv (JOB 3b stand-in),0.5,10
+process.reach_m,1.5,m from a sawing place within which hauled logs are sawn (JOB 3b stand-in),0.2,10
 grid.mend_hp,6,health a hit,1,60
 grid.mend_s,0.6,s,0.1,5
 grid.near_m,5,m he pays a piece from what lies this near (BUILD-1 stand-in; director tunes),0,30

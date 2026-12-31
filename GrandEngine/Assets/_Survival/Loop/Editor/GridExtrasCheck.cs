@@ -89,8 +89,29 @@ namespace GE.Survival.Loop.EditorTools
             BuildExtras.All.Remove(hearth); yield return Frames(3);
             Check(g.Holding != GridBuild.Piece.Extra && g.Holding != GridBuild.Piece.None && g.HeldExtra == null, $"X: it leaves the list while held: the hammer holds a piece of the builder's again ({g.Holding})");
             BuildExtras.All.Remove(bench); BuildExtras.Placed -= onPlaced; BuildExtras.Gone -= onGone; foreach (var m in bench.Made) if (m) Object.Destroy(m);
+            // ---- the two lines in the pack (home's yes): the hold of Q, and the by-hand BENCH row ----
+            {
+                bool hooked = LoopInventory.QClaimed != null && LoopInventory.HandBenchHidden != null; bool idle = hooked && LoopInventory.QClaimed();
+                g.OpenMenu(); yield return Frames(2); bool open = hooked && LoopInventory.QClaimed(); GridBuild.GateMenu = true; yield return Frames(2); bool shut = hooked && LoopInventory.QClaimed();
+                Check(hooked && !idle && open && !shut, $"Q: the hammer in the hand: Q is the pack's until the menu is up (claimed: idle {idle}, menu up {open}, menu shut {shut})");
+                var bagQ = g.GetComponent<LoopInventory>(); bool h0 = hooked && LoopInventory.HandBenchHidden(); string id0 = GridBuild.BenchId;
+                var xb = new CheckExtraAt(); BuildExtras.All.Add(xb); GridBuild.BenchId = xb.Id; bool h1 = hooked && LoopInventory.HandBenchHidden() && bagQ.HandHidden(1) && !bagQ.HandCan(1) && !bagQ.HandHidden(0);
+                BuildExtras.All.Remove(xb); GridBuild.BenchId = id0; bool h2 = hooked && LoopInventory.HandBenchHidden();
+                Check(!h0 && h1 && !h2, $"Q: the by-hand BENCH row is hidden only while a bench piece is in the hammer's list (before {h0}, in the list {h1}, out again {h2})");
+            }
             // ---- the one place for costs (BuildPay): by count and by weight, the pack first, then what lies near ----
             var wallCost = BuildPay.CostOf("wall"); Check(wallCost.Count == 1 && wallCost[0].Id == "stick" && wallCost[0].Count == g.CostOf(GridBuild.Piece.Wall) && wallCost[0].Kg == 0f && BuildPay.CostOf("no such row").Count == 0, $"P: the wall's row costs {(wallCost.Count > 0 ? wallCost[0].ToString() : "?")}; a row that is not there costs nothing");
+            // ---- a cost by material: anything of that material pays, by weight (the hearth's rock) ----
+            {
+                var hc = BuildPay.CostOf("hearth"); var packM = g.GetComponent<LoopInventory>().Inv; int c0 = packM.CountOf("cobble"); float own0 = g.KgOwnOf("rock");
+                Check(BuildPay.IsTag("rock") && BuildPay.IsTag("plank") && !BuildPay.IsTag("cobble") && !BuildPay.IsTag("metal") && !BuildPay.IsTag("stick") && hc.Count == 1 && hc[0].Tag && hc[0].Id == "rock" && Mathf.Abs(hc[0].Kg - 40f) < 0.01f,
+                    $"M: rock and plank are materials, cobble, metal and stick are things; the hearth's row costs {(hc.Count > 0 ? hc[0].ToString() : "?")}");
+                for (int i = 0; i < 3; i++) packM.Add("cobble", null); int c1 = packM.CountOf("cobble"); float oneC = GridBuild.KgOfOne("cobble"), own1 = g.KgOwnOf("rock");
+                Check(c1 == c0 + 3 && oneC > 0f && Mathf.Abs(own1 - own0 - 3f * oneC) < 0.01f, $"M: three cobbles more in the pack are {own1 - own0:0.0} kg of rock more ({oneC:0.0} kg each)");
+                var part = new List<BuildPay.Part> { new BuildPay.Part { Id = "rock", Kg = oneC * 2f, Tag = true } }; var tookM = new List<object>(); bool okM = own1 + 1e-3f >= oneC * 2f && BuildPay.Take(part, out string whyM, tookM);
+                Check(okM && packM.CountOf("cobble") == c1 - 2, $"M: {oneC * 2f:0.0} kg of rock: two cobbles leave the pack ({c1} -> {packM.CountOf("cobble")})");
+                while (packM.CountOf("cobble") > c0) g.GetComponent<LoopInventory>().TakeOne("cobble");
+            }
             var me = pl.position; var logs = new List<GE.Survival.Fire.WoodPiece>();
             for (int i = 0; i < 3; i++)
             {

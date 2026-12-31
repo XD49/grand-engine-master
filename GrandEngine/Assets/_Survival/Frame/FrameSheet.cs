@@ -18,14 +18,16 @@ namespace GE.Survival.Frame
     {
         public const string Pieces = "pieces", Reach = "frame_reach";
         /// <summary>The kinds a piece row may name, and the words stands_on may use (ground and the kinds a piece may stand on)</summary>
-        public static readonly string[] Kinds = { "column", "block", "wall", "door", "window", "stair", "beam", "floor", "brace" };
-        public static readonly string[] Under = { "ground", "block", "column", "beam", "wall" };
-        public static readonly string[] Families = { "frame", "walls", "floors" };
+        public static readonly string[] Kinds = { "column", "block", "wall", "door", "window", "stair", "beam", "floor", "brace", "camp" /* a piece of another file, set with the hammer (IBuildExtraAt): only its cost is read here */ };
+        public static readonly string[] Under = { "ground", "block", "column", "beam", "wall", "fire" /* a camp thing that goes round a fire (the hearth): its owner's rule, the sheet only knows the word */ };
+        public static readonly string[] Families = { "frame", "walls", "floors", "camp" };
+        /// <summary>The look tier of a piece (BUILD-SYSTEM-1 7f): stick (sticks and logs: round wood, weak, lets wind through), plank (sawn: strong, wind-tight), or none (rock, and things drawn by their owner). Nothing reads it yet: the look is not built</summary>
+        public static readonly string[] Tiers = { "stick", "plank", "none" };
 
         static void Tables()
         {
             TableReader.Define(new TableSpec(Pieces).Text("kind", maxLen: 12).Text("material", maxLen: 24).Whole("health", 1, 100000).Whole("cost", 1, 99).Text("pay", maxLen: 24).Number("kg", 0f, 500f)
-                .Whole("steps", 0, 8).Number("wind_share", 0f, 1f).Text("family", maxLen: 12).List("stands_on", maxItems: 8, mayBeEmpty: false, maxLen: 12).Pairs("also_kg", 0.1f, 500f, maxItems: 4, mayBeEmpty: true, whole: false).Text("source", maxLen: 300, mayBeEmpty: true));
+                .Whole("steps", 0, 8).Number("wind_share", 0f, 1f).Text("family", maxLen: 12).List("stands_on", maxItems: 8, mayBeEmpty: false, maxLen: 12).Pairs("also_kg", 0.1f, 500f, maxItems: 4, mayBeEmpty: true, whole: false).Text("tier", maxLen: 12).Text("source", maxLen: 300, mayBeEmpty: true));
             TableReader.Define(new TableSpec(Reach).Whole("reach_flat", 0, 4).Whole("reach_beam", 1, 40).Whole("stack_max", 1, 80).Whole("reach_wall", 0, 1)
                 .Whole("braced_most", 1, 3).Whole("knee_line", 1, 4).Whole("both_ends", 0, 1).Whole("wall_cost_halves", 2, 8).Text("source", maxLen: 300, mayBeEmpty: true));
         }
@@ -64,6 +66,7 @@ namespace GE.Survival.Frame
             {
                 if (Array.IndexOf(Kinds, r.Text("kind")) < 0) f.Add($"pieces.csv {r.Id}: kind {r.Text("kind")} is none of {string.Join(" ", Kinds)}");
                 if (Array.IndexOf(Families, r.Text("family")) < 0) f.Add($"pieces.csv {r.Id}: family {r.Text("family")} is none of {string.Join(" ", Families)}");
+                if (Array.IndexOf(Tiers, r.Text("tier")) < 0) f.Add($"pieces.csv {r.Id}: tier {r.Text("tier")} is none of {string.Join(" ", Tiers)}");
                 foreach (var u in r.List("stands_on")) if (Array.IndexOf(Under, u) < 0) f.Add($"pieces.csv {r.Id}: stands_on {u} is none of {string.Join(" ", Under)}");
                 bool lies = r.Text("kind") == "beam" || r.Text("kind") == "floor";
                 if (lies != (r.Whole("steps") == 0)) f.Add($"pieces.csv {r.Id}: steps {r.Whole("steps")}: only a beam or a floor lies at a step line (0)");

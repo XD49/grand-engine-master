@@ -56,7 +56,7 @@ namespace GE.Survival.FireScene
             if (House && one.Clock != null) House.Dark = 1f - one.Clock.Light;
             if (Fall != null && one.Clock != null)
             {
-                var ds = one.DaySettings.clock; float t1 = one.Clock.T; float gameDt = lastT < 0f ? 0f : Mathf.Repeat(t1 - lastT, DayClock.CycleS(ds)); lastT = t1;
+                var ds = one.DaySettings.clock; float t1 = one.Clock.T; float gameDt = Fall.TakeLoaded() || lastT < 0f ? 0f : Mathf.Repeat(t1 - lastT, DayClock.CycleS(ds)); lastT = t1;
                 var cam = one.Valley.Camera ? one.Valley.Camera.Cam : null;
                 Fall.Tick(gameDt, DayClock.CycleS(ds), one.Snow.Weather.WindMs, one.Snow.WindToward, one.Valley.Player.transform.position, cam);
             }
@@ -255,7 +255,7 @@ namespace GE.Survival.FireScene
             var g = one.Valley.Ground; var rng = new System.Random(settings.seed * 31 + 7);
             var camp = rig.CampAt; var up = Upwind.sqrMagnitude > 0.5f ? Upwind : -new Vector3(one.Snow.WindToward.x, 0f, one.Snow.WindToward.y).normalized;
             Snags.Clear(); Stand.Clear();
-            Fall = new Deadfall(settings.deadfall, rig, g, settings.seed);
+            Fall?.Unhook(); Fall = new Deadfall(settings.deadfall, rig, g, settings.seed);
             bool Dry(float x, float z) { g.Nearest(x, z, out int i, out int j); return g.WaterAt(i, j) <= GE.Survival.Core.GroundData.NoWater * 0.5f && g.IceAt(i, j) <= 0f && g.Kind(x, z) != GE.Survival.Core.GroundKind.Ice; }
             // FAST-1 (director 12-17: trees grew on the frozen plain): none on water or ice, nor within 2 m of it
             bool Inside(Vector3 at) => at.x > g.Origin.x + 6f && at.z > g.Origin.y + 6f && at.x < g.Origin.x + g.Nx * g.Cell - 6f && at.z < g.Origin.y + g.Nz * g.Cell - 6f

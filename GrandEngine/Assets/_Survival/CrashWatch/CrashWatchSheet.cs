@@ -129,6 +129,8 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.sight_cone_deg", s => s.sightConeDeg, (s, v) => s.sightConeDeg = v); // OWN-JOB-1
             H<CrashWatchSettings>("patrol.sight_day_m", s => s.sightDayM, (s, v) => s.sightDayM = v); // OWN-JOB-1
             H<CrashWatchSettings>("patrol.sight_night_m", s => s.sightNightM, (s, v) => s.sightNightM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.sight_forest_day_m", s => s.sightForestDayM, (s, v) => s.sightForestDayM = v); // FOREST-SIGHT-1
+            H<CrashWatchSettings>("patrol.sight_forest_night_m", s => s.sightForestNightM, (s, v) => s.sightForestNightM = v); // FOREST-SIGHT-1
             H<CrashWatchSettings>("patrol.sight_fog_share", s => s.sightFogShare, (s, v) => s.sightFogShare = v); // OWN-JOB-1
             H<CrashWatchSettings>("patrol.sight_fire_bonus_m", s => s.sightFireBonusM, (s, v) => s.sightFireBonusM = v); // OWN-JOB-1
             H<CrashWatchSettings>("patrol.sight_fire_near_m", s => s.sightFireNearM, (s, v) => s.sightFireNearM = v); // OWN-JOB-1
@@ -265,6 +267,7 @@ namespace GE.Survival.CrashWatch
             SwStatic("crash.forest_side", () => CrashLayout.ForestSideOn, v => CrashLayout.ForestSideOn = v); // CRASH-FOREST-SIDE-1, off: the crash on any side of the start; read as Play starts, before the land is cut
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
             SwStatic("crash.patrol_search", () => CrashWatchPatrol.SearchOn, v => CrashWatchPatrol.SearchOn = v); // PATROL-SEARCH-1, off: OWN-JOB-1 as it is
+            SwStatic("patrol.forest_sight", () => CrashWatchPatrol.ForestSight, v => CrashWatchPatrol.ForestSight = v); // FOREST-SIGHT-1, off: the same sight in the forest as outside
             SwStatic("crash.wall_solid", () => CrashWatchRig.WallSolidOn, v => CrashWatchRig.WallSolidOn = v); // WALL-SOLID-1, off: nothing between the two skins of a hull's wall
             SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
             SwStatic("thaw.sites", () => CrashWatchThaw.On, v => CrashWatchThaw.On = v); // THAW-1, off: no thaw sites (soldier, crate, small machine in ice)

@@ -125,6 +125,17 @@
 - **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
 
+### The patrol sees him from less far in the forest
+
+- **Its name in the file:** `patrol.forest_sight`
+- **What it does:** while he stands in the dead forest, a patrol machine sees him from 20 m by day and 10 m at night or in thick fog. Outside it stays 35 and 18 m. It counts where he stands, not where the machine stands. The rows are `patrol.sight_forest_day_m` and `patrol.sight_forest_night_m`.
+- **It works in both patrol rules**, with `crash.patrol_search` on or off. With that one on, the lamp a machine carries is drawn as far as it sees: 10 m while he is in the forest. A machine that already attacks him in the dark sees him from 1.5 times the night number, as outside: 15 m.
+- **What stays:** by a burning fire he is seen from as far as outside with `crash.patrol_search` on (30 m in the dark), and 10 m farther than the row with it off. His own light shows him as far as before. The swarm is not touched.
+- **Known:** the lane the crash felled counts as forest too.
+- **Default: OFF.** Off, a machine sees as far in the forest as outside.
+- **To turn it on:** write `patrol.forest_sight,1`
+- **To turn it off again:** delete the row, or write `patrol.forest_sight,0`
+
 ### The rifle lies where he sees it on waking
 
 - **Its name in the file:** `crash.rifle_in_sight`
@@ -459,6 +470,33 @@
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
 
+### Sticks and kindling come back in the forest
+
+- **Its name in the file:** `forest.litter_back`
+- **What it does:** a stick or a kindling he took from under a dead tree lies there again after `forest.litter_back_days` game days (numbers.csv, 20), at its own place. It is laid the next time he comes there from more than 34 m off, never while he stands by it. A piece that only rolled a little and still lies there is not laid twice.
+- **It needs:** the forest (`land.biomes_by_land,1`). The big logs, the standing trees and the wood outside the forest are as before.
+- **Saved:** what he took stays taken after a load, and its days go on (played time). Turn it on with a new game: a save made without it could show some sticks double once (not tested).
+- **Default: OFF.** Off is today: what he took does not come back until the game starts anew, and nothing of it is saved.
+- **To turn it on:** write `forest.litter_back,1`
+- **To turn it off again:** delete the row, or write `forest.litter_back,0`
+
+### Hand rocks come back
+
+- **Its name in the file:** `forest.rocks_back`
+- **What it does:** a hand rock he picked up from the ground lies there again after `forest.rocks_back_days` game days (numbers.csv, 20), at its own place. It is laid when he comes back after being so far off that the game dropped that piece of ground (260 to 450 m, by the direction he went), or after a load, never while he stands by it. Every hand rock the land lays counts, in the forest and outside it. Rocks he put down himself are as before.
+- **Saved:** when he took it, and its days go on after a load (played time). In a save made without the switch, the days of a rock already taken start when the save is first loaded with it.
+- **Default: OFF.** Off is today: a rock he picked up never comes back.
+- **To turn it on:** write `forest.rocks_back,1`
+- **To turn it off again:** delete the row, or write `forest.rocks_back,0`
+
+### Places from the table, written down only
+
+- **Its name in the file:** `place.shadow`
+- **What it does:** when the crash world stands, the game works out the places of the rows in `Tables/places.csv` (today one row, the first sleepers) and writes them in the Console beside the places the sleepers really have (`PLACE-1 shadow ...`). It places nothing and changes nothing in the world.
+- **Default: OFF.** Off, nothing is worked out. The table itself is read at the start, as every table is.
+- **To turn it on:** write `place.shadow,1`
+- **To turn it off again:** delete the row, or write `place.shadow,0`
+
 ### Harm by material
 
 - **Its name in the file:** `harm.materials`
@@ -466,6 +504,7 @@
 - **Default: OFF.** Off means every hit is exactly as today.
 - **To turn it on:** write `harm.materials,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `harm.materials,0`
+
 ### The frame: the new way of building
 
 - **Its name in the file:** `grid.frame`
@@ -473,7 +512,7 @@
 - **Default: OFF.** Off is the building of today.
 - **To turn it on:** write `grid.frame,1`
 - **To turn it off again:** delete the row, or write `grid.frame,0`
-- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold B (a stand-in key: the pack reads Q with no claim) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
+- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold B (a stand-in key: the pack reads Q with no claim) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Columns (step 4): the hammer has a 1 m and a 2 m column, paid in logs lying near; the foot goes down to the earth, the top holds a floor. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
 
 ### One pack and make window
 
@@ -483,6 +522,22 @@
 - **To turn it on:** write `play.one_window,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `play.one_window,0`
 
+### The forest draft's recipes
+
+- **Its name in the file:** `forest.rows`
+- **What it does:** the recipe rows of the forest draft take the place of today's (FOREST-ROWS-1). A row of `Tables/recipes.csv` whose `when` cell is `forest.rows` is used only with it on, one with `!forest.rows` only with it off. Today that is one pair: the warm clothes from the coat and four cloth with no metal, in place of three cloth and two metal. Seen in the one window (`play.one_window`).
+- **Default: OFF.** Off means every recipe as today.
+- **To turn it on:** write `forest.rows,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `forest.rows,0`
+
+### The processes (sawing place and plate)
+
+- **Its name in the file:** `make.processes`
+- **What it does:** the rows of `Tables/processes.csv` work (JOB 3b). At a sawing place he aims at it and holds F: hauled logs lying near it are sawn into planks beside it, by weight. At a burning fire with the hammer in hand he holds F: wreck metal from the pack becomes a plate in the pack. The time fills while F is held and waits when he lets go. A sawing place is set by the build mode (its row and placing are the builder's).
+- **Default: OFF.** Off means no process anywhere: the object does not exist.
+- **To turn it on:** write `make.processes,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `make.processes,0`
+
 ### One store for kept changes (shadow)
 
 - **Its name in the file:** `kept.store`
@@ -490,3 +545,11 @@
 - **Default: OFF.** Off is today: no store, no id is made, and the save is today's save byte for byte.
 - **To turn it on:** write `kept.store,1`
 - **To turn it off again:** delete the row, or write `kept.store,0`
+
+### Made and laid things in the store (shadow)
+
+- **Its name in the file:** `kept.made`
+- **What it does:** nothing he can see yet. It works only with `kept.store` on. Each piece of wood, and each thing the game lays by hand, also gets its own lasting id and a line in the store of kept changes, with who made it. A piece that burns away or is split ends its line, and the halves get new ids. A piece that chars or is carried keeps its id. At every save the wood that lies is compared with its lines; a lost line is said in the Console (`KEPT wood: a piece's row was lost`). The game still goes by today's wood alone.
+- **Default: OFF.** Off is today: no id for a made thing, nothing hangs on the fire, and the save is as with `kept.store` alone.
+- **To turn it on:** write `kept.store,1` and `kept.made,1`
+- **To turn it off again:** delete the row, or write `kept.made,0`

@@ -166,6 +166,13 @@ namespace GE.Survival.Hud
 
         // PACK-WINDOW-1 step 4: the one window, play.one_window only. I opens it (LoopModes.PackKey), Esc closes it; the bar stays below
         OneWindowView win; WindowMake make; float feltC = float.NaN;
+        int bitesSeen = -1;
+        // every bite of a machine so far: the raid's and the patrol's (its own SwarmLife), each counted once
+        static int MachineBites()
+        {
+            var raid = GE.Survival.Swarm.SwarmLife.I; var pat = GE.Survival.CrashWatch.CrashWatchPatrol.I; var life = pat ? pat.Life : null;
+            return (raid ? raid.Bites : 0) + (life && life != raid ? life.Bites : 0);
+        }
         void Window()
         {
             if (!win)
@@ -183,6 +190,7 @@ namespace GE.Survival.Hud
             var kb = Keyboard.current;
             if (bag.PackShown && kb != null && kb.escapeKey.wasPressedThisFrame) { bag.PackShown = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             if (win.Open != bag.PackShown) win.Show(bag.PackShown);
+            int bites = MachineBites(); if (win.Open && bitesSeen >= 0 && bites > bitesSeen) win.Flash(); bitesSeen = bites; // PACK-FLASH-1: a machine bit him, the window stays open and flashes
             if (!win.Open) return;
             win.Weight = carry ? $"weight {kg:0.0} / {carry.limitKg:0} kg" : ""; // pack and bar; worn gear has no weight today (a note for us, not for him)
             win.WeightLoud = carry && kg > carry.limitKg + 0.001f;
