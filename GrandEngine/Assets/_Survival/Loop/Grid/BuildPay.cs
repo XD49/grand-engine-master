@@ -93,7 +93,7 @@ namespace GE.Survival.Loop.Grid
         public float TakeKgOf(string material, float kg, List<object> took = null)
         {
             float got = 0f;
-            foreach (var id in new List<string>(ThingsOf(material))) { float one1 = KgOfOne(id); while (got + 1e-3f < kg && one1 > 0f && inv.Inv.CountOf(id) > 0) { var o = inv.TakeOne(id); if (o == null) break; got += one1; took?.Add(o); } }
+            foreach (var id in new List<string>(ThingsOf(material))) { float one1 = KgOfOne(id); while (got + 1e-3f < kg && one1 > 0f && inv.Inv.CountOf(id) > 0) { int c0 = inv.Inv.CountOf(id); var o = inv.TakeOne(id); if (inv.Inv.CountOf(id) >= c0) break; got += one1; if (o != null) took?.Add(o); } } /* a thing of the pack may have no object of its own (a cobble): the count says it left */
             if (got + 1e-3f < kg) got += HaulStock.TakeKg(material, kg - got, Me, HammerSettings.Live.nearM);
             nearOf.Clear(); return got;
         }
