@@ -838,6 +838,19 @@ His words: "Can we add procedule edge decal too ? So event column doesnt look th
 - frost creeping in from the edges, and snow on the top edges, each column with its own amount;
 - two or three mesh variants of each piece (a hair out of true, a little thinner at the top), picked and turned by the same seed.
 
+**Two tiers, one system (the director's direction, 31 Dec; picture 19; NOT built, he has not said yes to the drawing).**
+
+| Tier | Which pieces | How it should feel |
+|---|---|---|
+| `round` | The first wall and column, paid in sticks and logs | Round wood: bark on the sides, year rings on the cut ends |
+| `sawn` | The pieces of sawn wood | As the four-columns sketch (picture 18): knots, worn light edges, frost, no two alike |
+
+- **One system for both.** The seed is the same one, from the piece's place. The tier decides only two things: the shape (round stock or square stock, and its two or three variants) and the skin (bark and rings, or grain, knots and worn edges). Frost, snow on top edges, chips and the "no two alike" all come from the shared part and are written once.
+- **A tier is a column in `pieces.csv`, not code.** A new column `tier` on every row (`round`, `sawn`; later tiers are new words, with the shape and skin they name in one small table of looks). The builder reads the row and hands the tier to the look; no piece kind and no file knows a tier by name. A piece changes tier by a change in the sheet.
+- **What follows for today's rows.** `wall`, `stair`, `floor` and the columns are the first tier: `round`. The sawn pieces get their own rows when sawn wood is a cost (the sawing place). The rock block has no wood tier.
+- **Batching.** Two skins are two materials, so two batches instead of one. That is still a handful, as today.
+- **Days.** The round skin (bark, rings on cut ends) and round stock variants add a guess of 1.5 to 2 days to the 3.5 to 5 below, since the worn-edge work is for square stock only.
+
 **The same after a save.** The seed is worked out from the piece's place, never rolled and never saved. A piece at the same place gets the same seed after a load, so the save (step 2) needs no new field. A piece taken down and set again on the same square looks as before; whether that is wanted is his call.
 
 **Does it keep the batching? Read in the game, 31 Dec.**
@@ -883,7 +896,7 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 | 12. Enemies (point 5), with half walls and low floors | Machines under the hut, gnawing its feet | 4.5 to 5.5 |
 | 13. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
 | 14. **The sloped roof** (7b), on four sides or two, walls grown up to it | A hut with a roof machines cannot walk | 4 to 5.5 |
-| 15. **Edge wear from the piece's place** (7f; picture 18). NOT ordered: nothing is built before he has seen the picture | No two columns look the same; the same piece looks the same after a load | 3.5 to 5 |
+| 15. **The look of the pieces, one system for both tiers** (7f; pictures 18 and 19): round wood with bark and year rings for the first tier, sawn wood with knots and worn edges for the second; the tier is a column in `pieces.csv`. NOT ordered: nothing is built before he has said yes to the drawing | No two columns look the same; a stick wall reads as round wood, a sawn wall as boards; the same piece looks the same after a load | 5 to 7 |
 | Together, without step 15 | | 43 to 56 |
 
 - **Why doors come after health (step 7):** a door is gnawed and its state is saved; both exist by then.
@@ -967,6 +980,7 @@ In `office-stills/build-system-1/`, outside git. Each looked at. Pictures 2, 3, 
 15. `15_braces_reach`: a bare beam, a knee brace, a brace two long, trusses 1 m and 2 m deep, walls between two rows, a bare bridge and a walled hut, with the count and the calculation (`draw15.py`).
 16. `16_braces_towers`: a lone column, a tied pair, a braced pair and three braced columns, with their heights both ways (`draw15.py`).
 18. `18_edge_wear_old_new.png`: four columns as today (old) and four with edge wear, chips, grain shift, frost and snow from each one's place (new). A DRAWN SKETCH (`draw18.py`), not the game and not a shader; it shows the idea, not the final look.
+19. `19_round_and_sawn_wood.png` (the Office Lead's drawing, in `office-stills/build-system-1/`, outside git): the two tiers side by side, round wood with bark and year rings, and sawn wood as picture 18. A drawing, not the game; the director has it and has not said yes.
 
 They show shapes and counts only. Thickness, colours and how the ghost looks are not decided by them.
 
