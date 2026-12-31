@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GE.Survival.FireScene;
 using UnityEngine;
 

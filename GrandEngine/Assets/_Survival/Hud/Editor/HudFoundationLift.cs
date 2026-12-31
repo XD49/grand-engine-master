@@ -313,7 +313,7 @@ namespace GE.Survival.Hud.EditorTools
 
             // B10. a fire under a RAISED floor (the Lead 1 Jan: he builds roofs and floors over a fire): it stays under it
             Log("--- B10. a fire under a raised floor");
-            Vector2Int hk0 = new Vector2Int(0, 1), hk1 = new Vector2Int(0, 2), hkA = new Vector2Int(0, 3), hkB = new Vector2Int(0, 4); // a row out from the first block: each piece set makes the next square float hTop = 0f, hUnder = 0f; bool hOk = false; int hA0 = 0, hB0 = 0, hUp0 = 0;
+            Vector2Int hk0 = new Vector2Int(0, 1), hk1 = new Vector2Int(0, 2), hkA = new Vector2Int(0, 3), hkB = new Vector2Int(0, 4); /* a row out from the first block: each piece set makes the next square */ float hTop = 0f, hUnder = 0f; bool hOk = false; int hA0 = 0, hB0 = 0, hUp0 = 0;
             Vector3 hcA = g.CellWorld(s, hkA), hcB = g.CellWorld(s, hkB), hc0 = g.CellWorld(s, hk0), hc1 = g.CellWorld(s, hk1);
             {
                 O.Move.Place(Ground(hcA + Quaternion.Euler(0f, s.Yaw, 0f) * new Vector3(0f, 0f, -4f)), s.Yaw); yield return Kept(1);
