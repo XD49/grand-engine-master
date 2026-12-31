@@ -628,3 +628,79 @@ The sheet `Tables/places.csv`, its chooser and the switch `place.shadow` (OFF, i
 - The director's PC was not measured.
 
 **For the director:** nothing to see. The sheet only writes in the log.
+
+## 9. Step 2, built (31 Dec): the forest's rows
+
+Six rows for the dead forest in `Tables/places.csv`, all marked **stand-in**. Nothing stands on them until another system's switch asks. No places are worked out without the forest. Measured on `survival/forest-geo-1` `c4352071d`.
+
+**Proven**
+
+- 46 unit tests are green, with one or more for each of the five things the thaw sites build on.
+- **Off is as today:** two real starts on the forest land, seed 1, `place.shadow` off and on: no error, no refused sheet. Those ran before `c4352071d` was merged; one more start with it off, after the merge, had no error either.
+- **40 forest seeds** ([check_forest.txt](check_forest.txt)): 38 have everything they must have. All lists of a world take about 0.24 s, on one thread, seed 1.
+
+| Row | Wanted | Must exist | Least on a seed | Short of the must |
+|---|---|---|---|---|
+| Older crash site | 5 | 3 | 3 | none |
+| Ritual place | 1 | 1 | 0 | **seed 16** |
+| Small dead machine | 2 | 2 | 1 | **seed 5** |
+| Frozen soldier | 6 | 4 | 6 | none |
+| Frozen crate | 4 | 3 | 4 | none |
+| Berry bush | 13 | 0 | 13 | none |
+
+**What refuses the spots.** The middle seed, out of 4,096 spots for each row:
+
+| Row | Not in the forest | Too near another kind | At water | Too steep | Good |
+|---|---|---|---|---|---|
+| Older crash site | 3,434 | 13 | 17 | 552 | 100 |
+| Ritual place | 3,388 | 118 | 7 | 522 | 37 |
+| Small dead machine | 3,552 | 155 | 5 | 338 | 23 |
+| Frozen soldier | 2,422 | 62 | 58 | 666 | 905 |
+| Frozen crate | 2,634 | 345 | 41 | 728 | 424 |
+
+Each column is a middle value of its own, so a line does not add up to 4,096.
+
+- **The forest's edge refuses the most, not the slope.** The ring round the crash is mostly outside the forest.
+- **Seed 16 (ritual place):** 127 spots are left before the slope. None passes, by my measure or by the Level Designer's.
+- **Seed 5 (machine):** 176 are left before the slope. By either measure the good ones lie so close together that only one machine fits, at 500 m apart.
+
+**The slope, measured two ways.** The Level Designer takes the slope between neighbour cells of the land's net and its mean over 40 m. The sheet takes the steepest single 1 m step inside `slope_reach_m`. At the same degrees the sheet is stricter over a wide reach.
+
+Seeds of 40 where fewer fit than wanted:
+
+| Row | The sheet's way | The Level Designer's way |
+|---|---|---|
+| Older crash site (1,024 spots) | 7 | **0** |
+| Ritual place | 1 (seed 16) | 2 (seeds 3, 16) |
+| Small dead machine | 1 (seed 5) | 3 (seeds 5, 20, 32) |
+| Frozen soldier, frozen crate | 0 | 0 |
+
+**One proposal, not built:** the older crash site alone is measured the Level Designer's way, over the same 40 m and at the same 18 degrees, and gets 4,096 spots. A column in the sheet says which way a row is measured. The other rows stay: his way gives the ritual place and the machine no more, and on some seeds less. His way does not see a single bank under a wreck: on seed 1 the worst 1 m step within 6 m on his spots is 37 degrees. The proposal does not mend seeds 5 and 16.
+
+**Spare places, for what comes back elsewhere.** Coder 3 asks for about three times the wanted number. Counted as moves: the oldest is emptied and lies again at the next place in the list, before the list starts from its top again.
+
+| Row | Moves asked | Middle seed | Seeds with fewer | Seeds with none |
+|---|---|---|---|---|
+| Frozen soldier | 18 | 61 | 3 | 1 (seed 26) |
+| Frozen crate | 12 | 40 | 5 | 1 (seed 26) |
+| Small dead machine | 6 | 9 | **16** | **4** (5, 17, 20, 32) |
+
+- The Level Designer's slope changes little here: 3, 6 and 14 seeds with fewer.
+- More spots help the soldier and the crate: with 4,096 instead of 1,024, one seed each has fewer. The machine already asks 4,096.
+- He was not counted in this. When he stands near, fewer places are free.
+
+**Rules for whoever adds a row**
+
+- A new kind with conditions the sheet already has is one row, no code. That held for all six.
+- `slope_reach_m` 6 m for the ritual place and the machine is my number.
+- Loot boxes are not here: they stay with `box_biomes.csv` and its own code, at the director's rate.
+- `Places.Next` never offers a place again that it passed over because he was near, until the caller starts from 0.
+- Another `tries` in the sheet changes the list's order, so a saved "from" no longer fits.
+
+**The black start, seed 1, office PC (26.8 s).** From the Watcher's peak line to the sleepers' line: 0.48 s. The sleepers' own search is 0.42 s of it, on all threads; the sheet's check lines and the rest of the frame are 0.06 s. The sheet's search for the same sleepers took 0.10 s on average over the 40 seeds, on one thread. The first sleepers do not use the sheet yet.
+
+**Not proven**
+
+- The counts are not the director's; the rows are not approved.
+- Real starts were on seed 1 only. The laptop and the director's PC were not measured.
+- No look at the places by eye.
