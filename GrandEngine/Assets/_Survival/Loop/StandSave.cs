@@ -61,7 +61,7 @@ namespace GE.Survival.Loop
                 int version = r.ReadInt32(); if (version != Version) throw new InvalidDataException($"the hearths' block is version {version}, this build reads {Version}");
                 int n = r.ReadInt32(); var read = new List<(Vector3 at, float rad, float paid)>();
                 for (int i = 0; i < n; i++) read.Add((new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()), r.ReadSingle(), r.ReadSingle()));
-                foreach (var h in all.All) if (h.Root) Object.Destroy(h.Root.gameObject); all.All.Clear();
+                foreach (var h in all.All) { if (h.Root) Object.Destroy(h.Root.gameObject); BuildExtras.SayGone(LoopHearth.PieceId, h.At); } all.All.Clear();
                 all.StopAllCoroutines(); HearthsWaiting = 0;
                 foreach (var (at, rad, paid) in read)
                 {
