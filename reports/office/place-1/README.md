@@ -742,7 +742,15 @@ A stick or a kindling he took from under a dead tree lies there again after 20 g
 - On: a taken piece is not there after 19 days. After 20 days it does not appear while he stands there; away and back, it lies 0.00 m from its place.
 - On: the save from before he took it has it lying there, the save from after has not. The same number of pieces lies within 12 m before and after each load (113 and 113, 112 and 112).
 - Off: the list is not used and what he took does not come back, as today.
-- Unit tests of Place and Items: 89 of 89. Both starts: 0 errors, no refused sheet.
+- On, the reviewer's case: he stands 32 m from the tree; save, load, save, load; then he walks up to it. 112 pieces lie within 12 m, as before the saves (without the mend it was 137). The taken piece is still away and comes back after 20 days.
+- Unit tests of Place and Items: 98 of 98. Both starts: 0 errors, no refused sheet.
+
+**Not from this switch: wood that comes twice after a load.** In both starts more sticks and twigs lie within 12 m once he has walked away and back after the loads: 17 more with the switch on (four loads), 11 more with it off (two loads). They are laid by `FireScene/Night/Deadfall.cs`, which keeps 22 of them under each of the wreck's 46 dead trees. The run with the switch off shows it: after the loads each tree near him calls 0 pieces its own while 22 lie there, and is owed 6; on the walk away 6 more are laid under each of two trees. Two causes, both in today's game:
+
+- `Deadfall.Tree.Lying` holds the pieces themselves. A load makes every piece anew, so none is known again and the tree counts as bare. It then fills up to its cap a second time.
+- `NightScene.cs:59` takes the clock's step round the day. A load sets the clock a little back, and that counts as nearly a whole day: 3 pieces for each tree at each load.
+
+Nothing was mended here.
 
 **Not proven, not covered**
 
