@@ -431,3 +431,8 @@ item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0
 item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20
 item.hot_pack_share,0.5,share of a hot thing's warmth he feels from the pack; the heater gives all of it (stand-in),0,1
 item.hearth_stones,8,stones it is laid of: fewer = heavier each = warm longer (stand-in),3,16
+heater.cost_plate,1,metal plates for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
+heater.cost_wire,8,wire for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
+heater.cost_moving_part,6,moving parts for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
+heater.cost_chip,1,chips for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
+heater.share,1,share of a hot thing's warmth he feels from the heater; the pack gives item.hot_pack_share (FOREST-ITEMS-A stand-in; director tunes),0,1
