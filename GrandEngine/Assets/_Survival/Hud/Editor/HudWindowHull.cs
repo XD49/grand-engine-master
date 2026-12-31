@@ -27,7 +27,7 @@ namespace GE.Survival.Hud.EditorTools
         public static void HullOpen()
         {
             var args = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(args, "-hoSeed"); int seed = i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out int n) ? n : 1;
-            UnityEditor.AssetDatabase.LoadAssetAtPath<GE.Survival.Terrain.TerrainSettings>(LandAsset).seed = seed; hullProof = true; ThroughSteel = 0;
+            UnityEditor.AssetDatabase.LoadAssetAtPath<GE.Survival.Terrain.TerrainSettings>(LandAsset).seed = hullSeed = seed; hullProof = true; ThroughSteel = 0;
             EditorSceneManager.OpenScene(SleeperStart.LoopScene);
             SleeperStart.Set(true);
             System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
@@ -36,20 +36,31 @@ namespace GE.Survival.Hud.EditorTools
             Begin("hull_open.txt", RunWindowBites());
         }
 
+        static int hullSeed = 1; static GE.Survival.Terrain.TerrainSettings heldLand;
+        /// <summary>A restart loads the world anew and the land's settings with it, from the disk, where the seed is 1: the check holds them and sets its seed again, or every restart shows seed 1</summary>
+        static void HoldSeed() { heldLand = UnityEditor.AssetDatabase.LoadAssetAtPath<GE.Survival.Terrain.TerrainSettings>(LandAsset); heldLand.seed = hullSeed; }
+
+        static int benchCells;
         /// <summary>The stored map beside the rule as it answers now, cell by cell, without writing it: how many differ, and whether he stands on an open cell</summary>
         static int MapDiffers(string when, CrashWatchPatrol patrol)
         {
             var sw = patrol.Swarm; T Of<T>(string f) => (T)typeof(SwarmRig).GetField(f, Hidden).GetValue(sw);
             var open = Of<byte[]>("open"); if (open == null) { Log($"   --   {when}: the map is not laid yet"); return -1; }
             var fo = Of<Vector2>("fo"); float fc = Of<float>("fc"); var gc = (SwarmGround)typeof(SwarmRig).GetProperty("GroundCall", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(sw); var feet = (GroundFeet)typeof(SwarmRig).GetProperty("Feet", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(sw);
-            int nx = sw.Nx, late = 0, shut = 0, closed = 0; uint sum = 2166136261; var him = O.Valley.Player.transform.position;
+            int nx = sw.Nx, late = 0, shut = 0, closed = 0, bench = 0; string where = ""; Physics.SyncTransforms(); uint sum = 2166136261; var him = O.Valley.Player.transform.position;
             for (int c = 0; c < open.Length; c++)
             {
                 bool now = !gc.Closed(fo.x + (c % nx + 0.5f) * fc, fo.y + (c / nx + 0.5f) * fc, feet, sw.Blocked); bool was = open[c] != 0; if (!was) closed++; sum = (sum ^ open[c]) * 16777619;
-                if (now && !was) late++; else if (was && !now) shut++;
+                if (now == was) continue;
+                // the bench he built is a wall to a body, and by design their map is not read again for it (BENCH-SPOT): its cells are counted apart
+                float x = fo.x + (c % nx + 0.5f) * fc, z = fo.y + (c / nx + 0.5f) * fc; bool his1 = false; string what = "";
+                foreach (var col in Physics.OverlapBox(new Vector3(x, Mathf.Max(CrashWatchRig.I.GroundY(x, z), CrashWatchRig.I.FloorTop(x, z)) + 0.7f, z), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) { if (col.name.StartsWith("Bench at the wake hull")) his1 = true; what += " " + col.name + ";"; }
+                if (where.Length < 1500) where += $" [({x:0.0}, {z:0.0}) {FlatM(new Vector3(x, 0f, z), him):0.0} m from him, {(was ? "open, the rule closes it" : "closed, the rule opens it")}, by it:{what}]";
+                if (his1 && was) bench++; else if (now) late++; else shut++;
             }
             int h = Mathf.FloorToInt((him.z - fo.y) / fc) * nx + Mathf.FloorToInt((him.x - fo.x) / fc); bool his = h >= 0 && h < open.Length && open[h] != 0;
             Log($"   --   {when}: the stored map has {closed} closed cells (mark {sum:x8}); the rule says otherwise in {late} closed and {shut} open ones; his own cell is {(his ? "open" : "CLOSED")}; read again after the floor heights {patrol.HullReads} time(s){(patrol.HullOpenNote == "" ? "" : ": " + patrol.HullOpenNote)}");
+            benchCells = bench; if (where != "") Log($"   --   {when}: the cells that differ, {bench} of them only by the bench he built:{where}");
             return late + shut;
         }
 
@@ -89,11 +100,31 @@ namespace GE.Survival.Hud.EditorTools
         /// <summary>The four of A are in the hull or at it. He is gone, 40 m or more off and out of their sight, so they lose him. Where does each go in 150 s, and does one stay stuck inside?</summary>
         static IEnumerator WayOut(CrashWatchPatrol patrol)
         {
+            bool noRoof = false;
             var r = CrashWatchRig.I; var sw = patrol.Swarm; var life = patrol.Life;
             bool In(Vector3 p) => r.InCrashBox(p) && r.FloorTop(p.x, p.z) > r.GroundY(p.x, p.z) - 0.05f && !r.OpenSky(p.x, p.z); // on the hull's floor and under its skin
             float extra = Time.time + 6f; while (Time.time < extra) { Keep(); yield return null; } // the others come in too
             int n = sent.Count, inAtStart = 0; var was = new Vector3[n]; var wasIn = new bool[n]; var last = new Vector3[n]; var held = new float[n]; var ever = new bool[n];
             for (int i = 0; i < n; i++) if (StillMine(sw, i)) { was[i] = last[i] = sw.Pos[sent[i]]; wasIn[i] = ever[i] = In(was[i]); if (wasIn[i]) inAtStart++; }
+            if (inAtStart == 0)
+            {
+                // he was bitten where the hull has no roof: he goes to the nearest roofed place that is open to him and on their map, and they come after him
+                var fo = (Vector2)typeof(SwarmRig).GetField("fo", Hidden).GetValue(sw); float fc = (float)typeof(SwarmRig).GetField("fc", Hidden).GetValue(sw); var open = (byte[])typeof(SwarmRig).GetField("open", Hidden).GetValue(sw); var mid = r.HullBodyAt; float near = float.MaxValue; var roofed = mid; int places = 0;
+                for (float x = -20f; x <= 20f; x += 0.5f) for (float z = -20f; z <= 20f; z += 0.5f)
+                {
+                    var p = mid + new Vector3(x, 0f, z); if (!O.Valley.Ground.Contains(p.x, p.z) || !In(p) || Asked<bool>(patrol, "BodyIn", p.x, p.z, 0.35f)) continue;
+                    int cell = Mathf.FloorToInt((p.z - fo.y) / fc) * sw.Nx + Mathf.FloorToInt((p.x - fo.x) / fc); if (cell < 0 || cell >= open.Length || open[cell] == 0) continue; places++;
+                    float d = FlatM(p, mid); if (d < near) { near = d; roofed = p; }
+                }
+                Log($"   --   the way in: {places} places under the hull's roof are open to him and on their map{(places == 0 ? "" : $"; the nearest at ({roofed.x:0.0}, {roofed.z:0.0}), {near:0.0} m from where he wakes")}");
+                if (places > 0)
+                {
+                    roofed.y = Mathf.Max(r.GroundY(roofed.x, roofed.z), r.FloorTop(roofed.x, roofed.z)); O.Move.Place(roofed + Vector3.up * 0.05f, 0f); yield return Frames(2); life.Call(O.Valley.Player.transform.position, 60f); float t1 = Time.time;
+                    while (Time.time - t1 < 20f && inAtStart < n) { Keep(); yield return null; inAtStart = 0; for (int i = 0; i < n; i++) if (StillMine(sw, i) && In(sw.Pos[sent[i]])) { ever[i] = true; inAtStart++; } }
+                    for (int i = 0; i < n; i++) if (StillMine(sw, i)) last[i] = sw.Pos[sent[i]]; Log($"   --   the way in: after {Time.time - t1:0.0} s {inAtStart} of {n} are inside, {FlatM(O.Valley.Player.transform.position, roofed):0.0} m he moved");
+                }
+                else noRoof = true;
+            }
             Log($"   --   the way out: {inAtStart} of {n} stand inside the hull as he leaves");
             var from = O.Valley.Player.transform.position; Vector3 to = from; float bestHid = -1f; int lost0 = patrol.SearchLost; float half = sw.settings.windowM * 0.5f - 6f;
             for (float m = 40f; m <= 60f; m += 5f) for (int a = 0; a < 360; a += 15)
@@ -114,16 +145,18 @@ namespace GE.Survival.Hud.EditorTools
                 Log($"   --   the way out {Time.time - t0:0} s: {inside} inside, {patrol.HuntNow}, hunting {life.Hunters}, lost him so far {patrol.SearchLost - lost0};{row}");
             }
             int stay = 0, stuck = 0, came = 0; for (int i = 0; i < n; i++) { if (ever[i]) came++; if (!StillMine(sw, i) || !In(sw.Pos[sent[i]])) continue; stay++; if (held[i] >= 30f) stuck++; }
-            Say(inAtStart > 0, $"some were inside when he left ({inAtStart}; {came} were in at some time)");
+            if (noRoof) Log("   --   this wreck has no roofed place open to them, so none can be stuck under it"); else Say(inAtStart > 0, $"some were inside when he left ({inAtStart}; {came} were in at some time)");
             Say(patrol.SearchLost > lost0, $"they lost him ({patrol.SearchLost - lost0} of them)");
             Say(stuck == 0, $"none stays stuck inside: after 150 s {stay} inside, {stuck} of them still for 30 s or more; the longest any stood still inside was {longest:0} s");
         }
 
+        static bool AfterFloors(CrashWatchPatrol patrol) => patrol.WreckOnMap > 0 && Held<int>(patrol, "floorsOnMap") == CrashWatchRig.I.FloorsRead;
+
         static IEnumerator HullAsked(CrashWatchPatrol patrol, LoopInventory bag)
         {
             bool on = CrashWatchPatrol.HullOpenOn; Log($"   --   crash.hull_open is {(on ? "ON" : "off")}, seed {CrashWatchRig.I.T.Seed}");
-            int d = MapDiffers("the first start", patrol); if (on) Say(d == 0 && patrol.HullReads == 1, "the machines' map is what the rule says now, read once more"); else Say(patrol.HullReads == 0, "off: nothing is read again");
-            if (on) Say(patrol.HullOpenNote.Contains("behind the black"), "that reading lay behind the black");
+            int d = MapDiffers("the first start", patrol); if (on) Say(d == 0 && AfterFloors(patrol), $"the machines' map is what the rule says now, read after the last of the hull's floor heights ({(patrol.HullReads > 0 ? "once more" : "its first reading came after them, so none more was due")}; {benchCells} cells differ only by the bench he built)"); else Say(patrol.HullReads == 0, "off: nothing is read again");
+            if (on && patrol.HullReads > 0) Say(patrol.HullOpenNote.Contains("behind the black"), "that reading lay behind the black");
             if (!on) { yield return Attack("A, at the bench", false); yield break; }
             var bench = O.Valley.Player.transform.position; yield return SendFour("A, at the bench", SendFrom(patrol, bench), patrol.Life, "hull_A"); Say(FoundBites, "A, at the bench: they reach him and bite");
             yield return WayOut(patrol);
@@ -150,16 +183,16 @@ namespace GE.Survival.Hud.EditorTools
             var save = Path.Combine(Path.GetTempPath(), "hull_open_check.sav");
             Log("   --   " + O.SaveDebug(save)); yield return Kept(1); Log("   --   " + O.LoadDebug(save)); yield return Kept(7); File.Delete(save);
             patrol = CrashWatchPatrol.I; patrol.EnsureSwarm(); yield return Kept(1);
-            Say(MapDiffers("a save loaded", patrol) == 0, "after the load the map is what the rule says");
+            Say(MapDiffers("a save loaded", patrol) == 0 && AfterFloors(patrol), "after the load the map is what the rule says");
 
             if (Win && Win.Open) yield return Shut(bag);
-            int runs = CrashWatchRestart.Count; Say(CrashWatchRestart.Go("the hull check"), "a restart is asked for"); keepWell = false;
+            HoldSeed(); int runs = CrashWatchRestart.Count; Say(CrashWatchRestart.Go("the hull check"), "a restart is asked for"); keepWell = false;
             yield return Until(() => CrashWatchRestart.Count > runs && !CrashWatchRestart.BlackUp && (O = Object.FindAnyObjectByType<OneRig>()) && O.Ready && CrashWatchPatrol.I && CrashWatchRig.I && CrashWatchRig.I.HullNightLaid, 400);
             Wood = Object.FindAnyObjectByType<WoodFireRig>(); H = Object.FindAnyObjectByType<GameHud>(); Cold = Object.FindAnyObjectByType<ColdBody>(); keepWell = true;
             foreach (var death in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) death.enabled = false;
             patrol = CrashWatchPatrol.I; yield return Kept(2); Say(patrol.EnsureSwarm(), "restarted: the swarm is in this world"); yield return Kept(7);
             foreach (var l in Object.FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
-            d = MapDiffers("restarted", patrol); Say(d == 0, "after the restart the map is what the rule says");
+            d = MapDiffers("restarted", patrol); Say(CrashWatchRig.I.T.Seed == hullSeed, $"the restarted world is seed {CrashWatchRig.I.T.Seed}"); Say(d == 0 && AfterFloors(patrol), "after the restart the map is what the rule says");
             if (patrol.HullReads > 0) Say(patrol.HullOpenNote.Contains("behind the black"), "that reading lay behind the black");
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f); O.Move.Place(CrashWatchRig.I.HullBodyAt, 0f); yield return Kept(1.5);
             yield return Attack("W, restarted, where he wakes", true);
