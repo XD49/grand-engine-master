@@ -101,6 +101,17 @@ namespace GE.Survival.Loop.EditorTools
             }
             // ---- the one place for costs (BuildPay): by count and by weight, the pack first, then what lies near ----
             var wallCost = BuildPay.CostOf("wall"); Check(wallCost.Count == 1 && wallCost[0].Id == "stick" && wallCost[0].Count == g.CostOf(GridBuild.Piece.Wall) && wallCost[0].Kg == 0f && BuildPay.CostOf("no such row").Count == 0, $"P: the wall's row costs {(wallCost.Count > 0 ? wallCost[0].ToString() : "?")}; a row that is not there costs nothing");
+            // ---- a cost by material: anything of that material pays, by weight (the hearth's rock) ----
+            {
+                var hc = BuildPay.CostOf("hearth"); var packM = g.GetComponent<LoopInventory>().Inv; int c0 = packM.CountOf("cobble"); float own0 = g.KgOwnOf("rock");
+                Check(BuildPay.IsTag("rock") && BuildPay.IsTag("plank") && !BuildPay.IsTag("cobble") && !BuildPay.IsTag("metal") && !BuildPay.IsTag("stick") && hc.Count == 1 && hc[0].Tag && hc[0].Id == "rock" && Mathf.Abs(hc[0].Kg - 40f) < 0.01f,
+                    $"M: rock and plank are materials, cobble, metal and stick are things; the hearth's row costs {(hc.Count > 0 ? hc[0].ToString() : "?")}");
+                for (int i = 0; i < 3; i++) packM.Add("cobble", null); int c1 = packM.CountOf("cobble"); float oneC = GridBuild.KgOfOne("cobble"), own1 = g.KgOwnOf("rock");
+                Check(c1 == c0 + 3 && oneC > 0f && Mathf.Abs(own1 - own0 - 3f * oneC) < 0.01f, $"M: three cobbles more in the pack are {own1 - own0:0.0} kg of rock more ({oneC:0.0} kg each)");
+                var part = new List<BuildPay.Part> { new BuildPay.Part { Id = "rock", Kg = oneC * 2f, Tag = true } }; var tookM = new List<object>(); bool okM = own1 + 1e-3f >= oneC * 2f && BuildPay.Take(part, out string whyM, tookM);
+                Check(okM && packM.CountOf("cobble") == c1 - 2, $"M: {oneC * 2f:0.0} kg of rock: two cobbles leave the pack ({c1} -> {packM.CountOf("cobble")})");
+                while (packM.CountOf("cobble") > c0) g.GetComponent<LoopInventory>().TakeOne("cobble");
+            }
             var me = pl.position; var logs = new List<GE.Survival.Fire.WoodPiece>();
             for (int i = 0; i < 3; i++)
             {

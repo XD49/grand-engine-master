@@ -19,7 +19,7 @@ namespace GE.Survival.Frame
         public const string Pieces = "pieces", Reach = "frame_reach";
         /// <summary>The kinds a piece row may name, and the words stands_on may use (ground and the kinds a piece may stand on)</summary>
         public static readonly string[] Kinds = { "column", "block", "wall", "door", "window", "stair", "beam", "floor", "brace", "camp" /* a piece of another file, set with the hammer (IBuildExtraAt): only its cost is read here */ };
-        public static readonly string[] Under = { "ground", "block", "column", "beam", "wall" };
+        public static readonly string[] Under = { "ground", "block", "column", "beam", "wall", "fire" /* a camp thing that goes round a fire (the hearth): its owner's rule, the sheet only knows the word */ };
         public static readonly string[] Families = { "frame", "walls", "floors", "camp" };
         /// <summary>The look tier of a piece (BUILD-SYSTEM-1 7f): stick (sticks and logs: round wood, weak, lets wind through), plank (sawn: strong, wind-tight), or none (rock, and things drawn by their owner). Nothing reads it yet: the look is not built</summary>
         public static readonly string[] Tiers = { "stick", "plank", "none" };
