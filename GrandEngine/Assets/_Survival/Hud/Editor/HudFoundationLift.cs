@@ -243,7 +243,17 @@ namespace GE.Survival.Hud.EditorTools
                 Say(ring1 == ring0 && Mathf.Abs(shel1 - shel0) < 0.02f, $"   the ring still counts as a ring: {ring1} stones round the fire (before {ring0}), its shelter from the wind {shel1:0.00} (before {shel0:0.00}); the fire's rule sees {FireRocks.Near.Count} stones near him");
                 // how deep a stone stands in a stick (it is set on the block's top, not on wood lying there)
                 float ofStone = FlStoneDeep(ring.Concat(new[] { hot }), out float deepest);
-                Say(ofStone <= Mathf.Max(0.5f, deep0 + 0.1f), $"   the deepest a stone stands in a stick: {deepest * 100f:0.0} cm, {ofStone * 100f:0} % of the stone's height; before the lift, on the land: {deepCm0 * 100f:0.0} cm, {deep0 * 100f:0} % (red only when over half a stone AND deeper than before)");
+                Log($"   SAID ONLY (the Lead 1 Jan: accepted for 2 January, after it a stone in wood is moved out to the wood's edge): the deepest a stone stands in a stick: {deepest * 100f:0.0} cm, {ofStone * 100f:0} % of the stone's height; before the lift, on the land: {deepCm0 * 100f:0.0} cm, {deep0 * 100f:0} %");
+                // the warm stone picked up from the lifted ring, his own way: he stands on the land beside the block, looks at it, F
+                if (hot)
+                {
+                    int took0 = LoopHotStone.I ? LoopHotStone.I.Took : -1; float c0 = LoopHotStone.LyingC(hot, air); var hp = hot.transform.position;
+                    O.Move.Place(Ground(at + Quaternion.Euler(0f, s.Yaw, 0f) * new Vector3(1.15f, 0f, 0.22f)), 0f); yield return Kept(1);
+                    yield return GateInput.LookAt(O.Valley.Camera, hp + Vector3.up * 0.04f, 0.8f, 160); yield return Frames(5);
+                    yield return GateInput.Tap(UnityEngine.InputSystem.Key.F); yield return Frames(8);
+                    int took1 = LoopHotStone.I ? LoopHotStone.I.Took : -1; bool gone = !hot;
+                    Say(gone && took1 == took0 + 1, $"   the warm stone picked up from the lifted ring with F (he stands on the land beside the block, {Vector3.Distance(O.Valley.Player.transform.position, hp):0.00} m from it): {(gone ? "it left the block" : "IT STILL LIES THERE")}, warm stones taken {took0} > {took1}; it lay at {c0:0} degrees; he read '{fdBag.LastSay}'");
+                }
                 bool again = g.BlockOk(s, k, out _, out string whyAgain); Log($"   a second block on the same square (stacked, or raised again): {(again ? "ALLOWED" : "refused: '" + whyAgain + "'")}: the game has no stacking today, so the stones are lifted once");
             }
             FlStill(still + "_2_after", new Vector3(at.x, top, at.z));
