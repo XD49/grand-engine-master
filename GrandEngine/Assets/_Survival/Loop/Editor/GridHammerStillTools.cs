@@ -70,6 +70,9 @@ namespace GE.Survival.Loop.EditorTools
                 var q = W.W.MakeOf("stick", 3f, 0.9f, 0f, a - dir2 * 0.45f, a + dir2 * 0.45f); W.W.Pieces.Add(q); W.PlaceAt(q, a, dir2);
             }
             g.Hold(GridBuild.Piece.Wall); yield return Seconds(1f);
+            // the look needs the gate's mouse and a taken cursor (batch mode locks none): without these the looks below turned nothing, and the
+            // check was green only where the camera happened to rest on the grid
+            bool keysWere = GateInput.On, drivenWas = CursorGate.Driven; GateInput.Begin(); CursorGate.Driven = true; yield return Frames(3);
             var cam = o.Valley.Camera; var c3 = A.Cells[k3].At;
             yield return Seconds(4f); // the first picture was grey and without its sticks: the materials were not yet loaded
             yield return GateInput.LookAt(cam, c3 + Vector3.up * 0.1f, 1f, 240);
@@ -94,13 +97,14 @@ namespace GE.Survival.Loop.EditorTools
             GridBuild.GateMend = false; yield return Seconds(0.5f);
             Check(w && w.Hp >= w.MaxHp && w.Stage == 0, $"F held: stage {(w ? w.Stage : -1)}, mended {hp0:0} -> {w.Hp:0} in {g.MendHits - hits0} hits, {st0 - pack.CountOf("stick")} sticks taken ('{g.LastMend}')");
             Shot("step3_mend_2_mended.png", $"F held for {Time.time - tm:0.0} s: mended from {hp0:0} to {w.Hp:0} health in {g.MendHits - hits0} hits; it took {st0 - pack.CountOf("stick")} sticks. The game's line: \"{g.HealthLine}\"");
+            if (!keysWere) GateInput.End(); CursorGate.Driven = drivenWas; yield return Frames(2);
             // ---- for the director: a wall, a floor on it and a second wall, at the wreck's fire, on the ground a player would choose ----
             // By the builder's own calls (the rules a click goes through), not by the crosshair. 16 spots: 8 ways round the fire at 5 m and at 9 m.
             var fireAt = home; float fd = float.MaxValue; int pits = 0;
             foreach (var pit in W.W.Pits.Pits) { var pa = new Vector3(pit.At.x, 0f, pit.At.y); float d2 = Vector2.Distance(pit.At, new Vector2(home.x, home.z)); pits++; if (d2 < fd && d2 < 60f) { fd = d2; fireAt = pa; } }
             fireAt.y = H(fireAt.x, fireAt.z);
             notes.Add($"NEAR THE WRECK: tried round ({fireAt.x:0}, {fireAt.z:0}), {(fd < float.MaxValue ? $"the fire pit nearest the start, {fd:0} m from it" : $"the start itself: no fire pit within 60 m of it ({pits} pits in the world)")}.");
-            int tried = 0, built = 0; var refusals = new Dictionary<string, int>(); var K0 = Vector2Int.zero; var K1 = new Vector2Int(1, 0);
+            int tried = 0, built = 0; var refusals = new Dictionary<string, int>(); var K0 = new Vector2Int(1, 0); var K1 = new Vector2Int(2, 0); // not the slab's own square: no piece goes there
             foreach (float ring in new[] { 5f, 9f }) for (int way = 0; way < 8; way++)
                 {
                     var sp = fireAt + Quaternion.Euler(0f, way * 45f, 0f) * Vector3.forward * ring;
@@ -140,7 +144,7 @@ namespace GE.Survival.Loop.EditorTools
                 GateInput.MoveDelta(new Vector2(Mathf.Clamp(ey * 0.6f, -25f, 25f) / sens, -Mathf.Clamp(ep * 0.6f, -15f, 15f) / sens));
                 yield return null;
             }
-            Check(off <= 0.12f, $"the crosshair comes onto {what}: its line passes {off:0.00} m from it after {frames} frames of steering (the look by numbers had left it {first:0.00} m off; pitch {cam.Pitch:0} deg, cap {cam.PitchCap:0})");
+            Check(off <= 0.12f, $"the crosshair comes onto {what}: its line passes {off:0.00} m from it after {frames} frames of steering (the look by numbers had left it {first:0.00} m off; pitch {cam.Pitch:0} deg, cap {cam.PitchCap:0}; the gate's mouse {GateInput.On}, cursor taken {CursorGate.Locked})");
         }
     }
 }
