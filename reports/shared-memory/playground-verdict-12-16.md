@@ -20,3 +20,5 @@ His three faults, in his order:
 **VERDICT after trying the snowshoes key (12-16 late):** "this is the right direction, already feel the relief from it". So: base (barefoot) numbers STAY as the harsh tier 0; relief comes from gear, each piece removing one penalty; the relief itself is the reward. Snowshoes test: depth x0.4, no help above 25 deg.
 
 **12-17:** director likes the walk/run multiplier he set himself on the laptop that night and wants it saved as the new default (value: x1.45 = walk 2.18, run 3.48 m/s on firm flat ground). He notes the faster base also helps now that the starter base has more slope (120 m flat start).
+
+**31 Dec 2026, first play of the one window (director): "can we have walking lose less walk speed ? about half less" + "walking up hill".** DECIDED: walking uphill loses HALF as much speed (new number move.uphill_loss_share 0.5, stand-in he tunes). Lead's reading, told to him: only uphill walk/run speed; stamina cost uphill, refuse and scramble angles, snow slowing, load and wind stay; machines keep their share of the player's slowing, so they gain the same. Ordered at the office on office/play-fix-1.
