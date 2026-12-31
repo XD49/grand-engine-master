@@ -10,7 +10,7 @@ Office Coder, 31 Dec. Not built yet: this page asks for home's agreement first. 
 
 | File | Owner | Change |
 |---|---|---|
-| `Tables/recipes.csv` | office | `about` and `said` columns. Rows for snowshoes, shovel, plate and heater, each with `maker` = its own id. Every stand-in value is marked "home's stand-in, his to tune" in a source note. |
+| `Tables/recipes.csv` | office | `about`, `said` and `when` columns. Rows for snowshoes, shovel, plate and heater, each with `maker` = its own id. Every stand-in value is marked "home's stand-in, his to tune" in a source note. |
 | `Balance/numbers.csv` | office | `shoes.cost_*`, `shovel.cost_*`, `plate.cost_metal` and `heater.cost_*` go in the same change. |
 | `Core/BenchMakes.cs` | home, about 15 lines by me | `Row` loses `Name`, `Gives`, `Said` and `Parts`. New: `Of(maker)` returns a behaviour or null, and `Listed(station, into)` returns the rows that may be shown. |
 | `Loop/ShovelTool.cs`, `Heater.cs`, `Rig/Snowshoes/Snowshoes.cs` | home | Each `BenchMakes.Add` drops its name, parts and words (moved once, as agreed). Its cost class reads nothing any more. |
@@ -46,12 +46,19 @@ Both take the parts in the same order (bench, box, pack: REACH-BOX-1 for the win
 
 ## The forest draft's own costs
 
-One switch, `forest.rows`, OFF, and one new optional column, `when`: a row with `when` = `forest.rows` is used only with the switch on, and one with `!forest.rows` only with it off. So today's clothes row stays (scrap 3 + metal 2), and the decided one, coat + 4 cloth with no metal, stands beside it. The same goes for the bench: today 6 wreck metal, decided logs + metal by weight. A cost by weight is a new kind of part, `log:40kg`: kilograms lying in the station's reach, counted and taken by Reach.
+One switch, `forest.rows`, OFF, and one new optional column, `when`. A row with `when` = a switch name is used only with that switch on; `!name` means only with it off. So today's clothes row stays (scrap 3 + metal 2, `when` = `!forest.rows`), and the decided one, coat + 4 cloth with no metal, stands beside it (`when` = `forest.rows`). The same column replaces Fable's small `ShownWith` map in MakeBook.cs: the hammer row gets `when` = `grid.frame`, and the map goes. Recipes keep only things that fit the pack: **there is no cost by weight in recipes.csv.**
+
+The hauler is the existing sledge (LoopHaul), now made from a row of its own: sticks + cloth + wreck metal, a stand-in, mine. It costs no planks, because planks need hauled logs.
+
+## Plate: a processing rule, not a recipe
+
+Plate is made at a fire with the hammer in hand (the hammer's thing id, no hammer row added): wreck metal in, heat and time, plate out. It is one row of a processing sheet (kg in, time, kg out), ready for a machine later. Sawing logs into planks at the sawing place is a row of the same sheet. Coder 5's plate row on heater-1 moves to this rule in the same change as the home-file part below. The shovel's cost stays stick + plate.
 
 ## Not in recipes.csv
 
-The storage box, the stone hearth, the sawing place and the bench are hammer pieces. They get rows in `pieces.csv` (Fable). The `bench` row leaves recipes.csv in the change that lands the hammer. The hammer's own recipe row stays; Fable adds its things.csv row. Left out of the first draft: binoculars, flashbang, bench level 2, hot food, and uses for the flare and the blanket.
+The storage box, the stone hearth, the sawing place (logs + metal, stand-in) and the bench are hammer pieces. Their cost lives in `pieces.csv`, paid from what lies near by Fable's one rule ("paying from near"). No bench row and no weight part is added here. The hammer's own recipe row stays. Left out of the first draft: binoculars, flashbang, bench level 2, hot food, and uses for the flare and the blanket.
 
-## Days
+## Two parts (home's yes, 31 Dec)
 
-1 to 1.5 days after the yes: the columns, the join, the four rows moved, the rules-based thing test, both lists. The moving lines in home's three files are theirs, one change at the agreed time.
+1. **Now, office files only.** The `about`, `said` and `when` columns, the join, both lists reading it, and the rules-based thing test. It works with today's BenchMakes: a row whose maker is a BenchMakes id takes its name and parts from the row if it has one, else from today's code.
+2. **One day after heater-1 is in the trunk.** Home's files: BenchMakes.Row, ShovelTool, Heater, Snowshoes and CraftSlice.Further. I name the commit to build on; Coder 5 and Coder 3 write their own lines. The four cost rows leave numbers.csv in that change.
