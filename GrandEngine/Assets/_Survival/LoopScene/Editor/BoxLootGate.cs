@@ -16,11 +16,11 @@ using UnityEngine.InputSystem;
 
 namespace GE.Survival.LoopScene.EditorTools
 {
-    // BOX-LOOT-1: the menu's own start. With box.loot on (a -mySwitches file and -blOn): the tables are whole, the first box lies 60 to 100 m from where he wakes, opened
-    // with F it drops 1 power cell + 1 lens on the ground and nothing into the pack; a second box, the world's nearest one (box_biomes.csv), dug out and opened the same way, drops its seeded pick; a picked-up
-    // thing stays gone and the rest lies there after a save and load; a save from before the opening has the box shut again. Without -blOn: the box lies where it did, opens
-    // and is empty, and no part of the new code runs. -blWant "lens:1;power_cell:2" is what the first box must give; a run on tables with a row less must fail.
-    //   -executeMethod GE.Survival.LoopScene.EditorTools.BoxLootGate.RunAndQuit -blOut <file> [-blOn -mySwitches <file>] [-blSeed n] [-blPlaceOnly]      needs GE_PLAYLOG_TEST=1
+    // BOX-LOOT-1: the menu's own start. With box.loot on (a -mySwitches file and -blOn): the tables are whole; no box is put down by hand; every box of the world stands in the biome its row names, keeps the row's distances and gives from
+    // the biome's pool; the nearest one, dug out and opened with F, drops its seeded pick on the ground and nothing into the pack; a picked-up thing stays gone and the rest lies there after a save and load; a save from before the opening
+    // has the box shut again. It says how near the boxes lie to where he wakes and how often those within 300 m give a whole head lamp; -blTry <folder;folder> says the same for other box tables. Without -blOn: the one box lies where it did,
+    // opens and is empty, and no part of the new code runs.
+    //   -executeMethod GE.Survival.LoopScene.EditorTools.BoxLootGate.RunAndQuit -blOut <file> [-blOn -mySwitches <file>] [-blSeed n] [-blPlaceOnly] [-blTry <folders>] [-blDraws n] [-blStill <png>]      needs GE_PLAYLOG_TEST=1
     public static class BoxLootGate
     {
         static string file; static bool on, placeOnly; static int bad, seedWas, seed, lastF; static double t0; static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static System.Reflection.PropertyInfo blackUp; static readonly List<string> errors = new List<string>(), warns = new List<string>(); static ColdBody cb;
@@ -55,17 +55,17 @@ namespace GE.Survival.LoopScene.EditorTools
         const int Base = LootBoxes.MemberBase;
         static List<ItemThing> Lying(ItemsRig items, int box) => items.ByHand.Where(t => t && t.Member >= Base + box * LootBoxes.MaxPer && t.Member < Base + (box + 1) * LootBoxes.MaxPer).ToList();
 
-        static void Tables(string first)
+        static void Tables()
         {
             var pools = TableReader.Get("box_pools"); var rows = TableReader.Get("box_items"); Check(!pools.Refused && !rows.Refused && pools.Rows.Count > 0 && rows.Rows.Count > 0, $"both tables read clean: {pools.Rows.Count} pools, {rows.Rows.Count} things");
             foreach (var p in pools.Rows) { int n = rows.Rows.Count(r => r.Text("source") == p.Text("source")); Check(p.Whole("least") <= p.Whole("most") && n >= p.Whole("most"), $"pool {p.Id}: gives {p.Whole("least")} to {p.Whole("most")} of its {n} rows"); }
             foreach (var r in rows.Rows) if (!pools.Rows.Any(p => p.Text("source") == r.Text("source"))) Check(false, $"thing row {r.Id}: no box gives from {r.Text("source")}");
-            var firsts = Enumerable.Range(1, 300).Select(s => Pick(first, s, 0)).Distinct().ToArray(); Say($"  the first box on seeds 1 to 300 gives: {string.Join(" | ", firsts)}");
-            foreach (var kind in pools.Rows.Select(p => p.Text("box")).Distinct().Where(k => k != first))
+            foreach (var b in TableReader.Get("box_biomes").Rows) Check(pools.Rows.Any(p => p.Text("pool") == b.Text("pool")) && TableReader.Get("box_kinds").Has(b.Text("box")), $"biome {b.Id}: its boxes give from the pool {b.Text("pool")} and look like {b.Text("box")}");
+            foreach (var kind in pools.Rows.Select(p => p.Text("pool")).Distinct())
             {
                 var all = Enumerable.Range(1, 3000).Select(i => LootBoxes.Contents(kind, 1, i)).ToList(); bool rule = true;
-                foreach (var c in all) foreach (var p in pools.Rows.Where(p => p.Text("box") == kind)) { var ids = rows.Rows.Where(r => r.Text("source") == p.Text("source")).ToDictionary(r => r.Text("item")); var got = c.Where(x => ids.ContainsKey(x.item)).ToList(); if (got.Count < p.Whole("least") || got.Count > p.Whole("most") || got.Any(x => x.n < LootBoxes.CountOf(ids[x.item]).x || x.n > LootBoxes.CountOf(ids[x.item]).y)) rule = false; }
-                Check(rule, $"kind {kind}: 3000 boxes of seed 1 all keep the tables' counts"); Say($"  a box of kind {kind} holds on average: {string.Join(", ", all.SelectMany(c => c).GroupBy(x => x.item).OrderBy(g => g.Key).Select(g => $"{g.Sum(x => x.n) / 3000f:0.00} {g.Key}"))}");
+                foreach (var c in all) foreach (var p in pools.Rows.Where(p => p.Text("pool") == kind)) { var ids = rows.Rows.Where(r => r.Text("source") == p.Text("source")).ToDictionary(r => r.Text("item")); var got = c.Where(x => ids.ContainsKey(x.item)).ToList(); if (got.Count < p.Whole("least") || got.Count > p.Whole("most") || got.Any(x => x.n < LootBoxes.CountOf(ids[x.item]).x || x.n > LootBoxes.CountOf(ids[x.item]).y)) rule = false; }
+                Check(rule, $"pool {kind}: 3000 boxes of seed 1 all keep the tables' counts"); Say($"  a box of pool {kind} holds on average: {string.Join(", ", all.SelectMany(c => c).GroupBy(x => x.item).OrderBy(g => g.Key).Select(g => $"{g.Sum(x => x.n) / 3000f:0.00} {g.Key}"))}");
                 Check(all.Select(c => Words(c.SelectMany(x => Enumerable.Repeat(x.item, x.n)))).Distinct().Count() > 5, "different boxes give different things"); Check(Enumerable.Range(1, 200).All(i => Pick(kind, 1, i) == Pick(kind, 1, i)) && Enumerable.Range(1, 200).Any(s => Pick(kind, s, 1) != Pick(kind, 1, 1)), "asked twice the same box gives the same; another seed gives another");
             }
         }
@@ -96,6 +96,27 @@ namespace GE.Survival.LoopScene.EditorTools
             File.WriteAllBytes(path, tx.EncodeToPNG()); Object.DestroyImmediate(tx); rt.Release(); Object.DestroyImmediate(rt);
         }
 
+        // how near the boxes lie to where he wakes, and what those near him give together: this seed's own layout, then 200 other draws of the box dice on this same land and wake place
+        static void Near(TerrainOne t, Vector3 wake)
+        {
+            var v = t.Gen.Valley; var w2 = new Vector2(wake.x, wake.z); var part = new Dictionary<string, int>(); int dots = 0; for (int i = -30; i <= 30; i++) for (int j = -30; j <= 30; j++) { if (i * i + j * j > 900) continue; var q = w2 + new Vector2(i, j) * 10f; string b = LandBiome.At(v, q.x, q.y); dots++; part[b] = part.TryGetValue(b, out int n) ? n + 1 : 1; }
+            Say($"  NEAR: he wakes in the biome {LandBiome.At(v, wake.x, wake.z)}; the land within 300 m: {string.Join(", ", part.OrderByDescending(x => x.Value).Select(x => $"{x.Key} {x.Value * 100f / dots:0}%"))}");
+            void One(string name, IReadOnlyList<TableRow> biomes, IReadOnlyList<TableRow> pools, IReadOnlyList<TableRow> things)
+            {
+                float Far(BoxSite b) => Flat(b.At, wake); var kinds = TableReader.Get("box_kinds").Rows; var note = new List<string>(); List<BoxSite> Lay(int s, List<string> nt) => BoxSites.Pick(t.Gen, s, w2, biomes, kinds, nt);
+                Dictionary<string, int> Give(List<BoxSite> l, int s, float within) { var d = new Dictionary<string, int>(); foreach (var b in l) if (Far(b) <= within) foreach (var (item, n) in LootBoxes.Contents(b.Pool, s, b.Id, pools, things)) d[item] = d.TryGetValue(item, out int c) ? c + n : n; return d; }
+                bool Lamp(Dictionary<string, int> d) => d.TryGetValue("lens", out int a) && a >= 1 && d.TryGetValue("wire", out int b) && b >= 2 && d.TryGetValue("power_cell", out int c) && c >= 1;
+                var own = Lay(t.Seed, note); var far = own.Select(Far).OrderBy(x => x).ToList(); var g3 = Give(own, t.Seed, 300f); int In(List<BoxSite> l, float m) => l.Count(b => Far(b) <= m);
+                Say($"  NEAR {name}, seed {t.Seed} itself: nearest {(far.Count > 0 ? far[0].ToString("0") : "none")} m, {In(own, 150f)} within 150 m, {In(own, 300f)} within 300 m, {own.Count} in the world; those within 300 m give {(g3.Count == 0 ? "nothing" : string.Join(", ", g3.OrderBy(x => x.Key).Select(x => $"{x.Value} {x.Key}")))}: {(Lamp(g3) ? "A WHOLE LAMP" : "no whole lamp")}");
+                foreach (var n in note.Where(x => x.StartsWith("dead_tree") || x.StartsWith("burned") || x.StartsWith("side") || x.Contains("least"))) Say("      " + n);
+                int Draws = int.Parse(Arg("-blDraws") ?? "200"); int l1 = 0, l3 = 0, l5 = 0; float c1 = 0f, c3 = 0f, all = 0f; var close = new List<float>(); for (int k = 0; k < Draws; k++) { int s = 100000 + k; var l = Lay(s, null); c1 += In(l, 150f); c3 += In(l, 300f); all += l.Count; close.Add(l.Count > 0 ? l.Min(Far) : 99999f); if (Lamp(Give(l, s, 150f))) l1++; if (Lamp(Give(l, s, 300f))) l3++; if (Lamp(Give(l, s, 500f))) l5++; } close.Sort();
+                Say($"  NEAR {name}, {Draws} other draws on this land: nearest {close[0]:0} to {close[Draws - 1]:0} m, middle {close[Draws / 2]:0} m; on average {c1 / Draws:0.0} within 150 m, {c3 / Draws:0.0} within 300 m, {all / Draws:0} in the world; a whole lamp from those within 150 m {l1 * 100f / Draws:0}%, 300 m {l3 * 100f / Draws:0}%, 500 m {l5 * 100f / Draws:0}%");
+            }
+            IReadOnlyList<TableRow> Rows(string dir, string table) { string f = Path.Combine(dir, table + ".csv"); if (!File.Exists(f)) return TableReader.Get(table).Rows; var x = TableReader.Parse(TableReader.Spec(table), File.ReadAllText(f), Path.GetFileName(f)); Check(!x.Refused, $"{f} reads clean{(x.Refused ? ": " + x.Faults[0] : "")}"); return x.Rows; }
+            One("as the tables are", TableReader.Get("box_biomes").Rows, TableReader.Get("box_pools").Rows, TableReader.Get("box_items").Rows);
+            foreach (var dir in (Arg("-blTry") ?? "").Split(new[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries)) One("TRY " + Path.GetFileName(dir), Rows(dir, "box_biomes"), Rows(dir, "box_pools"), Rows(dir, "box_items"));
+        }
+
         static IEnumerator Run()
         {
             TerrainOne t = null; Expedition ex = null; OneRig one = null; ItemsRig items = null; LoopInventory inv = null;
@@ -105,51 +126,40 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (t && t.Ready && ex && ex.MazeN > 0 && one && one.Ready && items && inv && inv.Inv != null && blackUp != null && !(bool)blackUp.GetValue(null)) break; yield return null;
             }
             var box = ex.BoxAt; bool there = ex.HumSource; // as the black lifts, before any wait
-            yield return Secs(3f); var p = t.Player.transform; var cp = Expedition.CrashPlace != null ? Expedition.CrashPlace() : (false, null); Check(LootBoxes.On == on, $"box.loot is {(LootBoxes.On ? "on" : "off")}"); Check(cp.Item1 && cp.Item2.HasValue, "the crash world tells the camp where he wakes"); if (!cp.Item2.HasValue) yield break; var wake = cp.Item2.Value; float d = Flat(box, wake);
-            Say($"  world made on seed {t.Seed}; he stands {Flat(p.position, wake):0.0} m from where he wakes ({wake.x:0.00}, {wake.z:0.00}); the box at ({box.x:0.00}, {box.y:0.00}, {box.z:0.00}), {d:0.0} m from it. {ex.BoxSpotNote}"); Check(there, "the box stood there as the black lifted");
-            if (on) { Check(d >= 59.9f && (d <= 100.1f || warns.Any(w => w.Contains("widened"))), $"{d:0.0} m from where he wakes: in the 60 to 100 m ring, or further out with a warning ({warns.Count})"); Check(ex.Boxes && ex.Loot != null, "the box is one of the world's loot boxes"); Tables(ex.settings.boxKind); float tw = Time.time; while (!ex.World.Laid && Time.time - tw < 60f) yield return null; Check(ex.World.Laid && ex.World.Sites.Count > 0, $"the world's boxes are laid {Time.time - tw:0.0} s later: {ex.World.Sites.Count}, {ex.World.Bodies} with a body now"); foreach (var n in ex.World.Note) Say("  " + n);
-                foreach (var q in ex.World.Sites) { float c = Flat(q.At, wake), o = ex.World.Sites.Where(x => x.Id != q.Id).Select(x => Flat(x.At, q.At)).DefaultIfEmpty(9999f).Min(); if (!q.Forced && (c < 300f || o < 600f) && !ex.World.Sites.Any(x => x.Forced && Flat(x.At, q.At) < 600f)) Check(false, $"box {q.Id} is {c:0} m from the crash, {o:0} m from the next"); } if (ex.World.Sites.Count > 0) Say($"  the nearest to the crash: {ex.World.Sites.Min(x => Flat(x.At, wake)):0} m"); }
-            else { Check(!ex.Boxes && ex.Loot == null, "no loot box code runs"); foreach (var r in TableReader.Get("box_items").Rows) if (items.Table.Row(r.Text("item")) != null && r.Text("item") != null) Say($"  {r.Text("item")} has a row in the item table"); }
-            if (placeOnly) yield break;
-            string dir = Path.Combine(Application.temporaryCachePath, "boxloot"); Directory.CreateDirectory(dir); string shut = Path.Combine(dir, "shut.bin"), open = Path.Combine(dir, "open.bin"); int Free() => inv.Inv.Slots.Count(s => s.Empty);
-            if (on) { Say("  " + one.SaveDebug(shut) + " (box shut)"); yield return Secs(0.5f); }
-            if (Arg("-blFind") != null)
-            { // how a new player could notice the first box: its steam from where he wakes and nearer on the straight line, and from 60 and 30 m in twelve directions; calm (foggy) noon, dusk and night. Only said, nothing is demanded
-                var ck = one.Clock.S; float was = one.Clock.T; var cam = t.Camera.Cam; Vector3 Eye(Vector3 q) { q.y = t.Ground.SurfaceHeight(q.x, q.z) + 2.2f; return q; } bool Sees(Vector3 e) { for (float m = 0.03f; m < 0.98f; m += 0.02f) { var o = Vector3.Lerp(e, box + Vector3.up * 1.5f, m); if (t.Gen.Height(o.x, o.z) > o.y) return false; } return true; }
-                Say($"  FORCED: calm weather, three hours; the hum is heard to {ex.settings.humHeardM:0} m; the ground lets him see 1.5 m over the box from where he wakes: {Sees(Eye(wake))}");
-                foreach (var (tag, ct) in new[] { ("noon", GE.Survival.One.DayClock.DayS(ck) * 0.5f), ("dusk", GE.Survival.One.DayClock.DayS(ck) - GE.Survival.One.DayClock.TurnS(ck) * 0.5f), ("night", GE.Survival.One.DayClock.DayS(ck) + GE.Survival.One.DayClock.NightS(ck) * 0.25f) })
-                {
-                    one.Clock.Set(ct); one.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); yield return Secs(10f);
-                    foreach (float m in new[] { d, 60f, 40f, 25f }) { if (m > d) continue; var e = Eye(Vector3.Lerp(box, wake, m / d)); Say($"  first box, {tag} {one.Clock.Face}, {m:0} m on the way from where he wakes, open line {Sees(e)}: {Steam(cam, e, box, Arg("-blFind").Replace(".png", $"_{tag}_{m:0}.png"), out _, out _, out _)}"); }
-                    foreach (float m in new[] { 60f, 30f }) { int line = 0, seen = 0; for (int k = 0; k < 12; k++) { var e = Eye(box + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * m); if (Sees(e)) line++; Steam(cam, e, box, Path.Combine(Application.temporaryCachePath, "boxfind.png"), out int n2, out _, out _); if (n2 >= 100) seen++; } Say($"  first box, {tag}, {m:0} m off in 12 directions: the ground leaves the line open in {line}, its steam changes 100 picture points or more in {seen}"); }
-                }
-                one.Clock.Set(was); yield return Secs(3f);
+            yield return Secs(3f); var p = t.Player.transform; var cp = Expedition.CrashPlace != null ? Expedition.CrashPlace() : (false, null); Check(LootBoxes.On == on, $"box.loot is {(LootBoxes.On ? "on" : "off")}"); Check(cp.Item1 && cp.Item2.HasValue, "the crash world tells the camp where he wakes"); if (!cp.Item2.HasValue) yield break; var wake = cp.Item2.Value;
+            Say($"  world made on seed {t.Seed}; he stands {Flat(p.position, wake):0.0} m from where he wakes ({wake.x:0.00}, {wake.z:0.00})" + (on ? "" : $"; the box at ({box.x:0.00}, {box.y:0.00}, {box.z:0.00}), {Flat(box, wake):0.0} m from it"));
+            if (on)
+            {
+                Check(!there && !ex.HumSource && !ex.BoxOpen && ex.LandmarkItems == 0 && !GameObject.Find("Expedition (PULL-1)/Buried box"), "no box is put down by hand: no hum, no cobbles, no body of the old box"); Check(ex.Boxes, "the world has its loot boxes"); Tables(); float tw = Time.time; while (!ex.World.Laid && Time.time - tw < 60f) yield return null;
+                Check(ex.World.Laid && ex.World.Sites.Count > 0, $"the world's boxes are laid {Time.time - tw:0.0} s later: {ex.World.Sites.Count}, {ex.World.Bodies} with a body now"); foreach (var n in ex.World.Note) Say("  " + n); int off = 0, wrong = 0; var bi = TableReader.Get("box_biomes");
+                foreach (var q in ex.World.Sites) { var r = bi[q.Biome]; if (r == null || q.Pool != r.Text("pool") || q.Kind != r.Text("box") || LandBiome.At(t.Gen.Valley, q.At.x, q.At.z) != q.Biome || ex.World.BoxOf(q.Id).Pool != q.Pool) wrong++; if (!q.Forced && (Flat(q.At, wake) < r.Number("crash_m") - 0.1f || ex.World.Sites.Any(x => x.Id < q.Id && Flat(x.At, q.At) < r.Number("apart_m") - 0.1f))) off++; }
+                Check(wrong == 0, $"every box stands in the biome its row names, looks and gives as that row says ({wrong} do not)"); Check(off == 0, $"every box keeps its row's distances from the crash and from the boxes laid before it ({off} do not)"); { int inTree = ex.World.Sites.Count(q => BoxSites.AtTree(t.Gen.Valley.Forest, new Vector2(q.At.x, q.At.z), TableReader.Get("box_kinds")[q.Kind].Number("tree_m"))); Check(inTree == 0, $"no box lies in a tree or under a lying trunk ({inTree} do)"); } Near(t, wake);
             }
+            else { Check(there, "the box stood there as the black lifted"); Check(!ex.Boxes && !ex.World, "no loot box code runs"); foreach (var r in TableReader.Get("box_items").Rows) if (items.Table.Row(r.Text("item")) != null && r.Text("item") != null) Say($"  {r.Text("item")} has a row in the item table"); }
+            if (placeOnly) yield break;
+            string dir = Path.Combine(Application.temporaryCachePath, "boxloot"); Directory.CreateDirectory(dir); string shut = Path.Combine(dir, "shut.bin"), open = Path.Combine(dir, "open.bin");
+            if (on) { Say("  " + one.SaveDebug(shut) + " (box shut)"); yield return Secs(0.5f); }
             GateInput.Begin(); yield return Secs(0.5f); var dirTo = new Vector3(box.x - p.position.x, 0f, box.z - p.position.z).normalized; IEnumerator By(Vector3 at, float m) { var s2 = at - dirTo * m; one.Move.Place(new Vector3(s2.x, t.Ground.SurfaceHeight(s2.x, s2.z), s2.z), Mathf.Atan2(dirTo.x, dirTo.z) * Mathf.Rad2Deg); yield return Secs(1.5f); }
             IEnumerator OpenAt(Vector3 at, System.Func<bool> isOpen) { yield return By(at, 2f); yield return GateInput.LookAt(t.Camera, at + Vector3.up * 0.4f); float th = Time.time; bool Bare() => t.Ground.SnowDepth(at.x, at.z) - ex.settings.boxSize.y < -0.1f; for (int n = 0; n < 2 && !isOpen(); n++) { GateInput.Hold(Key.F, true); while (!isOpen() && !(n == 0 && Bare()) && Time.time - th < 60f) yield return null; if (isOpen()) yield return Secs(1.5f); GateInput.Hold(Key.F, false); yield return Secs(0.5f); if (n == 0 && !isOpen()) yield return GateInput.LookAt(t.Camera, at + Vector3.up * 0.4f); } }
             IEnumerator Open() => OpenAt(box, () => ex.BoxOpen);
+            // ONE-F-1: with a stone nearer his aim F is the stone's, so he stands on a side where the box has F (a forest has stones all round it)
+            IEnumerator Side(Vector3 at) { for (int k = 0; k < 8; k++) { dirTo = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.left; yield return By(at, 2f); yield return GateInput.LookAt(t.Camera, at + Vector3.up * 0.4f); yield return Secs(0.3f); if (FKey.Owned) { Say($"  he stands on side {k * 45} deg, where F is the box's"); yield break; } } Check(false, "there is a side of the box where F is the box's"); }
             // FORCED: set down far off; the land's window comes to him
             IEnumerator Far(float x, float z, System.Func<bool> there2) { one.Move.Place(new Vector3(x, t.Gen.Height(x, z) + 1.5f, z), 0f); float tf = Time.time; while (!there2() && Time.time - tf < 90f) yield return null; yield return Secs(2f); }
             // ONE-F-1: one F, one prompt: looking at a stone by the box F is the stone's; looking at the box it is the box's and the bag takes nothing
+            int Parts() => TableReader.Get("box_items").Rows.Select(r => r.Text("item")).Distinct().Sum(k => inv.Inv.CountOf(k));
+            if (!on)
+            {
             var stone = items.ByHand.Where(x => x && Flat(x.transform.position, box) < 3f).OrderBy(x => Flat(x.transform.position, box)).FirstOrDefault(); Check(stone, "a loose stone lies by the box");
             if (stone) { var sp = stone.transform.position; dirTo = Vector3.Cross(Vector3.up, sp - box).normalized; yield return By(sp, 1.2f); yield return GateInput.LookAt(t.Camera, sp); yield return Secs(0.3f); bool boxHas = FKey.Owned; int st0 = inv.Inv.Total; yield return GateInput.Tap(Key.F); yield return Secs(0.6f); Check(!boxHas && !ex.BoxAimed && inv.Inv.Total == st0 + 1, $"he looks at the stone, {Flat(sp, box):0.0} m from the box: F is the stone's ({(boxHas ? "the box says it has F" : "the box is silent")}), a tap takes it ({st0} to {inv.Inv.Total} in the pack)"); dirTo = new Vector3(box.x - p.position.x, 0f, box.z - p.position.z).normalized; }
-            int byHand0 = items.ByHand.Count, free0 = Free(), pack0 = inv.Inv.Total; int Parts() => TableReader.Get("box_items").Rows.Select(r => r.Text("item")).Distinct().Sum(k => inv.Inv.CountOf(k)); int parts0 = Parts(); Say("  FORCED: he is put 2 m from the box; warmth and health held full");
+            int byHand0 = items.ByHand.Count, pack0 = inv.Inv.Total, parts0 = Parts(); Say("  FORCED: he is put 2 m from the box; warmth and health held full"); 
             // ONE-F-1: with a stone nearer his aim F is the stone's, so he stands on a side where the box has F (a forest has stones all round it)
             var side0 = dirTo; for (int k = 0; k < 8; k++) { dirTo = Quaternion.Euler(0f, k * 45f, 0f) * side0; yield return By(box, 2f); yield return GateInput.LookAt(t.Camera, box + Vector3.up * 0.4f); yield return Secs(0.3f); bool has = FKey.Owned && ex.BoxAimed; var aimedAt = inv.ItemAimed(out float cost); Say($"  side {k * 45} deg: F is {(has ? "the box's" : "not the box's")}; the bag's aim: {(aimedAt ? $"{aimedAt.Id} {Flat(aimedAt.transform.position, box):0.0} m from the box, cost {cost:0.0}" : "nothing")}"); if (has) break; }
             Check(FKey.Owned && ex.BoxAimed, "there is a side of the box where F is the box's"); pack0 = inv.Inv.Total;
             yield return Open(); Check(inv.Inv.Total == pack0, $"F held on the box took nothing into the pack ({pack0}, {inv.Inv.Total})"); Check(ex.BoxOpen, $"dug out and opened with F held, F kept down 1.5 s more ({ex.FScoops} scoops)");
-            if (!on) { Check(items.ByHand.Count + inv.Inv.Total == byHand0 + pack0 && items.ByHand.Count <= byHand0 && Parts() == parts0, $"off: the box is empty: ground and pack together {byHand0}+{pack0} before, {items.ByHand.Count}+{inv.Inv.Total} after (his F also lifts a loose stone at his feet); box parts in the pack {parts0}, {Parts()}"); yield break; }
-            var a = Lying(items, 0); string got = Words(a.Select(x => x.Id)), want = Arg("-blWant") ?? "lens:1;power_cell:2;wire:2"; Check(got == want, $"the first box dropped {got}; wanted {want}"); Check(Parts() == parts0, $"none of the box's things went into the pack by itself ({parts0} parts before, {Parts()} after; free places {free0}, {Free()}: his F also lifts a loose stone at his feet)");
-            foreach (var x in a) { float h = x.transform.position.y - t.Ground.SurfaceHeight(x.At.x, x.At.y); Check(Flat(x.transform.position, box) < 2.2f && Mathf.Abs(h) < 0.25f, $"{x.Id} lies {Flat(x.transform.position, box):0.0} m from the box, {h * 100f:0} cm over the snow"); }
-            // one thing picked up by his own F
-            if (a.Count > 0)
-            {
-                var one1 = a.OrderBy(x => x.Id, System.StringComparer.Ordinal).Last(); string id1 = one1.Id; int had = inv.Inv.CountOf(id1), lay = a.Count(x => x.Id == id1); var spot = one1.transform.position; dirTo = (spot - box); dirTo.y = 0f; dirTo = -dirTo.normalized; yield return By(spot, 1.1f); yield return GateInput.LookAt(t.Camera, spot); yield return GateInput.Tap(Key.F); yield return Secs(0.6f);
-                Check(inv.Inv.CountOf(id1) == had + 1 && Lying(items, 0).Count(x => x.Id == id1) == lay - 1, $"F picks up the {id1}: {inv.Inv.CountOf(id1)} in the pack; still on the ground: {Words(Lying(items, 0).Select(x => x.Id))}");
+            Check(items.ByHand.Count + inv.Inv.Total == byHand0 + pack0 && items.ByHand.Count <= byHand0 && Parts() == parts0, $"off: the box is empty: ground and pack together {byHand0}+{pack0} before, {items.ByHand.Count}+{inv.Inv.Total} after (his F also lifts a loose stone at his feet); box parts in the pack {parts0}, {Parts()}"); yield break;
             }
-            if (ex.Loot == null) yield break; // no first box: said above
-            string left0 = Words(Lying(items, 0).Select(x => x.Id));
-            // the second box: the world's nearest, a real one with its own body, kilometres from any set-up of this check
+            // the world's nearest box, a real one with its own body
             var site = ex.World.Sites.OrderBy(x => Flat(x.At, wake)).First(); int id2 = site.Id; var b2 = ex.World.BoxOf(id2); Check(!ex.World.HasBody(id2) || Flat(site.At, p.position) < 260f, $"box {id2} ({site.Biome}, {(site.Ledge ? "by a cliff" : "open ground")}, {Flat(site.At, wake):0} m from the crash) has no body while he is far");
             if (Arg("-blStill") != null)
             {
@@ -162,14 +172,19 @@ namespace GE.Survival.LoopScene.EditorTools
                         Say($"  he stood {Flat(t.Player.transform.position, eye):0} m from the 60 m still's eye; now he stands at it"); var b = eye - to * 3f; one.Move.Place(new Vector3(b.x, t.Ground.SurfaceHeight(b.x, b.z), b.z), yaw); t.Camera.ResetView(yaw); yield return Secs(10f); Say($"  his own camera, {(t.Camera.Cam.transform.position - t.Player.transform.position).magnitude:0.0} m from him"); Still(t.Camera.Cam, pf); Named(t.Camera.Cam, pf);
                         eye.y = t.Ground.SurfaceHeight(eye.x, eye.z) + 1.8f; Steam(t.Camera.Cam, eye, site.At, nf, out _, out _, out _); } one.Clock.Set(was); if (ns) ns.enabled = true; }
             }
-            yield return Far(site.At.x + 25f, site.At.z, () => ex.World.HasBody(id2)); Check(ex.World.HasBody(id2) && b2 != null, $"near it, it has a body ({ex.World.Bodies} bodies in the world)"); if (!ex.World.HasBody(id2)) yield break; Say($"  the first box's things while its ground is away: {Lying(items, 0).Count} objects");
-            dirTo = Vector3.left; yield return OpenAt(b2.At, () => b2.Open); var two = Lying(items, id2); string left1 = Words(two.Select(x => x.Id)), pick2 = Pick(site.Kind, t.Seed, id2); Check(b2.Open && two.Count > 0 && left1 == pick2, $"the second box ({site.Kind}), dug out and opened with F, dropped {left1}; the seed's pick is {pick2}");
-            Say("  " + one.SaveDebug(open) + $" (both open, on the ground: {left0} and {left1})"); yield return Secs(0.5f);
-            foreach (var x in Lying(items, id2)) items.Take(x); yield return Secs(0.3f); Check(Lying(items, id2).Count == 0, "FORCED: the second box's things taken after the save");
-            for (int k = 0; k < 2; k++) { Say("  " + one.LoadDebug(open)); yield return Secs(3f); Check(ex.Boxes.Reloads > k && b2.Open && Words(Lying(items, id2).Select(x => x.Id)) == left1, $"load {k + 1}: the second box is open ({b2.Open}) and there lie {Words(Lying(items, id2).Select(x => x.Id))}"); Check(ex.World.LooksOpen(id2), $"load {k + 1}: its lid is up, {Time.time:0} s into the run"); }
-            yield return Far(box.x + 20f, box.z, () => ex.Loot.Here); Check(ex.BoxOpen && Words(Lying(items, 0).Select(x => x.Id)) == left0, $"back at the first box after the load: open ({ex.BoxOpen}), there lie {Words(Lying(items, 0).Select(x => x.Id))}; left were {left0}, the picked-up one is not back");
-            Say("  " + one.LoadDebug(shut)); yield return Secs(3f); Check(!ex.BoxOpen && !b2.Open && Lying(items, 0).Count + Lying(items, id2).Count == 0, $"the save from before the opening: both shut ({!ex.BoxOpen}, {!b2.Open}), things on the ground {Lying(items, 0).Count + Lying(items, id2).Count}");
-            dirTo = new Vector3(box.x - p.position.x, 0f, box.z - p.position.z).normalized; yield return Open(); Check(ex.BoxOpen && Words(Lying(items, 0).Select(x => x.Id)) == want, $"opened again it gives the same: {Words(Lying(items, 0).Select(x => x.Id))}");
+            var seenAt = new List<string>(); yield return Far(site.At.x + 25f, site.At.z, () => ex.World.HasBody(id2)); Check(ex.World.HasBody(id2) && b2 != null, $"near it, it has a body ({ex.World.Bodies} bodies in the world)"); if (!ex.World.HasBody(id2)) yield break;
+            foreach (var c in Physics.OverlapSphere(b2.At + Vector3.up * 1.5f, 1.2f, ~0, QueryTriggerInteraction.Ignore)) if (c.name != "Buried box") seenAt.Add(c.name); Say($"  something solid within 1.2 m over the box: {(seenAt.Count == 0 ? "nothing" : string.Join(", ", seenAt.Take(5)))}"); int parts1 = Parts(), pack1 = inv.Inv.Total;
+            Say("  FORCED: he is put 2 m from the box; warmth and health held full"); yield return Side(b2.At); yield return OpenAt(b2.At, () => b2.Open); var two = Lying(items, id2); string all1 = Words(two.Select(x => x.Id)), pick2 = Pick(site.Pool, t.Seed, id2); Check(b2.Open && two.Count > 0 && all1 == pick2, $"the box (pool {site.Pool}), dug out and opened with F, dropped {all1}; the seed's pick is {pick2}");
+            Check(Parts() == parts1 && inv.Inv.Total == pack1, $"none of it went into the pack by itself ({parts1} parts before, {Parts()} after; things in the pack {pack1}, {inv.Inv.Total})"); foreach (var x in two) { float h = x.transform.position.y - t.Ground.SurfaceHeight(x.At.x, x.At.y); Check(Flat(x.transform.position, b2.At) < 2.2f && Mathf.Abs(h) < 0.25f, $"{x.Id} lies {Flat(x.transform.position, b2.At):0.0} m from the box, {h * 100f:0} cm over the snow"); }
+            if (two.Count == 0) yield break;
+            // one thing picked up by his own F
+            var one1 = two.OrderBy(x => x.Id, System.StringComparer.Ordinal).Last(); string id1 = one1.Id; int had = inv.Inv.CountOf(id1), lay = two.Count(x => x.Id == id1); var spot = one1.transform.position; dirTo = b2.At - spot; dirTo.y = 0f; dirTo.Normalize(); yield return By(spot, 1.1f); yield return GateInput.LookAt(t.Camera, spot); yield return GateInput.Tap(Key.F); yield return Secs(0.6f);
+            Check(inv.Inv.CountOf(id1) == had + 1 && Lying(items, id2).Count(x => x.Id == id1) == lay - 1, $"F picks up the {id1}: {inv.Inv.CountOf(id1)} in the pack"); string left1 = Words(Lying(items, id2).Select(x => x.Id));
+            Say("  " + one.SaveDebug(open) + $" (open, on the ground: {left1})"); yield return Secs(0.5f);
+            foreach (var x in Lying(items, id2)) items.Take(x); yield return Secs(0.3f); Check(Lying(items, id2).Count == 0, "FORCED: the rest of its things taken after the save");
+            for (int k = 0; k < 2; k++) { Say("  " + one.LoadDebug(open)); yield return Secs(3f); string now = Words(Lying(items, id2).Select(x => x.Id)); Check(ex.Boxes.Reloads > k && b2.Open && now == left1, $"load {k + 1}: the box is open ({b2.Open}) and there lie {now}; the picked-up one is not back"); Check(ex.World.LooksOpen(id2), $"load {k + 1}: its lid is up"); }
+            Say("  " + one.LoadDebug(shut)); yield return Secs(3f); Check(!b2.Open && Lying(items, id2).Count == 0, $"the save from before the opening: shut ({!b2.Open}), things on the ground {Lying(items, id2).Count}");
+            yield return Far(site.At.x + 25f, site.At.z, () => ex.World.HasBody(id2)); yield return Side(b2.At); yield return OpenAt(b2.At, () => b2.Open); Check(b2.Open && Words(Lying(items, id2).Select(x => x.Id)) == pick2, $"opened again it gives the same: {Words(Lying(items, id2).Select(x => x.Id))}");
         }
     }
 }

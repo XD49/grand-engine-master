@@ -1,4 +1,5 @@
-id,box,source,least,most
-first_all,first,box_first,3,3
-buried_rare,buried,box_buried_rare,1,2
-buried_common,buried,box_buried_common,1,2
+id,pool,source,least,most
+start_rare,start,box_start_rare,1,1
+start_common,start,box_start_common,2,2
+common_rare,common,box_common_rare,1,2
+common_common,common,box_common_common,1,2
