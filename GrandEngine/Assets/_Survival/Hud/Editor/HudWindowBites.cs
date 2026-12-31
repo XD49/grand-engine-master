@@ -109,6 +109,30 @@ namespace GE.Survival.Hud.EditorTools
         }
         static void TakeAway(SwarmLife life) { var sw = life.GetComponent<SwarmRig>(); for (int i = 0; i < sent.Count; i++) if (StillMine(sw, i)) sw.Remove(sent[i]); sent.Clear(); sentGen.Clear(); }
 
+        /// <summary>The proof asked by the Lead 31 Dec: is the machines' stored map of open and closed ground older than the rule it is made from? The map is copied, read again by
+        /// the game's own ReadGround, and compared cell by cell. Only this check reads it again; the game does not</summary>
+        static void ReadMapAgain(SwarmRig sw, Vector3 him)
+        {
+            T Of<T>(string f) => (T)typeof(SwarmRig).GetField(f, Hidden).GetValue(sw);
+            var was = (byte[])Of<byte[]>("open").Clone(); var ms = new List<string>();
+            for (int i = 0; i < 3; i++) { var w = System.Diagnostics.Stopwatch.StartNew(); sw.ReadGround(); ms.Add($"{w.Elapsed.TotalMilliseconds:0.0}"); }
+            var now = Of<byte[]>("open"); var fo = Of<Vector2>("fo"); float fc = Of<float>("fc"); int nx = sw.Nx, nz = sw.Nz, opened = 0, shut = 0, nearOpened = 0, nearShut = 0, nearSame = 0;
+            for (int c = 0; c < now.Length; c++)
+            {
+                bool near = FlatM(new Vector3(fo.x + (c % nx + 0.5f) * fc, 0f, fo.y + (c / nx + 0.5f) * fc), him) <= 8f;
+                if (was[c] == now[c]) { if (near) nearSame++; } else if (now[c] != 0) { opened++; if (near) nearOpened++; } else { shut++; if (near) nearShut++; }
+            }
+            int hx = Mathf.FloorToInt((him.x - fo.x) / fc), hz = Mathf.FloorToInt((him.z - fo.y) / fc), h = hz * nx + hx;
+            Log($"   --   the machines' map read again ({nx} x {nz} cells of {fc:0.0} m; one full read takes {string.Join(", ", ms)} ms): {opened} cells were closed and are open, {shut} were open and are closed; within 8 m of him {nearOpened} opened, {nearShut} closed, {nearSame} the same. His own cell: was {(was[h] != 0 ? "open" : "CLOSED")}, is {(now[h] != 0 ? "open" : "CLOSED")}");
+            Log("   --   the cells round him, north up: H him, . open, # closed, o was closed and is open, x was open and is closed");
+            for (int z = Mathf.Min(nz - 1, hz + 9); z >= Mathf.Max(0, hz - 9); z--)
+            {
+                var row = new System.Text.StringBuilder("          ");
+                for (int x = Mathf.Max(0, hx - 12); x <= Mathf.Min(nx - 1, hx + 12); x++) { int c = z * nx + x; row.Append(c == h ? 'H' : was[c] == now[c] ? now[c] != 0 ? '.' : '#' : now[c] != 0 ? 'o' : 'x').Append(' '); }
+                Log(row.ToString());
+            }
+        }
+
         static bool OpenFound; static Vector3 OpenFrom;
         /// <summary>Puts him on the nearest open ground 25 m or more from every solid of the wreck, where four machines 12 m off all see him. Read from this world, no fixed place</summary>
         static IEnumerator ToOpenGround()
@@ -151,13 +175,20 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         /// <summary>A, then B. He stands at the bench and the window is open when it begins; it ends with him on the open ground, the window open and the four of B alive</summary>
-        static IEnumerator BitesAtBoth(SwarmLife life)
+        static IEnumerator BitesAtBoth(SwarmLife life, bool proof = false)
         {
             var me = O.Valley.Player.transform.position;
             yield return SendFour("A, at the bench", Ground(me + new Vector3(BiteFromM, 0f, 0f)), life, "bites_a");
             Log($"   --   A, at the bench (printed only: steel protects him there): {(FoundBites ? "bitten" : "not bitten")}");
             TakeAway(life); life.enabled = false;
             yield return Kept(1);
+            if (proof)
+            {
+                ReadMapAgain(life.GetComponent<SwarmRig>(), me); yield return Kept(1);
+                yield return SendFour("A2, at the bench, map read again", Ground(me + new Vector3(BiteFromM, 0f, 0f)), life, "bites_a2");
+                Log($"   --   A2, at the bench with the map read again (printed only): {(FoundBites ? "BITTEN" : "not bitten")}");
+                TakeAway(life); life.enabled = false; yield return Kept(1);
+            }
             yield return ToOpenGround();
             Say(OpenFound, "open ground 25 m or more from the wreck, with a clear line from 12 m");
             if (!OpenFound) yield break;
@@ -203,7 +234,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(Win && Win.Open, "I opens the one window");
             if (!Win || !Win.Open) yield break;
 
-            yield return BitesAtBoth(patrol.Life);
+            yield return BitesAtBoth(patrol.Life, true);
             TakeAway(patrol.Life); patrol.Life.enabled = false;
             yield return Shut(bag);
             keepWell = false;
