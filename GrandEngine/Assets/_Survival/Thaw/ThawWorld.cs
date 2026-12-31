@@ -83,7 +83,7 @@ namespace GE.Survival.Thaw
         public void Look(Vector2 him, float m)
         {
             Sites.RemoveAll(s => !Touched(s) && (s.At - him).magnitude > m + 20f);
-            foreach (var k in kinds) { spots.Clear(); if (!land.Near(k, him, m, spots)) continue; foreach (var p in spots) if (Of(k, p.Id) == null) Sites.Add(new ThawSite { Kind = k, N = p.Id, At = p.At, FaceDeg = p.FaceDeg }); }
+            foreach (var k in kinds) { spots.Clear(); if (!land.Near(k, him, m, spots)) continue; foreach (var p in spots) if (Of(k, p.Id) == null) Sites.Add(new ThawSite { Kind = k, N = p.Id, Come = Returned, At = p.At, FaceDeg = p.FaceDeg }); }
         }
         /// <summary>One he emptied of which only the land still knows: its days count from now</summary>
         public void Owed(ThawKind k, ThawSpot at, float dayS) { if (Of(k, at.Id) != null) return; double due = NowS + k.BackDays * (double)dayS; Sites.Add(new ThawSite { Kind = k, N = at.Id, At = at.At, FaceDeg = at.FaceDeg, Thaw = 1f, Emptied = true, BackAtS = due, EmptyDueS = due }); }
@@ -93,7 +93,7 @@ namespace GE.Survival.Thaw
             {
                 var s = Sites[i]; if (!s.Emptied || NowS < s.BackAtS || (s.At - him).magnitude < awayM) continue;
                 int got = land.Spare(s.Kind, s.N, him, awayM, out var at); if (got == 0) continue; if (got < 0) { s.BackAtS = NowS + 60.0; continue; } // none in the whole land: it stays empty and asks again
-                land.Settled(s, at); Sites.RemoveAt(i); Returned++; var n = Of(s.Kind, at.Id); if (n == null) Sites.Add(n = new ThawSite { Kind = s.Kind, N = at.Id, At = at.At, FaceDeg = at.FaceDeg }); moved?.Add(n);
+                land.Settled(s, at); Sites.RemoveAt(i); Returned++; var n = Of(s.Kind, at.Id); if (n == null) Sites.Add(n = new ThawSite { Kind = s.Kind, N = at.Id, Come = Returned, At = at.At, FaceDeg = at.FaceDeg }); moved?.Add(n);
             }
         }
 
@@ -113,7 +113,7 @@ namespace GE.Survival.Thaw
         public bool Warm(ThawSite s, float iceC, bool flame, float dt, float nightS)
         {
             s.IceC = iceC; s.Rate = s.Thawed ? 0f : ThawRule.Rate(s.Kind, iceC, flame, nightS); if (s.Rate <= 0f || dt <= 0f) return false;
-            if (land != null && s.Thaw <= 0f) { s.Come = Returned; land.Kept(s); } // the gifts of a place that is used a second time are others
+            if (land != null && s.Thaw <= 0f) land.Kept(s);
             s.Thaw = Mathf.Min(1f, s.Thaw + s.Rate * dt); if (!s.Thawed) return false;
             s.Left.Clear(); foreach (var d in ThawGifts.Roll(s.Kind.Id, new System.Random(unchecked(Seed * 9176 + Name(s.Kind.Id) + s.N * 7919 + s.Come * 104729)))) s.Left.Add(d);
             return true;

@@ -34,7 +34,7 @@ namespace GE.Survival.CrashWatch
         public sealed class Look { public ThawSite Site; public int Come; public Transform Root, Ice; public Material IceMat; public BoxCollider Body; public CrashWatchSearch.Spot Spot; public Renderer[] In; }
         public static readonly List<Look> Shown = new List<Look>();
         static Transform madeFor; static GE.Survival.Terrain.TerrainGen madeOn; static float next, clockWas, saidAt; static Material grey, dark; static string mine = "";
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { World = null; Kinds = null; Shown.Clear(); madeFor = null; madeOn = null; next = saidAt = 0f; clockWas = -1f; mine = ""; Thawed = Emptied = 0; grey = dark = null; Calls = null; Fill = false; kept = null; keptOf = null; sleeper = null; said = false; } // not ThawBy: the switches are read before this runs, and it would wipe the one just set
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { World = null; Kinds = null; Shown.Clear(); madeFor = null; madeOn = null; next = saidAt = 0f; clockWas = -1f; mine = ""; Thawed = Emptied = 0; grey = dark = null; Calls = null; Fill = false; kept = null; keptOf = landOf = null; sleeper = null; said = false; } // not ThawBy: the switches are read before this runs, and it would wipe the one just set
 
         /// <summary>The world's places as the sites ask for them: the row of the kind's name, then this file's own ground test</summary>
         sealed class RowPlaces : IThawPlaces
@@ -59,13 +59,14 @@ namespace GE.Survival.CrashWatch
         }
         /// <summary>True: the sites come from the land (place.fill), false: from the rows of places.csv, as before</summary>
         public static bool Fill { get; private set; }
-        static string kept; static object keptOf; // the sites' state from a save, or from before the crash was laid anew, and the land it belongs to
-        static float[] NotesOut() { var t = Fill && World != null ? World.Save() : keptOf == (object)GE.Survival.Place.PlaceLand.Gen ? kept : null; if (t == null) return null; var f = new float[t.Length]; for (int i = 0; i < f.Length; i++) f[i] = t[i]; return f; }
-        static void NotesIn(float[] f) { if (f == null) kept = ""; else { var c = new char[f.Length]; for (int i = 0; i < c.Length; i++) c[i] = (char)Mathf.RoundToInt(f[i]); kept = new string(c); } keptOf = GE.Survival.Place.PlaceLand.Gen; if (Fill) { foreach (var l in Shown) Hide(l); Shown.Clear(); World = null; madeFor = null; } }
+        static string kept; static object keptOf, landOf; // the sites' state from a save, or from before the crash was laid anew, and the places it belongs to; the places World was made on
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Notes() => GE.Survival.Place.PlaceLand.Notes["thaw"] = (NotesOut, NotesIn); // before any load; with place.fill off nobody calls them
+        static float[] NotesOut() { var t = Fill && World != null ? World.Save() : keptOf == (object)GE.Survival.Place.PlaceLand.I ? kept : null; if (string.IsNullOrEmpty(t)) return null; var f = new float[t.Length]; for (int i = 0; i < f.Length; i++) f[i] = t[i]; return f; }
+        static void NotesIn(float[] f) { if (f == null) kept = ""; else { var c = new char[f.Length]; for (int i = 0; i < c.Length; i++) c[i] = (char)Mathf.RoundToInt(f[i]); kept = new string(c); } keptOf = GE.Survival.Place.PlaceLand.I; if (Fill) { foreach (var l in Shown) Hide(l); Shown.Clear(); World = null; madeFor = null; } }
         static void MakeByLand(CrashWatchRig r, float dayS)
         {
-            if (World != null && madeOn == r.T.Gen) { kept = World.Save(); keptOf = madeOn; } Clear(); Fill = true; Kinds = ThawKind.All(); World = new ThawWorld(r.T.Seed, new ByLand(), Kinds); clockWas = -1f; Thawed = Emptied = 0;
-            bool had = !string.IsNullOrEmpty(kept) && keptOf == (object)r.T.Gen && World.Load(kept, Kinds); if (!string.IsNullOrEmpty(kept) && keptOf == (object)r.T.Gen && !had) Debug.LogError("THAW: the save's notes of the sites are not read"); kept = null; keptOf = null;
+            var land = GE.Survival.Place.PlaceLand.I; if (World != null && landOf == (object)land) { kept = World.Save(); keptOf = land; } landOf = land; Clear(); Fill = true; Kinds = ThawKind.All(); World = new ThawWorld(r.T.Seed, new ByLand(), Kinds); clockWas = -1f; Thawed = Emptied = 0;
+            bool any = !string.IsNullOrEmpty(kept) && keptOf == (object)land, had = any && World.Load(kept, Kinds); if (any && !had) Debug.LogError("THAW: the save's notes of the sites are not read"); kept = null; keptOf = null;
             var owed = new List<(int Id, double AtS)>(); foreach (var k in Kinds) { if (k.Model == "none") continue; if (!GE.Survival.Place.PlaceLand.Knows(k.Id)) { Debug.LogError($"THAW: no row \"{k.Id}\" in places_fill.csv: none is laid"); continue; } owed.Clear(); GE.Survival.Place.PlaceLand.Emptied(k.Id, owed); foreach (var o in owed) World.Owed(k, new ThawSpot { Id = o.Id, At = GE.Survival.Place.PlaceLand.At(o.Id) }, dayS); }
             Debug.Log($"THAW sites by the land (place.fill), seed {r.T.Seed}: {World.Sites.Count} changed ones known{(had ? ", from notes" : "")}");
         }
@@ -85,22 +86,23 @@ namespace GE.Survival.CrashWatch
             World = new ThawWorld(r.T.Seed, new RowPlaces(r)); World.Make(Kinds); foreach (var k in Kinds) if (k.Model != "none" && !GE.Survival.Place.Places.Has(k.Id)) Debug.LogError($"THAW: no row \"{k.Id}\" in places.csv: none is laid"); clockWas = -1f; Thawed = Emptied = 0;
             var b = new System.Text.StringBuilder(); foreach (var s in World.Sites) b.Append($" {s.Kind.Id} {(s.At - mid).magnitude:0} m;"); Debug.Log($"THAW sites, seed {r.T.Seed}: {World.Sites.Count} laid:{b}{(World.Short.Count > 0 ? " SHORT: " + string.Join(", ", World.Short) : "")}");
         }
-        static void Off() { if (Fill && World != null) { kept = World.Save(); keptOf = madeOn; } Clear(); madeFor = null; Fill = false; }
+        static void Off() { if (Fill && World != null) { kept = World.Save(); keptOf = landOf; } Clear(); madeFor = null; Fill = false; }
         static void Clear() { foreach (var l in Shown) Hide(l); Shown.Clear(); World = null; }
 
         public static void Tick(CrashWatchRig r)
         {
             if (!On || !r.CrashLaid || !r.CrashRoot) { if (World != null) Off(); return; }
             if (r.S.sleepersOn && !CrashWatchSleepers.Picked) return; // the sleepers' places first: the sites keep off them
+            if (GE.Survival.Place.PlaceSwitch.Fill && !GE.Survival.Place.PlaceLand.On) return; // no places in this world (said by PlaceLand): the old rows do not step in
             if (GE.Survival.Place.PlaceLand.On)
             {
-                if (!GE.Survival.Place.PlaceLand.Notes.ContainsKey("thaw")) GE.Survival.Place.PlaceLand.Notes["thaw"] = (NotesOut, NotesIn); if (madeFor != r.CrashRoot || madeOn != r.T.Gen) { if (!r.One || r.One.Clock == null) return; MakeByLand(r, DayClock.CycleS(r.One.Clock.S)); madeFor = r.CrashRoot; madeOn = r.T.Gen; }
+                if (madeFor != r.CrashRoot || madeOn != r.T.Gen) { if (!r.One || r.One.Clock == null) return; MakeByLand(r, DayClock.CycleS(r.One.Clock.S)); madeFor = r.CrashRoot; madeOn = r.T.Gen; }
             }
             else GE.Survival.Place.Places.Ask(); if (!GE.Survival.Place.PlaceLand.On && (madeFor != r.CrashRoot || madeOn != r.T.Gen)) { if (!GE.Survival.Place.Places.Ready) return; Fill = false; madeFor = r.CrashRoot; madeOn = r.T.Gen; Make(r); }
             var one = r.One; if (!r.T.Player || !one || one.Clock == null) return; var him3 = r.T.Player.transform.position; Words(r, him3);
             if (Time.time < next) return; next = Time.time + EveryS;
             var cs = one.Clock.S; float t = one.Clock.T, cyc = DayClock.CycleS(cs), dt = clockWas < 0f ? 0f : Mathf.Repeat(t - clockWas, cyc); clockWas = t; if (dt > 0.9f * cyc) dt = 0f; /* the clock set back a little: not a day gone by */
-            var him = new Vector2(him3.x, him3.z); World.Step(dt, him, AwayM);
+            var him = new Vector2(him3.x, him3.z); World.Step(dt, him, Fill ? GoneM : AwayM); /* by the land: neither the empty one goes nor the new one comes where he sees it */
             if (Fill) { World.Look(him, GoneM); for (int i = Shown.Count - 1; i >= 0; i--) if (!World.Sites.Contains(Shown[i].Site)) { Hide(Shown[i]); Shown.RemoveAt(i); } }
             foreach (var s in World.Sites)
             {
