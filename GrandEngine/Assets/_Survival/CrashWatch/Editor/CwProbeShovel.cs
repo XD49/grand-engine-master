@@ -191,17 +191,27 @@ namespace GE.Survival.CrashWatch.EditorTools
                 hot = 0; kg = 0f;
                 foreach (var p in wood) foreach (var g in p.S) { if (g.S == SegState.Burning || g.S == SegState.Ember) hot++; kg += g.Kg; }
             }
+            // each part still hot: how far its middle stands over the snow, how far it is from the spot, and whether its log lies still
+            string Where()
+            {
+                string s = "";
+                foreach (var p in wood) foreach (var g in p.S) if (g.S == SegState.Burning || g.S == SegState.Ember) { var b = W.Bodies?.Of(p); s += $" [{(g.At.y - W.SnowTop(g.At.x, g.At.z)) * 100f:0} cm over, {Flat(g.At - spot).magnitude * 100f:0} cm off, {(b != null && b.Awake ? "loose" : "still")}]"; }
+                return s == "" ? "nothing hot" : "hot:" + s;
+            }
             Count(out int hot0, out float kg0);
             Check22(hot0 > 0 && kg0 > 0f, $"FORCED a small fire: {hot0} parts hot, {kg0:0.00} kg of wood left");
             ShovelStill("fire_before", 2.2f, 1.4f);
-            var pit = SnowLane.At(3f, 4.4f); int throws = 0, hotN = hot0; float kgN = kg0, tf = Time.time;
+            int throws = 0, hotN = hot0; float kgN = kg0, tf = Time.time;
             while (hotN > 0 && throws < 14)
             {
-                var from = Quaternion.Euler(0f, throws * 25f, 0f) * new Vector3(0f, 0f, 0.4f) + pit;
-                yield return ShovelLook(() => On(from)); yield return ShovelLoad(1.6f);
-                yield return ShovelLook(() => On(spot)); yield return ShovelThrow();
+                // each load from snow he has not dug yet: he walks on round the fire and scoops behind him (from one pit the blade came up empty after the first)
+                var way = Quaternion.Euler(0f, SnowLane.Yaw + 180f + throws * 30f + (throws >= 12 ? 15f : 0f), 0f) * Vector3.forward; var from = spot + way * 4f;
+                T.Player.Teleport(On(spot + way * 2.3f) + Vector3.up * 0.2f, Quaternion.LookRotation(-way).eulerAngles.y); yield return ShovelGo(0.6f);
+                yield return ShovelLook(() => On(from)); float pitWas = T.Ground.SnowDepth(from.x, from.z); yield return ShovelLoad(1.6f); float held = dig.Load;
+                yield return ShovelLook(() => On(spot)); int loose = 0; foreach (var p in wood) { var b = W.Bodies?.Of(p); if (b != null && b.Awake) loose++; }
+                yield return ShovelThrow();
                 throws++; Count(out hotN, out kgN);
-                Say($"  throw {throws}: {hotN} parts hot, {kgN:0.00} kg left, snow over the fire's spot {T.Ground.SnowDepth(spot.x, spot.z) * 100f:0} cm");
+                Say($"  throw {throws}: {hotN} parts hot, {kgN:0.00} kg left, snow over the fire's spot {T.Ground.SnowDepth(spot.x, spot.z) * 100f:0} cm; {held * 1000f:0} litres on the blade, from {pitWas * 100f:0} cm of snow, he looked {Flat(dig.AimPoint - spot).magnitude * 100f:0} cm beside it; {loose} logs loose before it; {Where()}");
             }
             float tq = Time.time; while (hotN > 0 && Time.time - tq < 30f) { yield return ShovelGo(1f); Count(out hotN, out kgN); }
             ShovelStill("fire_after", 2.2f, 1.4f);
