@@ -57,7 +57,7 @@ namespace GE.Survival.Loop.Grid
                 if (liftWood.Count > 0) { foreach (var p in liftWood) rig.LiftPiece(p, top - low); LiftedWood += liftWood.Count; }
             }
             var body = c.Block.Find("body"); if (!body) return; var half = body.localScale * 0.5f - new Vector3(0.01f, 0f, 0.01f);
-            int n = Physics.OverlapBoxNonAlloc(body.position, half, liftHits, body.rotation, ~0, QueryTriggerInteraction.Collide); liftSeen.Clear(); // a lying item's body is a trigger box bool moved = false;
+            int n = Physics.OverlapBoxNonAlloc(body.position, half, liftHits, body.rotation, ~0, QueryTriggerInteraction.Collide); liftSeen.Clear(); bool moved = false; // a lying item's body is a trigger box
             for (int i = 0; i < n; i++)
             {   // a loose thing with a body that reaches into the block: up to the top, its height over the snow kept
                 var t = liftHits[i] ? liftHits[i].GetComponentInParent<ItemThing>() : null; if (!t || !liftSeen.Add(t) || ItemShapes.IsRock(t.Id)) continue;
