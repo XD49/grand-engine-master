@@ -82,11 +82,11 @@ namespace GE.Survival.Hud.EditorTools
         }
         static bool Contains(IReadOnlyList<HotThing> l, HotThing h) { foreach (var x in l) if (x == h) return true; return false; }
 
-        static string askSaid = "";
+        static string askSaid = ""; static List<string> askGot;
         // run 2, first thing: the question at the start, answered "continue" by its one call: the load is the game's own, not the check's
         static IEnumerator AskAtStart()
         {
-            askSaid = ""; float t1 = Time.realtimeSinceStartup + 600f; while (Time.realtimeSinceStartup < t1 && !GE.Survival.Hud.World.StartAsk.Holding) yield return null;
+            askSaid = ""; askGot = null; float t1 = Time.realtimeSinceStartup + 600f; while (Time.realtimeSinceStartup < t1 && !GE.Survival.Hud.World.StartAsk.Holding) yield return null;
             Say(GE.Survival.Hud.World.StartAsk.Asking && GE.Survival.Hud.World.StartAsk.Holding && Time.timeScale == 0f, $"the start asks \"continue the last save\" or \"new world\" (its file is the check's own) and holds time once the world is up: time scale {Time.timeScale}");
             if (!GE.Survival.Hud.World.StartAsk.Asking) yield break;
             var one = Object.FindAnyObjectByType<OneRig>(); var cold = Object.FindAnyObjectByType<ColdBody>(); var bag = Object.FindAnyObjectByType<LoopInventory>();
@@ -97,6 +97,7 @@ namespace GE.Survival.Hud.EditorTools
             GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, true);
             t1 = Time.realtimeSinceStartup + 120f; while (Time.realtimeSinceStartup < t1 && GE.Survival.Hud.World.StartAsk.Said == "") yield return null;
             askSaid = GE.Survival.Hud.World.StartAsk.Said;
+            O = one; if (bag) askGot = PackLines(bag); // read in the frame of the load: warm things cool and the light's cell drains as play goes on
             Say(GE.Survival.Hud.World.StartAsk.Answer == 1 && Time.timeScale > 0f && !GE.Survival.Hud.World.StartAsk.Asking, $"answered \"continue\": the question is gone, time runs again (scale {Time.timeScale}); the game said \"{askSaid}\"");
         }
 
@@ -211,7 +212,7 @@ namespace GE.Survival.Hud.EditorTools
 
             // ===== a new start of the game: nothing of the last run is in memory =====
             Say(File.Exists(sav) && File.Exists(want), $"the save and the list of the run before are there ({(File.Exists(sav) ? new FileInfo(sav).Length / 1024 : 0)} KB)"); if (!File.Exists(sav) || !File.Exists(want)) yield break;
-            string loaded = askSaid; var got = PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
+            string loaded = askSaid; var got = askGot ?? PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
             Say(loaded.StartsWith("loaded") && SaveParts.Failed == 0, $"loaded: \"{loaded}\"; {SaveParts.Read} blocks put back, {SaveParts.Skipped} not known, {SaveParts.Failed} failed ('{SaveParts.LastWhy}')");
             int armsWant = int.Parse(File.ReadAllText(Path.Combine(PackDir, "arms.txt"))); int near = 0; var here = O.Valley.Player.transform.position;
             foreach (var p in Wood.W.Pieces) if (p.Kind == "branch" && !p.Held && Vector3.Distance(p.Mid, here) < 3f) near++;
@@ -228,8 +229,8 @@ namespace GE.Survival.Hud.EditorTools
             yield return Until(() => CraftSlice.I && CraftSlice.I.BenchBuilt, 60); yield return Kept(2);
             var after = PackLines(bag); string benchWant = wanted[wanted.Count - 1], benchGot = after[after.Count - 1];
             Say(benchWant == benchGot && benchWant != "bench: none", $"the bench: saved \"{benchWant}\", loaded \"{benchGot}\"");
-            yield return Kept(2); after = PackLines(bag); int drift = 0; for (int i = 0; i < wanted.Count && i < after.Count; i++) if (!wanted[i].StartsWith("body:") && !wanted[i].StartsWith("bench:") && after[i] != wanted[i]) { drift++; Log($"   --   4 s later: \"{after[i]}\" (saved \"{wanted[i]}\")"); }
-            Say(drift == 0, $"4 s of play later the pack, the bar, the box, the hearth, the worn things and the rifle still read the same ({drift} lines moved; his body's line is left out, it lives)");
+            yield return Kept(2); after = PackLines(bag); int drift = 0; for (int i = 0; i < wanted.Count && i < after.Count; i++) if (!wanted[i].StartsWith("body:") && !wanted[i].StartsWith("bench:") && !wanted[i].StartsWith("head light:") && !wanted[i].Contains("hot ") && after[i] != wanted[i]) { drift++; Log($"   --   4 s later: \"{after[i]}\" (saved \"{wanted[i]}\")"); }
+            Say(drift == 0, $"4 s of play later the pack, the bar, the box, the hearth, the worn things and the rifle still read the same ({drift} lines moved; his body, the light's cell and the hot things are left out: they live)");
             Say(bag.HandPiece != null || bag.FromBar != null, "the stick of bar place 4 is in his hand again");
             // ===== a death: nothing is carried over it =====
             int lost = bag.LoseAllOnDeath(); yield return Kept(1);
