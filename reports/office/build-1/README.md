@@ -134,12 +134,39 @@ What is written for a build: frame or not, where its first piece stands, its ang
 | Saved with the switch on, loaded with it off | The load works as today. The builds stay as they stand at that moment: none lost, none brought back. With the switch on again the same save brings them back |
 | Saved with the switch off, loaded with it on | The save holds no builds, so none stand after the load. This is the one case where the switch takes something away |
 
+## Step 3: the hammer, the pieces of other files, and one place for costs (31 Dec)
+
+All behind `grid.frame`. Off, there is no hammer recipe, no menu, and B works as before.
+
+- **The hammer** (b7b871708, 89cb5fbd2): a thing in things.csv, made by hand, held from the bar. In the hand it is build mode. The wheel walks the pieces; hold B opens the menu (a marked stand-in for hold Q, which the pack reads today). A wall under the crosshair shows its health line; hold F mends it. F and the wheel have one reader each while the hammer is held.
+- **Pieces of other files** (d568db503 merges home's `Loop/BuildExtras.cs`; 7d06d1c62, `Loop/Grid/GridExtras.cs`): every piece in `BuildExtras.All` comes after the builder's own, on the wheel and in the menu (column: its row's family in pieces.csv, else "camp"). An `IBuildExtraAt` gets the aim, R, a box ghost of its `Size`, `OkAt` each frame, `SetAt` on the left mouse and then `SayPlaced`; only its three At calls are used. A plain `IBuildExtra` gets `Ok` and `Set`, no ghost, no `SayPlaced`. The right mouse asks the extras first.
+- **One place for costs** (2b8364e8c, `Loop/Grid/BuildPay.cs`): `BuildPay.CostOf(row id)`, `Can`, `Take`, `Line`. A cost is `pay` + `cost` (count) or `pay` + `kg` (weight), and the new column `also_kg` of pieces.csv for more kinds by weight (`metal:20`); empty in every row today. The pack pays first, then what lies free within `grid.near_m`. By weight a wood piece counts with its drawn weight, a thing with its kg in things.csv; whole things only. `Take` is all or nothing. Wood that burns, is burnt out or is dragged never counts.
+
+Checked on bb7b561ca: compile and grid-frame green (66 lines, 0 errors logged). The other steps (seed1-start, grid-save, the save on seeds 1 and 19) and 170 tests of Loop, Frame and Inventory were green on 2b8364e8c; only check files changed after it.
+
+Stills of the hammer (outside git): `office-stills/build-1/hammer/seed1` and `seed19`, made by `LoopTools.GridHammerStills`.
+
+### Weak points of step 3
+
+- The menu was not tried with real keys or a pointer (it is drawn with IMGUI, which a batch run does not draw).
+- The wheel rule with full hands is not run by a check.
+- The extras' aim was checked only for "on the ground and within reach", not for "where he looks": the check's camera turn may not work on the pad. Not tried indoors on a hull floor.
+- No rows for bench, box, hearth or the sawing place in pieces.csv yet, and no owner adds itself in the trunk: the hook has only run with the check's stand-ins.
+- A held extra shows no near marks; its ghost is a plain box.
+- Paying from near takes any free stick, also one laid for a fire that is not yet fixed in a lay.
+- By count, a land thing that gives several at once is not paid with. By weight the last thing may overshoot, and the rest is lost.
+- The health line and mending are for walls and stairs only.
+- The by-hand BENCH row still shows while a bench owner is in the list: hiding it needs a line in home's `Loop/LoopInventory.cs`.
+- Hold B is a stand-in for hold Q: Q needs one claim in home's `Loop/LoopInventory.cs`.
+
 ## Not yet seen by him
 
 | Step | How he turns it on | What to try | What he would see |
 |---|---|---|---|
 | 1 | `grid.frame,1` in `my-switches.csv` | In the Playground lay a slab on a gentle slope and set walls up and down the slope. Then do the same with the switch off | On: all wall tops in one line, pieces uphill sunk in the snow, squares downhill refused with the column words. Off: tops step with the ground, as today |
 | 2 | The same switch | In the Playground: build, F5, smash a wall and build another, F9. In the crash world (now with the builder, B picks a piece): the same, and walk far away and back | After F9 exactly what stood at F5: the new piece gone, the smashed one whole |
+| 3: the hammer | The same switch. Make the hammer by hand (its recipe shows only with the switch on) and hold it from the bar | Hold it and aim at the ground by a slab; turn the wheel; hold B; set a wall with sticks lying near and few in the pack; harm a wall and hold F on it | In the hand it is build mode. The wheel walks the pieces, hold B opens the menu of all pieces by family. A green disc marks each stick on the ground the piece would take. Aimed at a wall: its health line; hold F mends it hit by hit for sticks |
+| 3: pieces of other files | The same switch, and the switch of an owner that has added itself (none in the trunk yet) | Turn the wheel past the last piece | The owner's piece with a box ghost, R turns it, left mouse sets it, right mouse takes it back. Seen so far only with the check's two stand-in pieces |
 | The builder in the crash world | The same switch | Start the crash world, press B | The build pieces of the grid pad, in the seeded world. Not tried by hand: other keys or the gun may clash there |
 
 Stills: see "The Unity runs of 31 Dec". The older drawn picture `step1-one-level-drawn.png` is drawn from the rule, not from the game.
