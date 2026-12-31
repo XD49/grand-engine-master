@@ -145,12 +145,17 @@ namespace GE.Survival.Items.Tests
 
         // home's rulings 12-29: the real weight of the 24 things with no measured piece stands beside the play weight (real_kg), and a
         // piece is carried alone from 3 kg (row haul.alone_kg_real), both only with the switch on
+        static readonly string[] RealToday = { "reeds", "matches", "axe", "tin", "bar", "injector", "rifle_mag", "mag", "rifle", "launcher", "flare", "flashbang",
+            "blanket", "pistol", "shotgun", "sniper", "mg", "pistol_mag", "shotgun_shells", "sniper_clip", "mg_belt", "coat", "clothes", "pickaxe", "head_lamp" };
         [Test]
         public void TheTwentyFourRealWeightsStandBesideThePlayWeights()
         {
             var t = Things; int n = 0;
-            foreach (var r in t.Rows) if (r.Has("real_kg")) { n++; Assert.IsFalse(r.Has("volume_l"), $"{r.Id}: a measured thing counts by volume, not real_kg"); Assert.Greater(r.Number("kg"), 0f - 1e-6f, $"{r.Id}: its play weight stays"); }
-            Assert.AreEqual(25, n, "the 24 things of the list and the head lamp (0.2 kg real, the Lead 12-30)");
+            // a rule, not a count (FOREST-ROWS-1: a new thing, as BUILD-1's hammer, must never turn this red): today's 25 keep their real
+            // weight, and any row that has one has it in range
+            foreach (var id in RealToday) Assert.IsTrue(t[id] != null && t[id].Has("real_kg"), $"{id}: today's real weight is there");
+            foreach (var r in t.Rows) if (r.Has("real_kg")) { n++; Assert.That(r.Number("real_kg"), Is.InRange(0.001f, 500f), $"{r.Id}: real_kg"); Assert.IsFalse(r.Has("volume_l"), $"{r.Id}: a measured thing counts by volume, not real_kg"); Assert.Greater(r.Number("kg"), 0f - 1e-6f, $"{r.Id}: its play weight stays"); }
+            Assert.GreaterOrEqual(n, RealToday.Length, "the 24 things of the list and the head lamp (0.2 kg real, the Lead 12-30), and any new thing's own");
             Assert.AreEqual(4f, t["rifle"].Number("real_kg"), 1e-6f, "rifle: 10 to play, 4 real"); Assert.AreEqual(10f, t["rifle"].Number("kg"), 1e-6f);
             Assert.AreEqual(1.5f, t["axe"].Number("real_kg"), 1e-6f, "axe"); Assert.IsFalse(t["metal"].Has("real_kg"), "metal stays heavy on purpose");
         }

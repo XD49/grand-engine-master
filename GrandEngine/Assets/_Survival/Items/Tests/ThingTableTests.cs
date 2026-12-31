@@ -122,6 +122,26 @@ namespace GE.Survival.Items.Tests
             "mg", "pistol_mag", "shotgun_shells", "sniper_clip", "mg_belt", "mod", "coat", "clothes", "pickaxe", "mount", "coal", "boughs", "flake", "machine_scrap",
             "ammo_box", "powder_tin", "magazine", "wire", "moving_part", "power_cell", "chip", "lens", "charcoal", "head_lamp", "twig", "snowshoes", "shovel", "plate" };
 
+        // FOREST-ROWS-1 job 2: every thing a recipe gives or takes is a row of things.csv (the forest draft's empty tin included), so no
+        // recipe can name a thing the pack does not know
+        [Test]
+        public void EveryIdARecipeNamesIsAThing()
+        {
+            var t = Load("things"); Assert.IsTrue(t.Has("empty_tin"), "the forest draft's empty tin");
+            var lines = File.ReadAllLines(Path.Combine(Application.streamingAssetsPath, "Tables", "recipes.csv")).Where(l => l.Trim().Length > 0).ToList();
+            var head = lines[0].Split(','); int gives = System.Array.IndexOf(head, "gives"), parts = System.Array.IndexOf(head, "parts"), noCoat = System.Array.IndexOf(head, "parts_no_coat");
+            Assert.That(gives, Is.GreaterThanOrEqualTo(0)); Assert.That(parts, Is.GreaterThanOrEqualTo(0));
+            int named = 0;
+            foreach (var l in lines.Skip(1))
+            {
+                var c = l.Split(','); string id = c[0];
+                var ids = new System.Collections.Generic.List<string>(); if (id != "bench") ids.Add(c[gives]); // the bench is a build (a hammer piece), not a thing
+                foreach (int col in new[] { parts, noCoat }) if (col >= 0 && col < c.Length) foreach (var p in c[col].Split(';')) if (p.Trim().Length > 0) ids.Add(p.Split(':')[0].Trim());
+                foreach (var x in ids) if (x.Length > 0) { named++; Assert.IsTrue(t.Has(x), $"recipes.csv {id}: {x} is not a row of things.csv"); }
+            }
+            Assert.Greater(named, 0);
+        }
+
         [Test]
         public void IdsAreUniqueTodaysRowsAreThereAndEveryValueIsInRange()
         {

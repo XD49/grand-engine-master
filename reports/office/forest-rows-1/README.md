@@ -62,3 +62,13 @@ The storage box, the stone hearth, the sawing place (logs + metal, stand-in) and
 
 1. **Now, office files only.** The `about`, `said` and `when` columns, the join, both lists reading it, and the rules-based thing test. It works with today's BenchMakes: a row whose maker is a BenchMakes id takes its name and parts from the row if it has one, else from today's code.
 2. **One day after heater-1 is in the trunk.** Home's files: BenchMakes.Row, ShovelTool, Heater, Snowshoes and CraftSlice.Further. I name the commit to build on; Coder 5 and Coder 3 write their own lines. The four cost rows leave numbers.csv in that change.
+
+## Done in part 1 (office files, 31 Dec)
+
+- `recipes.csv`: the `when`, `about` and `said` columns; the forest clothes row beside today's (`forest.rows`, OFF). The hammer row is now
+  `maker` = `pack`, `shown` = 1, `when` = `grid.frame`: BUILD-1's `ShownWith` map in MakeBook.cs is gone, the column does its work, and the
+  window makes the hammer into the pack with the frame on (B's stand-in stays as it is).
+- A row whose maker the game does not know is listed nowhere; the log names it once ("recipes.csv: X has no maker now, not shown").
+- `things.csv`: the forest draft's `empty_tin` (0.1 kg, 10 to a place). A dropped bundle takes any id, so it needs no ground row.
+- Tests by rule, not by list: every id a recipe gives or takes is a row of things.csv (the bench is a build, not a thing); the carry rows,
+  today's ids and the real weights are checked so that a new thing (as the hammer) never turns a gate red.

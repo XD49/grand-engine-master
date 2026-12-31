@@ -74,6 +74,21 @@ namespace GE.Survival.Inventory.Tests
         }
 
         // FOREST-ROWS-1: a row waits for the switch its when cell names (!name: only with it off)
+        // FOREST-ROWS-1: BUILD-1's ShownWith map is the hammer row's when column; a row whose maker the game does not know is shown nowhere
+        [Test] public void TheHammerShowsWithTheFrameAndARowWithNoMakerIsNotListed()
+        {
+            var b = Book(); var ha = b.RecipeOf("hammer");
+            Assert.That(ha.When, Is.EqualTo("grid.frame")); Assert.That(ha.Maker, Is.EqualTo("pack"), "it only goes into the pack");
+            try
+            {
+                MakeBook.SwitchHook = n => false; CollectionAssert.DoesNotContain(b.Listed().ConvertAll(r => r.Id), "hammer", "the frame off: no hammer");
+                MakeBook.SwitchHook = n => n == "grid.frame"; CollectionAssert.Contains(b.Listed().ConvertAll(r => r.Id), "hammer", "the frame on: the hammer is made in the window");
+                MakeBook.MakerKnown = m => m != "pack"; CollectionAssert.DoesNotContain(b.Listed().ConvertAll(r => r.Id), "hammer", "its maker unknown: not listed");
+                CollectionAssert.Contains(b.Listed().ConvertAll(r => r.Id), "axe", "the others stay");
+            }
+            finally { MakeBook.SwitchHook = null; MakeBook.MakerKnown = null; }
+        }
+
         [Test] public void TheForestClothesStandBesideTodaysAndTheSwitchPicksOne()
         {
             var b = Book(); var today = b.RecipeOf("clothes"); var forest = b.RecipeOf("clothes_forest");

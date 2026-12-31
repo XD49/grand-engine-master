@@ -17,7 +17,7 @@ namespace GE.Survival.Hud
     {
         readonly LoopInventory bag;
         readonly System.Func<Transform> him;
-        public WindowMake(LoopInventory bag, System.Func<Transform> him) { this.bag = bag; this.him = him; Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; Reach.PartsOf = PartsNow; }
+        public WindowMake(LoopInventory bag, System.Func<Transform> him) { this.bag = bag; this.him = him; MakersKnown(); Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; Reach.PartsOf = PartsNow; }
 
         // today's rule (FrozenDead.ClothPrice): without the coat worn the warm clothes take the no-coat price; the sheet holds both
         static bool NoCoat { get { var fd = FrozenDead.I; return fd && fd.settings && fd.settings.frozen != null && fd.ClothPrice != fd.settings.frozen.scrapsForClothes; } }
@@ -49,6 +49,9 @@ namespace GE.Survival.Hud
 
         // FOREST-ROWS-1: the BenchMakes row a recipe's maker cell names, while that row is shown (its switch on); null: none
         static readonly List<GE.Survival.Core.BenchMakes.Row> benchRows = new List<GE.Survival.Core.BenchMakes.Row>();
+        // FOREST-ROWS-1: the makers this window knows (its own cases below) and every BenchMakes row shown now; any other row is not listed
+        static readonly System.Collections.Generic.HashSet<string> BuiltIn = new System.Collections.Generic.HashSet<string> { "loop_axe", "crash_head_light", "crash_clothes", "crash_ammo", "crash_bench", "pack" };
+        static void MakersKnown() => MakeBook.MakerKnown = m => !string.IsNullOrEmpty(m) && (BuiltIn.Contains(m) || Bench(m) != null);
         static GE.Survival.Core.BenchMakes.Row Bench(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;

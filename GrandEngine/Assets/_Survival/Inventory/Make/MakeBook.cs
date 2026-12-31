@@ -80,12 +80,22 @@ namespace GE.Survival.Inventory.Make
 
         static MakeBook live;
         public static MakeBook Live => live ??= From(TableReader.Get("recipes"), TableReader.Get("stations"), TableReader.Get("craft_tabs"), TableReader.Get("gear_slots"));
-        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { live = null; ForestRows = false; SwitchHook = null; }
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { live = null; ForestRows = false; SwitchHook = null; MakerKnown = null; noMakerSaid.Clear(); }
 
         public Station StationOf(string id) { foreach (var s in Stations) if (s.Id == id) return s; return null; }
         public Recipe RecipeOf(string id) { foreach (var r in Recipes) if (r.Id == id) return r; return null; }
         // the recipes the window lists: a row with shown 0 waits; a row whose when is not met waits too (the hammer: when grid.frame, was BUILD-1's ShownWith map)
-        public List<Recipe> Listed() => Recipes.FindAll(r => r.Shown && WhenMet(r));
+        public List<Recipe> Listed() => Recipes.FindAll(r => r.Shown && WhenMet(r) && HasMaker(r));
+        /// <summary>FOREST-ROWS-1: is a maker known to the game now (the window's built-in ones, a BenchMakes row); null: every maker counts.
+        /// A row whose maker is not known is shown nowhere, and the log names it once ("no dead recipe reaches him")</summary>
+        public static System.Func<string, bool> MakerKnown;
+        static readonly HashSet<string> noMakerSaid = new HashSet<string>();
+        static bool HasMaker(Recipe r)
+        {
+            if (MakerKnown == null || MakerKnown(r.Maker)) return true;
+            if (noMakerSaid.Add(r.Id)) UnityEngine.Debug.Log($"recipes.csv: {r.Id} has no maker now ({(string.IsNullOrEmpty(r.Maker) ? "none named" : r.Maker)}), not shown");
+            return false;
+        }
         /// <summary>FOREST-ROWS-1: the forest draft's rows (switch forest.rows, off)</summary>
         public static bool ForestRows;
         /// <summary>Is a switch on (tests set it; null: the sheet's switch of that name, off when there is none)</summary>
