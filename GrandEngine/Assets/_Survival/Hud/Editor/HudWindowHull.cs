@@ -47,7 +47,7 @@ namespace GE.Survival.Hud.EditorTools
             var sw = patrol.Swarm; T Of<T>(string f) => (T)typeof(SwarmRig).GetField(f, Hidden).GetValue(sw);
             var open = Of<byte[]>("open"); if (open == null) { Log($"   --   {when}: the map is not laid yet"); return -1; }
             var fo = Of<Vector2>("fo"); float fc = Of<float>("fc"); var gc = (SwarmGround)typeof(SwarmRig).GetProperty("GroundCall", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(sw); var feet = (GroundFeet)typeof(SwarmRig).GetProperty("Feet", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(sw);
-            int nx = sw.Nx, late = 0, shut = 0, closed = 0, bench = 0, logs = 0, fells = 0; string where = ""; Physics.SyncTransforms(); uint sum = 2166136261; var him = O.Valley.Player.transform.position;
+            int nx = sw.Nx, late = 0, shut = 0, closed = 0, bench = 0, logs = 0, fells = 0; string where = "", fellAt = ""; Physics.SyncTransforms(); uint sum = 2166136261; var him = O.Valley.Player.transform.position;
             for (int c = 0; c < open.Length; c++)
             {
                 bool now = !gc.Closed(fo.x + (c % nx + 0.5f) * fc, fo.y + (c / nx + 0.5f) * fc, feet, sw.Blocked); bool was = open[c] != 0; if (!was) closed++; sum = (sum ^ open[c]) * 16777619;
@@ -56,11 +56,11 @@ namespace GE.Survival.Hud.EditorTools
                 float x = fo.x + (c % nx + 0.5f) * fc, z = fo.y + (c / nx + 0.5f) * fc; bool his1 = false, log1 = false, fell1 = false; string what = "";
                 foreach (var col in Physics.OverlapBox(new Vector3(x, Mathf.Max(CrashWatchRig.I.GroundY(x, z), CrashWatchRig.I.FloorTop(x, z)) + 0.7f, z), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) { if (col.name.StartsWith("Bench at the wake hull")) his1 = true; if (col.name == "trunk") log1 = true; if (col.name == "felled trunk") fell1 = true; what += " " + col.name + ";"; }
                 if (where.Length < 1500) where += $" [({x:0.0}, {z:0.0}) {FlatM(new Vector3(x, 0f, z), him):0.0} m from him, {(was ? "open, the rule closes it" : "closed, the rule opens it")}, by it:{what}]";
-                if (his1 && was) bench++; else if (was && fell1) fells++; else if (now && log1) logs++; /* a felled trunk of the wreck near him has become a real log: its old shape is gone, the map is not read again for it, with the switch off too */ else if (now) late++; else shut++;
+                if (his1 && was) bench++; else if (was && fell1) { fells++; fellAt += $" ({x:0.0}, {z:0.0})"; } else if (now && log1) logs++; /* a felled trunk of the wreck near him has become a real log: its old shape is gone, the map is not read again for it, with the switch off too */ else if (now) late++; else shut++;
             }
             int h = Mathf.FloorToInt((him.z - fo.y) / fc) * nx + Mathf.FloorToInt((him.x - fo.x) / fc); bool his = h >= 0 && h < open.Length && open[h] != 0;
             Log($"   --   {when}: the stored map has {closed} closed cells (mark {sum:x8}); the rule says otherwise in {late} closed and {shut} open ones; his own cell is {(his ? "open" : "CLOSED")}; read again after the floor heights {patrol.HullReads} time(s){(patrol.HullOpenNote == "" ? "" : ": " + patrol.HullOpenNote)}");
-            if (fells > 0) Log($"   --   {when}: {fells} more cells are open where a felled trunk of the wreck lies now (counted apart: the map is not read again when one moves, with the switch off too)");
+            Log($"   --   {when}: FELLED TRUNK CELLS {fells}: open on the map where a felled trunk of the wreck lies now, counted apart:{(fellAt == "" ? " none" : fellAt)}");
             if (logs > 0) Log($"   --   {when}: {logs} more cells are closed where a felled trunk of the wreck has become a real log"); float hx = fo.x + (h % nx + 0.5f) * fc, hz = fo.y + (h / nx + 0.5f) * fc; string shutBy = ""; foreach (var col in Physics.OverlapBox(new Vector3(hx, Mathf.Max(CrashWatchRig.I.GroundY(hx, hz), CrashWatchRig.I.FloorTop(hx, hz)) + 0.7f, hz), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) shutBy += " " + col.name + ";";
             Log($"   --   {when}: his cell's middle is ({hx:0.0}, {hz:0.0}); closed by the wreck {Asked<bool>(patrol, "WreckAt", hx, hz)}, by rocks, banks or the wreck {Asked<bool>(patrol, "RockAt", hx, hz)}, by water {gc.WaterCloses(hx, hz, feet)}; round it:{shutBy}"); foreach (var line in sw.MapRound(him, 10).Split('\n')) Log("          " + line); benchCells = bench; if (where != "") Log($"   --   {when}: the cells that differ, {bench} of them only by the bench he built:{where}");
             return late + shut;
@@ -202,12 +202,25 @@ namespace GE.Survival.Hud.EditorTools
 
         static bool AfterFloors(CrashWatchPatrol patrol) => patrol.WreckOnMap > 0 && Held<int>(patrol, "floorsOnMap") == CrashWatchRig.I.FloorsRead;
 
+        static int savedDiffers;
+        static IEnumerator SavedLoaded(float began)
+        {
+            MapDiffers($"before the save, {Time.time - began:0} s after the first look", CrashWatchPatrol.I); var save = Path.Combine(Path.GetTempPath(), "hull_open_check.sav");
+            Log("   --   " + O.SaveDebug(save)); yield return Kept(1); Log("   --   " + O.LoadDebug(save)); yield return Kept(7); File.Delete(save);
+            CrashWatchPatrol.I.EnsureSwarm(); yield return Kept(1); savedDiffers = MapDiffers("a save loaded", CrashWatchPatrol.I);
+        }
+
         static IEnumerator HullAsked(CrashWatchPatrol patrol, LoopInventory bag)
         {
             callAgain = true; eachFrame = WatchBodies; bool on = CrashWatchPatrol.HullOpenOn; Log($"   --   crash.hull_open is {(on ? "ON" : "off")}, seed {CrashWatchRig.I.T.Seed}");
             int d = MapDiffers("the first start", patrol); if (on) Say(d == 0 && AfterFloors(patrol), $"the machines' map is what the rule says now, read after the last of the hull's floor heights ({(patrol.HullReads > 0 ? "once more" : "its first reading came after them, so none more was due")}; {benchCells} cells differ only by the bench he built)"); else Say(patrol.HullReads == 0, "off: nothing is read again");
             if (on && patrol.HullReads > 0) Say(patrol.HullOpenNote.Contains("behind the black"), "that reading lay behind the black");
-            if (!on) { yield return Attack("A, at the bench", false); yield break; }
+            float began = Time.time;
+            if (!on)
+            {   // the switch off: the same length of play as with it on (about 5 minutes), then the save and the load, for the cells a felled trunk lies on
+                yield return Attack("A, at the bench", false); while (Time.time - began < 300f) { Keep(); yield return null; }
+                yield return SavedLoaded(began); yield break;
+            }
             var bench = O.Valley.Player.transform.position; yield return SendFour("A, at the bench", SendFrom(patrol, bench), patrol.Life, "hull_A"); bool shutThere = patrol.Swarm.HisShut; int fits = patrol.Swarm.FitAsked, inPocket = 0; for (int i = 0; i < sent.Count; i++) if (StillMine(patrol.Swarm, i) && patrol.Swarm.CutOff(patrol.Swarm.Pos[sent[i]])) inPocket++;
             Log($"   --   A, at the bench: his place cut off on their map {shutThere}; straight in for {patrol.Swarm.LastWays} machine-frames; {inPocket} stand on cut-off ground now; {fits} body tests in all, {FineSaid(patrol.Swarm)}; a fine way {patrol.Swarm.FineWay}; {patrol.Life.Hunters} hunt now"); SayBodies("on the way in"); Say(FoundBites, "A, at the bench: they reach him and bite");
             yield return WayOut(patrol); SayBodies("on the way out");
@@ -233,10 +246,8 @@ namespace GE.Survival.Hud.EditorTools
 
             if (shutThere || WallFound) { var at = shutThere ? bench : WallHim; yield return Hut(patrol, at, false); yield return Hut(patrol, at, true); O.Move.Place(bench, 270f); yield return Kept(1.5); }
 
-            var save = Path.Combine(Path.GetTempPath(), "hull_open_check.sav");
-            Log("   --   " + O.SaveDebug(save)); yield return Kept(1); Log("   --   " + O.LoadDebug(save)); yield return Kept(7); File.Delete(save);
-            patrol = CrashWatchPatrol.I; patrol.EnsureSwarm(); yield return Kept(1);
-            Say(MapDiffers("a save loaded", patrol) == 0 && AfterFloors(patrol), "after the load the map is what the rule says");
+            yield return SavedLoaded(began); patrol = CrashWatchPatrol.I;
+            Say(savedDiffers == 0 && AfterFloors(patrol), "after the load the map is what the rule says");
 
             if (Win && Win.Open) yield return Shut(bag);
             HoldSeed(); int runs = CrashWatchRestart.Count; Say(CrashWatchRestart.Go("the hull check"), "a restart is asked for"); keepWell = false;
