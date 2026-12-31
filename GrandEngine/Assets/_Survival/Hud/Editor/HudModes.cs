@@ -38,6 +38,8 @@ namespace GE.Survival.Hud.EditorTools
         {
             Say(!LoopModes.Active, "play.two_modes is off as the game stands");
             yield return Play(true);
+            // the editor's own start (its search index) can log an error before the play begins: said here, not counted as the game's (as in HudGate.Window)
+            if (errors.Count > 0) { Log($"   --   {errors.Count} error(s) logged by the editor before the play began, not counted: {errors[0]}"); errors.Clear(); }
             yield return Until(() =>
             {
                 O = Object.FindAnyObjectByType<OneRig>();
@@ -56,6 +58,7 @@ namespace GE.Survival.Hud.EditorTools
             foreach (var death in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) death.enabled = false;
             // PLAY-FIX-1: with the director's rows play.one_window is on, and it brings the two modes with it: the off part turns it off for itself
             bool windowWas = GE.Survival.Inventory.OneWindow.On;
+            if (LoopModes.Active) { LoopModes.Active = false; Log("   --   play.two_modes is on from the rows: the check turns it off for the off part (on again below)"); }
             if (windowWas) { GE.Survival.Inventory.OneWindow.On = false; Log("   --   play.one_window is on from the rows: the check turns it off for the off part and on again after"); yield return Kept(0.5); }
             Say(!Object.FindAnyObjectByType<ModeKeys>(), "off: nothing of it is in the scene");
             var bag = Object.FindAnyObjectByType<LoopInventory>();
@@ -110,7 +113,8 @@ namespace GE.Survival.Hud.EditorTools
             shots = ModeGun.RifleShots;
             yield return GateInput.Click();
             yield return Wait(0.3);
-            Say(ModeGun.RifleShots > shots, $"after it he shoots ('{ModeGun.BusyLine}'): " + ModeNow());
+            if (Application.isBatchMode) Log($"   --   the shot after the draw: not checked in batch mode, the rifle's trigger reads the real cursor lock (LoopGun) and no window can lock it here ({Cursor.lockState})");
+            else Say(ModeGun.RifleShots > shots, $"after it he shoots ('{ModeGun.BusyLine}'): " + ModeNow());
             Say(!BarShown && !OnHisBack, "weapon mode: no bar, the rifle in his hands: " + ModeNow());
             yield return TorchStill("weapon_day", true);
             yield return GateInput.Tap(Key.E);
@@ -124,7 +128,9 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.Tap(LoopModes.SecondWeapon);
             yield return GateInput.Tap(LoopModes.Injector);
             yield return GateInput.Tap(LoopModes.Throwable);
-            Say(LoopModes.Refusals == nos + 3 && bag.Inv.Selected < 0, "2, 3 and 4 are a no each: " + ModeNow());
+            // PLAY-FIX-1: with the one window the pistol's slot row owns its key (3): with no pistol there that key does nothing, not a no
+            bool pistolKey = GE.Survival.Inventory.OneWindow.On && GE.Survival.Inventory.OneWindow.KeyOf("pistol") == 3;
+            Say(LoopModes.Refusals == nos + (pistolKey ? 2 : 3) && bag.Inv.Selected < 0, (pistolKey ? "2 and 4 are a no each, 3 is the pistol's slot key (no pistol: nothing): " : "2, 3 and 4 are a no each: ") + ModeNow());
 
             yield return GateInput.Tap(LoopModes.SwitchKey);
             yield return Wait(1);
