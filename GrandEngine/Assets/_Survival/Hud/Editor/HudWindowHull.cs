@@ -55,6 +55,7 @@ namespace GE.Survival.Hud.EditorTools
                 // the bench he built is a wall to a body, and by design their map is not read again for it (BENCH-SPOT): its cells are counted apart
                 float x = fo.x + (c % nx + 0.5f) * fc, z = fo.y + (c / nx + 0.5f) * fc; bool his1 = false, log1 = false, fell1 = false; string what = "";
                 foreach (var col in Physics.OverlapBox(new Vector3(x, Mathf.Max(CrashWatchRig.I.GroundY(x, z), CrashWatchRig.I.FloorTop(x, z)) + 0.7f, z), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) { if (col.name.StartsWith("Bench at the wake hull")) his1 = true; if (col.name == "trunk") log1 = true; if (col.name == "felled trunk") fell1 = true; what += " " + col.name + ";"; }
+                if (!his1) foreach (var col in Physics.OverlapBox(new Vector3(x, CrashWatchRig.I.GroundY(x, z) + 0.7f, z), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) if (col.name.StartsWith("Bench at the wake hull")) { his1 = true; what += " (under the bench's top) " + col.name + ";"; } // in the bench's middle its own top is the floor, and the search above looks over it
                 if (where.Length < 1500) where += $" [({x:0.0}, {z:0.0}) {FlatM(new Vector3(x, 0f, z), him):0.0} m from him, {(was ? "open, the rule closes it" : "closed, the rule opens it")}, by it:{what}]";
                 if (his1 && was) bench++; else if (was && fell1) { fells++; fellAt += $" ({x:0.0}, {z:0.0})"; } else if (now && log1) logs++; /* a felled trunk of the wreck near him has become a real log: its old shape is gone, the map is not read again for it, with the switch off too */ else if (now) late++; else shut++;
             }
@@ -75,19 +76,22 @@ namespace GE.Survival.Hud.EditorTools
 
         // every frame of the hull check: is a machine it sent inside steel (a core of 7 cm: a shoulder may brush), a rock or a standing built wall, and for how long
         static readonly Dictionary<int, float> inSince = new Dictionary<int, float>(); static float inLongest; static string inWhere = ""; static int inNow;
+        static SwarmRig fitOf; static double fitSeen; static int fitOver, fitFrames; static string fitSaid = "";
         static void WatchBodies()
         {
             var patrol = CrashWatchPatrol.I; var sw = patrol.Swarm; inNow = 0;
-            for (int i = 0; i < sent.Count; i++)
+            double ms = sw.FitMs - fitSeen; if (sw != fitOf || ms < 0) { fitOf = sw; fitOver = 0; fitFrames = 0; ms = 0; } fitSeen = sw.FitMs; if (ms > 0) fitFrames++; if (ms > 0.5) { fitOver++; fitSaid += $" {ms:0.00} ms at {Time.time:0} s (its frame {fitFrames});"; }
+            var hims = O.Valley.Player.transform.position;
+            for (int k = 0; k < SwarmRig.Max; k++) // every machine within 10 m of him, not only the four it sent
             {
-                int k = sent[i]; if (!StillMine(sw, i)) { inSince.Remove(k); continue; } var p = sw.Pos[k]; string by = Asked<bool>(patrol, "BodyIn", p.x, p.z, 0.07f) ? "steel" : Asked<bool>(patrol, "UnderRock", p.x, p.z) ? "a rock" : "";
+                if (!sw.IsAlive(k) || FlatM(sw.Pos[k], hims) > 10f) { inSince.Remove(k); continue; } var p = sw.Pos[k]; string by = Asked<bool>(patrol, "BodyIn", p.x, p.z, 0.07f) ? "steel" : Asked<bool>(patrol, "UnderRock", p.x, p.z) ? "a rock" : "";
                 foreach (var c in BreakCells.All) if (by == "" && c != null && c.Blocking && InWall(c, p + Vector3.up * 0.5f)) by = "a built wall";
                 if (by == "") { inSince.Remove(k); continue; } inNow++; if (!inSince.TryGetValue(k, out float since)) inSince[k] = since = Time.time;
                 if (Time.time - since > inLongest) { inLongest = Time.time - since; inWhere = $" (machine {k} in {by} at ({p.x:0.0}, {p.z:0.0}))"; }
             }
         }
         static bool InWall(IBreakCell c, Vector3 at) { if (!c.Bounds.Contains(at)) return false; if (!(c is Component w)) return true; foreach (var col in w.GetComponentsInChildren<Collider>()) if (col.enabled && !col.isTrigger && !(col is MeshCollider mc && !mc.convex) && (col.ClosestPoint(at) - at).sqrMagnitude < 1e-8f) return true; return false; } // the wall's own shape: the box round a turned wall is far wider
-        static string FineSaid(SwarmRig sw) => $"{sw.FineMade} fine maps made over {sw.FineFrames} frames, {sw.FitMs:0.0} ms in all, the most in one frame {sw.FitMost:0.00} ms, the longest {sw.FineTook:0.00} s from its start till whole; the flood for the ways in at most {sw.ReachMost:0.00} ms";
+        static string FineSaid(SwarmRig sw) => $"{sw.FineMade} fine maps made over {sw.FineFrames} frames, {sw.FitMs:0.0} ms in all, the most in one frame {sw.FitMost:0.00} ms, over 0.5 ms in {fitOver} of them:{(fitSaid == "" ? " none" : fitSaid)} the longest {sw.FineTook:0.00} s from its start till whole; the flood for the ways in, once for each reading of the map: {sw.ReachMade} so far, at most {sw.ReachMost:0.00} ms";
         static void SayBodies(string when) { Say(inNow == 0 && inLongest < 1f, $"{when}: no machine ends inside steel, a rock or a built wall ({inNow} now; the longest any was {inLongest:0.0} s{inWhere})"); inLongest = 0f; inWhere = ""; inSince.Clear(); }
 
         /// <summary>He stands where their map has no way to him. A closed hut of built walls stands round him (3.2 m, a roof on it): nobody goes straight in, nobody is inside, nobody bites; the walls hold any gnawing</summary>
@@ -99,17 +103,18 @@ namespace GE.Survival.Hud.EditorTools
             void Slab(Vector3 mid, Quaternion turn, Vector3 size, bool cell) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "built wall of the check"; g.transform.SetPositionAndRotation(mid, turn); g.transform.localScale = size; made.Add(g); if (cell) g.AddComponent<SwarmWallCell>().hp = 1e7f; }
             if (shut) { for (int a = 0; a < 360; a += 90) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward; Slab(me + d * half + Vector3.up * 0.35f, Quaternion.Euler(0f, a, 0f), new Vector3(half * 2f + 0.2f, 4.5f, 0.2f), true); } Slab(me + Vector3.up * 2.7f, Quaternion.identity, new Vector3(half * 2f + 0.4f, 0.2f, half * 2f + 0.4f), false); }
             else Slab(me + toEnd * 1.2f + Vector3.up * 0.35f, Quaternion.LookRotation(toEnd), new Vector3(3f, 4.5f, 0.2f), true);
+            int gone = 0; for (int k = 0; k < SwarmRig.Max; k++) if (sw.IsAlive(k) && FlatM(sw.Pos[k], me) < 8f) { sw.Remove(k); gone++; } Log($"   --   {name}: {gone} machines of the world's own that stood within 8 m of him were taken away as the walls went up");
             yield return Kept(1); foreach (var line in sw.MapRound(me, 6).Split('\n')) Log("          " + line);
             bool beside = !shut && FlatM(end, me) >= 1.8f; if (!shut && !beside) Log($"   --   {name}: the way to him ends {FlatM(end, me):0.0} m off, on his side of the wall, so they are sent from further off"); var from = beside ? end : SendFrom(patrol, me); sent.Clear(); sentGen.Clear(); for (int i = 0; i < 4; i++) { int k = sw.Spawn(from + Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * (i == 0 ? 0f : 0.9f), 0f); if (k >= 0) { sent.Add(k); sentGen.Add(sw.Gen[k]); } }
             life.enabled = true; yield return Frames(2); double ms0 = sw.FitMs; int b0 = life.Bites, l0 = sw.LastWays, f0 = sw.FitAsked, inside = 0, crossed = 0; float t0 = Time.time, near = 99f; var was = new Dictionary<int, float>();
             while (Time.time - t0 < 25f)
             {
                 Keep(); WatchBodies(); var him = O.Valley.Player.transform.position; if (life.Hunters == 0) life.Call(him, 60f);
-                for (int i = 0; i < sent.Count; i++)
+                for (int k = 0; k < SwarmRig.Max; k++) // all of them, the world's own too
                 {
-                    if (!StillMine(sw, i)) continue; var q = sw.Pos[sent[i]] - me; near = Mathf.Min(near, FlatM(sw.Pos[sent[i]], him));
+                    if (!sw.IsAlive(k)) { was.Remove(k); continue; } var q = sw.Pos[k] - me; near = Mathf.Min(near, FlatM(sw.Pos[k], him));
                     if (shut) { if (Mathf.Abs(q.x) < half - 0.1f && Mathf.Abs(q.z) < half - 0.1f) inside++; }
-                    else { float s = Vector3.Dot(q, toEnd) - 1.2f, side = Vector3.Dot(q, Vector3.Cross(Vector3.up, toEnd)); if (was.TryGetValue(sent[i], out float s0) && s0 > 0f && s <= 0f && Mathf.Abs(side) < 1.4f) crossed++; was[sent[i]] = s; }
+                    else { float s = Vector3.Dot(q, toEnd) - 1.2f, side = Vector3.Dot(q, Vector3.Cross(Vector3.up, toEnd)); if (was.TryGetValue(k, out float s0) && s0 > 0f && s <= 0f && Mathf.Abs(side) < 1.4f) crossed++; was[k] = s; }
                 }
                 yield return null;
             }

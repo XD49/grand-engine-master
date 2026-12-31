@@ -703,13 +703,13 @@ namespace GE.Survival.Swarm
         static readonly Vector2Int[] Eight = { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1), new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1), new Vector2Int(-1, -1) };
         Vector2Int fineEnd, newEnd, newEndN; Vector3 fineHim, newHim, noneHim; float fineLong, fineBegan = -9f; int fineWalls = -1, yWalls = -1, newWalls, newStep, newSeed, newStop; bool noneThere; // newStep: 0 none in the making, 1 the places round him, 2 outward to the first cell they can walk to, 3 the way out
         /// <summary>gates: body tests asked, ms on the fine map in all, the most in one frame, how many frames, how many were made and the longest one from its start till whole (s); the flood that says which cells have a way in, its longest ms; machine-frames on the fine way in; does he stand where no machine can walk to by the map</summary>
-        public int FitAsked { get; private set; } public double FitMs { get; private set; } public double FitMost { get; private set; } public int FineFrames { get; private set; } public int FineMade { get; private set; } public float FineTook { get; private set; } public double ReachMost { get; private set; } public int LastWays { get; private set; } public bool HisShut => hisShut; public bool FineWay => fineCost.Count > 0;
+        public int FitAsked { get; private set; } public double FitMs { get; private set; } public double FitMost { get; private set; } public int FineFrames { get; private set; } public int FineMade { get; private set; } public float FineTook { get; private set; } public double ReachMost { get; private set; } public int ReachMade { get; private set; } public int LastWays { get; private set; } public bool HisShut => hisShut; public bool FineWay => fineCost.Count > 0;
         static Vector2Int FineAt(Vector3 p) => new Vector2Int(Mathf.RoundToInt(p.x / FineM), Mathf.RoundToInt(p.z / FineM));
         static double MsSince(long t0) => (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         Vector2Int WayEnd(Vector3 to)
         {
             var c = CellOf(to); hisShut = false; if (WayShut == null || PlaceShut == null) { if (fineCost.Count > 0 || newStep > 0) FineClear(); return OpenNear(c); }
-            if (reachOld) { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); FindReach(); ReachMost = System.Math.Max(ReachMost, MsSince(t0)); fineY.Clear(); FineClear(); }
+            if (reachOld) FindReach();
             if (reach[c.y * fnx + c.x]) { newStep = 0; return c; } hisShut = true;
             if (HunterNear(to)) FineTick(to, FineMs);
             if (FineFor(to)) return fineEnd; if (noneThere && (to - noneHim).sqrMagnitude < 1f) return OpenNear(c); return ReachNear(c);
@@ -807,13 +807,14 @@ namespace GE.Survival.Swarm
         bool[] reach; bool reachOld = true; readonly Queue<int> reachQ = new Queue<int>();
         void FindReach()
         {
-            reachOld = false; if (reach == null || reach.Length != open.Length) reach = new bool[open.Length]; else System.Array.Clear(reach, 0, reach.Length); reachQ.Clear();
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); if (reachOld) { fineY.Clear(); FineClear(); } reachOld = false; if (reach == null || reach.Length != open.Length) reach = new bool[open.Length]; else System.Array.Clear(reach, 0, reach.Length); reachQ.Clear();
             for (int c = 0; c < open.Length; c++) { int x = c % fnx, z = c / fnx; if (open[c] != 0 && (x == 0 || z == 0 || x == fnx - 1 || z == fnz - 1)) { reach[c] = true; reachQ.Enqueue(c); } }
             while (reachQ.Count > 0)
             {
                 int c = reachQ.Dequeue(), cx = c % fnx, cz = c / fnx;
                 for (int d = 0; d < 4; d++) { int x = cx + (d == 0 ? 1 : d == 1 ? -1 : 0), z = cz + (d == 2 ? 1 : d == 3 ? -1 : 0); if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue; int n = z * fnx + x; if (reach[n] || StepCost(c, n) < 0) continue; reach[n] = true; reachQ.Enqueue(n); }
             }
+            ReachMost = System.Math.Max(ReachMost, MsSince(t0)); ReachMade++;
         }
         /// <summary>gates: where the way to a place ends, its fine way made whole at once; then forgotten, so that play makes its own</summary>
         public Vector3 WayEndNow(Vector3 p) { var e = EndWhole(p, out _); return CellMid(e.y * fnx + e.x); }
