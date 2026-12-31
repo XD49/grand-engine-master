@@ -180,10 +180,20 @@ namespace GE.Survival.LoopScene.EditorTools
             // ONE-F-1: with a stone nearer his aim F is the stone's, so he stands on a side where the box has F (a forest has stones all round it)
             IEnumerator Side(Vector3 at) { for (int k = 0; k < 8; k++) { dirTo = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.left; yield return By(at, 2f); yield return GateInput.LookAt(t.Camera, at + Vector3.up * 0.4f); yield return Secs(0.3f); if (FKey.Owned) { Say($"  he stands on side {k * 45} deg, where F is the box's"); yield break; } } Check(false, "there is a side of the box where F is the box's"); }
             // FORCED: set down far off; the land's window comes to him
-            IEnumerator Far(float x, float z, System.Func<bool> there2) { one.Move.Place(new Vector3(x, t.Gen.Height(x, z) + 1.5f, z), 0f); Forget(); float tf = Time.time; while (!there2() && Time.time - tf < 90f) yield return null; yield return Secs(2f); }
-            // FORCED: a set-down is no fall. The fall is counted from the last height he stood at (Move/MoveBody.cs:241), so set down 57 m lower (seed 1, from box 27616 to box 4) he took a 57 m fall and died, and the world started again under the check.
-            // Move/ is not ours, so its two fields by name, as CrashWatchRig.ClearFall does; a field not found is a red line, not a silent pass
-            void Forget() { var mb = one.Move.PlayerBody; const System.Reflection.BindingFlags bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var a = typeof(GE.Survival.Move.MoveBody).GetField("fallTop", bf); var b = typeof(GE.Survival.Move.MoveBody).GetField("fallGround", bf); if (a == null || b == null || !mb) { Check(false, "the check can make the fall measure forget a set-down (MoveBody's fallTop and fallGround)"); return; } a.SetValue(mb, float.NaN); b.SetValue(mb, float.NaN); }
+            // The ground far off is not made yet: until its page comes the land answers its raw height there (World/WorldStreamer.cs:394), so set down at once he stood on ground that was not there and fell when the page came (57 m on seed 1: dead, and the world started again under the check).
+            // So he is held as the crash's own jump holds him (CrashWatchRig.JumpTo): until the height under him has stood still for 10 frames and a ray down finds the land. A ground that does not come in 90 s is a red line by name
+            IEnumerator Far(float x, float z, System.Func<bool> there2)
+            {
+                var w = t.Player; float tf = Time.time, last = float.NaN; int steady = 0; bool solid = false;
+                while (Time.time - tf < 90f)
+                {
+                    float h = w.SupportHeight(x, z); one.Move.Place(new Vector3(x, h, z), 0f); steady = !float.IsNaN(last) && Mathf.Abs(h - last) < 0.005f ? steady + 1 : 0; last = h;
+                    solid = Physics.RaycastAll(new Vector3(x, h + 6f, z), Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore).Any(q => !q.collider.transform.IsChildOf(w.transform)); // not his own body
+                    if (there2() && steady >= 10 && solid) break; yield return null;
+                }
+                if (!(steady >= 10 && solid)) Check(false, $"the ground at ({x:0}, {z:0}) came within 90 s of his being set down there (steady frames {steady}, land under him {solid})");
+                yield return Secs(2f);
+            }
             // ONE-F-1: one F, one prompt: looking at a stone by the box F is the stone's; looking at the box it is the box's and the bag takes nothing
             int Parts() => TableReader.Get("box_items").Rows.Select(r => r.Text("item")).Distinct().Sum(k => inv.Inv.CountOf(k));
             if (!on)
