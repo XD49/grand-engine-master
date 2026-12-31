@@ -58,6 +58,9 @@ namespace GE.Survival.Hud.World
         {
             OneRig one = null; float until = Time.realtimeSinceStartup + 600f;
             while (Time.realtimeSinceStartup < until) { if (!one) one = Object.FindAnyObjectByType<OneRig>(); if (one && one.Ready && !CrashWatchRestart.BlackUp) break; yield return null; }
+            // the crash site's own things (the hull's night, the dead, the thaw sites) are laid a moment after the ground: their blocks need them
+            float laid = Time.realtimeSinceStartup + 60f; while (Time.realtimeSinceStartup < laid && CrashWatchRig.I && !CrashWatchRig.I.HullNightLaid) yield return null;
+            yield return null;
             Said = one && one.Ready ? one.LoadDebug(SavePath) : "not loaded: the world did not come up";
             Debug.Log("START: continue the last save: " + Said);
             Destroy(gameObject);
