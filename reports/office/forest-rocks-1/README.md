@@ -73,3 +73,36 @@ Chosen from a sweep of nine pairs on each seed's own trees in one run (acc030fd0
 - Same run: today's land's four fingerprints the same (f0f05c9e, 6faf6c87, 40203535, 23a3dfe2); the bot takes a rock and a stick and makes the axe on all eight starts; Items and Terrain tests 69 of 69.
 
 Time: the game places items on its own background thread, one 64 m cell at a time (`Items/ItemsRig.cs:125-150`); the main thread only makes shapes, 2 ms a frame. The tool's times are the same placer over a whole 250 m square in one go, one pair after another on one thread in the editor: 0.7 to 3.3 s at 0.10 / 8 m, against 0.4 to 1.9 s at 0.25 without squares and 0.36 to 0.65 s on today's land. What grows in the game is the number of shapes (about 1,000 to 2,000 placed things within 125 m of the wake on the 12 km land), made at 2 ms a frame.
+
+## No heaps and no rock in a trunk (Lead 12-30, on top of afc983793; one run on 15731eb84)
+Within 120 m of where he wakes, seeds 1 / 2 / 4 / 19, the game's own rows.
+
+Trunk mend: no rock of a cause (tree foot, square, break, the first of a group or the rest) lies within a dead tree as drawn (the foot's root flare, a fallen pole all along, plus the stone's half size). Rocks inside a dead tree: **0 / 0 / 0 / 0**. The first mend (015d62c45) lost about 220 rocks a seed (599-727 within 120 m), because a foot stone tried at one distance was refused on every side of a thick tree; 15731eb84 starts it past the flared foot and gets them back.
+
+Sticks: capped 3 in any 1.5 m circle and 3 under one trunk (`litter_cap_area`, `litter_cap_tree` in forests.csv); what is over moves 2.5-7 m out onto free forest ground, so the total stays.
+| seed | most in a 1.5 m circle | most under one tree | places with more than 3 / 5 / 10 | sticks within 120 m |
+|---|---|---|---|---|
+| 1 | 8 -> 4 | 8 -> 5 | 154 / 17 / 0 -> 2 / 0 / 0 | 1975 -> 1975 |
+| 2 | 9 -> 4 | 9 -> 4 | 149 / 22 / 0 -> 5 / 0 / 0 | 2037 -> 2047 |
+| 4 | 10 -> 4 | 9 -> 5 | 151 / 27 / 0 -> 2 / 0 / 0 | 2125 -> 2130 |
+| 19 | 9 -> 5 | 7 -> 4 | 145 / 23 / 0 -> 4 / 0 / 0 | 1951 -> 1939 |
+- Where the biggest heaps came from: 2 or 3 trees' litter lying over each other (at most 4-6 from one tree), sometimes with a fallen tree's. No place of 20 was found on these seeds; the biggest was 10.
+- "Most under one tree" after counts the neighbours' sticks that lie there too; a tree's own litter is at most 3.
+- The way to a stick: the nearest from the wake place is the same (14.9 / 15.2 / 15.6 / 17.6 m).
+- Cost: laying the trees 2.4-5.9 ms a tree (before 2.5-7.2 ms), on the placer's own thread as before.
+
+Twigs: **no cap** (`litter_twig_cap` stays 0; the decision was about sticks). Tried in the same run as something that could be switched on: with a cap of 3, the most twigs in a 1.5 m circle go from 11-12 to 5-6 and places with more than 10 from 3 to 0 a seed.
+
+Rocks: never heaped, before or after (most in a 1.5 m circle 2-3, no place with more than 3). Wider groups on the 12 km land: members 1.2 m apart, banks 3.5 m; a member that misses draws again.
+| seed | rocks within 120 m (afc983793 -> now) | worst spot's nearest rock (afc983793 -> now) |
+|---|---|---|
+| 1 | 817 -> 828 | 5.5 -> 5.8 m |
+| 2 | 868 -> 888 | 7.5 -> 7.3 m |
+| 4 | 945 -> 946 | 5.6 -> 5.8 m |
+| 19 | 867 -> 878 | 5.7 -> 5.8 m |
+- **The bar "no spot worse than afc983793" is missed by 0.3 / 0.2 / 0.1 m on seeds 1, 4 and 19** (seed 2 is better). Cause: stones that sat inside a trunk now lie just outside the flared foot, a little farther from some spots. The Lead accepted this on 30 Dec.
+- "Hidden in rock" (a stone inside a big rock): 0 / 0 / 6 / 2.
+
+Same run: today's land's four fingerprints the same (f0f05c9e, 6faf6c87, 40203535, 23a3dfe2); the axe made from a stick and a cobble he took on all eight starts; Items and Terrain tests 70 of 70.
+
+**Gate RED: today-19 "FAIL he is not in water".** This is not from this work: the same line is in every run of this branch, the earliest on 84719838e (the count tool and a 12 km-only rule, before any change to how things are placed; today's land's fingerprints are the same there). It is still red.

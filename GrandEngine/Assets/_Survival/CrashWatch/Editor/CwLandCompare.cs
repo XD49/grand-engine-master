@@ -34,22 +34,28 @@ namespace GE.Survival.CrashWatch.EditorTools
             var c = pk; for (float dz = -cell; dz <= cell; dz += 8f) for (float dx = -cell; dx <= cell; dx += 8f) { float y = g.Height(c.x + dx, c.z + dz); if (y > pk.y) pk = new Vector3(c.x + dx, y, c.z + dz); }
             return pk;
         }
+        // his eye by the rig's own rule (CrashWatchRig.Seat): from the peak toward the wake place until the ground has dropped by seatDrop of his height; the eye at 0.90 of it. It was read from the bare peak before, where he does not sit
+        static Vector3 Eye(TerrainGen g, Vector3 pk, Vector3 sp, CrashWatchSettings S)
+        {
+            float H = Mathf.Max(10f, S.heightM), want = S.seatDrop * H, got = 0f; var to = new Vector2(sp.x - pk.x, sp.z - pk.z); float reach = Mathf.Min(to.magnitude - 300f, Mathf.Max(600f, 0.9f * H)); to = to.normalized; var seat = pk;
+            for (float s = 0f; s <= reach; s += 8f) { float x = pk.x + to.x * s, z = pk.z + to.y * s, y = g.Height(x, z), drop = pk.y - y; if (drop > got) { got = drop; seat = new Vector3(x, y, z); } if (drop >= want) break; }
+            return seat + Vector3.up * (0.90f * H);
+        }
         static bool Seen(TerrainGen g, float x, float z, Vector3 eye) { var p = new Vector3(x, g.Height(x, z) + EyeUpM, z); var d = eye - p; int n = Mathf.Max(2, Mathf.CeilToInt(new Vector2(d.x, d.z).magnitude / 10f)); for (int k = 1; k < n; k++) { var q = p + d * (k / (float)n); if (g.Height(q.x, q.z) > q.y) return false; } return true; }
         static float Steepest(TerrainGen g, float x, float z, float ray) { float worst = 0f, h00 = g.Height(x, z); for (int a = 0; a < 36; a++) { float r = a * 10f * Mathf.Deg2Rad, sx = Mathf.Sin(r), sz = Mathf.Cos(r), h0 = h00; for (float d = 1f; d <= ray; d += 1f) { float h = g.Height(x + sx * d, z + sz * d); worst = Mathf.Max(worst, Mathf.Atan(Mathf.Abs(h - h0)) * Mathf.Rad2Deg); h0 = h; } } return worst; }
 
         // the sleepers' rule (CrashWatchSleepers.Place without the list) on this land: how many of its candidates each test turns away, and how many sleepers it places
         static string Sleepers(TerrainGen g, int seed, Vector3 crash, Vector3 eye, CrashWatchSettings S)
         {
-            int all = 0, steepN = 0, wetN = 0, hidN = 0, good = 0; var ok = new List<(Vector2 at, float score)>();
+            int all = 0, steepN = 0, wetN = 0, hidN = 0, good = 0;
             for (int a = 0; a < 72; a++) for (float m = S.sleeperRingM.x; m <= S.sleeperRingM.y; m += 20f)
             {
                 float rad = (a * 5f + seed * 37f) * Mathf.Deg2Rad; var q = new Vector2(crash.x + Mathf.Sin(rad) * m, crash.z + Mathf.Cos(rad) * m); all++;
                 float st = Steepest(g, q.x, q.y, S.sleeperRayM); bool steep = st > S.sleeperRayDeg, wet = !(g.Info(q.x, q.y, S.sleeperWaterM + 4f).WaterDist > S.sleeperWaterM), hid = !Seen(g, q.x, q.y, eye);
-                if (steep) steepN++; if (wet) wetN++; if (hid) hidN++; if (steep || wet || hid) continue; good++; ok.Add((q, st + Mathf.Abs(m - 400f) * 0.02f));
+                if (steep) steepN++; if (wet) wetN++; if (hid) hidN++; if (steep || wet || hid) continue; good++;
             }
-            ok.Sort((x, y) => x.score.CompareTo(y.score)); var put = new List<Vector2>(); var c2 = new Vector2(crash.x, crash.z);
-            foreach (var o in ok) { if (put.Count >= S.sleeperN) break; bool bad = false; foreach (var p in put) if (Vector2.Distance(p, o.at) < S.sleeperApartM || Vector2.Angle(p - c2, o.at - c2) < S.sleeperTurnDeg) bad = true; if (!bad) put.Add(o.at); }
-            return $"{put.Count} of {S.sleeperN} placed; {all} candidates: too steep {steepN}, water {wetN}, hidden from the Watcher {hidN}, pass {good}";
+            int put = 0; var avoid = new List<Vector3> { crash }; var reads = new CrashWatchSleepers.Reads(); while (put < S.sleeperN) { var o = CrashWatchSleepers.Place(S, g, crash, eye, false, seed, avoid, reads); if (!o.Ok) break; put++; avoid.Add(o.At); } // the game's own choice, not a copy of it
+            return $"{put} of {S.sleeperN} placed; {all} candidates: too steep {steepN}, water {wetN}, hidden from the Watcher {hidN}, pass {good}";
         }
 
         // 5b: does each hull's own cut show? On its gouge (as wide as it is cut) and on the 4 m round the hull: how much of it is torn earth, how much of that he sees (under 4 cm of snow), how far the land moved, the snow's lie there.
@@ -86,7 +92,6 @@ namespace GE.Survival.CrashWatch.EditorTools
             int code = 0; var S = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); string[] tn = { "slide", "broken", "tumbled" };
             try
             {
-                float eyeOver = 0f; foreach (var a in System.Environment.GetCommandLineArgs()) if (a.StartsWith("-cwEyeOver=")) eyeOver = float.Parse(a.Substring(11), System.Globalization.CultureInfo.InvariantCulture);
                 var ids = new List<int>(); foreach (var a in System.Environment.GetCommandLineArgs()) if (a.StartsWith("-cwSeeds=")) foreach (var x in a.Substring(9).Split(',')) ids.Add(int.Parse(x)); bool only = ids.Count > 0; /* -cwSeeds=1,2,3: those seeds, the 12 km land with the rule only */ if (!only) for (int i = 1; i <= 12; i++) ids.Add(i);
                 if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwNoPlace") >= 0) CrashLayout.R.WakeLandDeg = 0f; /* FORCED: no land is level enough, so every place is refused at the last guard: what a seed with no place costs */ float offM = CrashLayout.R.OffFlatM; foreach (int run in only ? new[] { 2 } : new[] { 0, 1, 2 })
                 {
@@ -106,7 +111,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                             foreach (var p in l.Puts) { float sl = Slope(g, p.Centre); meanS += sl; maxS = Mathf.Max(maxS, sl); ns++; float d = Vector2.Distance(p.Centre, c0); farthest = Mathf.Max(farthest, d); if (d > 60f) outside++; float w = WetOnWay(g, l.WakePut.Centre, p.Centre); if (w > 0f) { bad++; walk += $" {p.Name} {w:0} m;"; } }
                             if (bad > 0) { walkBad++; code = 1; }
                             int fireWet = 0; foreach (var f in l.Fires) { if (Wet(g, f.At)) fireWet++; if (f.Kind == "far" || f.Kind == "ring") far += $" {f.Kind} {Vector2.Distance(f.At, l.WakePut.Centre):0}{(WetOnWay(g, l.WakePut.Centre, f.At) > 0f ? " (WATER ON THE WAY)" : "")},"; }
-                            Vector2 mid = on ? new Vector2(0.5f * Land12k.WorldM, 0.5f * Land12k.WorldM) - g.Valley.SpawnM : Vector2.zero; var pk = Peak(g, site, S.searchRadiusM, mid, on ? Land12k.EdgeM : TerrainOne.EdgeM); var eye = pk + Vector3.up * eyeOver;
+                            Vector2 mid = on ? new Vector2(0.5f * Land12k.WorldM, 0.5f * Land12k.WorldM) - g.Valley.SpawnM : Vector2.zero; var wakeAt = new Vector3(l.Stand.x, g.Height(l.Stand.x, l.Stand.y), l.Stand.y); var pk = Peak(g, wakeAt, S.searchRadiusM, mid, on ? Land12k.EdgeM : TerrainOne.EdgeM); var eye = Eye(g, pk, wakeAt, S);
                             int seen = 0; foreach (var p in l.Puts) if (Seen(g, p.Centre.x, p.Centre.y, eye)) seen++;
                             { float own = g.Valley.RegionalWindDeg, offW = Mathf.Abs(Mathf.DeltaAngle(l.WindToward, own)); bool byW = GE.Survival.Terrain.LandSide.BySeedWind(g), okW = !byW || offW <= 5.01f; if (!okW) code = 1;
                               Debug.Log($"CWCMP {land} seed {id:00} WIND{(okW ? "" : " FAIL")} toward {l.WindToward:0.000} where the crash lies, the seed's own {own:0.0}, {offW:0.0} apart ({(byW ? "asked" : "not asked")})"); }
@@ -118,7 +123,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                             { var to = new List<Vector2>(); var nm = new List<string>(); foreach (var p in l.Puts) if (!p.Wake) { to.Add(p.Centre); nm.Add(p.Name); } foreach (var f in l.Fires) if (f.Kind == "far") { to.Add(f.At); nm.Add("far fire"); }
                               var e = EasiestWay(g, l.Stand, to); int wk = 0; string over = ""; for (int k = 0; k < e.Length; k++) { if (e[k] > e[wk]) wk = k; if (e[k] > 35f) over += $" {nm[k]} {e[k]:0};"; } var keep = g.Stamps; g.Stamps = new LandStamps(); float bareS = 0f; foreach (var p in l.Puts) bareS = Mathf.Max(bareS, Slope(g, p.Centre)); g.Stamps = keep;
                               Debug.Log($"CWCMP {land} seed {id:00} WAY on foot, the steepest 2 m step he cannot avoid: {e[wk]:0.0} deg, to {nm[wk]}{(over == "" ? "" : "; over 35:" + over)}; the bare land under the pieces is {bareS:0.0} deg at most"); }
-                            Debug.Log($"CWCMP {land} seed {id:00} SLEEPERS {Sleepers(g, id, new Vector3(l.Stand.x, 0f, l.Stand.y), eye, S)}");
+                            Debug.Log($"CWCMP {land} seed {id:00} SLEEPERS {Sleepers(g, id, wakeAt, eye, S)}");
                         }
                     }
                     CrashLayout.R.OffFlatM = offM; Debug.Log($"CWCMP {land} SUM: refused {refused}, seeds with a wet walk {walkBad}");

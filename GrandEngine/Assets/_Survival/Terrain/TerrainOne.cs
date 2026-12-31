@@ -60,6 +60,7 @@ namespace GE.Survival.Terrain
         void Awake()
         {
             if (!settings || !body) { Debug.LogError("TerrainOne: settings missing"); enabled = false; return; }
+            settings = settings.ForSwitches(); // FOREST-GEO-1: the switch file alone turns the 12 km land and its forest on
             GE.Survival.Core.SizeLook.Set(settings.sizeC, settings.sizeCWood, settings.sizeCTall, settings.sizeCRock); // SIZE-C
             // ONE-1: the one player (PlayerRig) builds the camera, the walker and the keys in place of this scene's own
             var made = PlayerMaker != null ? PlayerMaker(gameObject) : default; bool onePlayer = made.cam && made.player;
@@ -165,12 +166,14 @@ namespace GE.Survival.Terrain
             if (settings.streamWindow || forceWindow)
             {
                 int page = Mathf.RoundToInt(settings.chunkSize / settings.cellSize);
-                Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize, have ? LandKeep.Ground : null); Ground = Window.Data;
+                // FOREST-GEO-1: a start by the land's own rule lies far from the middle: its window is made there once, not made at the middle and moved
+                float pm = page * settings.cellSize; bool there = !have && toStart && Gen.Valley?.Geo != null; int ai = there ? Mathf.RoundToInt(StartSite.x / pm) * page : 0, aj = there ? Mathf.RoundToInt(StartSite.z / pm) * page : 0;
+                Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize, have ? LandKeep.Ground : null, ai, aj); Ground = Window.Data;
             }
             else { Window = null; Ground = have ? LandKeep.Ground.Into(new GroundData(LandKeep.Ground.Origin, LandKeep.Ground.N, LandKeep.Ground.N, LandKeep.Ground.Cell)) : Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
             SnowSoot.Begin(Ground); // SOOT-1: clean snow on a new land
             // PULL-1: a start away from the middle: the window is moved round it before anything stands on it (whole pages)
-            if (!have && Window != null && toStart && StartSite != Vector3.zero)
+            if (!have && Window != null && toStart && StartSite != Vector3.zero && Window.Shifts == 0)
             {
                 float pm = Window.Page * settings.cellSize; int si = Mathf.RoundToInt(StartSite.x / pm), sj = Mathf.RoundToInt(StartSite.z / pm);
                 if (si != 0 || sj != 0) Window.Shift(si * Window.Page, sj * Window.Page);

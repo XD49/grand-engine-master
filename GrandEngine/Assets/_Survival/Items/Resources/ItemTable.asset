@@ -34,6 +34,8 @@ MonoBehaviour:
     breakPerHa12k: 40
     break12kDeg: 28
     group12k: {x: 1, y: 2}
+    member12kR: 1.2
+    bank12kR: 3.5
     perTree: 0
     tree: 0
     patch: {x: 3, y: 7}

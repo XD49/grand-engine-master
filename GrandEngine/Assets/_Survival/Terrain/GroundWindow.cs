@@ -48,14 +48,15 @@ namespace GE.Survival.Terrain
         public int KeptPages => kept.Count;
         public Vector2 Offset => new Vector2((offI - startI) * cell, (offJ - startJ) * cell);
 
-        // a window of pages x pages pages of `page` points, centred on the start
-        public GroundWindow(TerrainGen g, int page, int pages, float cellSize, LandKeep.GroundCopy copy = null)
+        // a window of pages x pages pages of `page` points, centred on the start. atI, atJ (whole pages, in points): it is made there at once, the same as made at the middle and then moved by Shift (which fills it twice, the second time on one thread)
+        public GroundWindow(TerrainGen g, int page, int pages, float cellSize, LandKeep.GroundCopy copy = null, int atI = 0, int atJ = 0)
         {
             gen = g; Page = page; Pages = pages; cell = cellSize;
             int n = page * pages;
             var origin = new Vector2(-n * 0.5f * cell, -n * 0.5f * cell);
             Data = new GroundData(origin, n, n, cell);
             startI = offI = -n / 2; startJ = offJ = -n / 2;
+            if (copy == null && (atI != 0 || atJ != 0)) { Data.Shift(atI, atJ); offI += atI; offJ += atJ; Shifts = 1; }
             if (copy != null) PutBase(copy); else Generate(0, 0, n, n);
             worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead" };
             worker.Start();
