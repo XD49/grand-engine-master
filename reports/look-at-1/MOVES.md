@@ -104,3 +104,6 @@ Home's hot stone check read "too strong for bare hands" under a small fire: a th
 With look.aim_outline on: when the arbiter has a thing for F, the tree's line gives way (Hud/World/WorldHud.cs), so key, outline and words name the same thing. Off: as today. The tree's cone is not touched.
 The pair check has one line for it: a stone he looks at, a thick tree forced into his hands, the sign must stay the stone's.
 Not done: the words still come from the HUD's own chain, not from the arbiter's offer. Where the HUD's order and f_order.csv differ for two F things, the words can still name the other one; the pair check does not read the sign for every pair.
+
+The pair check now also reads the words: first each kind lying alone (what its sign reads when the arbiter has it), then for every pair whether the sign is the picked thing's. Every mismatch is printed by name ("WORDS MISMATCH"), as a note and not a red line; one the player can really meet is mended on its own.
+NEXT STEP AFTER JOINT-16: the full rule. Each offer carries its words, and the HUD shows the winner's; then the HUD's own chain of F signs goes.

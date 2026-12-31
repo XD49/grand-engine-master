@@ -37,6 +37,20 @@ namespace GE.Survival.CrashWatch.EditorTools
                 foreach (var p in fire.W.Pieces.ToArray()) if (Flat(p.Mid - home).magnitude < 3f && p != fire.Dragged && p != fire.Live) fire.W.Pieces.Remove(p);
             }
 
+            // the words: what the sign reads when each kind lies alone and the arbiter has it; then, for every pair, the sign must be the picked thing's
+            var sign = UnityEngine.Object.FindAnyObjectByType<GE.Survival.Hud.GameHud>();
+            string Sign() => sign && sign.OnScreen.Contains(GE.Survival.Hud.HudParts.PromptWord) ? ((sign.OnScreen.Contains(GE.Survival.Hud.HudParts.PromptKey) ? sign.Written(GE.Survival.Hud.HudParts.PromptKey) : "") + " " + sign.Written(GE.Survival.Hud.HudParts.PromptWord)).Trim() : "";
+            var alone = new Dictionary<string, string>(); var wordFaults = new List<string>(); int wordsRead = 0;
+            foreach (var kind in kinds)
+            {
+                Clear(); O.Move.Place(home, yaw);
+                var one = FPick.Lays[kind](At(0f));
+                yield return ShovelGo(0.15f); yield return ShovelLook(one.LookAt); yield return ShovelGo(0.3f);
+                if (ReferenceEquals(FPick.What, one.What)) alone[kind] = Sign(); else Say($"  WORDS {kind}: lying alone it is not the arbiter's thing, so its sign is not known");
+                one.Away(); yield return ShovelGo(0.1f);
+            }
+            Say("  WORDS alone: " + string.Join("; ", alone.Select(x => $"{x.Key} = '{x.Value}'")));
+
             int presses = 0, thirds = 0, refused = 0, bypassed = FPick.Bypassed;
             var faults = new List<string>();
             for (int i = 0; i < kinds.Count; i++)
@@ -56,6 +70,15 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return ShovelLook(way == 1 ? b.LookAt : way == 2 ? () => Vector3.Lerp(a.LookAt(), b.LookAt(), 0.5f) : a.LookAt);
                 object aimed = way == 1 ? b.What : way == 2 ? null : a.What;
                 bool right = aimed == null || ReferenceEquals(FPick.What, aimed) || Before(FPick.What, a, b, aimed); // asked before the press: it may open a list
+                {
+                    yield return ShovelGo(0.1f);
+                    string pk = ReferenceEquals(FPick.What, a.What) ? kinds[i] : ReferenceEquals(FPick.What, b.What) ? kinds[j] : null;
+                    if (pk != null && alone.TryGetValue(pk, out string wantWords))
+                    {
+                        wordsRead++; string got = Sign();
+                        if (got != wantWords) { string wf = $"{kinds[i]} and {kinds[j]}: the arbiter has the {(ReferenceEquals(FPick.What, a.What) ? "first" : "second")} ({pk}), the sign reads '{got}', alone it reads '{wantWords}'"; if (!wordFaults.Contains(wf)) wordFaults.Add(wf); }
+                    }
+                }
                 string a0 = a.State(), b0 = b.State();
                 int far = fire.OutOfReach;
                 lookDid.Clear();
@@ -99,10 +122,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             foreach (var f in faults.Take(20)) Say("  FAULT " + f);
             Check22(faults.Count == 0 && FPick.Bypassed == bypassed, $"{presses} presses over every two kinds: one press, one thing, the outlined one ({faults.Count} faults, {thirds} went to a thing of the world's lying there, {refused} refused in words as out of reach, {FPick.Bypassed - bypassed} acts past the arbiter {FPick.BypassedBy})");
 
+            foreach (var wf in wordFaults) Say("  WORDS MISMATCH " + wf);
+            Say($"  WORDS: {wordsRead} signs read over the pairs, {wordFaults.Count} name another thing than the arbiter's (a note, not a red line: each is looked at on its own)");
+
             // one sign: a thick tree in his hands (as when it stands behind the thing, inside the hands' flat cone) must not take the sign from the arbiter's thing
             {
-                var loopRig = UnityEngine.Object.FindAnyObjectByType<LoopRig>(); var axe = UnityEngine.Object.FindAnyObjectByType<GE.Survival.FireScene.WoodAxe>(); var sign = UnityEngine.Object.FindAnyObjectByType<GE.Survival.Hud.GameHud>();
-                string Sign() => sign && sign.OnScreen.Contains(GE.Survival.Hud.HudParts.PromptWord) ? ((sign.OnScreen.Contains(GE.Survival.Hud.HudParts.PromptKey) ? sign.Written(GE.Survival.Hud.HudParts.PromptKey) : "") + " " + sign.Written(GE.Survival.Hud.HudParts.PromptWord)).Trim() : "";
+                var loopRig = UnityEngine.Object.FindAnyObjectByType<LoopRig>(); var axe = UnityEngine.Object.FindAnyObjectByType<GE.Survival.FireScene.WoodAxe>();
                 var thick = loopRig && axe ? axe.Trees.Where(t => t != null && !t.Falling && !loopRig.Thin(t)).OrderBy(t => Flat(t.At - home).sqrMagnitude).FirstOrDefault() : null;
                 if (thick == null || !sign || !FPick.Lays.ContainsKey("stone")) Check22(false, $"a thick tree behind the thing: could not be set up (thick tree {thick != null}, the HUD {(bool)sign}, a stone can be laid {FPick.Lays.ContainsKey("stone")})");
                 else
@@ -110,11 +135,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                     Clear(); O.Move.Place(home, yaw);
                     var st = FPick.Lays["stone"](At(0f));
                     yield return ShovelGo(0.15f); yield return ShovelLook(st.LookAt); yield return ShovelGo(0.3f);
-                    string alone = Sign(); bool had = ReferenceEquals(FPick.What, st.What);
+                    string aloneS = Sign(); bool had = ReferenceEquals(FPick.What, st.What);
                     loopRig.GateTree = thick; yield return ShovelGo(0.4f);
                     string signWith = Sign(), tree = loopRig.TreeLine; bool has = ReferenceEquals(FPick.What, st.What);
                     loopRig.GateTree = null; st.Away(); yield return ShovelGo(0.1f);
-                    Check22(had && has && tree != "" && alone.StartsWith("F ") && signWith == alone, $"FORCED a thick tree in his hands behind the stone he looks at ('{tree}'): the sign still names the stone: '{signWith}' (without the tree: '{alone}'; the arbiter has the stone {had} / {has})");
+                    Check22(had && has && tree != "" && aloneS.StartsWith("F ") && signWith == aloneS, $"FORCED a thick tree in his hands behind the stone he looks at ('{tree}'): the sign still names the stone: '{signWith}' (without the tree: '{aloneS}'; the arbiter has the stone {had} / {has})");
                 }
             }
 
