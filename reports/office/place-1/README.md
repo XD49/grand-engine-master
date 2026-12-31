@@ -733,3 +733,29 @@ A stick or a kindling he took from under a dead tree lies there again after 20 g
 - Seed 1 only; frame time not measured.
 
 **One row, no code?** Yes: this adds no kind of place. It uses the forest's own rows and one number.
+
+## 12. Hand rocks come back, built (31 Dec): `forest.rocks_back`, OFF
+
+A hand rock he picked up from the ground lies there again after 20 game days (`forest.rocks_back_days`), at its own place. Its name goes off the taken list, and the game lays it the next time it makes that 64 m square of ground. So it comes back after he has been 260 to 450 m away (by the direction he went) or after a load, never while he stands by it. Every hand rock the land lays counts, in the forest and outside it.
+
+**The lines touched, for the review** (on `office/items-taken-1` `d763d98c5`)
+
+- `Items/ItemsKeep.cs`: +41. One block after `Remember`, one call in it, one in `HookKeep`, and two in `OnPageOut` (a page whose rocks are all back loses its old list). Each asks `Back` (the switch) first.
+- `GE.Survival.Items.asmdef`: +`GE.Survival.One`, +`GE.Survival.Place`.
+- `Camp/CampSheetRows.cs`: +3 lines (the switch and the days).
+
+**Proven** (`check_rocks.txt`, three real starts on seed 1, no graphics: on, on with `kept.store`, off)
+
+- On: not there after 19 days. After 20 days nothing appears while he stands there; away and back, it lies 0.00 m from its place, and again after one more trip and after a save and a load. Taken a second time, it stays away again.
+- On: the save from before he took it has it lying there, the save from after has not; the rocks within 60 m are 111 and 110, as at the save.
+- With `kept.store` on as well, the store and the list agree at every step (0 differences).
+- Off: the list of times is not used and the rock does not come back, as today.
+- Unit tests of Place, Items and Kept: 111 of 111. All starts: 0 errors, no refused sheet.
+
+**Not proven, not covered**
+
+- "Off equals `d763d98c5`" rests on reading the lines and on the off run.
+- A save made without the switch: the days of a rock already taken start when it is first loaded with it. Written so, not tested.
+- Seed 1 only; frame time not measured. The list is looked through every 2 seconds.
+
+**One row, no code?** Not here. Only the hand rock comes back. The other things of the same list (reeds, twigs, bark, grass) stay taken; to let one of them come back is a small change in the code.

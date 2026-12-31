@@ -1,0 +1,97 @@
+# forest.rocks_back,1 (d3f0ca0d3)
+=== seed 1 ===
+the switch is on; back after 20 days of 1800 s
+PASS the list of times is in use, 0 on it
+PASS a hand rock lies near
+  -2:-17:cobble:1310768.0 at -64.8, -1052.5, 15 m from him; 111 rocks within 60 m
+  saved (debug, world): 723 KB, 18 pages
+PASS he takes it
+PASS it is gone; 1 on the list of times
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS back again: 110 of 111 lie, the taken one does not
+  saved (debug, world): 1513 KB, 38 pages
+  loaded (debug save)
+PASS the save from before: it lies there, 111 of 111
+  loaded (debug save)
+PASS the save from after: it does not, 110 of 111
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS after 19 days: not there
+PASS after 20 days, while he stands there: nothing appears before his eyes
+PASS   and it is off the list
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS away and back after 20 days: it lies there, 0.00 m from its place, 111 of 111
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS away and back once more: it still lies there, the page's old list does not take it again
+  saved (debug, world): 1734 KB, 44 pages
+  loaded (debug save)
+PASS saved and loaded: it lies there, 111 of 111
+PASS he takes it a second time
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS it stays away again: its days start anew
+PASS no error in the log (0)
+PASS
+
+# forest.rocks_back,1 and kept.store,1 (d3f0ca0d3)
+=== seed 1 ===
+the switch is on; back after 20 days of 1800 s
+PASS the list of times is in use, 0 on it
+PASS a hand rock lies near
+  -2:-17:cobble:1310768.0 at -64.8, -1052.5, 15 m from him; 111 rocks within 60 m
+  saved (debug, world): 723 KB, 18 pages
+PASS he takes it
+PASS it is gone; 1 on the list of times
+PASS the store agrees with the list: store rows 1, today's list 1: same 1, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS back again: 110 of 111 lie, the taken one does not
+  saved (debug, world): 1548 KB, 39 pages
+  loaded (debug save)
+PASS the save from before: it lies there, 111 of 111
+PASS the store agrees with the list: store rows 0, today's list 0: same 0, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0
+  loaded (debug save)
+PASS the save from after: it does not, 110 of 111
+PASS the store agrees with the list: store rows 1, today's list 1: same 1, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS after 19 days: not there
+PASS after 20 days, while he stands there: nothing appears before his eyes
+PASS   and it is off the list
+PASS the store agrees with the list: store rows 0, today's list 0: same 0, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS away and back after 20 days: it lies there, 0.00 m from its place, 111 of 111
+PASS the store agrees with the list: store rows 0, today's list 0: same 0, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS away and back once more: it still lies there, the page's old list does not take it again
+  saved (debug, world): 2022 KB, 52 pages
+  loaded (debug save)
+PASS saved and loaded: it lies there, 111 of 111
+PASS the store agrees with the list: store rows 0, today's list 0: same 0, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0
+PASS he takes it a second time
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS it stays away again: its days start anew
+PASS no error in the log (0)
+PASS
+
+# forest.rocks_back,0 (d3f0ca0d3)
+=== seed 1 ===
+the switch is off; back after 20 days of 1800 s
+PASS the list of times is not in use, 0 on it
+PASS a hand rock lies near
+  -2:-17:cobble:1310768.0 at -64.8, -1052.5, 15 m from him; 111 rocks within 60 m
+  saved (debug, world): 723 KB, 18 pages
+PASS he takes it
+PASS it is gone; 0 on the list of times
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS back again: 110 of 111 lie, the taken one does not
+  saved (debug, world): 1547 KB, 39 pages
+  loaded (debug save)
+PASS the save from before: it lies there, 111 of 111
+  loaded (debug save)
+PASS the save from after: it does not, 110 of 111
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS after 19 days: not there
+PASS after 20 days, while he stands there: nothing appears before his eyes
+PASS   still on the list
+PASS 479 m away its square is not made (3 rocks of the squares beside it still lie within 60 m of it); the ground's window has left the place
+PASS off, as today: it does not come back
+PASS no error in the log (0)
+PASS
+
