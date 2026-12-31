@@ -230,7 +230,7 @@ namespace GE.Survival.Camp
         {
             if (!items) items = FindAnyObjectByType<ItemsRig>();
             var rng = new System.Random(T.Seed * 977 + 3); float R() => (float)rng.NextDouble(); var camp = ns.Camp;
-            Vector3 OnGround(Vector3 p) { p.y = H(p.x, p.z); return p; }
+            Vector3 OnGround(Vector3 p) { p.y = T.Ground != null && T.Ground.Contains(p.x, p.z) ? T.Ground.SurfaceHeight(p.x, p.z) : H(p.x, p.z); return p; } // FINDS-REST-1: on the snow, as every other stone; on the bare ground under it he was offered a stone he could not see
             Stones.Clear();
             if (items)
             {
