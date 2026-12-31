@@ -889,7 +889,7 @@ namespace GE.Survival.Loop.Grid
 
         // HUD-1 step 2: for the one HUD
         public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{HeldName.ToLowerInvariant()}: set it" : $"{HeldName.ToLowerInvariant()}: {aimWhy}";
-        public string BuildLine => Holding == Piece.None ? "" : $"{(FrameOn ? HeldPay : Cost(Holding))}     right mouse: take back{(HeldTurns ? "     R: turn" : "")}     {(FrameOn ? $"wheel: next     hold {MenuKey}: all pieces     hold F: mend{(HealthLine != "" ? "     " + HealthLine : "")}" : "B: next")}";
+        public string BuildLine => Holding == Piece.None ? "" : $"{(FrameOn ? HeldPay : Cost(Holding))}     {(FrameOn && !LoopModes.WeaponOut ? "hold right mouse" : "right mouse")}: take back{(HeldTurns ? "     R: turn" : "")}     {(FrameOn ? $"wheel: next     {(LoopModes.WeaponOut ? $"hold {MenuKey}" : "right mouse")}: all pieces     hold F: mend{(HealthLine != "" ? "     " + HealthLine : "")}" : "B: next")}";
         void OnGUI()
         {
             if (FrameOn && menuOpen && !menuByGate) MenuGUI(); // BUILD-1 step 3: the pieces in four columns
