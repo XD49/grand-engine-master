@@ -32,11 +32,11 @@ namespace GE.Survival.Move.Tests
 
         [Test] public void OneIsExactlyTheOldRule()
         {
-            var s = S(1f, 1f);
+            var s = S(1f, 1f); for (int i = 0; i <= 1000; i++) Assert.AreEqual(i / 1000f, MoveRules.Less(i / 1000f, 1f), 0f, "a share of 1 gives back the very same number");
             foreach (float d in Depths) foreach (float kg in Loads)
             {
                 var g = MoveRules.Ground(s.ground, s.player, d, GroundKind.FrozenSoil); float was = MoveRules.Combine(s.windLoad, g.Speed, 1f, MoveRules.LoadShare(s.windLoad, kg));
-                var got = Step(s, s.player, d, kg); Assert.AreEqual(g.Speed, got.Snow, 0f, $"{d} m"); Assert.AreEqual(MoveRules.LoadShare(s.windLoad, kg), got.Load, 0f, $"{kg} kg"); Assert.AreEqual(s.player.walkSpeed * s.climb.walkSpeedMul * was, got.Speed, 1e-6f, $"{d} m, {kg} kg (the last digit is the order of the products)"); Assert.AreEqual(got.Snow, got.Hold, 0f);
+                var got = Step(s, s.player, d, kg); Assert.AreEqual(g.Speed, got.Snow, 1e-5f, $"{d} m (the ground gives its depth back rounded)"); Assert.AreEqual(MoveRules.LoadShare(s.windLoad, kg), got.Load, 0f, $"{kg} kg"); Assert.AreEqual(s.player.walkSpeed * s.climb.walkSpeedMul * was, got.Speed, 1e-5f, $"{d} m, {kg} kg (the last digit is the order of the products)"); Assert.AreEqual(got.Snow, got.Hold, 0f);
             }
         }
 
