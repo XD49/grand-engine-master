@@ -1,0 +1,23 @@
+{
+    "name": "GE.Survival.Lag.Editor",
+    "rootNamespace": "GE.Survival.Lag.EditorTools",
+    "references": [
+        "GE.Survival.Lag",
+        "GE.Survival.Core",
+        "GE.Survival.Loop",
+        "GE.Survival.Loop.Editor",
+        "GE.Survival.Terrain",
+        "GE.Survival.LoopScene.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
