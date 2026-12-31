@@ -56,6 +56,8 @@ namespace GE.Survival.Loop.Grid
         public const string HammerId = "hammer";
         public bool HammerInHand { get { var b = inv ? inv.Inv : null; return b != null && b.Selected >= 0 && b.Selected < b.Slots.Length && !b.Slots[b.Selected].Empty && b.Slots[b.Selected].Id == HammerId; } }
         public int Hammers => inv && inv.Inv != null ? inv.Inv.CountOf(HammerId) : 0;
+        /// <summary>JOINT-16: where the hammer lies for the words; with pack.pickups_to_pack on a made one lies in the pack until he puts it on the bar</summary>
+        string HammerWhere { get { var v = inv ? inv.Inv : null; if (v != null) for (int i = 0; i < v.BarSlots && i < v.Slots.Length; i++) if (v.Slots[i].Id == HammerId && v.Slots[i].Count > 0) return "(its place on the bar)"; return v != null && v.CountOf(HammerId) > 0 ? "(it lies in your pack: put it on the bar first)" : "(its place on the bar)"; } }
         public int HammersMade, MendHits, MendPaid, TakenBack, TakenLost; public string LastMend = "";
         public static bool GateNext, GatePrev, GateMend; // the gate's presses
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetHammerGate() { GateNext = GatePrev = GateMend = GateMenu = false; GateAim = null; }
@@ -70,7 +72,7 @@ namespace GE.Survival.Loop.Grid
             {
                 if (menuOpen) CloseMenu(Piece.None); menuDownAt = -1f; GateMenu = false;
                 if (Holding != Piece.None) { lastHeld = Holding; Holding = Piece.None; Say("the hammer is out of the hand: build mode off"); }
-                if (b) { if (Hammers > 0) Say("take the hammer in the hand to build (its place on the bar)"); else if (GE.Survival.Inventory.OneWindow.On) Say(LoopCraft.WindowWord("the hammer")); /* WINDOW-ROWS-1 (answer 5): no auto-hammer with the one window */ else MakeHammer(); }
+                if (b) { if (Hammers > 0) Say("take the hammer in the hand to build " + HammerWhere); else if (GE.Survival.Inventory.OneWindow.On) Say(LoopCraft.WindowWord("the hammer")); /* WINDOW-ROWS-1 (answer 5): no auto-hammer with the one window */ else MakeHammer(); }
                 GateLeft = GateRight = GateTurn = GateNext = GatePrev = GateMend = false; mendT = 0f; return;
             }
             if (Holding == Piece.None) { Holding = lastHeld != Piece.None ? lastHeld : Slabs.Count == 0 ? Piece.Slab : Piece.Wall; stairTurn = 0; SayPiece(); }
@@ -112,7 +114,7 @@ namespace GE.Survival.Loop.Grid
             if (!inv.Inv.HasRoom(HammerId)) { Refuse("no room in the pack for the hammer"); return false; }
             foreach (var (id, n) in parts) Pay(id, n);
             inv.Inv.Add(HammerId, HammerId);
-            HammersMade++; Say("made a hammer: take it in the hand to build (its place on the bar)"); Sfx.Play("stone_clack", Me, 0.5f); Debug.Log($"GRID hammer made ({HammerCost()}); hammers in the pack {Hammers}");
+            HammersMade++; Say("made a hammer: take it in the hand to build " + HammerWhere); Sfx.Play("stone_clack", Me, 0.5f); Debug.Log($"GRID hammer made ({HammerCost()}); hammers in the pack {Hammers}");
             return true;
         }
 

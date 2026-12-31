@@ -99,6 +99,17 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.Tap(GateInput.Digit(stickAt));
             yield return Kept(1);
             Say(inv.Selected < 0 && PfPlace(inv, "stick") == stickAt, $"the same key again empties his hand and the stick is back in bar place {stickAt + 1} (it lies in place {PfPlace(inv, "stick") + 1})");
+            // JOINT-16: the pack's save with the pack rule (save.carried on in his rows): saved and loaded, every pickup lies where it lay
+            if (GE.Survival.Core.SaveParts.On)
+            {
+                string Places() { var sb = new System.Text.StringBuilder(); for (int i = 0; i < inv.Slots.Length; i++) if (!inv.Slots[i].Empty) sb.Append($"{i + 1}:{inv.Slots[i].Id}x{inv.Slots[i].Count} "); return sb.ToString().Trim(); }
+                string sav = System.IO.Path.Combine(Application.temporaryCachePath, "pack_first_gate.sav"); if (System.IO.File.Exists(sav)) System.IO.File.Delete(sav);
+                string before = Places(); string said = O.SaveDebug(sav); yield return Frames(4);
+                string loaded = O.LoadDebug(sav); yield return Kept(2); inv = bag.Inv; string after = Places();
+                Say(said.StartsWith("saved") && loaded.StartsWith("loaded") && GE.Survival.Core.SaveParts.Failed == 0 && inv.PackFirst && before == after && after.Contains("cobble"),
+                    $"saved and loaded with the switch on (\"{said.Split(':')[0]}\", \"{loaded.Split(':')[0]}\"): the pickups lie where they lay ({(before == after ? "same" : "BEFORE " + before + " / AFTER " + after)}): {after}");
+            }
+            else Log("   --   NOT PLAYED: save.carried is off in this run, so the pack's save with the pack rule is not tried");
             // 5. a full pack refuses though the bar has room; the rock stays on the ground
             while (inv.CountOf("cobble") > 0) bag.TakeOne("cobble");
             int twigs = 0;
