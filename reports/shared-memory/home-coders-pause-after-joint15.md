@@ -1,0 +1,12 @@
+---
+name: home-coders-pause-after-joint15
+description: 31 Dec director - after tonight's build is delivered, pause all home coders; Lead does discussion only and sends work to the office; watch the Lead's tokens
+metadata:
+  type: project
+---
+
+31 Dec 2026, director: "Please watch your token too. After u deliver tonight build. Can pause all home coder and focus on dicussion and send work to office only".
+
+**Why:** the home account's tokens are running down ([[lead-token-management]]); the office runs on the work account ([[office-pc-work-account]]).
+
+**How to apply:** until joint-15 is delivered, home coders (3, 4, 5, 6) and the laptop finish ONLY what the joint needs. After delivery: all home coders stop, each leaves a short park note with its branch tips and what is unfinished; no new orders to them. New work goes to the office by mail. The Lead keeps to discussion with him and short answers; no long status rounds, read mail only when the watcher fires. Unfinished home work at the pause (hand to the office or wait): LOOK-AT-1 arbiter (Coder 5), box rules + density page + wash still sheet + snowfield -3 (Coder 4), HEATER-2 last checks (Coder 6), sleeper row by land + F mend (Coder 3). Lifts when he says so.

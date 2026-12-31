@@ -258,3 +258,4 @@
 - [Machine world lore](machine-world-lore-12-31.md) — 31 Dec DECIDED: war hundreds of years gone, machines do their duty; war dead before each foundry; faith ritual places; no dead towns
 - [Progression by biome lessons](progression-by-biome-lessons.md) — 31 Dec DECIDED: forest teaches explore/gather/build/craft, snowfield teaches combat; key items go slowly; height tiers are not progression
 - [Forest item list + draft 1 objective](forest-item-list-12-31.md) — 31 Dec DECIDED: 44 items, heater crafted = last forest item, plank tier, 8 picks, meaning of "first draft of biome 1 done"
+- [Home coders pause after joint-15](home-coders-pause-after-joint15.md) — 31 Dec: after tonight's build, home coders stop; Lead = discussion + office orders only; watch tokens
