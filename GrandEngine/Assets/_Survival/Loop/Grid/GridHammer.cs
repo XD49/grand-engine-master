@@ -156,6 +156,7 @@ namespace GE.Survival.Loop.Grid
         bool fHooked; System.Func<bool> fPrev, fMine;
         public bool FHooked => fHooked;
         void HookF() { if (fHooked) return; fHooked = true; fPrev = LoopInventory.FClaimed; var prev = fPrev; fMine = () => (prev != null && prev()) || (this && !GE.Survival.Core.FPick.On && MendClaims); LoopInventory.FClaimed = fMine;
+            GE.Survival.Core.FPick.OwnPress["mend"] = "the frame build check (Loop/Editor/GridFramePlayTools.cs), H2";
             // LOOK-AT-1: the piece the hammer would mend is offered to the one arbiter of F
             GE.Survival.Core.FPick.Register(this, to => { if (!MendClaims) return; var w = AimedNow; to.Add(new GE.Survival.Core.FPick.Offer { Kind = "mend", What = w, Root = w.transform }); });
             qPrev = LoopInventory.QClaimed; var qp = qPrev; qMine = () => (qp != null && qp()) || (this && QClaims); LoopInventory.QClaimed = qMine;

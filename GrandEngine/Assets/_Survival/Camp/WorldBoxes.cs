@@ -90,7 +90,7 @@ namespace GE.Survival.Camp
         void Keys(Transform p)
         {
             aimed = null; var s = ex.settings; var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return; var cf = cam.transform.forward; cf.y = 0f;
-            if (FPick.On)
+            if (FPick.On && !FKey.CoreOwns) // while a core owns F the arbiter gives nobody the press: the box he aims at, found the old way, says the core's word
             {
                 // LOOK-AT-1: the box with the outline is the one F is for; who wins is the arbiter's to say
                 var won = FPick.Wins(this) ? FPick.What as Body : null; foreach (var b in all) if (b != won) b.Hold = 0f;

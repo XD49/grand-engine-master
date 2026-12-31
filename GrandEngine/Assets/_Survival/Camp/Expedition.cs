@@ -405,7 +405,7 @@ namespace GE.Survival.Camp
             BoxAimDegNow = Vector3.Angle(cf, tc); // flat, like the items' aim: the third-person camera looks over the shoulder, so the box at the feet is below its line
             // LOOK-AT-1: with the arbiter on, the shut box in his reach is offered to it, and F is the box's when it has the outline
             if (!fAsked) { fAsked = true; FPick.Register(this, to => { if (BoxOpen || !boxT || one.Valley == null || !one.Valley.Player) return; if (Flat(one.Valley.Player.transform.position - BoxAt) <= settings.boxReachM) to.Add(new FPick.Offer { Kind = "buried box", What = boxT, Root = boxT }); }); }
-            if (FPick.On)
+            if (FPick.On && !FKey.CoreOwns) // while a core owns F the box he aims at, found the old way, says the core's word
             {
                 if (BoxDistNow > settings.boxReachM || !FPick.Is(this, boxT)) { OpenHold = 0f; return; }
             }

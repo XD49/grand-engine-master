@@ -66,6 +66,9 @@ namespace GE.Survival.Core
         static readonly List<Taker> takers = new List<Taker>();
         /// <summary>The kinds the check can lay: it presses F at every pair of them</summary>
         public static readonly Dictionary<string, Func<Vector3, Laid>> Lays = new Dictionary<string, Func<Vector3, Laid>>();
+        /// <summary>A kind that cannot be laid at once (it needs a fire burnt down, or a thing in his hand): the part names the check that
+        /// presses the real key on it. The pair check lists these and does not ask them to be laid</summary>
+        public static readonly Dictionary<string, string> OwnPress = new Dictionary<string, string>();
 
         /// <summary>Who wins, and what. What is null: nobody</summary>
         public static object What { get; private set; }
@@ -96,6 +99,7 @@ namespace GE.Survival.Core
         {
             takers.Clear();
             Lays.Clear();
+            OwnPress.Clear();
             What = null;
             By = fallback = owner = null;
             Shown = default;

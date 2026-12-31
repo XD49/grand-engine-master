@@ -19,7 +19,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             var inv = UnityEngine.Object.FindAnyObjectByType<LoopInventory>();
             var fire = UnityEngine.Object.FindAnyObjectByType<WoodFireRig>();
             var kinds = FPick.Lays.Keys.ToList();
-            var unlaid = TableReader.Get("f_order").Rows.Select(r => r.Id).Where(id => !FPick.Lays.ContainsKey(id)).ToList();
+            var unlaid = TableReader.Get("f_order").Rows.Select(r => r.Id).Where(id => !FPick.Lays.ContainsKey(id) && !FPick.OwnPress.ContainsKey(id)).ToList();
+            foreach (var own in FPick.OwnPress) Say($"  not laid here: {own.Key}. Its own press: {own.Value}");
             Say($"  every two of: {string.Join(", ", kinds)}. FORCED: laid 0.8 m from each other before him, the pack and his hands emptied each time");
             Check22(kinds.Count > 0 && unlaid.Count == 0, $"every kind in f_order.csv can be laid for this check (not: {(unlaid.Count == 0 ? "none" : string.Join(", ", unlaid))})");
 

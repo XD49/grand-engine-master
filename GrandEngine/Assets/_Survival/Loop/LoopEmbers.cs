@@ -112,6 +112,7 @@ namespace GE.Survival.Loop
         {
             var before = LoopInventory.FClaimed;
             LoopInventory.FClaimed = () => before != null && before() || this && !FPick.On && (heldS >= 0f || spent || CanFill(out _, out _));
+            FPick.OwnPress["embers"] = "the forest check (Hud/Editor/HudForest.cs), step 2";
             // LOOK-AT-1: the pit he could fill the tin from is offered to the one arbiter of F, drawn as the hot piece found in it
             FPick.Register(this, to => { if (spent || bag.PackShown || !CanFill(out _, out _)) return; to.Add(new FPick.Offer { Kind = "embers", What = pitAimed, A = hotAimed.A, B = hotAimed.B, R = WoodFireRig.VisR(hotAimed) }); });
         }

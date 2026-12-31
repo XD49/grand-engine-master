@@ -79,20 +79,21 @@ Written and committed, NOT compiled and NOT run yet (the office's Unity turn wai
 | f640c43b4 | Camp/FrozenDead.cs | frozen soldier | yes |
 | 7e11a066e | CrashWatchSearch, CrashWatchPatrol, CrashWatchMags | search place, rifle, ammo case, sleeper's box | yes |
 | b098cab65 | Loop/Processes.cs (not in the list above: it came with joint-15 and read F by itself) | station | yes; no outline yet, it has no shape |
-| c154e6bb5 | Loop/FTake.cs, LoopBushes, LoopHotStone, LoopEmbers | bush, hot stone (above stone); embers has no row | bush and hot stone yes; embers no |
-| d0f32198d | Camp/WorldBoxes.cs, Camp/Expedition.cs, Loop/Grid/GridHammer.cs | buried box; the mending has no row | the world's box yes; mending no |
+| c154e6bb5 | Loop/FTake.cs, LoopBushes, LoopHotStone, LoopEmbers | bush, hot stone (above stone), embers | bush and hot stone yes; embers by its own press |
+| d0f32198d | Camp/WorldBoxes.cs, Camp/Expedition.cs, Loop/Grid/GridHammer.cs | buried box, mend | the world's box yes; mending by its own press |
 
 Still to move: CrashWatch/CraftSlice.cs (after office/window-rows-1), Swarm/SwarmSleeper.cs, then the go-first lines in FPick.Pick.
 
 **Who calls FTake:** only LoopBushes and LoopHotStone (Join, Mine, Pressed). LoopEmbers never did: it read the key by itself. Moving FTake alone could not move the two: each drew its outline through WillAct.Say, and the arbiter lets a part that still says so go first, so the go-first lines could never come out. So both now offer their thing themselves, and FTake only passes the press on.
 
-**Not in the pair check, and why:** a kind with no row in f_order.csv comes last in a tie and is not asked for by the check.
-- embers: a live pit with a hot piece takes seconds of fire to form; it cannot be laid at once.
-- mending: needs the hammer in the hand and a damaged piece of a frame build; the check empties the hands before each press.
-Both need a press of their own in a run (not done).
+**Embers and mending: their rows, and a press of their own.** Both have a row in f_order.csv now, at the top: `mend`, then `embers`, above `hot stone` and `stone`. This is TODAY'S order, not "embers next to the other fire acts": in today's code the tin with embers in reach and the hammer on a damaged piece each take F before the pack picks anything up (their FClaimed hooks), and the hot stone and the bush stand down for the embers. The two never meet: one needs the tin in the hand, the other the hammer. The row only settles an exact tie; which thing wins is first the crosshair, as for every kind.
+Neither can be laid at once for the pair check (a live pit takes seconds of fire; the check empties the hands before each press). Each part says so in `FPick.OwnPress`, the pair check lists them and does not ask them to be laid, and each has a press of the real key where its setup already stands:
+- embers: the forest check (Hud/Editor/HudForest.cs, step 2): after the gate's own fill, a second empty tin, the pit must be the arbiter's pick, F really held fills it.
+- mending: the frame build check (Loop/Editor/GridFramePlayTools.cs, H2): the damaged piece must be the arbiter's pick, F really held mends it. The piece is under the crosshair by the gate's aim (GateAim), not by a turned camera.
+Both lines only run when that check is started with `look.aim_outline,1`.
 
-**The check's switch file must turn the parts on**, or their row has nothing to lay and the line "every kind in f_order.csv can be laid" is red: `gear.storage_box`, `craft.slice`, `make.processes`, `item.berry_bush`, `item.hot_stone`, `fire.hot_stones`, `box.loot`. This is the check's rule, not the game's: in play a row whose part is off does nothing.
+**The check's switch file must turn the parts on**, or their row has nothing to lay and the line "every kind in f_order.csv can be laid" is red: `gear.storage_box`, `craft.slice`, `make.processes`, `item.berry_bush`, `item.hot_stone`, `fire.hot_stones`, `box.loot`, `item.embers_tin`, `grid.frame`. This is the check's rule, not the game's: in play a row whose part is off does nothing.
 
 **The laid box of the check** is added to the box store under a number from 990000 and taken out of its list again; its number stays in the store's "hump laid" and "opened" notes of that check world. Do not save a world the pair check ran in.
 
-**Changed for him with the switch on (not yet seen by him):** with a core that owns F, the world's box no longer says the core's word; the arbiter gives the box nothing then.
+**A core that owns F:** the box he aims at (the world's and the first one) still says the core's word with the switch on. While a core owns F the arbiter gives nobody the press, so the box is found the old way for that word only.
