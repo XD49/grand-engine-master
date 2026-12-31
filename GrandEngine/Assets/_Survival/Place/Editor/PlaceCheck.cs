@@ -76,7 +76,7 @@ namespace GE.Survival.Place.EditorTools
         static string Key(Placed p) { var s = p.Rule.Id; foreach (var q in p.At) s += FormattableString(q); return s; }
         static string FormattableString(Vector2 q) => $"|{System.BitConverter.ToInt32(System.BitConverter.GetBytes(q.x), 0):x8}{System.BitConverter.ToInt32(System.BitConverter.GetBytes(q.y), 0):x8}"; // bit for bit
 
-        static PlaceWorld Make(TerrainSettings t, CrashWatchSettings S, bool on12, int seed, out Vector3 crash, out Vector3 eye)
+        internal static PlaceWorld Make(TerrainSettings t, CrashWatchSettings S, bool on12, int seed, out Vector3 crash, out Vector3 eye)
         {
             crash = eye = default; var g = t.GameLand(seed); var site = CwLayerSheets.At(t, seed); g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); var at = l.Ok ? new Vector2(l.Stand.x, l.Stand.y) : new Vector2(site.x, site.z);
             crash = new Vector3(at.x, g.Height(at.x, at.y), at.y); eye = PlaceMeasure.EyeOf(g, crash, S.searchRadiusM, on12); return PlaceShadow.World(seed, g, crash, eye);

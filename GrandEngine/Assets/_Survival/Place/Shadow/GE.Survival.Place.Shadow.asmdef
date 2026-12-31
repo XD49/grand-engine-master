@@ -1,7 +1,7 @@
 {
   "name": "GE.Survival.Place.Shadow",
   "rootNamespace": "GE.Survival.Place",
-  "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.Place", "GE.Survival.CrashWatch"],
+  "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.Place", "GE.Survival.CrashWatch", "GE.Survival.FireScene", "GE.Survival.Camp", "GE.Survival.Fire"],
   "includePlatforms": [],
   "autoReferenced": false
 }

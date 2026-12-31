@@ -363,6 +363,7 @@ forest.wreck_sticks_under,3,sticks at most under one trunk (with forest.wreck_sp
 forest.wreck_twigs_under,3,twigs at most under one trunk; 0 = no limit (with forest.wreck_spread),0,30
 forest.wreck_spread_near_m,2.5,m from the trunk: the other sticks lie this far out at least (with forest.wreck_spread),1,10
 forest.wreck_spread_far_m,7,m from the trunk: the other sticks lie this far out at most (with forest.wreck_spread),2,15
+place.tuned_reaches_old_save,1,1 = new numbers of Tables/places_fill.csv also count in an old save; 0 = a world keeps the numbers it was made with (with place.fill),0,1
 crash.own_gouge_full_share,0.7,share,0,1
 crash.fire_lie_deg,25,degrees,5,60
 crash.fire_bed_deg,10,degrees steeper than this a burning wreck fire gets a level bed (FIRE-BED-1; 90 = never),1,90
