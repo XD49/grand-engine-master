@@ -54,7 +54,7 @@ namespace GE.Survival.Loop
         /// the fire it lies by (HotStones.Source); fireS: how long that fire still burns, under 0: not known. null: nothing to say</summary>
         public static string Warming(HotKind k, float kg, float c, float sourceC, float exposure, float airC, float fireS = -1f)
         {
-            if (c >= k.StartC - 1f) return $"full heat: +{k.HeaterC:0}\u00b0 for {Minutes(k.HeaterMin * 60f)} in the heater";
+            if (c >= k.StartC - 1f) return $"full heat: +{k.HeaterC:0}\u00b0 for {Minutes(HotClock.AloneS(new HotThing(k, k.StartC, 0.0), airC))} in the heater"; // in this air, as he is told when he takes it
             bool hot = c > k.OutC;
             string cools = hot ? $"cooling: {Minutes(HotClock.AloneS(new HotThing(k, c, 0.0), airC))} of heat left in it" : null;
             if (exposure < NothingE) return cools;
