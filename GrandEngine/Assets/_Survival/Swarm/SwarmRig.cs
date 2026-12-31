@@ -209,7 +209,7 @@ namespace GE.Survival.Swarm
                     if (settings.groundRules) { if (snowC == null || snowC.Length != open.Length) { snowC = new byte[open.Length]; SnowCostCells = 0; } if (snowC[c] != 0) SnowCostCells--; snowC[c] = SnowPrice(on ? SnowLeaves(gc, wx, wz, feet) : 1f); if (snowC[c] != 0) SnowCostCells++; } // ENEMY-GROUND-1: a cell where the snow halves the speed costs 2 more
                 }
             if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); main.Stale = toPlayer.Stale = true; if (mainHigh != null) { mainHigh.Built = toPlayerHigh.Built = main.Built; mainHigh.Stale = toPlayerHigh.Stale = true; } }
-            wallsSeen = int.MinValue; // the low/high wall marks read the ground height
+            wallsSeen = int.MinValue; reachOld = true; // the low/high wall marks read the ground height
         }
         // ENEMY-GROUND-1 (home 12-29, "easier each pass"): with enemy.trail_reread on, the map counts in twelfths of a point, so a trail walked once, three
         // times and six times has three prices; in whole points all three were 0. Off = whole points, as before. Every price is in the same unit (StepCost)
@@ -681,15 +681,39 @@ namespace GE.Survival.Swarm
         // straight-line reach stood still. Seed it from the nearest open cell instead.
         Vector2Int OpenNear(Vector2Int c)
         {
-            if (open[c.y * fnx + c.x] != 0) return c; Vector2Int best = c; float bd = float.MaxValue;
+            if (SkipPockets) { if (reachOld) FindReach(); if (reach[c.y * fnx + c.x]) return c; var o = NearIn(c, true); if (o != c) return o; }
+            return open[c.y * fnx + c.x] != 0 ? c : NearIn(c, false);
+        }
+        Vector2Int NearIn(Vector2Int c, bool reached)
+        {
+            Vector2Int best = c; float bd = float.MaxValue;
             for (int r = 1; r <= 4 && bd == float.MaxValue; r++)
                 for (int z = c.y - r; z <= c.y + r; z++)
                     for (int x = c.x - r; x <= c.x + r; x++)
                     {
-                        if (x < 0 || z < 0 || x >= fnx || z >= fnz || (Mathf.Abs(x - c.x) != r && Mathf.Abs(z - c.y) != r) || open[z * fnx + x] == 0) continue;
+                        if (x < 0 || z < 0 || x >= fnx || z >= fnz || (Mathf.Abs(x - c.x) != r && Mathf.Abs(z - c.y) != r) || (reached ? !reach[z * fnx + x] : open[z * fnx + x] == 0)) continue;
                         float d = (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y); if (d < bd) { bd = d; best = new Vector2Int(x, z); }
                     }
             return best;
+        }
+        /// <summary>HULL-OPEN-1 (crash.hull_open): the way to a player ends at the nearest cell a machine can walk to from the map's edge. Without it an open cell walled in by the wreck could be the nearest, and no machine had a way (seed 7, at the bench)</summary>
+        public bool SkipPockets; bool[] reach; bool reachOld = true; readonly Queue<int> reachQ = new Queue<int>();
+        void FindReach()
+        {
+            reachOld = false; if (reach == null || reach.Length != open.Length) reach = new bool[open.Length]; else System.Array.Clear(reach, 0, reach.Length); reachQ.Clear();
+            for (int c = 0; c < open.Length; c++) { int x = c % fnx, z = c / fnx; if (open[c] != 0 && (x == 0 || z == 0 || x == fnx - 1 || z == fnz - 1)) { reach[c] = true; reachQ.Enqueue(c); } }
+            while (reachQ.Count > 0)
+            {
+                int c = reachQ.Dequeue(), cx = c % fnx, cz = c / fnx;
+                for (int d = 0; d < 4; d++) { int x = cx + (d == 0 ? 1 : d == 1 ? -1 : 0), z = cz + (d == 2 ? 1 : d == 3 ? -1 : 0); if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue; int n = z * fnx + x; if (reach[n] || StepCost(c, n) < 0) continue; reach[n] = true; reachQ.Enqueue(n); }
+            }
+        }
+        /// <summary>gates: the map round a place, north up: # closed, . open with a way in from the edge, o open but walled in, H the place itself (h where its cell is closed); and which cell the way to it ends at</summary>
+        public string MapRound(Vector3 p, int half)
+        {
+            FindReach(); var c = CellOf(p); string s = "";
+            for (int z = c.y + half; z >= c.y - half; z--) { for (int x = c.x - half; x <= c.x + half; x++) { if (x < 0 || z < 0 || x >= fnx || z >= fnz) { s += " "; continue; } int i = z * fnx + x; s += x == c.x && z == c.y ? (open[i] != 0 ? "H" : "h") : open[i] == 0 ? "#" : reach[i] ? "." : "o"; } s += "\n"; }
+            var e = OpenNear(c); int ei = e.y * fnx + e.x; return s + $"the way to him ends {e.x - c.x} east, {e.y - c.y} north of his cell: {(open[ei] == 0 ? "CLOSED" : reach[ei] ? "a way in" : "WALLED IN")}";
         }
         public static bool GateOldMove; // gates: the movement before SWARM-2 (to show the stuck cause)
         public int Slides; // read-out (gates): moves turned into a slide along a closed cell

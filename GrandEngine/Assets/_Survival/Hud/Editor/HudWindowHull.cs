@@ -47,20 +47,20 @@ namespace GE.Survival.Hud.EditorTools
             var sw = patrol.Swarm; T Of<T>(string f) => (T)typeof(SwarmRig).GetField(f, Hidden).GetValue(sw);
             var open = Of<byte[]>("open"); if (open == null) { Log($"   --   {when}: the map is not laid yet"); return -1; }
             var fo = Of<Vector2>("fo"); float fc = Of<float>("fc"); var gc = (SwarmGround)typeof(SwarmRig).GetProperty("GroundCall", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(sw); var feet = (GroundFeet)typeof(SwarmRig).GetProperty("Feet", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(sw);
-            int nx = sw.Nx, late = 0, shut = 0, closed = 0, bench = 0; string where = ""; Physics.SyncTransforms(); uint sum = 2166136261; var him = O.Valley.Player.transform.position;
+            int nx = sw.Nx, late = 0, shut = 0, closed = 0, bench = 0, logs = 0; string where = ""; Physics.SyncTransforms(); uint sum = 2166136261; var him = O.Valley.Player.transform.position;
             for (int c = 0; c < open.Length; c++)
             {
                 bool now = !gc.Closed(fo.x + (c % nx + 0.5f) * fc, fo.y + (c / nx + 0.5f) * fc, feet, sw.Blocked); bool was = open[c] != 0; if (!was) closed++; sum = (sum ^ open[c]) * 16777619;
                 if (now == was) continue;
                 // the bench he built is a wall to a body, and by design their map is not read again for it (BENCH-SPOT): its cells are counted apart
-                float x = fo.x + (c % nx + 0.5f) * fc, z = fo.y + (c / nx + 0.5f) * fc; bool his1 = false; string what = "";
-                foreach (var col in Physics.OverlapBox(new Vector3(x, Mathf.Max(CrashWatchRig.I.GroundY(x, z), CrashWatchRig.I.FloorTop(x, z)) + 0.7f, z), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) { if (col.name.StartsWith("Bench at the wake hull")) his1 = true; what += " " + col.name + ";"; }
+                float x = fo.x + (c % nx + 0.5f) * fc, z = fo.y + (c / nx + 0.5f) * fc; bool his1 = false, log1 = false; string what = "";
+                foreach (var col in Physics.OverlapBox(new Vector3(x, Mathf.Max(CrashWatchRig.I.GroundY(x, z), CrashWatchRig.I.FloorTop(x, z)) + 0.7f, z), new Vector3(fc * 0.5f + CrashWatchPatrol.BodyRoundM, 0.6f, fc * 0.5f + CrashWatchPatrol.BodyRoundM), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) { if (col.name.StartsWith("Bench at the wake hull")) his1 = true; if (col.name == "trunk") log1 = true; what += " " + col.name + ";"; }
                 if (where.Length < 1500) where += $" [({x:0.0}, {z:0.0}) {FlatM(new Vector3(x, 0f, z), him):0.0} m from him, {(was ? "open, the rule closes it" : "closed, the rule opens it")}, by it:{what}]";
-                if (his1 && was) bench++; else if (now) late++; else shut++;
+                if (his1 && was) bench++; else if (now && log1) logs++; /* a felled trunk of the wreck near him has become a real log: its old shape is gone, the map is not read again for it, with the switch off too */ else if (now) late++; else shut++;
             }
             int h = Mathf.FloorToInt((him.z - fo.y) / fc) * nx + Mathf.FloorToInt((him.x - fo.x) / fc); bool his = h >= 0 && h < open.Length && open[h] != 0;
             Log($"   --   {when}: the stored map has {closed} closed cells (mark {sum:x8}); the rule says otherwise in {late} closed and {shut} open ones; his own cell is {(his ? "open" : "CLOSED")}; read again after the floor heights {patrol.HullReads} time(s){(patrol.HullOpenNote == "" ? "" : ": " + patrol.HullOpenNote)}");
-            benchCells = bench; if (where != "") Log($"   --   {when}: the cells that differ, {bench} of them only by the bench he built:{where}");
+            if (logs > 0) Log($"   --   {when}: {logs} more cells are closed where a felled trunk of the wreck has become a real log"); foreach (var line in sw.MapRound(him, 10).Split('\n')) Log("          " + line); benchCells = bench; if (where != "") Log($"   --   {when}: the cells that differ, {bench} of them only by the bench he built:{where}");
             return late + shut;
         }
 
@@ -168,10 +168,10 @@ namespace GE.Survival.Hud.EditorTools
                 var sw = patrol.Swarm; var life = patrol.Life; O.Move.Place(WallHim, 0f); yield return Kept(1.5); var me = O.Valley.Player.transform.position;
                 sent.Clear(); sentGen.Clear(); int k = sw.Spawn(WallIt, 0f); if (k >= 0) { sent.Add(k); sentGen.Add(sw.Gen[k]); }
                 life.enabled = true; yield return Frames(2); life.Call(me, 60f);
-                int b0 = life.Bites, s0 = life.BitesBlocked, w0 = life.WindUps, heard = b0, through = 0, close = 0; float t0 = Time.time, first = -1f; string way = "";
+                int b0 = life.Bites, s0 = life.BitesBlocked, w0 = life.WindUps, heard = b0, through = 0, close = 0; float t0 = Time.time, first = -1f, say = 0f; Log($"          the machine is {k}, {life.Hunters} hunt, blocked {Asked<bool>(patrol, "Blocked", WallIt)}"); foreach (var line in sw.MapRound(me, 6).Split('\n')) Log("          " + line); string way = "";
                 while (k >= 0 && Time.time - t0 < 15f && life.Bites == b0)
                 {
-                    Keep(); yield return null; var him = O.Valley.Player.transform.position; if (!StillMine(sw, 0)) break; bool steel = patrol.SteelBetween(sw.Pos[k], him);
+                    Keep(); yield return null; var him = O.Valley.Player.transform.position; if (!StillMine(sw, 0)) break; bool steel = patrol.SteelBetween(sw.Pos[k], him); if (Time.time - t0 >= say) { say += 1f; Log($"          {Time.time - t0:0} s: {FlatM(sw.Pos[k], him):0.00} m off at ({sw.Pos[k].x:0.0}, {sw.Pos[k].z:0.0}), {sw.Pos[k].y - him.y:+0.00;-0.00} m high, steel between {steel}, {sw.FlowNote(k)}, hunts {life.HuntOf(k) >= 0}, holds a bite {life.BiteOf(k) >= 0}"); }
                     if (steel && FlatM(sw.Pos[k], him) <= life.settings.meleeM) close++;
                     if (life.Bites > heard) { heard = life.Bites; first = Time.time - t0; int bit = life.LastBiter; bool st = bit >= 0 && patrol.SteelBetween(sw.Pos[bit], him); if (st) through++; way = bit < 0 ? "" : $"by machine {bit}{(bit == k ? "" : ", not the one sent")}, {FlatM(sw.Pos[bit], him):0.0} m off, steel between {st}"; }
                 }
