@@ -1,0 +1,20 @@
+id,what,holds,near,count,from_m,to_m,apart_m
+nose_coat,crew_slumped,coat,nose,1,1.5,5,2.5
+nose_tins,locker,tin x2,nose,1,2,14,2.5
+sight_metal,metal,,sight,10,4,32,1.5
+sight_rocks,rock,,sight,8,4,15,1.5
+sight_cloth,cloth,,sight,3,5,30,2
+sight_bag,kit_bag,matches x2,sight,1,5,30,4
+sight_flare,crew_side,flare,sight,1,8,34,4
+mid_case,ammo_case,"magazine, powder tin",mid,3,1.5,16,4
+mid_metal,metal,,mid,3,1,14,1.5
+mid_plates,plate,,mid,2,3,18,6
+mid_powder,powder,,mid,1,1,14,1.5
+mid_bag,kit_bag,"tin, cloth",mid,1,1.5,14,4
+mid_crew,crew_side,"injector, cloth",mid,1,1.5,16,4
+tail_case,ammo_case,"magazine, powder tin",tail,2,1.5,16,4
+tail_metal,metal,,tail,3,1,14,1.5
+tail_plates,plate,,tail,2,3,18,6
+tail_powder,powder,,tail,1,1,14,1.5
+tail_locker,locker,"tin, bar, blanket",tail,1,1.5,14,4
+tail_crew,crew_slumped,cloth x2,tail,1,1.5,16,4

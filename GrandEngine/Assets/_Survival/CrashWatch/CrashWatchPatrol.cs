@@ -101,6 +101,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!LdOk) { Note = "the plan's fire points are missing: no ammo cases laid"; return; }
             if (!caseMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); caseMat = new Material(sh) { name = "Ammo case (grey-box)", color = new Color(0.33f, 0.36f, 0.24f) }; }
+            if (CrashFinds.Active(r)) return; // WRECK-FINDS-1: the cases are rows of crash_finds
             if (S.finds != null) foreach (var row in S.finds)
             {
                 if (row == null || row.model != CrashWatchSettings.FindModel.AmmoCase) continue; var at = row.at; string name = row.name;
@@ -112,11 +113,17 @@ namespace GE.Survival.CrashWatch
                 float y = p.y;
                 // inside the hull the case sits on the floor, not under it
                 if (Physics.Raycast(new Vector3(p.x, p.y + 1.5f, p.z), Vector3.down, out var hit, 1.6f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > y) y = hit.point.y;
-                var root = new GameObject($"Ammo case ({name})").transform; root.SetPositionAndRotation(new Vector3(p.x, y, p.z), Quaternion.Euler(0f, (at.x * 37f + at.y * 11f) % 360f, 0f));
-                var c = new Case { Root = root, At = root.position + Vector3.up * 0.14f, Name = name }; c.Left.AddRange(CrashWatchSearch.Parse(row.holds)); foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") c.Mags += x.n;
+                AddCase(name, new Vector3(p.x, y, p.z), (at.x * 37f + at.y * 11f) % 360f, row.holds);
+            }
+        }
+        /// <summary>one ammo case on the ground</summary>
+        public void AddCase(string name, Vector3 place, float yaw, string holds)
+        {
+                if (!caseMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); caseMat = new Material(sh) { name = "Ammo case (grey-box)", color = new Color(0.33f, 0.36f, 0.24f) }; }
+                var root = new GameObject($"Ammo case ({name})").transform; root.SetPositionAndRotation(place, Quaternion.Euler(0f, yaw, 0f));
+                var c = new Case { Root = root, At = root.position + Vector3.up * 0.14f, Name = name }; c.Left.AddRange(CrashWatchSearch.Parse(holds)); foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") c.Mags += x.n;
                 c.Closed = Prop("CF_AmmoCase_Closed", root); c.Open = Prop("CF_AmmoCase_Open", root); if (c.Open) c.Open.SetActive(false);
                 Cases.Add(c);
-            }
         }
         // Art's grey-box (CrashField v01_grey, approved 12-22), in the grey-box material
         GameObject Prop(string res, Transform parent)

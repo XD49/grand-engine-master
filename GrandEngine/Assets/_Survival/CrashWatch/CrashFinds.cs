@@ -1,0 +1,116 @@
+using System.Collections.Generic;
+using System.Text;
+using GE.Survival.Core;
+using GE.Survival.Items;
+using UnityEngine;
+
+namespace GE.Survival.CrashWatch
+{
+    // WRECK-FINDS-1 (the director's placing of 12-29: what lies at the Nose, what lies in sight of the wreck, what lies at the Mid and the Tail). Switch crash.finds_by_rule, OFF: the typed list lies as before.
+    // Every row of Tables/crash_finds.csv is laid round the wreck part it names, where that part lies on this seed, on a place the seed rolls and the rules allow. The same rows on every seed; no code for a new row.
+    //   near  nose  = round his place, and he can walk to it from there (inside the hull or out)
+    //         sight = round his place, under open sky, with a clear line from the pile (the first open place on his way out); a hand rock with a clear line from where he wakes
+    //         mid, tail = round that hull's outline, under open sky; laid once the fine ground lies there (the hull may be far off as he wakes)
+    // Rules for all: dry, never in more than 1 m of snow, level, free, clear of the fires, his place, the pile and the way between them, and apart from each other.
+    public static class CrashFinds
+    {
+        public static bool ByRule; // a gate that turns it on puts it back; no reset here, the switches are read before the resets
+        public static bool Active(CrashWatchRig r) => ByRule && r && r.Lay != null && r.Lay.Puts.Count > 0;
+        public const float SnowMostM = 1f, SnowMostWideM = 2.5f, WideX = 1.5f, WayHalfM = 1.5f, LevelM = 0.5f; public const int Tries = 500;
+
+        public sealed class Thing { public string Row, What, Near; public Vector3 At; public float FromM; public bool Wide; public ItemThing Item; }
+        public static readonly List<Thing> All = new List<Thing>(); public static readonly List<string> Short = new List<string>(); static readonly HashSet<string> done = new HashSet<string>();
+        public static float WorstMs { get; private set; }
+        public static bool Finished => done.Contains("nose") && done.Contains("sight") && done.Contains("mid") && done.Contains("tail");
+        public static bool Done(string near) => done.Contains(near);
+        static CrashWatchRig r; static ItemsRig items;
+
+        public static void Begin(CrashWatchRig rig) { r = rig; items = null; All.Clear(); Short.Clear(); done.Clear(); WorstMs = 0f; }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        static uint Hash(int seed, string row, int a, int b) { unchecked { uint h = 2166136261u; foreach (char c in row) h = (h ^ c) * 16777619u; foreach (int v in new[] { seed, a, b, 7411 }) { h = (h ^ (uint)v) * 16777619u; h ^= h >> 15; } h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; h ^= h >> 16; return h; } }
+        static float U(uint h, int k) { unchecked { h ^= (uint)(k * 374761393); h *= 2654435761u; h ^= h >> 16; return (h & 0xFFFFFF) / 16777216f; } }
+        public static CrashLayout.Put Hull(string near) { string n = near == "mid" ? "Hauler_Mid" : near == "tail" ? "Hauler_Tail" : "Hauler_Nose"; if (r && r.Lay != null) foreach (var p in r.Lay.Puts) if (p.Name == n) return p; return null; }
+        static float DistSeg(Vector3 p, Vector3 a, Vector3 b) { p = Flat(p); a = Flat(a); b = Flat(b); var ab = b - a; float t = ab.sqrMagnitude > 1e-4f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f; return (a + ab * t - p).magnitude; }
+        public static bool Dry(float x, float z) { var g = r.T.Ground; if (g == null || !g.Contains(x, z)) return false; if (g.WaterDepth(x, z) > 0.02f) return false; for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f; float qx = x + Mathf.Sin(a), qz = z + Mathf.Cos(a); if (!g.Contains(qx, qz) || g.WaterDepth(qx, qz) > 0.02f) return false; } return true; }
+        /// <summary>a clear line from where he stands at the pile to a thing: the ground, the wreck, the trees all count</summary>
+        public static bool Seen(Vector3 thing) => Seen(thing, r.PileAt, 0.35f);
+        /// <summary>a clear line from where he wakes, stood up, to the top of a hand rock: a rock is low, so the line ends lower than for the rest</summary>
+        public static bool SeenAwake(Vector3 thing) => Seen(thing, r.HullBodyAt, 0.12f);
+        static bool Seen(Vector3 thing, Vector3 stand, float up) { var eye = stand + Vector3.up * 1.6f; var to = thing + Vector3.up * up; var d = to - eye; float len = d.magnitude; if (len < 0.5f) return true; d /= len; for (float m = 0.5f; m < len - 0.4f; m += 0.5f) { var q = eye + d * m; if (r.GroundY(q.x, q.z) > q.y) return false; } return !Physics.Raycast(eye + d * 0.4f, d, len - 0.7f, ~0, QueryTriggerInteraction.Ignore); }
+
+        /// <summary>may a row start: the hull it names has the fine ground under it and all round it</summary>
+        static bool Ready(string near)
+        {
+            if (near == "nose" || near == "sight") return r.HullNightLaid;
+            var p = Hull(near); if (p == null || r.T.Ground == null) return p == null; float m = p.Rad + 20f; var c = p.Centre;
+            return r.T.Ground.Contains(c.x - m, c.y - m) && r.T.Ground.Contains(c.x + m, c.y + m);
+        }
+        /// <summary>lays the rows near one part of the wreck, once</summary>
+        public static bool LayNear(CrashWatchRig rig, string near)
+        {
+            r = rig; if (done.Contains(near) || !Ready(near)) return false; done.Add(near); var table = TableReader.Get("crash_finds"); if (table == null) { Debug.LogError("CW finds by rule: no table crash_finds, nothing laid"); return true; }
+            if (!items) items = Object.FindAnyObjectByType<ItemsRig>(); var clock = System.Diagnostics.Stopwatch.StartNew(); int asked = 0, laid = 0; var sb = new StringBuilder(); Physics.SyncTransforms();
+            foreach (var row in table.Rows)
+            {
+                if (row.Text("near") != near) continue; int want = row.Whole("count"), got = 0; asked += want; string why = "";
+                for (int i = 0; i < want; i++) { if (!Place(row, near, i, out var at, out float d, out bool wide, out why)) break; if (!Put(row, near, i, at, d, wide, out why)) break; got++; }
+                laid += got; if (got < want) { Short.Add($"{row.Id} {got} of {want}: {why}"); Debug.LogError($"CW finds by rule: {row.Id} laid {got} of {want}: {why}"); }
+                sb.Append(sb.Length > 0 ? "; " : "").Append(row.Id).Append(' ').Append(got); foreach (var t in All) if (t.Row == row.Id) sb.Append($" ({t.At.x:0.0}, {t.At.z:0.0} {t.FromM:0} m{(t.Wide ? " wide" : "")})");
+            }
+            float ms = (float)clock.Elapsed.TotalMilliseconds; WorstMs = Mathf.Max(WorstMs, ms); Debug.Log($"CW finds by rule, {near}: {laid} of {asked} laid in {ms:0} ms: {sb}"); return true;
+        }
+
+        static bool Place(TableRow row, string near, int n, out Vector3 at, out float dist, out bool wide, out string why)
+        {
+            var S = r.S; var hull = near == "mid" || near == "tail" ? Hull(near) : null; at = Vector3.zero; dist = 0f; wide = false; why = "";
+            if ((near == "mid" || near == "tail") && hull == null) { why = "the wreck has no such hull on this seed"; return false; }
+            float lo = row.Number("from_m"), hi = row.Number("to_m"), apart = row.Number("apart_m"); int[] no = new int[8]; string[] word = { "outside the band", "water or no fine ground", "deep snow", "not level", "under the wreck", "too near a fire, his place or his way", "too near another", "not free, not in sight or no way to it" };
+            bool wake = near == "sight" && row.Text("what") == "rock"; // a hand rock: in sight from where he wakes; if no place in both bands is, in sight from the pile and said aloud
+            int most = wake ? Tries * 3 : Tries * 2; for (int t = 0; t < most; t++)
+            {
+                wide = t >= Tries; float top = wide ? hi * WideX : hi; uint h = Hash(r.T.Seed, row.Id, n, t); Vector3 q;
+                if (hull != null)
+                {   // over the square round the hull, kept where its own outline is from..to away
+                    float m = hull.Rad + top; q = new Vector3(hull.Centre.x + (U(h, 1) * 2f - 1f) * m, 0f, hull.Centre.y + (U(h, 2) * 2f - 1f) * m); var q2 = new Vector2(q.x, q.z);
+                    if (hull.Inside(q2, lo) || !hull.Inside(q2, top)) { no[0]++; continue; } dist = Flat(q - new Vector3(hull.Centre.x, 0f, hull.Centre.y)).magnitude;
+                }
+                else { float a = U(h, 1) * Mathf.PI * 2f; dist = Mathf.Sqrt(Mathf.Lerp(lo * lo, top * top, U(h, 2))); q = r.HullBodyAt + new Vector3(Mathf.Sin(a) * dist, 0f, Mathf.Cos(a) * dist); }
+                if (!Dry(q.x, q.z)) { no[1]++; continue; }
+                float y = r.GroundY(q.x, q.z); if (y - r.T.Gen.Height(q.x, q.z) > (wide ? SnowMostWideM : SnowMostM)) { no[2]++; continue; }
+                bool sky = r.OpenSky(q.x, q.z); if (near != "nose" && !sky) { no[4]++; continue; }
+                // what he would stand on there: the hull's floor inside it, the snow outside
+                if (!sky) { if (!Physics.Raycast(new Vector3(q.x, y + 1.5f, q.z), Vector3.down, out var f, 1.7f, ~0, QueryTriggerInteraction.Ignore) || f.normal.y < 0.85f) { no[4]++; continue; } y = Mathf.Max(y, f.point.y); }
+                else { float a = y, b = y; for (int k = 0; k < 8; k++) { float e = r.GroundY(q.x + Mathf.Sin(k * Mathf.PI / 4f) * 0.6f, q.z + Mathf.Cos(k * Mathf.PI / 4f) * 0.6f); a = Mathf.Min(a, e); b = Mathf.Max(b, e); } if (b - a > LevelM) { no[3]++; continue; } }
+                q.y = y; float clear = Mathf.Max(S.findClearM, 1.5f), c = Mathf.Min(Flat(r.HullFireAt - q).magnitude, Flat(r.HullBodyAt - q).magnitude, Flat(r.PileAt - q).magnitude); foreach (var fp in r.FirePoints) c = Mathf.Min(c, Flat(fp - q).magnitude);
+                if (c < clear || DistSeg(q, r.HullBodyAt, r.PileAt) < (near == "nose" ? 0.6f : WayHalfM)) { no[5]++; continue; }
+                bool close = false; foreach (var o in All) if (Flat(o.At - q).magnitude < apart) { close = true; break; } if (close) { no[6]++; continue; }
+                float half = row.Text("what") == "plate" ? 0.75f : 0.3f; if (Physics.CheckCapsule(q + Vector3.up * (half + 0.15f), q + Vector3.up * Mathf.Max(half + 0.2f, 0.9f), half, ~0, QueryTriggerInteraction.Ignore)) { no[7]++; continue; }
+                if (near == "sight" && !(wake && t < Tries * 2 ? SeenAwake(q) : Seen(q))) { no[7]++; continue; }
+                if (wake && t >= Tries * 2) Debug.LogError($"CW finds by rule: {row.Id} {n + 1} has no place in sight from where he wakes, laid in sight from the pile");
+                if (near == "nose") { var way = r.WayOnFoot(r.HullBodyAt, q); if (way == null) { no[7]++; continue; } }
+                at = q; return true;
+            }
+            var sb = new StringBuilder("no free place in ").Append(most).Append(" tries ("); for (int k = 0; k < no.Length; k++) if (no[k] > 0) sb.Append(word[k]).Append(' ').Append(no[k]).Append(", "); why = sb.Append("nothing else)").ToString(); return false;
+        }
+
+        static bool Put(TableRow row, string near, int n, Vector3 at, float dist, bool wide, out string why)
+        {
+            why = ""; string what = row.Text("what"), holds = row.Text("holds"); float yaw = U(Hash(r.T.Seed, row.Id, n, -1), 3) * 360f; var th = new Thing { Row = row.Id, What = what, Near = near, At = at, FromM = dist, Wide = wide }; var cs = CraftSlice.On ? CraftSlice.I : null;
+            switch (what)
+            {
+                case "crew_slumped": Spot(CrashWatchSettings.FindModel.CrewSlumped); break;
+                case "crew_side": Spot(CrashWatchSettings.FindModel.CrewSide); break;
+                case "locker": Spot(CrashWatchSettings.FindModel.LockerDown); break;
+                case "kit_bag": Spot(CrashWatchSettings.FindModel.KitBag); break;
+                case "ammo_case": if (!CrashWatchPatrol.I) { why = "the patrol part, which owns the cases, is off"; return false; } CrashWatchPatrol.I.AddCase($"{row.Id} {n + 1}", at, yaw, holds); break;
+                case "rock": if (!items) { why = "the item part is not there"; return false; } th.Item = items.SetByHand("cobble", at, yaw, 640000 + All.Count); if (!th.Item) { why = "the item table has no cobble"; return false; } break;
+                case "metal": case "cloth": case "powder": if (!cs) { why = "loose pieces need the switch craft.slice"; return false; } if (cs.LayOne(what == "metal" ? 0 : what == "cloth" ? 1 : 2, at, yaw) < 0) { why = "the crafting slice has not begun"; return false; } break;
+                case "plate": if (!cs) { why = "plates need the switch craft.slice"; return false; } cs.LayPlate(at, yaw); Physics.SyncTransforms(); break;
+                default: why = $"the word '{what}' is not known"; return false;
+            }
+            All.Add(th); return true;
+            void Spot(CrashWatchSettings.FindModel m) => CrashWatchSearch.I.AddSpot(row.Id, m, at, yaw, holds);
+        }
+    }
+}

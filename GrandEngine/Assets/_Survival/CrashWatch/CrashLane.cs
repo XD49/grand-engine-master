@@ -130,7 +130,7 @@ namespace GE.Survival.CrashWatch
         }
 
         // ---- laid once under the crash root: one mesh for all, a capsule for each trunk. groundY is the snow's top
-        public int Laid { get; private set; } public int Skipped { get; private set; }
+        public int Laid { get; private set; } public int Skipped { get; private set; } public int StubsUnder { get; private set; }
         // CRASH-LOGS-1: each laid trunk as it is drawn; one is taken out of the picture (and its shape off) while it is real wood
         public sealed class Drawn { public Vector3 A, B; public float ButtCm, TopCm; public Collider Col; internal int From, N; public bool Shown = true; }
         public readonly List<Drawn> Lying = new List<Drawn>(); Mesh all; List<int> allIx;
@@ -153,6 +153,8 @@ namespace GE.Survival.CrashWatch
                 int from = ix.Count; Pole(v, nm, ix, a - o, b - o, r0, r1);
                 var c = new GameObject("felled trunk"); c.transform.SetParent(go.transform, false); c.transform.SetPositionAndRotation(a, Quaternion.FromToRotation(Vector3.up, (b - a).normalized)); var cc = c.AddComponent<CapsuleCollider>(); cc.radius = 0.5f * (r0 + r1); cc.height = (b - a).magnitude; cc.center = Vector3.up * cc.height * 0.5f; Laid++; Lying.Add(new Drawn { A = a, B = b, ButtCm = t.ButtM * 200f, TopCm = t.TopM * 200f, Col = cc, From = from, N = ix.Count - from });
             }
+            // a broken stump that a laid trunk lies over was pushed flat by it: it is not drawn. The trunks keep their places (the save counts on them)
+            StubsUnder += Stubs.RemoveAll(s => { var top = s.At + CrashLayout.Dir(s.LeanYaw) * (s.HighM * Mathf.Sin(s.LeanDeg * Mathf.Deg2Rad)); foreach (var d in Lying) { Vector2 p = new Vector2(d.A.x, d.A.z), q = new Vector2(d.B.x, d.B.z); float clear = s.ButtM * wk + d.ButtCm * 0.005f * wk + 0.03f; if (Seg(s.At, p, q) < clear || Seg(top, p, q) < clear) return true; } return false; });
             foreach (var s in Stubs) { float y = groundY(s.At.x, s.At.y), r = s.ButtM * wk; var foot = new Vector3(s.At.x, y - 0.6f, s.At.y); var ax = Quaternion.AngleAxis(s.LeanDeg, new Vector3(Mathf.Cos(s.LeanYaw * Mathf.Deg2Rad), 0f, -Mathf.Sin(s.LeanYaw * Mathf.Deg2Rad))) * Vector3.up; Pole(v, nm, ix, foot - o, foot + ax * (0.6f + s.HighM) - o, r, r * 0.86f); }
             var m = new Mesh { name = "felled trees", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(v); m.SetNormals(nm); m.SetTriangles(ix, 0); m.RecalculateBounds(); all = m; allIx = ix; go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = mat; return go;
         }
