@@ -7,6 +7,14 @@ namespace GE.Survival.Fire
     {
         // tree.stroke_harm: what one stroke of the axe takes from wood. Its own number, NOT axe.damage: tuning the axe against machines leaves the trees alone (Lead 1 Jan)
         public float strokeHarm = 30f;
+        // tree.stump_high_m: what a felled tree leaves standing
+        public float stumpHighM = 0.3f;
+        // tree.stump_share: a stump takes this share of its tree's strokes to take out
+        public float stumpShare = 0.5f;
+        // tree.stump_digs: this many digs of the shovel take a stump out, thick or thin
+        public float stumpDigs = 8f;
+        // tree.near_fall: from this share gone the tree creaks and is "about to fall"
+        public float nearFall = 0.8f;
     }
 
     // TREE-HARM (the director 1 Jan: "tree health ... the idea of harm we talked about"; the page: office mail 20261231-194030). One health a
@@ -16,6 +24,9 @@ namespace GE.Survival.Fire
     // What is kept for a tree is only the SHARE of its health that is gone, 0 to 1: world state, no player's. Two players' strokes both add to it.
     // It says the same whatever the numbers are tuned to later, and a tree nobody touched is 0: nothing to keep.
     // Pure rules, no scene: WoodAxe, the fists, the haul, a bullet, a blast and the Charger will ask here. A stump is the same thing with fewer strokes.
+    /// <summary>What he may be told of a tree or a stump: a word, never a number or a bar (the look-at line itself is still open with the director)</summary>
+    public enum TreeState { Whole = 0, Cut = 1, HalfThrough = 2, NearFall = 3, Down = 4 }
+
     public static class TreeHarm
     {
         /// <summary>tree.harm, OFF: nothing asks these rules and the three counts are today's</summary>
@@ -42,5 +53,15 @@ namespace GE.Survival.Fire
         public static float Left(float gone, int strokes) => Down(gone) ? 0f : (1f - gone) * Health(strokes);
         /// <summary>The blows bare fists need: this many times the axe's own time on the tree, in blows of swingS (LoopRig.FistStrikes of today, word for word)</summary>
         public static int FistBlows(int strokes, float axeTimeX, float axeSwingS, float swingS) => Mathf.Max(1, Mathf.CeilToInt(axeTimeX * strokes * axeSwingS / Mathf.Max(0.05f, swingS)));
+        /// <summary>The state in one of five steps. Near its fall is the last stroke, or the share tree.near_fall: a thin tree of 4 strokes says it too</summary>
+        public static TreeState State(float gone, int strokes) => Down(gone) ? TreeState.Down : gone <= 0f ? TreeState.Whole : gone >= S.nearFall || (strokes > 1 && StrokesLeft(gone, strokes) == 1) ? TreeState.NearFall : gone >= 0.5f - Slack ? TreeState.HalfThrough : TreeState.Cut;
+
+        // ---- the stump: the same rule, with its own count. It is a thing of the world like the forest's old stumps ----
+        /// <summary>The strokes that take out the stump of a tree of this many strokes</summary>
+        public static int StumpStrokes(int treeStrokes) => Mathf.Max(1, Mathf.CeilToInt(Mathf.Clamp01(S.stumpShare) * Mathf.Max(1, treeStrokes) - 1e-3f));
+        /// <summary>One dig of the shovel at a stump</summary>
+        public static float Dig(float gone) => Blow(gone, Mathf.RoundToInt(S.stumpDigs));
+        /// <summary>The wood in a stump, kg: its own size and the wood's weight, nothing made up (a 20 cm tree: about 5 kg)</summary>
+        public static float StumpKg(WoodCutSettings w, float buttCm) => WoodCut.FrustumKg(w, buttCm, buttCm, Mathf.Max(0f, S.stumpHighM));
     }
 }

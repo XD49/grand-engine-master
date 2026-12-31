@@ -18,6 +18,8 @@ namespace GE.Survival.Loop.Grid
     public sealed partial class GridBuild
     {
         public int ColumnsSet; float aimSink; GameObject ghostCol;
+        /// <summary>The column's ghost is drawn this frame</summary>
+        public bool GhostColumn => ghostCol && ghostCol.activeSelf;
         public static bool IsColumn(Piece p) => p == Piece.Column || p == Piece.ColumnTall;
         public static int ColSteps(Piece p) => p == Piece.Column ? 2 : p == Piece.ColumnTall ? 4 : 0;
         public Piece PieceOf(GridWall w) => w.Column ? (w.High >= 4 ? Piece.ColumnTall : Piece.Column) : w.Stair ? Piece.Stair : Piece.Wall;
@@ -42,15 +44,19 @@ namespace GE.Survival.Loop.Grid
             why = ""; lv = 0; sink = 0f; int steps = ColSteps(p);
             if (s == null || !s.Frame) { why = "a column goes into a build begun with the hammer's grid on"; return false; }
             if (!s.Cells.TryGetValue(k, out var c)) { why = "outside the slab's grid"; return false; }
-            if (k == Vector2Int.zero) { why = "the slab itself: the next cell"; return false; }
+            if (k == Vector2Int.zero && !s.Found) { why = "the slab itself: the next cell"; return false; }
             if (c.Box != null) { why = "a box is there"; return false; }
-            float earth = EarthLo(s, k); ColumnFit(earth, s.Level0, steps, flatSpreadM, out lv, out sink);
+            // FOUNDATION-1 (the director 1 Jan: "Column and beams is to be place on the foundation"): on a stone block the block's top is
+            // the column's earth. It stands on the top, nothing sinks in, and its top is the block's level plus its own length.
+            bool onBlock = s.Found && c.Block; float earth = onBlock ? BaseY(s, k, c.BlockLv) : EarthLo(s, k);
+            if (onBlock) { lv = c.BlockLv + steps - 2; sink = 0f; } else ColumnFit(earth, s.Level0, steps, flatSpreadM, out lv, out sink);
             if (lv < 0) { why = $"the earth lies {s.Level0 - earth:0.0} m under the build's level here: a column of {steps * StepM:0} m is too short{(p == Piece.Column ? " (take the 2 m column)" : " (longer columns are not in yet)")}"; return false; }
             for (int l = Mathf.Max(0, lv - (steps - 2)); l <= lv; l += 2)
             {
                 var any = PieceAt(s, k, l, false); if (any) { why = any.Blocking ? "a piece stands there" : "a broken piece lies there: clear it first (right mouse)"; return false; }
                 if (FloorAt(s, k, l) != null) { why = "a floor is there"; return false; }
             }
+            why = ColumnIn(s, k, lv, steps, sink); if (why != "") return false; // not into a rock, not through a trunk
             var lp = ToLocal(s, Me); float r = 0.35f / cellM, y1 = BaseY(s, k, lv) + GridWall.LevelH, y0 = y1 - steps * StepM - sink, py = Me.y;
             if (Mathf.Abs(lp.x - k.x) < GridWall.ColW * 0.5f / cellM + r && Mathf.Abs(lp.y - k.y) < GridWall.ColW * 0.5f / cellM + r && py < y1 && py + 1.8f > y0) { why = "you stand there"; return false; }
             return true;

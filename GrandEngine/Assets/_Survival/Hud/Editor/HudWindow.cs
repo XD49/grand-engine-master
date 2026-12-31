@@ -92,9 +92,22 @@ namespace GE.Survival.Hud.EditorTools
             if (!cs) { yield return Shut(bag); yield break; }
             Say(Win.TileOf("bench") < 0 && !Win.Book.Listed().Exists(k => k.Id == "bench"), "no bench tile: the bench is a build, built by hand at the hull until the hammer exists");
             yield return GateInput.Tap(LoopModes.PackKey);
-            int need = 0; for (int i = 0; i < 12 && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); need++; if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
-            bool built = cs.BuildBench(); yield return Kept(2);
-            Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})");
+            if (CraftSlice.BenchByHammer)
+            {   // JOINT-16 (home 182448): with grid.frame on the bench is a piece of the hammer (4 sticks), never built by hand: set it as the hammer
+                // sets it (CraftSlice.SetAt, which pays the sticks), on clear ground a few metres from him
+                Lay(v, "stick", CraftSlice.BenchCosts, v.BarSlots); yield return Frames(4); string why = "no spot tried"; var me = O.Valley.Player.transform.position;
+                for (int k = 0; k < 16 && !cs.BenchBuilt && cs.BenchSets == 0; k++)
+                {
+                    float a = k * 45f, r = k < 8 ? 3.5f : 6f; var foot = Ground(me + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r);
+                    cs.SetAt(foot, a + 180f, out why);
+                }
+                yield return Until(() => cs.BenchBuilt, 20); yield return Kept(2);
+                Say(cs.BenchBuilt, $"grid.frame on: the bench set the hammer's way for 4 sticks ({cs.BenchNote}{(cs.BenchBuilt ? "" : "; last word: " + why)})");
+                if (cs.BenchBuilt) O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f);
+                yield return Kept(1.5);
+            }
+            int need = 0; for (int i = 0; i < 12 && !CraftSlice.BenchByHammer && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); need++; if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
+            if (!CraftSlice.BenchByHammer) { bool built = cs.BuildBench(); yield return Kept(2); Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})"); }
             if (!cs.BenchBuilt) { yield return Shut(bag); yield break; }
             Lay(v, CraftSlice.Powder, 2, v.BarSlots); Lay(v, CraftSlice.Metal, 2, v.BarSlots);
             int mags0 = Count(v, CrashWatchPatrol.MagId), powder0 = Count(v, CraftSlice.Powder);

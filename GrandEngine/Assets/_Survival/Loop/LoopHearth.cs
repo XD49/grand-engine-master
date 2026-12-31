@@ -110,6 +110,8 @@ namespace GE.Survival.Loop
         {
             I = this;
             BuildExtras.All.Add(this);
+            // PACK-SAVE-1: the hearths' block of the save (save.carried off: nothing)
+            StandSave.Hearths(this, at => { if (!one) one = FindAnyObjectByType<OneRig>(); return one && one.Valley != null && one.Valley.Ground != null && one.Valley.Ground.Contains(at.x, at.z); });
             mine = Find;
             mineLies = o => o is Transform t ? t : looseLies != null && looseLies(o);
         }
@@ -285,7 +287,7 @@ namespace GE.Survival.Loop
             for (int i = 0; i < n; i++)
             {
                 var p = HearthRule.At(at, r, i, n);
-                p.y = one.Valley.Ground.SurfaceHeight(p.x, p.z) + size.y * 0.35f;
+                float land = one.Valley.Ground.SurfaceHeight(p.x, p.z); p.y = (SolidTop.Find(p, at.y + 1.2f, land, out float onTop) ? onTop : land) + size.y * 0.35f; // FOUNDATION-1: on the solid top there (a stone block), by the one rule
                 // no two alike: a few degrees, the same every time
                 float yaw = 360f * i / n + (i * 37 % 17 - 8);
                 var g = Rock(p, yaw, i, size, h.Root);

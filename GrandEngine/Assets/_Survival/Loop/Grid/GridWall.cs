@@ -41,6 +41,17 @@ namespace GE.Survival.Loop.Grid
             HasPole = true; Tall = false; Arms = 0; ShapeName = "column";
             colPole.enabled = Stage < 3; colPole.center = c; colPole.size = sz; foreach (var a in colArms) a.enabled = false;
         }
+        // FOUNDATION-1 (walls reach down): a piece on the ground of a build of blocks goes on down to the earth under its level; its colliders go with it
+        public float Reach { get; private set; } Transform reachFoot;
+        public void BeReach(float m)
+        {
+            Reach = m < 0.02f || Column ? 0f : m;
+            if (!Stair) return;
+            if (Reach <= 0f) { if (reachFoot) reachFoot.gameObject.SetActive(false); return; }
+            if (!reachFoot) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "stair foot"; g.transform.SetParent(body, false); g.GetComponent<MeshRenderer>().sharedMaterial = stairWood; reachFoot = g.transform; }
+            reachFoot.gameObject.SetActive(true); reachFoot.localPosition = new Vector3(0f, -Reach * 0.5f, 0f); reachFoot.localScale = new Vector3(0.96f, Reach, 0.96f);
+        }
+        void ReachPart(Transform t) { if (!t.gameObject.activeSelf) return; var p = t.localPosition; var s = t.localScale; t.localScale = new Vector3(s.x, s.y + Reach, s.z); t.localPosition = new Vector3(p.x, p.y - Reach * 0.5f, p.z); }
         public bool Capped { get; set; } // FLOOR-1: a standing floor unit rests on its top (GridBuild.Support sets it)
         // STAIR-1 (director 12-20): a stair is a wall piece in every rule (held, broken, gnawed, the swarm's wall) with steps for a
         // body: Face = the D4 side its high end is on (he walks up toward it), StepM = the rise a step (1 m / a whole number of steps)
@@ -120,7 +131,7 @@ namespace GE.Survival.Loop.Grid
         {
             if (Stair) { ShapeStair(); return; }
             if (Column) { ShapeColumn(); return; }
-            Lay(pole, arms, nb, above);
+            Lay(pole, arms, nb, above); if (Reach > 0f) { ReachPart(pole); foreach (var a in arms) ReachPart(a); }
             HasPole = pole.gameObject.activeSelf; Tall = above; int n = 0; foreach (var b in nb) if (b) n++; Arms = n;
             ShapeName = n == 0 ? "alone" : Straight(nb) ? "straight" : n == 1 ? "end" : n == 2 ? "corner" : n == 3 ? "T" : "cross";
             bool live = Stage < 3;

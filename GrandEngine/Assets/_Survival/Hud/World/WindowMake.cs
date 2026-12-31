@@ -17,7 +17,7 @@ namespace GE.Survival.Hud
     {
         readonly LoopInventory bag;
         readonly System.Func<Transform> him;
-        public WindowMake(LoopInventory bag, System.Func<Transform> him) { this.bag = bag; this.him = him; MakersKnown(); Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; Reach.PartsOf = PartsNow; }
+        public WindowMake(LoopInventory bag, System.Func<Transform> him) { this.bag = bag; this.him = him; MakersKnown(); LoopCraft.SledgeInWindow = () => MakeBook.ForestRows; Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; Reach.PartsOf = PartsNow; }
 
         // today's rule (FrozenDead.ClothPrice): without the coat worn the warm clothes take the no-coat price; the sheet holds both
         static bool NoCoat { get { var fd = FrozenDead.I; return fd && fd.settings && fd.settings.frozen != null && fd.ClothPrice != fd.settings.frozen.scrapsForClothes; } }
@@ -31,7 +31,11 @@ namespace GE.Survival.Hud
         {
             var cs = CraftSlice.I;
             if (cs && cs.BenchBuilt) yield return new StationAt { Id = "bench", At = cs.BenchAt };
+            // WINDOW-ROWS-1: the loop's built bench is a bench too, so F on it opens the window with its rows in reach (answer 5)
+            if (!loopCraft && Time.frameCount >= nextLook) { loopCraft = Object.FindAnyObjectByType<LoopCraft>(); nextLook = Time.frameCount + 60; }
+            if (loopCraft && loopCraft.TheBench != null && loopCraft.TheBench.Built) yield return new StationAt { Id = "bench", At = loopCraft.TheBench.At };
         }
+        LoopCraft loopCraft; int nextLook;
         public IEnumerable<object> LyingNear(string id, Vector3 at, float r)
         {
             var cs = CraftSlice.I; int kind = KindOf(id); if (!cs || kind < 0) yield break;

@@ -36,10 +36,10 @@ namespace GE.Survival.Loop.Grid
         // the wheel: the builder's pieces in today's order, then the others' in the list's order
         void StepWithExtras(int by)
         {
-            var xs = BuildExtras.All; int n = hammerOrder.Length + xs.Count;
-            int i = Holding == Piece.Extra ? hammerOrder.Length + Mathf.Max(0, xs.IndexOf(extra)) : Mathf.Max(0, System.Array.IndexOf(hammerOrder, Holding));
+            var xs = BuildExtras.All; int n = HammerOrder.Length + xs.Count;
+            int i = Holding == Piece.Extra ? HammerOrder.Length + Mathf.Max(0, xs.IndexOf(extra)) : Mathf.Max(0, System.Array.IndexOf(HammerOrder, Holding));
             i = ((i + by) % n + n) % n;
-            if (i < hammerOrder.Length) { Holding = hammerOrder[i]; extra = null; } else { Holding = Piece.Extra; extra = xs[i - hammerOrder.Length]; extraTurn = 0; }
+            if (i < HammerOrder.Length) { Holding = HammerOrder[i]; extra = null; } else { Holding = Piece.Extra; extra = xs[i - HammerOrder.Length]; extraTurn = 0; }
             stairTurn = 0; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f);
         }
         // its owner's switch went off (it left the list) while it was held: back to a piece of the builder's
@@ -63,7 +63,8 @@ namespace GE.Survival.Loop.Grid
         Collider UnderCrosshair(Ray ray)
         {
             Collider c = null; float best = reachM + 6f; var pl = one.Valley.Player.transform;
-            foreach (var h in Physics.RaycastAll(ray, best, ~0, QueryTriggerInteraction.Ignore)) { if (h.distance >= best || h.collider.transform.IsChildOf(pl)) continue; best = h.distance; c = h.collider; }
+            var keep = rig && rig.Hold ? rig.Hold.KeepOut : null; // JOINT-16: his body keep-out (the hold rig's capsule round him) and what he holds are his, as for the torch
+            foreach (var h in Physics.RaycastAll(ray, best, ~0, QueryTriggerInteraction.Ignore)) { if (h.distance >= best || h.collider.transform.IsChildOf(pl) || h.collider == keep || h.collider.GetComponentInParent<GE.Survival.Hold.HoldPiece>()) continue; best = h.distance; c = h.collider; }
             return c;
         }
         Ray AimRayNow() { var cam = one.Valley.Camera; return cam ? cam.AimRay : new Ray(Camera.main.transform.position, Camera.main.transform.forward); }

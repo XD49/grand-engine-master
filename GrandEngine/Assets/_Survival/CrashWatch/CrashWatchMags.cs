@@ -180,6 +180,15 @@ namespace GE.Survival.CrashWatch
             rifleLie = root; RifleAt = best;
             Debug.Log($"CW rifle: lying {(RifleOutside ? "outside at the hull's mouth" : "in the hull (no free place outside was found)")}{(RifleFireLit ? $", in the light of {RifleLitBy} {RifleLitM:0.0} m off" : ", NOT in a fire's light (no free place within 9 m of a fire with a clear line was found)")}, on a dark plate, a drop beam and its name over it, at ({best.x:0.0}, {best.y:0.0}, {best.z:0.0}), {Flat(best - body).magnitude:0.0} m from his hull place, {Flat(best - r.HullFireAt).magnitude:0.0} m from the hull fire; his hands are empty; {Gun.InMag} rounds in its magazine");
         }
+        // PACK-SAVE-1: the rifle as the save had it: in his hands with so many rounds in it and spare magazines in the gun, or lying where this world laid it
+        public void RifleFromSave(bool has, int inMag, int spare)
+        {
+            if (has && !HasRifle) { HasRifle = true; RifleTakenAtS = Time.time - WokeAt; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null; BodyRifle(true); }
+            else if (!has && HasRifle && RifleInHull) { HasRifle = false; LayRifle(); RifleAway(); }
+            if (!has || !Gun) return;
+            Gun.Frames[3].Mag = Mathf.Clamp(inMag, 0, Gun.Frames[3].MagSize); Gun.HandOverRifle();
+            Gun.TopUpRifle(spare, spare); mirror = Gun.RifleMags; // the spare magazines are the pack's (its own block brings them): the counter is set and my mirror with it, so my next look sees no rise and gives nothing twice
+        }
         public bool RifleInReach()
         {
             if (!rifleLie || HasRifle || !one || one.Valley == null || !one.Valley.Player) return false; var me = one.Valley.Player.transform.position;

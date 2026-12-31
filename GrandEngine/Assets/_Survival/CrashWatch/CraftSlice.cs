@@ -438,6 +438,7 @@ namespace GE.Survival.CrashWatch
                 return;
             }
             if (BenchAimed && mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked) { OpenList(); return; }
+            if (GE.Survival.Inventory.OneWindow.On && BenchAimed && Aimed < 0 && kb.fKey.wasPressedThisFrame && !FKey.CoreOwns && FKey.ActedFrame != Time.frameCount) { tookFrame = Time.frameCount; FKey.Acted(); OpenList(); return; } // WINDOW-ROWS-1 (answer 5): F on the bench opens the one window
             // F: a tap takes the one under the crosshair, a hold takes all near
             if (FKey.CoreOwns) { fDownAt = -1f; return; }
             if (kb.fKey.wasPressedThisFrame && Aimed >= 0 && FKey.ActedFrame != Time.frameCount) { fDownAt = Time.time; fHeld = false; }

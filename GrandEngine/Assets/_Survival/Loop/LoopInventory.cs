@@ -43,6 +43,8 @@ namespace GE.Survival.Loop
             if (!haul) haul = GetComponent<LoopHaul>(); // LoopRig adds it at run time where a scene has none
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
+            PackSave.Hook(this); // PACK-SAVE-1: the pack's block of the save (save.carried off: nothing)
+            Inv.PackFirst = PackFirst.On; // PACK-FIRST-1: this player's pack follows the switch, also when the sheet is read again
             if (!startGiven) { startGiven = true; GiveMatches(settings.startMatches); } // CAMP-ANYWHERE-1: the start kit's matches, in the pack
             rig.Matches = Inv.CountOf(Match); Flare();
             if (!items) items = FindAnyObjectByType<ItemsRig>();
@@ -86,7 +88,7 @@ namespace GE.Survival.Loop
         // BUILD-1 (home's yes, 31 Dec), set only with grid.frame on. QClaimed: the hammer in his hand has taken this HOLD of Q for its menu of
         // pieces, so the hold does not put the armful down; a tap of Q still puts one down, and with the hammer away Q is as it was.
         // HandBenchHidden: the bench is a piece of the hammer now, so the by-hand BENCH row is not shown and makes nothing.
-        public static System.Func<bool> QClaimed, HandBenchHidden;
+        public static System.Func<bool> QClaimed, QHoldOff, HandBenchHidden; // QHoldOff: while true the pack's own HOLD of Q does not count at all (the hammer is in his hand); a tap is as today
         static bool BenchHidden => HandBenchHidden != null && HandBenchHidden();
         // CORE-F-1 (Lead 12-27): the core he aims at within reach owns F: no bag, ammo case or soldier answers the same hold. Beside FClaimed,
         // not in its chain (the chain's owners put back what they found, so a claim hooked in later could be lost)
@@ -118,7 +120,7 @@ namespace GE.Survival.Loop
         public static int FActedFrame { get => GE.Survival.Core.FKey.ActedFrame; set => GE.Survival.Core.FKey.ActedFrame = value; } // the last frame a hold or press of F did something (bag, rifle, case, soldier): that same hold never goes on to the core
         public static bool DigitsTaken; // GUN-PLAY-2: set by LoopGun (GunPlay): the number keys pick the weapon frame, not the bar
         public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; QClaimed = null; HandBenchHidden = null; HoldAnswers.Clear(); } // AUDIT-STATICS-1: Play starts without a domain reload
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; QClaimed = null; QHoldOff = null; HandBenchHidden = null; HoldAnswers.Clear(); } // AUDIT-STATICS-1: Play starts without a domain reload
         public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
 
         // ---------------- keys ----------------
@@ -134,7 +136,7 @@ namespace GE.Survival.Loop
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
             if (qDownAt >= 0f && !qHeld && QClaimed != null && QClaimed()) qHeld = true; // BUILD-1: this hold is the hammer's menu: no armful down, and no tap when he lets go
-            if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; if (!(haul && haul.HoldPutKey())) rig.QAll(); }
+            if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && !(QHoldOff != null && QHoldOff()) && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; if (!(haul && haul.HoldPutKey())) rig.QAll(); }
             if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !(haul && haul.PutKey()) && !PutStone()) rig.QTap(); qDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) { int h0 = rig.Hands.Count; rig.ThrowTop(); if (rig.Hands.Count < h0) { LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.Throw, one.Valley.Player.transform.position + Vector3.up); } }
             if (kb.cKey.wasPressedThisFrame && Inv.CountOf(Match) > 0) StrikeMatch();
@@ -146,6 +148,21 @@ namespace GE.Survival.Loop
             // MODES-1: with play.two_modes on Tab is the mode and the pack is on E (PLAY-FIX-1; I before); LoopModes has the keys
             if (kb[LoopModes.PackKey].wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }
             if (!DigitsTaken) for (int i = 0; i < Mathf.Min(10, Inv.BarSlots); i++) if (kb[DigitKey(i)].wasPressedThisFrame) Select(i); // GUN-PLAY-2: the weapon frames own 1-3 in GunPlay
+            Wheel();
+        }
+        // WHEEL-BAR-1 (switch play.wheel_bar, off): the wheel steps the bar (LoopWheel says who reads it); the wood in the arms stays there
+        float wheelAcc; GE.Survival.Loop.Grid.GridBuild wheelGrid;
+        void Wheel()
+        {
+            int n = GE.Survival.Core.WheelGate.Bar(ref wheelAcc); if (n == 0) return; // the one place the wheel is read
+            if (!wheelGrid) wheelGrid = FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>();
+            var who = LoopWheel.Owner(this, wheelGrid); LoopWheel.LastOwner = who;
+            int dir = n < 0 ? 1 : -1; // down is the next place, as the hammer's next piece
+            for (int k = 0; k < Mathf.Abs(n); k++)
+            {
+                if (who == LoopWheel.Who.Bar) { int to = LoopWheel.Next(Inv.Selected, Mathf.Min(10, Inv.BarSlots), dir); if (to >= 0) { Select(to); LoopWheel.Steps++; } }
+                else if (who == LoopWheel.Who.Weapons && ModeKeys.I) { ModeKeys.I.WeaponStep(dir); LoopWheel.WeaponSteps++; }
+            }
         }
         static Key DigitKey(int i) => i == 9 ? Key.Digit0 : Key.Digit1 + i;
 
@@ -220,8 +237,8 @@ namespace GE.Survival.Loop
             var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
             float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
             if (d.sqrMagnitude < 1e-4f) { d = pl.forward; d.y = 0f; }
-            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].Size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
-            float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].Size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
+            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; float landY = one.Valley.Ground.SurfaceHeight(at.x, at.z), dropY = DropY(at); bool onTop = dropY > landY + 0.01f; /* FOUNDATION-1: a stone set down over a floor or a stone block lies on its top (the one rule) */ at.y = dropY + items.Table.rows[row].Size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
+            float yaw = Random.Range(0f, 360f); float dent = rig.StoneDent(at, items.Table.rows[row].Size, yaw); if (!onTop) at.y -= dent; // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
             Inv.TakeFrom(Inv.Selected); StonesDown++;
             LastStone = items.SetByHand(id, at, yaw, 100000 + StonesDown);
             Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;
@@ -305,7 +322,11 @@ namespace GE.Survival.Loop
             StowHand(); Inv.Selected = i;
             var s = Inv.Slots[i]; Say(s.Empty ? $"place {i + 1} is empty" : $"{s.Id} in the hand ({s.Count})");
         }
+        // PACK-SAVE-1: the bar's piece that is in the hand, or laid for the hand to take; a load puts both back into the pack first
+        public WoodPiece HandPiece => upNext ?? (FromBar != null && rig.Live == FromBar ? FromBar : null);
+        public void HandBackForLoad() { if (upNext != null) { var p = upNext; upNext = null; Inv.PutBack(IdOf(p), p); rig.W.Pieces.Remove(p); } StowHand(); }
         // the bar's piece back into its place (cold, still in the hand)
+        int barPlace = -1; // PACK-FIRST-1: the place the piece in his hand came from; with the switch on it goes back there, not to the pack
         void StowHand()
         {
             if (FromBar == null || rig.Live != FromBar) { FromBar = null; return; }
@@ -382,7 +403,7 @@ namespace GE.Survival.Loop
         public static int MatchSfx; // the gate reads it: the match_strike recording played
         public float FlareUntil { get; private set; } = -1f;
         public bool MatchInHand => Inv != null && Inv.Selected >= 0 && Inv.Slots[Inv.Selected].Id == Match && rig.Live == null && rig.Hands.Count == 0 && rig.Dragged == null;
-        public void GiveMatches(int n) { for (int i = 0; i < n; i++) if (Inv.Add(Match, Match) < 0) break; }
+        public void GiveMatches(int n) { for (int i = 0; i < n; i++) if (Inv.AddToBar(Match, Match) < 0) break; } // PACK-FIRST-1: what he wakes with stays on the bar
         float matchHoldT; bool matchDone;
         public void MatchHold(bool hold)
         {
@@ -453,11 +474,11 @@ namespace GE.Survival.Loop
             foreach (var t in Inv.Clear())
             {
                 if (!(t is WoodPiece p)) { if (t != null) rest.Add(t); continue; }
-                var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = one.Valley.Ground.SurfaceHeight(pos.x, pos.z);
+                var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = DropY(pos); // FOUNDATION-1: as in DropOut
                 p.Held = false; rig.W.Pieces.Add(p); rig.PlaceAt(p, pos, side); n++;
             }
             Inv.Selected = -1; upNext = null;
-            if (rest.Count > 0) { var bp = at + fwd * 0.35f - side * 0.5f; bp.y = one.Valley.Ground.SurfaceHeight(bp.x, bp.z); MakeBundle(bp, rest); }
+            if (rest.Count > 0) { var bp = at + fwd * 0.35f - side * 0.5f; bp.y = DropY(bp); MakeBundle(bp, rest); }
             if (n > 0 || rest.Count > 0) Debug.Log($"LOOP-D dropped the inventory where he fell: {n} pieces, a bundle of {rest.Count} ({string.Join(", ", rest)})");
             return n;
         }
@@ -468,7 +489,23 @@ namespace GE.Survival.Loop
         public sealed class Bundle { public Transform Go; public List<object> Things; }
         public readonly List<Bundle> Bundles = new List<Bundle>();
         /// <summary>PACK-WINDOW-1 (play.one_window only): a make's give-back that found no room, laid before him as a bundle</summary>
-        public void DropThings(List<object> things) { var pl = one.Valley.Player.transform; var at = pl.position + pl.forward; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z); MakeBundle(at, things); }
+        public void DropThings(List<object> things) { var pl = one.Valley.Player.transform; MakeBundle(DropAt(pl), things); }
+        /// <summary>JOINT-16 (the Lead 1 Jan): a dropped bundle lands on the solid thing under it (a floor, a stone block, the hull's floor), else on
+        /// the snow as before. A metre in front of him; where nothing solid is there but he himself stands on something solid, at his feet on it</summary>
+        public Vector3 DropAt(Transform pl)
+        {
+            var g = one.Valley.Ground; var at = pl.position + pl.forward; float snow = g.SurfaceHeight(at.x, at.z), from = pl.position.y + 0.6f;
+            if (GE.Survival.Core.SolidTop.Find(at, from, snow, out float top, pl)) { at.y = top; return at; }
+            var feet = pl.position; float snowF = g.SurfaceHeight(feet.x, feet.z);
+            if (GE.Survival.Core.SolidTop.Find(feet, from, snowF, out float topF, pl)) { feet.y = topF; return feet; }
+            at.y = snow; return at;
+        }
+        /// <summary>JOINT-16: the height a thing he lets go of lands at: the top of what is solid there (Core SolidTop), else the snow</summary>
+        float DropY(Vector3 at)
+        {
+            var pl = one.Valley.Player.transform; float snow = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+            return GE.Survival.Core.SolidTop.Find(at, pl.position.y + 0.6f, snow, out float top, pl) ? top : snow;
+        }
         void MakeBundle(Vector3 at, List<object> things)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "Dropped bundle (LOOP-E)"; Destroy(g.GetComponent<Collider>());
@@ -535,7 +572,7 @@ namespace GE.Survival.Loop
                 }
                 // clear of his body, as the bar's next piece is (CAM-DROP)
                 var at = pl.position + pl.forward * (1f + 0.15f * (k / 4)) + pl.right * ((k % 4 - 1.5f) * 0.2f);
-                at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+                at.y = DropY(at); // FOUNDATION-1: from the floor or block he stands on (the wood's rest rule reads this height only where a build stands)
                 p.Held = false;
                 rig.W.Pieces.Add(p);
                 rig.PlaceAt(p, at, pl.right);
@@ -543,7 +580,7 @@ namespace GE.Survival.Loop
             if (rest.Count > 0)
             {
                 var at = pl.position + pl.forward * 1f;
-                at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+                at.y = DropY(at);
                 MakeBundle(at, rest);
             }
             if (out_ > 0) Say(out_ == 1 ? $"dropped {name}" : $"dropped {name} x{out_}");
@@ -615,12 +652,13 @@ namespace GE.Survival.Loop
         public void ByHand(int i)
         {
             if (!craft) return;
+            if (GE.Survival.Inventory.OneWindow.On) { Say(LoopCraft.WindowWord(i == 0 ? "the axe" : "the bench")); return; } // WINDOW-ROWS-1 (answer 5): the old pack's buttons make nothing with the one window
             if (i == 0) craft.MakeAxe();
             else { PackShown = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; craft.StartBench(); }
         }
         void CraftView()
         {
-            bool on = craft && PackShown; byRoot.gameObject.SetActive(on);
+            bool on = craft && PackShown && !GE.Survival.Inventory.OneWindow.On; byRoot.gameObject.SetActive(on); // WINDOW-ROWS-1: the old pack's buttons are not drawn over the one window
             if (on)
             {
                 bool axeOk = craft.CanAxe, benchOk = LoopCraft.ByHandBenchCan != null ? LoopCraft.ByHandBenchCan() : craft.TheBench == null || (craft.TheBench.Filled == 0 && !craft.TheBench.Built);

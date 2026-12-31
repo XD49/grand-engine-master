@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GE.Survival.Core;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Terrain;
@@ -42,6 +43,27 @@ namespace GE.Survival.Camp
 
         /// <summary>What this frame's planting and lifting took, ms (the gates read it)</summary>
         public float WorkMs { get; private set; }
+        // JOINT-16 (the Lead 1 Jan): the trees he felled are WORLD state in the save (Core/SaveParts.cs, switch save.carried; off: not one
+        // byte, a load as today). Block "felled": the felled cells. A load puts them back before the forest plants again (after a new
+        // land's or a restart's clearing, in the next Work), so a cut tree never stands up inside his block or wall. A save without the
+        // block leaves the forest as it stands. The cells are the forest's own lasting ids: one list for the world, whoever felled them.
+        HashSet<Vector2Int> loadedFelled;
+        void Awake()
+        {
+            SaveParts.Add(SaveParts.World, "felled", w => { w.Write(1); w.Write(felled.Count); foreach (var c in felled) { w.Write(c.x); w.Write(c.y); } }, r =>
+            {
+                int version = r.ReadInt32(); if (version != 1) throw new System.IO.InvalidDataException($"the felled trees' block is version {version}, this build reads 1");
+                int n = r.ReadInt32(); var s = new HashSet<Vector2Int>(); for (int i = 0; i < n; i++) s.Add(new Vector2Int(r.ReadInt32(), r.ReadInt32())); loadedFelled = s; next = 0f;
+            });
+        }
+        // the save's felled cells become the forest's: a tree felled since the save stands again, a tree felled in it is taken away
+        void PutFelled(DeadForestView view)
+        {
+            var s = loadedFelled; loadedFelled = null;
+            foreach (var c in felled) if (!s.Contains(c)) view.Hide(c, false);
+            felled.Clear();
+            foreach (var c in s) { if (real.TryGetValue(c, out var st)) { axe.Trees.Remove(st); if (st.Go) Destroy(st.Go.gameObject); real.Remove(c); } felled.Add(c); view.Hide(c, true); }
+        }
         void Update() { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Work(); WorkMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; }
         void Work()
         {
@@ -50,6 +72,7 @@ namespace GE.Survival.Camp
             if (!T || !T.Ready || !axe || !view || view.Forest == null) return;
             // a new land or a restart: the axe has made its stand anew, so nothing planted here is left
             if (gen != T.Gen || build != axe.Builds) { foreach (var c in real.Keys) view.Hide(c, false); foreach (var c in felled) view.Hide(c, false); foreach (var kv in burnt) { view.Hide(kv.Key, false); if (kv.Value) Destroy(kv.Value.gameObject); } foreach (var c in lying.Keys) view.Hide(c, false); lying.Clear(); real.Clear(); felled.Clear(); burnt.Clear(); gen = T.Gen; build = axe.Builds; }
+            if (loadedFelled != null) PutFelled(view); // JOINT-16: a load's felled trees
             if (!one) one = FindAnyObjectByType<GE.Survival.One.OneRig>(); if (one && one.Snow && one.Snow != told) { told = one.Snow; told.StandShelter = q => { var f = view ? view.Forest : null; return f != null ? f.K.FullShelter * f.Alive(q.x, q.z) : 0f; }; }
             if (!fire) fire = FindAnyObjectByType<WoodFireRig>(); if (!fire || fire.W == null) return;
             var p = T.Player.transform.position; litter ??= new ForestLitter(Ask); litter.Work(fire, T, view, p, felled); LiftFar(p, view); gone.Clear();
@@ -75,6 +98,6 @@ namespace GE.Survival.Camp
         }
         /// <summary>The gates: the lower rim points of the trunks standing here as the axe's own and as burnt bodies, in the world</summary>
         public void Ends(List<Vector3> into) { void One(Transform g) { if (!g) return; var r = g.Find("root"); if (!r) { into.Add(g.position + Vector3.up * 99f); return; } var v = r.GetComponent<MeshFilter>().sharedMesh.vertices; for (int i = 0; i < DeadForestView.RootLow; i += 2) into.Add(r.TransformPoint(v[i])); } foreach (var s in real.Values) if (!s.Falling) One(s.Go); foreach (var b in burnt.Values) One(b); }
-        void OnDestroy() { litter?.Drop(); if (told) told.StandShelter = null; if (I == this) I = null; }
+        void OnDestroy() { if (I == this) SaveParts.Remove("felled"); litter?.Drop(); if (told) told.StandShelter = null; if (I == this) I = null; }
     }
 }

@@ -85,7 +85,7 @@ namespace GE.Survival.Camp
             bool on = S.on;
             NightScene.ColdShiftC = on ? S.coldShiftC : 0f;
             GE.Survival.Snow.SnowRig.ClothesC = !on ? 0f : ClothesOn ? S.clothesC : CoatC;
-            GE.Survival.Loop.LoopCraft.BenchHook = on && !BenchElsewhere ? MakeClothes : (System.Func<bool>)null;
+            GE.Survival.Loop.LoopCraft.BenchHook = on && !BenchElsewhere && !GE.Survival.Inventory.OneWindow.On ? MakeClothes /* WINDOW-ROWS-1: with the one window the clothes are its row (crash_clothes), F at the bench opens it */ : (System.Func<bool>)null;
             GE.Survival.Loop.LoopCraft.BenchLine = on && !BenchElsewhere ? BenchLine : (System.Func<string>)null;
             if (!on) { if (root) Destroy(root.gameObject); laidFor = -1; return; }
             if (!one) { one = FindAnyObjectByType<OneRig>(); T = FindAnyObjectByType<TerrainOne>(); }
@@ -171,6 +171,8 @@ namespace GE.Survival.Camp
             PlayLog.Note("clothes made");
             return true;
         }
+        /// <summary>PACK-SAVE-1: a body the save knows as searched: shut for good, shown as searched, not counted as a search of this run</summary>
+        public void SearchedFromSave(Body b) { if (b == null || b.Searched) return; b.Searched = true; if (b.Cap) b.Cap.gameObject.SetActive(false); if (b.Look) b.Look.sharedMaterial = searched; }
         public void SetClothes(bool on) { ClothesOn = on; if (!on) CoatC = 0f; if (!on && wrap) { Destroy(wrap.gameObject); wrap = null; } }
         // a grey-box wrap round the chest while worn (rebuilt if the body changes)
         void Wrap()
