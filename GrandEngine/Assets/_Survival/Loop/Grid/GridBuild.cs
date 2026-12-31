@@ -120,7 +120,7 @@ namespace GE.Survival.Loop.Grid
                 var dir = Quaternion.Euler(0f, Random.Range(-20f, 20f), 0f) * fwd;
                 var p = rig.W.MakeOf("stick", 3f, 0.9f, 0f, a - dir * 0.45f, a + dir * 0.45f); rig.W.Pieces.Add(p); rig.PlaceAt(p, a, dir); LooseSticksLaid++;
             }
-            Say($"the playground pack: {StockedStones} stones, {StockedSticks} sticks, full ammo; more stones and sticks lie to your right. B: build");
+            Say(StockedSticks + LooseSticksLaid == 0 ? $"in the pack: {StockedStones} stones, full ammo; more stones lie to your right" : $"the playground pack: {StockedStones} stones, {StockedSticks} sticks, full ammo; more stones and sticks lie to your right. B: build");
             Debug.Log($"GRID start pack: {StockedStones}/{startStones} stones, {StockedSticks}/{startSticks} sticks in the pack; {LooseStonesLaid} loose stones, {LooseSticksLaid} loose sticks at {LooseAt}");
         }
         void LayStones()

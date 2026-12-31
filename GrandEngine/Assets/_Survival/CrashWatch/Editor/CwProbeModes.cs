@@ -52,7 +52,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Core.CursorGate.Driven = false; var cs = CraftSlice.I; Check22(CraftSlice.On && cs, "the crafting slice runs in this world (this gate needs craft.slice,1)"); inv.Inv.Selected = -1;
             if (CraftSlice.On && cs)
             {
-                for (int i = 0; i < CrashWatchRig.I.S.craftBenchMetal; i++) inv.Inv.Add(CraftSlice.Metal, CraftSlice.Metal);
+                for (int i = 0; i < CraftSlice.BenchCosts; i++) inv.Inv.Add(CraftSlice.BenchPays, CraftSlice.BenchPays);
                 for (int a = 0; a < 12 && !cs.BenchBuilt; a++) { var by = cs.BenchAt + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 2.2f; by.y = CrashWatchRig.I.GroundY(by.x, by.z); O.Move.Place(by, a * 30f + 180f); yield return Go(0.4f); inv.ByHand(1); yield return Go(0.4f); }
                 Check22(cs.BenchBuilt, $"FORCED: the bench stands (can he build it: {cs.CanBuildBench}; {cs.BenchNeeds})"); yield return Go(0.4f); cs.OpenList(); yield return Go(0.3f);
                 Check22(cs.ListOpen, $"FORCED: its list is opened by the gate's own call, he stands {Flat(T.Player.transform.position - cs.BenchAt).magnitude:0.0} m from it");

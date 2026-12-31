@@ -14,7 +14,7 @@ namespace GE.Survival.CrashWatch
     // CRAFT-SLICE-1 (the Lead 12-28, the director's approved first crafting and gathering slice; picture reports/lead/craft-talk/craft_slice_v1.png):
     //   1 wreck metal: small scrap lies round the wreck, F takes one, a held F takes all near; a big plate is worked with the axe into pieces.
     //     A few loose pieces of cloth and powder tins lie there too (the searched places give cloth and powder tins as before)
-    //   2 the bench is BUILT by him by hand from wreck metal (the pack's BY HAND, BENCH; craft.bench_metal) and appears on the one reserved spot at the
+    //   2 the bench is BUILT by him by hand (the pack's BY HAND, BENCH; its price is its row in Tables/pieces.csv: 4 sticks, PLAY-FIX-4) and appears on the one reserved spot at the
     //     wake hull (BenchSpot: he does not choose its place). A left click on it opens its list: name, cost, have / need. Nothing is made anywhere else
     //   3 warm clothes: the coat he wears (+3) becomes the clothes (+6) for cloth and metal; ammo: powder and metal make rounds, as magazines in the pack
     //   4 stand-ins, each one number in numbers.csv: materials lying within craft.near_bench_m of the bench count as well as the pack;
@@ -246,19 +246,19 @@ namespace GE.Survival.CrashWatch
         public bool BenchBuilt => bench; float builtAt = -9f; public int BenchBuilds { get; private set; }
         float SpotFarM { get { var me = one.Valley.Player.transform.position; return Flat(BenchAt - me).magnitude; } }
         bool SpotNear => SpotFarM <= Mathf.Max(0.5f, S.craftBenchBuildM);
-        public bool CanBuildBench => !BenchByHammer && laid && !bench && (BenchSpotKnown || ReadSpot()) && SpotNear && Pack(Metal) >= Mathf.Max(0, S.craftBenchMetal);
-        public string BenchNeeds => bench ? "built, at the hull" : $"{Mathf.Max(0, S.craftBenchMetal)} scrap metal ({Pack(Metal)}), " + (!BenchSpotKnown && !ReadSpot() ? "at the hull" : SpotNear ? "it goes up here at the hull" : $"it goes up at the hull, {SpotFarM:0} m from here");
-        /// <summary>BY HAND, BENCH: wreck metal out of the pack, the bench on its reserved spot</summary>
+        public bool CanBuildBench => !BenchByHammer && laid && !bench && (BenchSpotKnown || ReadSpot()) && SpotNear && BenchCosts > 0 && Pack(BenchPays) >= BenchCosts;
+        public string BenchNeeds => bench ? "built, at the hull" : $"{BenchWords(Pack(BenchPays))}, " + (!BenchSpotKnown && !ReadSpot() ? "at the hull" : SpotNear ? "it goes up here at the hull" : $"it goes up at the hull, {SpotFarM:0} m from here");
+        /// <summary>BY HAND, BENCH: its price out of the pack, the bench on its reserved spot</summary>
         public bool BuildBench()
         {
-            if (!laid || !inv || inv.Inv == null) return false; var me = one.Valley.Player.transform.position; int need = Mathf.Max(0, S.craftBenchMetal);
+            if (!laid || !inv || inv.Inv == null) return false; var me = one.Valley.Player.transform.position; int need = BenchCosts;
             if (BenchByHammer) { Sfx.Play("cant_thud", me, 0.6f); Say("the work bench is built with the hammer: its build menu has it"); return false; }
             if (bench) { Sfx.Play("cant_thud", me, 0.6f); Say("the bench is built: it stands at the hull"); return false; }
-            if (Pack(Metal) < need) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench needs scrap metal {Pack(Metal)} / {need}"); return false; }
+            if (need <= 0 || Pack(BenchPays) < need) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench needs {BenchWords(Pack(BenchPays))}"); return false; }
             if (!ReadSpot()) { Sfx.Play("cant_thud", me, 0.6f); Say("no place for the bench at the hull yet"); return false; }
             if (!SpotNear) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench goes up at the hull, {SpotFarM:0} m from here: go there to build it"); return false; }
             if (Flat(me - BenchAt).magnitude < 0.9f && Mathf.Abs(me.y - BenchAt.y) < 2f) { Sfx.Play("cant_thud", me, 0.6f); Say("he stands where the bench goes: step aside"); return false; }
-            for (int k = 0; k < need; k++) inv.TakeOne(Metal);
+            for (int k = 0; k < need; k++) inv.TakeOne(BenchPays);
             Raise(me, "bench built by hand"); return true;
         }
         // the bench goes up at BenchAt, BenchYaw (paid already): it grows from small, with its sounds and words
@@ -273,7 +273,7 @@ namespace GE.Survival.CrashWatch
         // The director, 31 Dec: "I think bench need to be build using hammer" (his 30 Dec: a piece with no build range). With grid.frame
         // on, the build menu lists "Work bench" (Loop/BuildExtras.cs: the builder does the menu, the aim, the turn, the ghost and the
         // mouse; this file the rest). He sets it where HE aims: on the ground or a floor, turned by R; no reserved spot at the hull
-        // and no range from it. It costs craft.bench_metal wreck metal out of the pack. One bench a world for now.
+        // and no range from it. It costs its row in Tables/pieces.csv (PLAY-FIX-4, the director: 4 sticks, no metal), counted and taken by the builder's own pay: pack, hand, lying near. One bench a world for now.
         // It stands free where he aims: it is not snapped to the build grid's squares and starts no grid (that is a piece inside the builder).
         // It cannot be taken back yet: its top is written into the wood's floor read, and that read has no way to forget.
         // SAVED with the land page under it (GroundData.Page.Extra "bench": where, its height, its turn), as the builder saves its
@@ -285,10 +285,15 @@ namespace GE.Survival.CrashWatch
         /// <summary>A bench of this world is away with its land page (he walked far from it): none can be set meanwhile</summary>
         public bool BenchAway => !bench && kept.HasValue;
         public int BenchSets { get; private set; } public int BenchLoads { get; private set; }
-        int BenchNeed => Mathf.Max(0, S.craftBenchMetal);
+        /// <summary>PLAY-FIX-4: the bench's one price, its row in Tables/pieces.csv: what pays and how many. No row, or no whole count: 0, and it cannot be built</summary>
+        public static string BenchPays { get { var p = GE.Survival.Loop.Grid.GridBuild.PieceRow(BenchKey); return p != null ? p.Text("pay") : ""; } }
+        public static int BenchCosts { get { var p = GE.Survival.Loop.Grid.GridBuild.PieceRow(BenchKey); return p != null ? Mathf.Max(0, p.Whole("cost")) : 0; } }
+        static string BenchWords(float have) => BenchCosts > 0 ? $"{BenchCosts} {BenchPays}{(BenchCosts == 1 ? "" : "s")}, you have {have:0}" : "a price in its row of pieces.csv";
+        // the hammer counts as for its own pieces: the pack, the hand, and what lies near him
+        static float BenchHas { get { GE.Survival.Loop.Grid.BuildPay.Have(new GE.Survival.Loop.Grid.BuildPay.Part { Id = BenchPays, Count = BenchCosts }, out float own, out float near); return own + near; } }
         string IBuildExtra.Id => GE.Survival.Loop.Grid.GridBuild.BenchId;
         string IBuildExtra.Name => "Work bench";
-        string IBuildExtra.Cost => r && r.S ? $"{BenchNeed} wreck metal, you have {Pack(Metal)}   (it cannot be moved later)" : ""; // the builder shows this in the menu and on the sign while the ghost shows
+        string IBuildExtra.Cost => r && r.S ? $"{BenchWords(BenchHas)}   (it cannot be moved later)" : ""; // the builder shows this in the menu and on the sign while the ghost shows
         bool IBuildExtra.Ok(out string why) { why = "aim at the ground or a floor"; return false; }
         void IBuildExtra.Set(out string why) { why = "aim at the ground or a floor"; }
         bool IBuildExtra.Back(out string why) { why = ""; return false; }
@@ -299,7 +304,7 @@ namespace GE.Survival.CrashWatch
             why = "";
             if (!laid || !inv || inv.Inv == null) { why = "not in this world yet"; return false; }
             if (bench || kept.HasValue) { why = "one work bench a world: yours stands already"; return false; }
-            if (Pack(Metal) < BenchNeed) { why = $"{BenchNeed} wreck metal, you have {Pack(Metal)}"; return false; }
+            if (BenchCosts <= 0 || BenchHas < BenchCosts) { why = BenchWords(BenchHas); return false; }
             var rot = Quaternion.Euler(0f, yaw, 0f); float lo = float.MaxValue, hi = float.MinValue; var g = one.Valley.Ground;
             foreach (float x in new[] { -BenchLongM * 0.5f, BenchLongM * 0.5f }) foreach (float z in new[] { -BenchDeepM * 0.5f, BenchDeepM * 0.5f })
             { var q = foot + rot * new Vector3(x, 0f, z); float y = g != null && g.Contains(q.x, q.z) ? g.SurfaceHeight(q.x, q.z) : foot.y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
@@ -312,7 +317,7 @@ namespace GE.Survival.CrashWatch
         public void SetAt(Vector3 foot, float yaw, out string why)
         {
             if (!OkAt(foot, yaw, out why)) return;
-            for (int k = 0; k < BenchNeed; k++) inv.TakeOne(Metal);
+            if (!GE.Survival.Loop.Grid.BuildPay.Take(BenchKey, out why)) return;
             BenchAt = foot; BenchYaw = yaw; BenchSpotKnown = true; BenchNote = "set by him with the hammer"; kept = (foot, yaw); keptFromLoad = false; BenchSets++;
             Raise(one.Valley.Player.transform.position, "bench set with the hammer"); why = "";
         }

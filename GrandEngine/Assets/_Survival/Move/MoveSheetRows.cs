@@ -20,6 +20,8 @@ namespace GE.Survival.Move
             H<MoveSettings>("climb.from_deg", s => s.climb.handsFromDeg, (s, v) => { s.climb.handsFromDeg = v; s.climb.handsToDeg = Mathf.Max(50f, v); });
             H<MoveSettings>("player.run", s => s.player.sprintSpeed, (s, v) => s.player.sprintSpeed = v);
             H<MoveSettings>("move.uphill_loss_share", s => s.slope.uphillLossShare, (s, v) => s.slope.uphillLossShare = v); // UPHILL-HALF
+            H<MoveSettings>("move.snow_loss_share", s => s.ground.snowLossShare, (s, v) => s.ground.snowLossShare = v); // PLAY-FIX-4
+            H<MoveSettings>("haul.loss_share", s => s.windLoad.lossShare, (s, v) => s.windLoad.lossShare = v); // PLAY-FIX-4: here and not with haul.*: the walk owns the slowing of a load
         }
         static IEnumerable<MoveSettings> MoveSettingsLive() { var m = FindAnyObjectByType<MoveRig>(); if (m && m.Settings) yield return m.Settings; yield break; }
     }
