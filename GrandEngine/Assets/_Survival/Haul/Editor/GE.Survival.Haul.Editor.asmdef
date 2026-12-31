@@ -11,6 +11,7 @@
         "GE.Survival.FireScene",
         "GE.Survival.Fire",
         "GE.Survival.Dig2",
+        "GE.Survival.Loop.Editor",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

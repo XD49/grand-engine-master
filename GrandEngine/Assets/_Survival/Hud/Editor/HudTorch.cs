@@ -113,7 +113,7 @@ namespace GE.Survival.Hud.EditorTools
             cam.transform.LookAt(me.position + Vector3.up * 1.15f + me.forward * 0.35f);
             var rt = new RenderTexture(1280, 720, 24);
             cam.targetTexture = rt;
-            cam.Render();
+            GE.Survival.Loop.EditorTools.StillShot.Draw(cam, rt);
             RenderTexture.active = rt;
             var t = new Texture2D(1280, 720, TextureFormat.RGB24, false);
             t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);

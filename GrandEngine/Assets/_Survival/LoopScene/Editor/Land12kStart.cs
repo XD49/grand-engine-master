@@ -66,7 +66,7 @@ namespace GE.Survival.LoopScene.EditorTools
         }
         static void Still(Camera cam, string name)
         {
-            var rt = RenderTexture.GetTemporary(1280, 720, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            var rt = RenderTexture.GetTemporary(1280, 720, 24); var old = cam.targetTexture; GE.Survival.Loop.EditorTools.StillShot.Draw(cam, rt); RenderTexture.active = rt; var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex);
         }
         // the gate's walk: 1 m steps towards the forest's middle and on, each the straightest that does not go over a step or a steep place (over 0.7 m of height in the next metre, 1.6 m in the next three) or into water.

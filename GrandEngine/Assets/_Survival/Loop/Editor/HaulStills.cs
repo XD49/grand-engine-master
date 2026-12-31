@@ -50,8 +50,7 @@ namespace GE.Survival.Loop.EditorTools
             var was = cam.targetTexture;
             int mask = cam.cullingMask;
             cam.cullingMask &= ~(1 << 5);
-            cam.targetTexture = rt;
-            cam.Render();
+            StillShot.Draw(cam, rt);
             cam.targetTexture = was;
             cam.cullingMask = mask;
             var world = HsRead(rt);

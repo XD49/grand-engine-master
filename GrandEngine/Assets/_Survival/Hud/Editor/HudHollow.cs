@@ -120,7 +120,7 @@ namespace GE.Survival.Hud.EditorTools
                 {
                     cam.transform.position = at + (close ? new Vector3(-0.5f, 1.2f, -0.7f) : new Vector3(-1.4f, 1.6f, -1.7f));
                     cam.transform.LookAt(at);
-                    cam.Render();
+                    GE.Survival.Loop.EditorTools.StillShot.Draw(cam, rt);
                     RenderTexture.active = rt;
                     t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
                     t.Apply();

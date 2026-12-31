@@ -151,7 +151,7 @@ namespace GE.Survival.Haul.EditorTools
                 var want = mid + sideWas * 7.5f + Vector3.up * 3.5f; camAt = camAt == Vector3.zero ? want : Vector3.Lerp(camAt, want, 0.08f);
                 ct.position = camAt; ct.LookAt(mid + Vector3.up * 0.3f);
             }
-            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; GE.Survival.Loop.EditorTools.StillShot.Draw(cam, rt); RenderTexture.active = rt;
             var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
             RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); ct.SetPositionAndRotation(keepP, keepR);
             System.IO.File.WriteAllBytes($"{Frames}f{frameN:00000}.jpg", tex.EncodeToJPG(85)); Object.DestroyImmediate(tex);
@@ -170,7 +170,7 @@ namespace GE.Survival.Haul.EditorTools
         {
             var v = O.Valley; var cam = v.Camera.Cam; v.Camera.enabled = false; cam.transform.position = at; cam.transform.LookAt(lookAt);
             const int Wd = 1280, Ht = 720;
-            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; GE.Survival.Loop.EditorTools.StillShot.Draw(cam, rt); RenderTexture.active = rt;
             var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
             RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
             System.IO.File.WriteAllBytes(Stills + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex); v.Camera.enabled = true;
