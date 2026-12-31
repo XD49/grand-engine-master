@@ -124,6 +124,7 @@ namespace GE.Survival.Camp
             if (moving && (best != Aimed || best == null || !hold)) { moving = false; Searching(Aimed != null ? Aimed.At : me, S.searchHoldS, -1f); }
             if (best != Aimed) SearchT = 0f;
             Aimed = best; if (best == null) return;
+            if (!GE.Survival.Core.FKey.CoreOwns) GE.Survival.Core.WillAct.Say(GE.Survival.Core.WillAct.Key.F, this, best, best.Root); // LOOK-AT-1
             if (!hold) { SearchT = 0f; if (rig && Time.time >= quietTill) rig.Say(GE.Survival.Core.FKey.CoreOwns ? GE.Survival.Core.FKey.CoreWord : "a frozen soldier: hold F to search", 0.3f); return; } // CORE-WORDS-1
             Searching(best.At, S.searchHoldS, Mathf.Clamp01(SearchT / Mathf.Max(0.01f, S.searchHoldS))); moving = true;
             SearchT += Time.deltaTime; if (rig) rig.Say("searching...", 0.3f);
@@ -131,7 +132,7 @@ namespace GE.Survival.Camp
         }
         public int SearchBody(Body b)
         {
-            if (b == null || b.Searched) return 0; GE.Survival.Loop.LoopInventory.FActedFrame = Time.frameCount;
+            if (b == null || b.Searched) return 0; GE.Survival.Loop.LoopInventory.FActedFrame = Time.frameCount; GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, b);
             if (Finds != null)
             {
                 SearchT = 0f; needUp = true; moving = false; bool empty = Finds(b, out int n, out string say); Sfx.Play("pickup_rustle", b.At, 1f, 0.8f); if (rig) rig.Say(say, 4f); quietTill = Time.time + 3f;

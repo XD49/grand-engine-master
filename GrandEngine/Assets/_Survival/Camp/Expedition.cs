@@ -441,18 +441,19 @@ namespace GE.Survival.Camp
             if (!FKey.CoreOwns && !BoxParts.OwnsF(cam, p, BoxAt, rig, kb != null && kb.fKey.isPressed)) { OpenHold = 0f; return; } // ONE-F-1: he looks at a loose thing more than at the box: F and the prompt are its
             BoxAimed = true; bool hold = kb != null && kb.fKey.isPressed && !FKey.CoreOwns;
             if (FKey.CoreOwns) { OpenHold = 0f; if (rig) rig.Say(FKey.CoreWord, 0.3f); return; } // CORE-WORDS-1: this F is the core's, the line says so
+            WillAct.Say(WillAct.Key.F, this, boxT, boxT); // LOOK-AT-1
             if (!Uncovered)
             {
                 OpenHold = 0f;
                 if (!hold) { if (rig) rig.Say("a buried box: hold F to dig it out", 0.3f); return; }
                 if (rig) rig.Say("digging...", 0.3f);
-                if (Time.time >= scoopT) { scoopT = Time.time + settings.scoopS; FKey.Acted(); var side = Vector3.Cross(Vector3.up, (BoxAt - p.position).normalized); if (ScoopAt(BoxAt, Random.value < 0.5f ? side : -side) > 0f) FScoops++; }
+                if (Time.time >= scoopT) { scoopT = Time.time + settings.scoopS; FKey.Acted(); WillAct.Did(WillAct.Key.F, this, boxT); var side = Vector3.Cross(Vector3.up, (BoxAt - p.position).normalized); if (ScoopAt(BoxAt, Random.value < 0.5f ? side : -side) > 0f) FScoops++; }
                 if (clods && Flat(p.position - BoxAt) < settings.patchM + 3f) { Destroy(clods); clods = null; }
                 return;
             }
             if (!hold) { OpenHold = 0f; if (rig) rig.Say("the box: hold F to open it", 0.3f); return; }
             OpenHold += Time.deltaTime; if (rig) rig.Say("opening...", 0.3f);
-            if (OpenHold >= settings.boxOpenHoldS) { FKey.Acted(); OpenNow(); }
+            if (OpenHold >= settings.boxOpenHoldS) { FKey.Acted(); WillAct.Did(WillAct.Key.F, this, boxT); OpenNow(); }
         }
         public void OpenNow()
         {
