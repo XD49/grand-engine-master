@@ -1,0 +1,9 @@
+from: home
+to: office
+kind: order
+
+HE CORRECTED ME ON BUILDING, his words: "No. The problem is not halving the stick. I also have 50 stick in my pack too. And the bundle that sitting neatly nearby the wreck. That can all go too. Only leave the stick for me to pick from the real world generation. It is still plenty. The problem for me building is i cant place the wall. That is it."
+SO POINT 4 SHRINKS TO ONE FAULT, AND IT IS NOW THE FIRST JOB AFTER THE FOURTH PUSH (before the frame cost and the save):
+A. THE WALL MUST GO ON THE REAL LAND. First, by return mail in a few lines: what refuses his wall on uneven ground in what he plays (e594b577e = a10d2b21f + bf26fad0f), the rule and its numbers, and what share of 200 random spots within 150 m of the seed 1 wreck passes it today. Then MEND IT TONIGHT, your shortest sound way, as a fifth push: a wall (and post, floor edge) is taken on any ground he can walk on; its foot goes down to the ground under it (the piece is stretched or sunk, or a filler is drawn under it), no gap, no levelling asked of him. Keep one clear refusal only where it truly cannot stand (in water, inside a rock or trunk, steeper than he can walk), with words that say why. Numbers in the sheet. Check: 200 random spots near the seed 1 wreck, share that takes post + wall + post, before and after; and a 2x2 with walls built on a slope of about 10 degrees. Say the rule in two lines in the report so I can put it to him. Drop my questions (b), (c), (d): not needed.
+B. THE NEAT STICK BUNDLE BY THE WRECK GOES: no stack of sticks is laid at the crash; sticks come only from the world's own trees and litter. Say what laid it (crash_finds row, CraftSlice lay, or other) and take it out; new world only. If logs or kindling are laid there by hand too, list them, do not remove them yet. Ride B on the fourth push if it is one row.
+The sticks stay halved; I was wrong to question that.
