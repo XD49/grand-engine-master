@@ -29,6 +29,7 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Later on 29 Dec (home order RE
 | Kept | office (KEPT-1, 30 Dec: the one store of kept changes; switch `kept.store`) | `KeptStore.cs`, `KeptSave.cs` |
 | WatchBeam | Lead holds, owner named after 1 Jan | |
 | CrashWatch, without the sheet reader | Coder 3 | `CrashWatchRig.cs` |
+| Thaw (sites in ice and the one thaw rule) | Coder 3 | `ThawWorld.cs` |
 | WatchGaze | Coder 3 | `GazeRig.cs` |
 | Anim, Anim/Mix | Coder 5 | `MixBody.cs` |
 | Anim/Mix/FreeClimb | Coder 6 | `FreeClimber.cs` |
