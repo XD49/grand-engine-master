@@ -125,6 +125,15 @@
 - **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
 
+### The wreck's open end faces clear ground
+
+- **Its name in the file:** `crash.clear_ground`
+- **What it does:** on the 12 km land, the ground straight out of the hull he wakes in rises at most 5 m in the first 20 m (`crash.open_rise_m`, `crash.open_rise_far_m` in numbers.csv). A world whose crash already lies so keeps it exactly; else the crash moves or turns to the best place that does.
+- **Default: OFF.** Off, on some worlds (seed 4) he wakes looking at a high bank and must turn aside to walk out.
+- **Start a new world after changing it.** The crash moves, and a saved world would not fit it.
+- **To turn it on:** write `crash.clear_ground,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.clear_ground,0`
+
 ### The rifle lies where he sees it on waking
 
 - **Its name in the file:** `crash.rifle_in_sight`

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using GE.Survival.Core;
 using GE.Survival.Terrain;
 using UnityEngine;
@@ -49,6 +50,7 @@ namespace GE.Survival.CrashWatch
             public static float ForestFanDeg = 90f; // CRASH-FOREST-SIDE-1 (stand-in): with crash.forest_side on, the first place tried lies within this fan, half each side of the line from the start centre to the dead forest's middle
             public static float WakeLandDeg = 25f;           // GUARD (director 12-29, stand-in): the site search takes land under the wake place (his place, its three fires, the pile) up to this steep; the crash cuts a shelf there
             public static float ShelfFromDeg = 10f, ShelfTiltDeg = 3f, ShelfSpareM = 1.5f, ShelfFillM = 0.6f; // THE SHELF (stand-ins): cut when the land under the pile or the near fire is steeper than the first; it leans at most the second; it holds the pile and the near fire with this much to spare; it is raised over the land by at most the last, sloping down from the bed's edge where more would be needed
+            public static float OpenRiseM = 5f, OpenRiseFarM = 20f; // CLEAR-GROUND-1 (stand-ins, crash.open_rise_m and crash.open_rise_far_m): with crash.clear_ground on, the bare land straight out of the wake hull's open end rises at most the first over his floor within the second
             public static float DriftHours = 3f, DriftWindMs = 12f, DriftMaxShare = 3f, DriftMarginM = 40f, DriftEdgeM = 10f, DriftWallEaseM = 1.5f, DriftFireClearM = 2.5f, DriftWayHalfM = 1.5f, DriftFloorShare = 0.6f; /* the snow thins to nothing over DriftWallEaseM toward a piece; within DriftFireClearM of a fire and DriftWayHalfM of his way out of the wake hull no drift builds (the even cover at most) */ // SNOW LIE (layer 6, stand-ins): the one wind works this long at this speed on the shaped land with the pieces standing on it; a drift is at most this many times the even cover; the patch reaches this far past the pieces and eases to the even cover over its last metres. No snow lies under a piece.
             public static float TornFromM = 0.25f, TornFromDeg = 0f, TornDeepM = 0.6f, TornBuryShare = 1.6f, TornBareDeg = 16f, TornDustShare = 0.45f; /* 5b second pass: the lean no longer counts (gouge floors and bank tops are torn too); a drift of TornBuryShare times the even cover or more buries torn ground */ // TORN GROUND (layer 5b, stand-ins): land the crash moved this much and leaning this much lies bare (no snow); rock from the third, torn earth under it; a cut this deep is bare whatever its lean
             public static float FaceSteepDeg = 35f;          // GUARD (Lead's stand-in): the steepest face the crash may make; a bank, bed or own gouge widens its soft rim until it is under this
@@ -89,9 +91,9 @@ namespace GE.Survival.CrashWatch
         public static bool ForestSideOn = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashAnySide") < 0; /* ON since 12-30: the director's 12-28, the wreck crashes INTO the forest; seed 40 lay outside it, no tree along its lane */ public Vector2 FirstTry; // FirstTry: the first place tried, world xz
         // what the crash's stamps depend on besides the seed and the land: the switches and the rolled odds. Kept land (LAND-KEEP-1) is only taken again when this is the same
         static readonly System.Func<string> keyOf = KeyOf;
-        public static void ReadSheet() { R.OwnGougeFullShare = CrashWatchSheet.Early("crash.own_gouge_full_share", R.OwnGougeFullShare); } // the land is cut before the rig loads the sheet
+        public static void ReadSheet() { R.OwnGougeFullShare = CrashWatchSheet.Early("crash.own_gouge_full_share", R.OwnGougeFullShare); if (ClearGroundOn) { R.OpenRiseM = CrashWatchSheet.Early("crash.open_rise_m", R.OpenRiseM); R.OpenRiseFarM = CrashWatchSheet.Early("crash.open_rise_far_m", R.OpenRiseFarM); } } // the land is cut before the rig loads the sheet
         public static bool FiresAtWreckOn; // CRASH-FIRES-1, off: the fires stand by their rows, up the slide
-        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn), all = CrashWatchRig.RebuildOn(s, false); /* the land's own settings are in the key beside this, so its 12 km switch is not asked here */ if (on) ReadSheet(); return on ? $"crash rebuild{(all ? "" : " on the 12 km land only")} {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{R.EvenLastM}/{CrashTables.Key("crash_lanes")}/{CrashTables.Key("crash_fires")}/{CrashTables.Key("berms")}/{(s ? s.noTreeM : 0f)}{(ForestSideOn ? $"/forest side {R.ForestFanDeg}" : "")}{(FiresAtWreckOn ? $"/fires at the wreck {R.FireOffPieceLoM}/{R.FireOffPieceHiM}" : "")}" : "crash as played"; }
+        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn), all = CrashWatchRig.RebuildOn(s, false); /* the land's own settings are in the key beside this, so its 12 km switch is not asked here */ if (on) ReadSheet(); return on ? $"crash rebuild{(all ? "" : " on the 12 km land only")} {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{R.EvenLastM}/{CrashTables.Key("crash_lanes")}/{CrashTables.Key("crash_fires")}/{CrashTables.Key("berms")}/{(s ? s.noTreeM : 0f)}{(ForestSideOn ? $"/forest side {R.ForestFanDeg}" : "")}{(ClearGroundOn ? $"/clear ground {R.OpenRiseM} in {R.OpenRiseFarM}" : "")}{(FiresAtWreckOn ? $"/fires at the wreck {R.FireOffPieceLoM}/{R.FireOffPieceHiM}" : "")}" : "crash as played"; }
         public CrashLane Lane; // layer 7: null without a forest
         static void CutLand(TerrainGen g, Vector3 site)
         {
@@ -116,13 +118,14 @@ namespace GE.Survival.CrashWatch
             foreach (var p in l.Puts) for (int e = 0; e < 4; e++) { var c = p.Corner(e); xa = Mathf.Min(xa, c.x); xb = Mathf.Max(xb, c.x); za = Mathf.Min(za, c.y); zb = Mathf.Max(zb, c.y); }
             const float cell = 0.5f; xa = Mathf.Floor(xa - R.DriftMarginM); za = Mathf.Floor(za - R.DriftMarginM); int nx = Mathf.CeilToInt((xb + R.DriftMarginM - xa) / cell) + 1, nz = Mathf.CeilToInt((zb + R.DriftMarginM - za) / cell) + 1;
             var ground = new float[nx, nz]; var under = new bool[nx * nz]; var near = new bool[nx * nz]; float cover = g.BornSnowM > 0f ? g.BornSnowM : 0.2f;
-            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            void Row(int j) { for (int i = 0; i < nx; i++)
             {
                 float x = xa + i * cell, z = za + j * cell, h = g.Height(x, z); var pt = new Vector2(x, z);
                 foreach (var p in l.Puts) if (p.Inside(pt, 0f)) { h += Mathf.Max(0.5f, p.F.YHi - Mathf.Max(0f, p.Sink)); under[j * nx + i] = true; break; }
                 if (!under[j * nx + i]) foreach (var p in l.Puts) if (p.Inside(pt, R.DriftWallEaseM)) { near[j * nx + i] = true; break; }
                 ground[i, j] = h;
-            }
+            } }
+            if (OneByOne) for (int j = 0; j < nz; j++) Row(j); else Parallel.For(0, nz, Row);
             var depth = GE.Survival.Core.BornDrift.Make(ground, cell, Dir(l.WindToward), R.DriftWindMs, cover, GE.Survival.Core.DriftParams.Default, new GE.Survival.Core.BornDriftSettings { hours = R.DriftHours }, out var rep);
             var share = new float[nx * nz]; float top = 0f; int bare = 0, deep = 0, open = 0;
             for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
@@ -200,6 +203,10 @@ namespace GE.Survival.CrashWatch
         }
         // FOREST-GEO-1 (switch land.biomes_by_land): the start lies deep in a forest whose shape follows the land, so its middle and width say nothing. There the crash asks only for the forest itself: he wakes in it and the nose lies in it
         public static float ForestShareLeast = 0.5f; public static bool ByShare(TerrainGen g) => ForestSideOn && LandGeo.On && g.Shape.valley.land12k && g.Valley?.Forest != null;
+        // START-WAIT-1 (31 Dec, seed 2: 6 s of the start): one try does not touch another, so the tries of the search are worked out side by side, a batch at a time, and then judged one by one in the old order. The place taken is
+        // the same by the way it is made. OneByOne = the search as it was (the proof compares both, never in the game). A try only reads: the models and the tables are read here first, as Unity reads a model on the main thread only
+        public static bool OneByOne; const int Batch = 48;
+        static bool ReadFirst() { TableReader.Get("crash_fires"); TableReader.Get("berms"); foreach (var r in CrashPieces.All) if (CrashPieces.FactsOf(r.Name) == null) return false; return true; }
         static CrashLayout MakeAt(TerrainGen g, Vector3 site, float windToward, float searchM, float even, out float leastRough)
         {
             CrashLayout best = null; float bestCost = float.MaxValue; int n = Mathf.RoundToInt(searchM / SearchStepM);
@@ -219,17 +226,43 @@ namespace GE.Survival.CrashWatch
                 if (off) for (int j = -2 * n; j <= 2 * n; j++) for (int i = -2 * n; i <= 2 * n; i++) { float du = j * SearchStepM, dr = i * SearchStepM, up = up0 + du, right = right0 + dr, c = Mathf.Sqrt(up * up + right * right); if (c <= searchM + 0.5f && c >= R.OffFlatM) places.Add((Mathf.Sqrt(du * du + dr * dr), up, right)); }
                 places.Sort((a, b) => a.far != b.far ? a.far.CompareTo(b.far) : a.up != b.up ? a.up.CompareTo(b.up) : a.right.CompareTo(b.right));
                 float stopAt = float.MaxValue;
-                foreach (var pl in places)
+                float least = leastRough; var memo = tried; bool wide = nearWide; // both are kept per thread: the side tries get them handed in
+                bool Known((float far, float up, float right) pl, float turn, out float was) { was = 0f; return memo != null && memo.TryGetValue((pl.up, pl.right, turn), out was) && was > even; } // SEARCH-FAST-1: tried at a lower limit and still out
+                void Judge(CrashLayout l, (float far, float up, float right) pl, float turn)
                 {
-                    if (pl.far > stopAt) break;
-                    foreach (float turn in turns)
+                    if (l == null) { if (Known(pl, turn, out float was) && was < least) least = was; return; }
+                    if (l.RoughM < least) least = l.RoughM; if (l.RoughM > even || (off && !l.OffFlat(g))) { if (memo != null) memo[(pl.up, pl.right, turn)] = l.RoughM > even ? l.RoughM : Dead; return; }
+                    float cost = l.RoughM + 0.05f * pl.far + R.TurnCostPerDeg * Mathf.Abs(turn - roll); if (cost < bestCost) { bestCost = cost; best = l; } stopAt = Mathf.Min(stopAt, pl.far + SearchPastM);
+                }
+                if (OneByOne || !ReadFirst())
+                {
+                    foreach (var pl in places) { if (pl.far > stopAt) break; foreach (float turn in turns) if (pl.far != 0f || turn != roll) Judge(Known(pl, turn, out _) ? null : Plan(g, site, windToward, pl.up, pl.right, turn, false, 0, even), pl, turn); }
+                }
+                else
+                {
+                    var tries = new List<((float far, float up, float right) pl, float turn)>(); foreach (var pl in places) foreach (float turn in turns) if (pl.far != 0f || turn != roll) tries.Add((pl, turn));
+                    if (g.Stamps == null) g.Stamps = new LandStamps(); WaterField.For(g, new Vector2(site.x, site.z)); // both are made once, before the tries share them
+                    var got = new CrashLayout[Batch];
+                    for (int from = 0; from < tries.Count && tries[from].pl.far <= stopAt; from += Batch)
                     {
-                        if (pl.far == 0f && turn == roll) continue; var key = (pl.up, pl.right, turn); if (tried != null && tried.TryGetValue(key, out float was) && was > even) { if (was < leastRough) leastRough = was; continue; }
-                        var l = Plan(g, site, windToward, pl.up, pl.right, turn, false, 0, even); if (l.RoughM < leastRough) leastRough = l.RoughM; if (l.RoughM > even || (off && !l.OffFlat(g))) { if (tried != null) tried[key] = l.RoughM > even ? l.RoughM : Dead; continue; }
-                        float cost = l.RoughM + 0.05f * pl.far + R.TurnCostPerDeg * Mathf.Abs(turn - roll); if (cost < bestCost) { bestCost = cost; best = l; } stopAt = Mathf.Min(stopAt, pl.far + SearchPastM);
+                        int many = Mathf.Min(Batch, tries.Count - from), at = from; float stop = stopAt;
+                        Parallel.For(0, many, k =>
+                        {
+                            var t = tries[at + k]; got[k] = null; if (t.pl.far > stop || Known(t.pl, t.turn, out _)) return;
+                            bool was = nearWide; nearWide = wide; try { got[k] = Plan(g, site, windToward, t.pl.up, t.pl.right, t.turn, false, 0, even); } finally { nearWide = was; }
+                        });
+                        for (int k = 0; k < many && tries[from + k].pl.far <= stopAt; k++) Judge(got[k], tries[from + k].pl, tries[from + k].turn);
                     }
                 }
+                leastRough = least;
                 if (best == null) { best = first; best.Ok = false; best.Notes.Add($"REFUSED: no place within {searchM:0} m of the start is both {R.WaterMarginM:0} m clear of water and even enough ({even:0.0} m); {(leastRough == float.MaxValue ? "no place there is clear of water at all" : $"the least uneven place has at least {leastRough:0.0} m")}"); }
+            }
+            // CLEAR-GROUND-1: today's place is kept whole when it passes; only when it does not is the search made again with the rule as one more guard, on rougher ground by half metres if it must. No clear place at all: today's place, said aloud (every seed must place)
+            if (ClearGroundOn && off && !needClear && best.Ok && best.RiseOut(g) > R.OpenRiseM)
+            {
+                float rise = best.RiseOut(g); CrashLayout c = null; try { needClear = true; for (float e = even; (c == null || !c.Ok) && e <= R.EvenLastM + 0.01f; e += 0.5f) c = MakeAt(g, site, windToward, searchM, e, out _); } finally { needClear = false; }
+                if (c.Ok) { c.Notes.Add($"CLEAR GROUND: the first place ({best.Stand.x:0.0}, {best.Stand.y:0.0}) faced land rising {rise:0.0} m within {R.OpenRiseFarM:0} m of the open end (at most {R.OpenRiseM:0.#}); moved to where it rises {c.RiseOut(g):0.0} m, evenness limit {c.EvenM:0.0} m"); return c; }
+                best.Notes.Add($"CLEAR GROUND: NO PLACE has clear ground before the open end; the land rises {rise:0.0} m there (at most {R.OpenRiseM:0.#})"); Debug.LogError($"CW crash: seed {g.Seed} has no place with clear ground before the open end; the first place is kept");
             }
             // SIDE-LYING never moves the site: the place is found with every hull upright; then, at that place, the rolled hulls are laid on their sides (both, else one alone). If the place does not hold that way they lie upright.
             if (best.Ok && best.SideWanted > 0)
@@ -264,7 +297,15 @@ namespace GE.Survival.CrashWatch
             return $"out to {searchM:0} m: {all} places and turns; water, or a guard fails {wet}; over {EvenEnoughM:0} m uneven {rough}; even but he would wake on the start circle {near}; even but a piece on land over {R.WakeLandDeg:0} deg {lean}; GOOD {good}{(good > 0 ? $", the nearest {nearest:0} m out:{low}" : "")}; too uneven only, the least {least:0.00} m at {leastC:0} m out; would pass (evenness) at 9.5 / 10 / 10.5 / 11 / 11.5 / 12 m: {string.Join(" / ", by)}; the guards at {R.EvenLastM:0} m:{why}";
         }
         // the whole wake place (his place, its fires, the pile) lies off the flat start circle, with the spare; and no piece lies on land over WakeLandDeg (the site is on land up to 25 degrees)
-        bool OffFlat(TerrainGen g) { foreach (var p in Puts) { var c = p.Centre; float gx = (g.BareHeight(c.x + 2f, c.y) - g.BareHeight(c.x - 2f, c.y)) * 0.25f, gz = (g.BareHeight(c.x, c.y + 2f) - g.BareHeight(c.x, c.y - 2f)) * 0.25f; if (Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg > R.WakeLandDeg) return false; } /* the bare land, before the cut */ foreach (var k in Kernel()) if (Vector2.Distance(k, Site) < R.OffFlatM + R.OffFlatSpareM) return false; return true; }
+        // CLEAR-GROUND-1 (Lead 12-31, seed 4: the open end faced a slope of 25 degrees, and the shelf's cut stood before it as a bank of 5 m). Switch crash.clear_ground, OFF: the place search never asks what lies before the open end. The 12 km land only, like OffFlat
+        public static bool ClearGroundOn; [System.ThreadStatic] static bool needClear; // needClear: this search asks for it. Read only by OffFlat, which the search asks on its own thread (Judge): the tries at its side need not know it
+        /// <summary>how high the bare land, straight out of the wake hull's open end, stands over his floor at the most</summary>
+        public float RiseOut(TerrainGen g)
+        {
+            Vector2 a = new Vector2(WakePut.BedA.x, WakePut.BedA.z), ab = new Vector2(WakePut.BedB.x, WakePut.BedB.z) - a; float len = ab.sqrMagnitude, floor = len > 1e-4f ? Mathf.LerpUnclamped(WakePut.BedA.y, WakePut.BedB.y, Vector2.Dot(Stand - a, ab) / len) : WakePut.BedA.y, most = float.MinValue;
+            for (float m = 1f; m <= R.OpenRiseFarM + 0.01f; m += 1f) { var p = OpenEdge + UpSlide * m; most = Mathf.Max(most, g.BareHeight(p.x, p.y) - floor); } return most;
+        }
+        bool OffFlat(TerrainGen g) { if (needClear && RiseOut(g) > R.OpenRiseM) return false; foreach (var p in Puts) { var c = p.Centre; float gx = (g.BareHeight(c.x + 2f, c.y) - g.BareHeight(c.x - 2f, c.y)) * 0.25f, gz = (g.BareHeight(c.x, c.y + 2f) - g.BareHeight(c.x, c.y - 2f)) * 0.25f; if (Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg > R.WakeLandDeg) return false; } /* the bare land, before the cut */ foreach (var k in Kernel()) if (Vector2.Distance(k, Site) < R.OffFlatM + R.OffFlatSpareM) return false; return true; }
         public CrashLayout Finish(TerrainGen g) { if (Ok && WakePut != null) FarFireWay(); Cut(g); Check(g); return this; }
         // which guard refuses the places that are even enough (CwLandCompare -cwWhy): null = not counted
         public static Dictionary<string, int> Refusals; static void Tally(string s) { Refusals.TryGetValue(s, out int n); Refusals[s] = n + 1; }
@@ -293,7 +334,7 @@ namespace GE.Survival.CrashWatch
             WaterField(TerrainGen g, Vector2 c, float half)
             {
                 n = Mathf.CeilToInt(2f * half / Cell) + 1; x0 = c.x - half; z0 = c.y - half; d = new float[n * n]; const float Inf = 1e7f;
-                for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float x = x0 + i * Cell, z = z0 + j * Cell; d[j * n + i] = g.WaterLevel(x, z) > g.BareHeight(x, z) + 0.05f ? 0f : Inf; }
+                void Row(int j) { for (int i = 0; i < n; i++) { float x = x0 + i * Cell, z = z0 + j * Cell; d[j * n + i] = g.WaterLevel(x, z) > g.BareHeight(x, z) + 0.05f ? 0f : Inf; } } if (OneByOne) for (int j = 0; j < n; j++) Row(j); else Parallel.For(0, n, Row);
                 // the exact distance to the nearest wet cell: along the rows, then down the columns
                 var f = new float[n]; var o = new float[n]; var v = new int[n]; var zz = new float[n + 1];
                 void Line(int start, int step)
