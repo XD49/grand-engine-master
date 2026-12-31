@@ -147,6 +147,22 @@ namespace GE.Survival.Loop
             // MODES-1: with play.two_modes on Tab is the mode and the pack is on E (PLAY-FIX-1; I before); LoopModes has the keys
             if (kb[LoopModes.PackKey].wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }
             if (!DigitsTaken) for (int i = 0; i < Mathf.Min(10, Inv.BarSlots); i++) if (kb[DigitKey(i)].wasPressedThisFrame) Select(i); // GUN-PLAY-2: the weapon frames own 1-3 in GunPlay
+            Wheel();
+        }
+        // WHEEL-BAR-1 (switch play.wheel_bar, off): the wheel steps the bar (LoopWheel says who reads it); the wood in the arms stays there
+        float wheelAcc; GE.Survival.Loop.Grid.GridBuild wheelGrid;
+        void Wheel()
+        {
+            if (!GE.Survival.Hold.HoldRig.WheelBar) { wheelAcc = 0f; return; }
+            if (!wheelGrid) wheelGrid = FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>();
+            int n = LoopWheel.Notches(ref wheelAcc); if (n == 0) return;
+            var who = LoopWheel.Owner(this, rig.Hands.Count > 0 || rig.Dragged != null, wheelGrid); LoopWheel.LastOwner = who;
+            int dir = n < 0 ? 1 : -1; // down is the next place, as the hammer's next piece
+            for (int k = 0; k < Mathf.Abs(n); k++)
+            {
+                if (who == LoopWheel.Who.Bar) { int to = LoopWheel.Next(Inv.Selected, Mathf.Min(10, Inv.BarSlots), dir); if (to >= 0) { Select(to); LoopWheel.Steps++; } }
+                else if (who == LoopWheel.Who.Weapons && ModeKeys.I) { ModeKeys.I.WeaponStep(dir); LoopWheel.WeaponSteps++; }
+            }
         }
         static Key DigitKey(int i) => i == 9 ? Key.Digit0 : Key.Digit1 + i;
 

@@ -362,6 +362,14 @@
 - **To turn it on:** write `play.two_modes,1`. Works in the play world (read as Play starts). It needs the crash site's part of MODES-1 (Coder 3).
 - **To turn it off again:** delete the row, or write `play.two_modes,0`
 
+### The mouse wheel steps the bar
+
+- **Its name in the file:** `play.wheel_bar`
+- **What it does:** the director's 1 Jan word: one notch of the mouse wheel steps the bar one place (down: the next place, up: the one before), round at both ends. It works with empty hands and with wood in the arms (the wood stays in the arms). In weapon mode it steps the four weapons as the keys 1 to 4 do. With the pack, a list or a menu open it does nothing. Carried sticks and logs no longer turn on the wheel: they are laid as they are held, the ghost shows where, and the squaring to a neighbour stays. The hammer (its next piece) and the shovel keep the wheel while they are in the hand with free hands; with wood in the arms the bar has it.
+- **Default: OFF.** Off is today: the wheel turns the carried wood.
+- **To turn it on:** write `play.wheel_bar,1`
+- **To turn it off again:** delete the row, or write `play.wheel_bar,0`
+
 ### A burning stick is a torch
 
 - **Its name in the file:** `fire.torch`

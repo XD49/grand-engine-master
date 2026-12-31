@@ -28,6 +28,7 @@ namespace GE.Survival.Loop
             SheetRows.Where<ModeSettings>(() => new[] { LoopModes.S });
             SheetRows.H<ModeSettings>("mode.draw_s", s => s.drawS, (s, v) => s.drawS = v);
             SheetRows.SwStatic("play.two_modes", () => LoopModes.Own, v => LoopModes.Active = v);
+            SheetRows.SwStatic("play.wheel_bar", () => GE.Survival.Hold.HoldRig.WheelBar, v => GE.Survival.Hold.HoldRig.WheelBar = v); // WHEEL-BAR-1 (the director 1 Jan), off: the wheel as before
         }
     }
 
@@ -203,7 +204,8 @@ namespace GE.Survival.Loop
                 Switch(r);
                 return;
             }
-            if (!r.Weapon) return;
+            if (!r.Weapon) { weaponAt = 0; return; }
+            for (int i = 0; i < 4; i++) if (kb[Key.Digit1 + i].wasPressedThisFrame) weaponAt = i; // WHEEL-BAR-1: the wheel goes on from the last weapon key
             // the first weapon is the one in his hands; the second place is empty; no pistol to draw and no grenades are built yet (C5: his list, window on or off)
             if (kb[LoopModes.SecondWeapon].wasPressedThisFrame) No("no second weapon");
             if (GE.Survival.Inventory.OneWindow.On) Pistol(kb); // PACK-WINDOW-1 (the director 12-30): the pistol's key from its slot row; the injector gets no key
@@ -417,6 +419,18 @@ namespace GE.Survival.Loop
         }
 
         Vector3 Me => one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position + Vector3.up * 1.1f : transform.position;
+
+        // WHEEL-BAR-1 (switch play.wheel_bar): a wheel notch steps the four weapons as their keys 1-4 do, round at the ends
+        int weaponAt;
+        public int WeaponAt => weaponAt;
+        public void WeaponStep(int dir)
+        {
+            if (!LoopModes.WeaponOut) return;
+            weaponAt = ((weaponAt + dir) % 4 + 4) % 4;
+            if (weaponAt == 1) No("no second weapon");
+            else if (weaponAt == 2) { if (!GE.Survival.Inventory.OneWindow.On) No("no pistol"); else { int g = GE.Survival.Inventory.OneWindow.GearOf("pistol"); if (bag && g >= 0 && g < bag.Inv.Gear.Length && !bag.Inv.Gear[g].Empty) No("the pistol is in its slot; drawing it comes with the window"); } } // as its key: no pistol in its slot, nothing happens
+            else if (weaponAt == 3) No("no grenades");
+        }
 
         void No(string why)
         {
