@@ -1,0 +1,7 @@
+{
+  "name": "GE.Survival.Place.Editor",
+  "rootNamespace": "GE.Survival.Place.EditorTools",
+  "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.Place", "GE.Survival.Place.Shadow", "GE.Survival.Items", "GE.Survival.Camp", "GE.Survival.CrashWatch", "GE.Survival.CrashWatch.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

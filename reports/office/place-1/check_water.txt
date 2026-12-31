@@ -1,0 +1,178 @@
+=== seeds 1 to 14; rows: sleeper_first, thaw_1, thaw_2, thaw_3
+--- the 12 km land
+seed 1: today 3 in 1484 ms: [360 m, 11 deg, water 64+ m, way 27 deg] [480 m, 11 deg, water 64+ m, way 34 deg] [340 m, 15 deg, water 28 m, way 44 deg] | new 3 in 112 ms, dropped: way_25: [412 m, 17 deg, water 57 m, way 40 deg] [558 m, 11 deg, water 64+ m, way 47 deg] [425 m, 17 deg, water 64+ m, way 45 deg]
+seed 1 spot 76: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 9.65 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 9.7
+seed 1 spot 196: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 6.56 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 6.6
+seed 1 spot 236: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 7.39 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 7.4
+seed 1 thaw_1: 3 of 3, dropped: none, 2 ms
+seed 1 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 1 thaw_3: 3 of 3, dropped: none, 3 ms
+seed 2: today 3 in 7841 ms: [440 m, 8 deg, water 54 m, way 26 deg] [440 m, 11 deg, water 39 m, way 35 deg] [400 m, 10 deg, water 61 m, way 41 deg] | new 3 in 210 ms, dropped: way_25: [406 m, 12 deg, water 31 m, way 75 deg] [481 m, 17 deg, water 60 m, way 45 deg] [520 m, 15 deg, water 61 m, way 55 deg]
+seed 2 spot 56: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 3.44 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: 3.4, 40 m: 3.4, 64 m: 3.4
+seed 2 spot 138: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 7.04 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 7.0
+seed 2 spot 237: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 12.65 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: 12.7, 64 m: 12.7
+seed 2 thaw_1: 3 of 3, dropped: none, 6 ms
+seed 2 thaw_2: 3 of 3, dropped: none, 1 ms
+seed 2 thaw_3: 3 of 3, dropped: none, 2 ms
+seed 3: today 3 in 1090 ms: [460 m, 6 deg, water 64+ m, way 28 deg] [340 m, 10 deg, water 43 m, way 18 deg] [480 m, 14 deg, water 64+ m, way 36 deg] | new 3 in 110 ms, dropped: way_25 turn_60: [590 m, 19 deg, water 64+ m, way 26 deg] [317 m, 13 deg, water 28 m, way 21 deg] [474 m, 15 deg, water 64+ m, way 36 deg]
+seed 3 spot 108: the short question says no water within 25 m, today's distance to it is 16.23 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: 16.2, 33 m: 16.2, 40 m: 16.2, 64 m: 16.2
+seed 3 thaw_1: 3 of 3, dropped: none, 2 ms
+seed 3 thaw_2: 3 of 3, dropped: none, 1 ms
+seed 3 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 4: today 3 in 1024 ms: [300 m, 0 deg, water 64+ m, way 45 deg] [580 m, 5 deg, water 47 m, way 31 deg] [360 m, 15 deg, water 64+ m, way 22 deg] | new 3 in 159 ms, dropped: way_25: [554 m, 12 deg, water 26 m, way 26 deg] [591 m, 18 deg, water 64+ m, way 41 deg] [372 m, 19 deg, water 64+ m, way 35 deg]
+seed 4 spot 33: the short question says no water within 25 m, today's distance to it is 24.72 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: 24.7, 29 m: 24.7, 33 m: 24.7, 40 m: 24.7, 64 m: 24.7
+seed 4 spot 173: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 14.74 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: 14.7, 40 m: 14.7, 64 m: 14.7
+seed 4 spot 237: the short question says no water within 25 m, today's distance to it is 24.63 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: 24.6, 29 m: 24.6, 33 m: 24.6, 40 m: 24.6, 64 m: 24.6
+seed 4 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 4 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 4 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 5: today 3 in 2821 ms: [360 m, 12 deg, water 64+ m, way 19 deg] [360 m, 14 deg, water 26 m, way 34 deg] [320 m, 13 deg, water 58 m, way 31 deg] | new 3 in 104 ms, dropped: way_25: [458 m, 17 deg, water 64+ m, way 49 deg] [532 m, 14 deg, water 44 m, way 19 deg] [310 m, 19 deg, water 64+ m, way 21 deg]
+seed 5 spot 69: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 2.76 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 2.8
+seed 5 spot 78: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 13.81 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 13.8
+seed 5 thaw_1: 3 of 3, dropped: none, 3 ms
+seed 5 thaw_2: 3 of 3, dropped: none, 1 ms
+seed 5 thaw_3: 3 of 3, dropped: none, 2 ms
+seed 6: today 3 in 630 ms: [320 m, 12 deg, water 64+ m, way 9 deg] [400 m, 8 deg, water 64+ m, way 27 deg] [360 m, 8 deg, water 43 m, way 24 deg] | new 3 in 80 ms, dropped: way_25: [436 m, 12 deg, water 64+ m, way 29 deg] [410 m, 17 deg, water 61 m, way 22 deg] [362 m, 18 deg, water 64+ m, way 26 deg]
+seed 6 spot 13: the short question says no water within 25 m, today's distance to it is 13.77 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: 13.8, 29 m: 13.8, 33 m: 13.8, 40 m: 13.8, 64 m: 13.8
+seed 6 thaw_1: 3 of 3, dropped: none, 5 ms
+seed 6 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 6 thaw_3: 3 of 3, dropped: none, 8 ms
+seed 7: today 3 in 1673 ms: [480 m, 9 deg, water 64+ m, way 29 deg] [480 m, 2 deg, water 45 m, way 44 deg] [360 m, 16 deg, water 43 m, way 22 deg] | new 3 in 250 ms, dropped: way_25: [514 m, 9 deg, water 64+ m, way 28 deg] [401 m, 14 deg, water 64+ m, way 45 deg] [456 m, 15 deg, water 29 m, way 60 deg]
+seed 7 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 7 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 7 thaw_3: 3 of 3, dropped: none, 2 ms
+seed 8: today 3 in 600 ms: [380 m, 8 deg, water 36 m, way 32 deg] [300 m, 12 deg, water 64+ m, way 21 deg] [400 m, 11 deg, water 64+ m, way 34 deg] | new 3 in 66 ms, dropped: way_25: [334 m, 16 deg, water 64+ m, way 37 deg] [346 m, 17 deg, water 64+ m, way 18 deg] [475 m, 12 deg, water 64+ m, way 24 deg]
+seed 8 spot 46: the short question says no water within 25 m, today's distance to it is 8.05 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: 8.1, 29 m: 8.1, 33 m: 8.1, 40 m: 8.1, 64 m: 8.1
+seed 8 spot 68: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 20.86 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 20.9
+seed 8 thaw_1: 3 of 3, dropped: none, 3 ms
+seed 8 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 8 thaw_3: 3 of 3, dropped: none, 3 ms
+seed 9: today 3 in 962 ms: [440 m, 5 deg, water 64 m, way 31 deg] [440 m, 11 deg, water 64+ m, way 28 deg] [320 m, 11 deg, water 31 m, way 44 deg] | new 3 in 247 ms, dropped: way_25 turn_60: [433 m, 18 deg, water 34 m, way 35 deg] [529 m, 9 deg, water 64+ m, way 32 deg] [585 m, 12 deg, water 30 m, way 35 deg]
+seed 9 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 9 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 9 thaw_3: 3 of 3, dropped: none, 2 ms
+seed 10: today 3 in 735 ms: [460 m, 11 deg, water 53 m, way 19 deg] [420 m, 16 deg, water 64+ m, way 16 deg] [300 m, 6 deg, water 64+ m, way 45 deg] | new 3 in 52 ms, dropped: way_25 turn_60: [322 m, 19 deg, water 64+ m, way 46 deg] [491 m, 17 deg, water 64+ m, way 40 deg] [529 m, 17 deg, water 64+ m, way 19 deg]
+seed 10 thaw_1: 3 of 3, dropped: none, 2 ms
+seed 10 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 10 thaw_3: 3 of 3, dropped: none, 3 ms
+seed 11: today 3 in 826 ms: [400 m, 13 deg, water 64+ m, way 27 deg] [420 m, 4 deg, water 62 m, way 49 deg] [600 m, 7 deg, water 36 m, way 40 deg] | new 3 in 224 ms, dropped: way_25: [574 m, 19 deg, water 64+ m, way 43 deg] [361 m, 14 deg, water 46 m, way 47 deg] [583 m, 15 deg, water 37 m, way 31 deg]
+seed 11 thaw_1: 3 of 3, dropped: none, 2 ms
+seed 11 thaw_2: 3 of 3, dropped: none, 3 ms
+seed 11 thaw_3: 3 of 3, dropped: none, 2 ms
+seed 12: today 3 in 743 ms: [300 m, 6 deg, water 47 m, way 22 deg] [400 m, 10 deg, water 57 m, way 33 deg] [380 m, 15 deg, water 64+ m, way 31 deg] | new 3 in 294 ms, dropped: way_25 turn_60: [327 m, 18 deg, water 64+ m, way 47 deg] [313 m, 11 deg, water 26 m, way 34 deg] [584 m, 14 deg, water 64+ m, way 30 deg]
+seed 12 thaw_1: 3 of 3, dropped: none, 2 ms
+seed 12 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 12 thaw_3: 3 of 3, dropped: none, 7 ms
+seed 13: today 3 in 573 ms: [540 m, 3 deg, water 64+ m, way 22 deg] [360 m, 7 deg, water 64+ m, way 29 deg] [400 m, 19 deg, water 64+ m, way 22 deg] | new 3 in 79 ms, dropped: way_25: [515 m, 18 deg, water 64+ m, way 23 deg] [383 m, 9 deg, water 64+ m, way 29 deg] [365 m, 18 deg, water 64+ m, way 34 deg]
+seed 13 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 13 thaw_2: 3 of 3, dropped: none, 1 ms
+seed 13 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 14: today 2 in 1280 ms: [400 m, 13 deg, water 64+ m, way 16 deg] [360 m, 15 deg, water 35 m, way 30 deg] | new 3 in 90 ms, dropped: way_25: [304 m, 17 deg, water 64+ m, way 30 deg] [583 m, 15 deg, water 64+ m, way 18 deg] [578 m, 16 deg, water 64+ m, way 68 deg]
+seed 14 spot 73: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 19.99 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: 20.0, 40 m: 20.0, 64 m: 20.0
+seed 14 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 14 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 14 thaw_3: 3 of 3, dropped: none, 2 ms
+seed 14 again, made anew: the same places
+seed 13 again, made anew: the same places
+seed 12 again, made anew: the same places
+seed 11 again, made anew: the same places
+seed 10 again, made anew: the same places
+seed 9 again, made anew: the same places
+seed 8 again, made anew: the same places
+seed 7 again, made anew: the same places
+seed 6 again, made anew: the same places
+seed 5 again, made anew: the same places
+seed 4 again, made anew: the same places
+seed 3 again, made anew: the same places
+seed 2 again, made anew: the same places
+seed 1 again, made anew: the same places
+=== the 12 km land, 14 seeds: today 41 places, new 42; new fewer than today on 0 seeds; how many a seed got: 3: 14 seeds; wishes dropped: way_25: 10 seeds, way_25 turn_60: 4 seeds; time today 1592 ms on the mean, most 7841 (all threads); new 148, most 294 (one thread)
+=== the same question asked today's way and the new way on 3584 spots: water another answer on 0 (by the short question alone it would be 5; today's own question overlooks water that the same question asked to 64 m finds on 11); steepness 0; the straight way 0
+--- the today's land
+seed 1: today 2 in 182 ms: [361 m, 11 deg, water 64+ m, way 52 deg] [447 m, 15 deg, water 48 m, way 26 deg, NOT SEEN] | new 3 in 139 ms, dropped: way_25: [432 m, 14 deg, water 41 m, way 28 deg] [559 m, 19 deg, water 57 m, way 49 deg] [526 m, 12 deg, water 32 m, way 54 deg]
+seed 1 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 1 thaw_2: 3 of 3, dropped: none, 1 ms
+seed 1 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 2: today 0 in 30 ms: | new 3 in 188 ms, dropped: way_25 turn_60: [341 m, 9 deg, water 49 m, way 16 deg] [316 m, 19 deg, water 64+ m, way 46 deg] [519 m, 15 deg, water 51 m, way 48 deg]
+seed 2 spot 89: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 19.47 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: 19.5, 40 m: 19.5, 64 m: 19.5
+seed 2 spot 92: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 18.21 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: 18.2, 64 m: 18.2
+seed 2 spot 110: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 2.72 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: 2.7, 64 m: 2.7
+seed 2 spot 149: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 4.11 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 4.1
+seed 2 thaw_1: 3 of 3, dropped: none, 2 ms
+seed 2 thaw_2: 3 of 3, dropped: none, 1 ms
+seed 2 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 3: today 0 in 386 ms: | new 3 in 85 ms, dropped: way_25 turn_60: [375 m, 19 deg, water 54 m, way 13 deg] [449 m, 19 deg, water 64+ m, way 36 deg] [516 m, 8 deg, water 51 m, way 42 deg]
+seed 3 thaw_1: 3 of 3, dropped: none, 4 ms
+seed 3 thaw_2: 3 of 3, dropped: none, 4 ms
+seed 3 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 4: today 0 in 236 ms: | new 3 in 41 ms, dropped: way_25: [454 m, 13 deg, water 38 m, way 12 deg] [335 m, 13 deg, water 38 m, way 20 deg] [336 m, 11 deg, water 31 m, way 38 deg]
+seed 4 spot 121: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 5.86 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 5.9
+seed 4 thaw_1: 3 of 3, dropped: none, 2 ms
+seed 4 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 4 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 5: today 3 in 104 ms: [386 m, 13 deg, water 39 m, way 18 deg] [391 m, 13 deg, water 42 m, way 13 deg] [305 m, 18 deg, water 64+ m, way 17 deg] | new 3 in 26 ms, dropped: way_25 turn_60: [423 m, 17 deg, water 64+ m, way 19 deg] [324 m, 17 deg, water 43 m, way 12 deg] [530 m, 11 deg, water 64+ m, way 13 deg]
+seed 5 spot 66: the short question says no water within 25 m, today's distance to it is 2.70 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: 2.7, 33 m: 2.7, 40 m: 2.7, 64 m: 2.7
+seed 5 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 5 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 5 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 6: today 1 in 195 ms: [371 m, 13 deg, water 29 m, way 33 deg, NOT SEEN] | new 2 in 94 ms, dropped: way_25 turn_60: [598 m, 17 deg, water 64+ m, way 39 deg] [598 m, 13 deg, water 39 m, way 45 deg]
+seed 6 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 6 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 6 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 7: today 2 in 423 ms: [324 m, 11 deg, water 26 m, way 26 deg, NOT SEEN] [366 m, 11 deg, water 25 m, way 9 deg] | new 3 in 37 ms, dropped: none: [514 m, 19 deg, water 64+ m, way 15 deg] [347 m, 17 deg, water 64+ m, way 24 deg] [431 m, 12 deg, water 42 m, way 11 deg]
+seed 7 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 7 thaw_2: 3 of 3, dropped: none, 1 ms
+seed 7 thaw_3: 3 of 3, dropped: none, 0 ms
+seed 8: today 0 in 76 ms: | new 2 in 99 ms, dropped: way_25 turn_60: [491 m, 17 deg, water 50 m, way 11 deg] [387 m, 19 deg, water 64+ m, way 36 deg]
+seed 8 spot 177: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 17.26 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: 17.3, 40 m: 17.3, 64 m: 17.3
+seed 8 thaw_1: 3 of 3, dropped: none, 7 ms
+seed 8 thaw_2: 3 of 3, dropped: none, 3 ms
+seed 8 thaw_3: 3 of 3, dropped: none, 5 ms
+seed 9: today 3 in 102 ms: [400 m, 2 deg, water 64+ m, way 25 deg] [447 m, 3 deg, water 58 m, way 41 deg, NOT SEEN] [301 m, 15 deg, water 31 m, way 39 deg] | new 3 in 34 ms, dropped: way_25 turn_60: [582 m, 13 deg, water 34 m, way 33 deg] [433 m, 13 deg, water 37 m, way 36 deg] [484 m, 2 deg, water 40 m, way 42 deg]
+seed 9 spot 85: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 22.85 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: 22.9, 64 m: 22.9
+seed 9 spot 159: the short question says no water within 25 m, today's distance to it is 24.52 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: 24.5, 29 m: 24.5, 33 m: 24.5, 40 m: 24.5, 64 m: 24.5
+seed 9 spot 212: the short question says no water within 25 m, today's distance to it is 8.23 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: 8.2, 29 m: 8.2, 33 m: 8.2, 40 m: 8.2, 64 m: 8.2
+seed 9 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 9 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 9 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 10: today 2 in 228 ms: [497 m, 19 deg, water 56 m, way 11 deg] [398 m, 16 deg, water 61 m, way 40 deg] | new 3 in 67 ms, dropped: way_25 turn_60: [529 m, 12 deg, water 34 m, way 43 deg] [502 m, 11 deg, water 37 m, way 16 deg] [559 m, 14 deg, water 34 m, way 26 deg]
+seed 10 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 10 thaw_2: 3 of 3, dropped: none, 3 ms
+seed 10 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 11: today 3 in 110 ms: [354 m, 17 deg, water 64+ m, way 32 deg, NOT SEEN] [465 m, 12 deg, water 25 m, way 38 deg, NOT SEEN] [321 m, 8 deg, water 50 m, way 11 deg] | new 3 in 85 ms, dropped: way_25 turn_60: [531 m, 3 deg, water 64+ m, way 43 deg] [579 m, 12 deg, water 44 m, way 32 deg] [330 m, 9 deg, water 60 m, way 11 deg]
+seed 11 thaw_1: 3 of 3, dropped: none, 3 ms
+seed 11 thaw_2: 3 of 3, dropped: none, 7 ms
+seed 11 thaw_3: 3 of 3, dropped: none, 3 ms
+seed 12: today 3 in 111 ms: [345 m, 16 deg, water 63 m, way 24 deg] [334 m, 16 deg, water 64+ m, way 12 deg] [300 m, 20 deg, water 54 m, way 27 deg] | new 3 in 42 ms, dropped: none: [457 m, 3 deg, water 64+ m, way 13 deg] [302 m, 8 deg, water 64+ m, way 23 deg] [559 m, 15 deg, water 64+ m, way 24 deg]
+seed 12 thaw_1: 3 of 3, dropped: none, 1 ms
+seed 12 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 12 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 13: today 0 in 62 ms: | new 3 in 189 ms, dropped: way_25: [308 m, 7 deg, water 64+ m, way 46 deg] [565 m, 9 deg, water 64+ m, way 19 deg] [509 m, 11 deg, water 64+ m, way 19 deg]
+seed 13 spot 7: the short question says no water within 25 m, today's distance to it is 13.23 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: 13.2, 29 m: 13.2, 33 m: 13.2, 40 m: 13.2, 64 m: 13.2
+seed 13 thaw_1: 3 of 3, dropped: none, 2 ms
+seed 13 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 13 thaw_3: 3 of 3, dropped: none, 5 ms
+seed 14: today 0 in 53 ms: | new 3 in 149 ms, dropped: way_25 turn_60: [588 m, 20 deg, water 27 m, way 18 deg] [357 m, 16 deg, water 53 m, way 13 deg] [553 m, 18 deg, water 64+ m, way 36 deg]
+seed 14 spot 18: the short question says no water within 25 m, today's distance to it is 22.48 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: 22.5, 33 m: 22.5, 40 m: 22.5, 64 m: 22.5
+seed 14 spot 45: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 3.27 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: 3.3, 64 m: 3.3
+seed 14 spot 252: today's own question (asked to 29 m) finds no water within 25 m, the same question asked to 64 m finds it at 6.82 m; asked to 5 m: none, 10 m: none, 20 m: none, 25 m: none, 27 m: none, 29 m: none, 33 m: none, 40 m: none, 64 m: 6.8
+seed 14 thaw_1: 3 of 3, dropped: none, 9 ms
+seed 14 thaw_2: 3 of 3, dropped: none, 2 ms
+seed 14 thaw_3: 3 of 3, dropped: none, 1 ms
+seed 14 again, made anew: the same places
+seed 13 again, made anew: the same places
+seed 12 again, made anew: the same places
+seed 11 again, made anew: the same places
+seed 10 again, made anew: the same places
+seed 9 again, made anew: the same places
+seed 8 again, made anew: the same places
+seed 7 again, made anew: the same places
+seed 6 again, made anew: the same places
+seed 5 again, made anew: the same places
+seed 4 again, made anew: the same places
+seed 3 again, made anew: the same places
+seed 2 again, made anew: the same places
+seed 1 again, made anew: the same places
+=== the today's land, 14 seeds: today 19 places, new 40; new fewer than today on 0 seeds; how many a seed got: 2: 2 seeds, 3: 12 seeds; wishes dropped: none: 2 seeds, way_25: 3 seeds, way_25 turn_60: 9 seeds; time today 164 ms on the mean, most 423 (all threads); new 91, most 189 (one thread)
+=== the same question asked today's way and the new way on 3584 spots: water another answer on 0 (by the short question alone it would be 5; today's own question overlooks water that the same question asked to 64 m finds on 9); steepness 0; the straight way 0
+=== PASS
