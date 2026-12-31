@@ -74,3 +74,18 @@ The storage box, the stone hearth, the sawing place (logs + metal, stand-in) and
   first and lets a new one (FOREST-ITEMS-B's embers) come after.
 - Tests by rule, not by list: every id a recipe gives or takes is a row of things.csv (the bench is a build, not a thing); the carry rows,
   today's ids and the real weights are checked so that a new thing (as the hammer) never turns a gate red.
+
+## Job 3b: the processing sheet (sawing place and plate)
+
+`Tables/processes.csv`, one row a process: `at` (station), `hold` (the thing in his hand, empty: none), `in`, `by` (kg or n),
+`in_amount`, `seconds`, `out`, `out_amount`. Kg in, time, kg out, ready for a machine later. Switch `make.processes`, OFF.
+
+- **planks:** at a sawing place, hauled logs lying within `process.reach_m` of it are sawn into planks laid beside it. A log is taken
+  whole (HaulStock.TakeKg, the crafting contract), so the planks are its kg times out/in. This gives the first planks (the storage box's).
+- **plate:** at a burning fire with the hammer in hand, wreck metal from the pack becomes a plate in the pack (3 metal as heater-1's
+  `plate.cost_metal` today; Coder 5's bench row moves here in the home-file part).
+- He aims at the station (within `process.work_m`) and holds F, under FKey's one rule. The time fills while he holds and waits when he
+  lets go; the line over the bar says what is short ("needs 20 kg of log within reach (has 12)").
+- A sawing place is any piece the build mode says is placed with id `sawing_place` (BuildExtras.Placed / Gone). Its pieces.csv row
+  (40 kg logs + 10 kg metal) and its placing come with Fable's hammer rows; until then nothing places one, so the rule waits for it.
+- Code: `Loop/Processes.cs` (new). Stand-ins all: the numbers in the sheet, the two reaches, the aim.

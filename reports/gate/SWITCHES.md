@@ -491,6 +491,14 @@
 - **To turn it on:** write `forest.rows,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `forest.rows,0`
 
+### The processes (sawing place and plate)
+
+- **Its name in the file:** `make.processes`
+- **What it does:** the rows of `Tables/processes.csv` work (JOB 3b). At a sawing place he aims at it and holds F: hauled logs lying near it are sawn into planks beside it, by weight. At a burning fire with the hammer in hand he holds F: wreck metal from the pack becomes a plate in the pack. The time fills while F is held and waits when he lets go. A sawing place is set by the build mode (its row and placing are the builder's).
+- **Default: OFF.** Off means no process anywhere: the object does not exist.
+- **To turn it on:** write `make.processes,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `make.processes,0`
+
 ### One store for kept changes (shadow)
 
 - **Its name in the file:** `kept.store`

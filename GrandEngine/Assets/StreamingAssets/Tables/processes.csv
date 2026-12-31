@@ -1,0 +1,3 @@
+id,at,hold,in,by,in_amount,seconds,out,out_amount,note
+planks,sawing_place,,log,kg,20,30,plank,16,JOB 3b stand-in: hauled logs lying near the sawing place into planks beside it; a log is sawn whole so the planks are its kg x 16/20
+plate,fire,hammer,metal,n,3,8,plate,1,JOB 3b stand-in: at a burning fire with the hammer in hand; 3 wreck metal from the pack as heater-1's plate.cost_metal; the plate into the pack
