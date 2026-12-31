@@ -124,9 +124,9 @@ namespace GE.Survival.Loop.EditorTools
                 Check(fOk && cf && cf.Standing && cf.Dist == 0 && col.Capped, $"K: its top holds a floor (dist {(cf ? cf.Dist : -1)}, the column capped: {col && col.Capped}) '{whyFl}'");
                 var sv = g.Capture(Vector3.zero); int k4 = 0; for (int q = 3; q + 8 < sv.Length;) { int n = Mathf.RoundToInt(sv[q + 7]); q += 8; for (int i = 0; i < n; i++, q += 10) if (Mathf.RoundToInt(sv[q]) == 4 && Near(sv[q + 6], 2f) && Near(sv[q + 7], col.Sink)) k4++; }
                 Check(k4 == 1, $"K: the save holds it with its length and its sink ({k4} column of 2 m, sink {col.Sink:0.00})");
-                int wp1 = W.W.Pieces.Count; col.Damage(col.MaxHp * 0.25f); int back = g.BackOf(col); g.GiveBack(col); yield return Frames(2);
-                Check(back == 1 && W.W.Pieces.Count == wp1 + 1 && g.LogsLaidBack == 1, $"K: taken down at three quarters of its health it gives {back} of 2 logs, laid on the ground ({W.W.Pieces.Count - wp1} more wood piece)");
-                if (cf) { C.Floors.Remove(cf); Object.Destroy(cf.gameObject); } C.Walls.Remove(col); Object.Destroy(col.gameObject); W.W.Pieces.RemoveAt(W.W.Pieces.Count - 1); C.Level0 = real0 + 1f; yield return Frames(2);
+                int wp1 = W.W.Pieces.Count; int tb0 = g.TakenBack, tl0 = g.TakenLost; bool fullHp = Near(col.Hp, col.MaxHp); col.Damage(col.MaxHp * 0.6f); int back = g.BackOf(col); g.GiveBack(col); yield return Frames(2);
+                Check(fullHp && back == 1 && W.W.Pieces.Count == wp1 + 1 && g.LogsLaidBack == 1, $"K: set at full health ({fullHp}); taken down at four tenths of its health it gives {back} of 2 logs, laid on the ground ({W.W.Pieces.Count - wp1} more wood piece)");
+                if (cf) { C.Floors.Remove(cf); Object.Destroy(cf.gameObject); } C.Walls.Remove(col); Object.Destroy(col.gameObject); W.W.Pieces.RemoveAt(W.W.Pieces.Count - 1); g.TakenBack = tb0; g.TakenLost = tl0; C.Level0 = real0 + 1f; yield return Frames(2);
             }
             C.Level0 = real0;
 

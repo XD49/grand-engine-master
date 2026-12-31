@@ -407,7 +407,7 @@ namespace GE.Survival.Loop.Grid
             var w = GridWall.Make(s.Root, at, s.Yaw, WallPanelMat ? WallPanelMat : woodMat, darkMat, (wl, st) => { WallStages++; if (st >= 3) { Say(Time.time - creakSaidT < 2.5f ? creakLine + "  (a wall piece is broken)" : "a wall piece is broken: a gap"); ReshapeAround(wl.S, wl.K, wl.Level); WindDrop(wl); Support(wl.S, wl.transform.position); sag.Add(wl.S); } }, WallPostMat);
             w.S = s; w.K = k; w.Level = lv; w.MaxHp = wallHp;
             if (s.Frame) { w.Grounded = lv == Foot(s, k); w.RowId = stairFace >= 0 ? "stair" : "wall"; var row = PieceRow(w.RowId); if (row != null) { w.MaxHp = row.Number("health"); w.High = Mathf.Max(1, row.Whole("steps")); } }
-            if (columnSteps > 0) { w.RowId = "column_" + columnSteps; var row = PieceRow(w.RowId); if (row != null) w.MaxHp = row.Number("health"); w.Grounded = true; w.BeColumn(columnSteps, columnSink, WallPostMat ? WallPostMat : woodMat); ColumnsSet++; }
+            if (columnSteps > 0) { w.RowId = "column_" + columnSteps; var row = PieceRow(w.RowId); if (row != null) w.MaxHp = row.Number("health"); w.Restore(w.MaxHp); w.Grounded = true; w.BeColumn(columnSteps, columnSink, WallPostMat ? WallPostMat : woodMat); ColumnsSet++; }
             w.Damage(0f); s.Walls.Add(w);
             if (stairFace >= 0) { w.BeStair(stairFace, stairStepM, woodMat, floorMat); StairsLaid++; }
             ReshapeAround(s, k, lv); if (!w.Column) WindIn(w); Support(s, w.transform.position);
