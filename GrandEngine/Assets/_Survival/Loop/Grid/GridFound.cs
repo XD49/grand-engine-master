@@ -164,6 +164,7 @@ namespace GE.Survival.Loop.Grid
         {
             why = "";
             foreach (var o in Slabs) if (!o.Found && Vector3.Distance(Flat(o.At), Flat(at)) < 1.2f) { why = "a slab is there"; return false; }
+            if (!FoundFree(at, yaw, out why)) return false; // the lift: what cannot go up with a block
             if (FoundNearest(at) < (Margin + 1.5f) * cellM) { why = "too near another build: set the block on one of its squares, or begin farther off (two builds never join)"; return false; }
             Heights(at, yaw, out float lo, out float hi, out _); float d = hi - 0.03f - lo;
             if (d > FS.reachM) { why = $"too steep for a first block: its square falls {d:0.0} m, a block fills {FS.reachM:0.#} m at most"; return false; }
@@ -177,6 +178,7 @@ namespace GE.Survival.Loop.Grid
             if (s == null || !s.Found || !s.Cells.TryGetValue(k, out var c)) { why = "no square of a build here"; return false; }
             if (c.Block) { why = "a stone block is there"; return false; }
             if (c.Box != null) { why = "a box is there"; return false; }
+            if (!FoundFree(CellWorld(s, k), s.Yaw, out why)) return false; // the lift: what cannot go up with a block
             foreach (var w in s.Walls) if (w && w.K == k) { why = "a piece stands there: take it down first"; return false; }
             foreach (var f in s.Floors) if (f && f.Standing && f.K == k) { why = "a floor is over it: take the floor up first"; return false; }
             FoundFresh(s, k); lv = FoundFootOf(c.Lo, s.Level0, flatSpreadM);
@@ -240,13 +242,13 @@ namespace GE.Survival.Loop.Grid
             Transform b;
             if (s == null)
             {
-                s = FoundBegin(at, yaw); b = FoundBlock(s, Vector2Int.zero, 0); FoundCells(s);
+                s = FoundBegin(at, yaw); b = FoundBlock(s, Vector2Int.zero, 0); FoundCells(s); FoundSpan(s); FoundLift(s, Vector2Int.zero);
                 Say($"the first block is set: it carries the build's mark. Squares are drawn {Margin} round every piece ({Have("cobble")} stones left)");
             }
             else
             {
                 FoundFresh(s, k); int lv = FoundFoot(s, k); // the hammer has asked BlockOk for this square (Aim), a check asks it itself
-                b = FoundBlock(s, k, lv); FoundCells(s); float deep = b.GetChild(0).localScale.y;
+                b = FoundBlock(s, k, lv); FoundCells(s); FoundSpan(s); FoundLift(s, k); float deep = b.GetChild(0).localScale.y;
                 Say($"a stone block set{(lv > 0 ? $", a step of {lv * StepM:0.#} m up" : "")}{(deep > 0.6f ? $", {deep:0.0} m down to the ground" : "")} ({Have("cobble")} stones left)");
             }
             Sfx.Play("stone_drop_snow", b.position, 0.8f); Sfx.Play("stone_clack", b.position, 0.5f, 0.8f);
@@ -260,6 +262,7 @@ namespace GE.Survival.Loop.Grid
             foreach (var w in s.Walls) if (w && w.K == k) { Refuse("a piece stands on the block: take it down first"); return true; }
             foreach (var f in s.Floors) if (f && f.Standing && f.K == k) { Refuse("a floor is over the block: take the floor up first"); return true; }
             if (c.Box != null) { Refuse("a box stands on the block: take it back first"); return true; }
+            string load = FoundLoad(s, k); if (load != "") { Refuse(load); return true; } // the lift: nothing is dropped or buried by taking a block up
             if (k == Vector2Int.zero)
             {
                 bool used = false; foreach (var w in s.Walls) if (w) used = true; foreach (var f in s.Floors) if (f && f.Standing) used = true;

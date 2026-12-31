@@ -287,7 +287,7 @@ namespace GE.Survival.Loop
             for (int i = 0; i < n; i++)
             {
                 var p = HearthRule.At(at, r, i, n);
-                p.y = one.Valley.Ground.SurfaceHeight(p.x, p.z) + size.y * 0.35f;
+                p.y = SolidTop.On(p.x, p.z, one.Valley.Ground.SurfaceHeight(p.x, p.z)) + size.y * 0.35f; // FOUNDATION-1: on a stone block's top where one stands
                 // no two alike: a few degrees, the same every time
                 float yaw = 360f * i / n + (i * 37 % 17 - 8);
                 var g = Rock(p, yaw, i, size, h.Root);

@@ -44,10 +44,12 @@ namespace GE.Survival.Loop.Grid
             why = ""; lv = 0; sink = 0f; int steps = ColSteps(p);
             if (s == null || !s.Frame) { why = "a column goes into a build begun with the hammer's grid on"; return false; }
             if (!s.Cells.TryGetValue(k, out var c)) { why = "outside the slab's grid"; return false; }
-            if (s.Found && c.Block) { why = "a stone block is there: walls stand on it"; return false; }
             if (k == Vector2Int.zero && !s.Found) { why = "the slab itself: the next cell"; return false; }
             if (c.Box != null) { why = "a box is there"; return false; }
-            float earth = EarthLo(s, k); ColumnFit(earth, s.Level0, steps, flatSpreadM, out lv, out sink);
+            // FOUNDATION-1 (the director 1 Jan: "Column and beams is to be place on the foundation"): on a stone block the block's top is
+            // the column's earth. It stands on the top, nothing sinks in, and its top is the block's level plus its own length.
+            bool onBlock = s.Found && c.Block; float earth = onBlock ? BaseY(s, k, c.BlockLv) : EarthLo(s, k);
+            if (onBlock) { lv = c.BlockLv + steps - 2; sink = 0f; } else ColumnFit(earth, s.Level0, steps, flatSpreadM, out lv, out sink);
             if (lv < 0) { why = $"the earth lies {s.Level0 - earth:0.0} m under the build's level here: a column of {steps * StepM:0} m is too short{(p == Piece.Column ? " (take the 2 m column)" : " (longer columns are not in yet)")}"; return false; }
             for (int l = Mathf.Max(0, lv - (steps - 2)); l <= lv; l += 2)
             {
