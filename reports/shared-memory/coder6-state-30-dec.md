@@ -98,3 +98,4 @@ Coder 6 state, 30 Dec 2026 (nothing here was run in Unity at home: the editor st
 - heater-2 after 7908e320c: hot_carry.csv note was >200 letters = table refused, old copy used (limit 200; test TheTableInTheGameIsNotRefused). Laptop 2562c964b: HotStone+Forest red only for that, 141/141 Loop tests, berries YES at 3 and 8 m, timer readable.
 - heater-2: Lead 31 Dec: heat falloff STAYS (no office change); 'too far' = item.hot_too_far_s 600, judged by a cold stone at the place. Timer moved to the fire's right edge.
 - heater-2: LoopHotStone.Thing/First decide stone vs wood (stone under the crosshair, or wood he can't take); LoopInventory (office's) is untouched again. Next laptop run must show the wind lines.
+- heater-2 = f3c95a10c: Coder 5's ring merged, HUD top throw mended. Laptop has the order: 5x HotStoneSmall, HotStone, Forest, Loop tests, CwProbe heater seeds 2,3 on+off. Open: last-minute strip is pale white, ring red (pick: red too, asked the Lead).
