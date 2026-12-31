@@ -19,7 +19,7 @@ namespace GE.Survival.Hud.EditorTools
     // PLAY-FIX-1 (5): the work bench as a piece of the hammer, played in the seeded world. Run with the director's rows
     // (-mySwitches): play.one_window, craft.slice and grid.frame on. FORCED: noon and clear, the hammer, the metal and the powder
     // laid in the pack, he is set down by the check, the creatures that hunt him stopped. The piece is picked through the menu's
-    // own pick (MenuPick), the aim is the camera's, the set is the builder's left mouse gate.
+    // own pick (MenuPick), the aim is the camera's, the set is the builder's left mouse gate, a make is the window's own StartMake.
     public static partial class HudGate
     {
         public static void BenchPiece()
@@ -122,8 +122,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(Win && Win.Open && Win.StationLit(1), "2 m from it the window's BENCH mark is lit");
             if (Win && Win.Open)
             {
-                yield return MakeTile("ammo");
-                Say(Win.Queue.Jobs.Count == 1, $"rifle ammo: in the queue (said \"{Win.Said}\")");
+                bool started = Win.StartMake(Win.Book.RecipeOf("ammo")); yield return Frames(2); // as a click on its tile does (no window is drawn without a graphics card: the tile cannot be clicked here)
+                Say(started && Win.Queue.Jobs.Count == 1, $"rifle ammo starts at it: in the queue ({Win.Queue.Jobs.Count}; said \"{Win.Said}\")");
                 yield return Kept(8);
                 Say(Win.Queue.Jobs.Count == 0 && Count(v, CrashWatchPatrol.MagId) > mags0, $"made at it: magazines {mags0} to {Count(v, CrashWatchPatrol.MagId)}");
                 yield return Shut(bag);
@@ -148,7 +148,7 @@ namespace GE.Survival.Hud.EditorTools
                 mags0 = Count(v, CrashWatchPatrol.MagId);
                 yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
                 Say(Win && Win.Open && Win.StationLit(1), "after the load the window's BENCH mark is lit at it");
-                if (Win && Win.Open) { yield return MakeTile("ammo"); yield return Kept(8); Say(Count(v, CrashWatchPatrol.MagId) > mags0, $"and ammo is made at it: magazines {mags0} to {Count(v, CrashWatchPatrol.MagId)}"); yield return Shut(bag); }
+                if (Win && Win.Open) { Win.StartMake(Win.Book.RecipeOf("ammo")); yield return Kept(8); Say(Count(v, CrashWatchPatrol.MagId) > mags0, $"and ammo is made at it: magazines {mags0} to {Count(v, CrashWatchPatrol.MagId)}"); yield return Shut(bag); }
             }
             said = O.LoadDebug(before); yield return Kept(5); cs = CraftSlice.I;
             Say(said.StartsWith("loaded") && cs && !cs.BenchBuilt && !cs.BenchAway, $"the save from before the bench, loaded: no bench stands (\"{said}\")");
