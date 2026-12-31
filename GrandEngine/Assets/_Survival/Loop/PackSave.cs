@@ -25,7 +25,6 @@ namespace GE.Survival.Loop
 
         public static void Hook(LoopInventory bag)
         {
-            if (!SaveParts.On) return;
             SaveParts.Add(SaveParts.Player, Key, w => Write(w, bag), r => Read(r, bag));
         }
 
@@ -58,7 +57,7 @@ namespace GE.Survival.Loop
             HotKind kind = null; foreach (var k in HotCarry.Kinds) if (k.Id == id) kind = k; if (kind == null) return null; // a kind this build's sheet does not have: gone
             var h = new HotThing(kind, c, first, Now(), behind); if (inHeater) toHeater.Add(h); return h;
         }
-        static void SlotOut(BinaryWriter w, string id, List<object> things)
+        internal static void SlotOut(BinaryWriter w, string id, List<object> things)
         {
             w.Write(id ?? ""); w.Write(id == null ? 0 : things.Count); if (id == null) return;
             foreach (var t in things)
@@ -108,7 +107,7 @@ namespace GE.Survival.Loop
             Loaded += v.Total;
             Debug.Log($"SAVE pack: {v.Total} things put back in the bar and the pack, the hand on place {v.Selected + 1}{(lost > 0 ? $"; {lost} found no room and are gone" : "")}");
         }
-        static (string id, List<object> things) SlotIn(BinaryReader r, WoodFireRig fire)
+        internal static (string id, List<object> things) SlotIn(BinaryReader r, WoodFireRig fire)
         {
             string id = r.ReadString(); int n = r.ReadInt32(); if (id == "") return (null, null);
             var things = new List<object>(n);

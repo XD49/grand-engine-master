@@ -110,6 +110,8 @@ namespace GE.Survival.Loop
         {
             I = this;
             BuildExtras.All.Add(this);
+            // PACK-SAVE-1: the hearths' block of the save (save.carried off: nothing)
+            StandSave.Hearths(this, at => { if (!one) one = FindAnyObjectByType<OneRig>(); return one && one.Valley != null && one.Valley.Ground != null && one.Valley.Ground.Contains(at.x, at.z); });
             mine = Find;
             mineLies = o => o is Transform t ? t : looseLies != null && looseLies(o);
         }
