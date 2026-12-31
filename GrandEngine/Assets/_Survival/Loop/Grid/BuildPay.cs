@@ -86,7 +86,7 @@ namespace GE.Survival.Loop.Grid
 
         // ---- by material (BuildPay.Part.Tag): the pack's things of that material, then Loop/HaulStock.cs for what lies near and on the sledge ----
         static readonly List<string> tagIds = new List<string>();
-        static List<string> ThingsOf(string material) { tagIds.Clear(); var t = TableReader.Get("things"); if (t != null) foreach (var r in t.Rows) if (r.Has("material") && r.Text("material") == material) tagIds.Add(r.Id); // the column is empty for most things return tagIds; }
+        static List<string> ThingsOf(string material) { tagIds.Clear(); var t = TableReader.Get("things"); if (t != null) foreach (var r in t.Rows) if (r.Has("material") && r.Text("material") == material) tagIds.Add(r.Id); /* the column is empty for most things */ return tagIds; }
         public float KgOwnOf(string material) { float k = 0f; if (inv && inv.Inv != null) foreach (var id in ThingsOf(material)) k += inv.Inv.CountOf(id) * KgOfOne(id); return k; }
         public float KgNearOf(string material) => FrameOn ? HaulStock.KgNear(material, Me, HammerSettings.Live.nearM) : 0f;
         /// <summary>Whole things of this material until kg is reached: the pack first, then what lies near and on the sledge (HaulStock). Returns the weight taken</summary>
