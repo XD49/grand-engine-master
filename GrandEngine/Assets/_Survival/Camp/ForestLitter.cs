@@ -25,7 +25,7 @@ namespace GE.Survival.Camp
         // A load makes every piece anew, so the save also says which piece of wood (WoodPiece.Id) is which one of a tree's: what lay untouched is known again and not laid twice, and what only rolled is still that piece
         public sealed class Numbers { public static readonly Numbers[] All = { new Numbers() }; } // where the sheet finds BackDays
         public static bool Back; public static float BackDays = 20f; const float StillHereM = 10f;
-        readonly Dictionary<ulong, (WoodPiece P, Vector2 O)> moved = new Dictionary<ulong, (WoodPiece, Vector2)>(); readonly Dictionary<ulong, int> known = new Dictionary<ulong, int>(); const string PageKey = "litter"; const int Quiet = 4; int quiet; GE.Survival.Core.GroundData kept; GE.Survival.One.OneRig one; bool reloaded; float dayS;
+        readonly Dictionary<ulong, (WoodPiece P, Vector2 O)> moved = new Dictionary<ulong, (WoodPiece, Vector2)>(); readonly Dictionary<ulong, (int N, Vector2 Page)> known = new Dictionary<ulong, (int, Vector2)>(); /* the save's notes that still wait for him to come to their tree, each with the middle of the page it came on */ const string PageKey = "litter"; const int Quiet = 4; int quiet; GE.Survival.Core.GroundData kept; GE.Survival.One.OneRig one; bool reloaded; float dayS;
         void Reloading() { reloaded = true; moved.Clear(); known.Clear(); }
         void BackReady(GE.Survival.Core.GroundData g, WoodFire W)
         {
@@ -37,22 +37,24 @@ namespace GE.Survival.Camp
         void Out(GE.Survival.Core.GroundData.Page page, int i0, int j0)
         {
             var c = new Vector2(kept.Origin.x + i0 * kept.Cell, kept.Origin.y + j0 * kept.Cell); float w = page.W * kept.Cell, h = page.H * kept.Cell; List<float> a = null;
+            void Note(ulong id, int n) { a ??= new List<float>(); for (int k = 48; k >= 0; k -= 16) a.Add(id >> k & 0xFFFF); a.Add(n >> 16); a.Add(n & 0xFFFF); }
             void Add(ulong id, WoodPiece p, Vector2 o)
             {
                 if (p.Held) return; var m = new Vector2(p.Mid.x, p.Mid.z); bool Here(Vector2 v) => v.x >= c.x && v.x < c.x + w && v.y >= c.y && v.y < c.y + h && (v - o).sqrMagnitude < StillHereM * StillHereM; if (!Here(m) && !Here(m + c)) return;
-                a ??= new List<float>(); for (int k = 48; k >= 0; k -= 16) a.Add(id >> k & 0xFFFF); a.Add(p.Id >> 16); a.Add(p.Id & 0xFFFF);
+                Note(id, p.Id);
             }
             foreach (var kv in moved) Add(kv.Key, kv.Value.P, kv.Value.O);
             if (kept.SaveExport) foreach (var kv in laid) for (int i = 0; i < kv.Value.Length; i++) { var d = kv.Value[i]; if (d != null) Add(Id(kv.Key, i), d.P, new Vector2(d.A.x, d.A.z)); }
+            foreach (var kv in known) { var v = kv.Value.Page; if (v.x >= c.x && v.x < c.x + w && v.y >= c.y && v.y < c.y + h) Note(kv.Key, kv.Value.N); } // still waiting: back on the page it came from, or the next load lays its wood twice
             if (a != null) { (page.Extra ??= new Dictionary<string, float[]>())[PageKey] = a.ToArray(); page.Changed = true; } else page.Extra?.Remove(PageKey);
         }
         void In(GE.Survival.Core.GroundData.Page page, int i0, int j0)
         {
-            if (page.Extra == null || !page.Extra.TryGetValue(PageKey, out var a)) return; page.Extra.Remove(PageKey);
-            for (int k = 0; k + 6 <= a.Length; k += 6) { ulong id = 0; for (int q = 0; q < 4; q++) id = id << 16 | (ulong)a[k + q]; if (!moved.ContainsKey(id)) known[id] = (int)a[k + 4] << 16 | (int)a[k + 5]; }
+            if (page.Extra == null || !page.Extra.TryGetValue(PageKey, out var a)) return; page.Extra.Remove(PageKey); var mid = new Vector2(kept.Origin.x + (i0 + page.W * 0.5f) * kept.Cell, kept.Origin.y + (j0 + page.H * 0.5f) * kept.Cell);
+            for (int k = 0; k + 6 <= a.Length; k += 6) { ulong id = 0; for (int q = 0; q < 4; q++) id = id << 16 | (ulong)a[k + q]; if (!moved.ContainsKey(id)) known[id] = ((int)a[k + 4] << 16 | (int)a[k + 5], mid); }
         }
         // the wood the save says is this one, if it is there
-        WoodPiece Known(ulong id, WoodFire W) { if (!known.TryGetValue(id, out int n)) return null; known.Remove(id); foreach (var q in W.Pieces) if (q.Id == n) return q; return null; }
+        WoodPiece Known(ulong id, WoodFire W) { if (!known.TryGetValue(id, out var n)) return null; known.Remove(id); foreach (var q in W.Pieces) if (q.Id == n.N) return q; return null; }
         static ulong Id(Vector2Int cell, int i) => GE.Survival.Place.TakenThings.Id(cell.x, cell.y, i);
         void Took(Vector2Int cell, int i, Down d) { ulong id = Id(cell, i); GE.Survival.Place.TakenThings.Take("litter", id, d.A.x, d.A.z); moved[id] = (d.P, new Vector2(d.A.x, d.A.z)); }
         bool Gone(Vector2Int cell, int i, Vector2 at, WoodFire W)
