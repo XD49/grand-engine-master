@@ -72,12 +72,13 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.Tap(LoopModes.SwitchKey);
             Say(!LoopModes.WeaponOut && LoopModes.RefusedWhy == "no weapon", "Tab without a weapon is a no: " + ModeNow());
 
-            var patrol = CrashWatchPatrol.I;
+            var patrol = CrashWatchPatrol.I; int mags0Modes = patrol.PackMags;
             O.Move.Place(patrol.RifleAt + Vector3.up * 0.1f, 90f);
             yield return Kept(1);
             yield return GateInput.Tap(Key.F);
             if (!patrol.HasRifle) Log($"F did not take it (in reach {patrol.RifleInReach()}): taken by the call {patrol.TakeRifle()}");
             Say(patrol.HasRifle, "he has the rifle");
+            RifleSpareSaid(patrol, mags0Modes);
             yield return Kept(1.5);
             Say(OnHisBack && !ModeGun.enabled && BarShown, "it is on his back with empty hands: " + ModeNow());
 
@@ -312,6 +313,15 @@ namespace GE.Survival.Hud.EditorTools
                 if (on) break;
             }
             Say(tried, "he climbed a wall of the gate, Tab pressed on it");
+        }
+
+        // JOINT-16 (the Lead 1 Jan): the hull rifle taken with F gives what rifle.start_spare says: a full magazine in it (45) and that many
+        // full magazines in the pack (3), with pack.pickups_to_pack on or off. Magazines in the pack are always full ones
+        static void RifleSpareSaid(CrashWatchPatrol patrol, int mags0)
+        {
+            if (!patrol || !patrol.HasRifle || !patrol.Gun) { Say(false, "the rifle's start: he has no rifle to read"); return; }
+            int inIt = patrol.Gun.Frames[3].Mag, size = patrol.Gun.Frames[3].MagSize, got = patrol.PackMags - mags0, want = CrashWatchRig.I.S.startSpareMags;
+            Say(inIt == size && size == 45 && got == want && want == 3, $"the hull rifle taken with F (pack.pickups_to_pack {GE.Survival.Loop.PackFirst.On}): {inIt} of {size} rounds in it, {got} full magazines into the pack (rifle.start_spare {want})");
         }
     }
 }

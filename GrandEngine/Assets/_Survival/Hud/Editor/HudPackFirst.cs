@@ -75,6 +75,20 @@ namespace GE.Survival.Hud.EditorTools
             Log($"   bar before [{bar0}], after [{PfBar(inv)}]; the rock lies in place {at + 1}");
             if (on) Say(inv.CountOf("cobble") == 1 && at >= bar && PfBar(inv) == bar0, $"F takes a rock: it lies in the pack (place {at + 1}, the bar has {bar}) and the bar is as it was");
             else Say(inv.CountOf("cobble") == 1 && at >= 0 && at < bar, $"switch off: F takes a rock and it lies on the bar as before (place {at + 1})");
+            // JOINT-16 (the Lead 1 Jan): the hull rifle taken with F: 45 rounds in it and rifle.start_spare (3) full magazines in the pack, switch on and off
+            {
+                var patrol = GE.Survival.CrashWatch.CrashWatchPatrol.I; var back = O.Valley.Player.transform.position;
+                if (patrol && !patrol.HasRifle)
+                {
+                    int m0 = patrol.PackMags; O.Move.Place(patrol.RifleAt + Vector3.up * 0.1f, 90f); yield return Kept(1);
+                    yield return GateInput.Tap(Key.F); yield return Kept(1);
+                    if (!patrol.HasRifle) Log($"   --   F did not take it (in reach {patrol.RifleInReach()})");
+                    RifleSpareSaid(patrol, m0);
+                    if (patrol.HasRifle) Log($"   --   the pack after the rifle: [{PfBar(inv)}] + pack places; magazines lie in place {PfPlace(inv, GE.Survival.CrashWatch.CrashWatchPatrol.MagId) + 1}");
+                    O.Move.Place(back, 90f); yield return Kept(1);
+                }
+                else Say(false, $"the hull rifle is there to take (patrol {(bool)patrol}, already taken {(patrol ? patrol.HasRifle : false)})");
+            }
             if (!on) { Say(errors.Count == err0, $"no errors since he woke ({errors.Count - err0}{(errors.Count > err0 ? ": " + errors[err0] : "")})"); yield break; }
             // 2. the second joins the first's stack in the pack
             yield return PfTake(bag, items, 0.5f);
