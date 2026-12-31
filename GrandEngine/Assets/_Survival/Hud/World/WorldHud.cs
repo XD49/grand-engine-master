@@ -300,7 +300,10 @@ namespace GE.Survival.Hud
             if (stone != "")
             {
                 s.FireWords = stone;
-                s.FireWordsAt = OnScreen(stoneAt);
+                // a stone in the fire: where the fire's own words stand, clear of the wood on it
+                var g = fire.LastFire;
+                bool inFire = g != null && new Vector2(stoneAt.x - g.At.x, stoneAt.z - g.At.z).magnitude < g.Radius;
+                s.FireWordsAt = OnScreen(inFire ? g.At + eye.transform.right * g.Radius : stoneAt);
                 return;
             }
             if (fire.LastFire == null || fire.LastWords == "")

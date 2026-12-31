@@ -332,6 +332,12 @@ namespace GE.Survival.Loop.Tests
             Assert.AreEqual("cooling: 7 min of heat left in it", cools);
             Assert.AreEqual(cools, HotStoneRule.Warming(k, k.Kg, 100f, source, 0.03f, Air), "by a fire too faint to hold it");
             Assert.IsNull(HotStoneRule.Warming(k, k.Kg, 5f, 0f, 0f, Air), "an ordinary rock says nothing");
+            // half a metre from the wood it gets there, and he reads the time; at a metre it needs over ten minutes, and that stays said as it warms
+            float half = HeatRule.Exposure(0.83f, 0.68f);
+            float metre = HeatRule.Exposure(1.33f, 0.68f);
+            StringAssert.StartsWith("full heat in", HotStoneRule.Warming(k, k.Kg, Air, source, half, Air));
+            foreach (float at in new[] { Air, 60f, 120f })
+                StringAssert.StartsWith("too far", HotStoneRule.Warming(k, k.Kg, at, source, metre, Air), $"at {at:0} C");
         }
 
         [Test]

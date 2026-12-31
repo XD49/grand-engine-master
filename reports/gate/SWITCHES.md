@@ -556,7 +556,7 @@
 - **The timer:** with the crosshair on a rock by a fire he reads how long until it has full heat, in minutes and seconds; or that it is too far off, that the fire dies first, that it is cooling, or what a full one gives.
 - **The key:** choose a hot thing in the bar and press `J`: it goes in, and he is told how many are in and how long they last. Full: it changes places with the one that has the least time left, if it has more itself; else he is told the heater is full. With none chosen, the one with the least left comes out. The HUD keeps one sign, for the time left of all of them.
 - **It needs:** `gear.heater,1`, and something hot: `item.embers_tin,1` or `item.hot_stone,1`. The pack part works without the heater.
-- **Numbers to tune:** `heater.slots` (3), `item.hot_more_gain` (0.5), `item.hot_hold_share` (1 = no fade; 0.5 = full for the first half, then a degree less at a time), `item.hot_warn_s` (60), `item.hot_worth_share` (0.25: a stone with less of its time than this is said to be not worth taking).
+- **Numbers to tune:** `heater.slots` (3), `item.hot_more_gain` (0.5), `item.hot_hold_share` (1 = no fade; 0.5 = full for the first half, then a degree less at a time), `item.hot_warn_s` (60), `item.hot_too_far_s` (600: a place where a cold stone needs longer than this is "too far from the fire"), `item.hot_worth_share` (0.25: a stone with less of its time than this is said to be not worth taking).
 - **Set it before Play, not during it.**
 - **Default: OFF.** Off is one place in the heater and the degrees and minutes of before.
 - **To turn it on:** write `gear.heater_2,1`

@@ -60,8 +60,10 @@ namespace GE.Survival.Loop
             if (exposure < NothingE) return cools;
             float to = HeatRule.Settles(k.Heat, sourceC, exposure, airC);
             if (hot && to <= c) return cools;
-            float s = to <= k.StartC ? float.MaxValue : HeatRule.TimeS(k.Heat, kg, exposure) * Mathf.Log((to - c) / (to - k.StartC));
-            if (s > FarS) return "too far from the fire: lay it against the burning wood";
+            // the place is judged by a cold stone, so the words do not turn into a time while the stone warms
+            float From(float at) => to <= k.StartC ? float.MaxValue : HeatRule.TimeS(k.Heat, kg, exposure) * Mathf.Log((to - at) / (to - k.StartC));
+            float s = From(c);
+            if (From(airC) > HotClockSettings.Live.tooFarS) return "too far from the fire: lay it against the burning wood";
             if (fireS >= 0f && fireS < s) return $"the fire dies in {Clock(fireS)}, before full heat: feed it";
             return $"full heat in {Clock(s)}{(exposure < 1f ? ", sooner against the wood" : "")}";
         }
@@ -70,8 +72,8 @@ namespace GE.Survival.Loop
             int all = Mathf.CeilToInt(s);
             return $"{all / 60}:{all % 60:00}";
         }
-        // longer than this is no use to him, s; a fire this faint at the stone is not its fire (stand-ins)
-        const float FarS = 1200f, NothingE = 0.02f;
+        // a fire this faint at the stone is not its fire (stand-in)
+        const float NothingE = 0.02f;
 
         /// <summary>The temperature it goes into the pack at: never over the row's start_c, or a stone would beat the embers tin</summary>
         public static float Taken(HotKind k, float c) => Mathf.Min(c, k.StartC);
