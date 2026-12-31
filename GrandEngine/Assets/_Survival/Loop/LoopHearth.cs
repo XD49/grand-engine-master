@@ -4,6 +4,7 @@ using GE.Survival.Core;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Items;
+using GE.Survival.Loop.Grid;
 using GE.Survival.One;
 using UnityEngine;
 
@@ -125,7 +126,11 @@ namespace GE.Survival.Loop
 
         void Clear()
         {
-            foreach (var h in All) if (h.Root) Destroy(h.Root.gameObject);
+            foreach (var h in All)
+            {
+                if (h.Root) Destroy(h.Root.gameObject);
+                BuildExtras.SayGone(PieceId, h.At);
+            }
             All.Clear();
         }
 
@@ -174,10 +179,20 @@ namespace GE.Survival.Loop
         // the hand rock as it is drawn on the land now, times what a hearth stone weighs more
         Vector3 StoneSize => Vector3.Scale(RockRow.Size, DropLook.Of(RockRow)) * HearthRule.Larger(StoneKg, EachKg);
         public int Need => HearthRule.Pieces(S.kg, EachKg);
-        float PackKg => bag && bag.Ready ? bag.Inv.CountOf(RockId) * EachKg : 0f;
-        float HaveKg => PackKg + (bag && bag.Ready ? HaulStock.KgNear("rock", one.Valley.Player.transform.position, S.reachM) : 0f);
-        public string Cost => $"{S.kg:0} kg of rock, you have {HaveKg:0} kg in the pack and by you";
+        // the build system's one place for costs; until pieces.csv has a row for it, the hearth hands over its own part
+        List<BuildPay.Part> Parts
+        {
+            get
+            {
+                var row = BuildPay.CostOf(PieceId);
+                if (row.Count == 0) row.Add(new BuildPay.Part { Id = RockId, Kg = S.kg });
+                return row;
+            }
+        }
+        public string Cost => BuildPay.Line(Parts);
 
+        public const string PieceId = "hearth";
+        string IBuildExtra.Id => PieceId;
         string IBuildExtra.Name => "STONE HEARTH";
         bool IBuildExtra.Ok(out string why) => Aim(out _, out _, out why);
         void IBuildExtra.Set(out string why) => Build(out why);
@@ -228,18 +243,12 @@ namespace GE.Survival.Loop
         public Hearth Build(out string why)
         {
             if (!Aim(out var at, out float r, out why)) return null;
-            int need = Need;
-            int packed = Mathf.Min(need, bag.Inv.CountOf(RockId));
-            float rest = S.kg - packed * EachKg;
-            // the pack's rocks first, the rest from the ground and the sledge beside him: all of it or nothing
-            if (rest > 0.01f && HaulStock.TakeKg("rock", rest, one.Valley.Player.transform.position, S.reachM) <= 0f)
-            {
-                why = $"the hearth needs {Cost}";
-                return null;
-            }
-            for (int i = 0; i < packed; i++) bag.TakeOne(RockId);
+            var took = new List<object>();
+            if (!BuildPay.Take(Parts, out why, took)) return null;
             var h = Set(at, r);
-            h.Paid = need;
+            h.Paid = took.Count;
+            // it aims by its own rule, so the builder has no foot for it: the hearth says it itself
+            BuildExtras.SayPlaced(PieceId, h.At, 0f);
             Sfx.Play("stone_drop_snow", h.At, 0.8f);
             Sfx.Play("stone_clack", h.At, 0.6f, 0.8f);
             rig.Say($"the hearth is built: {S.kg:0} kg of stone round the fire");
@@ -291,6 +300,7 @@ namespace GE.Survival.Loop
             }
             All.Remove(h);
             Destroy(h.Root.gameObject);
+            BuildExtras.SayGone(PieceId, h.At);
             Sfx.Play("stone_clack", h.At, 0.6f);
             return true;
         }

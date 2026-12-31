@@ -238,6 +238,8 @@ namespace GE.Survival.Swarm
                 if (claimant == null || claimant == this || !claimant.isActiveAndEnabled) Claim();
             }
         }
+        /// <summary>THAW-1 (the director 31 Dec: a bigger fire thaws the sleeper faster): the share a second from the one thaw rule (Tables/thaw_sites.csv), set by CrashWatchThaw with the switch thaw.sleeper_big_fire. Null = as he played it</summary>
+        public static System.Func<SwarmSleeper, float> ThawBy;
         public static float ThawRate(SleeperSettings S, float faceC) => Mathf.Clamp01((faceC - S.stallC) / Mathf.Max(0.1f, S.fullC - S.stallC)) / Mathf.Max(1f, S.thawS); // the thaw a second at this warmth on its face
         void Live(Transform pl, float now, float dt)
         {
@@ -249,7 +251,7 @@ namespace GE.Survival.Swarm
             if (!Thawed && !Taken && !Dropped)
             {
                 FaceC = GateFaceC >= 0f ? GateFaceC : fire && fire.W != null ? fire.W.FeltC(Front + Vector3.up * (S.blockM.y * 0.45f)) : 0f;
-                float rate = !FireLit ? 0f : ThawRate(S, FaceC);
+                float rate = !FireLit ? 0f : ThawBy != null ? ThawBy(this) : ThawRate(S, FaceC);
                 thawRate = rate; Thaw = Mathf.Min(1f, Thaw + rate * dt); bool lastRule = S.lastBlast && !GateBlastOff;
                 if (Thaw >= 1f && !lastRule) IceOff(); // blast off: all as before, the ice breaks at once
                 // the fire went out in the last gap before the thaw was full: the blast is called off

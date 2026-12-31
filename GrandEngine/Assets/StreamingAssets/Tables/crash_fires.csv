@@ -1,0 +1,9 @@
+id,name,kind,from,bearing_deg,dist_m,up_m,right_m,jitter_m
+near,F7,near,open_edge,-5,5,0,0,0
+second,F6,second,open_edge,20,14,0,0,0
+ring_1,F1,ring,line,0,0,30,-15,2
+ring_2,F2,ring,line,0,0,44,16,2
+ring_3,F3,ring,line,0,0,58,12,2
+ring_4,F4,ring,line,0,0,70,-12,2
+ring_5,F5,ring,line,0,0,62,2,2
+far,F8,far,stand,0,127,0,0,0

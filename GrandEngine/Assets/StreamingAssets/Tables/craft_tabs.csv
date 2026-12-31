@@ -1,0 +1,5 @@
+id,name,order
+tools,TOOLS,1
+light,LIGHT,2
+clothes,CLOTHES,3
+ammo,AMMO,4
