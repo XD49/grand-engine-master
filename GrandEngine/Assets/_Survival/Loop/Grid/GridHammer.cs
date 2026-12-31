@@ -32,6 +32,7 @@ namespace GE.Survival.Loop.Grid
     {
         public static readonly HammerSettings Live = new HammerSettings();
         public float mendHp = 6f, mendS = 0.6f, nearM = 5f, menuHoldS = 0.25f, rockAllowM = 0.15f, takeHoldS = 0.3f;
+        public float startSticks = 60f, looseSticks = 20f; // PLAY-FIX-4: what the builder gives in the seeded world (GridBuildHome); his sheet says 0 and 0
     }
     static class HammerSheetRows
     {
@@ -44,6 +45,8 @@ namespace GE.Survival.Loop.Grid
             H<HammerSettings>("grid.menu_hold_s", s => s.menuHoldS, (s, v) => s.menuHoldS = v);
             H<HammerSettings>("grid.rock_allow_m", s => s.rockAllowM, (s, v) => s.rockAllowM = v);
             H<HammerSettings>("grid.take_hold_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
+            H<HammerSettings>("grid.start_sticks", s => s.startSticks, (s, v) => s.startSticks = v);
+            H<HammerSettings>("grid.loose_sticks", s => s.looseSticks, (s, v) => s.looseSticks = v);
         }
         static IEnumerable<HammerSettings> Live() { yield return HammerSettings.Live; }
     }

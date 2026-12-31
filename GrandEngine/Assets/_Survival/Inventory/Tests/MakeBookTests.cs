@@ -60,7 +60,7 @@ namespace GE.Survival.Inventory.Tests
             var am = b.RecipeOf("ammo"); Assert.That(PartOf(am, "powder_tin"), Is.EqualTo((int)s["craft.ammo_powder"])); Assert.That(PartOf(am, "metal"), Is.EqualTo((int)s["craft.ammo_metal"]));
             var hl = b.RecipeOf("head_light"); Assert.That(PartOf(hl, "lens"), Is.EqualTo((int)s["lamp.cost_lens"])); Assert.That(PartOf(hl, "wire"), Is.EqualTo((int)s["lamp.cost_wire"])); Assert.That(PartOf(hl, "scrap"), Is.EqualTo((int)s["lamp.cost_cloth"]));
             foreach (var r in b.Recipes) if (r.Station != "hand") Assert.That(r.Station, Is.EqualTo("bench"), r.Id);
-            var be = b.RecipeOf("bench"); Assert.That(be.Station, Is.EqualTo("hand")); Assert.That(PartOf(be, "metal"), Is.EqualTo((int)s["craft.bench_metal"]), "the bench costs what the crash bench costs today");
+            var be = b.RecipeOf("bench"); Assert.That(be.Station, Is.EqualTo("hand")); Assert.That(be.Parts.Count, Is.EqualTo(1), "one thing pays the bench: no metal (the director 12-31)"); { var p = GE.Survival.Core.TableReader.Get("pieces")["bench"]; Assert.That(PartOf(be, p.Text("pay")), Is.EqualTo(p.Whole("cost")), "the bench costs what its piece costs (pieces.csv, the price the hammer takes)"); Assert.That(p.Text("pay"), Is.EqualTo("stick")); Assert.That(p.Number("kg"), Is.EqualTo(0f)); Assert.That(p.Pairs("also_kg"), Is.Empty); Assert.That(s.ContainsKey("craft.bench_metal"), Is.False, "no second price"); }
             var ha = b.RecipeOf("hammer"); Assert.That(ha.Station, Is.EqualTo("hand")); Assert.That(PartOf(ha, "stick"), Is.EqualTo(1)); Assert.That(PartOf(ha, "cobble"), Is.EqualTo(1));
         }
 

@@ -77,8 +77,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             var cs = CraftSlice.I; var r = CrashWatchRig.I; void Give(string id, int n) { for (int i = 0; i < n; i++) inv.Inv.Add(id, id); } int Has(string id) => inv.Inv.CountOf(id);
             if (!cs.BenchBuilt)
             {
-                Give(CraftSlice.Metal, r.S.craftBenchMetal); for (int a = 0; a < 12 && !cs.BenchBuilt; a++) { var at = cs.BenchAt + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 2.2f; at.y = r.GroundY(at.x, at.z); O.Move.Place(at, a * 30f + 180f); yield return go(0.4f); inv.ByHand(1); yield return go(0.4f); }
-                yield return go(1f); Say($"  FORCED: {r.S.craftBenchMetal} scrap metal and a place beside the bench's spot; BY HAND, BENCH: '{cs.LastSaid}'");
+                Give(CraftSlice.BenchPays, CraftSlice.BenchCosts); for (int a = 0; a < 12 && !cs.BenchBuilt; a++) { var at = cs.BenchAt + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 2.2f; at.y = r.GroundY(at.x, at.z); O.Move.Place(at, a * 30f + 180f); yield return go(0.4f); inv.ByHand(1); yield return go(0.4f); }
+                yield return go(1f); Say($"  FORCED: {CraftSlice.BenchCosts} {CraftSlice.BenchPays}s and a place beside the bench's spot; BY HAND, BENCH: '{cs.LastSaid}'");
             }
             if (!cs.BenchBuilt) { Check22(false, "the bench was not built"); yield break; } KneeLine("on the hull's floor at the bench");
             while (Has("lens") > 0) inv.TakeOne("lens"); cs.OpenList(); yield return go(0.4f); Check22(cs.ListOpen && cs.Rows == 2, "before he has held a lens the bench shows its two recipes, no head light"); cs.CloseList(); yield return go(0.2f); bool held0 = HeadLamp.I.LensHeld;

@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
 using GE.Survival.Fire;
@@ -17,7 +19,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Hud.EditorTools
 {
     // PLAY-FIX-1 (5): the work bench as a piece of the hammer, played in the seeded world. Run with the director's rows
-    // (-mySwitches): play.one_window, craft.slice and grid.frame on. FORCED: noon and clear, the hammer, the metal and the powder
+    // (-mySwitches): play.one_window, craft.slice and grid.frame on. FORCED: noon and clear, the hammer, the sticks, the metal and the powder
     // laid in the pack, he is set down by the check, the creatures that hunt him stopped. The piece is picked through the menu's
     // own pick (MenuPick), the aim is the camera's, the set is the builder's left mouse gate, a make is the window's own StartMake.
     public static partial class HudGate
@@ -70,6 +72,12 @@ namespace GE.Survival.Hud.EditorTools
             O.Snow.SetWeatherNow(WeatherKind.Clear);
             var cs = CraftSlice.I; var g = Object.FindAnyObjectByType<GridBuild>(); var hull = O.Valley.Player.transform.position;
             Say(g, "the builder is in this world"); if (!g) yield break;
+            // PLAY-FIX-4 (the director 12-31): a new world gives no stick in the pack and lays no neat stack; what else it gives is listed
+            for (float w0 = Time.realtimeSinceStartup; g.StockedStones == 0 && Time.realtimeSinceStartup - w0 < 60f;) yield return null; yield return Seconds(3f);
+            { var had = new Dictionary<string, int>(); foreach (var sl in v.Slots) if (!sl.Empty) { had.TryGetValue(sl.Id, out int n0); had[sl.Id] = n0 + sl.Count; } var gun = Object.FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>();
+              Say(Count(v, "stick") == 0 && Count(v, "kindling") == 0 && g.StockedSticks == 0 && g.LooseSticksLaid == 0, $"no stick in his pack at the start and none laid by the builder ({g.StockedSticks} given, {g.LooseSticksLaid} laid)");
+              Log($"   --   LIST in his pack at the start: {string.Join(", ", had.Select(k => k.Value + " " + k.Key))}; {(gun ? $"{gun.Mags} magazines, {gun.Shells} shells" : "no gun")}; the builder laid {g.LooseStonesLaid} stones");
+              var c0 = O.Valley.Player.transform.position; Log("   --   LIST of wood within 20 m of him: " + string.Join(", ", Wood.W.Pieces.Where(p => !p.Held && (p.Mid - c0).magnitude < 20f).GroupBy(p => p.Kind).Select(k => k.Count() + " " + k.Key))); }
             yield return Kept(3);
             bool win = O.Valley is IWindowSave ws && ws.Windowed; Say(win, "the ground is the game's moving window (the seeded world): the save is the game's own");
             string dir = Path.Combine(Application.temporaryCachePath, "bench_piece_gate"); Directory.CreateDirectory(dir);
@@ -77,7 +85,9 @@ namespace GE.Survival.Hud.EditorTools
             Say(said.StartsWith("saved"), $"a save before any bench: \"{said}\"");
 
             // ===== the hammer's menu has it =====
-            while (Count(v, CraftSlice.Metal) > 0) bag.TakeOne(CraftSlice.Metal);
+            // PLAY-FIX-4: the price is 4 sticks (its row in pieces.csv), no metal; what lies near him counts as for the hammer's own pieces
+            const string St = "stick"; int cost = CraftSlice.BenchCosts; Say(cost == 4 && CraftSlice.BenchPays == St, $"the price of its row: {cost} {CraftSlice.BenchPays}s");
+            while (Count(v, CraftSlice.Metal) > 0) bag.TakeOne(CraftSlice.Metal); while (Count(v, St) > 0) bag.TakeOne(St);
             if (g.Hammers == 0) Lay(v, GridBuild.HammerId, 1, 0);
             int slot = -1; for (int i = 0; i < v.BarSlots; i++) if (!v.Slots[i].Empty && v.Slots[i].Id == GridBuild.HammerId) slot = i;
             Say(slot >= 0, $"a hammer lies on the bar (place {slot + 1})"); if (slot < 0) yield break;
@@ -85,33 +95,39 @@ namespace GE.Survival.Hud.EditorTools
             var camp = g.MenuExtras("camp"); IBuildExtra piece = camp.Find(x => x.Id == GridBuild.BenchId);
             Say(g.HammerInHand && piece != null, $"hammer in the hand: the menu's camp column lists \"{piece?.Name}\" with \"{piece?.Cost}\"");
             if (piece == null) yield break;
-            Say(piece.Name == "Work bench" && piece.Cost.StartsWith("6 wreck metal, you have 0") && piece.Cost.Contains("it cannot be moved later") && g.BenchIsPiece, $"its words with no metal: \"{piece.Cost}\"; the old BY HAND row is hidden ({g.BenchIsPiece})");
+            Say(piece.Name == "Work bench" && piece.Cost.StartsWith($"4 sticks, you have {g.NearCount(St)} ") && piece.Cost.Contains("it cannot be moved later") && g.BenchIsPiece, $"its words with no stick in the pack ({g.NearCount(St)} lie near): \"{piece.Cost}\"; the old BY HAND row is hidden ({g.BenchIsPiece})");
             Say(!cs.BenchBuilt && !cs.CanBuildBench, "no bench stands at the hull, and none can be built by hand there");
 
-            // ===== well away from the hull: too little metal, then 6 =====
+            // ===== well away from the hull: too few sticks, then 4 =====
             var from = hull + new Vector3(60f, 0f, 0f); Vector3 spot = default;
             O.Move.Place(Ground(from), 0f); yield return Kept(2);
             g.OpenMenu(); bool picked = g.MenuPick(piece); yield return Frames(3);
             Say(picked && g.HeldExtra == piece && !g.MenuOpen, $"picked in the menu it is the piece in the hammer ('{g.LastLine}')");
-            yield return AimAhead(g, from, s => spot = s);
-            Say(!g.AimOk && g.AimWhy == "6 wreck metal, you have 0" && g.ExtraGhost, $"aimed at the ground with no metal: the ghost shows and says \"{g.AimWhy}\"");
+            { int off = 0; var c = O.Valley.Player.transform.position; for (int i = Wood.W.Pieces.Count - 1; i >= 0; i--) { var p = Wood.W.Pieces[i]; if (p.Held || p.Carried || p.Fixed || LoopInventory.IdOf(p) != St || (p.Mid - c).magnitude > 25f) continue; Wood.W.Pieces.RemoveAt(i); off++; } Log($"   --   FORCED: {off} loose stick(s) within 25 m of the place taken out of the world, so that the count is known"); }
+            yield return Kept(1); yield return AimAhead(g, from, s => spot = s);
+            Say(!g.AimOk && g.AimWhy == "4 sticks, you have 0" && g.ExtraGhost, $"aimed at the ground with no stick: the ghost shows and says \"{g.AimWhy}\"");
             GridBuild.GateLeft = true; yield return Frames(4);
             Say(cs.BenchSets == 0 && !cs.BenchBuilt, $"the left mouse then sets nothing ('{g.LastLine}')");
-            Lay(v, CraftSlice.Metal, 5, v.BarSlots); yield return Frames(4);
-            Say(!g.AimOk && g.AimWhy == "6 wreck metal, you have 5", $"with 5: \"{g.AimWhy}\"");
-            Lay(v, CraftSlice.Metal, 1, v.BarSlots); yield return Frames(4);
+            Lay(v, CraftSlice.Metal, 6, v.BarSlots); yield return Frames(4);
+            Say(!g.AimOk && g.AimWhy == "4 sticks, you have 0", $"6 wreck metal and no stick do not pay: \"{g.AimWhy}\"");
+            Lay(v, St, 3, v.BarSlots); yield return Frames(4);
+            Say(!g.AimOk && g.AimWhy == "4 sticks, you have 3", $"with 3 in the pack: \"{g.AimWhy}\"");
+            {   // the fourth lies on the ground beside him
+                var me = O.Valley.Player.transform.position; var a = Ground(me + new Vector3(-1.5f, 0f, -1.5f)) + Vector3.up * 0.06f;
+                var p = Wood.W.MakeOf(St, 3f, 0.9f, 0f, a - Vector3.right * 0.45f, a + Vector3.right * 0.45f); Wood.W.Pieces.Add(p); Wood.PlaceAt(p, a, Vector3.right); yield return Kept(1);
+            }
             if (!g.AimOk) yield return AimAhead(g, from, s => spot = s);
-            Say(g.AimOk, $"with 6 the place takes it (\"{g.AimWhy}\")");
+            Say(g.AimOk, $"3 in the pack and {g.NearCount(St)} lying near: the place takes it (\"{g.AimWhy}\")");
             var foot = g.ExtraFoot; float yawSet = g.ExtraYaw;
             GridBuild.GateLeft = true; yield return Kept(2);
             float far = Vector3.Distance(new Vector3(cs.BenchAt.x, 0f, cs.BenchAt.z), new Vector3(hull.x, 0f, hull.z));
-            Say(cs.BenchBuilt && cs.BenchSets == 1 && Count(v, CraftSlice.Metal) == 0 && (cs.BenchAt - foot).magnitude < 0.01f && Mathf.Abs(Mathf.DeltaAngle(cs.BenchYaw, yawSet)) < 0.01f && far > 40f,
-                $"the left mouse sets it where he aimed: {far:0} m from where he woke, {(cs.BenchAt - foot).magnitude:0.00} m from the ghost, metal left {Count(v, CraftSlice.Metal)} ('{g.LastLine}'; \"{cs.LastSaid}\")");
+            Say(cs.BenchBuilt && cs.BenchSets == 1 && Count(v, St) == 0 && g.NearCount(St) == 0 && Count(v, CraftSlice.Metal) == 6 && (cs.BenchAt - foot).magnitude < 0.01f && Mathf.Abs(Mathf.DeltaAngle(cs.BenchYaw, yawSet)) < 0.01f && far > 40f,
+                $"the left mouse sets it where he aimed: {far:0} m from where he woke, {(cs.BenchAt - foot).magnitude:0.00} m from the ghost, sticks left {Count(v, St)} in the pack and {g.NearCount(St)} near, metal left {Count(v, CraftSlice.Metal)} of 6 ('{g.LastLine}'; \"{cs.LastSaid}\")");
             if (!cs.BenchBuilt) yield break;
             var at = cs.BenchAt; float yawAt = cs.BenchYaw;
-            Lay(v, CraftSlice.Metal, 6, v.BarSlots); yield return AimAhead(g, from + new Vector3(0f, 0f, 8f), s => spot = s);
-            Say(!g.AimOk && g.AimWhy.StartsWith("one work bench"), $"a second one with 6 more metal: \"{g.AimWhy}\"");
-            while (Count(v, CraftSlice.Metal) > 0) bag.TakeOne(CraftSlice.Metal);
+            Lay(v, St, 4, v.BarSlots); yield return AimAhead(g, from + new Vector3(0f, 0f, 8f), s => spot = s);
+            Say(!g.AimOk && g.AimWhy.StartsWith("one work bench"), $"a second one with 4 more sticks: \"{g.AimWhy}\"");
+            while (Count(v, CraftSlice.Metal) > 0) bag.TakeOne(CraftSlice.Metal); while (Count(v, St) > 0) bag.TakeOne(St);
 
             // ===== the window opens the bench's recipes there =====
             bag.Select(slot); yield return Kept(0.5);

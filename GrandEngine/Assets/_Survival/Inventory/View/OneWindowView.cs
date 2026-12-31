@@ -41,7 +41,7 @@ namespace GE.Survival.Inventory
         public Action<int, int> DropOut;
         public event Action<string> Refused;
         // a no is said in the help line for a few seconds, and told to the caller
-        string said = ""; float saidUntil; const string HelpLine = "drag: move    right click: split / wear    shift click: to the bar and back\nctrl click or drag out: drop    click a recipe: make    I or Esc: close";
+        string said = ""; float saidUntil; const string HelpLine = "click: pick up, click a place: put down (or drag)    right click: split / wear    shift click: to the bar and back\nctrl click, or click or drag out of the window: drop    click a recipe: make    I or Esc: close";
         void No(string why) { said = why; saidUntil = Time.unscaledTime + 3f; Refused?.Invoke(why); }
         public string Said => Time.unscaledTime < saidUntil ? said : "";
         /// <summary>The bar's places on the screen (InventoryView.PlaceRect), so a drag can end on the bar</summary>
@@ -49,7 +49,14 @@ namespace GE.Survival.Inventory
 
         // the grab (first half of a drag) and what is pointed at
         Moves.Grab grab; Vector2 downAt; int pointed = -1;
+        // PLAY-FIX-5 (the director: "click to pickup and click again to drop on the cell"): a press let go within DragPx of where it began, on
+        // its own place, keeps the grab on the cursor (onCursor); the next left click puts it down: on a place = as a drag's end (swap, join or
+        // a no), outside the window = dropped at his feet (the director: "Clicking out side the window drops it"), on the window between places
+        // = it stays on the cursor, on its own place = back. Esc, a right click or the window shutting put it back. As with a drag, nothing
+        // moves until it is put down, so a thing on the cursor is never lost or doubled; a press that travels more than DragPx is still a drag.
+        bool onCursor; public const float DragPx = 6f;
         public bool Holding => grab.Held;
+        public bool OnCursor => grab.Held && onCursor;
         public int Pointed => pointed;
 
         RectTransform root, dim, win, ghost; Text ghostText; RawImage ghostIcon;
@@ -99,7 +106,7 @@ namespace GE.Survival.Inventory
 
         public void Show(bool open)
         {
-            if (Open && !open) { grab = default; if (Inv != null) Inv.Dragging = false; } // closing forgets the grab: nothing has moved
+            if (Open && !open) { grab = default; onCursor = false; if (Inv != null) Inv.Dragging = false; } // closing forgets the grab: nothing has moved
             Open = open; if (!root) return;
             win.gameObject.SetActive(open); dim.gameObject.SetActive(open); if (!open) ghost.gameObject.SetActive(false);
         }
@@ -127,6 +134,13 @@ namespace GE.Survival.Inventory
             int at = At(p); pointed = at >= 0 ? at : -1;
             if (!grab.Held && MakeClick(p, m)) return; // the make side: tabs, tiles, cancel
             if (grab.Held && !Moves.Still(Inv, grab)) grab = default; // a hit or a make took the whole stack: the grab is forgotten
+            if (!grab.Held) onCursor = false;
+            if (onCursor)
+            {   // PLAY-FIX-5: the second click
+                if (m.RightDown) { grab = default; onCursor = false; return; } // back where it came from
+                if (!m.LeftDown || at == OnWindow) return; // between places in the window: it stays on the cursor
+                onCursor = false; Put(at); return;
+            }
             // PLAY-FIX-3: a piece of this bar place that is in his hand goes back first, so the whole stack is there to take
             if ((m.LeftDown || m.RightDown) && !grab.Held && at >= 0 && at == Inv.Selected) Moving?.Invoke(at, at);
             if (m.LeftDown && at >= 0 && !Moves.At(Inv, at).Empty)
@@ -137,6 +151,15 @@ namespace GE.Survival.Inventory
             }
             if (m.LeftUp && grab.Held)
             {
+                if (at == grab.From && (p - downAt).magnitude <= DragPx * Mathf.Max(1f, U)) { onCursor = true; return; } // a click: it rides the cursor
+                Put(at); return;
+            }
+            if (m.RightDown && at >= 0 && !Moves.At(Inv, at).Empty && !grab.Held) Right(at);
+        }
+        // the grab is put down at a place, outside (dropped at his feet) or on the window (back)
+        void Put(int at)
+        {
+            {
                 var g = grab; grab = default;
                 if (at == g.From || at == OnWindow) return;
                 int n = Mathf.Min(g.N, Moves.At(Inv, g.From).Count);
@@ -144,9 +167,7 @@ namespace GE.Survival.Inventory
                 Moving?.Invoke(g.From, at);
                 if (!Moves.Still(Inv, g)) return; // the hand took it back meanwhile
                 if (Moves.Drop(Inv, g, at) == Moves.Result.Refused) No(Why(g.From, at));
-                return;
             }
-            if (m.RightDown && at >= 0 && !Moves.At(Inv, at).Empty && !grab.Held) Right(at);
         }
         string Why(int from, int to)
         {
@@ -273,7 +294,7 @@ namespace GE.Survival.Inventory
             weight.text = Weight; weight.color = WeightLoud ? moving : ink; feels.text = FeelsLike; gearLine.text = GearLine;
             if (grab.Held)
             {
-                var mp = Input2D; ghost.gameObject.SetActive((mp - downAt).sqrMagnitude > 16f);
+                var mp = Input2D; ghost.gameObject.SetActive(onCursor || (mp - downAt).sqrMagnitude > 16f);
                 ghost.anchoredPosition = new Vector2(mp.x / U - SW * 0.5f / U, -mp.y / U);
                 var ic = IconOf(grab.Id); ghostIcon.enabled = ic; ghostIcon.texture = ic; ghostText.text = (ic ? "" : NameOf(grab.Id)) + (grab.N > 1 ? $"\n{grab.N}" : "");
             }

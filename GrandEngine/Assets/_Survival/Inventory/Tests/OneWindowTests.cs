@@ -92,6 +92,55 @@ namespace GE.Survival.Inventory.Tests
         }
         static void Gone(Rig r) => Object.DestroyImmediate(r.Go);
 
+        // PLAY-FIX-5 (the director 12-31: "click to pickup and click again to drop on the cell"; "Clicking out side the window drops it")
+        static void Up(Rig r, Vector2 at) => r.W.Tick(new OneWindowView.Pointer { At = at, LeftUp = true });
+        static void Down(Rig r, Vector2 at, bool right = false) => r.W.Tick(new OneWindowView.Pointer { At = at, LeftDown = !right, RightDown = right });
+        static void Pick(Rig r, int place) { Down(r, r.Mouse(place)); Up(r, r.Mouse(place)); }
+        static Vector2 Gap(Rig r)
+        {   // a point on the window's frame that is no place: there the thing stays on the cursor
+            for (float x = 0f; x < 1920f; x += 4f) for (float y = 0f; y < 1080f; y += 4f) if (r.W.At(new Vector2(x, y)) == OneWindowView.OnWindow) return new Vector2(x, 1080f - y);
+            Assert.Fail("no gap found"); return default;
+        }
+
+        [Test] public void AClickPicksUpAndASecondClickPutsDownSwappingOrJoining()
+        {
+            var r = new Rig(); try
+            {
+                var a = r.Fill("stick", 2, 10); var c = r.Fill("cobble", 3, 11); var d = r.Fill("stick", 2, 12);
+                Pick(r, 10); Assert.That(r.W.OnCursor, "a click: on the cursor"); Assert.That(r.V.Slots[10].Count, Is.EqualTo(2), "nothing moved yet");
+                Down(r, r.Mouse(11)); Up(r, r.Mouse(11)); Assert.That(r.W.OnCursor, Is.False);
+                Assert.That(r.V.Slots[11].Things[0], Is.SameAs(a[0]), "swapped: the sticks where the cobbles were"); Assert.That(r.V.Slots[10].Things[0], Is.SameAs(c[0]));
+                Pick(r, 12); Down(r, r.Mouse(11)); Up(r, r.Mouse(11)); Assert.That(r.V.Slots[11].Count, Is.EqualTo(4), "the same kind joins"); Assert.That(r.V.Slots[12].Empty);
+                r.Once(new List<object>(a) { c[0], c[1], c[2], d[0], d[1] }); Assert.That(r.Dropped, Is.Empty);
+            } finally { Gone(r); }
+        }
+
+        [Test] public void AThingOnTheCursorGoesBackOnRightClickOnShuttingAndStaysOverAGap()
+        {
+            var r = new Rig(); try
+            {
+                var a = r.Fill("stick", 3, 10);
+                Pick(r, 10); Down(r, Gap(r)); Up(r, Gap(r)); Assert.That(r.W.OnCursor, "a click between places keeps it on the cursor");
+                Down(r, r.Mouse(14), right: true); Assert.That(r.W.OnCursor, Is.False, "right click: back"); Assert.That(r.V.Slots[10].Count, Is.EqualTo(3)); Assert.That(r.V.Slots[14].Empty);
+                Pick(r, 10); r.W.Show(false); Assert.That(r.W.OnCursor, Is.False, "shut: back"); r.W.Show(true); Assert.That(r.W.Holding, Is.False);
+                Down(r, r.Mouse(15)); Up(r, r.Mouse(15)); Assert.That(r.V.Slots[10].Count, Is.EqualTo(3), "after a shut the next click is a new one"); Assert.That(r.V.Slots[15].Empty);
+                Pick(r, 10); Down(r, r.Mouse(10)); Up(r, r.Mouse(10)); Assert.That(r.W.OnCursor, Is.False, "clicked on its own place: back"); Assert.That(r.V.Slots[10].Count, Is.EqualTo(3));
+                r.Once(a); Assert.That(r.Dropped, Is.Empty);
+            } finally { Gone(r); }
+        }
+
+        [Test] public void AClickOutsideTheWindowDropsWhatIsOnTheCursorAndTheDragStillWorks()
+        {
+            var r = new Rig(); try
+            {
+                var a = r.Fill("stick", 4, 10); var c = r.Fill("cobble", 2, 11);
+                Pick(r, 10); Down(r, new Vector2(30f, 540f)); Up(r, new Vector2(30f, 540f)); Assert.That(r.Dropped.Count, Is.EqualTo(4), "the whole stack at his feet"); Assert.That(r.V.Slots[10].Empty); Assert.That(r.W.OnCursor, Is.False);
+                r.Drag(11, 16); Assert.That(r.V.Slots[16].Count, Is.EqualTo(2), "hold and drag: still a way"); Assert.That(r.W.OnCursor, Is.False);
+                Pick(r, 16); Down(r, r.Mouse(r.Gear("weapon_1"))); Assert.That(r.Said, Is.Not.Empty, "a cobble is no weapon: refused with words"); Assert.That(r.V.Slots[16].Count, Is.EqualTo(2), "and it is back in its place");
+                r.Once(new List<object>(a) { c[0], c[1] });
+            } finally { Gone(r); }
+        }
+
         [Test] public void ADragMovesAStackAndADragOutDropsItAtHisFeet()
         {
             var r = new Rig(); try

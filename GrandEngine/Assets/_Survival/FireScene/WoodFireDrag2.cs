@@ -16,7 +16,7 @@ namespace GE.Survival.FireScene
         public float DragPullNow { get; private set; }
         public float DragShareNow { get; private set; } = 1f;
         [System.NonSerialized] public int GrooveCalls, GroovePresses; [System.NonSerialized] public string GrooveWhy = "-"; [System.NonSerialized] public Vector3 GrooveAt; [System.NonSerialized] public float GrooveDeepest;
-        SnowPrints dragPrints; ColdMannequin dragFeet; Vector3 lastGroove; bool grooveSet;
+        GE.Survival.Move.MoveBody dragWalk; SnowPrints dragPrints; ColdMannequin dragFeet; Vector3 lastGroove; bool grooveSet;
         // SNOW-MARK (director 12-17, guesses): groove depth = base + per (kg per metre of length), capped
         [System.NonSerialized] public float GrooveBaseM = 0.01f, GroovePerKgM = 0.004f, GrooveMaxM = 0.12f;
 
@@ -34,6 +34,9 @@ namespace GE.Survival.FireScene
                 sin = ah / Mathf.Sqrt(1f + ah * ah);
             }
             DragPullNow = HoldRules.DragPullN(Hold.Hold, groundKg, loose, sin); DragShareNow = OneRule ? 1f : HoldRules.DragShare(Hold.Hold, DragPullNow);
+            // PLAY-FIX-4 (haul.loss_share): the pull's loss, taken down once here; the weight his arms hold is a load of the walk, taken down once there (MoveBody)
+            if (!dragWalk) dragWalk = w.GetComponent<GE.Survival.Move.MoveBody>();
+            if (dragWalk && dragWalk.Settings) DragShareNow = GE.Survival.Move.MoveRules.Less(DragShareNow, dragWalk.Settings.windLoad.lossShare);
             w.SetSpeedShare(this, DragShareNow);
             Groove(p, far);
         }

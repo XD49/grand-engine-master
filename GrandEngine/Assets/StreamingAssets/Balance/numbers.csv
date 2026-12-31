@@ -17,6 +17,7 @@ zone.start.trees_min_m,8,m (Lead stand-in; director tunes),2,100
 zone.start.trees_max_m,40,m (Lead stand-in; director tunes),5,200
 zone.start.trees_near_n,3,trees (Lead stand-in; director tunes),0,60
 zone.start.trees_near_m,15,m (Lead stand-in; director tunes),3,200
+crash.pile_pieces,8,pieces of wood in the pile by the hull fire,0,30
 zone.start.lying_n,8,pieces (Lead stand-in; director tunes),0,60
 zone.start.lying_min_m,4,m (Lead stand-in; director tunes),1,100
 zone.start.lying_max_m,15,m (Lead stand-in; director tunes),2,200
@@ -118,7 +119,6 @@ soldier.cloth_most,2,cloth,0,10
 clothes.cloth,3,cloth,1,50
 clothes.cloth_no_coat,6,cloth,1,50
 craft.on,0,switch,0,1
-craft.bench_metal,6,metal,0,50
 craft.bench_build_m,5,m,0,50
 craft.clothes_metal,2,metal,0,50
 craft.ammo_powder,1,powder,1,50
@@ -141,6 +141,7 @@ player.walk,1.5,m/s,0.2,10
 player.walk_x,1.45,times,0.2,5
 player.run,2.4,m/s,0.2,10
 move.uphill_loss_share,0.5,share of the uphill speed loss that counts walking and running; 1 = all of it as before 12-31; 0 = as fast as on the flat (director tunes),0,1
+move.snow_loss_share,0.5,share of the loose snow's speed loss that counts for him; 1 = all of it as before 12-31; 0 = as fast as on firm ground; speed only and the machines do not gain (director tunes),0,1
 climb.from_deg,60,deg (Lead stand-in; director tunes; was 42),45,60
 climb.steep_walk_x,0.6,share of walk (Lead stand-in; director tunes),0.1,1
 swarm.hunters,12,machines,0,60
@@ -253,6 +254,7 @@ raid.wave8_machines,15,machines,0,60
 raid.wave9_at_s,108,seconds,0,1800
 raid.wave9_machines,16,machines,0,60
 haul.by_weight,0,1 is on,0,1
+haul.loss_share,0.3,share of the speed loss from what he carries or pulls or drags that counts; 1 = all of it as before 12-31; 0 = none; speed only (director tunes),0,1
 haul.hands_kg,40,kg,5,100
 haul.pack_share,0.25,times,0,1
 haul.drag_share,0.35,times,0,1
@@ -448,6 +450,8 @@ grid.mend_s,0.6,s,0.1,5
 grid.near_m,5,m he pays a piece from what lies this near (BUILD-1 stand-in; director tunes),0,30
 grid.menu_hold_s,0.25,s the menu key is held before the pieces show,0.05,2
 grid.take_hold_s,0.3,s the right mouse button is held with the hammer to take a piece back; let go sooner it is a tap and opens the pieces,0.05,2
+grid.start_sticks,0,sticks in his pack at the start of a play in the seeded world (the director 31 Dec: none; it was 60),0,60
+grid.loose_sticks,0,sticks laid in a stack beside him at the start (the director 31 Dec: none; it was 20),0,60
 item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
 item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
 item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20
