@@ -99,6 +99,25 @@ namespace GE.Survival.CrashWatch.EditorTools
             foreach (var f in faults.Take(20)) Say("  FAULT " + f);
             Check22(faults.Count == 0 && FPick.Bypassed == bypassed, $"{presses} presses over every two kinds: one press, one thing, the outlined one ({faults.Count} faults, {thirds} went to a thing of the world's lying there, {refused} refused in words as out of reach, {FPick.Bypassed - bypassed} acts past the arbiter {FPick.BypassedBy})");
 
+            // one sign: a thick tree in his hands (as when it stands behind the thing, inside the hands' flat cone) must not take the sign from the arbiter's thing
+            {
+                var loopRig = UnityEngine.Object.FindAnyObjectByType<LoopRig>(); var axe = UnityEngine.Object.FindAnyObjectByType<GE.Survival.FireScene.WoodAxe>(); var sign = UnityEngine.Object.FindAnyObjectByType<GE.Survival.Hud.GameHud>();
+                string Sign() => sign && sign.OnScreen.Contains(GE.Survival.Hud.HudParts.PromptWord) ? ((sign.OnScreen.Contains(GE.Survival.Hud.HudParts.PromptKey) ? sign.Written(GE.Survival.Hud.HudParts.PromptKey) : "") + " " + sign.Written(GE.Survival.Hud.HudParts.PromptWord)).Trim() : "";
+                var thick = loopRig && axe ? axe.Trees.Where(t => t != null && !t.Falling && !loopRig.Thin(t)).OrderBy(t => Flat(t.At - home).sqrMagnitude).FirstOrDefault() : null;
+                if (thick == null || !sign || !FPick.Lays.ContainsKey("stone")) Check22(false, $"a thick tree behind the thing: could not be set up (thick tree {thick != null}, the HUD {(bool)sign}, a stone can be laid {FPick.Lays.ContainsKey("stone")})");
+                else
+                {
+                    Clear(); O.Move.Place(home, yaw);
+                    var st = FPick.Lays["stone"](At(0f));
+                    yield return ShovelGo(0.15f); yield return ShovelLook(st.LookAt); yield return ShovelGo(0.3f);
+                    string alone = Sign(); bool had = ReferenceEquals(FPick.What, st.What);
+                    loopRig.GateTree = thick; yield return ShovelGo(0.4f);
+                    string signWith = Sign(), tree = loopRig.TreeLine; bool has = ReferenceEquals(FPick.What, st.What);
+                    loopRig.GateTree = null; st.Away(); yield return ShovelGo(0.1f);
+                    Check22(had && has && tree != "" && alone.StartsWith("F ") && signWith == alone, $"FORCED a thick tree in his hands behind the stone he looks at ('{tree}'): the sign still names the stone: '{signWith}' (without the tree: '{alone}'; the arbiter has the stone {had} / {has})");
+                }
+            }
+
             // the check itself: a part that acts without asking must be seen
             int n = FPick.Bypassed;
             WillAct.Did(WillAct.Key.F, fire, fire);

@@ -97,3 +97,10 @@ Both lines only run when that check is started with `look.aim_outline,1`.
 **The laid box of the check** is added to the box store under a number from 990000 and taken out of its list again; its number stays in the store's "hump laid" and "opened" notes of that check world. Do not save a world the pair check ran in.
 
 **A core that owns F:** the box he aims at (the world's and the first one) still says the core's word with the switch on. While a core owns F the arbiter gives nobody the press, so the box is found the old way for that word only.
+
+## The sign follows the arbiter (31 Dec, after home's red hot stone line)
+
+Home's hot stone check read "too strong for bare hands" under a small fire: a thick tree stood behind the stone, inside the hands' flat cone (LoopRig.InReach looks at no pitch), and the HUD drew the tree's line before the fire's and the stone's signs.
+With look.aim_outline on: when the arbiter has a thing for F, the tree's line gives way (Hud/World/WorldHud.cs), so key, outline and words name the same thing. Off: as today. The tree's cone is not touched.
+The pair check has one line for it: a stone he looks at, a thick tree forced into his hands, the sign must stay the stone's.
+Not done: the words still come from the HUD's own chain, not from the arbiter's offer. Where the HUD's order and f_order.csv differ for two F things, the words can still name the other one; the pair check does not read the sign for every pair.
