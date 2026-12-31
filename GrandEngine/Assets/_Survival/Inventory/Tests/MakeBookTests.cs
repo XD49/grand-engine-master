@@ -73,6 +73,30 @@ namespace GE.Survival.Inventory.Tests
             CollectionAssert.DoesNotContain(b.Recipes.ConvertAll(r => r.Id), "torch_wrap", "no torch wrap thing exists today: no row");
         }
 
+        // FOREST-ROWS-1: a row waits for the switch its when cell names (!name: only with it off)
+        [Test] public void TheForestClothesStandBesideTodaysAndTheSwitchPicksOne()
+        {
+            var b = Book(); var today = b.RecipeOf("clothes"); var forest = b.RecipeOf("clothes_forest");
+            Assert.That(today.When, Is.EqualTo("!forest.rows")); Assert.That(forest.When, Is.EqualTo("forest.rows"));
+            Assert.That(PartOf(forest, "coat"), Is.EqualTo(1)); Assert.That(PartOf(forest, "scrap"), Is.EqualTo(4)); Assert.That(PartOf(forest, "metal"), Is.EqualTo(0), "the decided clothes: the coat and four cloth, no metal");
+            Assert.That(forest.Maker, Is.EqualTo(today.Maker), "the same behaviour: worn as today");
+            try
+            {
+                MakeBook.SwitchHook = n => false; var off = b.Listed().ConvertAll(r => r.Id);
+                CollectionAssert.Contains(off, "clothes"); CollectionAssert.DoesNotContain(off, "clothes_forest");
+                MakeBook.SwitchHook = n => n == "forest.rows"; var on = b.Listed().ConvertAll(r => r.Id);
+                CollectionAssert.Contains(on, "clothes_forest"); CollectionAssert.DoesNotContain(on, "clothes");
+            }
+            finally { MakeBook.SwitchHook = null; }
+        }
+
+        [Test] public void EveryWhenNamesASwitchOfTheSheet()
+        {
+            var names = new HashSet<string>(SheetRows.Switches);
+            foreach (var r in Book().Recipes) if (r.When.Length > 0) Assert.That(names.Contains(r.When.TrimStart('!')), $"{r.Id}: when {r.When} names no switch");
+            Assert.That(MakeBook.ForestRows, Is.False, "forest.rows is off by default");
+        }
+
         [Test] public void ThirteenSlotsAndOnlyRealThingsBehindThem()
         {
             var b = Book(); Assert.That(b.Slots.Count, Is.EqualTo(13), "the twelve of the layout and the pistol's own slot (director 12-30)");
@@ -84,7 +108,7 @@ namespace GE.Survival.Inventory.Tests
 
         [Test] public void ARowThatPointsAtNothingIsAFault()
         {
-            var r = TableReader.Parse(MakeTables.Recipes(), "id,name,gives,gives_n,parts,station,tab,make_s,make_s_window,maker,shown,parts_no_coat\nx,X,x,1,stick:1,forge,tools,0,3,,1,\n", "recipes.csv");
+            var r = TableReader.Parse(MakeTables.Recipes(), "id,name,gives,gives_n,parts,station,tab,make_s,make_s_window,maker,shown,parts_no_coat,when,about,said\nx,X,x,1,stick:1,forge,tools,0,3,,1,,,,\n", "recipes.csv");
             var b = MakeBook.From(r, T(MakeTables.Stations()), T(MakeTables.Tabs()), T(MakeTables.Slots()));
             Assert.That(b.Faults.Count, Is.EqualTo(1)); StringAssert.Contains("forge", b.Faults[0]);
         }

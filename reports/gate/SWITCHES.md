@@ -396,6 +396,14 @@
 - **To turn it on:** write `play.one_window,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `play.one_window,0`
 
+### The forest draft's recipes
+
+- **Its name in the file:** `forest.rows`
+- **What it does:** the recipe rows of the forest draft take the place of today's (FOREST-ROWS-1). A row of `Tables/recipes.csv` whose `when` cell is `forest.rows` is used only with it on, one with `!forest.rows` only with it off. Today that is one pair: the warm clothes from the coat and four cloth with no metal, in place of three cloth and two metal. Seen in the one window (`play.one_window`).
+- **Default: OFF.** Off means every recipe as today.
+- **To turn it on:** write `forest.rows,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `forest.rows,0`
+
 ### One store for kept changes (shadow)
 
 - **Its name in the file:** `kept.store`

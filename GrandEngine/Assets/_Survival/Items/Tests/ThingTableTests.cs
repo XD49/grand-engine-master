@@ -31,8 +31,12 @@ namespace GE.Survival.Items.Tests
         {
             var carry = Carry(); Assert.IsNotNull(carry, "the carry table asset");
             var rows = Load("things").Rows.Where(r => r.Text("today") == "carry").ToList();
-            // new things go in things.csv only, after the old ones (CarrySettings.cs): the rows past the asset's are exactly these
-            CollectionAssert.AreEqual(Parts.Append("charcoal").Append("head_lamp").Append("snowshoes").Append("shovel").Append("plate"), rows.Skip(carry.weights.Count).Select(r => r.Id).ToArray(), "one carry row a carry-table row, then the new things");
+            // new things go in things.csv only, after the old ones (CarrySettings.cs). FOREST-ROWS-1: a rule, not the full list, so a new row
+            // does not break it: today's new things are there in their order (Coder 6's snowshoes, shovel and plate kept), and any other new
+            // row comes after the asset's rows too
+            var newer = rows.Skip(carry.weights.Count).Select(r => r.Id).ToList(); int at = -1;
+            foreach (var id in Parts.Append("charcoal").Append("head_lamp").Append("snowshoes").Append("shovel").Append("plate"))
+            { int i = newer.IndexOf(id); Assert.Greater(i, at, $"{id}: a new carry row, after the asset's rows and in today's order"); at = i; }
             for (int i = 0; i < carry.weights.Count; i++)
             {
                 var r = rows[i]; var c = carry.weights[i];
@@ -84,8 +88,9 @@ namespace GE.Survival.Items.Tests
             var carry = Carry(); var t = Load("things");
             var fb = t.Rows.Where(r => r.Text("today") == "fallback").ToList();
             // ONE-WEIGHT-1: twig, the kindling piece's pack name in the play world (LoopInventory.IdOf), so it weighs by volume with the switch on
-            CollectionAssert.AreEquivalent(new[] { "boughs", "flake", "machine_scrap", "ammo_box", "powder_tin", "magazine", "twig" }, fb.Select(r => r.Id).ToArray());
-            foreach (var r in fb)
+            var today = new[] { "boughs", "flake", "machine_scrap", "ammo_box", "powder_tin", "magazine", "twig" };
+            CollectionAssert.IsSubsetOf(today, fb.Select(r => r.Id).ToArray(), "today's fallback rows (FOREST-ROWS-1: a rule; a new fallback row may join)");
+            foreach (var r in fb.Where(x => today.Contains(x.Id)))
             {
                 Assert.IsFalse(carry.Knows(r.Id), $"{r.Id}: a fallback row must have no carry row (the reader would then skip a live number)");
                 Assert.AreEqual(carry.otherKg, r.Number("kg"), 0f, $"{r.Id}: kg is the carry table's fallback");
@@ -100,12 +105,30 @@ namespace GE.Survival.Items.Tests
         {
             var t = Load("things");
             var notSet = t.Rows.Where(r => !r.Has("carried")).Select(r => r.Id).ToArray();
-            CollectionAssert.AreEquivalent(new[] { "burnt", "rifle_mag", "component", "powder", "flashbang", "shotgun", "sniper", "mg", "pistol_mag",
+            // FOREST-ROWS-1: rules, not the full lists. Today's not-set things stay not set, today's hands things stay hands, and every
+            // other one of today's rows is pack; a new row may be any of the four words
+            CollectionAssert.IsSubsetOf(new[] { "burnt", "rifle_mag", "component", "powder", "flashbang", "shotgun", "sniper", "mg", "pistol_mag",
                 "shotgun_shells", "sniper_clip", "mg_belt", "mod", "pickaxe", "mount", "coal" }, notSet, "not in Coder 6's list");
-            CollectionAssert.AreEquivalent(new[] { "rifle", "launcher", "pistol" }, t.Rows.Where(r => r.Has("carried") && r.Text("carried") == "hands").Select(r => r.Id).ToArray());
-            Assert.IsTrue(t.Rows.Where(r => r.Has("carried")).All(r => r.Text("carried") == "pack" || r.Text("carried") == "hands"), "today's things are pack or hands");
+            var hands = new[] { "rifle", "launcher", "pistol" };
+            foreach (var id in hands) Assert.AreEqual("hands", t[id].Text("carried"), id);
+            foreach (var r in t.Rows.Where(r => r.Has("carried") && Today.Contains(r.Id) && !hands.Contains(r.Id))) Assert.AreEqual("pack", r.Text("carried"), $"{r.Id}: today's things are pack or hands");
             var bad = TableReader.Parse(TableReader.Spec("things"), "id,kg,stack,material,volume_l,today,carried\nx,1,1,,,carry,pocket\n", "t.csv");
             Assert.IsTrue(bad.Refused, "a word outside the four is refused");
+        }
+
+        // FOREST-ROWS-1: the rows of today (31 Dec), so the rules above can tell an old row from a new one
+        static readonly string[] Today = { "stick", "kindling", "burnt", "cobble", "reeds", "matches", "scrap", "core", "axe", "tin", "bar", "officer", "injector",
+            "rifle_mag", "mag", "shell", "rifle", "launcher", "stone", "metal", "component", "powder", "flare", "flashbang", "blanket", "pistol", "shotgun", "sniper",
+            "mg", "pistol_mag", "shotgun_shells", "sniper_clip", "mg_belt", "mod", "coat", "clothes", "pickaxe", "mount", "coal", "boughs", "flake", "machine_scrap",
+            "ammo_box", "powder_tin", "magazine", "wire", "moving_part", "power_cell", "chip", "lens", "charcoal", "head_lamp", "twig", "snowshoes", "shovel", "plate" };
+
+        [Test]
+        public void IdsAreUniqueTodaysRowsAreThereAndEveryValueIsInRange()
+        {
+            var t = Load("things"); var ids = t.Rows.Select(r => r.Id).ToList();
+            Assert.AreEqual(ids.Count, ids.Distinct().Count(), "every id once: " + string.Join(", ", ids.GroupBy(x => x).Where(g => g.Count() > 1).Select(g => g.Key)));
+            foreach (var id in Today) Assert.IsTrue(t.Has(id), $"{id}: today's row is there");
+            foreach (var r in t.Rows) { Assert.That(r.Number("kg"), Is.InRange(0f, 500f), $"{r.Id}: kg"); Assert.That(r.Whole("stack"), Is.InRange(1, 999), $"{r.Id}: stack"); }
         }
 
         [Test]
