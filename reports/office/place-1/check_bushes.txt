@@ -1,0 +1,20 @@
+=== seed 1 ===
+PASS 13 bushes on the list, 13 by the sheet, back after 20 days of 1800 s
+PASS where he wakes 0 stand, 0 lie within 120 m; the nearest is 155 m off
+PASS nothing is taken yet
+PASS bush 595 stands at its spot with berries
+  its foot 0.14 m over the ground, snow 0.49 m, turned 58 (the sheet 58)
+  saved (debug, world): 1362 KB, 34 pages
+PASS picked: bare, 1 on the list, 20.00 days left
+  loaded (debug save)
+PASS the save from before the picking: full again, 0 on the list
+  saved (debug, world): 1402 KB, 35 pages
+PASS 33 days after the picking: full, off the list
+  loaded (debug save)
+PASS the save from 3 days after the picking: bare, 17.00 days left
+PASS 180 m away it has no body
+PASS back again: still bare
+PASS just short of 20 days: bare
+PASS just past 20 days: berries again, off the list
+PASS no error in the log (0)
+PASS

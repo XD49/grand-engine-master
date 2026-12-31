@@ -704,3 +704,27 @@ Seeds of 40 where fewer fit than wanted:
 - The counts are not the director's; the rows are not approved.
 - Real starts were on seed 1 only. The laptop and the director's PC were not measured.
 - No look at the places by eye.
+
+## 10. Step 3, built (31 Dec): the berry bushes stand by the sheet
+
+Switch `item.berry_bush`, OFF, and it needs `land.biomes_by_land`. The bush, its berries and the picking are Coder 6's; this step only says where a bush stands and saves what he picked. The branch therefore also holds Coder 6's work.
+
+**Proven**
+
+- 89 unit tests are green (Place and Items).
+- One real start, seed 1 on the forest land ([check_bushes.txt](check_bushes.txt)), no error, no refused sheet:
+  - 13 bushes by the sheet; the nearest is 155 m from where he wakes. He finds none at the wreck.
+  - Picked: bare, 20 days left. Just short of 20 days: bare. Just past: berries again.
+  - A save from before the picking gives a full bush. A save from 3 days after it gives a bare one with 17 days left.
+  - He goes 180 m away and comes back: still bare.
+- Off, the object that stands the bushes is not made. That was read in the code; this branch had no real start with the switch off.
+
+**Not proven**
+
+- Seed 1 only. The game's days were moved on by the check, not played.
+- Frame cost was not measured. A bush has a body only within `place.bush_near_m` (120 m).
+- The count of 13 and the spacing of 150 m are stand-ins.
+
+**One row for a new kind:** another kind of bush is a row in `bushes.csv` and a row with the same name in `places.csv`, no code.
+
+**For the director:** a bush by day in the forest, with the two switches on. The look is a grey stand-in.
