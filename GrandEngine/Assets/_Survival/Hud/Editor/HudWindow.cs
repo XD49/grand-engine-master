@@ -117,7 +117,16 @@ namespace GE.Survival.Hud.EditorTools
 
             // the warm clothes show the price that holds now: today's rule, 3 cloth with the coat worn, 6 without (both in the sheet)
             var fd = GE.Survival.Camp.FrozenDead.I; var cl = Win.Book.RecipeOf("clothes");
-            if (fd && cl != null)
+            // forest.rows on: the forest draft's clothes row shows in place of today's (coat and cloth, one price): it is pointed at and its cloth read
+            var cf = GE.Survival.Inventory.Make.MakeBook.ForestRows ? Win.Book.RecipeOf("clothes_forest") : null;
+            if (cf != null)
+            {
+                yield return ClickRect(Win.TabRect(Win.TabOf("clothes")));
+                GateInput.At(MouseAt(Win.TileRect(Win.TileOf("clothes_forest")))); yield return Frames(4);
+                int n = cf.Parts.Find(p => p.Id == CraftSlice.Cloth).N;
+                Say(n > 0 && Win.PartsWritten.Contains($"/ {n}"), $"forest.rows on: the forest clothes show their row's price ({n} cloth): \"{Win.PartsWritten.Replace("\n", " / ")}\"");
+            }
+            else if (fd && cl != null)
             {
                 yield return ClickRect(Win.TabRect(Win.TabOf("clothes")));
                 GateInput.At(MouseAt(Win.TileRect(Win.TileOf("clothes")))); yield return Frames(4);
@@ -249,11 +258,15 @@ namespace GE.Survival.Hud.EditorTools
             var bag = Object.FindAnyObjectByType<LoopInventory>();
             var v = bag.Inv;
 
-            // switch off: today's pack key opens the old pack, and no window is made
-            yield return GateInput.Tap(LoopModes.PackKey);
-            Say(bag.PackShown && H.Pack.Open && !Win, $"off: {LoopModes.PackKey} opens the old pack, no window");
-            yield return GateInput.Tap(LoopModes.PackKey);
-            Say(!bag.PackShown, $"off: {LoopModes.PackKey} closes it");
+            // switch off: today's pack key opens the old pack, and no window is made (not with a switch file that has play.one_window on from the start)
+            if (OneWindow.On) Log("   --   the switch file has play.one_window on from the start: the switch-off part is not played");
+            else
+            {
+                yield return GateInput.Tap(LoopModes.PackKey);
+                Say(bag.PackShown && H.Pack.Open && !Win, $"off: {LoopModes.PackKey} opens the old pack, no window");
+                yield return GateInput.Tap(LoopModes.PackKey);
+                Say(!bag.PackShown, $"off: {LoopModes.PackKey} closes it");
+            }
 
             OneWindow.On = true;
             yield return Kept(1);
@@ -289,8 +302,12 @@ namespace GE.Survival.Hud.EditorTools
             Say(H.Pack.IsVisible && H.Pack.PlaceRect(0).yMin > winBottom, $"the bar shows below the window (window ends {winBottom:0} px down, bar starts {H.Pack.PlaceRect(0).yMin:0})");
             Say(Win.CountWritten.Contains("/ 30"), $"the count reads \"{Win.CountWritten}\"");
             yield return WindowStill("window_open");
-            yield return Point(lamp);
-            Say(Win.Pointed == lamp && Win.InfoWritten.Length > 0, $"pointing at the lamp: the box says \"{Win.InfoWritten.Replace("\n", " / ")}\"");
+            // gear.head_lamp on: the game takes a lamp laid in the pack and puts it on him (HeadLamp.LookInPack), so it is pointed at where it is, in DEVICE
+            var hl = GE.Survival.Rig.HeadLamp.I; bool tookIt = hl && hl.Worn && v.Slots[lamp].Empty; int lampAt = tookIt ? v.Size + Win.SlotIndex("device_1") : lamp;
+            if (tookIt) Log("   --   gear.head_lamp on: the laid lamp was put on him by the game, so it is pointed at in DEVICE");
+            yield return Point(lampAt);
+            string lampSays = Win.InfoWritten.Length > 0 ? Win.InfoWritten : tookIt ? Win.GearWritten(lampAt - v.Size) : "";
+            Say(Win.Pointed == lampAt && lampSays.Length > 0, $"pointing at the lamp ({(tookIt ? "DEVICE" : "the pack")}): the box says \"{lampSays.Replace("\n", " / ")}\"");
             yield return WindowStill("window_pointed_lamp");
             int rifleSlot = v.Size + Win.SlotIndex("weapon_1");
             yield return Point(rifleSlot);
