@@ -1,0 +1,13 @@
+commit 21b5360d839de8f4b8805cd579ca47b66db15118, run 29 Dec 2026 16:55
+today seed 1: the camp's wind blows toward 170, the crash's toward 170
+today seed 2: the camp's wind blows toward 180, the crash's toward 180
+today seed 3: the camp's wind blows toward 180, the crash's toward 180
+today seed 4: the camp's wind blows toward 90, the crash's toward 90
+today seed 5: the camp's wind blows toward 330, the crash's toward 330
+today seed 6: the camp's wind blows toward 130, the crash's toward 130
+today seed 7: the camp's wind blows toward 180, the crash's toward 180
+today seed 8: the camp's wind blows toward 80, the crash's toward 80
+today seed 9: the camp's wind blows toward 180, the crash's toward 180
+today seed 10: the camp's wind blows toward 0, the crash's toward 0
+today seed 11: the camp's wind blows toward 270, the crash's toward 270
+today seed 12: the camp's wind blows toward 180, the crash's toward 180

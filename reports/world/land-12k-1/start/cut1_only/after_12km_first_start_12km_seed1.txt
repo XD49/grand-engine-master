@@ -1,0 +1,21 @@
+=== 12km_seed1 ===
+  [18.7 s] BIOME valley seed 1: axis -135 deg, no pond, 2 oxbows, beaver yes, wind 258 deg; map 1024x1024 at 4 m in 14935 ms; Burned 11%, Side 80%, Spruce 4%, Open 0%, Wet 0%, River 0%, Ravine 0%, Water 4%
+  [18.7 s] TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 17111 ms; ring 64 of 256 chunks drawn in 441 ms; far land 76 tiles in 1000 ms; the land is made, not kept; its river net made, not kept
+  [21.6 s] CW felt log (clock 1250): he at (-0.4, -0.4) feels -38.7 C = air -27.0 - wind chill 11.7 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 5.0 m/s (its own added part -7.6), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 5.0 m/s, his shelter 0.00; the fire heat's share kept in the wind 1.00 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 20136.5 ms, worst 20137 ms, 1 frames; seen: lights lit 2 (1 in reach of him), fire lamps 0, casting shadows 0; flakes alive 0; robots alive 0, dead or gone 0; nearest fire F1 2.7 m, 0.0 kW; free memory 10.79 GB of 31.1 GB (65 % in use), Unity holds 1.57 GB, graphics 0.29 GB
+  [31.5 s] CW solid floor: the wood's floor now knows the top of the wreck's low solids everywhere, on a 10 cm grid: 32924 spots of hull plate, 350008 of drift bank, 17377 of low debris, 182724 of soot sheet (274 blocks of 3.2 m); 2 soot sheets are solid 1 cm over their drawn face; read in 69 ms
+  [35.1 s] CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (145 ms); counts: thin free 20070, wide free 19640, thin reach 19982, wide reach 19587, gap cells 2; pile cell thin 10039, wide 10039; grid from (-28.86, 23.76)
+  [35.4 s] CW timing (as the black lifts): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here): LayCrash 1488 ms in 1 call(s); LayStart 1495 ms in 1 call(s); PlugMesh 51 ms in 3 call(s); LayPlugs 3688 ms in 3 call(s); SootPress 45 ms in 1 call(s); FloorFill 1 ms in 1 call(s); SolidFloors 77 ms in 1 call(s); PlateFloors 123 ms in 1 call(s); WoodOntoSeen 3 ms in 1 call(s); FillPockets 147 ms in 1 call(s); NoseGap 1 ms in 1 call(s);
+  [35.4 s] CW lift: the work done as the black lifts took 2544 ms (two frames before the picture, behind the black)
+BLACK 35.7 s from the press; the net 9.5 s, the land and its first window 17.1 s, near ground 0.4 s, far land 1.0 s; memory 371 MB managed, 770 MB in all
+PASS every water sheet hung before the first picture: 9 sheets, the last 21.7 s from the press
+  the net: made, not kept; Unity programs on the PC now: 2
+PASS the switch is on
+  he is at (-10.64, 80.77, 41.83), the start place (0.00, 0.00, 0.00), the land's middle (250.00, -828.43), its edge 5900 m from there
+PASS he is inside the edge
+PASS he stands on the ground: 0.11 m over it
+PASS he is within 210 m of the start place
+PASS he is not in water
+errors in the start: 1
+  SLEEPER-1 seed 1: no place found for sleeper 2 | UnityEngine.Debug:LogError (object)
+FAIL no error
+1 red

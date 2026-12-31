@@ -76,6 +76,8 @@ namespace GE.Survival.Camp
         public Color lightColour = new Color(1f, 0.78f, 0.5f);
         [Tooltip("Its point light at night (lights the pole's foot)")] public float lightIntensity = 4f;
         [Tooltip("The buried box: nearest / wanted / farthest from the fire, m (Lead: 60-100)")] public Vector3 boxM = new Vector3(60f, 80f, 100f);
+        [Tooltip("BOX-LOOT-1: which kind of box (the word in box_pools.csv and box_items.csv) the one buried by the crash is")] public string boxKind = "first";
+        [Tooltip("BOX-LOOT-1: when no spot passes in boxM, the ring is widened by this much at a time, at most to the second number, m (guesses)")] public Vector2 boxWidenM = new Vector2(50f, 300f);
         public Vector3 boxSize = new Vector3(1.0f, 0.45f, 0.7f);
         [Tooltip("Snow over its top, m (Lead: 0.4-0.6); the hump feathers out over this, m")] public float buryM = 0.5f, humpFeatherM = 2f;
         [Tooltip("The hum: Sound's clip id (Resources/Sfx), and the stand-in until it lands (a real recording, pitched)")] public string humClip = "hum_buried_loop", humStandIn = "wind_light_loop";
@@ -89,10 +91,10 @@ namespace GE.Survival.Camp
         public Color lampColour = new Color(1f, 0.86f, 0.62f);
         [Tooltip("FREE-DAY-1: the things lying on the snow by the buried box on arrival (item ids)")] public string[] landmarkItems = { "cobble", "cobble", "cobble" };
         [Tooltip("FREE-DAY-1 (Lead 12-17): the box's end stands this far out of the snow, m, tilted by boxTiltDeg")] public float boxOutM = 0.25f, boxTiltDeg = 18f;
-        [Tooltip("FREE-DAY-1: the churned patch over the box: width, m, and colour (darker, cooler than fresh snow)")] public float patchM = 2.2f, patchLiftM = 0.07f;
+        [Tooltip("FREE-DAY-1: the churned snow over the box: width, m; its lumps and hollows, m; the colour goes to the thrown clods")] public float patchM = 2.2f, patchLiftM = 0.07f;
         public Color patchColour = new Color(0.64f, 0.67f, 0.72f);
         [Tooltip("FREE-DAY-1 (Lead 12-17): the steam wisp from the box's slit: puffs a second, colour (alpha = how thick), share of the wind it leans with; the slit's light at night")]
-        public float steamRate = 24f; public Color steamColour = new Color(0.97f, 0.97f, 1f, 0.85f); public float steamWindShare = 0.5f, slitNightLight = 0.8f; // Lead 12-17: light, small, a tight group (the edge rock read as a black ball)
+        public float steamRate = 14f; public Color steamColour = new Color(0.98f, 0.99f, 1f, 0.26f); public float steamWindShare = 0.5f, slitNightLight = 0.8f, steamNightOver = 1.8f, steamNightLeft = 0.6f, steamNightM = 110f, steamFoot = 2f; /* the boxes of the world: this many times thicker at the foot, 1 = as thin as the first box's wisp */ // Lead 12-17: light, small, a tight group (the edge rock read as a black ball)
         [Tooltip("FAST-1 (director 12-17): the weak hand light owned from the start (U): range m, cone deg, intensity; the box lamp is the better one; guesses")] public float handRangeM = 7f, handConeDeg = 32f, handIntensity = 2.2f;
 
         [Header("The scorch in a fire's melt pit (PitScorch, drawing only)")]

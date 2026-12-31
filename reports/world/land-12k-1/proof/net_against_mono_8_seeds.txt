@@ -1,0 +1,16 @@
+.NET	r12 seed 1	net 13027 ms	fingerprint 445810172375667714
+Mono	r12 seed 1	net 25558 ms	fingerprint 445810172375667714
+.NET	r12 seed 2	net 15328 ms	fingerprint 6568544926873308092
+Mono	r12 seed 2	net 37039 ms	fingerprint 6568544926873308092
+.NET	r12 seed 3	net 12261 ms	fingerprint 9855690658283011713
+Mono	r12 seed 3	net 27699 ms	fingerprint 9855690658283011713
+.NET	r12 seed 4	net 11459 ms	fingerprint 7376330362139763324
+Mono	r12 seed 4	net 24947 ms	fingerprint 7376330362139763324
+.NET	r12 seed 5	net 13784 ms	fingerprint 7590274637512451919
+Mono	r12 seed 5	net 23378 ms	fingerprint 7590274637512451919
+.NET	r12 seed 6	net 12159 ms	fingerprint 12221516716347577440
+Mono	r12 seed 6	net 25652 ms	fingerprint 12221516716347577440
+.NET	r12 seed 7	net 12781 ms	fingerprint 12487009341582463595
+Mono	r12 seed 7	net 24798 ms	fingerprint 12487009341582463595
+.NET	r12 seed 8	net 11554 ms	fingerprint 14870830378434954985
+Mono	r12 seed 8	net 24142 ms	fingerprint 14870830378434954985

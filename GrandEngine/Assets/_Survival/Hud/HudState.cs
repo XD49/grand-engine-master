@@ -68,6 +68,9 @@ namespace GE.Survival.Hud
         public string FireWords;
         public Vector2? FireWordsAt;
 
+        // ---- PACK-WINDOW-1: the mode sign's word (WORK / FIGHT); null: not drawn ----
+        public string Mode;
+
         // ---- the one line of words ----
         public string Message;
         /// <summary>It warns (over the weight limit)</summary>
@@ -93,7 +96,7 @@ namespace GE.Survival.Hud
             Tired = null;
             Signs.Clear();
             ClimbAt = PromptAt = FireWordsAt = null;
-            Gun = PromptKey = PromptWord = Message = FireWords = null;
+            Gun = PromptKey = PromptWord = Message = FireWords = Mode = null;
             Rounds = Magazine = Spare = Injectors = -1;
         }
     }

@@ -6,6 +6,7 @@ using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Items;
 using GE.Survival.Loop;
+using GE.Survival.Loop.Grid;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.One;
 using GE.Survival.Snow;
@@ -16,7 +17,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Hud.EditorTools
 {
     // FOREST-ITEMS-B in the play world: a tin eaten, berries eaten, the empty tin filled at a fire, its warmth until it is out, a hearth.
-    // Needs, as Play starts: -mySwitches <a file with item.eat,1 item.embers_tin,1 item.berry_bush,1 item.hot_stone,1 item.hearth,1 fire.rocks,1 fire.hot_stones,1 play.two_modes,1>.
+    // Needs, as Play starts: -mySwitches <a file with item.eat,1 item.embers_tin,1 item.berry_bush,1 item.hot_stone,1 item.hearth,1 fire.rocks,1 fire.hot_stones,1 play.two_modes,1 grid.frame,1>.
     // FORCED: the things are put in his pack, the fire is lit, the clicks and the held F are the objects' own test calls, he is kept well
     public static partial class HudGate
     {
@@ -241,9 +242,11 @@ namespace GE.Survival.Hud.EditorTools
             }
             Say(c > 60f, $"it is hot enough to take hot: {c:0} C");
             yield return CoalLook(th.transform.position);
+            object lay = string.IsNullOrEmpty(th.Key) ? th : (object)th.Key;
             Log($"   F would act on: {bag.AimNote()}");
             yield return GateInput.Tap(Key.F);
             yield return Kept(0.6);
+            Say(HotStones.C(lay, O.Snow.AirC) <= O.Snow.AirC + 0.01f, "the empty place it lay at is cold");
             Say(bag.Inv.CountOf("hot_stone") == hot0 + 1 && bag.Inv.CountOf("cobble") == cold0, $"F takes it hot; he said '{Wood.LastSay}'");
             var hot = bag.Inv.Slots.SelectMany(s => s.Things).OfType<HotThing>().FirstOrDefault(t => t.Kind.Id == "hot_stone");
             if (hot == null) yield break;
@@ -259,12 +262,21 @@ namespace GE.Survival.Hud.EditorTools
             Say(LoopHot.I.WarmC > says * 1.8f, $"in the heater's place it gives {LoopHot.I.WarmC:0.0} C");
             HotCarry.Heater = null;
             bag.Inv.Add("hot_stone", hot);
-            // it can not be set down as a ring stone while it is hot
+            // set down it is a hand rock as hot as it was, and F takes it hot again
             bag.Inv.Selected = System.Array.FindIndex(bag.Inv.Slots, s => s.Id == "hot_stone");
             int down = bag.StonesDown;
             yield return GateInput.Tap(Key.Q);
             yield return Kept(0.4);
-            Say(bag.StonesDown == down && bag.Inv.CountOf("hot_stone") == hot0 + 1, $"Q does not set it down; he said '{Wood.LastSay}'");
+            float laidC = bag.LastStone ? LoopHotStone.LyingC(bag.LastStone, O.Snow.AirC) : 0f;
+            Say(bag.StonesDown == down + 1 && bag.Inv.CountOf("hot_stone") == hot0 && bag.Inv.CountOf("cobble") == cold0, $"Q sets it down; he said '{Wood.LastSay}'");
+            Say(Mathf.Abs(laidC - hot.C) < 3f, $"it lies there at {laidC:0} C; it left the hand at {hot.C:0} C");
+            if (!bag.LastStone) yield break;
+            // under the row's cold line F gives an ordinary one
+            bool stillHot = laidC > hot.Kind.OutC + 1f;
+            yield return CoalLook(bag.LastStone.transform.position);
+            yield return GateInput.Tap(Key.F);
+            yield return Kept(0.6);
+            Say(bag.Inv.CountOf(stillHot ? "hot_stone" : "cobble") == (stillHot ? hot0 : cold0) + 1, $"F takes it up again, {(stillHot ? "hot" : "cold")}; he said '{Wood.LastSay}'");
             O.Valley.Ground.PlayTime += 4 * 3600;
             yield return null;
             yield return null;
@@ -278,6 +290,8 @@ namespace GE.Survival.Hud.EditorTools
             yield return ForestBegin();
             Say(LoopEat.I && LoopEmbers.I && LoopHot.I && LoopHearth.I, "the four objects are in the scene (the switches are on)");
             Say(FireRocks.On && HotStones.On, "fire.rocks and fire.hot_stones are on");
+            // the hearth is paid through the build system's one place for costs, which is shut without it
+            Say(GridBuild.FrameOn && GridBuild.Live, "grid.frame is on and the builder is in the world");
             if (!LoopEat.I || !LoopEmbers.I || !LoopHot.I || !LoopHearth.I) yield break;
             yield return ForestCalm();
             var bag = Object.FindAnyObjectByType<LoopInventory>();
@@ -344,6 +358,12 @@ namespace GE.Survival.Hud.EditorTools
             yield return CoalLook(hearthAt + Vector3.up * 0.1f);
             for (int k = 0; k < LoopHearth.I.Need; k++) bag.Inv.Add(LoopHearth.RockId, LoopHearth.RockId);
             int rocks = bag.Inv.CountOf(LoopHearth.RockId);
+            int placed = 0;
+            int gone = 0;
+            System.Action<string, Vector3, float> onPlaced = (id, at, yaw) => placed += id == LoopHearth.PieceId ? 1 : 0;
+            System.Action<string, Vector3> onGone = (id, at) => gone += id == LoopHearth.PieceId ? 1 : 0;
+            BuildExtras.Placed += onPlaced;
+            BuildExtras.Gone += onGone;
             var h = LoopHearth.I.Build(out string why);
             Say(h != null, $"built at the fire he aims at ({why})");
             if (h != null)
@@ -357,6 +377,9 @@ namespace GE.Survival.Hud.EditorTools
                 int back = bag.Inv.CountOf(LoopHearth.RockId);
                 Say(LoopHearth.I.TakeBack(h, out why) && bag.Inv.CountOf(LoopHearth.RockId) == back + h.Paid, $"taken down, the rocks are back ({why})");
             }
+            BuildExtras.Placed -= onPlaced;
+            BuildExtras.Gone -= onGone;
+            Say(placed == 1 && gone == 1, $"it said it stands {placed} time and that it is gone {gone} time");
             keepWell = false;
             CursorGate.Driven = false;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");

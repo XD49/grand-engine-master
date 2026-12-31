@@ -1,0 +1,12 @@
+id,up_lo_m,up_hi_m,shelter_lo_deg,shelter_hi_deg,over_lo_m,over_hi_m,steep_lo_deg,steep_hi_deg,ice_within_m,edge_within_m
+storm_coast,,,,,,,,,,450
+cliffs,,,,,,,36,,,
+river_flats,,95,,,,,,17,260,
+drift_hollows,,,17,,,-30,,,,
+bare_ridges,,,,8,22,,,,,
+dead_tree_forest,,95,8,,,,,,,
+open_snowfield,,95,,,,,,,,
+high_sheltered,,286,8,,,,,,,
+high_open,,286,,,,,,,,
+crown_basins,,,8,,,,,,,
+crown_shelves,,,,,,,,,,

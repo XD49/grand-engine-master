@@ -34,7 +34,7 @@ namespace GE.Survival.Loop
 
     // FOREST-ITEMS-B: a stone warmed at a fire (HotStones), taken with F while it is hot. It keeps its temperature in the pack as the
     // embers tin does (HotThing, HotCarry) and is an ordinary stone again once it is cold. Which thing: rows of Tables/hot_carry.csv.
-    // It can not be set down while hot: HotStones has no way yet to be given a stone's heat back.
+    // Q sets it down as the cold thing it is made of, and the ground's own count (HotStones) goes on from the heat it had.
     // Behind item.hot_stone, off: this object does not exist and a warm stone is taken as a cold one, as before.
     [DefaultExecutionOrder(-541)]
     public sealed class LoopHotStone : MonoBehaviour
@@ -53,12 +53,18 @@ namespace GE.Survival.Loop
         public static LoopHotStone I { get; private set; }
 
         public int Took { get; private set; }
+        public int Laid { get; private set; }
 
         List<HotKind> kinds;
         LoopInventory bag;
         WoodFireRig rig;
         OneRig one;
         ItemsRig items;
+
+        // between Q's release and the end of that frame: the hot thing whose cold twin is in his hand, for the bag to set down
+        HotThing laying;
+        int layingFrom;
+        int downBefore;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Match()
@@ -100,11 +106,56 @@ namespace GE.Survival.Loop
                 var thing = Aimed(out var kind, out float c, out _);
                 Take(thing, kind, c);
             }
-            if (HotInHand() && !bag.PackShown && Keyboard.current != null && Keyboard.current.qKey.wasReleasedThisFrame) rig.Say("too hot to set down here: it stays in the pack until it is cold");
+            if (!bag.PackShown && Keyboard.current != null && Keyboard.current.qKey.wasReleasedThisFrame) LayStart(HotInHand());
         }
 
+        void LateUpdate()
+        {
+            if (laying != null) LayEnd();
+        }
+
+        // the bag knows how to set a cold stone down (LoopInventory.PutStone, later in this frame): it gets one in the hot one's place
+        void LayStart(HotThing hot)
+        {
+            if (hot == null) return;
+            layingFrom = bag.Inv.Selected;
+            downBefore = bag.StonesDown;
+            bag.Inv.Remove(hot);
+            int place = bag.Inv.Add(hot.Kind.Cold, hot.Kind.Cold);
+            if (place < 0)
+            {
+                bag.Inv.Add(hot.Kind.Id, hot);
+                return;
+            }
+            bag.Inv.Selected = place;
+            laying = hot;
+        }
+
+        void LayEnd()
+        {
+            var hot = laying;
+            laying = null;
+            bag.Inv.Selected = layingFrom;
+            var stone = bag.LastStone;
+            if (bag.StonesDown == downBefore || !stone)
+            {
+                // Q did something else (the sledge's rope): it is the hot one again
+                bag.TakeOne(hot.Kind.Cold);
+                bag.Inv.Add(hot.Kind.Id, hot);
+                return;
+            }
+            float air = one.Snow.AirC;
+            double now = one.Valley.Ground.PlayTime;
+            hot.Cool(air, now);
+            HotStones.Put(KeyOf(stone), stone.transform.position, hot.C, hot.Kind.Kg, air, now, stone);
+            Laid++;
+        }
+
+        // a lying thing as HotStones knows it
+        static object KeyOf(ItemThing t) => string.IsNullOrEmpty(t.Key) ? t : (object)t.Key;
+
         /// <summary>The temperature of a thing lying on the ground, by the fire's own count</summary>
-        public static float LyingC(ItemThing t, float airC) => HotStones.C(string.IsNullOrEmpty(t.Key) ? t : (object)t.Key, airC);
+        public static float LyingC(ItemThing t, float airC) => HotStones.C(KeyOf(t), airC);
 
         // the thing the bag would take, when it is hot
         ItemThing Aimed(out HotKind kind, out float c, out float cost)
@@ -127,6 +178,7 @@ namespace GE.Survival.Loop
         {
             var at = t.transform.position;
             var row = items.Table.rows[t.Row];
+            var key = KeyOf(t);
             var hot = new HotThing(kind, HotStoneRule.Taken(kind, c), one.Valley.Ground.PlayTime);
             if (bag.Inv.Add(kind.Id, hot) < 0)
             {
@@ -139,6 +191,8 @@ namespace GE.Survival.Loop
                 bag.Inv.Remove(hot);
                 return;
             }
+            // its heat went with it: the empty place gives none
+            HotStones.Taken(key, one.Snow.AirC);
             // the bag holds it, not the land's own count (as LoopInventory.StoreItem)
             items.Pack.Use(ItemsPack.Into(row), Mathf.Max(1, row.count));
             Took++;
@@ -146,11 +200,11 @@ namespace GE.Survival.Loop
             rig.Say($"the {kind.Name}: it warms you from the pack until it is cold");
         }
 
-        bool HotInHand()
+        HotThing HotInHand()
         {
-            if (bag.Inv.Selected < 0 || rig.Live != null || rig.Hands.Count > 0 || rig.Dragged != null) return false;
+            if (bag.Inv.Selected < 0 || rig.Live != null || rig.Hands.Count > 0 || rig.Dragged != null) return null;
             var s = bag.Inv.SelectedSlot;
-            return !s.Empty && s.Things[s.Count - 1] is HotThing t && t.Kind.FilledFrom == null;
+            return !s.Empty && s.Things[s.Count - 1] is HotThing t && t.Kind.FilledFrom == null ? t : null;
         }
     }
 }
