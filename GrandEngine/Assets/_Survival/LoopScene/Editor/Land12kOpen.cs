@@ -23,7 +23,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 for (float r = 150f; r < 3000f && r < best; r += 10f)
                 {
                     var e = w + d * r; if (f.Share(e.x, e.y) > 0f || f.Share(e.x - d.x * 10f, e.y - d.y * 10f) <= 0f) continue; bool ok = true;
-                    for (int k = -100; k <= 200 && ok; k += 10) { var q = e + d * k; ok = Dry(q) && t.InsideEdge(new Vector3(q.x, 0f, q.y)) && (k > 0 ? f.Share(q.x, q.y) <= 0f && LandBiome.At(t.Gen.Valley, q.x, q.y) == "open_snowfield" : k > -60 || f.Share(q.x, q.y) > 0.99f); }
+                    for (int k = -100; k <= 200 && ok; k += 10) { var q = e + d * k; ok = Dry(q) && t.InsideEdge(new Vector3(q.x, 0f, q.y)) && (k > 0 ? f.Share(q.x, q.y) <= 0f && t.Gen.Valley.Geo?.At(q.x, q.y) == "open_snowfield" : k > -60 || f.Share(q.x, q.y) > 0.99f); }
                     if (!ok) continue; best = r; line.Clear(); for (int k = -100; k <= 200; k += 10) line.Add(e + d * k); break;
                 }
             }
