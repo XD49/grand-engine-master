@@ -873,7 +873,7 @@ namespace GE.Survival.CrashWatch
         // NIGHT-DEATH-2 (Lead 12-28, logging only): what each fire near him does. Every 10 s a line for the hull fire and for every crash fire within 15 m of him; a line the second a fire's
         // flames die and the second its last ember dies; a line for every piece he fed, the second it catches or 60 s on if it has not. A fire = the wood within 1.2 m of its place.
         float fireLogAt, fireLog10At; readonly Dictionary<string, int> fireLogState = new Dictionary<string, int>(); readonly Dictionary<WoodPiece, float> fedLog = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> fedDone = new List<WoodPiece>();
-        string FireRead(Vector3 at, out int state, out float kw)
+        public string FireRead(Vector3 at, out int state, out float kw)
         {
             int burn = 0, ember = 0, cold = 0, pieces = 0; kw = 0f; float kg = 0f, kg0 = 0f, thick = 0f;
             foreach (var p in fire.W.Pieces) { if (p == null || p.Held || Flat(p.Mid - at).magnitude > 1.2f) continue; pieces++; thick = Mathf.Max(thick, p.Cm); foreach (var g in p.S) { kg += g.Kg; kg0 += g.Kg0; if (g.S == SegState.Burning) { burn++; kw += g.Kw; } else if (g.S == SegState.Ember) { ember++; kw += g.Kw; } else if (g.S == SegState.Cold) cold++; } }

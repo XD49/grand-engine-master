@@ -55,8 +55,16 @@ namespace GE.Survival.CrashWatch.EditorTools
             // he can walk to each of them
             O.Move.Place(home, 0f); yield return Wait(4f); int cut = 0, seen = 0, inSight = 0; foreach (var x in CrashFinds.All) if (x.Near == "sight" || x.Near == "nose") { if (r.WayOnFoot(home, x.At) == null) { cut++; Say($"  no way on foot: {x.Row} at ({x.At.x:0.0}, {x.At.z:0.0})"); } if (x.Near == "sight") { inSight++; if (x.What == "rock" ? CrashFinds.SeenAwake(x.At) : CrashFinds.Seen(x.At)) seen++; else Say($"  not in sight from {(x.What == "rock" ? "where he wakes" : "the pile")}: {x.Row} at ({x.At.x:0.0}, {x.At.z:0.0})"); } yield return null; }
             Check22(cut == 0, $"{cut} with no way on foot from his place"); Check22(seen == inSight, $"{seen} of {inSight} in sight (the rocks from where he wakes, the rest from the pile)");
-            // a read-out only: which rocks a fire shows on the first night
-            { var mg = Object.FindAnyObjectByType<CrashWatchPatrol>(); int lit = 0; foreach (var x in CrashFinds.All) if (x.What == "rock") { bool l = mg && mg.FireReaches(x.At); if (l) lit++; Say($"  rock at ({x.At.x:0.0}, {x.At.z:0.0}): {Flat(x.At - home).magnitude:0.0} m from where he wakes, {Flat(x.At - r.HullFireAt).magnitude:0.0} m from the hull fire, {(l ? $"in the light of {mg.RifleLitBy} {mg.RifleLitM:0.0} m off" : "in no fire's light")}"); } Say($"  hand rocks in a fire's light (within 9 m, clear line): {lit}"); }
+            // by firelight (the director 12-31): so many of a row's things within so many metres of a fire, a clear line, and that fire in flames now
+            foreach (var w in rows.Rows)
+            {
+                int ask = w.Whole("lit_n"), lit = 0; if (ask == 0) continue; float m = w.Number("lit_m"); foreach (var x in CrashFinds.All) if (x.Row == w.Id)
+                {
+                    bool l = CrashFinds.LitAt(x.At, m, out float off, out string by); int burn = 0; float kw = 0f; if (l) { var f = r.HullFireAt; for (int i = 0; i < r.FirePoints.Count; i++) if (r.FireName(i) == by) f = r.FirePoints[i]; r.FireRead(f, out burn, out kw); if (burn == 2) lit++; }
+                    Say($"  {w.Id} at ({x.At.x:0.0}, {x.At.z:0.0}): {Flat(x.At - home).magnitude:0.0} m from where he wakes, {(l ? $"{off:0.0} m from {by}, {kw:0} kW, {(burn == 2 ? "in flames" : "NOT in flames")}" : "in no fire's light")}{(x.Wide ? ", by the wider band" : "")}");
+                }
+                Check22(lit >= ask, $"FIRELIGHT seed {T.Seed}: {lit} of {w.Whole("count")} {w.Id} within {m:0.#} m of a burning fire with a clear line, {ask} asked");
+            }
             // step 3: no axe is given; rocks as easy to find as sticks; one picked up with F, an axe made
             Check22(!r.AxeLaid && inv.Inv.CountOf("axe") == 0, $"no axe is given: {r.AxeNote}"); int axes = 0; foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) if (t.name.StartsWith("MRK_Axe_")) axes++; Check22(axes == 0, $"{axes} parts of a drawn axe lie about");
             Say("  " + r.HullWoodNote); int close = 0; float nearest = 99f; CrashFinds.Thing rock = null; foreach (var x in CrashFinds.All) if (x.What == "rock") { float d = Flat(x.At - home).magnitude; if (d <= S.hullLyingMaxM) close++; if (d < nearest) { nearest = d; rock = x; } }
