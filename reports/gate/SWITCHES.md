@@ -128,6 +128,15 @@
 - **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
 
+### The forest's map is kept on the disk
+
+- **Its name in the file:** `land.biomes_kept`
+- **What it does:** nothing he can see; the second start of a seed is faster. The finished biome map, its start and the land's tiers are kept on this PC's disk beside the river net (the newest 4 files, about 13 MB each). A start that finds this very map there takes it instead of working it out again. The file's key is everything the map is made from (the net, the wind, every cell of the three rule tables, the build of the code): change any of them and the old file is never read. Only the game's own start uses it; the gates always make the real map.
+- **Default: OFF.** Off, the biome map is worked out at every start, as before.
+- **It needs:** the forest (`land.biomes_by_land,1`) and the river net kept on the disk (the land's setting `keepNetOnDisk`, on by default). Without them it does nothing.
+- **To turn it on:** write `land.biomes_kept,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `land.biomes_kept,0`
+
 ### The wreck's open end faces clear ground
 
 - **Its name in the file:** `crash.clear_ground`
