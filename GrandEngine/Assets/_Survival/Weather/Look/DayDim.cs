@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace GE.Survival.WeatherLook
 {
-    [System.Serializable] public sealed class DayDimSettings { public float x = 0.8f; }
+    [System.Serializable] public sealed class DayDimSettings { public float x = 0.8f; public float blizzard = 0.5f; }
 
     // DAY-DIM-1 (director 12-30: "maybe the day time need to be a bit darker, so the loot and enemy light become the brightest things").
     // One number for the whole game's day: how bright snow and fog look on the screen, as a share of today's. DayLook lays it on the sun, the
     // ambient light, the fog, the snow's air colour and the falling flakes together, so they keep their ratios and meet with no band. What shines
-    // by itself (beams, words, eyes, fire) is not touched. Share of the day only: none at night, in the clear weather's own look or in a blizzard;
+    // by itself (beams, words, eyes, fire) is not touched. Share of the day only: none at night or in the clear weather's own look; a blizzard takes the row look.day_dim_blizzard's share of it (0 = none, 1 = as the calm day), so it does not stand out white over a dimmed day;
     // it comes and goes with the daylight the clock already gives. Behind look.day_dim, off: Now and Light are exactly 1 and nothing is written.
     public static class DayDim
     {

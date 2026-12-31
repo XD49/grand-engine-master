@@ -12,6 +12,7 @@ namespace GE.Survival.WeatherLook
             SwStatic("look.day_dim", () => DayDim.On, v => DayDim.On = v); // DAY-DIM-1, off: the day as bright as before
             Where<DayDimSettings>(() => new[] { DayDim.S });
             H<DayDimSettings>("look.day_dim_x", s => s.x, (s, v) => s.x = v);
+            H<DayDimSettings>("look.day_dim_blizzard", s => s.blizzard, (s, v) => s.blizzard = v);
         }
     }
 }

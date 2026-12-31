@@ -60,7 +60,7 @@ namespace GE.Survival.WeatherLook
             float gk = Mathf.Clamp01(s.dayGrey) * d;
             var air = Color.Lerp(RenderSettings.fogColor, s.greyAir, gk) * Mathf.Lerp(1f, s.blizzardAirMult, Blizzard * d); air.a = 1f;
             // DAY-DIM-1 (look.day_dim, off): the calm day a little darker, all its parts by one scale; off, no line below writes anything new
-            DayDim.Set(rig.LitFrame == Time.frameCount ? d * (1f - Mathf.Clamp01(Blizzard)) : 0f, air);
+            DayDim.Set(rig.LitFrame == Time.frameCount ? d * (1f - Mathf.Clamp01(Blizzard) * (1f - Mathf.Clamp01(DayDim.S.blizzard))) : 0f, air);
             if (DayDim.Now < 1f) { air = DayDim.Dim(air); RenderSettings.ambientLight = DayDim.Dim(RenderSettings.ambientLight); if (rig.Sun) rig.Sun.intensity *= DayDim.Light; }
             RenderSettings.fogColor = air; if (cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = air;
             float shade = Mathf.Lerp(1f, s.greyGroundShade, gk);
