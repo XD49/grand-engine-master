@@ -193,7 +193,10 @@ namespace GE.Survival.Hud.EditorTools
             var over = GE.Survival.FireScene.WoodFireRig.FloorOver;
             if (patrol && over != null && patrol.RifleAt != Vector3.zero)
             {
-                var hp = patrol.RifleAt; float ht = over(hp.x, hp.z);
+                // JOINT-16 (c1, c2: in the hull F did nothing to the bundle): the drop was at the rifle's own place, where the hull's F (the rifle,
+                // its search) answers first, as it should; the drop is now made 1.5 m from it, on the hull's floor
+                var hp = patrol.RifleAt; for (int a = 0; a < 8; a++) { var q = patrol.RifleAt + Quaternion.Euler(0f, a * 45f, 0f) * Vector3.forward * 1.5f; if (over(q.x, q.z) > FdH(q.x, q.z) + 0.1f) { hp = q; Log($"   the hull drop 1.5 m from the rifle's place, at {a * 45} deg"); break; } }
+                float ht = over(hp.x, hp.z);
                 if (ht > FdH(hp.x, hp.z)) yield return FbDrop("in the hull", new Vector3(hp.x, ht, hp.z));
                 else Log($"   NO hull part: the hull's floor at the rifle's place is not over the snow ({ht - FdH(hp.x, hp.z):0.00} m)");
             }
