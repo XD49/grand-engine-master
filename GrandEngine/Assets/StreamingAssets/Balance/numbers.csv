@@ -360,7 +360,7 @@ forest.big_rock_bank_m,6,m,0,30
 forest.litter_back_days,2,game days until a stick or kindling he took from under a dead tree lies there again (with forest.litter_back); the director 31 Dec: a stand-in he tunes,0,200
 forest.rocks_back_days,3,game days until a hand rock he picked up lies there again (with forest.rocks_back); the director 31 Dec: a stand-in he tunes,0,200
 forest.wreck_stock,22,twigs and sticks a dead tree by the wreck keeps (with forest.wreck_spread; whole pieces),0,60
-forest.wreck_sticks_under,3,sticks at most under one trunk (with forest.wreck_spread),0,30
+forest.wreck_sticks_under,2,sticks at most under one trunk (with forest.wreck_spread),0,30
 forest.wreck_twigs_under,3,twigs at most under one trunk; 0 = no limit (with forest.wreck_spread),0,30
 forest.wreck_spread_near_m,2.5,m from the trunk: the other sticks lie this far out at least (with forest.wreck_spread),1,10
 forest.wreck_spread_far_m,7,m from the trunk: the other sticks lie this far out at most (with forest.wreck_spread),2,15
