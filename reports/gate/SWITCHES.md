@@ -466,6 +466,7 @@
 - **Default: OFF.** Off means every hit is exactly as today.
 - **To turn it on:** write `harm.materials,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `harm.materials,0`
+
 ### The frame: the new way of building
 
 - **Its name in the file:** `grid.frame`

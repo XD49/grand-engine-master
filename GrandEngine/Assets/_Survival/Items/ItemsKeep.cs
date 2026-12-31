@@ -99,7 +99,7 @@ namespace GE.Survival.Items
         {
             if (seed == takenSeed) return;
             bool first = takenSeed == int.MinValue; takenSeed = seed;
-            if (!first) { takenAt.Clear(); Taken.Clear(); dropTaken = false; }
+            if (!first) { takenAt.Clear(); Taken.Clear(); dropTaken = false; KeptNewSeed(); }
         }
 
         // things made before their page came in (a load): take away the ones now taken
