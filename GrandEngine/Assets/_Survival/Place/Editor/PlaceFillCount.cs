@@ -33,27 +33,25 @@ namespace GE.Survival.Place.EditorTools
             var spots = new List<Vector2>(); for (int k = 0; spots.Count < RandomN && k < 100000; k++) { var p = new Vector2(Mathf.Lerp(box.xMin, box.xMax, PlaceChooserDraw(seed, k, 1)), Mathf.Lerp(box.yMin, box.yMax, PlaceChooserDraw(seed, k, 2))); if (g.InForest(p.x, p.y) && g.Valley.Tiers.Way(p.x, p.y) == 1) spots.Add(p); }
             // a soldier's fire must not start a siege: thaw sites within 15 m of a wreck's sleeper fall away (home, a stand-in). The sleepers: the row sleeper_first, as places.csv lays them
             sleepers.Clear(); var pf = new List<string>(); var first = PlaceRule.All(TableReader.Get("places"), pf).Find(r => r.Id == "sleeper_first"); if (first != null) sleepers.AddRange(w.Place(first, out _).At); Say($"  the wreck's sleepers: {sleepers.Count}, {string.Join(" ", sleepers.ConvertAll(q => $"{(q - wake).magnitude:0} m"))} from his wake place");
-            foreach (float bush in new[] { 150f, 80f }) foreach (float soldier in new[] { 120f, 90f }) foreach (int way in new[] { 0, 1, 2 })
+            // the sheet is the plan (the director's spacings, 31 Dec, stand-ins); beside it 15 degrees for soldier and crate, the machine 300 m apart, and once today's clear_m for the record
+            for (int way = 0; way < (deep ? 4 : 3); way++)
             {
-                int off = way == 1 ? 1 : 0; if (way == 2 && bush < 100f) continue; steep = way == 2 ? 15f : 0f; // 2: soldier and crate at 15 degrees instead of the sheet's 12 (home, 31 Dec)
-                Say($"  bush apart {bush:0} m, soldier apart {soldier:0} m, {(way == 2 ? "THE PLAN WITH 15 DEGREES for soldier and crate" : off == 0 ? "THE PLAN (footprints and a walking step between kinds)" : "FOR THE RECORD, clear_m of places.csv off every kind")}:"); var fills = Fills(seed, w, off, 4, bush, soldier); bool all = way < 2 && bush > 100f == soldier > 100f;
-                foreach (var f in fills) if (all || f.Rule.Id == "soldier" || f.Rule.Id == "crate" || way < 2 && f.Rule.Id == "berry_bush") { if (all || way == 2) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); One(g, f, l, wake, ms); } Round(f, wake, spots); }
-                if (way == 0) Trees(g, fills, box, wake, deep && all && bush > 100f, () => Fills(seed, w, 0, 4));
+                steep = way == 1 ? 15f : 0f; Say($"  {(way == 0 ? "THE PLAN" : way == 1 ? "15 DEGREES for soldier and crate" : way == 2 ? "THE MACHINE 300 m apart" : "FOR THE RECORD, clear_m of places.csv off every kind")}:"); var fills = Fills(seed, w, way == 3 ? 1 : 0, 4, way == 2 ? 300f : 0f);
+                foreach (var f in fills) if (way == 0 || way == 3 || way == 1 && (f.Rule.Id == "soldier" || f.Rule.Id == "crate") || way == 2 && f.Rule.Id == "machine") { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); One(g, f, l, wake, ms); Round(f, wake, spots); }
+                if (way == 0) Trees(g, fills, box, wake, deep, () => Fills(seed, w, 0, 4));
             }
-            steep = 0f; Say("  LAID AND SPARE, the plan; the soldier 90 m apart with a smaller share laid (Office Lead, 31 Dec):"); var plan = Fills(seed, w, 0, 4); foreach (var f in plan) if (Thaws(f.Rule.Id)) Spares(f, box, wake, spots);
-            var tight = Fills(seed, w, 0, 4, 150f, 90f).Find(f => f.Rule.Id == "soldier"); if (tight != null) foreach (float share in new[] { 0.67f, 0.5f, 0.4f, 0.3f, 0.2f, 0.01f }) { tight.LaidShare = share; Spares(tight, box, wake, spots); }
-            if (!deep) return;
+            steep = 0f; Say("  LAID AND SPARE, the plan, 2 of 3 laid against 1 of 2:"); foreach (var f in Fills(seed, w, 0, 4)) if (Thaws(f.Rule.Id)) foreach (float share in new[] { 0.67f, 0.5f }) { f.LaidShare = share; Spares(f, box, wake, spots); }
             // the same places whichever way he walks: page by page from one corner, from the other, and from his wake place outwards
             var whole = Fills(seed, w, 0, 4); var pages = new List<Rect>(); for (float z = box.yMin; z < box.yMax; z += PageM) for (float x = box.xMin; x < box.xMax; x += PageM) pages.Add(new Rect(x, z, PageM, PageM));
             var want = new List<HashSet<int>>(); foreach (var f in whole) want.Add(Ids(f, new List<Rect> { box }));
-            for (int way = 0; way < 3; way++)
+            for (int way = deep ? 0 : 2; way < 3; way++)
             {
                 var p = new List<Rect>(pages); if (way == 1) p.Reverse(); if (way == 2) p.Sort((a, b) => (a.center - wake).sqrMagnitude.CompareTo((b.center - wake).sqrMagnitude)); var fills = Fills(seed, w, 0, 4); if (way == 1) fills.Reverse(); var each = new List<double>(); var got = new Dictionary<string, HashSet<int>>(); foreach (var f in fills) got[f.Rule.Id] = new HashSet<int>();
                 foreach (var r in p) each.Add(Ms(() => { foreach (var f in fills) foreach (var s in f.In(r)) got[f.Rule.Id].Add(s.Id); })); bool same = true; for (int i = 0; i < whole.Count; i++) same &= want[i].SetEquals(got[whole[i].Rule.Id]);
                 double near = 0; for (int i = 0; way == 2 && i < 9; i++) near += each[i]; each.Sort(); if (!same) Red("another way over the land gives other places");
                 Say($"  page by page ({PageM:0} m, {p.Count} pages), {(way == 0 ? "from one corner" : way == 1 ? "from the other corner, the rows the other way round" : "from his wake place outwards")}: {(same ? "the same places" : "OTHER PLACES")}; a page costs in the middle {each[each.Count / 2]:0.0} ms, 9 of 10 under {each[each.Count * 9 / 10]:0.0}, most {each[each.Count - 1]:0.0}{(way == 2 ? $"; the first 9 pages round him together {near:0} ms" : "")}");
             }
-            Say("  how full it is: cells of a sixth of the spacing instead of a quarter:"); foreach (var f in Fills(seed, w, 0, 6)) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); Say($"    {f.Rule.Id}: {l.Count} places, {ms:0} ms"); }
+            if (!deep) return; Say("  how full it is: cells of a sixth of the spacing instead of a quarter:"); foreach (var f in Fills(seed, w, 0, 6)) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); Say($"    {f.Rule.Id}: {l.Count} places, {ms:0} ms"); }
         }
         static readonly List<Vector2> sleepers = new List<Vector2>(); const float SleeperM = 15f; static bool Thaws(string id) => id == "soldier" || id == "crate" || id == "machine";
         static bool Gone(PlaceFill f, Vector2 p, Vector2 wake) => (p - wake).magnitude < WreckM || Thaws(f.Rule.Id) && sleepers.Exists(q => (q - p).sqrMagnitude < SleeperM * SleeperM);
@@ -84,10 +82,12 @@ namespace GE.Survival.Place.EditorTools
         // what is laid and what waits as a spare: on the land, round the wake place, and round random places, since a thing comes back away from him
         static void Spares(PlaceFill f, Rect box, Vector2 wake, List<Vector2> spots)
         {
-            const float Far = 600f; int laid = 0, spare = 0; foreach (var s in f.In(box)) if (!Gone(f, s.At, wake)) { if (f.Laid(s)) laid++; else spare++; }
+            const float Far = 600f; var on = new List<Vector2>(); var off = new List<Vector2>(); foreach (var s in f.In(box)) if (!Gone(f, s.At, wake)) (f.Laid(s) ? on : off).Add(s.At); int laid = on.Count, spare = off.Count;
+            // an emptied thing comes back at the nearest free spare. Each asked alone, all spares free, and he is not standing near that spare
+            var back = new List<float>(); foreach (var p in on) { float m = float.MaxValue; foreach (var q in off) m = Mathf.Min(m, (q - p).sqrMagnitude); back.Add(Mathf.Sqrt(m)); } back.Sort(); var hisBack = new List<float>(); foreach (var p in on) if ((p - wake).magnitude <= NearM) { float m = float.MaxValue; foreach (var q in off) m = Mathf.Min(m, (q - p).sqrMagnitude); hisBack.Add(Mathf.Sqrt(m)); } hisBack.Sort();
             (int Laid, int Spare) Round(Vector2 c, float r) { int a = 0, b = 0; foreach (var s in f.In(new Rect(c.x - r, c.y - r, 2f * r, 2f * r))) if ((s.At - c).magnitude <= r && !Gone(f, s.At, wake)) { if (f.Laid(s)) a++; else b++; } return (a, b); }
             var n = new List<int>(); var d = new List<float>(); int none = 0; foreach (var p in spots) { int k = Round(p, Far).Spare; n.Add(k); if (k == 0) none++; d.Add(About(f, p, wake).M); } n.Sort(); d.Sort(); var near = Round(wake, NearM); var wide = Round(wake, Far);
-            Say($"    {f.Rule.Id} {f.Rule.ApartM:0} m, share {f.LaidShare:0.00}: {laid} laid, {spare} spare; way to the nearest laid: worst {M(d[d.Count - 1])}, 9 of 10 under {M(d[d.Count * 9 / 10])}, middle {M(d[d.Count / 2])}; wake place: {near.Laid} laid and {near.Spare} spare within {NearM:0} m, {wide.Laid} and {wide.Spare} within {Far:0} m; spares within {Far:0} m of {spots.Count} random places: middle {n[n.Count / 2]}, least {n[0]}, none at {none}");
+            Say($"    {f.Rule.Id} {f.Rule.ApartM:0} m, share {f.LaidShare:0.00}: {laid} laid, {spare} spare; way to the nearest laid: worst {M(d[d.Count - 1])}, 9 of 10 under {M(d[d.Count * 9 / 10])}, middle {M(d[d.Count / 2])}; wake place: {near.Laid} laid and {near.Spare} spare within {NearM:0} m, {wide.Laid} and {wide.Spare} within {Far:0} m; AN EMPTIED ONE COMES BACK {(off.Count == 0 ? "nowhere: no spare" : $"{M(back[back.Count / 2])} away in the middle, 9 of 10 under {M(back[back.Count * 9 / 10])}, worst {M(back[back.Count - 1])}{(hisBack.Count > 0 ? $", those within {NearM:0} m of the wake place {M(hisBack[hisBack.Count / 2])} in the middle, worst {M(hisBack[hisBack.Count - 1])}" : "")}")}; spares within {Far:0} m of {spots.Count} random places: middle {n[n.Count / 2]}, least {n[0]}, none at {none}");
         }
         static string M(float d) => d < 3000f ? $"{d:0} m" : "over 3000 m";
         static void Round(PlaceFill f, Vector2 wake, List<Vector2> spots)
@@ -96,10 +96,10 @@ namespace GE.Survival.Place.EditorTools
             Say($"      {f.Rule.Id} LAID: WORST WAY to the nearest from {spots.Count} random forest places {M(d[d.Count - 1])}, 9 of 10 under {M(d[d.Count * 9 / 10])}, middle {M(d[d.Count / 2])}; from the wake place {M(home.M)}; within {NearM:0} m: wake place {home.N}, random places middle {n[n.Count / 2]}, least {n[0]}, most {n[n.Count - 1]}, none at {none}");
         }
         static HashSet<int> Ids(PlaceFill f, List<Rect> l) { var h = new HashSet<int>(); foreach (var r in l) foreach (var s in f.In(r)) if (!h.Add(s.Id)) Red($"{f.Rule.Id}: a number twice"); return h; }
-        static List<PlaceFill> Fills(int seed, PlaceWorld w, int off, int per, float bush = 150f, float soldier = 120f)
+        static List<PlaceFill> Fills(int seed, PlaceWorld w, int off, int per, float machine = 0f)
         {
             var t = TableReader.Get("places_fill"); if (t.Refused) Red("places_fill.csv is refused: " + string.Join("; ", t.Faults)); var faults = new List<string>();
-            var l = PlaceFill.All(t, seed, w.Land, w.Grounds, faults, r => { if (r.Id == "berry_bush") r.ApartM = bush; if (r.Id == "soldier") r.ApartM = soldier; if (steep > 0f && (r.Id == "soldier" || r.Id == "crate")) r.SlopeDeg = steep; }, per); foreach (var f in faults) Red(f);
+            var l = PlaceFill.All(t, seed, w.Land, w.Grounds, faults, r => { if (machine > 0f && r.Id == "machine") r.ApartM = machine; if (steep > 0f && (r.Id == "soldier" || r.Id == "crate")) r.SlopeDeg = steep; }, per); foreach (var f in faults) Red(f);
             if (off > 0) { var old = TableReader.Get("places"); foreach (var f in l) { float sheet = 0f; foreach (var r in old.Rows) if (r.Id == f.Rule.Id) sheet = r.Number("clear_m"); f.ClearOf = q => sheet; } } return l;
         }
         static void One(TerrainGen g, PlaceFill f, List<PlaceSpot> l, Vector2 wake, double ms)

@@ -55,6 +55,8 @@ Order of the director through home, 31 December, with his words of 09:00 UTC on 
 
 ## 5. Counts
 
+**The plan since 31 Dec, the director's yes, as stand-ins:** soldier 90 m, berry bush 80 m, crate 150 m, small dead machine 200 m apart; 12 degrees for soldier and crate. The table below is from before that (soldier 120, bush 150, machine 300). The six seeds are being counted with the new numbers.
+
 One run without a scene: `-executeMethod GE.Survival.Place.EditorTools.PlaceFillCount.RunAndQuit -pfOut <file> [-pfSeeds=1,2]`. Seed 1 is counted (72b347147, green); seeds 2, 4, 7, 19 and 20 follow.
 
 All ways are straight lines from 40 random forest places he can reach on foot. The wreck is a circle of 60 m round the wake place, a stand-in. Soldier, crate and machine also stay 15 m off the wreck's sleepers.
