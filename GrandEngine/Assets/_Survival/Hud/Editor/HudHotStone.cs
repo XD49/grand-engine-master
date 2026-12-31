@@ -78,6 +78,9 @@ namespace GE.Survival.Hud.EditorTools
                 string words = LoopHotStone.I.WarmWords(out _);
                 Say(words.Contains("full heat in"), $"{t.Name} fire: looking at it he reads '{words}'");
                 Say(bag.ItemFirst && StoneSign() == "F take " + bag.ShownName("cobble").ToLowerInvariant(), $"{t.Name} fire: the sign under it is the stone's too: '{StoneSign()}' ({bag.AimNote()})");
+                var sign = Object.FindAnyObjectByType<GameHud>();
+                bool both = sign && sign.OnScreen.Contains(HudParts.FirePlate) && sign.OnScreen.Contains(HudParts.PromptPlate);
+                Say(both && !sign.Drawn(HudParts.FirePlate).Overlaps(sign.Drawn(HudParts.PromptPlate)), $"{t.Name} fire: the timer and the sign are both up and clear of each other{(both ? $": {sign.Drawn(HudParts.FirePlate)}, {sign.Drawn(HudParts.PromptPlate)}" : "")}");
                 yield return StonePicture($"stone_{t.Name}_heating");
             }
 

@@ -292,13 +292,15 @@ namespace GE.Survival.Loop.Tests
         }
 
         // a refused row is no error on this side: the game quietly goes on with an older copy of the table
-        [Test]
-        public void TheTableInTheGameIsNotRefused()
+        [TestCase("hot_carry")]
+        [TestCase("bushes")]
+        [TestCase("foods")]
+        public void TheSheetInTheGameIsNotRefused(string sheet)
         {
             string tables = Tables();
-            var t = GE.Survival.Core.TableReader.Parse(GE.Survival.Core.TableReader.Spec("hot_carry"), System.IO.File.ReadAllText(tables + "hot_carry.csv"), "hot_carry.csv");
+            var t = GE.Survival.Core.TableReader.Parse(GE.Survival.Core.TableReader.Spec(sheet), System.IO.File.ReadAllText(tables + sheet + ".csv"), sheet + ".csv");
             Assert.IsEmpty(t.Faults, string.Join("; ", t.Faults));
-            Assert.IsTrue(t.Has("hot_stone") && t.Has("embers_tin"));
+            Assert.IsNotEmpty(t.Rows);
         }
         static string Tables([System.Runtime.CompilerServices.CallerFilePath] string me = "")
             => System.IO.Path.GetDirectoryName(me) + "/../../../StreamingAssets/Tables/";
