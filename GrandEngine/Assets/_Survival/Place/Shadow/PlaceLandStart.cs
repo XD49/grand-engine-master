@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.CrashWatch;
+using GE.Survival.FireScene;
+using GE.Survival.Terrain;
+using UnityEngine;
+
+namespace GE.Survival.Place
+{
+    // PLACE-4's start: one more of the land's makers, behind the crash's own, so the wreck lies and has given the forest its answer. With place.fill off it returns at once.
+    static class PlaceLandStart
+    {
+        const float WreckM = 60f, HullM = 5f, FireM = 10f, SleeperM = 15f; // home's stand-ins (31 Dec): round the wake place; thaw sites off hull parts, off the wreck's fires, off a sleeper
+        static readonly System.Action<TerrainGen, Vector3> maker = Land; static WoodAxe axe; static WoodFireRig fire;
+        // BeforeSceneLoad, and at the list's end each time: the crash puts itself there at SubsystemRegistration, also on a restart
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { LandStamps.Makers.Remove(maker); LandStamps.Makers.Add(maker); }
+        static void Land(TerrainGen g, Vector3 site)
+        {
+            PlaceLand.Drop(g); if (!PlaceSwitch.Fill) return; var l = CrashLayout.Current; bool lies = l != null && l.Ok && l.WakePut != null; var wake = lies ? l.Stand : new Vector2(site.x, site.z); var puts = lies ? l.Puts.ToArray() : new CrashLayout.Put[0]; var fires = new List<Vector2>(); if (lies) foreach (var f in l.Fires) fires.Add(f.At);
+            bool Gone(PlaceFill f, Vector2 p)
+            {
+                if ((p - wake).sqrMagnitude < WreckM * WreckM) return true; foreach (var q in puts) if (q.Inside(p, f.FootM + HullM)) return true; foreach (var q in fires) if ((q - p).sqrMagnitude < (f.FootM + FireM) * (f.FootM + FireM)) return true; return false;
+            }
+            PlaceLand.Never = Never; PlaceLand.Busy = Busy; PlaceLand.Remake = Remake; PlaceLand.Make(g, wake, new Dictionary<string, System.Func<float, float, bool>> { ["forest"] = PlaceShadow.Forest(g) }, Gone);
+        }
+        // the sleepers are chosen after the land is made, and the wreck's own trees are planted later still, so both are asked here and not in the land
+        static bool Never(string kind, Vector2 p, float roomM)
+        {
+            if (kind != "sleeper" && TableReader.Get("thaw_sites").Has(kind)) foreach (var s in CrashWatchSleepers.Spots) if ((new Vector2(s.At.x, s.At.z) - p).sqrMagnitude < SleeperM * SleeperM) return true;
+            if (!axe) axe = Object.FindAnyObjectByType<WoodAxe>(); if (axe) foreach (var t in axe.Trees) if ((new Vector2(t.At.x, t.At.z) - p).sqrMagnitude < roomM * roomM) return true; return false; // no tree of the forest stands in a footprint, so one that does is the wreck's
+        }
+        static bool Busy(Vector2 p, float roomM) { if (!fire) fire = Object.FindAnyObjectByType<WoodFireRig>(); if (fire && fire.W != null) foreach (var w in fire.W.Pieces) if ((new Vector2(w.Mid.x, w.Mid.z) - p).sqrMagnitude < roomM * roomM) return true; return false; } // a fire place, a log pile, his wood
+        static void Remake() { } // waits for the Lead's yes to DeadForestView.Remake
+    }
+}

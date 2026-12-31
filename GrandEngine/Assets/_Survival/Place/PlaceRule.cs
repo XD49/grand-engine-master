@@ -11,10 +11,20 @@ namespace GE.Survival.Place
     // Design and what is proven: reports/office/place-1/README.md
     static class PlaceTables { static void Tables() { TableReader.Define(PlaceRule.Spec()); TableReader.Define(PlaceFill.Spec()); } }
 
-    static class PlaceSheetRows { static void Rows() => SheetRows.SwStatic("place.shadow", () => PlaceSwitch.Shadow, v => PlaceSwitch.Shadow = v); } // PLACE-1 step 1, off: nothing is worked out and nothing is made
+    static class PlaceSheetRows
+    {
+        static void Rows()
+        {
+            SheetRows.SwStatic("place.shadow", () => PlaceSwitch.Shadow, v => PlaceSwitch.Shadow = v); // PLACE-1 step 1, off: nothing is worked out and nothing is made
+            SheetRows.SwStatic("place.fill", () => PlaceSwitch.Fill, v => PlaceSwitch.Fill = v); // PLACE-4, off: the land as it was, the forest is not asked and not one byte is saved
+            SheetRows.Where<PlaceLand.Numbers>(() => PlaceLand.Numbers.All);
+            SheetRows.H<PlaceLand.Numbers>("place.tuned_reaches_old_save", _ => PlaceLand.TunedReachesOld ? 1f : 0f, (_, v) => PlaceLand.TunedReachesOld = v > 0.5f);
+        }
+    }
 
     public static class PlaceSwitch
     {
+        public static bool Fill;
         static bool shadow; public static System.Action ShadowOn; // the shadow's own start (Place/Shadow); with the switch off it is never called
         public static bool Shadow { get => shadow; set { bool was = shadow; shadow = value; if (value && !was) ShadowOn?.Invoke(); } }
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => ShadowOn = null; // never the switch itself: SheetRows.EarlyStatics sets it at this same moment, in no fixed order, and puts it back at the end of Play
