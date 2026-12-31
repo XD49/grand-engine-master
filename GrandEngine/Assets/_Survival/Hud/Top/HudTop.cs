@@ -17,7 +17,7 @@ namespace GE.Survival.Hud
             public RectTransform Time;
             // since it came; its left side and its size now
             public float Age, X, V, Px;
-            public bool Told, Here, New;
+            public bool Told, Here, New, Ending;
             public float Share = 1f;
         }
         readonly HudTopLook look;
@@ -192,6 +192,8 @@ namespace GE.Survival.Hud
                 var x = Of(n.Name);
                 if (x == null || !x.Row.shown) continue;
                 x.Told = true;
+                if (x.Ending != n.Ending && x.Time) x.Time.GetComponent<Graphic>().color = (n.Ending ? look.endTime : x.Row.good ? look.warm : look.badTime) * look.ink;
+                x.Ending = n.Ending;
                 x.Share = n.LeftS >= 0f && n.FullS > 0f ? Mathf.Clamp01(n.LeftS / n.FullS) : -1f;
             }
             bool any = Side(false, rails[0], dt);

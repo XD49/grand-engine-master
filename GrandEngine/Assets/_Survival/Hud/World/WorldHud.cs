@@ -303,6 +303,17 @@ namespace GE.Survival.Hud
             if (!fire || !fire.Ready) return;
             var eye = Eye;
             if (!eye) return;
+            // gear.heater_2: a stone he looks at says how hot it is, before the fire it lies in
+            string stone = LoopHotStone.I ? LoopHotStone.I.WarmWords(out var stoneAt) : Nothing(out stoneAt);
+            if (stone != "")
+            {
+                s.FireWords = stone;
+                // a stone in the fire: where the fire's own words stand, clear of the wood on it
+                var g = fire.LastFire;
+                bool inFire = g != null && new Vector2(stoneAt.x - g.At.x, stoneAt.z - g.At.z).magnitude < g.Radius;
+                s.FireWordsAt = OnScreen(inFire ? g.At + eye.transform.right * g.Radius : stoneAt);
+                return;
+            }
             if (fire.LastFire == null || fire.LastWords == "")
             {
                 LoadWords(s, eye);
@@ -310,6 +321,11 @@ namespace GE.Survival.Hud
             }
             s.FireWords = fire.LastWords;
             s.FireWordsAt = OnScreen(fire.LastFire.At + eye.transform.right * fire.LastFire.Radius);
+        }
+        static string Nothing(out Vector3 at)
+        {
+            at = default;
+            return "";
         }
         // HAUL-WEIGHT-1: "5 logs · 35 kg" on the same small plate (a fire's words come first): beside the pile or the sledge he
         // looks at; low in the middle, over the message line, for what he carries
@@ -397,7 +413,7 @@ namespace GE.Survival.Hud
             }
             var a = fire.Aimed;
             // a stone or the like is on the ground: it is what F takes when no wood is aimed at
-            var thing = a == null ? bag.ItemAimed(out _) : null;
+            var thing = a == null || LoopHotStone.I && LoopHotStone.I.First ? bag.ItemAimed(out _) : null;
             if (thing)
             {
                 Say(s, "F", "take " + bag.ShownName(thing.Id).ToLowerInvariant());

@@ -38,9 +38,11 @@ namespace GE.Survival.Hud
         {
             public string Name;
             public float LeftS, FullS;
+            /// <summary>Its time is about to end: its line is red</summary>
+            public bool Ending;
         }
         public readonly List<SignNow> Signs = new List<SignNow>();
-        public void Sign(string name, float leftS = None, float fullS = None) => Signs.Add(new SignNow { Name = name, LeftS = leftS, FullS = fullS });
+        public void Sign(string name, float leftS = None, float fullS = None, bool ending = false) => Signs.Add(new SignNow { Name = name, LeftS = leftS, FullS = fullS, Ending = ending });
 
         // ---- the Watcher: how much he is wanted, 0 to 1; its light is on him; it is blind ----
         public float Wanted = None;

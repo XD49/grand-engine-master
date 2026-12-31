@@ -264,6 +264,15 @@
 - **To turn it on:** write `gear.storage_box,1`
 - **To turn it off again:** delete the row, or write `gear.storage_box,0`
 
+### Heater
+
+- **Its name in the file:** `gear.heater`
+- **What it does:** the bench makes a heater from a metal plate, 8 wire, 6 moving parts and a chip. He wears it at once, at his left hip. It has one place for a hot thing: choose a tin of embers in the bar and press `J`. In the heater all its heat reaches him, from the pack only half. `J` with no hot thing chosen takes it out again. When it has gone cold the empty tin goes back to the pack. The heater itself never wears out.
+- **It needs:** something hot to put in, so `item.embers_tin,1` and what that needs.
+- **Default: OFF.** Off means no heater anywhere.
+- **To turn it on:** write `gear.heater,1`
+- **To turn it off again:** delete the row, or write `gear.heater,0`
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`
@@ -556,6 +565,70 @@
 - **Default: OFF.** Off is today: no store, no id is made, and the save is today's save byte for byte.
 - **To turn it on:** write `kept.store,1`
 - **To turn it off again:** delete the row, or write `kept.store,0`
+
+### Eating
+
+- **Its name in the file:** `item.eat`
+- **What it does:** he can eat. Take a food from the bar into the hand, stand still and click the left mouse; three seconds later it is eaten. For a while stamina and health come back, but no warmth: these are cold meals. A bite or a fall breaks it off and the food is not lost. An eaten tin leaves an empty tin. The foods and what they give are `StreamingAssets/Tables/foods.csv`.
+- **It needs:** in a world with a gun, `play.two_modes,1` as well: without it no bar place can be taken into the hand there.
+- **Default: OFF.** Off is today: a tin can be carried and not eaten.
+- **To turn it on:** write `item.eat,1`
+- **To turn it off again:** delete the row, or write `item.eat,0`
+
+### Tin of embers
+
+- **Its name in the file:** `item.embers_tin`
+- **What it does:** an empty food tin takes embers. The empty tin in the hand, aim at a fire that burns or glows, hold F. In the pack it warms him, less and less, until the embers are out; then it is an empty tin again. What can be carried hot is `StreamingAssets/Tables/hot_carry.csv`.
+- **It needs:** the row `embers` in `Tables/materials.csv` (without it the tin can not be filled and the Console says so), an empty tin (`item.eat,1`), and in a world with a gun `play.two_modes,1`.
+- **Set it before Play, not during it,** when the wind shelter switch is on too.
+- **Default: OFF.** Off is today: nothing hot can be carried.
+- **To turn it on:** write `item.embers_tin,1`
+- **To turn it off again:** delete the row, or write `item.embers_tin,0`
+
+### Berry bush
+
+- **Its name in the file:** `item.berry_bush`
+- **What it does:** a low bush whose tips stand out of the snow. F with the bush aimed takes all its berries; the bush stays, bare, until the berries are back. What a bush gives is `StreamingAssets/Tables/bushes.csv`. The look is a grey stand-in.
+- **It needs:** the office's placement rows, which say where bushes stand and after how many days the berries are back. Without them the switch alone shows no bush. Eating the berries is `item.eat,1`.
+- **Not saved yet:** after a load every bush has its berries again.
+- **Default: OFF.** Off is today: no bush anywhere.
+- **To turn it on:** write `item.berry_bush,1`
+- **To turn it off again:** delete the row, or write `item.berry_bush,0`
+
+### Hot stone in the pack
+
+- **Its name in the file:** `item.hot_stone`
+- **What it does:** a hand rock that lies hot at a fire (over 100 C) is taken hot with F. It warms him from the pack, weaker than the tin of embers but longer, and is an ordinary hand rock again once it is cold. The hottest it is carried at is `start_c` of its row in `StreamingAssets/Tables/hot_carry.csv` (400 C, stand-in). Only the best hot thing in the pack warms him; more of them add nothing. Q sets it down as hot as it is, and F takes it up again.
+- **It needs:** `fire.rocks,1` and `fire.hot_stones,1`.
+- **Not saved yet:** how hot it is.
+- **Set it before Play, not during it,** when the wind shelter switch is on too.
+- **Default: OFF.** Off is today: a warm rock is taken as a cold one.
+- **To turn it on:** write `item.hot_stone,1`
+- **To turn it off again:** delete the row, or write `item.hot_stone,0`
+
+### Stone hearth
+
+- **Its name in the file:** `item.hearth`
+- **What it does:** a ring of heavy stones built round a fire. Its cost is the row `hearth` in `StreamingAssets/Tables/pieces.csv`: 40 kg of rock, from the pack first, then from what lies near and on the sledge. It takes the fire's heat and gives it back longer than a ring of cobbles. The loose ring is as before.
+- **It needs:** `fire.rocks,1` and `fire.hot_stones,1`, and `grid.frame,1` with the hammer in the hand (the hammer offers it after its own pieces).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `item.hearth,1`
+- **To turn it off again:** delete the row, or write `item.hearth,0`
+
+### Heater: three places, more degrees, minutes not hours
+
+- **Its name in the file:** `gear.heater_2`
+- **What it does:** the heater holds three hot things, of any kind. He feels the best one; the others make it last longer, never past double. The warmth stays full until the last one is out, then ends at once; he is told a minute before it and as it ends. The clock shows the time left: full is three tins of embers. The degrees and the minutes are columns of `StreamingAssets/Tables/hot_carry.csv`: `heater_c` and `pack_c` (whole degrees), `heater_min` and `pack_min`, `full_c` (full hot, about 4 minutes in the flames for a stone) and `spent_c`. With this switch on, `heater.share` and `item.hot_pack_share` are not read.
+- **The last minute:** the lights on the heater and the strip under its sign on the HUD both turn red.
+- **The timer:** with the crosshair on a rock by a fire he reads how long until it has full heat, in minutes and seconds; or that it is too far off, that the fire dies first, that it is cooling, or what a full one gives.
+- **Taking a stone from a fire:** with the crosshair on it `F` takes the stone, also when burning wood lies nearer; so does it when the wood cannot be taken anyway.
+- **The key:** choose a hot thing in the bar and press `J`: it goes in, and he is told how many are in and how long they last. Full: it changes places with the one that has the least time left, if it has more itself; else he is told the heater is full. With none chosen, the one with the least left comes out. The HUD keeps one sign, for the time left of all of them. The heater sits on the small of his back, with a ring of 12 lights that shows the same time: it runs down to dark and is red in the last minute.
+- **It needs:** `gear.heater,1`, and something hot: `item.embers_tin,1` or `item.hot_stone,1`. The pack part works without the heater.
+- **Numbers to tune:** `heater.slots` (3), `item.hot_more_gain` (0.5), `item.hot_hold_share` (1 = no fade; 0.5 = full for the first half, then a degree less at a time), `item.hot_warn_s` (60), `item.hot_too_far_s` (600: a place where a cold stone needs longer than this is "too far from the fire"), `item.hot_worth_share` (0.25: a stone with less of its time than this is said to be not worth taking).
+- **Set it before Play, not during it.**
+- **Default: OFF.** Off is one place in the heater and the degrees and minutes of before.
+- **To turn it on:** write `gear.heater_2,1`
+- **To turn it off again:** delete the row, or write `gear.heater_2,0`
 
 ### Made and laid things in the store (shadow)
 
