@@ -271,6 +271,12 @@ namespace GE.Survival.Loop.Tests
                 }
             }
             Assert.AreEqual("full heat: +3\u00b0 for 10 min in the heater", HotStoneRule.Warming(k, k.Kg, 151f, source, 1f, Air));
+            // milder air: it lasts longer than its row says, and the plate and his words give the same minutes
+            string plate = HotStoneRule.Warming(k, k.Kg, 151f, source, 1f, -4f);
+            string said = HotStoneRule.WordsTwo(new HotThing(k, k.StartC, 0.0), -4f);
+            string minutes = plate.Substring(plate.IndexOf("for ") + 4);
+            StringAssert.DoesNotContain("10 min", plate);
+            StringAssert.Contains(minutes, said);
             Assert.IsNull(HotStoneRule.Warming(k, k.Kg, Air, 0f, 0f, Air));
         }
 
