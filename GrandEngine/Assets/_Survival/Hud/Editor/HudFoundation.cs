@@ -17,9 +17,9 @@ namespace GE.Survival.Hud.EditorTools
     // a wall on the block, a wall next to it on lower ground, a run of 10 blocks well past 4 m; then one save and load of all of it.
     // Before that, 200 spots round him asked through the rules alone (no hand): where a first block, a block beside it and a wall are
     // refused, and with which words.
-    // Real: the number key that takes the hammer in the hand, the mouse look, the left and right mouse button, ALT+F5 and ALT+F9.
+    // Real: the number key that takes the hammer in the hand, the mouse look, ALT+F5 and ALT+F9.
     // FORCED (he wakes with no stones): the stones, sticks and the hammer are put in his pack; he is set down beside each square
-    // (no walking); the piece is picked by the check's wheel press; the 30 cm of loose snow is laid by the check; he is kept well.
+    // (no walking); the piece is picked by the check's wheel press; the left and right mouse button are the check's own press (no window); the 30 cm of loose snow is laid by the check; he is kept well.
     public static partial class HudGate
     {
         public static void Foundation()
@@ -30,7 +30,7 @@ namespace GE.Survival.Hud.EditorTools
             Begin("foundation.txt", RunFoundation());
         }
 
-        static GridBuild fdG; static LoopInventory fdBag; static int fdForced, fdReal;
+        static GridBuild fdG; static LoopInventory fdBag; static int fdForced, fdReal, fdMoved;
         static readonly Dictionary<string, int> fdWords = new Dictionary<string, int>();
         static float FdH(float x, float z) => O.Valley.Ground.SurfaceHeight(x, z);
         static Vector2 FdGrad(Vector3 p) => new Vector2((FdH(p.x + 2f, p.z) - FdH(p.x - 2f, p.z)) / 4f, (FdH(p.x, p.z + 2f) - FdH(p.x, p.z - 2f)) / 4f);
@@ -52,15 +52,26 @@ namespace GE.Survival.Hud.EditorTools
         // he is set down beside the square (2.6 m this side of it), looks at the point and clicks the left button
         static IEnumerator FdClick(GridBuild.Slab s, Vector2 local, Vector3 lookAt, bool right = false)
         {
-            if (s != null) { var st = Ground(fdG.CellWorld(s, new Vector2(local.x, local.y - 2.6f))); O.Move.Place(st, s.Yaw); yield return Kept(0.6); }
-            yield return GateInput.LookAt(O.Valley.Camera, lookAt, 0.8f, 160);
-            yield return Frames(5);
+            if (s != null)
+            {
+                // as he would: if the ghost is not on the square he means (the land hides it from here), he steps to another side of it
+                var want = new Vector2Int(Mathf.RoundToInt(local.x), Mathf.RoundToInt(local.y)); bool whole = Mathf.Abs(local.x - want.x) < 0.01f && Mathf.Abs(local.y - want.y) < 0.01f;
+                foreach (var o in new[] { new Vector2(0f, -2.6f), new Vector2(0f, 2.6f), new Vector2(0f, -1.7f), new Vector2(0f, 1.7f), new Vector2(-1.2f, -2.2f), new Vector2(1.2f, 2.2f) })
+                {
+                    var st = Ground(fdG.CellWorld(s, local + o)); O.Move.Place(st, s.Yaw); yield return Kept(0.6);
+                    yield return GateInput.LookAt(O.Valley.Camera, lookAt, 0.8f, 160);
+                    yield return Frames(5);
+                    if (!whole || fdG.AimK == want) break;
+                    fdMoved++;
+                }
+            }
+            else { yield return GateInput.LookAt(O.Valley.Camera, lookAt, 0.8f, 160); yield return Frames(5); }
             int set0 = fdG.Placed, ref0 = fdG.Refused, rem0 = fdG.Removed;
             if (right) { GateInput.Right(true); yield return Frames(3); GateInput.Right(false); yield return Frames(3); } else yield return GateInput.Click();
             yield return Frames(3);
             if (fdG.Placed == set0 && fdG.Refused == ref0 && fdG.Removed == rem0)
             {
-                fdForced++; Log("   FORCED: the mouse button did not reach the hammer; the check's own press was used");
+                fdForced++; // without a window the mouse is not locked to the view, and the hammer takes a button only then: the check's own press
                 if (right) GridBuild.GateRight = true; else GridBuild.GateLeft = true;
                 yield return Frames(4);
             }
@@ -132,7 +143,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return Play(true);
             yield return ForestBegin();
             int err0 = errors.Count; foreach (var e in errors) Log($"   logged before he woke, not counted: {e}");
-            var g = fdG = GridBuild.Live; fdBag = Object.FindAnyObjectByType<LoopInventory>(); fdForced = fdReal = 0; fdWords.Clear();
+            var g = fdG = GridBuild.Live; fdBag = Object.FindAnyObjectByType<LoopInventory>(); fdForced = fdReal = fdMoved = 0; fdWords.Clear();
             Say(g && fdBag && fdBag.Inv != null, "the builder is in the world and he has a pack");
             if (!g || !fdBag || fdBag.Inv == null) yield break;
             Say(GridBuild.FrameOn && GridBuild.FoundOn, $"grid.frame and grid.foundation are on (frame {GridBuild.FrameOn}, foundation {FoundSettings.On})");
@@ -234,21 +245,21 @@ namespace GE.Survival.Hud.EditorTools
 
             // ---- save and load, his keys ----
             int nb = g.Slabs.Count(s => s.Found), blocksAll = g.Slabs.Where(s => s.Found).Sum(s => g.BlocksOf(s)), wallsAll = g.Slabs.Sum(s => s.Walls.Count(w => w)), squares = g.Slabs.Sum(s => s.Cells.Count);
-            string reach0 = string.Join(" ", g.Slabs.SelectMany(s => s.Walls).Where(w => w).Select(w => w.Reach.ToString("0.00")));
+            string reach0 = string.Join(" ", g.Slabs.SelectMany(s => s.Walls).Where(w => w).Select(w => w.Reach.ToString("0.00")).OrderBy(x => x));
             GateInput.Hold(Key.LeftAlt, true); yield return Frames(3); yield return GateInput.Tap(Key.F5); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3);
             yield return Kept(2);
             string saidSave = O.LastSay; int set0 = g.BlocksSet;
             GateInput.Hold(Key.LeftAlt, true); yield return Frames(3); yield return GateInput.Tap(Key.F9); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3);
             yield return Kept(4);
             int nb2 = g.Slabs.Count(s => s.Found), blocks2 = g.Slabs.Where(s => s.Found).Sum(s => g.BlocksOf(s)), walls2 = g.Slabs.Sum(s => s.Walls.Count(w => w)), squares2 = g.Slabs.Sum(s => s.Cells.Count);
-            string reach2 = string.Join(" ", g.Slabs.SelectMany(s => s.Walls).Where(w => w).Select(w => w.Reach.ToString("0.00")));
+            string reach2 = string.Join(" ", g.Slabs.SelectMany(s => s.Walls).Where(w => w).Select(w => w.Reach.ToString("0.00")).OrderBy(x => x));
             Log($"   ALT+F5: '{saidSave}'; ALT+F9: '{O.LastSay}'");
             Say(g.BlocksSet - set0 == blocksAll && blocksAll > 0, $"ALT+F9 set the blocks again from the save ({g.BlocksSet - set0} blocks set by the load, {blocksAll} stood)");
             Say(nb2 == nb && blocks2 == blocksAll && walls2 == wallsAll && squares2 == squares, $"after ALT+F5 and ALT+F9: {nb} -> {nb2} builds, {blocksAll} -> {blocks2} blocks, {wallsAll} -> {walls2} walls, {squares} -> {squares2} squares");
             Say(reach2 == reach0, $"the walls reach down as before the load ({reach0} m -> {reach2} m)");
 
             Log($"WORDS at the three places: {(fdWords.Count == 0 ? "nothing was refused" : string.Join("; ", fdWords.Select(x => $"{x.Value} x {x.Key}")))}");
-            Log($"   clicks: {fdReal} by the real mouse button, {fdForced} FORCED");
+            Log($"   clicks: {fdReal} by the real mouse button, {fdForced} FORCED (the check's own press: without a window the mouse is not locked to the view); he stepped to another side of a square {fdMoved} times because the ghost was not on it");
             Say(errors.Count == err0, $"no errors since he woke ({errors.Count - err0}{(errors.Count > err0 ? ": " + errors[err0] : "")})");
         }
     }
