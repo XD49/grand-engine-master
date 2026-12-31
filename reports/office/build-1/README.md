@@ -142,9 +142,11 @@ All behind `grid.frame`. Off, there is no hammer recipe, no menu, and B works as
 - **Pieces of other files** (d568db503 merges home's `Loop/BuildExtras.cs`; 7d06d1c62, `Loop/Grid/GridExtras.cs`): every piece in `BuildExtras.All` comes after the builder's own, on the wheel and in the menu (column: its row's family in pieces.csv, else "camp"). An `IBuildExtraAt` gets the aim, R, a box ghost of its `Size`, `OkAt` each frame, `SetAt` on the left mouse and then `SayPlaced`; only its three At calls are used. A plain `IBuildExtra` gets `Ok` and `Set`, no ghost, no `SayPlaced`. The right mouse asks the extras first.
 - **One place for costs** (2b8364e8c, `Loop/Grid/BuildPay.cs`): `BuildPay.CostOf(row id)`, `Can`, `Take`, `Line`. A cost is `pay` + `cost` (count) or `pay` + `kg` (weight), and the new column `also_kg` of pieces.csv for more kinds by weight (`metal:20`); empty in every row today. The pack pays first, then what lies free within `grid.near_m`. By weight a wood piece counts with its drawn weight, a thing with its kg in things.csv; whole things only. `Take` is all or nothing. Wood that burns, is burnt out or is dragged never counts.
 
-Checked on bb7b561ca: compile and grid-frame green (66 lines, 0 errors logged). The other steps (seed1-start, grid-save, the save on seeds 1 and 19) and 170 tests of Loop, Frame and Inventory were green on 2b8364e8c; only check files changed after it.
+Checked on 5fa4fe98f: compile, seed1-start, grid-frame (0 errors logged), grid-save and the save on seeds 1 and 19 green; tests of Loop, Frame and Inventory 170 of 170.
 
-Stills of the hammer (outside git): `office-stills/build-1/hammer/seed1` and `seed19`, made by `LoopTools.GridHammerStills`.
+Found on the stills and mended (5fa4fe98f): a mended wall kept its cracks and lean; mending now gives back the look of its health. A load is untouched.
+
+Stills of the hammer (outside git): `office-stills/build-1/hammer/seed1` (building and mending; on seed 19 only building came out right), made by `LoopTools.GridHammerStills`.
 
 ### Weak points of step 3
 
