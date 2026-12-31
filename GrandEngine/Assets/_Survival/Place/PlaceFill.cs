@@ -35,7 +35,8 @@ namespace GE.Survival.Place
         }
         float H(int x, int z, uint draw) => PlaceChooser.H01(seed, salt, x, z, draw);
         // A place's number IS where it lies: the land's own metres in quarters, 16 bits each way. So a number says the same spot whatever the sheet's numbers are, and a changed place can be found again from its number alone after a tuning
-        const float PerM = 4f; const int Low = 4096; /* the land may begin 1024 m before its 0 and reach to 15360 m */ int Quarter(int c, float h) => Mathf.FloorToInt((c + h) * CellM * PerM);
+        const float PerM = 4f; const int Low = 4096; /* the land may begin 1024 m before its 0 and reach to 15360 m */ int Quarter(int c, float h) { int n = Mathf.RoundToInt(CellM * PerM); return c * n + Mathf.Min(n - 1, (int)(h * n)); } // whole numbers: a spot never rounds over into the next cell
+       
         int Qx(int x, int z) => Quarter(x, H(x, z, 1)); int Qz(int x, int z) => Quarter(z, H(x, z, 2));
         Vector2 At(int x, int z) => new Vector2(Qx(x, z) / PerM - start.x, Qz(x, z) / PerM - start.y);
         /// <summary>Where the place of this number lies, game metres; "start" as in the constructor. Needs no sheet and no fill</summary>
