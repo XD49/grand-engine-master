@@ -18,6 +18,7 @@ Branch `office/finds-rest-2`, on play-fix-6 (207d20e7e). Batch Plays with real d
 | `FireScene/FireRocks.cs` `LayAt` | the fire's cobbles lie on the floor where there is one; on a floor, a spot behind a crate or wall turns on by 9 degrees |
 | `Loop/Grid/GridBuild.cs` `LayStones` | the same floor rule for the start's stones |
 | `Core/SolidTop.cs` | the joint-16 file, unchanged |
+| `Camp/CampRig.cs` `LayStones` | the camp's own 7 stones and reeds lie at the snow's height, not at the ground's under it (added 03:30) |
 | `Hud/Editor/HudRest.cs` | the check: `HudGate.FindsRest` |
 
 `fire.rocks_at_start` stays 4 and `grid.loose_stones` stays 0.
@@ -36,8 +37,22 @@ Branch `office/finds-rest-2`, on play-fix-6 (207d20e7e). Batch Plays with real d
 - **Found on the way:** the first mend put one of seed 4's cobbles inside the crate stack in the nose. The picture showed it. That is why the turn of 9 degrees is there, and the check now fails on such a stone.
 - **Pictures** (on the office PC, not in git): `office-stills/finds-rest-1/after/seed4_near_1.png` shows a cobble on the floor with "take cobble"; `seed4_wake_1` to `3` are from where he wakes.
 
+## The camp's own stones and reeds (3f5f2c0e3)
+Runs 03:19 to 03:31, beside another Unity, his 51 rows, no sheet refused, no exception.
+
+| Seed | Before: not resting right | Before: height | After: not resting right | After: height |
+|---|---|---|---|---|
+| 4 | 7 of 7 | 47 to 49 cm under the snow | 0 of 7 | 0 cm |
+| 1 | 7 of 7 | 34 to 49 cm under (first round) | 0 of 7 | 0 cm |
+| 2 | 7 of 7 | 34 to 49 cm under (first round) | 0 of 7 | 0 cm |
+
+- Only the height changed: on seed 4 the 4 pieces whose places were written out stand at the same spot to a tenth of a millimetre. The finds, the fire's cobbles and the open ground read as before.
+- The old code was run with this check on seed 4 only. Seeds 1 and 2 before are from the first round's positions.
+- **Pictures:** `office-stills/finds-rest-1/before/seed4_camp_4_reeds.png` and the same name under `after/`; `after/seed1_camp_1_cobble.png` shows a cobble with "take cobble". It is night there, so they are very dark.
+- **One read-out in the check is wrong:** its line "what F would take there" says "nothing" at every place, while two of the pictures show the F prompt. Trust the pictures. No pass or fail uses that line.
+
 ## Known, not mended here
 1. **Which cobbles he gets depends on which of two things runs first.** `Camp/CampRig.cs:237` (`items.ClearByHand()`) clears every stone laid by hand and then lays the camp's own 7. On seeds 1 and 2 that is after the fire's cobbles, so they are gone; on seed 4 before, so they stay. For the list after 2 January.
-2. **The camp's own 7 stones and reeds sit below the snow on all three seeds**, before and after: 34 to 49 cm, at the camp 66 to 159 m from where he wakes. `CampRig.LayStones` sets them at the bare ground's height (`H`, `CampRig.cs:110`), not at the snow's. This is read from positions; I took no picture there, so how much of the reeds shows is not known. None lies under a floor or in a wreck part.
+2. **He is offered things that lie under the snow.** `ItemsRig.cs:325` (`Pickable`) asks how far and which way, never how high. The buried reeds on seed 4 showed "take reed heads" 49 cm under where they belong. Whatever gets buried next will be offered too. For the list after 2 January.
 3. **Forest litter under wreck parts:** seed 4, 2 sticks and 1 twig under the nose, 8 m off; seed 2, 1 or 2 twigs under the engine part, 27 m off. `Camp/ForestLitter.cs:120` lays them at the ground's height and does not ask for the wreck.
 4. **The older typed list** (`CrashWatchSearch.LayExtras`, `CrashWatchPatrol.LayCases`) runs only with `crash.finds_by_rule` off. It was left as it is.
