@@ -100,7 +100,12 @@ namespace GE.Survival.CrashWatch
         int ShotCount() { bool l = FireSignals.Listed; if (l != shotsListed) { shotsListed = l; shotsWas = -1; } return FireSignals.Shots(Gun.Shots); }
         bool FireWithin(Vector3 p, float m, out Vector3 at) { at = p; float bd = m; bool any = false; foreach (var f in burning) { float d = Flat(f - p).magnitude; if (d < bd) { bd = d; at = f; any = true; } } return any; }
         public bool OwnDark => (one != null && one.Clock != null && one.Clock.Night) || (r && r.FogShare(S.sightDayM) >= S.sightFogShare);
-        public float OwnSightM(Vector3 me) { Burning(); float m = OwnDark ? S.sightNightM : S.sightDayM; if (FireWithin(me, S.sightFireNearM, out _)) m += S.sightFireBonusM; return m; }
+        // FOREST-SIGHT-1 (director 31 Dec): in the forest a patrol machine sees him from less far, by day and at night. The forest is asked where HE stands. Off: the land is not asked at all
+        public static bool ForestSight; Vector3 woodsAt = new Vector3(float.NaN, 0f, 0f); bool woods;
+        public bool InWoods(Vector3 me) { if (!ForestSight || !r || r.T == null || r.T.Gen == null) return false; if (me != woodsAt) { woodsAt = me; woods = r.T.Gen.InForest(me.x, me.z); } return woods; }
+        float DayM(Vector3 me) => InWoods(me) ? S.sightForestDayM : S.sightDayM;
+        float NightM(Vector3 me) => InWoods(me) ? S.sightForestNightM : S.sightNightM;
+        public float OwnSightM(Vector3 me) { Burning(); float m = OwnDark ? NightM(me) : DayM(me); if (FireWithin(me, S.sightFireNearM, out _)) m += S.sightFireBonusM; return m; }
         // a clear line from its eye to his chest: no ground over it, no solid thing as high as half a metre across it (his own body and the machines do not count)
         string blockedBy = ""; readonly float[] whyT = new float[SwarmRig.Max];
         bool LineClear(Vector3 eye, Vector3 chest)

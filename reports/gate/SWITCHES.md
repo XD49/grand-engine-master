@@ -125,6 +125,17 @@
 - **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
 
+### The patrol sees him from less far in the forest
+
+- **Its name in the file:** `patrol.forest_sight`
+- **What it does:** while he stands in the dead forest, a patrol machine sees him from 20 m by day and 10 m at night or in thick fog. Outside it stays 35 and 18 m. It counts where he stands, not where the machine stands. The rows are `patrol.sight_forest_day_m` and `patrol.sight_forest_night_m`.
+- **It works in both patrol rules**, with `crash.patrol_search` on or off. With that one on, the lamp a machine carries is drawn as far as it sees: 10 m while he is in the forest. A machine that already attacks him in the dark sees him from 1.5 times the night number, as outside: 15 m.
+- **What stays:** by a burning fire he is seen from as far as outside with `crash.patrol_search` on (30 m in the dark), and 10 m farther than the row with it off. His own light shows him as far as before. The swarm is not touched.
+- **Known:** the lane the crash felled counts as forest too.
+- **Default: OFF.** Off, a machine sees as far in the forest as outside.
+- **To turn it on:** write `patrol.forest_sight,1`
+- **To turn it off again:** delete the row, or write `patrol.forest_sight,0`
+
 ### The rifle lies where he sees it on waking
 
 - **Its name in the file:** `crash.rifle_in_sight`
