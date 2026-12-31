@@ -61,6 +61,7 @@ namespace GE.Survival.Move
             new SnowPoint(1.2f, 0.1f, 9f),    // waist: wallowing
             new SnowPoint(1.6f, 0f, 10f),     // deeper than you are tall at the hip by half: stuck
         };
+        [Tooltip("PLAY-FIX-4 (numbers.csv move.snow_loss_share): the share of the loose snow's speed loss that counts for him; 1 = all of it, 0 = none. Speed only: not the effort, not the running limit, not the machines")] [Range(0f, 1f)] public float snowLossShare = 1f;
         [Tooltip("Bare rubble: speed share, effort")] public float rubbleSpeed = 0.85f, rubbleEffort = 1.3f;
         [Tooltip("Bare rock: speed share, effort")] public float rockSpeed = 1f, rockEffort = 1.05f;
         [Tooltip("Under this loose snow the ground kind shows through (ice, rock), m")] public float bareUnder = 0.03f;
@@ -80,6 +81,7 @@ namespace GE.Survival.Move
     public sealed class SlopeRules
     {
         [Tooltip("Tobler's hiking function strength (3.5 = Tobler): uphill speed share = exp(-k |g + 0.05|) / exp(-k 0.05)")] public float toblerK = 2f;
+        [Tooltip("UPHILL-HALF (numbers.csv move.uphill_loss_share): the share of that uphill speed loss that counts, walking and running; 1 = all of it, 0 = none. Not the effort, not a scramble")] [Range(0f, 1f)] public float uphillLossShare = 0.5f;
         [Tooltip("Downhill a little faster: up to this share more")] public float downBonus = 0.15f;
         [Tooltip("Uphill effort per unit of grade (10% grade = +this x 0.1)")] public float upEffortPerGrade = 5f;
         [Tooltip("Downhill effort share")] public float downEffort = 0.8f;
@@ -184,6 +186,7 @@ namespace GE.Survival.Move
         [Tooltip("...and the run comes back only when the headwind drops under this, m/s (no flicker in gusts)")] public float runBackHeadwindMs = 16f;
         [Tooltip("Carried kg -> speed share; straight lines between the points, flat past the ends")]
         public Vector2[] load = { new Vector2(10f, 1f), new Vector2(30f, 0.75f), new Vector2(50f, 0.5f) };
+        [Tooltip("PLAY-FIX-4 (numbers.csv haul.loss_share): the share of the speed loss from what he carries, pulls or drags that counts; 1 = all of it, 0 = none. Speed only: not the stamina, not the no-running weight")] [Range(0f, 1f)] public float lossShare = 1f;
         [Tooltip("No running when carrying more than this, kg")] public float noRunKg = 30f;
         [Tooltip("...and the run comes back only under this, kg")] public float runBackKg = 27f;
         [Tooltip("Snow x wind x load never goes under this share (the body never stops dead); it never makes you faster than the snow alone")] [Range(0.01f, 1f)] public float floor = 0.12f;

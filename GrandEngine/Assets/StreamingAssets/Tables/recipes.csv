@@ -6,4 +6,8 @@ clothes_forest,Warm clothes,clothes,1,coat:1;scrap:4,bench,clothes,0,3,crash_clo
 ammo,Rifle ammo,magazine,1,powder_tin:1;metal:1,bench,ammo,0,3,crash_ammo,1,,,,
 hammer,Hammer,hammer,1,stick:1;cobble:1,hand,tools,0,3,pack,1,,grid.frame,the hammer: in the hand it is build mode,
 hauler,Hauler,hauler,1,stick:6;scrap:2;metal:1,bench,tools,0,3,loop_sledge,1,,forest.rows,the sledge he pulls himself (the one haul); sticks + cloth + wreck metal: office stand-in,
-bench,Work bench,bench,1,metal:6,hand,tools,0,3,crash_bench,0,,,,
+bench,Work bench,bench,1,stick:4,hand,tools,0,3,crash_bench,0,,,,
+snowshoes,Snowshoes,snowshoes,1,stick:4;scrap:2,bench,clothes,0,3,snowshoes,1,,,worn at once: he sinks less in deep snow and walks faster,made the snowshoes: worn
+heater,Heater,heater,1,plate:1;wire:8;moving_part:6;chip:1,bench,clothes,0,3,heater,1,,,worn at once: J puts a hot thing in and all its heat reaches you,made the heater: worn and empty (J puts a hot thing in)
+shovel,Shovel,shovel,1,stick:2;plate:1,bench,tools,0,3,shovel,1,,,digs snow and throws it where you look,made a shovel
+plate,Metal plate,plate,1,metal:3,bench,tools,0,3,plate,1,,,a part for other things,made a metal plate

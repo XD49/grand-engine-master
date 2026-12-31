@@ -22,6 +22,8 @@ namespace GE.Survival.Move
         public float Plough; // S0-MOVE-4: 0 stepping over .. 1 ploughing through the snow (for ANIM's gait too)
         public float Loose, Packed, Ratio, Effort, SlopeDeg, FallDeg, SpeedShare, Sunk, SinkShare = 1f;
         public float SnowShare = 1f, WindShare = 1f, LoadShare = 1f, Headwind, WadeShare = 1f;
+        /// <summary>PLAY-FIX-4: how the snow holds him with all of its loss (SnowShare at a loss share of 1): a dive's length reads this, so it stays as it was</summary>
+        public float SnowHold { get; private set; } = 1f;
         public bool WindNoRun, LoadNoRun; // MOVE-LOAD: the run cutoffs, held until the wind or the load drops back (hysteresis) // MOVE-LOAD: the three factors (the HUD)
         public GroundKind Kind;
         public bool Snowshoes, SnowshoesHelp; // PLAY-1 bench key G: on, and helping on this slope
@@ -101,7 +103,8 @@ namespace GE.Survival.Move
             Packed = Pack != null ? Pack.PackedDepth(p.x, p.z) : 0f;
             Ratio = Loose / Mathf.Max(0.05f, Spec.leg);
             var c0 = Settings.climb; SnowshoesHelp = Snowshoes && c0 != null && Mathf.Abs(SlopeDeg) <= c0.snowshoeSlopeMaxDeg; // PLAY-1 bench: SlopeDeg of the last step
-            var g = MoveRules.Ground(gs, Spec, SnowshoesHelp ? Loose * c0.snowshoeDepthMul : Loose, Kind); OnIce = g.Ice; Plough = g.Plough;
+            bool isPlayer = Spec == Settings.player;
+            var g = MoveRules.Ground(gs, Spec, SnowshoesHelp ? Loose * c0.snowshoeDepthMul : Loose, Kind, isPlayer ? gs.snowLossShare : 1f); OnIce = g.Ice; Plough = g.Plough;
             // heights are what the feet stand on: the firm support when the walker sinks (a drift edge is not a slope), else the surface
             slopeW = w; System.Func<float, float, float> H = slopeH ??= SlopeAt;
             float ahead = H(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = H(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
@@ -110,7 +113,7 @@ namespace GE.Survival.Move
             // foot: it read 41 deg at the foot of a 60 ramp, so the controller stopped you there, not the rules)
             float steep = Mathf.Max(SlopeDeg, Mathf.Atan2(ahead - H(p.x, p.z), ss.probe) * Mathf.Rad2Deg);
             float k = Stretch; MoveRules.Slope(ss, Spec, steep / k, out float slopeSpeed, out float slopeEffort, out Refused, out Scramble);
-            bool isPlayer = Spec == Settings.player; var cl = Settings.climb;
+            var cl = Settings.climb;
             if (isPlayer && ss.walkCapDeg > 0f) { float lim = Mathf.Max(ss.walkCapDeg, cl.handsToDeg) + 5f; if (w.MinSlopeLimitDeg != lim) { w.MinSlopeLimitDeg = lim; w.ApplyBody(); } } // the controller follows the live hands top
             bool handsGround = isPlayer && (Loose >= gs.bareUnder ? Kind != GroundKind.Ice : Kind == GroundKind.Rock);
             Hands = MoveRules.Hands(cl, steep, handsGround, Spec.walkSpeed, out float handsShare, out bool handsRefused);
@@ -130,7 +133,7 @@ namespace GE.Survival.Move
             var wl = Settings.windLoad; float kg = w.CarriedKg;
             // BIOME-1 wade: open water slows like deep snow (the walker's wade numbers); no run in it past the free depth
             WadeShare = w.WaterHere > 0f && w.Settings != null ? Walker.SnowSlow(w.WaterHere, w.Settings.wadeFreeDepth, w.Settings.wadeDeepDepth, w.Settings.wadeFactor) : 1f;
-            Headwind = MoveRules.Headwind(w.Wind, dir); SnowShare = g.Speed * WadeShare; WindShare = MoveRules.WindShare(wl, Headwind); LoadShare = MoveRules.LoadShare(wl, kg);
+            Headwind = MoveRules.Headwind(w.Wind, dir); SnowShare = g.Speed * WadeShare; SnowHold = g.SpeedAll * WadeShare; WindShare = MoveRules.WindShare(wl, Headwind); LoadShare = MoveRules.LoadShare(wl, kg); if (isPlayer) LoadShare = MoveRules.Less(LoadShare, wl.lossShare); // PLAY-FIX-4
             float share = MoveRules.Combine(wl, SnowShare, WindShare, LoadShare);
             w.MoveNote = $"snow x{SnowShare:0.00}  wind x{WindShare:0.00}  load x{LoadShare:0.00}";
             WindNoRun = MoveRules.Blocked(WindNoRun, Headwind, wl.noRunHeadwindMs, wl.runBackHeadwindMs, true);

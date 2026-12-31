@@ -9,6 +9,7 @@ namespace GE.Survival.Move
         public struct Terms
         {
             public float Speed;    // share of the mover's walk speed
+            public float SpeedAll; // PLAY-FIX-4: the same with all of the snow's loss (what Speed is at a loss share of 1)
             public float Effort;   // 1 = a firm walk
             public float Plough;   // S0-MOVE-4: 0 stepping over the snow .. 1 pushing through it (ANIM's gait band)
             public bool CanRun;
@@ -48,6 +49,8 @@ namespace GE.Survival.Move
         // a cutoff with a way back: off at "off" or more (over "off" for the load), back on only under "on"
         public static bool Blocked(bool was, float x, float off, float on, bool offAtEqual) => was ? x >= on : (offAtEqual ? x >= off : x > off);
         public static float WindShare(WindLoadRules r, float headwind) => headwind >= 0f ? Curve(r.headwind, headwind, true) : Curve(r.tailwind, -headwind, true);
+        // PLAY-FIX-4: a slowing taken down: speedShare is what is left of his speed, lossShare the part of the loss that counts (1 = all of it, exactly as it was)
+        public static float Less(float speedShare, float lossShare) => lossShare >= 1f ? speedShare : 1f - (1f - speedShare) * Mathf.Max(0f, lossShare);
         public static float LoadShare(WindLoadRules r, float kg) => Curve(r.load, Mathf.Max(0f, kg), false);
         // snow x wind x load with the floor; the floor never lifts you over the snow's own share (still air and no load = as before)
         public static float Combine(WindLoadRules r, float snow, float wind, float load) => Mathf.Max(snow * wind * load, Mathf.Min(snow, r.floor));
@@ -76,20 +79,23 @@ namespace GE.Survival.Move
             return Mathf.Clamp01(b.sinkByKPa.Evaluate(p));
         }
 
-        public static Terms Ground(GroundRules g, MoverSpec m, float looseDepth, GroundKind kind)
+        public static Terms Ground(GroundRules g, MoverSpec m, float looseDepth, GroundKind kind, float snowLossShare = 1f)
         {
             var t = new Terms { CanRun = true };
             float ratio = Mathf.Max(0f, looseDepth) / Mathf.Max(0.05f, m.leg);
-            if (looseDepth < g.bareUnder && kind == GroundKind.Ice) { t.Speed = 1f; t.Effort = 1f; t.Ice = true; return t; }
+            if (looseDepth < g.bareUnder && kind == GroundKind.Ice) { t.Speed = t.SpeedAll = 1f; t.Effort = 1f; t.Ice = true; return t; }
             SnowCurve(g.snow, ratio, out t.Speed, out t.Effort);
             // S0-MOVE-4: the plough. Between stepping over the snow and pushing through it (the depth/leg band where ANIM's
             // bodies change gait) the legs add drag of their own; walkers only (a load with mass rides or rolls)
             t.Plough = m.massKg > 0f ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(g.ploughFrom, Mathf.Max(g.ploughFrom + 0.01f, g.ploughFull), ratio));
             t.Speed *= Mathf.Lerp(1f, g.ploughSpeed, t.Plough); t.Effort *= Mathf.Lerp(1f, g.ploughEffort, t.Plough);
+            // PLAY-FIX-4 (the director 12-31): the loose snow's own loss, the curve and the plough together, times the share the caller gives;
+            // his own body asks with GroundRules.snowLossShare, the machines ask without it (all of the loss, as before)
+            t.SpeedAll = t.Speed; t.Speed = Less(t.Speed, snowLossShare);
             if (looseDepth < g.bareUnder)
             {
-                if (kind == GroundKind.Rock) { t.Speed = g.rockSpeed; t.Effort = g.rockEffort; }
-                else if (kind == GroundKind.Rubble) { t.Speed = g.rubbleSpeed; t.Effort = g.rubbleEffort; }
+                if (kind == GroundKind.Rock) { t.Speed = t.SpeedAll = g.rockSpeed; t.Effort = g.rockEffort; }
+                else if (kind == GroundKind.Rubble) { t.Speed = t.SpeedAll = g.rubbleSpeed; t.Effort = g.rubbleEffort; }
             }
             t.CanRun = ratio < g.runMaxRatio; t.Deep = ratio >= g.runMaxRatio * 0.5f;
             return t;
@@ -103,11 +109,12 @@ namespace GE.Survival.Move
             if (alongDeg >= 0f)
             {
                 float tob = Mathf.Exp(-s.toblerK * Mathf.Abs(g + 0.05f)) / Mathf.Exp(-s.toblerK * 0.05f);
-                speed = Mathf.Min(1f, Mathf.Pow(Mathf.Min(1f, tob), m.slopeLossMul));
+                float full = Mathf.Min(1f, Mathf.Pow(Mathf.Min(1f, tob), m.slopeLossMul)); // the whole loss: a scramble keeps it
+                speed = 1f - (1f - full) * Mathf.Clamp01(s.uphillLossShare); // UPHILL-HALF (the director 12-31): walking and running uphill lose only this share of it
                 effortMul = 1f + s.upEffortPerGrade * g;
                 if (alongDeg > s.steepFromDeg) effortMul *= 1f + s.steepEffortPerDeg * (alongDeg - s.steepFromDeg); // STAM-1: the steep rise
                 if (alongDeg >= m.refuseUpDeg) { refused = true; speed = 0f; }
-                else if (alongDeg >= s.scrambleFromDeg) { scramble = true; speed = Mathf.Min(speed, s.scrambleSpeed); effortMul *= s.scrambleEffortMul; }
+                else if (alongDeg >= s.scrambleFromDeg) { scramble = true; speed = Mathf.Min(full, s.scrambleSpeed); effortMul *= s.scrambleEffortMul; }
             }
             else
             {

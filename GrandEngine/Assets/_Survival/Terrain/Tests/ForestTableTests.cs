@@ -16,7 +16,7 @@ namespace GE.Survival.Terrain.Tests
             Assert.That(t.Refused, Is.False, t.Why + " " + string.Join("; ", t.Faults));
             var r = t["dead_tree"]; Assert.That(r, Is.Not.Null, "the dead_tree row");
             Assert.That(r.Has("litter_cap_area") && r.Has("litter_cap_tree") && r.Has("litter_area_m"), "the caps are set");
-            Assert.That(r.Number("litter_cap_area"), Is.EqualTo(3f)); Assert.That(r.Number("litter_cap_tree"), Is.EqualTo(3f));
+            Assert.That(r.Number("litter_cap_area"), Is.EqualTo(3f)); Assert.That(r.Number("litter_cap_tree"), Is.EqualTo(2f)); // PLAY-FIX-1 (4), the director 31 Dec after his play: "too many stick under the tree / half it" (it was 3; the rate 0.7 is 0.35)
         }
     }
 }

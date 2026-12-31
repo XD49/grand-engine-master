@@ -40,6 +40,23 @@ namespace GE.Survival.Inventory.Tests
             Assert.AreEqual(3, v.Slots[0].Count); Assert.IsTrue(v.Slots[1].Empty);
         }
 
+        // PLAY-FIX-3: the place of a thing in the hand is kept for it
+        [Test] public void AThingInTheHandComesBackToItsOwnPlace()
+        {
+            var v = Make(); for (int i = 0; i < 6; i++) v.Add("k" + i, i); v.TakeFrom(1); // place 1 is empty
+            var s = v.TakeFrom(4); v.Out(4, "k4");
+            Assert.AreEqual(1, v.Add("new", 7), "another thing takes the first place that is not kept"); Assert.AreEqual(6, v.Add("new2", 8));
+            Assert.AreEqual(4, v.PutBack("k4", s), "back in its own place"); Assert.AreEqual(-1, v.OutPlace);
+            v.TakeFrom(1); s = v.TakeFrom(4); Assert.AreEqual(1, v.PutBack("k4", s), "nothing kept: the first empty place, as any new thing");
+        }
+
+        [Test] public void AKeptPlaceIsTheLastOneTaken()
+        {
+            var v = Make(); for (int i = 0; i < v.Size; i++) Assert.GreaterOrEqual(v.Add("k" + i, i), 0);
+            var s = v.TakeFrom(3); v.Out(3, "k3"); Assert.AreEqual(3, v.RoomFor("k3")); Assert.AreEqual(3, v.RoomFor("other"), "no other place: as today");
+            v.Add("other", 1); Assert.AreEqual(-1, v.PutBack("k3", s), "full: the caller lays it down");
+        }
+
         [Test] public void RemoveAndClear()
         {
             var v = Make(); var a = new object(); v.Add("twig", a); v.Add("stick", 9);

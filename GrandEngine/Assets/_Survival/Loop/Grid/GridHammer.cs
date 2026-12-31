@@ -27,11 +27,14 @@ namespace GE.Survival.Loop.Grid
     //   - Paying from near: what the pack and the hand lack is taken from what lies within grid.near_m of him (sticks of the wood world,
     //     land things that go into the pack one at a time). A disc under each thing the held piece would take (STAND-IN for an outline).
     //   - The health line: the piece aimed at, its health and what it still holds.
-    // The numbers are rows of numbers.csv (grid.mend_hp, grid.mend_s, grid.near_m, grid.menu_hold_s).
+    // The numbers are rows of numbers.csv (grid.mend_hp, grid.mend_s, grid.near_m, grid.menu_hold_s, grid.take_hold_s).
     public sealed class HammerSettings
     {
         public static readonly HammerSettings Live = new HammerSettings();
-        public float mendHp = 6f, mendS = 0.6f, nearM = 5f, menuHoldS = 0.25f;
+        public float mendHp = 6f, mendS = 0.6f, nearM = 5f, menuHoldS = 0.25f, takeHoldS = 0.3f;
+        public float startSticks = 60f, looseSticks = 20f; // PLAY-FIX-4: what the builder gives in the seeded world (GridBuildHome); his sheet says 0 and 0
+        public float startMags = 999f, startShells = 999f, startRifleMags = 999f; // PLAY-FIX-6 (the director 1 Jan): the full start ammunition goes; 999 = full as before; his sheet says 0, 0, 0
+        public float startStones = 12f, looseStones = 6f; // PLAY-FIX-6 (the director 1 Jan: "remove stone in my pack when spawn", and the 6 beside him): his sheet says 0 and 0
     }
     static class HammerSheetRows
     {
@@ -42,6 +45,14 @@ namespace GE.Survival.Loop.Grid
             H<HammerSettings>("grid.mend_s", s => s.mendS, (s, v) => s.mendS = v);
             H<HammerSettings>("grid.near_m", s => s.nearM, (s, v) => s.nearM = v);
             H<HammerSettings>("grid.menu_hold_s", s => s.menuHoldS, (s, v) => s.menuHoldS = v);
+            H<HammerSettings>("grid.take_hold_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
+            H<HammerSettings>("grid.start_sticks", s => s.startSticks, (s, v) => s.startSticks = v);
+            H<HammerSettings>("grid.loose_sticks", s => s.looseSticks, (s, v) => s.looseSticks = v);
+            H<HammerSettings>("grid.start_stones", s => s.startStones, (s, v) => s.startStones = v);
+            H<HammerSettings>("grid.loose_stones", s => s.looseStones, (s, v) => s.looseStones = v);
+            H<HammerSettings>("grid.start_magazines", s => s.startMags, (s, v) => s.startMags = v);
+            H<HammerSettings>("grid.start_shells", s => s.startShells, (s, v) => s.startShells = v);
+            H<HammerSettings>("grid.start_rifle_magazines", s => s.startRifleMags, (s, v) => s.startRifleMags = v);
         }
         static IEnumerable<HammerSettings> Live() { yield return HammerSettings.Live; }
     }
@@ -69,14 +80,14 @@ namespace GE.Survival.Loop.Grid
                 GateLeft = GateRight = GateTurn = GateNext = GatePrev = GateMend = false; mendT = 0f; return;
             }
             if (Holding == Piece.None) { Holding = lastHeld != Piece.None ? lastHeld : Slabs.Count == 0 ? Piece.Slab : Piece.Wall; stairTurn = 0; SayPiece(); }
-            ExtraStillThere(); MenuKeys(kb, locked);
+            ExtraStillThere(); MenuKeys(kb, locked); if (TapMenuKeys(kb, ms)) return;
             if (menuOpen) { GateLeft = GateRight = GateTurn = GateNext = GatePrev = GateMend = false; mendT = 0f; return; } // the menu up: nothing is set, taken or mended under it
             float wheel = ms != null && locked && HandsFree ? ms.scroll.ReadValue().y : 0f; // something in the hands: the wheel is the hold's (it turns the held piece)
             if (GateNext || wheel < 0f) { GateNext = false; StepWithExtras(1); } else if (GatePrev || wheel > 0f) { GatePrev = false; StepWithExtras(-1); }
             if (Holding == Piece.Stair && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; stairTurn = (stairTurn + 1) % 4; StairTurns++; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
             if (Holding == Piece.Extra && extra is IBuildExtraAt && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; extraTurn = (extraTurn + 1) % 4; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
             if (GateLeft || (ms != null && ms.leftButton.wasPressedThisFrame && locked)) { GateLeft = false; if (Holding == Piece.Extra) ExtraLeft(); else Left(); }
-            if (GateRight || (ms != null && ms.rightButton.wasPressedThisFrame && locked)) { GateRight = false; if (!ExtraRight() && Holding != Piece.Extra) Right(); }
+            if (GateRight || RightMouse(ms, locked)) { GateRight = false; if (!ExtraRight() && Holding != Piece.Extra) Right(); }
             MendTick(GateMend || (kb != null && kb.fKey.isPressed && locked && !LoopInventory.CoreOwnsF));
         }
         public void Step(int by)
@@ -190,7 +201,33 @@ namespace GE.Survival.Loop.Grid
                 if (!down) menuDownAt = -1f;
                 else if (menuDownAt >= 0f && Time.unscaledTime - menuDownAt >= MenuHoldS) OpenMenu(false);
             }
-            else if (!menuByGate && !down) { if (menuHoverX != null) MenuPick(menuHoverX); else CloseMenu(menuHover); } // let go over a piece: that piece
+            else if (!menuByGate && !menuSticky && !down) { if (menuHoverX != null) MenuPick(menuHoverX); else CloseMenu(menuHover); } // let go over a piece: that piece
+        }
+        // PLAY-FIX-1 (6), the director 31 Dec: "can we 1 tap right click to open build menu ?" With the hammer in the hand a TAP of the right mouse button (let go
+        // within grid.take_hold_s) opens the menu, and it stays up: a click on a piece picks it; right mouse, the menu key or Esc shuts it. The right button's job
+        // of before, take the aimed piece back, is now the button HELD for grid.take_hold_s (one piece a hold). Holding Q is still the menu's other way.
+        // With a weapon out (LoopModes.WeaponOut) the right button is not read here for the menu: it is the aim's, and it takes back at once as before.
+        bool menuSticky, rmbTook; float rmbDownAt = -1f; public int MenuTaps { get; private set; }
+        /// <summary>The check's tap of the right mouse button (the real button is read in RightMouse)</summary>
+        public void GateTapMenu() { if (!menuOpen) OpenMenuTap(); }
+        void OpenMenuTap() { OpenMenu(false); if (menuOpen) { menuSticky = true; MenuTaps++; } }
+        // true: the right button was held long enough to take a piece back, once a hold. A tap opens the menu instead
+        bool RightMouse(Mouse ms, bool locked)
+        {
+            if (ms == null) return false;
+            if (LoopModes.WeaponOut) { rmbDownAt = -1f; return ms.rightButton.wasPressedThisFrame && locked; }
+            if (ms.rightButton.wasPressedThisFrame && locked) { rmbDownAt = Time.unscaledTime; rmbTook = false; }
+            if (rmbDownAt < 0f) return false; float held = Time.unscaledTime - rmbDownAt, tap = Mathf.Max(0.05f, HammerSettings.Live.takeHoldS);
+            if (!ms.rightButton.isPressed) { rmbDownAt = -1f; if (!rmbTook && held < tap && locked) OpenMenuTap(); return false; }
+            if (!rmbTook && held >= tap) { rmbTook = true; return locked; }
+            return false;
+        }
+        // the tap's menu is up: it shuts on right mouse, the menu key or Esc; true in the frame it shuts
+        bool TapMenuKeys(Keyboard kb, Mouse ms)
+        {
+            if (!menuOpen || !menuSticky) return false;
+            bool shut = (ms != null && ms.rightButton.wasPressedThisFrame) || (kb != null && (kb[MenuKey].wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame));
+            if (shut) CloseMenu(Piece.None); return shut; // the press that shut it is spent: it is not read as a new tap
         }
         public void OpenMenu(bool byGate = true)
         {
@@ -200,7 +237,7 @@ namespace GE.Survival.Loop.Grid
         }
         public void CloseMenu(Piece pick)
         {
-            if (!menuOpen) return; menuOpen = false; menuDownAt = -1f;
+            if (!menuOpen) return; menuOpen = false; menuDownAt = -1f; menuSticky = false; rmbDownAt = -1f;
             if (!menuByGate && inv && !inv.PackShown) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             if (pick != Piece.None) { Holding = pick; if (pick != Piece.Extra) extra = null; stairTurn = 0; MenuPicks++; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f); }
         }

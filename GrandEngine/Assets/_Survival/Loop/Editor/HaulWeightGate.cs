@@ -402,7 +402,7 @@ namespace GE.Survival.Loop.EditorTools
             yield return HwWalk($"{heldKg:0} kg of rock in the arms");
             float hands = hwSpeed;
             float handsLoad = hwLoad;
-            float asked = MoveRules.LoadShare(move.Settings.windLoad, pl.CarriedKg);
+            float asked = MoveRules.Less(MoveRules.LoadShare(move.Settings.windLoad, pl.CarriedKg), move.Settings.windLoad.lossShare);
             Check(hands < empty * 0.95f && Mathf.Abs(hands / empty - asked / emptyLoad) < 0.06f, $"4: {heldKg:0} kg in the arms: x{hands / empty:0.00} of the empty walk, the curve says x{asked / emptyLoad:0.00}");
             Check(rig.Hands.Count == held.Count, $"4: still in his arms after the walk ({rig.Hands.Count})");
 
@@ -450,7 +450,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return GateInput.Tap(Key.F);
                 yield return Frames(4);
                 yield return HwWalk($"{h.LoadKg:0} kg on the sledge");
-                asked = MoveRules.LoadShare(move.Settings.windLoad, pl.CarriedKg);
+                asked = MoveRules.Less(MoveRules.LoadShare(move.Settings.windLoad, pl.CarriedKg), move.Settings.windLoad.lossShare);
                 Check(h.Roped && h.LoadKg > want - 30f && hwSpeed < last && Mathf.Abs(hwSpeed / empty - hwLoad / emptyLoad) < 0.06f, $"5: {h.LoadKg:0} kg on the sledge: {hwSpeed:0.00} m/s, x{hwSpeed / empty:0.00} of the empty walk (the curve x{hwLoad / emptyLoad:0.00}), slower than the load before");
                 last = hwSpeed;
                 yield return GateInput.Tap(Key.Q);
