@@ -353,6 +353,7 @@ check.swarm_fast_ms,2.349,m/s,2.326,2.372
 forest.big_rock_bank_m,6,m,0,30
 crash.own_gouge_full_share,0.7,share,0,1
 crash.fire_lie_deg,25,degrees,5,60
+crash.fire_bed_deg,10,degrees steeper than this a burning wreck fire gets a level bed (FIRE-BED-1; 90 = never),1,90
 crash.open_rise_m,5,m,0,100
 crash.open_rise_far_m,20,m,1,100
 check.charger_hits_open,10,hits,9.9,10.1
