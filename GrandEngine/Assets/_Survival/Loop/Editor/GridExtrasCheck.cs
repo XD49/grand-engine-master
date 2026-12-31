@@ -104,12 +104,25 @@ namespace GE.Survival.Loop.EditorTools
             // ---- a cost by material: anything of that material pays, by weight (the hearth's rock) ----
             {
                 var hc = BuildPay.CostOf("hearth"); var packM = g.GetComponent<LoopInventory>().Inv; int c0 = packM.CountOf("cobble"); float own0 = g.KgOwnOf("rock");
-                Check(BuildPay.IsTag("rock") && BuildPay.IsTag("plank") && !BuildPay.IsTag("cobble") && !BuildPay.IsTag("metal") && !BuildPay.IsTag("stick") && hc.Count == 1 && hc[0].Tag && hc[0].Id == "rock" && Mathf.Abs(hc[0].Kg - 40f) < 0.01f,
-                    $"M: rock and plank are materials, cobble, metal and stick are things; the hearth's row costs {(hc.Count > 0 ? hc[0].ToString() : "?")}");
+                var bc = BuildPay.CostOf("bench"); var wc = BuildPay.CostOf("wall");
+                Check(hc.Count == 1 && hc[0].Tag && hc[0].Id == "rock" && Mathf.Abs(hc[0].Kg - 40f) < 0.01f && bc.Count == 2 && !bc[0].Tag && bc[1].Tag && bc[1].Id == "metal" && Mathf.Abs(bc[1].Kg - 5f) < 0.01f && !wc[0].Tag,
+                    $"M: the row names what is paid by material: the hearth costs {(hc.Count > 0 ? hc[0].ToString() : "?")}, the bench {(bc.Count > 1 ? bc[0] + " and " + bc[1] : "?")}, the wall {wc[0]}");
                 for (int i = 0; i < 3; i++) packM.Add("cobble", null); int c1 = packM.CountOf("cobble"); float oneC = GridBuild.KgOfOne("cobble"), own1 = g.KgOwnOf("rock");
                 Check(c1 == c0 + 3 && oneC > 0f && Mathf.Abs(own1 - own0 - 3f * oneC) < 0.01f, $"M: three cobbles more in the pack are {own1 - own0:0.0} kg of rock more ({oneC:0.0} kg each)");
                 var part = new List<BuildPay.Part> { new BuildPay.Part { Id = "rock", Kg = oneC * 2f, Tag = true } }; var tookM = new List<object>(); bool okM = own1 + 1e-3f >= oneC * 2f && BuildPay.Take(part, out string whyM, tookM);
                 Check(okM && packM.CountOf("cobble") == c1 - 2, $"M: {oneC * 2f:0.0} kg of rock: two cobbles leave the pack ({c1} -> {packM.CountOf("cobble")})");
+                // metal by material: scrap pays first, the 20 kg piece is not eaten for 5 kg
+                {
+                    int s0 = packM.CountOf("scrap"), m0 = packM.CountOf("metal"); for (int i = 0; i < 6; i++) packM.Add("scrap", null); packM.Add("metal", null);
+                    var five = new List<BuildPay.Part> { new BuildPay.Part { Id = "metal", Kg = 5f, Tag = true } };
+                    bool ok5 = BuildPay.Take(five, out _);
+                    Check(ok5 && packM.CountOf("scrap") == s0 + 1 && packM.CountOf("metal") == m0 + 1, $"M: 5 kg of metal with six scraps and a 20 kg piece in the pack: five scraps go, the piece stays (scrap {s0 + 6} -> {packM.CountOf("scrap")}, metal pieces {m0 + 1} -> {packM.CountOf("metal")})");
+                    while (packM.CountOf("scrap") > s0) g.GetComponent<LoopInventory>().TakeOne("scrap");
+                    float near0 = g.KgNearOf("metal"); bool ok5b = BuildPay.Take(five, out _);
+                    Check(ok5b && packM.CountOf("metal") == m0 && (Mathf.Abs(g.RestLooseKg - 15f) < 0.1f || g.RestBack == 15), $"M: 5 kg of metal with only the 20 kg piece: the piece goes and the rest comes back ({g.RestLooseKg:0.#} kg loose at his feet, {g.KgNearOf("metal") - near0:0.#} kg more near; {g.RestBack} scraps into the pack; {g.RestLostKg:0.#} kg gone)");
+                    while (packM.CountOf("scrap") > s0) g.GetComponent<LoopInventory>().TakeOne("scrap");
+                    if (g.RestLooseKg > 0f) HaulStock.TakeKg("metal", g.RestLooseKg, pl.position, 6f);
+                }
                 while (packM.CountOf("cobble") > c0) g.GetComponent<LoopInventory>().TakeOne("cobble");
             }
             var me = pl.position; var logs = new List<GE.Survival.Fire.WoodPiece>();
