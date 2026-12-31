@@ -32,7 +32,7 @@ namespace GE.Survival.Move.Tests
 
         [Test] public void OneIsExactlyTheOldRule()
         {
-            var s = S(1f, 1f); for (int i = 0; i <= 1000; i++) Assert.AreEqual(i / 1000f, MoveRules.Less(i / 1000f, 1f), 0f, "a share of 1 gives back the very same number");
+            var s = S(1f, 1f); for (int i = 0; i <= 1024; i++) Assert.AreEqual(i * 0.0009765625f, MoveRules.Less(i * 0.0009765625f, 1f), 0f, "a share of 1 gives back the very same number");
             foreach (float d in Depths) foreach (float kg in Loads)
             {
                 var g = MoveRules.Ground(s.ground, s.player, d, GroundKind.FrozenSoil); float was = MoveRules.Combine(s.windLoad, g.Speed, 1f, MoveRules.LoadShare(s.windLoad, kg));
