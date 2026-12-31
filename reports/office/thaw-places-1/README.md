@@ -1,7 +1,7 @@
 # The thaw sites at the land's own places
 
 Branch `office/thaw-places-1`: `office/place-4` with joint-15 (f65ee5428) merged in. Switches `thaw.sites` and `place.fill`, both off.
-**State: written, tested outside Unity. Not run in Unity, not run in the game.**
+**State: written; its tests are green in Unity; run in the game on seed 1 (below).**
 
 ## What it does
 
@@ -21,17 +21,23 @@ With both on:
 - **The save** holds the sites he has changed: how far thawed, what is left in it, how long until it is back. A site he only looked at costs nothing. An emptied one that only the land knows counts its days from the load.
 - **A world without places** (the sheet refused): no sites, and the log says why. The old rows do not step in.
 
-## Proven
+## Proven, 31 Dec, seed 1
 
-- The thaw tests outside Unity: 18 of 19, 7 of them new. The last one reads the sheet of things, which the runner outside Unity does not load.
-- New tests: only what is near him is kept, and what he changed stays; ground not worked out loses nothing; back at the nearest spare after its days, not near him, never at its old place; no spare; the state as text; one that only the land knows; with `place.fill` off the text is laid out as before.
+- **Tests in Unity:** all 118 of `Thaw` and `Place` (97c1d92e4).
+- **`place.fill` off is joint-15:** the thaw probe on joint-15 (f65ee5428) and here (97c1d92e4), `thaw.sites` on: the same 12 sites at the same places, the same places after the coming back, 0 failed in both. The saved text has 837 and 834 letters: it holds the clock with all its digits, its layout is the same.
+- **In the game, both switches on** (ca3a12452), no exception, no refused sheet:
+  - round him lie just the land's own sites (four places looked at), no ice hangs, no tree stands in one;
+  - a real fire melts a soldier; thawed, it can be searched; emptied, it stays while he is near;
+  - its days over and he 200 m off: it is gone and one lies elsewhere;
+  - saved and loaded: one half thawed and one emptied are as they were, the same trees stand, none is there twice.
 
-## Not proven, runs ready
+The check gives the days and most of the thaw by hand.
 
-1. All tests of `Thaw` and `Place` in Unity.
-2. In the game (`PlaceLandCheck -plMode thaw`): a real fire, one half thawed, one emptied, save, load, back elsewhere. The check gives the days and most of the thaw by hand.
-3. **`place.fill` off is today:** the thaw probe (`-cw19 -cwThaw`) on joint-15 and on this branch, side by side.
-4. Whether a fire's wood stays put at 15 degrees. Until then soldier and crate stay at 12.
-5. What the look twice a second costs in frame time.
+## Not proven
+
+1. The days of an emptied one go on after a load: that line was red because the check asked wrongly (a load makes the kinds anew). Mended, to be run again.
+2. Whether a fire's wood stays put at 15 degrees. At 9.9 degrees the farthest piece lay 0.7 m from the fire's middle. Until a run shows it, soldier and crate stay at 12.
+3. What the look twice a second costs in frame time.
+4. Any other seed in the game.
 
 Berry bushes and old hulls are not laid by this branch.
