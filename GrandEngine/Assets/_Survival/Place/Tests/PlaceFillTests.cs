@@ -9,9 +9,9 @@ namespace GE.Survival.Place.Tests
 {
     public class PlaceFillTests
     {
-        static readonly Rect Land = new Rect(-3000f, -3000f, 6000f, 6000f);
+        static readonly Rect Land = new Rect(-3000f, -3000f, 6000f, 6000f); static readonly Vector2 Map = new Vector2(4000f, 4000f); // the game's 0, 0 lies 4 km into the land: a number holds land from 1 km before the map's 0 on
         static PlaceFill Fill(string id, int seed, float apart = 120f, int count = 0, Vector2 start = default, float clear = 0f, PlaceFill[] above = null, System.Func<Vector2, bool> ground = null, float share = 1f)
-            => new PlaceFill(new PlaceRule { Id = id, Count = count, ApartM = apart, ClearM = clear }, share, seed, start, new Rect(Land.position - start, Land.size), above ?? new PlaceFill[0], ground ?? (_ => true), _ => true, _ => true);
+            => new PlaceFill(new PlaceRule { Id = id, Count = count, ApartM = apart, ClearM = clear }, share, seed, start + Map, new Rect(Land.position - start, Land.size), above ?? new PlaceFill[0], ground ?? (_ => true), _ => true, _ => true);
         static bool Holes(Vector2 p) => Mathf.Sin(p.x * 0.01f) + Mathf.Cos(p.y * 0.013f) > -0.4f;
 
         [Test] public void TheGamesTableIsClean()
@@ -46,8 +46,9 @@ namespace GE.Survival.Place.Tests
         }
         [Test] public void ANumberSaysWhereItsPlaceLiesWhateverTheSpacingIs()
         {
-            var off = new Vector2(310.37f, -811.9f); foreach (float apart in new[] { 80f, 90f, 120f, 150f, 450f }) { var f = Fill("a", 7, apart, start: off, share: 0.67f); var l = f.In(new Rect(-3000f, 1000f, 5000f, 5000f)); Assert.Greater(l.Count, 50); Assert.AreEqual(l.Count, l.Select(s => s.Id).Distinct().Count()); foreach (var s in l) Assert.Less((PlaceFill.Where(s.Id, off) - s.At).magnitude, 0.001f); Assert.That(l.Count(f.Laid) / (float)l.Count, Is.InRange(0.5f, 0.8f)); }
+            var off = new Vector2(310.37f, -811.9f); foreach (float apart in new[] { 80f, 90f, 120f, 150f, 450f }) { var f = Fill("a", 7, apart, start: off, share: 0.67f); var l = f.In(new Rect(-3000f, 1000f, 5000f, 5000f)); Assert.Greater(l.Count, 50); Assert.AreEqual(l.Count, l.Select(s => s.Id).Distinct().Count()); foreach (var s in l) Assert.Less((PlaceFill.Where(s.Id, off + Map) - s.At).magnitude, 0.001f); Assert.That(l.Count(f.Laid) / (float)l.Count, Is.InRange(0.5f, 0.8f)); }
         }
+        [Test] public void ALandWiderThanTheNumbersIsRefused() { Assert.IsTrue(PlaceFill.Fits(new Rect(-6000f, -6000f, 12000f, 12000f), new Vector2(6000f, 6000f)), "today's 12 km"); Assert.IsFalse(PlaceFill.Fits(new Rect(-3000f, 0f, 6000f, 6000f), Vector2.zero)); Assert.IsFalse(PlaceFill.Fits(new Rect(0f, 0f, 16000f, 6000f), Vector2.zero)); }
         [Test] public void OneRowSaysWhichSheetAnOldWorldUses() { Assert.AreEqual("old", PlaceFill.SheetOf("old", "new", false)); Assert.AreEqual("new", PlaceFill.SheetOf("old", "new", true)); Assert.AreEqual("new", PlaceFill.SheetOf(null, "new", false)); }
         [Test] public void EverySmallPartHoldsItsShare([NUnit.Framework.Range(1, 5)] int seed)
         {
