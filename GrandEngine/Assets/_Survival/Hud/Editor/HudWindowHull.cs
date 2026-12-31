@@ -86,7 +86,7 @@ namespace GE.Survival.Hud.EditorTools
             TakeAway(life); life.enabled = false; yield return Kept(1);
         }
 
-        /// <summary>The four of A are in the hull or at it. He is gone to open ground, 25 m or more off the wreck. Where does each go in 90 s, and does one stay stuck inside?</summary>
+        /// <summary>The four of A are in the hull or at it. He is gone, 40 m or more off and out of their sight, so they lose him. Where does each go in 150 s, and does one stay stuck inside?</summary>
         static IEnumerator WayOut(CrashWatchPatrol patrol)
         {
             var r = CrashWatchRig.I; var sw = patrol.Swarm; var life = patrol.Life;
@@ -95,21 +95,28 @@ namespace GE.Survival.Hud.EditorTools
             int n = sent.Count, inAtStart = 0; var was = new Vector3[n]; var wasIn = new bool[n]; var last = new Vector3[n]; var held = new float[n]; var ever = new bool[n];
             for (int i = 0; i < n; i++) if (StillMine(sw, i)) { was[i] = last[i] = sw.Pos[sent[i]]; wasIn[i] = ever[i] = In(was[i]); if (wasIn[i]) inAtStart++; }
             Log($"   --   the way out: {inAtStart} of {n} stand inside the hull as he leaves");
-            yield return ToOpenGround(); var he = O.Valley.Player.transform.position; float t0 = Time.time, next = 0f, longest = 0f;
-            while (Time.time - t0 < 90f)
+            var from = O.Valley.Player.transform.position; Vector3 to = from; float bestHid = -1f; int lost0 = patrol.SearchLost; float half = sw.settings.windowM * 0.5f - 6f;
+            for (float m = 40f; m <= 60f; m += 5f) for (int a = 0; a < 360; a += 15)
             {
-                Keep(); yield return null; if (Time.time - t0 < next) continue; next += 5f; string row = ""; int inside = 0;
+                var p = from + Quaternion.Euler(0f, a, 0f) * Vector3.forward * m; if (Mathf.Abs(p.x - sw.Site.x) > half || Mathf.Abs(p.z - sw.Site.z) > half || !O.Valley.Ground.Contains(p.x, p.z) || Asked<bool>(patrol, "Blocked", p)) continue; p.y = r.GroundY(p.x, p.z);
+                int hid = 0; for (int i = 0; i < n; i++) if (StillMine(sw, i) && !LineTo(patrol, sw.Pos[sent[i]], p, out _)) hid++; if (hid + m * 0.001f > bestHid) { bestHid = hid + m * 0.001f; to = p; }
+            }
+            O.Move.Place(to + Vector3.up * 0.1f, 0f); var he = to; float t0 = Time.time, next = 0f, longest = 0f; Log($"   --   the way out: he is at ({to.x:0}, {to.z:0}), {FlatM(to, from):0} m off, hidden from {(int)bestHid} of them");
+            while (Time.time - t0 < 150f)
+            {
+                Keep(); he = O.Valley.Player.transform.position; yield return null; if (Time.time - t0 < next) continue; next += 5f; string row = ""; int inside = 0;
                 for (int i = 0; i < n; i++)
                 {
                     if (!StillMine(sw, i)) { row += $" [{sent[i]} gone]"; continue; }
                     var p = sw.Pos[sent[i]]; bool now = In(p); ever[i] |= now; if (now) inside++; float went = FlatM(p, last[i]); last[i] = p; held[i] = now && went < 0.5f ? held[i] + 5f : 0f; longest = Mathf.Max(longest, held[i]);
                     row += $" [{sent[i]} ({p.x:0.0}, {p.z:0.0}) {(now ? "INSIDE" : "out")}, went {went:0.0} m, {FlatM(p, he):0} m from him, {sw.FlowNote(sent[i])}]";
                 }
-                Log($"   --   the way out {Time.time - t0:0} s: {inside} inside, {patrol.HuntNow}, hunting {life.Hunters}, lost {life.Lost};{row}");
+                Log($"   --   the way out {Time.time - t0:0} s: {inside} inside, {patrol.HuntNow}, hunting {life.Hunters}, lost him so far {patrol.SearchLost - lost0};{row}");
             }
             int stay = 0, stuck = 0, came = 0; for (int i = 0; i < n; i++) { if (ever[i]) came++; if (!StillMine(sw, i) || !In(sw.Pos[sent[i]])) continue; stay++; if (held[i] >= 30f) stuck++; }
             Say(inAtStart > 0, $"some were inside when he left ({inAtStart}; {came} were in at some time)");
-            Say(stuck == 0, $"none stays stuck inside: after 90 s {stay} inside, {stuck} of them still for 30 s or more; the longest any stood still inside was {longest:0} s");
+            Say(patrol.SearchLost > lost0, $"they lost him ({patrol.SearchLost - lost0} of them)");
+            Say(stuck == 0, $"none stays stuck inside: after 150 s {stay} inside, {stuck} of them still for 30 s or more; the longest any stood still inside was {longest:0} s");
         }
 
         static IEnumerator HullAsked(CrashWatchPatrol patrol, LoopInventory bag)
@@ -133,7 +140,7 @@ namespace GE.Survival.Hud.EditorTools
                 {
                     Keep(); yield return null; var him = O.Valley.Player.transform.position; if (!StillMine(sw, 0)) break; bool steel = patrol.SteelBetween(sw.Pos[k], him);
                     if (steel && FlatM(sw.Pos[k], him) <= life.settings.meleeM) close++;
-                    if (life.Bites > heard) { heard = life.Bites; first = Time.time - t0; if (steel) through++; way = $"from ({sw.Pos[k].x:0.0}, {sw.Pos[k].z:0.0}), steel between {steel}"; }
+                    if (life.Bites > heard) { heard = life.Bites; first = Time.time - t0; int bit = life.LastBiter; bool st = bit >= 0 && patrol.SteelBetween(sw.Pos[bit], him); if (st) through++; way = bit < 0 ? "" : $"by machine {bit}{(bit == k ? "" : ", not the one sent")}, {FlatM(sw.Pos[bit], him):0.0} m off, steel between {st}"; }
                 }
                 Say(k >= 0 && FlatM(me, WallHim) < 0.6f && close > 0, $"he stood {FlatM(me, WallHim):0.00} m from that place; for {close} frames it was in biting reach with the wall between");
                 Say(through == 0, $"no bite through the wall: {life.BitesBlocked - s0} stopped by it, {life.WindUps - w0} wind-ups, {life.Bites - b0} bite(s){(first < 0f ? "" : $" after {first:0.0} s, {way}")}");
