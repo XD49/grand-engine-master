@@ -9,7 +9,7 @@ namespace GE.Survival.Place
 {
     // PLACE-1: where things lie in the world, by one table (StreamingAssets/Tables/places.csv). One row a kind; a new kind that uses the conditions below is one row, no code.
     // Design and what is proven: reports/office/place-1/README.md
-    static class PlaceTables { static void Tables() => TableReader.Define(PlaceRule.Spec()); }
+    static class PlaceTables { static void Tables() { TableReader.Define(PlaceRule.Spec()); TableReader.Define(PlaceFill.Spec()); } }
 
     static class PlaceSheetRows { static void Rows() => SheetRows.SwStatic("place.shadow", () => PlaceSwitch.Shadow, v => PlaceSwitch.Shadow = v); } // PLACE-1 step 1, off: nothing is worked out and nothing is made
 

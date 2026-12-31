@@ -1,0 +1,7 @@
+id,count,apart_m,laid_share,slope_deg,slope_reach_m,slope_mean_m,water_m,ground,clear_m,back_days,note
+old_hull,,450,,18,12,40,20,forest,120,,as places.csv without count and point - not approved
+ritual_place,1,0,,10,6,,20,forest,200,,a one-off landmark: placed by the land - not approved
+machine,,300,0.67,12,6,,20,forest,200,4,spacing and days: stand-ins of home 31 Dec
+soldier,,120,0.67,25,3,,20,forest,80,2,spacing and days: stand-ins of home 31 Dec
+crate,,150,0.67,22,4,,20,forest,100,3,spacing and days: stand-ins of home 31 Dec
+berry_bush,,150,,30,2,,20,forest,90,20,a picked bush is back at its own spot; 20 days is the director's

@@ -48,7 +48,8 @@ namespace GE.Survival.Place
     {
         // 0 to 1 from whole numbers. A row is known by its id, never by its line, so another row or another order changes no place
         static uint Mix(uint h, uint q) { unchecked { h = (h ^ q) * 16777619u; h ^= h >> 13; h *= 1540483477u; h ^= h >> 15; return h; } }
-        static uint Salt(string id) { uint h = 2166136261u; foreach (char c in id) h = Mix(h, c); return h; }
+        internal static uint Salt(string id) { uint h = 2166136261u; foreach (char c in id) h = Mix(h, c); return h; }
+        internal static float H01(int seed, uint row, int x, int z, uint draw) => (Mix(Mix(Mix(Mix(Mix(2166136261u, unchecked((uint)seed)), row), unchecked((uint)x)), unchecked((uint)z)), draw) >> 8) / 16777216f;
         static float H01(int seed, uint row, int k, uint draw) => (Mix(Mix(Mix(Mix(2166136261u, unchecked((uint)seed)), row), (uint)k), draw) >> 8) / 16777216f;
 
         public static float Turn(PlaceRule r, int seed, int k) => H01(seed, Salt(r.Id), k, 4) * 360f;
