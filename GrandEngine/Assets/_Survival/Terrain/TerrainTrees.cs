@@ -42,6 +42,7 @@ namespace GE.Survival.Terrain
             if (at.magnitude < r.ClearM || gen.SlopeDeg(at.x, at.y) > r.MaxSlopeDeg) return false;
             if (gen.WaterLevel(at.x, at.y) > gen.Height(at.x, at.y)) return false;
             if (gen.Valley != null && gen.Valley.WaterWithin(at.x, at.y, 2f)) return false; // FAST-1: none on the ice either
+            if (gen.Valley?.Forest != null && gen.Valley.Forest.Share(at.x, at.y) > 0f) return false; // LAND-12K-1: the forest has its own trees
             float k = (float)rng.NextDouble();
             t = new TreeSpot { Pos = at, Kind = "dead tree", ButtCm = Mathf.Lerp(r.ButtCm.x, r.ButtCm.y, k), TopCm = Mathf.Lerp(r.TopCm.x, r.TopCm.y, k), HeightM = Mathf.Lerp(r.HeightM.x, r.HeightM.y, (float)rng.NextDouble()) };
             return true;
@@ -84,7 +85,7 @@ namespace GE.Survival.Terrain
         // the start's trees, laid as Night1 lays them (world metres, from the start at the world's origin)
         void LayStart()
         {
-            start = new GameObject("Ruler trees (Night1 spacing)").transform; start.SetParent(transform, false);
+            start = new GameObject("Ruler trees (Night1 spacing)").transform; start.SetParent(transform, false); if (T.Gen.Valley?.Forest != null) return;
             float yaw = Mathf.Atan2(T.Gen.Axis.x, T.Gen.Axis.y) * Mathf.Rad2Deg; var up = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
             var camp = up * campAhead; var rng = new System.Random(seed * 31 + 7);
             for (int i = 0; i < snagM.Length; i++)

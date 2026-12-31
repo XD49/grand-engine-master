@@ -1,0 +1,17 @@
+{
+    "name": "GE.Survival.Inventory.Make",
+    "rootNamespace": "GE.Survival.Inventory.Make",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Inventory"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

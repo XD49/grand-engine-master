@@ -1,0 +1,7 @@
+switch kept.store OFF, seeds 1 to 1
+seed 1: 259 things made, 8 taken, walked away and back, saved 148989 bytes, loaded True
+PASS seed 1, switch off: no store was made
+PASS seed 1, switch off: no id was made (0 made ids, 0 of 259 things carry a grown id)
+PASS seed 1, switch off: no byte was written (0) and no section read
+PASS seed 1, switch off: no compare ran (0)
+KEPT off: PASS (fails 0, errors 0, done)

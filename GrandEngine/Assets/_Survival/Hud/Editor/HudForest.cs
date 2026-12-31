@@ -6,6 +6,7 @@ using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Items;
 using GE.Survival.Loop;
+using GE.Survival.Loop.Grid;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.One;
 using GE.Survival.Snow;
@@ -16,7 +17,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Hud.EditorTools
 {
     // FOREST-ITEMS-B in the play world: a tin eaten, berries eaten, the empty tin filled at a fire, its warmth until it is out, a hearth.
-    // Needs, as Play starts: -mySwitches <a file with item.eat,1 item.embers_tin,1 item.hearth,1 fire.rocks,1 fire.hot_stones,1 play.two_modes,1>.
+    // Needs, as Play starts: -mySwitches <a file with item.eat,1 item.embers_tin,1 item.hearth,1 fire.rocks,1 fire.hot_stones,1 play.two_modes,1 grid.frame,1>.
     // FORCED: the things are put in his pack, the fire is lit, the clicks and the held F are the objects' own test calls, he is kept well
     public static partial class HudGate
     {
@@ -151,6 +152,8 @@ namespace GE.Survival.Hud.EditorTools
             yield return ForestBegin();
             Say(LoopEat.I && LoopEmbers.I && LoopHot.I && LoopHearth.I, "the four objects are in the scene (the switches are on)");
             Say(FireRocks.On && HotStones.On, "fire.rocks and fire.hot_stones are on");
+            // the hearth is paid through the build system's one place for costs, which is shut without it
+            Say(GridBuild.FrameOn && GridBuild.Live, "grid.frame is on and the builder is in the world");
             if (!LoopEat.I || !LoopEmbers.I || !LoopHot.I || !LoopHearth.I) yield break;
             yield return ForestCalm();
             var bag = Object.FindAnyObjectByType<LoopInventory>();
@@ -213,6 +216,12 @@ namespace GE.Survival.Hud.EditorTools
             yield return CoalLook(hearthAt + Vector3.up * 0.1f);
             for (int k = 0; k < LoopHearth.I.Need; k++) bag.Inv.Add(LoopHearth.RockId, LoopHearth.RockId);
             int rocks = bag.Inv.CountOf(LoopHearth.RockId);
+            int placed = 0;
+            int gone = 0;
+            System.Action<string, Vector3, float> onPlaced = (id, at, yaw) => placed += id == LoopHearth.PieceId ? 1 : 0;
+            System.Action<string, Vector3> onGone = (id, at) => gone += id == LoopHearth.PieceId ? 1 : 0;
+            BuildExtras.Placed += onPlaced;
+            BuildExtras.Gone += onGone;
             var h = LoopHearth.I.Build(out string why);
             Say(h != null, $"built at the fire he aims at ({why})");
             if (h != null)
@@ -226,6 +235,9 @@ namespace GE.Survival.Hud.EditorTools
                 int back = bag.Inv.CountOf(LoopHearth.RockId);
                 Say(LoopHearth.I.TakeBack(h, out why) && bag.Inv.CountOf(LoopHearth.RockId) == back + h.Paid, $"taken down, the rocks are back ({why})");
             }
+            BuildExtras.Placed -= onPlaced;
+            BuildExtras.Gone -= onGone;
+            Say(placed == 1 && gone == 1, $"it said it stands {placed} time and that it is gone {gone} time");
             keepWell = false;
             CursorGate.Driven = false;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");

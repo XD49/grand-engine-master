@@ -10,7 +10,7 @@ namespace GE.Survival.Items
     public static class ItemShapes
     {
         public static float RockKgM3 => GE.Survival.Fire.Materials.KgM3("rock", 2600f); // granite-ish (Lead 12-15: ~2600); ONE-WEIGHT-1: Tables/materials.csv
-        public const float FrozenLogKgM3 = 700f;      // a guess: wet, frozen spruce
+        public static float FrozenLogKgM3 => GE.Survival.Fire.Materials.KgM3("wood_frozen", 700f); // a guess: wet, frozen spruce; ONE-WEIGHT remainder: Tables/materials.csv
         public const float TrunkRadiusM = 0.14f;      // TerrainTrees' stand trees: 24-40 cm at the butt (radius 0.12-0.2), cones
         // SIZE-C (Lead 12-17): edge rocks and boulders drawn and collided x SizeLook.Rock (the root scaled: its parts and its box
         // with it). Their spots, spacing and keys stay; a thing whose spot falls inside a scaled rock is not drawn (ItemsRig)

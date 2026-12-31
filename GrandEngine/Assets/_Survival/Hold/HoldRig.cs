@@ -22,7 +22,16 @@ namespace GE.Survival.Hold
     {
         [SerializeField] OneRig one;
         public HoldSettings Hold = new HoldSettings();
-        public float WoodKgM3 = 500f;
+        /// <summary>ONE-WEIGHT remainder (home 12-30): wood's density, the row wood in Tables/materials.csv (500 as before). Read-only, so the 500 once saved in Survival_Hold.unity no longer counts</summary>
+        public float WoodKgM3 => Density("wood", 500f);
+        static float Density(string material, float before) // ONE-WEIGHT remainder (home 12-30): the density from Tables/materials.csv, as Fire/Materials.KgM3 reads it; a missing row keeps the number before
+        {
+            try { var t = TableReader.Get("materials"); if (t.Has(material) && t[material].Has("density")) return t[material].Number("density"); }
+            catch (System.Collections.Generic.KeyNotFoundException) { }
+            if (told.Add(material)) Debug.LogWarning($"MATERIALS: no density for {material} in Tables/materials.csv; {before} kg/m3 as before");
+            return before;
+        }
+        static readonly System.Collections.Generic.HashSet<string> told = new System.Collections.Generic.HashSet<string>();
         public void EditorSet(OneRig o) { one = o; } // the scene maker only
 
         public OneRig One => one;

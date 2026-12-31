@@ -9,6 +9,7 @@
         "GE.Survival.Fire",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
+        "GE.Survival.Kept",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
