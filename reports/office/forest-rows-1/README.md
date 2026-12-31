@@ -89,3 +89,17 @@ The storage box, the stone hearth, the sawing place (logs + metal, stand-in) and
 - A sawing place is any piece the build mode says is placed with id `sawing_place` (BuildExtras.Placed / Gone). Its pieces.csv row
   (40 kg logs + 10 kg metal) and its placing come with Fable's hammer rows; until then nothing places one, so the rule waits for it.
 - Code: `Loop/Processes.cs` (new). Stand-ins all: the numbers in the sheet, the two reaches, the aim.
+
+## Job 3a: the hauler (office/hauler-row-1, 31 Dec)
+
+The hauler is the haul's one sledge: the same `LoopHaul.Sledge` he ropes, loads with logs and pulls today, read by `haul.sledge_*` and the weight rules. It is not a second hauling system.
+- **The row:** `recipes.csv` `hauler`, at the bench, made in the window.
+  - Parts: 6 sticks, 2 cloth (scrap) and 1 wreck metal. These are office stand-ins, for the director to tune.
+  - It needs no planks, because planks need hauled logs.
+  - `when` = `forest.rows`, so with the switch OFF nothing changes.
+- **The maker:** `loop_sledge`, in `WindowMake`.
+  - It calls `LoopHaul.MakeSledge` 1.8 m to his right, turned as he faces, with the old bench's sound.
+  - It marks the old LOOP-F bench's sledge as made.
+  - It is held back with "made already" while a sledge stands, and "not in this world" where there is no haul.
+- **Today's way still works:** the old bench's own sledge (logs + reeds, `LoopCraft`) is unchanged.
+- **Tests:** `MakeBookTests.TheHaulerIsTheSledgeMadeFromItsRowWithTheForestRows`. The thing test exempts the hauler's `gives`, as it exempts the bench's, because both are builds in the world, not pack things.

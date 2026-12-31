@@ -50,12 +50,23 @@ namespace GE.Survival.Hud
         // FOREST-ROWS-1: the BenchMakes row a recipe's maker cell names, while that row is shown (its switch on); null: none
         static readonly List<GE.Survival.Core.BenchMakes.Row> benchRows = new List<GE.Survival.Core.BenchMakes.Row>();
         // FOREST-ROWS-1: the makers this window knows (its own cases below) and every BenchMakes row shown now; any other row is not listed
-        static readonly System.Collections.Generic.HashSet<string> BuiltIn = new System.Collections.Generic.HashSet<string> { "loop_axe", "crash_head_light", "crash_clothes", "crash_ammo", "crash_bench", "pack" };
+        static readonly System.Collections.Generic.HashSet<string> BuiltIn = new System.Collections.Generic.HashSet<string> { "loop_axe", "crash_head_light", "crash_clothes", "crash_ammo", "crash_bench", "pack", "loop_sledge" };
         static void MakersKnown() => MakeBook.MakerKnown = m => !string.IsNullOrEmpty(m) && (BuiltIn.Contains(m) || Bench(m) != null);
         static GE.Survival.Core.BenchMakes.Row Bench(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
             GE.Survival.Core.BenchMakes.Shown(benchRows); return benchRows.Find(x => x.Id == id);
+        }
+
+        // JOB 3a (forest.rows): the hauler is the one sledge of the haul (LoopHaul), the same he pulls and loads today; made from its row, it
+        // stands 1.8 m to his right, turned as he faces, and the old bench's sledge line counts it made
+        bool MakeSledge(Vector3 me)
+        {
+            var h = Object.FindAnyObjectByType<LoopHaul>(); if (!h || h.TheSledge != null) return false;
+            var t = him != null ? him() : null; float yaw = t ? t.eulerAngles.y : 0f;
+            var at = me + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * 1.8f;
+            h.MakeSledge(at, yaw); var c = Object.FindAnyObjectByType<LoopCraft>(); if (c) c.SledgeMade = true;
+            LoopSound.Play(LoopSound.SledgeMade, at); return h.TheSledge != null;
         }
 
         /// <summary>Why the game holds a recipe back though its parts are there, or ""</summary>
@@ -69,6 +80,7 @@ namespace GE.Survival.Hud
                 case "crash_ammo": return CrashWatchPatrol.I ? "" : "not in this world";
                 case "crash_bench": return CraftSlice.I && CraftSlice.I.BenchBuilt ? "built already" : "built by hand at the hull, as today";
                 case "pack": return ""; // FOREST-ROWS-1: a thing that only goes into the pack (no room: Give hands everything back)
+                case "loop_sledge": { var h = Object.FindAnyObjectByType<LoopHaul>(); return !h ? "not in this world" : h.TheSledge != null ? "made already" : ""; } // JOB 3a: the one sledge
                 default: { var b = Bench(k.Maker); return b == null ? "no maker for it yet" : b.Done() ? "made already" : b.Blocked() ?? ""; } // a BenchMakes row (home's code)
             }
         }
@@ -93,6 +105,7 @@ namespace GE.Survival.Hud
                     ok = added.Count == Mathf.Max(1, k.GivesN); if (!ok) foreach (var t in added) bag.Inv.Remove(t); // all or nothing
                     break;
                 }
+                case "loop_sledge": ok = MakeSledge(me); break;
                 default: { var b = Bench(k.Maker); if (b != null && !b.Done() && string.IsNullOrEmpty(b.Blocked()) && b.Made != null) { b.Made(); ok = true; } break; }
             }
             if (!ok) { j.Paid.GiveBack(bag.Inv, this); return false; }
