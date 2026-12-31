@@ -25,6 +25,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (CwCraft) { yield return Craft(); Say($"RESULT craft slice seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // CRAFT-SLICE-1 (Coder 5): with -cw31 -cw38
             if (CwModes) { yield return ModesRun(); Say($"RESULT modes seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // MODES-1: with -cw31 -cw38
             if (CwSnowWalk) { yield return SnowWalkRun(); Say($"RESULT snow walk seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
+            if (CwLook) { yield return LookRun(); Say($"RESULT look at seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // LOOK-AT-1 (Coder 5): with -cw31 -cw38
             if (CwBox) { yield return BoxRun(); Say($"RESULT storage box seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
             if (CwShovel) { yield return ShovelRun(); Say($"RESULT shovel seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
             if (CwShoes) { yield return ShoesRun(); Say($"RESULT snowshoes seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }

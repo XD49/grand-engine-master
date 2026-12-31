@@ -54,7 +54,8 @@ namespace GE.Survival.Loop
         public readonly System.Collections.Generic.List<Contact> Contacts = new System.Collections.Generic.List<Contact>();
         float lastFist = -10f, lastAxeT = -1f, late, maxPose, fwdMax = -9f; Vector3 hMin = Vector3.one * 9f, hMax = -Vector3.one * 9f; Transform hand;
 
-        void Awake() { loop = GetComponent<LoopRig>(); axeC = GetComponent<WoodAxe>(); ShovelTool.Begin(gameObject); StorageBoxes.Begin(gameObject); }
+        void Awake() { loop = GetComponent<LoopRig>(); axeC = GetComponent<WoodAxe>(); ShovelTool.Begin(gameObject); StorageBoxes.Begin(gameObject); AimOutline.Begin(gameObject); if (axeC) axeC.InHand = () => { if (!craft) craft = GetComponent<LoopCraft>(); return craft && craft.AxeInHand; }; }
+        LoopCraft craft; // LOOK-AT-1
         bool Bones()
         {
             if (!one) one = FindAnyObjectByType<OneRig>(); if (!one || one.Valley == null || !one.Valley.Player) return false;

@@ -1,0 +1,4 @@
+id,red,green,blue,width_px,strength,note
+pale_warm,1,0.86,0.66,2,0.6,stand-in 1 for the director to pick
+pale_cold,0.62,0.84,1,2,0.6,stand-in 2 for the director to pick
+unit_yellow,0.98,0.78,0.2,2,0.6,stand-in 3: the yellow of the unit marks

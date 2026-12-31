@@ -241,6 +241,15 @@
 - **To turn it on:** write `gear.storage_box,1`
 - **To turn it off again:** delete the row, or write `gear.storage_box,0`
 
+### Outline on what he will act on
+
+- **Its name in the file:** `look.aim_outline`
+- **What it does:** a thin faint line round the one thing his next press acts on: F, or the left button while the axe is in his hand. Not through walls. First version: only the storage box and the axe say what they will act on; wood, stones, the bench, the fire, finds and the rest follow.
+- **Default: OFF.** Off means no line, and nothing is kept.
+- **To turn it on:** write `look.aim_outline,1`
+- **To turn it off again:** delete the row, or write `look.aim_outline,0`
+- **Its look:** `look.aim_look` in `numbers.csv` picks a line of `Tables/aim_looks.csv`: 1 pale warm, 2 pale cold, 3 yellow (colour, width, strength; stand-ins)
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`
