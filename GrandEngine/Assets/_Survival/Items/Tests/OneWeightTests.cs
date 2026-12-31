@@ -20,6 +20,7 @@ namespace GE.Survival.Items.Tests
 
         static Table Things => TableReader.Load(TableReader.Spec("things"), Path.Combine(TableReader.Dir, "things.csv"), null);
         static float Density(string m) => TableReader.Load(TableReader.Spec("materials"), Path.Combine(TableReader.Dir, "materials.csv"), null)[m].Number("density");
+        internal static readonly string[] PaysByMaterial = { "scrap", "metal" }; // BUILD-1: a material only to pay by, by name
         static float KgByVolume(Table t, string id) => t[id].Number("volume_l") / 1000f * Density(t[id].Text("material"));
         static float Sheet(string name)
         {
@@ -33,8 +34,15 @@ namespace GE.Survival.Items.Tests
         {
             var t = Things; var measured = t.Rows.Where(r => r.Has("volume_l")).Select(r => r.Id).ToArray();
             CollectionAssert.AreEquivalent(new[] { "stick", "kindling", "cobble", "flake", "twig", "charcoal" }, measured, "the pieces Coder 6 measured (reports/world/weights-1) and the small hand rock");
-            foreach (var r in t.Rows) Assert.AreEqual(r.Has("volume_l"), r.Has("material"), $"{r.Id}: a volume and a material go together");
+            foreach (var r in t.Rows) if (!PaysByMaterial.Contains(r.Id)) Assert.AreEqual(r.Has("volume_l"), r.Has("material"), $"{r.Id}: a volume and a material go together");
             foreach (var id in measured) Assert.Greater(Density(t[id].Text("material")), 0f, id);
+            // BUILD-1: scrap and metal name a material with no volume, so the hammer pays by material; by volume does not apply to them, their kg stays the listed one
+            Assert.IsTrue(GE.Survival.Inventory.CarrySettings.ByVolume("stick", out float stickKg) && stickKg > 0f, "a measured piece still weighs by volume (the table is read)");
+            foreach (var id in PaysByMaterial)
+            {
+                Assert.IsTrue(t[id].Has("material") && !t[id].Has("volume_l"), $"{id}: a material to pay by, no volume");
+                Assert.IsFalse(GE.Survival.Inventory.CarrySettings.ByVolume(id, out _), $"{id}: no weight by volume, the listed {t[id].Number("kg")} kg stays");
+            }
         }
 
         [Test]
