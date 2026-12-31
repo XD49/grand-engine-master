@@ -143,6 +143,34 @@ namespace GE.Survival.Inventory.Tests
             } finally { Gone(r); }
         }
 
+        // PLAY-FIX-3 (the director 12-31): he sets the order of the bar himself, and it stays
+        [Test] public void TheBarIsSetByTheMouseAndANewThingMovesNothing()
+        {
+            var r = new Rig(); try
+            {
+                var all = new List<object>(); for (int i = 0; i < 8; i++) all.AddRange(r.Fill("thing" + i, 2, i)); all.AddRange(r.Fill("hammer", 1, 8)); all.AddRange(r.Fill("axe", 1, 9));
+                r.Drag(8, 0); Assert.That(r.V.Slots[0].Id, Is.EqualTo("hammer")); Assert.That(r.V.Slots[8].Id, Is.EqualTo("thing0"), "the two change places"); Assert.That(r.V.Slots[8].Count, Is.EqualTo(2));
+                r.Drag(9, 13); Assert.That(r.V.Slots[9].Empty); Assert.That(r.V.Slots[13].Id, Is.EqualTo("axe"), "out of the bar, onto the pack place he chose");
+                r.Drag(13, 1); Assert.That(r.V.Slots[1].Id, Is.EqualTo("axe")); Assert.That(r.V.Slots[13].Id, Is.EqualTo("thing1"), "what was on 2 goes where the axe came from");
+                Assert.That(r.V.Add("berry", "berry"), Is.EqualTo(9), "a new thing takes the empty place"); all.Add("berry");
+                var want = new[] { "hammer", "axe", "thing2", "thing3", "thing4", "thing5", "thing6", "thing7", "thing0", "berry" }; for (int i = 0; i < 10; i++) Assert.That(r.V.Slots[i].Id, Is.EqualTo(want[i]), $"place {i + 1}");
+                r.Once(all);
+            } finally { Gone(r); }
+        }
+
+        [Test] public void APieceInTheHandGoesBackBeforeItsPlaceIsDragged()
+        {
+            var r = new Rig(); try
+            {
+                var a = r.Fill("stick", 1, 4); var hand = r.V.TakeFrom(4); r.V.Out(4, "stick"); r.V.Selected = 4;
+                r.W.Moving = (x, y) => { if (hand != null && (x == r.V.Selected || y == r.V.Selected)) { r.V.PutBack("stick", hand); hand = null; } };
+                r.W.Tick(new OneWindowView.Pointer { At = new Vector2(r.W.PlaceRect(4).center.x, 1080f - r.W.PlaceRect(4).center.y), LeftDown = true });
+                Assert.That(r.W.Holding, "its place looked empty; now it can be dragged"); Assert.That(r.V.Dragging, "the hand waits");
+                r.W.Tick(new OneWindowView.Pointer { At = new Vector2(r.W.PlaceRect(12).center.x, 1080f - r.W.PlaceRect(12).center.y), LeftUp = true });
+                Assert.That(r.V.Slots[12].Count, Is.EqualTo(1)); Assert.That(r.V.Dragging, Is.False); r.Once(a);
+            } finally { Gone(r); }
+        }
+
         [Test] public void ClosingTheWindowMidDragMovesNothingAndAFullPackRefuses()
         {
             var r = new Rig(); try
