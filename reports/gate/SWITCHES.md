@@ -282,6 +282,15 @@
 - **To turn it on:** write `gear.heater,1`
 - **To turn it off again:** delete the row, or write `gear.heater,0`
 
+### Outline on what he will act on
+
+- **Its name in the file:** `look.aim_outline`
+- **What it does:** a thin faint line round the one thing his next press acts on: F, or the left button while the axe is in his hand. Not through walls. One part (`Core/FPick.cs`) picks the one thing F is for: the thing the crosshair is on, else the nearest to its line. The outline and the press both go by it. On it now: the pack (wood, stones, a dropped bundle, the bench, the sledge) and the storage box. The finds, the rifle and ammo cases, places to search, frozen soldiers, buried boxes, berry bushes, warm stones and the embers for the tin have the outline too, but still read the key themselves: two of those side by side can both act on one press. No outline yet: a sleeper's core, mending with the hammer, the fire for a stick in his hand. While the rope is in his hand there is no line, by the Lead's word. More: `reports/look-at-1/README.md`.
+- **Default: OFF.** Off means no line, nothing is picked, and F works as before.
+- **To turn it on:** write `look.aim_outline,1`
+- **To turn it off again:** delete the row, or write `look.aim_outline,0`
+- **Its look:** `look.aim_look` in `numbers.csv` picks a line of `Tables/aim_looks.csv`: 1 pale warm, 2 pale cold, 3 yellow (colour, width, strength; stand-ins)
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`

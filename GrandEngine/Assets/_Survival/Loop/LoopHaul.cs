@@ -254,6 +254,8 @@ namespace GE.Survival.Loop
             var box = new Bounds(new Vector3(0f, 0.17f, 0f), new Vector3(0.7f, 0.34f, 2.06f)); foreach (var t in s.Shown) if (t) box.Encapsulate(s.Root.InverseTransformPoint(t.position));
             box.Expand(pad * 2f); return box.IntersectRay(new Ray(s.Root.InverseTransformPoint(ray.origin), s.Root.InverseTransformDirection(ray.direction)));
         }
+        /// <summary>A tap of F would be answered by the sledge (TapF would say true). It only asks. For WillAct</summary>
+        public bool AnswersF => TheSledge != null && (TheSledge.Roped || (On ? TakesFromSledge(out _) : SledgeAimed(out _)));
         public bool TapF()
         {
             if (On) return TakeKey();

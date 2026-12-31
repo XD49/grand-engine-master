@@ -83,14 +83,15 @@ namespace GE.Survival.Camp
             foreach (var b in all) { if (!b.Root || b.OpenAt >= 0f || Flat(p.position - b.Box.At) > s.boxReachM) continue; var tc = b.Box.At - cam.transform.position; tc.y = 0f; if (Vector3.Angle(cf, tc) <= s.boxAimDeg) aimed = b; else b.Hold = 0f; }
             if (aimed != null && !FKey.CoreOwns && !BoxParts.OwnsF(cam, p, aimed.Box.At, rig, Keyboard.current != null && Keyboard.current.fKey.isPressed)) { aimed.Hold = 0f; aimed = null; } // ONE-F-1
             if (aimed == null) return; var a = aimed; var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed && !FKey.CoreOwns; if (FKey.CoreOwns) { a.Hold = 0f; rig.Say(FKey.CoreWord, 0.3f); return; }
+            WillAct.Say(WillAct.Key.F, this, a, a.T); // LOOK-AT-1
             if (T.Ground.SnowDepth(a.Box.At.x, a.Box.At.z) - s.boxSize.y >= -0.1f)
             {
                 a.Hold = 0f; rig.Say(hold ? "digging..." : "a buried box: hold F to dig it out", 0.3f); if (!hold || Time.time < scoopT) return;
-                scoopT = Time.time + s.scoopS; FKey.Acted(); var side = Vector3.Cross(Vector3.up, (a.Box.At - p.position).normalized); ex.ScoopAt(a.Box.At, Random.value < 0.5f ? side : -side); return;
+                scoopT = Time.time + s.scoopS; FKey.Acted(); WillAct.Did(WillAct.Key.F, this, a); var side = Vector3.Cross(Vector3.up, (a.Box.At - p.position).normalized); ex.ScoopAt(a.Box.At, Random.value < 0.5f ? side : -side); return;
             }
             if (!hold) { a.Hold = 0f; rig.Say("the box: hold F to open it", 0.3f); return; }
             a.Hold += Time.deltaTime; rig.Say("opening...", 0.3f); if (a.Hold < s.boxOpenHoldS) return;
-            FKey.Acted(); a.OpenAt = Time.time; a.Lid = BoxParts.Lid(a.T, mat, out a.Inner); Sfx.Play("stone_clack", a.T.position, 1f, 0.55f); boxes.OpenBox(a.Box);
+            FKey.Acted(); WillAct.Did(WillAct.Key.F, this, a); a.OpenAt = Time.time; a.Lid = BoxParts.Lid(a.T, mat, out a.Inner); Sfx.Play("stone_clack", a.T.position, 1f, 0.55f); boxes.OpenBox(a.Box);
         }
         static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
     }

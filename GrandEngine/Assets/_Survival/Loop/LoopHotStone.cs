@@ -148,13 +148,17 @@ namespace GE.Survival.Loop
         void Update()
         {
             if (!Ready()) return;
+            if (WillAct.SwitchOn && FTake.Mine(this)) Tell(Aimed(out _, out _, out _));
             if (FTake.Pressed(this))
             {
                 var thing = Aimed(out var kind, out float c, out _);
+                WillAct.Did(WillAct.Key.F, this, thing);
                 Take(thing, kind, c);
             }
             if (!bag.PackShown && Keyboard.current != null && Keyboard.current.qKey.wasReleasedThisFrame) LayStart(HotInHand());
         }
+
+        void Tell(ItemThing t) => WillAct.Say(WillAct.Key.F, this, t, t.transform);
 
         void LateUpdate()
         {

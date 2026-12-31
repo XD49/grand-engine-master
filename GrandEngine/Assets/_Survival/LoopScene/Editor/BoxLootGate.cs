@@ -48,6 +48,40 @@ namespace GE.Survival.LoopScene.EditorTools
             EditorApplication.update -= Step; Application.logMessageReceived -= Heard; GateInput.End(); LoopSceneTools.Land().seed = seedWas; Check(errors.Count == 0, $"no error in the log ({errors.Count})"); foreach (var e in errors.Take(6)) Say("  " + e); foreach (var w in warns.Take(6)) Say("  warning: " + w);
             Say(bad == 0 ? "BOX LOOT GATE PASS" : $"BOX LOOT GATE FAIL {bad}"); EditorApplication.Exit(bad == 0 ? 0 : 1);
         }
+        // LOOK-AT-1 (look.aim_outline on in the -mySwitches file): what a press acted on is what was said in that same frame, by the same part; and no frame has two parts that say F
+        static readonly List<string> lookRed = new List<string>(); static readonly Dictionary<string, int> lookDid = new Dictionary<string, int>(), lookTwo = new Dictionary<string, int>(); static int lookSaid;
+        static readonly Dictionary<string, int> lookBy = new Dictionary<string, int>(); static UnityEngine.LowLevel.PlayerLoopSystem lookLoop;
+        static void LookOn()
+        {
+            lookRed.Clear(); lookDid.Clear(); lookTwo.Clear(); lookBy.Clear(); lookSaid = 0;
+            WillAct.OnDid = (on2, by, what) =>
+            {
+                if (on2 != WillAct.Key.F) return; string n = by.GetType().Name; lookDid[n] = lookDid.TryGetValue(n, out int c) ? c + 1 : 1; var mine = WillAct.Said.Where(x => x.On == on2 && x.By == by).ToList();
+                if (mine.Count != 1 || !ReferenceEquals(mine[0].What, what) || !mine[0].Root) lookRed.Add($"{n} acted in frame {Time.frameCount}, said by it that frame: {mine.Count}");
+            };
+            // after every LateUpdate of the frame: the first box's keys run in LateUpdate, and a batch run draws no camera, so no drawing hook
+            lookLoop = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop(); var now = lookLoop; now.subSystemList = lookLoop.subSystemList.Append(new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(BoxLootGate), updateDelegate = LookSeen }).ToArray(); UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(now);
+        }
+        static void LookSeen()
+        {
+            var f = WillAct.Said.Where(s => s.On == WillAct.Key.F).ToList(); if (f.Count > 0) lookSaid++; foreach (var s in f) { string n1 = s.By.GetType().Name; lookBy[n1] = lookBy.TryGetValue(n1, out int c) ? c + 1 : 1; }
+            if (f.Count > 1) { string k = string.Join(" + ", f.Select(s => s.By.GetType().Name)); lookTwo[k] = lookTwo.TryGetValue(k, out int n) ? n + 1 : 1; }
+        }
+        static IEnumerator LookSoldier(TerrainOne t, System.Func<float, float, System.Func<bool>, IEnumerator> far, System.Func<Vector3, float, IEnumerator> by)
+        {
+            var fd = FrozenDead.I; var b = fd ? fd.Bodies.Where(x => !x.Searched && x.Root).OrderBy(x => Flat(x.At, t.Player.transform.position)).FirstOrDefault() : null; Check(b != null, "a frozen soldier to search"); if (b == null) yield break;
+            yield return far(b.At.x + 6f, b.At.z, () => b.Root.gameObject.activeSelf); yield return Secs(1f);
+            for (int k = 0; k < 8 && fd.Aimed != b; k++) { var d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward; lookSide = d; yield return by(b.At, 1.4f); yield return GateInput.LookAt(t.Camera, b.At + Vector3.up * 0.3f); yield return Secs(0.3f); }
+            Check(fd.Aimed == b, "FORCED: he is put before him and looks at him"); lookDid.TryGetValue("FrozenDead", out int n0); GateInput.Hold(Key.F, true); yield return Secs(fd.settings.frozen.searchHoldS + 0.6f); GateInput.Hold(Key.F, false); yield return Secs(0.3f);
+            lookDid.TryGetValue("FrozenDead", out int n1); Check(n1 == n0 + 1, $"F held once on the soldier: he said {n1 - n0} search");
+        }
+        static Vector3 lookSide;
+        static void LookEnd()
+        {
+            UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(lookLoop); WillAct.OnDid = null; Say($"  said in {lookSaid} frames ({string.Join(", ", lookBy.Select(x => $"{x.Key} {x.Value}"))}); acted: {string.Join(", ", lookDid.Select(x => $"{x.Key} {x.Value}"))}");
+            Check(lookSaid > 0 && new[] { "Expedition", "WorldBoxes", "FrozenDead" }.All(k => lookDid.ContainsKey(k) && lookBy.ContainsKey(k)), "the first box, a world box and a soldier each said what F did"); Check(lookRed.Count == 0, $"each act was on the thing said in that frame ({lookRed.Count} not)"); foreach (var r in lookRed.Take(5)) Say("  " + r);
+            Check(lookTwo.Count == 0, $"no frame has two parts that say F: {(lookTwo.Count == 0 ? "none" : string.Join(", ", lookTwo.Select(x => $"{x.Key} in {x.Value} frames")))}");
+        }
         static IEnumerator Secs(float s) { float t = Time.time; while (Time.time - t < s) yield return null; }
         static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
         static string Words(IEnumerable<string> ids) { var g = ids.GroupBy(x => x).OrderBy(x => x.Key, System.StringComparer.Ordinal).Select(x => $"{x.Key}:{x.Count()}").ToArray(); return g.Length == 0 ? "nothing" : string.Join(";", g); }
@@ -169,6 +203,7 @@ namespace GE.Survival.LoopScene.EditorTools
             }
             else { Check(there, "the box stood there as the black lifted"); Check(!ex.Boxes && !ex.World, "no loot box code runs"); foreach (var r in TableReader.Get("box_items").Rows) if (items.Table.Row(r.Text("item")) != null && r.Text("item") != null) Say($"  {r.Text("item")} has a row in the item table"); }
             if (placeOnly) yield break;
+            if (WillAct.SwitchOn) LookOn();
             string dir = Path.Combine(Application.temporaryCachePath, "boxloot"); Directory.CreateDirectory(dir); string shut = Path.Combine(dir, "shut.bin"), open = Path.Combine(dir, "open.bin");
             if (on) { Say("  " + one.SaveDebug(shut) + " (box shut)"); yield return Secs(0.5f); }
             GateInput.Begin(); yield return Secs(0.5f); var dirTo = new Vector3(box.x - p.position.x, 0f, box.z - p.position.z).normalized; IEnumerator By(Vector3 at, float m) { var s2 = at - dirTo * m; one.Move.Place(new Vector3(s2.x, t.Ground.SurfaceHeight(s2.x, s2.z), s2.z), Mathf.Atan2(dirTo.x, dirTo.z) * Mathf.Rad2Deg); yield return Secs(1.5f); }

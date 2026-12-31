@@ -117,7 +117,15 @@ namespace GE.Survival.Loop
         void Update()
         {
             if (!Ready()) return;
+            if (WillAct.SwitchOn) Tell();
             Fill(one.Valley.Ground.PlayTime);
+        }
+
+        // the embers a held F fills the tin from: the pit, drawn as the hot piece found in it
+        void Tell()
+        {
+            if (spent || bag.PackShown || FKey.CoreOwns || !CanFill(out _, out _)) return;
+            WillAct.Say(WillAct.Key.F, this, pitAimed, hotAimed.A, hotAimed.B, WoodFireRig.VisR(hotAimed));
         }
 
         /// <summary>A test holds F</summary>
@@ -149,6 +157,7 @@ namespace GE.Survival.Loop
             if (heldS < S.fillS) return;
             heldS = -1f;
             spent = true;
+            WillAct.Did(WillAct.Key.F, this, pitAimed);
             Take(kind, hot, now);
         }
 
@@ -200,6 +209,10 @@ namespace GE.Survival.Loop
             return kind != null && EmbersAimed();
         }
 
+        // found by the last EmbersAimed that said yes
+        FirePits.Pit pitAimed;
+        WoodPiece hotAimed;
+
         bool EmbersAimed()
         {
             foreach (var pit in rig.W.Pits.Pits)
@@ -209,7 +222,10 @@ namespace GE.Survival.Loop
                 foreach (var p in rig.W.Pieces)
                 {
                     if (p.Held || p.Carried || !p.AnyHot) continue;
-                    if (Flat(p.Mid, pit.At) <= r + 0.5f && Flat(p.Mid, new Vector2(man.position.x, man.position.z)) <= S.reachM) return true;
+                    if (Flat(p.Mid, pit.At) > r + 0.5f || Flat(p.Mid, new Vector2(man.position.x, man.position.z)) > S.reachM) continue;
+                    pitAimed = pit;
+                    hotAimed = p;
+                    return true;
                 }
             }
             return false;

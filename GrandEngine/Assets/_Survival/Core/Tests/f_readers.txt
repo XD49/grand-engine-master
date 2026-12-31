@@ -1,0 +1,33 @@
+# Who may read the F key, or tell WillAct about it, outside Core/FPick (LOOK-AT-1). FReadersTests holds the code against this list.
+# path under Assets | lines that do it | owner | reason
+# A new thing gets no line here: it joins the arbiter, see reports/look-at-1/README.md
+
+# --- the arbiter itself
+_Survival/Core/FPick.cs | 1 | Coder 5 | the one place that reads the key
+_Survival/Core/WillAct.cs | 1 | Coder 5 | hands what was done to the arbiter; reads no key
+
+# --- waiting for its owner: these go when the part is moved
+_Survival/CrashWatch/CraftSlice.cs | 8 | Coder 3 | waits: metal, stock and tube lying in the snow, and the bench's list
+_Survival/CrashWatch/CrashWatchPatrol.cs | 4 | Coder 3 | waits: the rifle, the ammo case, the sleeper's box
+_Survival/CrashWatch/CrashWatchMags.cs | 1 | Coder 3 | waits: magazines by a held F
+_Survival/CrashWatch/CrashWatchSearch.cs | 2 | Coder 3 | waits: the places to search
+_Survival/Camp/FrozenDead.cs | 2 | Coder 4 | waits: the frozen soldier
+_Survival/Camp/WorldBoxes.cs | 3 | Coder 4 | waits: the buried boxes
+_Survival/Camp/Expedition.cs | 3 | Coder 4 | waits: the first buried box
+_Survival/Loop/FTake.cs | 2 | Coder 6 | waits: the press for the bush and the hot stone
+_Survival/Loop/LoopBushes.cs | 1 | Coder 6 | waits: tells the bush
+_Survival/Loop/LoopHotStone.cs | 1 | Coder 6 | waits: tells the stone
+_Survival/Loop/LoopEmbers.cs | 2 | Coder 6 | waits: filling the tin with embers
+_Survival/Loop/Grid/GridHammer.cs | 1 | the office | waits: mending with the hammer
+_Survival/Swarm/SwarmSleeper.cs | 3 | Enemy Coder | waits: the core. Until then FKey.CoreOwns stops the arbiter while F is the core's
+
+# --- not in the game's world: older scenes and test keys, silent where the pack runs
+_Survival/FireScene/WoodFireHold.cs | 1 | Lead | the fire scene's own keys; the pack turns them off (InputOn)
+_Survival/FireScene/FireRig.cs | 1 | Lead | the first fire scene's own keys
+_Survival/FireScene/Structures/BuildRig.cs | 2 | Lead | the lean-to of the fire scene; off with the fire scene's keys
+_Survival/Hold/HoldRig.cs | 2 | Lead | the hold bench's own scene
+_Survival/Snow/SnowRig.cs | 1 | Lead | the snow scene's own key
+_Survival/One/OneRig.cs | 1 | Lead | a test key (OwnFireKey)
+_Survival/Anim/Mix/MixPlayHost.cs | 1 | Coder 5 | the animation bench's own scene
+_Survival/Playground/Pack/PlaygroundPack.cs | 2 | Coder 6 | the older playground's own pack
+_Survival/WatchBeam/BuildWalk/BuildWalk.cs | 1 | Lead | a test walk that presses the key

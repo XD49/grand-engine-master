@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GE.Survival.Core;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Items;
@@ -126,11 +127,12 @@ namespace GE.Survival.Loop
         {
             var kb = Keyboard.current; if (kb == null) return;
             // F: tap = one into the inventory, hold = all of that kind in reach
-            if (CoreOwnsF || (FClaimed != null && FClaimed())) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
-            else if (kb.fKey.wasPressedThisFrame && FActedFrame != Time.frameCount) { fDownAt = Time.time; fHeld = false; } // a press that just did something (a building frame filled) does nothing more in the bag
-            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; fDid = rig.Live != null && rig.DipStart(); if (!fDid && !(rig.Live != null && rig.DipRefused > dipRef0)) fDid = (haul && haul.HoldTakeKey()) || GatherAll() > 0; dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
-            if (!kb.fKey.isPressed) fDid = false; if (fDid) FActedFrame = Time.frameCount; // it dips or took something (a hold that did nothing still goes on to the core)
-            if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; rig.DipStop(); }
+            bool claimed = CoreOwnsF || (FClaimed != null && FClaimed());
+            if (claimed) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
+            else if (FPick.Down(this) && FActedFrame != Time.frameCount) { fDownAt = Time.time; fHeld = false; } // a press that just did something (a building frame filled) does nothing more in the bag
+            if (FPick.Held(this) && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; fDid = rig.Live != null && rig.DipStart(); if (!fDid && !(rig.Live != null && rig.DipRefused > dipRef0)) fDid = FPick.On ? HoldPicked() : (haul && haul.HoldTakeKey()) || GatherAll() > 0; dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
+            if (!FPick.Held(this)) fDid = false; if (fDid) FActedFrame = Time.frameCount; // it dips or took something (a hold that did nothing still goes on to the core)
+            if (FPick.Up(this)) { if (fDownAt >= 0f && !fHeld) { if (FPick.On) TapPicked(); else TapF(); } fDownAt = -1f; rig.DipStop(); }
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
             if (qDownAt >= 0f && !qHeld && QClaimed != null && QClaimed()) qHeld = true; // BUILD-1: this hold is the hammer's menu: no armful down, and no tap when he lets go
@@ -175,6 +177,146 @@ namespace GE.Survival.Loop
                 if (!rig.StackAimed) { rig.CanTake(a, out var why); NothingThere(string.IsNullOrEmpty(why) ? "" : why); return; }
             }
             rig.FTap();
+        }
+
+        // ---------------- LOOK-AT-1: F by the one pick (Core/FPick), with look.aim_outline on ----------------
+        void OnEnable()
+        {
+            FPick.Register(this, Offers);
+            FPick.Fallback(this);
+            FPick.Lays["wood"] = at => LayWood("stick", 0.5f, 0.1f, at);
+            FPick.Lays["heavy log"] = at => LayWood("log", 1.6f, 0.2f, at);
+            FPick.Lays["stone"] = LayStone;
+            FPick.Lays["bundle"] = LayBundle;
+            FPick.Lays["sledge"] = LaySledge;
+            FPick.Lays["bench"] = LayBench;
+        }
+
+        // all that F could do for the pack now. It only asks
+        void Offers(List<FPick.Offer> to)
+        {
+            if (!Ready || loop && loop.RunOver || CoreOwnsF || FClaimed != null && FClaimed()) return;
+            if (rig.Dragged != null) { to.Add(Wood(rig.Dragged)); return; } // refused in words
+            if (craft && (craft.PlacingBench || craft.ListShown)) { to.Add(new FPick.Offer { Kind = "bench", What = craft, Rule = FPick.Rule.Always }); return; }
+            if (haul && haul.AnswersF)
+            {
+                // while the rope is in his hand every tap of the pack's is the sledge's, wherever he looks: no line then (the Lead's word)
+                if (haul.Roped) { to.Add(new FPick.Offer { Kind = "sledge", What = haul.TheSledge, Rule = FPick.Rule.Last }); return; }
+                to.Add(new FPick.Offer { Kind = "sledge", What = haul.TheSledge, Root = haul.TheSledge.Root });
+            }
+            if (craft && craft.BenchAimed()) to.Add(new FPick.Offer { Kind = "bench", What = craft.TheBench, Root = craft.TheBench.Root });
+            if (BundleAimed(out var bundle)) to.Add(new FPick.Offer { Kind = "bundle", What = bundle, Root = bundle.Go });
+            var it = ItemAimed(out _);
+            if (it) to.Add(new FPick.Offer { Kind = "stone", What = it, Root = it.transform });
+            var a = rig.Aimed;
+            if (a != null && a != rig.Live && !rig.Hands.Contains(a) && !a.Held) to.Add(Wood(a));
+            // F is down on one and the aim slid to its neighbour: the first is still the one he pressed on, while it lies in reach
+            if (FPick.Pressed is WoodPiece w && w != a && !w.Held && rig.W.Pieces.Contains(w) && rig.Live != w && !rig.Hands.Contains(w) && InReachOf(w.Mid)) to.Add(Wood(w));
+            if (FPick.Pressed is ItemThing t && t && t != it && InReachOf(t.transform.position)) to.Add(new FPick.Offer { Kind = "stone", What = t, Root = t.transform });
+        }
+        bool InReachOf(Vector3 at) => FPick.Held(this) && Vector2.Distance(Flat2(at), Flat2(one.Valley.Player.transform.position)) <= rig.pickReachM;
+        static FPick.Offer Wood(WoodPiece p) => new FPick.Offer { Kind = "wood", What = p, A = p.A, B = p.B, R = WoodFireRig.VisR(p) };
+
+        // a tap: the outlined thing and nothing else
+        void TapPicked()
+        {
+            object what = FPick.Wins(this) ? FPick.What : null;
+            if (what == null) { NothingThere(""); return; }
+            WillAct.Did(WillAct.Key.F, this, what);
+            if (what is LoopHaul.Sledge) haul.TapF();
+            else if (what is LoopCraft.Bench) craft.UseBench();
+            else if (what is LoopCraft) { if (craft.PlacingBench) craft.SetBench(); else craft.ListShown = false; }
+            else if (what is Bundle b) TakeBundle(b);
+            else if (what is ItemThing it) StoreItem(it);
+            else if (what is WoodPiece p) TapWood(p);
+        }
+        void TapWood(WoodPiece p)
+        {
+            if (p == rig.Dragged) { NothingThere("Q lets the tree go"); return; }
+            if (OneHand(p, out _) && Inv.HasRoom(IdOf(p)) && Store(p)) return;
+            if (rig.Live != null && !rig.StackAimed) { rig.CanTake(p, out var why); NothingThere(string.IsNullOrEmpty(why) ? "" : why); return; }
+            if (rig.Aimed == p) rig.FTap(); // the fire rig takes what it aims at itself
+            else NothingThere("");
+        }
+        // a hold: the outlined thing, and with it the others of its kind in reach, as before
+        bool HoldPicked()
+        {
+            object what = FPick.Wins(this) ? FPick.What : null;
+            if (what is LoopHaul.Sledge || what is WoodPiece p && p.Stone && p == rig.Aimed)
+            {
+                if (!haul || !haul.HoldTakeKey()) return false;
+            }
+            else if (what is ItemThing it) { if (GatherItems(it) == 0) return false; }
+            else if (what is WoodPiece w && w != rig.Dragged) { if (GatherWood(w) == 0) return false; }
+            else return false;
+            WillAct.Did(WillAct.Key.F, this, what);
+            return true;
+        }
+
+        // ---- one of a kind for the check ----
+        FPick.Laid LayWood(string kind, float len, float thick, Vector3 at)
+        {
+            var p = kind == "log" ? rig.W.MakeOf(kind, thick * 100f, len, 0.2f, at, at + Vector3.right * len) : rig.W.Make(kind, thick, at, at + Vector3.right * len);
+            rig.W.Pieces.Add(p);
+            // a log lies along his look: across it, two of them 0.8 m apart would lie on each other and roll
+            rig.PlaceAt(p, at, kind == "log" ? one.Valley.Player.transform.forward : one.Valley.Player.transform.right);
+            return new FPick.Laid
+            {
+                What = p,
+                LookAt = () => p.Mid,
+                State = () => $"{rig.W.Pieces.Contains(p)} {rig.Dragged == p} {p.Held} {rig.Live == p}",
+                Away = () =>
+                {
+                    if (rig.Dragged == p || rig.Live == p) rig.QTap();
+                    rig.W.Pieces.Remove(p);
+                }
+            };
+        }
+        FPick.Laid LaySledge(Vector3 at)
+        {
+            var s = haul.MakeSledge(at, one.Valley.Player.transform.eulerAngles.y + 90f);
+            return new FPick.Laid { What = s, LookAt = () => s.At + Vector3.up * 0.2f, State = () => $"{s.Roped} {s.Load.Count}", Away = haul.ClearSledge };
+        }
+        // there is one bench in a world: it is brought, and taken 200 m off again
+        FPick.Laid LayBench(Vector3 at)
+        {
+            if (craft.TheBench == null) craft.OfferBench(at, 0f);
+            var b = craft.TheBench;
+            b.Built = true;
+            b.At = b.Root.position = at;
+            return new FPick.Laid
+            {
+                What = b,
+                LookAt = () => b.At + Vector3.up * 0.3f,
+                State = () => craft.ListShown ? "its list is open" : "closed",
+                Away = () =>
+                {
+                    craft.ListShown = false;
+                    b.At = b.Root.position = at + Vector3.right * 200f;
+                }
+            };
+        }
+        static int laidStones;
+        FPick.Laid LayStone(Vector3 at)
+        {
+            var it = items.SetByHand("cobble", at, 0f, 930000 + laidStones++);
+            return new FPick.Laid { What = it, LookAt = () => it ? it.transform.position : at, State = () => it ? "lies" : "taken", Away = () => { if (it) Destroy(it.gameObject); } };
+        }
+        FPick.Laid LayBundle(Vector3 at)
+        {
+            MakeBundle(at, new List<object> { "cobble" });
+            var b = Bundles[Bundles.Count - 1];
+            return new FPick.Laid
+            {
+                What = b,
+                LookAt = () => b.Go ? b.Go.position : at,
+                State = () => Bundles.Contains(b) ? "lies" : "taken",
+                Away = () =>
+                {
+                    if (b.Go) Destroy(b.Go.gameObject);
+                    Bundles.Remove(b);
+                }
+            };
         }
         // F with nothing to take: a soft tick and a short line, the hands keep what they hold
         void NothingThere(string why)
@@ -237,14 +379,20 @@ namespace GE.Survival.Loop
         // hold F: every one-hand thing of the aimed kind within reach
         public int GatherAll()
         {
-            var a = rig.Aimed; var it = ItemAimed(out float itemCost); int n = 0;
-            if (it && (a == null || itemCost < WoodCost(a)))
-            {
-                var id = InvId(items.Table.rows[it.Row]); var body = Flat2(one.Valley.Player.transform.position);
+            var a = rig.Aimed; var it = ItemAimed(out float itemCost);
+            if (it && (a == null || itemCost < WoodCost(a))) return GatherItems(it);
+            if (a == null) { if (!HoldAnswered()) Say("nothing under the crosshair"); return 0; }
+            return GatherWood(a);
+        }
+        int GatherItems(ItemThing it)
+        {
+                int n = 0; var id = InvId(items.Table.rows[it.Row]); var body = Flat2(one.Valley.Player.transform.position);
                 foreach (var t in items.InReach(body, id, settings.gatherReachM)) { if (!Inv.HasRoom(id)) break; if (StoreItem(t, quiet: true)) n++; }
                 Say(n > 0 ? $"took {n} {id}" : "nothing to take"); Gathered += n; return n;
-            }
-            if (a == null) { if (!HoldAnswered()) Say("nothing under the crosshair"); return 0; }
+        }
+        int GatherWood(WoodPiece a)
+        {
+            int n = 0;
             if (!OneHand(a, out var why)) { Say(why); return 0; }
             string kind = a.Kind; var me = Flat2(one.Valley.Player.transform.position);
             var all = new List<WoodPiece>();
