@@ -17,12 +17,11 @@ namespace GE.Survival.Loop
     // slower, so the hearth stays warm longer than a ring of cobbles. The loose ring is not touched.
     // It needs fire.rocks and fire.hot_stones on: without them its stones are only stones.
     // Behind item.hearth, off: this object does not exist and Find is ItemsRig's own.
-    // It is paid by the weight of the rocks, not by their count. Not kept in a save (nor are the slabs and walls today).
+    // What it costs is its row in Tables/pieces.csv (40 kg of rock), counted and taken by the one build pay (Grid/BuildPay): the pack
+    // first, then what lies near and on the sledge. Not kept in a save (nor are the slabs and walls today).
     [Serializable]
     public sealed class HearthSettings
     {
-        // rock it takes, kg
-        public float kg = 40f;
         public float stones = 8f;
         // from the flames to the ring's middle line, m: near enough to touch them
         public float gapM = 0.12f;
@@ -36,7 +35,6 @@ namespace GE.Survival.Loop
         static void Rows()
         {
             SheetRows.Where<HearthSettings>(() => new[] { LoopHearth.S });
-            SheetRows.H<HearthSettings>("item.hearth_kg", s => s.kg, (s, v) => s.kg = v);
             SheetRows.H<HearthSettings>("item.hearth_stones", s => s.stones, (s, v) => s.stones = v);
             SheetRows.SwStatic("item.hearth", () => LoopHearth.On, v => LoopHearth.On = v);
         }
@@ -45,8 +43,8 @@ namespace GE.Survival.Loop
     // the ring as numbers, no scene in it (tested alone)
     public static class HearthRule
     {
-        /// <summary>The pieces of rock of this weight each it takes</summary>
-        public static int Pieces(float kg, float eachKg) => eachKg <= 0f ? 0 : Mathf.CeilToInt(kg / eachKg - 1e-3f);
+        /// <summary>The hand rocks he gets back for the weight he paid: never more weight than he gave</summary>
+        public static int Back(float paidKg, float eachKg) => eachKg <= 0f ? 0 : Mathf.FloorToInt(paidKg / eachKg + 1e-3f);
 
         /// <summary>acrossM: how deep a stone is, so that the ring stands round the fire and not in it</summary>
         public static float Radius(HearthSettings s, float fireR, float acrossM) => Mathf.Clamp(fireR + Mathf.Max(s.gapM, acrossM * 0.5f), s.leastR, s.mostR);
@@ -83,7 +81,8 @@ namespace GE.Survival.Loop
         {
             public Vector3 At;
             public float R;
-            public int Paid;
+            // the weight of rock that went into it
+            public float PaidKg;
             public Transform Root;
             public readonly List<FireRocks.Stone> Stones = new List<FireRocks.Stone>();
         }
@@ -172,22 +171,34 @@ namespace GE.Survival.Loop
         }
 
         // ---------------- the build mode's side ----------------
-        static float EachKg => Mathf.Max(0.1f, HaulStock.HandRockKg);
+        // a hand rock, by the table the pay counts with
+        static float EachKg => Mathf.Max(0.1f, GridBuild.KgOfOne(RockId));
         int Stones => Mathf.Max(3, Mathf.RoundToInt(S.stones));
-        float StoneKg => S.kg / Stones;
-        ItemRule RockRow => items && items.Table != null ? items.Table.Row(RockId) : null;
-        // the hand rock as it is drawn on the land now, times what a hearth stone weighs more
-        Vector3 StoneSize => Vector3.Scale(RockRow.Size, DropLook.Of(RockRow)) * HearthRule.Larger(StoneKg, EachKg);
-        public int Need => HearthRule.Pieces(S.kg, EachKg);
-        // the build system's one place for costs; until pieces.csv has a row for it, the hearth hands over its own part
-        List<BuildPay.Part> Parts
+        /// <summary>The weight its row asks for</summary>
+        public float NeedKg
         {
             get
             {
-                var row = BuildPay.CostOf(PieceId);
-                if (row.Count == 0) row.Add(new BuildPay.Part { Id = RockId, Kg = S.kg });
-                return row;
+                float kg = 0f;
+                foreach (var p in Parts) kg += p.Kg;
+                return kg;
             }
+        }
+        float StoneKg => NeedKg / Stones;
+        ItemRule RockRow => items && items.Table != null ? items.Table.Row(RockId) : null;
+        // the hand rock as it is drawn on the land now, times what a hearth stone weighs more
+        Vector3 StoneSize => Vector3.Scale(RockRow.Size, DropLook.Of(RockRow)) * HearthRule.Larger(StoneKg, EachKg);
+        static List<BuildPay.Part> Parts => BuildPay.CostOf(PieceId);
+        // all of it he has, in the pack and near
+        static float HasKg(List<BuildPay.Part> parts)
+        {
+            float kg = 0f;
+            foreach (var p in parts)
+            {
+                BuildPay.Have(p, out float own, out float near);
+                kg += own + near;
+            }
+            return kg;
         }
         public string Cost => BuildPay.Line(Parts);
 
@@ -239,19 +250,27 @@ namespace GE.Survival.Loop
             return true;
         }
 
-        /// <summary>Builds it at the fire he aims at and takes the rocks from the pack</summary>
+        /// <summary>Builds it at the fire he aims at and takes what its row asks</summary>
         public Hearth Build(out string why)
         {
             if (!Aim(out var at, out float r, out why)) return null;
-            var took = new List<object>();
-            if (!BuildPay.Take(Parts, out why, took)) return null;
+            var parts = Parts;
+            if (parts.Count == 0)
+            {
+                // a row gone from the sheet must not make it free
+                why = "the hearth has no cost row";
+                return null;
+            }
+            float had = HasKg(parts);
+            if (!BuildPay.Take(parts, out why)) return null;
             var h = Set(at, r);
-            h.Paid = took.Count;
+            // whole rocks only: the last one may weigh more than was still owed
+            h.PaidKg = had - HasKg(parts);
             // it aims by its own rule, so the builder has no foot for it: the hearth says it itself
             BuildExtras.SayPlaced(PieceId, h.At, 0f);
             Sfx.Play("stone_drop_snow", h.At, 0.8f);
             Sfx.Play("stone_clack", h.At, 0.6f, 0.8f);
-            rig.Say($"the hearth is built: {S.kg:0} kg of stone round the fire");
+            rig.Say($"the hearth is built: {h.PaidKg:0} kg of stone round the fire");
             return h;
         }
 
@@ -290,9 +309,10 @@ namespace GE.Survival.Loop
         public bool TakeBack(Hearth h, out string why)
         {
             why = "";
+            int back = HearthRule.Back(h.PaidKg, EachKg);
             int got = 0;
-            while (got < h.Paid && bag.Inv.Add(RockId, RockId) >= 0) got++;
-            if (got < h.Paid)
+            while (got < back && bag.Inv.Add(RockId, RockId) >= 0) got++;
+            if (got < back)
             {
                 while (got-- > 0) bag.TakeOne(RockId);
                 why = "no room in the pack for its rocks";

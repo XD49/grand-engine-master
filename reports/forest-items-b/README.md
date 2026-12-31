@@ -1,6 +1,6 @@
 # FOREST-ITEMS-B: what home asks of the office
 
-Coder 6, 31 Dec 2026. Code: survival/forest-items-b-3, moved onto the trunk 3fca8042c. The laptop passed ee17f7ed4, before the move; the moved branch has not run in Unity yet. All numbers are stand-ins.
+Coder 6, 31 Dec 2026. Code: survival/forest-items-b-3, on the trunk 3fca8042c with office/build-1 5dda2af7e. The laptop passed ee17f7ed4, before the move; the moved branch has not run in Unity yet. All numbers are stand-ins.
 
 The new rows in things.csv, materials.csv, foods.csv, hot_carry.csv and bushes.csv are already on the branch. The office adds none of those.
 
@@ -19,4 +19,4 @@ The berries need no ItemTable row and no ground pickup of their own: they come f
 
 ## The build mode's hook for the stone hearth
 
-6. Done. The hearth stands on the office's hook (Loop/BuildExtras.cs, `grid.frame`) and pays 40 kg of cobbles through BuildPay. The patch is gone.
+6. Done. The hearth stands on the office's hook (Loop/BuildExtras.cs, `grid.frame`) and pays by its row in pieces.csv (rock, 40 kg) through BuildPay; `item.hearth_kg` is gone. The patch is gone.

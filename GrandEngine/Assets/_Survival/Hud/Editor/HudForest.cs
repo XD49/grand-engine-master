@@ -355,8 +355,25 @@ namespace GE.Survival.Hud.EditorTools
             CoalLogs(hearthAt, 4);
             yield return Kept(4);
             yield return CoalLook(hearthAt + Vector3.up * 0.1f);
-            for (int k = 0; k < LoopHearth.I.Need; k++) bag.Inv.Add(LoopHearth.RockId, LoopHearth.RockId);
-            int rocks = bag.Inv.CountOf(LoopHearth.RockId);
+            // half of it in his pack, the other half lying behind him: the row's pay takes the pack first, then what lies near
+            float eachKg = GridBuild.KgOfOne(LoopHearth.RockId);
+            int needs = Mathf.CeilToInt(LoopHearth.I.NeedKg / eachKg - 0.001f);
+            while (bag.Inv.CountOf(LoopHearth.RockId) > 0) bag.TakeOne(LoopHearth.RockId);
+            var ground = Object.FindAnyObjectByType<ItemsRig>();
+            var behind = hearthAt + Vector3.left * 3f;
+            int lay0 = ground.CountNear(new Vector2(behind.x, behind.z), LoopHearth.RockId, 1.5f);
+            for (int k = 0; k < needs / 2; k++) bag.Inv.Add(LoopHearth.RockId, LoopHearth.RockId);
+            for (int k = needs / 2; k < needs - 1; k++) LayRock(k);
+            void LayRock(int k) => ground.SetByHand(LoopHearth.RockId, Ground(behind + new Vector3(0.25f * (k % 3), 0f, 0.25f * (k % 5) - 0.5f)), 0f, 970 + k);
+            yield return Kept(0.5);
+            int free = Mathf.RoundToInt(HaulStock.KgNear("rock", O.Valley.Player.transform.position, HammerSettings.Live.nearM) / eachKg) - (needs - 1 - needs / 2);
+            if (free == 0)
+            {
+                Say(LoopHearth.I.Build(out string shortWhy) == null && bag.Inv.CountOf(LoopHearth.RockId) == needs / 2, $"one rock short, nothing is taken; he is told '{shortWhy}'");
+            }
+            else Log($"   {free} rocks of the land lie near him too: the one-rock-short check is left out");
+            LayRock(needs - 1);
+            yield return Kept(0.5);
             int placed = 0;
             int gone = 0;
             System.Action<string, Vector3, float> onPlaced = (id, at, yaw) => placed += id == LoopHearth.PieceId ? 1 : 0;
@@ -367,14 +384,16 @@ namespace GE.Survival.Hud.EditorTools
             Say(h != null, $"built at the fire he aims at ({why})");
             if (h != null)
             {
-                Say(rocks - bag.Inv.CountOf(LoopHearth.RockId) == LoopHearth.I.Need, $"it took {rocks - bag.Inv.CountOf(LoopHearth.RockId)} cobbles for {LoopHearth.S.kg:0} kg; {h.Stones.Count} stones, ring {h.R:0.00} m");
+                int lies = ground.CountNear(new Vector2(behind.x, behind.z), LoopHearth.RockId, 1.5f) - lay0;
+                Say(bag.Inv.CountOf(LoopHearth.RockId) == 0 && (free > 0 || lies == 0), $"the pack first ({bag.Inv.CountOf(LoopHearth.RockId)} left in it), then what lies near ({lies} left)");
+                Say(h.PaidKg >= LoopHearth.I.NeedKg - 0.01f && h.PaidKg < LoopHearth.I.NeedKg + eachKg + 0.5f, $"it took {h.PaidKg:0.0} kg for {LoopHearth.I.NeedKg:0} kg; {h.Stones.Count} stones, ring {h.R:0.00} m");
                 yield return Kept(60);
                 float air = O.Snow.AirC;
                 float c = h.Stones.Average(s => HotStones.C(s.Key, air));
                 Say(c > air + 5f, $"after a minute its stones are {c:0} C in {air:0} C air");
                 yield return CoalStill("hearth", h.At, true);
                 int back = bag.Inv.CountOf(LoopHearth.RockId);
-                Say(LoopHearth.I.TakeBack(h, out why) && bag.Inv.CountOf(LoopHearth.RockId) == back + h.Paid, $"taken down, the rocks are back ({why})");
+                Say(LoopHearth.I.TakeBack(h, out why) && bag.Inv.CountOf(LoopHearth.RockId) == back + HearthRule.Back(h.PaidKg, eachKg), $"taken down, the rocks are back ({why})");
             }
             BuildExtras.Placed -= onPlaced;
             BuildExtras.Gone -= onGone;

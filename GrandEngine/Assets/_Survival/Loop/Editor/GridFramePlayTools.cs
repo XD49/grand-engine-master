@@ -107,6 +107,27 @@ namespace GE.Survival.Loop.EditorTools
             C.Level0 = real0 + 1f; // as if the first piece stood 1 m uphill of this square
             int footDown = g.Foot(C, K2); bool low = g.PieceOk(C, K2, footDown, out string whyLow);
             Check(footDown == -2 && !low && whyLow.Contains("under the build's level"), $"C: the ground 1 m under level 0: nothing stands on it yet ('{whyLow}')");
+            // ===== step 4: columns, with the ground still 1 m under level 0 at K2 =====
+            {
+                var P1 = GridBuild.Piece.Column; var P2 = GridBuild.Piece.ColumnTall; int w0 = C.Walls.Count; float snowC = real0 + 1f - 1f - g.EarthLo(C, K2);
+                C.Level0 = g.EarthLo(C, K2) + 1f; // the earth, not the snow's top, exactly 1 m under level 0
+                bool c1 = g.ColumnOk(C, K2, P1, out int lvc1, out _, out string whyC1); bool c2 = g.ColumnOk(C, K2, P2, out int lvc2, out float sinkC, out string whyC2);
+                Check(!c1 && lvc1 == -2 && whyC1.Contains("too short") && c2 && lvc2 == 0 && sinkC >= 0f && sinkC < 1f, $"K: the ground 1 m under level 0: the 1 m column is too short ('{whyC1}'), the 2 m column fits with its top on level 1 (sink {sinkC:0.00} m; the snow lies {snowC:0.00} m deep on the earth there) '{whyC2}'");
+                var col = g.SetColumn(C, K2, P2); yield return Frames(2);
+                float earthC = g.EarthLo(C, K2);
+                Check(col && col.Column && col.Grounded && col.High == 4 && col.Down == 2 && Near(col.Top.y, C.Level0 + 1f) && col.Bounds.min.y <= earthC + 0.02f && col.Bounds.size.y < 3.05f && g.Hanging(C) == 0 && g.PieceAt(C, K2, 0) == col && C.Walls.Count == w0 + 1,
+                    $"K: it stands: top at level 0 + 1 m ({(col ? col.Top.y - C.Level0 : 0f):0.00}), its foot at the earth or under it ({(col ? col.Bounds.min.y - earthC : 0f):0.00} m), {(col ? col.Bounds.size.y : 0f):0.00} m long with its sink, held; '{g.LastLine}'");
+                Check(col && col.MaxHp == 240f && g.CostOf(P2) == 2 && g.PayOf(P2) == "log" && g.CostOf(P1) == 1 && g.PieceOf(col) == P2, $"K: its row: {(col ? col.MaxHp : 0f):0} health, {g.CostOf(P2)} {g.PayOf(P2)}s (the 1 m column: {g.CostOf(P1)})");
+                bool again = g.ColumnOk(C, K2, P2, out _, out _, out string whyAgain); bool wallIn = g.PieceOk(C, K2, 0, out string whyIn);
+                Check(!again && !wallIn, $"K: nothing more goes into its square ('{whyAgain}'; a wall: '{whyIn}')");
+                bool fOk = g.FloorOk(C, K2, 2, g.BaseY(C, K2, 2), out string whyFl); var cf = fOk ? g.SetFloor(C, K2, 2, g.BaseY(C, K2, 2)) : null; yield return Frames(3);
+                Check(fOk && cf && cf.Standing && cf.Dist == 0 && col.Capped, $"K: its top holds a floor (dist {(cf ? cf.Dist : -1)}, the column capped: {col && col.Capped}) '{whyFl}'");
+                var sv = g.Capture(Vector3.zero); int k4 = 0; for (int q = 3; q + 8 < sv.Length;) { int n = Mathf.RoundToInt(sv[q + 7]); q += 8; for (int i = 0; i < n; i++, q += 10) if (Mathf.RoundToInt(sv[q]) == 4 && Near(sv[q + 6], 2f) && Near(sv[q + 7], col.Sink)) k4++; }
+                Check(k4 == 1, $"K: the save holds it with its length and its sink ({k4} column of 2 m, sink {col.Sink:0.00})");
+                int wp1 = W.W.Pieces.Count; int tb0 = g.TakenBack, tl0 = g.TakenLost; bool fullHp = Near(col.Hp, col.MaxHp); col.Damage(col.MaxHp * 0.6f); int back = g.BackOf(col); g.GiveBack(col); yield return Frames(2);
+                Check(fullHp && back == 1 && W.W.Pieces.Count == wp1 + 1 && g.LogsLaidBack == 1, $"K: set at full health ({fullHp}); taken down at four tenths of its health it gives {back} of 2 logs, laid on the ground ({W.W.Pieces.Count - wp1} more wood piece)");
+                if (cf) { C.Floors.Remove(cf); Object.Destroy(cf.gameObject); } C.Walls.Remove(col); Object.Destroy(col.gameObject); W.W.Pieces.RemoveAt(W.W.Pieces.Count - 1); g.TakenBack = tb0; g.TakenLost = tl0; C.Level0 = real0 + 1f; yield return Frames(2);
+            }
             C.Level0 = real0;
 
             // ===== C2. step 3: the hammer (the switch still on) =====
@@ -136,7 +157,7 @@ namespace GE.Survival.Loop.EditorTools
                 Check(back >= 1 && back < hcost && pack.CountOf("stick") == st + back && g.TakenBack == back && g.TakenLost == hcost - back, $"H: on: taken down damaged: {back} of {hcost} sticks back, {g.TakenLost} lost ('{g.LastMend}')");
                 // ---- step 3, second part: the menu, F, the health line, paying from near ----
                 string Col(string f) => string.Join(",", g.MenuColumn(f));
-                Check(Col("frame") == "Slab,BigSlab" && Col("walls") == "Wall,Stair" && Col("floors") == "Floor" && Col("camp") == "Box", $"H2: the menu's four columns: frame [{Col("frame")}], walls [{Col("walls")}], floors [{Col("floors")}], camp [{Col("camp")}]");
+                Check(Col("frame") == "Slab,Column,ColumnTall,BigSlab" && Col("walls") == "Wall,Stair" && Col("floors") == "Floor" && Col("camp") == "Box", $"H2: the menu's four columns: frame [{Col("frame")}], walls [{Col("walls")}], floors [{Col("floors")}], camp [{Col("camp")}]");
                 var mh = g.Holding; int ref0 = g.Refused, pl0 = g.Placed;
                 g.OpenMenu(); GridBuild.GateLeft = true; GridBuild.GateNext = true; yield return Frames(3);
                 Check(g.MenuOpen && g.Holding == mh && g.Refused == ref0 && g.Placed == pl0, "H2: with the menu up nothing is set and the wheel walks no piece");

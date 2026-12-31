@@ -101,11 +101,11 @@ namespace GE.Survival.Loop.Tests
         }
 
         [Test]
-        public void RockIsPaidByWeight()
+        public void HeGetsBackNoMoreRockThanHeGave()
         {
-            Assert.AreEqual(20, HearthRule.Pieces(40f, 2f));
-            Assert.AreEqual(14, HearthRule.Pieces(40f, 3f));
-            Assert.AreEqual(0, HearthRule.Pieces(40f, 0f));
+            Assert.AreEqual(20, HearthRule.Back(40f, 2f));
+            Assert.AreEqual(13, HearthRule.Back(40f, 3f));
+            Assert.AreEqual(0, HearthRule.Back(40f, 0f));
         }
 
         [Test]
@@ -129,7 +129,7 @@ namespace GE.Survival.Loop.Tests
         {
             var rock = new MaterialHeat { HoldsJkgK = 790f, TakesWm2K = 40f, LosesWm2K = 10f, KgM3 = 2600f };
             var set = new HearthSettings();
-            float each = set.kg / set.stones;
+            float each = 40f / set.stones;
             float Left(float kg, float hours) => HeatRule.Step(HeatRule.Step(Air, rock, kg, 650f, 1f, Air, 3f * 3600f), rock, kg, 0f, 0f, Air, hours * 3600f);
             float Felt(float kg, float hours) => PerKw * set.stones * (Left(kg, hours) - Air) * 10f * HeatRule.AreaM2(kg, 2600f) * 0.001f;
             for (int h = 1; h <= 4; h++)

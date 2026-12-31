@@ -25,6 +25,22 @@ namespace GE.Survival.Loop.Grid
         // BUILD-1 (grid.frame): in a frame build Level counts half-metre steps from the build's level 0 and High is the piece's own
         // height in steps; Grounded: it was set on the ground; RowId: its row of Tables/pieces.csv. In a build of today all three stay unset.
         public bool Grounded; public int High = 2; public string RowId = "";
+        // BUILD-1 step 4: a column is a wall piece in every rule (held, gnawed, broken) that is a post: Level is the level of its top
+        // metre, High its whole length in steps; the rest reaches down (Down steps) to the earth and Sink m into it. No wind share.
+        public bool Column { get; private set; } public int Down => Column ? Mathf.Max(0, High - 2) : 0; public float Sink { get; private set; }
+        public const float ColW = 0.3f; Transform colLook;
+        public void BeColumn(int steps, float sink, Material m)
+        {
+            Column = true; High = Mathf.Max(2, steps); Sink = Mathf.Max(0f, sink);
+            colLook = Part(body, PrimitiveType.Cube, Vector3.zero, Vector3.one, m).transform; colLook.name = "column"; Shape(new bool[4], false);
+        }
+        void ShapeColumn()
+        {
+            float h = High * 0.5f + Sink; var c = new Vector3(0f, PoleH - h * 0.5f, 0f); var sz = new Vector3(ColW, h, ColW);
+            colLook.localPosition = c; colLook.localScale = sz; pole.gameObject.SetActive(false); foreach (var a in arms) a.gameObject.SetActive(false);
+            HasPole = true; Tall = false; Arms = 0; ShapeName = "column";
+            colPole.enabled = Stage < 3; colPole.center = c; colPole.size = sz; foreach (var a in colArms) a.enabled = false;
+        }
         public bool Capped { get; set; } // FLOOR-1: a standing floor unit rests on its top (GridBuild.Support sets it)
         // STAIR-1 (director 12-20): a stair is a wall piece in every rule (held, broken, gnawed, the swarm's wall) with steps for a
         // body: Face = the D4 side its high end is on (he walks up toward it), StepM = the rise a step (1 m / a whole number of steps)
@@ -103,6 +119,7 @@ namespace GE.Survival.Loop.Grid
         public void Shape(bool[] nb, bool above)
         {
             if (Stair) { ShapeStair(); return; }
+            if (Column) { ShapeColumn(); return; }
             Lay(pole, arms, nb, above);
             HasPole = pole.gameObject.activeSelf; Tall = above; int n = 0; foreach (var b in nb) if (b) n++; Arms = n;
             ShapeName = n == 0 ? "alone" : Straight(nb) ? "straight" : n == 1 ? "end" : n == 2 ? "corner" : n == 3 ? "T" : "cross";
@@ -205,11 +222,11 @@ namespace GE.Survival.Loop.Grid
         // BUILD-1 step 2: a load gives a piece the health it had (and the look that goes with it)
         public void Restore(float hp) { Hp = Mathf.Clamp(hp, 0f, MaxHp); int s = Hp <= 0f ? 3 : Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0; if (s > Stage) { _ = Bounds; SetStage(s); } }
         // BUILD-1 step 3 (the hammer, behind grid.frame): mending also gives back the look of the health it has (no lean, no cracks)
-        public void Mend(float hp) { Restore(hp); if (Stage >= 3) return; int s = Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0; if (s < Stage) { Stage = s; leanGoal = s == 0 ? 0f : s == 1 ? 4f : 8f; cracks.SetActive(s >= 2 && !Stair); } }
+        public void Mend(float hp) { Restore(hp); if (Stage >= 3) return; int s = Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0; if (s < Stage) { Stage = s; leanGoal = s == 0 ? 0f : s == 1 ? 4f : 8f; cracks.SetActive(s >= 2 && !Stair && !Column); } }
         public void SetStage(int s)
         {
             Stage = s;
-            leanGoal = s == 0 ? 0f : s == 1 ? 4f : 8f; cracks.SetActive(s >= 2 && !Stair);
+            leanGoal = s == 0 ? 0f : s == 1 ? 4f : 8f; cracks.SetActive(s >= 2 && !Stair && !Column);
             if (s >= 3)
             {
                 // it falls apart: a stump, nothing to stop a body or the wind

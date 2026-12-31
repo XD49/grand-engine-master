@@ -473,7 +473,7 @@
 - **Default: OFF.** Off is the building of today.
 - **To turn it on:** write `grid.frame,1`
 - **To turn it off again:** delete the row, or write `grid.frame,0`
-- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold B (a stand-in key: the pack reads Q with no claim) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
+- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold B (a stand-in key: the pack reads Q with no claim) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Columns (step 4): the hammer has a 1 m and a 2 m column, paid in logs lying near; the foot goes down to the earth, the top holds a floor. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
 
 ### One pack and make window
 
@@ -534,7 +534,7 @@
 ### Stone hearth
 
 - **Its name in the file:** `item.hearth`
-- **What it does:** a ring of heavy stones built round a fire, paid by the weight of the rock. It takes the fire's heat and gives it back longer than a ring of cobbles. The loose ring is as before.
+- **What it does:** a ring of heavy stones built round a fire. Its cost is the row `hearth` in `StreamingAssets/Tables/pieces.csv`: 40 kg of rock, from the pack first, then from what lies near and on the sledge. It takes the fire's heat and gives it back longer than a ring of cobbles. The loose ring is as before.
 - **It needs:** `fire.rocks,1` and `fire.hot_stones,1`, and `grid.frame,1` with the hammer in the hand (the hammer offers it after its own pieces).
 - **Default: OFF.** Off is today.
 - **To turn it on:** write `item.hearth,1`
