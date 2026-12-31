@@ -44,6 +44,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static IEnumerator Once41(List<string> read)
         {
+            CrashWatchSheet.FlameMs = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFlamePlay") >= 0 ? 1f : -1f; // the flame check as it runs in play
             yield return Up6(); var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; if (r == null || pat == null) { Say("no crash world"); Done(2); yield break; }
             var sh = CrashWatchSheet.I; bool offS = CrashWatchSheet.SwitchedOff; var cb = Object.FindAnyObjectByType<ColdBody>(); pre = $"sheet{Tag41}{(again41 ? "_again" : "")}_seed{seed}_"; CrashWatchPatrol.ProbeHold = true;
             Say($"=== SHEET-LOAD-1, seed {T.Seed}: {(offS ? "WITHOUT the file" : sh ? sh.From : "no loader")} ==="); Say($"  the clock as the gate begins: {O.Clock.Face} (the crash starts at {r.S.startHour:0.##})");
@@ -62,7 +63,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!offS)
             {
                 if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetBad") >= 0) Check22(sh && sh.FileFaults.Count > 0 && !sh.LastGood, $"the bad or missing file is refused, there is no last good one, the game keeps its own numbers: {(sh ? string.Join("; ", sh.FileFaults) + "; last good: " + sh.NoLast : "no loader")}"); else if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetLast") >= 0) Check22(sh && sh.FileFaults.Count > 0 && sh.LastGood, $"the bad file is refused and the last good one is in use: {(sh ? string.Join("; ", sh.FileFaults) : "no loader")}"); else Check22(sh && sh.FileFaults.Count == 0, "the file is taken" + (sh && sh.FileFaults.Count > 0 ? ": " + string.Join("; ", sh.FileFaults) + (sh.LastGood ? " (the last good one is in use)" : $" (no last good one: {sh.NoLast})") : "")); if (!sh || sh.Data.Refused) { GE.Survival.Core.OldHud.ShowTests = false; yield return Until(() => false, 1f); Loud41(sh); ScreenCapture.CaptureScreenshot(outDir + pre + "play.png"); yield return Until(() => false, 1f); Say($"RESULT cw41: {fails22} FAILED"); Done(1); yield break; }
-                yield return Until(() => sh.ChecksDone, 120f);
+                { float c0 = Time.realtimeSinceStartup; yield return Until(() => sh.ChecksDone, CrashWatchSheet.FlameMs > 0f ? 900f : 120f); Say($"  the check rows are done {Time.realtimeSinceStartup - c0:0} s after the homes were read; the flame check's share of a frame: {(CrashWatchSheet.FlameMs > 0f ? CrashWatchSheet.FlameMs + " ms, as in play" : "400 steps, as in every gate")}"); }
                 Say($"  {sh.Data.Numbers.Count} numbers in the file, {sh.Written} written over another value, {sh.ReadAs.Count} read back, waiting: {string.Join(", ", sh.Waiting())}");
                 foreach (var k in sh.Off) Say($"  NOT THE FILE'S {k.Key}: {k.Value}");
                 Check22(sh.Off.Count == 0 && sh.ReadAs.Count == sh.Data.Numbers.Count, $"every number reads as the file says where the game uses it ({sh.ReadAs.Count - sh.Off.Count} of {sh.Data.Numbers.Count})");

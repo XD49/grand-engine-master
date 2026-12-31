@@ -133,6 +133,16 @@
 - **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
 
+### What lies at the wreck, by rule
+
+- **Its name in the file:** `crash.finds_by_rule`
+- **What it does:** the coat, scrap, cloth, ammo cases, bags, lockers and dead crew lie round the wreck's parts by the rows of one table (crash_finds.csv), wherever those parts lie in this world. He is given no axe. Hand rocks lie in sight of where he wakes, and with a stick one of them makes the axe. At least three of the eight lie within 7 m of a fire that burns on the first night (columns lit_n and lit_m of the table).
+- **Default: OFF.** Off, the old typed list lies in its old places, and the axe is given. Those places do not follow the wreck's parts.
+- **It needs the crafting slice:** without `craft.slice,1` the loose scrap, cloth, powder and plates are missing.
+- **Start a new world after changing it.** The finds move, and a saved world would not fit them.
+- **To turn it on:** write `crash.finds_by_rule,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.finds_by_rule,0`
+
 ### Out of the hull's wall
 
 - **Its name in the file:** `crash.wall_out`
@@ -183,6 +193,14 @@
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
 
+### Hot stones
+
+- **Its name in the file:** `fire.hot_stones`
+- **What it does:** cobbles round a fire take its heat, keep it, and give it back: one in the flames gets hot in about a quarter of an hour, and out of the fire it stays warm for about an hour. Standing near warm cobbles warms you a little, on top of the fire. Walk away from a burning fire and its cobbles go on heating until the fire dies, then cool; they are still warm when you come back. It needs `fire.rocks,1` too (that one finds the cobbles).
+- **Default: OFF.** Off means no cobble takes or gives heat; the warmth you feel is the fire's alone, as today.
+- **To turn it on:** write `fire.hot_stones,1` (and `fire.rocks,1`).
+- **To turn it off again:** delete the row, or write `fire.hot_stones,0`
+
 ### A fire's light reaches as far as its warmth
 
 - **Its name in the file:** `fire.light_follows_warmth`
@@ -198,6 +216,30 @@
 - **Default: OFF.** Off means no head light and no recipe. Every playground (a playground without the bench: `lamp.debug_cells,2` in numbers.csv puts one on him with two cells).
 - **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `gear.head_lamp,0`
+
+### Snowshoes
+
+- **Its name in the file:** `gear.snowshoes`
+- **What it does:** the bench makes a pair of snowshoes from 4 sticks and 2 cloth. He wears them at once. Wide feet spread his weight, so he sinks less in loose snow, walks faster in it, and packs a shallower trail. On a packed trail or bare ground they change nothing. They never wear out.
+- **Default: OFF.** Off means no recipe, and he sinks as before. It needs the bench: `craft.slice,1`. In deep fresh snow the shoes show on top of the snow and he half squats; with `anim.knee_reach,1` his legs are straighter and the snow hides the shoes.
+- **To turn it on:** write `gear.snowshoes,1`
+- **To turn it off again:** delete the row, or write `gear.snowshoes,0`
+
+### Shovel
+
+- **Its name in the file:** `gear.shovel`
+- **What it does:** the bench makes a metal plate from 3 wreck metal, and a shovel from 2 sticks and 1 plate. The shovel goes on the bar. With it in hand: press the left mouse to scoop snow, hold to load the blade, let go to throw it where you look, up to 3 m away. Snow thrown on a fire puts it out. It never wears out.
+- **Default: OFF.** Off means no recipe and no shovel. It needs the bench: `craft.slice,1`. For charcoal from the dead fire: `fire.charcoal,1`.
+- **To turn it on:** write `gear.shovel,1`
+- **To turn it off again:** delete the row, or write `gear.shovel,0`
+
+### Storage box
+
+- **Its name in the file:** `gear.storage_box`
+- **What it does:** a wooden box that stands in the world and holds 12 places of things. The bench counts and takes what is in a box within 5 m of it. Look at the box: F with a thing of the bar in hand puts all of that place in; F with empty hands takes the last thing out.
+- **Default: OFF.** Off means no box. For now `Ctrl` + `Page Down` sets one down in front of him, for tests and free: the hammer and its price in planks come with the building system.
+- **To turn it on:** write `gear.storage_box,1`
+- **To turn it off again:** delete the row, or write `gear.storage_box,0`
 
 ### Battery bar
 
@@ -417,6 +459,22 @@
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
 
+### Harm by material
+
+- **Its name in the file:** `harm.materials`
+- **What it does:** a hit names its kind (a bullet or a blast), and the target takes its material's share of it. The shares are the columns `bullet` and `blast` in `Tables/materials.csv`; the machines and the charger are metal. Every share is 1 today, so with the switch on every hit is still exactly as today. The axe names no kind yet and always does its whole hit.
+- **Default: OFF.** Off means every hit is exactly as today.
+- **To turn it on:** write `harm.materials,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `harm.materials,0`
+### The frame: the new way of building
+
+- **Its name in the file:** `grid.frame`
+- **What it does:** it is the switch for the new build system; each step of the build plan comes alive behind it. So far, step 1: a build begun while it is on has ONE level. The stone slab fixes it at the highest ground under its own square, and every wall, stair and floor stands on that level or a whole metre over it, instead of each square on its own ground. On flat ground you see almost no difference. Uphill a wall piece stands sunk in the ground and says how far its top is over the ground; where the ground lies more than 25 cm under the build's level a piece is refused, until columns come (step 4). Cost and health of wall, stair and floor come from the sheet `Tables/pieces.csv` (today's values). A build begun while the switch was off keeps today's rules. Step 2: with the switch on the builds are in the save. In the seeded world the game's own save (F5 and F9 with the debug keys) holds every build, and a load brings back exactly what stood then: what was built since goes, what was broken since stands again. A save made with the switch off holds no builds and loads as today. A save made with the switch on, loaded with it off: the builds simply stay as they stand at that moment; nothing is lost, and with the switch on again the same save brings them back. Also with the switch on: you can build in the seeded world too (B picks a piece there, as on the grid pad), and in the Playground and on the grid pad F5 and F9 save and load the builds in a file beside the save.
+- **Default: OFF.** Off is the building of today.
+- **To turn it on:** write `grid.frame,1`
+- **To turn it off again:** delete the row, or write `grid.frame,0`
+- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold B (a stand-in key: the pack reads Q with no claim) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
+
 ### Places from the table, written down only
 
 - **Its name in the file:** `place.shadow`
@@ -428,7 +486,7 @@
 ### One pack and make window
 
 - **Its name in the file:** `play.one_window`
-- **What it does:** work in progress on the one window he approved on 30 Dec (pack, equipment, make). So far, with it on, the pack shows 6 places to a row (30 places, 6 x 5), and moving a stack goes through the one new move rule that can never lose or double a thing. The equipment slots, the make list and its queue come in the next steps. No look of its own yet: the game's own pack style.
+- **What it does:** the one window he approved on 30 Dec, in place of the pack and the bench list. **I** opens it, **Esc** closes it. EQUIPMENT on the left: the slots from `Tables/gear_slots.csv` round a plain figure (gear he wears today shows in its slot; right click wears a thing or takes it off, the old piece back to the pack). The PACK in the middle, 6 x 5 with a weight line: drag, right click splits, shift click to the bar and back, ctrl click or a drag out drops at his feet; every move goes through one rule that never loses or doubles a thing. MAKE on the right: HAND is always lit, BENCH only near a built bench; tabs, the recipe tiles from `Tables/recipes.csv` (lit: can make; dim: short; dashed: the bench is not near), have / need per part (counting what lies by the bench, then the pack), and a MAKING queue that waits while he is away from the bench and gives everything back on cancel. It brings **work and fight mode** (`play.two_modes`) with it: **Tab** switches; work = the bar of 10 as today, fight = 1 rifle, 2 second weapon, 3 pistol from its slot, 4 throw; a WORK / FIGHT sign by the bar. To see everything turn on `craft.slice` too (the crash bench, its loose metal, cloth and powder, and the make side's bench recipes) and `gear.head_lamp` (the head light row and its slot). Not there yet: the hammer and any building from the window; recipes whose game side is not built (they stay off the list); a storage box's things (REACH-BOX-1, not in the trunk); its own drawn look (it uses the game's pack style).
 - **Default: OFF.** Off means the pack ten to a row and the bench list, exactly as today.
 - **To turn it on:** write `play.one_window,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `play.one_window,0`

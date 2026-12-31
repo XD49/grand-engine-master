@@ -41,7 +41,7 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Later on 29 Dec (home order RE
 | Signals | Enemy Coder (office) until about 7 Jan, then Coder 4 | `Signals.cs` |
 | Swarm | office Coder until about 7 Jan, then Coder 4 | `SwarmRig.cs`, `SwarmLife.cs`, `SwarmSleeper.cs` |
 | The sheet reader (`CrashWatch/CrashWatchSheet.cs` until SHEET-READER-1 moves it) | office Coder until about 7 Jan, then a home coder | |
-| Loop: Grid, BuildPlay | Lead holds, owner named after 1 Jan | `GridBuild.cs` |
+| Loop: Grid, BuildPlay | the office (home's mail of 30 Dec: the build system, BUILD-1) | `GridBuild.cs` |
 | Loop: LoopWood, LoopHaul, LoopGrip | Coder 6 | |
 | Loop: LoopRig, LoopSettings, LoopFeedback | Lead holds, owner named after 1 Jan | |
 | Loop: GunPlay | Coder 5 | `LoopGun.cs` |
