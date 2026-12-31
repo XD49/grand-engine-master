@@ -67,6 +67,8 @@ fire.soot_ash_m,0.4,m radius of the middle where the wood burnt through (stand-i
 fire.soot_stick,1.5,soot of one burning stick alone on the snow: a dropped torch (over 1 = wider black and lasts longer) (stand-in),0,4
 fire.soot_stick_m,0.5,m radius of that mark; black to half of it; more where its melted hole is wider (stand-in),0.05,3
 fire.rocks_shield_each,0.1,share,0,1
+fire.stone_edge_m,0.15,m past the wood group's radius where a cobble touches its flames (HEAT-1 stand-in; read only with fire.hot_stones on),0,1
+fire.heat_kw_at_high,30,kW at which a wood fire burns at its row's fire_high (HEAT-1: above his fires as measured 12-30 - small 4.7 kW and big 26.1 kW in the FIRE-LIGHT window run - with room to grow; read only with fire.hot_stones on),1,500
 mode.draw_s,0.5,s to change between work and weapon mode: no shot and no bar in it (stand-in; read only with play.two_modes on),0,3
 fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
 fire.torch_fade_s,3,seconds (stand-in),0.1,20
@@ -385,6 +387,10 @@ fire.charcoal_flame,0.25,flame height against the same heat of wood (stand-in),0
 drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (the Lead 30 Dec; 0 = no cap),0,1000
 drop.rifle_rarity,0,the first rifle's rarity: 0 normal 1 rare 2 special 3 unique; its beam and its word take that row's colour in Tables/rarities.csv (the director 30 Dec: normal = white),0,3
 drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white reads on white fog; 0 = none (stand-in),0,1
+core.blast_kill_m,8,m; when the core thaws out its last pulse is a blast: every machine within this many metres dies (no damage number; chargers are only thrown),0,100
+core.blast_throw_m,16,m; machines and chargers farther than the kill ring and within this many metres are thrown and downed,0,200
+core.blast_throw_dist_m,6,m; how far the blast throws them,0,50
+core.blast_down_s,2,seconds; how long the thrown ones stay down (no move or bite),0,30
 anim.knee_hips_s,0.2,s his hips take to follow the ground under his feet with anim.knee_reach on (KNEES-1 stand-in; director tunes; 0.08 without it),0.01,1
 search.circle_m,14,m from the thing they search (PATROL-SEARCH-1 stand-in; director tunes),4,40
 search.stop_s,4,seconds they stop and sweep (PATROL-SEARCH-1 stand-in; director tunes),0.5,30
@@ -408,3 +414,17 @@ search.route_along_m,150,m at most along the route when a signal comes (PATROL-S
 search.crash_strength,1.5,how strong the crash draws them (a fire 1; a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
 signals.fire_every_s,1,s: how often burning fires are written to the signals list (signals.list),0.1,10
 signals.shot_keep_s,3,s: how long a shot stays on the signals list (signals.list),0.5,60
+shoes.cost_stick,4,sticks for a pair of snowshoes (FOREST-ITEMS-A stand-in; director tunes),0,99
+shoes.cost_cloth,2,cloth for a pair of snowshoes (FOREST-ITEMS-A stand-in; director tunes),0,99
+shoes.kpa,4,kPa of his weight on the snow in snowshoes (real: about 4; boots 15 to 25; lower = he sinks less),0.5,30
+shoes.track_x,1.3,times as wide a print as in boots; the packed trail itself has points 50 cm apart and hardly shows it (FOREST-ITEMS-A stand-in),1,3
+shovel.cost_stick,2,sticks for a shovel (FOREST-ITEMS-A stand-in; director tunes),0,99
+shovel.cost_plate,1,metal plates for a shovel (FOREST-ITEMS-A stand-in; director tunes),0,99
+plate.cost_metal,3,pieces of wreck metal for one metal plate at the bench (FOREST-ITEMS-A stand-in; director tunes),1,99
+box.slots,12,places a storage box has (FOREST-ITEMS-A stand-in; director tunes),1,60
+box.bench_reach_m,5,m from the bench within which it counts what a storage box holds (FOREST-ITEMS-A stand-in),0,20
+box.hand_reach_m,2.4,m from which he can use a storage box (FOREST-ITEMS-A stand-in),0.5,5
+grid.mend_hp,6,health a hit,1,60
+grid.mend_s,0.6,s,0.1,5
+grid.near_m,5,m he pays a piece from what lies this near (BUILD-1 stand-in; director tunes),0,30
+grid.menu_hold_s,0.25,s the menu key is held before the pieces show,0.05,2

@@ -107,6 +107,7 @@ namespace GE.Survival.Loop
             if (!On || !Bones()) return;
             Wood();
             Axe();
+            ShovelHands();
             HaulLate();
         }
 

@@ -25,6 +25,7 @@ namespace GE.Survival.Move
         public bool WindNoRun, LoadNoRun; // MOVE-LOAD: the run cutoffs, held until the wind or the load drops back (hysteresis) // MOVE-LOAD: the three factors (the HUD)
         public GroundKind Kind;
         public bool Snowshoes, SnowshoesHelp; // PLAY-1 bench key G: on, and helping on this slope
+        public float GearKPa, TrackMul = 1f; // FOREST-ITEMS-A: what he wears on his feet: its ground pressure (0 = none: he sinks as today) and how much wider a trail it packs
         public bool OnIce, Refused, Scramble, Sliding, Sprinting, Hands; // PLAY-1: Hands = on hands on steep rock or loose snow
         public float StaminaSpent; // since the last reset (the checks)
 
@@ -94,7 +95,7 @@ namespace GE.Survival.Move
                 here = Pack != null ? Pack.LooseDepth(p.x, p.z) : Data.SnowDepth(p.x, p.z);
                 next = !going ? here : Pack != null ? Pack.LooseDepth(p.x + dir.x * lead, p.z + dir.z * lead) : Data.SnowDepth(p.x + dir.x * lead, p.z + dir.z * lead);
             }
-            SinkShare = MoveRules.SinkShare(Settings.bearing, Spec); w.SinkShare = SinkShare;
+            SinkShare = GearKPa > 0f ? MoveRules.SinkShare(Settings.bearing, GearKPa) : MoveRules.SinkShare(Settings.bearing, Spec); w.SinkShare = SinkShare;
             Loose = Mathf.Max(here, next) * SinkShare; // what the body pushes through: all of it for walkers and wheels, a skin for a sledge
             if (wading) Loose = 0f; // WATER-1: in open water only the water slows him, not snow read off the ice beside it
             Packed = Pack != null ? Pack.PackedDepth(p.x, p.z) : 0f;
@@ -200,10 +201,10 @@ namespace GE.Survival.Move
 
             // pack the path under us
             if (Pack != null && speedNow > 0.05f && w.Grounded) // an exhausted crawl in thigh snow is ~0.1 m/s and still packs
-                Pack.Pass(Settings.pack, Id, p.x, p.z, Spec.radius * Spec.trackShare, Clock != null ? Clock() : Time.time, SinkShare);
+                Pack.Pass(Settings.pack, Id, p.x, p.z, Spec.radius * Spec.trackShare * TrackMul, Clock != null ? Clock() : Time.time, SinkShare);
             // the drawn cut: down to where the body stands, as wide as the packed track
             if (Prints && Prints.Data != null && w.Grounded && speedNow > 0.05f && !FootPrintsOnly)
-                Prints.PressDisc(p.x, p.z, Spec.radius * Spec.trackShare, w.SupportHeight(p.x, p.z));
+                Prints.PressDisc(p.x, p.z, Spec.radius * Spec.trackShare * TrackMul, w.SupportHeight(p.x, p.z));
         }
 
         // ---- S0-MOVE-4: the loose snow under a footprint ----
