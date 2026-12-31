@@ -89,6 +89,16 @@ namespace GE.Survival.Loop.EditorTools
             BuildExtras.All.Remove(hearth); yield return Frames(3);
             Check(g.Holding != GridBuild.Piece.Extra && g.Holding != GridBuild.Piece.None && g.HeldExtra == null, $"X: it leaves the list while held: the hammer holds a piece of the builder's again ({g.Holding})");
             BuildExtras.All.Remove(bench); BuildExtras.Placed -= onPlaced; BuildExtras.Gone -= onGone; foreach (var m in bench.Made) if (m) Object.Destroy(m);
+            // ---- the two lines in the pack (home's yes): the hold of Q, and the by-hand BENCH row ----
+            {
+                bool hooked = LoopInventory.QClaimed != null && LoopInventory.HandBenchHidden != null; bool idle = hooked && LoopInventory.QClaimed();
+                g.OpenMenu(); yield return Frames(2); bool open = hooked && LoopInventory.QClaimed(); GridBuild.GateMenu = true; yield return Frames(2); bool shut = hooked && LoopInventory.QClaimed();
+                Check(hooked && !idle && open && !shut, $"Q: the hammer in the hand: Q is the pack's until the menu is up (claimed: idle {idle}, menu up {open}, menu shut {shut})");
+                var bagQ = g.GetComponent<LoopInventory>(); bool h0 = hooked && LoopInventory.HandBenchHidden(); string id0 = GridBuild.BenchId;
+                var xb = new CheckExtraAt(); BuildExtras.All.Add(xb); GridBuild.BenchId = xb.Id; bool h1 = hooked && LoopInventory.HandBenchHidden() && bagQ.HandHidden(1) && !bagQ.HandCan(1) && !bagQ.HandHidden(0);
+                BuildExtras.All.Remove(xb); GridBuild.BenchId = id0; bool h2 = hooked && LoopInventory.HandBenchHidden();
+                Check(!h0 && h1 && !h2, $"Q: the by-hand BENCH row is hidden only while a bench piece is in the hammer's list (before {h0}, in the list {h1}, out again {h2})");
+            }
             // ---- the one place for costs (BuildPay): by count and by weight, the pack first, then what lies near ----
             var wallCost = BuildPay.CostOf("wall"); Check(wallCost.Count == 1 && wallCost[0].Id == "stick" && wallCost[0].Count == g.CostOf(GridBuild.Piece.Wall) && wallCost[0].Kg == 0f && BuildPay.CostOf("no such row").Count == 0, $"P: the wall's row costs {(wallCost.Count > 0 ? wallCost[0].ToString() : "?")}; a row that is not there costs nothing");
             var me = pl.position; var logs = new List<GE.Survival.Fire.WoodPiece>();

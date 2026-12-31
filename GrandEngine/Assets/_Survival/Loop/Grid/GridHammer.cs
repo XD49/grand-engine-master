@@ -154,11 +154,22 @@ namespace GE.Survival.Loop.Grid
         public bool MendClaims => FrameOn && isActiveAndEnabled && rig && one != null && !menuOpen && HammerInHand && Mendable(AimedNow);
         bool fHooked; System.Func<bool> fPrev, fMine;
         public bool FHooked => fHooked;
-        void HookF() { if (fHooked) return; fHooked = true; fPrev = LoopInventory.FClaimed; var prev = fPrev; fMine = () => (prev != null && prev()) || (this && MendClaims); LoopInventory.FClaimed = fMine; }
-        void UnhookF() { if (!fHooked) return; fHooked = false; if (LoopInventory.FClaimed == fMine) LoopInventory.FClaimed = fPrev; fMine = fPrev = null; }
+        void HookF() { if (fHooked) return; fHooked = true; fPrev = LoopInventory.FClaimed; var prev = fPrev; fMine = () => (prev != null && prev()) || (this && MendClaims); LoopInventory.FClaimed = fMine;
+            qPrev = LoopInventory.QClaimed; var qp = qPrev; qMine = () => (qp != null && qp()) || (this && QClaims); LoopInventory.QClaimed = qMine;
+            hPrev = LoopInventory.HandBenchHidden; var hp = hPrev; hMine = () => (hp != null && hp()) || (this && BenchIsPiece); LoopInventory.HandBenchHidden = hMine; }
+        void UnhookF() { if (!fHooked) return; fHooked = false; if (LoopInventory.FClaimed == fMine) LoopInventory.FClaimed = fPrev; fMine = fPrev = null;
+            if (LoopInventory.QClaimed == qMine) LoopInventory.QClaimed = qPrev; qMine = qPrev = null; if (LoopInventory.HandBenchHidden == hMine) LoopInventory.HandBenchHidden = hPrev; hMine = hPrev = null; }
+        System.Func<bool> qMine, qPrev, hMine, hPrev;
+        // Q is shared with the pack: a tap puts one down as today; a hold with the hammer in the hand opens the menu of pieces
+        // (and the pack then drops no armful). The menu opens a little before the pack's own hold would act.
+        static float MenuHoldS => Mathf.Min(HammerSettings.Live.menuHoldS, GE.Survival.FireScene.ArmfulSettings.Live.allHoldS * 0.8f);
+        public bool QClaims => FrameOn && isActiveAndEnabled && HammerInHand && (menuOpen || (menuDownAt >= 0f && Time.unscaledTime - menuDownAt >= MenuHoldS));
+        /// <summary>The id a bench owner gives its piece in BuildExtras: while it is in the list the by-hand BENCH row is hidden</summary>
+        public static string BenchId = "bench";
+        public bool BenchIsPiece { get { if (!FrameOn) return false; foreach (var x in BuildExtras.All) if (x != null && x.Id == BenchId) return true; return false; } }
 
         // ---------------- the menu (STAND-IN key: B; the pack reads Q with no claim) ----------------
-        public static Key MenuKey = Key.B;
+        public static Key MenuKey = Key.Q; // home's yes of 31 Dec (it was B as a stand-in)
         public static readonly string[] MenuFamilies = { "frame", "walls", "floors", "camp" };
         public static bool GateMenu; // the gate's press: opens it, or closes it with no pick
         bool menuOpen, menuByGate; float menuDownAt = -1f; Piece menuHover = Piece.None; IBuildExtra menuHoverX;
@@ -174,7 +185,7 @@ namespace GE.Survival.Loop.Grid
             {
                 if (mk != null && mk.wasPressedThisFrame && locked) menuDownAt = Time.unscaledTime;
                 if (!down) menuDownAt = -1f;
-                else if (menuDownAt >= 0f && Time.unscaledTime - menuDownAt >= HammerSettings.Live.menuHoldS) OpenMenu(false);
+                else if (menuDownAt >= 0f && Time.unscaledTime - menuDownAt >= MenuHoldS) OpenMenu(false);
             }
             else if (!menuByGate && !down) { if (menuHoverX != null) MenuPick(menuHoverX); else CloseMenu(menuHover); } // let go over a piece: that piece
         }
