@@ -29,7 +29,10 @@ namespace GE.Survival.Hud.EditorTools
             mostS = 1500;
             Begin("hammer_tap.txt", RunHammerTap());
         }
-        static IEnumerator RightFor(int frames, double s) { GateInput.Right(true); if (s > 0) yield return Kept(s); else yield return Frames(frames); GateInput.Right(false); yield return Frames(4); }
+        static IEnumerator RightFor(int frames, double s) { GateInput.Right(true); if (s > 0) yield return RealS(s); else yield return Frames(frames); GateInput.Right(false); yield return Frames(4); }
+
+        // real seconds: the builder's tap and hold times are real time, the check's own clock is the game's
+        static IEnumerator RealS(double s) { float to = Time.unscaledTime + (float)s; while (Time.unscaledTime < to) { Keep(); yield return null; } }
 
         static IEnumerator RunHammerTap()
         {
@@ -71,6 +74,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.LookAt(cam, at + Vector3.up * 0.1f, 1f, 240); yield return Frames(5);
 
             // ===== a tap: the menu, and nothing is taken back =====
+            Log($"   --   the game's clock runs at {Time.timeScale:0.##} times real time here; the tap time is {HammerSettings.Live.takeHoldS:0.##} s real");
             int opens = g.MenuOpens, removed = g.Removed, refused = g.Refused, placed = g.Placed, slabs = g.Slabs.Count;
             yield return RightFor(2, 0);
             Say(g.MenuOpen && g.MenuOpens == opens + 1 && g.MenuTaps == 1, $"a tap of the right mouse button opens the build menu (opens {g.MenuOpens - opens}, taps {g.MenuTaps})");
@@ -95,10 +99,10 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.LookAt(cam, at + Vector3.up * 0.1f, 1f, 240); yield return Frames(5);
             opens = g.MenuOpens; removed = g.Removed; refused = g.Refused;
             yield return RightFor(0, 0.8);
-            Say(!g.MenuOpen && g.MenuOpens == opens && (g.Removed == removed + 1 || g.Refused == refused + 1), $"the button held 0.8 s: no menu, the take-back runs once (removed {g.Removed - removed}, refused {g.Refused - refused}; '{g.LastLine}')");
+            Say(!g.MenuOpen && g.MenuOpens == opens && g.Removed == removed + 1 && g.Refused == refused && g.Slabs.Count == slabs - 1, $"the button held 0.8 s (real time): no menu, the slab under the crosshair is taken back, once (removed {g.Removed - removed}, refused {g.Refused - refused}; '{g.LastLine}')");
             // ===== Q held, as before =====
             yield return Kept(0.5);
-            GateInput.Hold(GridBuild.MenuKey, true); yield return Kept(0.8);
+            GateInput.Hold(GridBuild.MenuKey, true); yield return RealS(0.8);
             Say(g.MenuOpen, $"holding {GridBuild.MenuKey} still opens it");
             GateInput.Hold(GridBuild.MenuKey, false); yield return Frames(4);
             Say(!g.MenuOpen, $"letting {GridBuild.MenuKey} go shuts it, as before");
