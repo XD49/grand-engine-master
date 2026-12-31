@@ -5,5 +5,5 @@ clothes,Warm clothes,clothes,1,scrap:3;metal:2,bench,clothes,0,3,crash_clothes,1
 clothes_forest,Warm clothes,clothes,1,coat:1;scrap:4,bench,clothes,0,3,crash_clothes,1,,forest.rows,the coat lined with four cloth: no metal,
 ammo,Rifle ammo,magazine,1,powder_tin:1;metal:1,bench,ammo,0,3,crash_ammo,1,,,,
 hammer,Hammer,hammer,1,stick:1;cobble:1,hand,tools,0,3,pack,1,,grid.frame,the hammer: in the hand it is build mode,
-hauler,Hauler,hauler,1,stick:6;scrap:2;metal:1,bench,tools,0,5,loop_sledge,1,,forest.rows,the sledge he pulls himself (the one haul); sticks + cloth + wreck metal: office stand-in,
+hauler,Hauler,hauler,1,stick:6;scrap:2;metal:1,bench,tools,0,3,loop_sledge,1,,forest.rows,the sledge he pulls himself (the one haul); sticks + cloth + wreck metal: office stand-in,
 bench,Work bench,bench,1,metal:6,hand,tools,0,3,crash_bench,0,,,,
