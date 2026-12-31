@@ -81,6 +81,9 @@ namespace GE.Survival.Loop
             return best;
         }
 
+        /// <summary>A press of F now would be this one's to answer. It only asks, nothing is taken. For WillAct</summary>
+        public static bool Mine(UnityEngine.Object owner) => !LoopInventory.CoreOwnsF && !Spent() && !Others() && Winner() == owner;
+
         /// <summary>F went down now, and it is this one's to answer. From here to the key's release F is nobody else's</summary>
         public static bool Pressed(UnityEngine.Object owner)
         {

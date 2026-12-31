@@ -173,10 +173,12 @@ namespace GE.Survival.Loop
             Aim(me);
             if (Aimed == null || inv.PackShown) return;
             if (FKey.CoreOwns) { Say(FKey.CoreWord); return; }
+            WillAct.Say(WillAct.Key.F, this, Aimed, Aimed.Root); // LOOK-AT-1
             bool holds = inv.Inv.Selected >= 0 && !inv.Inv.Slots[inv.Inv.Selected].Empty;
             if (kb != null && kb.fKey.wasPressedThisFrame)
             {
                 FKey.Acted();
+                WillAct.Did(WillAct.Key.F, this, Aimed);
                 if (holds) PutIn(Aimed, inv.Inv.Selected);
                 else TakeOut(Aimed);
                 return;

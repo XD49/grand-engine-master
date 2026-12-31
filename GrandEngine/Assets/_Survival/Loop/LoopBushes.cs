@@ -181,8 +181,16 @@ namespace GE.Survival.Loop
             Picks.Time(Now);
             All.RemoveAll(b => !b);
             foreach (var b in All) Tend(b);
-            if (FTake.Pressed(this)) Pick(Aimed(out _));
+            if (WillAct.SwitchOn && FTake.Mine(this)) Tell(Aimed(out _));
+            if (FTake.Pressed(this))
+            {
+                var b = Aimed(out _);
+                WillAct.Did(WillAct.Key.F, this, b);
+                Pick(b);
+            }
         }
+
+        void Tell(BerryBush b) => WillAct.Say(WillAct.Key.F, this, b, b.transform);
 
         float ReachM => items ? items.reachM : 2f;
 
