@@ -237,9 +237,10 @@ namespace GE.Survival.Hud.EditorTools
             Say(File.Exists(sav) && File.Exists(want), $"the save and the list of the run before are there ({(File.Exists(sav) ? new FileInfo(sav).Length / 1024 : 0)} KB)"); if (!File.Exists(sav) || !File.Exists(want)) yield break;
             string loaded = askSaid; var got = askGot ?? PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
             Say(loaded.StartsWith("loaded") && SaveParts.Failed == 0, $"loaded: \"{loaded}\"; {SaveParts.Read} blocks put back, {SaveParts.Skipped} not known, {SaveParts.Failed} failed ('{SaveParts.LastWhy}')");
-            yield return Frames(4); int armsWant = int.Parse(File.ReadAllText(Path.Combine(PackDir, "arms.txt"))); int near = 0; var here = O.Valley.Player.transform.position;
-            foreach (var p in Wood.W.Pieces) if (p.Kind == "branch" && !p.Held && Vector3.Distance(p.Mid, here) < 3f) near++;
-            Say(PackSave.ArmsLaid == armsWant && near == armsWant && armsWant >= 2, $"the wood of his arms: {armsWant} pieces saved, {PackSave.ArmsLaid} laid at his feet by the load, {near} branches lie within 3 m (they are not put back into the arms)");
+            yield return Frames(4); int armsWant = int.Parse(File.ReadAllText(Path.Combine(PackDir, "arms.txt"))); int near = 0, nearAll = 0; var here = O.Valley.Player.transform.position;
+            foreach (var p in Wood.W.Pieces) if (!p.Held && Vector3.Distance(p.Mid, here) < 3f) { nearAll++; if (p.Kind == "branch") near++; }
+            // the third piece is the stick of bar place 4: taking the branches up moved it from the hand into the arms, so it is the arms' (the bar keeps 3)
+            Say(PackSave.ArmsLaid == armsWant && near == 2 && nearAll >= armsWant && armsWant >= 2, $"the wood of his arms: {armsWant} pieces saved, {PackSave.ArmsLaid} laid at his feet by the load, {near} branches and {nearAll - near} other loose pieces lie within 3 m (they are not put back into the arms)");
             // the bench comes with its land page a moment later: its line is compared after that
             int same = 0, diff = 0;
             for (int i = 0; i < Mathf.Max(got.Count, wanted.Count); i++)
