@@ -74,7 +74,8 @@ namespace GE.Survival.CrashWatch
         {
             Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; visitNext = 1; visitFirstH = -1f; leaveAtH = Evening(S.patrolLeaveHour); Visits = 0; standDone = false; standTries = 0; standNext = 0f; Note = ""; OwnBegin(); SearchBegin();
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
-            if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || RifleInReach() || tookFrame == Time.frameCount; }
+            if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || !GE.Survival.Core.FPick.On && (CaseInReach() != null || RifleInReach() || tookFrame == Time.frameCount); }
+            GE.Survival.Core.FPick.Register(this, Offers); GE.Survival.Core.FPick.Lays["rifle"] = LayRifle; GE.Survival.Core.FPick.Lays["ammo_case"] = LayCase; GE.Survival.Core.FPick.Lays["sleepers_box"] = LayBox; // LOOK-AT-1
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross); if (!LoopInventory.HoldAnswers.Contains(BoxGives)) LoopInventory.HoldAnswers.Add(BoxGives);
             LayCases();
             Debug.Log($"CW-17 patrol: on; {Cases.Count} ammo cases; the first patrol {S.patrolAfterAxeS:0} s after the axe or {S.patrolAfterWakeS:0} s after waking; the second group {(S.patrol2On ? $"at {S.patrol2Hour:0.0}" : "off")}");
@@ -137,11 +138,11 @@ namespace GE.Survival.CrashWatch
         // standing within 1.4 m (boxTakeM) tops his spares up one magazine every 0.4 s (boxBeatS) while he is below the most he carries; empty it gives nothing and clicks dry.
         // Not copied: that box is one he builds on his own floor from 2 sticks. This one stands there from the start. Live switch SleeperBoxOn, ON
         public static bool SleeperBoxOn = true; public static Color BoxGlow = new Color(0.25f, 0.85f, 0.8f); public static float BoxGlowIntensity = 1.2f, BoxGlowRangeM = 3.5f; public static int BoxFullMags => CrashWatchRig.I && CrashWatchRig.I.S ? CrashWatchRig.I.S.sleeperBoxMags : 10; public const float BoxTakeM = 1.4f, BoxBeatS = 0.4f;
-        public sealed class SleeperBox { public SwarmSleeper By; public Transform Root; public GameObject Closed, Open; public int Rifle; public bool In, Seated, Full; public float BeatT = -9f; }
+        public sealed class SleeperBox { public SwarmSleeper By; public Transform Root; public GameObject Closed, Open; public int Rifle, ByF; /* LOOK-AT-1: presses and beats of F on it */ public bool In, Seated, Full, Laid; /* laid by the check: it has no sleeper */ public float BeatT = -9f; }
         public readonly List<SleeperBox> Boxes = new List<SleeperBox>(); public int BoxBeats { get; private set; } public int BoxDryClicks { get; private set; }
         void SleeperBoxTick()
         {
-            for (int i = Boxes.Count - 1; i >= 0; i--) if (!Boxes[i].By || !SleeperBoxOn) { if (Boxes[i].Root) Destroy(Boxes[i].Root.gameObject); Boxes.RemoveAt(i); }
+            for (int i = Boxes.Count - 1; i >= 0; i--) if (!Boxes[i].By && !Boxes[i].Laid || !SleeperBoxOn) { if (Boxes[i].Root) Destroy(Boxes[i].Root.gameObject); Boxes.RemoveAt(i); }
             if (!SleeperBoxOn || !Gun) return;
             foreach (var sl in CrashWatchSleepers.Made)
             {
@@ -189,7 +190,7 @@ namespace GE.Survival.CrashWatch
         public bool TakeCase(Case c)
         {
             if (c == null || c.Empty) return false;
-            tookFrame = Time.frameCount; string got = CrashWatchSearch.Give(c.Left, inv, Gun, out int n); c.Mags = 0; foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") c.Mags += x.n;
+            GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, c); tookFrame = Time.frameCount; string got = CrashWatchSearch.Give(c.Left, inv, Gun, out int n); c.Mags = 0; foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") c.Mags += x.n;
             if (n <= 0) { Say(c.Mags > 0 && PackMags >= S.spareMagsMax ? $"{PackMags} magazines in the pack{(HoldFTakesMore ? ": hold F to take more" : "")}" : "no room in the pack"); return false; }
             CasesTaken++; Say($"took {got} ({PackMags} magazine{(PackMags == 1 ? "" : "s")} in the pack){(c.Empty || (c.Mags > 0 && PackMags >= S.spareMagsMax) ? "" : "; the rest would not fit")}");
             GE.Survival.Core.Sfx.Play("pickup_rustle", c.At, 1f, 1.1f);
@@ -722,11 +723,46 @@ namespace GE.Survival.CrashWatch
             Debug.Log("CW-17 stand: " + StandNote);
         }
 
+        // LOOK-AT-1: all that F could do here now, for the one arbiter (Core/FPick): the rifle, every case and every sleeper's box in reach
+        bool CaseNear(Case c) { if (c == null || c.Empty || !Cases.Contains(c) || !one || one.Valley == null || !one.Valley.Player || CrashWatchDeath.Down) return false; var me = one.Valley.Player.transform.position; return Flat(c.At - me).magnitude <= S.ammoReachM && Mathf.Abs(c.At.y - me.y) < 2.2f; }
+        void Offers(List<GE.Survival.Core.FPick.Offer> to)
+        {
+            if (!r || !r.CrashLaid || one == null) return;
+            if (RifleInReach()) to.Add(new GE.Survival.Core.FPick.Offer { Kind = "rifle", What = rifleLie, Root = rifleBody ? rifleBody : rifleLie });
+            foreach (var c in Cases) if (CaseNear(c)) to.Add(new GE.Survival.Core.FPick.Offer { Kind = "ammo_case", What = c, Root = c.Root });
+            if (HoldFTakesMore) foreach (var b in Boxes) if (b.In && b.Rifle > 0) to.Add(new GE.Survival.Core.FPick.Offer { Kind = "sleepers_box", What = b, Root = b.Root });
+        }
+        /// <summary>What this part's F is for: with the arbiter its winner, if it is this part's; else null</summary>
+        object Picked => GE.Survival.Core.FPick.Wins(this) ? GE.Survival.Core.FPick.What : null;
+        // one of each kind for the check of every two kinds (CwProbeLookPairs)
+        GE.Survival.Core.FPick.Laid LayRifle(Vector3 at)
+        {
+            bool had = HasRifle, gunOn = Gun && Gun.enabled; var was = rifleLie; var wasBody = rifleBody; var wasAt = RifleAt;
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(go.GetComponent<Collider>()); go.name = "Rifle (laid for the check)"; go.transform.position = at + Vector3.up * 0.06f; go.transform.localScale = new Vector3(0.9f, 0.08f, 0.12f);
+            HasRifle = false; rifleLie = go.transform; rifleBody = null; RifleAt = at; var lie = go.transform;
+            return new GE.Survival.Core.FPick.Laid { What = lie, LookAt = () => at + Vector3.up * 0.06f, State = () => lie ? "lies" : "taken", Away = () => { if (lie) Destroy(lie.gameObject); rifleLie = was; rifleBody = wasBody; RifleAt = wasAt; HasRifle = had; if (Gun) Gun.enabled = gunOn; BodyRifle(had); } };
+        }
+        GE.Survival.Core.FPick.Laid LayCase(Vector3 at)
+        {
+            AddCase("check", at, 0f, "magazines x2"); var c = Cases[Cases.Count - 1];
+            return new GE.Survival.Core.FPick.Laid { What = c, LookAt = () => c.At, State = () => $"{c.Left.Count} {c.Mags}", Away = () => { Cases.Remove(c); if (c.Root) Destroy(c.Root.gameObject); } };
+        }
+        GE.Survival.Core.FPick.Laid LayBox(Vector3 at)
+        {
+            var root = new GameObject("Ammo box (laid for the check)").transform; root.position = at;
+            var b = new SleeperBox { Root = root, Rifle = BoxFullMags, Laid = true, Seated = true, Closed = Prop("CF_AmmoCase_Closed", root), Open = Prop("CF_AmmoCase_Open", root) }; if (b.Open) b.Open.SetActive(false); Boxes.Add(b);
+            // what the box gives by itself while he stands at it is not F's doing: only F's presses and beats on it are its state here
+            return new GE.Survival.Core.FPick.Laid { What = b, LookAt = () => at + Vector3.up * 0.2f, State = () => b.ByF.ToString(), Away = () => { Boxes.Remove(b); if (b.Root) Destroy(b.Root.gameObject); } };
+        }
         void Update()
         {
             if (!r || !r.CrashLaid || one == null) return;
             GunTick(); SleeperBoxTick();
-            var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { if (RifleInReach()) TakeRifle(); else if (!LoopInventory.CoreOwnsF) { var c = CaseInReach(); if (c != null) TakeCase(c); } }
+            if (GE.Survival.Core.FPick.Down(this))
+            {
+                if (GE.Survival.Core.FPick.On) { var what = Picked; if (what != null && ReferenceEquals(what, rifleLie)) TakeRifle(); else if (what is Case pc && CaseNear(pc)) TakeCase(pc); else if (what is SleeperBox pb) pb.ByF++; }
+                else if (RifleInReach()) TakeRifle(); else if (!LoopInventory.CoreOwnsF) { var c = CaseInReach(); if (c != null) TakeCase(c); }
+            }
             PatrolTick(); StandTick();
         }
 
@@ -734,7 +770,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!Armed || !inv || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 15 }; st.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
-            var c = CaseInReach(); if (RifleInReach()) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "a rifle: F to take", st); else if (c != null) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "an ammo case: F to take", st);
+            bool pick = GE.Survival.Core.FPick.On; object won = pick ? Picked : null; var c = pick ? won as Case : CaseInReach(); if (pick ? won != null && ReferenceEquals(won, rifleLie) : RifleInReach()) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "a rifle: F to take", st); else if (c != null) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "an ammo case: F to take", st);
             if (!Gun.enabled && HasRifle && !LoopModes.Active) GUI.Label(new Rect(0f, Screen.height - 44f, Screen.width, 22f), "the same number key again: hands empty, the rifle out", st);
         }
     }

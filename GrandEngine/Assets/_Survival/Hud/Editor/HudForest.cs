@@ -315,6 +315,16 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(LoopEmbers.S.fillS + 1f);
             LoopEmbers.I.Hold(false);
             Say(LoopEmbers.I.Filled == 1 && bag.Inv.CountOf("embers_tin") == 1, $"F held on the fire fills it; he said '{Wood.LastSay}'");
+            if (FPick.On)
+            {
+                // LOOK-AT-1: once more with the real key, not the gate's hold
+                bool handed = ForestHand(bag, "empty_tin");
+                yield return CoalLook(at + Vector3.up * 0.1f);
+                yield return Kept(0.3);
+                bool outlined = FPick.What is FirePits.Pit && FPick.By == LoopEmbers.I; int filled = LoopEmbers.I.Filled;
+                yield return GateInput.HoldFor(UnityEngine.InputSystem.Key.F, LoopEmbers.S.fillS + 1f);
+                Say(handed && outlined && LoopEmbers.I.Filled == filled + 1, $"look.aim_outline on: the pit is the arbiter's pick ({outlined}; it has '{FPick.What}' for {FPick.By}) and the real F held on it fills a second tin ({LoopEmbers.I.Filled - filled}); he said '{Wood.LastSay}'");
+            }
             HotThing tin = bag.Inv.Slots.SelectMany(s => s.Things).OfType<HotThing>().FirstOrDefault();
 
             // 3. its warmth, away from the fire

@@ -228,7 +228,7 @@ namespace GE.Survival.Hold
         public static LowBoom BenchBoom(CameraSettings s) => CalmBoom.For(s);
         public static LowBoom HalfBoom(CameraSettings s) => CalmBoom.For(s, 0.5f);
         public const float KeepOutFromM = 0.5f;
-        static Material Ghostly(Color c)
+        public static Material Ghostly(Color c) // public for the one put-down path (HAUL-ONE-PUTDOWN-1): the same ghost colours
         {
             var m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
             m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_ZWrite", 0f);

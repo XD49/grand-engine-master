@@ -193,9 +193,15 @@ namespace GE.Survival.Hud.EditorTools
             var over = GE.Survival.FireScene.WoodFireRig.FloorOver;
             if (patrol && over != null && patrol.RifleAt != Vector3.zero)
             {
-                var hp = patrol.RifleAt; float ht = over(hp.x, hp.z);
+                // JOINT-16 (c1, c2, d1: in the hull F did nothing to the bundle): while the rifle lies within its reach of him (1.6 m, flat), the
+                // rifle owns F (CrashWatchPatrol's claim), as it should; the drop is now made 1 m past that reach, on the hull's floor
+                var hp = patrol.RifleAt; float away = GE.Survival.CrashWatch.CrashWatchPatrol.RifleReachM + 1f; for (int a = 0; a < 8; a++) { var q = patrol.RifleAt + Quaternion.Euler(0f, a * 45f, 0f) * Vector3.forward * away; if (over(q.x, q.z) > FdH(q.x, q.z) + 0.1f) { hp = q; Log($"   the hull drop {away:0.0} m from the rifle's place, at {a * 45} deg"); break; } }
+                float ht = over(hp.x, hp.z);
                 if (ht > FdH(hp.x, hp.z)) yield return FbDrop("in the hull", new Vector3(hp.x, ht, hp.z));
                 else Log($"   NO hull part: the hull's floor at the rifle's place is not over the snow ({ht - FdH(hp.x, hp.z):0.00} m)");
+                // LOOK-AT-1 (look.aim_outline on): F takes what is outlined, so a bundle he looks at 1 m from the lying rifle is his to take
+                if (GE.Survival.Core.FPick.On) { var lp = hp; for (int a = 0; a < 8; a++) { var q = patrol.RifleAt + Quaternion.Euler(0f, a * 45f, 0f) * Vector3.forward * 1f; if (over(q.x, q.z) > FdH(q.x, q.z) + 0.1f) { lp = q; break; } }
+                    if (lp != hp) yield return FbDrop("in the hull, 1 m from the lying rifle, the bundle outlined", new Vector3(lp.x, over(lp.x, lp.z), lp.z)); else Log("   NO outlined hull part: no hull floor 1 m from the rifle"); }
             }
             else Log($"   NO hull part: patrol {(bool)patrol}, the hull's floor rule {over != null}");
 

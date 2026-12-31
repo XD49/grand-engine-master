@@ -114,6 +114,7 @@ pack.hurt_flash_s,0.4,s the red flash of the open pack takes to fade (PACK-FLASH
 soldier.injector_share,0.125,share,0,1
 soldier.food_share,0.25,share,0,1
 box.steam_foot_x,2,times thicker at the foot of a buried box's steam,1,4
+box.wreck_off_m,15,m a buried box keeps off the wreck's pieces and fires and finds (only with the switch box.world_rules; stand-in),0,200
 soldier.cloth_least,1,cloth,0,10
 soldier.cloth_most,2,cloth,0,10
 clothes.cloth,3,cloth,1,50
@@ -445,6 +446,7 @@ box.bench_reach_m,5,m from the bench within which it counts what a storage box h
 box.hand_reach_m,2.4,m from which he can use a storage box (FOREST-ITEMS-A stand-in),0.5,5
 process.work_m,2.5,m from which he works at a station of processes.csv (JOB 3b stand-in),0.5,10
 process.reach_m,1.5,m from a sawing place within which hauled logs are sawn (JOB 3b stand-in),0.2,10
+look.aim_look,1,which line of Tables/aim_looks.csv the outline is drawn with: 1 pale warm; 2 pale cold; 3 yellow (LOOK-AT-1 stand-in; the director picks),1,9
 grid.mend_hp,6,health a hit,1,60
 grid.mend_s,0.6,s,0.1,5
 grid.near_m,5,m he pays a piece from what lies this near (BUILD-1 stand-in; director tunes),0,30
