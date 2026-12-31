@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using GE.Survival.Core;
 using GE.Survival.Terrain;
 using UnityEngine;
@@ -114,13 +115,14 @@ namespace GE.Survival.CrashWatch
             foreach (var p in l.Puts) for (int e = 0; e < 4; e++) { var c = p.Corner(e); xa = Mathf.Min(xa, c.x); xb = Mathf.Max(xb, c.x); za = Mathf.Min(za, c.y); zb = Mathf.Max(zb, c.y); }
             const float cell = 0.5f; xa = Mathf.Floor(xa - R.DriftMarginM); za = Mathf.Floor(za - R.DriftMarginM); int nx = Mathf.CeilToInt((xb + R.DriftMarginM - xa) / cell) + 1, nz = Mathf.CeilToInt((zb + R.DriftMarginM - za) / cell) + 1;
             var ground = new float[nx, nz]; var under = new bool[nx * nz]; var near = new bool[nx * nz]; float cover = g.BornSnowM > 0f ? g.BornSnowM : 0.2f;
-            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            void Row(int j) { for (int i = 0; i < nx; i++)
             {
                 float x = xa + i * cell, z = za + j * cell, h = g.Height(x, z); var pt = new Vector2(x, z);
                 foreach (var p in l.Puts) if (p.Inside(pt, 0f)) { h += Mathf.Max(0.5f, p.F.YHi - Mathf.Max(0f, p.Sink)); under[j * nx + i] = true; break; }
                 if (!under[j * nx + i]) foreach (var p in l.Puts) if (p.Inside(pt, R.DriftWallEaseM)) { near[j * nx + i] = true; break; }
                 ground[i, j] = h;
-            }
+            } }
+            if (OneByOne) for (int j = 0; j < nz; j++) Row(j); else Parallel.For(0, nz, Row);
             var depth = GE.Survival.Core.BornDrift.Make(ground, cell, Dir(l.WindToward), R.DriftWindMs, cover, GE.Survival.Core.DriftParams.Default, new GE.Survival.Core.BornDriftSettings { hours = R.DriftHours }, out var rep);
             var share = new float[nx * nz]; float top = 0f; int bare = 0, deep = 0, open = 0;
             for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
@@ -184,6 +186,10 @@ namespace GE.Survival.CrashWatch
             for (float even = EvenEnoughM + 0.5f; !l.Ok && even <= R.EvenLastM + 0.01f; even += 0.5f) { if (least > even) continue; var m = MakeAt(g, site, windToward, searchM, even, out _); if (m.Ok) { m.Notes.Add($"no place within {EvenEnoughM:0.0} m of unevenness: taken at {m.RoughM:0.0} m, the limit raised to {even:0.0}"); return m; } }
             return l;
         }
+        // START-WAIT-1 (31 Dec, seed 2: 6 s of the start): one try does not touch another, so the tries of the search are worked out side by side, a batch at a time, and then judged one by one in the old order. The place taken is
+        // the same by the way it is made. OneByOne = the search as it was (the proof compares both, never in the game). A try only reads: the models and the tables are read here first, as Unity reads a model on the main thread only
+        public static bool OneByOne; const int Batch = 48;
+        static bool ReadFirst() { TableReader.Get("crash_fires"); TableReader.Get("berms"); foreach (var r in CrashPieces.All) if (CrashPieces.FactsOf(r.Name) == null) return false; return true; }
         static CrashLayout MakeAt(TerrainGen g, Vector3 site, float windToward, float searchM, float even, out float leastRough)
         {
             CrashLayout best = null; float bestCost = float.MaxValue; int n = Mathf.RoundToInt(searchM / SearchStepM);
@@ -203,15 +209,28 @@ namespace GE.Survival.CrashWatch
                 if (off) for (int j = -2 * n; j <= 2 * n; j++) for (int i = -2 * n; i <= 2 * n; i++) { float du = j * SearchStepM, dr = i * SearchStepM, up = up0 + du, right = right0 + dr, c = Mathf.Sqrt(up * up + right * right); if (c <= searchM + 0.5f && c >= R.OffFlatM) places.Add((Mathf.Sqrt(du * du + dr * dr), up, right)); }
                 places.Sort((a, b) => a.far != b.far ? a.far.CompareTo(b.far) : a.up != b.up ? a.up.CompareTo(b.up) : a.right.CompareTo(b.right));
                 float stopAt = float.MaxValue;
-                foreach (var pl in places)
+                float least = leastRough;
+                void Judge(CrashLayout l, (float far, float up, float right) pl, float turn)
                 {
-                    if (pl.far > stopAt) break;
-                    foreach (float turn in turns)
+                    if (l.RoughM < least) least = l.RoughM; if (l.RoughM > even || (off && !l.OffFlat(g))) return;
+                    float cost = l.RoughM + 0.05f * pl.far + R.TurnCostPerDeg * Mathf.Abs(turn - roll); if (cost < bestCost) { bestCost = cost; best = l; } stopAt = Mathf.Min(stopAt, pl.far + SearchPastM);
+                }
+                if (OneByOne || !ReadFirst())
+                {
+                    foreach (var pl in places) { if (pl.far > stopAt) break; foreach (float turn in turns) if (pl.far != 0f || turn != roll) Judge(Plan(g, site, windToward, pl.up, pl.right, turn, false, 0, even), pl, turn); }
+                }
+                else
+                {
+                    var tries = new List<((float far, float up, float right) pl, float turn)>(); foreach (var pl in places) foreach (float turn in turns) if (pl.far != 0f || turn != roll) tries.Add((pl, turn));
+                    if (g.Stamps == null) g.Stamps = new LandStamps(); WaterField.For(g, new Vector2(site.x, site.z)); // both are made once, before the tries share them
+                    var got = new CrashLayout[Batch];
+                    for (int from = 0; from < tries.Count && tries[from].pl.far <= stopAt; from += Batch)
                     {
-                        if (pl.far == 0f && turn == roll) continue; var l = Plan(g, site, windToward, pl.up, pl.right, turn, false, 0, even); if (l.RoughM < leastRough) leastRough = l.RoughM; if (l.RoughM > even || (off && !l.OffFlat(g))) continue;
-                        float cost = l.RoughM + 0.05f * pl.far + R.TurnCostPerDeg * Mathf.Abs(turn - roll); if (cost < bestCost) { bestCost = cost; best = l; } stopAt = Mathf.Min(stopAt, pl.far + SearchPastM);
+                        int many = Mathf.Min(Batch, tries.Count - from), at = from; float stop = stopAt; Parallel.For(0, many, k => { var t = tries[at + k]; got[k] = t.pl.far > stop ? null : Plan(g, site, windToward, t.pl.up, t.pl.right, t.turn, false, 0, even); });
+                        for (int k = 0; k < many && tries[from + k].pl.far <= stopAt; k++) Judge(got[k], tries[from + k].pl, tries[from + k].turn);
                     }
                 }
+                leastRough = least;
                 if (best == null) { best = first; best.Ok = false; best.Notes.Add($"REFUSED: no place within {searchM:0} m of the start is both {R.WaterMarginM:0} m clear of water and even enough ({even:0.0} m); {(leastRough == float.MaxValue ? "no place there is clear of water at all" : $"the least uneven place whose pieces stand dry has {leastRough:0.0} m")}"); }
             }
             // SIDE-LYING never moves the site: the place is found with every hull upright; then, at that place, the rolled hulls are laid on their sides (both, else one alone). If the place does not hold that way they lie upright.
@@ -262,7 +281,7 @@ namespace GE.Survival.CrashWatch
             WaterField(TerrainGen g, Vector2 c, float half)
             {
                 n = Mathf.CeilToInt(2f * half / Cell) + 1; x0 = c.x - half; z0 = c.y - half; d = new float[n * n]; const float Inf = 1e7f;
-                for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float x = x0 + i * Cell, z = z0 + j * Cell; d[j * n + i] = g.WaterLevel(x, z) > g.BareHeight(x, z) + 0.05f ? 0f : Inf; }
+                void Row(int j) { for (int i = 0; i < n; i++) { float x = x0 + i * Cell, z = z0 + j * Cell; d[j * n + i] = g.WaterLevel(x, z) > g.BareHeight(x, z) + 0.05f ? 0f : Inf; } } if (OneByOne) for (int j = 0; j < n; j++) Row(j); else Parallel.For(0, n, Row);
                 // the exact distance to the nearest wet cell: along the rows, then down the columns
                 var f = new float[n]; var o = new float[n]; var v = new int[n]; var zz = new float[n + 1];
                 void Line(int start, int step)
