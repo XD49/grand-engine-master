@@ -19,7 +19,7 @@ namespace GE.Survival.CrashWatch
         public static bool Active(CrashWatchRig r) => ByRule && r && r.Lay != null && r.Lay.Puts.Count > 0;
         public const float SnowMostM = 1f, SnowMostWideM = 2.5f, WideX = 1.5f, WayHalfM = 1.5f, LevelM = 0.5f; public const int Tries = 500;
 
-        public sealed class Thing { public string Row, What, Near; public Vector3 At; public float FromM; public bool Wide; public ItemThing Item; public bool Lit; }
+        public sealed class Thing { public string Row, What, Near; public Vector3 At; public float FromM; public bool Wide; public ItemThing Item; public bool Lit; public string Line = ""; }
         public static readonly List<Thing> All = new List<Thing>(); public static readonly List<string> Short = new List<string>(); static readonly HashSet<string> done = new HashSet<string>();
         public static float WorstMs { get; private set; }
         public static bool Finished => done.Contains("nose") && done.Contains("sight") && done.Contains("mid") && done.Contains("tail");
@@ -39,6 +39,33 @@ namespace GE.Survival.CrashWatch
         /// <summary>a clear line from where he wakes, stood up, to the top of a hand rock: a rock is low, so the line ends lower than for the rest</summary>
         public static bool SeenAwake(Vector3 thing) => Seen(thing, r.HullBodyAt, 0.12f);
         static bool Seen(Vector3 thing, Vector3 stand, float up) { var eye = stand + Vector3.up * 1.6f; var to = thing + Vector3.up * up; var d = to - eye; float len = d.magnitude; if (len < 0.5f) return true; d /= len; for (float m = 0.5f; m < len - 0.4f; m += 0.5f) { var q = eye + d * m; if (r.GroundY(q.x, q.z) > q.y) return false; } return !Physics.Raycast(eye + d * 0.4f, d, len - 0.7f, ~0, QueryTriggerInteraction.Ignore); }
+
+        /// <summary>FINDS-VIEW-1 (31 Dec, seed 4: a loose log laid seconds after the finds hid the bag). Would a thing put down now at c, half as wide and high as said, lie on a find or stand in a line that find was laid by: from the pile or his wake place, or from a fire that lights it.
+        /// Asked by whatever is laid near the hull after the finds; what lies there before them, the finds themselves see. Rule off: never</summary>
+        public static bool Spoils(Vector3 c, float half, float high)
+        {
+            if (!Active(r)) return false; float gy = r.GroundY(c.x, c.z); var rows = TableReader.Get("crash_finds");
+            bool Cuts(Vector3 a, Vector3 b) { var ab = Flat(b - a); float t = ab.sqrMagnitude > 1e-4f ? Mathf.Clamp01(Vector3.Dot(Flat(c - a), ab) / ab.sqrMagnitude) : 0f; var q = Vector3.Lerp(a, b, t); return Flat(q - c).magnitude < half + ViewFreeM && q.y - gy < high + ViewFreeM; }
+            foreach (var x in All)
+            {
+                if (Flat(x.At - c).magnitude < half + OnFindM) return true; if (x.Near != "sight") continue; bool rock = x.What == "rock";
+                if (Cuts((rock ? r.HullBodyAt : r.PileAt) + Vector3.up * 1.6f, x.At + Vector3.up * (rock ? 0.12f : 0.35f))) return true; if (!x.Lit) continue;
+                float litM = rows != null ? rows[x.Row].Number("lit_m") : 0f; bool Fire(Vector3 f) => Flat(f - x.At).magnitude <= litM && Cuts(f + Vector3.up * FlameUpM, x.At + Vector3.up * 0.12f);
+                if (Fire(r.HullFireAt)) return true; foreach (var f in r.FirePoints) if (Fire(f)) return true;
+            }
+            return false;
+        }
+        const float ViewFreeM = 0.1f, OnFindM = 0.5f;
+
+        /// <summary>the same line put in words, for the checks: what stops it and where, and how near it passes over the ground. Reads only, decides nothing</summary>
+        public static string LineSays(Thing x)
+        {
+            bool awake = x.What == "rock"; var stand = awake ? r.HullBodyAt : r.PileAt; var eye = stand + Vector3.up * 1.6f; var to = x.At + Vector3.up * (awake ? 0.12f : 0.35f); var d = to - eye; float len = d.magnitude; if (len < 0.5f) return "at his feet"; d /= len;
+            float least = 1e9f, leastAt = 0f, cut = -1f; for (float m = 0.5f; m < len - 0.4f; m += 0.5f) { var q = eye + d * m; float over = q.y - r.GroundY(q.x, q.z); if (over < 0f && cut < 0f) cut = m; if (over < least) { least = over; leastAt = m; } }
+            string s = $"from ({stand.x:0.00}, {stand.y:0.00}, {stand.z:0.00}) to ({x.At.x:0.00}, {x.At.y:0.00}, {x.At.z:0.00}), {len:0.0} m, ground there {r.GroundY(x.At.x, x.At.z):0.00}; passes {least * 100f:0} cm over the ground at {leastAt:0.0} m"; if (cut >= 0f) s += $"; THE GROUND cuts it at {cut:0.0} m";
+            if (Physics.Raycast(eye + d * 0.4f, d, out var h, len - 0.7f, ~0, QueryTriggerInteraction.Ignore)) { string path = h.collider.name; for (var t = h.collider.transform.parent; t; t = t.parent) path = t.name + "/" + path; s += $"; STOPPED at {h.distance + 0.4f:0.0} m, ({h.point.x:0.0}, {h.point.y:0.0}, {h.point.z:0.0}), by {path}{(h.rigidbody ? ", a loose body" : "")}"; }
+            return s;
+        }
 
         /// <summary>does a fire light the ground here: one of the wreck's fires laid burning at the start (the hull fire or a crash fire), at most `most` m off, with nothing between its flames and the place. By the fires as laid, not by how they burn now, so the same seed gives the same places</summary>
         public static bool LitAt(Vector3 thing, float most, out float off, out string by)
@@ -70,7 +97,7 @@ namespace GE.Survival.CrashWatch
                 int litN = row.Whole("lit_n"); for (int i = 0; i < want; i++)
                 {
                     Vector3 at = Vector3.zero; float d = 0f; bool wide = false, lit = i < litN && Place(row, near, i, true, out at, out d, out wide, out why); if (i < litN && !lit) { Short.Add($"{row.Id} {i + 1} is in no fire's light: {why}"); Debug.LogError($"CW finds by rule: {row.Id} {i + 1} has no place in a fire's light, laid without: {why}"); }
-                    if (!lit && !Place(row, near, i, false, out at, out d, out wide, out why)) break; if (!Put(row, near, i, at, d, wide, out why)) break; All[All.Count - 1].Lit = lit; got++;
+                    if (!lit && !Place(row, near, i, false, out at, out d, out wide, out why)) break; if (!Put(row, near, i, at, d, wide, out why)) break; All[All.Count - 1].Lit = lit; if (near == "sight") All[All.Count - 1].Line = LineSays(All[All.Count - 1]); got++;
                 }
                 laid += got; if (got < want) { Short.Add($"{row.Id} {got} of {want}: {why}"); Debug.LogError($"CW finds by rule: {row.Id} laid {got} of {want}: {why}"); }
                 sb.Append(sb.Length > 0 ? "; " : "").Append(row.Id).Append(' ').Append(got); foreach (var t in All) if (t.Row == row.Id) sb.Append($" ({t.At.x:0.0}, {t.At.z:0.0} {t.FromM:0} m{(t.Wide ? " wide" : "")})");

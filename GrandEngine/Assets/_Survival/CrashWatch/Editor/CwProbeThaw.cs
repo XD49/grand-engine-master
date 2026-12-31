@@ -34,9 +34,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             void Places(string when)
             {
                 float pair = 1e9f, low = 1e9f, far = 0f; int bad = 0; for (int i = 0; i < w.Sites.Count; i++) { var s = w.Sites[i]; float d = (s.At - new Vector2(sp.x, sp.z)).magnitude; low = Mathf.Min(low, d); far = Mathf.Max(far, d); if (!CrashWatchThaw.Ground(r, s.Kind, s.At)) bad++; for (int k = i + 1; k < w.Sites.Count; k++) pair = Mathf.Min(pair, (s.At - w.Sites[k].At).magnitude); }
-                Say($"  {when}: {string.Join("; ", w.Sites.Select(s => $"{s.Kind.Id} {s.N + 1} at {s.At.x:0},{s.At.y:0} ({(s.At - new Vector2(sp.x, sp.z)).magnitude:0} m)"))}"); Check22(bad == 0, $"{when}: every site on even dry ground, off the sleepers ({bad} not)"); Check22(pair >= 80f, $"{when}: the nearest two {pair:0} m apart; {low:0} to {far:0} m from the crash");
+                Say($"  {when}: {string.Join("; ", w.Sites.Select(s => $"{s.Kind.Id} {s.N + 1} at {s.At.x:0},{s.At.y:0} ({(s.At - new Vector2(sp.x, sp.z)).magnitude:0} m)"))}"); Check22(bad == 0, $"{when}: every site on even dry ground, off the sleepers ({bad} not)"); Check22(pair >= CrashWatchThaw.OthersM, $"{when}: the nearest two {pair:0} m apart; {low:0} to {far:0} m from the crash");
             }
-            Places("as made"); foreach (var k in CrashWatchThaw.Kinds) if (k.Count > 0) Check22(w.Sites.Count(s => s.Kind == k) == k.Count, $"{k.Id}: {w.Sites.Count(s => s.Kind == k)} of {k.Count}");
+            Places("as made"); int Want(ThawKind k) => GE.Survival.Place.Places.Wanted(k.Id); foreach (var k in CrashWatchThaw.Kinds) if (Want(k) > 0) Check22(w.Sites.Count(s => s.Kind == k) == Want(k) || w.Sites.Any(s => s.Kind == k) && w.Short.Any(x => x.StartsWith(k.Id + ":")), $"{k.Id}: {w.Sites.Count(s => s.Kind == k)} of {Want(k)} (places.csv)");
             var calls = new Dictionary<string, int>(); CrashWatchThaw.Calls = (s, at, much, dt) => { calls.TryGetValue(s.Kind.Id, out int n); calls[s.Kind.Id] = n + 1; };
             var W0 = r.Fire.W; var done = new List<ThawSite>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwThawFires") >= 0)
@@ -62,7 +62,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             foreach (var k in CrashWatchThaw.Kinds)
             {
-                if (k.Count == 0) continue;
+                if (Want(k) == 0) continue;
                 var s = w.Sites.First(x => x.Kind == k); var at = new Vector3(s.At.x, 0f, s.At.y); look = at; var side = Quaternion.Euler(0f, s.FaceDeg, 0f) * Vector3.right; float out1 = 0.5f * k.Size.x + 0.9f;
                 Vector3 On(Vector3 p) { p.y = r.GroundY(p.x, p.z); return p; } var stand = On(at + side * (out1 + 1.7f)); T.Player.Teleport(stand + Vector3.up * 0.5f, s.FaceDeg - 90f);
                 yield return Until(() => CrashWatchThaw.Shown.Any(x => x.Site == s), 40f); yield return Wait(3f); stand = On(stand); T.Player.Teleport(stand + Vector3.up * 0.3f, s.FaceDeg - 90f); yield return Wait(1.5f);
@@ -93,7 +93,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  calls for the patrol: {(calls.Count == 0 ? "none" : string.Join(", ", calls.Select(x => $"{x.Key} {x.Value}")))}"); Check22(calls.Count == 1 && calls.ContainsKey("machine"), "only the machine calls the patrol");
             // ---- the coming back ----
             look = null; var was = done.ToDictionary(s => s, s => s.At); T.Player.Teleport(sp + Vector3.up * 0.5f, 0f); yield return Wait(2f); var moved = new List<ThawSite>(); float day = DayClock.CycleS(O.Clock.S); var hp = T.Player.transform.position; var him = new Vector2(hp.x, hp.z);
-            w.Step(4.0 * day, him, 80f, moved); Check22(moved.Count == 0, $"after 4 days none is back ({moved.Count})"); w.Step(9.0 * day, him, 80f, moved); Check22(done.Count == 3 && moved.Count == 3 && moved.All(s => !s.Emptied && s.Thaw == 0f && (s.At - was[s]).magnitude > 1f && (s.At - him).magnitude >= 80f), $"after 13 days {moved.Count} of {done.Count} lie elsewhere, whole again: {string.Join("; ", moved.Select(s => $"{s.Kind.Id} {(s.At - was[s]).magnitude:0} m from its old place"))}"); Places("after the coming back");
+            double early = 0.8 * done.Select(s => s.Kind.BackDays).DefaultIfEmpty(1f).Min(), late = done.Select(s => s.Kind.BackDays).DefaultIfEmpty(1f).Max() + 1.0; /* thaw_sites.csv back_days */ w.Step(early * day, him, 80f, moved); Check22(moved.Count == 0, $"after {early:0.#} days none is back ({moved.Count})"); w.Step((late - early) * day, him, 80f, moved); Check22(done.Count == 3 && moved.All(s => !s.Emptied && s.Thaw == 0f && (s.At - him).magnitude >= 80f), $"after {late:0.#} days {moved.Count} of {done.Count} are back, whole again: {string.Join("; ", moved.Select(s => $"{s.Kind.Id} {(s.At - was[s]).magnitude:0} m from its old place ({s.Back})"))}");
+            // never the old place; an empty site is right only when no place is free: asked again here, not taken from the site's own word
+            foreach (var s in done) { bool same = (s.At - was[s]).magnitude < 60f, other = w.OtherFree(s, him, 80f); Check22(s.Emptied ? !other : !same, $"{s.Kind.Id}: {(s.Emptied ? $"stays empty, a place free for it: {other}" : same ? "back at or beside its OLD place" : "lies elsewhere")}"); }
+            Say($"  WAITING: {w.Waiting} of {w.Sites.Count} sites are emptied, their days are over and no place is free"); Check22(w.Waiting == done.Count - moved.Count, "the count of waiting sites is the count of those not back"); Places("after the coming back");
             yield return Wait(2f); var sv = w.Save(); var two = new ThawWorld(T.Seed, null); Check22(two.Load(sv, CrashWatchThaw.Kinds) && two.Save() == sv, $"the state as text ({sv.Length} letters) reads back the same");
             CrashWatchThaw.Calls = null; Say($"RESULT thaw seed {T.Seed}: {fails22} FAILED"); Done(fails22 == 0 ? 0 : 1);
         }

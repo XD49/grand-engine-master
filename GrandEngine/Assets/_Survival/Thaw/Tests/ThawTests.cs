@@ -11,8 +11,23 @@ namespace GE.Survival.Thaw.Tests
     public class ThawTests
     {
         const float Night = 600f, Day = 1800f;
-        static ThawKind K(string id = "crate", int count = 3, float apart = 80f) => new ThawKind { Id = id, Word = id, Model = "machine", Size = Vector3.one, StallC = 10f, FullC = 25f, TopSpeed = 1f, Nights = 0.5f, BackDays = 2f, Count = count, ApartM = apart };
-        static SeededPlaces P(int seed) => new SeededPlaces(seed, new Vector2(100f, -50f), 60f, 450f, (k, q) => q.x > 0f);
+        static readonly Dictionary<string, (int count, float apart)> rows = new Dictionary<string, (int, float)>(); // stands for the rows of places.csv
+        static ThawKind K(string id = "crate", int count = 3, float apart = 80f) { rows[id] = (count, apart); return new ThawKind { Id = id, Word = id, Model = "machine", Size = Vector3.one, StallC = 10f, FullC = 25f, TopSpeed = 1f, Nights = 0.5f, BackDays = 2f }; }
+        // places drawn from the seed in a ring, for these tests only: the game asks Place/Places
+        sealed class SeededPlaces : IThawPlaces
+        {
+            readonly int seed; public SeededPlaces(int seed) { this.seed = seed; } public int Wanted(ThawKind k) => rows[k.Id].count;
+            public bool Next(ThawKind k, ref int from, IReadOnlyList<Vector2> same, IReadOnlyList<Vector2> others, Vector2? him, float awayM, out Vector2 at)
+            {
+                for (int i = from; i < 6000; i++)
+                {
+                    var rng = new System.Random(unchecked(seed * 7919 + k.Id[0] * 131 + k.Id.Length * 17 + i * 104729)); float a = (float)rng.NextDouble() * 2f * Mathf.PI, m = 60f + 390f * Mathf.Sqrt((float)rng.NextDouble()); var q = new Vector2(100f + Mathf.Sin(a) * m, -50f + Mathf.Cos(a) * m);
+                    if (q.x <= 0f || him.HasValue && (q - him.Value).magnitude < awayM || same.Concat(others).Any(u => (u - q).magnitude < rows[k.Id].apart)) continue; at = q; from = i + 1; return true;
+                }
+                at = default; return false;
+            }
+        }
+        static SeededPlaces P(int seed) => new SeededPlaces(seed);
         static ThawWorld W(int seed, params ThawKind[] k) { var w = new ThawWorld(seed, P(seed)); w.Make(k); return w; }
 
         [Test] public void NoFlameOrTooWeak_NoThaw_AndWhatIsThawedStays()
@@ -44,19 +59,41 @@ namespace GE.Survival.Thaw.Tests
         // a kind with a fixed list and no spare (the office's count, 31 Dec: no spare machine place on seeds 5, 17, 20, 32)
         sealed class ListPlaces : IThawPlaces
         {
-            public readonly List<Vector2> At = new List<Vector2>();
-            public bool Next(ThawKind k, ref int from, IReadOnlyList<Vector2> used, Vector2? him, float awayM, out Vector2 at)
+            public readonly List<Vector2> At = new List<Vector2>(); public int Wanted(ThawKind k) => rows[k.Id].count;
+            public bool Next(ThawKind k, ref int from, IReadOnlyList<Vector2> used, IReadOnlyList<Vector2> others, Vector2? him, float awayM, out Vector2 at)
             {
-                for (int i = from; i < At.Count; i++) { var q = At[i]; if (him.HasValue && (q - him.Value).magnitude < awayM || used.Any(u => (u - q).magnitude < k.ApartM)) continue; at = q; from = i + 1; return true; }
+                for (int i = from; i < At.Count; i++) { var q = At[i]; if (him.HasValue && (q - him.Value).magnitude < awayM || used.Any(u => (u - q).magnitude < rows[k.Id].apart) || others.Any(o => (o - q).magnitude < 60f)) continue; at = q; from = i + 1; return true; }
                 at = default; return false;
+            }
+        }
+        // THAW-BACK-1: the place it leaves holds no spacing of its kind when nothing farther is free; a farther one is still taken first
+        [Test] public void OnlyAPlaceNearItsOldOneIsFree_ItComesBackThere_AFartherOneGoesFirst()
+        {
+            var him = new Vector2(9999f, 0f); foreach (bool farther in new[] { false, true })
+            {
+                var l = new ListPlaces(); l.At.Add(new Vector2(0f, 0f)); l.At.Add(new Vector2(500f, 0f)); l.At.Add(new Vector2(-30f, 0f)); l.At.Add(new Vector2(-100f, 0f)); l.At.Add(new Vector2(450f, 0f)); if (farther) l.At.Add(new Vector2(0f, 900f));
+                var w = new ThawWorld(1, l); w.Make(new[] { K("machine", 2, 200f) }); var s = w.Sites[0]; s.Thaw = 1f; w.Empty(s, Day); w.Step(3 * Day, him, 80f);
+                Assert.IsFalse(s.Emptied); Assert.AreEqual(farther ? new Vector2(0f, 900f) : new Vector2(-100f, 0f), s.At, "not the one 30 m off, not the one beside the other machine");
             }
         }
         [Test] public void NoSpare_AnEmptiedSiteStaysEmpty_AndTakesAPlaceWhenThereIsOne()
         {
             var l = new ListPlaces(); l.At.Add(new Vector2(0f, 0f)); l.At.Add(new Vector2(500f, 0f)); var w = new ThawWorld(1, l); w.Make(new[] { K("machine", 2, 200f) }); Assert.AreEqual(2, w.Sites.Count); var s = w.Sites[0]; var was = s.At; var him = new Vector2(9999f, 0f);
             s.Thaw = 1f; w.Empty(s, Day); var moved = new List<ThawSite>(); for (int i = 0; i < 60; i++) w.Step(Day, him, 80f, moved);
-            Assert.IsTrue(s.Emptied); Assert.AreEqual(was, s.At); Assert.AreEqual(0, s.Come); Assert.IsEmpty(s.Left); Assert.IsEmpty(moved); Assert.IsFalse(w.Sites[1].Emptied);
-            l.At.Add(new Vector2(0f, 900f)); w.Step(61.0, him, 80f, moved); Assert.IsFalse(s.Emptied); Assert.AreEqual(new Vector2(0f, 900f), s.At); Assert.AreEqual(1, moved.Count);
+            Assert.IsTrue(s.Emptied); Assert.AreEqual(1, w.Waiting); Assert.IsFalse(w.OtherFree(s, him, 80f)); Assert.AreEqual(was, s.At); Assert.AreEqual(0, s.Come); Assert.IsEmpty(s.Left); Assert.IsEmpty(moved); Assert.IsFalse(w.Sites[1].Emptied);
+            l.At.Add(new Vector2(0f, 900f)); Assert.IsTrue(w.OtherFree(s, him, 80f)); w.Step(61.0, him, 80f, moved); Assert.IsFalse(s.Emptied); Assert.AreEqual(0, w.Waiting); Assert.AreEqual(new Vector2(0f, 900f), s.At); Assert.AreEqual(1, moved.Count);
+        }
+        [Test] public void NothingWanted_NothingLaid() { var w = W(1, K("sleeper", 0)); Assert.IsEmpty(w.Sites); Assert.IsEmpty(w.Short); }
+        // the kind's own sites and the others are told apart: the spacing of the row is for its own only
+        [Test] public void SameKindAndOthers_AreHandedOverApart()
+        {
+            var seen = new List<(string, int, int)>(); var p = new Told(seen); var w = new ThawWorld(1, p); w.Make(new[] { K("soldier", 2), K("crate", 2) });
+            CollectionAssert.AreEqual(new[] { ("soldier", 0, 0), ("soldier", 1, 0), ("crate", 0, 2), ("crate", 1, 2) }, seen);
+        }
+        sealed class Told : IThawPlaces
+        {
+            readonly List<(string, int, int)> seen; public Told(List<(string, int, int)> l) { seen = l; } public int Wanted(ThawKind k) => rows[k.Id].count;
+            public bool Next(ThawKind k, ref int from, IReadOnlyList<Vector2> same, IReadOnlyList<Vector2> others, Vector2? him, float awayM, out Vector2 at) { seen.Add((k.Id, same.Count, others.Count)); at = new Vector2(from++, 0f); return true; }
         }
         [Test] public void StateAsText_ComesBackTheSame_AndAnotherSeedsIsRefused()
         {
@@ -66,7 +103,7 @@ namespace GE.Survival.Thaw.Tests
         }
         [Test] public void TheTable_FourSteps_EachGivesThingsTheGameHas()
         {
-            var all = ThawKind.All(); Assert.AreEqual(4, all.Count); Assert.AreEqual(0, all.Find(k => k.Id == "sleeper").Count, "the sleeper is not laid by the sites"); var things = TableReader.Get("things"); 
+            var all = ThawKind.All(); Assert.AreEqual(4, all.Count); var things = TableReader.Get("things"); 
             foreach (var k in all)
             {
                 Assert.Less(k.StallC, k.FullC, k.Id); Assert.Greater(k.TopSpeed, 1f, k.Id + ": a bigger fire must be faster"); if (k.Id != "sleeper") Assert.IsNotEmpty(ThawGifts.Roll(k.Id, new System.Random(1)), k.Id);

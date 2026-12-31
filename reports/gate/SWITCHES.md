@@ -1,3 +1,4 @@
+
 # Switches: how to turn things on and off on the laptop
 
 1. **Open the file.** In your play folder, open PowerShell and type `notepad GrandEngine\my-switches.csv`, then press Enter. If Notepad says the file does not exist and asks whether to create it, click **Yes**.
@@ -109,6 +110,8 @@
 
 - **Its name in the file:** `crash.fires_at_wreck`
 - **What it does:** each fire burns 3 to 5 m from a piece of the wreck, and the fires are spread over the whole wreck. As many fires as today, with today's hours. The two by the hull where he wakes stay.
+- **Steep ground:** no fire lies where the ground round it is steeper than `crash.fire_lie_deg` (25 degrees), or its wood would slide away. It moves up to 12 m to the nearest even place.
+- **Level beds:** a burning wreck fire on ground steeper than `crash.fire_bed_deg` (10 degrees) gets a level bed 2 m across in the ground, so its wood does not roll away. You see a small step in the slope round it.
 - **Default: OFF.** Off, the fires run up the slide from where he wakes, even where the wreck lies the other way.
 - **The night walk changes with it:** the fires lie closer together, and the far one is nearer. How the walk feels is the director's to judge.
 - **Start a new world after changing it.** The fires move, and a saved world would not fit them.
@@ -124,6 +127,15 @@
 - **Start a new world after changing it.** The start moves, and a saved world would not fit it.
 - **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
+
+### The wreck's open end faces clear ground
+
+- **Its name in the file:** `crash.clear_ground`
+- **What it does:** on the 12 km land, the ground straight out of the hull he wakes in rises at most 5 m in the first 20 m (`crash.open_rise_m`, `crash.open_rise_far_m` in numbers.csv). A world whose crash already lies so keeps it exactly; else the crash moves or turns to the best place that does.
+- **Default: OFF.** Off, on some worlds (seed 4) he wakes looking at a high bank and must turn aside to walk out.
+- **Start a new world after changing it.** The crash moves, and a saved world would not fit it.
+- **To turn it on:** write `crash.clear_ground,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.clear_ground,0`
 
 ### The patrol sees him from less far in the forest
 
@@ -391,7 +403,7 @@
 ### Frozen things to thaw
 
 - **Its name in the file:** `thaw.sites`
-- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The counts, times and sizes are rows in thaw_sites.csv.
+- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The times and sizes are rows in thaw_sites.csv; how many there are and where is the rows `soldier`, `crate` and `machine` of places.csv. When a row has no spare place, the emptied one stays empty until there is one.
 - **Default: OFF.** Off, there are none.
 - **Start a new world after changing it.**
 - **To turn it on:** write `thaw.sites,1` (read as Play starts)
@@ -504,7 +516,6 @@
 - **Default: OFF.** Off means every hit is exactly as today.
 - **To turn it on:** write `harm.materials,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `harm.materials,0`
-
 ### The frame: the new way of building
 
 - **Its name in the file:** `grid.frame`
