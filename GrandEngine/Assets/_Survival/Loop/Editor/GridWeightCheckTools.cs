@@ -100,16 +100,17 @@ namespace GE.Survival.Loop.EditorTools
                 foreach (float size in new[] { 1f, 2f }) foreach (bool on in new[] { true, false })
                 {
                     GE.Survival.Core.SizeLook.Wood = size; one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, on ? 1f : 0f); yield return Frames(6);
-                    foreach (float kg in new[] { 6f, 20f, 60f })
+                    foreach (string mat in new[] { "log", "plank" }) foreach (float kg in new[] { 6f, 20f, 60f })
                     {
-                        var p = HaulStock.Make(W, "log", kg, At(2f, 0f)); float got = GE.Survival.FireScene.ArmfulSettings.KgOf(p); bool okP = Mathf.Abs(got - kg) < 0.02f * kg && Mathf.Abs(p.Kg - kg) < 0.02f * kg;
-                        allOk &= okP; kindsSeen.Add($"{(on ? "on" : "off")}/{size:0}/{p.Kind}"); lines.Add($"size {size:0} {(on ? "on" : "off")} {kg:0} kg -> a {p.Kind} of {got:0.00} kg, {p.Cm:0.0} cm{(okP ? "" : " WRONG")}");
+                        // a log: the fire holds the asked weight too. A plank: the one scale (KgOf) says the asked weight; the fire holds it plain
+                        var p = HaulStock.Make(W, mat, kg, At(2f, 0f)); float got = GE.Survival.FireScene.ArmfulSettings.KgOf(p); bool okP = Mathf.Abs(got - kg) < 0.02f * kg && (mat != "log" || Mathf.Abs(p.Kg - kg) < 0.02f * kg) && HaulStock.Material(p) == mat;
+                        allOk &= okP; kindsSeen.Add($"{(on ? "on" : "off")}/{size:0}/{p.Kind}"); lines.Add($"size {size:0} {(on ? "on" : "off")} {kg:0} kg of {mat} -> a {p.Kind} of {got:0.00} kg, {p.Cm:0.0} cm{(okP ? "" : " WRONG")}");
                         w.Pieces.Remove(p); yield return Frames(2);
                     }
                 }
                 GE.Survival.Core.SizeLook.Wood = woodWas; one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 1f); yield return Frames(6);
                 bool both = true; foreach (var st in new[] { "on/1", "off/1", "on/2", "off/2" }) both &= kindsSeen.Contains(st + "/log") && kindsSeen.Contains(st + "/trunk");
-                Check(allOk && both, "P: a log laid by HaulStock.Put weighs what was asked, and each setting made both a log and a trunk: " + string.Join("; ", lines));
+                Check(allOk && both, "P: a log and a plank laid by HaulStock.Put weigh what was asked, and each setting made both a log and a trunk: " + string.Join("; ", lines));
             }
             foreach (var q in made) w.Pieces.Remove(q); made.Clear(); yield return Frames(3);
                     bool had = hl.TheSledge != null; var sl = had ? hl.TheSledge : hl.MakeSledge(At(2.5f, 0f), 0f); yield return Frames(3);
@@ -131,6 +132,47 @@ namespace GE.Survival.Loop.EditorTools
                     Check(Mathf.Abs(after - home - lgKg * 0.4f) < 0.1f, $"S: what lies near is the rest and no more ({after:0.00} kg near; {home:0.00} with the log on the sledge, before the pay)");
                     if (rest != null) w.Pieces.Remove(rest); if (!had) hl.ClearSledge(); yield return Frames(5);
                     WeightScan("after the pay off the sledge and the rest laid down");
+                    // ---- a real pay with a plank bigger than is owed, haul.one_weight on and wood size 2: paid + rest = the plank before, no kilo more ----
+                    {
+                        float woodWas2 = GE.Survival.Core.SizeLook.Wood; GE.Survival.Core.SizeLook.Wood = 2f; yield return Frames(6); float nearM = HammerSettings.Live.nearM;
+                        var before = new HashSet<WoodPiece>(w.Pieces); var pp = HaulStock.Make(W, "plank", 6f, At(1.2f, -1.2f)); yield return Frames(6);
+                        float pk = GE.Survival.FireScene.ArmfulSettings.KgOf(pp), near0 = HaulStock.KgNear("plank", pl.position, nearM), ownP = g.KgOwnOf("plank"), pay = 1.2f;
+                        Check(Mathf.Abs(pk - 6f) < 0.02f, $"Q: a plank asked as 6 kg weighs 6 kg on the one scale ({pk:0.00} kg; {near0:0.00} kg of plank near him with it, {ownP:0.00} kg in the pack)");
+                        var costP = new List<BuildPay.Part> { new BuildPay.Part { Id = "plank", Kg = ownP + pay, Tag = true } }; bool okQ = BuildPay.Take(costP, out string whyQ); yield return Seconds(2f);
+                        WoodPiece restP = null; foreach (var p in w.Pieces) if (!before.Contains(p) && p != pp && HaulStock.Material(p) == "plank") restP = p;
+                        float restKgP = restP != null ? GE.Survival.FireScene.ArmfulSettings.KgOf(restP) : 0f, near1 = HaulStock.KgNear("plank", pl.position, nearM);
+                        Check(okQ && restP != null && Mathf.Abs(restKgP - g.RestLooseKg) < 0.05f && (w.Pieces.Contains(pp) || Mathf.Abs(restKgP - (pk - pay)) < 0.05f) && Mathf.Abs(near0 - near1 - pay) < 0.05f,
+                            $"Q: {pay:0.00} kg of plank paid with {(w.Pieces.Contains(pp) ? "another plank of the land (the check's own still lies there)" : $"the {pk:0.00} kg plank")} on the ground (wood size 2, haul.one_weight on): the rest is {(restP != null ? $"a plank of {restKgP:0.00} kg" : "NOT LAID")}, paid + rest = {pay + restKgP:0.00} kg; near him {near0:0.00} -> {near1:0.00} kg, {near0 - near1:0.00} kg less (the builder says {g.RestLooseKg:0.00} kg laid, {g.RestLostKg:0.00} kg gone) '{whyQ}'");
+                        if (restP != null) w.Pieces.Remove(restP); if (w.Pieces.Contains(pp)) w.Pieces.Remove(pp); GE.Survival.Core.SizeLook.Wood = woodWas2; yield return Frames(4);
+                    }
+                    // ---- the sawing place lays its planks through the same HaulStock.Put (Loop/Processes.cs, Run): one real go at wood size 2 with haul.one_weight on.
+                    // Processes.cs is not in every tree this check runs in (it came with joint-15), so it is found by name; where it is missing the line says so and is not counted ----
+                    {
+                        var tSaw = typeof(HaulStock).Assembly.GetType("GE.Survival.Loop.LoopProcesses"); var tRow = typeof(HaulStock).Assembly.GetType("GE.Survival.Loop.Process");
+                        const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+                        if (tSaw == null || tRow == null) Debug.Log("LOOPC note: R: the sawing place (Loop/Processes.cs) is not in this tree: its go is not run here");
+                        else
+                        {
+                            float woodWas3 = GE.Survival.Core.SizeLook.Wood; GE.Survival.Core.SizeLook.Wood = 2f; yield return Frames(6);
+                            var sawWas = Object.FindAnyObjectByType(tSaw) as Component; var sawLp = sawWas ? sawWas : I.gameObject.AddComponent(tSaw); yield return Frames(2);
+                            object sawRow = null; foreach (var sr in (System.Collections.IEnumerable)tRow.GetProperty("Live", Any).GetValue(null)) if ((string)tRow.GetField("At").GetValue(sr) == "sawing_place" && (bool)tRow.GetField("ByKg").GetValue(sr)) sawRow = sr;
+                            Check(sawRow != null, "R: processes.csv has a row at the sawing place by weight");
+                            if (sawRow != null)
+                            {
+                                float inA = (float)tRow.GetField("InAmount").GetValue(sawRow), outA = (float)tRow.GetField("OutAmount").GetValue(sawRow); string inId = (string)tRow.GetField("In").GetValue(sawRow), outId = (string)tRow.GetField("Out").GetValue(sawRow);
+                                var sawFoot = At(3f, 2f); sawFoot.y -= 0.15f; var sawLog = HaulStock.Make(W, inId, inA * 1.2f, sawFoot + pl.forward * 0.5f + Vector3.up * 0.15f); yield return Frames(8);
+                                float logKg = GE.Survival.FireScene.ArmfulSettings.KgOf(sawLog), in0 = HaulStock.KgNear(inId, sawFoot, 4f), out0 = HaulStock.KgNear(outId, sawFoot, 4f); var wasS = new HashSet<WoodPiece>(w.Pieces);
+                                // he aims at a sawing place whose foot is here and one go ends: the game's own Run, in the frame the aim is set (no sawing place stands, so the next Update drops the aim)
+                                tSaw.GetProperty("AimedAt", Any).SetValue(sawLp, "sawing_place"); tSaw.GetProperty("AimedPoint", Any).SetValue(sawLp, sawFoot + Vector3.up * 0.4f); tSaw.GetMethod("Run", Any).Invoke(sawLp, new[] { sawRow });
+                                yield return Seconds(2f); float in1 = HaulStock.KgNear(inId, sawFoot, 4f), out1 = HaulStock.KgNear(outId, sawFoot, 4f), took = in0 - in1, madeS = out1 - out0, want = took * outA / inA;
+                                var laidS = new List<WoodPiece>(); foreach (var q in w.Pieces) if (!wasS.Contains(q) && HaulStock.Material(q) == outId) laidS.Add(q);
+                                Check(took > inA - 0.05f && Mathf.Abs(took - logKg) < 0.05f && laidS.Count > 0 && Mathf.Abs(madeS - want) < 0.02f * want,
+                                    $"R: one go of the sawing place (wood size 2, haul.one_weight on, the row {inA:0.#} kg {inId} into {outA:0.#} kg {outId}): the {logKg:0.00} kg log is taken ({took:0.00} kg less {inId} lies there) and {laidS.Count} piece(s) of {outId} are laid weighing {madeS:0.00} kg on the one scale; {took:0.00} x {outA:0.#}/{inA:0.#} = {want:0.00} kg");
+                                foreach (var q in laidS) w.Pieces.Remove(q); if (w.Pieces.Contains(sawLog)) w.Pieces.Remove(sawLog);
+                            }
+                            if (!sawWas) Object.Destroy(sawLp); GE.Survival.Core.SizeLook.Wood = woodWas3; yield return Frames(4);
+                        }
+                    }
                 }
             }
             // ---- no piece through a standing trunk: the square with the trunk is refused, the square right beside it goes ----
