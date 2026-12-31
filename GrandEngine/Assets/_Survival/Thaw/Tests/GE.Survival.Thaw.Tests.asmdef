@@ -1,0 +1,20 @@
+{
+    "name": "GE.Survival.Thaw.Tests",
+    "rootNamespace": "GE.Survival.Thaw.Tests",
+    "references": ["GE.Survival.Core", "GE.Survival.Thaw", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

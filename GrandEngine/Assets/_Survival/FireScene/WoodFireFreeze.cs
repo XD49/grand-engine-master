@@ -71,7 +71,8 @@ namespace GE.Survival.FireScene
             if (f == null) { freezeMs += (Time.realtimeSinceStartup - t0) * 1000f; return; }
             foreach (var gr in W.Groups)
                 if (gr.Kw > 0f && In(gr.At)) f.Fires.Add(new FrozenFire { At = gr.At - c, Kw = gr.Kw, WoodKg = gr.WoodKg, Wet = gr.WoodKg > 1e-4f ? gr.WaterKg / gr.WoodKg : 0f });
-            SetDeath(f); frozen[page] = f; page.Changed = true; // the window keeps the page only when changed
+            SetDeath(f); if (HotStones.On) foreach (var fr in f.Fires) HotStones.FireLeft(fr.At + c, fr.DiesAt); // HEAT-1 step 3: its cobbles charge until it dies
+            frozen[page] = f; page.Changed = true; // the window keeps the page only when changed
             freezeMs += (Time.realtimeSinceStartup - t0) * 1000f; // the near-grid is filed again once, after the shift; the bodies go at the next sync
         }
         // the page is back in the window at its new indices; the wood goes back after the world shift that follows

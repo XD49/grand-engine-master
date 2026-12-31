@@ -87,11 +87,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  75 s of its own fire: {trace}");
             Say($"  lit {100f * litFrames / Mathf.Max(1, frames):0}% of the time (first {firstLit:0.0} s, last {lastLit:0.0} s); warmest at the face {faceMax:0} C (the thaw needs over {sl.settings.stallC:0}, full at {sl.settings.fullC:0}); thaw {thaw0:0.000} -> {sl.Thaw:0.000}; pulses {sl.Pulses}; gaze calls taken {g.Calls.Taken} of {g.Calls.Beats} beats");
             Check22(litFrames > 0, "its fire catches from a flame under the crash world's fire rules");
+            { // THAW-1: with thaw.sleeper_big_fire on, the row of thaw_sites.csv must rule (the old rule gives the thaw at full warmth)
+                float r0 = SwarmSleeper.ThawRate(sl.settings, sl.FaceC), r1 = SwarmSleeper.ThawBy != null ? SwarmSleeper.ThawBy(sl) : r0; Say($"  THAW RATE now: {(r0 > 0f ? 1f / r0 / 60f : 0f):0.0} minutes by the old rule, {(r1 > 0f ? 1f / r1 / 60f : 0f):0.0} by the one in use; {Mathf.Max(0f, CrashWatchThaw.FireC(Wf, sl.Front)):0} C from the fire"); if (CrashWatchThaw.SleeperOn) Check22(Mathf.Abs(r1 - r0) > 0.02f * r0, "the switch thaw.sleeper_big_fire changes the thaw"); }
             Check22(sl.Thaw > thaw0, $"its own fire thaws it (thaw {sl.Thaw:0.000} after 75 s; at this rate the full thaw would take {(sl.Thaw > thaw0 ? 75f / (sl.Thaw - thaw0) / 60f : 0f):0.0} minutes against {sl.settings.thawS / 60f:0.0} at full warmth)");
             Shot($"sleeper{pick + 1}_2_its_fire", fs + back * 7f + side * 3f + Vector3.up * 2.2f, sl.transform.position + Vector3.up * 1.0f, $"its own fire 75 s after lighting, face {sl.FaceC:0} C"); yield return Wait(0.5f);
             // ---- part 3: the Watcher's raid here. The thaw's warmth is FORCED (80 C at the face) so the nine waves come on the table ----
             var rig = pat ? pat.Swarm : SwarmRig.I; if (!rig) { Check22(false, "a swarm rig for the raid"); Say($"RESULT cw29 seed {T.Seed}: {fails22} FAILED"); Done(1); yield break; }
-            sl.GateFaceC = 80f; sl.GateLit = 1; float tr = Time.time; int found = 0; g.OnFound += _ => found++;
+            sl.GateFaceC = CrashWatchThaw.SleeperOn ? 2000f : 80f; sl.GateLit = 1; float tr = Time.time; int found = 0; g.OnFound += _ => found++;
             Say($"--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch {(g.Calls.RaidOn ? "on" : "OFF")}; the swarm's set speed {rig.settings.speedMs.x:0.0} to {rig.settings.speedMs.y:0.0} m/s ---");
             yield return Until(() => RaidClock.I && RaidClock.I.Running, 60f); var rc = RaidClock.I;
             Check22(rc && rc.Running && rc.Source == sl, $"the sleeper's beat calls the gaze, found starts the raid clock at this sleeper ({Time.time - tr:0.0} s after the fire counted as lit; found {found})");

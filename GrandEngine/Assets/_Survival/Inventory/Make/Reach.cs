@@ -11,6 +11,9 @@ namespace GE.Survival.Inventory.Make
     // Paying is at the START of a make (today every maker pays at the click and is instant: that click is the start): lying pieces first,
     // then the pack, as CraftSlice.Spend does today. Cancel gives back every thing paid: into the pack, and what does not fit is dropped at
     // his feet. Nothing is lost and nothing doubles. The world is behind IWorldNear (the game gives a small reader; the tests a fake).
+    // REACH-BOX-1: what lies in a storage box within the bench's reach counts too (home's Core.BenchMakes.Stores: the box says what it holds
+    // and gives one up). Asked at the first bench in reach only, so a box near two benches counts once. Taking order, home's: what lies by
+    // the bench, then a box, then the pack. A thing taken from a box and given back on cancel goes into the pack (or at his feet).
     public struct StationAt { public string Id; public Vector3 At; }
 
     public interface IWorldNear
@@ -67,7 +70,18 @@ namespace GE.Survival.Inventory.Make
             lying[id] = l; return l;
         }
 
-        public int Have(string id) => (inv != null ? inv.CountOf(InPack(id)) : 0) + Lying(id).Count;
+        /// <summary>The station whose reach a storage box answers to (home's BenchMakes asks from the bench)</summary>
+        public const string BoxStation = "bench";
+        readonly Dictionary<string, int> boxed = new Dictionary<string, int>();
+        bool BoxBench(out Vector3 at) { foreach (var s in Stations) if (s.Id == BoxStation) { at = s.At; return true; } at = default; return false; }
+        /// <summary>What the storage boxes within the bench's reach hold of a kind (no bench in reach, or no box: 0)</summary>
+        public int Boxed(string id)
+        {
+            if (boxed.TryGetValue(id, out int n)) return n;
+            n = BoxBench(out var at) ? GE.Survival.Core.BenchMakes.InStores(InPack(id), at) : 0; boxed[id] = n; return n;
+        }
+
+        public int Have(string id) => (inv != null ? inv.CountOf(InPack(id)) : 0) + Lying(id).Count + Boxed(id);
 
         public enum Can { Yes, Short, NoStation }
         /// <summary>The tile's state: lit (Yes), dim (Short of material), dashed (NoStation: its station is not in reach)</summary>
@@ -95,6 +109,8 @@ namespace GE.Survival.Inventory.Make
             {
                 int left = p.N;
                 foreach (var piece in new List<object>(Lying(p.Id))) { if (left <= 0) break; var carried = world.TakeLying(piece); if (carried != null) { paid.Things.Add((InPack(p.Id), carried)); left--; } lying[p.Id].Remove(piece); }
+                if (left > 0 && Boxed(p.Id) > 0 && BoxBench(out var bench)) // then a storage box: the pack carries a loose piece as its id
+                    while (left > 0 && GE.Survival.Core.BenchMakes.TakeFromStore(InPack(p.Id), bench)) { paid.Things.Add((InPack(p.Id), InPack(p.Id))); left--; boxed[p.Id] = Mathf.Max(0, boxed[p.Id] - 1); }
                 for (; left > 0; left--)
                 {
                     int at = -1; for (int i = inv.Size - 1; i >= 0; i--) if (inv.Slots[i].Id == InPack(p.Id) && inv.Slots[i].Count > 0) { at = i; break; } // the pack's last place first: the bar keeps its tools

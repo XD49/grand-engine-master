@@ -147,14 +147,15 @@ namespace GE.Survival.LoopScene.EditorTools
                 Cpu(false); ProfileRead(false);
             }
             if (step == 14 && now - stepAt > 10f) { Ends(t, $"on a slope of {t.Gen.SlopeDeg(p.x, p.z):0} degrees"); SlopeStill(t); ToOpen(t); step = 18; stepAt = now; }
-            if (step == 18 && now - stepAt > 6f) { LayFire(t); ClockTo(true); step = 15; stepAt = now; }
-            if (step == 15 && now - stepAt > 12f) { FireStills(t); snow = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow; nightRig = Object.FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); if (nightRig) nightRig.enabled = false; snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Blizzard); snow.Weather.WindAdd = 0f; Say("  FORCED for the fire's wind: a blizzard, the night scene that sets the weather switched off"); step = 16; stepAt = now; kgFrom = -1f; }
+            if (step == 18 && now - stepAt > 12f) { if (!BareSpot(t)) { ToOpen(t); stepAt = now; return; } ClearSnow(); LayFire(t); FireSnow("just laid"); ClockTo(true); step = 15; stepAt = now; }
+            if (step == 15 && now - stepAt > 12f) { FireSnow("burning 12 s, before the blizzard"); FireStills(t); snow = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow; nightRig = Object.FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); if (nightRig) nightRig.enabled = false; snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Blizzard); snow.Weather.WindAdd = 0f; Say("  FORCED for the fire's wind: a blizzard, the night scene that sets the weather switched off"); step = 16; stepAt = now; kgFrom = -1f; }
             // the fire's own wind in a blizzard, 10 s with the forest's shelter, 10 s with that shelter taken away (the same fire, the same place)
             if (step == 16 || step == 17)
             {
                 float s = now - stepAt; if (s > 5f) { if (kgFrom < 0f) { kgFrom = FireKg(); kgAt = Time.time; windSum = openSum = 0f; windN = 0; } var g = FireGroup(); if (g != null) { windSum += g.WindMs; openSum += snow.Weather.WindMs; windN++; } }
                 if (s > 15f)
                 {
+                    FireSnow(step == 16 ? "after 15 s of blizzard" : "after 30 s of blizzard");
                     float w = windSum / Mathf.Max(1, windN), o = openSum / Mathf.Max(1, windN), eat = (kgFrom - FireKg()) / Mathf.Max(0.1f, Time.time - kgAt) * 60f; Check(windN > 20 && o > 5f, $"a fire burns in a real wind: {windN} readings, {o:0.0} m/s in the open");
                     if (step == 16) { windIn = w / Mathf.Max(0.1f, o); eatIn = eat; Say($"  the fire's own wind {w:0.0} m/s with the forest's shelter, it eats {eat:0.000} kg a minute"); hookWas = snow.StandShelter; snow.StandShelter = null; Say($"  what else shelters the fire there: the land and walls {snow.FireShelterAt(fireAt):0.00}, the forest {Mathf.Clamp01(hookWas != null ? hookWas(fireAt) : 0f):0.00}, the drifted snow and a ring of stones {DriftShelter():0.00}"); step = 17; stepAt = now; kgFrom = -1f; }
                     else { snow.StandShelter = hookWas; float bare = w / Mathf.Max(0.1f, o); Say($"  the fire's own wind {w:0.0} m/s with that shelter taken away (FORCED), it eats {eat:0.000} kg a minute"); Check(windIn < 0.05f && bare > 0.2f, $"the forest shelters a fire: {100f * windIn:0} % of the open wind reaches it, {100f * bare:0} % without the forest's shelter"); snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); if (nightRig) nightRig.enabled = true; step = 5; }
@@ -204,10 +205,49 @@ namespace GE.Survival.LoopScene.EditorTools
             var f = t.Gen.Valley.Forest; var w = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow.WindToward.normalized; float best = 1e9f; var at = f.Centre;
             for (float z = -280f; z <= 280f; z += 8f) for (float x = -280f; x <= 280f; x += 8f)
             {
-                var c = f.Centre + new Vector2(x, z); if (f.Alive(c.x, c.y) < 1f || t.Gen.WaterLevel(c.x, c.y) > t.Gen.Height(c.x, c.y) || t.Gen.SlopeDeg(c.x, c.y) > 8f || f.Near(c.x, c.y, 14f).Count < 14) continue;
+                var c = f.Centre + new Vector2(x, z); if (f.Alive(c.x, c.y) < 1f || t.Gen.WaterLevel(c.x, c.y) > t.Gen.Height(c.x, c.y) || t.Gen.SlopeDeg(c.x, c.y) > 8f || f.Near(c.x, c.y, 14f).Count < 14) continue; bool had = false; foreach (var q in tried) if ((q - c).sqrMagnitude < 70f * 70f) had = true; if (had) continue;
                 float h = t.Gen.Height(c.x, c.y), up = -1f; for (float d = 2f; d <= 60f; d += 2f) up = Mathf.Max(up, (t.Gen.Height(c.x - w.x * d, c.y - w.y * d) - h) / d); if (up < best) { best = up; at = c; }
             }
-            t.Player.Teleport(new Vector3(at.x, t.Gen.Height(at.x, at.y) + 1.2f, at.y), 0f); Say($"  FORCED for the fire: he is put at {at.x:0}, {at.y:0}, level ground among the trees; the land upwind rises {best * 100f:0} in 100 at the most");
+            tried.Add(at); t.Player.Teleport(new Vector3(at.x, t.Gen.Height(at.x, at.y) + 1.2f, at.y), 0f); Say($"  FORCED for the fire: he is put at {at.x:0}, {at.y:0}, level ground among the trees; the land upwind rises {best * 100f:0} in 100 at the most");
+        }
+        // SHELTER-CHECK-1: a fire takes the best of its shelters, so where drifted snow, stones or the land already stop the wind the forest has nothing left to show (seeds 1, 2, 4, 19 on 31 Dec: 55 to 100 % stopped
+        // without it). The fire is laid at the spot near him, among the trees, where everything BUT the forest shelters least; over MostOther he is put in another part of the forest, Parts times at the most
+        const float MostOther = 0.5f; const int Parts = 5; static readonly List<Vector2> tried = new List<Vector2>(); static bool spotKnown; static Vector3 bestSpot; static float bestOther = 9f;
+        static float OtherShelter(Vector3 at)
+        {
+            var sn = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow; var hook = sn.StandShelter; sn.StandShelter = null; float land = sn.FireShelterAt(at); sn.StandShelter = hook; var was = fireAt; fireAt = at; float drift = DriftShelter(); fireAt = was; return Mathf.Max(land, drift);
+        }
+        static bool BareSpot(TerrainOne t)
+        {
+            var f = t.Gen.Valley.Forest; var p = t.Player.transform.position; float least = 9f, most = 0f; int n = 0; var at = p;
+            for (float z = -24f; z <= 24f; z += 2f) for (float x = -24f; x <= 24f; x += 2f)
+            {
+                var c = new Vector2(p.x + x, p.z + z); if (f.Alive(c.x, c.y) < 1f || t.Gen.WaterLevel(c.x, c.y) > t.Gen.Height(c.x, c.y) || t.Gen.SlopeDeg(c.x, c.y) > 10f || f.Near(c.x, c.y, 1.2f).Count > 0 || f.Near(c.x, c.y, 14f).Count < 14) continue;
+                var q = new Vector3(c.x, t.Ground.SurfaceHeight(c.x, c.y), c.y); float o = OtherShelter(q); n++; most = Mathf.Max(most, o); if (o < least) { least = o; at = q; }
+            }
+            Say($"  a spot for the fire: {n} asked within 24 m of him, what is not the forest shelters {least:0.00} at the least, {most:0.00} at the most, at {at.x:0}, {at.z:0}"); if (n > 0 && least < bestOther) { bestOther = least; bestSpot = at; }
+            if (least > MostOther && tried.Count < Parts) return false; if (bestOther > 8f) return true; // no spot at all: the fire is laid beside him as before, and the check says what it finds
+            spotKnown = true; var stand = bestSpot + Vector3.back * 3f; float sl = 1e9f; for (int a = 0; a < 24; a++) { var q = bestSpot + Quaternion.Euler(0f, 15f * a, 0f) * Vector3.forward * 3f; float s = t.Gen.SlopeDeg(q.x, q.z) + (f.Near(q.x, q.z, 0.8f).Count > 0 ? 90f : 0f); if (s < sl) { sl = s; stand = q; } }
+            t.Player.Teleport(new Vector3(stand.x, t.Gen.Height(stand.x, stand.z) + 1.2f, stand.z), 0f); return true;
+        }
+        // the drift's shelter is the angle up to the snow upwind, so the hollow a fire melts for itself shelters it. That is the game's own and right, but it hides what the forest does: the snow is taken away round the fire first
+        // (FORCED), wide enough that its edge is under the least angle that shelters. -l12kPit leaves the snow, to see the hollow at work
+        const float ClearM = 12f;
+        static void ClearSnow()
+        {
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kPit") >= 0) { Say("  the snow round the fire is left (-l12kPit)"); return; }
+            var d = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow.Field.Data; var c = spotKnown ? bestSpot : fireAt; int n = 0, a0 = int.MaxValue, b0 = int.MaxValue, a1 = -1, b1 = -1;
+            for (int j = 0; j < d.Nz; j++) for (int i = 0; i < d.Nx; i++)
+            {
+                float x = d.Origin.x + i * d.Cell - c.x, z = d.Origin.y + j * d.Cell - c.z; if (x * x + z * z > ClearM * ClearM) continue; float s = d.SnowAt(i, j); if (s <= 0f) continue;
+                d.AddSnowQuiet(i, j, -s); n++; a0 = Mathf.Min(a0, i); b0 = Mathf.Min(b0, j); a1 = Mathf.Max(a1, i); b1 = Mathf.Max(b1, j);
+            }
+            if (a1 >= 0) d.MarkSnowChanged(a0, b0, a1, b1); Say($"  FORCED for the fire: the snow taken away within {ClearM:0} m of it, {n} points");
+        }
+        static void FireSnow(string when)
+        {
+            var sn = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow; var w = sn.WindToward.normalized; string up = ""; foreach (float m in new[] { 1f, 2f, 4f }) up += $" {sn.Field.DepthAt(fireAt.x - w.x * m, fireAt.z - w.y * m):0.00}";
+            Say($"  the snow at the fire, {when}: {sn.Field.DepthAt(fireAt.x, fireAt.z):0.00} m deep, 1, 2 and 4 m upwind{up}; the drift and stones shelter {DriftShelter():0.00}; wind toward {sn.WindToward.x:0.00}, {sn.WindToward.y:0.00}");
         }
         static void SlopeStill(TerrainOne t)
         {
@@ -220,7 +260,7 @@ namespace GE.Survival.LoopScene.EditorTools
         static void LayFire(TerrainOne t)
         {
             var rig = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); var p = t.Player.transform.position; var f = t.Gen.Valley.Forest; float best = 1e9f; fireAt = p + Vector3.forward * 3f; laid.Clear();
-            for (int a = 0; a < 24; a++) { var q = p + Quaternion.Euler(0f, 15f * a, 0f) * Vector3.forward * 3f; float sl = t.Gen.SlopeDeg(q.x, q.z) + (f.Near(q.x, q.z, 1.2f).Count > 0 ? 90f : 0f); if (sl < best) { best = sl; fireAt = q; } } fireAt.y = t.Ground.SurfaceHeight(fireAt.x, fireAt.z);
+            for (int a = 0; a < 24; a++) { var q = p + Quaternion.Euler(0f, 15f * a, 0f) * Vector3.forward * 3f; float sl = t.Gen.SlopeDeg(q.x, q.z) + (f.Near(q.x, q.z, 1.2f).Count > 0 ? 90f : 0f); if (sl < best) { best = sl; fireAt = q; } } if (spotKnown) fireAt = bestSpot; fireAt.y = t.Ground.SurfaceHeight(fireAt.x, fireAt.z);
             for (int k = 0; k < 7; k++)
             {
                 var dir = Quaternion.Euler(0f, k < 4 ? 0f : 90f, 0f) * Vector3.forward; var off = Quaternion.Euler(0f, k < 4 ? 90f : 0f, 0f) * Vector3.forward * ((k < 4 ? k - 1.5f : k - 5f) * 0.16f); var w = rig.W.MakeOf("branch", k < 4 ? 8f : 5f, 0.8f, 0.1f, fireAt, fireAt + dir * 0.8f); rig.W.Pieces.Add(w); rig.PlaceAt(w, fireAt + off, dir, false);
