@@ -25,7 +25,7 @@ namespace GE.Survival.Loop.Grid
     // Not in: the land going down (step three), things other than wood and items (the dead, crates, trees).
     public sealed partial class GridBuild
     {
-        public int LiftedWood, LiftedThings, LiftPasses; float liftT;
+        public int LiftedWood, LiftedThings, LiftPasses; float liftT; public readonly Dictionary<int, int> LiftsBy = new Dictionary<int, int>(); // how often each piece of wood was lifted (the check: once)
         static readonly Collider[] liftHits = new Collider[64]; readonly List<WoodPiece> liftWood = new List<WoodPiece>(); readonly HashSet<ItemThing> liftSeen = new HashSet<ItemThing>();
         const float LiftLeastM = 0.05f;
         public const string TreeWhy = "a tree stands here: cut the tree first, and its stump";
@@ -54,7 +54,7 @@ namespace GE.Survival.Loop.Grid
                     if (lo > top - LiftLeastM) continue; // it lies on the top already (or over it)
                     liftWood.Add(p); low = Mathf.Min(low, lo);
                 }
-                if (liftWood.Count > 0) { foreach (var p in liftWood) rig.LiftPiece(p, top - low); LiftedWood += liftWood.Count; }
+                if (liftWood.Count > 0) { WoodSolids(true); foreach (var p in liftWood) { rig.LiftPiece(p, top - low); LiftsBy[p.Id] = LiftsBy.TryGetValue(p.Id, out int had) ? had + 1 : 1; } LiftedWood += liftWood.Count; } // the block's top is told to the wood's bodies first, so they stay up
             }
             var body = c.Block.Find("body"); if (!body) return; var half = body.localScale * 0.5f - new Vector3(0.01f, 0f, 0.01f);
             int n = Physics.OverlapBoxNonAlloc(body.position, half, liftHits, body.rotation, ~0, QueryTriggerInteraction.Collide); liftSeen.Clear(); bool moved = false; // a lying item's body is a trigger box
