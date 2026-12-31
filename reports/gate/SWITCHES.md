@@ -421,7 +421,7 @@
 ### Frozen things to thaw
 
 - **Its name in the file:** `thaw.sites`
-- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The times and sizes are rows in thaw_sites.csv; how many there are and where is the rows `soldier`, `crate` and `machine` of places.csv. When a row has no spare place, the emptied one stays empty until there is one.
+- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The times and sizes are rows in thaw_sites.csv; how many there are and where is the rows `soldier`, `crate` and `machine` of places.csv. When a row has no spare place, the emptied one stays empty until there is one. With `place.fill` on too, how many there are and where comes from places_fill.csv instead: they lie all over the land, and how steep the ground may be is that sheet's number alone.
 - **Default: OFF.** Off, there are none.
 - **Start a new world after changing it.**
 - **To turn it on:** write `thaw.sites,1` (read as Play starts)
@@ -540,7 +540,7 @@
 ### Places by the land and the seed
 
 - **Its name in the file:** `place.fill`
-- **What it does:** when the world is made, the places of `Tables/places_fill.csv` (soldiers, crates, dead machines, berry bushes, old hulls) are worked out for the ground round him, and later ahead of him on a worker. The dead forest leaves out the trees in their footprints. The save holds what he changed, by the place's number. It lays no soldier, crate or bush yet: that is the thaw side, which asks this one where they go. So with the switch on you see clearings in the forest and nothing in them.
+- **What it does:** when the world is made, the places of `Tables/places_fill.csv` (soldiers, crates, dead machines, berry bushes, old hulls) are worked out for the ground round him, and later ahead of him on a worker. The dead forest leaves out the trees in their footprints. The save holds what he changed, by the place's number. With `thaw.sites` on as well, the frozen soldiers, crates and small machines lie at these places, and what he has thawed or emptied goes into the save. It lays no berry bush and no old hull yet: there you see a clearing in the forest and nothing in it.
 - **Default: OFF.** Off is the land exactly as today: the forest is not asked anything new, no object is made and not a byte goes into the save.
 - **To turn it on:** write `place.fill,1`, and start the game again. It needs `land.biomes_by_land,1`.
 - **To turn it off again:** delete the row, or write `place.fill,0`, and start again.
