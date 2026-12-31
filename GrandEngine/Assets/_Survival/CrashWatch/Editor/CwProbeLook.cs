@@ -87,7 +87,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             var S = StorageBoxes.I;
             Check22(inv && cs && fire && axe && items && S && AimOutline.I, "the pack, the finds, the fire, the axe, the items, the box and the outline are there");
             if (!inv || !cs || !fire || !axe || !items || !S || !AimOutline.I) { In5.End(); yield break; }
+            Say($"  JOINT-16 (jm1: a stop after this line): time scale {Time.timeScale}, game time {Time.time:0.0} s, the cursor {(UnityEngine.Cursor.lockState)}, keys dead {CrashWatchRestart.KeysDead}");
             yield return ShovelGo(1f);
+            Say($"  JOINT-16: the first second of game time went by");
             if (Arg("-cwLookCost")) { yield return LookCost(axe); In5.End(); Time.captureFramerate = 0; yield break; }
             if (Arg("-cwLookSheet")) { yield return LookSheet(fire, items, S, inv); In5.End(); Time.captureFramerate = 0; yield break; }
             WillAct.OnDid = (on, by, what) => lookDid.Add((on, by, what, Told()));
