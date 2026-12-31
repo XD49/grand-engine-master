@@ -230,12 +230,19 @@ namespace GE.Survival.Hud.EditorTools
             O.Snow.SetWeatherNow(WeatherKind.Clear);
 
             // the bench by hand and he beside it, as the window check has it
-            for (int i = 0; i < 12 && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
-            bool built = cs.BuildBench(); yield return Kept(4);
-            Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})");
-            if (!bag.PackShown) yield return GateInput.Tap(Key.I);
+            if (CraftSlice.BenchByHammer)
+            {   // grid.frame on (his full set): the bench is a piece of the hammer. He stands where the check always had him, the bench goes to its place at the hull first, else to clear ground round him
+                var spot = cs.BenchAt; float yaw = cs.BenchYaw; O.Move.Place(Ground(spot + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5);
+                Lay(v, CraftSlice.BenchPays, CraftSlice.BenchCosts, v.BarSlots); yield return Frames(4); var me = O.Valley.Player.transform.position; cs.SetAt(spot, yaw, out string why); string first = why; bool atHull = cs.BenchSets > 0;
+                for (int k = 0; k < 16 && cs.BenchSets == 0; k++) { float a = k * 45f; cs.SetAt(Ground(me + Quaternion.Euler(0f, a, 0f) * Vector3.forward * (k < 8 ? 3.5f : 6f)), a + 180f, out why); }
+                yield return Until(() => cs.BenchBuilt, 20); yield return Kept(4);
+                Say(cs.BenchBuilt, $"grid.frame on: the bench set the hammer's way for {CraftSlice.BenchCosts} {CraftSlice.BenchPays}, {(atHull ? "at its place at the hull" : $"{FlatM(cs.BenchAt, me):0.0} m from him (its place at the hull: {first})")} ({cs.BenchNote}{(cs.BenchBuilt ? "" : "; last word: " + why)})");
+            }
+            for (int i = 0; i < 12 && !CraftSlice.BenchByHammer && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
+            if (!CraftSlice.BenchByHammer) { bool built = cs.BuildBench(); yield return Kept(4); Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})"); }
+            if (!bag.PackShown) yield return GateInput.Tap(LoopModes.PackKey);
             yield return Kept(0.5);
-            Say(Win && Win.Open, "I opens the one window");
+            Say(Win && Win.Open, $"{LoopModes.PackKeyName} opens the one window");
             if (!Win || !Win.Open) yield break;
 
             if (hullProof) yield return HullAsked(patrol, bag);
