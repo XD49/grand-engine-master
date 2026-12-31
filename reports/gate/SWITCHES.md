@@ -139,6 +139,16 @@
 - **To turn it on:** write `land.start_low,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.start_low,0`
 
+### The Watcher is a tower on the summit
+
+- **Its name in the file:** `watch.tower`
+- **What it does:** the old giant's body is gone. A plain grey tower (a stand-in until Art has a model) stands on the highest point of the great mountain, and the Watcher's eye is the lamp at its top. Its height is `watch.tower_high_m` in the balance sheet (120 m to start with).
+- **Default: OFF.** Off, the giant sits on the mountain's flank, as before.
+- **What moves with it:** the eye, so also its light and gaze, the first sleepers' places and the cover rocks.
+- **Start a new world after changing it.** A saved world would not fit it.
+- **To turn it on:** write `watch.tower,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `watch.tower,0`
+
 ### The forest's map is kept on the disk
 
 - **Its name in the file:** `land.biomes_kept`
