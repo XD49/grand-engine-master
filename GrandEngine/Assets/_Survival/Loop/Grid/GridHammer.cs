@@ -33,6 +33,8 @@ namespace GE.Survival.Loop.Grid
         public static readonly HammerSettings Live = new HammerSettings();
         public float mendHp = 6f, mendS = 0.6f, nearM = 5f, menuHoldS = 0.25f, takeHoldS = 0.3f;
         public float startSticks = 60f, looseSticks = 20f; // PLAY-FIX-4: what the builder gives in the seeded world (GridBuildHome); his sheet says 0 and 0
+        public float startMags = 999f, startShells = 999f, startRifleMags = 999f; // PLAY-FIX-6 (the director 1 Jan): the full start ammunition goes; 999 = full as before; his sheet says 0, 0, 0
+        public float startStones = 12f, looseStones = 6f; // PLAY-FIX-6 (the director 1 Jan: "remove stone in my pack when spawn", and the 6 beside him): his sheet says 0 and 0
     }
     static class HammerSheetRows
     {
@@ -46,6 +48,11 @@ namespace GE.Survival.Loop.Grid
             H<HammerSettings>("grid.take_hold_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
             H<HammerSettings>("grid.start_sticks", s => s.startSticks, (s, v) => s.startSticks = v);
             H<HammerSettings>("grid.loose_sticks", s => s.looseSticks, (s, v) => s.looseSticks = v);
+            H<HammerSettings>("grid.start_stones", s => s.startStones, (s, v) => s.startStones = v);
+            H<HammerSettings>("grid.loose_stones", s => s.looseStones, (s, v) => s.looseStones = v);
+            H<HammerSettings>("grid.start_magazines", s => s.startMags, (s, v) => s.startMags = v);
+            H<HammerSettings>("grid.start_shells", s => s.startShells, (s, v) => s.startShells = v);
+            H<HammerSettings>("grid.start_rifle_magazines", s => s.startRifleMags, (s, v) => s.startRifleMags = v);
         }
         static IEnumerable<HammerSettings> Live() { yield return HammerSettings.Live; }
     }
