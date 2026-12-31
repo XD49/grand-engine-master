@@ -201,6 +201,14 @@ namespace GE.Survival.Hud.EditorTools
                 Say(past > 0.35f && seen.z > 0f && seen.x > 0f && seen.x < 1f && seen.y > 0f && seen.y < 1f, $"{of}: the flame is in his sight, {past:0.00} m past his middle, on the screen at {seen.x:0.00}, {seen.y:0.00}");
             }
             double fell = tab;
+            var lay0 = p.Mid;
+            var me0 = O.Valley.Player.transform.position;
+            var ground = O.Valley.Ground;
+            float Rise(Vector3 d) => (ground.SurfaceHeight(lay0.x + d.x * 0.3f, lay0.z + d.z * 0.3f) - ground.SurfaceHeight(lay0.x - d.x * 0.3f, lay0.z - d.z * 0.3f)) / 0.6f;
+            var alongIt = Vector3.ProjectOnPlane(p.B - p.A, Vector3.up).normalized;
+            var acrossIt = Vector3.Cross(Vector3.up, alongIt);
+            int woke0 = Wood.Bodies.Rest.Woken;
+            Log($"{of}: the snow there rises {Rise(alongIt):0.00} along the stick, {Rise(acrossIt):0.00} across it");
             bool shown = false;
             foreach (int s in new[] { 1, 5, 20, 60 })
             {
@@ -209,6 +217,10 @@ namespace GE.Survival.Hud.EditorTools
                 float m = Vector3.Distance(p.Mid, O.Valley.Player.transform.position);
                 string words = $"{of}: {s} s after Tab it {(lit ? "burns" : "is OUT")}, {m:0.0} m from him; {Parts(p)}; cover {p.S.Max(q => q.Cover):0.00}, buried {p.S.Any(q => q.Buried)}; wind {Wood.WindMs:0.0} m/s";
                 // without the torch rules it is today's loose stick, and the wind may have it: said, not judged
+                var went = p.Mid - lay0;
+                var he = O.Valley.Player.transform.position - me0;
+                string way = $"{of}: since it was laid it went {Vector3.Dot(went, alongIt):0.00} m along itself, {Vector3.Dot(went, acrossIt):0.00} across, {went.y:0.00} up; he went {new Vector2(he.x, he.z).magnitude:0.00} m, {he.y:0.00} up; woken {Wood.Bodies.Rest.Woken - woke0} times, last: {Wood.Bodies.Rest.LastWakeWhy}";
+                Say(new Vector2(went.x, went.z).magnitude < 0.05f, way);
                 if (torch) Say(lit, words);
                 else Log(words);
                 if (s < 5 || shown) continue;

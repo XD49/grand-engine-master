@@ -22,10 +22,19 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool SwimOff => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwimOff") >= 0;
         static int underIceSw, underSw, camUnderSw, framesSw, swamSw; static int keyLost, spaceSw; static bool spaceOkSw; static float headLowSw, camLowSw, deepSw, fastSw; static bool watchSw; static float hangSw, hangMaxSw; static Vector3 hangAtSw; // the longest he stood, grounded or held, over water deep enough to swim in and too high in it
         static GroundData GSw => T.Ground;
+        // OLD-CHECKS-1: he dies in this gate -> the restart loads the scene again and his Transform is gone (an exception in the office's run). The gate stops there and says so
+        static Transform plSw; static string rowSw = ""; static float hpSw = 100f; static Vector3 lastSw;
+        static bool OverSw()
+        {
+            if (!running || plSw is null) return false; bool gone = !plSw, dead = !gone && cb30 && cb30.Health <= 0f;
+            if (!gone && !dead) { lastSw = plSw.position; if (cb30) { if (cb30.Health < hpSw - 5f) { hpSw = cb30.Health; Say($"     health down to {cb30.Health:0} in '{rowSw}' at ({lastSw.x:0.0}, {lastSw.y:0.00}, {lastSw.z:0.0}): warmth {cb30.Warmth:0}, swimming {T.Player.Swimming}, W down {GateInput.Down(Key.W)}, move {T.Player.Move}"); } } return false; }
+            Check22(false, $"he lives through the gate: {(dead ? "he DIED" : "his body is gone (the scene was loaded again)")} in '{rowSw}' at ({lastSw.x:0.0}, {lastSw.y:0.00}, {lastSw.z:0.0}), warmth {(cb30 ? cb30.Warmth : -1f):0}; {SeenSw()}; the rest of the gate is not run");
+            watchSw = false; plSw = null; GateInput.End(); Pump32(false); Say($"RESULT cwSwim seed {seed}{(SwimOff ? " swimming OFF" : "")}: {fails22} RED"); Done(1); return true;
+        }
 
         static void LookSw()
         {
-            if (!watchSw || !T || !T.Player) return; var w = T.Player; if (SwimOff) w.CanSwim = false; var p = w.transform.position; var g = GSw; framesSw++;
+            if (OverSw() || !watchSw || !T || !T.Player) return; var w = T.Player; if (SwimOff) w.CanSwim = false; var p = w.transform.position; var g = GSw; framesSw++;
             { float d0 = g.WaterDepth(p.x, p.z), fl = WaterSettings.Live.swimFrom * w.Settings.height; bool h = !SwimOff && d0 >= fl && g.WaterLevel(p.x, p.z, out float l0) && p.y > l0 - fl + 0.15f && p.y < l0 - 0.05f && (w.Grounded || w.Swimming) && !MoveAct.Busy; hangSw = h ? hangSw + Time.deltaTime : 0f; if (hangSw > hangMaxSw) { hangMaxSw = hangSw; hangAtSw = p; } }
             float d = g.WaterDepth(p.x, p.z); if (w.Swimming) { swamSw++; fastSw = Mathf.Max(fastSw, w.Speed); }
             if (d > 0f && g.WaterLevel(p.x, p.z, out float lv)) { deepSw = Mathf.Max(deepSw, d); float over = p.y + w.Settings.height - lv; headLowSw = Mathf.Min(headLowSw, over); if (over < 0f) underSw++; }
@@ -65,7 +74,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static IEnumerator PutSw(FollowCamera cam, Vector3 at, Vector3 face)
         {
-            watchSw = false; T.Player.Place(at, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg); if (cb30) { cb30.Warmth = 100f; } yield return Seconds(1.0f);
+            watchSw = false; T.Player.Place(at, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg); if (cb30) { cb30.Warmth = cb30.Health = 100f; hpSw = 100f; } yield return Seconds(1.0f);
             for (int i = 0; i < 90; i++) { if (Aim30(cam, T.Player.transform.position + face * 20f + Vector3.up, 4f)) break; yield return null; }
             ZeroSw(); watchSw = true;
         }
@@ -74,8 +83,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         // ground or ice; else he must end swimming. space: a jump at the last step before the deep water
         static IEnumerator LegSw(FollowCamera cam, string name, Vector2 a, Vector2 b, float maxS, bool wantDry, bool space = false, bool through = false)
         {
-            var pl = T.Player.transform; var body = WorldPlayer.I.Rig.Body; Vector3 A = new Vector3(a.x, 0f, a.y), B = new Vector3(b.x, 0f, b.y); var way = Flat(B - A).normalized;
-            yield return PutSw(cam, A, way); float h0 = cb30.Health, w0 = cb30.Warmth, y0 = pl.position.y, t0 = Time.time; int f0 = body.Falls, wf0 = body.WaterFalls, br0 = BreaksSw; outAtSw = -1f; bool jumped = false; int up = 0; float top = y0;
+            rowSw = name; var pl = T.Player.transform; var body = WorldPlayer.I.Rig.Body; Vector3 A = new Vector3(a.x, 0f, a.y), B = new Vector3(b.x, 0f, b.y); var way = Flat(B - A).normalized;
+            yield return PutSw(cam, A, way); { string wet = ""; for (float m = 0f; m <= (B - A).magnitude; m += 1f) { var q = A + way * m; wet += $" {GSw.WaterDepth(q.x, q.z):0.0}/{GSw.IceThickness(q.x, q.z) * 100f:0}"; } Say($"     {name}: open water m / ice cm every 1 m of the way:{wet}"); } float h0 = cb30.Health, w0 = cb30.Warmth, y0 = pl.position.y, t0 = Time.time; int f0 = body.Falls, wf0 = body.WaterFalls, br0 = BreaksSw; outAtSw = -1f; bool jumped = false; int up = 0; float top = y0;
             yield return UntilSw(cam, () => Vector3.Dot(Flat(B - pl.position), way) > 0.5f ? Flat(B - pl.position).normalized : way, maxS, () =>
             {
                 top = Mathf.Max(top, pl.position.y);
@@ -90,18 +99,20 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(good, $"4: {name}: {(through ? "22 m on with W" : wantDry ? "in the water and out on dry ground or ice" : "ends swimming, at the swimming depth")}"); Check22(hangMaxSw < 1f, $"4: {name}: never held too high over deep water for 1 s"); Check22(underSw == 0 && camUnderSw == 0 && underIceSw == 0, $"4: {name}: head and camera never under, never under the ice"); Check22(cb30.Health >= h0 - 0.5f && body.LastFallHurt * (body.Falls - f0) < 0.5f, $"4: {name}: no hurt");
         }
 
+        // the start's black holds every key dead until a fire burns within 8 m of him: a gate that carries him off before the lift keeps it black for good (12-30: cwSwim, 16 red lines)
+        static IEnumerator KeysLive() { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.KeysDead && UnityEditor.EditorApplication.timeSinceStartup - w0 < 600) yield return null; Check22(!CrashWatchRestart.KeysDead, "the start's black has lifted and his keys live before the gate moves him"); }
         static IEnumerator RunSw()
         {
-            fails22 = 0; keyLost = 0; yield return Up6(); var r = CrashWatchRig.I;
+            fails22 = 0; keyLost = 0; yield return Up6(); yield return KeysLive(); var r = CrashWatchRig.I;
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed || CrashWatchSleepers.Made.Count == 0) && Time.time - t < 240f) yield return null; }
             var wp = WorldPlayer.I; cb30 = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var act = T.Player.GetComponent<MoveAct>(); pre = $"swim_seed{seed}_{(SwimOff ? "off_" : "")}";
             Say($"=== WATER-1 step A, the swim gate, seed {T.Seed}{(SwimOff ? " (-cwSwimOff: FORCED, swimming is off: how it was)" : "")} ===");
             Check22(wp && wp.Rig && wp.Rig.Mix && act && cb30 && CrashWatchSleepers.Made.Count > 0, "the world, his body and the sleepers are up"); if (fails22 > 0) { Done(1); yield break; }
             pw0 = set.patrolAfterWakeS; pa0 = set.patrolAfterAxeS; r.S.patrolAfterWakeS = r.S.patrolAfterAxeS = 1e7f; Say("  FORCED: no patrol comes in this run (one killed him in the water in run a3)");
             var ws = WaterSettings.Live; Say($"  the numbers (WaterSettings): knee {ws.knee}, swim from {ws.swimFrom}, stand from {ws.standFrom} of his height {T.Player.Settings.height} m; {ws.swimMs} m/s; out: {ws.outReachM} m near, {ws.outHighM} m high, {ws.outHoldS} s");
-            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: the clock at 12:00; FORCED: every start place; FORCED: warmth back to 100 at every start (never held); FORCED: 30 frames a game second, so all seconds here are game time; health is never held");
+            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: the clock at 12:00; FORCED: every start place; FORCED: warmth and health back to 100 at every start (never held); FORCED: 30 frames a game second, so all seconds here are game time; health is never held");
             Time.captureFramerate = 30; yield return Seconds(1f); Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
-            var cam = T.Camera; var pl = T.Player.transform; var sp = r.SpawnAt; var sl = CrashWatchSleepers.Made[0].transform.position;
+            var cam = T.Camera; var pl = T.Player.transform; plSw = pl; rowSw = "the straight line and the sides"; hpSw = 100f; var sp = r.SpawnAt; var sl = CrashWatchSleepers.Made[0].transform.position;
 
             // ===== 1. the straight line =====
             var line = Flat(sl - sp).normalized; float len = Flat(sl - sp).magnitude, inM = -1f, outM = -1f, dMax = 0f;
