@@ -15,7 +15,7 @@ namespace GE.Survival.FireScene
     // frozen with the page, so the tree keeps its count, its wait runs on, and what is owed is laid when the ground is back.
     // A save made before that has no notes: a tree on such ground takes the twigs and sticks lying under it for its own, once. It then
     // lays none on top of them, and nothing that lies there is ever removed (his own pile under a tree counts too, until he uses it).
-    public sealed class Deadfall
+    public sealed partial class Deadfall
     {
         public sealed class Tree
         {
@@ -74,11 +74,11 @@ namespace GE.Survival.FireScene
             t.Real = n[2] > 0.5f; t.Old = n[2] < -0.5f; t.Stock = (int)n[3]; t.Acc = n[4] + t.Late; t.Late = 0f; t.Asks = false; t.Lying.Clear(); t.Ids = new int[(int)n[5]]; for (int i = 0; i < t.Ids.Length; i++) t.Ids[i] = (int)n[6 + i]; return true;
         }
         // its ground and the wood round it lie in the window (a wood piece leaves with the page IT lies on)
-        bool Here(Tree t) { float m = t.Radius + 1f; return g == null || (g.Contains(t.At.x - m, t.At.z - m) && g.Contains(t.At.x + m, t.At.z + m)); }
+        bool Here(Tree t) { float m = Reach(t); return g == null || (g.Contains(t.At.x - m, t.At.z - m) && g.Contains(t.At.x + m, t.At.z + m)); }
 
         public Tree Add(WoodAxe.Standing stand, bool snag)
         {
-            var t = new Tree { Stand = stand, At = stand.At, Snag = snag, Index = Trees.Count, Radius = snag ? s.snagRadius : s.standRadius, Cap = snag ? s.snagPieces : s.standPieces };
+            var t = new Tree { Stand = stand, At = stand.At, Snag = snag, Index = Trees.Count, Radius = snag ? s.snagRadius : s.standRadius, Cap = CapOf(snag ? s.snagPieces : s.standPieces) };
             t.Stock = t.CapAll; t.Rng = new System.Random(seed * 7919 + t.Index * 104729 + 13); Trees.Add(t);
             for (int k = 0; k < notes.Count; k++) if (Read(t, notes[k])) { notes.RemoveAt(k); break; } // a save read before the tree was planted
             foreach (var r in old) if (r.Contains(new Vector2(t.At.x, t.At.z))) t.Old = true;
@@ -103,10 +103,11 @@ namespace GE.Survival.FireScene
                     t.Old = false; t.Ids = null; t.Lying.Clear(); foreach (var p in rig.W.Pieces) if (!p.Held && !p.Carried && !p.Fixed && System.Array.IndexOf(Kinds, p.Kind) >= 0 && Flat(p.Mid - t.At).magnitude <= t.Radius + 1f) t.Lying.Add(p);
                     if (t.Lying.Count > 0) { t.Real = true; t.Stock = 0; } // none at all: as a tree he never came near
                 }
-                if (here) t.Lying.RemoveAll(p => p.Held || !(there != null ? there.Contains(p) : rig.W.Pieces.Contains(p)) || Flat(p.Mid - t.At).magnitude > t.Radius + 1f);
+                if (here) t.Lying.RemoveAll(p => p.Held || !(there != null ? there.Contains(p) : rig.W.Pieces.Contains(p)) || Flat(p.Mid - t.At).magnitude > Reach(t));
                 if (!t.Felled && t.Stand != null && t.Stand.Go == null) t.Felled = true;
                 bool near = Flat(t.At - player).magnitude <= s.realM;
-                if (!t.Real && near && !t.Old) { t.Real = true; for (int n = 0; n < t.Stock; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; }
+                if (!t.Real && near && !t.Old && SpreadOn) { if (here && Survey(t)) { t.Real = true; int all = Mathf.Min(t.Stock, t.CapAll); for (int n = 0; n < all; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; } } // no room for a piece: it is owed, and comes as a refill does
+                else if (!t.Real && near && !t.Old) { t.Real = true; for (int n = 0; n < t.Stock; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; }
                 if (t.Felled) continue;
                 // refill: perDay a cycle, and 1 a game minute x (wind - windFromMs) / windPerMs in a strong wind
                 float perS = s.perDay / Mathf.Max(1f, dayS) + Mathf.Max(0f, windMs - s.windFromMs) / Mathf.Max(0.1f, s.windPerMs) / 60f;
@@ -119,27 +120,33 @@ namespace GE.Survival.FireScene
                 // made real: it lands only out of view and far enough off
                 var at = t.At + new Vector3(windToward.x, 0f, windToward.y) * t.Radius * 0.5f;
                 if (!here || Flat(at - player).magnitude < s.landAwayM || Seen(cam, at)) { Waiting++; continue; }
-                Lay(t, KindFor(t, t.Rng.Next(t.CapAll)), true, windToward); t.Acc -= 1f; Refilled++;
+                if (SpreadOn) { if (!Survey(t) || !Lay(t, KindFor(t, t.Rng.Next(t.CapAll)), true, windToward, q => Flat(q - player).magnitude >= s.landAwayM && !Seen(cam, q))) { Waiting++; continue; } }
+                else Lay(t, KindFor(t, t.Rng.Next(t.CapAll)), true, windToward);
+                t.Acc -= 1f; Refilled++;
             }
         }
 
         string KindFor(Tree t, int n) => n < t.Cap.x ? Kinds[0] : n < t.Cap.x + t.Cap.y ? Kinds[1] : Kinds[2];
 
-        void Lay(Tree t, string kind, bool downwind, Vector2 windToward = default)
+        bool Lay(Tree t, string kind, bool downwind, Vector2 windToward = default, System.Predicate<Vector3> may = null)
         {
-            var r = t.Rng;
+            var r = t.Rng; float len = 0.5f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) len = kd.len;
+            if (SpreadOn) { if (!Spot(t, kind, len, downwind, windToward, out var to, out var way) || (may != null && !may(to))) return false; round.Add(Put(t, kind, len, to, way)); return true; }
             float ang = (float)r.NextDouble() * Mathf.PI * 2f, rr = t.Radius * Mathf.Sqrt((float)r.NextDouble());
             rr = Mathf.Max(rr, t.Stand != null ? t.Stand.ButtCm * 0.006f * GE.Survival.Core.SizeLook.Wood + 0.15f : 0.3f);
             var at = t.At + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * rr;
             if (downwind) at += new Vector3(windToward.x, 0f, windToward.y) * t.Radius * 0.4f;
+            float yaw = (float)r.NextDouble() * 360f; Put(t, kind, len, at, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward); return true;
+        }
+
+        WoodPiece Put(Tree t, string kind, float len, Vector3 at, Vector3 dir)
+        {
             if (g != null) at.y = g.SurfaceHeight(at.x, at.z);
-            float yaw = (float)r.NextDouble() * 360f; var dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            float len = 0.5f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) len = kd.len;
             var p = rig.W.Make(kind, s.wet, at - dir * len * 0.5f, at + dir * len * 0.5f); rig.W.Pieces.Add(p);
             rig.PlaceAt(p, at, dir);
             // never spawned under the snow (Lead 12-13): the piece's middle sits on the snow surface at least (poke-out dropped)
             if (g != null) { var m = (p.A + p.B) * 0.5f; float top = g.SurfaceHeight(m.x, m.z) + p.R; if (m.y < top) { var lift = Vector3.up * (top - m.y); p.A += lift; p.B += lift; p.Layout(); } }
-            t.Lying.Add(p); Made++;
+            t.Lying.Add(p); Made++; return p;
         }
 
         static bool Seen(Camera cam, Vector3 at)
