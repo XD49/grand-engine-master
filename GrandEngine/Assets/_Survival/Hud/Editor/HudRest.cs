@@ -8,6 +8,7 @@ using GE.Survival.FireScene;
 using GE.Survival.Loop;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.One;
+using GE.Survival.Snow;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -19,7 +20,9 @@ namespace GE.Survival.Hud.EditorTools
     {
         public static void FindsRest()
         {
-            EditorSceneManager.OpenScene(SleeperStart.LoopScene); SleeperStart.Set(true); System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1"); mostS = 1500; Begin("finds_rest.txt", RunFindsRest());
+            var args = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(args, "-restSeed"); // any seed: the land asset's own number, held in memory only, never saved
+            UnityEditor.AssetDatabase.LoadAssetAtPath<GE.Survival.Terrain.TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").seed = i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out int n) ? n : 1;
+            EditorSceneManager.OpenScene(SleeperStart.LoopScene); SleeperStart.Set(true); System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1"); GateRun.Begin(); mostS = 1500; Begin("finds_rest.txt", RunFindsRest());
         }
         /// <summary>every face of the wreck in the column, solid and drawn, top down, down to this height</summary>
         static List<(float y, string name, bool solid)> FacesAt(CrashWatchRig r, float x, float z, float low)
