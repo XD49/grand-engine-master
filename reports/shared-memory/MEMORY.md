@@ -260,3 +260,4 @@
 - [Forest item list + draft 1 objective](forest-item-list-12-31.md) — 31 Dec DECIDED: 44 items, heater crafted = last forest item, plank tier, 8 picks, meaning of "first draft of biome 1 done"
 - [Home coders pause after joint-15](home-coders-pause-after-joint15.md) — 31 Dec: after tonight's build, home coders stop; Lead = discussion + office orders only; watch tokens
 - [Joint workflow: night gates](joint-workflow-night-gates.md) — 31 Dec approved: one big joint 16 at the office, short check per piece, full gate at night; laptop away 1 Jan from 09:00
+- [Approved UI is the only UI](approved-ui-is-the-only-ui.md) — 31 Dec: he lost trust; new crafts went into the old bench list and the approved one window stayed off; check every switch against approvals
