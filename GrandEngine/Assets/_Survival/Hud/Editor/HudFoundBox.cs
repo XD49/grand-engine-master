@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace GE.Survival.Hud.EditorTools
 {
-    /// <summary>JOINT-16 (the Lead 1 Jan): the foundation and the pack meet at the stones, and a storage box on a block or a floor stays up.
+    /// <summary>JOINT-16 (the Lead 1 Jan): the foundation and the pack meet at the stones, a storage box on a block or a floor stays up, and a thing let go there lands on it.
     /// Part 1: with pack.pickups_to_pack on, a block takes its 2 stones from the bar and the pack, and taken up gives them back to the pack, the bar as it was.
     /// Part 2: a storage box on a block and one on a floor, 10 s: neither moves (first with today's rule, to see whether it sank before the mend);
     /// the floor taken away, its box comes down to the snow</summary>
@@ -32,6 +32,28 @@ namespace GE.Survival.Hud.EditorTools
         {
             int n = 0; for (int i = bar ? 0 : inv.BarSlots; i < (bar ? inv.BarSlots : inv.Slots.Length); i++) if (!inv.Slots[i].Empty && inv.Slots[i].Id == id) n += inv.Slots[i].Count;
             return n;
+        }
+
+        // he stands on the solid thing at top, lets one stone go out of the window (DropOut), the bundle must lie on it; he looks at it and takes it back with F
+        static IEnumerator FbDrop(string name, Vector3 top)
+        {
+            var inv = fdBag.Inv;
+            O.Move.Place(top + Vector3.up * 0.15f, 0f); yield return Kept(1.2);
+            var pl = O.Valley.Player.transform;
+            Log($"--- dropped {name}: he stands {pl.position.y - top.y:0.00} m over its top (the snow {top.y - FdH(top.x, top.z):0.00} m under it)");
+            if (inv.CountOf("cobble") == 0) inv.Add("cobble", null);
+            int place = System.Array.FindIndex(inv.Slots, x => !x.Empty && x.Id == "cobble"), c0 = inv.CountOf("cobble"), b0 = fdBag.Bundles.Count;
+            fdBag.DropOut(place, 1); yield return Frames(3);
+            var bun = fdBag.Bundles.Count > b0 ? fdBag.Bundles[fdBag.Bundles.Count - 1] : null;
+            if (bun == null || !bun.Go) { Say(false, $"{name}: a stone let go makes a bundle"); yield break; }
+            float at = bun.Go.position.y - 0.12f, snow = FdH(bun.Go.position.x, bun.Go.position.z);
+            Say(at - snow > 0.05f && at <= pl.position.y + 0.1f, $"{name}: the bundle lies {at - snow:0.00} m over the snow, {pl.position.y - at:0.00} m under his feet");
+            yield return GateInput.LookAt(O.Valley.Camera, bun.Go.position, 0.8f, 160); yield return Frames(5);
+            yield return GateInput.Tap(UnityEngine.InputSystem.Key.F); yield return Frames(6);
+            bool byF = !fdBag.Bundles.Contains(bun);
+            if (!byF) { fdBag.TakeBundle(bun); fdForced++; Log($"   FORCED: {name}: F did not take it (he read '{fdBag.LastSay}'), the check took it"); }
+            Say(byF, $"{name}: F takes the bundle back");
+            Say(inv.CountOf("cobble") == c0, $"{name}: the stones as before ({c0} -> {inv.CountOf("cobble")})");
         }
 
         static IEnumerator RunFoundBox()
@@ -120,6 +142,25 @@ namespace GE.Survival.Hud.EditorTools
                 foreach (var b in new[] { b1, b2 }) { boxes.All.Remove(b); Object.Destroy(b.Root.gameObject); } yield return Frames(3);
             }
             StorageBoxes.GateOldSettle = false;
+
+            // ---- part 3: a thing dropped on a floor, on a block and in the hull lands on it, and is taken back ----
+            var kd = new Vector2Int(0, 2); var dm = g.CellWorld(sb, kd); float dTop = FdH(dm.x, dm.z) + 0.6f;
+            var floor2 = g.SetFloor(sb, kd, 1, dTop); fdForced++; yield return Frames(3);
+            float f2 = floor2.Col ? floor2.Col.bounds.max.y : dTop;
+            Log($"   FORCED: a second floor laid by the check, its top {f2 - FdH(dm.x, dm.z):0.00} m over the snow");
+            yield return FbDrop("on the floor", new Vector3(dm.x, f2, dm.z));
+            var bt = sb.Cells[Vector2Int.zero].Block.position;
+            yield return FbDrop("on the block", bt);
+            var patrol = Object.FindAnyObjectByType<GE.Survival.CrashWatch.CrashWatchPatrol>();
+            var over = GE.Survival.FireScene.WoodFireRig.FloorOver;
+            if (patrol && over != null && patrol.RifleAt != Vector3.zero)
+            {
+                var hp = patrol.RifleAt; float ht = over(hp.x, hp.z);
+                if (ht > FdH(hp.x, hp.z)) yield return FbDrop("in the hull", new Vector3(hp.x, ht, hp.z));
+                else Log($"   NO hull part: the hull's floor at the rifle's place is not over the snow ({ht - FdH(hp.x, hp.z):0.00} m)");
+            }
+            else Log($"   NO hull part: patrol {(bool)patrol}, the hull's floor rule {over != null}");
+
             Say(errors.Count == err0, errors.Count == err0 ? "no new error" : $"new errors: {errors[err0]}");
             Log($"   forced steps: {fdForced}");
         }

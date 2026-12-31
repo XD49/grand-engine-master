@@ -478,7 +478,7 @@ namespace GE.Survival.Loop
                 p.Held = false; rig.W.Pieces.Add(p); rig.PlaceAt(p, pos, side); n++;
             }
             Inv.Selected = -1; upNext = null;
-            if (rest.Count > 0) { var bp = at + fwd * 0.35f - side * 0.5f; bp.y = one.Valley.Ground.SurfaceHeight(bp.x, bp.z); MakeBundle(bp, rest); }
+            if (rest.Count > 0) { var bp = at + fwd * 0.35f - side * 0.5f; bp.y = DropY(bp); MakeBundle(bp, rest); }
             if (n > 0 || rest.Count > 0) Debug.Log($"LOOP-D dropped the inventory where he fell: {n} pieces, a bundle of {rest.Count} ({string.Join(", ", rest)})");
             return n;
         }
@@ -489,7 +489,23 @@ namespace GE.Survival.Loop
         public sealed class Bundle { public Transform Go; public List<object> Things; }
         public readonly List<Bundle> Bundles = new List<Bundle>();
         /// <summary>PACK-WINDOW-1 (play.one_window only): a make's give-back that found no room, laid before him as a bundle</summary>
-        public void DropThings(List<object> things) { var pl = one.Valley.Player.transform; var at = pl.position + pl.forward; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z); MakeBundle(at, things); }
+        public void DropThings(List<object> things) { var pl = one.Valley.Player.transform; MakeBundle(DropAt(pl), things); }
+        /// <summary>JOINT-16 (the Lead 1 Jan): a dropped bundle lands on the solid thing under it (a floor, a stone block, the hull's floor), else on
+        /// the snow as before. A metre in front of him; where nothing solid is there but he himself stands on something solid, at his feet on it</summary>
+        public Vector3 DropAt(Transform pl)
+        {
+            var g = one.Valley.Ground; var at = pl.position + pl.forward; float snow = g.SurfaceHeight(at.x, at.z), from = pl.position.y + 0.6f;
+            if (GE.Survival.Core.SolidTop.Find(at, from, snow, out float top, pl)) { at.y = top; return at; }
+            var feet = pl.position; float snowF = g.SurfaceHeight(feet.x, feet.z);
+            if (GE.Survival.Core.SolidTop.Find(feet, from, snowF, out float topF, pl)) { feet.y = topF; return feet; }
+            at.y = snow; return at;
+        }
+        /// <summary>JOINT-16: the height a thing he lets go of lands at: the top of what is solid there (Core SolidTop), else the snow</summary>
+        float DropY(Vector3 at)
+        {
+            var pl = one.Valley.Player.transform; float snow = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+            return GE.Survival.Core.SolidTop.Find(at, pl.position.y + 0.6f, snow, out float top, pl) ? top : snow;
+        }
         void MakeBundle(Vector3 at, List<object> things)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "Dropped bundle (LOOP-E)"; Destroy(g.GetComponent<Collider>());
@@ -564,7 +580,7 @@ namespace GE.Survival.Loop
             if (rest.Count > 0)
             {
                 var at = pl.position + pl.forward * 1f;
-                at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+                at.y = DropY(at);
                 MakeBundle(at, rest);
             }
             if (out_ > 0) Say(out_ == 1 ? $"dropped {name}" : $"dropped {name} x{out_}");

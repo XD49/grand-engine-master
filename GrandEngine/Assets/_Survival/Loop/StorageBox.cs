@@ -59,21 +59,14 @@ namespace GE.Survival.Loop
         OneRig one;
         Material wood;
         float settleAt;
-        static readonly RaycastHit[] underHits = new RaycastHit[12];
         /// <summary>JOINT-16 (Fable's reading, the Lead 1 Jan): something solid he can stand on (a stone block, a floor) lies right under the box,
         /// above the snow: it does not come down; taken away, it settles as before</summary>
         public static bool GateOldSettle; // a check sets it to see today's rule (the box comes down whatever lies under it)
         bool OnSolid(StorageBox b, float snowY)
         {
             if (GateOldSettle) return false;
-            int n = Physics.RaycastNonAlloc(b.At + Vector3.up * 0.1f, Vector3.down, underHits, 0.2f, ~0, QueryTriggerInteraction.Ignore);
             var pl = one.Valley.Player ? one.Valley.Player.transform : null;
-            for (int i = 0; i < n; i++)
-            {
-                var c = underHits[i].collider; if (!c || c.transform.IsChildOf(b.Root) || pl && c.transform.IsChildOf(pl)) continue;
-                if (underHits[i].point.y > snowY + 0.02f) return true;
-            }
-            return false;
+            return SolidTop.Find(b.At, b.At.y + 0.1f, snowY, out float top, b.Root, pl) && top >= b.At.y - 0.1f; // the one rule (Core SolidTop)
         }
 
         public static void Begin(GameObject on)
