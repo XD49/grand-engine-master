@@ -16,6 +16,8 @@ namespace GE.Survival.Loop
         // the share of its time a thing gives all its degrees. 1 (the director 12-31: no fade): all of it, and then it ends at once. Under 1:
         // after that share they go one whole degree at a time, the last at its end
         public float hold = 1f;
+        // under this share of its time a warm stone is not worth taking: he is told so
+        public float worth = 0.25f;
         // he is warned this long before the last hot thing of a place is out, s
         public float warnS = 60f;
     }
@@ -30,6 +32,7 @@ namespace GE.Survival.Loop
             SheetRows.H<HotClockSettings>("item.hot_more_gain", s => s.moreGain, (s, v) => s.moreGain = v);
             SheetRows.H<HotClockSettings>("item.hot_hold_share", s => s.hold, (s, v) => s.hold = v);
             SheetRows.H<HotClockSettings>("item.hot_warn_s", s => s.warnS, (s, v) => s.warnS = v);
+            SheetRows.H<HotClockSettings>("item.hot_worth_share", s => s.worth, (s, v) => s.worth = v);
         }
     }
 

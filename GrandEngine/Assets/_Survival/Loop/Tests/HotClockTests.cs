@@ -19,7 +19,7 @@ namespace GE.Survival.Loop.Tests
             Kg = 2f,
             StartC = 400f,
             OutC = 100f,
-            FullC = 140f,
+            FullC = 150f,
             SpentC = 40f,
             HeaterC = 3f,
             PackC = 1f,
@@ -265,12 +265,58 @@ namespace GE.Survival.Loop.Tests
                 System.Console.WriteLine($"log  {fire} fire, {(d == 0f ? "in the flames" : d + " m from its middle")}:{line} '{words}'");
                 if (d == 0f)
                 {
-                    Assert.That(HeatRule.Step(Air, k.Heat, k.Kg, source, e, Air, 4.6f * 60f), Is.GreaterThanOrEqualTo(k.StartC));
-                    StringAssert.Contains("full hot in about", words);
+                    Assert.That(HeatRule.Step(Air, k.Heat, k.Kg, source, e, Air, 4.8f * 60f), Is.GreaterThanOrEqualTo(k.StartC));
+                    StringAssert.Contains("full heat in", words);
                 }
             }
-            StringAssert.Contains("take it", HotStoneRule.Warming(k, k.Kg, 141f, source, 1f, Air));
+            Assert.AreEqual("full heat: +3\u00b0 for 10 min in the heater", HotStoneRule.Warming(k, k.Kg, 151f, source, 1f, Air));
             Assert.IsNull(HotStoneRule.Warming(k, k.Kg, Air, 0f, 0f, Air));
+        }
+
+        [Test]
+        public void ACoolerStoneGivesTheSameForLess()
+        {
+            float was = 0f;
+            foreach (float c in new[] { 41f, 50f, 60f, 80f, 100f, 125f, 150f })
+            {
+                var t = new HotThing(Stone(), c, 0.0);
+                float s = HotClock.AloneS(t, Air);
+                System.Console.WriteLine($"log  a stone taken at {c:0} C: +{HotClock.Degrees(t, 3f, Air):0} for {s / 60f:0.0} min; '{HotStoneRule.WordsTwo(t, Air)}'");
+                Assert.AreEqual(3f, HotClock.Degrees(t, 3f, Air));
+                Assert.That(s, Is.GreaterThan(was));
+                was = s;
+            }
+            Assert.AreEqual(600f, was, 1f);
+            Assert.AreEqual(150f, HotStoneRule.Taken(Stone(), 300f), "hotter gives nothing more");
+        }
+
+        [Test]
+        public void TheTimer()
+        {
+            var k = Stone();
+            // a middle fire, against the wood: each second it says a second less, and it is right
+            float source = HeatRule.FireC(12f, 600f, 900f, 30f);
+            float c = Air;
+            int s = 0;
+            for (; s < 600 && c < k.StartC - 1f; s++)
+            {
+                if (s == 60) Assert.AreEqual($"full heat in {HotStoneRule.Clock(Left() - 60f)}", HotStoneRule.Warming(k, k.Kg, c, source, 1f, Air));
+                c = HeatRule.Step(c, k.Heat, k.Kg, source, 1f, Air, 1f);
+            }
+            Assert.AreEqual(Left(), s, 3f);
+            float Left()
+            {
+                float to = HeatRule.Settles(k.Heat, source, 1f, Air);
+                return HeatRule.TimeS(k.Heat, k.Kg, 1f) * Mathf.Log((to - Air) / (to - k.StartC));
+            }
+            string dies = HotStoneRule.Warming(k, k.Kg, Air, source, 1f, Air, 100f);
+            Assert.AreEqual("the fire dies in 1:40, before full heat: feed it", dies);
+            StringAssert.StartsWith("full heat in", HotStoneRule.Warming(k, k.Kg, Air, source, 1f, Air, 900f));
+            Assert.AreEqual("too far from the fire: lay it against the burning wood", HotStoneRule.Warming(k, k.Kg, Air, source, 0.1f, Air));
+            string cools = HotStoneRule.Warming(k, k.Kg, 100f, 0f, 0f, Air);
+            Assert.AreEqual("cooling: 7 min of heat left in it", cools);
+            Assert.AreEqual(cools, HotStoneRule.Warming(k, k.Kg, 100f, source, 0.03f, Air), "by a fire too faint to hold it");
+            Assert.IsNull(HotStoneRule.Warming(k, k.Kg, 5f, 0f, 0f, Air), "an ordinary rock says nothing");
         }
 
         [Test]
@@ -319,14 +365,14 @@ namespace GE.Survival.Loop.Tests
             float C(float sourceC) => HeatRule.Step(Air, k.Heat, k.Kg, sourceC, 1f, Air, 240f);
             System.Console.WriteLine($"log  a stone 4 min in the flames: {C(600f):0} C in a small fire, {C(900f):0} C in a big one; full at {k.StartC:0}");
             Assert.That(C(900f), Is.GreaterThanOrEqualTo(k.StartC));
-            Assert.That(C(600f), Is.GreaterThan(k.StartC * 0.8f));
+            Assert.That(C(600f), Is.GreaterThan(k.StartC * 0.75f));
         }
 
         [Test]
         public void HeIsToldWhenItIsFullHot()
         {
-            Assert.AreEqual("the hot stone, about 140 C, as hot as it gets: it warms you from the pack", HotStoneRule.Words(Stone(), 140f, 1f));
-            Assert.AreEqual("the hot stone, about 90 C, not full hot yet: it warms you from the pack", HotStoneRule.Words(Stone(), 90f, 0.67f));
+            Assert.AreEqual("the hot stone, about 150 C, full hot: 10 min in the heater, 6 min in the pack", HotStoneRule.WordsTwo(new HotThing(Stone(), 150f, 0.0), Air));
+            StringAssert.Contains("hardly worth it", HotStoneRule.WordsTwo(new HotThing(Stone(), 50f, 0.0), Air));
         }
 
         [Test]

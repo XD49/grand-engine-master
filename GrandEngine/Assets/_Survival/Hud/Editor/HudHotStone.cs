@@ -76,7 +76,7 @@ namespace GE.Survival.Hud.EditorTools
                 HotStones.Source(Wood.W, t.Laid.transform.position, out float source, out float seen);
                 Log($"   {t.Name} fire, looking into it and Q: the rock lies {Flat(t.Laid.transform.position, t.Fire):0.00} m from its middle; it sees {seen * 100f:0} % of a fire of {source:0} C");
                 string words = LoopHotStone.I.WarmWords(out _);
-                Say(words.Contains("full hot in"), $"{t.Name} fire: looking at it he reads '{words}'");
+                Say(words.Contains("full heat in"), $"{t.Name} fire: looking at it he reads '{words}'");
             }
 
             // the wait, all three at once
