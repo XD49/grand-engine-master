@@ -2194,12 +2194,12 @@ namespace GE.Survival.CrashWatch
                 float slope = Mathf.Atan(Mathf.Sqrt(hx * hx + hz * hz)) * Mathf.Rad2Deg, tone = Mathf.Lerp(0.9f, 0.42f, Mathf.InverseLerp(30f, 45f, slope));
                 float d = new Vector2(x - sp.x, z - sp.z).magnitude; cs[k] = new Color(tone, tone, tone * 1.03f, Mathf.Clamp01((R - d) / 600f));
             }
-            const float Inner = 960f; // the game's own far land covers about +-1024 m of the origin
+            const float Inner = 960f; var fm = T.Far ? T.Far.Middle : Vector2.zero; // the game's own far land covers about +-1024 m of its Middle (FAR-LAND-1: (0, 0) on today's land)
             for (int j = 0; j < nz - 1; j++) for (int i = 0; i < nx - 1; i++)
             {
                 int a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
                 if (cs[a].a <= 0f && cs[b].a <= 0f && cs[c].a <= 0f && cs[d].a <= 0f) continue;
-                bool In(Vector3 p) => Mathf.Abs(p.x) < Inner && Mathf.Abs(p.z) < Inner;
+                bool In(Vector3 p) => Mathf.Abs(p.x - fm.x) < Inner && Mathf.Abs(p.z - fm.y) < Inner;
                 if (In(vs[a]) && In(vs[b]) && In(vs[c]) && In(vs[d])) continue;
                 tri.Add(a); tri.Add(c); tri.Add(b); tri.Add(b); tri.Add(c); tri.Add(d);
             }
