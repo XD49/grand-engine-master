@@ -9,6 +9,7 @@ using UnityEngine;
 
 namespace GE.Survival.Loop.EditorTools
 {
+    // The same run pays off a sledge with hauling by weight off and lays the rest of a too big piece on real ground.
     // BUILD-1 (Lead 31 Dec): with haul.one_weight on a hand-made test stick on the far pad once got a weight that is not a number.
     // This run asks whether that can happen in play: the seeded world with the director's switches (haul.one_weight on,
     // haul.by_weight off, grid.frame on), wood made in several ways, and after each way every piece is read for a number that is
@@ -76,12 +77,34 @@ namespace GE.Survival.Loop.EditorTools
               W.Hands.Remove(st); st.Held = false; HaulStock.TakeCount("stick", 1, st.Mid, 1.5f); if (w.Pieces.Contains(st)) w.Pieces.Remove(st);
               one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 0f); yield return Frames(10); one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 1f); yield return Seconds(1f); }
             WeightScan("the pad check's own steps on real ground (a held stick taken away as stock, the switch turned)");
-            // a probe, not play: a stick at a place with no height, as the far pad gives
-            int logBefore = weightBad;
-            { var a = At(3f, 0f); a.y = float.NaN; var st = w.MakeOf("stick", 3f, 0.9f, 0f, a - pl.right * 0.45f, a + pl.right * 0.45f); w.Pieces.Add(st); yield return Seconds(1.5f);
-              WeightScan("PROBE, not play: a stick laid at a height that is not a number", true);
-              Debug.Log($"LOOPC probe: that stick gave {weightBad - logBefore} log lines of this kind: {(weightBad > logBefore ? "a place with no height is enough to give them" : "a place with no height alone does not give them")}");
-              w.Pieces.Remove(st); yield return Frames(5); }
+            // ---- pay off the sledge with hauling by weight off (the director's switches), and the rest of a too big piece laid on real ground ----
+            {
+                var g = Object.FindAnyObjectByType<GridBuild>(); var hl = Object.FindAnyObjectByType<LoopHaul>();
+                Check(g && hl && !hl.On, $"the builder and the hauling are in the seeded world, hauling by weight is off ({(hl ? hl.On.ToString() : "no hauling")})");
+                if (g && hl && !hl.On)
+                {
+                    foreach (var q in made) w.Pieces.Remove(q); made.Clear(); yield return Frames(3);
+                    bool had = hl.TheSledge != null; var sl = had ? hl.TheSledge : hl.MakeSledge(At(2.5f, 0f), 0f); yield return Frames(3);
+                    var a = At(1.5f, 1.2f); var lg = w.MakeOf("log", 14f, 0.9f, 0.1f, a - pl.right * 0.45f, a + pl.right * 0.45f); w.Pieces.Add(lg); yield return Frames(3);
+                    float lgKg = GE.Survival.FireScene.ArmfulSettings.KgOf(lg), stray = g.KgNearOf("log"), own = g.KgOwnOf("log");
+                    bool laid = hl.LayOn(lg); yield return Frames(3); float onS = g.SledgeKgOf("log"), nearS = g.KgNearOf("log"), home = HaulStock.KgNear("log", pl.position, HammerSettings.Live.nearM);
+                    Check(laid && sl.Load.Contains(lg) && Mathf.Abs(onS - lgKg) < 0.05f && Mathf.Abs(nearS - stray) < 0.05f,
+                        $"S: a split log of {lgKg:0.00} kg (as a thing, haul.one_weight on) laid on the sledge {(sl.At - pl.position).magnitude:0.0} m from him: the builder counts it ({onS:0.00} kg on the sledge; near or on it {nearS:0.00} kg, {stray:0.00} before it was loaded; HaulStock alone counts {home:0.00} kg; {own:0.00} kg of log things in the pack)");
+                    float owe = own + lgKg * 0.6f; var cost = new List<BuildPay.Part> { new BuildPay.Part { Id = "log", Kg = owe, Tag = true } };
+                    var was = new HashSet<WoodPiece>(w.Pieces); int load0 = sl.Load.Count, shown0 = sl.Shown.Count;
+                    bool ok = BuildPay.Take(cost, out string why); yield return Seconds(2f);
+                    WoodPiece rest = null; foreach (var p in w.Pieces) if (!was.Contains(p) && HaulStock.Material(p) == "log") rest = p;
+                    float restKg = rest != null ? GE.Survival.FireScene.ArmfulSettings.KgOf(rest) : 0f, gy = rest != null ? gd.SurfaceHeight(rest.Mid.x, rest.Mid.z) : 0f;
+                    Check(ok && sl.Load.Count == load0 - 1 && sl.Shown.Count == shown0 - 1 && !sl.Load.Contains(lg),
+                        $"S: {owe:0.00} kg of log is paid off the sledge with hauling by weight off: the log leaves the sledge ({load0} -> {sl.Load.Count} on it, {shown0} -> {sl.Shown.Count} drawn) '{why}'");
+                    Check(ok && rest != null && Num(rest.A) && Num(rest.B) && Mathf.Abs(restKg - lgKg * 0.4f) < 0.1f && Mathf.Abs(g.RestLooseKg - lgKg * 0.4f) < 0.1f && g.RestLostKg < 0.01f && Mathf.Abs(rest.Mid.y - gy) < 0.6f && (rest.Mid - pl.position).magnitude < 2.5f,
+                        $"S: the rest of the too big piece lies at his feet on real ground: {(rest != null ? $"a {rest.Kind} of {restKg:0.00} kg, {(rest.Mid - pl.position).magnitude:0.0} m from him, {rest.Mid.y - gy:0.00} m over the ground" : "NO piece was laid")} (owed back {lgKg * 0.4f:0.00} kg; the builder says {g.RestLooseKg:0.00} kg laid, {g.RestBack} things into the pack, {g.RestLostKg:0.00} kg gone)");
+                    float after = g.KgNearOf("log");
+                    Check(Mathf.Abs(after - stray - lgKg * 0.4f) < 0.1f, $"S: what lies near is the rest and no more ({after:0.00} kg near; {stray:0.00} before)");
+                    if (rest != null) w.Pieces.Remove(rest); if (!had) hl.ClearSledge(); yield return Frames(5);
+                    WeightScan("after the pay off the sledge and the rest laid down");
+                }
+            }
             foreach (var q in made) w.Pieces.Remove(q);
             Application.logMessageReceived -= WeightLog; FrameSwitchSet(false); one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 0f); yield return Frames(3);
             Done();

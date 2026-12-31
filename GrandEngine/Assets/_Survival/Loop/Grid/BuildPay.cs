@@ -90,7 +90,37 @@ namespace GE.Survival.Loop.Grid
             return tagIds;
         }
         public float KgOwnOf(string material) { float k = 0f; if (inv && inv.Inv != null) foreach (var id in ThingsOf(material)) k += inv.Inv.CountOf(id) * KgOfOne(id); return k; }
-        public float KgNearOf(string material) => FrameOn ? HaulStock.KgNear(material, Me, HammerSettings.Live.nearM) : 0f;
+        public float KgNearOf(string material) => FrameOn ? HaulStock.KgNear(material, Me, HammerSettings.Live.nearM) + SledgeKgOf(material) : 0f;
+        // THE SLEDGE ALWAYS COUNTS (Lead 31 Dec, home agreed): HaulStock counts a sledge's load only with hauling by weight on (haul.by_weight),
+        // which is off in the play world. So with that rule off the load of a sledge near him is counted and taken here, each piece at what
+        // it weighs as a thing (ArmfulSettings.KgOf). With the rule on HaulStock does it and this is nothing. Only behind grid.frame.
+        LoopHaul haulS;
+        LoopHaul.Sledge SledgeNear()
+        {
+            if (!FrameOn) return null; if (!haulS) haulS = FindAnyObjectByType<LoopHaul>();
+            if (!haulS || haulS.On) return null; var sl = haulS.TheSledge; if (sl == null || !sl.Root) return null;
+            var d = sl.At - Me; float r = HammerSettings.Live.nearM; return d.x * d.x + d.z * d.z <= r * r ? sl : null;
+        }
+        public float SledgeKgOf(string material)
+        {
+            var sl = SledgeNear(); if (sl == null) return 0f; float k = 0f;
+            foreach (var p in sl.Load) if (HaulStock.Material(p) == material) k += GE.Survival.FireScene.ArmfulSettings.KgOf(p);
+            return k;
+        }
+        /// <summary>Whole pieces off the sledge until kg is reached, the lightest first. Returns the weight taken</summary>
+        float SledgeTakeKg(string material, float kg)
+        {
+            var sl = SledgeNear(); float got = 0f;
+            while (sl != null && got + 1e-3f < kg)
+            {
+                int at = -1; float w = float.MaxValue;
+                for (int i = 0; i < sl.Load.Count; i++) { if (HaulStock.Material(sl.Load[i]) != material) continue; float wi = GE.Survival.FireScene.ArmfulSettings.KgOf(sl.Load[i]); if (wi < w) { w = wi; at = i; } }
+                if (at < 0) break;
+                sl.Load.RemoveAt(at); if (at < sl.Shown.Count) { if (sl.Shown[at]) Destroy(sl.Shown[at].gameObject); sl.Shown.RemoveAt(at); }
+                got += w;
+            }
+            return got;
+        }
         /// <summary>The last pay by material: what a too big piece gave back: loose weight at his feet (RestLooseKg), or with no hauling in the scene the smallest thing of the material into the pack (RestBack) and what was less than one such thing (RestLostKg)</summary>
         public float RestLooseKg { get; private set; }
         public int RestBack { get; private set; }
@@ -107,6 +137,7 @@ namespace GE.Survival.Loop.Grid
                 // a thing of the pack may have no object of its own (a cobble): the count says it left
                 while (got + 1e-3f < kg && one1 > 0f && inv.Inv.CountOf(id) > 0) { int c0 = inv.Inv.CountOf(id); var o = inv.TakeOne(id); if (inv.Inv.CountOf(id) >= c0) break; got += one1; if (o != null) took?.Add(o); }
             }
+            if (got + 1e-3f < kg) got += SledgeTakeKg(material, kg - got); // the sledge beside him first (only where HaulStock does not count it)
             if (got + 1e-3f < kg) got += HaulStock.TakeKg(material, kg - got, Me, HammerSettings.Live.nearM); // whole pieces, the nearest first: a lump may be more than is owed
             if (got > kg + 0.05f)
             {
