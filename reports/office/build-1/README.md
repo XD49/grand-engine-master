@@ -222,6 +222,44 @@ The director with home, 31 Dec: stick pieces are weak and let wind through; plan
 - **Nothing reads these yet.** The game does not read `wind_share`, `tier`, the plank rows or the plank reach row. Today's stick wall still stops the wind whole in play. Letting wind through a stick wall changes what he has played, so it goes behind `grid.frame` when it is built.
 - No piece of the hammer builds a plank row yet, and "plank" is not a thing of the pack (`things.csv` has no row): paying in planks needs the sawing place's output first.
 
+## Before the shared part: metal, held Q, real input, stills (31 Dec, on 5dda2af7e)
+
+**Pay by material (0bd387fae).** A row in pieces.csv now says in its own column `by_material` which of its cost words mean the MATERIAL
+(rock, wood, metal, plank) and not a thing of that name: bench and sawing place `metal`, hearth `rock`, the plank pieces and the storage box
+`plank`. Everything of that material counts, smallest pieces first, so 5 kg of metal takes five scraps and leaves a 20 kg piece alone.
+If only a big piece is there it goes and the rest is laid back as loose weight at his feet (home's `HaulStock.Put`); where the ground gives
+no height (the far test pad) the rest comes back as the smallest things into the pack. The older `TakeKg` was mended the same way: it no
+longer stops after one cobble. Changed outside my folders, to be named: `things.csv` rows `scrap` and `metal` now have material `metal`
+(`machine_scrap` left as it was); `pieces.csv` was rewritten by a csv tool, so many of its lines show as changed though only the new column is new.
+
+**Held Q (702c391b6, a follow-up on c4722c929).** With the hammer in his hand a held Q is the hammer's from the moment it is pressed:
+the pack's own hold does not count at all (`LoopInventory.QHoldOff`, one more line in home's file), so it no longer hangs on which of two
+timers is first. A tap is as today. With the hammer away, or with grid.frame off, nothing changes.
+
+**Real input, in the builder's check (block "R:"), through the gate's mouse and keys:**
+- a column set by the left mouse with its ghost showing, paid with two logs lying near;
+- Q held with the hammer in the hand: the menu comes up and the armful stays (held 3.3 game seconds against 0.9 real seconds, so the armful's own timer was long over);
+- Q held with the hammer away: the armful goes down as today, no menu;
+- 8 kg of rock paid from a 10 kg rock lying near;
+- 8 kg of rock paid off a 12 kg rock on a sledge, with hauling by weight turned on for that line.
+
+Batch mode has no window, so the check sets two gate-only flags (`GridBuild.GateLocked`, `CursorGate.Driven`) to have the mouse and keys read as with a locked cursor.
+
+**A question for home: the sledge.** Home's `HaulStock` counts a sledge's load only while hauling by weight (`haul.by_weight`,
+`HaulRules.byWeight`) is on, and the note in `HaulRules.cs` says that is off in the play world. `haul.one_weight` does not change it.
+So in play today nothing on a sledge is counted for pay. Should `HaulStock` count a sledge's load without hauling by weight, or does pay
+off a sledge wait until that rule is on in play?
+
+**Stills of columns on a slope** (outside git: `office-stills/build-1/columns/seed1` and `seed19`, four each, notes in `stills.txt`;
+tool `LoopTools.GridColumnStills`). Seed 1: the ground falls 1.17 m over 4 m; four 2 m columns go down the slope with their tops level and
+four floors on them; the two squares furthest down are refused with "the earth lies 1.4 m under the build's level here: a column of 2 m is
+too short". The best ones: `step4_columns_1_side.png` and `step4_columns_4_ghost.png` (his view, the green ghost on the next square).
+On seed 19 the view from below is hidden by boulders.
+
+**Weak points.** The far test pad has no ground height, so "the rest laid loose at his feet" is proven only by the pad's other path (into
+the pack); the loose path gave the right weights once (15 kg at his feet), but with the pad's not-a-number errors in the log, so it is not proven clean: it wants a look in the seeded world. A rest smaller than the smallest thing is
+lost only on that pack path. If game time runs faster than real time the menu opens later counted in game seconds; it can no longer drop the armful.
+
 ## Not yet seen by him
 
 | Step | How he turns it on | What to try | What he would see |
@@ -232,6 +270,8 @@ The director with home, 31 Dec: stick pieces are weak and let wind through; plan
 | 3: pieces of other files | The same switch, and the switch of an owner that has added itself (none in the trunk yet) | Turn the wheel past the last piece | The owner's piece with a box ghost, R turns it, left mouse sets it, right mouse takes it back. Seen so far only with the check's two stand-in pieces |
 | 4: columns | The same switch, the hammer in the hand, logs lying within 5 m | On a slope set a slab, turn the wheel to COLUMN 2 M, aim at squares downhill, set four, then floors on their tops | A post from the earth up to the level of the wall tops, its foot in the ground; floors across the posts, level, over the slope |
 | Hold Q for the menu | The same switch, the hammer in the hand | Hold Q a quarter second; let go over a piece. Then put the hammer away and hold Q with an armful | The menu of pieces on Q; with the hammer away the armful drops as before |
+| Metal by material | The same switch, the hammer in the hand, six scraps and one 20 kg metal piece in the pack, 30 kg of logs near | Set the BENCH (5 kg metal). Then with only the 20 kg piece | Five scraps go and the big piece stays. With only the big piece: it goes and 15 kg of metal lies at his feet |
+| Held Q, the new rule | The same switch, the hammer in the hand, an armful of sticks | Hold Q for a long time | The menu, and the armful never goes down, however long |
 | The builder in the crash world | The same switch | Start the crash world, press B | The build pieces of the grid pad, in the seeded world. Not tried by hand: other keys or the gun may clash there |
 
 Stills: see "The Unity runs of 31 Dec". The older drawn picture `step1-one-level-drawn.png` is drawn from the rule, not from the game.
