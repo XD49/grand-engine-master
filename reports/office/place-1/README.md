@@ -523,13 +523,7 @@ The world's list was tried with stand-in rules: 12 rows, 25 places each, dry, no
 
 ### The director's own PC: not measured yet
 
-One command, from the repository's top folder, with Unity closed and nothing heavy running:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File reports/office/place-1/measure.ps1 -Tag laptop
-```
-
-It writes `reports/office/place-1/step0_laptop.txt` and changes nothing in the game. On the office PC it took five and a half minutes once the project was imported. Two rows decide: the world's list on one thread (over about 3 s would bring back the question of a waiting screen), and the sleepers' row asked cheaply.
+The script that measured it is no longer in the repository: the laptop's antivirus blocks it as a false alarm, and git then cannot switch folders. The office PC's results stay beside this page (`step0_office.txt`). On the office PC it took five and a half minutes once the project was imported. Two rows decide: the world's list on one thread (over about 3 s would bring back the question of a waiting screen), and the sleepers' row asked cheaply.
 
 ## 5. What changes for the player
 
