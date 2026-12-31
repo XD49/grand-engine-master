@@ -44,6 +44,7 @@ namespace GE.Survival.Loop
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
             PackSave.Hook(this); // PACK-SAVE-1: the pack's block of the save (save.carried off: nothing)
+            Inv.PackFirst = PackFirst.On; // PACK-FIRST-1: this player's pack follows the switch, also when the sheet is read again
             if (!startGiven) { startGiven = true; GiveMatches(settings.startMatches); } // CAMP-ANYWHERE-1: the start kit's matches, in the pack
             rig.Matches = Inv.CountOf(Match); Flare();
             if (!items) items = FindAnyObjectByType<ItemsRig>();
@@ -310,6 +311,7 @@ namespace GE.Survival.Loop
         public WoodPiece HandPiece => upNext ?? (FromBar != null && rig.Live == FromBar ? FromBar : null);
         public void HandBackForLoad() { if (upNext != null) { var p = upNext; upNext = null; Inv.PutBack(IdOf(p), p); rig.W.Pieces.Remove(p); } StowHand(); }
         // the bar's piece back into its place (cold, still in the hand)
+        int barPlace = -1; // PACK-FIRST-1: the place the piece in his hand came from; with the switch on it goes back there, not to the pack
         void StowHand()
         {
             if (FromBar == null || rig.Live != FromBar) { FromBar = null; return; }
@@ -386,7 +388,7 @@ namespace GE.Survival.Loop
         public static int MatchSfx; // the gate reads it: the match_strike recording played
         public float FlareUntil { get; private set; } = -1f;
         public bool MatchInHand => Inv != null && Inv.Selected >= 0 && Inv.Slots[Inv.Selected].Id == Match && rig.Live == null && rig.Hands.Count == 0 && rig.Dragged == null;
-        public void GiveMatches(int n) { for (int i = 0; i < n; i++) if (Inv.Add(Match, Match) < 0) break; }
+        public void GiveMatches(int n) { for (int i = 0; i < n; i++) if (Inv.AddToBar(Match, Match) < 0) break; } // PACK-FIRST-1: what he wakes with stays on the bar
         float matchHoldT; bool matchDone;
         public void MatchHold(bool hold)
         {

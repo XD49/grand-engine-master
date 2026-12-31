@@ -16,6 +16,32 @@ namespace GE.Survival.Inventory.Tests
             Assert.AreEqual(4, v.CountOf("stick"));
         }
 
+        // PACK-FIRST-1 (switch pack.pickups_to_pack)
+        [Test] public void PackFirstOffIsTheOldRule() { var v = Make(); Assert.IsFalse(v.PackFirst); Assert.AreEqual(0, v.Add("twig", 1)); Assert.AreEqual(1, v.AddAt(5, "stick", 2)); Assert.AreEqual(2, v.AddToBar("matches", 3)); }
+        [Test] public void PackFirstANewKindTakesAPackPlaceNeverTheBar()
+        {
+            var v = Make(); v.PackFirst = true;
+            Assert.AreEqual(10, v.Add("twig", 1)); Assert.AreEqual(11, v.Add("stone", 2)); Assert.AreEqual(10, v.Add("twig", 3));
+            for (int i = 0; i < 10; i++) Assert.IsTrue(v.Slots[i].Empty, "bar place " + i);
+        }
+        [Test] public void PackFirstJoinsItsStackOnTheBarThenThePack()
+        {
+            var v = Make(); v.Add("stick", 1); v.PackFirst = true; // one stick on the bar by his hand (place 0), a stack of 3
+            Assert.AreEqual(0, v.Add("stick", 2)); Assert.AreEqual(0, v.Add("stick", 3)); Assert.AreEqual(10, v.Add("stick", 4)); Assert.AreEqual(3, v.Slots[0].Count);
+        }
+        [Test] public void PackFirstAFullPackRefusesThoughTheBarHasRoom()
+        {
+            var v = new Inventory(2, 1) { PackFirst = true }; v.StackOf = _ => 1;
+            Assert.AreEqual(2, v.Add("twig", 1)); Assert.AreEqual(-1, v.Add("stick", 2)); Assert.IsFalse(v.HasRoom("stick")); Assert.IsTrue(v.Slots[0].Empty);
+        }
+        [Test] public void PackFirstAThingThatReplacesTheOneInHisHandStaysInHisHand()
+        {
+            var v = Make(); v.Add("hot_stone", 1); v.PackFirst = true; v.Selected = 0;
+            v.TakeFrom(0); Assert.AreEqual(0, v.AddAt(0, "stone", 2)); Assert.AreEqual("stone", v.Slots[0].Id);
+            Assert.AreEqual(10, v.AddAt(0, "twig", 3), "another kind lies there: the pack"); Assert.AreEqual(0, v.AddAt(0, "stone", 4), "its own kind with room: joins");
+        }
+        [Test] public void PackFirstWhatHeWakesWithStillLandsOnTheBar() { var v = Make(); v.PackFirst = true; Assert.AreEqual(0, v.AddToBar("matches", 1)); Assert.IsTrue(v.PackFirst); Assert.AreEqual(0, v.Add("matches", 2)); }
+
         [Test] public void TakeGivesBackTheSameThingAndAnEmptyPlaceForgetsItsKind()
         {
             var v = Make(); var a = new object(); var b = new object();

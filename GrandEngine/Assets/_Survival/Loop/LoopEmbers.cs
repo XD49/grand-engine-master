@@ -162,9 +162,9 @@ namespace GE.Survival.Loop
             {
                 int place = bag.Inv.Selected;
                 var tin = bag.Inv.TakeFrom(place);
-                if (bag.Inv.Add(kind.Id, new HotThing(kind, kind.StartC, now)) < 0)
+                if (bag.Inv.AddAt(place, kind.Id, new HotThing(kind, kind.StartC, now)) < 0) // PACK-FIRST-1: the tin in his hand stays in his hand
                 {
-                    bag.Inv.Add(kind.FilledFrom, tin);
+                    bag.Inv.AddAt(place, kind.FilledFrom, tin);
                     rig.Say("no room in the pack for it");
                     LoopSound.Play(LoopSound.Refused, man.position + Vector3.up);
                     return;

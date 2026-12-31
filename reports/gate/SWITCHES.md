@@ -632,6 +632,16 @@
 - **To turn it on:** write `item.berry_bush,1`
 - **To turn it off again:** delete the row, or write `item.berry_bush,0`
 
+### Pickups go to the pack
+
+- **Its name in the file:** `pack.pickups_to_pack`
+- **What it does:** a thing that comes in by itself (picked up, looted, made, taken from a storage box) no longer lands on an empty bar place. It joins a stack of its kind wherever that stack lies, the bar too; else it takes a pack place. The bar changes only by his hand. With the pack full the thing is refused and stays where it was, though the bar has room. What he wakes with (the matches) still lies on the bar. A thing that takes the place of the one in his hand stays in his hand: a hot stone gone cold as he lays it, a filled embers tin, the stick he held when he empties his hand.
+- **It needs:** nothing. A made hammer or axe now lands in the pack: he drags it to the bar before he can use it. The hammer's words still say "its place on the bar".
+- **Saved:** nothing of its own.
+- **Default: OFF.** Off is today: the bar fills first.
+- **To turn it on:** write `pack.pickups_to_pack,1`
+- **To turn it off again:** delete the row, or write `pack.pickups_to_pack,0`
+
 ### Hot stone in the pack
 
 - **Its name in the file:** `item.hot_stone`
