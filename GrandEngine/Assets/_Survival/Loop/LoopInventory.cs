@@ -182,7 +182,7 @@ namespace GE.Survival.Loop
             {
                 if (craft.PlacingBench) { if (!tell) craft.SetBench(); return; }
                 if (craft.ListShown) { if (!tell) craft.ListShown = false; return; } // F closes the bench's list wherever he looks
-                if (tell ? SledgeMay() : haul && haul.TapF()) return; // LOOP-F: the sledge (rope, a log laid on, one off)
+                if (AnswerSledge(tell)) return; // LOOP-F: the sledge (rope, a log laid on, one off)
                 if (craft.BenchAimed() && BenchWins()) { if (!Tell(tell, craft.TheBench, craft.TheBench.Root)) craft.UseBench(); return; }
             }
             if (BundleAimed(out var bundle)) { if (!Tell(tell, bundle, bundle.Go)) TakeBundle(bundle); return; }
@@ -197,8 +197,16 @@ namespace GE.Survival.Loop
             if (rig.Live != null && !rig.StackAimed) { rig.CanTake(a, out var why); NothingThere(string.IsNullOrEmpty(why) ? "" : why); return; }
             rig.FTap();
         }
-        // the sledge may answer this F. It does not tell its thing yet, so nothing is told rather than the wrong thing
-        bool SledgeMay() => haul && haul.TheSledge != null && (haul.TheSledge.Roped || (haul.On ? haul.OnSledge(0.05f, out _, out _) : haul.SledgeAimed(out _)));
+        // while the rope is in his hand every tap is the sledge's, wherever he looks: then it is not told, or its line would never leave
+        bool AnswerSledge(bool tell)
+        {
+            if (!haul) return false;
+            var s = haul.TheSledge;
+            bool roped = haul.Roped;
+            if (tell ? !haul.AnswersF : !haul.TapF()) return false;
+            if (!roped) Tell(tell, s, s.Root);
+            return true;
+        }
         // F with nothing to take: a soft tick and a short line, the hands keep what they hold
         void NothingThere(string why)
         {

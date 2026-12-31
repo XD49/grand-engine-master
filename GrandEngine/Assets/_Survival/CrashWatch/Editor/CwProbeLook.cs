@@ -100,12 +100,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (spots[k].name.StartsWith("stick")) { var p = fire.W.Make("stick", 0.1f, q, q + Vector3.right * 0.5f); fire.W.Pieces.Add(p); fire.PlaceAt(p, q, me.right); o = p; }
                     else if (spots[k].name.StartsWith("scrap")) o = new[] { cs.LayOne(0, q, 20f) };
                     else o = items.SetByHand("cobble", q, 0f, 900000 + laid++);
-                    spots[k].now = o; if (o is int[]) ids.Add(o); names[o] = spots[k].name;
+                    spots[k].now = o; names[o] = spots[k].name;
                 }
             }
             string Name(object o) => o == null ? "nothing" : ReferenceEquals(o, box) ? "the box" : names.TryGetValue(o, out var n) ? n : o.ToString();
             Say("  FORCED: the box and five things laid round him; laid again as he takes them; metal in his hand");
-            Say("  NOT YET SAYING what F will act on: the finds (scrap), the sledge, the sleeper, the fire. A press on scrap with no outline is counted below, it is not a red");
+            Say("  NOT YET SAYING what F will act on: the sleeper and its core, the hammer, the fire for a stick in his hand. Every other press with no outline is a red");
             const string M = CraftSlice.Metal; var outlined = new HashSet<string>(); int presses = 0, boxOutlined = 0, silent = 0, none = 0; var faults = new Dictionary<string, int>(); var first = new Dictionary<string, string>();
             string trace = ""; var axeLies = inv.Bundles.Count > 0 ? inv.Bundles[0] : null; if (axeLies != null) names[axeLies] = "his axe in the snow";
             for (int turn = 0; turn < 2; turn++)
@@ -123,7 +123,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (said.Count > 0 && drawn == null) { Fault("said, and no outline"); }
                 var before = new List<object>(); foreach (var s in spots) before.Add(s.now); int inBox = box.Inside.CountOf(M); lookDid.Clear();
                 yield return Tap5(Key.F); yield return ShovelGo(0.15f); presses++;
-                var did = new List<object>(); if (box.Inside.CountOf(M) != inBox) did.Add(box); foreach (var o in before) if (!There(o)) did.Add(o);
+                var did = new List<object>(); if (box.Inside.CountOf(M) != inBox) did.Add(box); foreach (var o in before) if (!There(o)) did.Add(o is int[] && lookDid.Count == 1 && ReferenceEquals(lookDid[0].by, cs) ? lookDid[0].what : o); // a find is a number in a list: its object is the one the finds tell
                 if (axeLies != null && !inv.Bundles.Contains(axeLies)) { did.Add(axeLies); axeLies = null; }
                 trace += $" {deg:0}:{(said.Count == 0 ? "-" : Name(said[0].What))}"; if (deg == 100f) { Say($"  pitch {T.Camera.Pitch:0}, what is outlined at each angle:{trace}"); trace = ""; }
                 string why = LookFault(WillAct.Key.F, said, drawn, did, ids);
@@ -203,16 +203,72 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return PackPress("a log too heavy for the pack", big, () => big.Mid, () => fire.Dragged == big || fire.Live == big);
             Say($"  after that press: dragged {fire.Dragged == big}, in the hands {fire.Live == big}; can he take it: {fire.CanTake(big, out var bigWhy)} {bigWhy}; hands {fire.Hands.Count}, live {fire.Live?.Name}");
             if (fire.Dragged == big) yield return PackPress("the dragged log, F refuses it", big, () => big.Mid, () => fire.Dragged == big);
+            yield return LookOthers(home, yaw, big);
             WillAct.OnDid = null; In5.End(); Time.captureFramerate = 0;
+        }
+        // the crosshair on it, F tapped (or held for so long): told once, drawn, and acted on
+        static IEnumerator PackPress(string name, object thing, Func<Vector3> at, Func<bool> done, float holdS = 0f, UnityEngine.Object by = null)
+        {
+            if (thing == null && !by) { Check22(false, name + ": not made"); yield break; }
+            yield return ShovelLook(at); var f = WillAct.Said.FindAll(t => t.On == WillAct.Key.F); LookShot(320, 180);
+            object what = thing ?? (f.Count > 0 && f[0].By == by ? f[0].What : null);
+            bool drawn = what != null && AimOutline.I.DrawnFrame == Time.frameCount && ReferenceEquals(AimOutline.I.Drawn, what); lookDid.Clear();
+            if (holdS > 0f) { In5.Hold(Key.F, true); yield return ShovelGo(holdS); In5.Hold(Key.F, false); } else yield return Tap5(Key.F);
+            yield return ShovelGo(0.5f); var acts = lookDid.FindAll(d => d.on == WillAct.Key.F);
+            string Who(UnityEngine.Object o) => o ? o.GetType().Name : "nobody";
+            Check22(f.Count == 1 && ReferenceEquals(f[0].What, what) && drawn && acts.Count > 0 && acts.TrueForAll(a => ReferenceEquals(a.what, what)) && done(),
+                $"{name}: outlined, and F acts on it (told by {(f.Count == 0 ? "nobody" : string.Join(" and ", f.ConvertAll(t => Who(t.By))))}; drawn {drawn}; acted: {(acts.Count == 0 ? "nobody" : string.Join(" and ", acts.ConvertAll(a => Who(a.by) + (ReferenceEquals(a.what, what) ? "" : " on ANOTHER thing"))))}; the world shows it {done()})");
+        }
 
-            IEnumerator PackPress(string name, object thing, Func<Vector3> at, Func<bool> done)
+        // the other owners' parts, one by one and then two at one press. FORCED: each is brought before him
+        static IEnumerator LookOthers(Vector3 home, float yaw, WoodPiece dragged)
+        {
+            var fire = UnityEngine.Object.FindAnyObjectByType<WoodFireRig>(); var inv = UnityEngine.Object.FindAnyObjectByType<LoopInventory>(); var haul = UnityEngine.Object.FindAnyObjectByType<LoopHaul>();
+            var cs = CraftSlice.I; var se = CrashWatchSearch.I; var pa = CrashWatchPatrol.I; var fd = GE.Survival.Camp.FrozenDead.I; float holdSpot = CrashWatchRig.I.S.searchHoldS, holdBody = fd ? fd.settings.frozen.searchHoldS : 1.5f;
+            if (fire.Dragged != null) { yield return Tap5(Key.Q); yield return ShovelGo(0.5f); }
+            fire.W.Pieces.Remove(dragged);
+            foreach (var p in fire.W.Pieces.ToArray()) if (Flat(p.Mid - home).magnitude < 3f) fire.W.Pieces.Remove(p);
+            CrashWatchSearch.Spot spot = null; foreach (var s in se.Spots) { if (s.Searched) continue; if (spot == null && s.Root) spot = s; else if (Flat(s.At - home).magnitude < 5f) s.Searched = true; }
+            CrashWatchPatrol.Case box = null; foreach (var c in pa.Cases) { if (c.Empty) continue; if (box == null) box = c; else if (Flat(c.At - home).magnitude < 5f) c.At += Vector3.right * 200f; }
+            GE.Survival.Camp.FrozenDead.Body body = null; if (fd) foreach (var b in fd.Bodies) if (!b.Searched && b.Root) { body = b; break; }
+            Vector3 At(float deg, float m) { var q = home + Quaternion.Euler(0f, yaw + deg, 0f) * Vector3.forward * m; q.y = T.Player.Ground.SurfaceHeight(q.x, q.z); return q; }
+            void Bring(Transform root, ref Vector3 at, Vector3 to) { var lift = to - at; if (root) root.position += lift; at = to; }
+            var away = home + Vector3.up * -400f; O.Move.Place(home, yaw); yield return ShovelGo(0.5f);
+
+            int n = cs.LayOne(0, At(0f, 1.3f), 20f); yield return PackPress("a lying piece of metal", null, () => cs.Pieces[n].At + Vector3.up * 0.05f, () => cs.Pieces[n].Gone, 0f, cs);
+            var bush = LoopBushes.Put("berry_bush", At(0f, 1.3f), 0f, "look-at-1", 0f); yield return ShovelGo(0.3f);
+            yield return PackPress("a berry bush", bush, () => bush.Top, () => !bush.Full); LoopBushes.TakeAway(bush);
+            var sl = haul.MakeSledge(At(0f, 1.6f), yaw + 90f); yield return ShovelGo(0.5f);
+            yield return PackPress("the sledge", sl, () => sl.At + Vector3.up * 0.25f, () => haul.Roped || haul.TheSledge.Load.Count > 0);
+            Check22(haul.Roped, "the rope is in his hand"); int told = 0; for (int i = 0; i < 20; i++) { yield return ShovelGo(0.05f); if (WillAct.Said.Exists(t => t.On == WillAct.Key.F)) told++; }
+            Check22(told == 0, $"the rope in his hand: no line, by the Lead's word ({told} of 20 looks had one)"); haul.ClearSledge(); yield return ShovelGo(0.3f);
+
+            if (spot != null) { Bring(spot.Root, ref spot.At, At(0f, 1.3f)); yield return ShovelGo(0.3f); int l0 = spot.Left.Count; yield return PackPress("a place to search, F held", spot, () => spot.At, () => spot.Searched || spot.Left.Count != l0 || spot.Got != "", holdSpot + 0.4f); Bring(spot.Root, ref spot.At, away); }
+            else Check22(false, "a place to search: none left");
+            if (body != null)
             {
-                if (thing == null) { Check22(false, name + ": not made"); yield break; }
-                yield return ShovelLook(at); var f = WillAct.Said.FindAll(t => t.On == WillAct.Key.F); LookShot(320, 180); bool drawn = AimOutline.I.DrawnFrame == Time.frameCount && ReferenceEquals(AimOutline.I.Drawn, thing);
-                lookDid.Clear(); yield return Tap5(Key.F); yield return ShovelGo(0.5f); var acts = lookDid.FindAll(d => d.on == WillAct.Key.F);
-                Check22(f.Count == 1 && ReferenceEquals(f[0].What, thing) && drawn && acts.Count == 1 && ReferenceEquals(acts[0].what, thing) && done(),
-                    $"{name}: outlined, and F acts on it (told {f.Count}, {(f.Count > 0 ? f[0].What.ToString() : "nothing")}; drawn {drawn}; acts {acts.Count}; the world shows it {done()})");
+                Bring(body.Root, ref body.At, At(0f, 1.3f)); yield return ShovelGo(0.3f); yield return PackPress("a frozen soldier, F held", body, () => body.At + Vector3.up * 0.3f, () => true, holdBody + 0.4f);
+                // a tap: nobody but the soldier is told
+                body.Searched = false; var q = At(8f, 1.3f); var stick = fire.W.Make("stick", 0.1f, q, q + Vector3.right * 0.5f); fire.W.Pieces.Add(stick); fire.PlaceAt(stick, q, Vector3.right); yield return ShovelGo(0.3f);
+                yield return ShovelLook(() => stick.Mid); var f = WillAct.Said.FindAll(t => t.On == WillAct.Key.F); lookDid.Clear(); yield return Tap5(Key.F); yield return ShovelGo(0.3f);
+                bool took = !fire.W.Pieces.Contains(stick); string who = f.Count == 0 ? "nobody" : f[0].By.GetType().Name;
+                Check22(f.Count == 1 && ReferenceEquals(f[0].What, took ? stick : body), $"TWO PARTS, a stick at a soldier's side, F tapped: told by {who}, the stick {(took ? "went into the pack (LoopInventory)" : "stays")}");
+                fire.W.Pieces.Remove(stick); Bring(body.Root, ref body.At, away);
             }
+            else Check22(false, "a frozen soldier: none in this world");
+            if (box != null)
+            {
+                var root = box.Root; Bring(root, ref box.At, At(0f, 1.3f)); yield return ShovelGo(0.3f); int c0 = pa.CasesTaken, m0 = box.Left.Count, g0 = box.Mags; var full = box.Left.ConvertAll(x => x); void Fill() { box.Left.Clear(); box.Left.AddRange(full); box.Mags = g0; } // FORCED: filled again for each press
+                yield return PackPress("an ammo case, F tapped", box, () => box.At + Vector3.up * 0.2f, () => pa.CasesTaken != c0 || box.Left.Count != m0 || box.Empty); Fill(); yield return ShovelGo(0.3f);
+                if (spot != null)
+                {
+                    spot.Searched = false; Bring(spot.Root, ref spot.At, At(25f, 1.3f)); yield return ShovelGo(0.3f);
+                    yield return PackPress("TWO PARTS, a place to search beside an ammo case, F held", spot, () => spot.At, () => true, holdSpot + 0.4f); Bring(spot.Root, ref spot.At, away);
+                }
+                int g = cs.LayOne(0, At(-25f, 1.3f), 20f); yield return ShovelGo(0.3f);
+                Fill(); yield return ShovelGo(0.3f); yield return PackPress("TWO PARTS, metal beside an ammo case, F tapped", null, () => cs.Pieces[g].At + Vector3.up * 0.05f, () => cs.Pieces[g].Gone, 0f, cs);
+            }
+            else Check22(false, "an ammo case: none full");
         }
         static void ShovelStillAt(string dir, string name) { string was = shovelStills; shovelStills = dir; ShovelStill(name, 0f, 0f); shovelStills = was; }
 
@@ -230,25 +286,28 @@ namespace GE.Survival.CrashWatch.EditorTools
             int burn = 0; foreach (var p in wood) if (p.AnyHot) burn++; Check22(burn > 2, $"FORCED a fire on open snow: {burn} of {wood.Count} pieces hot");
             var stone = items.SetByHand("cobble", On(4.6f, 4.85f) + Vector3.up * 0.04f, 20f, 910000); WoodPiece stick = null;
             for (int i = 0; i < 6; i++) { var p = Put("stick", 3f, 0.6f, On(5.5f + 0.16f * i, 4.5f + 0.05f * (i % 3)), i * 23f - 50f); if (i == 2) stick = p; }
-            var box = S.Build(On(3.1f, 4.7f), SnowLane.Yaw + 180f); yield return ShovelGo(1f);
-            Say("  FORCED: the box, six sticks and a stone laid by a burning fire; hour and weather set. The stick and the stone are said by this check: the pack's own lines are not there yet. No bush: it is not in this trunk");
+            var box = S.Build(On(3.1f, 4.7f), SnowLane.Yaw + 180f); var bush = LoopBushes.Put("berry_bush", On(4f, 4.4f), 30f, "look-at-1 sheet", 0f); yield return ShovelGo(1f); int own = 0, forced = 0;
+            Check22(bush, "a bush stands"); if (!bush) yield break;
+            Say("  FORCED: the box, six sticks and a stone laid by a burning fire; hour and weather set. Where the part does not tell this thing at that aim, this check says it, and the line below names it");
             foreach (var (when, hour, kind) in new[] { ("day", 12f, WeatherKind.Clear), ("fog", 12f, WeatherKind.Calm), ("night", 23f, WeatherKind.Calm) })
             {
                 O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, hour)); O.Snow.SetWeatherNow(kind); O.Move.Place(stand, SnowLane.Yaw); yield return ShovelGo(3f);
-                foreach (var what in new[] { "stick", "stone", "box" })
+                foreach (var what in new[] { "stick", "stone", "bush", "box" })
                 {
-                    Vector3 At() => what == "stick" ? stick.Mid : what == "stone" ? stone.transform.position : box.At + Vector3.up * 0.4f;
+                    Vector3 At() => what == "stick" ? stick.Mid : what == "stone" ? stone.transform.position : what == "bush" ? bush.Top : box.At + Vector3.up * 0.4f;
                     me.position = stand; yield return ShovelLook(At); var p0 = Cam().WorldToViewportPoint(At());
+                    object it = what == "stick" ? stick : what == "stone" ? stone : what == "bush" ? bush : box; var mine = WillAct.Said.FindAll(t => t.On == WillAct.Key.F && ReferenceEquals(t.What, it)); string told = WillAct.Said.Count == 0 ? "nothing" : WillAct.Said[0].By.GetType().Name + " told " + WillAct.Said[0].What.GetType().Name;
+                    if (mine.Count > 0) own++; else { forced++; Say($"  FORCED line on the {what}, {when}: {told}"); }
                     for (int look = 0; look <= 3; look++)
                     {
                         WillAct.Said.Clear(); AimOutlineSettings.Live.look = Mathf.Max(1, look);
-                        if (look > 0) { if (what == "stick") WillAct.Say(WillAct.Key.F, fire, stick, stick.A, stick.B, WoodFireRig.VisR(stick)); else WillAct.Say(WillAct.Key.F, fire, what == "stone" ? (object)stone : box, what == "stone" ? stone.transform : box.Root); }
+                        if (look > 0) { if (mine.Count > 0) WillAct.Said.Add(mine[0]); else if (what == "stick") WillAct.Say(WillAct.Key.F, fire, stick, stick.A, stick.B, WoodFireRig.VisR(stick)); else WillAct.Say(WillAct.Key.F, fire, it, what == "stone" ? stone.transform : what == "bush" ? bush.transform : box.Root); }
                         LookShot(1920, 1080, dir + $"sheet_{when}_{what}_{look}.png");
                     }
                     Say($"  SHEET {when} {what} at {p0.x:0.000} {1f - p0.y:0.000}, {Vector3.Distance(Cam().transform.position, At()):0.0} m from the camera");
                 }
             }
-            AimOutlineSettings.Live.look = 1f; Check22(File.Exists(dir + "sheet_night_box_3.png"), "36 pictures");
+            AimOutlineSettings.Live.look = 1f; Check22(File.Exists(dir + "sheet_night_box_3.png"), $"48 pictures; the line was the part's own word for {own} of {own + forced}");
         }
 
         // the frame time: walking in the wood, by turns with the switch off, on with nothing aimed at, and on with a tree always outlined
