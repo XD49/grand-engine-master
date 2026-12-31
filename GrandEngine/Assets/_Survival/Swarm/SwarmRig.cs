@@ -339,7 +339,7 @@ namespace GE.Survival.Swarm
         Flow main, toPlayer;
         void Keep(Flow f, Vector3 to, float share = 1f)
         {
-            var tc = GateOldMove ? CellOf(to) : OpenNear(CellOf(to));
+            var tc = GateOldMove ? CellOf(to) : f == toPlayer ? WayEnd(to) : OpenNear(CellOf(to));
             if (!f.Busy && (tc != f.Built || f.WallsVer != wallsVer || f.Want != f.Floor) && Time.time - f.T >= settings.flowEveryS) { f.T = Time.time; f.Begin(tc); }
             if (f.Busy) f.Step(settings.flowBudgetMs * share);
         }
@@ -681,23 +681,30 @@ namespace GE.Survival.Swarm
         // straight-line reach stood still. Seed it from the nearest open cell instead.
         Vector2Int OpenNear(Vector2Int c)
         {
-            if (SkipPockets) { if (reachOld) FindReach(); if (reach[c.y * fnx + c.x]) return c; var o = NearIn(c, true); if (o != c) return o; }
-            return open[c.y * fnx + c.x] != 0 ? c : NearIn(c, false);
-        }
-        Vector2Int NearIn(Vector2Int c, bool reached)
-        {
-            Vector2Int best = c; float bd = float.MaxValue;
+            if (open[c.y * fnx + c.x] != 0) return c; Vector2Int best = c; float bd = float.MaxValue;
             for (int r = 1; r <= 4 && bd == float.MaxValue; r++)
                 for (int z = c.y - r; z <= c.y + r; z++)
                     for (int x = c.x - r; x <= c.x + r; x++)
                     {
-                        if (x < 0 || z < 0 || x >= fnx || z >= fnz || (Mathf.Abs(x - c.x) != r && Mathf.Abs(z - c.y) != r) || (reached ? !reach[z * fnx + x] : open[z * fnx + x] == 0)) continue;
+                        if (x < 0 || z < 0 || x >= fnx || z >= fnz || (Mathf.Abs(x - c.x) != r && Mathf.Abs(z - c.y) != r) || open[z * fnx + x] == 0) continue;
                         float d = (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y); if (d < bd) { bd = d; best = new Vector2Int(x, z); }
                     }
             return best;
         }
-        /// <summary>HULL-OPEN-1 (crash.hull_open): the way to a player ends at the nearest cell a machine can walk to from the map's edge. Without it an open cell walled in by the wreck could be the nearest, and no machine had a way (seed 7, at the bench)</summary>
-        public bool SkipPockets; bool[] reach; bool reachOld = true; readonly Queue<int> reachQ = new Queue<int>();
+        /// <summary>HULL-OPEN-1 (crash.hull_open; null = off): is there a wall between two places. Handed over, the way to a player whose cell no machine can walk to ends at the nearest cell they can walk to
+        /// (from the map's edge) with no wall between it and him. No such cell within 4 m: as without it</summary>
+        public System.Func<Vector3, Vector3, bool> WayShut; Vector2Int endOf = new Vector2Int(int.MinValue, 0), endAt; float endT;
+        Vector2Int WayEnd(Vector3 to)
+        {
+            var c = CellOf(to); if (WayShut == null) return OpenNear(c); bool old = reachOld; if (old) FindReach(); if (reach[c.y * fnx + c.x]) return c;
+            if (!old && c == endOf && Time.time - endT < 1f) return endAt; // lines are cast: once a second is enough while he stays in the cell
+            endOf = c; endT = Time.time; endAt = OpenNear(c); var by = new List<(float d, int x, int z)>();
+            for (int z = c.y - 4; z <= c.y + 4; z++) for (int x = c.x - 4; x <= c.x + 4; x++) { if (x < 0 || z < 0 || x >= fnx || z >= fnz || !reach[z * fnx + x]) continue; var m = CellMid(z * fnx + x); m.y = to.y; by.Add(((m - to).sqrMagnitude, x, z)); }
+            by.Sort((a, b) => a.d.CompareTo(b.d));
+            foreach (var (_, x, z) in by) { var m = CellMid(z * fnx + x); m.y = Mathf.Max(hgt[z * fnx + x], FloorOver != null ? FloorOver(m.x, m.z) : -1e9f); if (Mathf.Abs(m.y - to.y) < 1.5f && !WayShut(m, to)) { endAt = new Vector2Int(x, z); break; } }
+            return endAt;
+        }
+        bool[] reach; bool reachOld = true; readonly Queue<int> reachQ = new Queue<int>();
         void FindReach()
         {
             reachOld = false; if (reach == null || reach.Length != open.Length) reach = new bool[open.Length]; else System.Array.Clear(reach, 0, reach.Length); reachQ.Clear();
@@ -713,7 +720,7 @@ namespace GE.Survival.Swarm
         {
             FindReach(); var c = CellOf(p); string s = "";
             for (int z = c.y + half; z >= c.y - half; z--) { for (int x = c.x - half; x <= c.x + half; x++) { if (x < 0 || z < 0 || x >= fnx || z >= fnz) { s += " "; continue; } int i = z * fnx + x; s += x == c.x && z == c.y ? (open[i] != 0 ? "H" : "h") : open[i] == 0 ? "#" : reach[i] ? "." : "o"; } s += "\n"; }
-            var e = OpenNear(c); int ei = e.y * fnx + e.x; return s + $"the way to him ends {e.x - c.x} east, {e.y - c.y} north of his cell: {(open[ei] == 0 ? "CLOSED" : reach[ei] ? "a way in" : "WALLED IN")}";
+            endT = -9f; var e = WayEnd(p); int ei = e.y * fnx + e.x; return s + $"the way to him ends {e.x - c.x} east, {e.y - c.y} north of his cell: {(open[ei] == 0 ? "CLOSED" : reach[ei] ? "a way in" : "WALLED IN")}";
         }
         public static bool GateOldMove; // gates: the movement before SWARM-2 (to show the stuck cause)
         public int Slides; // read-out (gates): moves turned into a slide along a closed cell
