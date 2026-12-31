@@ -22,7 +22,7 @@ namespace GE.Survival.CrashWatch
         public int SearchFound { get; private set; } public int SearchBroken { get; private set; } public int SearchLost { get; private set; } public int SearchStops { get; private set; } public int SearchMouth { get; private set; } public int SearchSkips { get; private set; } public int SearchEnds { get; private set; } public float SearchLastS { get; private set; } public string HuntNow => hunt.ToString();
         public float FillOf(int k) => fill[k]; public bool Attacks(int k) => own[k] == Own.Attack; public float BeamYawOf(int k) => beamYaw[k]; public bool Stands(int k) => standing[k]; public float FirstFoundAfterS { get; private set; } = -1f; public float SeenBeforeS { get; private set; } = -1f; public Vector3 RingAt => ringAt;
         /// <summary>the light a machine carries reaches this far, m</summary>
-        public float BeamM => S.sightNightM;
+        public float BeamM => NightM(Me());
 
         void SearchBegin() { hunt = Hunt.Out; partDone = int.MinValue; dueT = -1f; partOpen = partFirst = false; ringKind = null; SearchFound = SearchBroken = SearchLost = SearchStops = SearchMouth = SearchSkips = SearchEnds = 0; SearchLastS = 0f; FirstFoundAfterS = SeenBeforeS = -1f; for (int k = 0; k < fill.Length; k++) { fill[k] = 0f; standing[k] = false; } LampsOff(); }
         void LampsOff() { foreach (var l in lamps) { if (l.L) l.L.enabled = false; if (l.Ray) l.Ray.enabled = false; } }
@@ -94,8 +94,8 @@ namespace GE.Survival.CrashWatch
         bool SeesNow(int k, Vector3 me, bool dark, bool lit, float litM, bool attacking, out bool fast)
         {
             var p = Swarm.Pos[k]; var to = Flat(me - p); float d = to.magnitude; fast = lit || !dark; bool see = false;
-            if (d < 1.2f || attacking) see = d <= (dark && !lit ? S.sightNightM * 1.5f : Mathf.Max(S.sightDayM, litM));
-            else { float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; if (dark && d <= S.sightNightM && Mathf.Abs(Mathf.DeltaAngle(yaw, beamYaw[k])) <= S.beamDeg * 0.5f) see = true; if (!see && (lit || !dark) && d <= (dark ? litM : S.sightDayM) && Mathf.Abs(Mathf.DeltaAngle(yaw, Swarm.Yaw(k))) <= S.sightConeDeg * 0.5f) see = true; }
+            if (d < 1.2f || attacking) see = d <= (dark && !lit ? NightM(me) * 1.5f : Mathf.Max(DayM(me), litM));
+            else { float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; if (dark && d <= NightM(me) && Mathf.Abs(Mathf.DeltaAngle(yaw, beamYaw[k])) <= S.beamDeg * 0.5f) see = true; if (!see && (lit || !dark) && d <= (dark ? litM : DayM(me)) && Mathf.Abs(Mathf.DeltaAngle(yaw, Swarm.Yaw(k))) <= S.sightConeDeg * 0.5f) see = true; }
             return see && LineClear(p + Vector3.up * 0.6f, me + Vector3.up * 1.1f);
         }
 
