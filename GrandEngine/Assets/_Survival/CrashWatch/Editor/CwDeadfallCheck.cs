@@ -46,9 +46,10 @@ namespace GE.Survival.CrashWatch.EditorTools
         static Vector3 Me => T.Player.transform.position;
         static IEnumerator GoTo(Vector2 to, float stopM)
         {
+            float left = float.MaxValue; int stuck = 0; // something solid at the spot can hold him off it: after 300 frames no nearer he stays where he is, and it is said
             while (true)
             {
-                var d = to - new Vector2(Me.x, Me.z); if (d.magnitude <= stopM) break; var p = new Vector2(Me.x, Me.z) + d.normalized * Mathf.Min(30f * Mathf.Min(Time.deltaTime, 0.05f), d.magnitude - stopM + 0.01f);
+                var d = to - new Vector2(Me.x, Me.z); if (d.magnitude <= stopM) break; if (d.magnitude < left - 0.02f) { left = d.magnitude; stuck = 0; } else if (++stuck > 300) { string w = $"held {d.magnitude:0.00} m from the spot he is carried to ({to.x:0.0}, {to.y:0.0})"; if (d.magnitude > 3f) Check(false, w); else Say("  " + w); break; } var p = new Vector2(Me.x, Me.z) + d.normalized * Mathf.Min(30f * Mathf.Min(Time.deltaTime, 0.05f), d.magnitude - stopM + 0.01f);
                 T.Player.Teleport(new Vector3(p.x, T.Ground.SurfaceHeight(p.x, p.y) + 0.05f, p.y), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg); yield return null;
             }
             yield return Frames(60);
