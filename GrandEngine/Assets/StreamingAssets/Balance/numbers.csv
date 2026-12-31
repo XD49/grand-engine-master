@@ -353,6 +353,7 @@ check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
 forest.big_rock_bank_m,6,m,0,30
 forest.litter_back_days,20,game days until a stick or kindling he took from under a dead tree lies there again (with forest.litter_back),0,200
+forest.rocks_back_days,20,game days until a hand rock he picked up lies there again (with forest.rocks_back),0,200
 crash.own_gouge_full_share,0.7,share,0,1
 check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84

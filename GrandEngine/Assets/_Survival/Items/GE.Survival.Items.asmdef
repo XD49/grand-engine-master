@@ -6,7 +6,9 @@
         "GE.Survival.Terrain",
         "GE.Survival.FireScene",
         "GE.Survival.Fire",
-        "GE.Survival.Kept"
+        "GE.Survival.Kept",
+        "GE.Survival.One",
+        "GE.Survival.Place"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

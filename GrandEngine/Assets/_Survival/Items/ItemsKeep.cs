@@ -28,12 +28,45 @@ namespace GE.Survival.Items
         void Remember(ItemThing t)
         {
             takenAt[t.Key] = new TakenThing { Cx = t.Cx, Cz = t.Cz, IdHash = IdHash(t.Id), K = t.K, Member = t.Member, X = t.At.x, Z = t.At.y };
-            Taken.Add(t.Key);
+            Taken.Add(t.Key); if (Back) BackTook(takenAt[t.Key]);
+        }
+
+        // ROCKS-BACK-1 (forest.rocks_back, off): a hand rock he picked up lies there again after BackDays game days, at its own place: its name goes off the taken list, and the
+        // cell lays it the next time it is made (he comes back from 260 to 450 m, or a load), so never before his eyes. When it was taken is kept in the save (Place/TakenThings, by the
+        // rock's own name). A rock on the list with no time (a save from before the switch): its days start now. Off: nothing here runs and not one byte more is saved
+        public static bool Back; public static float BackDays = 20f; public const string BackId = "cobble"; static readonly int BackHash = IdHash(BackId);
+        public sealed class BackNumbers { public static readonly BackNumbers[] All = { new BackNumbers() }; } // where the sheet finds BackDays
+        GE.Survival.One.OneRig backOne; float backNext; readonly List<string> backFree = new List<string>(); public int CameBack; // rocks taken off the list so far
+        // cell 18 bits each way (8,000 km), spot 22, member 6
+        public static ulong BackNo(in TakenThing t) => (ulong)(uint)(t.Cx & 0x3FFFF) << 46 | (ulong)(uint)(t.Cz & 0x3FFFF) << 28 | (ulong)(uint)(t.K & 0x3FFFFF) << 6 | (ulong)(uint)(t.Member & 63);
+        static bool ComesBack(in TakenThing t) => t.IdHash == BackHash && t.Cx != ByHandCell;
+        static void BackTook(in TakenThing t) { if (ComesBack(t) && GE.Survival.Place.TakenThings.InUse) GE.Survival.Place.TakenThings.Take(BackId, BackNo(t), t.X, t.Z); } // not in use (no ground yet): the next look gives it its time
+        void BackLook()
+        {
+            GE.Survival.Place.TakenThings.Use(keepData); if (!dropTaken && Time.time < backNext) return; backNext = Time.time + 2f; // at once when a page has just brought its list
+            if (!backOne) backOne = FindAnyObjectByType<GE.Survival.One.OneRig>(); float dayS = backOne && backOne.DaySettings ? GE.Survival.One.DayClock.CycleS(backOne.DaySettings.clock) : 0f; if (dayS <= 0f) return;
+            BackLook(dayS);
+        }
+        public void BackLook(float dayS)
+        {
+            backFree.Clear();
+            foreach (var kv in takenAt)
+            {
+                var t = kv.Value; if (!ComesBack(t)) continue; ulong no = BackNo(t);
+                if (!GE.Survival.Place.TakenThings.TakenAt(BackId, no, out _)) GE.Survival.Place.TakenThings.Take(BackId, no, t.X, t.Z);
+                else if (!GE.Survival.Place.TakenThings.IsGone(BackId, no, BackDays, dayS)) backFree.Add(kv.Key);
+            }
+            var s = backFree.Count > 0 ? KeptStoreNow : null;
+            foreach (string key in backFree)
+            {
+                if (s != null) { var t = takenAt[key]; keptBuf.Clear(); s.BornAt(t.X, t.Z, keptBuf); foreach (var r in keptBuf) if (r.Layer == ItemIds.Layer && r.Is(GE.Survival.Kept.KeptState.Gone) && (r.Kind & 0xFFFFFF) == (uint)t.IdHash) { s.Remove(r.Id); break; } }
+                takenAt.Remove(key); Taken.Remove(key); CameBack++;
+            }
         }
 
         void HookKeep()
         {
-            var g = T != null ? T.Ground : null; if (g == keepData) return;
+            var g = T != null ? T.Ground : null; if (g == keepData) { if (Back && g != null) BackLook(); return; }
             UnhookKeep(); keepData = g;
             if (g != null) { g.PageExported += OnPageOut; g.PageImported += OnPageIn; g.Reloading += OnReloading; g.Saving += KeptOnSaving; }
         }
@@ -71,10 +104,13 @@ namespace GE.Survival.Items
 
         void OnPageOut(GroundData.Page page, int i0, int j0)
         {
-            if (takenAt.Count == 0) return;
-            var a = Encode(takenAt.Values, PageRect(keepData, page, i0, j0)); if (a == null) return;
+            if (takenAt.Count == 0) { if (Back) Bare(page); return; }
+            var a = Encode(takenAt.Values, PageRect(keepData, page, i0, j0)); if (a == null) { if (Back) Bare(page); return; }
             (page.Extra ??= new Dictionary<string, float[]>())[PageKey] = a; page.Changed = true; KeptOut += a.Length / Per;
         }
+
+        // ROCKS-BACK-1: all that was taken on this page is back: its old list goes, or it would be taken again
+        static void Bare(GroundData.Page page) { if (page.Extra != null && page.Extra.Remove(PageKey)) page.Changed = true; }
 
         void OnPageIn(GroundData.Page page, int i0, int j0)
         {
