@@ -28,6 +28,25 @@ namespace GE.Survival.Hud.World
             SaveParts.AddPlayer("body", (player, w) => { var c = Need(Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(), "his body"); w.Write(c.Warmth); w.Write(c.Health); },
                 (player, r) => { var c = Need(Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(), "his body"); c.Warmth = r.ReadSingle(); c.Health = r.ReadSingle(); });
         }
+        // ---- WORLD part: the frozen dead he has searched (where each lies); a load shuts those again, so a body gives its things once ----
+        public static int DeadSaved, DeadShut;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void HookWorld()
+        {
+            SaveParts.Add(SaveParts.World, "dead", w =>
+            {
+                var f = Need(GE.Survival.Camp.FrozenDead.I, "the frozen dead"); var done = f.Bodies.FindAll(b => b.Searched);
+                w.Write(done.Count); foreach (var b in done) { w.Write(b.At.x); w.Write(b.At.z); DeadSaved++; }
+            }, r =>
+            {
+                var f = Need(GE.Survival.Camp.FrozenDead.I, "the frozen dead"); int n = r.ReadInt32();
+                for (int i = 0; i < n; i++)
+                {
+                    float x = r.ReadSingle(), z = r.ReadSingle();
+                    foreach (var b in f.Bodies) if (!b.Searched && Mathf.Abs(b.At.x - x) < 0.5f && Mathf.Abs(b.At.z - z) < 0.5f) { f.SearchedFromSave(b); DeadShut++; break; }
+                }
+            });
+        }
         static GE.Survival.Rig.HeadLamp Lamp() => Need(GE.Survival.Rig.HeadLamp.I, "the head light");
         static GE.Survival.Rig.Snowshoes Shoes() => Need(GE.Survival.Rig.Snowshoes.I, "the snowshoes");
         // not in this world: the block is not written (SaveParts says so in the log and goes on), or not put back
