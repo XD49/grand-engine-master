@@ -251,6 +251,8 @@ namespace GE.Survival.Camp
         LootBoxes boxes; WorldBoxes world; bool boxDue; public WorldBoxes World => world; public LootBoxes Boxes => boxes;
         /// <summary>BOX-LOOT-1: is this a world with a crash, and where he wakes there (null: not laid yet). Set by LoopScene/World/CrashPlace.cs</summary>
         public static System.Func<(bool crash, Vector3? wake)> CrashPlace;
+        /// <summary>BOX-RULES-1: the ground the wreck lies on, with this much round it, m; safe on any thread. Set by LoopScene/World/CrashPlace.cs</summary>
+        public static System.Func<float, System.Func<Vector2, bool>> WreckGround;
         void Box(Vector3 c)
         {
             float lightDeg = Deg(LightAt - c), mazeDeg = WallDeg; Vector3 best = c + Dir(lightDeg + 180f) * settings.boxM.y; float bestS = float.MaxValue;

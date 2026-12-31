@@ -419,6 +419,14 @@
 - **To turn it on:** write `box.loot,1`. Read as Play starts.
 - **To turn it off again:** delete the row, or write `box.loot,0`
 
+### Boxes by the land's rule alone
+
+- **Its name in the file:** `box.world_rules`
+- **What it does:** the buried boxes are laid by the seed and the land alone. A box no longer keeps a distance from the crash (the sheet's `crash_m` is not read); it only keeps off the ground the wreck itself lies on, with `box.wreck_off_m` (15 m) round its pieces, its fires and its finds, and off ground that another placing rule holds. So boxes can lie nearer to where he wakes. How many lie in a square km is the sheet's, as before. An older save keeps every box he has been near or opened, where it was and as he left it. Needs `box.loot` on.
+- **Default: OFF.** Off means the boxes of today: each keeps its row's distance from the crash.
+- **To turn it on:** write `box.world_rules,1` (and `box.loot,1`). Read as Play starts.
+- **To turn it off again:** delete the row, or write `box.world_rules,0`
+
 ### Machines: ice blue glow
 
 - **Its name in the file:** `enemy.ice_blue_glow`

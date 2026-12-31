@@ -33,14 +33,42 @@ namespace GE.Survival.Camp
         System.Func<bool> fPrev, claim; // ONE-F-1: while a box owns F the bag takes nothing with it
         void OnDestroy() { FKey.CrossHas.Remove(OnCross); if (claim != null && GE.Survival.Loop.LoopInventory.FClaimed == claim) GE.Survival.Loop.LoopInventory.FClaimed = fPrev; Clear(); if (mat) Destroy(mat); }
         bool OnCross(Ray ray, float pad) => aimed != null && FKey.Passes(ray, aimed.Box.At + Vector3.up * ex.settings.boxSize.y * 0.5f, ex.settings.boxSize.x * 0.5f + pad);
-        public void Clear() { work = null; Laid = false; Sites.Clear(); Note.Clear(); aimed = null; foreach (var b in all) if (b.Root) Destroy(b.Root.gameObject); all.Clear(); Bodies = 0; }
+        public void Clear() { KeptOld = Renumbered = 0; seenAt = -1; work = null; Laid = false; Sites.Clear(); Note.Clear(); aimed = null; foreach (var b in all) if (b.Root) Destroy(b.Root.gameObject); all.Clear(); Bodies = 0; }
         public void Lay(Vector3 crash)
         {
+            System.Func<Vector2, bool> wreck = null;
+            if (BoxSites.WorldRules)
+            { // BOX-RULES-1: the wreck's own ground and the ground other placing rules hold, in place of the distance from the crash
+                var own = Expedition.WreckGround?.Invoke(ex.settings.boxWreckOffM); var others = BoxSites.KeepOff.ToArray();
+                wreck = p => { if (own != null && own(p)) return true; foreach (var o in others) if (o(p)) return true; return false; };
+            }
             Clear(); var gen = T.Gen; int seed = T.Seed; var at = new Vector2(crash.x, crash.z); IReadOnlyList<TableRow> bi = TableReader.Get("box_biomes").Rows, ki = TableReader.Get("box_kinds").Rows; var note = new List<string>();
-            work = Task.Run(() => { var w = System.Diagnostics.Stopwatch.StartNew(); var l = BoxSites.Pick(gen, seed, at, bi, ki, note); note.Add($"{l.Count} boxes, worked out in {w.ElapsedMilliseconds} ms"); return l; });
+            work = Task.Run(() => { var w = System.Diagnostics.Stopwatch.StartNew(); var l = BoxSites.Pick(gen, seed, at, bi, ki, note, wreck); note.Add($"{l.Count} boxes, worked out in {w.ElapsedMilliseconds} ms"); return l; });
             pending = note;
         }
-        List<string> pending;
+        List<string> pending; int seenAt = -1;
+        /// <summary>BOX-RULES-1: boxes of an older save that the land's rules do not lay and that stand again where he knew them</summary>
+        public int KeptOld { get; private set; }
+        /// <summary>BOX-RULES-1: boxes the land's rules lay at the very place of one he knew: it took the old number, so its open state and its things are the save's</summary>
+        public int Renumbered { get; private set; }
+        // BOX-RULES-1: the save names every box he has been near or opened, by number and place (LootBoxes). One that the land's rules do not lay stays as the save has it: nothing he has seen goes away or moves.
+        // Asked whenever the save brings a page in, so before a body can be made on that ground
+        void KeepSeen()
+        {
+            foreach (var kv in boxes.Seen())
+            {
+                int id = kv.Key; var at = kv.Value; if (all.Exists(b => b.Site.Id == id)) continue;
+                var near = all.Find(b => (new Vector2(b.Site.At.x, b.Site.At.z) - at).sqrMagnitude < 2.25f);
+                if (near != null)
+                { // the same place under another number: the number of the rule before wins, the save's things hang on it
+                    if (id >= BoxSites.LandIdBase || near.Site.Id < BoxSites.LandIdBase) continue;
+                    if (near.Root) Drop(near); boxes.Remove(near.Box); var s = near.Site; Debug.Log($"BOXES: box {s.Id} is the save's box {id}: it takes that number"); s.Id = id; near.Site = s; near.Box = Add(s); int i = Sites.FindIndex(q => q.At == s.At); if (i >= 0) Sites[i] = s; Renumbered++; continue;
+                }
+                if (!BoxSites.Kept(T.Gen, id, at, TableReader.Get("box_biomes").Rows, out var site)) { Debug.LogWarning($"BOXES: the save's box {id} at ({at.x:0}, {at.y:0}) lies on ground with no row in box_biomes.csv: it is not laid"); continue; }
+                Sites.Add(site); all.Add(new Body { Site = site, Box = Add(site) }); KeptOld++; Debug.Log($"BOXES: the save's box {id} at ({at.x:0}, {at.y:0}) is not one of the land's rules: it stays where he knew it");
+            }
+            nextLook = 0f;
+        }
 
         void Update()
         {
@@ -51,6 +79,7 @@ namespace GE.Survival.Camp
                 Note.AddRange(pending); Sites.AddRange(w.Result); foreach (var s in Sites) all.Add(new Body { Site = s, Box = Add(s) }); Laid = true; reloads = boxes.Reloads; Debug.Log("BOXES: in the world: " + string.Join("; ", Note));
             }
             if (!Laid) return;
+            if (BoxSites.WorldRules && boxes.SeenChanges != seenAt) { seenAt = boxes.SeenChanges; KeepSeen(); }
             if (boxes.Reloads != reloads) { reloads = boxes.Reloads; foreach (var b in all) if (b.Root) Drop(b); nextLook = Time.time + 0.5f; } // a load: the ground is the save's now, each body is made anew on it
             var p = one.Valley.Player.transform;
             if (Time.time >= nextLook)

@@ -21,6 +21,8 @@ namespace GE.Survival.LoopScene.EditorTools
     // has the box shut again. It says how near the boxes lie to where he wakes and how often those within 300 m give a whole head lamp; -blTry <folder;folder> says the same for other box tables. Without -blOn: the one box lies where it did,
     // opens and is empty, and no part of the new code runs.
     //   -executeMethod GE.Survival.LoopScene.EditorTools.BoxLootGate.RunAndQuit -blOut <file> [-blOn -mySwitches <file>] [-blSeed n] [-blPlaceOnly] [-blTry <folders>] [-blDraws n] [-blStill <png>]      needs GE_PLAYLOG_TEST=1
+    // BOX-RULES-1: -blRules (with -blOn, box.world_rules off in the file) goes on after all that: the land's rule beside today's on this seed, how many a km2, nothing on the wreck's own ground or on ground another rule holds, and the save made
+    // above loaded into a world laid by the land's rule (lines "R:"). With box.world_rules,1 in the file the whole check above runs in a world started that way.
     public static class BoxLootGate
     {
         static string file; static bool on, placeOnly; static int bad, seedWas, seed, lastF; static double t0; static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static System.Reflection.PropertyInfo blackUp; static readonly List<string> errors = new List<string>(), warns = new List<string>(); static ColdBody cb;
@@ -38,7 +40,7 @@ namespace GE.Survival.LoopScene.EditorTools
         static void Heard(string s, string st, LogType t) { if (t == LogType.Exception || t == LogType.Error || t == LogType.Assert) errors.Add(s); else if (t == LogType.Warning && s.StartsWith("PULL-1")) warns.Add(s); }
         static void Step()
         {
-            if (EditorApplication.timeSinceStartup - t0 > 900) { Check(false, "timeout"); Done(); return; }
+            if (EditorApplication.timeSinceStartup - t0 > (Has("-blRules") ? 1800 : 900)) { Check(false, "timeout"); Done(); return; }
             if (!EditorApplication.isPlaying || Time.frameCount == lastF) return; lastF = Time.frameCount; GateInput.Tick(); if (!cb) cb = Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Warmth = 100f; cb.Health = 100f; }
             try { var j = jobs.Peek(); if (j.MoveNext()) { if (j.Current is IEnumerator k) jobs.Push(k); } else { jobs.Pop(); if (jobs.Count == 0) Done(); } }
             catch (System.Exception e) { Check(false, "exception " + e); Done(); }
@@ -169,7 +171,7 @@ namespace GE.Survival.LoopScene.EditorTools
             Say($"  NEAR: he wakes in the biome {LandBiome.At(v, wake.x, wake.z)}; the land within 300 m: {string.Join(", ", part.OrderByDescending(x => x.Value).Select(x => $"{x.Key} {x.Value * 100f / dots:0}%"))}");
             void One(string name, IReadOnlyList<TableRow> biomes, IReadOnlyList<TableRow> pools, IReadOnlyList<TableRow> things)
             {
-                float Far(BoxSite b) => Flat(b.At, wake); var kinds = TableReader.Get("box_kinds").Rows; var note = new List<string>(); List<BoxSite> Lay(int s, List<string> nt) => BoxSites.Pick(t.Gen, s, w2, biomes, kinds, nt);
+                float Far(BoxSite b) => Flat(b.At, wake); var kinds = TableReader.Get("box_kinds").Rows; var note = new List<string>(); List<BoxSite> Lay(int s, List<string> nt) => BoxSites.Pick(t.Gen, s, w2, biomes, kinds, nt, gateWreck);
                 Dictionary<string, int> Give(List<BoxSite> l, int s, float within) { var d = new Dictionary<string, int>(); foreach (var b in l) if (Far(b) <= within) foreach (var (item, n) in LootBoxes.Contents(b.Pool, s, b.Id, pools, things)) d[item] = d.TryGetValue(item, out int c) ? c + n : n; return d; }
                 bool Lamp(Dictionary<string, int> d) => d.TryGetValue("lens", out int a) && a >= 1 && d.TryGetValue("wire", out int b) && b >= 2 && d.TryGetValue("power_cell", out int c) && c >= 1;
                 var own = Lay(t.Seed, note); var far = own.Select(Far).OrderBy(x => x).ToList(); var g3 = Give(own, t.Seed, 300f); int In(List<BoxSite> l, float m) => l.Count(b => Far(b) <= m);
@@ -183,6 +185,7 @@ namespace GE.Survival.LoopScene.EditorTools
             foreach (var dir in (Arg("-blTry") ?? "").Split(new[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries)) One("TRY " + Path.GetFileName(dir), Rows(dir, "box_biomes"), Rows(dir, "box_pools"), Rows(dir, "box_items"));
         }
 
+        static System.Func<Vector2, bool> gateWreck; // BOX-RULES-1: the ground no box may lie on, while box.world_rules is on
         static IEnumerator Run()
         {
             TerrainOne t = null; Expedition ex = null; OneRig one = null; ItemsRig items = null; LoopInventory inv = null;
@@ -198,8 +201,8 @@ namespace GE.Survival.LoopScene.EditorTools
             {
                 Check(!there && !ex.HumSource && !ex.BoxOpen && ex.LandmarkItems == 0 && !GameObject.Find("Expedition (PULL-1)/Buried box"), "no box is put down by hand: no hum, no cobbles, no body of the old box"); Check(ex.Boxes, "the world has its loot boxes"); Tables(); float tw = Time.time; while (!ex.World.Laid && Time.time - tw < 60f) yield return null;
                 Check(ex.World.Laid && ex.World.Sites.Count > 0, $"the world's boxes are laid {Time.time - tw:0.0} s later: {ex.World.Sites.Count}, {ex.World.Bodies} with a body now"); foreach (var n in ex.World.Note) Say("  " + n); int off = 0, wrong = 0; var bi = TableReader.Get("box_biomes");
-                foreach (var q in ex.World.Sites) { var r = bi[q.Biome]; if (r == null || q.Pool != r.Text("pool") || q.Kind != r.Text("box") || LandBiome.At(t.Gen.Valley, q.At.x, q.At.z) != q.Biome || ex.World.BoxOf(q.Id).Pool != q.Pool) wrong++; if (!q.Forced && (Flat(q.At, wake) < r.Number("crash_m") - 0.1f || ex.World.Sites.Any(x => x.Id < q.Id && Flat(x.At, q.At) < r.Number("apart_m") - 0.1f))) off++; }
-                Check(wrong == 0, $"every box stands in the biome its row names, looks and gives as that row says ({wrong} do not)"); Check(off == 0, $"every box keeps its row's distances from the crash and from the boxes laid before it ({off} do not)"); { int inTree = ex.World.Sites.Count(q => BoxSites.AtTree(t.Gen.Valley.Forest, new Vector2(q.At.x, q.At.z), TableReader.Get("box_kinds")[q.Kind].Number("tree_m"))); Check(inTree == 0, $"no box lies in a tree or under a lying trunk ({inTree} do)"); } Near(t, wake);
+                gateWreck = BoxSites.WorldRules ? Expedition.WreckGround?.Invoke(ex.settings.boxWreckOffM) : null; if (BoxSites.WorldRules) Say($"  box.world_rules is ON from the start: the boxes keep off the wreck's own ground, not off the crash by crash_m"); foreach (var q in ex.World.Sites) { var r = bi[q.Biome]; if (r == null || q.Pool != r.Text("pool") || q.Kind != r.Text("box") || LandBiome.At(t.Gen.Valley, q.At.x, q.At.z) != q.Biome || ex.World.BoxOf(q.Id).Pool != q.Pool) wrong++; int qi = ex.World.Sites.IndexOf(q); if (!q.Forced && ((BoxSites.WorldRules ? gateWreck != null && gateWreck(new Vector2(q.At.x, q.At.z)) : Flat(q.At, wake) < r.Number("crash_m") - 0.1f) || ex.World.Sites.Take(qi).Any(x => Flat(x.At, q.At) < r.Number("apart_m") - 0.1f))) off++; }
+                Check(wrong == 0, $"every box stands in the biome its row names, looks and gives as that row says ({wrong} do not)"); Check(off == 0, $"every box keeps off {(BoxSites.WorldRules ? "the wreck's own ground" : "the crash by its row's distance")} and its row's distance from the boxes laid before it ({off} do not)"); { int inTree = ex.World.Sites.Count(q => BoxSites.AtTree(t.Gen.Valley.Forest, new Vector2(q.At.x, q.At.z), TableReader.Get("box_kinds")[q.Kind].Number("tree_m"))); Check(inTree == 0, $"no box lies in a tree or under a lying trunk ({inTree} do)"); } Near(t, wake);
             }
             else { Check(there, "the box stood there as the black lifted"); Check(!ex.Boxes && !ex.World, "no loot box code runs"); foreach (var r in TableReader.Get("box_items").Rows) if (items.Table.Row(r.Text("item")) != null && r.Text("item") != null) Say($"  {r.Text("item")} has a row in the item table"); }
             if (placeOnly) yield break;
@@ -212,7 +215,20 @@ namespace GE.Survival.LoopScene.EditorTools
             // ONE-F-1: with a stone nearer his aim F is the stone's, so he stands on a side where the box has F (a forest has stones all round it)
             IEnumerator Side(Vector3 at) { for (int k = 0; k < 8; k++) { dirTo = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.left; yield return By(at, 2f); yield return GateInput.LookAt(t.Camera, at + Vector3.up * 0.4f); yield return Secs(0.3f); if (FKey.Owned) { Say($"  he stands on side {k * 45} deg, where F is the box's"); yield break; } } Check(false, "there is a side of the box where F is the box's"); }
             // FORCED: set down far off; the land's window comes to him
-            IEnumerator Far(float x, float z, System.Func<bool> there2) { one.Move.Place(new Vector3(x, t.Gen.Height(x, z) + 1.5f, z), 0f); float tf = Time.time; while (!there2() && Time.time - tf < 90f) yield return null; yield return Secs(2f); }
+            // The ground far off is not made yet: until its page comes the land answers its raw height there (World/WorldStreamer.cs:394), so set down at once he stood on ground that was not there and fell when the page came (57 m on seed 1: dead, and the world started again under the check).
+            // So he is held as the crash's own jump holds him (CrashWatchRig.JumpTo): until the height under him has stood still for 10 frames and a ray down finds the land. A ground that does not come in 90 s is a red line by name
+            IEnumerator Far(float x, float z, System.Func<bool> there2)
+            {
+                var w = t.Player; float tf = Time.time, last = float.NaN; int steady = 0; bool solid = false;
+                while (Time.time - tf < 90f)
+                {
+                    float h = w.SupportHeight(x, z); one.Move.Place(new Vector3(x, h, z), 0f); steady = !float.IsNaN(last) && Mathf.Abs(h - last) < 0.005f ? steady + 1 : 0; last = h;
+                    solid = Physics.RaycastAll(new Vector3(x, h + 6f, z), Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore).Any(q => !q.collider.transform.IsChildOf(w.transform)); // not his own body
+                    if (there2() && steady >= 10 && solid) break; yield return null;
+                }
+                if (!(steady >= 10 && solid)) Check(false, $"the ground at ({x:0}, {z:0}) came within 90 s of his being set down there (steady frames {steady}, land under him {solid})");
+                yield return Secs(2f);
+            }
             // ONE-F-1: one F, one prompt: looking at a stone by the box F is the stone's; looking at the box it is the box's and the bag takes nothing
             int Parts() => TableReader.Get("box_items").Rows.Select(r => r.Text("item")).Distinct().Sum(k => inv.Inv.CountOf(k));
             if (!on)
@@ -252,6 +268,60 @@ namespace GE.Survival.LoopScene.EditorTools
             for (int k = 0; k < 2; k++) { Say("  " + one.LoadDebug(open)); yield return Secs(3f); string now = Words(Lying(items, id2).Select(x => x.Id)); Check(ex.Boxes.Reloads > k && b2.Open && now == left1, $"load {k + 1}: the box is open ({b2.Open}) and there lie {now}; the picked-up one is not back"); Check(ex.World.LooksOpen(id2), $"load {k + 1}: its lid is up"); }
             Say("  " + one.LoadDebug(shut)); yield return Secs(3f); Check(!b2.Open && Lying(items, id2).Count == 0, $"the save from before the opening: shut ({!b2.Open}), things on the ground {Lying(items, id2).Count}");
             yield return Far(site.At.x + 25f, site.At.z, () => ex.World.HasBody(id2)); yield return Side(b2.At); yield return OpenAt(b2.At, () => b2.Open); Check(b2.Open && Words(Lying(items, id2).Select(x => x.Id)) == pick2, $"opened again it gives the same: {Words(Lying(items, id2).Select(x => x.Id))}");
+            if (!Has("-blRules")) yield break;
+
+            // ---------------- BOX-RULES-1 (-blRules, started with box.world_rules OFF): all above ran by the rule of today. Now the land's rule beside it, and the save made above loaded into a world laid by the land's rule ----------------
+            Check(!BoxSites.WorldRules, "R: box.world_rules was off so far: all above is the rule of today");
+            var rb = TableReader.Get("box_biomes").Rows; var rk = TableReader.Get("box_kinds").Rows; var w2 = new Vector2(wake.x, wake.z);
+            string Names(IEnumerable<BoxSite> l) => string.Join(";", l.Select(q => $"{q.Id} {q.Pool} {q.At.x:0.00} {q.At.z:0.00}")); bool Same(Vector3 a, Vector3 b) => Flat(a, b) < 0.05f;
+            var offNote = new List<string>(); var offSites = ex.World.Sites.ToList(); string offNames = Names(offSites);
+            Check(Names(BoxSites.Pick(t.Gen, t.Seed, w2, rb, rk, offNote)) == offNames, $"R: OFF: asked again, the rule of today lays the very boxes that stand in the world ({offSites.Count})");
+            float offM = ex.settings.boxWreckOffM; var own = Expedition.WreckGround?.Invoke(offM); Check(own != null, "R: the crash tells the camp the ground it lies on"); if (own == null) yield break;
+            int cells = 0; for (int x = -300; x <= 300; x += 5) for (int z = -300; z <= 300; z += 5) if (own(new Vector2(wake.x + x, wake.z + z))) cells++;
+            var onNote = new List<string>(); var onSites = BoxSites.Pick(t.Gen, t.Seed, w2, rb, rk, onNote, own); foreach (var n in onNote) Say("  ON: " + n);
+            Check(cells > 100 && cells < 10000 && !onSites.Any(q => own(new Vector2(q.At.x, q.At.z))), $"R: ON: no box on the wreck's own ground ({cells * 25} m2 with {offM:0} m round its pieces, fires and finds); the nearest box to where he wakes {onSites.Min(q => Flat(q.At, wake)):0} m (today {offSites.Min(q => Flat(q.At, wake)):0} m)");
+            Check(onSites.All(q => q.Id >= BoxSites.LandIdBase) && onSites.Select(q => q.Id).Distinct().Count() == onSites.Count, $"R: ON: every box's number is its own square of the land ({BoxSites.LandIdBase} and up), no number twice");
+            Check(Names(BoxSites.Pick(t.Gen, t.Seed, Vector2.zero, rb, rk, null, own)) == Names(onSites) && Names(BoxSites.Pick(t.Gen, t.Seed + 1, w2, rb, rk, null, own)) != Names(onSites), "R: ON: told another crash place the rule lays the same boxes; another seed's number on this land lays others");
+            { int wrongR = 0, nearR = 0; for (int i = 0; i < onSites.Count; i++) { var q = onSites[i]; var r = rb.First(x => x.Id == q.Biome); if (q.Pool != r.Text("pool") || q.Kind != r.Text("box") || LandBiome.At(t.Gen.Valley, q.At.x, q.At.z) != q.Biome) wrongR++; if (!q.Forced && onSites.Take(i).Any(x => Flat(x.At, q.At) < r.Number("apart_m") - 0.1f)) nearR++; }
+              int inTree = onSites.Count(q => BoxSites.AtTree(t.Gen.Valley.Forest, new Vector2(q.At.x, q.At.z), rk.First(x => x.Id == q.Kind).Number("tree_m")));
+              Check(wrongR == 0 && nearR == 0 && inTree == 0, $"R: ON: every box in the biome its row names with that row's pool ({wrongR} not), its row's distance from the boxes laid before it ({nearR} not), none in a tree ({inTree})"); }
+            // how many a square km: the note of each biome says its dry km2 and how many were laid
+            { var rx = new System.Text.RegularExpressions.Regex(@"^(\w+): ([0-9.]+) km2 dry, ([0-9.]+) a km2, (\d+) wanted, (\d+) laid"); var ci = System.Globalization.CultureInfo.InvariantCulture;
+              foreach (var (name, note) in new[] { ("OFF", offNote), ("ON", onNote) }) foreach (var r in rb)
+              {
+                  if (r.Number("least_km2") < 1f) continue; var m = note.Select(x => rx.Match(x)).FirstOrDefault(x => x.Success && x.Groups[1].Value == r.Id); if (m == null) { Say($"  DENSITY {name} {r.Id}: the land has none of it"); continue; }
+                  float km2 = float.Parse(m.Groups[2].Value, ci), rate = float.Parse(m.Groups[3].Value, ci); int want = int.Parse(m.Groups[4].Value), laid = int.Parse(m.Groups[5].Value); float lo = r.Number("least_km2"), hi = r.Number("most_km2");
+                  string line = $"DENSITY {name} {r.Id}: {km2:0.00} km2 dry, the seed asks {rate:0.00} a km2 = {want} boxes, {laid} laid = {(km2 > 0f ? laid / km2 : 0f):0.0} a km2 (the row: {lo:0} to {hi:0})";
+                  if (name == "ON") Check(laid >= Mathf.FloorToInt(km2 * lo) && laid <= Mathf.CeilToInt(km2 * hi) + 1, "R: " + line); else Say("  " + line);
+              } }
+            { int samePlace = onSites.Count(q => offSites.Any(x => Same(x.At, q.At))), offOnly = offSites.Count(q => !onSites.Any(x => Same(x.At, q.At))); float cm = 0f; foreach (var r in rb) cm = Mathf.Max(cm, r.Number("crash_m"));
+              Say($"  ON beside OFF on this seed: {onSites.Count} boxes against {offSites.Count}; {samePlace} lie at the very place of one of today's, {onSites.Count - samePlace} are new places, {offOnly} of today's places have no box; {onSites.Count(q => Flat(q.At, wake) < 60f)} lie within 60 m of where he wakes, {onSites.Count(q => Flat(q.At, wake) < 300f)} within 300 m (today {offSites.Count(q => Flat(q.At, wake) < 60f)} and {offSites.Count(q => Flat(q.At, wake) < 300f)})"); }
+
+            // the save made above (today's rule: box {id2} open, one thing picked up) into a world laid by the land's rule. Another rule's ground (PLACE-4's footprints come in by this door) is kept free too: here a stand-in circle
+            var seenOff = ex.Boxes.Seen(); var guard = onSites.Where(q => !seenOff.Any(x => Flat(new Vector3(x.Value.x, 0f, x.Value.y), q.At) < 400f)).OrderBy(q => Flat(q.At, wake)).FirstOrDefault(); var gAt = new Vector2(guard.At.x, guard.At.z);
+            System.Func<Vector2, bool> other = q => (q - gAt).sqrMagnitude < 40f * 40f; if (guard.Id != 0) BoxSites.KeepOff.Add(other);
+            IEnumerator Relay(bool rules) { foreach (var b in ex.Boxes.All.ToList()) ex.Boxes.Near(b, false); BoxSites.WorldRules = rules; ex.World.Clear(); ex.Boxes.Clear(); ex.World.Lay(wake); float tr = Time.time; while (!ex.World.Laid && Time.time - tr < 90f) yield return null; yield return Secs(1f); }
+            Say("  FORCED: the switch is set on in the running game and the world's boxes are laid again, as a start with box.world_rules on lays them"); yield return Relay(true);
+            var onWorld = ex.World.Sites.ToList(); Check(ex.World.Laid && onWorld.Count > 0 && onWorld.All(q => q.Id >= BoxSites.LandIdBase), $"R: the world laid by the land's rule: {onWorld.Count} boxes");
+            if (guard.Id != 0) Check(!onWorld.Any(q => other(new Vector2(q.At.x, q.At.z))) && !onWorld.Any(q => q.Id == guard.Id), $"R: ground another placing rule holds (a stand-in circle of 40 m round box {guard.Id}'s place) has no box: {onWorld.Count} laid, {onSites.Count} without it");
+            Say("  " + one.LoadDebug(open)); yield return Secs(3f); yield return Far(site.At.x + 25f, site.At.z, () => ex.World.HasBody(id2)); yield return Secs(1f);
+            var seenOn = ex.Boxes.Seen(); int stand = seenOn.Count(x => ex.World.Sites.Any(q => q.Id == x.Key && Flat(q.At, new Vector3(x.Value.x, 0f, x.Value.y)) < 0.05f)); var bo = ex.World.BoxOf(id2);
+            Check(seenOn.Count > 0 && stand == seenOn.Count, $"R: the old save in the ON world: each of the {seenOn.Count} boxes it knows near him (he was near them, or opened them) stands at its place under its number ({stand}); {ex.World.Renumbered} of the land's own boxes lay at such a place and took the save's number, {ex.World.KeptOld} are not the land's rule's and stay where he knew them");
+            Check(bo != null && Same(bo.At, site.At) && bo.Open && ex.World.LooksOpen(id2) && Words(Lying(items, id2).Select(x => x.Id)) == left1, $"R: the box he opened (box {id2}) is where it was, open ({bo != null && bo.Open}), its lid up, and there lie {Words(Lying(items, id2).Select(x => x.Id))} (the save: {left1}); the picked-up one is not back");
+            { float closest = 9999f; var l = ex.World.Sites; for (int i = 0; i < l.Count; i++) for (int j = 0; j < i; j++) closest = Mathf.Min(closest, Flat(l[i].At, l[j].At)); Check(closest > 1.5f && l.Select(q => q.Id).Distinct().Count() == l.Count, $"R: no two boxes on one place, no number twice ({l.Count} boxes, the nearest two {closest:0} m apart)"); }
+            // a box of the land's own in that world: opened, saved, loaded
+            var fresh = ex.World.Sites.Where(q => q.Id >= BoxSites.LandIdBase && !seenOn.Any(x => x.Key == q.Id)).OrderBy(q => Flat(q.At, site.At)).First(); int idF = fresh.Id;
+            yield return Far(fresh.At.x + 25f, fresh.At.z, () => ex.World.HasBody(idF)); var bf = ex.World.BoxOf(idF); Check(bf != null && ex.World.HasBody(idF), $"R: a box of the land's rule (box {idF}, {fresh.Biome}, {Flat(fresh.At, wake):0} m from where he wakes) has a body near him"); if (bf == null || !ex.World.HasBody(idF)) yield break;
+            yield return Side(bf.At); yield return OpenAt(bf.At, () => bf.Open); string gotF = Words(Lying(items, idF).Select(x => x.Id)); Check(bf.Open && gotF != "nothing" && gotF == Pick(fresh.Pool, t.Seed, idF), $"R: dug out and opened with F it drops its seeded pick: {gotF}");
+            string onSave = Path.Combine(dir, "rules_on.bin"); Say("  " + one.SaveDebug(onSave)); yield return Secs(0.5f); foreach (var x in Lying(items, idF)) items.Take(x); yield return Secs(0.3f); Say("  " + one.LoadDebug(onSave)); yield return Secs(3f);
+            bf = ex.World.BoxOf(idF); Check(bf != null && bf.Open && ex.World.LooksOpen(idF) && Words(Lying(items, idF).Select(x => x.Id)) == gotF, $"R: a save of the ON world, loaded: box {idF} is open ({bf != null && bf.Open}), its lid up ({ex.World.LooksOpen(idF)}), with {Words(Lying(items, idF).Select(x => x.Id))} (the save: {gotF})");
+            // what a box holds comes in with the ground's page round him, so the old save's box is asked where he stands at it again (as above)
+            yield return Far(site.At.x + 25f, site.At.z, () => ex.World.HasBody(id2)); yield return Secs(1f); bo = ex.World.BoxOf(id2);
+            Check(bo != null && bo.Open && Same(bo.At, site.At) && ex.World.LooksOpen(id2) && Words(Lying(items, id2).Select(x => x.Id)) == left1, $"R: in that save the old save's box {id2} ({Flat(site.At, fresh.At):0} m from box {idF}) is still at its place ({bo != null && Same(bo.At, site.At)}), open ({bo != null && bo.Open}), its lid up ({ex.World.LooksOpen(id2)}), with {Words(Lying(items, id2).Select(x => x.Id))} (the old save: {left1})");
+            // the switch off again: the same old save in today's world
+            BoxSites.KeepOff.Remove(other); Say("  FORCED: the switch is set off again and the boxes are laid again"); yield return Relay(false); Check(Names(ex.World.Sites) == offNames, $"R: OFF again: the very boxes of today ({ex.World.Sites.Count})");
+            Say("  " + one.LoadDebug(open)); yield return Secs(3f); yield return Far(site.At.x + 25f, site.At.z, () => ex.World.HasBody(id2)); yield return Secs(1f); bo = ex.World.BoxOf(id2);
+            Check(bo != null && bo.Open && Words(Lying(items, id2).Select(x => x.Id)) == left1 && ex.World.KeptOld == 0 && ex.World.Renumbered == 0, $"R: OFF again, the old save loads as today: box {id2} open with {Words(Lying(items, id2).Select(x => x.Id))}; nothing is kept or renumbered with the switch off");
         }
     }
 }
