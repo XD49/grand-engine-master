@@ -43,6 +43,7 @@ namespace GE.Survival.Loop
             if (!haul) haul = GetComponent<LoopHaul>(); // LoopRig adds it at run time where a scene has none
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
+            Inv.PackFirst = PackFirst.On; // PACK-FIRST-1: this player's pack follows the switch, also when the sheet is read again
             if (!startGiven) { startGiven = true; GiveMatches(settings.startMatches); } // CAMP-ANYWHERE-1: the start kit's matches, in the pack
             rig.Matches = Inv.CountOf(Match); Flare();
             if (!items) items = FindAnyObjectByType<ItemsRig>();
@@ -306,12 +307,13 @@ namespace GE.Survival.Loop
             var s = Inv.Slots[i]; Say(s.Empty ? $"place {i + 1} is empty" : $"{s.Id} in the hand ({s.Count})");
         }
         // the bar's piece back into its place (cold, still in the hand)
+        int barPlace = -1; // PACK-FIRST-1: the place the piece in his hand came from; with the switch on it goes back there, not to the pack
         void StowHand()
         {
             if (FromBar == null || rig.Live != FromBar) { FromBar = null; return; }
             var p = FromBar; FromBar = null;
             rig.PutAway(p); rig.W.Pieces.Remove(p); // out of the hand; its twin goes with it (the rig's sync)
-            if (Inv.Add(IdOf(p), p) < 0) { rig.W.Pieces.Add(p); rig.PlaceAt(p, one.Valley.Player.transform.position + one.Valley.Player.transform.forward * 0.6f, one.Valley.Player.transform.right); }
+            if (Inv.AddAt(barPlace, IdOf(p), p) < 0) { rig.W.Pieces.Add(p); rig.PlaceAt(p, one.Valley.Player.transform.position + one.Valley.Player.transform.forward * 0.6f, one.Valley.Player.transform.right); }
         }
         void BarHand()
         {
@@ -321,12 +323,12 @@ namespace GE.Survival.Loop
                 if (++upWait < 2) return; // the rig makes its twin on the frame after
                 var p = upNext; upNext = null;
                 if (HandTake(p)) { FromBar = p; CameUp++; }
-                else { Inv.Add(IdOf(p), p); rig.W.Pieces.Remove(p); }
+                else { Inv.AddAt(barPlace, IdOf(p), p); rig.W.Pieces.Remove(p); }
                 return;
             }
             if (Inv.Selected < 0 || FromBar != null || rig.Live != null || rig.Dragged != null || rig.Hands.Count > 0) return;
             var s = Inv.Slots[Inv.Selected]; if (s.Empty || !(s.Things[s.Count - 1] is WoodPiece)) return;
-            var w = (WoodPiece)Inv.TakeFrom(Inv.Selected);
+            barPlace = Inv.Selected; var w = (WoodPiece)Inv.TakeFrom(Inv.Selected);
             var pl = one.Valley.Player.transform; var at = pl.position + Vector3.up * 1.0f + pl.forward * (OldBarSpawn ? 0.45f : (settings ? settings.barSpawnM : 1.0f));
             var d = pl.right * (w.Len * 0.5f); w.A = at - d; w.B = at + d; w.Held = false;
             // CAM-DROP fix (director's play 12-17): the next bar piece is laid at rest on the ground (PlaceAt) for the two frames
@@ -380,7 +382,7 @@ namespace GE.Survival.Loop
         public static int MatchSfx; // the gate reads it: the match_strike recording played
         public float FlareUntil { get; private set; } = -1f;
         public bool MatchInHand => Inv != null && Inv.Selected >= 0 && Inv.Slots[Inv.Selected].Id == Match && rig.Live == null && rig.Hands.Count == 0 && rig.Dragged == null;
-        public void GiveMatches(int n) { for (int i = 0; i < n; i++) if (Inv.Add(Match, Match) < 0) break; }
+        public void GiveMatches(int n) { for (int i = 0; i < n; i++) if (Inv.AddToBar(Match, Match) < 0) break; } // PACK-FIRST-1: what he wakes with stays on the bar
         float matchHoldT; bool matchDone;
         public void MatchHold(bool hold)
         {

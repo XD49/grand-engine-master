@@ -168,10 +168,10 @@ namespace GE.Survival.Loop
             layingFrom = bag.Inv.Selected;
             downBefore = bag.StonesDown;
             bag.Inv.Remove(hot);
-            int place = bag.Inv.Add(hot.Kind.Cold, hot.Kind.Cold);
+            int place = bag.Inv.AddAt(layingFrom, hot.Kind.Cold, hot.Kind.Cold); // PACK-FIRST-1: the stone in his hand stays in his hand
             if (place < 0)
             {
-                bag.Inv.Add(hot.Kind.Id, hot);
+                bag.Inv.AddAt(layingFrom, hot.Kind.Id, hot);
                 return;
             }
             bag.Inv.Selected = place;
@@ -188,7 +188,7 @@ namespace GE.Survival.Loop
             {
                 // Q did something else (the sledge's rope): it is the hot one again
                 bag.TakeOne(hot.Kind.Cold);
-                bag.Inv.Add(hot.Kind.Id, hot);
+                bag.Inv.AddAt(layingFrom, hot.Kind.Id, hot);
                 return;
             }
             float air = one.Snow.AirC;

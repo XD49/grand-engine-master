@@ -41,6 +41,10 @@ namespace GE.Survival.Inventory
         /// kinds). By default the bar and the pack take anything and the gear places nothing</summary>
         public System.Func<int, string, bool> Takes;
         internal void Changed() => Version++;
+        /// <summary>PACK-FIRST-1 (the director 12-31, switch pack.pickups_to_pack): a thing that comes in by itself joins a stack of its kind wherever
+        /// that lies, the bar too; else it takes a pack place, never an empty bar place. The bar changes only by his hand. With the pack full it is
+        /// refused though the bar has room. Off (the default): the bar fills first, as before. Each pack has its own (one player's pack; a box has none)</summary>
+        public bool PackFirst;
 
         public Inventory(int barSlots = 10, int packSlots = 30)
         {
@@ -56,9 +60,20 @@ namespace GE.Survival.Inventory
         {
             int max = StackOf(id);
             for (int i = 0; i < Slots.Length; i++) if (Slots[i].Id == id && Slots[i].Count > 0 && Slots[i].Count < max) return i;
-            for (int i = 0; i < Slots.Length; i++) if (Slots[i].Empty) return i;
+            for (int i = PackFirst ? BarSlots : 0; i < Slots.Length; i++) if (Slots[i].Empty) return i;
             return -1;
         }
+        /// <summary>PACK-FIRST-1: a thing that takes the place of the thing in his hand (a hot stone gone cold, a filled tin, the stick he held put away):
+        /// with PackFirst it goes back to that place when the place is empty or holds its kind with room, else as Add. Off: exactly Add</summary>
+        public int AddAt(int place, string id, object thing)
+        {
+            if (!PackFirst || string.IsNullOrEmpty(id) || place < 0 || place >= Slots.Length) return Add(id, thing);
+            var s = Slots[place]; if (!s.Empty && (s.Id != id || s.Count >= StackOf(id))) return Add(id, thing);
+            if (s.Empty) { s.Id = id; s.Things.Clear(); }
+            s.Things.Add(thing); Version++; return place;
+        }
+        /// <summary>PACK-FIRST-1: what he wakes with (the start's matches) lies where it always lay: the bar first, whatever PackFirst says</summary>
+        public int AddToBar(string id, object thing) { bool was = PackFirst; PackFirst = false; try { return Add(id, thing); } finally { PackFirst = was; } }
         public bool HasRoom(string id) => RoomFor(id) >= 0;
         // in: the place it went to, -1 when full
         public int Add(string id, object thing)
