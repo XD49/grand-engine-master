@@ -30,7 +30,7 @@ namespace GE.Survival.Place
         public string From; public float FromMinM, FromMaxM;               // the named point the ring lies round; or an earlier row's id: a ring round each of its places
         public string Ground; public float PerKm2, ClearM, BackDays;                 // Ground: a ground the world can name (forest), empty = any. PerKm2 over 0: the count is that many for each km2 of the row's ground, count is then only the most and key the least
         public List<PlaceRule> Above;                                      // the usable rows above it in the table: the ones ClearM keeps off, and the ones From may name
-        public float SlopeDeg, SlopeReachM, WaterM; public string SeenBy;  // the musts; SeenBy empty: need not be seen
+        public float SlopeDeg, SlopeReachM, SlopeMeanM, StepDeg, WaterM; public string SeenBy;  // the musts; SeenBy empty: need not be seen
         public readonly List<PlaceWish> Wishes = new List<PlaceWish>();    // in the order they are dropped
 
         internal static TableSpec Spec() => new TableSpec("places")
@@ -41,6 +41,8 @@ namespace GE.Survival.Place
             .Number("apart_m", 0f, 12000f)
             .Text("from", 40).Number("from_min_m", 0f, 12000f).Number("from_max_m", 1f, 12000f)
             .Number("slope_deg", 1f, 90f).Number("slope_reach_m", 0f, 60f)
+            .Number("slope_mean_m", 0f, 200f, true, 0f)     // 0 or empty: slope_deg is the steepest 1 m step within slope_reach_m. Over 0: slope_deg is the mean slope of a square this wide, measured on the land's net as the Level Designer does it
+            .Number("step_deg", 0f, 90f, true, 0f)          // only with slope_mean_m, which does not see a single bank: no 1 m step within slope_reach_m may be over this; 0 or empty: not asked
             .Number("water_m", 0f, 60f)
             .Text("seen_by", 40, true)
             .List("wishes", 4)
@@ -53,10 +55,11 @@ namespace GE.Survival.Place
         /// <summary>null and why, when the row says something the code does not know</summary>
         public static PlaceRule Read(TableRow r, out string why)
         {
-            why = null; var p = new PlaceRule { Id = r.Id, Count = r.Whole("count"), Key = r.Whole("key"), Tries = r.Whole("tries"), ApartM = r.Number("apart_m"), From = r.Text("from"), FromMinM = r.Number("from_min_m"), FromMaxM = r.Number("from_max_m"), SlopeDeg = r.Number("slope_deg"), SlopeReachM = r.Number("slope_reach_m"), WaterM = r.Number("water_m"), SeenBy = r.Text("seen_by"), Ground = r.Text("ground"), PerKm2 = r.Number("per_km2"), ClearM = r.Number("clear_m"), BackDays = r.Number("back_days") };
+            why = null; var p = new PlaceRule { Id = r.Id, Count = r.Whole("count"), Key = r.Whole("key"), Tries = r.Whole("tries"), ApartM = r.Number("apart_m"), From = r.Text("from"), FromMinM = r.Number("from_min_m"), FromMaxM = r.Number("from_max_m"), SlopeDeg = r.Number("slope_deg"), SlopeReachM = r.Number("slope_reach_m"), SlopeMeanM = r.Number("slope_mean_m"), StepDeg = r.Number("step_deg"), WaterM = r.Number("water_m"), SeenBy = r.Text("seen_by"), Ground = r.Text("ground"), PerKm2 = r.Number("per_km2"), ClearM = r.Number("clear_m"), BackDays = r.Number("back_days") };
             if (!r.Has("scope")) why = "scope is empty (write world)";
             else if (p.Key > p.Count) why = $"key {p.Key} is over count {p.Count}";
             else if (p.Tries < p.Count) why = $"tries {p.Tries} is under count {p.Count}";
+            else if (p.StepDeg > 0f && p.SlopeMeanM <= 0f) why = "step_deg is only for a row with slope_mean_m (without it slope_deg already is the steepest step)";
             else if (p.FromMaxM <= p.FromMinM) why = $"from_max_m {p.FromMaxM} is not over from_min_m {p.FromMinM}";
             else foreach (var w in r.List("wishes"))
             {

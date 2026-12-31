@@ -26,6 +26,16 @@ namespace GE.Survival.Place
             }
             return true;
         }
+        // the Level Designer's slope (tools/level/ld_gen8/forest_marks.py): between a net cell's two neighbours each way, then the mean over a square overM wide (40 m: 5 x 5 cells)
+        const float CellM = Land12k.WorldM / 1224f;
+        public static float MeanDeg(TerrainGen g, float x, float z, float overM)
+        {
+            int c = Mathf.Max(0, Mathf.RoundToInt(overM * 0.5f / CellM)), n = 2 * c + 3; var h = new float[n, n]; for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) h[j, i] = g.Height(x + (i - c - 1) * CellM, z + (j - c - 1) * CellM);
+            float sum = 0f; for (int j = 1; j < n - 1; j++) for (int i = 1; i < n - 1; i++) { float gx = (h[j, i + 1] - h[j, i - 1]) / (2f * CellM), gz = (h[j + 1, i] - h[j - 1, i]) / (2f * CellM); sum += Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; }
+            return sum / ((n - 2) * (n - 2));
+        }
+        /// <summary>The row's steepness rule, by either measure</summary>
+        public static bool Level(TerrainGen g, PlaceRule r, float x, float z) => r.SlopeMeanM <= 0f ? Flat(g, x, z, r.SlopeReachM, r.SlopeDeg) : MeanDeg(g, x, z, r.SlopeMeanM) <= r.SlopeDeg && (r.StepDeg <= 0f || Flat(g, x, z, r.SlopeReachM, r.StepDeg));
         // the steepest 2 m step of the straight way, stopped at the first over the given degrees
         public static float WayDeg(TerrainGen g, Vector2 a, Vector2 b, float stopOver)
         {
@@ -44,8 +54,8 @@ namespace GE.Survival.Place
         public bool Must(PlaceRule r, Vector2 p, Func<float, float, bool> eye)
         {
             var g = Land; // the cheapest question first
-            if (g.WaterLevel(p.x, p.y) > g.Height(p.x, p.y) || g.SlopeDeg(p.x, p.y) > r.SlopeDeg) return false;
-            return LandAsk.Dry(g, p.x, p.y, r.WaterM) && LandAsk.Flat(g, p.x, p.y, r.SlopeReachM, r.SlopeDeg) && (eye == null || eye(p.x, p.y));
+            if (g.WaterLevel(p.x, p.y) > g.Height(p.x, p.y) || r.SlopeMeanM <= 0f && g.SlopeDeg(p.x, p.y) > r.SlopeDeg) return false;
+            return LandAsk.Dry(g, p.x, p.y, r.WaterM) && LandAsk.Level(g, r, p.x, p.y) && (eye == null || eye(p.x, p.y));
         }
         /// <summary>null and why, when the row names a point or an eye this world does not have</summary>
         public Placed Place(PlaceRule r, out string why)

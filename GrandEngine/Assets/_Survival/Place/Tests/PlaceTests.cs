@@ -25,6 +25,12 @@ namespace GE.Survival.Place.Tests
         {
             var r = Rule(Row); var a = Go(r, 7).At; CollectionAssert.AreEqual(a, Go(Rule(Row), 7).At); CollectionAssert.AreNotEqual(a, Go(r, 8).At); Assert.AreEqual(3, a.Count);
         }
+        [Test] public void AMeanSlopeIsAColumnAndAStepCapNeedsIt()
+        {
+            string head = Head.Replace("slope_reach_m,", "slope_reach_m,slope_mean_m,step_deg,"), with = "a,world,3,0,256,150,p,300,600,20,25,{0},25,,way_25;turn_60,,,,,"; List<PlaceRule> All(string cells, List<string> f) => PlaceRule.All(TableReader.Parse(TableReader.Spec("places"), head + string.Format(with, cells), "test"), f);
+            var faults = new List<string>(); var r = All("40,30", faults)[0]; Assert.AreEqual(40f, r.SlopeMeanM); Assert.AreEqual(30f, r.StepDeg); r = All(",", faults)[0]; Assert.AreEqual(0f, r.SlopeMeanM); Assert.AreEqual(0f, Rule(Row).SlopeMeanM, "a sheet without the columns is as before"); Assert.IsEmpty(faults);
+            CollectionAssert.AreEqual(Go(Rule(Row), 7).At, Go(r, 7).At); Assert.IsEmpty(All(",30", faults)); StringAssert.Contains("step_deg", faults[0]);
+        }
         [Test] public void AnotherRowOrAnotherOrderChangesNothing()
         {
             var t = TableReader.Parse(TableReader.Spec("places"), Head + "b,world,5,0,64,20,p,10,90,20,5,5,,,,,,,\n" + Row, "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
