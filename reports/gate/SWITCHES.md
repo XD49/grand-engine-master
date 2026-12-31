@@ -575,6 +575,15 @@
 - **To turn it on:** write `item.eat,1`
 - **To turn it off again:** delete the row, or write `item.eat,0`
 
+### Item in the hand
+
+- **Its name in the file:** `item.in_hand`
+- **What it does:** the food, the empty tin and the tin of embers taken from the bar are seen in his left hand. When he eats, the hand goes to his mouth for as long as the eating takes. When he fills the tin, he bends and holds it toward the fire. It shows only: no time, food or warmth changes. What is seen is `StreamingAssets/Tables/hand_looks.csv`; the shapes are stand-ins.
+- **It needs:** `item.eat,1` for eating and `item.embers_tin,1` for filling.
+- **Default: OFF.** Off is today: an empty hand and no movement.
+- **To turn it on:** write `item.in_hand,1`
+- **To turn it off again:** delete the row, or write `item.in_hand,0`
+
 ### Tin of embers
 
 - **Its name in the file:** `item.embers_tin`

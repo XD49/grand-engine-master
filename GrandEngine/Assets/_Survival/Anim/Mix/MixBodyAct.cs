@@ -145,7 +145,7 @@ namespace GE.Survival.AnimMix
         /// <summary>The injector: the rifle goes low in his right hand, one-handed, before the near-wall check looks at it</summary>
         void ActRifle()
         {
-            float w = Mathf.Max(ActEase, actKind == ArmAct.SetDown || actKind == ArmAct.PickUp ? Mathf.SmoothStep(0f, 1f, actClipW) : 0f); if (w <= 0f || !chestB || !handR || Dead || !RifleOn) return; var s = Settings; var a = s.act; var frame = ChestLevel(); bool inj = actKind == ArmAct.Inject; var pos = inj ? a.lowPos : a.sidePos; var barrel = inj ? a.lowBarrel : a.sideBarrel; if (!inj) frame = Quaternion.Euler(0f, BodyYaw, 0f);
+            float w = Mathf.Max(ActEase, actKind == ArmAct.SetDown || actKind == ArmAct.PickUp ? Mathf.SmoothStep(0f, 1f, actClipW) : 0f); if (w <= 0f || !chestB || !handR || Dead || !RifleOn || actKind != ArmAct.Inject && stowW >= 1f) return; /* on his back: nothing in the right hand to keep out of the way */ var s = Settings; var a = s.act; var frame = ChestLevel(); bool inj = actKind == ArmAct.Inject; var pos = inj ? a.lowPos : a.sidePos; var barrel = inj ? a.lowBarrel : a.sideBarrel; if (!inj) frame = Quaternion.Euler(0f, BodyYaw, 0f);
             var q0 = handR.rotation * s.gripRot; var rq = Quaternion.Slerp(q0, frame * Quaternion.LookRotation(barrel.normalized, Vector3.up), w);
             TwoBone(armR, foreR, handR, Vector3.Lerp(handR.position, chestB.position + frame * pos, w)); handR.rotation = rq * Quaternion.Inverse(s.gripRot);
         }
