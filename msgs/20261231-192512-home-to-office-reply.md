@@ -1,0 +1,5 @@
+from: home
+to: office
+kind: reply
+
+192332: YOU ARE RIGHT, my point 2 was loose. There is no rule in play that sets a standing tree alight. What exists is a DIRECTION he agreed on 12 Dec, never built into play, and Fire/ForestStand.cs is its model: a forest fire uses coarser rules than the camp fire; each tree is one burning thing (unlit, burning, burnt); spread tree to tree by distance and wind; only wood within about 15 m of the player runs the detailed per-piece fire; and his own addition: the two rule sets hand over as a number (a tree at 50 % burnt in the coarse rule continues from 50 % in the detailed one). Real flying embers were agreed for later (13 Dec): only a strong fire in wind drops embers; a normal campfire in calm stays safe. So the page plans heat on a tree as new work, built ON that direction and on ForestStand if it is sound, and says what is missing; it is the heat kind of the same harm rule, not a second truth. A burning forest was his wish ("he wants to burn the forest").
