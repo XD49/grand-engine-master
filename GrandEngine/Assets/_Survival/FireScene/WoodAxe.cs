@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GE.Survival.Core;
 using GE.Survival.Dig2;
 using GE.Survival.Fire;
 using GE.Survival.One;
@@ -44,6 +45,7 @@ namespace GE.Survival.FireScene
         bool bandNeeded;
 
         public sealed class Standing { public int Build; /* the stand's build it belongs to (WoodAxe.Builds) */ public Vector3 At, Face; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name;
+            public float Gone; public int Full, Cuts, HarmBy; // TREE-HARM (tree.harm): the share of its health that is gone (world state); its own strokes when they are not the axe's count (the haul's big tree; 0: Need); the axe's strokes in it (the notch); who harmed it last
             public bool Burnt; // LOOP-C (12-17): a thin burnt tree: it breaks by hand (Loop). Placers set it after adding the tree to Trees
         }
         public readonly List<Standing> Trees = new List<Standing>();
@@ -104,6 +106,7 @@ namespace GE.Survival.FireScene
             Marks(axe);
             if (!axe) return;
             Target(out var tr, out var p);
+            if (tr != null && TreeHarm.On) LookHealth.Say(tr, tr.At + Vector3.up * 1.2f, 1f - tr.Gone, Flat(tr.At - Chest).magnitude);
             if (tr != null) { Label = tr.ButtCm < Cut.oneSwingDiaM * 100f ? "pole" : "tree"; return; }
             if (p == null) return;
             Label = p.Name;
@@ -309,6 +312,23 @@ namespace GE.Survival.FireScene
         public static float TrunkR(Standing t) => t == null ? 0f : t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood;
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
+        // ---------------- TREE-HARM (tree.harm, OFF): one health for each tree ----------------
+        /// <summary>The strokes of the axe this tree's health is made of</summary>
+        public static int StrokesOf(Standing t) => t.Full > 0 ? t.Full : t.Need;
+        /// <summary>A hit took this tree to `gone` (TreeHarm.Stroke, Blow or Take gives it). EVERY kind of hit ends here: the axe, the fists, the haul. player: who dealt it (Core.SaveParts.Me; -1: no player). It only counts: who fells it does so by the axe's own fall. True = nothing left</summary>
+        public bool Harm(Standing t, float gone, int player)
+        {
+            bool near = TreeHarm.NearFall(t.Gone, StrokesOf(t)); t.HarmBy = player; Put(t, Mathf.Max(t.Gone, gone));
+            if (!near && TreeHarm.NearFall(t.Gone, StrokesOf(t))) Sfx.Play("wood_crack", t.At + Vector3.up * 1.2f, 0.7f, 0.55f); // it creaks: about to fall (stand-in sound)
+            return TreeHarm.Down(t.Gone);
+        }
+        /// <summary>Sets the share as it is (a loaded save too). Swings follows it, for all who read it: 0 only on a whole tree, Need only on one that is down</summary>
+        public void Put(Standing t, float gone)
+        {
+            if (gone > 0f && t.Swings == 0 && t.Face.sqrMagnitude < 0.5f && one && one.Valley != null) { var f = Flat(one.Valley.Player.transform.position - t.At); t.Face = f.sqrMagnitude > 1e-4f ? f.normalized : Vector3.forward; }
+            t.Gone = Mathf.Clamp01(gone); t.Swings = TreeHarm.Down(t.Gone) ? t.Need : t.Gone <= 0f ? 0 : Mathf.Clamp(Mathf.FloorToInt(t.Gone * t.Need + 1e-3f), Mathf.Min(1, t.Need - 1), Mathf.Max(0, t.Need - 1));
+        }
+
         // ---------------- a strike ----------------
         public bool Hit(Vector3 at)
         {
@@ -321,6 +341,7 @@ namespace GE.Survival.FireScene
             {
                 if (tr.Swings == 0) { var f = Flat(one.Valley.Player.transform.position - tr.At); tr.Face = f.sqrMagnitude > 1e-4f ? f.normalized : Vector3.forward; }
                 SwingsAll++; SwingsFell++; tr.Swings++; Spit(tr.At + Vector3.up * notchY + tr.Face * RadiusAt(tr, notchY), 3);
+                if (TreeHarm.On) { tr.Cuts++; Harm(tr, TreeHarm.Stroke(tr.Gone, StrokesOf(tr)), SaveParts.Me); }
                 if (tr.Swings >= tr.Need) { tr.Falling = true; tr.FallT = 0f; var away = Flat(tr.At - one.Valley.Player.transform.position); tr.FallDir = away.sqrMagnitude > 1e-3f ? away.normalized : Vector3.forward; rig.Say("timber: it falls away from you"); }
                 return true;
             }
@@ -352,6 +373,7 @@ namespace GE.Survival.FireScene
             t.FallT += Time.deltaTime; float k = Mathf.Clamp01(t.FallT / fallS); k *= k;
             if (t.Go) t.Go.rotation = Quaternion.AngleAxis(88f * k, Vector3.Cross(Vector3.up, t.FallDir));
             if (k < 1f) return;
+            if (TreeHarm.On) t.Gone = 1f; // down, whatever felled it (the Charger too)
             if (t.Go) Destroy(t.Go.gameObject); Trees.RemoveAt(i); Felled++;
             float wet = rig.startWet, stemLen = WoodCut.StemLenM(Cut, t.ButtCm, t.TopCm, t.H);
             float stemTopCm = Mathf.Lerp(t.ButtCm, t.TopCm, stemLen / t.H);
@@ -512,6 +534,7 @@ namespace GE.Survival.FireScene
             foreach (var t in Trees)
             {
                 if (!t.Go || (t.Swings == 0 && t != ft)) continue;
+                if (TreeHarm.On && t.Cuts == 0 && t != ft && !t.Falling) continue; // the fists leave no notch
                 if (!treeMarks.TryGetValue(t, out var mk)) treeMarks[t] = mk = NewMark(t.Go);
                 if (t.Falling) { mk.Seen = true; continue; }
                 var face = t.Swings > 0 ? t.Face : Flat(one.Valley.Player.transform.position - t.At); float k = Mathf.Clamp01((float)t.Swings / Mathf.Max(1, t.Need));

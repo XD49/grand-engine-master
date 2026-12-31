@@ -521,8 +521,8 @@
 ### One health for each tree
 
 - **Its name in the file:** `tree.harm`
-- **What it does:** NOTHING YET. The rule is written and tested, but no axe, fist or bullet asks it: that comes on top of joint-16. Then a tree has one health for all that hurts it, and falls to the same number of axe strokes and fist blows as today. One change he may notice then: a tree he first punched falls sooner to the axe.
-- **Its number:** `tree.stroke_harm` in numbers.csv (30, a stand-in): what one stroke takes from wood. It changes no stroke count by itself. Four more wait there for the stump and the creak: `tree.stump_high_m`, `tree.stump_share`, `tree.stump_digs`, `tree.near_fall`.
+- **What it does:** a tree has one health. The axe and the fists both take from it. It falls to the same number of strokes and blows as today. What he may notice: a tree he first punched falls sooner to the axe, and the other way round. It cracks once when it is about to fall (stand-in sound). A harmed forest tree keeps its harm in a save. Not in yet: bullets, blasts and the stump.
+- **Its number:** `tree.stroke_harm` in numbers.csv (30, a stand-in): what one stroke takes from wood. It changes no stroke count by itself. `tree.near_fall` (0.8): from this share gone it cracks. Three more wait there for the stump: `tree.stump_high_m`, `tree.stump_share`, `tree.stump_digs`.
 - **Default: OFF.** Off is today.
 - **To turn it on:** write `tree.harm,1`
 - **To turn it off again:** delete the row, or write `tree.harm,0`
@@ -530,8 +530,8 @@
 ### A health bar on a harmed tree
 
 - **Its name in the file:** `look.health_bar`
-- **What it does:** a tree that has taken harm shows a thin bar when he looks at it: health left of full health. A whole tree shows none. It will take the place of the fists' "3 / 12".
-- **Today it does nothing yet:** the bar is made, but no tree tells it anything until the one health per tree is joined to the axe and the fists (`tree.harm`, above).
+- **What it does:** a tree that has taken harm shows a thin bar when he looks at it: health left of full health. A whole tree shows none. It takes the place of the fists' "3 / 12".
+- **It needs** `tree.harm` on: without it no tree has a health to show.
 - **Default: OFF.**
 - **To turn it on:** write `look.health_bar,1`
 

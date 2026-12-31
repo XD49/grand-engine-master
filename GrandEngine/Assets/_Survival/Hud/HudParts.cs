@@ -32,6 +32,7 @@ namespace GE.Survival.Hud
                 DrawClimb(s);
                 DrawPrompt(s);
                 DrawFireWords(s);
+                DrawHealth(); // TREE-HARM: the harmed thing he looks at (look.health_bar)
                 if (s.Aim) Show(HudParts.Aim);
             }
             if (string.IsNullOrEmpty(s.Message)) return;

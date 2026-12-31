@@ -359,6 +359,7 @@ namespace GE.Survival.Hud
         {
             var s = hud.State;
             if (GE.Survival.CrashWatch.CrashWatchDeath.Down) return; // ONE-WORLD-1 (Coder 3, the Lead 12-25): no prompt beside the death line
+            if (LookHealth.Now(out var harmedAt, out float harmedLeft)) hud.ThingHealth(harmedLeft, OnScreen(harmedAt)); // TREE-HARM: one bar for every harmed thing
             // first of all: F takes the rifle by reach alone, whatever he aims at
             if (patrol && patrol.RifleInReach())
             {
@@ -391,6 +392,7 @@ namespace GE.Survival.Hud
                 s.PromptAt = OnScreen(ammo.At + Vector3.up * 0.2f);
                 return;
             }
+            if (loop && LoopRig.Bar && loop.TreeLine != "" && loop.Thin(loop.Working)) { Say(s, "LMB", "hold: " + LoopRig.TreeWord(loop.Working)); s.PromptAt = OnScreen(loop.Working.At + Vector3.up * 1.3f); return; } // TREE-HARM: the bar in place of the numbers
             if (loop && loop.TreeLine != "")
             {
                 // the old line ends in its key: here the key has its own place
