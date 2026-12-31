@@ -18,7 +18,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 {
     // WINDOW-CHECKS-1 (Coder 5): a thing is made through the one window by its recipe's name, never by a row number, then used once.
     // -cw31 -cw38 -cwWindow -cwSeed 1, with the play set, play.one_window,1 and forest.rows,1 in the -mySwitches file.
-    // Four crafts: snowshoes, shovel, plate, heater. The rifle ammo goes first: a recipe the window has had from the start, so a fault of
+    // The crafts: snowshoes, shovel, plate, heater, and the sledge (hauler) once its row is there. The rifle ammo goes first: a recipe the window has had from the start, so a fault of
     // the helper is told apart from a fault of a new row. Each craft gives its own RESULT line and the first FAIL of it.
     // FORCED and said in the lines: day, calm, no machines, the parts in his pack, his place, the bench, the lanes of loose snow, the hot stone.
     public static partial class CwProbe
@@ -240,6 +240,32 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
             }
             End("heater");
+
+            // ---- the sledge (row hauler): it stands beside him, and he pulls it ----
+            var haul = UnityEngine.Object.FindAnyObjectByType<LoopHaul>(); bool rowThere = WinRecipe("hauler") != null;
+            if (!rowThere && !trial) Say("---- hauler ---- NOT CHECKED: recipes.csv has no such row in this commit");
+            else
+            {
+                Begin("hauler"); yield return AtBench(); WinCheck(haul && haul.TheSledge == null, "no sledge stands before");
+                if (rowThere) yield return WindowMakeByName("hauler", inv);
+                else if (haul) { haul.MakeSledge(stand + Quaternion.Euler(0f, face, 0f) * Vector3.right * 1.8f, face); Say("  FORCED, not by the window: the sledge is set down, to try the pull"); }
+                var sl = haul ? haul.TheSledge : null;
+                if (WinCheck(sl != null && sl.Root, "a sledge stands in the world"))
+                {
+                    Say($"  it stands {Flat(sl.At - T.Player.transform.position).magnitude:0.0} m from him, {Flat(sl.At - cs.BenchAt).magnitude:0.0} m from the bench");
+                    // he stands on its outer side, away from the bench and the hull, takes the rope, turns and walks off
+                    var way = Flat(stand - cs.BenchAt).normalized; float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+                    var by = sl.At + way * 1.5f; by.y = r.GroundY(by.x, by.z); O.Move.Place(by, yaw + 180f); yield return ShovelGo(0.6f);
+                    yield return ShovelLook(() => sl.At + Vector3.up * 0.25f); yield return Tap5(Key.F); yield return ShovelGo(0.3f);
+                    WinCheck(haul.Roped, $"F on it takes the rope (top line '{W.LastSay}')");
+                    Vector3 me0 = T.Player.transform.position, s0 = sl.At; T.Camera.Yaw = yaw; T.Camera.Pitch = 15f;
+                    In5.Hold(Key.W, true); yield return ShovelGo(8f); In5.Hold(Key.W, false);
+                    float he = Flat(T.Player.transform.position - me0).magnitude, it = Flat(sl.At - s0).magnitude, gap = Flat(T.Player.transform.position - sl.At).magnitude;
+                    WinCheck(haul.Roped && he > 4f && it > 1.5f, $"W held for 8 s: he walks {he:0.0} m and the sledge comes {it:0.0} m, {gap:0.0} m behind him, a pull of {haul.PullKg:0.0} kg");
+                    bool byQ = haul.On; yield return Tap5(byQ ? Key.Q : Key.F); yield return ShovelGo(0.3f); WinCheck(!haul.Roped, (byQ ? "Q" : "F") + " lets the rope go");
+                }
+                End("hauler");
+            }
             In5.End(); Time.captureFramerate = 0;
             Say("==== PER CRAFT ===="); foreach (var line in results) Say(line);
         }
