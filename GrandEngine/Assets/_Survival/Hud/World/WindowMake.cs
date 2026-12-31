@@ -17,7 +17,7 @@ namespace GE.Survival.Hud
     {
         readonly LoopInventory bag;
         readonly System.Func<Transform> him;
-        public WindowMake(LoopInventory bag, System.Func<Transform> him) { this.bag = bag; this.him = him; Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; Reach.PartsOf = PartsNow; }
+        public WindowMake(LoopInventory bag, System.Func<Transform> him) { this.bag = bag; this.him = him; MakersKnown(); Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; Reach.PartsOf = PartsNow; }
 
         // today's rule (FrozenDead.ClothPrice): without the coat worn the warm clothes take the no-coat price; the sheet holds both
         static bool NoCoat { get { var fd = FrozenDead.I; return fd && fd.settings && fd.settings.frozen != null && fd.ClothPrice != fd.settings.frozen.scrapsForClothes; } }
@@ -47,6 +47,17 @@ namespace GE.Survival.Hud
         Vector3 Me { get { var t = him != null ? him() : null; return t ? t.position : Vector3.zero; } } // the walker: WorldPlayer sits on the terrain's root, not on him
         public Reach Ask(MakeBook book) => Reach.Ask(book, bag.Inv, this, Me);
 
+        // FOREST-ROWS-1: the BenchMakes row a recipe's maker cell names, while that row is shown (its switch on); null: none
+        static readonly List<GE.Survival.Core.BenchMakes.Row> benchRows = new List<GE.Survival.Core.BenchMakes.Row>();
+        // FOREST-ROWS-1: the makers this window knows (its own cases below) and every BenchMakes row shown now; any other row is not listed
+        static readonly System.Collections.Generic.HashSet<string> BuiltIn = new System.Collections.Generic.HashSet<string> { "loop_axe", "crash_head_light", "crash_clothes", "crash_ammo", "crash_bench", "pack" };
+        static void MakersKnown() => MakeBook.MakerKnown = m => !string.IsNullOrEmpty(m) && (BuiltIn.Contains(m) || Bench(m) != null);
+        static GE.Survival.Core.BenchMakes.Row Bench(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            GE.Survival.Core.BenchMakes.Shown(benchRows); return benchRows.Find(x => x.Id == id);
+        }
+
         /// <summary>Why the game holds a recipe back though its parts are there, or ""</summary>
         public string HeldBack(Recipe k)
         {
@@ -57,7 +68,8 @@ namespace GE.Survival.Hud
                 case "crash_clothes": return !FrozenDead.I ? "not in this world" : FrozenDead.ClothesOn ? "worn already" : "";
                 case "crash_ammo": return CrashWatchPatrol.I ? "" : "not in this world";
                 case "crash_bench": return CraftSlice.I && CraftSlice.I.BenchBuilt ? "built already" : "built by hand at the hull, as today";
-                default: return "no maker for it yet";
+                case "pack": return ""; // FOREST-ROWS-1: a thing that only goes into the pack (no room: Give hands everything back)
+                default: { var b = Bench(k.Maker); return b == null ? "no maker for it yet" : b.Done() ? "made already" : b.Blocked() ?? ""; } // a BenchMakes row (home's code)
             }
         }
 
@@ -74,6 +86,14 @@ namespace GE.Survival.Hud
                 case "crash_head_light": { var l = GE.Survival.Rig.HeadLamp.I; if (l && !l.Worn) { l.Wear(); ok = true; } break; }
                 case "crash_clothes": if (FrozenDead.I && !FrozenDead.ClothesOn) { FrozenDead.I.SetClothes(true); ok = true; } break;
                 case "crash_ammo": ok = CrashWatchPatrol.I && CrashWatchPatrol.I.AddMags(Mathf.Max(1, k.GivesN)) > 0; break;
+                case "pack":
+                {
+                    var added = new List<object>();
+                    for (int n = 0; n < Mathf.Max(1, k.GivesN); n++) { object t = k.Gives; if (bag.Inv.Add(k.Gives, t) < 0) break; added.Add(t); }
+                    ok = added.Count == Mathf.Max(1, k.GivesN); if (!ok) foreach (var t in added) bag.Inv.Remove(t); // all or nothing
+                    break;
+                }
+                default: { var b = Bench(k.Maker); if (b != null && !b.Done() && string.IsNullOrEmpty(b.Blocked()) && b.Made != null) { b.Made(); ok = true; } break; }
             }
             if (!ok) { j.Paid.GiveBack(bag.Inv, this); return false; }
             j.Paid.Things.Clear(); // spent
