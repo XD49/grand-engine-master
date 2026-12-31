@@ -237,8 +237,8 @@ namespace GE.Survival.Loop
             var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
             float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
             if (d.sqrMagnitude < 1e-4f) { d = pl.forward; d.y = 0f; }
-            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].Size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
-            float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].Size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
+            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; float landY = one.Valley.Ground.SurfaceHeight(at.x, at.z), dropY = DropY(at); bool onTop = dropY > landY + 0.01f; /* FOUNDATION-1: a stone set down over a floor or a stone block lies on its top (the one rule) */ at.y = dropY + items.Table.rows[row].Size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
+            float yaw = Random.Range(0f, 360f); float dent = rig.StoneDent(at, items.Table.rows[row].Size, yaw); if (!onTop) at.y -= dent; // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
             Inv.TakeFrom(Inv.Selected); StonesDown++;
             LastStone = items.SetByHand(id, at, yaw, 100000 + StonesDown);
             Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;

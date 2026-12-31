@@ -94,6 +94,7 @@ namespace GE.Survival.Loop.Grid
             if ((readT += Time.deltaTime) >= reReadS) { readT = 0f; foreach (var s in Slabs) if (!s.Found) Read(s); FoundSigs(); }
             FoundDirty(); // FOUNDATION-1: a build of blocks is read when it changes, not every half second
             WoodRestHook(); // FOUNDATION-1: wood is told where builds stand (it rests on floors and blocks there)
+            FoundHook();    // FOUNDATION-1, the lift: what lies inside a block rises to its top
             Aim(); Ghost(); ExtraGhostTick(); Views(); BoxesTick(); FloorsTick(); SagTick();
             if (FrameOn || NearMarked > 0) NearMarksTick(); // BUILD-1 step 3: a mark under what the held piece would take from the ground
         }
