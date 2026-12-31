@@ -42,6 +42,8 @@ namespace GE.Survival.FireScene
         [Tooltip("WOOD-DRAW b: draw every piece again every frame (off: only pieces that burn, glow or changed), for A/B")] public bool rebuildAllWood = false;
         [Tooltip("At most this many fire-model steps (0.1 s each) a frame: a slow frame makes the fire run slow instead of spiralling")] public int maxStepsPerFrame = 2;
 
+        /// <summary>FOUNDATION-1: set by the builder while a build stands (grid.frame or grid.foundation on): is this spot at a build. Null: wood rests as before</summary>
+        public static System.Func<float, float, bool> SolidNear; System.Predicate<Collider> solidSkip;
         public static System.Func<float, float, float> FloorOver; // HULL-SOLID-1: the height of a solid floor over the ground at (x, z), or a very low number where there is none
 
         public WoodFire W { get; private set; }
@@ -257,7 +259,15 @@ namespace GE.Survival.FireScene
         public float RestY(Vector3 a, Vector3 b, float r, WoodPiece self, float below = float.MaxValue)
         {
             var mid = (a + b) * 0.5f;
-            float y = Mathf.Max(SnowTop(a.x, a.z), Mathf.Max(SnowTop(b.x, b.z), SnowTop(mid.x, mid.z))) + r;
+            float y = Mathf.Max(SnowTop(a.x, a.z), Mathf.Max(SnowTop(b.x, b.z), SnowTop(mid.x, mid.z)));
+            var near = SolidNear; if (near != null && near(mid.x, mid.z))
+            {   // FOUNDATION-1: where a build stands, wood rests on the solid top under it (a floor, a stone block), by the one rule (Core SolidTop)
+                float from = Mathf.Max(a.y, b.y) + 0.3f; solidSkip ??= c => c.attachedRigidbody || (bodies != null && bodies.StoneBox(c));
+                if (GE.Survival.Core.SolidTop.Find(a, from, y, out float t1, null, null, solidSkip)) y = t1;
+                if (GE.Survival.Core.SolidTop.Find(b, from, y, out float t2, null, null, solidSkip)) y = t2;
+                if (GE.Survival.Core.SolidTop.Find(mid, from, y, out float t3, null, null, solidSkip)) y = t3;
+            }
+            y += r;
             var fa = new Vector3(a.x, 0f, a.z); var fb = new Vector3(b.x, 0f, b.z);
             foreach (var o in W.Pieces)
             {
@@ -271,6 +281,8 @@ namespace GE.Survival.FireScene
             }
             return y;
         }
+        /// <summary>FOUNDATION-1: a piece moved straight up (or down) as it lies, its fire untouched: the same piece, its body with it</summary>
+        public void LiftPiece(WoodPiece p, float dy) { var b = bodies?.Of(p); if (b != null) b.Lift(dy); else { p.A.y += dy; p.B.y += dy; p.Layout(); } }
         // FIRE2-REST: put just above where it would rest, then it settles by physics and is frozen where it lies (settle false: frozen
         // where it is put, the camp's authored lay). Pieces fall when what held them up burns away: the rest rule wakes them (WoodBodies)
         public void PlaceAt(WoodPiece p, Vector3 at, Vector3 dir, bool settle = true)
