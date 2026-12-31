@@ -507,6 +507,7 @@ namespace GE.Survival.Swarm
                 // all sides, not down one file; one backing off, and a raider near its own target (a wall, a guard place), the same
                 else if (back || (ring && dist < 25f && Mathf.Abs(tgt.y - p.y) < 2f && LineOpen(p, tgt)) || (own && (Leaving[k] || OwnLine(k, p, tgt, to, dist)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f && (GateOldMove || LineOpen(p, tgt)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
+                else if (m == Mode.Chase && !ring && !FollowPlayer && LastWay(p, tgt, dist)) { f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist); scramble = true; } // HULL-OPEN-1: the last metres to him, over cells the map calls closed; its body stays out of the steel (BodyRule)
                 else
                 {
                     var fl = MapOf(k, m == Mode.Chase && !FollowPlayer ? toPlayer : main);
@@ -691,19 +692,26 @@ namespace GE.Survival.Swarm
                     }
             return best;
         }
-        /// <summary>HULL-OPEN-1 (crash.hull_open; null = off): is there a wall between two places. Handed over, the way to a player whose cell no machine can walk to ends at the nearest cell they can walk to
-        /// (from the map's edge) with no wall between it and him. No such cell within 4 m: as without it</summary>
-        public System.Func<Vector3, Vector3, bool> WayShut; Vector2Int endOf = new Vector2Int(int.MinValue, 0), endAt; float endT;
+        /// <summary>HULL-OPEN-1 (crash.hull_open; null = off): does something of the scene stop a machine's body on the straight line between two places. Handed over, the way to a player whose cell no machine can walk
+        /// to ends at the nearest cell they can walk to (from the map's edge) from which a body fits straight to him; from there they go straight in (LastWay). No such cell within 4 m: as without it</summary>
+        public System.Func<Vector3, Vector3, bool> WayShut; Vector2Int endOf = new Vector2Int(int.MinValue, 0), endAt; float endT; bool hisShut; // hisShut: no machine can walk to his own cell on the map
         Vector2Int WayEnd(Vector3 to)
         {
-            var c = CellOf(to); if (WayShut == null) return OpenNear(c); bool old = reachOld; if (old) FindReach(); if (reach[c.y * fnx + c.x]) return c;
+            var c = CellOf(to); hisShut = false; if (WayShut == null) return OpenNear(c); bool old = reachOld; if (old) FindReach(); if (reach[c.y * fnx + c.x]) return c; hisShut = true;
             if (!old && c == endOf && Time.time - endT < 1f) return endAt; // lines are cast: once a second is enough while he stays in the cell
             endOf = c; endT = Time.time; endAt = OpenNear(c); var by = new List<(float d, int x, int z)>();
             for (int z = c.y - 4; z <= c.y + 4; z++) for (int x = c.x - 4; x <= c.x + 4; x++) { if (x < 0 || z < 0 || x >= fnx || z >= fnz || !reach[z * fnx + x]) continue; var m = CellMid(z * fnx + x); m.y = to.y; by.Add(((m - to).sqrMagnitude, x, z)); }
             by.Sort((a, b) => a.d.CompareTo(b.d));
-            foreach (var (_, x, z) in by) { var m = CellMid(z * fnx + x); m.y = Mathf.Max(hgt[z * fnx + x], FloorOver != null ? FloorOver(m.x, m.z) : -1e9f); if (Mathf.Abs(m.y - to.y) < 1.5f && !WayShut(m, to)) { endAt = new Vector2Int(x, z); break; } }
+            foreach (var (_, x, z) in by) { var m = CellMid(z * fnx + x); m.y = Mathf.Max(hgt[z * fnx + x], FloorOver != null ? FloorOver(m.x, m.z) : -1e9f); if (Mathf.Abs(m.y - to.y) < 1.5f && FitsStraight(m, to)) { endAt = new Vector2Int(x, z); break; } }
             return endAt;
         }
+        bool FitsStraight(Vector3 a, Vector3 b)
+        {
+            if (!InWindow(a) || !InWindow(b) || WayShut(a, b)) return false; var gc = GroundCall; var feet = Feet; var d = b - a; d.y = 0f; int n = Mathf.CeilToInt(d.magnitude / (fc * 0.5f));
+            for (int i = 0; i <= n; i++) { var q = a + d * (i / (float)Mathf.Max(1, n)); if (wall[Idx(q)] != 0 || gc.WaterCloses(q.x, q.z, feet) || (i < n && SwarmSolids.Count > 0 && SwarmSolids.At(q.x, q.z, Host.Ground))) return false; }
+            return true;
+        }
+        bool LastWay(Vector3 p, Vector3 him, float dist) => WayShut != null && hisShut && dist < 6f && Mathf.Abs(him.y - p.y) < 1.5f && FitsStraight(p, him);
         bool[] reach; bool reachOld = true; readonly Queue<int> reachQ = new Queue<int>();
         void FindReach()
         {
@@ -720,7 +728,7 @@ namespace GE.Survival.Swarm
         {
             FindReach(); var c = CellOf(p); string s = "";
             for (int z = c.y + half; z >= c.y - half; z--) { for (int x = c.x - half; x <= c.x + half; x++) { if (x < 0 || z < 0 || x >= fnx || z >= fnz) { s += " "; continue; } int i = z * fnx + x; s += x == c.x && z == c.y ? (open[i] != 0 ? "H" : "h") : open[i] == 0 ? "#" : reach[i] ? "." : "o"; } s += "\n"; }
-            endT = -9f; var e = WayEnd(p); int ei = e.y * fnx + e.x; return s + $"the way to him ends {e.x - c.x} east, {e.y - c.y} north of his cell: {(open[ei] == 0 ? "CLOSED" : reach[ei] ? "a way in" : "WALLED IN")}";
+            endT = -9f; var e = WayEnd(p); int ei = e.y * fnx + e.x; return s + $"the way to him ends {e.x - c.x} east, {e.y - c.y} north of his cell: {(open[ei] == 0 ? "CLOSED" : reach[ei] ? "a way in" : "WALLED IN")}; a body fits straight from there to him: {(WayShut == null ? "not asked" : FitsStraight(CellMid(ei), p) ? "yes" : "NO")}";
         }
         public static bool GateOldMove; // gates: the movement before SWARM-2 (to show the stuck cause)
         public int Slides; // read-out (gates): moves turned into a slide along a closed cell

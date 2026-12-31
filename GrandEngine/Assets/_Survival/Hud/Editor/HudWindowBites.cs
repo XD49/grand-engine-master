@@ -55,6 +55,7 @@ namespace GE.Survival.Hud.EditorTools
         static bool StillMine(SwarmRig sw, int i) => sw.IsAlive(sent[i]) && sw.Gen[sent[i]] == sentGen[i];
 
         /// <summary>Four sent at him from there. Ends at the first bite and its flash, or after 40 s. Leaves the answer in FoundBites and FoundFlash</summary>
+        static bool callAgain; // the hull check: a call lasts some seconds only and the way round a wreck can be longer, so it calls again when none hunts
         static IEnumerator SendFour(string name, Vector3 from, SwarmLife life, string still)
         {
             FoundBites = FoundFlash = false; sent.Clear(); sentGen.Clear();
@@ -78,6 +79,7 @@ namespace GE.Survival.Hud.EditorTools
                 var him = O.Valley.Player.transform.position;
                 if (life.Bites > bitesHeard) { bitesHeard = life.Bites; if (life.LastBiter >= 0 && patrol.SteelBetween(sw.Pos[life.LastBiter], him)) ThroughSteel++; }
                 for (int i = 0; i < sent.Count; i++) if (StillMine(sw, i)) { float d = FlatM(sw.Pos[sent[i]], him); if (d < nearM[i]) { nearM[i] = d; nearUp[i] = sw.Pos[sent[i]].y - him.y; } }
+                if (callAgain && life.Hunters == 0) life.Call(him, 60f);
                 if (Time.time - t0 >= next)
                 {
                     next += 1f; me = O.Valley.Player.transform.position;

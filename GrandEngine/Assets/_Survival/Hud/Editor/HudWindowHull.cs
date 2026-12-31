@@ -74,7 +74,7 @@ namespace GE.Survival.Hud.EditorTools
 
         static bool WallFound; static Vector3 WallHim, WallIt;
         /// <summary>A place at the hull where he and a machine both have room, 1.0 to 1.2 m apart, with a wall of the wreck between them</summary>
-        static void FindWall(CrashWatchPatrol patrol)
+        static void FindWall(CrashWatchPatrol patrol, bool closedToo = false)
         {
             WallFound = false; var r = CrashWatchRig.I; var mid = r.HullBodyAt; float best = float.MaxValue; int tried = 0;
             bool Room(Vector3 p) => O.Valley.Ground.Contains(p.x, p.z) && !Asked<bool>(patrol, "BodyIn", p.x, p.z, 0.35f);
@@ -84,9 +84,10 @@ namespace GE.Survival.Hud.EditorTools
                 for (int a = 0; a < 360; a += 30)
                 {
                     var q = p + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 1.1f; q.y = Mathf.Max(r.GroundY(q.x, q.z), r.FloorTop(q.x, q.z));
-                    if (Mathf.Abs(q.y - p.y) > 0.8f || !Room(q) || !patrol.SteelBetween(q, p)) continue; best = d; WallHim = p; WallIt = q; WallFound = true; break;
+                    if (Mathf.Abs(q.y - p.y) > 0.8f || !Room(q) || (!closedToo && Asked<bool>(patrol, "Blocked", q)) || !patrol.SteelBetween(q, p)) continue; // on a cell closed to it, it would leave at once best = d; WallHim = p; WallIt = q; WallFound = true; break;
                 }
             }
+            if (!WallFound && !closedToo) { FindWall(patrol, true); return; }
             Log($"   --   a wall between: {(WallFound ? $"he at ({WallHim.x:0.0}, {WallHim.z:0.0}), {best:0.0} m from where he wakes, the machine at ({WallIt.x:0.0}, {WallIt.z:0.0})" : "no place found")} ({tried} places looked at)");
         }
 
@@ -155,7 +156,7 @@ namespace GE.Survival.Hud.EditorTools
 
         static IEnumerator HullAsked(CrashWatchPatrol patrol, LoopInventory bag)
         {
-            bool on = CrashWatchPatrol.HullOpenOn; Log($"   --   crash.hull_open is {(on ? "ON" : "off")}, seed {CrashWatchRig.I.T.Seed}");
+            callAgain = true; bool on = CrashWatchPatrol.HullOpenOn; Log($"   --   crash.hull_open is {(on ? "ON" : "off")}, seed {CrashWatchRig.I.T.Seed}");
             int d = MapDiffers("the first start", patrol); if (on) Say(d == 0 && AfterFloors(patrol), $"the machines' map is what the rule says now, read after the last of the hull's floor heights ({(patrol.HullReads > 0 ? "once more" : "its first reading came after them, so none more was due")}; {benchCells} cells differ only by the bench he built)"); else Say(patrol.HullReads == 0, "off: nothing is read again");
             if (on && patrol.HullReads > 0) Say(patrol.HullOpenNote.Contains("behind the black"), "that reading lay behind the black");
             if (!on) { yield return Attack("A, at the bench", false); yield break; }
