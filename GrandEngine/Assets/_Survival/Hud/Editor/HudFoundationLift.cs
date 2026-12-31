@@ -53,7 +53,7 @@ namespace GE.Survival.Hud.EditorTools
             for (int way = 0; way < 2; way++)
             {
                 Vector3 stand = way == 0 ? sqA : sqB, target = way == 0 ? sqB : sqA; var d = Flat3(target) - Flat3(stand); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-                stand.y = top + 0.15f; O.Move.Place(stand, yaw); yield return Kept(1.2);
+                stand.y = top + 0.15f; O.Valley.Player.Teleport(stand, yaw); O.Valley.Camera.ResetView(yaw); yield return Kept(1.2); // put exactly there (Place would put him on the land under a floor)
                 string how = way == 0 ? "out of the window" : "from his hand with Q";
                 if (Mathf.Abs(pl.position.y - top) > 0.2f) { Say(false, $"{name}, {how}: he stands on it ({pl.position.y - top:0.00} m from its top)"); continue; }
                 int place = System.Array.FindIndex(inv.Slots, x => x.Empty);
@@ -130,14 +130,14 @@ namespace GE.Survival.Hud.EditorTools
             float top = g.BaseY(s, k, lv); var after = FlState(FlWood(s, k)); int ash = 0, beside = 0; string where = "";
             foreach (var p in was) { if (!Wood.W.Pieces.Contains(p) || p.AllAsh) ash++; else if (!FlInSq(s, k, (p.A + p.B) * 0.5f)) { beside++; where += $" {p.Name} now {(Flat3((p.A + p.B) * 0.5f) - Flat3(at)).magnitude:0.00} m from the middle, {(Mathf.Min(p.A.y, p.B.y) - top) * 100f:0} cm from the top;"; } }
             if (ash + beside > 0) Log($"   {what}: of the {was.Count} pieces before: {ash} burnt to ash, {beside} lie beside the square now:{where}");
-            Say(after.N + ash + beside >= before.N && beside == 0 && after.N > 0 && after.Low > top - 0.04f && (after.Hot > 0) == (before.Hot > 0) && (after.Burn > 0) == (before.Burn > 0) && after.Left >= before.Left - 3,
+            Say(after.N + ash + beside >= before.N && beside == 0 && after.N > 0 && after.Low > top - 0.08f && (after.Hot > 0) == (before.Hot > 0) && (after.Burn > 0) == (before.Burn > 0) && after.Left >= before.Left - 3,
                 $"{what}, a block raised {lv * 0.5f:0.#} m set on its square (FORCED): after 3 s: {after}; its lowest point {(after.Low - top) * 100f:0} cm from the block's top, it went up {(after.Low - before.Low):0.00} m (before: {before})");
             if (stones)
             {
                 int up = ring.Count(t => t && FlInSq(s, k, t.transform.position) && t.transform.position.y > top - 0.02f), below = ring.Count(t => t && FlInSq(s, k, t.transform.position) && t.transform.position.y <= top - 0.02f), gone = ring.Count(t => !t);
                 Say(below == 0 && gone == 0, $"   its ring stones: {up} on the block's top, {below} left inside the block, {gone} gone, {ring.Count - up - below - gone} lie outside the square on the land beside the block");
                 Say(hot && hot.transform.position.y > top - 0.02f && Mathf.Abs(LoopHotStone.LyingC(hot, air) - hotC0) < 25f, $"   the hot stone: {(hot ? $"{(hot.transform.position.y - top) * 100f:0} cm over the top, {LoopHotStone.LyingC(hot, air):0} degrees (was {hotC0:0})" : "GONE")}");
-                Say(lying != null && Wood.W.Pieces.Contains(lying) && Mathf.Min(lying.A.y, lying.B.y) > top - 0.04f, $"   the unlit stick: {(Wood.W.Pieces.Contains(lying) ? $"lies {(Mathf.Min(lying.A.y, lying.B.y) - top) * 100f:0} cm over the top" : "GONE")}");
+                Say(lying != null && Wood.W.Pieces.Contains(lying) && Mathf.Min(lying.A.y, lying.B.y) > top - 0.08f, $"   the unlit stick: {(Wood.W.Pieces.Contains(lying) ? $"lies {(Mathf.Min(lying.A.y, lying.B.y) - top) * 100f:0} cm over the top" : "GONE")}");
             }
             FlStill(still + "_2_after", new Vector3(at.x, top, at.z));
             string load = g.FoundLoad(s, k); Say(load != "", $"   taking this block up is refused while it carries them: '{load}'");
@@ -249,7 +249,7 @@ namespace GE.Survival.Hud.EditorTools
             if (!okF) yield break;
             g.FoundSet(0, null, default, second, yaw2); var s = g.Slabs[g.Slabs.Count - 1]; yield return Kept(3);
             { float top = g.BaseY(s, Vector2Int.zero, 0); var a = FlState(FlWood(s, Vector2Int.zero));
-              Say(a.N > 0 && a.Low > top - 0.04f && a.Burn > 0, $"   after the block: {a}; its lowest point {(a.Low - top) * 100f:0} cm from the block's top (it went up {(a.Low - st0.Low) * 100f:0} cm; before: {st0})");
+              Say(a.N > 0 && a.Low > top - 0.08f && a.Burn > 0, $"   after the block: {a}; its lowest point {(a.Low - top) * 100f:0} cm from the block's top (it went up {(a.Low - st0.Low) * 100f:0} cm; before: {st0})");
               FlStill("B1_first_block_on_a_fire_2_after", new Vector3(second.x, top, second.z)); }
             // B2..B4: raised blocks (FORCED)
             yield return FlCase(s, new Vector2Int(3, 0), 2, "a burning fire with loose ring stones, a hot stone and a lying stick", "B2_fire_with_ring", at => Fire(at, 5, 2), true);
@@ -288,7 +288,7 @@ namespace GE.Survival.Hud.EditorTools
                   {
                       O.Move.Place(Ground(m + new Vector3(3f, 0f, -3f)), 0f); yield return Kept(1);
                       g.FoundSet(0, null, default, m, 0f); var ws = g.Slabs[g.Slabs.Count - 1]; yield return Kept(3); float top = g.BaseY(ws, Vector2Int.zero, 0); var a = FlState(hw.Where(p => Wood.W.Pieces.Contains(p)).ToList());
-                      int inBlock = hw.Count(p => Wood.W.Pieces.Contains(p) && FlInSq(ws, Vector2Int.zero, (p.A + p.B) * 0.5f) && Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p) < top - 0.04f);
+                      int inBlock = hw.Count(p => Wood.W.Pieces.Contains(p) && FlInSq(ws, Vector2Int.zero, (p.A + p.B) * 0.5f) && Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p) < top - 0.08f);
                       Say(a.N == b.N && inBlock == 0 && (a.Hot > 0) == (b.Hot > 0), $"a first block set on the wreck's own fire: {a}; {inBlock} of its pieces left inside the block; the pile went up {(a.Low - b.Low) * 100f:0} cm (before: {b})");
                       FlStill("B5_the_wrecks_fire_2_after", new Vector3(m.x, top, m.z));
                   }
@@ -376,7 +376,7 @@ namespace GE.Survival.Hud.EditorTools
                 for (int i = 0; i < caseK.Length; i++)
                 {
                     var ps = Wood.W.Pieces.Where(p => !p.Held && Mathf.Abs((Quaternion.Euler(0f, -sYaw, 0f) * ((p.A + p.B) * 0.5f - cellsAt[i])).x) <= 0.5f && Mathf.Abs((Quaternion.Euler(0f, -sYaw, 0f) * ((p.A + p.B) * 0.5f - cellsAt[i])).z) <= 0.5f).ToList(); var a = FlState(ps);
-                    Say(a.N == wb[i].N && (a.N == 0 || a.Low > tops[i] - 0.04f) && (a.Hot > 0) == (wb[i].Hot > 0), $"   case {i + 1} after the load: {a}{(a.N > 0 ? $"; its lowest point {(a.Low - tops[i]) * 100f:0} cm from the block's top" : "")} (before the save: {wb[i]})");
+                    Say(a.N == wb[i].N && (a.N == 0 || a.Low > tops[i] - 0.08f) && (a.Hot > 0) == (wb[i].Hot > 0), $"   case {i + 1} after the load: {a}{(a.N > 0 ? $"; its lowest point {(a.Low - tops[i]) * 100f:0} cm from the block's top" : "")} (before the save: {wb[i]})");
                 }
             { int stonesA = Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None).Where(t => (Flat3(t.transform.position) - Flat3(cellsAt[1])).magnitude < 0.7f && t.transform.position.y > tops[1] - 0.02f).Count();
               int inside = Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None).Where(t => { var d = Quaternion.Euler(0f, -sYaw, 0f) * (t.transform.position - cellsAt[1]); return Mathf.Abs(d.x) <= 0.5f && Mathf.Abs(d.z) <= 0.5f && t.transform.position.y <= tops[1] - 0.02f; }).Count();

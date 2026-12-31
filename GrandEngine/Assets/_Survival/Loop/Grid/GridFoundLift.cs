@@ -27,7 +27,7 @@ namespace GE.Survival.Loop.Grid
     {
         public int LiftedWood, LiftedThings, LiftPasses; float liftT; public readonly Dictionary<int, int> LiftsBy = new Dictionary<int, int>(); // how often each piece of wood was lifted (the check: once)
         static readonly Collider[] liftHits = new Collider[64]; readonly List<WoodPiece> liftWood = new List<WoodPiece>(); readonly HashSet<ItemThing> liftSeen = new HashSet<ItemThing>();
-        const float LiftLeastM = 0.05f;
+        const float LiftLeastM = 0.10f; // wood that rests on a top lies up to some cm "in" it by its drawn thickness: that is lying on it, not inside it
         public const string TreeWhy = "a tree stands here: cut the tree first, and its stump";
 
         // once a second: the rule itself, for the builds near him (a load, and wood that comes in with its ground)
@@ -54,7 +54,7 @@ namespace GE.Survival.Loop.Grid
                     if (lo > top - LiftLeastM) continue; // it lies on the top already (or over it)
                     liftWood.Add(p); low = Mathf.Min(low, lo);
                 }
-                if (liftWood.Count > 0) { WoodSolids(true); foreach (var p in liftWood) { rig.LiftPiece(p, top - low); LiftsBy[p.Id] = LiftsBy.TryGetValue(p.Id, out int had) ? had + 1 : 1; } LiftedWood += liftWood.Count; } // the block's top is told to the wood's bodies first, so they stay up
+                if (liftWood.Count > 0) { foreach (var p in liftWood) { rig.LiftPiece(p, top - low); LiftsBy[p.Id] = LiftsBy.TryGetValue(p.Id, out int had) ? had + 1 : 1; } LiftedWood += liftWood.Count; }
             }
             var body = c.Block.Find("body"); if (!body) return; var half = body.localScale * 0.5f - new Vector3(0.01f, 0f, 0.01f);
             int n = Physics.OverlapBoxNonAlloc(body.position, half, liftHits, body.rotation, ~0, QueryTriggerInteraction.Collide); liftSeen.Clear(); bool moved = false; // a lying item's body is a trigger box

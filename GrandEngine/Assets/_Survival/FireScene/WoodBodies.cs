@@ -369,7 +369,7 @@ namespace GE.Survival.FireScene
             StonesNow = n; Physics.SyncTransforms();
         }
         // FOUNDATION-1 (the Lead 1 Jan: "what lies under a raised floor stays under it; what is dropped onto it stays on it"): a build's
-        // raised floors stand in the wood's own physics scene as plain fixed boxes, so each body knows its side by itself. (The floor
+        // stone blocks and floors stand in the wood's own physics scene as plain fixed boxes, so each body knows its side by itself. (The floor
         // height function cannot say that: it is one height at a spot.) A box that goes or moves wakes the wood that lay on it.
         readonly List<BoxCollider> solidBoxes = new List<BoxCollider>();
         public int SolidsNow { get; private set; }
@@ -379,7 +379,7 @@ namespace GE.Survival.FireScene
             Make(); bool any = false;
             for (int i = 0; i < n; i++)
             {
-                if (i == solidBoxes.Count) { var g = new GameObject("floor of a build"); SceneManager.MoveGameObjectToScene(g, scene); var bx = g.AddComponent<BoxCollider>(); bx.sharedMaterial = mat; g.SetActive(false); solidBoxes.Add(bx); }
+                if (i == solidBoxes.Count) { var g = new GameObject("block or floor of a build"); SceneManager.MoveGameObjectToScene(g, scene); var bx = g.AddComponent<BoxCollider>(); bx.sharedMaterial = mat; g.SetActive(false); solidBoxes.Add(bx); }
                 var b = solidBoxes[i]; var t = b.transform; var rot = Quaternion.Euler(0f, yaw[i], 0f); bool on = b.gameObject.activeSelf;
                 if (on && (t.position - at[i]).sqrMagnitude < 1e-8f && (b.size - size[i]).sqrMagnitude < 1e-8f && Quaternion.Angle(t.rotation, rot) < 0.01f) continue;
                 if (on) WakeOver(t.position, b.size);
