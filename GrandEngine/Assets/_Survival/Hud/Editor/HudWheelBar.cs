@@ -81,10 +81,16 @@ namespace GE.Survival.Hud.EditorTools
             }
             yield return Kept(0.5);
             bar = ""; for (int i = 0; i < B; i++) bar += $" {i + 1}:{(v.Slots[i].Empty ? "-" : v.Slots[i].Id)}"; Log($"   --   the bar now:{bar}");
-            string Else() => $"hammer piece {(grid ? grid.Holding : GridBuild.Piece.None)}, {Wood.Hands.Count} in the arms, set-down turn {(hold ? hold.SetDownYawDeg : 0f):0}";
+            // JOINT-16: with grid.frame on the hammer out of the hand holds no piece and keeps the last one for when it comes back: that kept piece is the hammer's
+            var keptF = typeof(GridBuild).GetField("lastHeld", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            GridBuild.Piece HammerPiece() => !grid ? GridBuild.Piece.None : grid.Holding != GridBuild.Piece.None || keptF == null ? grid.Holding : (GridBuild.Piece)keptF.GetValue(grid);
+            string Else() => $"hammer piece {HammerPiece()}, {Wood.Hands.Count} in the arms, set-down turn {(hold ? hold.SetDownYawDeg : 0f):0}";
             for (int i = 0; i < B; i++)
             {
                 if (v.Selected != i) bag.Select(i); yield return Kept(1.2);
+                // JOINT-16 (the Lead 1 Jan): the hammer first gets a piece that is not the first one (Floor, chosen as the menu does), so a notch off
+                // and back that fell back to the default would show; the readout is the CHOSEN piece, kept while the hammer is out of the hand
+                if (grid && grid.HammerInHand) { fdG = grid; yield return FdHold(GridBuild.Piece.Floor); yield return Frames(3); Log($"   --   3. the hammer's piece chosen: {grid.Holding} (the check now compares the chosen piece in the hand before and after a notch off and back, not 'in the hand or not')"); }
                 string thing = v.Slots[i].Empty ? "nothing" : v.Slots[i].Id, e0 = Else();
                 yield return Notch(-120f); string e1 = Else(); int to = v.Selected;
                 yield return Kept(0.8); if (v.Selected != i) bag.Select(i); yield return Kept(1.2); string e2 = Else();
@@ -106,7 +112,14 @@ namespace GE.Survival.Hud.EditorTools
             // 7. fight mode: the four weapons, round at the ends; the bar stays
             if (LoopModes.Active)
             {
-                var patrol = CrashWatchPatrol.I; if (!patrol.HasRifle) Log($"   --   FORCED: the rifle taken by the call ({patrol.TakeRifle()})");
+                var patrol = CrashWatchPatrol.I;
+                if (!patrol.HasRifle) // JOINT-16: with crash.rifle_in_sight the rifle lies in the hull: he walks there and takes it with F, as he does
+                {
+                    var back7 = O.Valley.Player.transform.position; float yaw7 = O.Valley.Player.transform.eulerAngles.y;
+                    O.Move.Place(patrol.RifleAt + Vector3.up * 0.1f, 90f); yield return Kept(1); yield return GateInput.Tap(UnityEngine.InputSystem.Key.F); yield return Kept(1);
+                    if (!patrol.HasRifle) Log($"   --   FORCED: F did not take it (in reach {patrol.RifleInReach()}): the rifle taken by the call ({patrol.TakeRifle()})");
+                    O.Move.Place(back7, yaw7); yield return Kept(1);
+                }
                 if (v.Selected >= 0) bag.Select(v.Selected); yield return Kept(0.5);
                 yield return GateInput.Tap(LoopModes.SwitchKey); for (double t = NowS; NowS - t < 6 && (!LoopModes.WeaponOut || LoopModes.Changing);) yield return Kept(0.1);
                 var mk = ModeKeys.I; int r0 = LoopModes.Refusals;
@@ -118,6 +131,18 @@ namespace GE.Survival.Hud.EditorTools
                     yield return Notch(120f); Say(mk.WeaponAt == w0, $"7. a notch up: weapon {mk.WeaponAt + 1}");
                     yield return Notch(120f); Say(mk.WeaponAt == (w0 + 3) % 4, $"7. a notch up from weapon 1 goes round to weapon 4: weapon {mk.WeaponAt + 1}");
                     yield return Notch(-120f); Say(mk.WeaponAt == w0 && LoopModes.Refusals > r0, $"7. and down again round to weapon 1: weapon {mk.WeaponAt + 1} ({LoopModes.Refusals - r0} refused, no weapon there)");
+                    // JOINT-16 (the Lead 1 Jan): a second weapon: the game has the rifle and a pistol in its gear slot (drawing it comes with the window);
+                    // above he had the rifle alone, here the pistol lies in its slot and two notches reach it: it answers with its own words
+                    int pg = GE.Survival.Inventory.OneWindow.On ? GE.Survival.Inventory.OneWindow.GearOf("pistol") : -1;
+                    if (pg >= 0 && pg < v.Gear.Length)
+                    {
+                        bool had = !v.Gear[pg].Empty; if (!had) { v.Gear[pg].Id = "pistol"; v.Gear[pg].Things.Clear(); v.Gear[pg].Things.Add("pistol"); Log("   --   FORCED: a pistol laid in its gear slot by the check"); }
+                        yield return Notch(-120f); yield return Notch(-120f);
+                        Say(mk.WeaponAt == (w0 + 2) % 4 && LoopModes.RefusedWhy.Contains("pistol is in its slot") && v.Selected < 0, $"7. with a pistol in its slot two notches reach it: weapon {mk.WeaponAt + 1}, it says \"{LoopModes.RefusedWhy}\", the bar {BarIs(v)}");
+                        yield return Notch(120f); yield return Notch(120f); Say(mk.WeaponAt == w0, $"7. and back to the rifle: weapon {mk.WeaponAt + 1}");
+                        if (!had) { v.Gear[pg].Things.Clear(); v.Gear[pg].Id = null; }
+                    }
+                    else Log("   --   7. play.one_window is off or has no pistol slot: the second weapon is not tried");
                 }
                 yield return GateInput.Tap(LoopModes.SwitchKey); yield return Kept(2);
             }
