@@ -440,7 +440,7 @@ grid.mend_hp,6,health a hit,1,60
 grid.mend_s,0.6,s,0.1,5
 grid.near_m,5,m he pays a piece from what lies this near (BUILD-1 stand-in; director tunes),0,30
 grid.menu_hold_s,0.25,s the menu key is held before the pieces show,0.05,2
-grid.take_hold_s,0.3,s the right mouse button is held with the hammer to take a piece back; let go sooner it is a tap and opens the pieces,0.05,2
+grid.take_hold_s,0.2,s the right mouse button is held with the hammer to take a piece back; let go sooner it is a tap and opens the pieces,0.05,2
 item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
 item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
 item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20

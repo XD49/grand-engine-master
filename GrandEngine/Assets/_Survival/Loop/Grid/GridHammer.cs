@@ -31,7 +31,7 @@ namespace GE.Survival.Loop.Grid
     public sealed class HammerSettings
     {
         public static readonly HammerSettings Live = new HammerSettings();
-        public float mendHp = 6f, mendS = 0.6f, nearM = 5f, menuHoldS = 0.25f, takeHoldS = 0.3f;
+        public float mendHp = 6f, mendS = 0.6f, nearM = 5f, menuHoldS = 0.25f, takeHoldS = 0.2f;
     }
     static class HammerSheetRows
     {
@@ -191,7 +191,7 @@ namespace GE.Survival.Loop.Grid
             else if (!menuByGate && !menuSticky && !down) { if (menuHoverX != null) MenuPick(menuHoverX); else CloseMenu(menuHover); } // let go over a piece: that piece
         }
         // PLAY-FIX-1 (6), the director 31 Dec: "can we 1 tap right click to open build menu ?" With the hammer in the hand a TAP of the right mouse button (let go
-        // within grid.take_hold_s) opens the menu, and it stays up: a click on a piece picks it; right mouse, the menu key or Esc shuts it. The right button's job
+        // within grid.take_hold_s, 0.2 s) opens the menu, and it stays up: a click on a piece picks it; right mouse, the menu key or Esc shuts it. The right button's job
         // of before, take the aimed piece back, is now the button HELD for grid.take_hold_s (one piece a hold). Holding Q is still the menu's other way.
         // With a weapon out (LoopModes.WeaponOut) the right button is not read here for the menu: it is the aim's, and it takes back at once as before.
         bool menuSticky, rmbTook; float rmbDownAt = -1f; public int MenuTaps { get; private set; }
