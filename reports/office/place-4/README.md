@@ -1,7 +1,7 @@
 # PLACE-4: things placed by the land and the seed, no counts
 
 Order of the director through home, 31 December, with his words of 09:00 UTC on open ground. Branch `office/place-4` from `office/joint15-office` 0b0cab83c, not in joint-15.
-**State: built in play behind `place.fill`, off. The game asks it where trees may stand; nothing lays a soldier, crate or bush from it yet (the thaw side, after joint-15). The runs in the game are not done yet (section 6).**
+**State: built in play behind `place.fill`, off. The game asks it where trees may stand; nothing on this branch lays a soldier, crate or bush from it (the thaw side is on its own branch, `office/thaw-places-1`). Run in the game on seed 1; one line and the 2 km run are open (section 6).**
 
 **What the switch OFF proves:** the land exactly as today. The forest keeps the crash's own answer, no object is made, no byte goes into the save.
 
@@ -120,13 +120,23 @@ The random places are the same for every row of a seed. Another spacing or slope
 3. **No tree that then vanishes.** A tree on ground whose page is not made gets its answer worked out for that one spot. So the answer is always the true one and never "not known yet".
    When a loaded world has other places than the one that stood there, only the forest's tiles where the trees differ are made again (`DeadForestView.Remake`, a new method, never called with the switch off). A felled tree stays gone.
 4. **The two calls** (`PlaceLand.Laid`, `PlaceLand.NextSpare`) never wait. On ground not worked out they say "not yet" and the page is made next.
-5. "Not on what he built" knows his wood, his fires and log piles. Built walls and floors are not asked here: the thaw side must refuse them when it lays the thing.
+5. "Not on what he built" knows his wood, his fires and log piles. Built walls, floors and roofs are not asked on this branch; the thaw side's branch adds them.
 6. The degrees are in `places_fill.csv` AND in the thaw side's own code (12) today. Both must read one row when that side is built. The crate stays at 12 until a run shows that a fire's wood stays put at 15.
 
 ## 6. What is proven
 
-c3d8b1e03: all 82 tests of the Place folder green. They cover the spacing inside a kind, footprints between kinds, the same places whichever way the land is walked, a number that gives back its place whatever the spacing, and a laid one in every small part. The count on six seeds checks the same on the real land and came out green, with no refused sheet.
+**Unit tests, in Unity, 0e941d85b: 97 of 97.** The first run in Unity showed a real fault: an old save under a tuned sheet hung for ever (a walk in metres whose end was never met under Unity's rounding; outside Unity it passed). It walks by whole squares now.
 
-15 tests of the world of places (`LandPlacesTests`), run outside Unity so far: the pages give what the fill gives; a tree gets the same answer before and after its page; a call too early says so and leaves the list alone; many threads get what one gets; the nearest free spare; the save; a tuned spacing in an old save, up to three sheets, moves nothing he has seen and takes no tree away.
+**In the game, seed 1** (`PlaceLandCheck`, `-plMode`). Logs: no exception, no refused sheet; 3 lines that hold the word "refused", all three harmless (the rocks' count, the bench's place, the count of switches).
 
-Not proven yet: the game itself. `PlaceLandCheck` is written for it: switch off, switch on with save and load, an old save under a tuned sheet, a save made without the switch, and 2 km over the land with every frame timed. Walking ways are still straight lines.
+| Run | On | Result |
+|---|---|---|
+| off | 0e941d85b | green: no object, the forest asks the crash alone, nothing in the save |
+| on: the calls, take, come back, save, load | 89f978173 | all green but one line: the ground 1800 m off is worked out in 4 frames, but holds no soldier. Whether that is right is open; the check now compares it with a fill of its own (2c745d894), not run yet |
+| felled: a felled tree and one of the axe's own beside a tuned place, save, load | 0e941d85b | green: neither is there twice, the felled one stays gone, no tree in a place |
+| tuned: an old save, soldiers 60 m instead of 90 | 89f978173 | green: the same 2540 trees stand, all 11 things he saw lie where they lay, no tree in a place 600 m on |
+| old world: a save made without the switch, loaded with it on | 0e941d85b | green: the same 2276 trees stand, no place on ground he has seen, the new ones 600 m on |
+
+**What loading costs on top:** 0.2 s for a new world, up to 1.6 s for the tuned save, 2.1 s for the save made without the switch. All while the world loads.
+
+**Not proven:** 2 km over the land with every frame timed, off against on (to be run at night, alone on the PC). Only seed 1 was played. Walking ways are still straight lines. The full gate was not run.
