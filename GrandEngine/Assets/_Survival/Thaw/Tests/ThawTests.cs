@@ -101,6 +101,14 @@ namespace GE.Survival.Thaw.Tests
             var x = new ThawWorld(3, P(3)); Assert.IsTrue(x.Load(w.Save(), ks)); Assert.AreEqual(w.Save(), x.Save()); Assert.IsFalse(new ThawWorld(4, P(4)).Load(w.Save(), ks));
             w.Step(3 * Day, new Vector2(9999f, 0f), 80f); x.Step(3 * Day, new Vector2(9999f, 0f), 80f); Assert.AreEqual(w.Save(), x.Save(), "and goes on the same");
         }
+        // the two ways to a heater (the director 31 Dec): a chip from the small machine, a whole one from the crate; each as often as its row says, and what the site gave before stays
+        [TestCase("machine", "chip")] [TestCase("crate", "heater")] public void TheRareGift_AsOftenAsItsRow_TheOthersStay(string site, string item)
+        {
+            var row = TableReader.Get("thaw_gifts").Rows.Single(g => g.Text("site") == site && g.Text("item") == item); float chance = row.Number("chance"); Assert.Less(chance, 1f, "rare"); const int N = 20000; int got = 0;
+            Assert.AreEqual(row.Id, TableReader.Get("thaw_gifts").Rows.Last(g => g.Text("site") == site).Id, "last of its site: a row before the others would change what they give");
+            for (int i = 0; i < N; i++) { var l = ThawGifts.Roll(site, new System.Random(i * 7919 + 13)); if (l.Any(g => g.item == item)) got++; Assert.IsTrue(l.Any(g => g.item != item), "the site is never empty but for it"); }
+            Assert.AreEqual(chance, got / (float)N, 0.02f, item);
+        }
         [Test] public void TheTable_FourSteps_EachGivesThingsTheGameHas()
         {
             var all = ThawKind.All(); Assert.AreEqual(4, all.Count); var things = TableReader.Get("things"); 
