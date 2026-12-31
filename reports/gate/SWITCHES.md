@@ -527,6 +527,14 @@
 - **To turn it on:** write `tree.harm,1`
 - **To turn it off again:** delete the row, or write `tree.harm,0`
 
+### A health bar on a harmed tree
+
+- **Its name in the file:** `look.health_bar`
+- **What it does:** a tree that has taken harm shows a thin bar when he looks at it: health left of full health. A whole tree shows none. It will take the place of the fists' "3 / 12".
+- **Today it does nothing yet:** the bar is made, but no tree tells it anything until the one health per tree is joined to the axe and the fists (`tree.harm`, above).
+- **Default: OFF.**
+- **To turn it on:** write `look.health_bar,1`
+
 ### The wood of the wreck's trees lies spread out
 
 - **Its name in the file:** `forest.wreck_spread`

@@ -54,10 +54,10 @@ namespace GE.Survival.Fire.Tests
             var got = new[] { 4, 6, 9, 12, 24 }; for (int k = 0; k < 5; k++) got[k] = TreeHarm.StumpStrokes(got[k]); Assert.AreEqual(new[] { 2, 3, 5, 6, 12 }, got); Assert.AreEqual(1, TreeHarm.StumpStrokes(1));
             float g = 0f; int n = 0; while (!TreeHarm.Down(g)) { g = TreeHarm.Dig(g); n++; } Assert.AreEqual(8, n); Assert.AreEqual(4.71f, TreeHarm.StumpKg(new WoodCutSettings(), 20f), 0.01f);
         }
-        [Test] public void TheStateWordsComeInOrder()
+        [Test] public void ItCreaksAtTheLastStrokeOrFromFourFifths()
         {
-            string Run(int need) { var s = ""; float g = 0f; for (int k = 0; k <= need; k++) { s += (int)TreeHarm.State(g, need); g = TreeHarm.Stroke(g, need); } return s; }
-            Assert.AreEqual("01234", Run(4)); Assert.AreEqual("0112234", Run(6)); Assert.AreEqual("0111112222334", Run(12)); Assert.AreEqual("04", Run(1)); Assert.AreEqual(TreeState.Cut, TreeHarm.State(TreeHarm.Take(0f, 1.5f, 6), 6));
+            int First(int need) { float g = 0f; for (int k = 0; k <= need; k++) { if (TreeHarm.NearFall(g, need)) return k; g = TreeHarm.Stroke(g, need); } return -1; }
+            Assert.AreEqual(3, First(4)); Assert.AreEqual(5, First(6)); Assert.AreEqual(10, First(12)); Assert.AreEqual(-1, First(1)); Assert.IsFalse(TreeHarm.NearFall(1f, 6), "it has fallen");
         }
     }
 }

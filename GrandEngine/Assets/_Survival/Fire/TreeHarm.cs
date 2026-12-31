@@ -24,9 +24,6 @@ namespace GE.Survival.Fire
     // What is kept for a tree is only the SHARE of its health that is gone, 0 to 1: world state, no player's. Two players' strokes both add to it.
     // It says the same whatever the numbers are tuned to later, and a tree nobody touched is 0: nothing to keep.
     // Pure rules, no scene: WoodAxe, the fists, the haul, a bullet, a blast and the Charger will ask here. A stump is the same thing with fewer strokes.
-    /// <summary>What he may be told of a tree or a stump: a word, never a number or a bar (the look-at line itself is still open with the director)</summary>
-    public enum TreeState { Whole = 0, Cut = 1, HalfThrough = 2, NearFall = 3, Down = 4 }
-
     public static class TreeHarm
     {
         /// <summary>tree.harm, OFF: nothing asks these rules and the three counts are today's</summary>
@@ -53,8 +50,8 @@ namespace GE.Survival.Fire
         public static float Left(float gone, int strokes) => Down(gone) ? 0f : (1f - gone) * Health(strokes);
         /// <summary>The blows bare fists need: this many times the axe's own time on the tree, in blows of swingS (LoopRig.FistStrikes of today, word for word)</summary>
         public static int FistBlows(int strokes, float axeTimeX, float axeSwingS, float swingS) => Mathf.Max(1, Mathf.CeilToInt(axeTimeX * strokes * axeSwingS / Mathf.Max(0.05f, swingS)));
-        /// <summary>The state in one of five steps. Near its fall is the last stroke, or the share tree.near_fall: a thin tree of 4 strokes says it too</summary>
-        public static TreeState State(float gone, int strokes) => Down(gone) ? TreeState.Down : gone <= 0f ? TreeState.Whole : gone >= S.nearFall || (strokes > 1 && StrokesLeft(gone, strokes) == 1) ? TreeState.NearFall : gone >= 0.5f - Slack ? TreeState.HalfThrough : TreeState.Cut;
+        /// <summary>About to fall (it creaks): the last stroke, or the share tree.near_fall</summary>
+        public static bool NearFall(float gone, int strokes) => !Down(gone) && (gone >= S.nearFall || (strokes > 1 && StrokesLeft(gone, strokes) == 1));
 
         // ---- the stump: the same rule, with its own count. It is a thing of the world like the forest's old stumps ----
         /// <summary>The strokes that take out the stump of a tree of this many strokes</summary>
