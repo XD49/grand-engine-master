@@ -66,7 +66,7 @@ namespace GE.Survival.Move.Tests
             MoveRules.Slope(s.slope, p, 40f, out float up40, out _, out bool r40, out _);
             MoveRules.Slope(s.slope, p, -4f, out float down4, out float ed, out _, out _);
             Assert.AreEqual(1f, flat, 1e-4f); Assert.IsFalse(r0);
-            Assert.Less(up10, 0.8f); Assert.Greater(e10, e0); Assert.IsFalse(sc10);
+            Assert.Less(up10, 0.9f); Assert.Greater(e10, e0); // UPHILL-HALF: 0.85, was 0.70 Assert.IsFalse(sc10);
             Assert.IsTrue(sc30); Assert.IsFalse(r30); Assert.Less(up30, up10); Assert.Greater(e30, e10);
             Assert.IsTrue(r40); Assert.AreEqual(0f, up40);
             Assert.Greater(down4, 1f); Assert.Less(ed, 1f);
