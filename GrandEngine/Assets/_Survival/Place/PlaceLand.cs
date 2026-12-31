@@ -26,7 +26,7 @@ namespace GE.Survival.Place
         public static Func<bool> Planted; static bool planted; static bool Up => planted || (planted = Planted == null || Planted());
         public static double LoadMs { get; private set; } public static double SlowestPageMs { get; private set; } public static int PagesMade { get; private set; } public static string Said { get; private set; } = "";
         static Func<PlaceFill, Vector2, bool> lost; static Func<string, List<PlaceFill>> make; static Func<float, float, bool> crash, mine; static string sheet; static Rect box; static Vector2 start; static GroundData ground; static bool put, loading; static readonly List<Rect> oldPages = new List<Rect>(); static readonly List<int> need = new List<int>(), asked = new List<int>(); static Task job; static LandPlaces jobFor; static int jobKey; static long jobT0;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Drop(null); Never = null; Busy = null; Planted = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Drop(null); Never = null; Busy = null; Planted = null; Notes.Clear(); }
 
         /// <summary>The land is made anew. From the land's makers, after the crash's own</summary>
         public static void Drop(TerrainGen g) { var f = g?.Valley?.Forest; if (f != null && mine != null && f.KeepFree == mine) f.KeepFree = crash; Hook(null); I = null; Gen = null; mine = crash = null; loading = false; oldPages.Clear(); asked.Clear(); job = null; planted = false; Said = ""; }
@@ -55,6 +55,7 @@ namespace GE.Survival.Place
         static void Want() { foreach (int k in need) if (!asked.Contains(k)) asked.Add(k); }
         public static bool Laid(string kind, Rect area, List<PlaceSpot> into) { if (I == null || !Up) return false; need.Clear(); bool ok = I.Laid(kind, area, into, need); if (!ok) Want(); return ok; }
         public static PlaceAnswer NextSpare(string kind, int emptied, Vector2 him, float awayM, out PlaceSpot spot) { spot = default; if (I == null) return PlaceAnswer.None; if (!Up) return PlaceAnswer.NotYet; need.Clear(); var a = I.NextSpare(kind, emptied, him, awayM, out spot, need); if (a == PlaceAnswer.NotYet) Want(); return a; }
+        public static bool Knows(string kind) => I != null && I.Knows(kind); public static Vector2 At(int id) => PlaceFill.Where(id, start);
         static double S => ground != null ? ground.PlayTime : 0.0;
         public static void Take(string kind, int id) => I?.Take(kind, id, S); public static void Keep(PlaceSpot s) => I?.Keep(s, S); public static void Settle(string kind, int emptied, PlaceSpot at) => I?.Settle(kind, emptied, at, S); public static void Emptied(string kind, List<(int Id, double AtS)> into) => I?.Emptied(kind, into);
 
@@ -67,18 +68,20 @@ namespace GE.Survival.Place
             if (k < 0) return; var l = jobFor = I; jobKey = k; jobT0 = System.Diagnostics.Stopwatch.GetTimestamp(); job = Task.Run(() => l.MakePage(k));
         }
 
+        /// <summary>A guest's own notes, saved beside the places. In is called after every load, with null when the save has none</summary>
+        public static readonly Dictionary<string, (Func<float[]> Out, Action<float[]> In)> Notes = new Dictionary<string, (Func<float[]>, Action<float[]>)>();
         // ---- the save, in the ground's pages: one lump on the first page the save writes, so nothing far from him is lost ----
         static void Hook(GroundData g) { if (ground != null) { ground.PageExported -= Out; ground.PageImported -= In; ground.Reloading -= Reload; } ground = g; if (g != null) { g.PageExported += Out; g.PageImported += In; g.Reloading += Reload; } }
-        static void Out(GroundData.Page p, int i0, int j0) { if (!ground.SaveExport) { put = false; return; } if (i0 == 0 && j0 == 0) put = false; if (put || I == null) return; put = true; (p.Extra ??= new Dictionary<string, float[]>())[Key] = I.Save(); p.Changed = true; }
+        static void Out(GroundData.Page p, int i0, int j0) { if (!ground.SaveExport) { put = false; return; } if (i0 == 0 && j0 == 0) put = false; if (put || I == null) return; put = true; (p.Extra ??= new Dictionary<string, float[]>())[Key] = I.Save(); foreach (var n in Notes) { var a = n.Value.Out(); if (a != null) p.Extra[Key + "." + n.Key] = a; } p.Changed = true; }
         static void Reload() { loading = true; oldPages.Clear(); }
         static void In(GroundData.Page p, int i0, int j0)
         {
             var o = ground.Origin; float c = ground.Cell; if (loading) oldPages.Add(new Rect(o.x + i0 * c - SeesM, o.y + j0 * c - SeesM, p.W * c + 2f * SeesM, p.H * c + 2f * SeesM));
             if (p.Extra == null || !p.Extra.TryGetValue(Key, out var f)) return; p.Extra.Remove(Key); if (!loading) return;
-            var l = LandPlaces.Load(f, sheet, TunedReachesOld, start, box, make, lost, out string say); if (l == null) { Debug.LogError("PLACE-4: the save's places are not read: " + say); return; } loading = false; Loaded(l, new Vector2(o.x + ground.SizeX * 0.5f, o.y + ground.SizeZ * 0.5f), say);
+            var l = LandPlaces.Load(f, sheet, TunedReachesOld, start, box, make, lost, out string say); if (l == null) { Debug.LogError("PLACE-4: the save's places are not read: " + say); return; } loading = false; Loaded(l, new Vector2(o.x + ground.SizeX * 0.5f, o.y + ground.SizeZ * 0.5f), say); foreach (var n in Notes) { p.Extra.TryGetValue(Key + "." + n.Key, out var a); p.Extra.Remove(Key + "." + n.Key); n.Value.In(a); }
         }
         // a save made without the switch: the ground it holds was seen without places
-        static void Old(TerrainOne T) { loading = false; var l = new LandPlaces(start, box, new List<string> { "", sheet }, null, make, lost); foreach (var r in oldPages) l.SawWithout(r); var p = T.Player.transform.position; Loaded(l, new Vector2(p.x, p.z), $"it was made without places, {oldPages.Count} pages of it count as seen"); }
+        static void Old(TerrainOne T) { loading = false; var l = new LandPlaces(start, box, new List<string> { "", sheet }, null, make, lost); foreach (var r in oldPages) l.SawWithout(r); var p = T.Player.transform.position; Loaded(l, new Vector2(p.x, p.z), $"it was made without places, {oldPages.Count} pages of it count as seen"); foreach (var n in Notes) n.Value.In(null); }
         static void Loaded(LandPlaces l, Vector2 middle, string say)
         {
             var was = I; bool odd = l.OddTrees || was.OddTrees || l.SheetNow != was.SheetNow; l.PagesFrom(was); asked.Clear(); job = null; Take(l); Now(middle); Said += $"; from a save: {l.Changes} changed places, {l.SeenCells} squares seen, {l.Sheets} sheet(s) known{(say.Length > 0 ? "; " + say : "")}"; Debug.Log(Said); if (odd) Remake?.Invoke(r => l.OtherTrees(was, new Rect(r.xMin - LongestM, r.yMin - LongestM, r.width + 2f * LongestM, r.height + 2f * LongestM)) /* a fallen trunk asks along its whole length */);

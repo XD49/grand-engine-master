@@ -101,6 +101,50 @@ namespace GE.Survival.Thaw.Tests
             var x = new ThawWorld(3, P(3)); Assert.IsTrue(x.Load(w.Save(), ks)); Assert.AreEqual(w.Save(), x.Save()); Assert.IsFalse(new ThawWorld(4, P(4)).Load(w.Save(), ks));
             w.Step(3 * Day, new Vector2(9999f, 0f), 80f); x.Step(3 * Day, new Vector2(9999f, 0f), 80f); Assert.AreEqual(w.Save(), x.Save(), "and goes on the same");
         }
+        // ---- PLACE-4: the places come from the land (place.fill) ----
+        sealed class Land : IThawLand // a row of places 100 m apart; every third is a spare
+        {
+            public readonly HashSet<int> Here = new HashSet<int>(), Taken = new HashSet<int>(), Freed = new HashSet<int>(); public int Settles; public bool Known = true, Room = true; public const int N = 30;
+            public static ThawSpot S(int i) => new ThawSpot { Id = i, At = new Vector2(100f * i, 0f), FaceDeg = 7f * i }; public bool Lies(int i) => Here.Contains(i) || i % 3 != 2 && !Taken.Contains(i) && !Freed.Contains(i);
+            public bool Near(ThawKind k, Vector2 him, float m, List<ThawSpot> into) { if (!Known) return false; for (int i = 0; i < N; i++) if (Lies(i) && (S(i).At - him).magnitude <= m) into.Add(S(i)); return true; }
+            public int Spare(ThawKind k, int emptied, Vector2 him, float awayM, out ThawSpot at) { at = default; if (!Known) return 0; if (!Room) return -1; for (int d = 1; d < N; d++) foreach (int i in new[] { emptied - d, emptied + d }) if (i >= 0 && i < N && !Lies(i) && !Taken.Contains(i) && (S(i).At - him).magnitude > awayM) { at = S(i); return 1; } return -1; }
+            public void Kept(ThawSite s) => Here.Add(s.N); public void Emptied(ThawSite s) { Here.Remove(s.N); Taken.Add(s.N); } public void Settled(ThawSite was, ThawSpot at) { Settles++; Taken.Remove(was.N); Freed.Add(was.N); Freed.Remove(at.Id); Here.Add(at.Id); }
+        }
+        static readonly ThawKind[] one = { K() }; static ThawSite Emptied(ThawWorld w, int id) { var s = w.Of(one[0], id); w.Warm(s, 99f, true, 999f, Night); w.Empty(s, Day); return s; }
+        [Test] public void ByLand_OnlyWhatIsNearHimIsKept_AndWhatHeChangedStays()
+        {
+            var w = new ThawWorld(1, new Land(), one); w.Look(Vector2.zero, 250f); CollectionAssert.AreEqual(new[] { 0, 1 }, w.Sites.Select(s => s.N)); Assert.AreEqual(7f, w.Sites[1].FaceDeg); w.Look(Vector2.zero, 250f); Assert.AreEqual(2, w.Sites.Count, "none twice");
+            w.Warm(w.Sites[1], 99f, true, 30f, Night); float had = w.Sites[1].Thaw; w.Look(new Vector2(2500f, 0f), 250f); CollectionAssert.Contains(w.Sites.Select(s => s.N).ToArray(), 1); CollectionAssert.DoesNotContain(w.Sites.Select(s => s.N).ToArray(), 0);
+            w.Look(Vector2.zero, 250f); Assert.AreEqual(2, w.Sites.Count(s => s.N < 3)); Assert.AreEqual(had, w.Of(one[0], 1).Thaw);
+        }
+        [Test] public void ByLand_GroundNotWorkedOut_NothingShown_NothingLost()
+        {
+            var l = new Land { Known = false }; var w = new ThawWorld(1, l, one); w.Look(Vector2.zero, 250f); Assert.IsEmpty(w.Sites); l.Known = true; w.Look(Vector2.zero, 250f); Emptied(w, 0); l.Known = false; w.Step(9 * Day, new Vector2(2900f, 0f), 80f); Assert.IsTrue(w.Of(one[0], 0).Emptied); Assert.AreEqual(1, w.Waiting);
+            l.Known = true; w.Step(1.0, new Vector2(2900f, 0f), 80f); Assert.AreEqual(1, l.Settles, "at the next asking, no minute lost");
+        }
+        [Test] public void ByLand_Emptied_ComesBackAtTheNearestSpare_AfterItsDays_NotNearHim_NeverTheOldPlace()
+        {
+            var l = new Land(); var w = new ThawWorld(1, l, one); w.Look(Vector2.zero, 250f); Emptied(w, 1); var moved = new List<ThawSite>(); var far = new Vector2(2900f, 0f);
+            w.Step(1.9 * Day, far, 80f, moved); Assert.IsEmpty(moved); w.Step(0.2 * Day, new Vector2(100f, 0f), 80f, moved); Assert.IsEmpty(moved, "he stands there"); w.Step(1.0, far, 80f, moved);
+            Assert.AreEqual(1, moved.Count); Assert.AreEqual(2, moved[0].N); Assert.AreEqual(0f, moved[0].Thaw); Assert.IsNull(w.Of(one[0], 1)); w.Look(Vector2.zero, 250f); CollectionAssert.AreEquivalent(new[] { 0, 2 }, w.Sites.Select(s => s.N)); Assert.AreEqual(1, w.Returned);
+        }
+        [Test] public void ByLand_NoSpareInTheWholeLand_ItStaysEmpty_AndAsksAgain()
+        {
+            var l = new Land { Room = false }; var w = new ThawWorld(1, l, one); w.Look(Vector2.zero, 250f); Emptied(w, 0); var far = new Vector2(2900f, 0f); for (int i = 0; i < 20; i++) w.Step(Day, far, 80f); Assert.IsTrue(w.Of(one[0], 0).Emptied); Assert.AreEqual(1, w.Waiting); l.Room = true; w.Step(61.0, far, 80f); Assert.AreEqual(0, w.Waiting); Assert.AreEqual(1, w.Returned);
+        }
+        [Test] public void ByLand_StateAsText_OnlyWhatHeChanged_ReadsBackAndGoesOnTheSame()
+        {
+            var l = new Land(); var w = new ThawWorld(3, l, one); w.Look(new Vector2(600f, 0f), 450f); w.Warm(w.Of(one[0], 3), 99f, true, 20f, Night); w.Warm(w.Of(one[0], 4), 99f, true, 999f, Night); Emptied(w, 6); w.Step(77.25, Vector2.zero, 80f); string t = w.Save(); Assert.AreEqual(4, t.Trim().Split('\n').Length, "the head and three sites");
+            var x = new ThawWorld(3, l, one); Assert.IsTrue(x.Load(t, one)); Assert.AreEqual(t, x.Save()); Assert.IsTrue(x.Of(one[0], 4).Thawed); Assert.IsNotEmpty(x.Of(one[0], 4).Left); Assert.AreEqual(21f, x.Of(one[0], 3).FaceDeg); Assert.IsTrue(x.Of(one[0], 6).Emptied); Assert.IsFalse(new ThawWorld(4, l, one).Load(t, one));
+            x.Look(new Vector2(600f, 0f), 450f); Assert.AreEqual(1, x.Sites.Count(s => s.N == 3), "not beside itself"); x.Step(3 * Day, new Vector2(2900f, 0f), 80f); Assert.AreEqual(1, x.Returned);
+        }
+        [Test] public void ByLand_OneOnlyTheLandKnowsIsEmpty_ItsDaysCountFromNow()
+        {
+            var l = new Land(); l.Taken.Add(1); var w = new ThawWorld(1, l, one); w.Owed(one[0], Land.S(1), Day); w.Owed(one[0], Land.S(1), Day); Assert.AreEqual(1, w.Sites.Count); var far = new Vector2(2900f, 0f); w.Step(1.9 * Day, far, 80f); Assert.AreEqual(0, w.Returned); w.Step(0.2 * Day, far, 80f); Assert.AreEqual(1, w.Returned);
+        }
+        // a world by the rows of places.csv writes what it wrote before
+        [Test] public void ByRows_TheTextIsAsBefore() { var w = W(3, K()); w.Step(5.0, Vector2.zero, 80f); var l = w.Save().Split('\n'); Assert.AreEqual(3, l[0].Split(';').Length); Assert.AreEqual(10, l[2].Split(';').Length); }
+
         // the two ways to a heater (the director 31 Dec): a chip from the small machine, a whole one from the crate; each as often as its row says, and what the site gave before stays
         [TestCase("machine", "chip")] [TestCase("crate", "heater")] public void TheRareGift_AsOftenAsItsRow_TheOthersStay(string site, string item)
         {

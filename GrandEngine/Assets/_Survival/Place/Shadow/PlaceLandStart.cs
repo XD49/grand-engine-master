@@ -35,7 +35,14 @@ namespace GE.Survival.Place
         {
             var l = CrashLayout.Current; bool lies = l != null && l.Ok; var c = lies ? Object.FindAnyObjectByType<CrashWatchRig>() : null; return (!Night || night.Fall != null) && (!lies || c && (c.HullNightLaid || c.HullNightGivenUp) && (!c.S.sleepersOn || CrashWatchSleepers.Picked));
         }
-        static bool Busy(Vector2 p, float roomM) { if (!fire) fire = Object.FindAnyObjectByType<WoodFireRig>(); if (fire && fire.W != null) foreach (var w in fire.W.Pieces) if ((new Vector2(w.Mid.x, w.Mid.z) - p).sqrMagnitude < roomM * roomM) return true; return false; } // a fire place, a log pile, his wood
+        static bool Busy(Vector2 p, float roomM) { if (!fire) fire = Object.FindAnyObjectByType<WoodFireRig>(); if (fire && fire.W != null) foreach (var w in fire.W.Pieces) if ((new Vector2(w.Mid.x, w.Mid.z) - p).sqrMagnitude < roomM * roomM) return true; return Built(p, roomM); } // a fire place, a log pile, his wood
+        static GE.Survival.Loop.Grid.GridBuild grid; static float gridAt = -1f;
+        static bool Built(Vector2 p, float roomM) // his leaning roofs, and his floors, walls and stairs
+        {
+            foreach (var b in GE.Survival.FireScene.Build.BuildRig.All) foreach (var t in b.Built) if ((new Vector2(t.Origin.x, t.Origin.z) - p).sqrMagnitude < (roomM + 3f) * (roomM + 3f)) return true;
+            if (!grid && Time.unscaledTime > gridAt) { gridAt = Time.unscaledTime + 5f; grid = Object.FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>(); }
+            if (grid) foreach (var s in grid.Slabs) if ((new Vector2(s.At.x, s.At.z) - p).sqrMagnitude < (s.R + roomM) * (s.R + roomM)) return true; return false;
+        }
         // the loaded world has other places than the one that stood here: only the tiles of the forest where that is so are made again
         static void Remake(System.Func<Rect, bool> changed)
         {
