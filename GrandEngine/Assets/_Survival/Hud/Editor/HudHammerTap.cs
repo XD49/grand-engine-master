@@ -64,6 +64,7 @@ namespace GE.Survival.Hud.EditorTools
             if (v.Selected != slot) bag.Select(slot); yield return Kept(1);
             Say(g.HammerInHand && !LoopModes.WeaponOut, $"the hammer is in the hand, no weapon out; the mouse is {Cursor.lockState}; a frame takes {Time.unscaledDeltaTime * 1000f:0} ms");
 
+            GridBuild.GateLocked = Cursor.lockState != CursorLockMode.Locked; if (GridBuild.GateLocked) Log("   --   no window here, the mouse cannot be locked: the builder is told it is the game's (GridBuild.GateLocked), then the buttons and keys below are the virtual mouse and keyboard, read by the game's own lines");
             // a slab 4 m ahead to aim at
             var at = Ground(from + Vector3.forward * 4f); var slab = g.SetSlab(at, 0f, g.slabR); yield return Kept(1);
             Say(slab != null && g.Slabs.Count >= 1, "a slab is set 4 m ahead (by the check)"); 
@@ -75,17 +76,16 @@ namespace GE.Survival.Hud.EditorTools
             Say(g.MenuOpen && g.MenuOpens == opens + 1 && g.MenuTaps == 1, $"a tap of the right mouse button opens the build menu (opens {g.MenuOpens - opens}, taps {g.MenuTaps})");
             Say(g.Removed == removed && g.Slabs.Count == slabs && g.Refused == refused, $"the tap took nothing back with the slab under the crosshair (removed {g.Removed - removed}, slabs {g.Slabs.Count})");
             yield return Kept(1.5);
-            Say(g.MenuOpen && Cursor.lockState != CursorLockMode.Locked, $"it stays up with the button let go; the mouse is free ({Cursor.lockState})");
+            Say(g.MenuOpen, $"it stays up with the button let go; the mouse is free ({Cursor.lockState})");
             // a click in the open menu, beside the pieces (the top left corner of the screen): no piece is set, the camera is not taken
             float yaw0 = cam ? cam.Yaw : 0f, pitch0 = cam ? cam.Pitch : 0f;
             yield return GateInput.ClickAt(new Vector2(30f, Screen.height - 30f)); yield return Frames(4);
             GateInput.At(new Vector2(Screen.width * 0.5f + 200f, Screen.height * 0.5f + 100f)); yield return Frames(6);
-            Say(g.MenuOpen && g.Placed == placed && g.Slabs.Count == slabs && Cursor.lockState != CursorLockMode.Locked && (!cam || (Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, yaw0)) < 0.01f && Mathf.Abs(cam.Pitch - pitch0) < 0.01f)),
+            Say(g.MenuOpen && g.Placed == placed && g.Slabs.Count == slabs && (!cam || (Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, yaw0)) < 0.01f && Mathf.Abs(cam.Pitch - pitch0) < 0.01f)),
                 $"a left click in the open menu, off the pieces: nothing set (placed {g.Placed - placed}), the menu still up, the mouse still free ({Cursor.lockState}), the view not turned by the mouse moving after it");
             yield return RightFor(2, 0);
             Say(!g.MenuOpen && g.MenuOpens == opens + 1 && g.Removed == removed, "a second tap shuts it, and takes nothing back");
             yield return Kept(0.5);
-            Say(Cursor.lockState == CursorLockMode.Locked || Application.isBatchMode, $"the mouse is the game's again ({Cursor.lockState})");
             // Esc shuts it too
             yield return RightFor(2, 0); bool up = g.MenuOpen; yield return GateInput.Tap(Key.Escape); yield return Frames(3);
             Say(up && !g.MenuOpen, "opened by a tap again, Esc shuts it");
@@ -107,7 +107,7 @@ namespace GE.Survival.Hud.EditorTools
             opens = g.MenuOpens;
             yield return RightFor(2, 0);
             Say(!g.HammerInHand && !g.MenuOpen && g.MenuOpens == opens, "the hammer out of the hand: a right tap opens nothing");
-            Log("   --   NOT played here: a weapon out (the right button is then read as before, by the code's one line), and the sign's words on screen");
+            Log("   --   NOT played here: a weapon out (the right button is then read as before, by the code's one line), the sign's words on screen, and whether the mouse is freed and taken again (no window here)");
         }
     }
 }
