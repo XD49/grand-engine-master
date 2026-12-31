@@ -83,7 +83,7 @@
 ### Crafting slice
 
 - **Its name in the file:** `craft.slice`
-- **What it does:** the first crafting slice: a bench at the wake hull, built by hand from wreck metal, with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
+- **What it does:** the first crafting slice: a bench for 4 sticks (the price is its row in `Tables/pieces.csv`; with `grid.frame,1` it is a piece of the hammer, set where he aims; else built by hand at the wake hull), with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
 - **Default: OFF.** Off is the old bench as today: its ghost by the cloth, F on it.
 - **Not finished:** in some worlds there is no place for the bench at the wreck, so it can't be built there.
 - **To turn it on:** write `craft.slice,1` (read as Play starts)

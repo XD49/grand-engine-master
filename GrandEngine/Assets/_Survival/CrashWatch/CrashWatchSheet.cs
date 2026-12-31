@@ -100,7 +100,6 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("soldier.injector_share", s => s.soldierInjector, (s, v) => s.soldierInjector = v);
             H<CrashWatchSettings>("soldier.food_share", s => s.soldierBar, (s, v) => s.soldierBar = v);
             H<CrashWatchSettings>("craft.on", s => s.craftOn ? 1f : 0f, (s, v) => s.craftOn = v > 0.5f); // CRAFT-SLICE-1
-            H<CrashWatchSettings>("craft.bench_metal", s => s.craftBenchMetal, (s, v) => s.craftBenchMetal = R(v));
             H<CrashWatchSettings>("craft.bench_build_m", s => s.craftBenchBuildM, (s, v) => s.craftBenchBuildM = v);
             H<CrashWatchSettings>("craft.clothes_metal", s => s.craftClothesMetal, (s, v) => s.craftClothesMetal = R(v));
             H<CrashWatchSettings>("craft.ammo_powder", s => s.craftAmmoPowder, (s, v) => s.craftAmmoPowder = R(v));

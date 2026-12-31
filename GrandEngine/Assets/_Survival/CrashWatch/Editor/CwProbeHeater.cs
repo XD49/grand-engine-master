@@ -52,7 +52,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- the bench ----
             const string M = CraftSlice.Metal; var S = HeaterSettings.Live;
-            Give(M, r.S.craftBenchMetal);
+            Give(CraftSlice.BenchPays, CraftSlice.BenchCosts);
             for (int a = 0; a < 12 && !cs.BenchBuilt; a++)
             {
                 var at = cs.BenchAt + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 2.2f; at.y = r.GroundY(at.x, at.z);

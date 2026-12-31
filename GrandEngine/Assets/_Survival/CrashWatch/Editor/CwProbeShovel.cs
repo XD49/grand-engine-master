@@ -118,7 +118,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(UnityEngine.Object.FindAnyObjectByType<ShovelTool>() && Has("shovel") == 0 && !ShovelTool.InHand, "on: he has no shovel at the start");
             if (!cs.BenchBuilt)
             {
-                Give(CraftSlice.Metal, r.S.craftBenchMetal);
+                Give(CraftSlice.BenchPays, CraftSlice.BenchCosts);
                 for (int a = 0; a < 12 && !cs.BenchBuilt; a++)
                 {
                     var at = cs.BenchAt + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 2.2f; at.y = r.GroundY(at.x, at.z);

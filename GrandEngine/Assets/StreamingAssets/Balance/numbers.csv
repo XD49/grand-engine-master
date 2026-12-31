@@ -118,7 +118,6 @@ soldier.cloth_most,2,cloth,0,10
 clothes.cloth,3,cloth,1,50
 clothes.cloth_no_coat,6,cloth,1,50
 craft.on,0,switch,0,1
-craft.bench_metal,6,metal,0,50
 craft.bench_build_m,5,m,0,50
 craft.clothes_metal,2,metal,0,50
 craft.ammo_powder,1,powder,1,50
@@ -141,6 +140,7 @@ player.walk,1.5,m/s,0.2,10
 player.walk_x,1.45,times,0.2,5
 player.run,2.4,m/s,0.2,10
 move.uphill_loss_share,0.5,share of the uphill speed loss that counts walking and running; 1 = all of it as before 12-31; 0 = as fast as on the flat (director tunes),0,1
+move.snow_loss_share,0.5,share of the loose snow's speed loss that counts for him; 1 = all of it as before 12-31; 0 = as fast as on firm ground; speed only and the machines do not gain (director tunes),0,1
 climb.from_deg,60,deg (Lead stand-in; director tunes; was 42),45,60
 climb.steep_walk_x,0.6,share of walk (Lead stand-in; director tunes),0.1,1
 swarm.hunters,12,machines,0,60
@@ -253,6 +253,7 @@ raid.wave8_machines,15,machines,0,60
 raid.wave9_at_s,108,seconds,0,1800
 raid.wave9_machines,16,machines,0,60
 haul.by_weight,0,1 is on,0,1
+haul.loss_share,0.3,share of the speed loss from what he carries or pulls or drags that counts; 1 = all of it as before 12-31; 0 = none; speed only (director tunes),0,1
 haul.hands_kg,40,kg,5,100
 haul.pack_share,0.25,times,0,1
 haul.drag_share,0.35,times,0,1
