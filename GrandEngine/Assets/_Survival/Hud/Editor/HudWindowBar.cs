@@ -61,7 +61,7 @@ namespace GE.Survival.Hud.EditorTools
             var piece = (WoodPiece)typeof(LoopInventory).GetMethod("Kindling", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(bag, null); string kind = LoopInventory.IdOf(piece);
             v.Add(kind, piece); if (PlaceOf(v, kind) != 4) v.Swap(PlaceOf(v, kind), 4);
             Lay(v, GridBuild.HammerId, 1, 8); Lay(v, "axe", 1, 9);
-            Log("   --   the bar laid: " + BarNow(v));
+            Log($"   --   the screen: {Screen.width} x {Screen.height}"); Log("   --   the bar laid: " + BarNow(v));
             Say(v.Slots[8].Id == GridBuild.HammerId && v.Slots[9].Id == "axe" && v.Slots[4].Id == kind && v.Slots[0].Id == "cobble", "the hammer on 9, the axe on 10, a kindling on 5, a stone on 1");
 
             yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
@@ -75,7 +75,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return DragTo(free, MouseOn(1)); yield return Frames(3);
             Say(v.Slots[1].Id == "axe" && v.Slots[free].Id == "flake" && v.Slots[free].Count == 2, $"the axe back onto 2; what was on 2 went to the axe's pack place: {BarNow(v)}");
             Say(Win.Open && !v.Dragging, "the window is still open after three drags");
-            yield return WindowStill("bar_set");
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) yield return WindowStill("bar_set"); else Log("   --   no still: this run has no graphics card");
             string set = BarNow(v);
             yield return Shut(bag);
 
