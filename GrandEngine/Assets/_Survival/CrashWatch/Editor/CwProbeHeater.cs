@@ -155,12 +155,19 @@ namespace GE.Survival.CrashWatch.EditorTools
             // the end: all its heat till then, and the ring runs to nothing in plain sight. FORCED: it is so far down already
             HotThing Left(float s) { float lo = first.OutC, hi = first.StartC; for (int i = 0; i < 40; i++) { float m = (lo + hi) * 0.5f; if (HotClock.AloneS(new HotThing(first, m, Now()), Air()) < s) lo = m; else hi = m; } return new HotThing(first, hi, Now()); }
             foreach (var k in HotCarry.Kinds) while (inv.Inv.CountOf(k.Id) > 0) inv.TakeOne(k.Id); // none hot in the pack: it would add its own degrees
+            int errors = 0; string error1 = ""; void Heard(string what, string where, LogType kind) { if (kind != LogType.Exception && kind != LogType.Error) return; if (errors++ == 0) error1 = what; }
+            Application.logMessageReceived += Heard;
             float gives = first.HeaterC; HotCarry.PutIn(Left(HotClockSettings.Live.warnS + 5f)); yield return ShovelGo(1f);
             Check22(!H.RingRed && H.RingLit > 0 && LoopHot.I.WarmC == gives, $"a little over a minute left: {H.RingLit} light, not red, +{LoopHot.I.WarmC:0} C");
-            yield return ShovelGo(6f); Check22(H.RingRed && H.RingLit > 0 && LoopHot.I.WarmC == gives && H.Glow == 1f, $"the last minute: the ring is red, he still gets +{LoopHot.I.WarmC:0} C and the grille is bright"); HeaterBehind("ending_behind");
+            var calm = StripColour(); yield return ShovelGo(6f); var late = StripColour(); Check22(H.RingRed && H.RingLit > 0 && LoopHot.I.WarmC == gives && H.Glow == 1f, $"the last minute: the ring is red, he still gets +{LoopHot.I.WarmC:0} C and the grille is bright"); HeaterBehind("ending_behind");
             HotCarry.Heater = null; HotCarry.PutIn(Left(4f)); yield return ShovelGo(1f); float r1 = H.Ring; bool agree = true; float tw = Time.realtimeSinceStartup;
             while (HotCarry.InHeater.Count > 0 && Time.realtimeSinceStartup - tw < 40f) { if (H.Ring > r1 + 0.0001f || (H.RingLit > 0) != (LoopHot.I.WarmC > 0f)) agree = false; r1 = H.Ring; yield return ShovelGo(0.1f); }
             yield return ShovelGo(0.2f); Check22(agree && r1 < 0.02f && In() == 0 && H.RingLit == 0 && !H.RingRed && LoopHot.I.WarmC == 0f && H.Glow == 0f, "it ends at once: the ring only goes down, and its last light and the warmth go together");
+
+            Application.logMessageReceived -= Heard; Check22(errors == 0, $"no error logged from before the last minute to past the end ({errors}) {error1}");
+            HotCarry.PutIn(Left(HotClockSettings.Live.warnS - 5f)); yield return ShovelGo(1f); var again = StripColour(); HotCarry.PutIn(Made(first, 1f)); yield return ShovelGo(1f); var fresh = StripColour();
+            Check22(calm.HasValue && late.HasValue && calm.Value != late.Value && again == late && fresh == calm, $"the strip under its sign changes colour as the last minute begins and goes back with a fresh one: {calm}, {late}; {again}, {fresh}");
+            while (HotCarry.InHeater.Count > 0) HotCarry.TakeOut(HotCarry.InHeater[0]);
 
             // FORCED: the night
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 23f)); HotCarry.PutIn(Made(first, 1f)); HotCarry.PutIn(Made(other, 1f)); yield return ShovelGo(2f);
@@ -172,6 +179,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var cam = Cam(); var p0 = cam.transform.position; var r0 = cam.transform.rotation; var me = T.Player.transform; var at = me.position - me.forward * 2f + Vector3.up * 1.3f;
             cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(me.position + Vector3.up * 1.05f - at)); ShovelStill(name, 0f, 0f); cam.transform.SetPositionAndRotation(p0, r0);
         }
+        static Color? StripColour() { foreach (var i in Object.FindObjectsByType<UnityEngine.UI.RawImage>(FindObjectsSortMode.None)) if (i.name == "time" && i.transform.parent.name == GE.Survival.Hud.HudSigns.Heater) return i.color; return null; }
         static bool SignLeft() { var g = Object.FindAnyObjectByType<GE.Survival.Hud.GameHud>(); if (g && g.Top != null) foreach (var s in g.Top.Signs(true)) if (s.name == GE.Survival.Hud.HudSigns.Heater) return true; return false; }
     }
 }

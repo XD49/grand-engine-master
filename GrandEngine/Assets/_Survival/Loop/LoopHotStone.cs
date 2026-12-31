@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
+using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Items;
 using GE.Survival.One;
@@ -35,26 +36,44 @@ namespace GE.Survival.Loop
         public static string Words(HotKind k, float c, float feltC)
         {
             float about = Mathf.Round(c / 10f) * 10f;
-            string full = !HotCarry.Two ? "" : c >= k.StartC - 1f ? ", as hot as it gets" : ", not full hot yet";
             string how = feltC >= FeltFromC ? "it warms you from the pack" : "too weak to feel from the pack, leave it longer by the fire";
-            return $"the {k.Name}, about {about:0} C{full}: {how}";
+            return $"the {k.Name}, about {about:0} C: {how}";
         }
 
-        /// <summary>gear.heater_2: what a stone says while it lies by a fire and he looks at it: how hot, and how long until it is full hot, or that it lies
-        /// too far off. sourceC and exposure: the fire it lies by (HotStones.Source); null: nothing to say</summary>
-        public static string Warming(HotKind k, float kg, float c, float sourceC, float exposure, float airC)
+        /// <summary>gear.heater_2: the same. The degrees are always the full ones, so what a cooler stone has less of is minutes</summary>
+        public static string WordsTwo(HotThing t, float airC)
         {
-            string now = $"stone about {Mathf.Round(c / 10f) * 10f:0} C";
-            if (c >= k.StartC - 1f) return $"{now}: full hot, take it";
-            if (exposure <= 0f) return c > k.OutC ? $"{now}, cooling" : null;
-            float to = GE.Survival.Fire.HeatRule.Settles(k.Heat, sourceC, exposure, airC);
-            float s = to <= k.StartC ? float.MaxValue : GE.Survival.Fire.HeatRule.TimeS(k.Heat, kg, exposure) * Mathf.Log((to - c) / (to - k.StartC));
-            if (s > FarS) return exposure < NothingE ? null : $"{now}: too far from the flames to get full hot";
-            string minutes = s < 60f ? "in under a minute" : $"in about {Mathf.Ceil(s / 60f):0} min";
-            return $"{now}: full hot {minutes}{(exposure < 1f ? ", sooner in the flames" : "")}";
+            string now = $"the {t.Kind.Name}, about {Mathf.Round(t.C / 10f) * 10f:0} C";
+            if (t.C >= t.Kind.StartC - 1f) now += ", full hot";
+            string lasts = $"{Minutes(HotClock.AloneS(t, airC))} in the heater, {Minutes(HotClock.AloneS(t, airC, true))} in the pack";
+            return HotClock.Share(t, airC) < HotClockSettings.Live.worth ? $"{now}: hardly worth it, {lasts}" : $"{now}: {lasts}";
         }
-        // longer than this is no use to him, s; a fire this faint at the stone is not its fire (stand-ins)
-        const float FarS = 1200f, NothingE = 0.02f;
+        static string Minutes(float s) => s < 60f ? "under a minute" : $"{Mathf.Round(s / 60f):0} min";
+
+        /// <summary>gear.heater_2, the timer: what a stone says while his crosshair is on it. It counts from how fast it warms right now. sourceC and exposure:
+        /// the fire it lies by (HotStones.Source); fireS: how long that fire still burns, under 0: not known. null: nothing to say</summary>
+        public static string Warming(HotKind k, float kg, float c, float sourceC, float exposure, float airC, float fireS = -1f)
+        {
+            if (c >= k.StartC - 1f) return $"full heat: +{k.HeaterC:0}\u00b0 for {Minutes(k.HeaterMin * 60f)} in the heater";
+            bool hot = c > k.OutC;
+            string cools = hot ? $"cooling: {Minutes(HotClock.AloneS(new HotThing(k, c, 0.0), airC))} of heat left in it" : null;
+            if (exposure < NothingE) return cools;
+            float to = HeatRule.Settles(k.Heat, sourceC, exposure, airC);
+            if (hot && to <= c) return cools;
+            // the place is judged by a cold stone, so the words do not turn into a time while the stone warms
+            float From(float at) => to <= k.StartC ? float.MaxValue : HeatRule.TimeS(k.Heat, kg, exposure) * Mathf.Log((to - at) / (to - k.StartC));
+            float s = From(c);
+            if (From(airC) > HotClockSettings.Live.tooFarS) return "too far from the fire: lay it against the burning wood";
+            if (fireS >= 0f && fireS < s) return $"the fire dies in {Clock(fireS)}, before full heat: feed it";
+            return $"full heat in {Clock(s)}{(exposure < 1f ? ", sooner against the wood" : "")}";
+        }
+        public static string Clock(float s)
+        {
+            int all = Mathf.CeilToInt(s);
+            return $"{all / 60}:{all % 60:00}";
+        }
+        // a fire this faint at the stone is not its fire (stand-in)
+        const float NothingE = 0.02f;
 
         /// <summary>The temperature it goes into the pack at: never over the row's start_c, or a stone would beat the embers tin</summary>
         public static float Taken(HotKind k, float c) => Mathf.Min(c, k.StartC);
@@ -193,17 +212,76 @@ namespace GE.Survival.Loop
             if (!HotCarry.Two || !HotStones.On || !Ready() || bag.PackShown || rig.Dragged != null) return "";
             float air = one.Snow.AirC;
             if (HotStones.Warm == 0) return "";
-            var t = bag.ItemAimed(out float near);
-            if (!t || new Aim(one).Wood(rig) <= near) return "";
-            HotKind kind = null;
-            foreach (var k in kinds) if (k.FilledFrom == null && k.Heat.Known && k.Cold == t.Id) kind = k;
-            if (kind == null) return "";
+            var t = Thing(out _, out var kind, out _);
+            if (!t || kind == null) return "";
             at = t.transform.position;
             HotStones.Source(rig.W, at, out float source, out float exposure);
-            return HotStoneRule.Warming(kind, kind.Kg, LyingC(t, air), source, exposure, air) ?? "";
+            return HotStoneRule.Warming(kind, kind.Kg, LyingC(t, air), source, exposure, air, FireLeftS(at)) ?? "";
         }
 
-        // the thing the bag would take, when it is hot
+        // how long the fire by this place still burns, by the fire's own count (WoodFireLast, the words he reads at a fire); under 0: not counted. The
+        // count belongs to the fire he looks at, so it is used only once it was made anew for that one
+        Vector3 countedAt;
+        int counts = -1;
+        float countedS;
+        bool counted;
+        float FireLeftS(Vector3 at)
+        {
+            var g = rig.LastFire;
+            if (g == null || Flat(g.At - at) > g.Radius + 1f)
+            {
+                counts = -1;
+                return -1f;
+            }
+            if (counts < 0 || Flat(g.At - countedAt) > 1f)
+            {
+                countedAt = g.At;
+                counts = rig.LastCounts;
+                counted = false;
+            }
+            if (rig.LastCounts != counts)
+            {
+                counts = rig.LastCounts;
+                countedS = Time.time;
+                counted = true;
+            }
+            return counted ? Mathf.Max(0f, rig.LastLeftS - (Time.time - countedS)) : -1f;
+        }
+        static float Flat(Vector3 d) => new Vector2(d.x, d.z).magnitude;
+
+        /// <summary>gear.heater_2: F takes the ground thing he looks at and not the wood beside it. For the HUD's sign</summary>
+        public bool First => HotCarry.Two && Ready() && !bag.PackShown && Thing(out _, out _, out _);
+
+        // The ground thing F takes, or null for the wood. The bag's own rule: the nearer aim. gear.heater_2: a stone with something to say (a fire
+        // warms it, or it is hot) also wins over wood when his crosshair is on it, or when he could not take that wood anyway: a burning log lies
+        // so near a stone in the fire that a hair decided it (Coder 2's run). kind: what the stone turns into; past: it won over nearer wood
+        ItemThing Thing(out float near, out HotKind kind, out bool past)
+        {
+            kind = null;
+            past = false;
+            var t = bag.ItemAimed(out near);
+            if (!t) return null;
+            foreach (var k in kinds) if (k.FilledFrom == null && k.Heat.Known && k.Cold == t.Id) kind = k;
+            if (new Aim(one).Wood(rig) > near) return t;
+            if (!HotCarry.Two || kind == null || !HotStones.On || HotStones.Warm == 0) return null;
+            float air = one.Snow.AirC;
+            HotStones.Source(rig.W, t.transform.position, out float source, out float exposure);
+            if (HotStoneRule.Warming(kind, kind.Kg, LyingC(t, air), source, exposure, air) == null) return null;
+            past = true;
+            return OnCrosshair(t) || !CanHave(rig.Aimed) ? t : null;
+        }
+        bool CanHave(WoodPiece p) => bag.OneHand(p, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(p)) || rig.CanTake(p, out _);
+        bool OnCrosshair(ItemThing t)
+        {
+            var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main;
+            if (!cam) return false;
+            var size = items.Table.rows[t.Row].Size;
+            var to = t.transform.position - cam.transform.position;
+            float wide = Mathf.Atan2(Mathf.Max(size.x, size.y, size.z) * 0.5f, to.magnitude) * Mathf.Rad2Deg;
+            return Vector3.Angle(cam.transform.forward, to) <= wide;
+        }
+
+        // the thing this takes: a hot one, or one still warming that won over nearer wood (then kind is null, and the bag would take the wood)
         ItemThing Aimed(out HotKind kind, out float c, out float cost)
         {
             kind = null;
@@ -211,11 +289,11 @@ namespace GE.Survival.Loop
             cost = float.MaxValue;
             if (!HotStones.On || HotStones.Warm == 0) return null;
             if (!bag || !bag.Ready || !one || !items || items.Table == null || !one.Snow || bag.PackShown || rig.Dragged != null) return null;
-            var t = bag.ItemAimed(out float near);
-            if (!t || new Aim(one).Wood(rig) <= near) return null;
+            var t = Thing(out float near, out _, out bool past);
+            if (!t) return null;
             c = LyingC(t, one.Snow.AirC);
             kind = HotStoneRule.Of(kinds, t.Id, c);
-            if (kind == null) return null;
+            if (kind == null && !past) return null;
             cost = near;
             return t;
         }
@@ -225,6 +303,11 @@ namespace GE.Survival.Loop
             var at = t.transform.position;
             var row = items.Table.rows[t.Row];
             var key = KeyOf(t);
+            if (kind == null)
+            {
+                TakeCold(t, row);
+                return;
+            }
             var hot = new HotThing(kind, HotStoneRule.Taken(kind, c), one.Valley.Ground.PlayTime);
             if (bag.Inv.Add(kind.Id, hot) < 0)
             {
@@ -243,7 +326,27 @@ namespace GE.Survival.Loop
             items.Pack.Use(ItemsPack.Into(row), Mathf.Max(1, row.count));
             Took++;
             LoopSound.Play(LoopSound.PickUp, at);
-            rig.Say(HotStoneRule.Words(kind, hot.C, HotCarry.FromPackC(hot, one.Snow.AirC, rig.W.Set.feltCPerKw)));
+            rig.Say(HotCarry.Two ? HotStoneRule.WordsTwo(hot, one.Snow.AirC) : HotStoneRule.Words(kind, hot.C, HotCarry.FromPackC(hot, one.Snow.AirC, rig.W.Set.feltCPerKw)));
+        }
+
+        // as LoopInventory.StoreItem: the bag's own way for a rock
+        void TakeCold(ItemThing t, ItemRule row)
+        {
+            string id = t.Id;
+            var at = t.transform.position;
+            if (!bag.Inv.HasRoom(id))
+            {
+                rig.Say("no room in the pack for it");
+                LoopSound.Play(LoopSound.Refused, at);
+                return;
+            }
+            var key = KeyOf(t);
+            if (!items.Take(t)) return;
+            bag.Inv.Add(id, id);
+            HotStones.Taken(key, one.Snow.AirC);
+            items.Pack.Use(ItemsPack.Into(row), Mathf.Max(1, row.count));
+            LoopSound.Play(LoopSound.PickUp, at);
+            rig.Say($"the {bag.ShownName(id).ToLowerInvariant()}, not hot yet");
         }
 
         HotThing HotInHand()
