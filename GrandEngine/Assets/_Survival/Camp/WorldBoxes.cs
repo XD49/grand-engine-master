@@ -13,13 +13,23 @@ namespace GE.Survival.Camp
     // What it holds, its open state and its things are LootBoxes'. Made only while the switch box.loot is on
     public sealed class WorldBoxes : MonoBehaviour
     {
-        sealed class Body { public BoxSite Site; public LootBox Box; public Transform Root, T, Lid; public ParticleSystem Steam; public Light Slit, Inner; public float OpenAt = -1f, Hold; }
+        sealed class Body { public BoxSite Site; public LootBox Box; public Transform Root, T, Lid; public ParticleSystem Steam; public Light Slit, Inner; public float OpenAt = -1f, Hold; public int Begun; }
         Expedition ex; LootBoxes boxes; OneRig one; TerrainOne T; WoodFireRig rig; Task<List<BoxSite>> work; readonly List<Body> all = new List<Body>(); Material mat; float nextLook, scoopT; int reloads; Body aimed;
         public readonly List<string> Note = new List<string>(); public readonly List<BoxSite> Sites = new List<BoxSite>(); public bool Laid { get; private set; } public int Bodies { get; private set; }
         public LootBox BoxOf(int id) => all.Find(b => b.Site.Id == id)?.Box;
         public bool HasBody(int id) => all.Find(b => b.Site.Id == id)?.Root;
 
-        public void Begin(Expedition e, LootBoxes b, OneRig o, TerrainOne t, WoodFireRig r) { ex = e; boxes = b; one = o; T = t; rig = r; FKey.CrossHas.Add(OnCross); fPrev = GE.Survival.Loop.LoopInventory.FClaimed; claim = () => (fPrev != null && fPrev()) || FKey.Owned; GE.Survival.Loop.LoopInventory.FClaimed = claim; }
+        public void Begin(Expedition e, LootBoxes b, OneRig o, TerrainOne t, WoodFireRig r) { ex = e; boxes = b; one = o; T = t; rig = r; FKey.CrossHas.Add(OnCross); fPrev = GE.Survival.Loop.LoopInventory.FClaimed; claim = () => (fPrev != null && fPrev()) || !FPick.On && FKey.Owned; GE.Survival.Loop.LoopInventory.FClaimed = claim;
+            // LOOK-AT-1: every shut box in his reach is offered to the one arbiter of F
+            FPick.Register(this, to => { if (!Laid || one.Valley == null || !one.Valley.Player) return; var pp = one.Valley.Player.transform.position; foreach (var x in all) if (x.Root && x.OpenAt < 0f && Flat(pp - x.Box.At) <= ex.settings.boxReachM) to.Add(new FPick.Offer { Kind = "buried box", What = x, Root = x.T }); });
+            FPick.Lays["buried box"] = at =>
+            {
+                var row = TableReader.Get("box_biomes").Rows[0]; var site = new BoxSite { Id = 990000 + laidForCheck++, Kind = row.Text("box"), Pool = row.Text("pool"), Biome = "laid for the check", At = at };
+                var x = new Body { Site = site, Box = Add(site) }; all.Add(x); Make(x);
+                return new FPick.Laid { What = x, LookAt = () => x.T ? x.T.position : at, State = () => $"{(x.OpenAt >= 0f ? "open" : "shut")}, begun {x.Begun}, snow {T.Ground.SnowDepth(at.x, at.z):0.000}", Away = () => { if (x.Root) Drop(x); all.Remove(x); boxes.All.Remove(x.Box); } };
+            };
+        }
+        static int laidForCheck;
         System.Func<bool> fPrev, claim; // ONE-F-1: while a box owns F the bag takes nothing with it
         void OnDestroy() { FKey.CrossHas.Remove(OnCross); if (claim != null && GE.Survival.Loop.LoopInventory.FClaimed == claim) GE.Survival.Loop.LoopInventory.FClaimed = fPrev; Clear(); if (mat) Destroy(mat); }
         bool OnCross(Ray ray, float pad) => aimed != null && FKey.Passes(ray, aimed.Box.At + Vector3.up * ex.settings.boxSize.y * 0.5f, ex.settings.boxSize.x * 0.5f + pad);
@@ -80,10 +90,19 @@ namespace GE.Survival.Camp
         void Keys(Transform p)
         {
             aimed = null; var s = ex.settings; var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return; var cf = cam.transform.forward; cf.y = 0f;
-            foreach (var b in all) { if (!b.Root || b.OpenAt >= 0f || Flat(p.position - b.Box.At) > s.boxReachM) continue; var tc = b.Box.At - cam.transform.position; tc.y = 0f; if (Vector3.Angle(cf, tc) <= s.boxAimDeg) aimed = b; else b.Hold = 0f; }
-            if (aimed != null && !FKey.CoreOwns && !BoxParts.OwnsF(cam, p, aimed.Box.At, rig, Keyboard.current != null && Keyboard.current.fKey.isPressed)) { aimed.Hold = 0f; aimed = null; } // ONE-F-1
-            if (aimed == null) return; var a = aimed; var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed && !FKey.CoreOwns; if (FKey.CoreOwns) { a.Hold = 0f; rig.Say(FKey.CoreWord, 0.3f); return; }
-            WillAct.Say(WillAct.Key.F, this, a, a.T); // LOOK-AT-1
+            if (FPick.On)
+            {
+                // LOOK-AT-1: the box with the outline is the one F is for; who wins is the arbiter's to say
+                var won = FPick.Wins(this) ? FPick.What as Body : null; foreach (var b in all) if (b != won) b.Hold = 0f;
+                if (won != null && won.Root && won.OpenAt < 0f) aimed = won;
+            }
+            else
+            {
+                foreach (var b in all) { if (!b.Root || b.OpenAt >= 0f || Flat(p.position - b.Box.At) > s.boxReachM) continue; var tc = b.Box.At - cam.transform.position; tc.y = 0f; if (Vector3.Angle(cf, tc) <= s.boxAimDeg) aimed = b; else b.Hold = 0f; }
+                if (aimed != null && !FKey.CoreOwns && !BoxParts.OwnsF(cam, p, aimed.Box.At, rig, FPick.Held(this))) { aimed.Hold = 0f; aimed = null; } // ONE-F-1
+            }
+            if (aimed == null) return; var a = aimed; bool hold = FPick.Held(this) && !FKey.CoreOwns; if (FKey.CoreOwns) { a.Hold = 0f; rig.Say(FKey.CoreWord, 0.3f); return; }
+            if (FPick.On && FPick.Down(this)) a.Begun++;
             if (T.Ground.SnowDepth(a.Box.At.x, a.Box.At.z) - s.boxSize.y >= -0.1f)
             {
                 a.Hold = 0f; rig.Say(hold ? "digging..." : "a buried box: hold F to dig it out", 0.3f); if (!hold || Time.time < scoopT) return;

@@ -77,7 +77,7 @@ namespace GE.Survival.Loop.Grid
             if (Holding == Piece.Extra && extra is IBuildExtraAt && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; extraTurn = (extraTurn + 1) % 4; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
             if (GateLeft || (ms != null && ms.leftButton.wasPressedThisFrame && locked)) { GateLeft = false; if (Holding == Piece.Extra) ExtraLeft(); else Left(); }
             if (GateRight || (ms != null && ms.rightButton.wasPressedThisFrame && locked)) { GateRight = false; if (!ExtraRight() && Holding != Piece.Extra) Right(); }
-            MendTick(GateMend || (kb != null && kb.fKey.isPressed && locked && !LoopInventory.CoreOwnsF));
+            MendTick(GateMend || (GE.Survival.Core.FPick.Held(this) && locked && !LoopInventory.CoreOwnsF));
         }
         public void Step(int by)
         {
@@ -127,6 +127,7 @@ namespace GE.Survival.Loop.Grid
         void MendTick(bool hold)
         {
             var w = hold ? AimedNow : null;
+            if (w && !GateMend && !GE.Survival.Core.FPick.Is(this, w)) w = null; // LOOK-AT-1: with the arbiter on, only the piece that had the outline when he pressed
             if (!ByHealth(w) || w.Stage >= 3 || w.Hp >= w.MaxHp) { mendT = 0f; return; }
             LoopInventory.FActedFrame = Time.frameCount; // this F is the hammer's
             if ((mendT += Time.deltaTime) < HammerSettings.Live.mendS) return;
@@ -154,7 +155,9 @@ namespace GE.Survival.Loop.Grid
         public bool MendClaims => FrameOn && isActiveAndEnabled && rig && one != null && !menuOpen && HammerInHand && Mendable(AimedNow);
         bool fHooked; System.Func<bool> fPrev, fMine;
         public bool FHooked => fHooked;
-        void HookF() { if (fHooked) return; fHooked = true; fPrev = LoopInventory.FClaimed; var prev = fPrev; fMine = () => (prev != null && prev()) || (this && MendClaims); LoopInventory.FClaimed = fMine;
+        void HookF() { if (fHooked) return; fHooked = true; fPrev = LoopInventory.FClaimed; var prev = fPrev; fMine = () => (prev != null && prev()) || (this && !GE.Survival.Core.FPick.On && MendClaims); LoopInventory.FClaimed = fMine;
+            // LOOK-AT-1: the piece the hammer would mend is offered to the one arbiter of F
+            GE.Survival.Core.FPick.Register(this, to => { if (!MendClaims) return; var w = AimedNow; to.Add(new GE.Survival.Core.FPick.Offer { Kind = "mend", What = w, Root = w.transform }); });
             qPrev = LoopInventory.QClaimed; var qp = qPrev; qMine = () => (qp != null && qp()) || (this && QClaims); LoopInventory.QClaimed = qMine;
             qoPrev = LoopInventory.QHoldOff; var qo = qoPrev; qoMine = () => (qo != null && qo()) || (this && QHoldMine); LoopInventory.QHoldOff = qoMine;
             hPrev = LoopInventory.HandBenchHidden; var hp = hPrev; hMine = () => (hp != null && hp()) || (this && BenchIsPiece); LoopInventory.HandBenchHidden = hMine; }

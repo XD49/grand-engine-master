@@ -395,6 +395,7 @@ namespace GE.Survival.Camp
         // hint, then F within 2.6 m). Now aiming at it shows the action like the frozen soldier: buried, "hold F to dig it out" (each
         // scoop throws snow off it, heard as the deep footstep crunch); dug out, "hold F to open it": the lid swings up with a clunk,
         // a warm light spills out and the lamp comes to the hands. Hold Z still digs anywhere.
+        bool fAsked;
         void OpenBox(Keyboard kb, Transform p)
         {
             BoxAimed = false; if (BoxOpen || !boxT) { OpenHold = 0f; return; }
@@ -402,12 +403,20 @@ namespace GE.Survival.Camp
             var top = BoxAt + Vector3.up * settings.boxSize.y;
             BoxDistNow = Flat(p.position - BoxAt); var cf = cam.transform.forward; cf.y = 0f; var tc = top - cam.transform.position; tc.y = 0f;
             BoxAimDegNow = Vector3.Angle(cf, tc); // flat, like the items' aim: the third-person camera looks over the shoulder, so the box at the feet is below its line
-            if (BoxDistNow > settings.boxReachM || BoxAimDegNow > settings.boxAimDeg) { OpenHold = 0f; return; }
-            if (!fHooked) { fHooked = true; fPrev = GE.Survival.Loop.LoopInventory.FClaimed; GE.Survival.Loop.LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || FKey.Owned; }
-            if (!FKey.CoreOwns && !BoxParts.OwnsF(cam, p, BoxAt, rig, kb != null && kb.fKey.isPressed)) { OpenHold = 0f; return; } // ONE-F-1: he looks at a loose thing more than at the box: F and the prompt are its
-            BoxAimed = true; bool hold = kb != null && kb.fKey.isPressed && !FKey.CoreOwns;
+            // LOOK-AT-1: with the arbiter on, the shut box in his reach is offered to it, and F is the box's when it has the outline
+            if (!fAsked) { fAsked = true; FPick.Register(this, to => { if (BoxOpen || !boxT || one.Valley == null || !one.Valley.Player) return; if (Flat(one.Valley.Player.transform.position - BoxAt) <= settings.boxReachM) to.Add(new FPick.Offer { Kind = "buried box", What = boxT, Root = boxT }); }); }
+            if (FPick.On)
+            {
+                if (BoxDistNow > settings.boxReachM || !FPick.Is(this, boxT)) { OpenHold = 0f; return; }
+            }
+            else
+            {
+                if (BoxDistNow > settings.boxReachM || BoxAimDegNow > settings.boxAimDeg) { OpenHold = 0f; return; }
+                if (!fHooked) { fHooked = true; fPrev = GE.Survival.Loop.LoopInventory.FClaimed; GE.Survival.Loop.LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || !FPick.On && FKey.Owned; }
+                if (!FKey.CoreOwns && !BoxParts.OwnsF(cam, p, BoxAt, rig, FPick.Held(this))) { OpenHold = 0f; return; } // ONE-F-1: he looks at a loose thing more than at the box: F and the prompt are its
+            }
+            BoxAimed = true; bool hold = FPick.Held(this) && !FKey.CoreOwns;
             if (FKey.CoreOwns) { OpenHold = 0f; if (rig) rig.Say(FKey.CoreWord, 0.3f); return; } // CORE-WORDS-1: this F is the core's, the line says so
-            WillAct.Say(WillAct.Key.F, this, boxT, boxT); // LOOK-AT-1
             if (!Uncovered)
             {
                 OpenHold = 0f;
