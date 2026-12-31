@@ -71,9 +71,11 @@ namespace GE.Survival.Hud.EditorTools
             yield return ThHand(null); yield return ThTree(5f, fistCm); if (thS == null) yield break;
             int blows = thLoop.FistStrikes(thS); yield return ThFists(thS, 500); Say(thS.Falling && thN == blows, $"{w}: the fists fell it in {thN} blows; today's count is {blows}"); yield return Kept(3);
             var haul = Object.FindAnyObjectByType<LoopHaul>(); if (!haul || !haul.settings) { Log("   (no hauling rig in this scene: no big tree to count)"); yield break; }
-            yield return ThHand("axe"); var p = O.Valley.Player.transform.position; var big = thAxe.PlantAt(Ground(new Vector3(p.x + 1.2f, 0f, p.z)), 40f, 20f, 9f, "big tree"); yield return Kept(1);
+            yield return ThHand("axe"); var p = O.Valley.Player.transform.position; var far = p; // away from the wreck: its own ground takes a planted tree out
+            var cw = GE.Survival.CrashWatch.CrashWatchRig.I; for (int i = 1; i < 12 && cw && cw.ZoneDist(far) < 120f; i++) far = p + Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * (60f * i);
+            O.Move.Place(Ground(far), 90f); yield return Kept(2); var big = thAxe.PlantAt(Ground(new Vector3(far.x + 1.2f, 0f, far.z)), 40f, 20f, 9f, "big tree"); if (!haul.Big.Contains(big)) haul.Big.Add(big); yield return Kept(1);
             int n = haul.settings.bigFellStrikes; yield return ThAxe(big, 300); yield return Kept(3);
-            Say(thN == n && haul.StrikesOn(big) >= n, $"{w}: the big tree falls in {thN} strokes; the haul's count is {n}, it wrote {haul.StrikesOn(big)}");
+            Say(thN == n && haul.StrikesOn(big) >= n, $"{w}: the big tree falls in {thN} strokes; the haul's count is {n}, it wrote {haul.StrikesOn(big)}"); O.Move.Place(Ground(p), 90f); yield return Kept(2);
         }
 
         // the gun's own code, called as the shot calls it: n rifle rounds into the trunk, or one shell's blast at its foot
@@ -92,11 +94,12 @@ namespace GE.Survival.Hud.EditorTools
             yield return ThTree(18f, 30f); if (thS == null) yield break; s = thS; need = s.Need; int bl = 0; while (s.Go && !s.Falling && bl < 200) { ThBlast(g, s.At + new Vector3(0.6f, 0.3f, 0f)); bl++; } Say(s.Falling, $"ON: {bl} shell blasts fell a {s.ButtCm:0} cm tree (the axe: {need} strokes)"); yield return Kept(3);
         }
 
+        static void ThSheet() { var i = GE.Survival.CrashWatch.CrashWatchSheet.I; Say(i && i.Data != null && !i.Data.Refused, "the balance file is in use" + (i && i.Data != null && i.Data.Refused ? ": " + string.Join("; ", i.Data.Faults) : "")); }
         static IEnumerator ThRun(bool write)
         {
             yield return Play(true); yield return ForestBegin(); int err0 = errors.Count;
             Say(!TreeHarm.On && !LookHealth.On, $"both switches start off (tree.harm {TreeHarm.On}, look.health_bar {LookHealth.On})");
-            TreeHarm.On = LookHealth.On = false; yield return ForestCalm();
+            ThSheet(); TreeHarm.On = LookHealth.On = false; yield return ForestCalm();
             thAxe = Object.FindAnyObjectByType<WoodAxe>(); thLoop = Object.FindAnyObjectByType<LoopRig>(); thBag = Object.FindAnyObjectByType<LoopInventory>(); thBody = O.Move ? Object.FindAnyObjectByType<MoveBody>() : null; thUsed.Clear();
             Say(DeadForestView.I && thAxe && thLoop && thBag && thBody && ForestWood.I && SaveParts.On, "the forest, the axe, the fists, his pack and the save's parts are in the world");
             if (!DeadForestView.I || !thAxe || !thLoop || !thBag || !thBody || !ForestWood.I) yield break;
@@ -125,7 +128,8 @@ namespace GE.Survival.Hud.EditorTools
             float gone = thS.Gone; var cell = thT.Cell; var pos = thT.Pos; O.Move.Place(Ground(new Vector3(pos.x + 60f, 0f, pos.y)), 90f); yield return Kept(3); yield return ThBeside(pos); var s = TsStanding(pos);
             Say(s != null && Mathf.Abs(s.Gone - gone) < 1e-4f && s.Swings > 0 == s.Need > 1, $"60 m away and back: {(s == null ? "no tree" : $"{s.Gone:0.000}")} of its health is gone (was {gone:0.000})");
             string a = O.SaveDebug(onSav); TreeHarm.On = false; SaveParts.Remove(TreeBook.Key); string b = O.SaveDebug(offSav); TreeHarm.On = true; File.WriteAllText(cellF, string.Format(ic, "{0} {1} {2} {3} {4}", cell.x, cell.y, pos.x, pos.y, gone));
-            Say(File.Exists(onSav) && File.Exists(offSav) && SaveParts.Failed == 0, $"saved with the harmed trees ('{a}') and without them ('{b}')");
+            long onB = File.Exists(onSav) ? new FileInfo(onSav).Length : 0, offB = File.Exists(offSav) ? new FileInfo(offSav).Length : 0; // parts whose switch is off are not in this world and say so (heater, lamp, shoes, thaw): not the trees'
+            Say(offB > 0 && onB > offB, $"the block of the harmed trees is in the save, {onB - offB} bytes: with the harmed trees ('{a}') and without them ('{b}')");
             Say(errors.Count == err0, errors.Count == err0 ? "no new error" : $"new errors: {errors[err0]}");
         }
         static IEnumerator ThReadBack(string onSav, string offSav, string cellF)

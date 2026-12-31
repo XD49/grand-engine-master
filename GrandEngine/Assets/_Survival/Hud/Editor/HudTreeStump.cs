@@ -9,6 +9,7 @@ using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Inventory;
 using GE.Survival.Loop;
+using GE.Survival.Loop.GunPlay;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.Move;
 using GE.Survival.Terrain;
@@ -31,7 +32,7 @@ namespace GE.Survival.Hud.EditorTools
         {
             yield return Play(true); yield return ForestBegin(); int err0 = errors.Count; yield return ForestCalm();
             thAxe = Object.FindAnyObjectByType<WoodAxe>(); thLoop = Object.FindAnyObjectByType<LoopRig>(); thBag = Object.FindAnyObjectByType<LoopInventory>(); thBody = Object.FindAnyObjectByType<MoveBody>(); thUsed.Clear();
-            Say(TreeHarm.On && TreeHarm.StumpOn && LookHealth.On, $"his switches are read: tree.harm {TreeHarm.On}, tree.stump {TreeHarm.StumpOn}, look.health_bar {LookHealth.On}"); if (!TreeHarm.On || !TreeHarm.StumpOn) yield break;
+            ThSheet(); Say(TreeHarm.On && TreeHarm.StumpOn && LookHealth.On, $"his switches are read: tree.harm {TreeHarm.On}, tree.stump {TreeHarm.StumpOn}, look.health_bar {LookHealth.On}"); if (!TreeHarm.On || !TreeHarm.StumpOn) yield break;
             string dir = Path.Combine(Application.temporaryCachePath, "tree_stump_gate"), sav = Path.Combine(dir, "stump.sav"), facts = Path.Combine(dir, "facts.txt"); Directory.CreateDirectory(dir); var ic = System.Globalization.CultureInfo.InvariantCulture;
             int burnt0 = TuBurnt().Count; Say(burnt0 > 0 && TuBurnt().All(s => s.Full > 0), $"the wreck's burnt stumps are real: {burnt0} stand in the axe's list");
             if (!write)
@@ -67,9 +68,13 @@ namespace GE.Survival.Hud.EditorTools
             // 3. a burnt stump at the wreck
             var bs = TuBurnt(); if (bs.Count > 0) { yield return ThHand("axe"); var b = bs[0]; O.Move.Place(Ground(b.At + new Vector3(-1.2f, 0f, 0f)), 90f); yield return Kept(2); int full = b.Full; st = b; yield return Look(); yield return Shot(); Save(shot, "tree_stump_burnt"); yield return ThAxe(b, 100); Say(!b.Go && thN == full, $"a burnt stump of the wreck is out in {thN} strokes (it has {full})"); }
 
+            // a shell's blast takes one out
+            yield return TuFell(12f, 60f); if (thS == null) yield break; st = ForestWood.I.StumpAt(thT.Cell); var gun = Object.FindAnyObjectByType<LoopGun>(); if (st == null || !gun) { Say(false, "no stump or no gun for the blast"); yield break; }
+            int full5 = st.Full, bl = 0; while (st.Go && bl < 50) { ThBlast(gun, st.At + new Vector3(0.6f, 0.3f, 0f)); bl++; } Say(!st.Go, $"{bl} shell blasts take out a stump of {full5} strokes"); yield return Kept(2);
+
             // 4. one harmed, then the save
             yield return TuFell(20f, 60f); if (thS == null) yield break; var c4 = thT.Cell; var p4 = thT.Pos; yield return ThBeside(p4); st = ForestWood.I.StumpAt(c4); if (st == null) { Say(false, "the third tree left no stump"); yield break; } yield return ThAxe(st, 1); float g4 = st.Gone; yield return Kept(1);
-            string a = O.SaveDebug(sav); int left = TuBurnt().Count; File.WriteAllText(facts, string.Format(ic, "{0} {1} {2} {3} {4} {5} {6} {7} {8} {9}", c4.x, c4.y, p4.x, p4.y, g4, cell1.x, cell1.y, pos1.x, pos1.y, left)); Say(g4 > 0f && g4 < 1f && SaveParts.Failed == 0, $"saved with a stump {g4:0.00} gone ('{a}')");
+            string a = O.SaveDebug(sav); int left = TuBurnt().Count; File.WriteAllText(facts, string.Format(ic, "{0} {1} {2} {3} {4} {5} {6} {7} {8} {9}", c4.x, c4.y, p4.x, p4.y, g4, cell1.x, cell1.y, pos1.x, pos1.y, left)); Say(g4 > 0f && g4 < 1f && File.Exists(sav), $"saved with a stump {g4:0.00} gone ('{a}')");
             Say(errors.Count == err0, errors.Count == err0 ? "no new error" : $"new errors: {errors[err0]}");
         }
     }

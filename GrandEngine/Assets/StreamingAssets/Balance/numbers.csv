@@ -476,12 +476,12 @@ item.hot_hold_share,1,share of its time a hot thing gives all its degrees; 1 = n
 item.hot_worth_share,0.25,share of its full time under which a warm stone is said to be not worth taking yet (stand-in),0,1
 item.hot_too_far_s,600,s a cold stone may need to full heat at its place; longer and he is told it is too far from the fire (stand-in),60,3600
 item.hot_warn_s,60,seconds before the last hot thing of the heater or the pack is out when he is warned (stand-in),0,600
-tree.stroke_harm,30,"health one stroke of the axe takes from wood; its own number, not axe.damage. It changes no stroke count: a tree has its strokes x this (stand-in)",1,500
+tree.stroke_harm,30,health one stroke of the axe takes from wood; its own number; not axe.damage. It changes no stroke count: a tree has its strokes x this (stand-in),1,500
 grid.rock_allow_m,0.15,m a piece may overlap a rock or a trunk at its edge and still go (BUILD-1 stand-in; director tunes),0,0.5
 grid.block_stones,2,stones one stone block costs (FOUNDATION-1; back when it is taken up),1,12
 grid.block_margin,2,squares drawn round every standing piece of a build of blocks,1,6
 grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth at most,0.5,6
 tree.stump_high_m,0.3,m of trunk a felled tree leaves standing (stand-in),0.1,1
-tree.stump_share,0.5,"share of its tree's axe strokes that takes a stump out, rounded up (stand-in)",0.1,2
-tree.stump_digs,8,"digs of the shovel that take a stump out, thick or thin (stand-in)",1,60
+tree.stump_share,0.5,share of its tree's axe strokes that takes a stump out; rounded up (stand-in),0.1,2
+tree.stump_digs,8,digs of the shovel that take a stump out; thick or thin (stand-in),1,60
 tree.near_fall,0.8,share of its health gone from which a tree creaks and is about to fall (stand-in),0.5,1

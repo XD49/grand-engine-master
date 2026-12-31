@@ -17,19 +17,24 @@ namespace GE.Survival.Hud
         public void ThingHealth(float left, Vector2? at) { health = left; healthAt = at; }
 
         // called in Draw, after the prompt and the fire's words
-        void DrawHealth()
+        void DrawHealth(Vector2? promptFor)
         {
             float left = health; health = HudState.None;
             if (left < 0f || !HealthParts()) return;
             var plate = Show(HealthPlate); Fill(HealthFill, left);
-            // under the prompt when there is one (under a held key's bar, if that is there), else beside the thing
-            if (byName.TryGetValue(HudParts.PromptPlate, out var prompt) && prompt.On)
+            // under the prompt when the prompt speaks of the same thing (under a held key's bar, if that is there), else beside the thing. A prompt
+            // of ANOTHER thing (F takes the trunk on the stump he cuts) must not carry this bar: where the two would touch, the bar stands over it
+            if (byName.TryGetValue(HudParts.PromptPlate, out var prompt) && prompt.On && (!healthAt.HasValue || promptFor.HasValue && (promptFor.Value - healthAt.Value).magnitude < Screen.height * 0.05f))
             {
                 float y = prompt.Now.yMax + underPromptPx;
                 if (byName.TryGetValue(HudParts.PromptHoldPlate, out var hold) && hold.On) y = prompt.Now.y + hold.Now.yMax + underHoldPx;
                 plate.Now.position = new Vector2(prompt.Now.x, y);
             }
-            else if (healthAt.HasValue) plate.Now.position = Beside(healthAt.Value, plate.Now.size, 0f);
+            else if (healthAt.HasValue)
+            {
+                plate.Now.position = Beside(healthAt.Value, plate.Now.size, 0f);
+                if (prompt != null && prompt.On && plate.Now.Overlaps(new Rect(prompt.Now.x, prompt.Now.y - underPromptPx, prompt.Now.width, prompt.Now.height + 2f * underPromptPx))) plate.Now.y = prompt.Now.y - plate.Now.height - 2f * underPromptPx;
+            }
         }
         bool HealthParts()
         {

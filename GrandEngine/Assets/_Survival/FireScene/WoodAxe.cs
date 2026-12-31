@@ -117,7 +117,7 @@ namespace GE.Survival.FireScene
             Marks(axe);
             if (!axe) return;
             Target(out var tr, out var p);
-            if (tr != null && TreeHarm.On) LookHealth.Say(tr, tr.At + Vector3.up * 1.2f, 1f - tr.Gone, Flat(tr.At - Chest).magnitude);
+            if (tr != null && TreeHarm.On) LookHealth.Say(tr, tr.At + Vector3.up * (tr.Stump ? tr.H * GE.Survival.Core.SizeLook.Tall : 1.2f), 1f - tr.Gone, Flat(tr.At - Chest).magnitude);
             if (InHand == null || InHand()) Tell(tr, p);
             if (tr != null && tr.Stump) { Label = "stump"; return; }
             if (tr != null) { Label = tr.ButtCm < Cut.oneSwingDiaM * 100f ? "pole" : "tree"; return; }
