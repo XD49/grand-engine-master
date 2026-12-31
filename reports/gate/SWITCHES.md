@@ -88,6 +88,14 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The crash's trees are real wood
+
+- **Its name in the file:** `crash.real_logs`
+- **What it does:** the trunks the crash felled and the burnt trunks near the wreck become real logs when he is within 18 m: he cuts, drags and burns them. Past 26 m an untouched one is a picture again. The burnt trees that still stand can be felled. The broken stumps stay pictures.
+- **Default: OFF.** Off, all of them are pictures with a hard shape.
+- **To turn it on:** write `crash.real_logs,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.real_logs,0`
+
 ### The crash lies on the forest's side
 
 - **Its name in the file:** `crash.forest_side`
@@ -97,6 +105,26 @@
 - **To turn it off:** write `crash.forest_side,0` (read as Play starts)
 - **To turn it on again:** delete the row, or write `crash.forest_side,1`
 
+### The wreck's fires stand at the wreck
+
+- **Its name in the file:** `crash.fires_at_wreck`
+- **What it does:** each fire burns 3 to 5 m from a piece of the wreck, and the fires are spread over the whole wreck. As many fires as today, with today's hours. The two by the hull where he wakes stay.
+- **Default: OFF.** Off, the fires run up the slide from where he wakes, even where the wreck lies the other way.
+- **The night walk changes with it:** the fires lie closer together, and the far one is nearer. How the walk feels is the director's to judge.
+- **Start a new world after changing it.** The fires move, and a saved world would not fit them.
+- **To turn it on:** write `crash.fires_at_wreck,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.fires_at_wreck,0`
+
+### The forest stands where the land says (12 km land)
+
+- **Its name in the file:** `land.biomes_by_land`
+- **What it does:** he plays on the 12 km land with the dead tree forest. The land is divided into biomes by its own height, steepness, water, wind shelter and hollows (the rows of `biome_rules.csv`). The dead tree forest fills every place its row fits, and he starts deep inside the largest forest patch near the land's middle, with the crash beside him.
+- **Default: OFF.** Off, he plays on today's land, as before.
+- **This one row is enough.** It turns on the 12 km land and the forest for the run; nothing in the land's settings has to be changed.
+- **Start a new world after changing it.** The start moves, and a saved world would not fit it.
+- **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
+
 ### The rifle lies where he sees it on waking
 
 - **Its name in the file:** `crash.rifle_in_sight`
@@ -104,6 +132,16 @@
 - **Default: OFF.** Off, it lies on the way in from the old wake spot, where the hull hides its beam as he wakes.
 - **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
+
+### What lies at the wreck, by rule
+
+- **Its name in the file:** `crash.finds_by_rule`
+- **What it does:** the coat, scrap, cloth, ammo cases, bags, lockers and dead crew lie round the wreck's parts by the rows of one table (crash_finds.csv), wherever those parts lie in this world. He is given no axe. Hand rocks lie in sight of where he wakes, and with a stick one of them makes the axe. At least three of the eight lie within 7 m of a fire that burns on the first night (columns lit_n and lit_m of the table).
+- **Default: OFF.** Off, the old typed list lies in its old places, and the axe is given. Those places do not follow the wreck's parts.
+- **It needs the crafting slice:** without `craft.slice,1` the loose scrap, cloth, powder and plates are missing.
+- **Start a new world after changing it.** The finds move, and a saved world would not fit them.
+- **To turn it on:** write `crash.finds_by_rule,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.finds_by_rule,0`
 
 ### Out of the hull's wall
 
@@ -154,6 +192,14 @@
 - **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
+
+### Hot stones
+
+- **Its name in the file:** `fire.hot_stones`
+- **What it does:** cobbles round a fire take its heat, keep it, and give it back: one in the flames gets hot in about a quarter of an hour, and out of the fire it stays warm for about an hour. Standing near warm cobbles warms you a little, on top of the fire. Walk away from a burning fire and its cobbles go on heating until the fire dies, then cool; they are still warm when you come back. It needs `fire.rocks,1` too (that one finds the cobbles).
+- **Default: OFF.** Off means no cobble takes or gives heat; the warmth you feel is the fire's alone, as today.
+- **To turn it on:** write `fire.hot_stones,1` (and `fire.rocks,1`).
+- **To turn it off again:** delete the row, or write `fire.hot_stones,0`
 
 ### A fire's light reaches as far as its warmth
 
@@ -307,6 +353,14 @@
 - **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `light.box_lamp,0`
 
+### Things in the buried box
+
+- **Its name in the file:** `box.loot`
+- **What it does:** the buried box gives things. When it is opened they fall on the ground round it, and he picks them up like any other thing. The first box holds 1 lens, 2 power cells and 2 wire: with the cloth that lies round the wreck, enough for his first head lamp. The 2 wire is a stand-in the director has not judged yet (row `first_wire`). It also lies 60 to 100 m from where he wakes at the crash, not round the old camp point. More boxes lie out in the world, their number and spots picked by the seed. What a box holds is written in `StreamingAssets/Tables/box_items.csv` and `box_pools.csv`; how many lie in each biome in `box_biomes.csv`; how far their steam and body reach in `box_kinds.csv`.
+- **Default: OFF.** Off means one box, where it did lie, and it opens empty.
+- **To turn it on:** write `box.loot,1`. Read as Play starts.
+- **To turn it off again:** delete the row, or write `box.loot,0`
+
 ### Machines: ice blue glow
 
 - **Its name in the file:** `enemy.ice_blue_glow`
@@ -322,6 +376,23 @@
 - **Default: OFF.** Off is how it is today: it leaves the snow as it was.
 - **To turn it on:** write `enemy.packs_snow,1`
 - **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
+
+### Frozen things to thaw
+
+- **Its name in the file:** `thaw.sites`
+- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The counts, times and sizes are rows in thaw_sites.csv.
+- **Default: OFF.** Off, there are none.
+- **Start a new world after changing it.**
+- **To turn it on:** write `thaw.sites,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `thaw.sites,0`
+
+### A bigger fire thaws the sleeper faster
+
+- **Its name in the file:** `thaw.sleeper_big_fire`
+- **What it does:** the sleeper thaws by the same rule as the other frozen things: the hotter the fire at the ice, the faster, up to 4 times as fast. Its row is `sleeper` in thaw_sites.csv.
+- **Default: OFF.** Off, the sleeper thaws as he played it.
+- **To turn it on:** write `thaw.sleeper_big_fire,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `thaw.sleeper_big_fire,0`
 
 ### One weight: things weigh what they are
 
@@ -388,6 +459,13 @@
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
 
+### Harm by material
+
+- **Its name in the file:** `harm.materials`
+- **What it does:** a hit names its kind (a bullet or a blast), and the target takes its material's share of it. The shares are the columns `bullet` and `blast` in `Tables/materials.csv`; the machines and the charger are metal. Every share is 1 today, so with the switch on every hit is still exactly as today. The axe names no kind yet and always does its whole hit.
+- **Default: OFF.** Off means every hit is exactly as today.
+- **To turn it on:** write `harm.materials,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `harm.materials,0`
 ### The frame: the new way of building
 
 - **Its name in the file:** `grid.frame`
