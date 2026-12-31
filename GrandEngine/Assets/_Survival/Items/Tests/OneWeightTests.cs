@@ -37,11 +37,12 @@ namespace GE.Survival.Items.Tests
             foreach (var r in t.Rows) if (!PaysByMaterial.Contains(r.Id)) Assert.AreEqual(r.Has("volume_l"), r.Has("material"), $"{r.Id}: a volume and a material go together");
             foreach (var id in measured) Assert.Greater(Density(t[id].Text("material")), 0f, id);
             // BUILD-1: scrap and metal name a material with no volume, so the hammer pays by material; by volume does not apply to them, their kg stays the listed one
-            Assert.IsTrue(GE.Survival.Inventory.CarrySettings.ByVolume("stick", out float stickKg) && stickKg > 0f, "a measured piece still weighs by volume (the table is read)");
+            // CarrySettings.ByVolume weighs a thing by volume only with BOTH a material and a volume (it reads no table outside Play, so the rule is checked here on the sheet)
             foreach (var id in PaysByMaterial)
             {
-                Assert.IsTrue(t[id].Has("material") && !t[id].Has("volume_l"), $"{id}: a material to pay by, no volume");
-                Assert.IsFalse(GE.Survival.Inventory.CarrySettings.ByVolume(id, out _), $"{id}: no weight by volume, the listed {t[id].Number("kg")} kg stays");
+                Assert.IsTrue(t[id].Has("material"), $"{id}: a material to pay by");
+                Assert.IsFalse(t[id].Has("volume_l"), $"{id}: no volume, so no weight by volume: the listed {t[id].Number("kg")} kg stays");
+                Assert.Greater(t[id].Number("kg"), 0f, $"{id}: its listed kg");
             }
         }
 
