@@ -71,6 +71,7 @@ namespace GE.Survival.Loop
             inv = GetComponent<LoopInventory>();
             fire = GetComponent<WoodFireRig>();
             BenchMakes.Stores.Add(this);
+            StandSave.Boxes(this); // PACK-SAVE-1: the boxes' block of the save (save.carried off: nothing)
             FKey.CrossHas.Add(OnCross);
             if (!BuildExtras.All.Contains(this)) BuildExtras.All.Add(this); // C3: the hammer offers the box (the builder reads the list only with grid.frame on)
         }

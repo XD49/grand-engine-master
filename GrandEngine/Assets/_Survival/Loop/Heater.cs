@@ -128,6 +128,8 @@ namespace GE.Survival.Loop
         }
 
         public void Wear() => Worn = true;
+        /// <summary>PACK-SAVE-1: as the save had it</summary>
+        public void WornFromSave(bool worn) => Worn = worn;
 
         void Update()
         {

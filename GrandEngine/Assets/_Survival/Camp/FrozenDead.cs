@@ -171,6 +171,8 @@ namespace GE.Survival.Camp
             PlayLog.Note("clothes made");
             return true;
         }
+        /// <summary>PACK-SAVE-1: a body the save knows as searched: shut for good, shown as searched, not counted as a search of this run</summary>
+        public void SearchedFromSave(Body b) { if (b == null || b.Searched) return; b.Searched = true; if (b.Cap) b.Cap.gameObject.SetActive(false); if (b.Look) b.Look.sharedMaterial = searched; }
         public void SetClothes(bool on) { ClothesOn = on; if (!on) CoatC = 0f; if (!on && wrap) { Destroy(wrap.gameObject); wrap = null; } }
         // a grey-box wrap round the chest while worn (rebuilt if the body changes)
         void Wrap()

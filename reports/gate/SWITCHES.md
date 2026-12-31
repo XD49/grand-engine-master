@@ -674,3 +674,11 @@
 - **Default: OFF.** Off is today: no id for a made thing, nothing hangs on the fire, and the save is as with `kept.store` alone.
 - **To turn it on:** write `kept.store,1` and `kept.made,1`
 - **To turn it off again:** delete the row, or write `kept.made,0`
+
+### What he carries is saved
+
+- **Its name in the file:** `save.carried`
+- **What it does:** ALT+F5 also saves what he carries and wears, and ALT+F9 brings it back, also after the game was closed: the pack, the bar with its places, what is worn and held. Without it a save holds the world and where he stands, and the pack is empty after the game was closed. A death is still a fresh start: nothing is carried over it. The save gets one more part at its end, in two halves: the world's own (storage boxes with their content, stone hearths, thaw sites, the frozen dead he searched) and the player's own. Wood in his arms is laid at his feet by a load. With a save on this PC the game also asks at its start: "continue the last save" (C or Enter) or "new world" (N), on a plain stand-in screen; time stands and the mouse is free until he answers; with no save it does not ask.
+- **Default: OFF.** Off is today: the save file is today's file byte for byte.
+- **To turn it on:** write `save.carried,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `save.carried,0`

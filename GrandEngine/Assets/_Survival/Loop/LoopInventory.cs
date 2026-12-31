@@ -43,6 +43,7 @@ namespace GE.Survival.Loop
             if (!haul) haul = GetComponent<LoopHaul>(); // LoopRig adds it at run time where a scene has none
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
+            PackSave.Hook(this); // PACK-SAVE-1: the pack's block of the save (save.carried off: nothing)
             if (!startGiven) { startGiven = true; GiveMatches(settings.startMatches); } // CAMP-ANYWHERE-1: the start kit's matches, in the pack
             rig.Matches = Inv.CountOf(Match); Flare();
             if (!items) items = FindAnyObjectByType<ItemsRig>();
@@ -305,6 +306,9 @@ namespace GE.Survival.Loop
             StowHand(); Inv.Selected = i;
             var s = Inv.Slots[i]; Say(s.Empty ? $"place {i + 1} is empty" : $"{s.Id} in the hand ({s.Count})");
         }
+        // PACK-SAVE-1: the bar's piece that is in the hand, or laid for the hand to take; a load puts both back into the pack first
+        public WoodPiece HandPiece => upNext ?? (FromBar != null && rig.Live == FromBar ? FromBar : null);
+        public void HandBackForLoad() { if (upNext != null) { var p = upNext; upNext = null; Inv.PutBack(IdOf(p), p); rig.W.Pieces.Remove(p); } StowHand(); }
         // the bar's piece back into its place (cold, still in the hand)
         void StowHand()
         {
