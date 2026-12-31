@@ -85,6 +85,7 @@ namespace GE.Survival.Hud.EditorTools
                 if (Time.time - since > inLongest) { inLongest = Time.time - since; inWhere = $" (machine {k} in {by} at ({p.x:0.0}, {p.z:0.0}))"; }
             }
         }
+        static string FineSaid(SwarmRig sw) => $"{sw.FineMade} fine maps made over {sw.FineFrames} frames, {sw.FitMs:0.0} ms in all, the most in one frame {sw.FitMost:0.00} ms, the longest {sw.FineTook:0.00} s from its start till whole; the flood for the ways in at most {sw.ReachMost:0.00} ms";
         static void SayBodies(string when) { Say(inNow == 0 && inLongest < 1f, $"{when}: no machine ends inside steel, a rock or a built wall ({inNow} now; the longest any was {inLongest:0.0} s{inWhere})"); inLongest = 0f; inWhere = ""; inSince.Clear(); }
 
         /// <summary>He stands where their map has no way to him. A closed hut of built walls stands round him (3.2 m, a roof on it): nobody goes straight in, nobody is inside, nobody bites; the walls hold any gnawing</summary>
@@ -111,7 +112,7 @@ namespace GE.Survival.Hud.EditorTools
                 yield return null;
             }
             float took = Time.time - t0; Log($"   --   {name}: his place cut off on their map {sw.HisShut}; {sent.Count} sent; straight in for {sw.LastWays - l0} machine-frames; bites {life.Bites - b0}; the nearest came {near:0.00} m; {(sw.FitAsked - f0) / took:0.0} body tests a second, {(sw.FitMs - ms0) / took:0.00} ms of them a second");
-            if (shut) Say(inside == 0 && life.Bites == b0 && sw.LastWays == l0, $"{name}: nobody goes straight in ({sw.LastWays - l0} machine-frames), nobody is inside ({inside}), no bite ({life.Bites - b0})"); else Say(crossed == 0, $"{name}: nobody goes through it ({crossed})");
+            Log($"   --   {name}: {FineSaid(sw)}"); if (shut) Say(inside == 0 && life.Bites == b0 && sw.LastWays == l0, $"{name}: nobody goes straight in ({sw.LastWays - l0} machine-frames), nobody is inside ({inside}), no bite ({life.Bites - b0})"); else Say(crossed == 0, $"{name}: nobody goes through it ({crossed})");
             SayBodies(name); foreach (var g in made) Object.Destroy(g); TakeAway(life); life.enabled = false; yield return Kept(1);
         }
 
@@ -206,7 +207,7 @@ namespace GE.Survival.Hud.EditorTools
             if (on && patrol.HullReads > 0) Say(patrol.HullOpenNote.Contains("behind the black"), "that reading lay behind the black");
             if (!on) { yield return Attack("A, at the bench", false); yield break; }
             var bench = O.Valley.Player.transform.position; yield return SendFour("A, at the bench", SendFrom(patrol, bench), patrol.Life, "hull_A"); bool shutThere = patrol.Swarm.HisShut; int fits = patrol.Swarm.FitAsked, inPocket = 0; for (int i = 0; i < sent.Count; i++) if (StillMine(patrol.Swarm, i) && patrol.Swarm.CutOff(patrol.Swarm.Pos[sent[i]])) inPocket++;
-            Log($"   --   A, at the bench: his place cut off on their map {shutThere}; straight in for {patrol.Swarm.LastWays} machine-frames; {inPocket} stand on cut-off ground now; {fits} body tests in all, {patrol.Swarm.FineMade} fine maps made, {patrol.Swarm.FitMs:0.0} ms on them in all, the longest {patrol.Swarm.FitMost:0.0} ms; a fine way {patrol.Swarm.FineWay}; {patrol.Life.Hunters} hunt now"); SayBodies("on the way in"); Say(FoundBites, "A, at the bench: they reach him and bite");
+            Log($"   --   A, at the bench: his place cut off on their map {shutThere}; straight in for {patrol.Swarm.LastWays} machine-frames; {inPocket} stand on cut-off ground now; {fits} body tests in all, {FineSaid(patrol.Swarm)}; a fine way {patrol.Swarm.FineWay}; {patrol.Life.Hunters} hunt now"); SayBodies("on the way in"); Say(FoundBites, "A, at the bench: they reach him and bite");
             yield return WayOut(patrol); SayBodies("on the way out");
             TakeAway(patrol.Life); patrol.Life.enabled = false; yield return Kept(1); O.Move.Place(bench, 270f); yield return Kept(1.5);
 
