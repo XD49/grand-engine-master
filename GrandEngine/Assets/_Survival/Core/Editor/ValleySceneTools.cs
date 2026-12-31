@@ -117,7 +117,7 @@ namespace GE.Survival.Core.EditorTools
 
         static void Census(SurvivalValley v)
         {
-            var g = v.Ground; var gen = v.Gen; int[] kinds = new int[4]; float snowSoil = 0f, snowRock = 0f, snowMax = 0f; int nSoil = 0, nRock = 0, deep = 0, n = g.Nx * g.Nz;
+            var g = v.Ground; var gen = v.Gen; int[] kinds = new int[5]; float snowSoil = 0f, snowRock = 0f, snowMax = 0f; int nSoil = 0, nRock = 0, deep = 0, n = g.Nx * g.Nz;
             for (int j = 0; j < g.Nz; j++) for (int i = 0; i < g.Nx; i++)
             {
                 var k = g.KindAt(i, j); kinds[(int)k]++; float s = g.SnowAt(i, j); snowMax = Mathf.Max(snowMax, s); if (s > v.Settings.walker.kneeDepth) deep++;

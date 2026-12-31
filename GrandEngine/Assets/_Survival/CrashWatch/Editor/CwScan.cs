@@ -10,7 +10,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     // WORLD-CW-1 probe: what the generator gives per seed (the highest ground, where, and the ground under the crash site)
     public static class CwScan
     {
-        const string TerrainPath = "Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset";
+        public const string TerrainPath = "Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset";
         static string Out => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/"));
 
         public static void ScanAndQuit()
@@ -29,9 +29,9 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static string Scan(TerrainSettings t, int seed)
         {
-            var g = new TerrainGen(seed, t.shape) { Scale = TerrainOne.Scales[0] };
+            var g = t.GameLand(seed);
             var sb = new StringBuilder();
-            var site = t.startSiteOn ? t.startSiteM : Vector2.zero; float h0 = g.Height(site.x, site.y);
+            var site = t.StartPlaceM(seed); float h0 = g.Height(site.x, site.y);
             sb.AppendLine($"seed {seed}: start site ({site.x:0}, {site.y:0}) height {h0:0.0} m, slope {g.SlopeDeg(site.x, site.y):0.0} deg; valley up ({g.Axis.x:0.00}, {g.Axis.y:0.00})");
             foreach (float R in new[] { 1000f, 2000f, 4000f, 5000f })
             {

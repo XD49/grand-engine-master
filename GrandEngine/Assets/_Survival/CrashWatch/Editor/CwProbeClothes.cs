@@ -122,7 +122,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int fell0 = axe.Felled; float tTree = Time.time; felled32 = false;
             while (!Dead30 && Time.time - tTree < 300f && axe.Trees.Contains(tree) && !tree.Falling)
             {
-                yield return Go32(tree.At, 1.7f, 120f); if (!go30Ok) break;
+                yield return Go32(tree.At, 1.3f, 120f); if (!go30Ok) break;
                 if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }
                 if (!craft.AxeInHand) { Say($"  the axe did not come into the hand with key {axeSlot + 1}"); break; }
                 var notch = tree.At + Vector3.up * 0.5f; yield return GateInput.LookAt(cam, notch, 1.2f, 200); yield return Seconds(0.2f);
@@ -170,7 +170,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator Run40()
         {
             fails22 = 0; stuck30 = 0; walked30 = 0f; fights32 = 0; sides32 = 0; phase30 = "the start";
-            yield return Up6(); var r = CrashWatchRig.I; var g = GazeRig.I;
+            yield return Up6(); yield return KeysLive(); var r = CrashWatchRig.I; var g = GazeRig.I;
             { float t = Time.time; while ((g == null || !g.Ready) && Time.time - t < 60f) { g = GazeRig.I; yield return null; } }
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed || CrashWatchSleepers.Made.Count == 0 || !r.AxeLaid) && Time.time - t < 240f) yield return null; }
             var wp = WorldPlayer.I; var pat = CrashWatchPatrol.I; var inv = Object.FindAnyObjectByType<LoopInventory>(); var craft = Object.FindAnyObjectByType<LoopCraft>(); var axe = Object.FindAnyObjectByType<WoodAxe>(); cb30 = Object.FindAnyObjectByType<ColdBody>();
@@ -233,7 +233,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     var me = pl.position; var nx = left.OrderBy(x => Flat(x.At - me).magnitude).First(); left.Remove(nx);
                     int s0 = inv.Inv.CountOf("scrap"); var to = Flat(nx.At - pl.position).normalized; var by = nx.At - to * 4f; by.y = r.GroundY(by.x, by.z); yield return Go32(by, 0.8f, 60f); yield return GateInput.LookAt(cam, nx.At, 2f, 200); See32($"2_cloth_on_the_dead_{searched + 1}"); yield return null; int m0 = teach ? teach.Strips : -1;
-                    yield return Search32(nx, "cloth"); searched++; See32($"3_found_{searched}"); yield return null; Check22(teach && teach.Strips < m0, $"3: the cloth on him is gone once taken ({m0} -> {(teach ? teach.Strips : -1)} marked)"); Check22(search.LastSaid.Contains("warm clothes"), $"3: the line says what the cloth is for: '{search.LastSaid}'");
+                    yield return Search32(nx, "cloth"); searched++; See32($"3_found_{searched}"); yield return null; if (Dead30) break; /* he died at it: the end says so, the cloth is not judged */ Check22(teach && teach.Strips < m0, $"3: the cloth on him is gone once taken ({m0} -> {(teach ? teach.Strips : -1)} marked)"); Check22(search.LastSaid.Contains("warm clothes"), $"3: the line says what the cloth is for: '{search.LastSaid}'");
                     if (!Dead30 && inv.Inv.CountOf("scrap") < need) { var out1 = sp; out1.y = r.GroundY(out1.x, out1.z); yield return Go32(out1, 1.5f, 60f); } // out of the wreck the way he came in
                     Say($"    scraps {s0} -> {inv.Inv.CountOf("scrap")}; the pack holds {inv.Inv.Total} things; '{search.LastSaid}'");
                 }
@@ -267,7 +267,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var before = new HashSet<WoodPiece>(W.W.Pieces); int fell0 = axe.Felled, sw0 = axe.SwingsFell, fightsT = 0;
                 while (!Dead30 && Time.time - tTree < 300f && axe.Trees.Contains(tree) && !tree.Falling)
                 {
-                    yield return Go30(tree.At, 1.7f, 120f, true, false, () => { Nearest30(pl.position, out float bd); return bd < 8f; });
+                    yield return Go30(tree.At, 1.3f, 120f, true, false, () => { Nearest30(pl.position, out float bd); return bd < 8f; });
                     if (go30Why == "stopped") { fightsT++; if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.4f); } yield return Fight30(14f, 25f); continue; }
                     if (!go30Ok) break;
                     if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }

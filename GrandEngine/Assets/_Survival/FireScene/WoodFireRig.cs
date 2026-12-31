@@ -189,7 +189,7 @@ namespace GE.Survival.FireScene
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
             draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat }, StoneKind(), LumpKind());
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; FireRocks.Hook(W); SnowRoof = null; GroundRoof = null; if (RoofOn) { SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; W.OverheadStored = SnowRoof.AtStored; GroundRoof = new GroundRoof(SnowRoof); } Matches = startMatches; SceneS = 0f; // ROOF-1 behind fire.roof: off, nothing over the fire or the ground is asked (snow falls as before)
-            bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => { float h = g.SurfaceHeight(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged, (x, z) => g.SurfaceHeight(x, z)); bodies.Rest.Hook(bound); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before
+            bodies?.Dispose(); var g = bound; HookHollow(); bodies = new WoodBodies(W, (x, z) => { float h = SnowTop(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged, SnowTop); bodies.Rest.Hook(bound); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
 
@@ -217,6 +217,27 @@ namespace GE.Survival.FireScene
             one.Move.Place(new Vector3(stand.x, bound.SurfaceHeight(stand.x, stand.z), stand.z), Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg);
             Say("a tinder lay, the wood beside it, ten matches");
         }
+        // SMALL-HOLLOW-1: the snow top the wood lies on: a small fire's hollow is in the fine layer, the ground's own height does not know it
+        public float SnowTop(float x, float z) { float h = bound.SurfaceHeight(x, z); return GE.Survival.Fire.FirePits.SmallOn && W != null ? h - W.Pits.Drop(W, new Vector2(x, z)) : h; }
+        void HookHollow()
+        {
+            if (!(W.Snow is GridWoodSnow s)) return;
+            s.Prints = () => { if (!dentPrints) dentPrints = one.Move && one.Move.Prints ? one.Move.Prints : one.HostObject.GetComponent<GE.Survival.Core.SnowPrints>(); return dentPrints; };
+            s.Moved = (x0, z0, x1, z1) => bodies?.Rest.MarkBox(x0, z0, x1, z1);
+        }
+        // a page's wood is back: its small fires' hollows go on by the time they burned away, burnt wood of a load finds its hollow
+        void HollowsBack(FrozenPage f, Vector3 corner, double frozenAt, double now)
+        {
+            if (!GE.Survival.Fire.FirePits.SmallOn) return;
+            foreach (var r in f.Fires) { var at = r.At + corner; W.Pits.Away(W, new Vector2(at.x, at.z), r.FrozeKw > 0f ? r.FrozeKw : r.Kw, (float)(System.Math.Min(now, r.DiesAt > 0 ? r.DiesAt : now) - frozenAt)); }
+            foreach (var p in f.Pieces) foreach (var g in p.S) if (g.Charred && g.S != SegState.Ash) { W.Pits.Found(W, new Vector2(g.At.x, g.At.z)); break; }
+            // the hollow went deeper while its wood was away: the wood comes down to the floor
+            foreach (var p in f.Pieces)
+            {
+                if (p.Held || W.Pits.Drop(W, new Vector2(p.Mid.x, p.Mid.z)) <= 0f) continue;
+                if (Mathf.Min(p.A.y - SnowTop(p.A.x, p.A.z), p.B.y - SnowTop(p.B.x, p.B.z)) - VisR(p) > 0.03f) bodies?.Put(p, true);
+            }
+        }
         Vector3 OnSurface(Vector3 at) { at.y = bound.SurfaceHeight(at.x, at.z); return at; }
         WoodPiece Lay(string kind, Vector3 at, float yawDeg)
         {
@@ -236,7 +257,7 @@ namespace GE.Survival.FireScene
         public float RestY(Vector3 a, Vector3 b, float r, WoodPiece self, float below = float.MaxValue)
         {
             var mid = (a + b) * 0.5f;
-            float y = Mathf.Max(bound.SurfaceHeight(a.x, a.z), Mathf.Max(bound.SurfaceHeight(b.x, b.z), bound.SurfaceHeight(mid.x, mid.z))) + r;
+            float y = Mathf.Max(SnowTop(a.x, a.z), Mathf.Max(SnowTop(b.x, b.z), SnowTop(mid.x, mid.z))) + r;
             var fa = new Vector3(a.x, 0f, a.z); var fb = new Vector3(b.x, 0f, b.z);
             foreach (var o in W.Pieces)
             {
@@ -288,6 +309,7 @@ namespace GE.Survival.FireScene
             // the model steps at a fixed 0.1 s (what its tests are tuned on), at most maxStepsPerFrame steps a frame (the rest of a slow frame is dropped)
             stepAcc = Mathf.Min(stepAcc + dt, Mathf.Max(1, maxStepsPerFrame) * StepS + 1e-4f); CostFrames++;
             while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
+            if (GE.Survival.Signals.Signals.On) FireSignals.Tell(this, W.Groups, Time.time); // SIGNALS-1, off: nobody is told
             foreach (var p in W.Pieces) if (!p.Resting && !CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Name} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
             ShowWood(); ShowFires(dt); Hud(); LastTick(); // FIRE-STATUS-1: the fire's words
             if (!Quench) Quench = gameObject.AddComponent<QuenchView>(); Quench.Show(W, dt); // SNOW-SMOTHER: steam and hiss where snow buries hot wood

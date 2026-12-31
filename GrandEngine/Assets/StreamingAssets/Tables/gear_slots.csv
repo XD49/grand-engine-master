@@ -1,0 +1,14 @@
+id,name,side,order,holds_today,charge,key
+head,HEAD,left,1,,0,0
+body,BODY,left,2,clothes,0,0
+back,BACK,left,3,,0,0
+belt,BELT,left,4,,0,0
+feet,FEET,left,5,,0,0
+heat,HEAT,right,1,,0,0
+device_1,DEVICE,right,2,head_lamp,1,0
+device_2,DEVICE,right,3,,1,0
+injector,INJECTOR,right,4,,0,0
+throw,THROW,right,5,,0,4
+weapon_1,WEAPON 1,under,1,rifle,0,1
+weapon_2,WEAPON 2,under,2,,0,2
+pistol,PISTOL,under,3,pistol,0,3

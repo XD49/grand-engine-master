@@ -26,8 +26,10 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Later on 29 Dec (home order RE
 | Haul | Coder 6 | `TrunkRig.cs` |
 | Hold | Coder 6 | `HoldPiece.cs` |
 | Items | office Coder (REWORK-1, from Coder 6, 29 Dec) | `ItemsRig.cs` |
+| Kept | office (KEPT-1, 30 Dec: the one store of kept changes; switch `kept.store`) | `KeptStore.cs`, `KeptSave.cs` |
 | WatchBeam | Lead holds, owner named after 1 Jan | |
 | CrashWatch, without the sheet reader | Coder 3 | `CrashWatchRig.cs` |
+| Thaw (sites in ice and the one thaw rule) | Coder 3 | `ThawWorld.cs` |
 | WatchGaze | Coder 3 | `GazeRig.cs` |
 | Anim, Anim/Mix | Coder 5 | `MixBody.cs` |
 | Anim/Mix/FreeClimb | Coder 6 | `FreeClimber.cs` |
@@ -36,9 +38,10 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Later on 29 Dec (home order RE
 | Inventory | office Coder (REWORK-1, from Coder 6, 29 Dec) | `Inventory.cs`, `InventoryView.cs` |
 | Hud | Coder 6 | `OldHud.cs` |
 | Playground | Coder 6 | |
+| Signals | Enemy Coder (office) until about 7 Jan, then Coder 4 | `Signals.cs` |
 | Swarm | office Coder until about 7 Jan, then Coder 4 | `SwarmRig.cs`, `SwarmLife.cs`, `SwarmSleeper.cs` |
 | The sheet reader (`CrashWatch/CrashWatchSheet.cs` until SHEET-READER-1 moves it) | office Coder until about 7 Jan, then a home coder | |
-| Loop: Grid, BuildPlay | Lead holds, owner named after 1 Jan | `GridBuild.cs` |
+| Loop: Grid, BuildPlay | the office (home's mail of 30 Dec: the build system, BUILD-1) | `GridBuild.cs` |
 | Loop: LoopWood, LoopHaul, LoopGrip | Coder 6 | |
 | Loop: LoopRig, LoopSettings, LoopFeedback | Lead holds, owner named after 1 Jan | |
 | Loop: GunPlay | Coder 5 | `LoopGun.cs` |
