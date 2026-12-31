@@ -46,4 +46,4 @@ Counted on the game's own 12 km land (trunk-next 67923c3d4), outside Unity. Page
 ## Pictures (home PC, not in git)
 `D:/Game Dev/Dopamine Factory/reports/lead/new-start-1/`: `new-start_seed1.png`, `2`, `4`, `7`, `19`.
 
-Data: `starts.json`, `starts_50.json`. Tool: `tools/level/ld_gen8/new_start.py`.
+Data: `starts.json`, `starts_50.json`. Tool: `tools/level/ld_gen8/low_start.py`.
