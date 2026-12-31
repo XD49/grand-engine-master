@@ -120,6 +120,19 @@ namespace GE.Survival.Hud.EditorTools
             float air = O.Snow.AirC;
             float left = HotCarry.HeaterLeftS(air);
             Say(LoopHot.I.WarmC == hot.Kind.HeaterC, $"in the heater it gives {LoopHot.I.WarmC:0.0} C for {left / 60f:0.0} min; the clock stands at {HotCarry.HeaterRing(air) * 100f:0} %");
+            // the wind takes a fire's warmth, not what he wears: at each fire's edge and out here
+            var wind = GE.Survival.Camp.WindShelter.I;
+            Say(wind, "Camp/WindShelter is in the scene");
+            if (wind)
+                foreach (var at in new[] { mid.Fire + Vector3.left * 1.6f, forestHe + new Vector3(-40f, 0f, 0f) })
+                {
+                    O.Move.Place(Ground(at), 90f);
+                    yield return Kept(1);
+                    var chest = O.Valley.Player.transform.position + Vector3.up * 1.2f;
+                    float felt = O.Snow.ExtraHeat(chest);
+                    float fire = wind.RawHeat(chest) * wind.KeepNow;
+                    Say(Mathf.Abs(felt - fire - LoopHot.I.WarmC) < 0.05f, $"he feels {felt:0.00} C: {fire:0.00} of the fires with {wind.KeepNow * 100f:0} % left by the wind, and the heater's {LoopHot.I.WarmC:0} whole");
+                }
             // the clock in the open pack, at the heater's place
             if (Heater.I) Heater.I.Wear();
             yield return GateInput.Tap(LoopModes.PackKey);

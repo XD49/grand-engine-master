@@ -42,7 +42,12 @@ namespace GE.Survival.Loop
         bool Ready()
         {
             if (!one) one = FindAnyObjectByType<OneRig>();
-            if (one && one.Snow && one.Snow != snow && one.Snow.ExtraHeat != null) JoinHeat(one.Snow);
+            if (one && one.Snow && one.Snow != snow && one.Snow.ExtraHeat != null)
+            {
+                snow = one.Snow;
+                joined = false;
+            }
+            if (snow && !joined && !ByWind) JoinHeat(snow);
             if (!bag)
             {
                 bag = FindAnyObjectByType<LoopInventory>();
@@ -54,17 +59,20 @@ namespace GE.Survival.Loop
             return true;
         }
 
-        // Once a world, over the fires' own heat. Camp/WindShelter goes over this one in its turn: with that switch on, turn this one on
-        // before play, not in the middle of it, or the wind is counted twice for the fires
+        /// <summary>Camp/WindShelter goes over the felt heat now and gets what is on him by its own hook (Hud/World/HotOnHim): nothing is added here</summary>
+        public static bool ByWind;
+        bool joined;
+
+        // Once a world, over the fires' own heat, and never over WindShelter's: it would go over this one again and the two would call each other for ever
         void JoinHeat(SnowRig s)
         {
-            snow = s;
+            joined = true;
             var fires = s.ExtraHeat;
-            s.ExtraHeat = chest => fires(chest) + AtHim(chest);
+            s.ExtraHeat = chest => ByWind ? fires(chest) : fires(chest) + AtHim(chest);
         }
 
         // his own chest only: a raider beside him is not warmed by what is in his pack
-        float AtHim(Vector3 chest)
+        public float AtHim(Vector3 chest)
         {
             if (!this || !man || WarmC <= 0f) return 0f;
             var d = chest - man.position;
