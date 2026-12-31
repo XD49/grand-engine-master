@@ -13,9 +13,9 @@ namespace GE.Survival.Loop.EditorTools
         public const RenderTextureFormat ScreenFormat = RenderTextureFormat.RGB111110Float;
 
         // draws the camera into this plain picture; the camera keeps the target it had
-        public static void Draw(Camera cam, RenderTexture plain)
+        public static void Draw(Camera cam, RenderTexture plain, RenderTextureFormat format = ScreenFormat)
         {
-            var hdr = RenderTexture.GetTemporary(plain.width, plain.height, 24, ScreenFormat);
+            var hdr = RenderTexture.GetTemporary(plain.width, plain.height, 24, format);
             var target = cam.targetTexture;
             var active = RenderTexture.active;
             cam.targetTexture = hdr;

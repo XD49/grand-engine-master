@@ -88,7 +88,7 @@ namespace GE.Survival.Hud.EditorTools
             }
         }
 
-        // one frozen moment: twice straight into a plain picture (the second says what differs by itself), once by StillShot.
+        // one frozen moment: twice straight into a plain picture (the second says what differs by itself), once by StillShot, once in a finer format.
         // From beside him, so his own body is not in it
         static IEnumerator SmokePair(string name, Vector3 look)
         {
@@ -110,6 +110,9 @@ namespace GE.Survival.Hud.EditorTools
             cam.Render();
             SmokeSave(plain, Path.Combine(to, name + "_2_old_way_again.png"));
             StillShot.Save(cam, 1280, 720, Path.Combine(to, name + "_3_still_shot.png"));
+            // a finer HDR format than the screen's: what differs from the picture before is the screen format's own rounding
+            StillShot.Draw(cam, plain, RenderTextureFormat.ARGBHalf);
+            SmokeSave(plain, Path.Combine(to, name + "_4_finer_hdr.png"));
             cam.targetTexture = null;
             Object.Destroy(cam.gameObject);
             Object.Destroy(plain);
