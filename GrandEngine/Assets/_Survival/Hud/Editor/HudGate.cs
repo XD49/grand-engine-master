@@ -59,6 +59,7 @@ namespace GE.Survival.Hud.EditorTools
         }
         // a run longer than this is stopped, s
         static double mostS = 3000;
+        static double stillG, stillR = -1;
         // the clock the waits count on: the real one, or the game's own where a gate runs the game on a fixed step
         static double NowS => EditorApplication.isPlaying && Time.captureDeltaTime > 0f ? Time.timeAsDouble : EditorApplication.timeSinceStartup;
 
@@ -69,6 +70,8 @@ namespace GE.Survival.Hud.EditorTools
             {
                 Loop.EditorTools.GateInput.Tick();
                 if (EditorApplication.timeSinceStartup - t0 > mostS) throw new Exception("timeout");
+                // the Lead 1 Jan: a game whose time stands still (a question or a pause nobody answers) ends red in a minute, not at the time out
+                if (EditorApplication.isPlaying) { double g = Time.timeAsDouble, r = EditorApplication.timeSinceStartup; if (g != stillG || stillR < 0) { stillG = g; stillR = r; } else if (r - stillR > 60.0) { stillR = -1; throw new Exception($"time stands still: the game's time has been {g:0.0} s for 60 s of real time (time scale {Time.timeScale})"); } } else stillR = -1;
                 while (jobs.Count > 0)
                 {
                     var top = jobs.Peek();

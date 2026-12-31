@@ -13,6 +13,7 @@ using GE.Survival.One;
 using GE.Survival.Snow;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.Hud.EditorTools
 {
@@ -98,11 +99,11 @@ namespace GE.Survival.Hud.EditorTools
             Say(things >= 0 && !bench && boxes == 0 && hearths == 0 && other >= 5, $"a new start has nothing of the save: {things} things in the pack (his rows' own start), {(bench ? "A BENCH" : "no bench")}, {boxes} boxes, {hearths} hearths; {other} lines differ from what was saved");
             float warm0 = cold ? cold.Warmth : 0f; double play0 = one.Valley.Ground.PlayTime; float r0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < r0 + 3f) yield return null;
             Say(cold && cold.Warmth == warm0 && one.Valley.Ground.PlayTime == play0, $"3 real seconds under the question: his warmth {warm0:0.00} -> {(cold ? cold.Warmth : 0f):0.00}, the world's play time moved {one.Valley.Ground.PlayTime - play0:0.000} s");
-            GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, true);
+            GateInput.Begin(); yield return GateInput.Tap(Key.C); // the Lead 1 Jan: answered with his real key (C), not the call
             t1 = Time.realtimeSinceStartup + 120f; while (Time.realtimeSinceStartup < t1 && GE.Survival.Hud.World.StartAsk.Said == "") yield return null;
             askSaid = GE.Survival.Hud.World.StartAsk.Said;
             O = one; if (bag) askGot = PackLines(bag); // read in the frame of the load: warm things cool and the light's cell drains as play goes on
-            Say(GE.Survival.Hud.World.StartAsk.Answer == 1 && Time.timeScale > 0f && !GE.Survival.Hud.World.StartAsk.Asking, $"answered \"continue\": the question is gone, time runs again (scale {Time.timeScale}); the game said \"{askSaid}\"");
+            Say(GE.Survival.Hud.World.StartAsk.Answer == 1 && Time.timeScale > 0f && !GE.Survival.Hud.World.StartAsk.Asking, $"answered \"continue\" with C: the question is gone, time runs again (scale {Time.timeScale}); the game said \"{askSaid}\"");
         }
 
         // run 3: "new world" by the same one call: nothing is loaded and the save file is not touched
@@ -113,11 +114,11 @@ namespace GE.Survival.Hud.EditorTools
             float t1 = Time.realtimeSinceStartup + 600f; while (Time.realtimeSinceStartup < t1 && !GE.Survival.Hud.World.StartAsk.Holding) yield return null;
             Say(GE.Survival.Hud.World.StartAsk.Asking && GE.Survival.Hud.World.StartAsk.Holding, "the start asks again (the save of the run before is there)"); if (!GE.Survival.Hud.World.StartAsk.Asking) yield break;
             var bag = Object.FindAnyObjectByType<LoopInventory>(); int things = bag ? bag.Inv.Total : -1;
-            GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, false);
+            GateInput.Begin(); yield return GateInput.Tap(Key.N); // the Lead 1 Jan: answered with his real key (N), not the call
             float r0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < r0 + 4f) yield return null;
             var now = File.ReadAllBytes(sav); bool same = now.Length == was.Length && File.GetLastWriteTimeUtc(sav) == stamp; for (int i = 0; same && i < now.Length; i++) same = now[i] == was[i];
             bool bench = CraftSlice.I && CraftSlice.I.BenchBuilt; int boxes = StorageBoxes.I ? StorageBoxes.I.All.Count : 0, hearths = LoopHearth.I ? LoopHearth.I.All.Count : 0;
-            Say(GE.Survival.Hud.World.StartAsk.Answer == 2 && GE.Survival.Hud.World.StartAsk.Said == "new world" && !GE.Survival.Hud.World.StartAsk.Asking && Time.timeScale > 0f, $"answered \"new world\": the question is gone, time runs (scale {Time.timeScale}), the game said \"{GE.Survival.Hud.World.StartAsk.Said}\"");
+            Say(GE.Survival.Hud.World.StartAsk.Answer == 2 && GE.Survival.Hud.World.StartAsk.Said == "new world" && !GE.Survival.Hud.World.StartAsk.Asking && Time.timeScale > 0f, $"answered \"new world\" with N: the question is gone, time runs (scale {Time.timeScale}), the game said \"{GE.Survival.Hud.World.StartAsk.Said}\"");
             Say(SaveParts.Read == 0 && !bench && boxes == 0 && hearths == 0 && bag && bag.Inv.Total == things, $"nothing was loaded: {SaveParts.Read} blocks read, {(bench ? "A BENCH" : "no bench")}, {boxes} boxes, {hearths} hearths, the pack as the start gave it ({things} things, now {(bag ? bag.Inv.Total : -1)})");
             Say(same, $"the old save file is as it was 4 s later: {now.Length} bytes, the same bytes, the same time stamp (it changes when he next saves with ALT+F5)");
             Log("   --   NOT played here: the key N and the question's picture (no window in this run)");
