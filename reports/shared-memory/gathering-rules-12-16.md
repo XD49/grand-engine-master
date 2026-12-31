@@ -24,3 +24,5 @@ NOT agreed:
 **12-17, director, from his first LOOP-C play (tier 0):** branches and twigs must lie around the area GENERALLY, so "we can always walk a bit out and grab twigs and branches; it is always around you, just that there are many under the trees". Ordered: thin general scatter + denser under trees, live densities, both in the test scene (Coder 2) and the river-land camp (Coder 4).
 
 **Revised 12-18:** director now says sticks and rocks must regenerate and "at the end trees have to grow back too" (long world must not run dry). See [[thaw-siege-design]].
+
+**31 Dec 2026 DECIDED (director, "I like your proposal"):** a NARROW despawn rule: wood under a dead tree that he never touched, above the tree's stock (22), is removed while out of sight; NOTHING he touched, dropped, cut or hauled ever vanishes (one long world: a stockpile must never disappear). Ordered at the office after its extra-wood mend (deadfall-1: trees laid their 22 again after every load, no limit). No general despawning; too many things is solved by ceilings at the source and putting far ground away.
