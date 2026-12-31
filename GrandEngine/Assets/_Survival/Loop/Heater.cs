@@ -27,7 +27,7 @@ namespace GE.Survival.Loop
         // gear.heater_2: on the small of his back, from his hip bone, m, and its ring
         public Vector3 backAt = new Vector3(0f, 0.13f, -0.17f), backSize = new Vector3(0.26f, 0.26f, 0.1f);
         public int ringLights = 12;
-        public float ringM = 0.1f, ringGlow = 2.2f;
+        public float ringM = 0.1f, ringGlow = 1.6f;
         // its grille glows from this to this, C
         public float glowFromC = 60f, glowFullC = 600f;
     }

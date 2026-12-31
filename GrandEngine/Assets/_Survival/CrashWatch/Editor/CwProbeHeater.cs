@@ -154,6 +154,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // the end: all its heat till then, and the ring runs to nothing in plain sight. FORCED: it is so far down already
             HotThing Left(float s) { float lo = first.OutC, hi = first.StartC; for (int i = 0; i < 40; i++) { float m = (lo + hi) * 0.5f; if (HotClock.AloneS(new HotThing(first, m, Now()), Air()) < s) lo = m; else hi = m; } return new HotThing(first, hi, Now()); }
+            foreach (var k in HotCarry.Kinds) while (inv.Inv.CountOf(k.Id) > 0) inv.TakeOne(k.Id); // none hot in the pack: it would add its own degrees
             float gives = first.HeaterC; HotCarry.PutIn(Left(HotClockSettings.Live.warnS + 5f)); yield return ShovelGo(1f);
             Check22(!H.RingRed && H.RingLit > 0 && LoopHot.I.WarmC == gives, $"a little over a minute left: {H.RingLit} light, not red, +{LoopHot.I.WarmC:0} C");
             yield return ShovelGo(6f); Check22(H.RingRed && H.RingLit > 0 && LoopHot.I.WarmC == gives && H.Glow == 1f, $"the last minute: the ring is red, he still gets +{LoopHot.I.WarmC:0} C and the grille is bright"); HeaterBehind("ending_behind");
