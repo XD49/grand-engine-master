@@ -107,6 +107,7 @@ namespace GE.Survival.Loop.Grid
                 // a thing of the pack may have no object of its own (a cobble): the count says it left
                 while (got + 1e-3f < kg && one1 > 0f && inv.Inv.CountOf(id) > 0) { int c0 = inv.Inv.CountOf(id); var o = inv.TakeOne(id); if (inv.Inv.CountOf(id) >= c0) break; got += one1; if (o != null) took?.Add(o); }
             }
+            if (got + 1e-3f < kg) got += HaulStock.TakeKg(material, kg - got, Me, HammerSettings.Live.nearM); // whole pieces, the nearest first: a lump may be more than is owed
             if (got > kg + 0.05f)
             {
                 // the rest of the too big piece: loose weight of the same material at his feet (HaulStock counts it near and takes it again)
@@ -121,7 +122,6 @@ namespace GE.Survival.Loop.Grid
                     RestLostKg = Mathf.Max(0f, got - kg);
                 }
             }
-            if (got + 1e-3f < kg) got += HaulStock.TakeKg(material, kg - got, Me, HammerSettings.Live.nearM);
             nearOf.Clear(); return got;
         }
 
