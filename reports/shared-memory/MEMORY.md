@@ -31,7 +31,7 @@
 - [Office PC / work account](office-pc-work-account.md) — office = GM/Systems/Sound/UI/Art (2D+3D) (depts
 - [Office decisions not applied](office-decisions-not-applied.md) — director's office-studio decisions get
 - [Valheim-size world](valheim-world-size.md) — Valheim-style world, test 3-5 km; Factorio-style outposts
-- [Co-op plan](coop-plan.md) — co-op planned (12-03): host-authoritative; rebuild co-op ready now
+- [Co-op plan](coop-plan.md) — 31 Dec STANDING RULE: every new system co-op ready (which player, per-player vs world state, ids); no networking yet; old code is NOT ready
 - [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building
 - [PA (personal assistant)](pa-personal-assistant.md) — director's PA "pa" in the studio mailbox (12-04)
 - [English only](english-only.md) — always answer the director in English, even when he speaks Thai (12-05
