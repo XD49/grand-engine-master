@@ -276,7 +276,7 @@ namespace GE.Survival.Dig2
         void ReadMouse(Mouse mouse, bool locked)
         {
             if (mouse == null) return;
-            float wheel = mouse.scroll.ReadValue().y;
+            float wheel = WheelGate.SizeStep(locked && !Stowed); // WHEEL-BAR-1: the wheel, or with play.wheel_bar on the size keys Z less / X more (one rule, Core WheelGate)
             if (Mathf.Abs(wheel) > 0.01f && locked && !Stowed) // HOLD-FEEL 3: hands full, the wheel turns the held piece instead
             {
                 if (Tool == Dig2Tool.Level && Stake.Planted && LookingAtStake()) NudgeStake(Mathf.Sign(wheel));
@@ -920,9 +920,9 @@ namespace GE.Survival.Dig2
                 string help = "H help    WASD + mouse, Shift run, click to lock the cursor (Esc frees it).  Every swing lands where the crosshair is AT THE HIT\n" +
                               "1 shovel: press = one scoop, hold = a bigger load (up to 2-3 scoops) you carry, let go = throw to the crosshair (3 m max)\n" +
                               "2 pick: slow heavy swing, a round chunk of ground (thin snow is thrown aside, deep snow eats the swing)\n" +
-                              "3 raise: put the dug soil down    wheel: raise/level brush size\n" +
+                              $"3 raise: put the dug soil down    {WheelGate.SizeWord}: raise/level brush size\n" +
                               "4 level (cut gives soil, fill uses it; loose snow is packed flat in place):  T stake / first hit    E drive the stake in at the crosshair\n" +
-                              "      wheel while looking at the stake: its height +-5 cm    B large brush (8 m)\n" +
+                              $"      {WheelGate.SizeWord} while looking at the stake: its height +-5 cm    B large brush (8 m)\n" +
                               (OneGrid ? "G old / new tool sizes" : "G old / new tool sizes    F1 / F2 / F3 ground A / B / C    F5 save  F9 load    R start over    F8 review light");
                 if (H is IWindowSave) help = help.Replace("T stake / first hit", "Y stake / first hit").Replace("H help    ", ""); // KEYS-1
                 GUI.Box(new Rect(12f, Screen.height - 176f, 940f, 164f), GUIContent.none);

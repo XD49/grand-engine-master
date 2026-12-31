@@ -362,6 +362,14 @@
 - **To turn it on:** write `play.two_modes,1`. Works in the play world (read as Play starts). It needs the crash site's part of MODES-1 (Coder 3).
 - **To turn it off again:** delete the row, or write `play.two_modes,0`
 
+### The mouse wheel steps the bar
+
+- **Its name in the file:** `play.wheel_bar`
+- **What it does:** the director's 1 Jan word: "Remove all tools function that use scroll. Only keep scroll in the shortcut tool bar". One notch of the mouse wheel steps the bar one place (down: the next place, up: the one before), round at both ends, whatever is in the hand (the hammer and the shovel too) and with wood in the arms (the wood stays in the arms). In weapon mode it steps the four weapons as the keys 1 to 4 do. With the pack, a list or the build menu open it does nothing. No tool reads the wheel any more: carried sticks and logs no longer turn (they are laid as they are held, the ghost shows where, the squaring to a neighbour stays); the hammer picks its pieces from the build menu only (the last piece stays chosen); a tool with a size (the level and raise brush, the stake's height) takes **Z** (less) and **X** (more) instead. Lists that scroll inside an open window keep scrolling.
+- **Default: OFF.** Off is today: the wheel turns the carried wood.
+- **To turn it on:** write `play.wheel_bar,1`
+- **To turn it off again:** delete the row, or write `play.wheel_bar,0`
+
 ### A burning stick is a torch
 
 - **Its name in the file:** `fire.torch`

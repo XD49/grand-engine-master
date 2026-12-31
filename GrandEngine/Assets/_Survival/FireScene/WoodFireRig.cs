@@ -696,7 +696,8 @@ namespace GE.Survival.FireScene
         }
         // HANDS-1 (12-13): the bottom line is keys only and short; the sentences live behind H
         public const string ShortHelp = "F take    Q down    hold Q all    C match    H help";
-        public const string KeysHelp = "F take, F again adds a light piece to the armful (a burning stick: a torch; a trunk by its cold end)     Q set one down     hold Q lay all on the fire / drop all     wheel turn it     G throw     C match     I readout     H all keys";
+        public static string KeysHelp => GE.Survival.Core.WheelGate.BarOnly ? KeysHelpAll.Replace("     wheel turn it", "") : KeysHelpAll; // WHEEL-BAR-1: with play.wheel_bar on the wheel steps the bar
+        const string KeysHelpAll = "F take, F again adds a light piece to the armful (a burning stick: a torch; a trunk by its cold end)     Q set one down     hold Q lay all on the fire / drop all     wheel turn it     G throw     C match     I readout     H all keys";
         void ApplyHelp()
         {
             if (!helpSet) return;
