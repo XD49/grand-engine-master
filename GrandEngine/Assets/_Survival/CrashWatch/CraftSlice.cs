@@ -41,6 +41,16 @@ namespace GE.Survival.CrashWatch
         public struct Piece { public byte Kind; public Vector3 At; public float Yaw; public bool Gone; }
         public sealed class Plate { public Transform Root; public Vector3 At; public int Struck; public float JoltT = -9f; }
         public readonly List<Piece> Pieces = new List<Piece>();
+        // LOOK-AT-1: a piece is a number in a list, the outline needs one lasting object for it; made only when it is first looked at with the switch on
+        readonly Dictionary<int, object> tokens = new Dictionary<int, object>();
+        object Token(int i) { if (!tokens.TryGetValue(i, out var t)) tokens[i] = t = new object(); return t; }
+        // a rod just larger than the piece's own mesh (Rebuild): the plate, the cloth, the tin standing up
+        void SayAimed()
+        {
+            var p = Pieces[Aimed]; var side = Quaternion.Euler(0f, p.Yaw, 0f) * Vector3.right; var mid = p.At + Vector3.up * 0.05f;
+            if (p.Kind == 2) WillAct.Say(WillAct.Key.F, this, Token(Aimed), p.At, p.At + Vector3.up * 0.17f, 0.1f);
+            else { float half = p.Kind == 0 ? 0.19f : 0.27f; WillAct.Say(WillAct.Key.F, this, Token(Aimed), mid - side * half, mid + side * half, p.Kind == 0 ? 0.13f : 0.17f); }
+        }
         public readonly List<Plate> Plates = new List<Plate>();
         readonly Dictionary<long, List<int>> grid = new Dictionary<long, List<int>>();
         // the look: one mesh for each 16 m square that holds something; a thing taken or laid redraws its own square only
@@ -87,7 +97,7 @@ namespace GE.Survival.CrashWatch
         }
         void Clear()
         {
-            CloseList(); Pieces.Clear(); grid.Clear(); foreach (var c in chunks.Values) if (c.Mesh) Destroy(c.Mesh); chunks.Clear(); dirty.Clear(); foreach (var p in Plates) if (p.Root) Destroy(p.Root.gameObject); Plates.Clear();
+            CloseList(); Pieces.Clear(); tokens.Clear(); grid.Clear(); foreach (var c in chunks.Values) if (c.Mesh) Destroy(c.Mesh); chunks.Clear(); dirty.Clear(); foreach (var p in Plates) if (p.Root) Destroy(p.Root.gameObject); Plates.Clear();
             if (root) Destroy(root.gameObject); root = null; bench = null; BenchSolid = null; stoodSaid = false; ListCanvas = null; panel = null; laid = false; Aimed = -1; BenchAimed = false;
             Taken = PlatesBroken = ClothesMade = AmmoMade = BenchBuilds = 0; builtAt = -9f;
         }
@@ -332,9 +342,10 @@ namespace GE.Survival.CrashWatch
             if (BenchAimed && mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked) { OpenList(); return; }
             // F: a tap takes the one under the crosshair, a hold takes all near
             if (FKey.CoreOwns) { fDownAt = -1f; return; }
+            if (WillAct.SwitchOn && Aimed >= 0) SayAimed();
             if (kb.fKey.wasPressedThisFrame && Aimed >= 0 && FKey.ActedFrame != Time.frameCount) { fDownAt = Time.time; fHeld = false; }
             float holdS = 0.35f;
-            if (fDownAt >= 0f && kb.fKey.isPressed && !fHeld && Time.time - fDownAt >= holdS) { fHeld = true; TakeNear(me); }
+            if (fDownAt >= 0f && kb.fKey.isPressed && !fHeld && Time.time - fDownAt >= holdS) { fHeld = true; if (WillAct.SwitchOn && Aimed >= 0) WillAct.Did(WillAct.Key.F, this, Token(Aimed)); TakeNear(me); }
             if (fDownAt >= 0f && kb.fKey.wasReleasedThisFrame) { if (!fHeld && Aimed >= 0) TakeOne(Aimed, true); fDownAt = -1f; }
             if (fDownAt >= 0f) { tookFrame = Time.frameCount; FKey.Acted(); } // this hold is mine: the bag and the core leave it
             if (!kb.fKey.isPressed) fDownAt = -1f;
@@ -349,7 +360,7 @@ namespace GE.Survival.CrashWatch
         void Sound(int kind, Vector3 at) => Sfx.Play(kind == 0 ? "stone_clack" : "pickup_rustle", at, kind == 0 ? 0.7f : 1f, kind == 0 ? 1.5f : 0.9f);
         public bool TakeOne(int i, bool say)
         {
-            if (i < 0 || i >= Pieces.Count || Pieces[i].Gone) return false; int kind = Pieces[i].Kind; var at = Pieces[i].At; tookFrame = Time.frameCount; FKey.Acted();
+            if (i < 0 || i >= Pieces.Count || Pieces[i].Gone) return false; int kind = Pieces[i].Kind; var at = Pieces[i].At; tookFrame = Time.frameCount; FKey.Acted(); if (WillAct.SwitchOn) WillAct.Did(WillAct.Key.F, this, Token(i));
             if (!Into(i)) { Sfx.Play("cant_thud", at, 0.6f); if (say) Say("no room in the pack"); return false; }
             Sound(kind, at); if (say) Say($"{Words[kind]} ({Pack(Ids[kind])} in the pack)"); PlayLog.Note($"took {Words[kind]}"); return true;
         }

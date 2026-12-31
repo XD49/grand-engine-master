@@ -222,6 +222,8 @@ namespace GE.Survival.CrashWatch
         bool OnCross(Ray ray, float pad) { var s = InAim(); return s != null && LoopInventory.Passes(ray, s.At, 0.3f + pad); } // CORE-F-1b
         void OnDestroy() { LoopInventory.CrossHas.Remove(OnCross); if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } if (FrozenDead.Finds == SoldierFinds) FrozenDead.Finds = null; if (moving) { moving = false; FrozenDead.Searching(Aimed != null ? Aimed.At : transform.position, S.searchHoldS, -1f); } Clear(); if (I == this) I = null; }
 
+        // what the outline draws: a thaw site keeps its own object, so its spot has no Root (Clear would destroy it)
+        static Transform Shown(Spot s) => s.Root ? s.Root : s.Look != null && s.Look.Length > 0 && s.Look[0] ? s.Look[0].transform.root : null;
         public Spot InAim()
         {
             if (!one || one.Valley == null || !one.Valley.Player) return null;
@@ -258,9 +260,10 @@ namespace GE.Survival.CrashWatch
             var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (LoopInventory.CoreOwnsF) needUp = true;
             if (moving && (best != Aimed || !hold || needUp)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
             if (best != Aimed) HoldT = 0f; Aimed = best;
+            if (WillAct.SwitchOn && Aimed != null && !FKey.CoreOwns) WillAct.Say(WillAct.Key.F, this, Aimed, Shown(Aimed)); // LOOK-AT-1
             if (Aimed == null || !hold || needUp) { HoldT = 0f; return; }
             FrozenDead.Searching(Aimed.At, S.searchHoldS, Mathf.Clamp01(HoldT / Mathf.Max(0.01f, S.searchHoldS))); moving = true;
-            HoldT += Time.deltaTime; if (HoldT >= S.searchHoldS) { moving = false; FrozenDead.Searching(Aimed.At, S.searchHoldS, 1f); Search(Aimed); }
+            HoldT += Time.deltaTime; if (HoldT >= S.searchHoldS) { moving = false; FrozenDead.Searching(Aimed.At, S.searchHoldS, 1f); WillAct.Did(WillAct.Key.F, this, Aimed); Search(Aimed); }
         }
         // HUD-1 step 2: for the one HUD
         public string SearchWord => Aimed == null ? "" : HoldT > 0f ? "searching" : $"{WordOf(Aimed)}: hold to search";

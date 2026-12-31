@@ -189,7 +189,7 @@ namespace GE.Survival.CrashWatch
         public bool TakeCase(Case c)
         {
             if (c == null || c.Empty) return false;
-            tookFrame = Time.frameCount; string got = CrashWatchSearch.Give(c.Left, inv, Gun, out int n); c.Mags = 0; foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") c.Mags += x.n;
+            GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, c); tookFrame = Time.frameCount; string got = CrashWatchSearch.Give(c.Left, inv, Gun, out int n); c.Mags = 0; foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") c.Mags += x.n;
             if (n <= 0) { Say(c.Mags > 0 && PackMags >= S.spareMagsMax ? $"{PackMags} magazines in the pack{(HoldFTakesMore ? ": hold F to take more" : "")}" : "no room in the pack"); return false; }
             CasesTaken++; Say($"took {got} ({PackMags} magazine{(PackMags == 1 ? "" : "s")} in the pack){(c.Empty || (c.Mags > 0 && PackMags >= S.spareMagsMax) ? "" : "; the rest would not fit")}");
             GE.Survival.Core.Sfx.Play("pickup_rustle", c.At, 1f, 1.1f);
@@ -722,9 +722,18 @@ namespace GE.Survival.CrashWatch
             Debug.Log("CW-17 stand: " + StandNote);
         }
 
+        // LOOK-AT-1: the one thing a press of F is for here, in the order Update and HoldFTick take them
+        void SayF()
+        {
+            if (RifleInReach()) { GE.Survival.Core.WillAct.Say(GE.Survival.Core.WillAct.Key.F, this, rifleLie, rifleBody ? rifleBody : rifleLie); return; }
+            if (LoopInventory.CoreOwnsF) return;
+            var c = CaseInReach(); if (c != null) { GE.Survival.Core.WillAct.Say(GE.Survival.Core.WillAct.Key.F, this, c, c.Root); return; }
+            var box = HoldFTakesMore ? BoxInReach() : null; if (box != null) GE.Survival.Core.WillAct.Say(GE.Survival.Core.WillAct.Key.F, this, box, box.Root);
+        }
         void Update()
         {
             if (!r || !r.CrashLaid || one == null) return;
+            if (GE.Survival.Core.WillAct.SwitchOn) SayF(); // before GunTick: a held F takes from the box in there
             GunTick(); SleeperBoxTick();
             var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { if (RifleInReach()) TakeRifle(); else if (!LoopInventory.CoreOwnsF) { var c = CaseInReach(); if (c != null) TakeCase(c); } }
             PatrolTick(); StandTick();
