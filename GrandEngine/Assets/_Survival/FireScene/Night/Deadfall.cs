@@ -106,7 +106,7 @@ namespace GE.Survival.FireScene
                 if (here) t.Lying.RemoveAll(p => p.Held || !(there != null ? there.Contains(p) : rig.W.Pieces.Contains(p)) || Flat(p.Mid - t.At).magnitude > Reach(t));
                 if (!t.Felled && t.Stand != null && t.Stand.Go == null) t.Felled = true;
                 bool near = Flat(t.At - player).magnitude <= s.realM;
-                if (!t.Real && near && !t.Old && SpreadOn) { if (here && Survey(t)) { t.Real = true; int all = Mathf.Min(t.Stock, t.CapAll); for (int n = 0; n < all; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; } } // no room for a piece: it is owed, and comes as a refill does
+                if (!t.Real && near && !t.Old && SpreadOn) { if (!t.Felled && here && Survey(t)) { t.Real = true; int all = Mathf.Min(t.Stock, t.CapAll); for (int n = 0; n < all; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; } } // a tree the crash took away lays none (E, home 31 Dec); no room for a piece: it is owed, and comes as a refill does
                 else if (!t.Real && near && !t.Old) { t.Real = true; for (int n = 0; n < t.Stock; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; }
                 if (t.Felled) continue;
                 // refill: perDay a cycle, and 1 a game minute x (wind - windFromMs) / windPerMs in a strong wind

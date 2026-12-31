@@ -84,10 +84,10 @@ namespace GE.Survival.CrashWatch.EditorTools
         // LESS-WOOD-1: where the wood of the wreck's trees lies, measured from the pieces as they lie now
         static void Places()
         {
-            var bodies = new List<Deadfall.Trunk>(); int trees = 0, all = 0, inTrunk = 0, wet = 0, roof = 0, hot = 0, far = 0, off = 0, owed = 0, over = 0, most = 0, mostT = 0; string where = ""; var g = T.Ground;
+            var bodies = new List<Deadfall.Trunk>(); int gone = 0, heaps = 0, trees = 0, all = 0, inTrunk = 0, wet = 0, roof = 0, hot = 0, far = 0, off = 0, owed = 0, over = 0, most = 0, mostT = 0; string where = ""; var g = T.Ground;
             foreach (var t in N.Fall.Trees)
             {
-                if (!t.Real || t.Felled) continue; trees++; owed += t.CapAll - t.Lying.Count; int sticks = 0, twigs = 0; bodies.Clear(); if (Deadfall.ForestTrunks != null) Deadfall.ForestTrunks(new Vector2(t.At.x, t.At.z), 10f, bodies);
+                if (t.Felled || t.Stand == null || t.Stand.Go == null) { gone++; heaps += t.Lying.Count; continue; } if (!t.Real) continue; trees++; owed += t.CapAll - t.Lying.Count; int sticks = 0, twigs = 0; bodies.Clear(); if (Deadfall.ForestTrunks != null) Deadfall.ForestTrunks(new Vector2(t.At.x, t.At.z), 10f, bodies);
                 foreach (var o in N.Fall.Trees) if (!o.Felled && Dist(o.At, t.At) < 12f) bodies.Add(new Deadfall.Trunk { A = new Vector2(o.At.x, o.At.z), B = new Vector2(o.At.x, o.At.z), R = o.Stand.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood });
                 foreach (var p in t.Lying)
                 {
@@ -100,7 +100,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (sticks > Deadfall.Spread.sticksUnder || (Deadfall.Spread.twigsUnder > 0f && twigs > Deadfall.Spread.twigsUnder)) over++; most = Mathf.Max(most, sticks); mostT = Mathf.Max(mostT, twigs);
             }
             Check(trees > 0 && over == 0, $"{trees} trees have laid their wood, {all} pieces: at most {most} sticks and {mostT} twigs lie within {Deadfall.Spread.nearM:0.0} m of their own trunk, {over} trees have more than {Deadfall.Spread.sticksUnder:0} sticks or {Deadfall.Spread.twigsUnder:0} twigs"); Check(far == 0, $"  none farther than {Deadfall.Far:0.0} m from its tree: {far}");
-            Check(inTrunk + wet + roof + hot == 0, $"  in a trunk {inTrunk}, in water or on ice {wet}, under or in something solid (the hull, a bank, a rock) {roof}, at a fire {hot}{where}"); Say($"  no room was found for {owed} pieces (they come as a refill does); {off} lie on ground that is put away");
+            Check(inTrunk + wet + roof + hot == 0, $"  in a trunk {inTrunk}, in water or on ice {wet}, under or in something solid (the hull, a bank, a rock) {roof}, at a fire {hot}{where}"); Check(heaps == 0, $"  {gone} trees were taken away by the crash; {heaps} pieces lie at their places"); Say($"  no room was found for {owed} pieces (they come as a refill does); {off} lie on ground that is put away");
         }
         static IEnumerator All()
         {

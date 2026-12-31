@@ -483,7 +483,7 @@
 ### The wood of the wreck's trees lies spread out
 
 - **Its name in the file:** `forest.wreck_spread`
-- **What it does:** the dead trees the game plants round the wreck keep at most 3 sticks and 3 twigs under one trunk. The others lie 2.5 to 7 m out from it, as the forest's do, and do not bring another trunk over its 3 while there is room elsewhere. No piece is laid in a trunk, in something solid (the hull, a bank, a rock), in water, on ice or near a burning fire. A tree still gets one piece back per 600 s, up to its stock.
+- **What it does:** the dead trees the game plants round the wreck keep at most 3 sticks and 3 twigs under one trunk. The others lie 2.5 to 7 m out from it, as the forest's do, and do not bring another trunk over its 3 while there is room elsewhere. No piece is laid in a trunk, in something solid (the hull, a bank, a rock), in water, on ice or near a burning fire. A tree still gets one piece back per 600 s, up to its stock. A tree the crash takes away (within 90 m of his wake place or a crash fire) lays no wood; with the switch off its 22 pieces lie there with no tree over them.
 - **Its numbers (numbers.csv):** `forest.wreck_stock` (22 pieces a tree), `forest.wreck_sticks_under` (3), `forest.wreck_twigs_under` (3; 0 = no limit), `forest.wreck_spread_near_m` (2.5), `forest.wreck_spread_far_m` (7). They count only with the switch on.
 - **An old save:** nothing that lies there is moved or taken away.
 - **Default: OFF.** Off is today: all of a tree's wood lies within 2 m (snag) or 3.5 m (standing tree) of it.
