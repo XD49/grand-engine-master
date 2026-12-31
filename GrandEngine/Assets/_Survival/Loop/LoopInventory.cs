@@ -237,7 +237,7 @@ namespace GE.Survival.Loop
             var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
             float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
             if (d.sqrMagnitude < 1e-4f) { d = pl.forward; d.y = 0f; }
-            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; bool onTop = GE.Survival.Core.SolidTop.Over != null && GE.Survival.Core.SolidTop.Over(at.x, at.z) > one.Valley.Ground.SurfaceHeight(at.x, at.z); /* FOUNDATION-1: a stone set down over a stone block lies on its top */ at.y = GE.Survival.Core.SolidTop.On(at.x, at.z, one.Valley.Ground.SurfaceHeight(at.x, at.z)) + items.Table.rows[row].Size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
+            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; float landY = one.Valley.Ground.SurfaceHeight(at.x, at.z), dropY = DropY(at); bool onTop = dropY > landY + 0.01f; /* FOUNDATION-1: a stone set down over a floor or a stone block lies on its top (the one rule) */ at.y = dropY + items.Table.rows[row].Size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
             float yaw = Random.Range(0f, 360f); float dent = rig.StoneDent(at, items.Table.rows[row].Size, yaw); if (!onTop) at.y -= dent; // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
             Inv.TakeFrom(Inv.Selected); StonesDown++;
             LastStone = items.SetByHand(id, at, yaw, 100000 + StonesDown);
@@ -474,7 +474,7 @@ namespace GE.Survival.Loop
             foreach (var t in Inv.Clear())
             {
                 if (!(t is WoodPiece p)) { if (t != null) rest.Add(t); continue; }
-                var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = one.Valley.Ground.SurfaceHeight(pos.x, pos.z);
+                var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = DropY(pos); // FOUNDATION-1: as in DropOut
                 p.Held = false; rig.W.Pieces.Add(p); rig.PlaceAt(p, pos, side); n++;
             }
             Inv.Selected = -1; upNext = null;
@@ -572,7 +572,7 @@ namespace GE.Survival.Loop
                 }
                 // clear of his body, as the bar's next piece is (CAM-DROP)
                 var at = pl.position + pl.forward * (1f + 0.15f * (k / 4)) + pl.right * ((k % 4 - 1.5f) * 0.2f);
-                at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+                at.y = DropY(at); // FOUNDATION-1: from the floor or block he stands on (the wood's rest rule reads this height only where a build stands)
                 p.Held = false;
                 rig.W.Pieces.Add(p);
                 rig.PlaceAt(p, at, pl.right);
