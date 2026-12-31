@@ -17,6 +17,7 @@ namespace GE.Survival.Camp
         public static bool WorldRules;
         /// <summary>BOX-RULES-1: ground that other placing rules hold (PLACE-4's footprints). Each answer must be the seed's alone, the same at every start, and safe on any thread. Asked only with box.world_rules on</summary>
         public static readonly List<System.Func<Vector2, bool>> KeepOff = new List<System.Func<Vector2, bool>>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => KeepOff.Clear(); // a rule hooks itself in again on every start (BeforeSceneLoad or later)
         /// <summary>BOX-RULES-1: a box laid by the land's rules has a number from here up (its square of the land); below it are the numbers of the rule before (1, 2, 3 in the order they were laid)</summary>
         public const int LandIdBase = 20000;
         const float Grid = 50f; // one place asked for in every 50 m square
