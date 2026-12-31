@@ -1,6 +1,7 @@
 using GE.Survival.Core;
 using GE.Survival.Items;
 using UnityEngine;
+[assembly: SheetRowsFrom(typeof(GE.Survival.Loop.OnePutDownSheetRows))]
 
 namespace GE.Survival.Loop
 {
