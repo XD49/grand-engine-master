@@ -25,19 +25,18 @@ With both on:
 
 - **Tests in Unity:** all 118 of `Thaw` and `Place` (97c1d92e4).
 - **`place.fill` off is joint-15:** the thaw probe on joint-15 (f65ee5428) and here (97c1d92e4), `thaw.sites` on: the same 12 sites at the same places, the same places after the coming back, 0 failed in both. The saved text has 837 and 834 letters: it holds the clock with all its digits, its layout is the same.
-- **In the game, both switches on** (ca3a12452), no exception, no refused sheet:
+- **In the game, both switches on** (ca3a12452, 71aefaa43), no exception, no refused sheet:
   - round him lie just the land's own sites (four places looked at), no ice hangs, no tree stands in one;
   - a real fire melts a soldier; thawed, it can be searched; emptied, it stays while he is near;
   - its days over and he 200 m off: it is gone and one lies elsewhere;
-  - saved and loaded: one half thawed and one emptied are as they were, the same trees stand, none is there twice.
+  - saved and loaded: one half thawed and one emptied are as they were, the same trees stand, none is there twice; the days of the emptied one go on (71aefaa43: due at 3654 s of the thaw clock before and after).
 
 The check gives the days and most of the thaw by hand.
 
 ## Not proven
 
-1. The days of an emptied one go on after a load: that line was red because the check asked wrongly (a load makes the kinds anew). Mended, to be run again.
-2. Whether a fire's wood stays put at 15 degrees. At 9.9 degrees the farthest piece lay 0.7 m from the fire's middle. Until a run shows it, soldier and crate stay at 12.
-3. What the look twice a second costs in frame time.
-4. Any other seed in the game.
+1. Whether a fire's wood stays put at 15 degrees. At 9.9 degrees the farthest piece lay 0.7 m from the fire's middle. Until a run shows it, soldier and crate stay at 12.
+2. What the look twice a second costs in frame time.
+3. Any other seed in the game.
 
 Berry bushes and old hulls are not laid by this branch.
