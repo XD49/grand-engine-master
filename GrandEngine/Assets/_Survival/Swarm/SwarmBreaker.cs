@@ -18,6 +18,7 @@ namespace GE.Survival.Swarm
     [System.Serializable]
     public sealed class BreakerSettings
     {
+        [Tooltip("HARM-1: what the charger is made of (a row of Tables/materials.csv): its share of each kind of hit, with harm.materials on; the shell share stays on top")] public string material = "metal";
         [Tooltip("LOOT-1: what it leaves with the switch loot.parts on: the lists of this source (Tables/drop_lists.csv)")] public string dropSource = "charger";
         [Tooltip("Walk speed, m/s; it winds up when the player is within this, m")] public float walkMs = 2.2f, chargeFromM = 20f;
         [Tooltip("Wind-up time, s (killable only now: the vent is open)")] public float windS = 2.4f;
@@ -207,7 +208,7 @@ namespace GE.Survival.Swarm
                         var cell = SwarmRam.Ahead(transform.position, fwd, S.bodyM, 0.4f + step + AheadM); // CHARGER-WALLS-1: a wall piece first, over its whole width and as far ahead as the rocks are looked for
                         if (cell != null)
                         {
-                            Bounds cb = cell.Bounds; cell.Damage(1e6f); Smashed++; Sfx.Play("breaker_hit", cb.center, 1f, 0.85f); Sfx.Play("wall_smash_wood", cb.center, 1f, 0.8f);
+                            Bounds cb = cell.Bounds; cell.Damage(Mathf.Max(1e6f, GE.Survival.Items.Harm.Take(1e6f, cell, GE.Survival.Items.Harm.Crush))); Smashed++; /* HARM-2: a smash crushes and stays a sure break */ Sfx.Play("breaker_hit", cb.center, 1f, 0.85f); Sfx.Play("wall_smash_wood", cb.center, 1f, 0.8f);
                             if (SwarmRig.I) SwarmRig.I.Debris(cb.center, 10, fwd * 4f + Vector3.up * 2f, 3f);
                             Debug.Log($"BREAKER smashed a wall cell at {cb.center.x:0.0},{cb.center.z:0.0} after a {ChargeRan:0.0} m charge");
                             Crash("a wall", cb.center, fwd, false); break; // MOVE-1: it smashes it (as before) and the crash stuns it
@@ -399,6 +400,7 @@ namespace GE.Survival.Swarm
         }
 
         public static float Takes(BreakerSettings S, float dmg, bool open) => open ? dmg : dmg * S.armourX; // the health one hit costs it
+        public void Hit(float dmg, Vector3 point, bool weakPoint, string kind) => Hit(GE.Survival.Items.Harm.Take(dmg, settings.material, kind), point, weakPoint); // HARM-1: off, the hit as it came
         public void Hit(float dmg, Vector3 point, bool weakPoint)
         {
             if (Now == State.Dead) return; var S = settings;

@@ -106,14 +106,17 @@ namespace GE.Survival.Items.Tests
         [Test]
         public void OnAPieceWeighsWhatIsDrawnWhateverItsSize()
         {
-            SizeLook.Set(true, 2f, 1f, 1f); WoodFireRig.RadiusHook = p => p.Kind == "stick" ? 1.6f : 1f; ArmfulSettings.OneWeight = true;
-            var stick = Piece("stick"); float wet = stick.Kg + stick.S[0].Water * stick.S.Length;
+            SizeLook.Set(true, 2f, 1f, 1f); WoodFireRig.RadiusHook = p => p.Kind == "stick" ? 1.6f : 1f;
+            // FIRE-WEIGHT-1: a piece holds its drawn wood from the moment it is made, so the thin count comes from its twin made with the switch off
+            var thinStick = Piece("stick"); var thinTrunk = Piece("trunk"); ArmfulSettings.OneWeight = true;
+            var stick = Piece("stick"); float wet = thinStick.Kg + thinStick.S[0].Water * thinStick.S.Length;
             Assert.AreEqual(wet * 3.2f * 3.2f, ArmfulSettings.KgOf(stick), 1e-4f, "a stick drawn 3.2 times as thick as the fire counts it");
-            var trunk = Piece("trunk"); Assert.AreEqual((trunk.Kg + trunk.S[0].Water * trunk.S.Length) * 4f, ArmfulSettings.KgOf(trunk), 1e-3f, "a trunk drawn twice as thick: 4 times");
-            float dry = Mathf.PI * Mathf.Pow(0.4f / 2f, 2f) * 2.5f * 500f; Assert.AreEqual(dry, trunk.Kg * 4f, 0.5f, "the dry drawn trunk is 157 kg (40 cm x 2.5 m at 500)");
+            var trunk = Piece("trunk"); Assert.AreEqual((thinTrunk.Kg + thinTrunk.S[0].Water * thinTrunk.S.Length) * 4f, ArmfulSettings.KgOf(trunk), 1e-3f, "a trunk drawn twice as thick: 4 times");
+            float dry = Mathf.PI * Mathf.Pow(0.4f / 2f, 2f) * 2.5f * 500f; Assert.AreEqual(dry, thinTrunk.Kg * 4f, 0.5f, "the dry drawn trunk is 157 kg (40 cm x 2.5 m at 500)");
+            Assert.AreEqual(dry, trunk.Kg, 0.5f, "and the made trunk holds it");
             // an odd piece: half of the stick burnt away weighs half
             for (int i = 0; i < stick.S.Length; i++) { var g = stick.S[i]; g.Kg *= 0.5f; stick.S[i] = g; }
-            Assert.AreEqual(stick.Kg * 3.2f * 3.2f + stick.S[0].Water * stick.S.Length * 3.2f * 3.2f, ArmfulSettings.KgOf(stick), 1e-4f, "what is left of it counts");
+            Assert.AreEqual(thinStick.Kg * 0.5f * 3.2f * 3.2f + thinStick.S[0].Water * thinStick.S.Length * 3.2f * 3.2f, ArmfulSettings.KgOf(stick), 1e-4f, "what is left of it counts");
         }
 
         // LoopInventory's one-hand check reads FireKg: as drawn, a snow-soaked stick would pass oneHandMaxKg 1.5 and be refused from the pack
@@ -136,11 +139,12 @@ namespace GE.Survival.Items.Tests
         }
 
         [Test]
-        public void OnTheFireThickensNothingTheFireKeepsItsMass()
+        public void OnTheFireHoldsTheDrawnWoodFromTheStart()
         {
             var p = Piece("stick"); float kg = p.Kg;
             ArmfulSettings.OneWeight = true; SizeLook.Set(true, 2f, 1f, 1f);
-            Assert.AreEqual(kg, Piece("stick").Kg, 0f, "the fire's own mass does not move with the switch (a known gap: the fire keeps its thickness and fuel)");
+            // FIRE-WEIGHT-1 (the director 30 Dec, "Fire uses the drawn weight") closed the gap this test kept: the fire's own mass is the drawn one
+            Assert.AreEqual(kg * 4f, Piece("stick").Kg, kg * 1e-5f, "the fire's own mass is the drawn wood: twice as thick, 4 times (FIRE-WEIGHT-1)");
         }
 
         // home's rulings 12-29: the real weight of the 24 things with no measured piece stands beside the play weight (real_kg), and a
@@ -150,7 +154,7 @@ namespace GE.Survival.Items.Tests
         {
             var t = Things; int n = 0;
             foreach (var r in t.Rows) if (r.Has("real_kg")) { n++; Assert.IsFalse(r.Has("volume_l"), $"{r.Id}: a measured thing counts by volume, not real_kg"); Assert.Greater(r.Number("kg"), 0f - 1e-6f, $"{r.Id}: its play weight stays"); }
-            Assert.AreEqual(25, n, "the 24 things of the list and the head lamp (0.2 kg real, the Lead 12-30)");
+            Assert.AreEqual(26, n, "the 24 things of the list, the head lamp (0.2 kg real, the Lead 12-30) and the hammer (1.5 kg real, BUILD-1)");
             Assert.AreEqual(4f, t["rifle"].Number("real_kg"), 1e-6f, "rifle: 10 to play, 4 real"); Assert.AreEqual(10f, t["rifle"].Number("kg"), 1e-6f);
             Assert.AreEqual(1.5f, t["axe"].Number("real_kg"), 1e-6f, "axe"); Assert.IsFalse(t["metal"].Has("real_kg"), "metal stays heavy on purpose");
         }
@@ -165,6 +169,7 @@ namespace GE.Survival.Items.Tests
                 var branch = Piece("branch"); SizeLook.Set(true, 2f, 1f, 1f);
                 ArmfulSettings.OneWeight = false; Assert.AreEqual(2f, a.AloneKg, 0f, "off: 2 kg as before"); int off = a.CostOf(branch);
                 ArmfulSettings.OneWeight = true; Assert.AreEqual(3f, a.AloneKg, 0f, "on: 3 kg");
+                branch = Piece("branch"); // FIRE-WEIGHT-1: made with the switch on, it holds its drawn wood (one made before takes it at the next fire step)
                 float kg = ArmfulSettings.KgOf(branch); Assert.That(kg, Is.InRange(2f, 3f), "a branch drawn twice as thick weighs 2 to 3 kg");
                 Assert.AreEqual(a.pieceCost, a.CostOf(branch), "on: a 2.5 kg branch goes in the armful again, not alone");
                 Assert.AreEqual(a.pieceCost, off, "off: the fire's light branch was an armful piece too");

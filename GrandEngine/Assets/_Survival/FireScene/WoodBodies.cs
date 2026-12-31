@@ -249,6 +249,7 @@ namespace GE.Survival.FireScene
         {
             foreach (var b in List)
             {
+                if (WoodFire.OneWeightOn && b.Go && b.Rb) { float m = Mathf.Max(MinKg, b.P.Kg); if (b.Rb.mass != m) b.Rb.mass = m; } // FIRE-WEIGHT-1: the body weighs the fire's (drawn) wood, also when the fire gave it its drawn fuel after the body was made
                 if (b.P.Resting || b.HeldNow || !b.Go) continue;
                 if (!Shape(b, false)) continue;
                 restDue = true;

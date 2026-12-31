@@ -21,6 +21,26 @@ namespace GE.Survival.CrashWatch.EditorTools
         // the rows' own rings, worked out here and not asked of the lane: burnt ground, and ground with no lee
         static bool Ringed(CrashLayout L, CrashLane lane, Vector2 p) { if (lane == null) return CrashWatchRig.I.ZoneDist(new Vector3(p.x, 0f, p.y)) <= CrashWatchRig.I.S.noTreeM; if (Vector2.Distance(p, L.Stand) <= lane.R.WakeRingM) return true; foreach (var q in L.Fires) if (Vector2.Distance(p, q.At) <= lane.R.FireRingM) return true; return lane.Axis(p) <= lane.R.HalfM + lane.R.SingeM; }
         static bool NoLee(CrashLayout L, CrashLane lane, Vector2 p) { if (Ringed(L, lane, p) || Vector2.Distance(p, L.Stand) <= lane.R.LeeFromM) return true; foreach (var q in L.Fires) if (Vector2.Distance(p, q.At) <= lane.R.LeeFromM) return true; return false; }
+        // CRASH-FIRES-1: where the fires stand, and how cold the way between the burning ones is on the first night. One rule for both switches: from his place to the nearest fire he has not been to, till he has been to all.
+        // Read every 2 m at his height, five times 3 s apart (the wind gusts), never inside a piece of the wreck. The numbers are the game's own (SnowRig.ReadingAt), the ones his body feels standing there
+        static IEnumerator NightCold(CrashWatchRig r, CrashLayout L, System.Func<float, IEnumerator> wait)
+        {
+            LSay($"--- the fires {(CrashLayout.FiresAtWreckOn ? "AT THE WRECK (crash.fires_at_wreck on)" : "by their rows (crash.fires_at_wreck off)")}");
+            float worst = 0f; for (int k = 1; k < L.Fires.Count; k++)
+            {
+                var q = L.Fires[k]; string by = ""; float near = 1e9f; foreach (var p in L.Puts) { float m = 0f; while (m < 200f && !p.Inside(q.At, m)) m += 0.25f; if (m < near) { near = m; by = p.Name.Replace("Hauler_", ""); } } bool lit = q.Name != CrashLayout.UnlitName;
+                LSay($"    {q.Name}{(lit ? "" : " (not lit)")}: {Vector2.Distance(q.At, L.Stand):0} m from him, the nearest piece is {by}, {near:0.0} m off{(L.FireOffM(k) >= 0f ? $"; its own piece {L.FireOf[k].Replace("Hauler_", "")}, {L.FireOffM(k):0.0} m off" : "")}{(q.MovedM > 0.01f ? $"; moved {q.MovedM:0.0} m" : "")}"); if (lit && !q.AtWake) worst = Mathf.Max(worst, near);
+            }
+            if (CrashLayout.FiresAtWreckOn) LGate(worst <= 8f, $"every lit fire but the two of his wake place stands by the wreck: the farthest is {worst:0.0} m from a piece"); else LSay($"    the farthest lit fire is {worst:0.0} m from any piece");
+            foreach (var p in L.Puts) { if (p.Wake) continue; float m = 1e9f; foreach (var q in L.Fires) if (q.Name != CrashLayout.UnlitName) m = Mathf.Min(m, Vector2.Distance(q.At, p.Centre)); LSay($"    {p.Name.Replace("Hauler_", "")}: the nearest lit fire is {m:0} m from its middle"); }
+            var left = new List<Vector2>(); foreach (var q in L.Fires) if (q.Name != CrashLayout.UnlitName && q.Kind != "hull") left.Add(q.At);
+            var way = new List<Vector2>(); var at = L.Stand; float len = 0f, longest = 0f; while (left.Count > 0) { int bi = 0; for (int i = 1; i < left.Count; i++) if (Vector2.Distance(left[i], at) < Vector2.Distance(left[bi], at)) bi = i; float d = Vector2.Distance(at, left[bi]); len += d; longest = Mathf.Max(longest, d); for (float s = 1f; s < d; s += 2f) way.Add(Vector2.Lerp(at, left[bi], s / d)); at = left[bi]; left.RemoveAt(bi); }
+            way.RemoveAll(p => { foreach (var q in L.Puts) if (q.Inside(p, 0.3f)) return true; return false; });
+            var felt = new float[way.Count]; var heat = new float[way.Count]; string from = O.Clock.Face; const int reads = 5;
+            for (int n = 0; n < reads; n++) { for (int i = 0; i < way.Count; i++) { var rd = O.Snow.ReadingAt(new Vector3(way[i].x, r.GroundY(way[i].x, way[i].y), way[i].y)); felt[i] += rd.FeltC / reads; heat[i] += rd.HeatC / reads; } yield return wait(3f); }
+            float sum = 0f, lo = 99f, dark = 0f, run = 0f, best = 0f; int cold = 0, warm = 0; var so = new List<float>(felt); so.Sort(); for (int i = 0; i < felt.Length; i++) { sum += felt[i]; lo = Mathf.Min(lo, felt[i]); if (felt[i] <= -15f) { cold++; run += 2f; best = Mathf.Max(best, run); } else run = 0f; if (felt[i] >= 0f) warm++; if (heat[i] < 0.5f) dark += 2f; }
+            LSay($"NIGHTWALK seed {T.Seed} {(CrashLayout.FiresAtWreckOn ? "ON" : "OFF")}, {from} to {O.Clock.Face}: the way to all {L.Fires.Count - 2} lit fires is {len:0} m, the longest leg {longest:0} m; felt cold: mean {sum / felt.Length:0.0} C, middle {so[so.Count / 2]:0.0} C, coldest {lo:0.0} C; {100 * cold / felt.Length} % of it at -15 C or colder, {best:0} m of that in one stretch; {100 * warm / felt.Length} % at 0 C or warmer; {dark:0} m with no fire's heat");
+        }
         static IEnumerator RunLane()
         {
             outDir = Path.GetFullPath(Path.Combine(Application.dataPath, CwLayerSheets.On12k ? "../../reports/world/crash-rebuild/layer7_12k/" : "../../reports/world/crash-rebuild/layer7/")); Directory.CreateDirectory(outDir);
@@ -32,6 +52,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var f = T.Gen.Valley?.Forest; var lane = L.Lane; Vector3 P3(Vector2 v, float up) => new Vector3(v.x, r.GroundY(v.x, v.y) + up, v.y);
             LSay($"=== LAYER 7, seed {T.Seed}, {(T.Land12kOn ? "the 12 km land" : "today's land")}, the forest {(f != null ? "ON" : "off")}: {L.Rolled()}");
             if (CwFarCut) { yield return FarCut(r, L, Wait); Done(0); yield break; }
+            if (HasArg("-cwTrunks")) { if (lane == null) { LSay("NO LANE"); Done(1); yield break; } yield return Trunks(r, L, lane, Wait); LSay($"RESULT trunks seed {seed}: {(laneBad == 0 ? "PASS" : laneBad + " FAILED")}"); Done(laneBad == 0 ? 0 : 1); yield break; }
             {
                 float t = Time.time; while (r.S.sleepersOn && !CrashWatchSleepers.Picked && Time.time - t < 60f) { Keep(); yield return null; }
                 int ok = 0; string s = ""; foreach (var q in CrashWatchSleepers.Spots) { if (q.Ok) ok++; s += $" {Flat(q.At - r.SpawnAt).magnitude:0} m{(q.FromList ? " FROM THE LIST" : "")};"; }
@@ -47,7 +68,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 LGate(r.FirePoints.Count == L.Fires.Count - 1 && burn == meant && meant == r.FirePoints.Count - 1, $"every wreck fire meant to burn is laid and burns: {burn} of {meant} (one of the {r.FirePoints.Count} is none by order: the old wake spot) (the layout has {L.Fires.Count} with the hull's);{how}");
                 foreach (var l in r.FirePlan) LSay("    " + l);
             }
-            var axe = Object.FindAnyObjectByType<WoodAxe>(); { int inZone = 0; foreach (var t in axe.Trees) if (t != null && t.Go && !r.HullTree(t) && Ringed(L, lane, V2(t.At))) inZone++; LGate(inZone == 0, $"no tree he can fell on burnt ground ({(lane != null ? $"{lane.R.WakeRingM:0} m of his wake place, {lane.R.FireRingM:0} m of a fire, the lane" : $"{r.S.noTreeM:0} m of either")}), but the {r.HullTreesN} the hull night plants for him: {inZone}; the crash's own charred stand took {r.TreesCleared}, laid again {r.CharredTwice}"); }
+            yield return NightCold(r, L, Wait);
+            var axe = Object.FindAnyObjectByType<WoodAxe>(); { int inZone = 0; foreach (var t in axe.Trees) if (t != null && t.Go && !r.HullTree(t) && !(r.LogsNow && r.LogsNow.Has(t)) && Ringed(L, lane, V2(t.At))) inZone++; LGate(inZone == 0, $"no tree he can fell on burnt ground ({(lane != null ? $"{lane.R.WakeRingM:0} m of his wake place, {lane.R.FireRingM:0} m of a fire, the lane" : $"{r.S.noTreeM:0} m of either")}), but the {r.HullTreesN} the hull night plants for him: {inZone}; the crash's own charred stand took {r.TreesCleared}, laid again {r.CharredTwice}"); }
             Transform root = null; foreach (var c in r.GetComponentsInChildren<Transform>()) if (c.name.StartsWith("Felled trees")) root = c; if (!root) { var g0 = GameObject.Find("Felled trees of the lane (no wood)"); if (g0) root = g0.transform; }
             if (f == null) LGate(lane == null && !root, "no forest: no lane, no felled trees");
             else
@@ -64,7 +86,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float al = 0f; foreach (var q in L.Fires) al = Mathf.Max(al, f.Alive(q.At.x, q.At.y)); LGate(al == 0f, $"the live forest's shelter and deeper snow at the fires: {al:0.00} at most");
                 int hit = 0, caps = 0; string who = ""; var hulls = new HashSet<Collider>(); foreach (var pc in r.Pieces) foreach (var c in pc.Root.GetComponentsInChildren<Collider>()) hulls.Add(c);
                 foreach (var c in root.GetComponentsInChildren<CapsuleCollider>()) { caps++; var a = c.transform.position; var b = a + c.transform.up * c.height; foreach (var o in Physics.OverlapCapsule(a, b, c.radius * 0.9f, ~0, QueryTriggerInteraction.Ignore)) if (hulls.Contains(o)) { hit++; who += " " + o.name; break; } }
-                LGate(hit == 0 && caps == lane.Laid && caps > 0, $"{caps} felled trunks lie ({lane.Skipped} left out over dips), {hit} touch the wreck{who}");
+                caps = 0; foreach (var c in root.GetComponentsInChildren<CapsuleCollider>()) if (c.enabled) caps++; if (r.LogsNow) foreach (var l in r.LogsNow.Logs) if (l.Name == "felled trunk" && (l.P != null || l.His)) caps++; LGate(hit == 0 && caps == lane.Laid && caps > 0, $"{caps} felled trunks lie ({lane.Skipped} left out over dips), {hit} touch the wreck{who}");
                 bool wood = false; foreach (var t in axe.Trees) if (t != null && t.Go && t.Go.IsChildOf(root)) wood = true; LGate(!wood && root.GetComponentsInChildren<Rigidbody>().Length == 0, "the felled trees are no axe trees and no loose bodies: they carry no wood");
                 // the night walk is locked. The lee is read off the ground and the walls given to it (SnowRig.ExtraWalls), never off a bare collider; so: no trunk given to it, and no forest lee on his walk
                 int given = 0; foreach (var c in root.GetComponentsInChildren<Collider>()) if (O.Snow.ExtraWalls.Contains(c)) given++; LGate(given == 0, $"felled trunks given to the wind's lee as walls: {given}");
