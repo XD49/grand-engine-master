@@ -215,6 +215,7 @@ namespace GE.Survival.Loop
 
         // ---------------- the save, as the bench's: with the land page under it ----------------
         GroundData saveData; readonly List<(string key, Vector3 at, float yaw, float paidKg, List<(int slot, string id, float[] things)> inside)> kept = new List<(string, Vector3, float, float, List<(int, string, float[])>)>();
+        bool Stands(string key) { foreach (var b in All) if (b.Root && (b.Key == key || KeyOf(b.At) == key)) return true; return false; }
         static string KeyOf(Vector3 foot) => $"{Mathf.RoundToInt(foot.x * 100f)}_{Mathf.RoundToInt(foot.z * 100f)}";
         void SaveTick()
         {
@@ -223,6 +224,8 @@ namespace GE.Survival.Loop
             for (int i = kept.Count - 1; i >= 0; i--)
             {
                 var k = kept[i]; kept.RemoveAt(i);
+                if (Stands(k.key)) continue; // JOINT-16 (pack save a1: one box saved, two after a load, four after two): with save.carried on the save's
+                                             // own block (StandSave) has set this box already, without a key; the page must not set it a second time
                 var b = Build(k.at, k.yaw); b.Key = k.key; b.PaidKg = k.paidKg; BoxLoads++;
                 foreach (var s in k.inside) Restore(b, s.slot, s.id, s.things);
                 BuildExtras.SayPlaced(BoxId, b.At, k.yaw);
@@ -264,7 +267,7 @@ namespace GE.Survival.Loop
             {
                 if (!kv.Key.StartsWith("box:")) continue; var a = kv.Value; string key = kv.Key.Substring(4);
                 if (a == null || a.Length < 6 || Mathf.RoundToInt(a[0]) != BoxSaveVersion) { Debug.LogWarning("STORAGE box in the save not set: written by another version"); continue; }
-                bool there = false; foreach (var b in All) if (b.Key == key) there = true; if (there) continue;
+                if (Stands(key)) continue;
                 var inside = new List<(int, string, float[])>();
                 foreach (var kv2 in page.Extra)
                 {

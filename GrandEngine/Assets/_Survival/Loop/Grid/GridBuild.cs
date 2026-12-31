@@ -247,8 +247,9 @@ namespace GE.Survival.Loop.Grid
         readonly Dictionary<Object, List<object>> paid = new Dictionary<Object, List<object>>();
         void Give(Object piece, Piece p)
         {
-            if (piece && paid.TryGetValue(piece, out var l)) { foreach (var o in l) inv.Inv.Add(Need(p), o); paid.Remove(piece); return; }
-            for (int i = 0; i < NeedN(p); i++) inv.Inv.Add(Need(p), Need(p) == "stick" ? (object)rig.W.MakeOf("stick", 3f, 0.9f, 0f, Me, Me + Vector3.right) : null);
+            if (piece && paid.TryGetValue(piece, out var l)) { foreach (var o in l) inv.Inv.Add(Need(p), o ?? Need(p)); paid.Remove(piece); return; }
+            // JOINT-16: a stone back from a piece holds its name, as one picked from the land does (with nothing in it the window could not drop it)
+            for (int i = 0; i < NeedN(p); i++) inv.Inv.Add(Need(p), Need(p) == "stick" ? (object)rig.W.MakeOf("stick", 3f, 0.9f, 0f, Me, Me + Vector3.right) : Need(p));
         }
         void Refuse(string why) { Refused++; Say(why); Sfx.Play("cant_thud", Me, 0.35f); }
         void Say(string s) { if (restoring) return; /* BUILD-1 step 2: a load sets pieces without a word */ LastLine = s; rig.Say(s, 3f); }
