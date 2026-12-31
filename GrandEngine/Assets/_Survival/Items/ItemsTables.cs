@@ -33,7 +33,8 @@ namespace GE.Survival.Items
                 .OptionalText("material", 40).Optional("volume_l", 0f, 100000f)
                 .Text("today", 10)
                 .OptionalWord("carried", "pack", "hands", "hauled", "fixed")
-                .Optional("real_kg", 0f, 500f)); // ONE-WEIGHT-1 (home 12-29): the real weight beside the play weight, for a thing with no measured piece; read only with haul.one_weight on
+                .Optional("real_kg", 0f, 500f) // ONE-WEIGHT-1 (below)
+                .Optional("hauled", 0f, 1f, whole: true)); // HAUL-ONE-PUTDOWN-1: 1 = put down by the one path (ghost, reach, facing turn; switch haul.one_putdown). ONE-WEIGHT-1 (home 12-29): the real weight beside the play weight, for a thing with no measured piece; read only with haul.one_weight on
             GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("materials")
                 .Optional("density", 0f, 30000f)
                 .Optional("bullet", 0f, 100f).Optional("blast", 0f, 100f).Optional("cut", 0f, 100f).Optional("crush", 0f, 100f).Optional("heat", 0f, 100f)
