@@ -41,6 +41,23 @@ namespace GE.Survival.Thaw.Tests
             var him = new Vector2(300f, 100f); if ((him - was).magnitude < 80f) him += new Vector2(200f, 0f); w.Step(1.0, him, 80f);
             Assert.IsFalse(s.Emptied); Assert.AreEqual(0f, s.Thaw); Assert.AreNotEqual(was, s.At); Assert.GreaterOrEqual((s.At - him).magnitude, 80f); Assert.AreEqual(1, s.Come);
         }
+        // a kind with a fixed list and no spare (the office's count, 31 Dec: no spare machine place on seeds 5, 17, 20, 32)
+        sealed class ListPlaces : IThawPlaces
+        {
+            public readonly List<Vector2> At = new List<Vector2>();
+            public bool Next(ThawKind k, ref int from, IReadOnlyList<Vector2> used, Vector2? him, float awayM, out Vector2 at)
+            {
+                for (int i = from; i < At.Count; i++) { var q = At[i]; if (him.HasValue && (q - him.Value).magnitude < awayM || used.Any(u => (u - q).magnitude < k.ApartM)) continue; at = q; from = i + 1; return true; }
+                at = default; return false;
+            }
+        }
+        [Test] public void NoSpare_AnEmptiedSiteStaysEmpty_AndTakesAPlaceWhenThereIsOne()
+        {
+            var l = new ListPlaces(); l.At.Add(new Vector2(0f, 0f)); l.At.Add(new Vector2(500f, 0f)); var w = new ThawWorld(1, l); w.Make(new[] { K("machine", 2, 200f) }); Assert.AreEqual(2, w.Sites.Count); var s = w.Sites[0]; var was = s.At; var him = new Vector2(9999f, 0f);
+            s.Thaw = 1f; w.Empty(s, Day); var moved = new List<ThawSite>(); for (int i = 0; i < 60; i++) w.Step(Day, him, 80f, moved);
+            Assert.IsTrue(s.Emptied); Assert.AreEqual(was, s.At); Assert.AreEqual(0, s.Come); Assert.IsEmpty(s.Left); Assert.IsEmpty(moved); Assert.IsFalse(w.Sites[1].Emptied);
+            l.At.Add(new Vector2(0f, 900f)); w.Step(61.0, him, 80f, moved); Assert.IsFalse(s.Emptied); Assert.AreEqual(new Vector2(0f, 900f), s.At); Assert.AreEqual(1, moved.Count);
+        }
         [Test] public void StateAsText_ComesBackTheSame_AndAnotherSeedsIsRefused()
         {
             var ks = new[] { K(), K("b", 2) }; var w = W(3, ks); w.Warm(w.Sites[0], 99f, true, 100f, Night); w.Warm(w.Sites[1], 99f, true, 999f, Night); w.Empty(w.Sites[2], Day); w.Step(77.25, Vector2.zero, 80f);
