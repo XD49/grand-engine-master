@@ -14,3 +14,4 @@ Director, Wed 9 Dec 2026: asked for snow particles and an interactive snow floor
 **How to apply:** jobs are written in `reports/Lead - Ring 1 briefs (pass 1).md`, last section; neither delays the Friday slice.
 
 **1 Jan 2027 (director asked):** "Can we have art work on snow shader proposal ... more realistic ? Subsurface ? ... Better tree generations and logs ?" Ordered at office Art as two picture proposals, SNOW-LOOK-1 and TREE-LOOK-1 (each idea before/after in the game scene, day + night, real reference photo, frame cost); nothing into the game before his yes.
+**1 Jan (director):** "The tree i think should have more detail bark texture. And when cut we see the ring and lighter wood inside. Open one art session at home." Home Art session `local_60c8f669-9b37-4848-8cab-4f777e99e18e` (art-tree-look) does TREE-LOOK-1 (bark levels, cut faces with rings, shapes, logs; proposal only). SNOW-LOOK-1 is the office's (Fable), after joint-16's runs.
