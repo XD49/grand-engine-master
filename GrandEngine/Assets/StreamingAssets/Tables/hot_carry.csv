@@ -1,3 +1,3 @@
-id,name,material,kg,start_c,out_c,filled_from,cold,full_c,spent_c,heater_c,pack_c,carried_min,note
-embers_tin,tin of embers,embers,0.5,600,60,empty_tin,empty_tin,,200,4,1.3,12,stand-in: embers from a wood fire at its fire_low; out at 60 C. full_c to carried_min only with gear.heater_2 (stand-ins; director tunes)
-hot_stone,hot stone,rock,2,400,100,,cobble,140,40,3,1,10,stand-in: a hand rock warmed at a fire; under 100 C an ordinary rock. gear.heater_2: 140 C is about 4 min in the flames; full there and spent at 40 C
+id,name,material,kg,start_c,out_c,filled_from,cold,full_c,spent_c,heater_c,heater_min,pack_c,pack_min,note
+embers_tin,tin of embers,embers,0.5,600,60,empty_tin,empty_tin,,200,4,12,1,10,stand-in: embers from a wood fire at its fire_low; out at 60 C. full_c to pack_min only with gear.heater_2 (stand-ins; director tunes)
+hot_stone,hot stone,rock,2,400,100,,cobble,140,40,3,10,1,6,stand-in: a hand rock warmed at a fire; under 100 C an ordinary rock. gear.heater_2: 140 C is about 4 min in the flames; full there and spent at 40 C

@@ -163,7 +163,7 @@ namespace GE.Survival.Hud.EditorTools
             Log($"   the snow is {O.Valley.Ground.SnowDepth(bush.transform.position.x, bush.transform.position.z):0.00} m there; its tips stand {bush.transform.position.y + bush.Kind.TallM - snowTop:0.00} m out of it");
             O.Move.Place(Ground(spots[0] + Vector3.left * 1.2f), 90f);
             yield return Kept(2);
-            yield return CoalStill("bush_full", bush.Top, true);
+            yield return CoalStill("bush_full", bush.Top, true, true);
             yield return CoalLook(bush.Top);
 
             // a full pack: every free place filled with something else
@@ -194,7 +194,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(0.5);
             Say(!bush.Full && bag.Inv.CountOf("berries") == had + bush.Kind.Count, $"F picks it: {had} berries before, {bag.Inv.CountOf("berries")} now; he said '{Wood.LastSay}'");
             Say(bush && !bush.transform.Find("berries").gameObject.activeSelf, "the bush still stands, bare");
-            yield return CoalStill("bush_bare", bush.Top, true);
+            yield return CoalStill("bush_bare", bush.Top, true, true);
             yield return GateInput.Tap(Key.F);
             yield return Kept(0.5);
             Say(bag.Inv.CountOf("berries") == had + bush.Kind.Count, "F on the bare bush gives nothing");

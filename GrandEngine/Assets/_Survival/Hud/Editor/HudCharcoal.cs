@@ -62,7 +62,7 @@ namespace GE.Survival.Hud.EditorTools
             string.Join(", ", all.SelectMany(p => p.S).GroupBy(s => s.S).Select(g => $"{g.Count()} {g.Key}")) + $"; {all.Sum(p => p.Kg):0.00} kg, {all.SelectMany(p => p.S).Sum(s => s.Kw):0.0} kW";
 
         // two pictures: from his eye 3 m off, and close
-        static IEnumerator CoalStill(string name, Vector3 at, bool day)
+        static IEnumerator CoalStill(string name, Vector3 at, bool day, bool far = false)
         {
             string to = System.Environment.GetEnvironmentVariable("GE_CHARCOAL_OUT");
             if (string.IsNullOrEmpty(to)) yield break;
@@ -88,6 +88,18 @@ namespace GE.Survival.Hud.EditorTools
                 RenderTexture.active = null;
                 // one picture in memory at a time
                 File.WriteAllBytes(Path.Combine(to, name + (close ? "_close.png" : "_3m.png")), t.EncodeToPNG());
+            }
+            if (far)
+            {
+                // from 8 m, at the height of his eyes
+                cam.transform.position = at + new Vector3(-6.4f, 1.6f, -4.5f);
+                cam.transform.LookAt(at);
+                cam.Render();
+                RenderTexture.active = rt;
+                t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+                t.Apply();
+                RenderTexture.active = null;
+                File.WriteAllBytes(Path.Combine(to, name + "_8m.png"), t.EncodeToPNG());
             }
             cam.targetTexture = null;
             Object.Destroy(cam.gameObject);

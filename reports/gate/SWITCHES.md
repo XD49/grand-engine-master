@@ -552,10 +552,10 @@
 ### Heater: three places, more degrees, minutes not hours
 
 - **Its name in the file:** `gear.heater_2`
-- **What it does:** the heater holds three hot things, of any kind. He feels the best one; the others make it last longer, never past double. The degrees and the minutes are columns of `StreamingAssets/Tables/hot_carry.csv`: `heater_c`, `pack_c`, `carried_min`, `full_c` (full hot, about 4 minutes in the flames for a stone) and `spent_c`. With this switch on, `heater.share` and `item.hot_pack_share` are not read.
+- **What it does:** the heater holds three hot things, of any kind. He feels the best one; the others make it last longer, never past double. The warmth stays full for the first half, then falls one whole degree at a time. The degrees and the minutes are columns of `StreamingAssets/Tables/hot_carry.csv`: `heater_c` and `pack_c` (whole degrees), `heater_min` and `pack_min`, `full_c` (full hot, about 4 minutes in the flames for a stone) and `spent_c`. With this switch on, `heater.share` and `item.hot_pack_share` are not read.
 - **The key:** choose a hot thing in the bar and press `J`: it goes in, and he is told how many are in and how long they last. Full: it changes places with the one that has the least time left, if it has more itself; else he is told the heater is full. With none chosen, the one with the least left comes out. The HUD keeps one sign, for the time left of all of them.
 - **It needs:** `gear.heater,1`, and something hot: `item.embers_tin,1` or `item.hot_stone,1`. The pack part works without the heater.
-- **Numbers to tune:** `heater.slots` (3), `item.hot_more_gain` (0.5).
+- **Numbers to tune:** `heater.slots` (3), `item.hot_more_gain` (0.5), `item.hot_hold_share` (0.5).
 - **Set it before Play, not during it.**
 - **Default: OFF.** Off is one place in the heater and the degrees and minutes of before.
 - **To turn it on:** write `gear.heater_2,1`

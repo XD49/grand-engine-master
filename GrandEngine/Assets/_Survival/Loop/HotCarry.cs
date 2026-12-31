@@ -29,7 +29,8 @@ namespace GE.Survival.Loop
                 .Optional("spent_c", 0f, 1200f)
                 .Optional("heater_c", 0f, 30f)
                 .Optional("pack_c", 0f, 30f)
-                .Optional("carried_min", 0.1f, 600f)
+                .Optional("heater_min", 0.1f, 600f)
+                .Optional("pack_min", 0.1f, 600f)
                 .OptionalText("note", 200));
         }
     }
@@ -54,13 +55,14 @@ namespace GE.Survival.Loop
             get => HotCarry.Two && SpentC > 0f ? SpentC : outC;
             set => outC = value;
         }
-        // read only with gear.heater_2: the two above, the degrees a full-hot one gives him from the heater and from the pack, and the
-        // minutes a full-hot one lasts carried alone in air of -10 C
+        // read only with gear.heater_2: the two above, the whole degrees a full-hot one gives him from the heater and from the pack, and the
+        // minutes a full-hot one lasts alone in each of them, in air of -10 C
         public float FullC;
         public float SpentC;
         public float HeaterC;
         public float PackC;
-        public float CarriedMin;
+        public float HeaterMin;
+        public float PackMin;
         // what takes the embers (null: it is not filled, it comes hot some other way)
         public string FilledFrom;
         public string Cold;
@@ -85,7 +87,8 @@ namespace GE.Survival.Loop
                     SpentC = Or0(r, "spent_c"),
                     HeaterC = Or0(r, "heater_c"),
                     PackC = Or0(r, "pack_c"),
-                    CarriedMin = Or0(r, "carried_min"),
+                    HeaterMin = Or0(r, "heater_min"),
+                    PackMin = Or0(r, "pack_min"),
                     Material = r.Text("material"),
                     Heat = HeatRule.Of(r.Text("material")),
                 });
@@ -122,11 +125,11 @@ namespace GE.Survival.Loop
             at = nowS;
         }
 
-        // HotClock's: the seconds it has not cooled yet, and some of them cooled at the carried pace (by: how much the others slow it)
+        // HotClock's: the seconds it has not cooled yet, and some of them cooled at the carried pace (by: so many times faster than in the open)
         public float BehindS(double nowS) => (float)Math.Max(0.0, nowS - at);
         public void CoolCarried(float airC, float dt, float by)
         {
-            C = HeatRule.Step(C, Kind.Heat, Kind.Kg, 0f, 0f, airC, dt * by * HotClock.Faster(Kind));
+            C = HeatRule.Step(C, Kind.Heat, Kind.Kg, 0f, 0f, airC, dt * by);
             at += dt;
         }
 
@@ -199,13 +202,10 @@ namespace GE.Survival.Loop
 
         static float Felt(HotThing t, float share, float airC, float feltCPerKw) => feltCPerKw * t.Kw(airC) / (NearM * NearM) * share;
 
-        // gear.heater_2: so many degrees when full hot, less as it cools towards the air
-        static float FeltByRow(HotThing t, float fullC, float airC) => fullC * Mathf.Clamp01((t.C - airC) / Mathf.Max(1f, t.Kind.StartC - airC));
-
         /// <summary>The degrees one hot thing adds from the pack</summary>
-        public static float FromPackC(HotThing t, float airC, float feltCPerKw) => Two ? FeltByRow(t, t.Kind.PackC, airC) : Felt(t, PackShare, airC, feltCPerKw);
+        public static float FromPackC(HotThing t, float airC, float feltCPerKw) => Two ? HotClock.Degrees(t, t.Kind.PackC, airC) : Felt(t, PackShare, airC, feltCPerKw);
         /// <summary>The degrees one hot thing adds from the heater</summary>
-        public static float FromHeaterC(HotThing t, float airC, float feltCPerKw) => Two ? FeltByRow(t, t.Kind.HeaterC, airC) : Felt(t, HeaterShare, airC, feltCPerKw);
+        public static float FromHeaterC(HotThing t, float airC, float feltCPerKw) => Two ? HotClock.Degrees(t, t.Kind.HeaterC, airC) : Felt(t, HeaterShare, airC, feltCPerKw);
 
         /// <summary>The degrees his hot things add to what he feels: the best one of the heater, and the best one of the pack. More of them in the pack
         /// add nothing (Lead 12-31): a full pack of stones would beat the heater</summary>
@@ -255,7 +255,7 @@ namespace GE.Survival.Loop
                 {
                     foreach (var o in slot.Things) if (o is HotThing h && !inHeater.Contains(h)) inPack.Add(h);
                 }
-                HotClock.Cool(inPack, airC, nowS);
+                HotClock.Cool(inPack, airC, nowS, true);
                 foreach (var h in inPack) if (h.Out) gone.Add(h);
                 return;
             }

@@ -18,6 +18,7 @@ namespace GE.Survival.Loop
                 .Number("wide_m", 0.1f, 5f)
                 .Number("out_m", 0.05f, 5f)
                 .Text("berry_colour", 6)
+                .Number("berry_m", 0.01f, 0.2f)
                 .OptionalText("note", 200));
         }
     }
@@ -36,6 +37,8 @@ namespace GE.Survival.Loop
         public float OutM;
         // of the berries, as six hex digits; the stems stay grey
         public Color BerryColour;
+        // across one berry
+        public float BerryM;
 
         public static List<BushKind> Read(Table table)
         {
@@ -52,6 +55,7 @@ namespace GE.Survival.Loop
                     WideM = r.Number("wide_m"),
                     OutM = r.Number("out_m"),
                     BerryColour = Hex(r.Text("berry_colour")),
+                    BerryM = r.Number("berry_m"),
                 });
             }
             return all;
@@ -115,7 +119,8 @@ namespace GE.Survival.Loop
     {
         const int Twigs = 16;
         const float TwigM = 0.012f;
-        const float BerryM = 0.022f;
+        // berries hang in bunches of this many, big enough to be told from a bare bush some metres off
+        const int Bunch = 4;
 
         public static void Make(BushKind k, out Mesh twigs, out Mesh berries)
         {
@@ -134,7 +139,13 @@ namespace GE.Survival.Loop
                 for (int b = 0; b < 2; b++)
                 {
                     var on = Vector3.Lerp(Vector3.zero, tip, 1f - 0.18f * b - 0.06f * Roll());
-                    Berry(bv, bt, on + new Vector3(Roll() - 0.5f, -0.5f, Roll() - 0.5f) * BerryM * 2f);
+                    float half = k.BerryM * 0.5f;
+                    float around = Roll() * 360f;
+                    for (int n = 0; n < Bunch; n++)
+                    {
+                        var off = n == 0 ? Vector3.down * 1.5f : Quaternion.Euler(0f, around + n * 120f, 0f) * Vector3.right * 0.95f;
+                        Berry(bv, bt, on + (off + Vector3.down * 0.5f) * half, half);
+                    }
                 }
             }
             twigs = Built(tv, tt, "bush twigs");
@@ -158,13 +169,13 @@ namespace GE.Survival.Loop
             }
         }
 
-        static void Berry(List<Vector3> v, List<int> t, Vector3 at)
+        static void Berry(List<Vector3> v, List<int> t, Vector3 at, float half)
         {
-            var up = Vector3.up * BerryM;
+            var up = Vector3.up * half;
             for (int s = 0; s < 4; s++)
             {
-                var p = at + Quaternion.Euler(0f, s * 90f, 0f) * Vector3.right * BerryM;
-                var q = at + Quaternion.Euler(0f, (s + 1) * 90f, 0f) * Vector3.right * BerryM;
+                var p = at + Quaternion.Euler(0f, s * 90f, 0f) * Vector3.right * half;
+                var q = at + Quaternion.Euler(0f, (s + 1) * 90f, 0f) * Vector3.right * half;
                 Face(v, t, at, p, q, at + up);
                 Face(v, t, at, p, q, at - up);
             }

@@ -271,8 +271,8 @@ namespace GE.Survival.Loop
             {
                 LeftS = HotCarry.HeaterLeftS(air);
                 FullS = FreshS(air);
-                Glow = 0f;
-                foreach (var h in HotCarry.InHeater) Glow = Mathf.Max(Glow, Mathf.InverseLerp(h.Kind.OutC, h.Kind.StartC, h.C));
+                Glow = 0f; // by the degrees he gets, so the grille agrees with the number
+                foreach (var h in HotCarry.InHeater) Glow = Mathf.Max(Glow, HotCarry.FromHeaterC(h, air, fire.W.Set.feltCPerKw) / Mathf.Max(1f, h.Kind.HeaterC));
             }
             if (!hud && Time.unscaledTime >= lookT)
             {
