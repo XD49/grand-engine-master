@@ -59,6 +59,8 @@ namespace GE.Survival.Place.EditorTools
         static WoodPiece P(Vector2Int c, int i) => Laid.Contains(c) ? P((System.Array)Laid[c], i) : null;
         static void Ask(WoodAsk k) => typeof(ForestWood).GetMethod("Ask", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(ForestWood.I, new object[] { k });
         static int Lying(Vector2Int c) { int n = 0; if (Laid.Contains(c)) foreach (var d in (System.Array)Laid[c]) if (d != null) n++; return n; }
+        // every stick and kindling that really lies round a point, whoever laid it: a double shows here
+        static int Wood(Vector2 at) { int n = 0; foreach (var q in Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>().W.Pieces) if (!q.Held && (q.Kind == "stick" || q.Kind == "twig") && (V(q.Mid) - at).magnitude < 12f) n++; return n; }
         static Vector2 V(Vector3 a) => new Vector2(a.x, a.z);
         static IEnumerator All()
         {
@@ -76,15 +78,15 @@ namespace GE.Survival.Place.EditorTools
             Check(found, "a tree with three pieces or more under it"); if (!found) yield break; int all = Lying(c); var p0 = P(c, 0); var p1 = P(c, 1); var a0 = p0.A; var a1 = p1.A; var home = V(a0); var away = home + (home - V(T.StartSite)).normalized * 50f; string kind = p0.Kind;
             Say($"  {all} pieces under it, the first a {p0.Kind} of {p0.Len:0.00} m, {(home - start).magnitude:0} m from where he wakes"); IEnumerator Trip() { yield return GoTo(away, 1f); yield return Frames(60); Check(!Laid.Contains(c), "50 m away nothing lies there"); yield return GoTo(home, 1.5f); yield return Frames(90); }
             string before = Path.Combine(Path.GetDirectoryName(file), "plc_before.sav"), after = Path.Combine(Path.GetDirectoryName(file), "plc_after.sav");
-            yield return GoTo(home, 1.5f); yield return Frames(60); Say("  " + O.SaveDebug(before)); yield return Frames(5);
+            yield return GoTo(home, 1.5f); yield return Frames(60); int w0 = Wood(home); Say($"  {w0} sticks and twigs lie within 12 m"); Say("  " + O.SaveDebug(before)); yield return Frames(5);
             Ask(WoodAsk.Take(p0)); yield return Frames(60); Check(Lying(c) == all - 1 && TakenThings.Count == (on ? 1 : 0), $"one taken: {Lying(c)} of {all} lie, {TakenThings.Count} on the list");
             yield return Trip(); Check(Lying(c) == all - 1 && P(c, 0) == null, $"back again: {Lying(c)} lie, the taken one does not");
             var q1 = P(c, 1); if (q1 != null) { Ask(WoodAsk.Put(q1, q1.A + Vector3.right * 1.5f, q1.B + Vector3.right * 1.5f, false, false)); yield return Frames(60); Check(TakenThings.Count == (on ? 2 : 0), $"another moved 1.5 m: {TakenThings.Count} on the list"); }
             if (on)
             {
-                Say("  " + O.SaveDebug(after)); yield return Frames(5);
-                Say("  " + O.LoadDebug(before)); yield return Frames(120); Check(TakenThings.Count == 0 || TakenThings.Count == 1 && P(c, 0) != null, $"the save from before: {TakenThings.Count} on the list, {Lying(c)} of {all} lie"); Check(P(c, 0) != null, "the taken one lies there again");
-                Say("  " + O.LoadDebug(after)); yield return Frames(120); Check(TakenThings.Count >= 2 && P(c, 0) == null, $"the save from after: {TakenThings.Count} on the list, {Lying(c)} lie, the taken one does not");
+                int w1 = Wood(home), n1 = TakenThings.Count; Say("  " + O.SaveDebug(after)); yield return Frames(5);
+                Say("  " + O.LoadDebug(before)); yield return Frames(120); Check(TakenThings.Count == 0 || TakenThings.Count == 1 && P(c, 0) != null, $"the save from before: {TakenThings.Count} on the list, {Lying(c)} of {all} lie"); Check(P(c, 0) != null, "the taken one lies there again"); Check(Wood(home) == w0, $"none lies double after the load: {Wood(home)} within 12 m, {w0} at the save");
+                Say("  " + O.LoadDebug(after)); yield return Frames(120); Check(TakenThings.Count == n1 && P(c, 0) == null, $"the save from after: {TakenThings.Count} on the list ({n1} at the save), {Lying(c)} lie, the taken one does not"); Check(Wood(home) == w1, $"none lies double after the load: {Wood(home)} within 12 m, {w1} at the save");
             }
             g = T.Ground; g.PlayTime += 19 * day; yield return Frames(30); yield return Trip(); Check(P(c, 0) == null, "after 19 days: not there");
             g.PlayTime += 1.2 * day; yield return Frames(120); Check(P(c, 0) == null, "after 20 days, while he stands there: nothing appears before his eyes"); yield return Trip(); var b0 = P(c, 0);
