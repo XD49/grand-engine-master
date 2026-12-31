@@ -69,6 +69,8 @@ The storage box, the stone hearth, the sawing place (logs + metal, stand-in) and
   `maker` = `pack`, `shown` = 1, `when` = `grid.frame`: BUILD-1's `ShownWith` map in MakeBook.cs is gone, the column does its work, and the
   window makes the hammer into the pack with the frame on (B's stand-in stays as it is).
 - A row whose maker the game does not know is listed nowhere; the log names it once ("recipes.csv: X has no maker now, not shown").
-- `things.csv`: the forest draft's `empty_tin` (0.1 kg, 10 to a place). A dropped bundle takes any id, so it needs no ground row.
+- The empty tin: its things.csv row is FOREST-ITEMS-B's (Coder 6, the same row), so the office adds no second one; the office adds
+  its ItemTable row (FOREST-ITEMS-B item 5), so it can lie at his feet when the pack is full. The materials test keeps today's rows
+  first and lets a new one (FOREST-ITEMS-B's embers) come after.
 - Tests by rule, not by list: every id a recipe gives or takes is a row of things.csv (the bench is a build, not a thing); the carry rows,
   today's ids and the real weights are checked so that a new thing (as the hammer) never turns a gate red.

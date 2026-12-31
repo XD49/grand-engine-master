@@ -122,12 +122,19 @@ namespace GE.Survival.Items.Tests
             "mg", "pistol_mag", "shotgun_shells", "sniper_clip", "mg_belt", "mod", "coat", "clothes", "pickaxe", "mount", "coal", "boughs", "flake", "machine_scrap",
             "ammo_box", "powder_tin", "magazine", "wire", "moving_part", "power_cell", "chip", "lens", "charcoal", "head_lamp", "twig", "snowshoes", "shovel", "plate" };
 
-        // FOREST-ROWS-1 job 2: every thing a recipe gives or takes is a row of things.csv (the forest draft's empty tin included), so no
-        // recipe can name a thing the pack does not know
+        // FOREST-ROWS-1 job 2: every thing a recipe gives or takes is a row of things.csv, so no recipe can name a thing the pack does not know
+        // FOREST-ITEMS-B item 5: the empty tin (its things.csv row is FOREST-ITEMS-B's) has a row on the ground, so it can lie at his feet
+        [Test]
+        public void TheEmptyTinCanLieOnTheGround()
+        {
+            var row = Resources.Load<ItemTable>("ItemTable").Row("empty_tin"); Assert.IsNotNull(row, "its row on the ground");
+            Assert.AreEqual("empty_tin", ItemsPack.Into(row), "goes into the pack as itself"); Assert.AreEqual(0f, row.perHa + row.perBankM + row.openPerHa + row.perTree, "the land lays none");
+        }
+
         [Test]
         public void EveryIdARecipeNamesIsAThing()
         {
-            var t = Load("things"); Assert.IsTrue(t.Has("empty_tin"), "the forest draft's empty tin");
+            var t = Load("things");
             var lines = File.ReadAllLines(Path.Combine(Application.streamingAssetsPath, "Tables", "recipes.csv")).Where(l => l.Trim().Length > 0).ToList();
             var head = lines[0].Split(','); int gives = System.Array.IndexOf(head, "gives"), parts = System.Array.IndexOf(head, "parts"), noCoat = System.Array.IndexOf(head, "parts_no_coat");
             Assert.That(gives, Is.GreaterThanOrEqualTo(0)); Assert.That(parts, Is.GreaterThanOrEqualTo(0));
@@ -164,7 +171,8 @@ namespace GE.Survival.Items.Tests
         {
             var t = Load("materials"); // ONE-WEIGHT-1 step 1: the densities moved in (Fire/Tests/MaterialsTests checks their numbers)
             Assert.IsFalse(t.Refused, string.Join(" | ", t.Faults));
-            CollectionAssert.AreEqual(new[] { "wood", "rock", "ore", "metal", "plank", "plate", "charcoal", "wood_frozen", "wood_dry_trunk" }, t.Rows.Select(r => r.Id).ToArray());
+            // FOREST-ROWS-1: today's materials first and in this order; a new one (FOREST-ITEMS-B's embers) comes after them and keeps this green
+            CollectionAssert.AreEqual(new[] { "wood", "rock", "ore", "metal", "plank", "plate", "charcoal", "wood_frozen", "wood_dry_trunk" }, t.Rows.Select(r => r.Id).Take(9).ToArray());
             foreach (var r in t.Rows) { Assert.IsTrue(r.Has("density"), r.Id); Assert.IsTrue(r.Has("source"), r.Id); Assert.IsFalse(r.Has("heat"), $"{r.Id}: no heat harm is set"); } // HARM-1: bullet and blast are set to 1 on every row (Items/Tests/HarmTests checks them)
             var cols = TableReader.Spec("materials").Columns.Select(c => c.Name).ToArray();
             CollectionAssert.AreEqual(new[] { "density", "bullet", "blast", "cut", "crush", "heat", "takes_heat", "holds_heat", "loses_heat", "at", "hit_sound", "debris", "source" }, cols);
