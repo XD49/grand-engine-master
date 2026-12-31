@@ -659,7 +659,7 @@
 ### What he carries is saved
 
 - **Its name in the file:** `save.carried`
-- **What it does:** F5 also saves what he carries and wears, and F9 brings it back, also after the game was closed: the pack, the bar with its places, what is worn and held. Without it a save holds the world and where he stands, and the pack is empty after the game was closed. A death is still a fresh start: nothing is carried over it. The save gets one more part at its end, in two halves: the world's made things, and the player's own.
+- **What it does:** F5 also saves what he carries and wears, and F9 brings it back, also after the game was closed: the pack, the bar with its places, what is worn and held. Without it a save holds the world and where he stands, and the pack is empty after the game was closed. A death is still a fresh start: nothing is carried over it. The save gets one more part at its end, in two halves: the world's own (storage boxes with their content, stone hearths, thaw sites, the frozen dead he searched) and the player's own. Wood in his arms is laid at his feet by a load. With a save on this PC the game also asks at its start: "continue the last save" (C or Enter) or "new world" (N), on a plain stand-in screen; with no save it does not ask.
 - **Default: OFF.** Off is today: the save file is today's file byte for byte.
 - **To turn it on:** write `save.carried,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `save.carried,0`
