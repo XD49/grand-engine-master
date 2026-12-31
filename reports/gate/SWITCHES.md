@@ -491,3 +491,11 @@
 - **Default: OFF.** Off is today: no store, no id is made, and the save is today's save byte for byte.
 - **To turn it on:** write `kept.store,1`
 - **To turn it off again:** delete the row, or write `kept.store,0`
+
+### Made and laid things in the store (shadow)
+
+- **Its name in the file:** `kept.made`
+- **What it does:** nothing he can see yet. It works only with `kept.store` on. Each piece of wood, and each thing the game lays by hand, also gets its own lasting id and a line in the store of kept changes, with who made it. A piece that burns away or is split ends its line, and the halves get new ids. A piece that chars or is carried keeps its id. At every save the wood that lies is compared with its lines; a lost line is said in the Console (`KEPT wood: a piece's row was lost`). The game still goes by today's wood alone.
+- **Default: OFF.** Off is today: no id for a made thing, nothing hangs on the fire, and the save is as with `kept.store` alone.
+- **To turn it on:** write `kept.store,1` and `kept.made,1`
+- **To turn it off again:** delete the row, or write `kept.made,0`

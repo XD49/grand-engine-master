@@ -294,9 +294,9 @@ namespace GE.Survival.Items
             if (!byHandRoot) { ItemShapes.Warm(Table); byHandRoot = new GameObject("items set by hand").transform; byHandRoot.SetParent(transform, false); }
             var it = new PlacedItem { Row = row, Id = id, At = world, Yaw = yawDeg, Cx = -999999, Cz = -999999, K = 0, Member = member };
             var go = ItemShapes.Make(Table.rows[row], it, world.y, world); go.transform.SetParent(byHandRoot, true);
-            var th = go.GetComponent<ItemThing>(); ByHand.Add(th); Things++; return th;
+            var th = go.GetComponent<ItemThing>(); ByHand.Add(th); Things++; KeptLaid(th, world.y, yawDeg); return th;
         }
-        public void ClearByHand() { foreach (var t in ByHand) if (t) { Taken.Remove(t.Key); Destroy(t.gameObject); } Things -= ByHand.Count; ByHand.Clear(); }
+        public void ClearByHand() { foreach (var t in ByHand) if (t) { Taken.Remove(t.Key); KeptUnlaid(t); Destroy(t.gameObject); } Things -= ByHand.Count; ByHand.Clear(); }
         IEnumerable<ItemThing> Near(Vector2 body)
         {
             foreach (var t in ByHand) if (t) yield return t;

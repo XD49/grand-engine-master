@@ -30,6 +30,8 @@ namespace GE.Survival.Items
         readonly Dictionary<(int, int), Born> born = new Dictionary<(int, int), Born>();
         public bool Ok { get; }
         public int CellsMade { get; private set; }
+        // the cost, counted on the worker thread: the ids of a cell's things (the 3 x 3 cells round it are placed for them), beside the placing today's build does anyway
+        public static long WorkerTicks, PlacerTicks; public static int WorkerCells;
 
         public ItemIds(ItemPlacer p)
         {
@@ -79,7 +81,7 @@ namespace GE.Survival.Items
         // a placement cell's things, each with its id, and what is born in the cell's own square
         public List<PlacedItem> Cell(int cx, int cz, out Born here)
         {
-            here = BornIn(cx, cz); var raw = Raw(cx, cz); var items = new List<PlacedItem>(raw.Count);
+            long w0 = System.Diagnostics.Stopwatch.GetTimestamp(); var raw = Raw(cx, cz); long w1 = System.Diagnostics.Stopwatch.GetTimestamp(); here = BornIn(cx, cz); var items = new List<PlacedItem>(raw.Count);
             foreach (var it0 in raw)
             {
                 var it = it0; SquareOf(it.At.x, it.At.z, out int sx, out int sz);
@@ -87,6 +89,7 @@ namespace GE.Survival.Items
                 b.ByOwner.TryGetValue((it.Cx, it.Cz, kinds[it.Row], it.K, it.Member), out it.Grown);
                 items.Add(it);
             }
+            System.Threading.Interlocked.Add(ref WorkerTicks, System.Diagnostics.Stopwatch.GetTimestamp() - w1); System.Threading.Interlocked.Add(ref PlacerTicks, w1 - w0); System.Threading.Interlocked.Increment(ref WorkerCells);
             return items;
         }
     }
@@ -98,9 +101,10 @@ namespace GE.Survival.Items
         public int ByHand;         // listed things that were laid by hand (not seed-grown): no row in this piece
         public int NoLongerGrows;  // listed things whose row was dropped: nothing of that kind grows within 5 cm of the spot now
         public int Waiting;        // rows not paired yet (their cell is not made, their kind is hidden, or their thing is not in this build's table)
+        public int Laid, LaidSame, LaidPaired, LaidLate, LaidEnded; // KEPT-2: things laid by hand that lie; with their row; that took a row from the save (5 cm); that got a row late; rows whose thing is no more
         public string First;
         public int Differences => OnlyList + OnlyStore + IdWrong;
-        public override string ToString() => $"store rows {Rows}, today's list {Listed}: same {Same}, only on the list {OnlyList}, only in the store {OnlyStore}, wrong id {IdWrong}; not compared: far {Far}, laid by hand {ByHand}, no longer grows {NoLongerGrows}; waiting for a pair {Waiting}";
+        public override string ToString() => $"store rows {Rows}, today's list {Listed}: same {Same}, only on the list {OnlyList}, only in the store {OnlyStore}, wrong id {IdWrong}; not compared: far {Far}, laid by hand {ByHand}, no longer grows {NoLongerGrows}; waiting for a pair {Waiting}{(Laid + LaidEnded > 0 ? $"; laid things {Laid}: with their row {LaidSame}, row from the save {LaidPaired}, row late {LaidLate}; rows ended {LaidEnded}" : "")}";
     }
 
     public sealed partial class ItemsRig
@@ -113,6 +117,8 @@ namespace GE.Survival.Items
         HashSet<uint> keptHidden; bool keptDirty, keptLoadedHooked;
         public KeptDiff KeptLast; public int KeptCompares, KeptDiffSaves; // the last compare, how many were made, how many found a difference
         public int KeptPairedNewId, KeptDroppedRows;
+        public double KeptMs, KeptCompareMs; // the store's cost on the main thread so far: pairing, rows, pages in / the compares at a save
+        static double KeptSince(long t0) => (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 
         static (uint, int, int) KeptKey(uint kind, float x, float z) => (kind & 0xFFFFFF, System.BitConverter.SingleToInt32Bits(x), System.BitConverter.SingleToInt32Bits(z));
         double KeptNow => T != null && T.Ground != null ? T.Ground.PlayTime : 0.0;
@@ -134,15 +140,16 @@ namespace GE.Survival.Items
         void KeptCleared() { keptBorn.Clear(); keptHidden = null; }
         void KeptPairCell(Vector2Int cell, ItemIds.Born b)
         {
-            var s = KeptStoreNow; if (s == null) return;
+            var s = KeptStoreNow; if (s == null) return; long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             if (keptHidden == null) { keptHidden = new HashSet<uint>(); foreach (string id in hidden) keptHidden.Add(KeptId.Name(id)); }
             float cm = Table.cellM; keptBuf.Clear();
             var res = KeptPair.Pair(s, ItemIds.Layer, cell.x * cm, cell.y * cm, (cell.x + 1) * cm, (cell.y + 1) * cm, b.Things, keptHidden.Count > 0 ? k => keptHidden.Contains(k) : (System.Func<uint, bool>)null, keptBuf);
             foreach (var r in keptBuf) keptDropped.Add(KeptKey(r.Kind, r.BornX, r.BornZ));
-            KeptPairedNewId += res.NewId; KeptDroppedRows += res.Dropped;
+            KeptPairedNewId += res.NewId; KeptDroppedRows += res.Dropped; KeptMs += KeptSince(t0);
         }
         void KeptTick()
         {
+            if (KeptWorld.On) KeptWorld.Now = KeptNow;
             if (!keptDirty) return; keptDirty = false;
             foreach (var kv in keptBorn) KeptPairCell(kv.Key, kv.Value);
         }
@@ -151,8 +158,9 @@ namespace GE.Survival.Items
         static void KeptStamp(GameObject go, PlacedItem it) { var th = go.GetComponent<ItemThing>(); if (th) { th.Grown = it.Grown; th.BornY = it.At.y; } }
         void KeptTaken(ItemThing t)
         {
-            var s = KeptStoreNow; if (s == null || t.Grown == 0) return; // laid by hand: not seed-grown, no row in this piece
-            s.MarkGone(t.Grown, ItemIds.Layer, KeptId.Name(t.Id), t.At.x, t.BornY, t.At.y, KeptNow);
+            var s = KeptStoreNow; if (s == null || t.Grown == 0) return; // laid by hand with kept.made off: no row
+            if (KeptId.IsMade(t.Grown)) { s.End(t.Grown, KeptNow); KeptLaidEnded++; return; } // KEPT-2: a laid thing taken: into the pack, its row ends
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); s.MarkGone(t.Grown, ItemIds.Layer, KeptId.Name(t.Id), t.At.x, t.BornY, t.At.y, KeptNow); KeptMs += KeptSince(t0);
         }
 
         // ---- today's list comes in with a page / a load ----
@@ -169,8 +177,8 @@ namespace GE.Survival.Items
         void KeptPageIn(float[] a, Rect page)
         {
             var s = KeptStoreNow; if (s == null) return;
-            foreach (var t in Decode(a)) KeptEnsure(s, t);
-            keptPagesIn.Add(page); KeptSeen(s, page);
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); foreach (var t in Decode(a)) KeptEnsure(s, t);
+            keptPagesIn.Add(page); KeptSeen(s, page); KeptMs += KeptSince(t0);
         }
         // the rows born on a page that has come in are on today's list from now on (or they are a difference)
         void KeptSeen(KeptStore s, Rect page)
@@ -198,11 +206,44 @@ namespace GE.Survival.Items
             keptDirty = true;
         }
 
+        // ---- KEPT-2 (switch kept.made): a thing laid by hand is a MADE thing: a made id and a row, from the maker of the moment ----
+        public int KeptLaidMade, KeptLaidEnded;
+        void KeptLaid(ItemThing th, float y, float yaw)
+        {
+            var s = KeptWorld.MadeOn ? KeptStoreNow : null; if (s == null || !th) return;
+            var row = s.Make(KeptWorld.MakerNow, KeptId.Name(th.Id), th.At.x, y, th.At.y, yaw, 1, KeptNow); row.SetPart(KeptRow.PartLaid, th.Member);
+            th.Grown = row.Id; th.BornY = y; KeptLaidMade++;
+        }
+        void KeptUnlaid(ItemThing th) { var s = KeptWorld.MadeOn ? KeptStoreNow : null; if (s != null && th && KeptId.IsMade(th.Grown) && s.End(th.Grown, KeptNow)) KeptLaidEnded++; }
+        // the laid things that lie against their rows. A thing without a row (laid before the switch, or the rows came from a save)
+        // takes the free row of its kind within 5 cm, or a new one; a row without a thing ends (today a load does not lay the save's
+        // things again: the host lays its own set)
+        void KeptLaidLook(ref KeptDiff d)
+        {
+            var s = KeptWorld.MadeOn ? KeptStoreNow : null; if (s == null) return;
+            var claimed = new HashSet<ulong>(); var late = new List<ItemThing>();
+            foreach (var th in ByHand)
+            {
+                if (!th) continue; d.Laid++;
+                if (KeptId.IsMade(th.Grown) && s.TryGet(th.Grown, out var row) && row.Has(KeptRow.PartLaid) && claimed.Add(row.Id)) d.LaidSame++; else late.Add(th);
+            }
+            foreach (var th in late)
+            {
+                uint kind = KeptId.Name(th.Id); KeptRow best = null; float bestD = KeptPair.PairM * KeptPair.PairM;
+                keptBuf.Clear(); s.InRect(th.At.x - KeptPair.PairM, th.At.y - KeptPair.PairM, th.At.x + KeptPair.PairM, th.At.y + KeptPair.PairM, keptBuf);
+                foreach (var r in keptBuf) { if (!r.Has(KeptRow.PartLaid) || r.Kind != kind || claimed.Contains(r.Id)) continue; float dd = (r.X - th.At.x) * (r.X - th.At.x) + (r.Z - th.At.y) * (r.Z - th.At.y); if (dd <= bestD) { bestD = dd; best = r; } }
+                if (best != null) { th.Grown = best.Id; claimed.Add(best.Id); d.LaidPaired++; }
+                else { var p = th.transform.position; var row = s.Make(KeptId.WorldMaker, kind, th.At.x, p.y, th.At.y, th.transform.eulerAngles.y, 1, KeptNow); row.SetPart(KeptRow.PartLaid, th.Member); th.Grown = row.Id; claimed.Add(row.Id); d.LaidLate++; }
+            }
+            var gone = new List<ulong>(); foreach (var r in s.Rows) if (r.Has(KeptRow.PartLaid) && !claimed.Contains(r.Id)) gone.Add(r.Id);
+            foreach (ulong id in gone) { s.End(id, KeptNow); d.LaidEnded++; }
+        }
+
         // ---- the compare (at every save, and when a check asks) ----
         void KeptOnSaving()
         {
             if (KeptStoreNow == null) return;
-            KeptTick(); KeptLast = KeptCompare(); KeptCompares++;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); KeptTick(); KeptLast = KeptCompare(); KeptCompares++; KeptCompareMs += KeptSince(t0);
             if (KeptLast.Differences > 0) { KeptDiffSaves++; Debug.LogWarning($"KEPT items: the store and today's list differ: {KeptLast}; first: {KeptLast.First}"); }
         }
         public KeptDiff KeptCompare()
@@ -238,6 +279,7 @@ namespace GE.Survival.Items
                 if (r.FromFile && !(T.Ground != null && T.Ground.Contains(r.BornX, r.BornZ))) d.Far++; // its page is not in: today's list cannot hold it yet
                 else { d.OnlyStore++; d.First ??= $"in the store only: kind {r.Kind:X8} at {r.BornX:0.00}, {r.BornZ:0.00}, id {r.Id:X16}"; }
             }
+            KeptLaidLook(ref d);
             return d;
         }
         bool KeptKindOf(int hash, out uint kind) { kind = 0; if (!idOfHash.TryGetValue(hash, out var id)) { if (idOfHash.Count == 0 && Table != null) foreach (var r in Table.rows) idOfHash[IdHash(r.id)] = r.id; if (!idOfHash.TryGetValue(hash, out id)) return false; } kind = KeptId.Name(id); return true; }
