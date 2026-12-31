@@ -77,7 +77,8 @@ namespace GE.Survival.Loop.Grid
         bool aimOk; string aimWhy = ""; Slab aimSlab; Cell aimCell; Vector2Int aimK; int aimLv; Vector3 aimAt; bool aimHas;
         public Vector2Int AimK => aimK; public int AimLevel => aimLv; public bool AimOk => aimOk; public string AimWhy => aimWhy; public bool GhostPole => ghostPole && ghostPole.gameObject.activeSelf;
         public static bool GateB, GateLeft, GateRight; // the gate's presses (real input is read too)
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetGate() { GateTurn = GateB = GateLeft = GateRight = false; } // AUDIT-STATICS-1: Play starts without a domain reload
+        public static bool GateLocked; // a check without a window: the mouse counts as the game's, so the real buttons and keys are read (no window can lock the mouse there)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetGate() { GateTurn = GateB = GateLeft = GateRight = GateLocked = false; } // AUDIT-STATICS-1: Play starts without a domain reload
 
         void Update()
         {
@@ -142,7 +143,7 @@ namespace GE.Survival.Loop.Grid
         // ---------------- input ----------------
         void Keys()
         {
-            var kb = Keyboard.current; var ms = Mouse.current; bool locked = Cursor.lockState == CursorLockMode.Locked && !inv.PackShown;
+            var kb = Keyboard.current; var ms = Mouse.current; bool locked = (Cursor.lockState == CursorLockMode.Locked || GateLocked) && !inv.PackShown;
             if (FrameOn) { KeysFrame(kb, ms, locked); return; } // BUILD-1 step 3: the hammer in the hand is build mode (GridHammer.cs)
             if (GateB || (kb != null && kb.bKey.wasPressedThisFrame && locked)) { GateB = false; Cycle(); }
             if (Holding == Piece.None) { GateLeft = GateRight = GateTurn = false; return; }
@@ -889,7 +890,7 @@ namespace GE.Survival.Loop.Grid
 
         // HUD-1 step 2: for the one HUD
         public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{HeldName.ToLowerInvariant()}: set it" : $"{HeldName.ToLowerInvariant()}: {aimWhy}";
-        public string BuildLine => Holding == Piece.None ? "" : $"{(FrameOn ? HeldPay : Cost(Holding))}     right mouse: take back{(HeldTurns ? "     R: turn" : "")}     {(FrameOn ? $"wheel: next     hold {MenuKey}: all pieces     hold F: mend{(HealthLine != "" ? "     " + HealthLine : "")}" : "B: next")}";
+        public string BuildLine => Holding == Piece.None ? "" : $"{(FrameOn ? HeldPay : Cost(Holding))}     {(FrameOn && !LoopModes.WeaponOut ? "hold right mouse" : "right mouse")}: take back{(HeldTurns ? "     R: turn" : "")}     {(FrameOn ? $"wheel: next     {(LoopModes.WeaponOut ? $"hold {MenuKey}" : $"tap right mouse or hold {MenuKey}")}: all pieces     hold F: mend{(HealthLine != "" ? "     " + HealthLine : "")}" : "B: next")}";
         void OnGUI()
         {
             if (FrameOn && menuOpen && !menuByGate) MenuGUI(); // BUILD-1 step 3: the pieces in four columns
