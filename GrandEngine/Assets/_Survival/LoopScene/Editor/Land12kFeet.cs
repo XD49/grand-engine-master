@@ -43,8 +43,10 @@ namespace GE.Survival.LoopScene.EditorTools
             foreach (var m in far) foreach (var q in m.sharedMesh.vertices) { n++; unchecked { foreach (float x in new[] { q.x, q.y, q.z }) h = (h ^ (uint)System.BitConverter.SingleToInt32Bits(x)) * 1099511628211UL; } }
             var b = new Bounds(far[0].sharedMesh.bounds.center, Vector3.zero); foreach (var m in far) b.Encapsulate(m.sharedMesh.bounds);
             Say($"  FAR LAND: {far.Length} tiles, {n} points, hash {h:X16}, from {b.min.x:0}, {b.min.z:0} to {b.max.x:0}, {b.max.z:0}; made in {t.Far.BuildMs:0} ms");
-            var f = t.Gen.Valley.Forest; if (f == null) return; var w = Wake(t); var own = far.Select(m => new Sheet(m)).ToArray();
+            var f = t.Gen.Valley.Forest; var w = Wake(t); var own = far.Select(m => new Sheet(m)).ToArray();
             var cw = Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(m => m.name.StartsWith("CW far land")); var sheet = cw && cw.sharedMesh ? new Sheet(cw) : null; Say($"  the Watcher's sheet: {(sheet != null ? cw.sharedMesh.triangles.Length / 3 + " faces" : "NOT THERE YET")}");
+            if (sheet != null) { ulong hs = 1469598103934665603UL; var m = cw.sharedMesh; unchecked { foreach (var q in m.vertices) foreach (float x in new[] { q.x, q.y, q.z }) hs = (hs ^ (uint)System.BitConverter.SingleToInt32Bits(x)) * 1099511628211UL; foreach (int i in m.triangles) hs = (hs ^ (uint)i) * 1099511628211UL; } Say($"  SHEET: {m.vertexCount} points, {m.triangles.Length / 3} faces, hash {hs:X16}; the far land's middle {t.Far.Middle}"); }
+            if (f == null) return;
             // twice: all that is drawn, then the game's own far land alone (what is left when the Watcher's sheet keeps out of it)
             foreach (bool alone in new[] { false, true }) foreach (float r in new[] { 200f, 400f, 800f })
             {
