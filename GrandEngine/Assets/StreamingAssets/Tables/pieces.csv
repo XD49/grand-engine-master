@@ -1,16 +1,23 @@
-id,kind,material,health,cost,pay,kg,steps,wind_share,family,stands_on,also_kg,source
-wall,wall,wood,60,3,stick,0,2,1,walls,ground;block;column;beam;wall,,today's wall piece (Loop/Grid/GridBuild.cs)
-half_wall,wall,wood,30,2,stick,0,1,1,walls,ground;block;column;beam;wall,,page 7c: half of the wall rounded up; a stand-in
-stair,stair,wood,60,3,stick,0,2,1,walls,ground;block;column;beam;wall,,today's stair (a wall piece today)
-half_stair,stair,wood,30,2,stick,0,1,1,walls,ground;block;column;beam;wall,,page 7c; a stand-in
-door,door,wood,60,3,stick,0,4,1,walls,ground;block;column;beam;wall,,page 7b; cost and health are stand-ins (a wall's)
-window,window,wood,60,3,stick,0,2,1,walls,wall,,page 7b: on a wall of 2 steps under it; cost and health are stand-ins (a wall's)
-floor,floor,wood,40,2,stick,0,0,0,floors,ground;block;column;beam;wall,,today's floor unit and cost; health from page 7a (it has none today)
-column_1,column,wood,60,1,log,0,1,0,frame,ground;block;column;beam,,page 7c: 1 log per started metre and 60 health per half metre
-column_2,column,wood,120,1,log,0,2,0,frame,ground;block;column;beam,,page 7 and 7a
-column_3,column,wood,180,2,log,0,3,0,frame,ground;block;column;beam,,page 7c
-column_4,column,wood,240,2,log,0,4,0,frame,ground;block;column;beam,,page 7 and 7a
-beam,beam,wood,120,2,log,0,0,0,frame,block;column;wall;beam,,page 7 and 7a; one piece is 2 squares long
-brace,brace,wood,120,1,log,0,2,0,frame,ground;block;column;beam;wall,,page 7e: 1 out by 1 up; cost guessed there; health is a stand-in (a beam's)
-rock_block,block,rock,600,6,cobble,0,2,1,frame,ground;block;column,,page 7 and 7a
-half_rock_block,block,rock,300,3,cobble,0,1,1,frame,ground;block;column,,page 7c
+id,kind,material,health,cost,pay,kg,steps,wind_share,family,stands_on,also_kg,tier,source
+wall,wall,wood,60,3,stick,0,2,0.5,walls,ground;block;column;beam;wall,,stick,today's wall piece (Loop/Grid/GridBuild.cs); wind_share 0.5 is a stand-in (director 31 Dec: stick pieces let wind through); not read by the game yet
+half_wall,wall,wood,30,2,stick,0,1,0.5,walls,ground;block;column;beam;wall,,stick,page 7c: half of the wall rounded up; a stand-in; wind_share 0.5 is a stand-in (director 31 Dec: stick pieces let wind through); not read by the game yet
+stair,stair,wood,60,3,stick,0,2,0.5,walls,ground;block;column;beam;wall,,stick,today's stair (a wall piece today); wind_share 0.5 is a stand-in (director 31 Dec: stick pieces let wind through); not read by the game yet
+half_stair,stair,wood,30,2,stick,0,1,0.5,walls,ground;block;column;beam;wall,,stick,page 7c; a stand-in; wind_share 0.5 is a stand-in (director 31 Dec: stick pieces let wind through); not read by the game yet
+door,door,wood,60,3,stick,0,4,0.5,walls,ground;block;column;beam;wall,,stick,page 7b; cost and health are stand-ins (a wall's); wind_share 0.5 is a stand-in (director 31 Dec: stick pieces let wind through); not read by the game yet
+window,window,wood,60,3,stick,0,2,0.5,walls,wall,,stick,page 7b: on a wall of 2 steps under it; cost and health are stand-ins (a wall's); wind_share 0.5 is a stand-in (director 31 Dec: stick pieces let wind through); not read by the game yet
+floor,floor,wood,40,2,stick,0,0,0,floors,ground;block;column;beam;wall,,stick,today's floor unit and cost; health from page 7a (it has none today)
+column_1,column,wood,60,1,log,0,1,0,frame,ground;block;column;beam,,stick,page 7c: 1 log per started metre and 60 health per half metre
+column_2,column,wood,120,1,log,0,2,0,frame,ground;block;column;beam,,stick,page 7 and 7a
+column_3,column,wood,180,2,log,0,3,0,frame,ground;block;column;beam,,stick,page 7c
+column_4,column,wood,240,2,log,0,4,0,frame,ground;block;column;beam,,stick,page 7 and 7a
+beam,beam,wood,120,2,log,0,0,0,frame,block;column;wall;beam,,stick,page 7 and 7a; one piece is 2 squares long
+brace,brace,wood,120,1,log,0,2,0,frame,ground;block;column;beam;wall,,stick,page 7e: 1 out by 1 up; cost guessed there; health is a stand-in (a beam's)
+rock_block,block,rock,600,6,cobble,0,2,1,frame,ground;block;column,,none,page 7 and 7a
+half_rock_block,block,rock,300,3,cobble,0,1,1,frame,ground;block;column,,none,page 7c
+bench,camp,wood,120,1,log,30,2,0,camp,ground,metal:5,none,stand-in cost from home (31 Dec): 30 kg of logs and 5 kg of metal; health and steps are stand-ins and not read yet
+sawing_place,camp,wood,120,1,log,40,2,0,camp,ground,metal:10,none,stand-in cost from home (31 Dec): 40 kg of logs and 10 kg of metal; health and steps are stand-ins and not read yet
+hearth,camp,rock,600,1,rock,40,2,0,camp,fire,,none,as LoopHearth today (item.hearth_kg: 40 kg of rock); health and steps are stand-ins and not read yet
+plank_wall,wall,plank,180,1,plank,8,2,1,walls,ground;block;column;beam;wall,,plank,stand-in (31 Dec: plank pieces are strong and wind-tight and paid by weight); no piece of the hammer builds this row yet
+plank_stair,stair,plank,180,1,plank,8,2,1,walls,ground;block;column;beam;wall,,plank,stand-in (31 Dec: plank pieces are strong and wind-tight and paid by weight); no piece of the hammer builds this row yet
+plank_floor,floor,plank,120,1,plank,6,0,0,floors,ground;block;column;beam;wall,,plank,stand-in (31 Dec: plank pieces are strong and wind-tight and paid by weight); no piece of the hammer builds this row yet
+storage_box,camp,plank,120,1,plank,12,2,0,camp,ground,,none,"stand-in from the Office Lead's word of 31 Dec: the first storage box costs planks, by weight (12 kg is my number); health and steps not read yet"

@@ -55,7 +55,7 @@ namespace GE.Survival.Loop.Grid
         public static bool GateNext, GatePrev, GateMend; // the gate's presses
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetHammerGate() { GateNext = GatePrev = GateMend = GateMenu = false; GateAim = null; }
         Piece lastHeld; float mendT;
-        static readonly Piece[] hammerOrder = { Piece.Slab, Piece.Wall, Piece.Floor, Piece.Stair, Piece.Box, Piece.BigSlab }; // today's pieces, in today's order
+        static readonly Piece[] hammerOrder = { Piece.Slab, Piece.Wall, Piece.Floor, Piece.Stair, Piece.Column, Piece.ColumnTall, Piece.Box, Piece.BigSlab }; // today's pieces, in today's order
 
         void KeysFrame(Keyboard kb, Mouse ms, bool locked)
         {
@@ -114,12 +114,13 @@ namespace GE.Survival.Loop.Grid
         // ---------------- take-down and mending by the piece's health ----------------
         static bool ByHealth(GridWall w) => FrameOn && w != null && w.S != null && w.S.Frame;
         /// <summary>What a piece of a frame build gives when it is taken down: what it still holds</summary>
-        public int BackOf(GridWall w) { var p = w.Stair ? Piece.Stair : Piece.Wall; return HammerRule.Back(NeedN(p), w.Hp, w.MaxHp); }
+        public int BackOf(GridWall w) { var p = PieceOf(w); return HammerRule.Back(NeedN(p), w.Hp, w.MaxHp); }
         /// <summary>Its materials into the pack, as many as it still holds. The caller takes the piece away</summary>
         public void GiveBack(GridWall w)
         {
-            var p = w.Stair ? Piece.Stair : Piece.Wall; int cost = NeedN(p), n = BackOf(w); string need = Need(p);
+            var p = PieceOf(w); int cost = NeedN(p), n = BackOf(w); string need = Need(p);
             paid.TryGetValue(w, out var l); paid.Remove(w);
+            if (need == "log") { for (int i = 0; i < n; i++) LogBack(l != null && i < l.Count ? l[i] as WoodPiece : null, w.Mid); } else // a log does not go into the pack: it is laid beside the piece
             for (int i = 0; i < n; i++) inv.Inv.Add(need, l != null && i < l.Count ? l[i] : need == "stick" ? (object)rig.W.MakeOf("stick", 3f, 0.9f, 0f, Me, Me + Vector3.right) : null);
             TakenBack += n; TakenLost += Mathf.Max(0, cost - n); LastMend = $"taken down at {w.Hp:0} of {w.MaxHp:0} health: {n} of {cost} {need}s back";
         }
@@ -135,7 +136,7 @@ namespace GE.Survival.Loop.Grid
         public bool MendHit(GridWall w)
         {
             if (!ByHealth(w) || w.Stage >= 3 || w.Hp >= w.MaxHp) return false;
-            var p = w.Stair ? Piece.Stair : Piece.Wall; int cost = NeedN(p); string need = Need(p);
+            var p = PieceOf(w); int cost = NeedN(p); string need = Need(p);
             float hp = HammerRule.Mend(cost, w.Hp, w.MaxHp, HammerSettings.Live.mendHp, Have(need), out int pay);
             if (hp <= w.Hp + 1e-4f) { LastMend = $"mending stops at {w.Hp:0} of {w.MaxHp:0}: the next part needs 1 {need}"; Refuse(LastMend); return false; }
             if (pay > 0) { var took = Pay(need, pay); if (!paid.TryGetValue(w, out var l)) paid[w] = l = new List<object>(); l.AddRange(took); MendPaid += pay; }
@@ -153,11 +154,22 @@ namespace GE.Survival.Loop.Grid
         public bool MendClaims => FrameOn && isActiveAndEnabled && rig && one != null && !menuOpen && HammerInHand && Mendable(AimedNow);
         bool fHooked; System.Func<bool> fPrev, fMine;
         public bool FHooked => fHooked;
-        void HookF() { if (fHooked) return; fHooked = true; fPrev = LoopInventory.FClaimed; var prev = fPrev; fMine = () => (prev != null && prev()) || (this && MendClaims); LoopInventory.FClaimed = fMine; }
-        void UnhookF() { if (!fHooked) return; fHooked = false; if (LoopInventory.FClaimed == fMine) LoopInventory.FClaimed = fPrev; fMine = fPrev = null; }
+        void HookF() { if (fHooked) return; fHooked = true; fPrev = LoopInventory.FClaimed; var prev = fPrev; fMine = () => (prev != null && prev()) || (this && MendClaims); LoopInventory.FClaimed = fMine;
+            qPrev = LoopInventory.QClaimed; var qp = qPrev; qMine = () => (qp != null && qp()) || (this && QClaims); LoopInventory.QClaimed = qMine;
+            hPrev = LoopInventory.HandBenchHidden; var hp = hPrev; hMine = () => (hp != null && hp()) || (this && BenchIsPiece); LoopInventory.HandBenchHidden = hMine; }
+        void UnhookF() { if (!fHooked) return; fHooked = false; if (LoopInventory.FClaimed == fMine) LoopInventory.FClaimed = fPrev; fMine = fPrev = null;
+            if (LoopInventory.QClaimed == qMine) LoopInventory.QClaimed = qPrev; qMine = qPrev = null; if (LoopInventory.HandBenchHidden == hMine) LoopInventory.HandBenchHidden = hPrev; hMine = hPrev = null; }
+        System.Func<bool> qMine, qPrev, hMine, hPrev;
+        // Q is shared with the pack: a tap puts one down as today; a hold with the hammer in the hand opens the menu of pieces
+        // (and the pack then drops no armful). The menu opens a little before the pack's own hold would act.
+        static float MenuHoldS => Mathf.Min(HammerSettings.Live.menuHoldS, GE.Survival.FireScene.ArmfulSettings.Live.allHoldS * 0.8f);
+        public bool QClaims => FrameOn && isActiveAndEnabled && HammerInHand && (menuOpen || (menuDownAt >= 0f && Time.unscaledTime - menuDownAt >= MenuHoldS));
+        /// <summary>The id a bench owner gives its piece in BuildExtras: while it is in the list the by-hand BENCH row is hidden</summary>
+        public static string BenchId = "bench";
+        public bool BenchIsPiece { get { if (!FrameOn) return false; foreach (var x in BuildExtras.All) if (x != null && x.Id == BenchId) return true; return false; } }
 
         // ---------------- the menu (STAND-IN key: B; the pack reads Q with no claim) ----------------
-        public static Key MenuKey = Key.B;
+        public static Key MenuKey = Key.Q; // home's yes of 31 Dec (it was B as a stand-in)
         public static readonly string[] MenuFamilies = { "frame", "walls", "floors", "camp" };
         public static bool GateMenu; // the gate's press: opens it, or closes it with no pick
         bool menuOpen, menuByGate; float menuDownAt = -1f; Piece menuHover = Piece.None; IBuildExtra menuHoverX;
@@ -173,7 +185,7 @@ namespace GE.Survival.Loop.Grid
             {
                 if (mk != null && mk.wasPressedThisFrame && locked) menuDownAt = Time.unscaledTime;
                 if (!down) menuDownAt = -1f;
-                else if (menuDownAt >= 0f && Time.unscaledTime - menuDownAt >= HammerSettings.Live.menuHoldS) OpenMenu(false);
+                else if (menuDownAt >= 0f && Time.unscaledTime - menuDownAt >= MenuHoldS) OpenMenu(false);
             }
             else if (!menuByGate && !down) { if (menuHoverX != null) MenuPick(menuHoverX); else CloseMenu(menuHover); } // let go over a piece: that piece
         }
@@ -244,9 +256,9 @@ namespace GE.Survival.Loop.Grid
             var me = Me; var me2 = new Vector2(me.x, me.z); if (!wood) wood = rig.GetComponent<LoopWood>();
             foreach (var p in rig.W.Pieces)
             {
-                if (p == null || p.Held || p.Carried || p.Fixed || p == rig.Dragged || p.AnyHot || p.AllAsh || (byKg ? p.Kind != id && LoopInventory.IdOf(p) != id : LoopInventory.IdOf(p) != id)) continue; // never one in a fire or burnt out
+                if (p == null || p.Held || p.Carried || p.Fixed || p == rig.Dragged || p.AnyHot || p.AllAsh || (byKg || id == "log" ? p.Kind != id && LoopInventory.IdOf(p) != id : LoopInventory.IdOf(p) != id)) continue; // never one in a fire or burnt out
                 float d = Vector2.Distance(new Vector2(p.Mid.x, p.Mid.z), me2); if (d > r) continue;
-                if (!byKg && (id == "stick" ? !BuildSticks.Counts(p, wood ? wood.BundleOf(p) : 1) : !inv.OneHand(p, out _))) continue;
+                if (!byKg && id != "log" && (id == "stick" ? !BuildSticks.Counts(p, wood ? wood.BundleOf(p) : 1) : !inv.OneHand(p, out _))) continue;
                 l.Add(new NearThing { Wood = p, At = p.Mid, D = d, Kg = p.Kg });
             }
             if (!itemsRig && Time.unscaledTime - itemsTriedAt > 2f) { itemsTriedAt = Time.unscaledTime; itemsRig = FindAnyObjectByType<ItemsRig>(); }
@@ -313,7 +325,7 @@ namespace GE.Survival.Loop.Grid
         // ---------------- the health line ----------------
         public string HealthLineOf(GridWall w)
         {
-            if (!ByHealth(w)) return ""; var p = w.Stair ? Piece.Stair : Piece.Wall; int cost = NeedN(p); string need = Need(p);
+            if (!ByHealth(w)) return ""; var p = PieceOf(w); int cost = NeedN(p); string need = Need(p);
             if (w.Stage >= 3) return $"{Name(p)}: broken   right mouse: clear it";
             return $"{Name(p)}: {w.Hp:0} of {w.MaxHp:0} health, holds {BackOf(w)} of {cost} {need}s{(w.Hp < w.MaxHp ? "   hold F: mend" : "")}";
         }
