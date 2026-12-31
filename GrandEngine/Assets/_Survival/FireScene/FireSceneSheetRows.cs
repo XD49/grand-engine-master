@@ -19,6 +19,7 @@ namespace GE.Survival.FireScene
             Where<ColdSettings>(ColdSettingsLive);
             Where<WoodFireSettings>(WoodFireSettingsLive);
             Where<FireRocksSettings>(() => new[] { FireRocks.S }); // FIRE-ROCKS-1: one set, the game's own
+            Where<HotStonesSettings>(() => new[] { HotStones.S }); // HEAT-1: one set, the game's own
             Where<FireLightSettings>(() => new[] { FireLight.S }); // FIRE-LIGHT-1: one set, the game's own
             H<NightSettings>("world.day_air_c", s => s.mild.dayAirC, (s, v) => s.mild.dayAirC = v);
             H<NightSettings>("world.dusk_air_c", s => s.mild.nightDuskC, (s, v) => s.mild.nightDuskC = v);
@@ -70,6 +71,9 @@ namespace GE.Survival.FireScene
             H<WoodFireSettings>("fire.hollow_hang_m", s => s.hollowHangM, (s, v) => s.hollowHangM = v);
             H<WoodFireSettings>("fire.hollow_to_pit_s", s => s.hollowToPitS, (s, v) => s.hollowToPitS = v);
             SwStatic("fire.rocks", () => FireRocks.On, v => FireRocks.On = v); // FIRE-ROCKS-1, off: no cobble is asked for, laid or counted; the fire as before
+            H<HotStonesSettings>("fire.stone_edge_m", s => s.edgeM, (s, v) => s.edgeM = v); // HEAT-1: read only with fire.hot_stones on
+            H<HotStonesSettings>("fire.heat_kw_at_high", s => s.kwAtHigh, (s, v) => s.kwAtHigh = v);
+            SwStatic("fire.hot_stones", () => HotStones.On, v => HotStones.On = v); // HEAT-1, off: no cobble takes or gives heat; the warmth is the wood's alone
         }
         static IEnumerable<NightSettings> NightSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings; yield break; }
         static IEnumerable<ColdSettings> ColdSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings.cold; foreach (var b in FindObjectsByType<ColdBody>(FindObjectsSortMode.None)) yield return b.Cold; yield break; }

@@ -269,6 +269,8 @@ namespace GE.Survival.CrashWatch
             SwStatic("crash.patrol_search", () => CrashWatchPatrol.SearchOn, v => CrashWatchPatrol.SearchOn = v); // PATROL-SEARCH-1, off: OWN-JOB-1 as it is
             SwStatic("crash.wall_solid", () => CrashWatchRig.WallSolidOn, v => CrashWatchRig.WallSolidOn = v); // WALL-SOLID-1, off: nothing between the two skins of a hull's wall
             SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
+            SwStatic("thaw.sites", () => CrashWatchThaw.On, v => CrashWatchThaw.On = v); // THAW-1, off: no thaw sites (soldier, crate, small machine in ice)
+            SwStatic("thaw.sleeper_big_fire", () => CrashWatchThaw.SleeperOn, v => CrashWatchThaw.SleeperOn = v); // off: the sleeper thaws as he played it (sleeper.thaw_s, heat_none_c, heat_full_c); on: by its row in thaw_sites.csv, a bigger fire faster
             SwStatic("crash.finds_by_rule", () => CrashFinds.ByRule, v => CrashFinds.ByRule = v); // WRECK-FINDS-1, off: the typed list of finds and ammo cases, whose places do not follow the hulls
             SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)
         }
@@ -372,20 +374,23 @@ namespace GE.Survival.CrashWatch
         public static void RifleGiven(LoopGun g, int spares) { if (I) { I.magSize = g.Frames[3].MagSize; I.startMags = spares; I.startRounds = g.Frames[3].Mag + spares * I.magSize; } }
         // bare flat ground with one shelter everywhere: the fire takes the wind off its wood by its own rule (SYS-SHEET-2)
         sealed class FlatGround : IWoodSnow { public float Shelter; public float SurfaceAt(Vector2 xz) => 0f; public float Melt(Vector2 xz, float radius, float metres) => 0f; public float ShelterAt(Vector2 xz) => Shelter; }
+        /// <summary>The time the two pretend logs take of one frame, ms. In play 1: nobody waits for them, and 400 steps a frame cost him 36 ms a frame in his first 14 s. 0 = 400 steps a frame (the gate, where no one sees the frames). Below 0 = choose by itself; a test sets it</summary>
+        public static float FlameMs = -1f;
         // one log lit whole among four that are held burning as at their start (a steady fire: the game burns a log at its full speed only when the others give it twice the heat that keeps it alight; two neighbours are too few, a log between two lasts 61 min, not 57), in the fire's own steps, until its flame ends; some steps a frame
         System.Collections.IEnumerator LogFlame(WoodFireSettings live, float eat, float windMs, float shelter, Action<float> done)
         {
             var set = JsonUtility.FromJson<WoodFireSettings>(JsonUtility.ToJson(live)); set.windEatPerMs = eat; var W = new WoodFire(set) { Snow = new FlatGround { Shelter = shelter } }; float cm = 11f, len = 0.45f; foreach (var k in WoodFire.Kinds) if (k.kind == "log") { cm = k.cm; len = k.len; }
             WoodPiece Lay(float z, float up = 0f) { var p = W.MakeOf("log", cm, len, 0f, new Vector3(-len * 0.5f, cm / 200f + up, z), new Vector3(len * 0.5f, cm / 200f + up, z)); for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; p.S[i] = s; } W.Pieces.Add(p); return p; }
             float gap = cm / 100f + 0.005f; var log = Lay(0f); var beds = new[] { Lay(-gap), Lay(gap), Lay(-gap * 0.5f, gap * 0.87f), Lay(gap * 0.5f, gap * 0.87f) }; var full = beds[0].S[0];
-            float t = 0f; const float dt = WoodFireRig.StepS; int n = 0;
+            float t = 0f; const float dt = WoodFireRig.StepS; int n = 0; float ms = FlameMs >= 0f ? FlameMs : Application.isBatchMode ? 0f : 1f; var watch = System.Diagnostics.Stopwatch.StartNew(); int frames = 1; double sum = 0.0, worst = 0.0; void Slice() { double q = watch.Elapsed.TotalMilliseconds; sum += q; worst = System.Math.Max(worst, q); }
             while (t < 6f * 3600f)
             {
                 W.Step(dt, new Vector2(1f, 0f), windMs); t += dt; // the wind runs along the logs: neither neighbour is upwind
                 foreach (var b in beds) for (int i = 0; i < b.S.Length; i++) { var s = b.S[i]; s.S = SegState.Burning; s.Heat = 1f; s.Kg = full.Kg0; b.S[i] = s; }
                 bool flame = false; foreach (var s in log.S) flame |= s.S == SegState.Burning; if (!flame) break;
-                if (++n % 400 == 0) yield return null;
+                n++; if (ms > 0f ? watch.Elapsed.TotalMilliseconds >= ms : n % 400 == 0) { Slice(); yield return null; frames++; watch.Restart(); }
             }
+            Slice(); Debug.Log($"SHEET flame check: {n} steps in {frames} frames, {sum:0} ms in all, {sum / frames:0.00} ms a frame, the longest {worst:0.0} ms");
             LogLine += $"wind {windMs:0.##} m/s, shelter {shelter:0.##}: {t / 60f:0.00} min, neighbours give {log.S[0].QOther:0.00} kW (full speed needs {2f * W.KeepNeed(cm):0.00}); "; done(t / 60f);
         }
         public string LogLine = "";

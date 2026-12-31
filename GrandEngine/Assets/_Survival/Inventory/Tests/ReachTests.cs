@@ -119,5 +119,48 @@ namespace GE.Survival.Inventory.Tests
             var r = Reach.Ask(b, inv, new World(), Vector3.zero);
             Assert.That(r.State(b.RecipeOf("axe")), Is.EqualTo(Reach.Can.Short)); Assert.That(r.SubPart(b.RecipeOf("axe")).Id, Is.EqualTo("stickmaker"));
         }
+        // REACH-BOX-1: a dummy box (home's real one is Loop/StorageBox): its place, its list, and the reach it answers within from the bench
+        sealed class Box : GE.Survival.Core.BenchMakes.IStore
+        {
+            public Vector3 At; public float ReachM = 4f; public readonly Dictionary<string, int> Holds = new Dictionary<string, int>();
+            bool InReach(Vector3 bench) => (bench - At).magnitude <= ReachM;
+            public int Count(string id, Vector3 bench) => InReach(bench) && Holds.TryGetValue(id, out int n) ? n : 0;
+            public bool TakeOne(string id, Vector3 bench) { if (Count(id, bench) <= 0) return false; Holds[id]--; return true; }
+        }
+        static Box BoxBy(Vector3 at, string id, int n) { var b = new Box { At = at }; b.Holds[id] = n; GE.Survival.Core.BenchMakes.Stores.Add(b); return b; }
+
+        [Test] public void ABoxByTheBenchCountsOnlyWhileTheBenchIsInReach()
+        {
+            GE.Survival.Core.BenchMakes.Stores.Clear();
+            try
+            {
+                var w = new World(); w.stations.Add(new StationAt { Id = "bench", At = Bench }); BoxBy(Bench + new Vector3(2, 0, 0), "metal", 3);
+                BoxBy(Bench + new Vector3(30, 0, 0), "metal", 5); // far from the bench: never counts
+                Assert.That(Reach.Ask(Book(), Inv(), w, Bench).Have("metal"), Is.EqualTo(3));
+                Assert.That(Reach.Ask(Book(), Inv(), w, Vector3.zero).Have("metal"), Is.EqualTo(0), "the bench out of his reach: its box does not count");
+                Assert.That(Reach.Ask(Book(), Inv(), new World(), Bench).Have("metal"), Is.EqualTo(0), "no bench: no box counts");
+                w.stations.Add(new StationAt { Id = "bench", At = Bench + new Vector3(1, 0, 0) });
+                Assert.That(Reach.Ask(Book(), Inv(), w, Bench).Have("metal"), Is.EqualTo(3), "two benches: the box counts once");
+            }
+            finally { GE.Survival.Core.BenchMakes.Stores.Clear(); }
+        }
+
+        [Test] public void PaysByTheBenchFirstThenTheBoxThenThePackAndACancelPutsTheBoxsPiecesInThePack()
+        {
+            GE.Survival.Core.BenchMakes.Stores.Clear();
+            try
+            {
+                var b = Book(); var w = new World(); w.stations.Add(new StationAt { Id = "bench", At = Bench }); var inv = Inv();
+                for (int i = 0; i < 3; i++) inv.Add("scrap", i); inv.Add("metal", "pm"); w.lying.Add(("metal", "lm", Bench));
+                var box = BoxBy(Bench + new Vector3(1, 0, 0), "metal", 1);
+                var r = Reach.Ask(b, inv, w, Bench); Assert.That(r.Have("metal"), Is.EqualTo(3), "one lying, one boxed, one carried");
+                var p = r.Pay(b.RecipeOf("clothes")); Assert.That(p, Is.Not.Null);
+                Assert.That(w.lying, Is.Empty, "the lying one first"); Assert.That(box.Holds["metal"], Is.EqualTo(0), "then the box");
+                Assert.That(inv.CountOf("metal"), Is.EqualTo(1), "the pack's last: still carried");
+                Assert.That(p.GiveBack(inv, w), Is.EqualTo(0)); Assert.That(inv.CountOf("metal"), Is.EqualTo(3), "all back in the pack, nothing lost");
+                Assert.That(box.Holds["metal"], Is.EqualTo(0), "nothing doubles into the box");
+            }
+            finally { GE.Survival.Core.BenchMakes.Stores.Clear(); }
+        }
     }
 }

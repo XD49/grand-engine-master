@@ -24,6 +24,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (CwFinds) { yield return FindsRun(); Say($"RESULT wreck finds seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // WRECK-FINDS-1: with -cw31 -cw38
             if (CwCraft) { yield return Craft(); Say($"RESULT craft slice seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // CRAFT-SLICE-1 (Coder 5): with -cw31 -cw38
             if (CwModes) { yield return ModesRun(); Say($"RESULT modes seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // MODES-1: with -cw31 -cw38
+            if (CwSnowWalk) { yield return SnowWalkRun(); Say($"RESULT snow walk seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
+            if (CwBox) { yield return BoxRun(); Say($"RESULT storage box seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
+            if (CwShovel) { yield return ShovelRun(); Say($"RESULT shovel seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
+            if (CwShoes) { yield return ShoesRun(); Say($"RESULT snowshoes seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
             if (CwHeadLamp) { yield return HeadLampRun(); Say($"RESULT head light seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // HEADLAMP-1 (Coder 5): with -cw31 -cw38
             if (CwCam) { yield return HullCam(); Say($"RESULT hull camera ({CamTag}) seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // HULL-CAM-1 (Coder 5): with -cw31 -cw38
             if (Cw38) { yield return Rifle38(); Say($"RESULT cw38 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }

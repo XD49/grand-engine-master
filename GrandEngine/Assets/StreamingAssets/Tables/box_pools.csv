@@ -1,0 +1,4 @@
+id,box,source,least,most
+first_all,first,box_first,3,3
+buried_rare,buried,box_buried_rare,1,2
+buried_common,buried,box_buried_common,1,2

@@ -12,6 +12,12 @@ namespace GE.Survival.Rig
         {
             SwStatic("gear.head_lamp", () => HeadLamp.SwitchOn, v => HeadLamp.SwitchOn = v); // off: no head light is made
             SwStatic("anim.knee_reach", () => PlayerRig.KneeReach, v => PlayerRig.KneeReach = v); // KNEES-1, off: his feet on the loose snow's top, as before
+            SwStatic("gear.snowshoes", () => Snowshoes.SwitchOn, v => Snowshoes.SwitchOn = v); // off: no snowshoes are made
+            Where<SnowshoesSettings>(() => new[] { SnowshoesSettings.Live });
+            H<SnowshoesSettings>("shoes.cost_stick", s => s.costStick, (s, v) => s.costStick = v);
+            H<SnowshoesSettings>("shoes.cost_cloth", s => s.costCloth, (s, v) => s.costCloth = v);
+            H<SnowshoesSettings>("shoes.kpa", s => s.kPa, (s, v) => s.kPa = v);
+            H<SnowshoesSettings>("shoes.track_x", s => s.trackX, (s, v) => s.trackX = v);
             Where<HeadLampSettings>(() => new[] { HeadLampSettings.Live });
             H<HeadLampSettings>("lamp.drain_per_s", s => s.drainPerS, (s, v) => s.drainPerS = v);
             H<HeadLampSettings>("lamp.flicker_share", s => s.flickerShare, (s, v) => s.flickerShare = v);
