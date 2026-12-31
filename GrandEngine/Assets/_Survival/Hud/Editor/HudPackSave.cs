@@ -1,0 +1,176 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using GE.Survival.Core;
+using GE.Survival.CrashWatch;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.Inventory;
+using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
+using GE.Survival.Loop.Grid;
+using GE.Survival.One;
+using GE.Survival.Snow;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GE.Survival.Hud.EditorTools
+{
+    // PACK-SAVE-1: what he carries, wears and holds comes back after save, CLOSE and load. Two runs of the editor, each its own
+    // start of the game: PackSaveWrite fills him, writes down what he has (a text file) and saves; PackSaveRead is a new start that
+    // loads the save and compares line by line, then lets him die. Run both with the director's rows plus save.carried (-mySwitches).
+    // FORCED: noon and clear, the creatures that hunt him stopped, the things given by the check (not found or made), the lamp, shoes,
+    // clothes and heater put on by their own Wear calls, the rifle handed over by the save's own call, the bench set by the piece's own SetAt.
+    public static partial class HudGate
+    {
+        public static void PackSaveWrite() => PackSaveBegin("pack_save_write.txt", true);
+        public static void PackSaveRead() => PackSaveBegin("pack_save_read.txt", false);
+        static void PackSaveBegin(string file, bool write)
+        {
+            EditorSceneManager.OpenScene(SleeperStart.LoopScene);
+            SleeperStart.Set(true);
+            System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
+            GateRun.Begin();
+            mostS = 1500;
+            Begin(file, RunPackSave(write));
+        }
+        static string PackDir => Path.Combine(Application.temporaryCachePath, "pack_save_gate");
+
+        // everything the save must bring back, one line each
+        static List<string> PackLines(LoopInventory bag)
+        {
+            var v = bag.Inv; var l = new List<string>(); var hand = bag.HandPiece;
+            l.Add($"hand: bar place {v.Selected + 1}");
+            for (int i = 0; i < Moves.Places(v); i++)
+            {
+                var s = Moves.At(v, i); var things = new List<object>(s.Things); string id = s.Empty ? null : s.Id;
+                if (hand != null && i == v.OutPlace && (id == null || id == LoopInventory.IdOf(hand))) { things.Add(hand); id = LoopInventory.IdOf(hand); hand = null; }
+                if (id == null) continue;
+                var t = new List<string>(); foreach (var o in things) t.Add(ThingLine(o));
+                l.Add($"{(i < v.BarSlots ? "bar" : i < v.Size ? "pack" : "worn place")} {i + 1}: {id} x{things.Count}: {string.Join(" | ", t)}");
+            }
+            var hot = new List<string>(); foreach (var h in HotCarry.InHeater) hot.Add(ThingLine(h));
+            l.Add($"heater: worn {(Heater.I ? Heater.I.Worn.ToString() : "none")}, in it {HotCarry.InHeater.Count}: {string.Join(" | ", hot)}");
+            var lamp = GE.Survival.Rig.HeadLamp.I; l.Add(lamp ? $"head light: worn {lamp.Worn}, on {lamp.On}, cell '{lamp.Power.Kind}' {lamp.Power.Charge:0.0}" : "head light: none");
+            var sh = GE.Survival.Rig.Snowshoes.I; l.Add(sh ? $"snowshoes: worn {sh.Worn}" : "snowshoes: none");
+            l.Add($"clothes: made ones on {GE.Survival.Camp.FrozenDead.ClothesOn}, coat {GE.Survival.Camp.FrozenDead.CoatC:0.0}");
+            var p = CrashWatchPatrol.I; l.Add(p ? $"rifle: in his hands {p.HasRifle}, rounds in it {(p.Gun ? p.Gun.Frames[3].Mag : 0)}, spare in the gun {(p.Gun ? p.Gun.RifleMags : 0)}, magazines in the pack {p.PackMags}" : "rifle: none");
+            var c = Object.FindAnyObjectByType<ColdBody>(); l.Add(c ? $"body: warmth {c.Warmth:0.0}, health {c.Health:0.0}" : "body: none");
+            var cs = CraftSlice.I; l.Add(cs && cs.BenchBuilt ? $"bench: stands at {cs.BenchAt.x - O.Valley.Player.transform.position.x:0.0}, {cs.BenchAt.z - O.Valley.Player.transform.position.z:0.0} from him, turned {cs.BenchYaw:0}" : "bench: none");
+            return l;
+        }
+        static string ThingLine(object o)
+        {
+            if (o is WoodPiece p) { float kg = 0f, kg0 = 0f, water = 0f; foreach (var g in p.S) { kg += g.Kg; kg0 += g.Kg0; water += g.Water; } return $"wood {p.Kind} {p.Cm:0.0} cm {p.Len:0.00} m, {kg:0.000} of {kg0:0.000} kg, water {water:0.000}"; }
+            if (o is HotThing h) return $"hot {h.Kind.Id} {h.C:0.0} C (first {h.FirstC:0.0}){(Contains(HotCarry.InHeater, h) ? " in the heater" : "")}";
+            if (o is Worn k) return $"tool {k.Id} {k.Left}/{k.Max}";
+            return o is string ? "-" : "?" + o;
+        }
+        static bool Contains(IReadOnlyList<HotThing> l, HotThing h) { foreach (var x in l) if (x == h) return true; return false; }
+
+        static IEnumerator RunPackSave(bool write)
+        {
+            yield return Play(true);
+            if (errors.Count > 0) { Log($"   --   {errors.Count} error(s) logged by the editor before the play began, not counted: {errors[0]}"); errors.Clear(); }
+            yield return Until(() =>
+            {
+                O = Object.FindAnyObjectByType<OneRig>();
+                Wood = Object.FindAnyObjectByType<WoodFireRig>();
+                H = Object.FindAnyObjectByType<GameHud>();
+                Cold = Object.FindAnyObjectByType<ColdBody>();
+                return O && O.Ready && Wood && Wood.Ready && H && H.Pack && WorldPlayer.I && CrashWatchPatrol.I && CrashWatchRig.I && CrashWatchRig.I.HullNightLaid;
+            }, 400);
+            while (CrashWatchRestart.BlackUp) yield return null;
+            GateInput.Begin();
+            CursorGate.Driven = Application.isBatchMode;
+            yield return Wait(8);
+            yield return GateInput.Click();
+            keepWell = true;
+            foreach (var l in Object.FindObjectsByType<GE.Survival.Swarm.SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
+            foreach (var death in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) death.enabled = false;
+            var bag = Object.FindAnyObjectByType<LoopInventory>(); var v = bag.Inv;
+            Say(SaveParts.On && GridBuild.FrameOn && OneWindow.On, $"the rows are read: save.carried {SaveParts.On}, grid.frame {GridBuild.FrameOn}, play.one_window {OneWindow.On}");
+            if (!SaveParts.On) yield break;
+            bool win = O.Valley is IWindowSave ws && ws.Windowed; Say(win, "the ground is the seeded world: the save is the game's own (F5 and F9)"); if (!win) yield break;
+            Directory.CreateDirectory(PackDir); string sav = Path.Combine(PackDir, "carried.sav"), want = Path.Combine(PackDir, "carried.txt");
+            yield return Kept(3);
+
+            if (write)
+            {
+                O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f); O.Snow.SetWeatherNow(WeatherKind.Clear);
+                keepWell = false; // his warmth and health are his own here: they are saved
+                var hull = O.Valley.Player.transform.position; var cs = CraftSlice.I; var patrol = CrashWatchPatrol.I; double now = O.Valley.Ground.PlayTime;
+                // ---- the pack and the bar ----
+                bag.HandBackForLoad(); v.Clear(); v.Selected = -1;
+                void Give(string id, int n) { for (int i = 0; i < n; i++) v.Add(id, id); }
+                Give("cobble", 14); Give("scrap", 5); Give("metal", 9); Give(CrashWatchPatrol.MagId, 2); Give("axe", 1); Give(LoopInventory.Match, 3); Give(GridBuild.HammerId, 1);
+                (float cm, float len) stick = (2f, 0.7f); foreach (var k in WoodFire.Kinds) if (k.kind == "stick") stick = (k.cm, k.len);
+                for (int i = 0; i < 4; i++)
+                {
+                    var p = Wood.W.MakeOf("stick", stick.cm, stick.len, 0.3f, Vector3.zero, Vector3.right * stick.len);
+                    if (i == 1) for (int g = 0; g < p.S.Length; g++) { p.S[g].Water *= 0.5f; } // half dried
+                    if (i == 2) for (int g = 0; g < p.S.Length; g++) { p.S[g].Kg *= 0.6f; p.S[g].Water = 0f; p.S[g].Charred = true; } // part burnt, dry
+                    v.Add(LoopInventory.IdOf(p), p);
+                }
+                HotKind stone = null; foreach (var k in HotCarry.Kinds) if (k.Id == "hot_stone") stone = k; stone ??= HotCarry.Kinds.Count > 0 ? HotCarry.Kinds[0] : null;
+                if (stone != null) v.Add(stone.Id, new HotThing(stone, stone.StartC - 120f, now));
+                // out of the order the pack gives: two bar places and two pack places change
+                int stickAt = -1; for (int i = 0; i < v.Size; i++) if (v.Slots[i].Id == "stick") stickAt = i;
+                v.Swap(0, 6); v.Swap(1, v.BarSlots + 11); if (stickAt >= 0 && stickAt != 3) v.Swap(stickAt, 3);
+                Say(v.Slots[3].Id == "stick" && v.Slots[3].Count >= 1, $"the pack is filled: {v.Total} things, the sticks on bar place 4 ({v.Slots[3].Count})");
+                // ---- worn ----
+                var lamp = GE.Survival.Rig.HeadLamp.I; if (lamp) { lamp.Wear(new CellPower.Kept { kind = "power_cell", charge = CellPower.ChargeOf("power_cell") * 0.37f }); lamp.Click(); }
+                var shoes = GE.Survival.Rig.Snowshoes.I; if (shoes) shoes.Wear();
+                if (GE.Survival.Camp.FrozenDead.I) GE.Survival.Camp.FrozenDead.I.SetClothes(true);
+                if (Heater.I) { Heater.I.Wear(); if (stone != null) HotCarry.PutIn(new HotThing(stone, stone.StartC - 60f, now)); }
+                Say(lamp && lamp.Worn && shoes && shoes.Worn && GE.Survival.Camp.FrozenDead.ClothesOn && Heater.I && Heater.I.Worn && HotCarry.InHeater.Count == 1,
+                    $"worn: head light {(lamp ? lamp.Worn.ToString() : "none")} (on {(lamp ? lamp.On.ToString() : "-")}), snowshoes {(shoes ? shoes.Worn.ToString() : "none")}, clothes {GE.Survival.Camp.FrozenDead.ClothesOn}, heater {(Heater.I ? Heater.I.Worn.ToString() : "none")} with {HotCarry.InHeater.Count} hot thing in it");
+                // ---- the rifle, its magazine part used ----
+                int size = patrol.Gun ? patrol.Gun.Frames[3].MagSize : 0; patrol.RifleFromSave(true, Mathf.Max(1, size / 2 - 1), 1);
+                Say(patrol.HasRifle && patrol.Gun && patrol.Gun.Frames[3].Mag == Mathf.Max(1, size / 2 - 1), $"the rifle in his hands: {(patrol.Gun ? patrol.Gun.Frames[3].Mag : 0)} of {size} rounds in it, {patrol.PackMags} magazines in the pack");
+                // ---- a bench, set by the piece's own call well away from the hull ----
+                var at = Ground(hull + new Vector3(45f, 0f, 20f)); O.Move.Place(Ground(at + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(3);
+                var piece = (IBuildExtraAt)cs; bool okAt = piece.OkAt(at, 90f, out string whyAt); if (okAt) piece.SetAt(at, 90f, out whyAt);
+                yield return Kept(2);
+                Say(okAt && cs.BenchBuilt && Count(v, CraftSlice.Metal) == 3, $"a bench is set 2.5 m from him ('{whyAt}'), 6 of the 9 wreck metal paid: {Count(v, CraftSlice.Metal)} left");
+                // ---- the bar's stick in the hand, his body not full ----
+                bag.Select(3); yield return Kept(2);
+                Cold.Warmth = 61.5f; Cold.Health = 83.25f;
+                Say(bag.HandPiece != null, $"bar place 4 is in the hand: a stick is out of its place and held ({v.Slots[3].Count} left in the place)");
+                var lines = PackLines(bag); File.WriteAllLines(want, lines); int things0 = PackSave.Saved;
+                string said = O.SaveDebug(sav);
+                Say(said.StartsWith("saved") && File.Exists(sav) && SaveParts.BytesWritten > 0 && SaveParts.Failed == 0, $"saved: \"{said}\"; the carried section is {SaveParts.BytesWritten} bytes, {SaveParts.Written} blocks, {PackSave.Saved - things0} things of the pack ({SaveParts.Failed} blocks failed: '{SaveParts.LastWhy}')");
+                Say(PackSave.Unknown == 0, $"no thing of a kind the save does not know ({PackSave.Unknown})");
+                foreach (var s in lines) Log("   --   " + s);
+                Log("   --   the game is closed now (this run ends); PackSaveRead is a new start");
+                yield break;
+            }
+
+            // ===== a new start of the game: nothing of the last run is in memory =====
+            Say(File.Exists(sav) && File.Exists(want), $"the save and the list of the run before are there ({(File.Exists(sav) ? new FileInfo(sav).Length / 1024 : 0)} KB)"); if (!File.Exists(sav) || !File.Exists(want)) yield break;
+            var fresh = PackLines(bag); Log($"   --   before the load, as a new game starts him: {v.Total} things; {fresh[fresh.Count - 3]}; {fresh[fresh.Count - 1]}");
+            Say(v.Total < 10 && !(CraftSlice.I && CraftSlice.I.BenchBuilt), $"a new start has nothing of it: {v.Total} things in the pack, no bench");
+            string loaded = O.LoadDebug(sav); var got = PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
+            Say(loaded.StartsWith("loaded") && SaveParts.Failed == 0, $"loaded: \"{loaded}\"; {SaveParts.Read} blocks put back, {SaveParts.Skipped} not known, {SaveParts.Failed} failed ('{SaveParts.LastWhy}')");
+            // the bench comes with its land page a moment later: its line is compared after that
+            int same = 0, diff = 0;
+            for (int i = 0; i < Mathf.Max(got.Count, wanted.Count); i++)
+            {
+                string a = i < wanted.Count ? wanted[i] : "(no line)", b = i < got.Count ? got[i] : "(no line)";
+                if (a.StartsWith("bench:")) continue;
+                if (a == b) same++; else { diff++; Say(false, $"saved  \"{a}\"\n        loaded \"{b}\""); }
+            }
+            Say(diff == 0 && same >= 10, $"every line of what he carried is the same after the load: {same} lines, {diff} differ");
+            yield return Until(() => CraftSlice.I && CraftSlice.I.BenchBuilt, 60); yield return Kept(2);
+            var after = PackLines(bag); string benchWant = wanted[wanted.Count - 1], benchGot = after[after.Count - 1];
+            Say(benchWant == benchGot && benchWant != "bench: none", $"the bench: saved \"{benchWant}\", loaded \"{benchGot}\"");
+            yield return Kept(2); after = PackLines(bag); int drift = 0; for (int i = 0; i < wanted.Count - 2 && i < after.Count; i++) if (after[i] != wanted[i]) { drift++; Log($"   --   4 s later: \"{after[i]}\" (saved \"{wanted[i]}\")"); }
+            Say(drift == 0, $"4 s of play later the pack, the bar, the worn things and the rifle still read the same ({drift} lines moved; his body's line is left out, it lives)");
+            Say(bag.HandPiece != null || bag.FromBar != null, "the stick of bar place 4 is in his hand again");
+            // ===== a death: nothing is carried over it =====
+            int lost = bag.LoseAllOnDeath(); yield return Kept(1);
+            Say(v.Total <= 6 && v.CountOf("cobble") == 0, $"a death (the game's own call): {lost} things lost, {v.Total} left in the pack (the respawn's matches): the save is not read by a death");
+            Log("   --   NOT played here: the death's whole way (dying of cold, the black screen, the respawn), F5 and F9 by the keys, wood carried in the arms, a second player");
+        }
+    }
+}

@@ -115,6 +115,9 @@ namespace GE.Survival.Loop
             at = nowS;
         }
 
+        /// <summary>PACK-SAVE-1: back from a save: as hot as it was, its first heat kept, and so many seconds not cooled yet</summary>
+        public HotThing(HotKind kind, float c, float firstC, double nowS, float behindS) : this(kind, c, nowS - behindS) { FirstC = firstC; }
+
         public bool Out => C <= Kind.OutC;
 
         // any length of time in one step, so a night asleep costs the same as a night awake
