@@ -39,7 +39,7 @@ namespace GE.Survival.Hud.EditorTools
         static void FlStill(string name, Vector3 at)
         {
             if (flDir == "" || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
-            var cam = O.Valley.Camera; const int w = 1600, h = 900; var tp = cam.transform; var p0 = tp.position; var r0 = tp.rotation;
+            var cam = O.Valley.Camera.GetComponent<Camera>(); if (!cam) cam = Camera.main; if (!cam) return; const int w = 1600, h = 900; var tp = cam.transform; var p0 = tp.position; var r0 = tp.rotation;
             var from = at + new Vector3(2.4f, 2.0f, -2.4f); tp.position = from; tp.rotation = Quaternion.LookRotation(at + Vector3.up * 0.4f - from, Vector3.up);
             var rt = RenderTexture.GetTemporary(w, h, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = old;
             var prev = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
