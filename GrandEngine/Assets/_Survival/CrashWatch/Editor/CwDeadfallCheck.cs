@@ -16,7 +16,7 @@ using UnityEngine;
 namespace GE.Survival.CrashWatch.EditorTools
 {
     // DEADFALL-1: the wood under the dead trees by the wreck through saves, loads and walks, in a real start. A tree keeps its cap (CapAll); nothing may be laid twice.
-    //   -executeMethod GE.Survival.CrashWatch.EditorTools.CwDeadfallCheck.RunAndQuit -pbOut <file> [-pbSeed n] [-pbFill: only how far a tree fills]
+    //   -executeMethod GE.Survival.CrashWatch.EditorTools.CwDeadfallCheck.RunAndQuit -pbOut <file> [-pbSeed n] [-pbFill: only how far a tree fills] [-pbOld: only the save with no notes from the trees]
     // Forced by the check: he is carried and kept in health, the clock is moved on in steps of a minute, two pieces are taken out of the fire model as a hand does.
     public static class CwDeadfallCheck
     {
@@ -61,6 +61,21 @@ namespace GE.Survival.CrashWatch.EditorTools
         static string Of(List<Deadfall.Tree> l) { string s = ""; foreach (var t in l) s += $" {Lie(t)}"; return s; }
         static IEnumerator Turn() { yield return Frames(200); Say("  " + O.SaveDebug(sav)); yield return Frames(5); Say("  " + O.LoadDebug(sav)); yield return Frames(200); }
         static IEnumerator Clock(float s) { float cyc = DayClock.CycleS(O.DaySettings.clock); while (s > 0f) { float d = Mathf.Min(60f, s); s -= d; O.Clock.Set(Mathf.Repeat(O.Clock.T + d, cyc)); yield return null; } }
+        // a save as the game made it before the trees left notes in it: what they write is taken out again
+        static void Strip(GE.Survival.Core.GroundData.Page page, int i0, int j0) { if (page.Extra != null) page.Extra.Remove(Deadfall.PageKey); }
+        static IEnumerator OldTurn() { yield return Frames(200); T.Ground.PageExported += Strip; string a = O.SaveDebug(sav); T.Ground.PageExported -= Strip; Say("  no notes: " + a); yield return Frames(5); Say("  " + O.LoadDebug(sav)); yield return Frames(200); }
+        // an old save: a tree takes the sticks and twigs under it for its own, lays none on top, and nothing goes
+        static IEnumerator Old(List<Deadfall.Tree> near, int[] was, Vector2 home, Vector2 far, float cyc)
+        {
+            bool Same() { for (int k = 0; k < was.Length; k++) if (Lie(near[k]) != was[k]) return false; return true; }
+            Deadfall.Tree fresh = null; foreach (var t in N.Fall.Trees) if (!t.Real && !t.Felled && Lie(t) == 0 && T.Ground.Contains(t.At.x, t.At.z) && (fresh == null || Dist(t.At, Me) < Dist(fresh.At, Me))) fresh = t;
+            yield return OldTurn(); Check(Same(), $"an old save, no notes from the trees:{Of(near)} lie under them (before: {string.Join(" ", was)})");
+            yield return GoTo(far, 1f); yield return Clock(cyc * 12f); yield return Frames(200); yield return GoTo(home, 1f); yield return Frames(100); Check(Same(), $"  and after 12 days 60 m away:{Of(near)}");
+            var n = near[0]; int full = Lie(n), took = 0; for (int k = W.W.Pieces.Count - 1; k >= 0 && took < 2; k--) { var p = W.W.Pieces[k]; if (n.Lying.Contains(p)) { W.W.Pieces.RemoveAt(k); took++; } }
+            yield return OldTurn(); Check(took == 2 && Lie(n) == full - 2, $"  two taken, then an old save again: {Lie(n)} of {full} lie there, none laid at once"); yield return GoTo(far, 1f); yield return Clock(cyc * 12f); yield return Frames(200); yield return GoTo(home, 1f); yield return Frames(100); Check(Lie(n) >= full - 1 && Lie(n) <= full, $"  and 12 days later: {Lie(n)} of {full}");
+            if (fresh == null) Say("  no tree he never came near stands on the ground that is here: that case did not run");
+            else { var to = new Vector2(fresh.At.x, fresh.At.z); yield return GoTo(to + (home - to).normalized * 4f, 1f); yield return Frames(100); Check(Lie(fresh) >= fresh.CapAll && Lie(fresh) <= fresh.CapAll + 4, $"  a tree he had never come near still lays its first {fresh.CapAll}: {Lie(fresh)} lie there"); yield return GoTo(home, 1f); }
+        }
         static IEnumerator All()
         {
             var black = typeof(CrashWatchRig).Assembly.GetType("GE.Survival.CrashWatch.CrashWatchRestart").GetProperty("BlackUp", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
@@ -76,6 +91,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 for (int n = 0; n <= 3; n++) { if (n > 0) yield return Turn(); yield return GoTo(far, 1f); yield return Clock(cyc * 12f); yield return Frames(200); yield return GoTo(home, 1f); yield return Frames(100); Say($"  after {n} loads, each with 12 days away from the trees:{Of(near)} lie under them (at the start: {string.Join(" ", was)})"); }
                 yield break;
             }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pbOld") >= 0) { yield return Old(near, was, home, far, cyc); yield break; }
             bool Same(int[] want) { for (int k = 0; k < want.Length; k++) if (Lie(near[k]) != want[k]) return false; return true; }
             // 1: two saves and loads, away and back
             yield return GoTo(home, 1f); int all = Around(wake); yield return Turn(); yield return Turn(); Check(Same(was), $"after save, load, save, load:{Of(near)}, {Around(wake)} pieces within 12 m (before: {all})");
