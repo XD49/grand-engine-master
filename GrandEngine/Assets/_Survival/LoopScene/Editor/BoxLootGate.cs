@@ -97,6 +97,38 @@ namespace GE.Survival.LoopScene.EditorTools
         }
 
         // how near the boxes lie to where he wakes, and what those near him give together: this seed's own layout, then 200 other draws of the box dice on this same land and wake place
+        // the shortest way on foot from where he wakes to the boxes within 450 m, counted on the land's heights: a 2 m grid, 16 directions, no step steeper than maxDeg, no water without ice he can stand on. Trees, the wreck and the depth of the snow are not in it
+        static void Ways(TerrainOne t, Vector3 wake, List<BoxSite> own)
+        {
+            var g = t.Gen; const float C = 2f, Half = 500f; int R = Mathf.RoundToInt(Half / C), N = 2 * R + 1; var h = new float[N * N]; var wet = new bool[N * N];
+            for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { float x = wake.x + (i - R) * C, z = wake.z + (j - R) * C; h[j * N + i] = g.Height(x, z); wet[j * N + i] = g.WaterLevel(x, z, out float ice, out _) > h[j * N + i] + 0.05f && ice < GroundData.MinWalkIce; }
+            var near = own.OrderBy(b => Flat(b.At, wake)).Where(b => Flat(b.At, wake) < 450f).ToList(); if (near.Count == 0) { Say("  WAY: no box within 450 m of where he wakes"); return; }
+            int[] dx = { 1, 1, 0, -1, -1, -1, 0, 1, 2, 1, -1, -2, -2, -1, 1, 2 }, dz = { 0, 1, 1, 1, 0, -1, -1, -1, 1, 2, 2, 1, -1, -2, -2, -1 };
+            foreach (float maxDeg in new[] { 42f, 50f })
+            {
+                float lim = Mathf.Tan(maxDeg * Mathf.Deg2Rad); var cost = new float[N * N]; var prev = new int[N * N]; for (int k = 0; k < cost.Length; k++) { cost[k] = float.PositiveInfinity; prev[k] = -1; }
+                int start = R * N + R; cost[start] = 0f; var open = new SortedSet<(float, int)> { (0f, start) };
+                bool Ok(int a, int b, float flat) => !wet[b] && Mathf.Abs(h[b] - h[a]) <= lim * flat;
+                while (open.Count > 0)
+                {
+                    var top = open.Min; open.Remove(top); int c = top.Item2; if (top.Item1 > cost[c]) continue; int ci = c % N, cj = c / N;
+                    for (int d = 0; d < 16; d++)
+                    {
+                        int ni = ci + dx[d], nj = cj + dz[d]; if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue; int n = nj * N + ni; float flat = C * Mathf.Sqrt(dx[d] * dx[d] + dz[d] * dz[d]); if (!Ok(c, n, flat)) continue;
+                        if (d >= 8) { int sx = System.Math.Sign(dx[d]), sz = System.Math.Sign(dz[d]), diag = (cj + sz) * N + ci + sx, side = Mathf.Abs(dx[d]) == 2 ? cj * N + ci + sx : (cj + sz) * N + ci; if (!Ok(c, diag, C * 1.4142f) || !Ok(diag, n, C) || !Ok(c, side, C) || !Ok(side, n, C * 1.4142f)) continue; }
+                        float to = cost[c] + Mathf.Sqrt(flat * flat + (h[n] - h[c]) * (h[n] - h[c])); if (to < cost[n] - 1e-3f) { cost[n] = to; prev[n] = c; open.Add((to, n)); }
+                    }
+                }
+                Say($"  WAY with no step over {maxDeg:0} degrees ({(maxDeg < 45f ? "on his feet" : "on his feet and hands, no gear")}), counted on the land's heights without trees, wreck or snow depth:");
+                foreach (var b in near.Take(5))
+                {
+                    int e = (R + Mathf.RoundToInt((b.At.z - wake.z) / C)) * N + R + Mathf.RoundToInt((b.At.x - wake.x) / C); float up = 0f, worst = 0f;
+                    if (float.IsInfinity(cost[e])) { Say($"      box {b.Id} ({b.Biome}): {Flat(b.At, wake):0} m straight, NO WAY within {Half:0} m of him"); continue; }
+                    for (int k = e; prev[k] >= 0; k = prev[k]) { int q = prev[k]; float rise = h[k] - h[q]; if (rise > 0f) up += rise; worst = Mathf.Max(worst, Mathf.Atan(Mathf.Abs(rise) / (C * new Vector2(k % N - q % N, k / N - q / N).magnitude)) * Mathf.Rad2Deg); }
+                    Say($"      box {b.Id} ({b.Biome}): {cost[e]:0} m on foot, {Flat(b.At, wake):0} m straight; it lies {b.At.y - h[start]:+0;-0} m from his height, {up:0} m of climbing on the way, steepest step {worst:0} degrees");
+                }
+            }
+        }
         static void Near(TerrainOne t, Vector3 wake)
         {
             var v = t.Gen.Valley; var w2 = new Vector2(wake.x, wake.z); var part = new Dictionary<string, int>(); int dots = 0; for (int i = -30; i <= 30; i++) for (int j = -30; j <= 30; j++) { if (i * i + j * j > 900) continue; var q = w2 + new Vector2(i, j) * 10f; string b = LandBiome.At(v, q.x, q.y); dots++; part[b] = part.TryGetValue(b, out int n) ? n + 1 : 1; }
@@ -108,7 +140,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 bool Lamp(Dictionary<string, int> d) => d.TryGetValue("lens", out int a) && a >= 1 && d.TryGetValue("wire", out int b) && b >= 2 && d.TryGetValue("power_cell", out int c) && c >= 1;
                 var own = Lay(t.Seed, note); var far = own.Select(Far).OrderBy(x => x).ToList(); var g3 = Give(own, t.Seed, 300f); int In(List<BoxSite> l, float m) => l.Count(b => Far(b) <= m);
                 Say($"  NEAR {name}, seed {t.Seed} itself: nearest {(far.Count > 0 ? far[0].ToString("0") : "none")} m, {In(own, 150f)} within 150 m, {In(own, 300f)} within 300 m, {own.Count} in the world; those within 300 m give {(g3.Count == 0 ? "nothing" : string.Join(", ", g3.OrderBy(x => x.Key).Select(x => $"{x.Value} {x.Key}")))}: {(Lamp(g3) ? "A WHOLE LAMP" : "no whole lamp")}");
-                foreach (var n in note.Where(x => x.StartsWith("dead_tree") || x.StartsWith("burned") || x.StartsWith("side") || x.Contains("least"))) Say("      " + n);
+                foreach (var n in note.Where(x => x.StartsWith("dead_tree") || x.StartsWith("burned") || x.StartsWith("side") || x.Contains("least"))) Say("      " + n); if (name == "as the tables are") Ways(t, wake, own);
                 int Draws = int.Parse(Arg("-blDraws") ?? "200"); int l1 = 0, l3 = 0, l5 = 0; float c1 = 0f, c3 = 0f, all = 0f; var close = new List<float>(); for (int k = 0; k < Draws; k++) { int s = 100000 + k; var l = Lay(s, null); c1 += In(l, 150f); c3 += In(l, 300f); all += l.Count; close.Add(l.Count > 0 ? l.Min(Far) : 99999f); if (Lamp(Give(l, s, 150f))) l1++; if (Lamp(Give(l, s, 300f))) l3++; if (Lamp(Give(l, s, 500f))) l5++; } close.Sort();
                 Say($"  NEAR {name}, {Draws} other draws on this land: nearest {close[0]:0} to {close[Draws - 1]:0} m, middle {close[Draws / 2]:0} m; on average {c1 / Draws:0.0} within 150 m, {c3 / Draws:0.0} within 300 m, {all / Draws:0} in the world; a whole lamp from those within 150 m {l1 * 100f / Draws:0}%, 300 m {l3 * 100f / Draws:0}%, 500 m {l5 * 100f / Draws:0}%");
             }
