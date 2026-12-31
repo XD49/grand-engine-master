@@ -18,9 +18,9 @@ namespace GE.Survival.Frame
     {
         public const string Pieces = "pieces", Reach = "frame_reach";
         /// <summary>The kinds a piece row may name, and the words stands_on may use (ground and the kinds a piece may stand on)</summary>
-        public static readonly string[] Kinds = { "column", "block", "wall", "door", "window", "stair", "beam", "floor", "brace" };
+        public static readonly string[] Kinds = { "column", "block", "wall", "door", "window", "stair", "beam", "floor", "brace", "camp" /* a piece of another file, set with the hammer (IBuildExtraAt): only its cost is read here */ };
         public static readonly string[] Under = { "ground", "block", "column", "beam", "wall" };
-        public static readonly string[] Families = { "frame", "walls", "floors" };
+        public static readonly string[] Families = { "frame", "walls", "floors", "camp" };
 
         static void Tables()
         {

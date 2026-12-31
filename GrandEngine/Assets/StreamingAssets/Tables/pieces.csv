@@ -14,3 +14,6 @@ beam,beam,wood,120,2,log,0,0,0,frame,block;column;wall;beam,,page 7 and 7a; one 
 brace,brace,wood,120,1,log,0,2,0,frame,ground;block;column;beam;wall,,page 7e: 1 out by 1 up; cost guessed there; health is a stand-in (a beam's)
 rock_block,block,rock,600,6,cobble,0,2,1,frame,ground;block;column,,page 7 and 7a
 half_rock_block,block,rock,300,3,cobble,0,1,1,frame,ground;block;column,,page 7c
+bench,camp,wood,120,1,log,30,2,0,camp,ground,metal:5,stand-in cost from home (31 Dec): 30 kg of logs and 5 kg of metal; health and steps are stand-ins and not read yet
+sawing_place,camp,wood,120,1,log,40,2,0,camp,ground,metal:10,stand-in cost from home (31 Dec): 40 kg of logs and 10 kg of metal; health and steps are stand-ins and not read yet
+hearth,camp,rock,600,1,cobble,40,2,0,camp,ground,,as LoopHearth today (item.hearth_kg: 40 kg of rock); health and steps are stand-ins and not read yet
