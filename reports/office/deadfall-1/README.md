@@ -26,11 +26,28 @@ There was no limit. Pieces under each of five trees by the wreck (seed 1, 12 day
 - While its ground is put away, the wait runs on, and what is owed is laid when the ground is back.
 - After a load no time counts as gone by. Midnight and skipped hours count as before.
 
+## A save made before the mend
+
+Such a save has no notes from the trees. On its first load a tree takes the twigs and sticks that lie under it for its own, once. It lays none on top of them, and nothing that lies there is ever removed.
+
+- A pile that already came twice (44) stays until he uses it; the tree lays new wood once it is below its 22.
+- His own sticks under a tree count too: that tree lays none until they are gone.
+- If nothing lies under a tree, it lays its first 22, as today: the save cannot tell a tree he cleared from one he never came near.
+
+| the save with no notes, five trees by the wreck | the mend without this | with it |
+|---|---|---|
+| before the save | 22 to 24 | 22 to 24 |
+| after the load, and 12 days later | 44 to 46 | 22 to 24 |
+| two pieces taken, then such a save again | 64 | 20 |
+| 12 days after that | 64 | 22 |
+| a tree he never came near | 44 (laid twice in the loads before) | 22 |
+
 ## Proven (seed 1, on trunk 3fca8042c)
 
 - The check fails on today's code (`today_check.txt`) and passes on the mend (`mend_check.txt`): the same count after save, load, save, load, after 60 m away and back, and after 400 m away and back.
 - Wood he took comes back as today, one piece every 600 s of the game's clock. Two pieces taken, in waits of 600 s: no load 1.01 and 2.01; a save and load half way 1.01 and 2.01; 400 m off for more than half of the wait 1.02 and 2.00.
 - Unit tests of FireScene, Core, Items and One: 471 passed, 0 failed, 8 skipped.
+- The case of the save with no notes: red on the mend before it (`old_save_before.txt`), green now (`old_save_check.txt`).
 - No error in the log and no refused sheet in any run.
 
 ## Not proven
@@ -38,11 +55,12 @@ There was no limit. Pieces under each of five trees by the wreck (seed 1, 12 day
 - One seed, and the five trees nearest the wreck (46 trees in all).
 - Pieces were taken out by the check, not burnt. A tree treats both alike: the piece is gone.
 - The save was loaded in the same session, which is the only way the debug save works today.
+- The save with no notes was made by the check: a new save with the trees' notes taken out. No real old save file was loaded.
 - The whole gate has not run on this branch.
 
 ## Known
 
-- A save made before this mend has no notes from the trees, so its first load can still lay the wood twice, once.
+- In a save made before this mend the time a tree has waited for its next piece is not known: the wait starts anew.
 - If he loads, never goes near a distant tree and saves again, the time that tree waited in between is lost: its next piece comes later.
 - `today_check.txt` has two red lines about a spot 450 m off that he could not be carried to. That was the check's fault; the spot is 400 m off now.
 
