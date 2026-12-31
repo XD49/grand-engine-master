@@ -14,6 +14,14 @@ namespace GE.Survival.Terrain.EditorTools
     {
         static string Arg(string n) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
         static ulong Mix(ulong h, float v) { h ^= (uint)BitConverter.SingleToInt32Bits(v); return h * 1099511628211UL; }
+        // another check run on the land with the new start, that check untouched: -executeMethod ...LandStartGate.LowThen -lsThen GE.Survival.Place.EditorTools.PlaceCheck.RunAndQuit [its own arguments]
+        public static void LowThen()
+        {
+            string want = Arg("-lsThen"); int dot = want == null ? -1 : want.LastIndexOf('.'); System.Reflection.MethodInfo m = null;
+            if (dot > 0) foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType(want.Substring(0, dot)); if (t != null) m = t.GetMethod(want.Substring(dot + 1), System.Type.EmptyTypes); if (m != null) break; }
+            if (m == null) { Debug.Log($"LANDSTART FAIL no check named {want}"); EditorApplication.Exit(4); return; }
+            LandGeo.On = true; Low(true); Debug.Log($"LANDSTART {want} runs on row {LandGeo.FactsRow}"); m.Invoke(null, null);
+        }
         static void Low(bool on) { var f = typeof(LandGeo).GetField("StartLow"); if (f != null) f.SetValue(null, on); else if (on) throw new Exception("this build has no land.start_low"); }
         public static void CheckAndQuit()
         {
