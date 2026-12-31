@@ -728,6 +728,8 @@ No seed is short within 2,000 m. Seed 16 found its ritual place in the forest ag
 
 A stick or a kindling he took from under a dead tree lies there again after 20 game days (`forest.litter_back_days`), at its own place. It is laid when he comes there from more than 34 m off, never while he stands by it. A piece that only rolled or was moved less than 10 m and still lies there is the same piece: no second one is laid. The save keeps what he took and when, and which piece of wood is which one of a tree's.
 
+**Mended after Coder 4's review (31 Dec).** After a load a tree's notes wait until he comes near it. The next save did not write the waiting ones, so after save, load, save, load the wood was laid twice. Now they are written too. A waiting note goes on the page it came from, not on the page of the tree's cell: every note came with a page, so whenever that page is written, in a save or when the ground's window moves on, its notes go with it and none can fall between two pages.
+
 **The lines touched, for the review** (against `c4352071d`)
 
 - `Camp/ForestLitter.cs`: +48. One block after `LitterField field;`, and in `Work` the call after the new-ground line, the "took it" branch, and two tests where a piece is laid. Each of them asks `Back` (the switch) first.
