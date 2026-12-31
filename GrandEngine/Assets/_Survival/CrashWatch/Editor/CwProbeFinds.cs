@@ -42,14 +42,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             int wet = 0, under = 0, near2 = 0, band = 0, wide = 0; foreach (var x in CrashFinds.All)
             {
                 if (!T.Ground.Contains(x.At.x, x.At.z)) continue; bool bad = false; for (float dx = -1f; dx <= 1f; dx += 0.5f) for (float dz = -1f; dz <= 1f; dz += 0.5f) if (T.Ground.Contains(x.At.x + dx, x.At.z + dz) && dx * dx + dz * dz <= 1.01f && T.Ground.WaterDepth(x.At.x + dx, x.At.z + dz) > 0.02f) bad = true; if (bad) { wet++; Say($"  on water: {x.Row}"); }
-                if (x.Near != "nose" && !r.OpenSky(x.At.x, x.At.z)) { under++; Say($"  under the wreck: {x.Row}"); }
+                if (!CrashFinds.Rest(r, x.At.x, x.At.z, out float restY, out bool onFloor) || Mathf.Abs(restY - x.At.y) > 0.05f || x.Near != "nose" && !onFloor && !r.OpenSky(x.At.x, x.At.z)) { under++; Say($"  under the wreck: {x.Row}"); }
             }
             foreach (var x in CrashFinds.All)
             {
                 float f = Mathf.Min(Flat(x.At - r.HullFireAt).magnitude, Flat(x.At - home).magnitude, Flat(x.At - r.PileAt).magnitude); foreach (var fp in r.FirePoints) f = Mathf.Min(f, Flat(fp - x.At).magnitude); if (f < 1.49f) { near2++; Say($"  {f:0.0} m from a fire, his place or the pile: {x.Row}"); } if (x.Wide) wide++;
                 if (x.Near == "mid" || x.Near == "tail") { var h = CrashFinds.Hull(x.Near); var w = rows[x.Row]; if (!h.Inside(new Vector2(x.At.x, x.At.z), w.Number("to_m") * CrashFinds.WideX)) { band++; Say($"  too far from its hull: {x.Row}"); } }
             }
-            Check22(wet == 0, $"{wet} on water"); Check22(under == 0, $"{under} under the wreck (the Nose's rows may be)"); Check22(near2 == 0, $"{near2} too near a fire, his place or the pile"); Check22(band == 0, $"{band} away from their hull"); Say($"  laid by the wider band (more snow, half as far again): {wide} of {CrashFinds.All.Count}");
+            Check22(wet == 0, $"{wet} on water"); Check22(under == 0, $"{under} under the wreck or off the surface they rest on (the hull's floor is one)"); Check22(near2 == 0, $"{near2} too near a fire, his place or the pile"); Check22(band == 0, $"{band} away from their hull"); Say($"  laid by the wider band (more snow, half as far again): {wide} of {CrashFinds.All.Count}");
             // steps 1 to 7 of the ladder: enough within sight for the axe, the bench and the first clothes with the coat on
             int In(string what) { int n = 0; foreach (var x in CrashFinds.All) if (x.What == what && (x.Near == "sight" || x.Near == "nose")) n++; return n; } int metal = S.craftClothesMetal, cloth = Camp.FrozenDead.I.settings.frozen.scrapsForClothes, stones = Object.FindAnyObjectByType<LoopCraft>().settings.axeStones;
             Check22(In("metal") >= metal, $"metal in sight {In("metal")}, the bench and the first clothes take {metal}"); Check22(In("cloth") >= cloth, $"cloth in sight {In("cloth")}, the first clothes with the coat take {cloth}"); Check22(In("rock") >= stones, $"hand rocks in sight {In("rock")}, an axe takes {stones}");
