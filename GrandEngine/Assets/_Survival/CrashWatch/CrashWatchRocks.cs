@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using GE.Survival.Terrain;
 using UnityEngine;
 
 namespace GE.Survival.CrashWatch
@@ -83,68 +82,22 @@ namespace GE.Survival.CrashWatch
             return (H01(s, i, j, 77) * (1f - u) + H01(s, i + 1, j, 77) * u) * (1f - w) + (H01(s, i, j + 1, 77) * (1f - u) + H01(s, i + 1, j + 1, 77) * u) * w;
         }
         // the land alone: does the Watcher's eye see a standing man's head here? (a march over the ground's own height, as the Level Designer's map did)
-        public static bool LandSeen(CrashWatchRig r, float x, float z) => LandSeen(r.T.Gen, r.EyeAt, x, z);
-        public static bool LandSeen(TerrainGen gen, Vector3 eye, float x, float z)
+        public static bool LandSeen(CrashWatchRig r, float x, float z)
         {
-            var p = new Vector3(x, gen.Height(x, z) + 1.6f, z); var d = eye - p; float len = new Vector2(d.x, d.z).magnitude; int n = Mathf.Max(2, Mathf.CeilToInt(len / 10f));
-            for (int k = 1; k < n; k++) { var q = p + d * (k / (float)n); if (gen.Height(q.x, q.z) > q.y) return false; }
+            var p = new Vector3(x, r.T.Gen.Height(x, z) + 1.6f, z); var d = r.EyeAt - p; float len = new Vector2(d.x, d.z).magnitude; int n = Mathf.Max(2, Mathf.CeilToInt(len / 10f));
+            for (int k = 1; k < n; k++) { var q = p + d * (k / (float)n); if (r.T.Gen.Height(q.x, q.z) > q.y) return false; }
             return true;
         }
-        public static float SlopeDeg(CrashWatchRig r, float x, float z) => SlopeDeg(r.T.Gen, x, z);
-        public static float SlopeDeg(TerrainGen gen, float x, float z) { float gx = (gen.Height(x + 5f, z) - gen.Height(x - 5f, z)) / 10f, gz = (gen.Height(x, z + 5f) - gen.Height(x, z - 5f)) / 10f; return Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; }
+        public static float SlopeDeg(CrashWatchRig r, float x, float z) { float gx = (r.T.Gen.Height(x + 5f, z) - r.T.Gen.Height(x - 5f, z)) / 10f, gz = (r.T.Gen.Height(x, z + 5f) - r.T.Gen.Height(x, z - 5f)) / 10f; return Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; }
 
-        // START-WAIT-1 (Coder 3, 12-31): the rule's list of allowed spots on the land's own numbers. The old way (OneByOne, kept for the proof, never in the game)
-        // traced all 8,649 points of the sight grid to the Watcher's eye before it asked for one. Now only the points an open spot asks for are traced, and the traces
-        // run on several threads (the land's height is read on other threads elsewhere too: FarLand, GroundWindow). Same tests, same order, same counts, same spots
-        public static bool OneByOne; public static int Traced; // the sight grid's points traced by the last rule
-        public static int[] Refused => why;
-        public static List<Group> Allow(TerrainGen gen, Vector3 eye, Vector3 sp, int seed, CrashWatchSettings S)
+        public static void Lay(CrashWatchRig r)
         {
-            Tried = Allowed = Traced = BySleeper = 0; System.Array.Clear(why, 0, why.Length); float R = S.coverRockRuleM, reach = R + 2f * CellM;
-            return OneByOne ? AllowOld(gen, eye, sp, seed, S, reach) : AllowNew(gen, eye, sp, seed, S, reach);
-        }
-        static List<Group> AllowNew(TerrainGen gen, Vector3 eye, Vector3 sp, int seed, CrashWatchSettings S, float reach)
-        {
-            // "cover within one sprint (45 m)" is unseen ground that near, on a 15 m grid
-            const float g = 15f; int n = Mathf.CeilToInt((reach + 60f) * 2f / g) + 1; float x0 = sp.x - (n - 1) * g * 0.5f, z0 = sp.z - (n - 1) * g * 0.5f;
-            int c0x = Mathf.FloorToInt((sp.x - reach) / CellM), c1x = Mathf.FloorToInt((sp.x + reach) / CellM), c0z = Mathf.FloorToInt((sp.z - reach) / CellM), c1z = Mathf.FloorToInt((sp.z + reach) / CellM);
-            int w = c1x - c0x + 1, all = w * (c1z - c0z + 1) * Tries; var no = new int[all]; var at = new Vector2[all]; // no: -1 passed so far, else the test that refused it
-            System.Threading.Tasks.Parallel.For(0, all, q =>
-            {
-                int k = q % Tries, cx = c0x + q / Tries % w, cz = c0z + q / Tries / w; float x = (cx + H01(seed, cx, cz, k, 1)) * CellM, z = (cz + H01(seed, cx, cz, k, 2)) * CellM; at[q] = new Vector2(x, z);
-                float ds = new Vector2(x - sp.x, z - sp.z).magnitude; if (ds > reach) { no[q] = Out; return; }
-                if (ds <= S.coverRockStartM) { no[q] = 0; return; }
-                foreach (var sl in CrashWatchSleepers.Spots) if (new Vector2(x - sl.At.x, z - sl.At.z).magnitude < S.sleeperRockFreeM) { no[q] = Sleeper; return; }
-                no[q] = SlopeDeg(gen, x, z) > 25f ? 1 : Field(seed, x, z, S.coverRockFieldM) >= S.coverRockBare ? 2 : !LandSeen(gen, eye, x, z) ? 3 : -1;
-            });
-            // the grid points within 45 m of a spot still open: only these are traced
-            void Near(Vector2 p, System.Func<int, bool> f)
-            {
-                int ci = Mathf.RoundToInt((p.x - x0) / g), cj = Mathf.RoundToInt((p.y - z0) / g);
-                for (int dj = -4; dj <= 4; dj++) for (int di = -4; di <= 4; di++)
-                { int i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= n || j >= n) continue; float ex = x0 + i * g - p.x, ez = z0 + j * g - p.y; if (ex * ex + ez * ez <= 45f * 45f && f(j * n + i)) return; }
-            }
-            var ask = new bool[n * n]; var seen = new bool[n * n]; var list = new List<int>();
-            for (int q = 0; q < all; q++) if (no[q] == -1) Near(at[q], c => { if (!ask[c]) { ask[c] = true; list.Add(c); } return false; });
-            System.Threading.Tasks.Parallel.For(0, list.Count, a => { int c = list[a]; seen[c] = LandSeen(gen, eye, x0 + c % n * g, z0 + c / n * g); }); Traced = list.Count;
-            var cand = new List<Group>();
-            for (int q = 0; q < all; q++)
-            {
-                Tried++; if (no[q] == Out) continue; if (no[q] == Sleeper) { BySleeper++; continue; } if (no[q] >= 0) { why[no[q]]++; continue; }
-                bool cover = false; Near(at[q], c => cover = !seen[c]); if (cover) { why[4]++; continue; }
-                float x = at[q].x, z = at[q].y; if (gen.Info(x, z, 16f).WaterDist <= 12f) { why[5]++; continue; }
-                int k = q % Tries, cx = c0x + q / Tries % w, cz = c0z + q / Tries / w; Allowed++; float pick = H01(seed, cx, cz, k, 4);
-                cand.Add(new Group { Cx = cx, Cz = cz, K = k, Rank = H01(seed, cx, cz, k, 3), Spot = new Vector3(x, gen.Height(x, z), z), Kind = pick < S.coverRockShares.x ? 0 : pick < S.coverRockShares.x + S.coverRockShares.y ? 1 : 2 });
-            }
-            return cand;
-        }
-        const int Out = 100, Sleeper = 101;
-        // the way it was until 12-31, word for word
-        static List<Group> AllowOld(TerrainGen gen, Vector3 eye, Vector3 sp, int seed, CrashWatchSettings S, float reach)
-        {
+            Rocks.Clear(); Groups.Clear(); Drifts = 0; Note = ""; System.Array.Clear(why, 0, why.Length); Tried = Allowed = 0; var S = r.S; if (!S.coverRocks || !r.CrashRoot) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew(); var root = new GameObject("CW cover rocks").transform; root.SetParent(r.CrashRoot, true); rocksRoot = root; laidT = Time.time; looked = 0; LateOut = 0;
+            var sp = r.SpawnAt; int seed = r.T.Seed; float R = S.coverRockRuleM, reach = R + 2f * CellM;
             // the land the Watcher sees, on a 15 m grid: "cover within one sprint (45 m)" is unseen ground that near
             const float g = 15f; int n = Mathf.CeilToInt((reach + 60f) * 2f / g) + 1; float x0 = sp.x - (n - 1) * g * 0.5f, z0 = sp.z - (n - 1) * g * 0.5f; var seen = new bool[n * n];
-            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) seen[j * n + i] = LandSeen(gen, eye, x0 + i * g, z0 + j * g);
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) seen[j * n + i] = LandSeen(r, x0 + i * g, z0 + j * g);
             bool CoverNear(float x, float z)
             {
                 int ci = Mathf.RoundToInt((x - x0) / g), cj = Mathf.RoundToInt((z - z0) / g);
@@ -160,23 +113,14 @@ namespace GE.Survival.CrashWatch
                 float ds = new Vector2(x - sp.x, z - sp.z).magnitude; if (ds > reach) continue;
                 if (ds <= S.coverRockStartM) { why[0]++; continue; }
                 { bool bySleeper = false; foreach (var sl in CrashWatchSleepers.Spots) if (new Vector2(x - sl.At.x, z - sl.At.z).magnitude < S.sleeperRockFreeM) bySleeper = true; if (bySleeper) { BySleeper++; continue; } }
-                if (SlopeDeg(gen, x, z) > 25f) { why[1]++; continue; }
+                if (SlopeDeg(r, x, z) > 25f) { why[1]++; continue; }
                 if (Field(seed, x, z, S.coverRockFieldM) >= S.coverRockBare) { why[2]++; continue; }
-                if (!LandSeen(gen, eye, x, z)) { why[3]++; continue; }
+                if (!LandSeen(r, x, z)) { why[3]++; continue; }
                 if (CoverNear(x, z)) { why[4]++; continue; }
-                if (gen.Info(x, z, 16f).WaterDist <= 12f) { why[5]++; continue; }
+                if (r.T.Gen.Info(x, z, 16f).WaterDist <= 12f) { why[5]++; continue; }
                 Allowed++; float pick = H01(seed, cx, cz, k, 4);
-                cand.Add(new Group { Cx = cx, Cz = cz, K = k, Rank = H01(seed, cx, cz, k, 3), Spot = new Vector3(x, gen.Height(x, z), z), Kind = pick < S.coverRockShares.x ? 0 : pick < S.coverRockShares.x + S.coverRockShares.y ? 1 : 2 });
+                cand.Add(new Group { Cx = cx, Cz = cz, K = k, Rank = H01(seed, cx, cz, k, 3), Spot = new Vector3(x, r.T.Gen.Height(x, z), z), Kind = pick < S.coverRockShares.x ? 0 : pick < S.coverRockShares.x + S.coverRockShares.y ? 1 : 2 });
             }
-            Traced = n * n; return cand;
-        }
-
-        public static void Lay(CrashWatchRig r)
-        {
-            Rocks.Clear(); Groups.Clear(); Drifts = 0; Note = ""; System.Array.Clear(why, 0, why.Length); Tried = Allowed = 0; var S = r.S; if (!S.coverRocks || !r.CrashRoot) return;
-            var sw = System.Diagnostics.Stopwatch.StartNew(); var root = new GameObject("CW cover rocks").transform; root.SetParent(r.CrashRoot, true); rocksRoot = root; laidT = Time.time; looked = 0; LateOut = 0;
-            var sp = r.SpawnAt; int seed = r.T.Seed; float R = S.coverRockRuleM;
-            var cand = Allow(r.T.Gen, r.EyeAt, sp, seed, S);
             // the beat rule: of two spots too close the higher rank stays; three rounds, so gaps fill up
             var kept = new List<Group>(); var left = cand; float sp2 = S.coverRockSpaceM * S.coverRockSpaceM;
             for (int round = 0; round < 3 && left.Count > 0; round++)
@@ -213,7 +157,7 @@ namespace GE.Survival.CrashWatch
                 for (int c2 = child0; c2 < root.childCount; c2++) gr.Made.Add(root.GetChild(c2).gameObject);
                 Groups.Add(gr);
             }
-            Note = $"LD-ROCK-1 within {R:0} m: {Tried} spots tried, {Allowed} allowed, {Groups.Count} groups laid ({Rocks.Count} rocks); refused: near the start {why[0]}, over 25 degrees {why[1]}, bare field {why[2]}, not seen by the Watcher {why[3]}, cover within 45 m {why[4]}, near water {why[5]}, something stands there {why[6]}{(why[6] > 0 ? " (last: " + whyName + ")" : "")}; the rule took {RuleMs:0} ms ({Traced} sight points traced), all of it {sw.Elapsed.TotalMilliseconds:0} ms";
+            Note = $"LD-ROCK-1 within {R:0} m: {Tried} spots tried, {Allowed} allowed, {Groups.Count} groups laid ({Rocks.Count} rocks); refused: near the start {why[0]}, over 25 degrees {why[1]}, bare field {why[2]}, not seen by the Watcher {why[3]}, cover within 45 m {why[4]}, near water {why[5]}, something stands there {why[6]}{(why[6] > 0 ? " (last: " + whyName + ")" : "")}; the rule took {RuleMs:0} ms, all of it {sw.Elapsed.TotalMilliseconds:0} ms";
             Debug.Log("CRASHWATCH cover rocks: " + Note);
         }
 
