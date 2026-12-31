@@ -10,7 +10,8 @@ Order of the director through home, 31 December, with his words of 09:00 UTC on 
 - **`clear_m` now means: how far every other kind stays off this row.** Only the landmark has it (200 m).
 - **Old hulls: no extra distance.** Their footprint is a circle of 10 m and a step of 3 m, so another thing may lie right outside the wreckage. My number, a stand-in.
 - Room round a thaw site: the block, plus 2.5 m for a fire and him beside it. A stand-in.
-- Still kept off: water, ground too steep for the thing, and the wreck's footprint.
+- Still kept off: water (8 m for thaw sites, 20 m for the rest), ground too steep for the thing, and the wreck's footprint.
+- **Thaw sites also keep** 5 m off hull parts, 10 m off the wreck's own fires and 15 m off a sleeper, so a soldier's fire never starts a siege (rulings of home, stand-ins; Coder 3 proves them at a big fire). Like the wreck, these take places away afterwards and never move a neighbour. The count has the 15 m in it; the first two lie inside its 60 m circle round the wake place.
 - Two of every three places are laid, block by block, so every small part of the land holds its share. The rest are spare, for coming back.
 
 ## 2. Trees in the way
@@ -27,19 +28,22 @@ Order of the director through home, 31 December, with his words of 09:00 UTC on 
 1. **An old save.** Trees he felled are noted by their cell, and a missing tree cannot come back or go twice. But litter already laid stays in the save, and with its tree gone it would be a heap without a tree. **So ground he has already seen keeps its trees, and gets a new place only where the footprint holds no tree and no litter** (section 4).
 2. **The forest asks from worker threads, the fill remembers its answers.** They now wait for each other. The tool measures what that costs.
 3. **The litter's cap looks at neighbours.** Where trees are taken out, some pieces of the trees round it lie elsewhere than today. That is only with the switch on.
-4. **The thaw side has rules of its own** (Coder 3's file): spacing against ALL kinds, 60 m off the wreck's sleepers, its number from `thaw_sites.csv`, and a line in the save for every site. Until that changes the fill is not seen in play.
-5. **He may not reach every place on foot.** The fill does not ask. The tool counts it.
-6. **Ground where nothing fits has nothing.** The tool shows the worst way to the nearest one.
-7. **A landmark can be moved by the wreck**, only if the wreck lies on the very place the land chose.
-8. **Not full to the last metre.** 16 spots are tried for each square of the spacing. The tool also tries 36.
+4. **The thaw side changes to fit** (Coder 3 said yes to all three questions): spacing against its own kind only, sites by page without a count, only changed sites saved. It needs two calls from here: the laid spots in an area, and the nearest free spare of a kind away from him. They come after the counts. Until then the fill is not seen in play.
+5. **Two questions for even ground.** The thaw side asks 12 degrees, this sheet asks 25 (soldier) and 22 (crate) over a few metres. The count says how many places the thaw side would refuse. One of the two must go.
+6. **He may not reach every place on foot.** The fill does not ask. The tool counts it.
+7. **Ground where nothing fits has nothing.** The tool shows the worst way to the nearest one.
+8. **A landmark can be moved by the wreck**, only if the wreck lies on the very place the land chose.
+9. **Not full to the last metre.** 16 spots are tried for each square of the spacing. The tool also tries 36.
 
 ## 4. How the fill walks the land, and the save
 
 - The land is cut into cells of a quarter of the row's spacing, tied to the land's own metres, not to the start or the wreck. The seed gives every cell one spot and one rank. A spot is a place when the ground fits and no place of a lower rank lies within the spacing.
 - One spot can be answered alone, so any part of the land can be asked in any order, on any land size. No random tries.
 - The wreck never enters the fill: what lies on its footprint is taken away afterwards and the neighbours do not move up.
-- **Save:** only taken places (row, number, position, when) and spare ones now laid, about 20 to 30 bytes each.
-- **Coming back:** the nearest spare place of its kind to the old one, not near him, not on what he built. None: it waits. Berry bushes come back at their own spot.
+- **A place's number is where it lies.** The first version numbered the cells of the grid, and that was NOT safe: with another spacing the same number is another place. Now the number holds the land's own metres, in quarters, and every spot lies on a whole quarter metre. So a number gives back its exact position without any sheet, whatever the spacing is. A saved line may hold the number alone, and the position still wins.
+- After a tuning a changed place may be none of the new grid's. It stays where its number says, and new places of its kind keep their spacing from it (not built yet).
+- **Save:** only changed places (row, number, when) and spare ones now laid, about 20 bytes each.
+- **Coming back:** the nearest spare place of its kind to the old one, not near him, not on what he built. None near: search wider. None at all: it stays empty and says so. An emptied place becomes a spare for others, never for its own return. No return on what he built, on a fire place or on a log pile. Berry bushes come back at their own spot.
 - **No wish rules** in a row without a count. `sleeper_first` stays as it is in `places.csv`.
 - **Tuned numbers reach an old save: YES (the director, 31 December).** One row, set to yes; what he took or changed stays as he left it. For a later "no" the save would hold the text of its own sheet, about 1 KB (`PlaceFill.SheetOf`). The row and the rules below are not built yet:
   - **Ground he has not seen:** the new numbers count in full, and the trees in the footprints go as at the start.

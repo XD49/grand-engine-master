@@ -30,14 +30,22 @@ namespace GE.Survival.Place
         public PlaceFill(PlaceRule r, float laidShare, int seed, Vector2 start, Rect box, IEnumerable<PlaceFill> above, Func<Vector2, bool> ground, Func<Vector2, bool> cheap, Func<Vector2, bool> dear, int perApart = 4)
         {
             Rule = r; LaidShare = laidShare; this.seed = seed; this.start = start; this.box = box; this.above = new List<PlaceFill>(above).ToArray(); this.ground = ground; this.cheap = cheap; this.dear = dear; salt = PlaceChooser.Salt(r.Id);
-            CellM = Mathf.Max(8f, (r.Count > 0 ? 200f : r.ApartM) / perApart); reach = Mathf.CeilToInt(r.ApartM / CellM);
+            CellM = Mathf.Floor(Mathf.Max(8f, (r.Count > 0 ? 200f : r.ApartM) / perApart) * PerM) / PerM; // whole quarter metres, as the spots: reach = Mathf.CeilToInt(r.ApartM / CellM);
         }
         float H(int x, int z, uint draw) => PlaceChooser.H01(seed, salt, x, z, draw);
-        Vector2 At(int x, int z) => new Vector2((x + H(x, z, 1)) * CellM - start.x, (z + H(x, z, 2)) * CellM - start.y);
+        // A place's number IS where it lies: the land's own metres in quarters, 16 bits each way. So a number says the same spot whatever the sheet's numbers are, and a changed place can be found again from its number alone after a tuning
+        const float PerM = 4f; const int Low = 4096; /* the land may begin 1024 m before its 0 and reach to 15360 m */ int Quarter(int c, float h) => Mathf.FloorToInt((c + h) * CellM * PerM);
+        int Qx(int x, int z) => Quarter(x, H(x, z, 1)); int Qz(int x, int z) => Quarter(z, H(x, z, 2));
+        Vector2 At(int x, int z) => new Vector2(Qx(x, z) / PerM - start.x, Qz(x, z) / PerM - start.y);
+        /// <summary>Where the place of this number lies, game metres; "start" as in the constructor. Needs no sheet and no fill</summary>
+        public static Vector2 Where(int id, Vector2 start) => new Vector2(((id >> 16 & 0xFFFF) - Low) / PerM - start.x, ((id & 0xFFFF) - Low) / PerM - start.y);
+        /// <summary>Can every spot of this land have a number</summary>
+        public static bool Fits(Rect box, Vector2 start) => box.xMin + start.x >= -1000f && box.yMin + start.y >= -1000f && box.xMax + start.x <= 15300f && box.yMax + start.y <= 15300f;
+        (int X, int Z) CellOf(int id) => (Mathf.FloorToInt(((id >> 16 & 0xFFFF) - Low) / PerM / CellM), Mathf.FloorToInt(((id & 0xFFFF) - Low) / PerM / CellM));
         static long Key(int x, int z) => (long)x << 32 | (uint)z;
         int Cx(float gameX) => Mathf.FloorToInt((gameX + start.x) / CellM); int Cz(float gameZ) => Mathf.FloorToInt((gameZ + start.y) / CellM);
         bool Before(int x, int z, float rank, int ox, int oz) { float o = H(ox, oz, 3); return o != rank ? o < rank : oz != z ? oz < z : ox < x; } // o goes before
-        PlaceSpot Spot(int x, int z) => new PlaceSpot { Row = Rule.Id, Id = (x & 0xFFFF) << 16 | z & 0xFFFF, At = At(x, z), TurnDeg = H(x, z, 4) * 360f };
+        PlaceSpot Spot(int x, int z) => new PlaceSpot { Row = Rule.Id, Id = Qx(x, z) + Low << 16 | Qz(x, z) + Low & 0xFFFF, At = At(x, z), TurnDeg = H(x, z, 4) * 360f };
         bool Stands(Vector2 p)
         {
             if (!ground(p)) return false; OnGround++; foreach (var q in above) { float m = Off(q); if (m > 0f && q.Any(p, m)) { Near++; return false; } }
@@ -78,7 +86,7 @@ namespace GE.Survival.Place
         /// <summary>Laid at the start of a world, or spare. Decided for the place's block alone, so the rest of the land need not be known</summary>
         public bool Laid(PlaceSpot s)
         {
-            if (Rule.Count > 0 || LaidShare >= 1f) return true; int bx = Down((short)(s.Id >> 16)), bz = Down((short)(s.Id & 0xFFFF)); long k = Key(bx, bz);
+            if (Rule.Count > 0 || LaidShare >= 1f) return true; var c = CellOf(s.Id); int bx = Down(c.X), bz = Down(c.Z); long k = Key(bx, bz);
             if (!laid.TryGetValue(k, out var set))
             {
                 var l = new List<(float Draw, int Id)>(); for (int z = bz * Block; z < (bz + 1) * Block; z++) for (int x = bx * Block; x < (bx + 1) * Block; x++) if (Is(x, z)) l.Add((H(x, z, 5), Spot(x, z).Id));
@@ -101,7 +109,7 @@ namespace GE.Survival.Place
         /// <summary>One fill for each row, in the sheet's order</summary>
         public static List<PlaceFill> All(Table t, int seed, TerrainGen g, Dictionary<string, Func<float, float, bool>> grounds, List<string> faults, Action<PlaceRule> change = null, int perApart = 4)
         {
-            var l = new List<PlaceFill>(); var v = g.Valley; if (v == null) { faults.Add("PLACE-4: this land has no map"); return l; } var box = LandBiome.Box(v);
+            var l = new List<PlaceFill>(); var v = g.Valley; if (v == null) { faults.Add("PLACE-4: this land has no map"); return l; } var box = LandBiome.Box(v); if (!Fits(box, v.SpawnM)) { faults.Add("PLACE-4: this land is too wide for the places' numbers (15 km)"); return l; }
             foreach (var r in t.Rows)
             {
                 var p = new PlaceRule { Id = r.Id, Count = r.Whole("count"), ApartM = r.Number("apart_m"), From = "", SeenBy = "", SlopeDeg = r.Number("slope_deg"), SlopeReachM = r.Number("slope_reach_m"), SlopeMeanM = r.Number("slope_mean_m"), WaterM = r.Number("water_m"), Ground = r.Text("ground"), ClearM = r.Number("clear_m"), BackDays = r.Number("back_days") };

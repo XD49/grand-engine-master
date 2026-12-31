@@ -30,6 +30,8 @@ namespace GE.Survival.Place.EditorTools
             for (float z = box.yMin; z < box.yMax; z += Step) for (float x = box.xMin; x < box.xMax; x += Step) if (g.InForest(x, z)) { on++; if (g.Valley.Tiers.Way(x, z) == 1) foot++; }
             Say($"=== seed {seed}: forest {on * Step * Step / 1e6f:0.00} km2 on the whole land, {100f * foot / Mathf.Max(1, on):0} % of it reached on foot; he wakes at ({wake.x:0}, {wake.y:0}), {(g.InForest(wake.x, wake.y) ? "in the forest" : "NOT in the forest")}");
             var spots = new List<Vector2>(); for (int k = 0; spots.Count < RandomN && k < 100000; k++) { var p = new Vector2(Mathf.Lerp(box.xMin, box.xMax, PlaceChooserDraw(seed, k, 1)), Mathf.Lerp(box.yMin, box.yMax, PlaceChooserDraw(seed, k, 2))); if (g.InForest(p.x, p.y) && g.Valley.Tiers.Way(p.x, p.y) == 1) spots.Add(p); }
+            // a soldier's fire must not start a siege: thaw sites within 15 m of a wreck's sleeper fall away (home, a stand-in). The sleepers: the row sleeper_first, as places.csv lays them
+            sleepers.Clear(); var pf = new List<string>(); var first = PlaceRule.All(TableReader.Get("places"), pf).Find(r => r.Id == "sleeper_first"); if (first != null) sleepers.AddRange(w.Place(first, out _).At); Say($"  the wreck's sleepers: {sleepers.Count}, {string.Join(" ", sleepers.ConvertAll(q => $"{(q - wake).magnitude:0} m"))} from his wake place");
             foreach (float bush in new[] { 150f, 80f }) foreach (float soldier in new[] { 120f, 90f }) foreach (int off in new[] { 0, 1 })
             {
                 Say($"  bush apart {bush:0} m, soldier apart {soldier:0} m, {(off == 0 ? "THE PLAN (footprints and a walking step between kinds)" : "FOR THE RECORD, clear_m of places.csv off every kind")}:"); var fills = Fills(seed, w, off, 4, bush, soldier); bool all = bush > 100f == soldier > 100f;
@@ -49,12 +51,16 @@ namespace GE.Survival.Place.EditorTools
             }
             Say("  how full it is: cells of a sixth of the spacing instead of a quarter:"); foreach (var f in Fills(seed, w, 0, 6)) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); Say($"    {f.Rule.Id}: {l.Count} places, {ms:0} ms"); }
         }
+        static readonly List<Vector2> sleepers = new List<Vector2>(); const float SleeperM = 15f; static bool Thaws(string id) => id == "soldier" || id == "crate" || id == "machine";
+        static bool Gone(PlaceFill f, Vector2 p, Vector2 wake) => (p - wake).magnitude < WreckM || Thaws(f.Rule.Id) && sleepers.Exists(q => (q - p).sqrMagnitude < SleeperM * SleeperM);
+        // the evenness the thaw side asks today (CrashWatchThaw.Ground: 12 degrees over its reach), to see if the two sheets disagree
+        static bool Even(TerrainGen g, Vector2 q) { const float R = 2.6f; float h0 = g.Height(q.x, q.y), most = Mathf.Tan(12f * Mathf.Deg2Rad) * R; for (int a = 0; a < 8; a++) { float w = a * Mathf.PI / 4f; if (Mathf.Abs(g.Height(q.x + Mathf.Sin(w) * R, q.y + Mathf.Cos(w) * R) - h0) > most) return false; } return true; }
         const int RandomN = 40;
         // the trees the footprints take out of the forest: counted at every place, laid and spare, but not where the wreck lies
         static void Trees(TerrainGen g, List<PlaceFill> fills, Rect box, Vector2 wake, bool deep)
         {
             var forest = g.Valley.Forest; var was = forest.KeepFree; bool Lost(Vector2 p) => (p - wake).magnitude < WreckM; var all = new HashSet<Vector2Int>(); var by = new List<string>(); var near = new List<ForestTree>(); int none = 0, places = 0, close = 0;
-            foreach (var f in fills) { int n = 0; foreach (var s in f.In(box)) { if (Lost(s.At)) continue; places++; near.Clear(); forest.Near(s.At.x, s.At.y, f.RoomM, near); if (near.Count == 0) none++; foreach (var t in near) if (all.Add(t.Cell)) { n++; if ((t.Pos - wake).magnitude < NearM) close++; } } by.Add($"{f.Rule.Id} {n}"); }
+            foreach (var f in fills) { int n = 0; foreach (var s in f.In(box)) { if (Gone(f, s.At, wake)) continue; places++; near.Clear(); forest.Near(s.At.x, s.At.y, f.RoomM, near); if (near.Count == 0) none++; foreach (var t in near) if (all.Add(t.Cell)) { n++; if ((t.Pos - wake).magnitude < NearM) close++; } } by.Add($"{f.Rule.Id} {n}"); }
             Say($"      TREES TAKEN OUT: {all.Count} on the whole land ({string.Join(", ", by)}), {close} within {NearM:0} m of his wake place; {none} of {places} places had none in the way"); if (!deep) return;
             var off = PlaceFill.TreesOff(fills, was, Lost); var r0 = new Rect(wake.x - 768f, wake.y - 768f, 1536f, 1536f); var had = new Dictionary<Vector2Int, ForestTree>(); void All(System.Action<ForestTree> a) { var lo = DeadForest.CellOf(r0.xMin, r0.yMin); var hi = DeadForest.CellOf(r0.xMax, r0.yMax); for (int z = lo.y; z <= hi.y; z++) for (int x = lo.x; x <= hi.x; x++) if (forest.TreeInCell(new Vector2Int(x, z), out var t)) a(t); }
             double before = Ms(() => All(t => had[t.Cell] = t)); int kept = 0, other = 0, fresh = 0, inside = 0; double after; forest.KeepFree = off;
@@ -66,7 +72,7 @@ namespace GE.Survival.Place.EditorTools
         // what he finds round one point: laid places within NearM, and how far the nearest laid one is (looked for up to 1500 m)
         static (int N, float M) About(PlaceFill f, Vector2 c, Vector2 wake)
         {
-            int n = 0; float best = float.MaxValue; for (float r = NearM; r <= 3000f && best > r; r += 300f) { best = float.MaxValue; int k = 0; foreach (var s in f.In(new Rect(c.x - r, c.y - r, 2f * r, 2f * r))) { if (!f.Laid(s) || (s.At - wake).magnitude < WreckM) continue; float d = (s.At - c).magnitude; best = Mathf.Min(best, d); if (d <= NearM) k++; } if (r == NearM) n = k; }
+            int n = 0; float best = float.MaxValue; for (float r = NearM; r <= 3000f && best > r; r += 300f) { best = float.MaxValue; int k = 0; foreach (var s in f.In(new Rect(c.x - r, c.y - r, 2f * r, 2f * r))) { if (!f.Laid(s) || Gone(f, s.At, wake)) continue; float d = (s.At - c).magnitude; best = Mathf.Min(best, d); if (d <= NearM) k++; } if (r == NearM) n = k; }
             return (n, best);
         }
         static string M(float d) => d < 3000f ? $"{d:0} m" : "over 3000 m";
@@ -84,13 +90,13 @@ namespace GE.Survival.Place.EditorTools
         }
         static void One(TerrainGen g, PlaceFill f, List<PlaceSpot> l, Vector2 wake, double ms)
         {
-            int laid = 0, near = 0, spare = 0, wreck = 0, foot = 0; float first = float.MaxValue; foreach (var s in l)
+            int uneven = 0, siege = 0, laid = 0, near = 0, spare = 0, wreck = 0, foot = 0; float first = float.MaxValue; foreach (var s in l)
             {
-                float d = (s.At - wake).magnitude; bool on = f.Laid(s); if (on) laid++; if (g.Valley.Tiers.Way(s.At.x, s.At.y) == 1) foot++; if (d < WreckM) { wreck++; continue; } if (on) first = Mathf.Min(first, d); if (d <= NearM) { if (on) near++; else spare++; }
+                float d = (s.At - wake).magnitude; bool on = f.Laid(s); if (on) laid++; if (g.Valley.Tiers.Way(s.At.x, s.At.y) == 1) foot++; if (Thaws(f.Rule.Id) && !Even(g, s.At)) uneven++; if (d < WreckM) { wreck++; continue; } if (Gone(f, s.At, wake)) { siege++; continue; } if (on) first = Mathf.Min(first, d); if (d <= NearM) { if (on) near++; else spare++; }
                 if (!g.InForest(s.At.x, s.At.y) || g.WaterLevel(s.At.x, s.At.y) > g.Height(s.At.x, s.At.y)) Red($"{f.Rule.Id} at {s.At}: not on dry forest ground");
             }
             for (int i = 0; i < l.Count; i++) for (int k = i + 1; k < l.Count; k++) if ((l[i].At - l[k].At).sqrMagnitude < f.Rule.ApartM * f.Rule.ApartM) { Red($"{f.Rule.Id}: two places nearer than {f.Rule.ApartM:0} m"); i = l.Count; break; }
-            Say($"    {f.Rule.Id}: {l.Count} places, {laid} laid; {foot} reached on foot; within {NearM:0} m of his wake place {near} laid and {spare} spare{(first < 1e6f ? $", the nearest laid {first:0} m" : "")}{(wreck > 0 ? $"; {wreck} within {WreckM:0} m of it taken away" : "")}; {ms:0} ms; of {f.OnGround} spots in the forest {f.Near} too near another kind, {f.Wet} wet or steep at the spot, {f.Crowded} too near its own, {f.Steep} on uneven ground or by water");
+            Say($"    {f.Rule.Id}: {l.Count} places, {laid} laid; {foot} reached on foot; within {NearM:0} m of his wake place {near} laid and {spare} spare{(first < 1e6f ? $", the nearest laid {first:0} m" : "")}{(wreck > 0 ? $"; {wreck} within {WreckM:0} m of it taken away" : "")}{(siege > 0 ? $"; {siege} within {SleeperM:0} m of a sleeper taken away" : "")}{(uneven > 0 ? $"; {uneven} would fail the thaw side's own question for even ground" : "")}; {ms:0} ms; of {f.OnGround} spots in the forest {f.Near} too near another kind, {f.Wet} wet or steep at the spot, {f.Crowded} too near its own, {f.Steep} on uneven ground or by water");
         }
     }
 }

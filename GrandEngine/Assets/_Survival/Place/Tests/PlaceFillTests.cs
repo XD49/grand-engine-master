@@ -44,6 +44,10 @@ namespace GE.Survival.Place.Tests
             Assert.That(least, Is.InRange(13.99f, 17f), "10 + 1 and the wider step, 3"); var off = PlaceFill.TreesOff(new List<PlaceFill> { a, b }, (x, z) => x > 2900f, p => p.x < 0f);
             foreach (var s in la.Where(s => s.At.x > 0f)) { Assert.IsTrue(off(s.At.x + 12.9f, s.At.y)); } foreach (var s in lb.Where(s => s.At.x < -20f).Take(50)) Assert.IsFalse(off(s.At.x, s.At.y), "the wreck took this one away: its trees stay"); Assert.IsTrue(off(2950f, 0f), "the crash's own answer stays");
         }
+        [Test] public void ANumberSaysWhereItsPlaceLiesWhateverTheSpacingIs()
+        {
+            var off = new Vector2(310.37f, -811.9f); foreach (float apart in new[] { 80f, 90f, 120f, 150f, 450f }) { var f = Fill("a", 7, apart, start: off, share: 0.67f); var l = f.In(new Rect(-3000f, 1000f, 5000f, 5000f)); Assert.Greater(l.Count, 50); Assert.AreEqual(l.Count, l.Select(s => s.Id).Distinct().Count()); foreach (var s in l) Assert.Less((PlaceFill.Where(s.Id, off) - s.At).magnitude, 0.001f); Assert.That(l.Count(f.Laid) / (float)l.Count, Is.InRange(0.5f, 0.8f)); }
+        }
         [Test] public void OneRowSaysWhichSheetAnOldWorldUses() { Assert.AreEqual("old", PlaceFill.SheetOf("old", "new", false)); Assert.AreEqual("new", PlaceFill.SheetOf("old", "new", true)); Assert.AreEqual("new", PlaceFill.SheetOf(null, "new", false)); }
         [Test] public void EverySmallPartHoldsItsShare([NUnit.Framework.Range(1, 5)] int seed)
         {
