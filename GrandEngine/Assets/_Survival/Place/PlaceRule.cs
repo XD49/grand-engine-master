@@ -47,7 +47,7 @@ namespace GE.Survival.Place
             .Text("seen_by", 40, true)
             .List("wishes", 4)
             .Text("ground", 40, true)                       // empty: any ground
-            .Number("beyond_m", 0f, 12000f, true, 0f)       // when its ground gives fewer than wanted: the search goes on outward in rings over any ground, up to this far from the point; every other must holds. 0 or empty: never leaves its ground
+            .Number("beyond_m", 0f, 12000f, true, 0f)       // when its ground gives fewer than wanted: the search goes on over the cells of any ground he can walk to, the nearest to the point first, up to this far from it; every other must holds. 0 or empty: never leaves its ground
             .Number("per_km2", 0f, 1000f, true, 0f)         // 0 or empty: count is the count
             .Number("clear_m", 0f, 2000f, true, 0f)         // not nearer than this to a place of any row above it
             .Number("back_days", 0f, 10000f, true, 0f)      // game days until a taken one is there again; 0 or empty: not by this sheet (a thaw site has its own in thaw_sites.csv)

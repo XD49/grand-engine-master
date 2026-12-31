@@ -57,6 +57,13 @@ namespace GE.Survival.Place
             if (g.WaterLevel(p.x, p.y) > g.Height(p.x, p.y) || r.SlopeMeanM <= 0f && g.SlopeDeg(p.x, p.y) > r.SlopeDeg) return false;
             return LandAsk.Dry(g, p.x, p.y, r.WaterM) && LandAsk.Level(g, r, p.x, p.y) && (eye == null || eye(p.x, p.y));
         }
+        // the middles of the land's cells he can reach on foot (LandTiers); none on a land without them
+        List<(int, Vector2)> OnFoot()
+        {
+            var l = new List<(int, Vector2)>(); var t = Land.Valley?.Tiers; if (t == null) return l; var n = t.Net;
+            for (int i = 0; i < t.N * t.N; i++) if (t.WayOf(i) == 1) l.Add((i, new Vector2(n.X(i) - n.StartX, n.Z(i) - n.StartZ)));
+            return l;
+        }
         /// <summary>null and why, when the row names a point or an eye this world does not have</summary>
         public Placed Place(PlaceRule r, out string why)
         {
@@ -72,7 +79,7 @@ namespace GE.Survival.Place
             var res = done[r.Id] = PlaceChooser.Choose(r, Seed, from, PlaceChooser.HowMany(r, share), p => Clear(p) && (ground == null || ground(p.x, p.y)) && Must(r, p, eye), (a, p, over) => LandAsk.WayDeg(Land, a, p, over));
             if (res.At.Count < res.Wanted && r.BeyondM > 0f)
             {
-                PlaceChooser.Beyond(res, from, p => Clear(p) && Must(r, p, eye)); string far = "";
+                PlaceChooser.Beyond(res, PlaceChooser.NearestFirst(OnFoot(), from, r.FromMinM, r.BeyondM), p => Clear(p) && Must(r, p, eye)); string far = "";
                 for (int i = res.At.Count - res.Outside; i < res.At.Count; i++) { float d = float.MaxValue; foreach (var f in from) d = Mathf.Min(d, (res.At[i] - f).magnitude); far += $" {d:0} m;"; }
                 Debug.Log($"PLACE-1 seed {Seed} {r.Id}: its ground ({r.Ground}) gave {res.At.Count - res.Outside} of {res.Wanted}, {res.Outside} found outside it, from {r.From}:{(far.Length > 0 ? far : " none")}{(res.At.Count < res.Wanted ? $" STILL SHORT within {r.BeyondM:0} m" : "")}");
             }

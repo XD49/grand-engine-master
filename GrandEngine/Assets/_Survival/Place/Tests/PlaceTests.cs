@@ -35,10 +35,12 @@ namespace GE.Survival.Place.Tests
         {
             string head = Head.Replace("per_km2,", "beyond_m,per_km2,"); PlaceRule R(string beyond, List<string> f) { var l = PlaceRule.All(TableReader.Parse(TableReader.Spec("places"), head + $"a,world,3,0,256,150,p,300,600,20,25,25,,,forest,{beyond},,,,", "test"), f); return l.Count > 0 ? l[0] : null; }
             var none = new List<string>(); var r = R("2000", none); Assert.IsEmpty(none); Assert.AreEqual(0f, R("", none).BeyondM); R("200", none); StringAssert.Contains("beyond_m", none[0]);
-            var full = Go(r, seed); var was = full.At.ToList(); PlaceChooser.Beyond(full, new[] { C }, _ => true); CollectionAssert.AreEqual(was, full.At); Assert.AreEqual(0, full.Outside); // room enough: nothing is touched
-            bool Far(Vector2 p) => (p - C).magnitude >= 800f; var a = Go(r, seed, Far); Assert.AreEqual(0, a.At.Count); PlaceChooser.Beyond(a, new[] { C }, Far); Assert.AreEqual(3, a.At.Count); Assert.AreEqual(3, a.Outside);
-            Assert.That((a.At[0] - C).magnitude, Is.InRange(799.9f, 825.1f)); for (int i = 0; i < 3; i++) { Assert.AreEqual(256 + i, a.Spots[i].Id); for (int j = 0; j < i; j++) Assert.GreaterOrEqual((a.At[i] - a.At[j]).magnitude, 150f); }
-            var b = Go(r, seed, Far); PlaceChooser.Beyond(b, new[] { C }, Far); CollectionAssert.AreEqual(a.At, b.At); var no = Go(r, seed, _ => false); PlaceChooser.Beyond(no, new[] { C }, _ => false); Assert.AreEqual(0, no.At.Count);
+            var cells = new List<(int, Vector2)>(); for (int z = 0; z < 420; z++) for (int x = 0; x < 420; x++) cells.Add((z * 420 + x, C + new Vector2((x - 210) * 10f, (z - 210) * 10f))); cells.Reverse(); var from = new[] { C }; var near = PlaceChooser.NearestFirst(cells, from, 300f, 2000f);
+            for (int i = 1; i < near.Count; i++) Assert.LessOrEqual((near[i - 1] - C).magnitude, (near[i] - C).magnitude + 0.01f); Assert.AreEqual(C + new Vector2(0f, -300f), near[0], "four lie 300 m off: the lowest number"); Assert.LessOrEqual((near[near.Count - 1] - C).magnitude, 2000.1f);
+            var full = Go(r, seed); var was = full.At.ToList(); PlaceChooser.Beyond(full, near, _ => true); CollectionAssert.AreEqual(was, full.At); Assert.AreEqual(0, full.Outside); // room enough: nothing is touched
+            bool Far(Vector2 p) => (p - C).magnitude >= 800f; var a = Go(r, seed, Far); Assert.AreEqual(0, a.At.Count); PlaceChooser.Beyond(a, near, Far); Assert.AreEqual(3, a.At.Count); Assert.AreEqual(3, a.Outside);
+            Assert.That((a.At[0] - C).magnitude, Is.InRange(799.9f, 800.1f)); for (int i = 0; i < 3; i++) { Assert.AreEqual(256 + i, a.Spots[i].Id); for (int j = 0; j < i; j++) Assert.GreaterOrEqual((a.At[i] - a.At[j]).magnitude, 150f); }
+            var b = Go(r, seed, Far); PlaceChooser.Beyond(b, near, Far); CollectionAssert.AreEqual(a.At, b.At); var no = Go(r, seed, _ => false); PlaceChooser.Beyond(no, near, _ => false); Assert.AreEqual(0, no.At.Count);
         }
         [Test] public void AnotherRowOrAnotherOrderChangesNothing()
         {

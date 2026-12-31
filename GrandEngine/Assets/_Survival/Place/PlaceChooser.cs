@@ -8,7 +8,7 @@ namespace GE.Survival.Place
     {
         public PlaceRule Rule; public readonly List<Vector2> At = new List<Vector2>(); public readonly List<string> Dropped = new List<string>(); // the wishes given up, in order
         public readonly List<PlaceSpot> Spots = new List<PlaceSpot>(); // At with their numbers
-        public int Wanted, MustsAsked, WaysAsked, Outside; /* how many of At (the last ones) came from the rings outside the row's ground */ public bool KeyShort => At.Count < Rule.Key;
+        public int Wanted, MustsAsked, WaysAsked, Outside; /* how many of At (the last ones) came from outside the row's ground */ public bool KeyShort => At.Count < Rule.Key;
         internal Vector2[] All; internal int[] Order; internal sbyte[] Ok; internal Func<Vector2, bool> Must; // every spot of the row: a place that comes back is taken from the rest, in the same order
         internal int Seed; internal PlaceSpot SpotOf(int k) => new PlaceSpot { Row = Rule.Id, Id = k, At = All[k], TurnDeg = PlaceChooser.Turn(Rule, Seed, k) };
         internal void Add(Vector2 p) // a place that is none of the seed's spots: it gets the next number, and stands last in the list
@@ -63,20 +63,21 @@ namespace GE.Survival.Place
             return new Vector2(from.x + Mathf.Sin(a) * d, from.y + Mathf.Cos(a) * d);
         }
 
-        /// <summary>The rings outside a row's ground (beyond_m): outward from from_min_m, 25 m from ring to ring and from spot to spot, each ring begun at a side the seed gives. The first that passes wins, so it is the nearest to the point (to 25 m). Wishes are not asked</summary>
-        public const float RingM = 25f;
-        public static void Beyond(Placed res, IReadOnlyList<Vector2> from, Func<Vector2, bool> must)
+        /// <summary>The cells between min and max from the nearest of the points, the nearest first, equally near ones by their number: the same order on every machine</summary>
+        public static List<Vector2> NearestFirst(List<(int Cell, Vector2 At)> cells, IReadOnlyList<Vector2> from, float minM, float maxM)
         {
-            var r = res.Rule; uint salt = Salt(r.Id); float apart = r.ApartM * r.ApartM; if (r.BeyondM <= 0f) return;
-            for (int ring = 0; res.At.Count < res.Wanted; ring++)
+            var l = new List<(double D, int Cell, Vector2 At)>();
+            foreach (var c in cells) { double d = double.MaxValue; foreach (var f in from) { double x = (double)c.At.x - f.x, z = (double)c.At.y - f.y; d = Math.Min(d, x * x + z * z); } if (d >= (double)minM * minM && d <= (double)maxM * maxM) l.Add((d, c.Cell, c.At)); }
+            l.Sort((a, b) => a.D != b.D ? a.D.CompareTo(b.D) : a.Cell.CompareTo(b.Cell)); return l.ConvertAll(c => c.At);
+        }
+        /// <summary>Outside a row's ground (beyond_m): the first of the cells that pass, until as many stand as wanted. The spacing is asked, the wishes are not</summary>
+        public static void Beyond(Placed res, List<Vector2> nearestFirst, Func<Vector2, bool> must)
+        {
+            float apart = res.Rule.ApartM * res.Rule.ApartM;
+            foreach (var p in nearestFirst)
             {
-                float d = r.FromMinM + ring * RingM; if (d > r.BeyondM) return; int n = Mathf.Max(1, Mathf.CeilToInt(2f * Mathf.PI * d / RingM)); float a0 = H01(res.Seed, salt, ring, 5);
-                for (int i = 0; i < n && res.At.Count < res.Wanted; i++) foreach (var f in from)
-                {
-                    float a = (a0 + i / (float)n) * 2f * Mathf.PI; var p = new Vector2(f.x + Mathf.Sin(a) * d, f.y + Mathf.Cos(a) * d); bool free = res.At.Count < res.Wanted;
-                    foreach (var w in res.At) if ((p - w).sqrMagnitude < apart) { free = false; break; }
-                    if (free && must(p)) res.Add(p);
-                }
+                if (res.At.Count >= res.Wanted) return; bool free = true; foreach (var w in res.At) if ((p - w).sqrMagnitude < apart) { free = false; break; }
+                if (free && must(p)) res.Add(p);
             }
         }
 
