@@ -84,6 +84,34 @@ namespace GE.Survival.Place.EditorTools
             P.Swarm.Pos[0] = was; yaw[0] = yaw0; beam[0] = beam0; burnT.SetValue(P, -99f); Check(wrong == 0 && clear > 100, $"  {asked} questions to both rules, {wrong} not as by hand ({clear} of the places have a clear line) {firstWrong}");
             Say($"  farthest seen: old rule {far[0]:0} m, attacking {far[1]:0}; new rule {far[2]:0} m, attacking {far[3]:0}, lit by a fire or his own light {far[4]:0}, lit and attacking {far[5]:0}");
         }
+        // the bot run: at night, no fire, one machine attacks him outside, he runs straight into the forest at 3.48 m/s (carried, so no tree stops him) and on; the patrol's own tick runs
+        static IEnumerator RunIn(Vector2 open, bool on)
+        {
+            CrashWatchPatrol.ForestSight = on; CrashWatchPatrol.ProbeHold = true; P.Swarm.Clear(); O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 21f)); yield return GoTo(open, 0.5f);
+            // the way in: the nearest forest from here that goes on for 150 m
+            Vector2 dir = default, stand = open; float edgeM = float.MaxValue;
+            for (int a = 0; a < 72; a++) { var w = new Vector2(Mathf.Sin(a * 5f * Mathf.Deg2Rad), Mathf.Cos(a * 5f * Mathf.Deg2Rad)); float m = 1f; while (m < 200f && !T.Gen.InForest(open.x + w.x * m, open.y + w.y * m)) m += 1f; if (m >= edgeM || m >= 200f) continue; bool deep = true; for (float q = 1f; q < 150f && deep; q += 3f) deep = T.Gen.InForest(open.x + w.x * (m + q), open.y + w.y * (m + q)); if (deep) { edgeM = m; dir = w; stand = open + w * (m - 4f); } }
+            if (edgeM == float.MaxValue) { Check(false, "no straight way into 150 m of forest within 200 m of the open place"); yield break; }
+            yield return GoTo(stand, 0.5f); yield return Frames(60); var me = Me; Vector3 at = default; bool found = false;
+            for (int a = 0; a < 13 && !found; a++) for (float d = 13f; d >= 9f && !found; d -= 1f) { float t = (a % 2 == 0 ? 1f : -1f) * ((a + 1) / 2) * 12f; var w = Quaternion.Euler(0f, t, 0f) * new Vector3(-dir.x, 0f, -dir.y); var p = me + w * d; if (!T.Ground.Contains(p.x, p.z)) continue; p.y = T.Ground.SurfaceHeight(p.x, p.z); if (Line(p, me)) { at = p; found = true; } }
+            Check(found, $"RUN, the switch {(on ? "on" : "off")}: he stands 4 m outside the forest, a machine {(found ? (at - me).magnitude : 0f):0} m behind him with a clear line"); if (!found) yield break;
+            int k = P.Swarm.Spawn(at, Mathf.Atan2(me.x - at.x, me.z - at.z) * Mathf.Rad2Deg); if (k < 0) { Check(false, "the machine is made"); yield break; }
+            var own = Get<System.Array>(P, "own"); var seen = Get<float[]>(P, "seenT"); int lost0 = P.OwnLost; CrashWatchPatrol.ProbeHold = false; float t0 = Time.time; while (Time.time - t0 < 20f && own.GetValue(k).ToString() != "Attack") yield return null;
+            bool att = own.GetValue(k).ToString() == "Attack"; Check(att, $"  it attacks him {Time.time - t0:0.0} s after it was made"); if (!att) yield break;
+            float run0 = Time.time, inT = -1f, lastT = seen[k], lastD = -1f, inFar = 0f, lostT = -1f; string lastWhere = "outside"; var from = new Vector2(Me.x, Me.z); float gone = 0f, clear = 0f, clearD = 0f;
+            while (Time.time - run0 < 60f && P.Swarm.IsAlive(k))
+            {
+                gone += 3.48f * Mathf.Min(Time.deltaTime, 0.05f); var q = from + dir * gone; T.Player.Teleport(new Vector3(q.x, T.Ground.SurfaceHeight(q.x, q.y) + 0.05f, q.y), Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg); yield return null;
+                var m = Me; bool inside = T.Gen.InForest(m.x, m.z); if (inside && inT < 0f) inT = Time.time - run0; float d = Vector2.Distance(new Vector2(m.x, m.z), new Vector2(P.Swarm.Pos[k].x, P.Swarm.Pos[k].z));
+                if (Line(P.Swarm.Pos[k], m)) { clear = Time.time; clearD = d; }
+                if (seen[k] > lastT) { lastT = seen[k]; lastD = d; lastWhere = inside ? "in the forest" : "outside"; if (inside) inFar = Mathf.Max(inFar, d); }
+                if (P.OwnLost > lost0) { lostT = Time.time; break; }
+            }
+            float end = Vector2.Distance(new Vector2(Me.x, Me.z), new Vector2(P.Swarm.Pos[k].x, P.Swarm.Pos[k].z));
+            Say($"  he is in the forest {inT:0.0} s after he starts to run; last seen {lastT - run0:0.0} s after the start, {lastD:0.0} m off, {lastWhere}; the last clear line was at {clear - run0:0.0} s, {clearD:0.0} m off");
+            Check(lostT > 0f && Mathf.Abs(lostT - lastT - CrashWatchRig.I.S.loseS) < 0.5f, $"  it lost him {(lostT > 0f ? $"{lostT - lastT:0.0} s after it last saw him, {lostT - run0:0.0} s after he started to run" : "NOT within 60 s")}; he is {end:0} m from it");
+            float limit = (on ? CrashWatchRig.I.S.sightForestNightM : CrashWatchRig.I.S.sightNightM) * (CrashWatchPatrol.SearchOn ? 1.5f : 1f); Check(inFar <= limit + 0.5f, $"  in the forest it never saw him from farther than {limit:0} m (farthest {inFar:0.0} m)"); P.Swarm.Clear();
+        }
         static IEnumerator All()
         {
             var black = typeof(CrashWatchRig).Assembly.GetType("GE.Survival.CrashWatch.CrashWatchRestart").GetProperty("BlackUp", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic); bool on0 = CrashWatchPatrol.ForestSight;
@@ -102,6 +130,7 @@ namespace GE.Survival.Place.EditorTools
                 for (int light = 0; light < 3; light++) { O.Clock.Set(CrashWatchRig.HourToT(clock, light == 1 ? 21f : 13f)); CrashWatchRig.I.S.sightFogShare = light == 2 ? -1f : 2f; yield return Frames(3); Rules(forest, false, light); Rules(forest, true, light); }
                 CrashWatchRig.I.S.sightFogShare = fogShare;
             }
+            if (edge.Count > 0) { yield return RunIn(edge[0], false); yield return RunIn(edge[0], true); }
             CrashWatchPatrol.ForestSight = on0; CrashWatchPatrol.ProbeHold = false;
         }
     }
