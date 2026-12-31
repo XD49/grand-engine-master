@@ -65,6 +65,8 @@ namespace GE.Survival.CrashWatch
             var b = new System.Text.StringBuilder(); foreach (var s in World.Sites) b.Append($" {s.Kind.Id} {(s.At - mid).magnitude:0} m;"); Debug.Log($"THAW sites, seed {r.T.Seed}: {World.Sites.Count} laid:{b}{(World.Short.Count > 0 ? " SHORT: " + string.Join(", ", World.Short) : "")}");
         }
         static void Clear() { foreach (var l in Shown) Hide(l); Shown.Clear(); World = null; }
+        /// <summary>PACK-SAVE-1: the sites as the save had them (ThawWorld's own text). The ice shown now is taken away and shown anew from the loaded sites. False: no thaw world here, or another seed's text (nothing changed)</summary>
+        public static bool FromSave(string text) { if (World == null || Kinds == null) return false; var was = new List<Look>(Shown); if (!World.Load(text, Kinds)) return false; foreach (var l in was) Hide(l); Shown.Clear(); return true; }
 
         public static void Tick(CrashWatchRig r)
         {

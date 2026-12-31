@@ -47,6 +47,14 @@ namespace GE.Survival.Hud.World
                 }
             });
         }
+        // ---- WORLD part: the thaw sites (how far each is thawed, emptied or not, what it still holds, when it comes back), in the thaw world's own text ----
+        public static int ThawSaved, ThawLoaded;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void HookThaw()
+        {
+            SaveParts.Add(SaveParts.World, "thaw", w => { if (CrashWatchThaw.World == null) throw new InvalidDataException("the thaw sites: not in this world"); w.Write(CrashWatchThaw.World.Save()); ThawSaved = CrashWatchThaw.World.Sites.Count; },
+                r => { string text = r.ReadString(); if (!CrashWatchThaw.FromSave(text)) throw new InvalidDataException("the thaw sites: not in this world, or the save is another seed's"); ThawLoaded = CrashWatchThaw.World.Sites.Count; });
+        }
         static GE.Survival.Rig.HeadLamp Lamp() => Need(GE.Survival.Rig.HeadLamp.I, "the head light");
         static GE.Survival.Rig.Snowshoes Shoes() => Need(GE.Survival.Rig.Snowshoes.I, "the snowshoes");
         // not in this world: the block is not written (SaveParts says so in the log and goes on), or not put back

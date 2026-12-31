@@ -58,6 +58,9 @@ namespace GE.Survival.Hud.EditorTools
             l.Add($"boxes: {(StorageBoxes.I ? StorageBoxes.I.All.Count.ToString() : "none")}");
             if (LoopHearth.I) foreach (var h in LoopHearth.I.All) l.Add($"hearth: at {h.At.x:0.00}, {h.At.z:0.00}, radius {h.R:0.00}, {h.Stones.Count} stones, {h.PaidKg:0.0} kg paid");
             l.Add($"hearths: {(LoopHearth.I ? LoopHearth.I.All.Count.ToString() : "none")}");
+            if (CrashWatchThaw.World != null) { int k = 0; foreach (var s in CrashWatchThaw.World.Sites) { k++; if (k <= 3 || s.Thaw > 0f || s.Emptied) l.Add($"thaw site {k}: {s.Kind.Id} at {s.At.x:0.0}, {s.At.y:0.0}, thawed {s.Thaw:0.000}, emptied {s.Emptied}, holds {s.Left.Count}"); } }
+            l.Add($"thaw sites: {(CrashWatchThaw.World != null ? CrashWatchThaw.World.Sites.Count.ToString() : "none")}");
+            var dead = GE.Survival.Camp.FrozenDead.I; l.Add($"frozen dead: {(dead ? dead.Bodies.FindAll(b => b.Searched).Count + " of " + dead.Bodies.Count + " searched" : "none")}");
             var hot = new List<string>(); foreach (var h in HotCarry.InHeater) hot.Add(ThingLine(h));
             l.Add($"heater: worn {(Heater.I ? Heater.I.Worn.ToString() : "none")}, in it {HotCarry.InHeater.Count}: {string.Join(" | ", hot)}");
             var lamp = GE.Survival.Rig.HeadLamp.I; l.Add(lamp ? $"head light: worn {lamp.Worn}, on {lamp.On}, cell '{lamp.Power.Kind}' {lamp.Power.Charge:0.0}" : "head light: none");
@@ -153,6 +156,10 @@ namespace GE.Survival.Hud.EditorTools
                 }
                 if (LoopHearth.I) { hearth = LoopHearth.I.Set(Ground(me + new Vector3(-3f, 0f, 1f)), 0.8f); hearth.PaidKg = 12.5f; }
                 Say(box != null && box.Inside.Total == 9 && hearth != null, $"a storage box 2.2 m from him holds {(box != null ? box.Inside.Total : 0)} things (stones on its place 6, a magazine, a wet stick), a stone hearth of {(hearth != null ? hearth.Stones.Count : 0)} stones 3 m from him");
+                // ---- the world: one thaw site part thawed, another thawed and emptied; two of the frozen dead searched ----
+                var tw = CrashWatchThaw.World; if (tw != null && tw.Sites.Count >= 2) { tw.Sites[0].Thaw = 0.42f; tw.Sites[1].Thaw = 1f; tw.Sites[1].Emptied = true; }
+                var fd = GE.Survival.Camp.FrozenDead.I; int shut = 0; if (fd) for (int i = 0; i < fd.Bodies.Count && shut < 2; i++) { fd.SearchedFromSave(fd.Bodies[i]); shut++; }
+                Say(tw != null && tw.Sites.Count >= 2 && shut == 2, $"the world: {(tw != null ? tw.Sites.Count : 0)} thaw sites, the first set to 0.42 thawed and the second thawed and emptied (set by the check, not by a fire); {shut} of the {(fd ? fd.Bodies.Count : 0)} frozen dead marked searched");
                 // ---- the bar's stick in the hand, his body not full ----
                 bag.Select(3); yield return Kept(2);
                 Cold.Warmth = 61.5f; Cold.Health = 83.25f;
@@ -183,7 +190,7 @@ namespace GE.Survival.Hud.EditorTools
 
             // ===== a new start of the game: nothing of the last run is in memory =====
             Say(File.Exists(sav) && File.Exists(want), $"the save and the list of the run before are there ({(File.Exists(sav) ? new FileInfo(sav).Length / 1024 : 0)} KB)"); if (!File.Exists(sav) || !File.Exists(want)) yield break;
-            var fresh = PackLines(bag); Log($"   --   before the load, as a new game starts him: {v.Total} things; {fresh.Find(x => x.StartsWith("rifle:"))}; {fresh.Find(x => x.StartsWith("boxes:"))}; {fresh.Find(x => x.StartsWith("hearths:"))}");
+            var fresh = PackLines(bag); Log($"   --   before the load, as a new game starts him: {v.Total} things; {fresh.Find(x => x.StartsWith("rifle:"))}; {fresh.Find(x => x.StartsWith("boxes:"))}; {fresh.Find(x => x.StartsWith("hearths:"))}; {fresh.Find(x => x.StartsWith("frozen dead:"))}; {fresh.Find(x => x.StartsWith("thaw site 1:"))}");
             Say(v.Total < 10 && !(CraftSlice.I && CraftSlice.I.BenchBuilt) && !(StorageBoxes.I && StorageBoxes.I.All.Count > 0) && !(LoopHearth.I && LoopHearth.I.All.Count > 0), $"a new start has nothing of it: {v.Total} things in the pack, no bench, no box, no hearth");
             string loaded = O.LoadDebug(sav); var got = PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
             Say(loaded.StartsWith("loaded") && SaveParts.Failed == 0, $"loaded: \"{loaded}\"; {SaveParts.Read} blocks put back, {SaveParts.Skipped} not known, {SaveParts.Failed} failed ('{SaveParts.LastWhy}')");
