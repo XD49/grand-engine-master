@@ -497,6 +497,15 @@
 - **To turn it on:** write `place.shadow,1`
 - **To turn it off again:** delete the row, or write `place.shadow,0`
 
+### Places by the land and the seed
+
+- **Its name in the file:** `place.fill`
+- **What it does:** when the world is made, the places of `Tables/places_fill.csv` (soldiers, crates, dead machines, berry bushes, old hulls) are worked out for the ground round him, and later ahead of him on a worker. The dead forest leaves out the trees in their footprints. The save holds what he changed, by the place's number. It lays no soldier, crate or bush yet: that is the thaw side, which asks this one where they go. So with the switch on you see clearings in the forest and nothing in them.
+- **Default: OFF.** Off is the land exactly as today: the forest is not asked anything new, no object is made and not a byte goes into the save.
+- **To turn it on:** write `place.fill,1`, and start the game again. It needs `land.biomes_by_land,1`.
+- **To turn it off again:** delete the row, or write `place.fill,0`, and start again.
+- **The number beside it:** `place.tuned_reaches_old_save` in the number sheet, 1 = tuned numbers of `places_fill.csv` also count in an old save, 0 = a world keeps the numbers it was made with.
+
 ### Harm by material
 
 - **Its name in the file:** `harm.materials`

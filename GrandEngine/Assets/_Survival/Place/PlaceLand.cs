@@ -22,12 +22,14 @@ namespace GE.Survival.Place
         public static LandPlaces I { get; private set; } public static bool On => I != null; public static TerrainGen Gen { get; private set; }
         /// <summary>Whoever knows more of the world says it here: see LandPlaces.Never and Busy</summary>
         public static Func<string, Vector2, float, bool> Never; public static Func<Vector2, float, bool> Busy;
+        /// <summary>Does everything stand that Never asks about. Until then no call is answered (asked again until yes, then no more)</summary>
+        public static Func<bool> Planted; static bool planted; static bool Up => planted || (planted = Planted == null || Planted());
         public static double LoadMs { get; private set; } public static double SlowestPageMs { get; private set; } public static int PagesMade { get; private set; } public static string Said { get; private set; } = "";
         static Func<PlaceFill, Vector2, bool> lost; static Func<string, List<PlaceFill>> make; static Func<float, float, bool> crash, mine; static string sheet; static Rect box; static Vector2 start; static GroundData ground; static bool put, loading; static readonly List<Rect> oldPages = new List<Rect>(); static readonly List<int> need = new List<int>(), asked = new List<int>(); static Task job; static LandPlaces jobFor; static int jobKey; static long jobT0;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Drop(null); Never = null; Busy = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Drop(null); Never = null; Busy = null; Planted = null; }
 
         /// <summary>The land is made anew. From the land's makers, after the crash's own</summary>
-        public static void Drop(TerrainGen g) { var f = g?.Valley?.Forest; if (f != null && mine != null && f.KeepFree == mine) f.KeepFree = crash; Hook(null); I = null; Gen = null; mine = crash = null; loading = false; oldPages.Clear(); asked.Clear(); job = null; Said = ""; }
+        public static void Drop(TerrainGen g) { var f = g?.Valley?.Forest; if (f != null && mine != null && f.KeepFree == mine) f.KeepFree = crash; Hook(null); I = null; Gen = null; mine = crash = null; loading = false; oldPages.Clear(); asked.Clear(); job = null; planted = false; Said = ""; }
         public static void Make(TerrainGen g, Vector2 middle, Dictionary<string, Func<float, float, bool>> grounds, Func<PlaceFill, Vector2, bool> gone)
         {
             Drop(g); var f = g.Valley?.Forest; if (f == null) return; var t = TableReader.Get("places_fill"); if (t.Refused) { Debug.LogError("PLACE-4: places_fill.csv is refused, no places in this world: " + string.Join("; ", t.Faults)); return; }
@@ -51,8 +53,8 @@ namespace GE.Survival.Place
 
         // ---- the calls ----
         static void Want() { foreach (int k in need) if (!asked.Contains(k)) asked.Add(k); }
-        public static bool Laid(string kind, Rect area, List<PlaceSpot> into) { if (I == null) return false; need.Clear(); bool ok = I.Laid(kind, area, into, need); if (!ok) Want(); return ok; }
-        public static PlaceAnswer NextSpare(string kind, int emptied, Vector2 him, float awayM, out PlaceSpot spot) { spot = default; if (I == null) return PlaceAnswer.None; need.Clear(); var a = I.NextSpare(kind, emptied, him, awayM, out spot, need); if (a == PlaceAnswer.NotYet) Want(); return a; }
+        public static bool Laid(string kind, Rect area, List<PlaceSpot> into) { if (I == null || !Up) return false; need.Clear(); bool ok = I.Laid(kind, area, into, need); if (!ok) Want(); return ok; }
+        public static PlaceAnswer NextSpare(string kind, int emptied, Vector2 him, float awayM, out PlaceSpot spot) { spot = default; if (I == null) return PlaceAnswer.None; if (!Up) return PlaceAnswer.NotYet; need.Clear(); var a = I.NextSpare(kind, emptied, him, awayM, out spot, need); if (a == PlaceAnswer.NotYet) Want(); return a; }
         static double S => ground != null ? ground.PlayTime : 0.0;
         public static void Take(string kind, int id) => I?.Take(kind, id, S); public static void Keep(PlaceSpot s) => I?.Keep(s, S); public static void Settle(string kind, int emptied, PlaceSpot at) => I?.Settle(kind, emptied, at, S); public static void Emptied(string kind, List<(int Id, double AtS)> into) => I?.Emptied(kind, into);
 

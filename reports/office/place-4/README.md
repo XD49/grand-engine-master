@@ -1,7 +1,9 @@
 # PLACE-4: things placed by the land and the seed, no counts
 
 Order of the director through home, 31 December, with his words of 09:00 UTC on open ground. Branch `office/place-4` from `office/joint15-office` 0b0cab83c, not in joint-15.
-**State: the fill, its sheet, its tests and the count tool are written. Nothing in the game calls them. The counts are not run yet (section 5).**
+**State: built in play behind `place.fill`, off. The game asks it where trees may stand; nothing lays a soldier, crate or bush from it yet (the thaw side, after joint-15). The runs in the game are not done yet (section 6).**
+
+**What the switch OFF proves:** the land exactly as today. The forest keeps the crash's own answer, no object is made, no byte goes into the save.
 
 ## 1. The rule now
 
@@ -41,15 +43,15 @@ Order of the director through home, 31 December, with his words of 09:00 UTC on 
 - One spot can be answered alone, so any part of the land can be asked in any order, on any land size. No random tries.
 - The wreck never enters the fill: what lies on its footprint is taken away afterwards and the neighbours do not move up.
 - **A place's number is where it lies.** The first version numbered the cells of the grid, and that was NOT safe: with another spacing the same number is another place. Now the number holds the land's own metres, in quarters, and every spot lies on a whole quarter metre. So a number gives back its exact position without any sheet, whatever the spacing is. A saved line may hold the number alone, and the position still wins.
-- After a tuning a changed place may be none of the new grid's. It stays where its number says, and new places of its kind keep their spacing from it (not built yet).
-- **Saved places on load** (Coder 3's two points, not built yet): a changed place blocks new places of its kind near it, and its footprint stays free of trees even when the tuned numbers no longer give that place. So the forest's rule must be asked with the saved places as well, before the first tree is worked out; otherwise a tree grows through a thawed block.
-- **Save:** only changed places (row, number, when) and spare ones now laid, about 20 bytes each.
+- After a tuning a changed place may be none of the new grid's. It stays where its number says, and new places of its kind keep their spacing from it.
+- **Saved places on load** (Coder 3's two points): a changed place blocks new places of its kind near it, and its footprint stays free of trees even when no sheet of this world gives that place any more.
+- **Save** (key `places`, one lump, so nothing far from him is lost): the sheets this world has known in short (about 0.5 KB each, normally one), the ground he has seen in squares of 64 m, and every changed place (row, number, state, when, turn).
 - **Coming back:** the nearest spare place of its kind to the old one, not near him, not on what he built. None near: search wider. None at all: it stays empty and says so. An emptied place becomes a spare for others, never for its own return. No return on what he built, on a fire place or on a log pile. Berry bushes come back at their own spot.
 - **No wish rules** in a row without a count. `sleeper_first` stays as it is in `places.csv`.
-- **Tuned numbers reach an old save: YES (the director, 31 December).** One row, set to yes; what he took or changed stays as he left it. For a later "no" the save would hold the text of its own sheet, about 1 KB (`PlaceFill.SheetOf`). The row and the rules below are not built yet:
+- **Tuned numbers reach an old save: YES (the director, 31 December).** One row, set to yes; what he took or changed stays as he left it. At 0 a world keeps the sheet in its save. The row is `place.tuned_reaches_old_save`, 1. The rules, built:
   - **Ground he has not seen:** the new numbers count in full, and the trees in the footprints go as at the start.
   - **Ground he has seen:** a new place only where its footprint holds no tree and no litter. So nothing vanishes and no heap is left.
-  - **A place the new numbers no longer have, on seen ground:** the thing stays until he uses it, since nothing may vanish. For that the save must hold the seen places too, about 25 bytes each. My reading of the same rule.
+  - **A place the new numbers no longer have, on seen ground:** the thing stays until he uses it, since nothing may vanish. The save does not list these places: it holds the older sheet and the seen squares, and works them out again. My reading of the same rule.
   - A taken place keeps its spacing free of its kind until it has come back; nothing new near him; nothing on what he built.
 - **Yes, this makes a tuning look weak near his home.** Trees stand 2 to 5 m apart, and a soldier needs a circle of 3.8 m, a bush 2 m. Few such circles are free of trees and litter, so near his home he will see little of "more soldiers" and nothing of "fewer". **To judge a tuned number, start a new world or walk to new ground.** The count says how many places had no tree in the way, which is the most that could appear on seen ground.
 
@@ -111,19 +113,19 @@ The random places are the same for every row of a seed. Another spacing or slope
 - With today's `clear_m` (seed 1, for the record): crates 20 on the whole land, bushes 474, soldiers 297, machines 54.
 - Another program was running beside this count, so the times are rough.
 
-### How the cost is spread (a plan, nothing built)
+### How the cost is spread (built)
 
-The trees need the places first, so this follows how the forest already works: it makes its trees tile by tile on worker threads and shows a tile only when it is done.
-
-1. **While the world loads:** the save's changed places are read first, then the nine pages of 512 m round him are worked out, then the forest starts. Loading waits for them (0.1 to 0.3 s on six seeds).
-2. **Later pages** are worked out ahead of him, on a worker, a few cells at a time. The lock is given back between the parts, so the main thread never waits for a whole page. No page is ever worked out in one frame.
-3. **No tree that then vanishes.** The rule asks the places before it makes a tree, and there is no answer "not known yet": a tile whose places are not worked out waits, and is not shown. So a tree is either never there or stays. The litter and the axe ask the same rule.
-4. **The soldiers, crates and bushes** of a page appear only when the page is done, which must be farther out than he can see them.
-
-Two things to watch. The main thread must not ask about ground whose page is not done; near him it always is, unless he is moved far in one step, and then it is loading again. And one question about ground not yet worked out can hold the lock for 22 ms, so a page is worked out in parts of a few cells before any tree asks.
+1. **While the world loads:** the nine pages of 512 m round him are worked out in the land's maker, after the crash and before any tree. A save's own places take their part when its page is read, and the pages are made again only if its sheet differs.
+2. **Later pages** ahead of him (700 m), one at a time on a worker, in parts of 64 m. The lock is given back between the parts.
+3. **No tree that then vanishes.** A tree on ground whose page is not made gets its answer worked out for that one spot. So the answer is always the true one and never "not known yet".
+4. **The two calls** (`PlaceLand.Laid`, `PlaceLand.NextSpare`) never wait. On ground not worked out they say "not yet" and the page is made next.
+5. "Not on what he built" knows his wood, his fires and log piles. Built walls and floors are not asked here: the thaw side must refuse them when it lays the thing.
+6. The degrees are in `places_fill.csv` AND in the thaw side's own code (12) today. Both must read one row when that side is built. The crate stays at 12 until a run shows that a fire's wood stays put at 15.
 
 ## 6. What is proven
 
 c3d8b1e03: all 82 tests of the Place folder green. They cover the spacing inside a kind, footprints between kinds, the same places whichever way the land is walked, a number that gives back its place whatever the spacing, and a laid one in every small part. The count on six seeds checks the same on the real land and came out green, with no refused sheet.
 
-Not proven: anything in play. Nothing is wired in: no switch, no save, no thaw side, no walking distance (all ways are straight lines).
+15 tests of the world of places (`LandPlacesTests`), run outside Unity so far: the pages give what the fill gives; a tree gets the same answer before and after its page; a call too early says so and leaves the list alone; many threads get what one gets; the nearest free spare; the save; a tuned spacing in an old save, up to three sheets, moves nothing he has seen and takes no tree away.
+
+Not proven yet: the game itself. `PlaceLandCheck` is written for it: switch off, switch on with save and load, an old save under a tuned sheet, a save made without the switch, and 2 km over the land with every frame timed. Walking ways are still straight lines.
