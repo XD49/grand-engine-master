@@ -73,6 +73,8 @@ namespace GE.Survival.FireScene
             SwStatic("fire.rocks", () => FireRocks.On, v => FireRocks.On = v); // FIRE-ROCKS-1, off: no cobble is asked for, laid or counted; the fire as before
             H<HotStonesSettings>("fire.stone_edge_m", s => s.edgeM, (s, v) => s.edgeM = v); // HEAT-1: read only with fire.hot_stones on
             H<HotStonesSettings>("fire.heat_kw_at_high", s => s.kwAtHigh, (s, v) => s.kwAtHigh = v);
+            H<HotStonesSettings>("fire.stone_reach_m", s => s.reachM, (s, v) => s.reachM = v); // HOT-STONES-SPEED-1
+            H<HotStonesSettings>("fire.stone_step_s", s => s.stepS, (s, v) => s.stepS = v);
             SwStatic("fire.hot_stones", () => HotStones.On, v => HotStones.On = v); // HEAT-1, off: no cobble takes or gives heat; the warmth is the wood's alone
         }
         static IEnumerable<NightSettings> NightSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings; yield break; }
