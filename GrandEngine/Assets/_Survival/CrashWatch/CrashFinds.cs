@@ -11,6 +11,7 @@ namespace GE.Survival.CrashWatch
     //   near  nose  = round his place, and he can walk to it from there (inside the hull or out)
     //         sight = round his place, under open sky, with a clear line from the pile (the first open place on his way out); a hand rock with a clear line from where he wakes
     //         mid, tail = round that hull's outline, under open sky; laid once the fine ground lies there (the hull may be far off as he wakes)
+    //   Everything laid here rests on the surface he would stand on, the hull's floor or open ground (Rest, FINDS-REST-1).
     //   lit_n, lit_m: the first lit_n things of a row lie within lit_m of a fire that burns from the start, with a clear line from its flames (the director 12-31: he finds the axe's stone by firelight). 0 = the row does not ask.
     // Rules for all: dry, never in more than 1 m of snow, level, free, clear of the fires, his place, the pile and the way between them, and apart from each other.
     public static class CrashFinds
@@ -34,6 +35,28 @@ namespace GE.Survival.CrashWatch
         public static CrashLayout.Put Hull(string near) { string n = near == "mid" ? "Hauler_Mid" : near == "tail" ? "Hauler_Tail" : "Hauler_Nose"; if (r && r.Lay != null) foreach (var p in r.Lay.Puts) if (p.Name == n) return p; return null; }
         static float DistSeg(Vector3 p, Vector3 a, Vector3 b) { p = Flat(p); a = Flat(a); b = Flat(b); var ab = b - a; float t = ab.sqrMagnitude > 1e-4f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f; return (a + ab * t - p).magnitude; }
         public static bool Dry(float x, float z) { var g = r.T.Ground; if (g == null || !g.Contains(x, z)) return false; if (g.WaterDepth(x, z) > 0.02f) return false; for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f; float qx = x + Mathf.Sin(a), qz = z + Mathf.Cos(a); if (!g.Contains(qx, qz) || g.WaterDepth(qx, qz) > 0.02f) return false; } return true; }
+        // FINDS-REST-1 (the director 1 Jan, of stones under the hull: "If it is on top of the hull floor then i wouldnt mind"): one rule for everything laid here. A thing rests on the surface he would
+        // stand on at that spot, the hull's floor or open ground; never under a floor, a plate or the soot sheet, never inside a body. All faces of the wreck in the column count, solid and drawn.
+        const float FloorMostM = 1f, FreeOverM = 1.2f, FloorUnderM = 0.6f, RingStepM = 0.3f;
+        /// <summary>the surface a thing rests on at this spot; false: covered, inside something, or no such surface here</summary>
+        public static bool Rest(CrashWatchRig r, float x, float z, out float y, out bool onFloor)
+        {
+            y = r.GroundY(x, z); onFloor = false; float ground = y, low = ground - FloorUnderM, drawn = r.ModelTop(x, z, 1e9f, true), from = Mathf.Max(drawn, ground + 2f) + 0.5f; faces.Clear();
+            for (int k = 0; k < 40 && from > low; k++) { if (!Physics.Raycast(new Vector3(x, from, z), Vector3.down, out var h, from - low, ~0, QueryTriggerInteraction.Ignore)) break; if (r.CrashRoot && h.collider.transform.IsChildOf(r.CrashRoot)) faces.Add((h.point.y, h.normal.y > 0.85f)); from = h.point.y - 0.01f; }
+            for (int k = 0; k < 40 && drawn > low; k++) { faces.Add((drawn, false)); drawn = r.ModelTop(x, z, drawn - 0.01f, true); }
+            float best = -1e9f; bool under = false; foreach (var f in faces) { if (f.floor && f.y <= ground + 0.02f) under = true; if (f.floor && f.y > ground - 0.01f && f.y <= ground + FloorMostM && f.y > best && Free(f.y)) best = f.y; }
+            if (best > -1e8f) { y = Mathf.Max(best, ground); onFloor = true; return true; }
+            foreach (var f in faces) if (f.y > ground + 0.02f) { onFloor = under; return under && Free(ground); } // covered: only where the hull's floor lies under the snow he stands on
+            return true;
+            bool Free(float at) { foreach (var f in faces) if (f.y > at + 0.02f && f.y < at + FreeOverM) return false; return true; }
+        }
+        static readonly List<(float y, bool floor)> faces = new List<(float, bool)>();
+        /// <summary>the same for a thing this wide: the spot and eight points round it, all on one surface</summary>
+        public static bool Rest(CrashWatchRig r, float x, float z, float half, out float y, out bool onFloor)
+        {
+            if (!Rest(r, x, z, out y, out onFloor)) return false; for (int k = 0; k < 8; k++) if (!Rest(r, x + Mathf.Sin(k * Mathf.PI / 4f) * half, z + Mathf.Cos(k * Mathf.PI / 4f) * half, out float e, out _) || Mathf.Abs(e - y) > RingStepM) return false; return true;
+        }
+
         /// <summary>a clear line from where he stands at the pile to a thing: the ground, the wreck, the trees all count</summary>
         public static bool Seen(Vector3 thing) => Seen(thing, r.PileAt, 0.35f);
         /// <summary>a clear line from where he wakes, stood up, to the top of a hand rock: a rock is low, so the line ends lower than for the rest</summary>
@@ -109,7 +132,7 @@ namespace GE.Survival.CrashWatch
         {
             var S = r.S; var hull = near == "mid" || near == "tail" ? Hull(near) : null; at = Vector3.zero; dist = 0f; wide = false; why = "";
             if ((near == "mid" || near == "tail") && hull == null) { why = "the wreck has no such hull on this seed"; return false; }
-            float lo = row.Number("from_m"), hi = row.Number("to_m"), apart = row.Number("apart_m"), litM = row.Number("lit_m"); int[] no = new int[9]; string[] word = { "outside the band", "water or no fine ground", "deep snow", "not level", "under the wreck", "too near a fire, his place or his way", "too near another", "not free, not in sight or no way to it", "in no fire's light" };
+            float lo = row.Number("from_m"), hi = row.Number("to_m"), apart = row.Number("apart_m"), litM = row.Number("lit_m"); int[] no = new int[9]; string[] word = { "outside the band", "water or no fine ground", "deep snow", "not level", "under the wreck, inside it or on no floor", "too near a fire, his place or his way", "too near another", "not free, not in sight or no way to it", "in no fire's light" };
             bool wake = near == "sight" && row.Text("what") == "rock"; // a hand rock: in sight from where he wakes; if no place in both bands is, in sight from the pile and said aloud
             int most = wake && !lit ? Tries * 3 : Tries * 2; for (int t = 0; t < most; t++)
             {
@@ -122,14 +145,14 @@ namespace GE.Survival.CrashWatch
                 else { float a = U(h, 1) * Mathf.PI * 2f; dist = Mathf.Sqrt(Mathf.Lerp(lo * lo, top * top, U(h, 2))); q = r.HullBodyAt + new Vector3(Mathf.Sin(a) * dist, 0f, Mathf.Cos(a) * dist); }
                 if (!Dry(q.x, q.z)) { no[1]++; continue; }
                 float y = r.GroundY(q.x, q.z); if (y - r.T.Gen.Height(q.x, q.z) > (wide ? SnowMostWideM : SnowMostM)) { no[2]++; continue; }
-                bool sky = r.OpenSky(q.x, q.z); if (near != "nose" && !sky) { no[4]++; continue; }
-                // what he would stand on there: the hull's floor inside it, the snow outside
-                if (!sky) { if (!Physics.Raycast(new Vector3(q.x, y + 1.5f, q.z), Vector3.down, out var f, 1.7f, ~0, QueryTriggerInteraction.Ignore) || f.normal.y < 0.85f) { no[4]++; continue; } y = Mathf.Max(y, f.point.y); }
-                else { float a = y, b = y; for (int k = 0; k < 8; k++) { float e = r.GroundY(q.x + Mathf.Sin(k * Mathf.PI / 4f) * 0.6f, q.z + Mathf.Cos(k * Mathf.PI / 4f) * 0.6f); a = Mathf.Min(a, e); b = Mathf.Max(b, e); } if (b - a > LevelM) { no[3]++; continue; } }
-                q.y = y; float clear = Mathf.Max(S.findClearM, 1.5f), c = Mathf.Min(Flat(r.HullFireAt - q).magnitude, Flat(r.HullBodyAt - q).magnitude, Flat(r.PileAt - q).magnitude); foreach (var fp in r.FirePoints) c = Mathf.Min(c, Flat(fp - q).magnitude);
+                float clear = Mathf.Max(S.findClearM, 1.5f), c = Mathf.Min(Flat(r.HullFireAt - q).magnitude, Flat(r.HullBodyAt - q).magnitude, Flat(r.PileAt - q).magnitude); foreach (var fp in r.FirePoints) c = Mathf.Min(c, Flat(fp - q).magnitude);
                 if (c < clear || DistSeg(q, r.HullBodyAt, r.PileAt) < (near == "nose" ? 0.6f : WayHalfM)) { no[5]++; continue; }
-                if (lit && !LitAt(q, litM, out _, out _)) { no[8]++; continue; }
                 bool close = false; foreach (var o in All) if (Flat(o.At - q).magnitude < apart) { close = true; break; } if (close) { no[6]++; continue; }
+                bool sky = r.OpenSky(q.x, q.z); if (near != "nose" && !wake && !sky) { no[4]++; continue; } // a hand stone may lie on the hull's floor too
+                if (!Rest(r, q.x, q.z, row.Text("what") == "plate" ? 0.75f : 0.35f, out float rest, out bool floor) || !sky && !floor) { no[4]++; continue; }
+                if (floor) y = rest; else { float a = y, b = y; for (int k = 0; k < 8; k++) { float e = r.GroundY(q.x + Mathf.Sin(k * Mathf.PI / 4f) * 0.6f, q.z + Mathf.Cos(k * Mathf.PI / 4f) * 0.6f); a = Mathf.Min(a, e); b = Mathf.Max(b, e); } if (b - a > LevelM) { no[3]++; continue; } }
+                q.y = y;
+                if (lit && !LitAt(q, litM, out _, out _)) { no[8]++; continue; }
                 float half = row.Text("what") == "plate" ? 0.75f : 0.3f; if (Physics.CheckCapsule(q + Vector3.up * (half + 0.15f), q + Vector3.up * Mathf.Max(half + 0.2f, 0.9f), half, ~0, QueryTriggerInteraction.Ignore)) { no[7]++; continue; }
                 if (near == "sight" && !(wake && t < Tries * 2 ? SeenAwake(q) : Seen(q))) { no[7]++; continue; }
                 if (wake && t >= Tries * 2) Debug.LogError($"CW finds by rule: {row.Id} {n + 1} has no place in sight from where he wakes, laid in sight from the pile");
