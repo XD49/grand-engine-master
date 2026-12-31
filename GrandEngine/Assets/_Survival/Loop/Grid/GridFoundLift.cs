@@ -57,7 +57,7 @@ namespace GE.Survival.Loop.Grid
                 if (liftWood.Count > 0) { foreach (var p in liftWood) rig.LiftPiece(p, top - low); LiftedWood += liftWood.Count; }
             }
             var body = c.Block.Find("body"); if (!body) return; var half = body.localScale * 0.5f - new Vector3(0.01f, 0f, 0.01f);
-            int n = Physics.OverlapBoxNonAlloc(body.position, half, liftHits, body.rotation, ~0, QueryTriggerInteraction.Ignore); liftSeen.Clear(); bool moved = false;
+            int n = Physics.OverlapBoxNonAlloc(body.position, half, liftHits, body.rotation, ~0, QueryTriggerInteraction.Collide); liftSeen.Clear(); // a lying item's body is a trigger box bool moved = false;
             for (int i = 0; i < n; i++)
             {   // a loose thing with a body that reaches into the block: up to the top, its height over the snow kept
                 var t = liftHits[i] ? liftHits[i].GetComponentInParent<ItemThing>() : null; if (!t || !liftSeen.Add(t) || ItemShapes.IsRock(t.Id)) continue;
@@ -106,7 +106,7 @@ namespace GE.Survival.Loop.Grid
             float top = BaseY(s, k, c.BlockLv); var mid = CellWorld(s, k);
             if (rig && rig.W != null) foreach (var p in rig.W.Pieces)
                 if (!p.Held && !p.AllAsh && InSquare(mid, s.Yaw, (p.A + p.B) * 0.5f) && Mathf.Max(p.A.y, p.B.y) > top - 0.1f && Mathf.Min(p.A.y, p.B.y) < top + 1.5f) return "wood or a fire lies on the block: let it burn out or carry the wood off first";
-            int n = Physics.OverlapBoxNonAlloc(new Vector3(mid.x, top + 0.3f, mid.z), new Vector3(0.5f * cellM, 0.3f, 0.5f * cellM), liftHits, Quaternion.Euler(0f, s.Yaw, 0f), ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.OverlapBoxNonAlloc(new Vector3(mid.x, top + 0.3f, mid.z), new Vector3(0.5f * cellM, 0.3f, 0.5f * cellM), liftHits, Quaternion.Euler(0f, s.Yaw, 0f), ~0, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++) { var t = liftHits[i] ? liftHits[i].GetComponentInParent<ItemThing>() : null; if (t && InSquare(mid, s.Yaw, t.transform.position)) return "a stone or another thing lies on the block: pick it up first"; }
             return "";
         }

@@ -46,7 +46,7 @@ namespace GE.Survival.Hud.EditorTools
             string path = Path.Combine(flDir, name + ".png"); File.WriteAllBytes(path, t.EncodeToPNG()); Object.DestroyImmediate(t); tp.position = p0; tp.rotation = r0; Log($"   still written: {path}");
         }
         // THE REAL DROP (the Lead 1 Jan): he stands on one square of a floor or of blocks, faces the next, and lets a stick go by the game's
-        // own two ways: out of the window (LoopInventory.DropOut), and from his hand with F. Each stick must lie on the top, not under it.
+        // own two ways: out of the window (LoopInventory.DropOut), and from his hand with Q (F only takes: F-TAKE-ONLY). Each stick must lie on the top, not under it.
         static IEnumerator FlDrop(string name, Vector3 sqA, Vector3 sqB, float top, string still)
         {
             var inv = fdBag.Inv; var pl = O.Valley.Player.transform;
@@ -54,7 +54,7 @@ namespace GE.Survival.Hud.EditorTools
             {
                 Vector3 stand = way == 0 ? sqA : sqB, target = way == 0 ? sqB : sqA; var d = Flat3(target) - Flat3(stand); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
                 stand.y = top + 0.15f; O.Move.Place(stand, yaw); yield return Kept(1.2);
-                string how = way == 0 ? "out of the window" : "from his hand with F";
+                string how = way == 0 ? "out of the window" : "from his hand with Q";
                 if (Mathf.Abs(pl.position.y - top) > 0.2f) { Say(false, $"{name}, {how}: he stands on it ({pl.position.y - top:0.00} m from its top)"); continue; }
                 int place = System.Array.FindIndex(inv.Slots, x => x.Empty);
                 var st = Wood.W.MakeOf("stick", fdBag.settings.stickCm, fdBag.settings.stickLenM, 0f, pl.position, pl.position + Vector3.right);
@@ -66,7 +66,7 @@ namespace GE.Survival.Hud.EditorTools
                     inv.Selected = place; yield return Kept(1.5);
                     if (fdBag.FromBar != st) { Log($"   {name}, {how}: NOT ASKED: the stick did not come up into his hand"); continue; }
                     var aim = target; aim.y = top; yield return GateInput.LookAt(O.Valley.Camera, aim, 0.6f, 160); yield return Frames(5);
-                    yield return GateInput.Tap(UnityEngine.InputSystem.Key.F); yield return Kept(3.5);
+                    yield return GateInput.Tap(UnityEngine.InputSystem.Key.Q); yield return Kept(3.5);
                 }
                 var mid = (st.A + st.B) * 0.5f; float low = Mathf.Min(st.A.y, st.B.y) - WoodFireRig.VisR(st), land = FdH(mid.x, mid.z);
                 bool lies = !st.Held && Wood.W.Pieces.Contains(st), over = (Flat3(mid) - Flat3(sqA)).magnitude < 0.5f || (Flat3(mid) - Flat3(sqB)).magnitude < 0.5f;
@@ -206,8 +206,9 @@ namespace GE.Survival.Hud.EditorTools
             // the real drop: a floor of two squares and two blocks in a row, laid by the check beside the columns
             {
                 Vector2Int f1 = new Vector2Int(0, 5), f2 = new Vector2Int(1, 5), b1 = new Vector2Int(0, 3), b2 = new Vector2Int(1, 3);
-                Vector3 pf1 = g.CellWorld(cs, f1), pf2 = g.CellWorld(cs, f2); float fTop = Mathf.Max(FdH(pf1.x, pf1.z), FdH(pf2.x, pf2.z)) + 0.6f;
-                var fl1 = g.SetFloor(cs, f1, 1, fTop); var fl2 = g.SetFloor(cs, f2, 1, fTop); fdForced += 2;
+                Vector3 pf1 = g.CellWorld(cs, f1), pf2 = g.CellWorld(cs, f2); float fTop = 0f;
+                var fl1 = FbFloor(g, cs, f1, out _, out string fw1); var fl2 = FbFloor(g, cs, f2, out _, out string fw2); fdForced += 2; // each on a wall piece of its own square, as he builds one (a floor laid alone falls)
+                if (!fl1 || !fl2) Log($"   the floor for the drop: '{fw1}' '{fw2}'"); else if (Mathf.Abs(fl1.TopY - fl2.TopY) > 0.01f) Log($"   the two floor squares are not level: {fl1.TopY - fl2.TopY:0.00} m apart");
                 g.FoundBlock(cs, b1, 0); g.FoundBlock(cs, b2, 0); g.FoundRecount(cs); fdForced += 2; yield return Kept(1.5);
                 if (fl1 && fl2) { float ft = fl1.Col ? fl1.Col.bounds.max.y : fTop; Log($"   FORCED: a wooden floor of two squares, its top {ft - FdH(pf1.x, pf1.z):0.00} m over the snow, and two blocks in a row");
                     yield return FlDrop("a stick dropped on a wooden floor", pf1, pf2, ft, "A2_stick_dropped_on_a_floor"); }
@@ -276,10 +277,10 @@ namespace GE.Survival.Hud.EditorTools
                       FlStill("B5_the_wrecks_fire_2_after", new Vector3(m.x, top, m.z));
                   }
               } }
-            { bool any = g.TreeNearest(he, 80f, out var tAt);
-              if (!any) Log("   a standing tree: none within 80 m of where he woke: not asked");
-              else { bool ok = g.FirstOk(Ground(tAt), 0f, out string why); Say(!ok && why == GridBuild.TreeWhy, $"a first block aimed at a standing tree: {(ok ? "ALLOWED" : "refused: '" + why + "'")}"); } }
-            { Transform stump = null; foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (t.name == "charred stump") { stump = t; break; }
+            { bool any = g.TreeNearest(he, 400f, out var tAt);
+              if (!any) Log("   a standing tree: none within 400 m of where he woke: not asked");
+              else { O.Move.Place(Ground(tAt + new Vector3(3f, 0f, -3f)), 0f); yield return Kept(1.5); Log($"   the nearest standing tree is {(Flat3(tAt) - Flat3(he)).magnitude:0} m from where he woke"); FlStill("B9_standing_tree_block_refused", Ground(tAt)); bool ok = g.FirstOk(Ground(tAt), 0f, out string why); Say(!ok && why == GridBuild.TreeWhy, $"a first block aimed at a standing tree: {(ok ? "ALLOWED" : "refused: '" + why + "'")}"); } }
+            { Transform stump = null; foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (t.name.Contains("charred stump")) { stump = t; break; }
               if (!stump) Log("   a charred stump by the wreck: none is in the world now: not asked");
               else
               {
