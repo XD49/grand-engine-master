@@ -457,3 +457,6 @@ item.hot_hold_share,1,share of its time a hot thing gives all its degrees; 1 = n
 item.hot_worth_share,0.25,share of its full time under which a warm stone is said to be not worth taking yet (stand-in),0,1
 item.hot_too_far_s,600,s a cold stone may need to full heat at its place; longer and he is told it is too far from the fire (stand-in),60,3600
 item.hot_warn_s,60,seconds before the last hot thing of the heater or the pack is out when he is warned (stand-in),0,600
+grid.block_stones,2,stones one stone block costs (FOUNDATION-1; back when it is taken up),1,12
+grid.block_margin,2,squares drawn round every standing piece of a build of blocks,1,6
+grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth at most,0.5,6
