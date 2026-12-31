@@ -82,9 +82,15 @@ namespace GE.Survival.Loop.Grid
             if (s.Cells.TryGetValue(k, out var c) && c.Block && c.BlockLv == lv) return 0f;
             Heights(CellWorld(s, k), s.Yaw, out _, out _, out float earth); return Mathf.Max(0f, BaseY(s, k, lv) - earth);
         }
+        /// <summary>How far the lowest snow top of the square lies under this level: what he sees of the reach, and what the limit is measured on (deep snow alone refuses nothing)</summary>
+        public float GapOf(Slab s, Vector2Int k, int lv)
+        {
+            if (s.Cells.TryGetValue(k, out var c) && c.Block && c.BlockLv == lv) return 0f;
+            Heights(CellWorld(s, k), s.Yaw, out float lo, out _, out _); return Mathf.Max(0f, BaseY(s, k, lv) - lo);
+        }
         bool ReachOk(Slab s, Vector2Int k, int lv, string what, out string why)
         {
-            why = ""; float d = ReachOf(s, k, lv); if (d <= FS.reachM) return true;
+            why = ""; float d = GapOf(s, k, lv); if (d <= FS.reachM) return true;
             why = $"the ground lies {d:0.0} m under the build's level here: {what} reaches down {FS.reachM:0.#} m at most"; return false;
         }
         void FoundReach(Slab s, GridWall w) { if (!w.Column) w.BeReach(w.Grounded ? ReachOf(s, w.K, w.Level) : 0f); }
@@ -159,8 +165,8 @@ namespace GE.Survival.Loop.Grid
             why = "";
             foreach (var o in Slabs) if (!o.Found && Vector3.Distance(Flat(o.At), Flat(at)) < 1.2f) { why = "a slab is there"; return false; }
             if (FoundNearest(at) < (Margin + 1.5f) * cellM) { why = "too near another build: set the block on one of its squares, or begin farther off (two builds never join)"; return false; }
-            Heights(at, yaw, out _, out float hi, out float earth); float d = hi - 0.03f - earth;
-            if (d > FS.reachM) { why = $"too steep or the snow too deep for a first block: its square falls {d:0.0} m, a block fills {FS.reachM:0.#} m at most"; return false; }
+            Heights(at, yaw, out float lo, out float hi, out _); float d = hi - 0.03f - lo;
+            if (d > FS.reachM) { why = $"too steep for a first block: its square falls {d:0.0} m, a block fills {FS.reachM:0.#} m at most"; return false; }
             if ((Flat(Me) - Flat(at)).magnitude < 0.5f * cellM + 0.35f && Me.y < hi - 0.08f) { why = "you stand there"; return false; }
             return true;
         }
@@ -270,6 +276,7 @@ namespace GE.Survival.Loop.Grid
         /// <summary>May a wall piece stand on the ground of this square, and on which level</summary>
         public bool WallOk(Slab s, Vector2Int k, out int lv, out string why) { lv = Foot(s, k); return PieceOk(s, k, lv, out why); }
         public int BlocksOf(Slab s) { int n = 0; foreach (var c in s.Cells.Values) if (c.Block) n++; return n; }
+        public void FoundRecount(Slab s) => FoundCells(s);
         public string BlockName => Name(Piece.Slab); public string BlockCost => Cost(Piece.Slab);
         public bool BlockOn(Slab s, Vector2Int k) => s.Cells.TryGetValue(k, out var c) && c.Block;
 

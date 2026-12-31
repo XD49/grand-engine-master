@@ -162,7 +162,7 @@ namespace GE.Survival.Hud.EditorTools
                 spots++; degMax = Mathf.Max(degMax, deg); int b = System.Array.FindIndex(bands, x => deg < x); bandN[b]++;
                 if (!g.FirstOk(at, yaw, out string why)) { FdCount(first, FdKey(why)); continue; }
                 bandFirst[b]++;
-                var s = g.FoundBegin(at, yaw); g.FoundBlock(s, Vector2Int.zero, 0); g.FoundSet(0, s, new Vector2Int(9, 9), at, yaw); // the far block only makes the build count its squares
+                var s = g.FoundBegin(at, yaw); g.FoundBlock(s, Vector2Int.zero, 0); g.FoundRecount(s);
                 foreach (var d in GridWall.D4)
                 {
                     bandBesideN[b]++; if (g.BlockOk(s, d, out _, out why)) bandBeside[b]++; else FdCount(beside, FdKey(why));
@@ -223,9 +223,10 @@ namespace GE.Survival.Hud.EditorTools
                     Say(g.BlocksOf(last) == blocks - 1 && inv.CountOf("cobble") == stones + Mathf.RoundToInt(FoundSettings.Live.blockStones), $"right mouse on the last block of the run takes it up: {blocks} -> {g.BlocksOf(last)} blocks, {stones} -> {inv.CountOf("cobble")} stones; he read '{g.LastLine}'");
                 }
                 // a first block of a second build, just outside the squares of this one
+                int buildsNow = g.Slabs.Count;
                 var edge = Ground(g.CellWorld(last, new Vector2(0f, Margin2() + 1.2f)));
                 yield return FdClick(last, new Vector2(0f, Margin2() + 1.2f + 4.4f), edge);
-                Say(g.Slabs.Count == 3, $"a first block right beside another build's squares is refused (two builds never join); he read '{g.LastLine}'");
+                Say(g.Slabs.Count == buildsNow && !g.AimOk, $"a first block right beside another build's squares is refused (two builds never join); he read '{g.LastLine}'");
                 yield return FdHold(GridBuild.Piece.BigSlab);
                 yield return GateInput.LookAt(O.Valley.Camera, edge, 0.8f, 160); yield return Frames(5);
                 Say(!g.AimOk, $"the big slab is refused; the hammer says '{g.AimWhy}'");
