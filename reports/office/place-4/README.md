@@ -55,52 +55,75 @@ Order of the director through home, 31 December, with his words of 09:00 UTC on 
 
 ## 5. Counts
 
-**The plan since 31 Dec, the director's yes, as stand-ins:** soldier 90 m, berry bush 80 m, crate 150 m, small dead machine 200 m apart; 12 degrees for soldier and crate. The table below is from before that (soldier 120, bush 150, machine 300). The six seeds are being counted with the new numbers.
+**The plan, the director's yes of 31 Dec, stand-ins:** soldier 90 m, berry bush 80 m, crate 150 m, small dead machine 200 m apart; 12 degrees for soldier and crate; 2 of 3 laid. Counted on c3d8b1e03, six seeds, green, no refused sheet: `-executeMethod GE.Survival.Place.EditorTools.PlaceFillCount.RunAndQuit -pfOut <file> [-pfSeeds=1,2]`
 
-One run without a scene: `-executeMethod GE.Survival.Place.EditorTools.PlaceFillCount.RunAndQuit -pfOut <file> [-pfSeeds=1,2]`. Seed 1 is counted (72b347147, green); seeds 2, 4, 7, 19 and 20 follow.
+All ways are straight lines from 40 random forest places he can reach on foot, not walking ways. The wreck is a circle of 60 m round the wake place, a stand-in. Soldier, crate and machine also stay 15 m off the wreck's sleepers. "Near" means laid within 300 m of the wake place.
 
-All ways are straight lines from 40 random forest places he can reach on foot. The wreck is a circle of 60 m round the wake place, a stand-in. Soldier, crate and machine also stay 15 m off the wreck's sleepers.
+### The way to the nearest laid one: worst / middle, and (laid on the land, near)
 
-**Seed 1** (9.7 km2 of forest, 96 % of it reached on foot): the way to the nearest LAID one
-
-| Kind | Setting | Laid on the land | Worst | 9 of 10 under | Middle | Within 300 m of the wake place |
+| Kind | Seed 1 | Seed 2 | Seed 4 | Seed 7 | Seed 19 | Seed 20 |
 |---|---|---|---|---|---|---|
-| Soldier | 120 m, 12 degrees (plan) | 224 | 365 m | 250 m | 104 m | 5 |
-| Soldier | 120 m, 15 degrees | 256 | 365 m | 226 m | 95 m | 4 |
-| Soldier | 90 m, 12 degrees | 358 | 250 m | 226 m | 81 m | 10 |
-| Soldier | 90 m, 15 degrees | 424 | 253 m | 197 m | 76 m | 12 |
-| Soldier | 120 m, 12 degrees, old `clear_m` | 195 | 544 m | 285 m | 119 m | 4 |
-| Crate | 150 m, 12 degrees (plan) | 161 | 393 m | 238 m | 127 m | 5 |
-| Crate | 150 m, 15 degrees | 193 | 256 m | 233 m | 111 m | 5 |
-| Crate | 150 m, 12 degrees, old `clear_m` | 57 | 1560 m | 796 m | 205 m | 1 |
-| Bush | 150 m (plan) | 398 | 225 m | 126 m | 70 m | 6 |
-| Bush | 80 m | 1073 | 190 m | 78 m | 43 m | 20 |
-| Bush | 150 m, old `clear_m` | 264 | 406 m | 238 m | 117 m | 4 |
-| Machine | 300 m | 50 | 1349 m | 882 m | 428 m | 1 |
-| Old hull | 450 m | 55 | 1119 m | 768 m | 238 m | 1 |
+| Soldier 90 m | 250 / 82 (358, 10) | 443 / 91 (376, 9) | 437 / 100 (393, 14) | 443 / 116 (320, 8) | 199 / 82 (361, 10) | 373 / 88 (335, 5) |
+| the same, 15 degrees | 253 / 76 (425, 12) | 363 / 77 (455, 10) | 437 / 74 (473, 13) | 330 / 73 (397, 11) | 284 / 66 (419, 10) | 459 / 85 (407, 9) |
+| Crate 150 m | 393 / 148 (160, 3) | 705 / 126 (179, 4) | 428 / 153 (185, 3) | 488 / 150 (152, 3) | 431 / 148 (155, 1) | 1011 / 153 (147, 2) |
+| the same, 15 degrees | 256 / 111 (195, 5) | 457 / 107 (219, 5) | 428 / 167 (214, 5) | 435 / 135 (188, 4) | 411 / 123 (179, 3) | 449 / 124 (190, 3) |
+| Bush 80 m | 190 / 43 (1072, 20) | 402 / 45 (1180, 20) | 74 / 46 (1250, 20) | 102 / 44 (1049, 24) | 98 / 44 (1027, 24) | 99 / 38 (1120, 15) |
+| Machine 200 m | 1013 / 277 (84, 2) | 695 / 221 (86, 2) | 948 / 231 (87, 3) | 739 / 284 (78, 2) | 951 / 285 (83, 2) | 2101 / 332 (68, 2) |
+| the same, 300 m | 1349 / 428 (50, 1) | 1446 / 340 (50, 3) | 999 / 312 (56, 2) | 1423 / 350 (50, 2) | 1214 / 313 (53, 0) | 1242 / 372 (44, 0) |
+| Old hull 450 m | 1119 / 238 (55, 1) | 1095 / 295 (55, 1) | 931 / 249 (58, 0) | 1383 / 371 (46, 1) | 1307 / 267 (54, 1) | 1277 / 338 (47, 0) |
 
-The crate and bush rows are counted with soldiers 120 m apart; the bush at 80 m is laid after the others and moves none of them. The landmark: one, 4.1 km from the wake place.
+**The worst seed per kind:** soldier 443 m (seeds 2 and 7), crate 1011 m (seed 20), bush 402 m (seed 2), machine 2101 m (seed 20), old hull 1383 m (seed 7).
 
-- **Trees taken out:** 3370 on the whole land (old hulls 1609, soldiers 732, crates 550, bushes 264, machines 176, landmark 39), 56 of them within 300 m of the wake place. With soldiers at 90 m and bushes at 80 m: 4212 and 82. No tree is left in a footprint, no new tree comes; 3 of 28899 in the 1.5 km square round him lie or stand another way.
-- **Few spare places.** Soldiers 224 laid and 68 spare, crates 161 and 43, machines 50 and 10. Within 300 m of the wake place there are no spare soldiers or machines and 1 spare crate. More than two of three are laid because every block with a place has at least one laid. So a thing often comes back far away.
-- **Steep ground is what limits soldiers and crates:** about 80 % of their spots in the forest are too steep or wet. At 15 degrees the thaw side's own question today would refuse 82 of 344 soldier places and 43 of 245 crate places; at 12 it refuses none.
-- **The 15 m off the sleepers cost no place** on this seed: they lie 476 to 591 m from the wake place.
-- **Cost:** a page of 512 m takes 1.1 ms in the middle and 62 ms at most; the first nine round him 97 ms together. So it must be spread out or done while the world loads. In the forest check, 1.5 km square, 2425 ms became 2574 ms.
-- **Fuller:** with 36 spots tried instead of 16 there would be 357 soldiers instead of 292, 252 crates instead of 204, 429 bushes instead of 398.
+The random places are the same for every row of a seed. Another spacing or slope lays the whole kind anew, so one worst way can grow although more are laid (seed 20: machine, and soldier at 15 degrees).
+
+### 2 of 3 laid against 1 of 2 laid
+
+"Back" is the straight way from an emptied place to the nearest free spare: middle / 9 of 10 under / worst. Each emptied alone, all spares free, and he is not near that spare. Every block keeps at least one laid, so more than the share is laid.
+
+| Kind | Share | Seed 1 | Seed 2 | Seed 4 | Seed 7 | Seed 19 | Seed 20 |
+|---|---|---|---|---|---|---|---|
+| Soldier: near | 2 of 3 | 10 | 9 | 14 | 8 | 10 | 5 |
+| | 1 of 2 | 9 | 7 | 10 | 6 | 7 | 4 |
+| Soldier: back, m | 2 of 3 | 176 / 624 / 1940 | 158 / 390 / over 3000 | 151 / 426 / 2600 | 179 / 502 / 2175 | 153 / 472 / 1298 | 186 / 530 / 1222 |
+| | 1 of 2 | 139 / 455 / 1044 | 132 / 291 / 792 | 134 / 275 / 2600 | 140 / 410 / 1479 | 125 / 287 / 952 | 149 / 412 / 1222 |
+| Crate: near | 2 of 3 | 3 | 4 | 3 | 3 | 1 | 2 |
+| | 1 of 2 | 3 | 3 | 2 | 3 | 1 | 1 |
+| Crate: back, m | 2 of 3 | 375 / 1008 / 1581 | 311 / 1284 / over 3000 | 304 / 931 / 1737 | 337 / 1252 / 1779 | 270 / 841 / 1839 | 322 / 867 / 1795 |
+| | 1 of 2 | 270 / 800 / 1308 | 225 / 876 / over 3000 | 233 / 652 / 1675 | 258 / 799 / 1552 | 214 / 862 / 1721 | 270 / 781 / 1795 |
+
+- Soldiers within 300 m of the wake place come back 110 to 127 m away in the middle with 2 of 3, 105 to 117 m with 1 of 2.
+- The worst way to the nearest laid soldier stays the same with 1 of 2, but for seed 19 (199 to 208 m).
+- With 1 of 2 there are 15 to 20 % fewer soldiers in the land.
+
+### Trees, cost and the rest
+
+| | Seed 1 | Seed 2 | Seed 4 | Seed 7 | Seed 19 | Seed 20 |
+|---|---|---|---|---|---|---|
+| Trees taken out, whole land | 4315 | 4610 | 4897 | 3846 | 4342 | 3913 |
+| within 300 m of the wake place | 90 | 91 | 89 | 104 | 106 | 38 |
+| The first nine pages round him together, ms | 178 | 234 | 280 | 130 | 177 | 82 |
+| One page: middle / worst, ms | 3.2 / 107 | 4.6 / 116 | 4.9 / 113 | 2.9 / 99 | 2.7 / 81 | 3.1 / 63 |
+
+- Old hulls take about a third of the trees. On seed 1, in the 1.5 km square round him, none is left in a footprint, no new one comes, and 6 of 28899 lie or stand another way.
+- **One question of a tree** to places not yet worked out: 0.001 ms in the middle, 25 of 28899 over 1 ms, **the longest 22 ms**. The main thread must therefore never ask first.
+- The 15 m off the sleepers cost one soldier (seed 4) and one machine (seed 19).
+- At 15 degrees the thaw side's own question today would refuse 17 to 22 % of the soldier and 16 to 22 % of the crate places; at 12 none.
+- With today's `clear_m` (seed 1, for the record): crates 20 on the whole land, bushes 474, soldiers 297, machines 54.
+- Another program was running beside this count, so the times are rough.
 
 ### How the cost is spread (a plan, nothing built)
 
 The trees need the places first, so this follows how the forest already works: it makes its trees tile by tile on worker threads and shows a tile only when it is done.
 
-1. **While the world loads:** the save's changed places are read first, then the nine pages of 512 m round him are worked out, then the forest starts. Loading waits for them (seed 1: about 0.1 s).
+1. **While the world loads:** the save's changed places are read first, then the nine pages of 512 m round him are worked out, then the forest starts. Loading waits for them (0.1 to 0.3 s on six seeds).
 2. **Later pages** are worked out ahead of him, on a worker, a few cells at a time. The lock is given back between the parts, so the main thread never waits for a whole page. No page is ever worked out in one frame.
 3. **No tree that then vanishes.** The rule asks the places before it makes a tree, and there is no answer "not known yet": a tile whose places are not worked out waits, and is not shown. So a tree is either never there or stays. The litter and the axe ask the same rule.
 4. **The soldiers, crates and bushes** of a page appear only when the page is done, which must be farther out than he can see them.
 
-Two things to watch. The main thread must not ask about ground whose page is not done; near him it always is, unless he is moved far in one step, and then it is loading again. And the longest single question decides how long the lock is held: the count measures it.
+Two things to watch. The main thread must not ask about ground whose page is not done; near him it always is, unless he is moved far in one step, and then it is loading again. And one question about ground not yet worked out can hold the lock for 22 ms, so a page is worked out in parts of a few cells before any tree asks.
 
 ## 6. What is proven
 
-72b347147: all 82 tests of the Place folder green. They cover the spacing inside a kind, footprints between kinds, the same places whichever way the land is walked, a number that gives back its place whatever the spacing, and a laid one in every small part. The count on seed 1 checks the same on the real land and came out green, with no refused sheet.
+c3d8b1e03: all 82 tests of the Place folder green. They cover the spacing inside a kind, footprints between kinds, the same places whichever way the land is walked, a number that gives back its place whatever the spacing, and a laid one in every small part. The count on six seeds checks the same on the real land and came out green, with no refused sheet.
 
 Not proven: anything in play. Nothing is wired in: no switch, no save, no thaw side, no walking distance (all ways are straight lines).
