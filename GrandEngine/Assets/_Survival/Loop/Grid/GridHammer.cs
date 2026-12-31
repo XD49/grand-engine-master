@@ -209,12 +209,12 @@ namespace GE.Survival.Loop.Grid
             if (!rmbTook && held >= tap) { rmbTook = true; return locked; }
             return false;
         }
-        // the tap's menu is up: it shuts on right mouse, the menu key or Esc; true while it is up (nothing else is read under it)
+        // the tap's menu is up: it shuts on right mouse, the menu key or Esc; true in the frame it shuts
         bool TapMenuKeys(Keyboard kb, Mouse ms)
         {
             if (!menuOpen || !menuSticky) return false;
             bool shut = (ms != null && ms.rightButton.wasPressedThisFrame) || (kb != null && (kb[MenuKey].wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame));
-            if (shut) CloseMenu(Piece.None); return false;
+            if (shut) CloseMenu(Piece.None); return shut; // the press that shut it is spent: it is not read as a new tap
         }
         public void OpenMenu(bool byGate = true)
         {
