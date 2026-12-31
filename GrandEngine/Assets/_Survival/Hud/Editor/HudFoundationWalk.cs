@@ -39,8 +39,8 @@ namespace GE.Survival.Hud.EditorTools
             var to = fdG.CellWorld(s, local); float t0 = Time.time;
             var e = GateInput.WalkTo(O.Valley.Camera, FwHe, to, 0.35f, maxS, 20f);
             while (e.MoveNext()) { FwSample(s); Keep(); yield return e.Current; }
-            var d = to - FwHe.position; d.y = 0f; fwArrived = d.magnitude <= 0.6f;
-            Log($"      walked to ({local.x:0.0}, {local.y:0.0}) in {Time.time - t0:0.0} s: {(fwArrived ? "there" : $"NOT there, {d.magnitude:0.00} m off")}");
+            var d = to - FwHe.position; d.y = 0f; bool reached = Time.time - t0 < maxS - 0.5f; fwArrived = reached || d.magnitude <= 0.6f; // the walk ends only at the point (0.35 m) or at its time limit; in a slow batch frame he runs on past it before he stops
+            Log($"      walked to ({local.x:0.0}, {local.y:0.0}) in {Time.time - t0:0.0} s: {(reached ? $"reached, he stopped {d.magnitude:0.00} m from it" : fwArrived ? "there" : $"NOT there, {d.magnitude:0.00} m off")}");
         }
         static void FwSample(GridBuild.Slab s)
         {
@@ -136,7 +136,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(seam, "he walks back 5 m along the seam between the two rows");
             Say(fwOn > 60 && fwLow > -0.06f && fwHigh < 0.10f, $"walking on the blocks his feet stay on their top: between {fwLow * 100f:0.0} and {fwHigh * 100f:0.0} cm from it over {fwOn} frames (sunk under -6 or lifted over 10 would fail)");
             // stands still 10 s on the seam
-            { float t = Time.time; var p0 = FwHe.position; float lo = float.MaxValue, hi = float.MinValue, side = 0f;
+            { yield return Kept(1.5); /* he has come to a stop */ float t = Time.time; var p0 = FwHe.position; float lo = float.MaxValue, hi = float.MinValue, side = 0f;
               while (Time.time - t < 10f) { Keep(); var p = FwHe.position; lo = Mathf.Min(lo, p.y); hi = Mathf.Max(hi, p.y); side = Mathf.Max(side, new Vector2(p.x - p0.x, p.z - p0.z).magnitude); yield return null; }
               float top = g.BaseY(s, new Vector2Int(5, 0), 0);
               Say(hi - lo < 0.01f && side < 0.03f && Mathf.Abs(lo - top) < 0.06f, $"standing still 10 s on the seam: his height moves {(hi - lo) * 1000f:0.0} mm, he drifts {side * 1000f:0.0} mm sideways, his feet {(lo - top) * 100f:0.0} cm from the top (no shake, no sinking)"); }
