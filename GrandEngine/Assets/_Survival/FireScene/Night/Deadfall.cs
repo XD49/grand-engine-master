@@ -9,6 +9,10 @@ namespace GE.Survival.FireScene
     // perDay pieces a game day, and more in a wind over windFromMs; a refill lands downwind under the crown, only where the player
     // is over landAwayM away and not looking. A felled tree keeps what lies under it and stops refilling. Seeded by the scene seed
     // and the tree's index, so R (same seed) lays the same wood.
+    // DEADFALL-1: a tree knows its wood by the pieces' own numbers, and what it knows (its stock, the wait for its next piece, the
+    // numbers) goes with the page of ground it stands on into the save. A load makes every piece anew; before this each tree then
+    // knew none of them, counted as bare and laid its whole cap a second time. The same while its ground is put away: the wood lies
+    // frozen with the page, so the tree keeps its count, its wait runs on, and what is owed is laid when the ground is back.
     public sealed class Deadfall
     {
         public sealed class Tree
@@ -17,41 +21,90 @@ namespace GE.Survival.FireScene
             public int Stock; public bool Real, Felled; public float Acc; public System.Random Rng;
             public readonly List<WoodPiece> Lying = new List<WoodPiece>();
             public int CapAll => Cap.x + Cap.y + Cap.z;
+            internal int[] Ids; internal bool Asks; internal float Late; // after a load: the numbers of its saved wood; its ground is not back yet; what the wait came to since
         }
         public readonly List<Tree> Trees = new List<Tree>();
         public int Made, Refilled, Waiting;
         readonly DeadfallSettings s; readonly WoodFireRig rig; readonly int seed; readonly GE.Survival.Core.GroundData g;
         static readonly string[] Kinds = { "twig", "stick", "stick" }; // WOOD-4: no branches
 
-        public Deadfall(DeadfallSettings settings, WoodFireRig rig, GE.Survival.Core.GroundData ground, int seed) { s = settings; this.rig = rig; g = ground; this.seed = seed; }
+        public Deadfall(DeadfallSettings settings, WoodFireRig rig, GE.Survival.Core.GroundData ground, int seed)
+        {
+            s = settings; this.rig = rig; g = ground; this.seed = seed;
+            if (g != null) { g.PageExported += OnPageOut; g.PageImported += OnPageIn; g.Saving += OnSaving; g.Reloading += OnReloading; }
+        }
+        public void Unhook() { if (g != null) { g.PageExported -= OnPageOut; g.PageImported -= OnPageIn; g.Saving -= OnSaving; g.Reloading -= OnReloading; } away.Clear(); }
+
+        // ---- the save: each tree's note in the page it stands on: x, z, made real, stock, wait, how many, the pieces' numbers ----
+        public const string PageKey = "deadfall";
+        readonly Dictionary<GE.Survival.Core.GroundData.Page, List<Tree>> away = new Dictionary<GE.Survival.Core.GroundData.Page, List<Tree>>(); // the pages put away now that hold a tree
+        readonly List<float[]> notes = new List<float[]>(); // read, and no tree stands there yet
+        bool loaded; public bool TakeLoaded() { bool b = loaded; loaded = false; return b; } // a load since the last ask: the clock was SET, no time went by
+        static float[] Note(List<Tree> l)
+        {
+            var a = new List<float>(); foreach (var t in l) { if (t.Asks) continue; a.Add(t.At.x); a.Add(t.At.z); a.Add(t.Real ? 1f : 0f); a.Add(t.Stock); a.Add(t.Acc); a.Add(t.Ids?.Length ?? t.Lying.Count); if (t.Ids != null) foreach (int id in t.Ids) a.Add(id); else foreach (var p in t.Lying) a.Add(p.Id); }
+            return a.ToArray();
+        }
+        void OnPageOut(GE.Survival.Core.GroundData.Page page, int i0, int j0)
+        {
+            float x0 = g.Origin.x + i0 * g.Cell, z0 = g.Origin.y + j0 * g.Cell, x1 = x0 + page.W * g.Cell, z1 = z0 + page.H * g.Cell; List<Tree> l = null;
+            foreach (var t in Trees) if (t.At.x >= x0 && t.At.x < x1 && t.At.z >= z0 && t.At.z < z1 && (t.Real || t.Stock != t.CapAll)) (l ??= new List<Tree>()).Add(t);
+            if (l == null) return; if (!g.SaveExport) away[page] = l;
+            (page.Extra ??= new Dictionary<string, float[]>())[PageKey] = Note(l); page.Changed = true;
+        }
+        void OnSaving() { foreach (var kv in away) kv.Key.Extra[PageKey] = Note(kv.Value); } // the wait ran on while the page was away
+        void OnReloading() { loaded = true; away.Clear(); notes.Clear(); foreach (var t in Trees) { t.Lying.Clear(); t.Ids = null; t.Real = false; t.Stock = t.CapAll; t.Acc = t.Late = 0f; t.Asks = true; } } // as never seen, until its page says otherwise
+        void OnPageIn(GE.Survival.Core.GroundData.Page page, int i0, int j0)
+        {
+            bool mine = away.Remove(page); if (page.Extra == null || !page.Extra.TryGetValue(PageKey, out var a)) return;
+            page.Extra.Remove(PageKey); if (mine) return; // walked back to: the trees know it themselves
+            for (int k = 0; k + 6 <= a.Length; k += 6 + (int)a[k + 5]) { var n = new float[6 + (int)a[k + 5]]; System.Array.Copy(a, k, n, 0, n.Length); bool found = false; foreach (var t in Trees) if (Read(t, n)) { found = true; break; } if (!found) notes.Add(n); }
+        }
+        static bool Read(Tree t, float[] n)
+        {
+            if (new Vector2(t.At.x - n[0], t.At.z - n[1]).sqrMagnitude > 0.01f) return false;
+            t.Real = n[2] > 0.5f; t.Stock = (int)n[3]; t.Acc = n[4] + t.Late; t.Late = 0f; t.Asks = false; t.Lying.Clear(); t.Ids = new int[(int)n[5]]; for (int i = 0; i < t.Ids.Length; i++) t.Ids[i] = (int)n[6 + i]; return true;
+        }
+        // its ground and the wood round it lie in the window (a wood piece leaves with the page IT lies on)
+        bool Here(Tree t) { float m = t.Radius + 1f; return g == null || (g.Contains(t.At.x - m, t.At.z - m) && g.Contains(t.At.x + m, t.At.z + m)); }
 
         public Tree Add(WoodAxe.Standing stand, bool snag)
         {
             var t = new Tree { Stand = stand, At = stand.At, Snag = snag, Index = Trees.Count, Radius = snag ? s.snagRadius : s.standRadius, Cap = snag ? s.snagPieces : s.standPieces };
-            t.Stock = t.CapAll; t.Rng = new System.Random(seed * 7919 + t.Index * 104729 + 13); Trees.Add(t); return t;
+            t.Stock = t.CapAll; t.Rng = new System.Random(seed * 7919 + t.Index * 104729 + 13); Trees.Add(t);
+            for (int k = 0; k < notes.Count; k++) if (Read(t, notes[k])) { notes.RemoveAt(k); break; } // a save read before the tree was planted
+            return t;
         }
 
         // gameDt: clock seconds; minuteS: clock seconds in a game minute; dayS: a full cycle; windMs and windToward (xz, unit) at the stand
         public void Tick(float gameDt, float dayS, float windMs, Vector2 windToward, Vector3 player, Camera cam)
         {
             Waiting = 0; var there = rig.W.Set.quickLookup ? rig.W.PieceSet() : null; // LAG-1 C: a tree only asks after wood it laid before this tick
+            Dictionary<int, WoodPiece> byId = null;
             foreach (var t in Trees)
             {
-                t.Lying.RemoveAll(p => p.Held || !(there != null ? there.Contains(p) : rig.W.Pieces.Contains(p)) || Flat(p.Mid - t.At).magnitude > t.Radius + 1f);
+                bool here = Here(t); if (here) t.Asks = false; // its page is back, or was never changed
+                if (here && t.Ids != null)
+                {
+                    if (byId == null) { byId = new Dictionary<int, WoodPiece>(); foreach (var p in rig.W.Pieces) byId[p.Id] = p; }
+                    foreach (int id in t.Ids) if (byId.TryGetValue(id, out var p)) t.Lying.Add(p); t.Ids = null;
+                }
+                if (here) t.Lying.RemoveAll(p => p.Held || !(there != null ? there.Contains(p) : rig.W.Pieces.Contains(p)) || Flat(p.Mid - t.At).magnitude > t.Radius + 1f);
                 if (!t.Felled && t.Stand != null && t.Stand.Go == null) t.Felled = true;
                 bool near = Flat(t.At - player).magnitude <= s.realM;
                 if (!t.Real && near) { t.Real = true; for (int n = 0; n < t.Stock; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; }
                 if (t.Felled) continue;
                 // refill: perDay a cycle, and 1 a game minute x (wind - windFromMs) / windPerMs in a strong wind
                 float perS = s.perDay / Mathf.Max(1f, dayS) + Mathf.Max(0f, windMs - s.windFromMs) / Mathf.Max(0.1f, s.windPerMs) / 60f;
-                int have = t.Real ? t.Lying.Count : t.Stock;
+                if (t.Asks) { t.Late += perS * gameDt; continue; } // loaded, and its ground is still away: the wait runs, how much lies there is not known yet
+                int have = t.Real ? t.Ids?.Length ?? t.Lying.Count : t.Stock;
                 if (have >= t.CapAll) { t.Acc = 0f; continue; }
                 t.Acc += perS * gameDt;
                 if (t.Acc < 1f) continue;
                 if (!t.Real) { t.Stock++; t.Acc -= 1f; Refilled++; continue; }
                 // made real: it lands only out of view and far enough off
                 var at = t.At + new Vector3(windToward.x, 0f, windToward.y) * t.Radius * 0.5f;
-                if (Flat(at - player).magnitude < s.landAwayM || Seen(cam, at)) { Waiting++; continue; }
+                if (!here || Flat(at - player).magnitude < s.landAwayM || Seen(cam, at)) { Waiting++; continue; }
                 Lay(t, KindFor(t, t.Rng.Next(t.CapAll)), true, windToward); t.Acc -= 1f; Refilled++;
             }
         }
