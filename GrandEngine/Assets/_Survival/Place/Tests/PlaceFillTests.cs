@@ -38,6 +38,18 @@ namespace GE.Survival.Place.Tests
             var m = Fill("m", seed, 0f, 1, ground: Holes); Assert.AreEqual(1, m.In(Land).Count); var at = m.In(Land)[0]; Assert.IsTrue(Holes(at.At)); Assert.IsTrue(m.Laid(at)); Assert.AreEqual(at.At, Fill("m", seed, 0f, 1, ground: Holes).In(Land)[0].At);
             foreach (var s in Fill("a", seed, clear: 200f, above: new[] { m }).In(Land)) Assert.GreaterOrEqual((s.At - at.At).magnitude, 199.99f);
         }
+        [Test] public void OtherKindsKeepOnlyTheirFootprintsAndNoTreeStandsInOne()
+        {
+            var a = Fill("a", 5, 60f); a.FootM = 10f; a.WalkM = 3f; var b = Fill("b", 5, 60f, above: new[] { a }); b.FootM = 1f; b.WalkM = 2f; var la = a.In(Land); var lb = b.In(Land); float least = float.MaxValue; foreach (var s in la) foreach (var q in lb) least = Mathf.Min(least, (s.At - q.At).magnitude);
+            Assert.That(least, Is.InRange(13.99f, 17f), "10 + 1 and the wider step, 3"); var off = PlaceFill.TreesOff(new List<PlaceFill> { a, b }, (x, z) => x > 2900f, p => p.x < 0f);
+            foreach (var s in la.Where(s => s.At.x > 0f)) { Assert.IsTrue(off(s.At.x + 12.9f, s.At.y)); } foreach (var s in lb.Where(s => s.At.x < -20f).Take(50)) Assert.IsFalse(off(s.At.x, s.At.y), "the wreck took this one away: its trees stay"); Assert.IsTrue(off(2950f, 0f), "the crash's own answer stays");
+        }
+        [Test] public void OneRowSaysWhichSheetAnOldWorldUses() { Assert.AreEqual("old", PlaceFill.SheetOf("old", "new", false)); Assert.AreEqual("new", PlaceFill.SheetOf("old", "new", true)); Assert.AreEqual("new", PlaceFill.SheetOf(null, "new", false)); }
+        [Test] public void EverySmallPartHoldsItsShare([NUnit.Framework.Range(1, 5)] int seed)
+        {
+            var f = Fill("a", seed, ground: Holes, share: 0.67f); var l = f.In(Land); var on = l.Where(f.Laid).ToList(); foreach (var s in l) Assert.IsTrue(on.Any(q => (q.At - s.At).magnitude <= 510f), "a laid one in the block of every place"); // the block's diagonal
+            for (float z = -2400f; z < 2400f; z += 400f) for (float x = -2400f; x < 2400f; x += 400f) { var r = new Rect(x, z, 720f, 720f); int n = l.Count(s => r.Contains(s.At)); if (n >= 12) Assert.Greater(on.Count(s => r.Contains(s.At)) / (float)n, 0.4f, $"{x}, {z}"); }
+        }
         [Test] public void AboutTheShareIsLaidAndItIsAlwaysTheSame()
         {
             var f = Fill("a", 9, share: 0.67f); var l = f.In(Land); int n = l.Count(f.Laid); Assert.That(n / (float)l.Count, Is.InRange(0.62f, 0.72f)); var g = Fill("a", 9, share: 0.67f); CollectionAssert.AreEqual(l.Select(f.Laid), g.In(Land).Select(g.Laid));

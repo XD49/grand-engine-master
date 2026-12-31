@@ -29,29 +29,58 @@ namespace GE.Survival.Place.EditorTools
             var w = PlaceCheck.Make(t, S, true, seed, out var crash, out _); var g = w.Land; var wake = new Vector2(crash.x, crash.z); var box = LandBiome.Box(g.Valley); int on = 0, foot = 0; const float Step = 25f;
             for (float z = box.yMin; z < box.yMax; z += Step) for (float x = box.xMin; x < box.xMax; x += Step) if (g.InForest(x, z)) { on++; if (g.Valley.Tiers.Way(x, z) == 1) foot++; }
             Say($"=== seed {seed}: forest {on * Step * Step / 1e6f:0.00} km2 on the whole land, {100f * foot / Mathf.Max(1, on):0} % of it reached on foot; he wakes at ({wake.x:0}, {wake.y:0}), {(g.InForest(wake.x, wake.y) ? "in the forest" : "NOT in the forest")}");
-            foreach (var (name, clear) in new[] { ("clear_m as in the sheet", -1f), ("clear_m 30 for soldier, crate and bush", 30f), ("no clear_m for soldier, crate and bush", 0f) })
+            var spots = new List<Vector2>(); for (int k = 0; spots.Count < RandomN && k < 100000; k++) { var p = new Vector2(Mathf.Lerp(box.xMin, box.xMax, PlaceChooserDraw(seed, k, 1)), Mathf.Lerp(box.yMin, box.yMax, PlaceChooserDraw(seed, k, 2))); if (g.InForest(p.x, p.y) && g.Valley.Tiers.Way(p.x, p.y) == 1) spots.Add(p); }
+            foreach (float bush in new[] { 150f, 80f }) foreach (float soldier in new[] { 120f, 90f }) foreach (int off in new[] { 0, 1 })
             {
-                Say($"  {name}:"); var fills = Fills(seed, w, clear, 4);
-                foreach (var f in fills) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); One(g, f, l, wake, ms); }
+                Say($"  bush apart {bush:0} m, soldier apart {soldier:0} m, {(off == 0 ? "THE PLAN (footprints and a walking step between kinds)" : "FOR THE RECORD, clear_m of places.csv off every kind")}:"); var fills = Fills(seed, w, off, 4, bush, soldier); bool all = bush > 100f == soldier > 100f;
+                foreach (var f in fills) if (all || f.Rule.Id == "soldier" || f.Rule.Id == "crate" || f.Rule.Id == "berry_bush") { if (all) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); One(g, f, l, wake, ms); } Round(f, wake, spots); }
+                if (off == 0) Trees(g, fills, box, wake, deep && all && bush > 100f);
             }
             if (!deep) return;
             // the same places whichever way he walks: page by page from one corner, from the other, and from his wake place outwards
-            var whole = Fills(seed, w, -1f, 4); var pages = new List<Rect>(); for (float z = box.yMin; z < box.yMax; z += PageM) for (float x = box.xMin; x < box.xMax; x += PageM) pages.Add(new Rect(x, z, PageM, PageM));
+            var whole = Fills(seed, w, 0, 4); var pages = new List<Rect>(); for (float z = box.yMin; z < box.yMax; z += PageM) for (float x = box.xMin; x < box.xMax; x += PageM) pages.Add(new Rect(x, z, PageM, PageM));
             var want = new List<HashSet<int>>(); foreach (var f in whole) want.Add(Ids(f, new List<Rect> { box }));
             for (int way = 0; way < 3; way++)
             {
-                var p = new List<Rect>(pages); if (way == 1) p.Reverse(); if (way == 2) p.Sort((a, b) => (a.center - wake).sqrMagnitude.CompareTo((b.center - wake).sqrMagnitude)); var fills = Fills(seed, w, -1f, 4); if (way == 1) fills.Reverse(); var each = new List<double>(); var got = new Dictionary<string, HashSet<int>>(); foreach (var f in fills) got[f.Rule.Id] = new HashSet<int>();
+                var p = new List<Rect>(pages); if (way == 1) p.Reverse(); if (way == 2) p.Sort((a, b) => (a.center - wake).sqrMagnitude.CompareTo((b.center - wake).sqrMagnitude)); var fills = Fills(seed, w, 0, 4); if (way == 1) fills.Reverse(); var each = new List<double>(); var got = new Dictionary<string, HashSet<int>>(); foreach (var f in fills) got[f.Rule.Id] = new HashSet<int>();
                 foreach (var r in p) each.Add(Ms(() => { foreach (var f in fills) foreach (var s in f.In(r)) got[f.Rule.Id].Add(s.Id); })); bool same = true; for (int i = 0; i < whole.Count; i++) same &= want[i].SetEquals(got[whole[i].Rule.Id]);
                 double near = 0; for (int i = 0; way == 2 && i < 9; i++) near += each[i]; each.Sort(); if (!same) Red("another way over the land gives other places");
                 Say($"  page by page ({PageM:0} m, {p.Count} pages), {(way == 0 ? "from one corner" : way == 1 ? "from the other corner, the rows the other way round" : "from his wake place outwards")}: {(same ? "the same places" : "OTHER PLACES")}; a page costs in the middle {each[each.Count / 2]:0.0} ms, 9 of 10 under {each[each.Count * 9 / 10]:0.0}, most {each[each.Count - 1]:0.0}{(way == 2 ? $"; the first 9 pages round him together {near:0} ms" : "")}");
             }
-            Say("  how full it is: cells of a sixth of the spacing instead of a quarter:"); foreach (var f in Fills(seed, w, -1f, 6)) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); Say($"    {f.Rule.Id}: {l.Count} places, {ms:0} ms"); }
+            Say("  how full it is: cells of a sixth of the spacing instead of a quarter:"); foreach (var f in Fills(seed, w, 0, 6)) { List<PlaceSpot> l = null; double ms = Ms(() => l = f.In(box)); Say($"    {f.Rule.Id}: {l.Count} places, {ms:0} ms"); }
+        }
+        const int RandomN = 40;
+        // the trees the footprints take out of the forest: counted at every place, laid and spare, but not where the wreck lies
+        static void Trees(TerrainGen g, List<PlaceFill> fills, Rect box, Vector2 wake, bool deep)
+        {
+            var forest = g.Valley.Forest; var was = forest.KeepFree; bool Lost(Vector2 p) => (p - wake).magnitude < WreckM; var all = new HashSet<Vector2Int>(); var by = new List<string>(); var near = new List<ForestTree>(); int none = 0, places = 0, close = 0;
+            foreach (var f in fills) { int n = 0; foreach (var s in f.In(box)) { if (Lost(s.At)) continue; places++; near.Clear(); forest.Near(s.At.x, s.At.y, f.RoomM, near); if (near.Count == 0) none++; foreach (var t in near) if (all.Add(t.Cell)) { n++; if ((t.Pos - wake).magnitude < NearM) close++; } } by.Add($"{f.Rule.Id} {n}"); }
+            Say($"      TREES TAKEN OUT: {all.Count} on the whole land ({string.Join(", ", by)}), {close} within {NearM:0} m of his wake place; {none} of {places} places had none in the way"); if (!deep) return;
+            var off = PlaceFill.TreesOff(fills, was, Lost); var r0 = new Rect(wake.x - 768f, wake.y - 768f, 1536f, 1536f); var had = new Dictionary<Vector2Int, ForestTree>(); void All(System.Action<ForestTree> a) { var lo = DeadForest.CellOf(r0.xMin, r0.yMin); var hi = DeadForest.CellOf(r0.xMax, r0.yMax); for (int z = lo.y; z <= hi.y; z++) for (int x = lo.x; x <= hi.x; x++) if (forest.TreeInCell(new Vector2Int(x, z), out var t)) a(t); }
+            double before = Ms(() => All(t => had[t.Cell] = t)); int kept = 0, other = 0, fresh = 0, inside = 0; double after; forest.KeepFree = off;
+            try { after = Ms(() => All(t => { if (!had.TryGetValue(t.Cell, out var o)) fresh++; else if (o.Kind != t.Kind || o.LeanYaw != t.LeanYaw || o.HeightM != t.HeightM) other++; else kept++; foreach (var f in fills) if (f.Any(t.Pos, f.RoomM, Lost)) { inside++; break; } })); } finally { forest.KeepFree = was; }
+            Say($"      by the forest's own rule, {r0.width:0} m square round him: {had.Count} trees before, {kept + other} after; {kept} just as they were, {other} lie or stand another way (a fallen one that lay over a footprint), {fresh} new, {inside} still in a footprint; working out all of them {before:0} ms before, {after:0} ms after (the second with the footprint check of this tool in it)");
+            if (fresh > 0 || inside > 0) Red("the forest's rule does not keep the footprints clear");
+        }
+        static float PlaceChooserDraw(int seed, int k, int draw) { uint h = 2166136261u; unchecked { foreach (int q in new[] { seed, k, draw }) { h = (h ^ (uint)q) * 16777619u; h ^= h >> 13; h *= 1540483477u; h ^= h >> 15; } } return (h >> 8) / 16777216f; }
+        // what he finds round one point: laid places within NearM, and how far the nearest laid one is (looked for up to 1500 m)
+        static (int N, float M) About(PlaceFill f, Vector2 c, Vector2 wake)
+        {
+            int n = 0; float best = float.MaxValue; for (float r = NearM; r <= 3000f && best > r; r += 300f) { best = float.MaxValue; int k = 0; foreach (var s in f.In(new Rect(c.x - r, c.y - r, 2f * r, 2f * r))) { if (!f.Laid(s) || (s.At - wake).magnitude < WreckM) continue; float d = (s.At - c).magnitude; best = Mathf.Min(best, d); if (d <= NearM) k++; } if (r == NearM) n = k; }
+            return (n, best);
+        }
+        static string M(float d) => d < 3000f ? $"{d:0} m" : "over 3000 m";
+        static void Round(PlaceFill f, Vector2 wake, List<Vector2> spots)
+        {
+            var home = About(f, wake, wake); var n = new List<int>(); var d = new List<float>(); int none = 0; foreach (var p in spots) { var q = About(f, p, wake); n.Add(q.N); d.Add(q.M); if (q.N == 0) none++; } n.Sort(); d.Sort();
+            Say($"      {f.Rule.Id} LAID: WORST WAY to the nearest from {spots.Count} random forest places {M(d[d.Count - 1])}, 9 of 10 under {M(d[d.Count * 9 / 10])}, middle {M(d[d.Count / 2])}; from the wake place {M(home.M)}; within {NearM:0} m: wake place {home.N}, random places middle {n[n.Count / 2]}, least {n[0]}, most {n[n.Count - 1]}, none at {none}");
         }
         static HashSet<int> Ids(PlaceFill f, List<Rect> l) { var h = new HashSet<int>(); foreach (var r in l) foreach (var s in f.In(r)) if (!h.Add(s.Id)) Red($"{f.Rule.Id}: a number twice"); return h; }
-        static List<PlaceFill> Fills(int seed, PlaceWorld w, float clear, int per)
+        static List<PlaceFill> Fills(int seed, PlaceWorld w, int off, int per, float bush = 150f, float soldier = 120f)
         {
             var t = TableReader.Get("places_fill"); if (t.Refused) Red("places_fill.csv is refused: " + string.Join("; ", t.Faults)); var faults = new List<string>();
-            var l = PlaceFill.All(t, seed, w.Land, w.Grounds, faults, r => { if (clear >= 0f && (r.Id == "soldier" || r.Id == "crate" || r.Id == "berry_bush")) r.ClearM = clear; }, per); foreach (var f in faults) Red(f); return l;
+            var l = PlaceFill.All(t, seed, w.Land, w.Grounds, faults, r => { if (r.Id == "berry_bush") r.ApartM = bush; if (r.Id == "soldier") r.ApartM = soldier; }, per); foreach (var f in faults) Red(f);
+            if (off > 0) { var old = TableReader.Get("places"); foreach (var f in l) { float sheet = 0f; foreach (var r in old.Rows) if (r.Id == f.Rule.Id) sheet = r.Number("clear_m"); f.ClearOf = q => sheet; } } return l;
         }
         static void One(TerrainGen g, PlaceFill f, List<PlaceSpot> l, Vector2 wake, double ms)
         {
