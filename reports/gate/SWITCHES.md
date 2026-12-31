@@ -183,6 +183,14 @@
 - **To turn it on:** write `crash.wall_out,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.wall_out,0`
 
+### The machines can come in through the hull
+
+- **Its name in the file:** `crash.hull_open`
+- **What it does:** the machines can walk in through the open side of the wreck and reach him inside: at the bench, at the place where he wakes and by the hull fire. The walls stay closed to them, and steel between him and a machine still stops its bite.
+- **Default: OFF.** Off, the hull's own floor counts as steel for them, so they stop some 3 m from the bench and cannot bite him there.
+- **To turn it on:** write `crash.hull_open,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.hull_open,0`
+
 ### The hull's walls are solid
 
 - **Its name in the file:** `crash.wall_solid`

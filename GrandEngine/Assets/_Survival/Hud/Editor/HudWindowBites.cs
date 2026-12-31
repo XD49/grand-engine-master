@@ -49,7 +49,7 @@ namespace GE.Survival.Hud.EditorTools
         }
         static float FlatM(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
-        static bool FoundBites, FoundFlash;
+        static bool FoundBites, FoundFlash, hullProof; static int ThroughSteel;
         static readonly List<int> sent = new List<int>();
         static readonly List<int> sentGen = new List<int>();
         static bool StillMine(SwarmRig sw, int i) => sw.IsAlive(sent[i]) && sw.Gen[sent[i]] == sentGen[i];
@@ -68,7 +68,7 @@ namespace GE.Survival.Hud.EditorTools
             int called = life.Call(me, 60f), b0 = life.Bites, s0 = life.BitesBlocked, w0 = life.WindUps, f0 = Win.Flashes;
             string Say1() => $"bites {life.Bites - b0}, stopped by steel {life.BitesBlocked - s0}, wind-ups {life.WindUps - w0}";
             Log($"   --   {name}: he stands at ({me.x:0.0}, {me.y:0.00}, {me.z:0.0}), ground there {O.Valley.Ground.SurfaceHeight(me.x, me.z):0.00}, hull floor {CrashWatchRig.I.FloorTop(me.x, me.z):0.00}; {patrol.BodyNote(me)}. {made} sent from ({from.x:0.0}, {from.z:0.0}), {called} called, {before.Count} others alive; clock {O.Clock.Face}, night or fog {patrol.OwnDark}, in the forest {patrol.InWoods(me)}");
-            float t0 = Time.time, next = 0f, alpha = 0f;
+            float t0 = Time.time, next = 0f, alpha = 0f; int bitesHeard = b0;
             var lives = Object.FindObjectsByType<SwarmLife>(FindObjectsSortMode.None); int on = 0; foreach (var l in lives) if (l.enabled) on++;
             Log($"   --   {name}: the hunting script runs again {life.isActiveAndEnabled} ({on} of {lives.Length} in this world run), its machines held still {sw.Frozen}");
             var nearM = new float[sent.Count]; var nearUp = new float[sent.Count]; for (int i = 0; i < sent.Count; i++) nearM[i] = float.MaxValue;
@@ -76,6 +76,7 @@ namespace GE.Survival.Hud.EditorTools
             {
                 Keep();
                 var him = O.Valley.Player.transform.position;
+                if (life.Bites > bitesHeard) { bitesHeard = life.Bites; if (life.LastBiter >= 0 && patrol.SteelBetween(sw.Pos[life.LastBiter], him)) ThroughSteel++; }
                 for (int i = 0; i < sent.Count; i++) if (StillMine(sw, i)) { float d = FlatM(sw.Pos[sent[i]], him); if (d < nearM[i]) { nearM[i] = d; nearUp[i] = sw.Pos[sent[i]].y - him.y; } }
                 if (Time.time - t0 >= next)
                 {
@@ -91,6 +92,7 @@ namespace GE.Survival.Hud.EditorTools
                 }
                 yield return null;
             }
+            if (life.Bites > bitesHeard && life.LastBiter >= 0 && patrol.SteelBetween(sw.Pos[life.LastBiter], O.Valley.Player.transform.position)) ThroughSteel++;
             FoundBites = life.Bites > b0;
             float took = Time.time - t0;
             if (Win.Flashes > f0)
@@ -234,7 +236,9 @@ namespace GE.Survival.Hud.EditorTools
             Say(Win && Win.Open, "I opens the one window");
             if (!Win || !Win.Open) yield break;
 
-            yield return BitesAtBoth(patrol.Life, true);
+            if (hullProof) yield return HullAsked(patrol, bag);
+            else yield return BitesAtBoth(patrol.Life, true);
+            patrol = CrashWatchPatrol.I; bag = Object.FindAnyObjectByType<LoopInventory>(); // a restart made new ones
             TakeAway(patrol.Life); patrol.Life.enabled = false;
             yield return Shut(bag);
             keepWell = false;

@@ -524,18 +524,30 @@ namespace GE.Survival.CrashWatch
                 Debug.Log($"CW bench spot on the map: {(r.BenchSpotSet ? $"its cell is {(RockAt(r.BenchSpotAt.x, r.BenchSpotAt.z) ? "closed" : "OPEN")} to the machines; {(r.AxeLaid ? $"the axe lies {Flat(r.AxeAt - r.BenchSpotAt).magnitude:0.0} m from it" : "the axe is not laid yet")}" : "no spot reserved")}");
                 Debug.Log($"CW steel check: of 16 places 6 m round his hull place, {blk} have a wreck solid or closed bank between them and him; a clear line from (degrees):{(open == "" ? " none" : open)}");
             }
-            if (!Swarm || !WreckBlocks || !r.CrashRoot || Time.time < wreckT) return; wreckT = Time.time + 5f;
+            bool floors = FloorsLate; if (!Swarm || !WreckBlocks || !r.CrashRoot || (Time.time < wreckT && !floors)) return; wreckT = Time.time + 5f;
             if (Swarm.settings.groundRules && Time.time > groundSaidT) { int m = 0; float s0 = 9f, s1 = 0f, k0 = 9f, k1 = 0f; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) { m++; float s = Swarm.SnowShareOf(k), d = Swarm.SinkOf(k); s0 = Mathf.Min(s0, s); s1 = Mathf.Max(s1, s); k0 = Mathf.Min(k0, d); k1 = Mathf.Max(k1, d); }
               if (m > 0) { groundSaidT = Time.time + 30f; Debug.Log($"CW ground (clock {(one && one.Clock != null ? one.Clock.Face : "-")}): {m} machines; the snow leaves them {s0 * 100f:0} to {s1 * 100f:0} % of their speed; drawn {k0 * 100f:0} to {k1 * 100f:0} cm deep in the snow; {Swarm.SnowCostCells} cells of their map cost more for deep snow; drift banks are {(BanksBlock ? "closed" : "open")} to them; the nearest any came to him since the last line {nearHim:0.0} m"); nearHim = 999f; } } int n = 0; var all = new Bounds(r.CrashRoot.position, Vector3.zero);
             foreach (var c in r.CrashRoot.GetComponentsInChildren<Collider>()) { if (c.isTrigger || BankOpen(c) || c.name == "HULL_floor_fill") continue; n++; all.Encapsulate(c.bounds); }
+            if (n == WreckOnMap && floors) { WreckBoxAgain(all); return; }
             if (n == WreckOnMap) { if (wreckBy.Count > 0 && Swarm.FlowReady) { string s = ""; foreach (var kv in wreckBy) s += $" '{kv.Key}' {kv.Value};"; bool his = r.HullNightLaid && WreckAt(r.HullBodyAt.x, r.HullBodyAt.z), fir = r.HullNightLaid && WreckAt(r.HullFireAt.x, r.HullFireAt.z); Debug.Log($"CW-17 patrol: the wreck's steel closes {WreckCellsClosed} cells of the swarm's map, by part:{s} his place by the hull fire is {(his ? "CLOSED to them" : "open to them")}, the hull fire's own spot is {(fir ? "CLOSED" : "open")}"); wreckBy.Clear(); ReachSay(); } return; }
-            WreckOnMap = n; all.Expand(1f); wreckAll = all; WreckCellsClosed = 0; wreckBy.Clear(); Physics.SyncTransforms(); Swarm.SetSite(Swarm.Site); Debug.Log($"CW-17 patrol: {n} solids of the wreck are read as closed ground on the swarm's map");
+            floorsOnMap = r.FloorsRead; WreckOnMap = n; all.Expand(1f); wreckAll = all; WreckCellsClosed = 0; wreckBy.Clear(); Physics.SyncTransforms(); Swarm.SetSite(Swarm.Site); Debug.Log($"CW-17 patrol: {n} solids of the wreck are read as closed ground on the swarm's map");
         }
         // ENEMY-GROUND-1 (the Lead 12-28: 'say every place where a closed bank cuts off a spot he can stand on'): a flood over the closed-ground test (rocks, the wreck's solids, closed banks;
         // 1 m cells, 70 m round the hull fire, from the box's rim inward) says how near to each crash fire's middle a machine's way can come. Their step-height rule is not in this count
         bool quiet; int reachSaid = -1;
         /// <summary>START-FREEZE: the wreck's solids are read onto the machines' map again at the next frame (called behind the black, so that read is not a long frame of his first seconds)</summary>
-        public void WreckReadNow() { wreckT = 0f; }
+        public void WreckReadNow() { wreckT = 0f; lifting = true; }
+        // HULL-OPEN-1 (the director 31 Dec: "Yes machine should be able to come in through the hull"). The wreck's solids are read onto the machines' map before the heights of the hull's floor are worked
+        // out, so the floor itself stood in their body band and closed the hull's inside. The number of solids does not change after that, so the map was never read again. On: once the heights are there the
+        // cells of the wreck's box are read once more, behind the black as it lifts; without that black, at once. Every restart lays a new wreck and works the heights out again, so it is read again too
+        public static bool HullOpenOn; public int HullReads { get; private set; } public string HullOpenNote { get; private set; } = ""; int floorsOnMap; bool lifting;
+        bool FloorsLate => HullOpenOn && WreckOnMap > 0 && floorsOnMap != r.FloorsRead && (lifting || !CrashWatchRestart.BlackUp);
+        void WreckBoxAgain(Bounds all)
+        {
+            floorsOnMap = r.FloorsRead; all.Expand(1f); wreckAll = all; WreckCellsClosed = 0; wreckBy.Clear(); Physics.SyncTransforms(); var sw = System.Diagnostics.Stopwatch.StartNew(); bool black = CrashWatchRestart.BlackUp;
+            Swarm.ReadGround(new Vector2(all.min.x, all.min.z), new Vector2(all.max.x, all.max.z), out int opened, out int shut); HullReads++;
+            HullOpenNote = $"the wreck's box ({all.size.x:0} x {all.size.z:0} m) read again after the hull's floor heights: {opened} cells opened, {shut} closed, in {sw.Elapsed.TotalMilliseconds:0} ms, {(black ? "behind the black" : "IN PLAY")}"; Debug.Log("CW hull open: " + HullOpenNote);
+        }
         void ReachSay() { if (!r.HullNightLaid || reachSaid == WreckOnMap) return; reachSaid = WreckOnMap; StartCoroutine(ReachSayCo(S.startBehindBlack)); }
         // START-FREEZE: this reading (20,000 cells, words for the log only) took a 135 ms frame 6 s into his play; with the switch on it is read 6 rows a frame
         System.Collections.IEnumerator ReachSayCo(bool spread)

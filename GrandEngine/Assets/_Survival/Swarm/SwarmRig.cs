@@ -190,6 +190,12 @@ namespace GE.Survival.Swarm
             if (hgt == null || Host == null || Host.Ground == null) return; // not set up yet: the set-up reads it all
             ReadCells(Mathf.Max(0, Mathf.FloorToInt((min.x - fo.x) / fc)), Mathf.Max(0, Mathf.FloorToInt((min.y - fo.y) / fc)), Mathf.Min(fnx - 1, Mathf.FloorToInt((max.x - fo.x) / fc)), Mathf.Min(fnz - 1, Mathf.FloorToInt((max.y - fo.y) / fc)));
         }
+        /// <summary>HULL-OPEN-1: the same, and how many cells of the map opened and closed by it</summary>
+        public void ReadGround(Vector2 min, Vector2 max, out int opened, out int shut)
+        {
+            opened = shut = 0; var was = open != null ? (byte[])open.Clone() : null; ReadGround(min, max); if (was == null || hgt == null) return;
+            for (int c = 0; c < open.Length; c++) if (was[c] != open[c]) { if (open[c] != 0) opened++; else shut++; }
+        }
         int solidsSeen;
         void ReadCells(int x0, int z0, int x1, int z1)
         {
