@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using GE.Survival.Swarm;
+using GE.Survival.Terrain;
 using UnityEngine;
 
 namespace GE.Survival.CrashWatch
@@ -36,35 +38,47 @@ namespace GE.Survival.CrashWatch
         }
 
         // the steepest step along 36 rays out to rayM, on the game's own ground, 1 m steps; water within waterM fails it too
-        public static float Steepest(CrashWatchRig r, float x, float z, float rayM = 25f)
+        public static float Steepest(CrashWatchRig r, float x, float z, float rayM = 25f) => Steepest(r.T.Gen, x, z, rayM);
+        // stopOver: a caller that only asks "over this?" gets the first value over it and the rest is not read
+        public static float Steepest(TerrainGen g, float x, float z, float rayM, float stopOver = float.PositiveInfinity)
         {
-            float worst = 0f; var g = r.T.Gen;
+            float worst = 0f;
             for (int a = 0; a < 36; a++)
             {
                 float rad = a * 10f * Mathf.Deg2Rad, sx = Mathf.Sin(rad), sz = Mathf.Cos(rad), h0 = g.Height(x, z);
-                for (float d = 1f; d <= rayM; d += 1f) { float h = g.Height(x + sx * d, z + sz * d); worst = Mathf.Max(worst, Mathf.Atan(Mathf.Abs(h - h0)) * Mathf.Rad2Deg); h0 = h; }
+                for (float d = 1f; d <= rayM; d += 1f) { float h = g.Height(x + sx * d, z + sz * d); worst = Mathf.Max(worst, Mathf.Atan(Mathf.Abs(h - h0)) * Mathf.Rad2Deg); h0 = h; if (worst > stopOver) return worst; }
             }
             return worst;
         }
         // the straight way from a to b on the game's ground: the steepest 2 m step, degrees; metres of it within 3 m of water
-        public static float Way(CrashWatchRig r, Vector3 a, Vector3 b, out float waterM)
+        public static float Way(CrashWatchRig r, Vector3 a, Vector3 b, out float waterM) => Way(r.T.Gen, a, b, out waterM);
+        public static float Way(TerrainGen g, Vector3 a, Vector3 b, out float waterM)
         {
-            var g = r.T.Gen; float len = new Vector2(b.x - a.x, b.z - a.z).magnitude, worst = 0f; waterM = 0f; int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f)); float h0 = g.Height(a.x, a.z);
+            float len = new Vector2(b.x - a.x, b.z - a.z).magnitude, worst = 0f; waterM = 0f; int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f)); float h0 = g.Height(a.x, a.z);
             for (int i = 1; i <= n; i++) { float x = Mathf.Lerp(a.x, b.x, i / (float)n), z = Mathf.Lerp(a.z, b.z, i / (float)n), h = g.Height(x, z); worst = Mathf.Max(worst, Mathf.Atan(Mathf.Abs(h - h0) / (len / n)) * Mathf.Rad2Deg); h0 = h; if (i % 5 == 0 && g.Info(x, z, 8f).WaterDist < 3f) waterM += 10f; }
             return worst;
         }
         // the bearing down the slope, degrees from +z towards +x (the sleeper's face and fire place look that way)
-        static float Downhill(CrashWatchRig r, float x, float z) { var g = r.T.Gen; float dx = g.Height(x + 6f, z) - g.Height(x - 6f, z), dz = g.Height(x, z + 6f) - g.Height(x, z - 6f); return Mathf.Atan2(-dx, -dz) * Mathf.Rad2Deg; }
-        static bool Dry(CrashWatchRig r, float x, float z, float m) => r.T.Gen.Info(x, z, m + 4f).WaterDist > m;
+        static float Downhill(TerrainGen g, float x, float z) { float dx = g.Height(x + 6f, z) - g.Height(x - 6f, z), dz = g.Height(x, z + 6f) - g.Height(x, z - 6f); return Mathf.Atan2(-dx, -dz) * Mathf.Rad2Deg; }
+        static bool Dry(TerrainGen g, float x, float z, float m) => g.Info(x, z, m + 4f).WaterDist > m;
 
         // ONE CALL: a place for a sleeper in this world, away from the given places. The list's places first (the easy ones first), each
         // checked on the game's ground and moved up to moveM if a bank shows; if the list has none left, flat dry ground 300-600 m out.
-        public static Spot Place(CrashWatchRig r, int seed, List<Vector3> avoid)
+        public static Spot Place(CrashWatchRig r, int seed, List<Vector3> avoid, Reads reads = null)
         {
-            var S = r.S; if (table == null) Load(); var crash = r.SpawnAt;
+            var s = Place(r.S, r.T.Gen, r.SpawnAt, r.EyeAt, r.S.sleeperUseList && !r.T.Land12kOn /* the list was counted on today's land */, seed, avoid, reads); s.At.y = r.GroundY(s.At.x, s.At.z); return s;
+        }
+        // FAST-START-1: what the land alone says of each spot of the search (water, steepness, sight, way). It is the same for every sleeper of one
+        // pick, so one pick keeps it: a spot is read once, many at a time (the land's reads are safe on many threads). The choice itself stays in its old order
+        public sealed class Reads { internal Read[] At; public double Ms; public int Spots; }
+        internal struct Read { public bool Done, Ok; public float Steep, Way, Ice; }
+        // the rule without the rig: the land, the crash's place, the Watcher's eye. The place's height is the caller's to set
+        public static Spot Place(CrashWatchSettings S, TerrainGen g, Vector3 crash, Vector3 eye, bool useList, int seed, List<Vector3> avoid, Reads reads = null)
+        {
+            if (table == null) Load(); if (reads == null) reads = new Reads();
             bool Far(Vector3 p) { if (avoid != null) foreach (var a in avoid) if (new Vector2(p.x - a.x, p.z - a.z).magnitude < S.sleeperApartM) return false; return true; }
-            bool Good(float x, float z, out float steep) { steep = Steepest(r, x, z, S.sleeperRayM); return steep <= S.sleeperRayDeg && Dry(r, x, z, S.sleeperWaterM); }
-            if (S.sleeperUseList && table != null && table.TryGetValue(seed, out var v))
+            bool Good(float x, float z, out float steep) { steep = Steepest(g, x, z, S.sleeperRayM); return steep <= S.sleeperRayDeg && Dry(g, x, z, S.sleeperWaterM); }
+            if (useList && table != null && table.TryGetValue(seed, out var v))
             {
                 int n = (v.Length - 2) / 6;
                 for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++)
@@ -83,7 +97,7 @@ namespace GE.Survival.CrashWatch
                         }
                         if (!found) { s.At = at; s.SteepDeg = first; s.Ok = false; s.Note = $"FAILS the ray check ({first:0.0} degrees) and no place within {S.sleeperMoveM:0} m passes: left where listed"; }
                     }
-                    s.At.y = r.GroundY(s.At.x, s.At.z); return s;
+                    return s;
                 }
             }
             // the rule on the game's own ground (Lead 12-24: the list was counted on another land): flat, dry, 300-600 m out, away from the
@@ -91,30 +105,40 @@ namespace GE.Survival.CrashWatch
             // with nothing over sleeperWayDeg and no water. The flattest such place nearest 400 m wins
             float bestS = float.MaxValue; Spot best = new Spot { Ok = false, Note = "NO PLACE FOUND" };
             bool Turned(Vector3 q) { if (avoid != null) foreach (var a in avoid) { var da = a - crash; if (new Vector2(da.x, da.z).magnitude < 50f) continue; if (Vector3.Angle(new Vector3(da.x, 0f, da.z), new Vector3(q.x - crash.x, 0f, q.z - crash.z)) < S.sleeperTurnDeg) return false; } return true; }
-            for (int a = 0; a < 72; a++) for (float m = S.sleeperRingM.x; m <= S.sleeperRingM.y; m += 20f)
+            var ring = new List<float>(); for (float m = S.sleeperRingM.x; m <= S.sleeperRingM.y; m += 20f) ring.Add(m); int n1 = ring.Count;
+            Vector3 Q(int k) { float rad = (k / n1 * 5f + seed * 37f) * Mathf.Deg2Rad, m = ring[k % n1]; return new Vector3(crash.x + Mathf.Sin(rad) * m, 0f, crash.z + Mathf.Cos(rad) * m); }
+            if (reads.At == null) reads.At = new Read[72 * n1]; var at1 = reads.At; var ask = new List<int>(); var may = new bool[at1.Length];
+            for (int k = 0; k < at1.Length; k++) { var q = Q(k); may[k] = Far(q) && Turned(q); if (may[k] && !at1[k].Done) ask.Add(k); }
+            var sw = System.Diagnostics.Stopwatch.StartNew(); float rayM = S.sleeperRayM, rayDeg = S.sleeperRayDeg, waterM = S.sleeperWaterM;
+            Parallel.For(0, ask.Count, n =>
             {
-                float rad = (a * 5f + seed * 37f) * Mathf.Deg2Rad; var q = new Vector3(crash.x + Mathf.Sin(rad) * m, 0f, crash.z + Mathf.Cos(rad) * m);
-                if (!Far(q) || !Turned(q) || !Good(q.x, q.z, out float st) || !CrashWatchRocks.LandSeen(r, q.x, q.z)) continue;
-                float way = Way(r, crash, q, out float ice); // he walks round a bank: the straight way only ranks the places (Lead 12-24)
-                float sc = st + Mathf.Min(way, 45f) * 0.3f + (ice > 0f ? 5f : 0f) + Mathf.Abs(m - 400f) * 0.02f; if (sc < bestS) { bestS = sc; var down = Downhill(r, q.x, q.z); best = new Spot { At = q, SteepDeg = st, WayDeg = way, IceM = ice, Ok = true, Easy = way <= 15f && ice <= 0f, FromList = false, FaceDeg = down, Note = "placed by the rule on the game's ground" }; }
+                var q = Q(ask[n]); var c = new Read { Done = true };
+                if (Dry(g, q.x, q.z, waterM) && (c.Steep = Steepest(g, q.x, q.z, rayM, rayDeg)) <= rayDeg && CrashWatchRocks.LandSeen(g, eye, q.x, q.z)) { c.Ok = true; c.Way = Way(g, crash, q, out c.Ice); }
+                at1[ask[n]] = c;
+            });
+            reads.Ms += sw.Elapsed.TotalMilliseconds; reads.Spots += ask.Count;
+            for (int k = 0; k < at1.Length; k++)
+            {
+                if (!may[k] || !at1[k].Ok) continue; var q = Q(k); float m = ring[k % n1], st = at1[k].Steep, way = at1[k].Way, ice = at1[k].Ice; // he walks round a bank: the straight way only ranks the places (Lead 12-24)
+                float sc = st + Mathf.Min(way, 45f) * 0.3f + (ice > 0f ? 5f : 0f) + Mathf.Abs(m - 400f) * 0.02f; if (sc < bestS) { bestS = sc; var down = Downhill(g, q.x, q.z); best = new Spot { At = q, SteepDeg = st, WayDeg = way, IceM = ice, Ok = true, Easy = way <= 15f && ice <= 0f, FromList = false, FaceDeg = down, Note = "placed by the rule on the game's ground" }; }
             }
-            best.At.y = r.GroundY(best.At.x, best.At.z); return best;
+            return best;
         }
 
         // places first (the rocks keep clear of them), bodies once the swarm can be made
         public static void Tick(CrashWatchRig r)
         {
-            var S = r.S; if (!S.sleepersOn || !r.CrashLaid || !r.CrashRoot) return;
+            var S = r.S; if (!S.sleepersOn || !r.CrashLaid || !r.CrashRoot) return; if (pickedFor != r.CrashRoot && r.T.Land12kOn && S.watcherOn && !r.Built) return; /* LAND-12K-1: the rule asks what the Watcher sees, so it waits for the Watcher's eye (today's list does not ask) */
             if (pickedFor != r.CrashRoot)
             {
                 pickedFor = r.CrashRoot; Spots.Clear(); Made.Clear(); Picked = true; firstRaidSet = false; if (table == null) Load();
                 var avoid = new List<Vector3> { r.SpawnAt }; float keep = S.sleeperApartM; // the crash itself counts as a place to keep off
                 string crashNote = "the seed is not on the list";
-                if (!S.sleeperUseList) crashNote = "placed by the rule on the game's own ground (the Level Designer's list is off)"; else if (table != null && table.TryGetValue(r.T.Seed, out var v)) crashNote = $"the list's crash is at ({v[0]:0}, {v[1]:0}), the game's at ({r.SpawnAt.x:0}, {r.SpawnAt.z:0}): {new Vector2(v[0] - r.SpawnAt.x, v[1] - r.SpawnAt.z).magnitude:0} m apart";
-                for (int i = 0; i < Mathf.Max(0, S.sleeperN); i++) { var s = Place(r, r.T.Seed, avoid); if (!s.Ok) { Debug.LogError($"SLEEPER-1 seed {r.T.Seed}: no place found for sleeper {i + 1}"); break; } Spots.Add(s); avoid.Add(s.At); }
+                if (!S.sleeperUseList || r.T.Land12kOn) crashNote = "placed by the rule on the game's own ground (the Level Designer's list is off, or is of another land)"; else if (table != null && table.TryGetValue(r.T.Seed, out var v)) crashNote = $"the list's crash is at ({v[0]:0}, {v[1]:0}), the game's at ({r.SpawnAt.x:0}, {r.SpawnAt.z:0}): {new Vector2(v[0] - r.SpawnAt.x, v[1] - r.SpawnAt.z).magnitude:0} m apart";
+                var reads = new Reads(); for (int i = 0; i < Mathf.Max(0, S.sleeperN); i++) { var s = Place(r, r.T.Seed, avoid, reads); if (!s.Ok) { Debug.LogError($"SLEEPER-1 seed {r.T.Seed}: no place found for sleeper {i + 1}"); break; } Spots.Add(s); avoid.Add(s.At); }
                 var sb = new System.Text.StringBuilder($"SLEEPER-1 seed {r.T.Seed}: {Spots.Count} places; {crashNote}");
                 for (int i = 0; i < Spots.Count; i++) { var s = Spots[i]; var d = s.At - r.SpawnAt; sb.Append($"\n  place {i + 1}: {new Vector2(d.x, d.z).magnitude:0} m from the crash ({d.x:0} east, {d.z:0} north), {s.At.y - r.SpawnAt.y:+0;-0} m in height; {(s.Easy ? "easy" : "NOT easy")}; steepest within {S.sleeperRayM:0} m on the game's ground {s.SteepDeg:0.0} degrees; the straight way there: {s.WayDeg:0.0} degrees at its steepest{(s.WayDeg > 25f ? " (OVER 25)" : "")}, lake ice {s.IceM:0} m{(s.IceM > 0f ? " (CROSSES ICE)" : "")}; {s.Note}"); }
-                Note = sb.ToString(); Debug.Log(Note);
+                Note = sb.ToString(); Debug.Log(Note); if (reads.Spots > 0) Debug.Log($"SLEEPER-1 search: {reads.Spots} spots read in {reads.Ms:0} ms");
             }
             if (madeFor == r.CrashRoot)
             {

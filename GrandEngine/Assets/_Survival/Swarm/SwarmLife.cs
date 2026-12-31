@@ -245,12 +245,14 @@ namespace GE.Survival.Swarm
             Sfx.Play("core_whine_rise", rig.Pos[k] + Vector3.up * 0.5f, settings.callVol, Random.Range(2.2f, 2.6f));
         }
         // gunfire: a shot while some are in reach of him speeds up the refills (each wait cut to gunRefillX of what is left)
-        GE.Survival.Loop.GunPlay.LoopGun gun; int shotsSeen = -1; public int GunCuts { get; private set; }
+        GE.Survival.Loop.GunPlay.LoopGun gun; int shotsSeen = -1; bool shotsListed; public int GunCuts { get; private set; }
         void Gun(float now)
         {
-            if (!gun) { if (Time.frameCount % 60 == 0) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (!gun) return; }
-            if (shotsSeen < 0) { shotsSeen = gun.Shots; return; }
-            if (gun.Shots == shotsSeen) return; shotsSeen = gun.Shots;
+            bool listed = GE.Survival.Signals.Signals.On; if (listed != shotsListed) { shotsListed = listed; shotsSeen = -1; } // SIGNALS-1: the shots come from the signals list
+            if (!listed && !gun) { if (Time.frameCount % 60 == 0) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (!gun) return; }
+            int shots = listed ? GE.Survival.Signals.Signals.Made(GE.Survival.Signals.SignalKind.Shot) : gun.Shots;
+            if (shotsSeen < 0) { shotsSeen = shots; return; }
+            if (shots == shotsSeen) return; shotsSeen = shots;
             bool anyIn = false; for (int k = 0; k < rig.Count && !anyIn; k++) if (rig.IsAlive(k) && now < chaseTo[k]) anyIn = true;
             if (!anyIn) return;
             foreach (var pl in pools) for (int i = 0; i < pl.Refill.Count; i++) { pl.Refill[i] = now + (pl.Refill[i] - now) * settings.gunRefillX; GunCuts++; }
@@ -481,7 +483,7 @@ namespace GE.Survival.Swarm
                     if (d.magnitude < 1.4f * rig.SizeK) { w = wallOf[k]; at = c; }
                 }
                 if (w == null) continue;
-                w.Damage(settings.gnawDps * dt); Gnaws++; GnawingNow++;
+                w.Damage(GE.Survival.Items.Harm.Take(settings.gnawDps * dt, w, GE.Survival.Items.Harm.Crush)); Gnaws++; GnawingNow++; // HARM-2: gnawing crushes; off, as it came
                 if (!w.Blocking) BreakAbove(w, at);
                 if (Random.value < dt * 2f) rig.Debris(at, 1, Vector3.zero, 1.2f);
                 if (Time.time - gnawSndT > 0.45f) { gnawSndT = Time.time; Sfx.Play("wall_smash_wood", at, 0.25f, Random.Range(1.6f, 2f)); } // placeholder gnaw
@@ -501,7 +503,7 @@ namespace GE.Survival.Swarm
                     var c = all[j]; if (c == null || !c.Blocking || under.Contains(c)) continue; var b = c.Bounds;
                     bool overXZ = b.min.x < ub.max.x - 0.05f && b.max.x > ub.min.x + 0.05f && b.min.z < ub.max.z - 0.05f && b.max.z > ub.min.z + 0.05f;
                     if (!overXZ || b.min.y < ub.max.y - 0.15f || b.min.y > ub.max.y + 0.15f) continue; // rests on it
-                    c.Damage(1e6f); under.Add(c); CascadeBreaks++;
+                    c.Damage(GE.Survival.Items.Harm.Take(1e6f, c, GE.Survival.Items.Harm.Crush)); under.Add(c); CascadeBreaks++; // HARM-2: the cascade crushes
                     rig.Debris(b.center, 4, Vector3.zero, 1.6f);
                 }
             }

@@ -127,7 +127,8 @@ namespace GE.Survival.CrashWatch
             laid = true; int seed = r.T.Seed; var mid = r.HullMid; float field = Mathf.Max(8f, S.craftFieldM);
             root = new GameObject("Craft slice (CRAFT-SLICE-1)").transform;
             ReadSpot();
-            int[] want = { Mathf.Max(0, S.craftMetalSmallN), Mathf.Max(0, S.craftLooseClothN), Mathf.Max(0, S.craftLoosePowderN) };
+            bool rows = CrashFinds.Active(r); // WRECK-FINDS-1 (switch, off): the loose pieces and plates are rows of crash_finds, none is laid here
+            int[] want = { rows ? 0 : Mathf.Max(0, S.craftMetalSmallN), rows ? 0 : Mathf.Max(0, S.craftLooseClothN), rows ? 0 : Mathf.Max(0, S.craftLoosePowderN) };
             for (int kind = 0; kind < 3; kind++)
                 for (int i = 0, tries = 0; i < want[kind] && tries < want[kind] * 12; tries++)
                 {
@@ -136,7 +137,7 @@ namespace GE.Survival.CrashWatch
                     if ((Flat(p - BenchAt)).magnitude < 1.5f || !Ground(p, 0f, out var at)) continue;
                     Add((byte)kind, at, U(h, 3) * 360f); i++;
                 }
-            for (int i = 0, tries = 0; i < Mathf.Max(0, S.craftMetalBigN) && tries < 80; tries++)
+            for (int i = 0, tries = 0; !rows && i < Mathf.Max(0, S.craftMetalBigN) && tries < 80; tries++)
             {
                 uint h = Hash(seed, 9000 + tries, 2); float a = U(h, 1) * Mathf.PI * 2f, m = 6f + Mathf.Sqrt(U(h, 2)) * (field - 6f);
                 var p = mid + new Vector3(Mathf.Sin(a) * m, 0f, Mathf.Cos(a) * m);
@@ -158,7 +159,11 @@ namespace GE.Survival.CrashWatch
         void Touch(Chunk ch) { if (!ch.Dirty) { ch.Dirty = true; dirty.Add(ch); } }
         void Remove(int i) { var p = Pieces[i]; p.Gone = true; Pieces[i] = p; if (grid.TryGetValue(Cell(p.At), out var l)) l.Remove(i); if (chunks.TryGetValue(ChunkOf(p.At), out var ch)) { ch.In.Remove(i); Touch(ch); } }
         /// <summary>A thing laid on the ground (a drop, a gate): one entry, no object. kind 0 scrap metal, 1 cloth, 2 powder tin</summary>
+        /// <summary>PACK-WINDOW-1 (play.one_window only): a lying piece taken by the window's make, which paid with it. False: gone already</summary>
+        public bool TakePiece(int i) { if (i < 0 || i >= Pieces.Count || Pieces[i].Gone) return false; Remove(i); return true; }
         public int LayOne(int kind, Vector3 at, float yaw = 0f) => root ? Add((byte)Mathf.Clamp(kind, 0, 2), at, yaw) : -1;
+        /// <summary>One big plate laid by a rule (WRECK-FINDS-1)</summary>
+        public void LayPlate(Vector3 at, float yaw) { if (root) Plates.Add(MakePlate(at, yaw)); }
         public int Lying(int kind) { int n = 0; foreach (var p in Pieces) if (!p.Gone && p.Kind == kind) n++; return n; }
         readonly List<int> nearBuf = new List<int>();
         // the entries within m of a place: only the grid cells it touches are read
@@ -482,7 +487,8 @@ namespace GE.Survival.CrashWatch
 
         // ---------------- the list ----------------
         int openedFrame = -9;
-        public void OpenList() { if (ListOpen || !bench) return; ListOpen = true; openedFrame = Time.frameCount; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; ShowList(); Sfx.Play("pickup_rustle", BenchAt, 0.6f, 1.3f); PlayLog.Note("bench list opened"); }
+        public void OpenList() { if (GE.Survival.Inventory.OneWindow.On) { if (inv) inv.PackShown = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; return; } // PACK-WINDOW-1: the one window instead of the old list
+            if (ListOpen || !bench) return; ListOpen = true; openedFrame = Time.frameCount; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; ShowList(); Sfx.Play("pickup_rustle", BenchAt, 0.6f, 1.3f); PlayLog.Note("bench list opened"); }
         public void CloseList() { if (!ListOpen) return; ListOpen = false; if (ListCanvas) ListCanvas.gameObject.SetActive(false); if (!inv || !inv.PackShown) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; } }
         // the list is drawn on its own canvas over the game: a dark plate, one row a recipe (name, what it gives, each cost with have / need), a MAKE button a row
         static readonly Color Ink = new Color(0.86f, 0.88f, 0.9f), Dim = new Color(0.55f, 0.58f, 0.62f), Ok = new Color(0.62f, 0.8f, 0.62f), Miss = new Color(0.86f, 0.52f, 0.36f), Amber = new Color(0.92f, 0.7f, 0.3f);

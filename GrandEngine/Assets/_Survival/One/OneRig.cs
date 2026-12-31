@@ -195,6 +195,8 @@ namespace GE.Survival.One
         // ---- the debug save (F5 / F9): the grid's changes + the snow layer + where things are; see OneSave ----
         public string LastSay { get; private set; } = ""; float sayUntil;
         void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("ONE " + m); }
+        /// <summary>BUILD-1 (home's yes of 30 Dec): the fixed-ground debug save was written to, or read from, this path. The builder listens (Loop/Grid/GridSave.cs) and does nothing while grid.frame is off</summary>
+        public static event System.Action<string> DebugSaved, DebugLoaded;
         public string SaveDebug(string path)
         {
             var w = Valley.Player.transform;
@@ -207,7 +209,7 @@ namespace GE.Survival.One
                 LastSaveMs = (Time.realtimeSinceStartup - t0) * 1000f; LastSavePages = pages;
                 return $"saved (debug, world): {new System.IO.FileInfo(path).Length / 1024} KB, {pages} pages";
             }
-            using (var f = System.IO.File.Create(path)) OneSave.Write(f, Valley.Ground, r);
+            using (var f = System.IO.File.Create(path)) OneSave.Write(f, Valley.Ground, r); DebugSaved?.Invoke(path);
             return $"saved (debug): {new System.IO.FileInfo(path).Length / 1024} KB";
         }
         public float LastSaveMs { get; private set; }
@@ -232,7 +234,7 @@ namespace GE.Survival.One
                 using (var f = System.IO.File.OpenRead(path)) r = OneSave.Read(f, Valley.Ground, out why);
                 if (r == null) return "not loaded: " + why;
                 snow.Field.ResetClocks();
-                move.Place(r.Player, r.Yaw);
+                move.Place(r.Player, r.Yaw); DebugLoaded?.Invoke(path);
             }
             snow.SetWeatherNow((WeatherKind)r.Weather); snow.WindDeg = r.WindDeg; snow.TimeScale = r.TimeScale;
             if (r.FireLit && snow.OwnFire) snow.PlaceFire(r.FirePos);
