@@ -88,7 +88,7 @@ namespace GE.Survival.Loop.Grid
             SaveTick(); // BUILD-1 step 2: the builds in the save (nothing with grid.frame off)
             if (gun) LoopGun.TriggerTaken = () => Holding != Piece.None;
             if (!stocked && (!gun || gun.Ready)) Stock();
-            if (stonesDueT > 0f && Time.time >= stonesDueT) { stonesDueT = 0f; LayStones(); }
+            if (stonesDueT > 0f && Time.time >= stonesDueT) { stonesDueT = 0f; LayStones(); StartDone = true; }
             if (LoopRig.MouseHint != hintMine) { hintPrev = LoopRig.MouseHint; hintMine = Hint; LoopRig.MouseHint = hintMine; }
             Keys();
             if ((readT += Time.deltaTime) >= reReadS) { readT = 0f; foreach (var s in Slabs) Read(s); }
@@ -99,16 +99,17 @@ namespace GE.Survival.Loop.Grid
         // ---------------- GRID-1b: the playground never blocks on gathering (director 12-19 "no stone") ----------------
         // the pack starts with stones for 3 slabs + the big slab, sticks for 20 walls, full ammo; loose stones and sticks lie
         // beside the start (F takes them, as anywhere)
-        [Header("start pack (playground)")] public int startStones = 12, startSticks = 60, looseStones = 6, looseSticks = 20;
+        [Header("start pack (playground)")] public int startStones = 12, startSticks = 60, looseStones = 6, looseSticks = 20, startMags = 999, startShells = 999, startRifleMags = 999;
         bool stocked; float stonesDueT; System.Func<string> hintPrev, hintMine;
         public int StockedStones, StockedSticks, LooseStonesLaid, LooseSticksLaid; public Vector3 LooseAt;
+        public bool StartDone { get; private set; } // PLAY-FIX-6: the start pack and the loose things are given (checks wait on this, not on a count that may be 0)
         public readonly List<GE.Survival.Items.ItemThing> Loose = new List<GE.Survival.Items.ItemThing>();
         void Stock()
         {
             stocked = true; var pl = one.Valley.Player.transform; var me = pl.position;
             for (int i = 0; i < startStones; i++) if (inv.Inv.Add("cobble", null) >= 0) StockedStones++;
             for (int i = 0; i < startSticks; i++) if (inv.Inv.Add("stick", rig.W.MakeOf("stick", 3f, 0.9f, 0f, me, me + Vector3.right)) >= 0) StockedSticks++;
-            if (gun) { gun.TopUp(999, 999); gun.TopUpRifle(999); }
+            if (gun) { if (startMags < 999 || startShells < 999) gun.HandOver(); gun.TopUp(startMags, startShells); if (startRifleMags > 0) gun.TopUpRifle(startRifleMags); } // PLAY-FIX-6: 999 = full (the playground); the seeded world reads grid.start_magazines / start_shells / start_rifle_magazines
             var right = Vector3.ProjectOnPlane(pl.right, Vector3.up).normalized; var fwd = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
             LooseAt = me + right * 2.5f + fwd * 1f;
             if (!FindAnyObjectByType<GE.Survival.Items.ItemsRig>()) gameObject.AddComponent<GE.Survival.Items.ItemsRig>(); // the pad has no land items: one rig for the stones set by hand (F takes them, Q lays them)
@@ -120,7 +121,7 @@ namespace GE.Survival.Loop.Grid
                 var dir = Quaternion.Euler(0f, Random.Range(-20f, 20f), 0f) * fwd;
                 var p = rig.W.MakeOf("stick", 3f, 0.9f, 0f, a - dir * 0.45f, a + dir * 0.45f); rig.W.Pieces.Add(p); rig.PlaceAt(p, a, dir); LooseSticksLaid++;
             }
-            Say($"the playground pack: {StockedStones} stones, {StockedSticks} sticks, full ammo; more stones and sticks lie to your right. B: build");
+            Say(StockedSticks + LooseSticksLaid == 0 ? $"in the pack: {StockedStones} stones, full ammo; more stones lie to your right" : $"the playground pack: {StockedStones} stones, {StockedSticks} sticks, full ammo; more stones and sticks lie to your right. B: build");
             Debug.Log($"GRID start pack: {StockedStones}/{startStones} stones, {StockedSticks}/{startSticks} sticks in the pack; {LooseStonesLaid} loose stones, {LooseSticksLaid} loose sticks at {LooseAt}");
         }
         void LayStones()
@@ -890,7 +891,7 @@ namespace GE.Survival.Loop.Grid
 
         // HUD-1 step 2: for the one HUD
         public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{HeldName.ToLowerInvariant()}: set it" : $"{HeldName.ToLowerInvariant()}: {aimWhy}";
-        public string BuildLine => Holding == Piece.None ? "" : $"{(FrameOn ? HeldPay : Cost(Holding))}     right mouse: take back{(HeldTurns ? "     R: turn" : "")}     {(FrameOn ? $"wheel: next     hold {MenuKey}: all pieces     hold F: mend{(HealthLine != "" ? "     " + HealthLine : "")}" : "B: next")}";
+        public string BuildLine => Holding == Piece.None ? "" : $"{(FrameOn ? HeldPay : Cost(Holding))}     {(FrameOn && !LoopModes.WeaponOut ? "hold right mouse" : "right mouse")}: take back{(HeldTurns ? "     R: turn" : "")}     {(FrameOn ? $"wheel: next     {(LoopModes.WeaponOut ? $"hold {MenuKey}" : $"tap right mouse or hold {MenuKey}")}: all pieces     hold F: mend{(HealthLine != "" ? "     " + HealthLine : "")}" : "B: next")}";
         void OnGUI()
         {
             if (FrameOn && menuOpen && !menuByGate) MenuGUI(); // BUILD-1 step 3: the pieces in four columns
