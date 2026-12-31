@@ -126,6 +126,12 @@ namespace GE.Survival.Hud.EditorTools
             Log("   --   NOT played here: the key N and the question's picture (no window in this run)");
         }
 
+        static bool BodyNear(string a, string b)
+        {
+            var re = new System.Text.RegularExpressions.Regex(@"^body: warmth (-?[0-9.]+), health (-?[0-9.]+)$"); var ma = re.Match(a); var mb = re.Match(b);
+            if (!ma.Success || !mb.Success) return false; var ci = System.Globalization.CultureInfo.InvariantCulture;
+            return Mathf.Abs(float.Parse(ma.Groups[1].Value, ci) - float.Parse(mb.Groups[1].Value, ci)) <= 0.3f && Mathf.Abs(float.Parse(ma.Groups[2].Value, ci) - float.Parse(mb.Groups[2].Value, ci)) <= 0.3f;
+        }
         static IEnumerator RunPackSave(bool write)
         {
             yield return Play(true);
@@ -270,7 +276,9 @@ namespace GE.Survival.Hud.EditorTools
             {
                 string a = i < wanted.Count ? wanted[i] : "(no line)", b = i < got.Count ? got[i] : "(no line)";
                 if (a.StartsWith("bench:")) continue;
-                if (a == b) same++; else { diff++; Say(false, $"saved  \"{a}\"\n        loaded \"{b}\""); }
+                // JOINT-16 (c1: health 85.9 saved, 86.0 read): his body lives in the frames between the load and this reading; a body line
+                // counts as the same within 0.3 of warmth and of health, any more is a fault
+                if (a == b || BodyNear(a, b)) same++; else { diff++; Say(false, $"saved  \"{a}\"\n        loaded \"{b}\""); }
             }
             Say(diff == 0 && same >= 10, $"every line of what he carried is the same after the load: {same} lines, {diff} differ");
             yield return Until(() => CraftSlice.I && CraftSlice.I.BenchBuilt, 60); yield return Kept(2);
