@@ -28,9 +28,17 @@ namespace GE.Survival.Terrain
         /// <summary>Places kept free of trees (the crash and its lane give these): no tree where it returns true. World metres</summary>
         public Func<float, float, bool> KeepFree;
 
-        public DeadForest(ValleyMap valley, int seed, Vector2 start, ForestRow row)
+        // FOREST-GEO-1: where the forest lies is the land's own answer (LandGeo, the biome dead_tree_forest): how far inside its border each cell is, m. Null = the circle below
+        readonly LandGeo geo; readonly float[] deep;
+        public DeadForest(ValleyMap valley, int seed, Vector2 start, ForestRow row, LandGeo byLand = null)
         {
             land = valley; K = row; Seed = seed; Start = start; RadiusM = 0.5f * row.AcrossM;
+            if (byLand != null && byLand.StartCell >= 0 && (deep = byLand.Deep("dead_tree_forest")) != null)
+            {
+                geo = byLand; Centre = geo.PatchMiddle; RadiusM = Mathf.Sqrt(geo.PatchHa * 10000f / Mathf.PI); int good0 = 0, all0 = 0; // the start's patch: its middle, and a circle of its size
+                for (float z = -RadiusM; z <= RadiusM; z += 60f) for (float x = -RadiusM; x <= RadiusM; x += 60f) if (Share(Centre.x + x, Centre.y + z) > 0.5f) { all0++; if (Stands(Centre.x + x, Centre.y + z)) good0++; }
+                DryShare = (float)good0 / Mathf.Max(1, all0); return;
+            }
             // the middle: the row's share of the radius from the start, in the direction with the most dry, gentle ground; a small seeded share breaks near ties
             float best = float.MinValue; Vector2 at = start; float bestDry = 0f;
             for (int a = 0; a < 16; a++)
@@ -52,6 +60,7 @@ namespace GE.Survival.Terrain
         /// <summary>How much of the forest is here, 0 outside to 1 inside; the edge wanders and thins over 45 m</summary>
         public float Share(float x, float z)
         {
+            if (geo != null) { float q = Mathf.Clamp01(geo.Read(deep, x, z) / K.EdgeSoftM); return q * q * (3f - 2f * q); }
             float dx = x - Centre.x, dz = z - Centre.y, d = Mathf.Sqrt(dx * dx + dz * dz); if (d > RadiusM * (1f + 0.35f * K.EdgeWander / 0.45f)) return 0f;
             float edge = RadiusM * (1f + K.EdgeWander * Noise.Fbm(Seed + 411, x, z, 1f / K.EdgeWanderM, 2)); float s = Mathf.Clamp01((edge - d) / K.EdgeSoftM); return s * s * (3f - 2f * s);
         }
@@ -134,6 +143,6 @@ namespace GE.Survival.Terrain
             for (int cz = lo.y; cz <= hi.y; cz++) for (int cx = lo.x; cx <= hi.x; cx++) if (TreeInCell(new Vector2Int(cx, cz), out var t) && (t.Pos - new Vector2(x, z)).sqrMagnitude <= r2) into.Add(t);
             return into;
         }
-        public string Summary() => $"dead forest seed {Seed}: middle {Centre.x:0},{Centre.y:0}, {2f * RadiusM:0} m across, {(Centre - Start).magnitude:0} m from the start; {100f * DryShare:0} % of it can carry trees";
+        public string Summary() => (geo != null ? "by the land: " : "") + $"dead forest seed {Seed}: middle {Centre.x:0},{Centre.y:0}, {2f * RadiusM:0} m across, {(Centre - Start).magnitude:0} m from the start; {100f * DryShare:0} % of it can carry trees";
     }
 }
