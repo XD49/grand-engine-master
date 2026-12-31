@@ -22,7 +22,7 @@ namespace GE.Survival.Loop
     // The fire rig's other keys run here too (its own key reader is off, so F is ours): Q tap / hold, G, Tab, C (only with
     // matches), I, F3, H.
     [DefaultExecutionOrder(9000)]
-    public sealed class LoopInventory : MonoBehaviour
+    public sealed partial class LoopInventory : MonoBehaviour
     {
         public LoopSettings settings;
         public Inv Inv { get; private set; }
@@ -232,6 +232,7 @@ namespace GE.Survival.Loop
         }
         public bool PutStone()
         {
+            if (OnePutDown.On) return LayHauled(); // HAUL-ONE-PUTDOWN-1: the one put-down path (ghost, reach, facing yaw)
             if (!items || items.Table == null || !StoneInHand(out var id)) return false;
             int row = items.Table.rows.FindIndex(r => r.id == id); if (row < 0) { Say($"no shape for a {id} (ItemTable)"); return true; }
             var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
@@ -682,6 +683,7 @@ namespace GE.Survival.Loop
         void LateUpdate()
         {
             if (Inv == null || one == null || one.Valley == null) return;
+            AimHauled(); // HAUL-ONE-PUTDOWN-1: the ghost of the thing in the hand (nothing with the switch off)
             if (OneHud)
             {
                 if (hud) hud.enabled = false;
