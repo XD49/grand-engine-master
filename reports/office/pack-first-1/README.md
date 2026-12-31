@@ -60,4 +60,4 @@ Everything here. To turn it on: write `pack.pickups_to_pack,1` in his switches f
 
 Compile outside Unity, editor assemblies included: 95 of 95 on ecb24ded0.
 
-**NOT RUN in Unity yet.** The check run (compile in Unity, the pack's tests, the play check with the switch on and off) waits for the lock; its result is added here.
+**RUN in Unity, green, on f1c734a45** (1 January, 01:17): fresh checkout, the switch list (74), the sheets, compile, the pack's tests (65 of 65), the play check with the switch on and with it off. The first run (ecb24ded0) was red on one line only: the check counted three errors the editor logs before he wakes (Unity's own search index on a fresh checkout, and two lines about there being no window). The check now counts errors from his waking on and shows the earlier ones; nothing in the game changed between the two runs. Not run: the pack rule together with the pack save (the joint's own gate), and nothing was seen by a person.
