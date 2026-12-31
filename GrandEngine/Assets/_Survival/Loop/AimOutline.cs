@@ -80,7 +80,7 @@ namespace GE.Survival.Loop
 
         void BeginCamera(ScriptableRenderContext ctx, Camera cam)
         {
-            if (!mat || cam.cameraType != CameraType.Game || WillAct.Said.Count == 0) return;
+            if (!mat || cam.cameraType != CameraType.Game) return;
             if (!Pick(out var thing)) return;
             var data = cam.GetUniversalAdditionalCameraData();
             if (data == null || data.scriptableRenderer == null || data.renderType != CameraRenderType.Base || !Look(cam)) return;
@@ -103,19 +103,18 @@ namespace GE.Survival.Loop
             DrawnFrame = Time.frameCount;
         }
 
-        // F's thing before the axe's: the axe has its own ring on the wood. Two for one key is a fault, and the check says so
+        // F's thing (Core/FPick picks it) before the axe's: the axe has its own ring on the wood
         static bool Pick(out WillAct.Thing thing)
         {
-            thing = default;
-            bool any = false;
+            thing = FPick.Shown;
+            if (thing.What != null) return true;
             foreach (var t in WillAct.Said)
             {
-                if (any && t.On != WillAct.Key.F) continue;
+                if (t.On != WillAct.Key.Axe) continue;
                 thing = t;
-                any = true;
-                if (t.On == WillAct.Key.F) break;
+                return true;
             }
-            return any;
+            return false;
         }
         bool Look(Camera cam)
         {

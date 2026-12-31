@@ -8,7 +8,8 @@ namespace GE.Survival.Core
     //   Did: "the press has acted on this"
     // Who gets F stays FKey's rule: while FKey.CoreOwns only the core says a thing, while FKey.Owned only the part that called Own().
     // What: always an object of a class (a number or a struct would make garbage every frame). Read Said in LateUpdate or later.
-    // Nobody picks here. The outline draws what was said this frame, and the check compares it with what was done.
+    // For F the one who picks is FPick, and the outline draws its winner. New code registers there and does not Say here: only the parts that
+    // still read the key by themselves do (Core/Tests/f_readers.txt). The axe says here. The check compares what was picked with what was done.
     // With look.aim_outline off nothing is kept.
     public static class WillAct
     {
@@ -77,7 +78,9 @@ namespace GE.Survival.Core
 
         public static void Did(Key on, Object by, object what)
         {
-            if (SwitchOn) OnDid?.Invoke(on, by, what);
+            if (!SwitchOn) return;
+            if (on == Key.F) FPick.Acted(by, what);
+            OnDid?.Invoke(on, by, what);
         }
     }
 }
