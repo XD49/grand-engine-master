@@ -1,7 +1,7 @@
 # PLACE-4: things placed by the land and the seed, no counts
 
 Order of the director through home, 31 December, with his words of 09:00 UTC on open ground. Branch `office/place-4` from `office/joint15-office` 0b0cab83c, not in joint-15.
-**State: built in play behind `place.fill`, off. The game asks it where trees may stand; nothing on this branch lays a soldier, crate or bush from it (the thaw side is on its own branch, `office/thaw-places-1`). Run in the game on seed 1; one line and the 2 km run are open (section 6).**
+**State: built in play behind `place.fill`, off. The game asks it where trees may stand; nothing on this branch lays a soldier, crate or bush from it (the thaw side is on its own branch, `office/thaw-places-1`). Run in the game on seed 1, all lines green; the 2 km run is open (section 6).**
 
 **What the switch OFF proves:** the land exactly as today. The forest keeps the crash's own answer, no object is made, no byte goes into the save.
 
@@ -132,7 +132,7 @@ The random places are the same for every row of a seed. Another spacing or slope
 | Run | On | Result |
 |---|---|---|
 | off | 0e941d85b | green: no object, the forest asks the crash alone, nothing in the save |
-| on: the calls, take, come back, save, load | 89f978173 | all green but one line: the ground 1800 m off is worked out in 4 frames, but holds no soldier. Whether that is right is open; the check now compares it with a fill of its own (2c745d894), not run yet |
+| on: the calls, take, come back, save, load | 65de59755 | all green, 31 Dec: no exception, no refused sheet. Ground 1800 m off, not made: "not yet" in 0.25 ms, there 1 frame later with just what a fill of its own says (1 soldier); the longest frame meanwhile 49 ms |
 | felled: a felled tree and one of the axe's own beside a tuned place, save, load | 0e941d85b | green: neither is there twice, the felled one stays gone, no tree in a place |
 | tuned: an old save, soldiers 60 m instead of 90 | 89f978173 | green: the same 2540 trees stand, all 11 things he saw lie where they lay, no tree in a place 600 m on |
 | old world: a save made without the switch, loaded with it on | 0e941d85b | green: the same 2276 trees stand, no place on ground he has seen, the new ones 600 m on |
