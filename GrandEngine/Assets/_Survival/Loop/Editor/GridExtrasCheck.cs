@@ -200,8 +200,8 @@ namespace GE.Survival.Loop.EditorTools
                     if (!hl) Check(false, "R: no hauling in this scene: rock from a sledge is not checked");
                     else
                     {
-                        var swH = GE.Survival.Core.SheetRows.switches.Find(x => x.Name == "haul.one_weight"); bool hOn0 = hl.On; if (!hl.On && swH != null) { swH.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 1f); yield return Frames(10); }
-                        if (!hl.On) { Check(false, "R: haul.one_weight could not be turned on on this pad: rock from a sledge is NOT checked here"); }
+                        bool hOn0 = hl.On; if (!hl.On) { HaulRules.Live.byWeight = true; yield return Frames(10); } /* home's HaulStock counts a sledge's load only with hauling by weight (haul.by_weight) on */
+                        if (!hl.On) { Check(false, "R: hauling by weight (haul.by_weight) could not be turned on on this pad: rock from a sledge is NOT checked here"); }
                         else {
                         bool had = hl.TheSledge != null; var sl = had ? hl.TheSledge : hl.MakeSledge(pl.position + fwdR * 2.5f, 0f); GE.Survival.Fire.WoodPiece lump; { float dL = Mathf.Pow(12f * 4f / (Mathf.PI * 1.2f * W.W.DensityOf("rock")), 1f / 3f); var a = sl.At + new Vector3(1.5f, 0.2f, 0f); lump = W.W.MakeOf("rock", dL * 100f, dL * 1.2f, 0f, a - Vector3.right * dL * 0.6f, a + Vector3.right * dL * 0.6f); W.W.Pieces.Add(lump); }
                         yield return null; bool loaded = hl.LoadPiece(lump, out string whyL); yield return Frames(2);
@@ -211,7 +211,7 @@ namespace GE.Survival.Loop.EditorTools
                         float left = g.KgNearOf("rock") - stray; if (left > 0.05f) HaulStock.TakeKg("rock", left, pl.position, reach + 2f);
                         if (!had && sl.Root) { foreach (var p in new List<GE.Survival.Fire.WoodPiece>(sl.Load)) W.W.Pieces.Remove(p); }
                         }
-                        if (!hOn0 && swH != null) { swH.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 0f); yield return Frames(10); }
+                        if (!hOn0) { HaulRules.Live.byWeight = false; yield return Frames(10); }
                     }
                     while (packR.CountOf("cobble") > 0) { int c = packR.CountOf("cobble"); bagR.TakeOne("cobble"); if (packR.CountOf("cobble") >= c) break; } for (int i = 0; i < cob0; i++) packR.Add("cobble", null);
                 }
