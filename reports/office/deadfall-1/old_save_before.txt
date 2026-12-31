@@ -1,0 +1,13 @@
+=== seed 1 ===
+PASS 5 dead trees by the wreck are looked at, of 46; each keeps 22; lying under them: 22 24 23 22 23
+  no notes: saved (debug, world): 724 KB, 18 pages
+  loaded (debug save)
+FAIL an old save, no notes from the trees: 44 46 45 44 45 lie under them (before: 22 24 23 22 23)
+FAIL   and after 12 days 60 m away: 44 46 45 44 45
+  no notes: saved (debug, world): 814 KB, 19 pages
+  loaded (debug save)
+FAIL   two taken, then an old save again: 64 of 44 lie there, none laid at once
+FAIL   and 12 days later: 64 of 44
+FAIL   a tree he had never come near still lays its first 22: 44 lie there
+PASS no error in the log (0)
+5 red

@@ -1,0 +1,20 @@
+=== seed 1 ===
+PASS 5 dead trees by the wreck are looked at, of 46; each keeps 22; lying under them: 22 24 23 22 23
+  saved (debug, world): 724 KB, 18 pages
+  loaded (debug save)
+  saved (debug, world): 727 KB, 18 pages
+  loaded (debug save)
+FAIL after save, load, save, load: 22 24 23 28 29, 22 pieces within 12 m (before: 22)
+FAIL and away 60 m and back: 28 30 29 28 29, 25 pieces within 12 m
+FAIL held 37.58 m from the spot he is carried to (-77.1, -1511.8)
+  450 m away; the window has left the wreck's ground
+FAIL 450 m away and back: 28 30 29 28 29
+FAIL two of 28 taken, no load: the first is back after 0.94 of the 600 s a piece takes, the second after 1.94; 30 lie there
+FAIL   and no more than before: 30 of 28
+FAIL two of 30 taken, save and load half way to the first piece: the first is back after 0.49 of the 600 s a piece takes, the second after 0.52; 32 lie there
+FAIL   and no more than before: 32 of 30
+FAIL held 37.53 m from the spot he is carried to (-77.1, -1511.8)
+FAIL two of 32 taken, 450 m away for more than half of the wait: the first is back after 0.65 of the 600 s a piece takes, the second after 1.47; 32 lie there
+PASS   and no more than before: 32 of 32
+PASS no error in the log (0)
+10 red
