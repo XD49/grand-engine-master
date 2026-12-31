@@ -91,7 +91,8 @@ namespace GE.Survival.Hud.EditorTools
             if (!GE.Survival.Hud.World.StartAsk.Asking) yield break;
             var one = Object.FindAnyObjectByType<OneRig>(); var cold = Object.FindAnyObjectByType<ColdBody>(); var bag = Object.FindAnyObjectByType<LoopInventory>();
             int things = bag ? bag.Inv.Total : -1; bool bench = CraftSlice.I && CraftSlice.I.BenchBuilt; int boxes = StorageBoxes.I ? StorageBoxes.I.All.Count : 0, hearths = LoopHearth.I ? LoopHearth.I.All.Count : 0;
-            Say(things >= 0 && things < 10 && !bench && boxes == 0 && hearths == 0, $"a new start has nothing of it: {things} things in the pack, no bench, {boxes} boxes, {hearths} hearths");
+            string wantF = Path.Combine(PackDir, "carried.txt"); var fresh = bag ? PackLines(bag) : new List<string>(); var was = File.Exists(wantF) ? new List<string>(File.ReadAllLines(wantF)) : new List<string>(); int other = 0; for (int i = 0; i < Mathf.Max(fresh.Count, was.Count); i++) if (i >= fresh.Count || i >= was.Count || fresh[i] != was[i]) other++;
+            Say(things >= 0 && !bench && boxes == 0 && hearths == 0 && other >= 5, $"a new start has nothing of the save: {things} things in the pack (his rows' own start), {(bench ? "A BENCH" : "no bench")}, {boxes} boxes, {hearths} hearths; {other} lines differ from what was saved");
             float warm0 = cold ? cold.Warmth : 0f; double play0 = one.Valley.Ground.PlayTime; float r0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < r0 + 3f) yield return null;
             Say(cold && cold.Warmth == warm0 && one.Valley.Ground.PlayTime == play0, $"3 real seconds under the question: his warmth {warm0:0.00} -> {(cold ? cold.Warmth : 0f):0.00}, the world's play time moved {one.Valley.Ground.PlayTime - play0:0.000} s");
             GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, true);
@@ -204,8 +205,8 @@ namespace GE.Survival.Hud.EditorTools
                 Say(saidOff.StartsWith("saved") && onB.Length > offB.Length && pre + post == offB.Length, $"switch off, the same moment saved again: {offB.Length} bytes, the on file is the same bytes with one piece of {onB.Length - offB.Length} bytes put in at byte {pre} (the section said {section}); nothing else differs");
                 // ---- an older save (one without the section) loads as today with the switch on ----
                 int read0 = SaveParts.Read, failed0 = SaveParts.Failed; string oldLoad = O.LoadDebug(offSav); yield return Kept(2);
-                var kept = PackLines(bag); int moved = 0; for (int i = 0; i < kept.Count && i < lines.Count; i++) if (!kept[i].StartsWith("body:") && !kept[i].StartsWith("bench:") && kept[i] != lines[i]) moved++;
-                Say(oldLoad.StartsWith("loaded") && SaveParts.Read == read0 && SaveParts.Failed == failed0 && moved == 0, $"a save without the section loads as today with the switch on: \"{oldLoad}\", no block read, what he carries is left as it was ({moved} lines moved)");
+                var kept = PackLines(bag); int moved = 0; for (int i = 0; i < kept.Count && i < lines.Count; i++) if (!kept[i].StartsWith("body:") && !kept[i].StartsWith("bench:") && !kept[i].StartsWith("head light:") && !kept[i].Contains("hot ") && kept[i] != lines[i]) { moved++; Log($"   --   after the old save: \"{kept[i]}\" (was \"{lines[i]}\")"); }
+                Say(oldLoad.StartsWith("loaded") && SaveParts.Read == read0 && SaveParts.Failed == failed0 && moved == 0, $"a save without the section loads as today with the switch on: \"{oldLoad}\", no block read, what he carries is left as it was ({moved} lines moved; his body, the light's cell and the hot things are left out: they live)");
                 Log("   --   the game is closed now (this run ends); PackSaveRead is a new start");
                 yield break;
             }
@@ -214,7 +215,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(File.Exists(sav) && File.Exists(want), $"the save and the list of the run before are there ({(File.Exists(sav) ? new FileInfo(sav).Length / 1024 : 0)} KB)"); if (!File.Exists(sav) || !File.Exists(want)) yield break;
             string loaded = askSaid; var got = askGot ?? PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
             Say(loaded.StartsWith("loaded") && SaveParts.Failed == 0, $"loaded: \"{loaded}\"; {SaveParts.Read} blocks put back, {SaveParts.Skipped} not known, {SaveParts.Failed} failed ('{SaveParts.LastWhy}')");
-            int armsWant = int.Parse(File.ReadAllText(Path.Combine(PackDir, "arms.txt"))); int near = 0; var here = O.Valley.Player.transform.position;
+            yield return Frames(4); int armsWant = int.Parse(File.ReadAllText(Path.Combine(PackDir, "arms.txt"))); int near = 0; var here = O.Valley.Player.transform.position;
             foreach (var p in Wood.W.Pieces) if (p.Kind == "branch" && !p.Held && Vector3.Distance(p.Mid, here) < 3f) near++;
             Say(PackSave.ArmsLaid == armsWant && near == armsWant && armsWant >= 2, $"the wood of his arms: {armsWant} pieces saved, {PackSave.ArmsLaid} laid at his feet by the load, {near} branches lie within 3 m (they are not put back into the arms)");
             // the bench comes with its land page a moment later: its line is compared after that

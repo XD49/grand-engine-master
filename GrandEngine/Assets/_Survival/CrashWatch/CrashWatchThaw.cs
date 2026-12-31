@@ -72,7 +72,7 @@ namespace GE.Survival.CrashWatch
         /// <summary>One line a site that matters to a save: the first three, and every one thawed at all or emptied</summary>
         public static List<string> SiteLines() { var l = new List<string>(); if (World == null) return l; int k = 0; foreach (var s in World.Sites) { k++; if (k <= 3 || s.Thaw > 0f || s.Emptied) l.Add($"thaw site {k}: {s.Kind.Id} at {s.At.x:0.0}, {s.At.y:0.0}, thawed {s.Thaw:0.000}, emptied {s.Emptied}, holds {s.Left.Count}"); } return l; }
         /// <summary>A CHECK's own: site i set to so far thawed, emptied or not (no fire did it). False: no such site</summary>
-        public static bool GateSet(int i, float thaw, bool emptied) { if (World == null || i < 0 || i >= World.Sites.Count) return false; World.Sites[i].Thaw = thaw; World.Sites[i].Emptied = emptied; return true; }
+        public static bool GateSet(int i, float thaw, bool emptied) { if (World == null || i < 0 || i >= World.Sites.Count) return false; World.Sites[i].Thaw = thaw; if (emptied) World.Empty(World.Sites[i], 86400f); return true; }
         public static bool FromSave(string text) { if (World == null || Kinds == null) return false; var was = new List<Look>(Shown); if (!World.Load(text, Kinds)) return false; foreach (var l in was) Hide(l); Shown.Clear(); return true; }
 
         public static void Tick(CrashWatchRig r)

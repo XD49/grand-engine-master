@@ -186,7 +186,8 @@ namespace GE.Survival.CrashWatch
             if (has && !HasRifle) { HasRifle = true; RifleTakenAtS = Time.time - WokeAt; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null; BodyRifle(true); }
             else if (!has && HasRifle && RifleInHull) { HasRifle = false; LayRifle(); RifleAway(); }
             if (!has || !Gun) return;
-            Gun.Frames[3].Mag = Mathf.Clamp(inMag, 0, Gun.Frames[3].MagSize); Gun.HandOverRifle(); Gun.TopUpRifle(spare, 999);
+            Gun.Frames[3].Mag = Mathf.Clamp(inMag, 0, Gun.Frames[3].MagSize); Gun.HandOverRifle();
+            Gun.TopUpRifle(spare, spare); mirror = Gun.RifleMags; // the spare magazines are the pack's (its own block brings them): the counter is set and my mirror with it, so my next look sees no rise and gives nothing twice
         }
         public bool RifleInReach()
         {
