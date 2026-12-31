@@ -41,7 +41,7 @@ namespace GE.Survival.Camp
         public static bool ClothesOn { get; private set; }
         FrozenSettings S => settings.frozen;
 
-        public sealed class Body { public Transform Root, Cap; public Renderer Look; public Vector3 At; public bool Searched; public int Scraps; public string Cause; }
+        public sealed class Body { public Transform Root, Cap; public Renderer Look; public Vector3 At; public bool Searched; public int Scraps, Begun; /* LOOK-AT-1: holds of F begun on him */ public string Cause; }
         public readonly List<Body> Bodies = new List<Body>();
         public readonly List<(string cause, Vector3 at, int n)> Places = new List<(string, Vector3, int)>();
         public int Searches { get; private set; }
@@ -75,6 +75,9 @@ namespace GE.Survival.Camp
         {
             if (!GE.Survival.Loop.LoopInventory.HoldAnswers.Contains(SearchAnswers)) GE.Survival.Loop.LoopInventory.HoldAnswers.Add(SearchAnswers);
             if (!GE.Survival.Loop.LoopInventory.CrossHas.Contains(OnCross)) GE.Survival.Loop.LoopInventory.CrossHas.Add(OnCross);
+            // LOOK-AT-1: every soldier in reach is offered to the one arbiter of F; whom a hold searches is asked there (Search)
+            FPick.Register(this, to => { if (!one || one.Valley == null || !one.Valley.Player) return; var me = one.Valley.Player.transform.position; foreach (var b in Bodies) if (!b.Searched && b.Root && b.Root.gameObject.activeInHierarchy && (b.At - me).sqrMagnitude <= S.reachM * S.reachM) to.Add(new FPick.Offer { Kind = "frozen soldier", What = b, Root = b.Root }); });
+            FPick.Lays["frozen soldier"] = at => { Add(at, Vector3.forward, false, "laid for the check", 0f); var b = Bodies[Bodies.Count - 1]; return new FPick.Laid { What = b, LookAt = () => b.At + Vector3.up * 0.3f, State = () => $"{b.Searched} {b.Begun}", Away = () => { Bodies.Remove(b); if (Aimed == b) { Aimed = null; SearchT = 0f; } if (b.Root) Destroy(b.Root.gameObject); } }; };
             camp = GetComponent<CampRig>(); ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); bankT0 = Time.time;
             if (ns) ns.Respawned += () => SetClothes(false); // FREE-DAY-1: a death loses everything carried; the clothes too
         }
@@ -120,13 +123,13 @@ namespace GE.Survival.Camp
                 if (b.Searched || (b.At - me).sqrMagnitude > S.reachM * S.reachM) continue;
                 float a = Vector3.Angle(cam.transform.forward, b.At + Vector3.up * 0.3f - cam.transform.position); if (a < bestA) { bestA = a; best = b; }
             }
-            var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (GE.Survival.Loop.LoopInventory.CoreOwnsF) needUp = true; if (needUp) hold = false;
+            if (FPick.On) best = FPick.Wins(this) ? FPick.What as Body : null; // LOOK-AT-1: the arbiter's pick, not this part's own
+            bool hold = FPick.Held(this); if (!hold) needUp = false; else if (GE.Survival.Loop.LoopInventory.CoreOwnsF) needUp = true; if (needUp) hold = false;
             if (moving && (best != Aimed || best == null || !hold)) { moving = false; Searching(Aimed != null ? Aimed.At : me, S.searchHoldS, -1f); }
             if (best != Aimed) SearchT = 0f;
             Aimed = best; if (best == null) return;
-            if (!GE.Survival.Core.FKey.CoreOwns) GE.Survival.Core.WillAct.Say(GE.Survival.Core.WillAct.Key.F, this, best, best.Root); // LOOK-AT-1
             if (!hold) { SearchT = 0f; if (rig && Time.time >= quietTill) rig.Say(GE.Survival.Core.FKey.CoreOwns ? GE.Survival.Core.FKey.CoreWord : "a frozen soldier: hold F to search", 0.3f); return; } // CORE-WORDS-1
-            Searching(best.At, S.searchHoldS, Mathf.Clamp01(SearchT / Mathf.Max(0.01f, S.searchHoldS))); moving = true;
+            Searching(best.At, S.searchHoldS, Mathf.Clamp01(SearchT / Mathf.Max(0.01f, S.searchHoldS))); if (!moving) best.Begun++; moving = true;
             SearchT += Time.deltaTime; if (rig) rig.Say("searching...", 0.3f);
             if (SearchT >= S.searchHoldS) { Searching(best.At, S.searchHoldS, 1f); SearchBody(best); }
         }

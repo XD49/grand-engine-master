@@ -11,7 +11,6 @@ _Survival/CrashWatch/CraftSlice.cs | 8 | Coder 3 | waits: metal, stock and tube 
 _Survival/CrashWatch/CrashWatchPatrol.cs | 4 | Coder 3 | waits: the rifle, the ammo case, the sleeper's box
 _Survival/CrashWatch/CrashWatchMags.cs | 1 | Coder 3 | waits: magazines by a held F
 _Survival/CrashWatch/CrashWatchSearch.cs | 2 | Coder 3 | waits: the places to search
-_Survival/Camp/FrozenDead.cs | 2 | Coder 4 | waits: the frozen soldier
 _Survival/Camp/WorldBoxes.cs | 3 | Coder 4 | waits: the buried boxes
 _Survival/Camp/Expedition.cs | 3 | Coder 4 | waits: the first buried box
 _Survival/Loop/FTake.cs | 2 | Coder 6 | waits: the press for the bush and the hot stone
