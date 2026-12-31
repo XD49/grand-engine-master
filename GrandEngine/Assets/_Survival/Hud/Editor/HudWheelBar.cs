@@ -85,6 +85,10 @@ namespace GE.Survival.Hud.EditorTools
             var keptF = typeof(GridBuild).GetField("lastHeld", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             GridBuild.Piece HammerPiece() => !grid ? GridBuild.Piece.None : grid.Holding != GridBuild.Piece.None || keptF == null ? grid.Holding : (GridBuild.Piece)keptF.GetValue(grid);
             string Else() => $"hammer piece {HammerPiece()}, {Wood.Hands.Count} in the arms, set-down turn {(hold ? hold.SetDownYawDeg : 0f):0}";
+            // JOINT-16 (wheel a1: before the hammer was ever in the hand it had no chosen piece, None, and passing its place gave it the default,
+            // as it should): the hammer is taken into the hand and Floor chosen BEFORE the notches start, so every place starts from a chosen piece
+            { int hp = System.Array.FindIndex(v.Slots, x => !x.Empty && x.Id == GridBuild.HammerId);
+              if (grid && hp >= 0) { bag.Select(hp); yield return Kept(1.2); if (grid.HammerInHand) { fdG = grid; yield return FdHold(GridBuild.Piece.Floor); yield return Frames(3); } Log($"   --   3. before the notches: the hammer in the hand, its piece chosen: {grid.Holding}"); } }
             for (int i = 0; i < B; i++)
             {
                 if (v.Selected != i) bag.Select(i); yield return Kept(1.2);

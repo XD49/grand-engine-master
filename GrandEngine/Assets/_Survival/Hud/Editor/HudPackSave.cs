@@ -223,7 +223,9 @@ namespace GE.Survival.Hud.EditorTools
                 // JOINT-16 (the Lead 1 Jan): the stick by count: the bar's sticks and the one in his hands or arms are the 4 he had, and the load gives back 4
                 int sticksHeld = 0; foreach (var hp in Wood.Hands) if (hp != null && hp.Kind == "stick") sticksHeld++;
                 Say(v.CountOf("stick") + sticksHeld == 4, $"the sticks by count before the save: {v.CountOf("stick")} on bar place 4 + {sticksHeld} in his hands or arms = 4");
-                File.WriteAllText(Path.Combine(PackDir, "sticks.txt"), (v.CountOf("stick") + sticksHeld).ToString());
+                // JOINT-16 (pack save a1 counted 5: a stick of the land lay within 3 m): the loose sticks there before the save are written too
+                int looseW = 0; { var hw = O.Valley.Player.transform.position; foreach (var wp in Wood.W.Pieces) if (!wp.Held && wp.Kind == "stick" && Vector3.Distance(wp.Mid, hw) < 3f) looseW++; }
+                File.WriteAllText(Path.Combine(PackDir, "sticks.txt"), $"{v.CountOf("stick") + sticksHeld} {looseW}");
                 var lines = PackLines(bag); File.WriteAllLines(want, lines); int things0 = PackSave.Saved;
                 File.WriteAllText(Path.Combine(PackDir, "arms.txt"), (Wood.Hands.Count - (barStill ? 1 : 0)).ToString());
                 string said = O.SaveDebug(sav);
@@ -251,10 +253,11 @@ namespace GE.Survival.Hud.EditorTools
             foreach (var p in Wood.W.Pieces) if (!p.Held && Vector3.Distance(p.Mid, here) < 3f) { nearAll++; if (p.Kind == "branch") near++; }
             // the third piece is the stick of bar place 4: taking the branches up moved it from the hand into the arms, so it is the arms' (the bar keeps 3)
             Say(PackSave.ArmsLaid == armsWant && near == 2 && nearAll >= armsWant && armsWant >= 2, $"the wood of his arms: {armsWant} pieces saved, {PackSave.ArmsLaid} laid at his feet by the load, {near} branches and {nearAll - near} other loose pieces lie within 3 m (they are not put back into the arms)");
-            { int sw = File.Exists(Path.Combine(PackDir, "sticks.txt")) ? int.Parse(File.ReadAllText(Path.Combine(PackDir, "sticks.txt"))) : -1, held = 0, loose = 0;
+            { var swl = File.Exists(Path.Combine(PackDir, "sticks.txt")) ? File.ReadAllText(Path.Combine(PackDir, "sticks.txt")).Trim().Split(' ') : new[] { "-1" };
+              int sw = int.Parse(swl[0]), land = swl.Length > 1 ? int.Parse(swl[1]) : 0, held = 0, loose = 0;
               foreach (var hp in Wood.Hands) if (hp != null && hp.Kind == "stick") held++;
               foreach (var p in Wood.W.Pieces) if (!p.Held && p.Kind == "stick" && Vector3.Distance(p.Mid, here) < 3f) loose++;
-              Say(bag.Inv.CountOf("stick") + held + loose == sw, $"the sticks by count after the load: {bag.Inv.CountOf("stick")} on the bar + {held} in his hands + {loose} laid at his feet = {sw} saved (not one lost, not one doubled)"); }
+              Say(bag.Inv.CountOf("stick") + held + loose - land == sw, $"the sticks by count after the load: {bag.Inv.CountOf("stick")} on the bar + {held} in his hands + {loose} at his feet - {land} of the land that lay there before the save = {sw} saved (not one lost, not one doubled)"); }
             // the bench comes with its land page a moment later: its line is compared after that
             int same = 0, diff = 0;
             for (int i = 0; i < Mathf.Max(got.Count, wanted.Count); i++)
