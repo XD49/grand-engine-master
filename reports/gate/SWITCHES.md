@@ -570,6 +570,17 @@
 - **To turn it off again:** delete the row, or write `grid.frame,0`
 - **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold Q (or, since the director's 31 Dec play fix, tap the right mouse button with the hammer in the hand) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Columns (step 4): the hammer has a 1 m and a 2 m column, paid in logs lying near; the foot goes down to the earth, the top holds a floor. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
 
+### The foundation: stone blocks, and walls that reach down
+
+- **Its name in the file:** `grid.foundation`
+- **What it does:** step one of the foundation. The hammer's STONE SLAB becomes a STONE BLOCK of one square. The first block begins a build: it sets the grid's place, its turn and its level, and carries a mark (a dark plate with a notch). Every further block goes on a square of that build and fills it from the ground up to a whole level. There is NO range any more: squares are drawn two round every standing piece, however far from the first block, and all of them are drawn. Walls reach down: a wall or stair on the ground no longer asks for flat ground or a column, it stands on the build's level and its body goes down to the ground under the snow, 2 m at most; deeper it is refused with words. A block costs 2 stones and gives them back when taken up (right mouse); the first block goes last. The big slab is refused with words. Two builds never join: a first block is refused right beside another build. With it on, a slab of an older save loads as a first block. The numbers are in `numbers.csv`: `grid.block_stones`, `grid.block_margin`, `grid.reach_down_m`.
+- **It needs:** `grid.frame,1`, and the hammer in the hand.
+- **Saved:** yes, with the builds (ALT+F5, ALT+F9). A build of blocks keeps its rules if the switch is turned off later; a game older than this step reads it as a frame build without its blocks.
+- **Default: OFF.** Off is the slab and the building of today.
+- **To turn it on:** write `grid.foundation,1`
+- **To turn it off again:** delete the row, or write `grid.foundation,0`
+- **Not in this step:** whole-metre steps by choice, the pressed land with a blended edge, a fire lifted onto a block. Wood and machines do not stand on a block's top yet. The block is one stretched grey block.
+
 ### One pack and make window
 
 - **Its name in the file:** `play.one_window`

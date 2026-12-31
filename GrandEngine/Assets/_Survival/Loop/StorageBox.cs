@@ -59,6 +59,22 @@ namespace GE.Survival.Loop
         OneRig one;
         Material wood;
         float settleAt;
+        static readonly RaycastHit[] underHits = new RaycastHit[12];
+        /// <summary>JOINT-16 (Fable's reading, the Lead 1 Jan): something solid he can stand on (a stone block, a floor) lies right under the box,
+        /// above the snow: it does not come down; taken away, it settles as before</summary>
+        public static bool GateOldSettle; // a check sets it to see today's rule (the box comes down whatever lies under it)
+        bool OnSolid(StorageBox b, float snowY)
+        {
+            if (GateOldSettle) return false;
+            int n = Physics.RaycastNonAlloc(b.At + Vector3.up * 0.1f, Vector3.down, underHits, 0.2f, ~0, QueryTriggerInteraction.Ignore);
+            var pl = one.Valley.Player ? one.Valley.Player.transform : null;
+            for (int i = 0; i < n; i++)
+            {
+                var c = underHits[i].collider; if (!c || c.transform.IsChildOf(b.Root) || pl && c.transform.IsChildOf(pl)) continue;
+                if (underHits[i].point.y > snowY + 0.02f) return true;
+            }
+            return false;
+        }
 
         public static void Begin(GameObject on)
         {
@@ -314,7 +330,7 @@ namespace GE.Survival.Loop
                 foreach (var b in All)
                 {
                     float y = ground.SurfaceHeight(b.At.x, b.At.z);
-                    if (y < b.At.y - 0.02f) b.Root.position = new Vector3(b.At.x, y, b.At.z);
+                    if (y < b.At.y - 0.02f && !OnSolid(b, y)) b.Root.position = new Vector3(b.At.x, y, b.At.z); // JOINT-16: not while it stands on a block or a floor
                 }
             }
             Aim(me);

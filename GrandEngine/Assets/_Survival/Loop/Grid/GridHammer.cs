@@ -69,7 +69,9 @@ namespace GE.Survival.Loop.Grid
         public static bool GateNext, GatePrev, GateMend; // the gate's presses
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetHammerGate() { GateNext = GatePrev = GateMend = GateMenu = false; GateAim = null; }
         Piece lastHeld; float mendT;
-        static readonly Piece[] hammerOrder = { Piece.Slab, Piece.Wall, Piece.Floor, Piece.Stair, Piece.Column, Piece.ColumnTall, Piece.Box, Piece.BigSlab }; // today's pieces, in today's order
+        static readonly Piece[] hammerAll = { Piece.Slab, Piece.Wall, Piece.Floor, Piece.Stair, Piece.Column, Piece.ColumnTall, Piece.Box, Piece.BigSlab }; // today's pieces, in today's order
+        static readonly Piece[] hammerFound = System.Array.FindAll(hammerAll, p => p != Piece.BigSlab); // JOINT-16 (FOUNDATION-1): with grid.foundation on the big slab leaves the menu
+        static Piece[] HammerOrder => FoundOn ? hammerFound : hammerAll;
 
         void KeysFrame(Keyboard kb, Mouse ms, bool locked)
         {
@@ -95,8 +97,8 @@ namespace GE.Survival.Loop.Grid
         }
         public void Step(int by)
         {
-            int i = System.Array.IndexOf(hammerOrder, Holding); if (i < 0) i = 0;
-            Holding = hammerOrder[((i + by) % hammerOrder.Length + hammerOrder.Length) % hammerOrder.Length]; stairTurn = 0; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f);
+            int i = System.Array.IndexOf(HammerOrder, Holding); if (i < 0) i = 0;
+            Holding = HammerOrder[((i + by) % HammerOrder.Length + HammerOrder.Length) % HammerOrder.Length]; stairTurn = 0; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f);
         }
         void SayPiece() => Say($"build: {HeldName} ({HeldCost})   left mouse: set   right mouse: take down   hold F: mend{(HeldTurns ? "   R: turn" : "")}{(WheelGate.BarOnly ? "" : "   wheel: next piece")}   hold {MenuKey}: all pieces");
         string HintFrame()
@@ -193,7 +195,7 @@ namespace GE.Survival.Loop.Grid
         public bool MenuOpen => menuOpen; public int MenuOpens, MenuPicks;
         /// <summary>The menu column of a piece: its row's family (pieces.csv); today's pieces with no row: the slabs frame, the ammo box camp</summary>
         public string FamilyOf(Piece p) { var r = Row(p); return r != null ? r.Text("family") : p == Piece.Slab || p == Piece.BigSlab ? "frame" : p == Piece.Floor ? "floors" : p == Piece.Box ? "camp" : "walls"; }
-        public List<Piece> MenuColumn(string family) { var l = new List<Piece>(); foreach (var p in hammerOrder) if (FamilyOf(p) == family) l.Add(p); return l; }
+        public List<Piece> MenuColumn(string family) { var l = new List<Piece>(); foreach (var p in HammerOrder) if (FamilyOf(p) == family) l.Add(p); return l; }
         void MenuKeys(Keyboard kb, bool locked)
         {
             var mk = kb != null ? kb[MenuKey] : null; bool down = mk != null && mk.isPressed;
@@ -245,7 +247,7 @@ namespace GE.Survival.Loop.Grid
             if (pick != Piece.None) { Holding = pick; if (pick != Piece.Extra) extra = null; stairTurn = 0; MenuPicks++; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f); }
         }
         /// <summary>The piece picked in the open menu (a click, or the gate)</summary>
-        public bool MenuPick(Piece p) { if (!menuOpen || System.Array.IndexOf(hammerOrder, p) < 0) return false; CloseMenu(p); return true; }
+        public bool MenuPick(Piece p) { if (!menuOpen || System.Array.IndexOf(HammerOrder, p) < 0) return false; CloseMenu(p); return true; }
         /// <summary>A piece of another file picked in the open menu</summary>
         public bool MenuPick(IBuildExtra x) { if (!menuOpen || x == null || !BuildExtras.All.Contains(x)) return false; extra = x; extraTurn = 0; CloseMenu(Piece.Extra); return true; }
         void MenuGUI()
@@ -264,7 +266,7 @@ namespace GE.Survival.Loop.Grid
                 {
                     var p = col[i]; var br = new Rect(x, r.y + pad + 32f + i * (rh + 4f), cw - 6f, rh); int n = NeedN(p), have = Have(Need(p));
                     var old = GUI.color; GUI.color = p == Holding ? new Color(0.75f, 1f, 0.75f) : have >= n ? Color.white : new Color(1f, 0.75f, 0.7f);
-                    bool hit = GUI.Button(br, $"{Name(p)}\n{n} {Need(p)}{(n == 1 ? "" : "s")}  (you have {have})", btn); GUI.color = old;
+                    bool hit = GUI.Button(br, $"{Name(p)}\n{n} {PayWord(Need(p))}{(n == 1 ? "" : "s")}  (you have {have})", btn); GUI.color = old;
                     if (hit) { MenuPick(p); return; }
                     if (br.Contains(Event.current.mousePosition)) hover = p;
                 }
