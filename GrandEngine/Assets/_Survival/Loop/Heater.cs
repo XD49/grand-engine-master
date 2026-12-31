@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.FireScene;
 using GE.Survival.Hud;
@@ -16,7 +15,8 @@ namespace GE.Survival.Loop
     // heater he feels all of it, from the pack a part. It burns nothing, drains nothing and never wears out.
     // Behind gear.heater, OFF: nothing of this exists. ON: the bench makes one, and one found whole goes on him by itself.
     // HEATER-2 (gear.heater_2, OFF): it holds several hot things, of any kind. What they give and how long they last is HotCarry's; here is what J
-    // does with them, the words, the sign's time and the glow.
+    // does with them, the words, the sign's time and the glow. It sits on the small of his back then, with a ring of lights to be read from
+    // behind: full is the most it can hold, dark is no more heat.
     public sealed class HeaterSettings
     {
         public static readonly HeaterSettings Live = new HeaterSettings();
@@ -24,6 +24,10 @@ namespace GE.Survival.Loop
         public float costPlate = 1f, costWire = 8f, costMoving = 6f, costChip = 1f;
         // at his left hip, m from his hip bone
         public Vector3 at = new Vector3(-0.2f, 0.03f, 0.02f), size = new Vector3(0.09f, 0.2f, 0.17f);
+        // gear.heater_2: on the small of his back, from his hip bone, m, and its ring
+        public Vector3 backAt = new Vector3(0f, 0.13f, -0.17f), backSize = new Vector3(0.26f, 0.26f, 0.1f);
+        public int ringLights = 12;
+        public float ringM = 0.1f, ringGlow = 2.2f;
         // its grille glows from this to this, C
         public float glowFromC = 60f, glowFullC = 600f;
     }
@@ -64,6 +68,10 @@ namespace GE.Survival.Loop
         public float FullS { get; private set; }
         public Transform Box { get; private set; }
         public float Glow { get; private set; }
+        /// <summary>gear.heater_2: the ring on its body, 0 to 1, how many of its lights are lit (the last one may be weak), and that it is red</summary>
+        public float Ring { get; private set; }
+        public int RingLit { get; private set; }
+        public bool RingRed { get; private set; }
 
         LoopInventory inv;
         WoodFireRig fire;
@@ -73,6 +81,7 @@ namespace GE.Survival.Loop
         Transform hip;
         Quaternion bind;
         Material shell, grille;
+        Material[] lights;
         float lookT;
 
         public static void Begin(GameObject go)
@@ -114,6 +123,7 @@ namespace GE.Survival.Loop
             if (Box) Destroy(Box.gameObject);
             if (shell) Destroy(shell);
             if (grille) Destroy(grille);
+            if (lights != null) foreach (var m in lights) Destroy(m);
             if (I == this) I = null;
         }
 
@@ -233,25 +243,6 @@ namespace GE.Survival.Loop
             int n = HotCarry.InHeater.Count;
             return n == 0 ? ", and it is empty" : $": {n} still in it, {About()}";
         }
-        // what is in it as if each were full hot: the sign's full length. Made anew only when what is in it changes
-        readonly List<HotThing> held = new List<HotThing>(), fresh = new List<HotThing>();
-        float FreshS(float air)
-        {
-            bool same = held.Count == HotCarry.InHeater.Count;
-            for (int i = 0; same && i < held.Count; i++) same = held[i] == HotCarry.InHeater[i];
-            if (!same)
-            {
-                held.Clear();
-                fresh.Clear();
-                foreach (var t in HotCarry.InHeater)
-                {
-                    held.Add(t);
-                    fresh.Add(new HotThing(t.Kind, t.Kind.StartC, 0.0));
-                }
-            }
-            return HotClock.AllS(fresh, air);
-        }
-
         // HotCarry says it went out: its cold thing (the empty tin) goes back to the pack
         void WentOut(HotThing t)
         {
@@ -270,7 +261,7 @@ namespace GE.Survival.Loop
             if (HotCarry.Two && t != null)
             {
                 LeftS = HotCarry.HeaterLeftS(air);
-                FullS = FreshS(air);
+                FullS = HotClock.MostS(HotCarry.Kinds, HotCarry.Room, air); // one scale, as the ring: each thing put in moves the line up
                 Glow = 0f; // by the degrees he gets, so the grille agrees with the number
                 foreach (var h in HotCarry.InHeater) Glow = Mathf.Max(Glow, HotCarry.FromHeaterC(h, air, fire.W.Set.feltCPerKw) / Mathf.Max(1f, h.Kind.HeaterC));
             }
@@ -279,7 +270,7 @@ namespace GE.Survival.Loop
                 lookT = Time.unscaledTime + 1f;
                 hud = FindAnyObjectByType<GameHud>();
             }
-            if (hud && t != null) hud.State.Sign(HudSigns.Heater, LeftS, Mathf.Max(1f, FullS));
+            if (hud && t != null) hud.State.Sign(HudSigns.Heater, LeftS, Mathf.Max(1f, FullS), HotCarry.Two && HotCarry.HeaterEnding(air));
         }
         /// <summary>The seconds from this temperature until it is out, by the one heat rule</summary>
         public static float Lasts(HotThing t, float c, float airC)
@@ -294,8 +285,27 @@ namespace GE.Survival.Loop
         {
             if (!Worn || !Fit()) return;
             var turn = hip.rotation * bind;
-            Box.SetPositionAndRotation(hip.position + turn * HeaterSettings.Live.at, turn);
+            Box.SetPositionAndRotation(hip.position + turn * (lights != null ? HeaterSettings.Live.backAt : HeaterSettings.Live.at), turn);
             grille.SetColor("_EmissionColor", new Color(1f, 0.32f, 0.08f) * (1.6f * Glow * Glow));
+            if (lights != null) ShowRing(one.Snow.AirC);
+        }
+        // it runs down against the clock's way, the last light growing weak before it goes, so it can be seen to run
+        void ShowRing(float air)
+        {
+            Ring = HotCarry.HeaterRing(air);
+            RingRed = HotCarry.HeaterEnding(air);
+            RingLit = 0;
+            var c = (RingRed ? new Color(1f, 0.03f, 0.02f) : new Color(1f, 0.5f, 0.12f)) * HeaterSettings.Live.ringGlow;
+            for (int i = 0; i < lights.Length; i++)
+            {
+                float k = Mathf.Clamp01(Ring * lights.Length - i);
+                if (k > 0f)
+                {
+                    RingLit++;
+                    k = Mathf.Lerp(0.15f, 1f, k);
+                }
+                lights[i].SetColor("_EmissionColor", c * k);
+            }
         }
         bool Fit()
         {
@@ -320,13 +330,29 @@ namespace GE.Survival.Loop
             grille.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             Box = new GameObject("Heater").transform;
             Box.SetParent(transform, false);
-            var z = HeaterSettings.Live.size;
+            var z = HotCarry.Two ? HeaterSettings.Live.backSize : HeaterSettings.Live.size;
             Part(Vector3.zero, z, shell);
             Part(new Vector3(0f, z.y * 0.53f, 0f), new Vector3(z.x * 0.7f, z.y * 0.08f, z.z * 0.6f), shell);
             for (int k = -1; k <= 1; k++) Part(new Vector3(-z.x * 0.5f, k * z.y * 0.22f, 0f), new Vector3(0.012f, z.y * 0.1f, z.z * 0.7f), grille);
+            if (HotCarry.Two) MakeRing(z);
             return true;
         }
-        void Part(Vector3 at, Vector3 size, Material m)
+        // the lights go round its back face, the first at the top, the clock's way as seen from behind him
+        void MakeRing(Vector3 z)
+        {
+            var s = HeaterSettings.Live;
+            lights = new Material[Mathf.Max(3, s.ringLights)];
+            float each = 360f / lights.Length;
+            float wide = 2f * Mathf.PI * s.ringM / lights.Length * 0.72f;
+            for (int i = 0; i < lights.Length; i++)
+            {
+                lights[i] = new Material(grille) { name = "heater ring" };
+                var turn = Quaternion.Euler(0f, 0f, -each * (i + 0.5f));
+                var g = Part(turn * Vector3.up * s.ringM + Vector3.back * (z.z * 0.5f), new Vector3(wide, 0.024f, 0.014f), lights[i]);
+                g.localRotation = turn;
+            }
+        }
+        Transform Part(Vector3 at, Vector3 size, Material m)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(g.GetComponent<Collider>());
@@ -334,6 +360,7 @@ namespace GE.Survival.Loop
             g.transform.localPosition = at;
             g.transform.localScale = size;
             g.GetComponent<Renderer>().sharedMaterial = m;
+            return g.transform;
         }
 
         void Say(string s) { if (fire) fire.Say(s, 3f); }

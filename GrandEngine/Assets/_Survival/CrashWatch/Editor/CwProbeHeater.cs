@@ -119,16 +119,18 @@ namespace GE.Survival.CrashWatch.EditorTools
             IEnumerator Put(HotThing t) { if (PlaceOf(t) < 0) inv.Inv.Add(t.Kind.Id, t); inv.Inv.Selected = PlaceOf(t); yield return ShovelGo(0.2f); yield return Tap5(Key.J); yield return ShovelGo(0.2f); }
             HotThing Made(HotKind k, float share) => new HotThing(k, Mathf.Lerp(k.OutC, k.StartC, share), Now());
 
-            yield return Put(hot); float left1 = H.LeftS, warm1 = LoopHot.I.WarmC; string said1 = fire.LastSay;
+            yield return ShovelGo(0.2f); Check22(H.RingLit == 0 && H.Ring == 0f, "empty: the ring on its back is dark"); float full0 = HotClock.MostS(HotCarry.Kinds, HotCarry.Room, Air());
+            yield return Put(hot); float ring1 = H.Ring, left1 = H.LeftS, warm1 = LoopHot.I.WarmC; string said1 = fire.LastSay;
             Check22(In() == 1 && Holds(hot) && said1.Contains("1 of 3") && said1.Contains("min"), $"the first goes in: '{said1}'");
-            var stone = Made(other, 1f); yield return Put(stone); float left2 = H.LeftS, warm2 = LoopHot.I.WarmC; string said2 = fire.LastSay;
+            var stone = Made(other, 1f); yield return Put(stone); float ring2 = H.Ring, left2 = H.LeftS, warm2 = LoopHot.I.WarmC; string said2 = fire.LastSay;
             Check22(In() == 2 && Holds(stone) && PlaceOf(stone) < 0 && said2.Contains("2 of 3"), $"another kind goes in beside it: '{said2}'");
-            var weak = Made(first, 0.4f); yield return Put(weak); float left3 = H.LeftS, warm3 = LoopHot.I.WarmC; string said3 = fire.LastSay;
+            var weak = Made(first, 0.4f); yield return Put(weak); float ring3 = H.Ring, left3 = H.LeftS, warm3 = LoopHot.I.WarmC; string said3 = fire.LastSay;
             Check22(In() == 3 && Holds(weak) && said3.Contains("3 of 3"), $"and a third: '{said3}'");
             Check22(left2 > left1 && left3 > left2 && left2 - left1 > left3 - left2, $"each adds time, and less than the one before: {left1 / 60f:0.0}, {left2 / 60f:0.0}, {left3 / 60f:0.0} min");
             Check22(warm2 <= warm1 + 0.01f && warm3 <= warm1 + 0.01f && warm3 > warm1 * 0.9f, $"and none adds warmth: +{warm1:0.00}, +{warm2:0.00}, +{warm3:0.00} C");
             Check22(H.LeftS <= H.FullS && SignLeft() && H.Glow > 0.5f, $"one sign for all of them, {H.LeftS / 60f:0.0} of {H.FullS / 60f:0.0} min; the grille glows {H.Glow:0.00}");
-            ShovelStill("three_play", 0f, 0f); ShovelStill("three_side", 1.6f, 1.2f);
+            Check22(ring1 > 0.3f && ring2 > ring1 && ring3 > ring2 && ring3 < 1f && Mathf.Abs(H.Ring - H.LeftS / full0) < 0.02f && Mathf.Abs(H.FullS - full0) < full0 * 0.02f, $"the ring goes up with each, on the sign's own scale: {ring1 * 100f:0}, {ring2 * 100f:0}, {ring3 * 100f:0} % ({H.RingLit} lights)");
+            T.Camera.Yaw = T.Player.transform.eulerAngles.y; yield return ShovelGo(1f); ShovelStill("three_play", 0f, 0f); HeaterBehind("three_behind");
 
             // full: the fourth
             Check22(weak.C > stone.C && Alone(weak) < Alone(stone), $"the weak {first.Name} is hotter ({weak.C:0} C) than the {other.Name} ({stone.C:0} C) and still has less left: {Alone(weak):0.0} against {Alone(stone):0.0} min");
@@ -149,6 +151,25 @@ namespace GE.Survival.CrashWatch.EditorTools
             inv.Inv.Selected = -1; yield return Tap5(Key.J); yield return ShovelGo(0.2f); string said7 = fire.LastSay;
             Check22(In() == 0 && PlaceOf(hot) >= 0 && PlaceOf(stone) >= 0 && H.Glow == 0f, $"and again: it is empty: '{said7}'");
             yield return ShovelGo(1f); Check22(!SignLeft(), "its sign is gone from the HUD");
+
+            // the end: all its heat till then, and the ring runs to nothing in plain sight. FORCED: it is so far down already
+            HotThing Left(float s) { float lo = first.OutC, hi = first.StartC; for (int i = 0; i < 40; i++) { float m = (lo + hi) * 0.5f; if (HotClock.AloneS(new HotThing(first, m, Now()), Air()) < s) lo = m; else hi = m; } return new HotThing(first, hi, Now()); }
+            float gives = first.HeaterC; HotCarry.PutIn(Left(HotClockSettings.Live.warnS + 5f)); yield return ShovelGo(1f);
+            Check22(!H.RingRed && H.RingLit > 0 && LoopHot.I.WarmC == gives, $"a little over a minute left: {H.RingLit} light, not red, +{LoopHot.I.WarmC:0} C");
+            yield return ShovelGo(6f); Check22(H.RingRed && H.RingLit > 0 && LoopHot.I.WarmC == gives && H.Glow == 1f, $"the last minute: the ring is red, he still gets +{LoopHot.I.WarmC:0} C and the grille is bright"); HeaterBehind("ending_behind");
+            HotCarry.Heater = null; HotCarry.PutIn(Left(4f)); yield return ShovelGo(1f); float r1 = H.Ring; bool agree = true; float tw = Time.realtimeSinceStartup;
+            while (HotCarry.InHeater.Count > 0 && Time.realtimeSinceStartup - tw < 40f) { if (H.Ring > r1 + 0.0001f || (H.RingLit > 0) != (LoopHot.I.WarmC > 0f)) agree = false; r1 = H.Ring; yield return ShovelGo(0.1f); }
+            yield return ShovelGo(0.2f); Check22(agree && r1 < 0.02f && In() == 0 && H.RingLit == 0 && !H.RingRed && LoopHot.I.WarmC == 0f && H.Glow == 0f, "it ends at once: the ring only goes down, and its last light and the warmth go together");
+
+            // FORCED: the night
+            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 23f)); HotCarry.PutIn(Made(first, 1f)); HotCarry.PutIn(Made(other, 1f)); yield return ShovelGo(2f);
+            T.Camera.Yaw = T.Player.transform.eulerAngles.y; yield return ShovelGo(1f); Check22(H.RingLit >= 6, $"night, {O.Clock.Face}: {H.RingLit} lights for a tin and a stone"); ShovelStill("night_play", 0f, 0f); HeaterBehind("night_behind");
+        }
+        // from right behind him
+        static void HeaterBehind(string name)
+        {
+            var cam = Cam(); var p0 = cam.transform.position; var r0 = cam.transform.rotation; var me = T.Player.transform; var at = me.position - me.forward * 2f + Vector3.up * 1.3f;
+            cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(me.position + Vector3.up * 1.05f - at)); ShovelStill(name, 0f, 0f); cam.transform.SetPositionAndRotation(p0, r0);
         }
         static bool SignLeft() { var g = Object.FindAnyObjectByType<GE.Survival.Hud.GameHud>(); if (g && g.Top != null) foreach (var s in g.Top.Signs(true)) if (s.name == GE.Survival.Hud.HudSigns.Heater) return true; return false; }
     }
