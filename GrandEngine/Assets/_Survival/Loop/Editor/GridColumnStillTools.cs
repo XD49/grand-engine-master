@@ -81,12 +81,14 @@ namespace GE.Survival.Loop.EditorTools
             var next = new Vector2Int(2, -1); var stand = g.CellWorld(A, new Vector2(0.5f, -3.5f)); stand.y = H(stand.x, stand.z);
             pl.Place(stand + Vector3.up * 0.2f, 0f); yield return Seconds(1.5f);
             I.Select(hslot); yield return Frames(4);
+            bool inOn = GateInput.On; if (!inOn) { GateInput.Begin(); yield return null; yield return null; } GE.Survival.Core.CursorGate.Driven = true; GridBuild.GateLocked = true; /* no window in batch mode: the mouse turns the camera only with these */
             foreach (var p in new[] { GridBuild.Piece.ColumnTall, GridBuild.Piece.Column })
             {
                 g.Hold(p); var c = g.CellWorld(A, next); c.y = H(c.x, c.z);
                 yield return GateInput.LookAt(cam, c + Vector3.up * 0.1f, 1f, 240); yield return Seconds(0.6f);
                 if (g.AimOk) break;
             }
+            GE.Survival.Core.CursorGate.Driven = false; GridBuild.GateLocked = false; if (!inOn) GateInput.End();
             Check(g.HammerInHand && g.GhostColumn, $"seed {seed}: his view: the hammer in the hand, the column's ghost on the next square (fits: {g.AimOk}; '{g.AimWhy}')");
             Shot("step4_columns_4_ghost.png", cam.Cam.transform.position, cam.Cam.transform.position + cam.Cam.transform.forward * 5f, $"his own view, the {(g.Holding == GridBuild.Piece.ColumnTall ? "2 m" : "1 m")} column in the hammer, the crosshair on the next square: the ghost ({(g.AimOk ? "green: it fits" : "red: " + g.AimWhy)}). The game's line: \"{g.BuildLine}\"");
             File.WriteAllLines(Path.Combine(dir, "stills.txt"), notes);
