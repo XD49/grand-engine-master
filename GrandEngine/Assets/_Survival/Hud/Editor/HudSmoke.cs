@@ -12,8 +12,7 @@ using UnityEngine;
 
 namespace GE.Survival.Hud.EditorTools
 {
-    // SMOKE-COLOUR-1: one big fire at midnight from 7 m, fire.smoke_keeps_hue off, then on. Pictures go to GE_SMOKE_OUT, outside git.
-    // Each state burns 12 s first: a puff keeps the colour it was born with for its whole life.
+    // SMOKE-COLOUR-1: one big fire at midnight from 7 m, one frozen moment, taken two ways. Pictures go to GE_SMOKE_OUT, outside git.
     // FORCED: 7 branches laid alight (the forest try's fire), he is kept well, clear weather, no machines.
     public static partial class HudGate
     {
@@ -37,7 +36,6 @@ namespace GE.Survival.Hud.EditorTools
             }, 400);
             while (CrashWatchRestart.BlackUp) yield return null;
             yield return Wait(8);
-            Say(!SmokeLight.KeepsHue, "the switch is off as Play starts");
             keepWell = true;
             foreach (var l in Object.FindObjectsByType<GE.Survival.Swarm.SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
             foreach (var d in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) d.enabled = false;
@@ -49,23 +47,21 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(4);
             var at = Ground(he + Vector3.right * 7f);
             SmokeFire(at);
-            foreach (bool on in new[] { false, true })
+            yield return Kept(12);
+            float kw = 0f;
+            foreach (var g in Wood.W.Groups)
             {
-                SmokeLight.KeepsHue = on;
-                yield return Kept(12);
-                float kw = 0f;
-                foreach (var g in Wood.W.Groups)
-                {
-                    if (new Vector2(g.At.x - at.x, g.At.z - at.z).magnitude < 1.5f) kw += g.Kw;
-                }
-                var air = RenderSettings.fogColor;
-                Say(kw > 20f, $"{(on ? "on" : "off")}: the fire gives {kw:0.0} kW; night air {air.r:0.000} {air.g:0.000} {air.b:0.000}; clock {O.Clock.T:0}");
-                string to = System.Environment.GetEnvironmentVariable("GE_SMOKE_OUT");
-                if (string.IsNullOrEmpty(to)) continue;
-                Directory.CreateDirectory(to);
-                SmokeStill(Path.Combine(to, on ? "2_switch_on.png" : "1_switch_off.png"), at);
+                if (new Vector2(g.At.x - at.x, g.At.z - at.z).magnitude < 1.5f) kw += g.Kw;
             }
-            SmokeLight.KeepsHue = false;
+            Say(kw > 20f, $"the fire gives {kw:0.0} kW; clock {O.Clock.T:0}; the game's camera has HDR {Camera.main.allowHDR}");
+            string to = System.Environment.GetEnvironmentVariable("GE_SMOKE_OUT");
+            if (string.IsNullOrEmpty(to)) yield break;
+            Directory.CreateDirectory(to);
+            Time.timeScale = 0f;
+            yield return null;
+            SmokeStill(Path.Combine(to, "1_as_our_stills_are_taken.png"), at, false);
+            SmokeStill(Path.Combine(to, "2_as_the_game_draws_it.png"), at, true);
+            Time.timeScale = 1f;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
         }
 
@@ -90,19 +86,23 @@ namespace GE.Survival.Hud.EditorTools
             }
         }
 
-        // from beside him, so his own body is not in it
-        static void SmokeStill(string file, Vector3 fire)
+        // from beside him, so his own body is not in it.
+        // The camera's own buffer takes the target's format (URP, CreateRenderTextureDescriptor): into a plain picture every light is cut at 1
+        // before the smoke is blended, which the game's screen does not do. asGame: the screen's HDR format, turned into a plain picture last
+        static void SmokeStill(string file, Vector3 fire, bool asGame)
         {
             var cam = new GameObject("smoke still").AddComponent<Camera>();
             cam.CopyFrom(Camera.main);
             LookTest.PostOn(cam);
             cam.transform.position = O.Valley.Player.transform.position + Vector3.up * 1.65f + Vector3.right * 0.4f;
             cam.transform.LookAt(fire + Vector3.up * 1.6f);
-            var rt = new RenderTexture(1280, 720, 24);
+            var plain = new RenderTexture(1280, 720, 24);
+            var rt = asGame ? new RenderTexture(1280, 720, 24, RenderTextureFormat.RGB111110Float) : plain;
             cam.targetTexture = rt;
             cam.aspect = 1280f / 720f;
             cam.Render();
-            RenderTexture.active = rt;
+            if (asGame) Graphics.Blit(rt, plain);
+            RenderTexture.active = plain;
             var t = new Texture2D(1280, 720, TextureFormat.RGB24, false);
             t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
             t.Apply();
@@ -110,7 +110,8 @@ namespace GE.Survival.Hud.EditorTools
             File.WriteAllBytes(file, t.EncodeToPNG());
             cam.targetTexture = null;
             Object.Destroy(cam.gameObject);
-            Object.Destroy(rt);
+            if (asGame) Object.Destroy(rt);
+            Object.Destroy(plain);
             Object.Destroy(t);
         }
     }

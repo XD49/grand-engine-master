@@ -43,7 +43,6 @@ namespace GE.Survival.FireScene
             H<WoodFireSettings>("fire.warm_edge_per_kw", s => s.warmEdgeM.y, (s, v) => s.warmEdgeM.y = v);
             SwStatic("fire.roof", () => WoodFireRig.RoofOn, v => WoodFireRig.RoofOn = v); // ROOF-1, off: snow falls under roofs as before
             SwStatic("fire.words", () => WoodFireRig.FireWordsOn, v => WoodFireRig.FireWordsOn = v); // FIRE-WORDS-1, off: no fire words; on: they show when he looks at a fire
-            SwStatic("fire.smoke_keeps_hue", () => SmokeLight.KeepsHue, v => SmokeLight.KeepsHue = v); // SMOKE-COLOUR-1, off: the smoke over a big night fire as before
             SwStatic("fire.log_turn", () => WoodBodies.LogTurnOn, v => WoodBodies.LogTurnOn = v); // LOG-SIDE-1, off: a log's body laid from straight up, as before
             Sw<WoodFireSettings>("fire.cold_wood_sleeps", s => s.coldWoodSleeps, (s, v) => s.coldWoodSleeps = v); // LAG-MEND-A, on by the home Lead's ruling of 29 Dec
             H<FireRocksSettings>("fire.rock_lasts_each", s => s.lastsEach, (s, v) => s.lastsEach = v); // FIRE-ROCKS-1: burn time added per cobble, share
