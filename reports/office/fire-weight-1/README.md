@@ -46,4 +46,5 @@ Warmth felt, C, at 1 m / 2 m:
    - kindling ON: 1 holds 3.9 min in calm air only (0 s in wind). From 2: 7.9 / 7.4 min.
 2. The fire's words: with OFF the count's copy of the wood goes out at the same moment as the fire, but its last bits differ from the fire's own. That is today's code (WoodFireLast), not this change. No mend.
 3. Burn time follows the weight (heat per kg the same): a small start lasts about 6x longer, the torch 10x.
-4. With ON, cold whole wood is weighed again at each fire step (`FireThickAgain`); burning wood keeps what it has. Pieces put straight into the pack without ever lying in the fire are not weighed again, and a new piece reads the thin weight until the next fire step.
+4. With ON, cold whole wood is weighed again at each fire step (`FireThickAgain`, for the switch moving); burning wood keeps what it has. Since 31 Dec a piece is also made with its drawn wood (`MakeOf`), so one cut by the axe, broken in the hand or put straight into the pack never reads the thin weight (OneWeightTests state that law).
+5. The one-hand check (LoopInventory, `oneHandMaxKg` 1.5) keeps the old count (`ArmfulSettings.FireKg`, by kind), as OneWeightTests ask: a snow-soaked stick stays a one-hand piece. Everything else reads the drawn weight.

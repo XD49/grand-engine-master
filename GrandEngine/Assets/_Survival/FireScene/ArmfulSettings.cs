@@ -38,12 +38,17 @@ namespace GE.Survival.FireScene
         }
         static readonly System.Func<WoodPiece, float> drawn = p => WoodFireRig.RadiusHook != null ? WoodFireRig.RadiusHook(p) : 1f;
         public static float KgOf(WoodPiece p) => OneWeight ? DrawnKg(p) : FireKg(p);
-        /// <summary>What the fire counts: its wood and water (KgOf with the switch off)</summary>
-        public static float FireKg(WoodPiece p) => p.Kg + p.S[0].Water * p.S.Length;
+        /// <summary>What the fire counted before FIRE-WEIGHT-1 (by kind, FireK): the one-hand check's measure, today's numbers. Off it is the
+        /// fire's own wood and water (KgOf with the switch off), to the bit</summary>
+        public static float FireKg(WoodPiece p)
+        {
+            float kg = p.Kg + p.S[0].Water * p.S.Length; if (!OneWeight || p.Stone) return kg;
+            float k = WoodFire.FireK(p.Kind) / WoodFire.FireKOf(p); return kg * k * k; // on, the fire holds the drawn wood: back to the old count
+        }
         /// <summary>What the piece weighs as drawn, kg (wood + water)</summary>
         public static float DrawnKg(WoodPiece p)
         {
-            float kg = FireKg(p); if (p.Stone) return kg;
+            float kg = p.Kg + p.S[0].Water * p.S.Length; if (p.Stone) return kg; // the fire's own wood and water
             float k = DrawnK(p.Kind, p); return kg * k * k;
         }
         /// <summary>How many times thicker a kind is drawn than the fire counts it (the land's wood size x the drops' look / the fire's own)</summary>

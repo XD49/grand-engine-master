@@ -46,12 +46,28 @@ namespace GE.Survival.FireScene.Tests
             Assert.AreEqual(l0 * 4f, Kg(log), l0 * 1e-4f, "the log holds its drawn wood (x2, squared)");
             Assert.AreEqual(r0, Kg(rock), 0f, "a stone is drawn as the fire counts it and stays");
             Assert.AreEqual(3.2f * stick.Cm, stick.FireCm, 1e-4f, "the fire counts the stick as thick as it is drawn");
-            Assert.AreEqual(ArmfulSettings.FireKg(stick), ArmfulSettings.KgOf(stick), 1e-6f, "one weight: the pack reads the fire's own wood");
+            Assert.AreEqual(Kg(stick) + stick.S[0].Water * stick.S.Length, ArmfulSettings.KgOf(stick), 1e-6f, "one weight: the pack reads the fire's own wood");
+            Assert.AreEqual(s0 + stick.S[0].Water / (3.2f * 3.2f) * stick.S.Length, ArmfulSettings.FireKg(stick), s0 * 1e-4f, "the one-hand check keeps the old count (OneWeightTests)");
             Assert.AreEqual(drawnStick, ArmfulSettings.KgOf(stick), drawnStick * 1e-4f, "the weight the pack had before is the weight the fire holds now");
             Assert.AreEqual(1f, ArmfulSettings.DrawnK("stick", stick), 1e-6f);
             ArmfulSettings.OneWeight = false;
             f.Step(0.1f, Vector2.right, 2f);
             Assert.AreEqual(s0, Kg(stick), s0 * 1e-5f, "switched off again, a cold stick takes back its old wood");
+        }
+
+        // a piece made with the switch on (cut by the axe, broken in the hand, picked up before any fire step) holds its drawn wood at once
+        [Test]
+        public void OnAPieceIsMadeWithItsDrawnWood()
+        {
+            SizeLook.Wood = 2f; WoodFireRig.RadiusHook = p => p.Kind == "stick" ? 1.6f : 1f;
+            ArmfulSettings.OneWeight = false; var f = new WoodFire(new WoodFireSettings());
+            float thin = Kg(f.Make("stick", 0.1f, Vector3.zero, Vector3.right * 0.7f)), thinRock = Kg(f.MakeOf("rock", 10f, 0.1f, 0f, Vector3.back, Vector3.back + Vector3.right * 0.1f));
+            ArmfulSettings.OneWeight = true;
+            var stick = f.Make("stick", 0.1f, Vector3.zero, Vector3.right * 0.7f); f.Pieces.Add(stick);
+            Assert.AreEqual(thin * 3.2f * 3.2f, Kg(stick), thin * 1e-4f, "made on: the drawn wood, before any fire step");
+            Assert.AreEqual(thinRock, Kg(f.MakeOf("rock", 10f, 0.1f, 0f, Vector3.back, Vector3.back + Vector3.right * 0.1f)), 0f, "a stone as before");
+            float kg = Kg(stick); f.Step(0.1f, Vector2.right, 2f);
+            Assert.AreEqual(kg, Kg(stick), 0f, "the first fire step finds nothing to change");
         }
 
         [Test]
