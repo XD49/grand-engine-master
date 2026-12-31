@@ -15,7 +15,7 @@ namespace GE.Survival.FireScene
     {
         public float stock = 22f;
         public float sticksUnder = 3f;
-        public float twigsUnder = 0f;
+        public float twigsUnder = 3f;
         public float nearM = 2.5f;
         public float farM = 7f;
     }
