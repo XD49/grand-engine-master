@@ -113,7 +113,12 @@ namespace GE.Survival.Hud.EditorTools
             shots = ModeGun.RifleShots;
             yield return GateInput.Click();
             yield return Wait(0.3);
-            if (Application.isBatchMode) Log($"   --   the shot after the draw: not checked in batch mode, the rifle's trigger reads the real cursor lock (LoopGun) and no window can lock it here ({Cursor.lockState})");
+            if (Application.isBatchMode)
+            {   // no window in batch mode: the rifle's mouse path asks for a really locked cursor (LoopGun), so the shot goes in by the gun's own trigger gate
+                Log($"   --   batch mode: the mouse cannot lock here ({Cursor.lockState}), the shot after the draw is pulled by LoopGun.GateTrigger");
+                LoopGun.GateTrigger = true; yield return Wait(0.3);
+                Say(ModeGun.RifleShots > shots, $"after it he shoots, one shot fired ({ModeGun.RifleShots - shots}; '{ModeGun.BusyLine}'): " + ModeNow());
+            }
             else Say(ModeGun.RifleShots > shots, $"after it he shoots ('{ModeGun.BusyLine}'): " + ModeNow());
             Say(!BarShown && !OnHisBack, "weapon mode: no bar, the rifle in his hands: " + ModeNow());
             yield return TorchStill("weapon_day", true);
