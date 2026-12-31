@@ -199,6 +199,7 @@ namespace GE.Survival.Inventory
             root.SetParent(into, false); root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.sizeDelta = Vector2.zero;
             dim = Box(root, "darker world", C(0, 0, 0, 0.45f)).rectTransform; dim.anchorMin = Vector2.zero; dim.anchorMax = Vector2.one; dim.sizeDelta = Vector2.zero;
             win = Group(root, "window");
+            MakeFlash(); // PACK-FLASH-1: the red band, behind every panel
             Panel(Look.Left, "equipment"); Panel(Look.Middle, "pack"); Panel(Look.Right, "make");
             leftTitle = Write(win, 24, TextAnchor.MiddleLeft, ink, Look.LeftTitle); leftTitle.text = "EQUIPMENT";
             feels = Write(win, 18, TextAnchor.MiddleRight, pale, Look.FeelsLike);
@@ -265,6 +266,7 @@ namespace GE.Survival.Inventory
         public void Draw()
         {
             if (Inv == null || !root || !Open) return;
+            Flashing();
             string no = Said; help.text = no.Length > 0 ? no : HelpLine; help.color = no.Length > 0 ? moving : dimInk;
             weight.text = Weight; weight.color = WeightLoud ? moving : ink; feels.text = FeelsLike; gearLine.text = GearLine;
             if (grab.Held)

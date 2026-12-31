@@ -105,6 +105,8 @@ crash.case_magazines,1,magazines,0,20
 sleeper.box_magazines,10,magazines,0,99
 crash.injectors,1,injectors,0,10
 pack.most_injectors,2,injectors,0,20
+pack.hurt_flash,0.35,how strong the red flash of the open pack is when a machine hurts him (0 none; PACK-FLASH-1 stand-in; director tunes),0,1
+pack.hurt_flash_s,0.4,s the red flash of the open pack takes to fade (PACK-FLASH-1 stand-in; director tunes),0.05,3
 soldier.injector_share,0.125,share,0,1
 soldier.food_share,0.25,share,0,1
 soldier.cloth_least,1,cloth,0,10
