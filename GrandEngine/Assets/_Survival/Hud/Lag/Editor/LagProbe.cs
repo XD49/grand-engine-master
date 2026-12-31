@@ -139,29 +139,11 @@ namespace GE.Survival.Lag.EditorTools
         }
 
         // the player: -lagDev a development build, -lagStrict a missing shader set is an error in its log.
-        // BUILD-1's guard refuses a build that would lose a shader. One shader made since has no row there (that file is not mine), so a
-        // material in this folder keeps it, and the guard is asked first: anything else it misses still stops the build.
-        const string Plate = "GE/Survival/WallPlate", KeepDir = "Assets/_Survival/Hud/Lag/Resources/LagKeep";
+        // The office's guard (BuildKeep) refuses the build by itself when a shader would be lost.
         public static void Build()
         {
             dir = Path.GetFullPath(Arg("-lagOut", "../lagplayer"));
             var args = Environment.GetCommandLineArgs();
-            var bad = BuildKeep.Missing();
-            foreach (var x in bad) Debug.Log("LAG BUILD the guard misses: " + x);
-            if (bad.Any(x => !x.Contains(Plate)))
-            {
-                EditorApplication.Exit(3);
-                return;
-            }
-            if (bad.Count > 0)
-            {
-                Directory.CreateDirectory(KeepDir);
-                AssetDatabase.Refresh();
-                string path = KeepDir + "/wall_plate.mat";
-                if (!AssetDatabase.LoadAssetAtPath<Material>(path)) AssetDatabase.CreateAsset(new Material(Shader.Find(Plate)), path);
-                AssetDatabase.SaveAssets();
-                Environment.SetEnvironmentVariable("GE_BUILD_OLD", "1");
-            }
             var o = new BuildPlayerOptions
             {
                 scenes = new[] { SleeperStart.LoopScene },

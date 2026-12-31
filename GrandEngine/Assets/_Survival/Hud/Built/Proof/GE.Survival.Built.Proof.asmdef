@@ -1,0 +1,23 @@
+{
+    "name": "GE.Survival.Built.Proof",
+    "rootNamespace": "GE.Survival.Built.Proof",
+    "references": [
+        "GE.Survival.Built",
+        "GE.Survival.Core",
+        "GE.Survival.Rig",
+        "GE.Survival.Move",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene",
+        "GE.Survival.Snow",
+        "GE.Survival.Terrain",
+        "GE.Survival.Items",
+        "GE.Survival.Inventory",
+        "GE.Survival.One",
+        "GE.Survival.Loop",
+        "GE.Survival.Swarm",
+        "GE.Survival.CrashWatch",
+        "GE.Survival.Camp",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

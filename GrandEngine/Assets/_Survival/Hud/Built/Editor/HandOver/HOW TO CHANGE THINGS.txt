@@ -1,0 +1,45 @@
+GRAND ENGINE: THE BUILT GAME
+
+
+START IT
+  Double click PLAY.cmd                 full screen
+  Double click PLAY in a window.cmd     in a window
+  Windows may warn that it does not know the game, because we have not
+  signed it. Then click "More info" and "Run anyway".
+
+CLOSE IT
+  Hold Esc until the game closes (1.5 seconds). A short tap of Esc only
+  frees the mouse or closes the pack, as before.
+  While the screen is black, Esc does nothing yet: use Alt+F4 there.
+
+
+TURN A SWITCH ON OR OFF
+  1. Double click "CHANGE my switches.cmd". Notepad opens your switches.
+  2. Each line is a name, a comma, and 1 (on) or 0 (off). For example:
+         fire.words,1
+     Change the 1 or 0. To add a switch, write it on a line of its own.
+     To go back to the game's default, delete the line.
+  3. Save (Ctrl+S). Start the game.
+
+CHANGE A NUMBER
+  1. Double click "CHANGE the numbers.cmd". Notepad opens the numbers.
+  2. Find the name (Ctrl+F). For example:
+         world.day_min,20,minutes,1,120
+     That is: the name, the number, its unit, the lowest and the highest
+     it may be. Change only the number after the first comma.
+  3. Save (Ctrl+S). Start the game.
+
+If you change something while the game is open, save the file, go back to
+the game and press Alt+R. The world starts again from the beginning, with
+your change in it. What you did in that world is lost.
+
+A line the game does not understand is skipped. It never stops the game.
+
+
+GOOD TO KNOW
+  - This game has its OWN switches and numbers. A change here does not
+    change your Unity folder, and a change there does not change this.
+  - Keep the "game" folder beside the start files. To play on another
+    PC, copy the whole folder.
+  - A new version comes as a new folder. Copy your my-switches.csv from
+    the old "game" folder into the new one to keep your switches.
