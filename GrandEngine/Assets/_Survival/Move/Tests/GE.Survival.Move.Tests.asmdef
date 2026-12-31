@@ -5,6 +5,7 @@
         "GE.Survival.Core",
         "GE.Survival.Move",
         "GE.Survival.World",
+        "GE.Survival.Swarm",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
