@@ -36,6 +36,23 @@ namespace GE.Survival.Hud.EditorTools
         static string BarNow(GE.Survival.Inventory.Inventory v) { var s = ""; for (int i = 0; i < v.BarSlots; i++) s += $"{(i > 0 ? " " : "")}{(i + 1) % 10}:{(v.Slots[i].Empty ? "-" : v.Slots[i].Id + (v.Slots[i].Count > 1 ? "x" + v.Slots[i].Count : ""))}"; return s; }
         static int PlaceOf(GE.Survival.Inventory.Inventory v, string id) { for (int i = 0; i < v.Size; i++) if (v.Slots[i].Id == id) return i; return -1; }
 
+        // where a place is, asked inside the game's own frame: without a graphics card the check's side of the editor has another screen size
+        sealed class GameSide : MonoBehaviour
+        {
+            public int Ask = -1; public Vector2 At, Screens;
+            void LateUpdate() { Screens = new Vector2(Screen.width, Screen.height); if (Ask < 0 || !Win) return; At = MouseOn(Ask); Ask = -1; }
+        }
+        static GameSide gameSide;
+        static IEnumerator Where(int place) { gameSide.Ask = place; while (gameSide.Ask >= 0) yield return null; }
+        // the left button pressed on a place, the mouse moved in two steps, the button let go on the other
+        static IEnumerator DragPlaces(int from, int to)
+        {
+            yield return Where(from); var a = gameSide.At; yield return Where(to); var b = gameSide.At;
+            GateInput.At(a); yield return Frames(3); int under = Win.Pointed; GateInput.Mouse(true); yield return Frames(3); bool held = Win.Holding;
+            GateInput.At(Vector2.Lerp(a, b, 0.5f)); yield return Frames(3); GateInput.At(b); yield return Frames(3); int over = Win.Pointed; GateInput.Mouse(false); yield return Frames(3);
+            Log($"   --   dragged from place {from + 1} (mouse {a.x:0}, {a.y:0}; the window sees place {under + 1}, holds a stack {held}) to place {to + 1} (mouse {b.x:0}, {b.y:0}; sees place {over + 1})");
+        }
+
         static IEnumerator RunWindowBar()
         {
             yield return Play(true);
@@ -61,18 +78,19 @@ namespace GE.Survival.Hud.EditorTools
             var piece = (WoodPiece)typeof(LoopInventory).GetMethod("Kindling", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(bag, null); string kind = LoopInventory.IdOf(piece);
             v.Add(kind, piece); if (PlaceOf(v, kind) != 4) v.Swap(PlaceOf(v, kind), 4);
             Lay(v, GridBuild.HammerId, 1, 8); Lay(v, "axe", 1, 9);
-            Log($"   --   the screen: {Screen.width} x {Screen.height}"); Log("   --   the bar laid: " + BarNow(v));
+            gameSide = new GameObject("bar check").AddComponent<GameSide>(); yield return Frames(3);
+            Log($"   --   the screen: {Screen.width} x {Screen.height} on the check's side, {gameSide.Screens.x:0} x {gameSide.Screens.y:0} in the game"); Log("   --   the bar laid: " + BarNow(v));
             Say(v.Slots[8].Id == GridBuild.HammerId && v.Slots[9].Id == "axe" && v.Slots[4].Id == kind && v.Slots[0].Id == "cobble", "the hammer on 9, the axe on 10, a kindling on 5, a stone on 1");
 
             yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
             Say(Win && Win.Open, $"{LoopModes.PackKey} opens the one window"); if (!Win || !Win.Open) yield break;
-            yield return DragTo(8, MouseOn(0)); yield return Frames(3);
+            yield return DragPlaces(8, 0); yield return Frames(3);
             Say(v.Slots[0].Id == GridBuild.HammerId && v.Slots[8].Id == "cobble" && v.Slots[8].Count == 2, $"hammer from 9 to 1, what was on 1 is on 9: {BarNow(v)}");
             Log($"   --   the cursor after the first drag: {Cursor.lockState}");
             int free = v.BarSlots + 7;
-            yield return DragTo(9, MouseOn(free)); yield return Frames(3);
+            yield return DragPlaces(9, free); yield return Frames(3);
             Say(v.Slots[9].Empty && v.Slots[free].Id == "axe", $"the axe out of the bar into the pack: {BarNow(v)}");
-            yield return DragTo(free, MouseOn(1)); yield return Frames(3);
+            yield return DragPlaces(free, 1); yield return Frames(3);
             Say(v.Slots[1].Id == "axe" && v.Slots[free].Id == "flake" && v.Slots[free].Count == 2, $"the axe back onto 2; what was on 2 went to the axe's pack place: {BarNow(v)}");
             Say(Win.Open && !v.Dragging, "the window is still open after three drags");
             if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) yield return WindowStill("bar_set"); else Log("   --   no still: this run has no graphics card");
@@ -88,9 +106,9 @@ namespace GE.Survival.Hud.EditorTools
             Say(bag.FromBar == piece && v.Slots[4].Empty, "key 5: the kindling in the hand, its place looks empty");
             int got = v.Add("berries_probe", "berries_probe"); Say(got == 9, $"a new thing goes to the empty place 10, not to the kindling's: place {got + 1}"); if (got >= 0) v.TakeFrom(got);
             yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
-            yield return DragTo(4, MouseOn(9)); yield return Kept(0.5);
+            yield return DragPlaces(4, 9); yield return Kept(0.5);
             Say(v.Slots[9].Id == kind && v.Slots[9].Count == 1 && v.Slots[4].Empty && bag.FromBar == null, $"held in the hand and dragged from 5 to 10: {BarNow(v)}");
-            yield return DragTo(9, MouseOn(4)); yield return Kept(1); yield return Shut(bag);
+            yield return DragPlaces(9, 4); yield return Kept(1); yield return Shut(bag);
             yield return GateInput.Tap(Key.Digit1); yield return Kept(0.5);
             Say(BarNow(v) == set && hammer.HammerInHand, $"key 1: the kindling went back to its own place 5: {BarNow(v)}");
 
@@ -100,7 +118,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(BarNow(v) == set, $"saved and loaded in the same play: {BarNow(v)}");
 
             // fight mode: its keys are its own, the bar is not touched
-            if (!patrol.HasRifle) patrol.TakeRifle(); yield return Kept(1);
+            O.Move.Place(patrol.RifleAt + Vector3.up * 0.1f, 90f); yield return Kept(1); yield return GateInput.Tap(Key.F); if (!patrol.HasRifle) patrol.TakeRifle(); yield return Kept(1.5);
+            Say(patrol.HasRifle && BarNow(v) == set, $"he took the rifle; its magazine moved nothing on the bar: {BarNow(v)}"); set = BarNow(v);
             yield return GateInput.Tap(LoopModes.SwitchKey); yield return Kept(2);
             Say(LoopModes.WeaponOut && LoopInventory.DigitsTaken && !BarShown, $"Tab: fight mode, the bar hides ({LoopModes.RefusedWhy})");
             foreach (var k in new[] { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 }) { int no = LoopModes.Refusals; yield return GateInput.Tap(k); yield return Kept(0.4); Say(LoopModes.WeaponOut && v.Selected < 0 && BarNow(v) == set, $"fight mode, {k}: nothing of the bar comes to the hand, the bar as it was{(LoopModes.Refusals > no ? $" (\"{LoopModes.RefusedWhy}\")" : "")}"); }

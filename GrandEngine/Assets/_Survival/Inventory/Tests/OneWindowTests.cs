@@ -62,16 +62,22 @@ namespace GE.Survival.Inventory.Tests
         sealed class Rig
         {
             public Inventory V; public OneWindowView W; public GameObject Go; public readonly List<object> Dropped = new List<object>(); public readonly List<string> Said = new List<string>();
-            public Rig()
+            public Rig(bool bar = false)
             {
                 V = new Inventory(10, 30) { StackOf = id => id == "stick" ? 5 : 10 };
                 Go = new GameObject("one window test", typeof(RectTransform)); W = Go.AddComponent<OneWindowView>();
                 W.ScreenPx = () => new Vector2(1920f, 1080f);
                 W.BeginWith(V, null, (RectTransform)Go.transform, BarTop, B);
                 W.DropOut = (p, n) => Dropped.AddRange(Moves.Take(V, p, n, out _)); W.Refused += Said.Add;
+                if (bar)
+                {
+                    // the bar is a view of its own and reads the real screen: the window reads the same one here
+                    var g = new GameObject("bar", typeof(RectTransform)); g.transform.SetParent(Go.transform, false);
+                    var b = g.AddComponent<InventoryView>(); b.BarTop = BarTop; b.Begin(V, null, (RectTransform)g.transform); W.Bar = b; W.ScreenPx = () => new Vector2(Screen.width, Screen.height);
+                }
                 W.Show(true);
             }
-            Vector2 Mouse(int place) { var r = W.PlaceRect(place); return new Vector2(r.center.x, 1080f - r.center.y); }
+            public Vector2 Mouse(int place) { var r = W.PlaceRect(place); return new Vector2(r.center.x, W.ScreenPx().y - r.center.y); }
             public void Drag(int a, int b) { W.Tick(new OneWindowView.Pointer { At = Mouse(a), LeftDown = true }); W.Tick(new OneWindowView.Pointer { At = Mouse(b), LeftUp = true }); }
             public void DragOut(int a) { W.Tick(new OneWindowView.Pointer { At = Mouse(a), LeftDown = true }); W.Tick(new OneWindowView.Pointer { At = new Vector2(30f, 540f), LeftUp = true }); }
             public void Click(int a, bool right = false, bool shift = false, bool ctrl = false) => W.Tick(new OneWindowView.Pointer { At = Mouse(a), LeftDown = !right, RightDown = right, Shift = shift, Ctrl = ctrl });
@@ -146,7 +152,7 @@ namespace GE.Survival.Inventory.Tests
         // PLAY-FIX-3 (the director 12-31): he sets the order of the bar himself, and it stays
         [Test] public void TheBarIsSetByTheMouseAndANewThingMovesNothing()
         {
-            var r = new Rig(); try
+            var r = new Rig(true); try
             {
                 var all = new List<object>(); for (int i = 0; i < 8; i++) all.AddRange(r.Fill("thing" + i, 2, i)); all.AddRange(r.Fill("hammer", 1, 8)); all.AddRange(r.Fill("axe", 1, 9));
                 r.Drag(8, 0); Assert.That(r.V.Slots[0].Id, Is.EqualTo("hammer")); Assert.That(r.V.Slots[8].Id, Is.EqualTo("thing0"), "the two change places"); Assert.That(r.V.Slots[8].Count, Is.EqualTo(2));
@@ -160,13 +166,13 @@ namespace GE.Survival.Inventory.Tests
 
         [Test] public void APieceInTheHandGoesBackBeforeItsPlaceIsDragged()
         {
-            var r = new Rig(); try
+            var r = new Rig(true); try
             {
                 var a = r.Fill("stick", 1, 4); var hand = r.V.TakeFrom(4); r.V.Out(4, "stick"); r.V.Selected = 4;
                 r.W.Moving = (x, y) => { if (hand != null && (x == r.V.Selected || y == r.V.Selected)) { r.V.PutBack("stick", hand); hand = null; } };
-                r.W.Tick(new OneWindowView.Pointer { At = new Vector2(r.W.PlaceRect(4).center.x, 1080f - r.W.PlaceRect(4).center.y), LeftDown = true });
+                r.W.Tick(new OneWindowView.Pointer { At = r.Mouse(4), LeftDown = true });
                 Assert.That(r.W.Holding, "its place looked empty; now it can be dragged"); Assert.That(r.V.Dragging, "the hand waits");
-                r.W.Tick(new OneWindowView.Pointer { At = new Vector2(r.W.PlaceRect(12).center.x, 1080f - r.W.PlaceRect(12).center.y), LeftUp = true });
+                r.W.Tick(new OneWindowView.Pointer { At = r.Mouse(12), LeftUp = true });
                 Assert.That(r.V.Slots[12].Count, Is.EqualTo(1)); Assert.That(r.V.Dragging, Is.False); r.Once(a);
             } finally { Gone(r); }
         }
