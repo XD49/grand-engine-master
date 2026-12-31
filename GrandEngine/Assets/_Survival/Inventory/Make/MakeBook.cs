@@ -84,7 +84,7 @@ namespace GE.Survival.Inventory.Make
 
         public Station StationOf(string id) { foreach (var s in Stations) if (s.Id == id) return s; return null; }
         public Recipe RecipeOf(string id) { foreach (var r in Recipes) if (r.Id == id) return r; return null; }
-        // the recipes the window lists: a row with shown 0 waits (the hammer, until build mode exists); a row whose when is not met waits too
+        // the recipes the window lists: a row with shown 0 waits; a row whose when is not met waits too (the hammer: when grid.frame, was BUILD-1's ShownWith map)
         public List<Recipe> Listed() => Recipes.FindAll(r => r.Shown && WhenMet(r));
         /// <summary>FOREST-ROWS-1: the forest draft's rows (switch forest.rows, off)</summary>
         public static bool ForestRows;

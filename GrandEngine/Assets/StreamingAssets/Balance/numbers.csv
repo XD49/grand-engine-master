@@ -415,3 +415,7 @@ plate.cost_metal,3,pieces of wreck metal for one metal plate at the bench (FORES
 box.slots,12,places a storage box has (FOREST-ITEMS-A stand-in; director tunes),1,60
 box.bench_reach_m,5,m from the bench within which it counts what a storage box holds (FOREST-ITEMS-A stand-in),0,20
 box.hand_reach_m,2.4,m from which he can use a storage box (FOREST-ITEMS-A stand-in),0.5,5
+grid.mend_hp,6,health a hit,1,60
+grid.mend_s,0.6,s,0.1,5
+grid.near_m,5,m he pays a piece from what lies this near (BUILD-1 stand-in; director tunes),0,30
+grid.menu_hold_s,0.25,s the menu key is held before the pieces show,0.05,2

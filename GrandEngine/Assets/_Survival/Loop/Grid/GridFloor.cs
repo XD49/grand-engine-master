@@ -12,7 +12,8 @@ namespace GE.Survival.Loop.Grid
     public sealed class GridFloor : MonoBehaviour
     {
         public const float Thick = 0.08f;
-        public GridBuild.Slab S; public Vector2Int K; public int Level; // Level: the level it caps (a floor on 1-high walls: 1)
+        public GridBuild.Slab S; public Vector2Int K; public int Level; // Level: the level it caps (a floor on 1-high walls: 1; in a frame build, BUILD-1: in half-metre steps, so 2)
+        public string RowId = ""; // BUILD-1: its row of Tables/pieces.csv (a frame build only)
         public float TopY;          // world y of its top (the level's top)
         public int Dist = -1;       // floor steps to a capped unit (0: capped), -1: not held
         public float FallAt = -1f, CreakFrom = -1f; public Vector3 GapDir; // a fall booked (the crumble), its creak start, toward the lost support

@@ -388,6 +388,15 @@
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
 
+### The frame: the new way of building
+
+- **Its name in the file:** `grid.frame`
+- **What it does:** it is the switch for the new build system; each step of the build plan comes alive behind it. So far, step 1: a build begun while it is on has ONE level. The stone slab fixes it at the highest ground under its own square, and every wall, stair and floor stands on that level or a whole metre over it, instead of each square on its own ground. On flat ground you see almost no difference. Uphill a wall piece stands sunk in the ground and says how far its top is over the ground; where the ground lies more than 25 cm under the build's level a piece is refused, until columns come (step 4). Cost and health of wall, stair and floor come from the sheet `Tables/pieces.csv` (today's values). A build begun while the switch was off keeps today's rules. Step 2: with the switch on the builds are in the save. In the seeded world the game's own save (F5 and F9 with the debug keys) holds every build, and a load brings back exactly what stood then: what was built since goes, what was broken since stands again. A save made with the switch off holds no builds and loads as today. A save made with the switch on, loaded with it off: the builds simply stay as they stand at that moment; nothing is lost, and with the switch on again the same save brings them back. Also with the switch on: you can build in the seeded world too (B picks a piece there, as on the grid pad), and in the Playground and on the grid pad F5 and F9 save and load the builds in a file beside the save.
+- **Default: OFF.** Off is the building of today.
+- **To turn it on:** write `grid.frame,1`
+- **To turn it off again:** delete the row, or write `grid.frame,0`
+- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold B (a stand-in key: the pack reads Q with no claim) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
+
 ### One pack and make window
 
 - **Its name in the file:** `play.one_window`
