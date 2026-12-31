@@ -71,7 +71,7 @@
 - [Weather system approved](weather-system-approved.md) — 12-09: white day, white-out blizzard, dark night
 - [Inventory + campfire](inventory-and-campfire.md) — 12-09 approved to try: 10 slots with stacks, big
 - [No comic LOOKS](no-comic-gauges.md) — 12-24 corrected: dials are fine if drawn well and fitting the world; only comicky execution is rejected
-- [Washed-out look](washed-out-look.md) — 12-09: models + character must sit in the scene, all grey and
+- [Washed-out look](washed-out-look.md) — 12-09 wash for the environment; 31 Dec TONED DOWN: details in the world (food, loot, cloth, marks) may have colour
 - [Tripo: two wallets](tripo-two-wallets.md) — API wallet (50 left) and MCP/Studio are separate accounts
 - [Map: procedural ground, hand-made places](map-procedural-ground-handmade-places.md) — 12-09 director likes it: seed-made…
 - [Enemy AI method](enemy-ai-method.md) — 12-09: build enemy AI on weighed hidden drives (not fear/anger)
