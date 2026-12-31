@@ -131,8 +131,12 @@ namespace GE.Survival.Hud.EditorTools
             float top = g.BaseY(s, k, lv); var after = FlState(FlWood(s, k)); int ash = 0, beside = 0; string where = "";
             foreach (var p in was) { if (!Wood.W.Pieces.Contains(p) || p.AllAsh) ash++; else if (!FlInSq(s, k, (p.A + p.B) * 0.5f)) { beside++; where += $" {p.Name} now {(Flat3((p.A + p.B) * 0.5f) - Flat3(at)).magnitude:0.00} m from the middle, {(Mathf.Min(p.A.y, p.B.y) - top) * 100f:0} cm from the top;"; } }
             if (ash + beside > 0) Log($"   {what}: of the {was.Count} pieces before: {ash} burnt to ash, {beside} lie beside the square now:{where}");
-            Say(after.N + ash + beside >= before.N && beside == 0 && after.N > 0 && after.Low > top - 0.08f && (after.Hot > 0) == (before.Hot > 0) && (after.Burn > 0) == (before.Burn > 0) && after.Left >= before.Left - 3,
-                $"{what}, a block raised {lv * 0.5f:0.#} m set on its square (FORCED): after 3 s: {after}; its lowest point {(after.Low - top) * 100f:0} cm from the block's top, it went up {(after.Low - before.Low):0.00} m (before: {before})");
+            // WHAT MUST BE TRUE (the Lead 1 Jan; before, the check wanted every piece on the top): every piece is on the top or in the open
+            // beside the block, none inside or under it, none missing, and at least half on the top. A loose round stick that settles
+            // anew may roll off the block's edge: it lies in sight and still burns.
+            int onTop = 0, inside = 0; foreach (var p in was) { if (!Wood.W.Pieces.Contains(p) || p.AllAsh || !FlInSq(s, k, (p.A + p.B) * 0.5f)) continue; if (Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p) > top - 0.08f) onTop++; else inside++; }
+            Say(onTop + inside + ash + beside == was.Count && inside == 0 && onTop > 0 && onTop * 2 >= was.Count - ash && (after.Hot > 0) == (before.Hot > 0) && (after.Burn > 0) == (before.Burn > 0),
+                $"{what}, a block raised {lv * 0.5f:0.#} m set on its square (FORCED): after 3 s: of {was.Count} pieces {onTop} on the top, {beside} rolled off and lie in the open beside the block, {inside} inside or under it, {ash} burnt to ash, 0 missing; on the top: {after}; its lowest point {(after.Low - top) * 100f:0} cm from the block's top, it went up {(after.Low - before.Low):0.00} m (before: {before})");
             if (stones)
             {
                 int up = ring.Count(t => t && FlInSq(s, k, t.transform.position) && t.transform.position.y > top - 0.02f), below = ring.Count(t => t && FlInSq(s, k, t.transform.position) && t.transform.position.y <= top - 0.02f), gone = ring.Count(t => !t);
@@ -205,9 +209,11 @@ namespace GE.Survival.Hud.EditorTools
               Say(Mathf.Abs(rest - ft) < 0.03f, $"a stick let go 25 cm over that floor rests on the floor by the wood's own rest rule: {(rest - ft) * 100f:0.0} cm from the floor's top (the land is {ft - FdH(m.x, m.z):0.00} m below). Asked of the rule, not dropped from his hand"); }
             if (cC && cD) { var kb = new Vector2Int(2, -3); int lf = cC.Level + 2; float ft = g.BaseY(cs, kb, lf); bool ok = g.FloorOk(cs, kb, lf, ft, out string why); Log($"   a floor on the square BETWEEN the two columns, at their tops' level (a 2 m column stands on that square): {(ok ? "allowed" : "refused: '" + why + "'")} (said only: no beam carries it yet)"); }
             { var kg = new Vector2Int(5, 0); bool okc = g.ColumnOk(cs, kg, GridBuild.Piece.Column, out _, out float sk, out string whyC); var w = okc ? g.SetColumn(cs, kg, GridBuild.Piece.Column) : null;
+              if (!w) { string why1 = whyC; okc = g.ColumnOk(cs, kg, GridBuild.Piece.ColumnTall, out _, out sk, out whyC); w = okc ? g.SetColumn(cs, kg, GridBuild.Piece.ColumnTall) : null; Log($"   a 1 m column on the bare ground beside the blocks: '{why1}'; the 2 m column: {(w ? "set" : "'" + whyC + "'")}"); }
               if (!w) Log($"   a column on the bare ground beside the blocks could not be set ('{whyC}'): the block-under-a-column case is not asked");
               else { bool okb = g.BlockOk(cs, kg, out _, out string whyB); Say(!okb && whyB != "", $"a block on the square where a column stands in the earth ({sk:0.00} m sunk): refused: '{whyB}'"); } }
             // by hand: the right mouse on the block under column A
+            if (hs >= inv.BarSlots) { int fb = System.Array.FindIndex(inv.Slots, x => x.Empty); if (fb >= 0 && fb < inv.BarSlots) { inv.TakeFrom(hs); hs = inv.AddAt(fb, GridBuild.HammerId, GridBuild.HammerId); Log($"   FORCED: the hammer moved from the pack to bar place {fb + 1} (with pickups going to the pack it lay there)"); } }
             if (hs >= 0 && hs < inv.BarSlots) { yield return GateInput.Tap(GateInput.Digit(hs)); yield return Frames(4); }
             if (!g.HammerInHand && hs >= 0 && hs < inv.BarSlots) { inv.Selected = hs; yield return Frames(4); }
             if (cA && g.HammerInHand)
@@ -217,6 +223,7 @@ namespace GE.Survival.Hud.EditorTools
                 yield return GateInput.LookAt(O.Valley.Camera, look, 0.6f, 160); yield return Frames(6);
                 int b0 = g.BlocksOf(cs); GridBuild.GateRight = true; yield return Frames(8);
                 Say(g.BlocksOf(cs) == b0, $"the right mouse on the block under the column (the hammer in his hand, aimed at the block's top beside the column): the block {(g.BlocksOf(cs) == b0 ? "stays" : "IS TAKEN UP")}, the column {(cA ? "stands" : "was taken down instead")}; he read '{g.LastLine}'");
+                if (cA) { float foot = cA.transform.position.y; Log($"   the column after that: at ({cA.transform.position.x:0.00}, {foot:0.00}, {cA.transform.position.z:0.00}), the block's top at {top:0.00}"); }
             }
             else Log("   the right mouse on the block under the column: not asked (no hammer in his hand)");
             // the real drop: a floor of two squares and two blocks in a row, laid by the check beside the columns
