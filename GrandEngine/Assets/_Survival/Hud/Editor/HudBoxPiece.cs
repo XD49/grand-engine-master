@@ -35,6 +35,21 @@ namespace GE.Survival.Hud.EditorTools
         static int SlotOf(GE.Survival.Inventory.Inventory v, string id) { for (int i = 0; i < v.Slots.Length; i++) if (!v.Slots[i].Empty && v.Slots[i].Id == id) return i; return -1; }
         static int BoxCount(StorageBox b, string id) { int n = 0; foreach (var s in b.Inside.Slots) if (!s.Empty && s.Id == id) n += s.Things.Count; return n; }
 
+        // JOINT-16 (the Lead 1 Jan): the right mouse as he presses it: a real hold of grid.take_hold_s (a tap opens the menu), the mouse taken as locked
+        static IEnumerator BpHold()
+        {
+            bool was = GridBuild.GateLocked; GridBuild.GateLocked = true;
+            GateInput.Right(true); float to = Time.unscaledTime + HammerSettings.Live.takeHoldS + 0.15f; while (Time.unscaledTime < to) yield return null;
+            GateInput.Right(false); yield return Frames(4); GridBuild.GateLocked = was;
+        }
+        // what lies under the crosshair as the hammer reads it (the nearest collider on the aim ray, not his own)
+        static void BpUnder(GridBuild g, string when)
+        {
+            var cam = O.Valley.Camera; var pl = O.Valley.Player.transform; if (!cam) return; var r = cam.AimRay; string near = "nothing"; float best = 99f;
+            foreach (var h in Physics.RaycastAll(r, 30f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl) && h.distance < best) { best = h.distance; near = $"{h.collider.name} (under {h.collider.transform.root.name}) at {h.distance:0.00} m"; }
+            Log($"   --   {when}: the hammer in the hand {g.HammerInHand}, the menu open {g.MenuOpen}, holding {g.Holding}; under the crosshair: {near}");
+        }
+
         static IEnumerator RunBoxPiece()
         {
             yield return Play(true);
@@ -110,7 +125,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(BoxCount(b, CraftSlice.Metal) == 2, $"two wreck metal put in the box ({moved} moved)");
             var cam = O.Valley.Camera; O.Move.Place(Ground(b.At + b.Root.forward * 2.2f), 0f); yield return Kept(1);
             yield return GateInput.LookAt(cam, b.At + Vector3.up * 0.35f, 1f, 240); yield return Frames(3);
-            int backs0 = sb.BoxBacks; GridBuild.GateRight = true; yield return Frames(4);
+            int backs0 = sb.BoxBacks; BpUnder(g, "full"); yield return BpHold();
             Say(sb.All.Contains(b) && sb.BoxBacks == backs0 && g.LastExtraWhy.Contains("empty it first"), $"the hammer's right mouse on it while it holds things: it stays, and says \"{g.LastExtraWhy}\"");
 
             // ===== emptied: taken down, the plank comes back =====
@@ -118,7 +133,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(BoxCount(b, CraftSlice.Metal) == 0 && Count(v, CraftSlice.Metal) >= 2, $"F empties it into the pack ({got} taken)");
             var at = b.At; float back0 = HaulStock.KgNear("plank", at, 3f);
             yield return GateInput.LookAt(cam, at + Vector3.up * 0.35f, 1f, 240); yield return Frames(2);
-            GridBuild.GateRight = true; yield return Frames(4);
+            BpUnder(g, "emptied"); yield return BpHold();
             float back1 = HaulStock.KgNear("plank", at, 3f);
             Say(!sb.All.Contains(b) && sb.BoxBacks == backs0 + 1 && back1 - back0 > kg - 0.05f, $"emptied, the right mouse takes it down: gone, its plank laid beside where it stood ('{g.LastLine}')");
 
