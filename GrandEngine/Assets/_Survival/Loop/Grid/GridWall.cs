@@ -203,6 +203,8 @@ namespace GE.Survival.Loop.Grid
         }
         // BUILD-1 step 2: a load gives a piece the health it had (and the look that goes with it)
         public void Restore(float hp) { Hp = Mathf.Clamp(hp, 0f, MaxHp); int s = Hp <= 0f ? 3 : Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0; if (s > Stage) { _ = Bounds; SetStage(s); } }
+        // BUILD-1 step 3 (the hammer, behind grid.frame): mending also gives back the look of the health it has (no lean, no cracks)
+        public void Mend(float hp) { Restore(hp); if (Stage >= 3) return; int s = Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0; if (s < Stage) { Stage = s; leanGoal = s == 0 ? 0f : s == 1 ? 4f : 8f; cracks.SetActive(s >= 2 && !Stair); } }
         public void SetStage(int s)
         {
             Stage = s;

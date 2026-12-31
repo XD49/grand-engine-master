@@ -139,7 +139,7 @@ namespace GE.Survival.Loop.Grid
             float hp = HammerRule.Mend(cost, w.Hp, w.MaxHp, HammerSettings.Live.mendHp, Have(need), out int pay);
             if (hp <= w.Hp + 1e-4f) { LastMend = $"mending stops at {w.Hp:0} of {w.MaxHp:0}: the next part needs 1 {need}"; Refuse(LastMend); return false; }
             if (pay > 0) { var took = Pay(need, pay); if (!paid.TryGetValue(w, out var l)) paid[w] = l = new List<object>(); l.AddRange(took); MendPaid += pay; }
-            w.Restore(hp); MendHits++; LastMend = $"mended to {hp:0} of {w.MaxHp:0}{(pay > 0 ? $", {pay} {need} taken" : "")}"; Say(LastMend); Sfx.Play("log_drop_snow", w.Mid, 0.35f, 1.4f);
+            w.Mend(hp); MendHits++; LastMend = $"mended to {hp:0} of {w.MaxHp:0}{(pay > 0 ? $", {pay} {need} taken" : "")}"; Say(LastMend); Sfx.Play("log_drop_snow", w.Mid, 0.35f, 1.4f);
             return true;
         }
         // ---------------- F and the wheel: one reader each ----------------

@@ -90,7 +90,7 @@ namespace GE.Survival.Loop.EditorTools
             int hits0 = g.MendHits, st0 = pack.CountOf("stick"); float hp0 = w.Hp; GridBuild.GateMend = true; float tm = Time.time;
             while (w && w.Hp < w.MaxHp && Time.time - tm < 20f) yield return null;
             GridBuild.GateMend = false; yield return Seconds(0.5f);
-            Check(w && w.Hp >= w.MaxHp, $"F held: mended {hp0:0} -> {w.Hp:0} in {g.MendHits - hits0} hits, {st0 - pack.CountOf("stick")} sticks taken ('{g.LastMend}')");
+            Check(w && w.Hp >= w.MaxHp && w.Stage == 0, $"F held: stage {(w ? w.Stage : -1)}, mended {hp0:0} -> {w.Hp:0} in {g.MendHits - hits0} hits, {st0 - pack.CountOf("stick")} sticks taken ('{g.LastMend}')");
             Shot("step3_mend_2_mended.png", $"F held for {Time.time - tm:0.0} s: mended from {hp0:0} to {w.Hp:0} health in {g.MendHits - hits0} hits; it took {st0 - pack.CountOf("stick")} sticks. The game's line: \"{g.HealthLine}\"");
             File.WriteAllLines(Path.Combine(dir, "stills.txt"), notes);
             Debug.Log("LOOPC GRIDSTILL notes:\n" + string.Join("\n", notes));

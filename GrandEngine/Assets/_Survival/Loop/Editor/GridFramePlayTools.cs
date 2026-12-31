@@ -150,7 +150,7 @@ namespace GE.Survival.Loop.EditorTools
                 hw2.Damage(hw2.MaxHp * 0.5f); yield return Frames(2);
                 Check(g.MendClaims && LoopInventory.FClaimed() && g.HealthLine.Contains($"{hw2.Hp:0} of {hw2.MaxHp:0} health, holds {g.BackOf(hw2)} of {hcost}") && g.HealthLine.Contains("hold F: mend"), $"H2: a damaged piece under the crosshair: F is the hammer's, the pack is told so ('{g.HealthLine}')");
                 int mh0 = g.MendHits; float hp0 = hw2.Hp; GridBuild.GateMend = true; yield return Seconds(HammerSettings.Live.mendS * 2.6f); GridBuild.GateMend = false; yield return Frames(2);
-                Check(g.MendHits >= mh0 + 2 && hw2.Hp > hp0 + add, $"H2: F held on it for {HammerSettings.Live.mendS * 2.6f:0.0} s mends it hit by hit ({g.MendHits - mh0} hits, {hp0:0} -> {hw2.Hp:0})");
+                int st1 = hw2.Hp < hw2.MaxHp * 0.4f ? 2 : hw2.Hp < hw2.MaxHp * 0.7f ? 1 : 0; Check(g.MendHits >= mh0 + 2 && hw2.Hp > hp0 + add && hw2.Stage == st1, $"H2: F held on it for {HammerSettings.Live.mendS * 2.6f:0.0} s mends it hit by hit ({g.MendHits - mh0} hits, {hp0:0} -> {hw2.Hp:0}), and its look follows (stage {hw2.Stage}, by its health {st1})");
                 GridBuild.GateAim = null; HS.Walls.Remove(hw2); Object.Destroy(hw2.gameObject); yield return Frames(2);
                 g.NearForget(); int n0 = g.NearCount("stick"); var mp = pl.transform.position; var laid = new System.Collections.Generic.List<GE.Survival.Fire.WoodPiece>();
                 for (int i = 0; i < 5; i++)
