@@ -71,6 +71,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check(near.Count > 1, $"{near.Count} dead trees by the wreck are looked at, of {N.Fall.Trees.Count}; each keeps {(near.Count > 0 ? near[0].CapAll : 0)}; lying under them:{Of(near)}"); if (near.Count < 2) yield break; var was = new int[near.Count]; for (int k = 0; k < was.Length; k++) was[k] = Lie(near[k]);
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pbFill") >= 0)
             {
+                // no load at all, only so far off that the wreck's ground is put away
+                yield return GoTo(home + new Vector2(0f, -400f), 1f); bool left = !T.Ground.Contains(home.x, home.y); yield return Clock(cyc * 12f); yield return GoTo(far, 1f); yield return Clock(cyc * 12f); yield return Frames(200); yield return GoTo(home, 1f); yield return Frames(100); Say($"  no load, 12 days 400 m away (the wreck's ground {(left ? "was put away" : "stayed")}) and 12 days 60 m away:{Of(near)} lie under them (at the start: {string.Join(" ", was)})");
                 for (int n = 0; n <= 3; n++) { if (n > 0) yield return Turn(); yield return GoTo(far, 1f); yield return Clock(cyc * 12f); yield return Frames(200); yield return GoTo(home, 1f); yield return Frames(100); Say($"  after {n} loads, each with 12 days away from the trees:{Of(near)} lie under them (at the start: {string.Join(" ", was)})"); }
                 yield break;
             }
@@ -79,14 +81,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return GoTo(home, 1f); int all = Around(wake); yield return Turn(); yield return Turn(); Check(Same(was), $"after save, load, save, load:{Of(near)}, {Around(wake)} pieces within 12 m (before: {all})");
             yield return GoTo(far, 1f); yield return GoTo(home, 1f); Check(Same(was) && Around(wake) == all, $"and away 60 m and back:{Of(near)}, {Around(wake)} pieces within 12 m");
             // 2: so far that the ground is put away
-            yield return GoTo(home + new Vector2(0f, -450f), 1f); Say($"  450 m away; the window {(T.Ground.Contains(home.x, home.y) ? "still holds" : "has left")} the wreck's ground"); yield return Frames(300); yield return GoTo(home, 1f); yield return Frames(100); Check(Same(was), $"450 m away and back:{Of(near)}");
+            yield return GoTo(home + new Vector2(0f, -400f), 1f); Say($"  400 m away; the window {(T.Ground.Contains(home.x, home.y) ? "still holds" : "has left")} the wreck's ground"); yield return Frames(300); yield return GoTo(home, 1f); yield return Frames(100); Check(Same(was), $"400 m away and back:{Of(near)}");
             // 3: what he takes comes back at its own pace, a load in between or not: perDay a day, one piece after a third of a day
             for (int way = 0; way < 3; way++)
             {
                 var t = near[0]; int full = Lie(t); int took = 0; for (int k = W.W.Pieces.Count - 1; k >= 0 && took < 2; k--) { var p = W.W.Pieces[k]; if (t.Lying.Contains(p)) { W.W.Pieces.RemoveAt(k); took++; } }
-                yield return Frames(5); string name = way == 0 ? "no load" : way == 1 ? "save and load half way to the first piece" : "450 m away for more than half of the wait"; int less = Lie(t); float one = cyc / N.Settings.deadfall.perDay, acc0 = t.Acc; float t0 = O.Clock.T, sum = 0f, last = O.Clock.T; int back = 0; float first = -1f, second = -1f;
+                yield return Frames(5); string name = way == 0 ? "no load" : way == 1 ? "save and load half way to the first piece" : "400 m away for more than half of the wait"; int less = Lie(t); float one = cyc / N.Settings.deadfall.perDay, acc0 = t.Acc; float t0 = O.Clock.T, sum = 0f, last = O.Clock.T; int back = 0; float first = -1f, second = -1f;
                 void Tock() { float d = Mathf.Repeat(O.Clock.T - last, cyc); last = O.Clock.T; sum += d; }
-                yield return GoTo(way == 2 ? home + new Vector2(0f, -450f) : far, 1f); Tock(); bool did = false;
+                yield return GoTo(way == 2 ? home + new Vector2(0f, -400f) : far, 1f); Tock(); bool did = false;
                 while (sum < one * 2.6f && back < 2)
                 {
                     if (!did && way == 1 && sum > one * 0.5f) { did = true; Tock(); string a = O.SaveDebug(sav); yield return null; yield return null; O.LoadDebug(sav); last = O.Clock.T; yield return Frames(3); }
