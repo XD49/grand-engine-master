@@ -178,6 +178,11 @@ namespace GE.Survival.Items
             keptBuf.Clear(); s.BornInRect(page.xMin, page.yMin, page.xMax, page.yMax, keptBuf);
             foreach (var r in keptBuf) r.FromFile = false;
         }
+        // KEPT-SEED-1 (joint-15): another seed in the same Play: the old land's dropped rows and pages are not this land's
+        void KeptNewSeed() { keptDropped.Clear(); keptPagesIn.Clear(); }
+        public int KeptDroppedKeys => keptDropped.Count; public int KeptPagesKept => keptPagesIn.Count; // for the checks
+        /// <summary>For the checks: what pairing a cell and a page coming in leave behind, without a land</summary>
+        public void KeptRememberForCheck(uint kind, float x, float z, Rect page) { keptDropped.Add(KeptKey(kind, x, z)); keptPagesIn.Add(page); }
         void KeptReloading()
         {
             var s = KeptStoreNow; if (s == null) return;

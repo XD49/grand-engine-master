@@ -84,6 +84,22 @@ namespace GE.Survival.Items.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        // KEPT-SEED-1: the kept store's leftovers (rows dropped by the pairing, pages come in) go with the taken list when the seed changes in one Play
+        [Test]
+        public void The_kept_leftovers_are_emptied_for_another_seed_and_kept_for_the_same_one()
+        {
+            var go = new GameObject("rig"); var r = go.AddComponent<ItemsRig>();
+            try
+            {
+                r.TakenForSeed(3); r.KeptRememberForCheck(7u, 1.5f, -2.25f, new Rect(0f, 0f, 64f, 64f));
+                r.TakenForSeed(3); Assert.AreEqual(1, r.KeptDroppedKeys, "the same seed made again: the dropped rows stay"); Assert.AreEqual(1, r.KeptPagesKept);
+                r.TakenForSeed(4); Assert.AreEqual(0, r.KeptDroppedKeys, "another seed: the old land's dropped rows are gone"); Assert.AreEqual(0, r.KeptPagesKept, "and its pages");
+                r.KeptRememberForCheck(7u, 1.5f, -2.25f, new Rect(0f, 0f, 64f, 64f)); r.TakenForSeed(3);
+                Assert.AreEqual(0, r.KeptDroppedKeys, "back on the first seed: that land's again, empty"); Assert.AreEqual(0, r.KeptPagesKept);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         [Test]
         public void SameSeedSameThingsWhateverTheCellOrder()
         {
