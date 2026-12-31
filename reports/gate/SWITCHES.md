@@ -372,6 +372,14 @@
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
 
+### Harm by material
+
+- **Its name in the file:** `harm.materials`
+- **What it does:** a hit names its kind (a bullet or a blast), and the target takes its material's share of it. The shares are the columns `bullet` and `blast` in `Tables/materials.csv`; the machines and the charger are metal. Every share is 1 today, so with the switch on every hit is still exactly as today. The axe names no kind yet and always does its whole hit.
+- **Default: OFF.** Off means every hit is exactly as today.
+- **To turn it on:** write `harm.materials,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `harm.materials,0`
+
 ### One pack and make window
 
 - **Its name in the file:** `play.one_window`
