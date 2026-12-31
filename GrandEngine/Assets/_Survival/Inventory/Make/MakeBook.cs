@@ -75,7 +75,11 @@ namespace GE.Survival.Inventory.Make
         public Station StationOf(string id) { foreach (var s in Stations) if (s.Id == id) return s; return null; }
         public Recipe RecipeOf(string id) { foreach (var r in Recipes) if (r.Id == id) return r; return null; }
         // the recipes the window lists: a row with shown 0 waits (the hammer, until build mode exists)
-        public List<Recipe> Listed() => Recipes.FindAll(r => r.Shown);
+        // BUILD-1 step 3 (the office's builder): a row with shown 0 is listed too while its switch is on. Kept here and not as a column so that
+        // recipes.csv and its tests stay as they are; it belongs in a sheet column with the next change of that sheet
+        public static readonly Dictionary<string, string> ShownWith = new Dictionary<string, string> { { "hammer", "grid.frame" } };
+        static bool SwitchOn(string name) { var h = GE.Survival.Core.SheetRows.switches.Find(x => x.Name == name); return h != null && h.Get(GE.Survival.Core.SheetRows.StaticSwitch.One) > 0.5f; }
+        public List<Recipe> Listed() => Recipes.FindAll(r => r.Shown || (ShownWith.TryGetValue(r.Id, out var sw) && SwitchOn(sw)));
         // fight mode: the slot (index in Slots, so gear place Size + index) a number key draws, or -1 (key 1-9 in the row; 0 = none)
         public int SlotOfKey(int key) { if (key <= 0) return -1; for (int i = 0; i < Slots.Count; i++) if (Slots[i].Key == key) return i; return -1; }
         public Tab TabOf(string id) { foreach (var t in Tabs) if (t.Id == id) return t; return null; }

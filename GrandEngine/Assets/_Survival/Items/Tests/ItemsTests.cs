@@ -58,6 +58,32 @@ namespace GE.Survival.Items.Tests
             Assert.IsTrue(t.Row("boulder").beat && t.Row("machine").beat);
         }
 
+        // ITEMS-TAKEN-1. The proof it could hurt: two seeds give things with the SAME key at other places...
+        [Test]
+        public void Two_seeds_share_keys_for_other_things()
+        {
+            var t = Table(); var land = new FakeLand(); var area = new Rect(-200f, -100f, 400f, 300f);
+            var a = new Dictionary<string, Vector3>(); foreach (var it in new ItemPlacer(t, land, 3).Area(area)) a[it.Key] = it.At;
+            int shared = 0, elsewhere = 0;
+            foreach (var it in new ItemPlacer(t, land, 4).Area(area)) if (a.TryGetValue(it.Key, out var at)) { shared++; if ((at - it.At).sqrMagnitude > 0.01f) elsewhere++; }
+            Assert.Greater(shared, 0, "a key has no seed in it: the same key comes on both seeds"); Assert.Greater(elsewhere, 0, "and names another thing there");
+            Debug.Log($"ITEMS-TAKEN-1: seeds 3 and 4, {a.Count} things on seed 3: {shared} keys come on both seeds, {elsewhere} of them at another place");
+        }
+        // ...and the mend: the taken list is emptied when the land is another seed, and only then
+        [Test]
+        public void The_taken_list_is_emptied_for_another_seed_and_kept_for_the_same_one()
+        {
+            var go = new GameObject("rig"); var r = go.AddComponent<ItemsRig>();
+            try
+            {
+                r.TakenForSeed(3); string key = ItemsRig.KeyOf(1, 2, "cobble", 5, 0); r.Taken.Add(key);
+                r.TakenForSeed(3); Assert.IsTrue(r.Taken.Contains(key), "the same seed made again (a restart, a scale step): picked up stays picked up");
+                r.TakenForSeed(4); Assert.AreEqual(0, r.Taken.Count, "another seed: the old land's list is gone"); Assert.AreEqual(0, r.TakenNow.Count);
+                r.Taken.Add(key); r.TakenForSeed(3); Assert.AreEqual(0, r.Taken.Count, "and back on the first seed it is that land's again, empty");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         [Test]
         public void SameSeedSameThingsWhateverTheCellOrder()
         {
