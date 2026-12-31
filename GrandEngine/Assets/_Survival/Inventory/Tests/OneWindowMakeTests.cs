@@ -51,7 +51,7 @@ namespace GE.Survival.Inventory.Tests
             var r = new Rig(); try
             {
                 Assert.That(r.W.TabOf("axe"), Is.EqualTo(0), "TOOLS first, by its order");
-                r.Tab("clothes"); Assert.That(r.W.InTab().ConvertAll(k => k.Id), Is.EquivalentTo(new[] { "clothes" }));
+                r.Tab("clothes"); CollectionAssert.Contains(r.W.InTab().ConvertAll(k => k.Id), "clothes"); Assert.That(r.W.InTab().TrueForAll(k => k.Tab == "clothes"), "the tab holds only its own rows (WINDOW-ROWS-1: the snowshoes and the heater are clothes too)");
                 r.Tab("axe"); CollectionAssert.DoesNotContain(r.W.InTab().ConvertAll(k => k.Id), "hammer", "the hammer's row is not shown");
                 for (int i = 0; i < r.B.Tabs.Count; i++) Assert.That(r.B.Tabs[i].Id, Is.Not.EqualTo("build"));
             } finally { Gone(r); }
