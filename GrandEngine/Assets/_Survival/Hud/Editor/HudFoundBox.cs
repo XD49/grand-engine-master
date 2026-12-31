@@ -34,6 +34,22 @@ namespace GE.Survival.Hud.EditorTools
             return n;
         }
 
+        // JOINT-16 (FoundBox a1: a floor laid alone on the snow "lost its hold" and fell before the box was tried): a floor as he builds one,
+        // on a wall piece of its own square. Both are the check's (FORCED); the wall goes with the floor when the check takes it away
+        static GridFloor FbFloor(GridBuild g, GridBuild.Slab s, Vector2Int k, out GridWall wall, out string why)
+        {
+            wall = null; why = "";
+            for (int lv = 0; lv < 2 && !wall; lv++) if (g.PieceOk(s, k, lv, out why)) wall = g.SetWall(s, k, lv);
+            if (!wall) return null;
+            for (int lv = wall.Level + 1; lv <= wall.Level + 3; lv++) { float t = g.BaseY(s, k, lv); if (g.FloorOk(s, k, lv, t, out why)) return g.SetFloor(s, k, lv, t); }
+            return null;
+        }
+        static void FbGone(GridBuild.Slab s, GridFloor f, GridWall w)
+        {
+            if (f) { s.Floors.Remove(f); Object.Destroy(f.gameObject); }
+            if (w) { s.Walls.Remove(w); Object.Destroy(w.gameObject); }
+        }
+
         // he stands on the solid thing at top, lets one stone go out of the window (DropOut), the bundle must lie on it; he looks at it and takes it back with F
         static IEnumerator FbDrop(string name, Vector3 top)
         {
@@ -111,9 +127,12 @@ namespace GE.Survival.Hud.EditorTools
             var sb = g.Slabs.Count > builds0 ? g.Slabs[g.Slabs.Count - 1] : null;
             Say(sb != null && sb.Found, $"a block for the box is set; he read '{g.LastLine}'");
             if (sb == null) yield break;
-            var kf = new Vector2Int(2, 0); var fm = g.CellWorld(sb, kf); float fTop = FdH(fm.x, fm.z) + 0.6f;
-            var floor = g.SetFloor(sb, kf, 1, fTop); fdForced++;
-            Log($"   FORCED: a floor laid by the check two squares from the block, its top {fTop - FdH(fm.x, fm.z):0.00} m over the snow");
+            var kf = new Vector2Int(2, 0); var fm = g.CellWorld(sb, kf);
+            var floor = FbFloor(g, sb, kf, out var fWall, out string fWhy); fdForced++;
+            Say(floor, floor ? "a floor on a wall piece two squares from the block (FORCED: set by the check)" : $"a floor on a wall piece: refused '{fWhy}'");
+            if (!floor) yield break;
+            float fTop = floor.Col ? floor.Col.bounds.max.y : floor.transform.position.y;
+            Log($"   FORCED: its top {fTop - FdH(fm.x, fm.z):0.00} m over the snow");
             yield return Frames(3);
             var blockTop = sb.Cells[Vector2Int.zero].Block.position;
             var floorTop = new Vector3(fm.x, floor.Col ? floor.Col.bounds.max.y : fTop, fm.z);
@@ -132,8 +151,8 @@ namespace GE.Survival.Hud.EditorTools
                 {
                     Say(Mathf.Abs(d1) < 0.01f, $"the mend: the box on the block stayed in 10 s (moved {d1:0.000} m)");
                     Say(Mathf.Abs(d2) < 0.01f, $"the mend: the box on the floor stayed in 10 s (moved {d2:0.000} m)");
-                    sb.Floors.Remove(floor); Object.Destroy(floor.gameObject); fdForced++;
-                    Log("   FORCED: the floor taken away by the check (as the hammer's right mouse takes it)");
+                    Say(floor, "the floor still stands after 10 s"); FbGone(sb, floor, fWall); fdForced++;
+                    Log("   FORCED: the floor and its wall taken away by the check (as the hammer's right mouse takes them)");
                     yield return Kept(2.5);
                     float snow = FdH(b2.At.x, b2.At.z);
                     Say(Mathf.Abs(b2.At.y - snow) < 0.03f, $"the floor gone, its box came down to the snow ({b2.At.y - snow:0.00} m over it)");
@@ -144,8 +163,10 @@ namespace GE.Survival.Hud.EditorTools
             StorageBoxes.GateOldSettle = false;
 
             // ---- part 3: a thing dropped on a floor, on a block and in the hull lands on it, and is taken back ----
-            var kd = new Vector2Int(0, 2); var dm = g.CellWorld(sb, kd); float dTop = FdH(dm.x, dm.z) + 0.6f;
-            var floor2 = g.SetFloor(sb, kd, 1, dTop); fdForced++; yield return Frames(3);
+            var kd = new Vector2Int(0, 2); var dm = g.CellWorld(sb, kd);
+            var floor2 = FbFloor(g, sb, kd, out _, out string f2Why); fdForced++; yield return Frames(3);
+            Say(floor2, floor2 ? "a second floor on a wall piece (FORCED)" : $"a second floor on a wall piece: refused '{f2Why}'");
+            if (!floor2) yield break; float dTop = floor2.transform.position.y;
             float f2 = floor2.Col ? floor2.Col.bounds.max.y : dTop;
             Log($"   FORCED: a second floor laid by the check, its top {f2 - FdH(dm.x, dm.z):0.00} m over the snow");
             yield return FbDrop("on the floor", new Vector3(dm.x, f2, dm.z));
