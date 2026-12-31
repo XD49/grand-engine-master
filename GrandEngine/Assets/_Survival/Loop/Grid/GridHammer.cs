@@ -65,7 +65,7 @@ namespace GE.Survival.Loop.Grid
             {
                 if (menuOpen) CloseMenu(Piece.None); menuDownAt = -1f; GateMenu = false;
                 if (Holding != Piece.None) { lastHeld = Holding; Holding = Piece.None; Say("the hammer is out of the hand: build mode off"); }
-                if (b) { if (Hammers > 0) Say("take the hammer in the hand to build (its place on the bar)"); else MakeHammer(); }
+                if (b) { if (Hammers > 0) Say("take the hammer in the hand to build (its place on the bar)"); else if (GE.Survival.Inventory.OneWindow.On) Say(LoopCraft.WindowWord("the hammer")); /* WINDOW-ROWS-1 (answer 5): no auto-hammer with the one window */ else MakeHammer(); }
                 GateLeft = GateRight = GateTurn = GateNext = GatePrev = GateMend = false; mendT = 0f; return;
             }
             if (Holding == Piece.None) { Holding = lastHeld != Piece.None ? lastHeld : Slabs.Count == 0 ? Piece.Slab : Piece.Wall; stairTurn = 0; SayPiece(); }
