@@ -510,6 +510,15 @@
 - **To turn it on:** write `forest.litter_back,1`
 - **To turn it off again:** delete the row, or write `forest.litter_back,0`
 
+### One health for each tree
+
+- **Its name in the file:** `tree.harm`
+- **What it does:** NOTHING YET. The rule is written and tested, but no axe, fist or bullet asks it: that comes on top of joint-16. Then a tree has one health for all that hurts it, and falls to the same number of axe strokes and fist blows as today. One change he may notice then: a tree he first punched falls sooner to the axe.
+- **Its number:** `tree.stroke_harm` in numbers.csv (30, a stand-in): what one stroke takes from wood. It changes no stroke count by itself.
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `tree.harm,1`
+- **To turn it off again:** delete the row, or write `tree.harm,0`
+
 ### Hand rocks come back
 
 - **Its name in the file:** `forest.rocks_back`
