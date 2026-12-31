@@ -126,7 +126,9 @@ namespace GE.Survival.Core
         // the switches on a static (SwStatic) are read once as Play starts, before the scene loads: what they change is made before the crash world
         // reads the file (the crash's land cut is made with the land), and they hold through restarts. Only rows in the file change them; Play's end puts back what was.
         static readonly List<Action> earlyUndo = new List<Action>(); static bool earlyHooked;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        // SWITCH-READ-1 (31 Dec): after the SubsystemRegistration step, where some classes clear their own switch (MakeBook, FireLight, FirePits,
+        // WoodFireAway) in no fixed order; a restart runs this step again right after its clears (CrashWatchRestart)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         static void EarlyStatics()
         {
             EarlyUndo(); if (SwitchedOff) return; string f = MinePath(); if (!File.Exists(f)) return;
