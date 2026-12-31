@@ -46,6 +46,41 @@ namespace GE.Survival.Hud.EditorTools
             var prev = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
             string path = Path.Combine(flDir, name + ".png"); File.WriteAllBytes(path, t.EncodeToPNG()); Object.DestroyImmediate(t); tp.position = p0; tp.rotation = r0; Log($"   still written: {path}");
         }
+        // THE THROW, BY ITS PATH (the Lead 1 Jan): one throw proves nothing. n sticks let go with Q from slightly different places on the
+        // floor; each stick's middle is read every frame from the hand until it rests. Where it crosses the floor's plane decides:
+        // inside the floor's squares = it went THROUGH the floor (a fault); outside = the throw carried it over the edge (no fault).
+        static IEnumerator FlThrows(string name, Vector3 sqA, Vector3 sqB, float top, int squares, int n)
+        {
+            var inv = fdBag.Inv; var pl = O.Valley.Player.transform; float under = top - GridFloor.Thick; int onTop = 0, over = 0, through = 0, notAsked = 0; string each = "";
+            var along = (Flat3(sqB) - Flat3(sqA)).normalized; var mid2 = sqA + along * ((squares - 1) * 0.5f); float half = squares * 0.5f; /* the floor: a row of squares from A on */ var across = new Vector3(-along.z, 0f, along.x);
+            System.Func<Vector3, bool> inside = q => Mathf.Abs(Vector3.Dot(Flat3(q) - Flat3(mid2), along)) < half && Mathf.Abs(Vector3.Dot(Flat3(q) - Flat3(mid2), across)) < 0.5f;
+            for (int i = 0; i < n; i++)
+            {
+                // he stands on square B, a little off its middle each time, and faces a point on square A
+                var stand = sqB + along * (0.25f * Mathf.Sin(i * 1.7f)) + across * (0.3f * Mathf.Cos(i * 2.3f)); var target = sqA + across * (0.35f * Mathf.Sin(i * 0.9f)) + along * (0.3f * Mathf.Cos(i * 1.3f));
+                var d = Flat3(target) - Flat3(stand); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; stand.y = top + 0.15f; O.Valley.Player.Teleport(stand, yaw); O.Valley.Camera.ResetView(yaw); yield return Kept(0.8);
+                int place = System.Array.FindIndex(inv.Slots, x => x.Empty); var st = Wood.W.MakeOf("stick", fdBag.settings.stickCm, fdBag.settings.stickLenM, 0f, pl.position, pl.position + Vector3.right);
+                if (place < 0 || place >= inv.BarSlots || inv.AddAt(place, "stick", st) != place) { notAsked++; continue; }
+                inv.Selected = place; yield return Kept(1.2); if (fdBag.FromBar != st) { notAsked++; continue; }
+                var aim = target; aim.y = top + (i % 3) * 0.4f; yield return GateInput.LookAt(O.Valley.Camera, aim, 0.5f, 160); yield return Frames(4);
+                yield return GateInput.Tap(UnityEngine.InputSystem.Key.Q);
+                Vector3 prev = (st.A + st.B) * 0.5f, cross = Vector3.zero; bool crossed = false; float lowest = prev.y, t0 = Time.time, stillFor = 0f;
+                while (Time.time - t0 < 9f && stillFor < 1f)
+                {
+                    yield return null; var m = (st.A + st.B) * 0.5f;
+                    if (!crossed && prev.y >= under && m.y < under) { float u = Mathf.InverseLerp(prev.y, m.y, under); cross = Vector3.Lerp(prev, m, u); crossed = true; }
+                    stillFor = !st.Held && (m - prev).sqrMagnitude < 1e-8f ? stillFor + Time.deltaTime : 0f; lowest = Mathf.Min(lowest, m.y); prev = m;
+                }
+                float low = Mathf.Min(st.A.y, st.B.y) - WoodFireRig.VisR(st); string end;
+                if (!crossed) { onTop++; end = $"on the top ({(low - top) * 100f:0} cm)"; }
+                else if (inside(cross)) { through++; end = $"THROUGH the floor at {Vector3.Dot(Flat3(cross) - Flat3(mid2), along):0.00} m along, {Vector3.Dot(Flat3(cross) - Flat3(mid2), across):0.00} m across"; }
+                else { over++; end = $"over the edge at {Vector3.Dot(Flat3(cross) - Flat3(mid2), along):0.00} along, {Vector3.Dot(Flat3(cross) - Flat3(mid2), across):0.00} across{(inside(prev) ? ", rolled under" : "")}"; }
+                each += $"\nHUD1       throw {i + 1}: {end}";
+                if (Wood.W.Pieces.Contains(st) && !st.Held) Wood.W.Pieces.Remove(st); // cleared away, so the next throw meets a bare floor
+                yield return Frames(3);
+            }
+            Say(through == 0 && onTop + over > 0, $"{name}: {n} sticks let go with Q, each from another place and aim, each one's middle read every frame until it rests (the floor: top {top:0.00}, underside {under:0.00}, {half * 2f:0.0} m by 1 m): {onTop} came to lie on the top, {over} went over the edge (the throw), {through} went THROUGH the floor, {notAsked} not asked{each}");
+        }
         // THE REAL DROP (the Lead 1 Jan): he stands on one square of a floor or of blocks, faces the next, and lets a stick go by the game's
         // own two ways: out of the window (LoopInventory.DropOut), and from his hand with Q (F only takes: F-TAKE-ONLY). Each stick must lie on the top, not under it.
         static IEnumerator FlDrop(string name, Vector3 sqA, Vector3 sqB, float top, string still)
@@ -313,9 +348,15 @@ namespace GE.Survival.Hud.EditorTools
               FlStill("B6_fire_beside_a_raised_block", at); }
             // B7. blocks all round a fire
             { var kf = new Vector2Int(16, 0); var at = Ground(g.CellWorld(s, kf)); Fire(at, 5, 2); yield return Kept(4); var b = FlState(FlWood(s, kf));
+              var pitAll = Wood.W.Pieces.Where(p => !p.Held && (Flat3((p.A + p.B) * 0.5f) - Flat3(at)).magnitude < 2f).ToList(); float kg0 = pitAll.Sum(p => p.Kg); var pitIn0 = new HashSet<int>(FlWood(s, kf).Select(p => p.Id));
               for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (i != 0 || j != 0) { g.FoundBlock(s, kf + new Vector2Int(i, j), 2); fdForced++; }
               g.FoundRecount(s); yield return Kept(3); var a = FlState(FlWood(s, kf)); float top = g.BaseY(s, kf + Vector2Int.right, 2);
-              Say(a.N == b.N && Mathf.Abs(a.Low - b.Low) < 0.06f, $"a fire with blocks raised 1 m all round it (FORCED): it stays on the land, in a pit {top - a.Low:0.00} m deep: {a} (before: {b}). Whether he can still feed it from the blocks: NOT TRIED here");
+              // the count of middles over the pit's square was the wrong claim (run 10: 5 became 6): a stick that reaches over the next square is pushed
+              // out of the block set there. What must be true: every piece is still there, no weight came from nothing, each lies in the pit or on a top.
+              { float kg1 = pitAll.Where(p => Wood.W.Pieces.Contains(p)).Sum(p => p.Kg); int gone = pitAll.Count(p => !Wood.W.Pieces.Contains(p)), fresh = FlWood(s, kf).Count(p => !pitAll.Contains(p)), inBlock = 0; string ids = "";
+                foreach (var p in pitAll) { var m = (p.A + p.B) * 0.5f; bool pit = FlInSq(s, kf, m); float lo = Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p); if (!pit && (Flat3(m) - Flat3(at)).magnitude < 1.4f && lo < top - 0.08f) inBlock++; ids += $" {p.Id}:{(pitIn0.Contains(p.Id) ? "pit" : "out")}>{(pit ? "pit" : lo > top - 0.08f ? "top" : "INSIDE")}:{p.Kg:0.000}kg"; }
+                Say(gone == 0 && fresh == 0 && inBlock == 0 && kg1 <= kg0 + 0.0005f, $"   the pit by ids and weight: {pitAll.Count} pieces within 2 m before, {gone} gone, {fresh} new ids in the pit, {inBlock} inside a block; weight {kg0:0.000} kg before, {kg1:0.000} kg after (burnt away {kg0 - kg1:0.000}); each id, where its middle was > is, weight now:{ids}"); }
+              Say(Mathf.Abs(a.Low - b.Low) < 0.06f, $"a fire with blocks raised 1 m all round it (FORCED): it stays on the land, in a pit {top - a.Low:0.00} m deep: {a} (before: {b}). Whether he can still feed it from the blocks: NOT TRIED here");
               FlStill("B7_fire_in_a_pit_of_blocks", new Vector3(at.x, top, at.z)); }
 
             // B5. the wreck's own fire, a standing tree, a charred stump (each a build of its own)
@@ -388,6 +429,7 @@ namespace GE.Survival.Hud.EditorTools
                         }
                         hOk = true;
                         yield return FlDrop("a stick dropped on the raised floor", hc0, hc1, hTop, "B10_stick_dropped_on_the_raised_floor");
+                        yield return FlThrows("sticks thrown on the raised floor", hc0, hc1, hTop, 4, 20);
                         yield return Kept(2); hA0 = FlAtSq(hcA, s.Yaw, true, hUnder).Count; hB0 = FlAtSq(hcB, s.Yaw, true, hUnder).Count; hUp0 = FlAtSq(hc0, s.Yaw, false, hUnder).Count + FlAtSq(hc1, s.Yaw, false, hUnder).Count;
                         Log($"   before the save: {hA0} and {hB0} pieces under the floor's two open squares, {hUp0} lying on the floor; the wood's physics world holds {g.WoodBoxes} floor boxes");
                     }
