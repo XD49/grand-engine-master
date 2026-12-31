@@ -1,0 +1,3 @@
+id,name,reach_m,near_m,always
+hand,HAND,0,0,1
+bench,BENCH,5,5,0

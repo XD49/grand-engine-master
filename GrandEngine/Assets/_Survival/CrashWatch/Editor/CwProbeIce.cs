@@ -88,7 +88,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static IEnumerator RunIc()
         {
-            fails22 = 0; keyLost = 0; yield return Up6(); var r = CrashWatchRig.I;
+            fails22 = 0; keyLost = 0; yield return Up6(); yield return KeysLive(); var r = CrashWatchRig.I;
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed) && Time.time - t < 240f) yield return null; }
             var wp = WorldPlayer.I; cb30 = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var act = T.Player.GetComponent<MoveAct>(); pre = $"ice_seed{seed}_"; var ti = T.Ice;
             Say($"=== ICE-CRACK-1, the gate, seed {T.Seed} ==="); Check22(wp && wp.Rig && act && cb30 && ti, "the world, his body and the thin ice are up"); if (fails22 > 0) { Done(1); yield break; }
