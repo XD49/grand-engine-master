@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using GE.Survival.Core;
 using GE.Survival.Loop.Grid;
 using GE.Survival.Terrain;
@@ -80,8 +81,10 @@ namespace GE.Survival.Loop.EditorTools
             // mending: the middle piece damaged, aimed at, F held
             foreach (var x in kept) pack.Add("stick", x);
             var w = g.PieceAt(A, k2, g.Foot(A, k2)); if (!w) { Check(false, "the piece to mend is not there"); File.WriteAllLines(Path.Combine(dir, "stills.txt"), notes); Done(); yield break; }
-            w.Damage(w.MaxHp * 0.65f); yield return Seconds(0.5f);
             yield return GateInput.LookAt(cam, w.Mid, 1f, 240); yield return Seconds(0.5f);
+            // the piece that takes the harm is the one under the crosshair: from behind him another piece may stand in front of the middle one
+            foreach (var h in Physics.RaycastAll(Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)), 30f).OrderBy(h => h.distance)) { var hw = h.collider.GetComponentInParent<GridWall>(); if (hw) { w = hw; break; } }
+            w.Damage(w.MaxHp * 0.65f); yield return Seconds(0.5f);
             Check(g.MendClaims, $"aimed at the damaged piece: F is the hammer's ('{g.HealthLine}')");
             Shot("step3_mend_1_damaged.png", $"aimed at a damaged piece. The game's line: \"{g.HealthLine}\"");
             int hits0 = g.MendHits, st0 = pack.CountOf("stick"); float hp0 = w.Hp; GridBuild.GateMend = true; float tm = Time.time;
