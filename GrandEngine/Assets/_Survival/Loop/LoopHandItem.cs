@@ -39,6 +39,8 @@ namespace GE.Survival.Loop
     {
         // the filling: how far in front of him his hand goes and how high over his feet, m; the share of the filling at which it is there
         const float FillAheadM = 0.7f, FillUpM = 0.35f, FillThere = 0.4f;
+        // from the middle of the palm toward the fingers, where a fist closes, m (the hand point's own x runs to the wrist)
+        const float FingersM = 0.045f;
         static readonly Color Ember = new Color(1f, 0.3f, 0.06f);
 
         static bool on;
@@ -141,7 +143,9 @@ namespace GE.Survival.Loop
             }
             // the body's bones may carry a scale; the row is in metres
             float s = mix.ActHand.lossyScale.x;
-            if (s > 1e-4f) item.transform.localScale = Vector3.one / s;
+            if (s < 1e-4f) return;
+            item.transform.localScale = Vector3.one / s;
+            item.transform.localPosition = Vector3.left * (FingersM / s);
         }
 
         void Part(PrimitiveType type, Vector3 at, Vector3 size, Material coat)
