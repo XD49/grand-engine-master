@@ -640,7 +640,8 @@ namespace GE.Survival.CrashWatch
             // a sleeper takes the swarm's map to itself when it is set up (Swarm/SwarmSleeper.Arm). No raid: the map is the crash's again
             // Coder 4 (WALLS-CW-1): the map follows him. Within 90 m of a sleeper it is round that sleeper (so a box built there is on the map before any raid); he leaves it past 110 m and it is the crash's again
             RocksTick(); WreckTick(); if (ProbeHold) return; // a probe steers the swarm itself
-            if (Swarm)
+            if (Swarm && Rule) RuleMap(); // PATROL-PLAYER-1: the map lies round the signal they go to
+            else if (Swarm)
             {
                 Vector3 me = one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SiteAt; Vector3 want = r.SiteAt; SwarmSleeper near = null;
                 foreach (var sl in CrashWatchSleepers.Made) { if (!sl || sl.Taken) continue; bool mine = (Swarm.Site - sl.transform.position).sqrMagnitude < 1f; if (Flat(sl.transform.position - me).magnitude < (mine ? 110f : 90f)) { want = sl.transform.position; near = sl; break; } }
@@ -650,7 +651,7 @@ namespace GE.Survival.CrashWatch
             if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
             bool late = hour >= Evening(S.noSpawnAfterHour);
             // SLEEPER-FIX-1 (Coder 4 12-24): a patrol that comes due while the swarm's map is round a sleeper found its crash route off the map: 0 of 3 were made and it never came again. It is HELD until the map is the crash's again (he is past 110 m from the sleeper), then made
-            bool held = (Swarm && (Swarm.Site - r.SiteAt).sqrMagnitude > 1f) || (!S.ownJobOn && !RouteOnGround(0)); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
+            bool held = !Rule && (Swarm && (Swarm.Site - r.SiteAt).sqrMagnitude > 1f) || (!S.ownJobOn && !RouteOnGround(0)); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
             if (SearchOn && S.ownJobOn) { SearchDue(held); if (Swarm) { Live(); SearchTick(); } return; } // PATROL-SEARCH-1: drawn by a signal, one behaviour every night
             if (Patrol1AtS < 0f && !held && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { Patrol1AtS = now; SpawnPatrol(S.patrolN, 0); visitFirstH = hour; Visits = 1; }
             // PLAY-FIX-6 (4; the director 12-28: "More enemy through out the night"): the night from the first visit to its end (12 h after the start hour) is cut into nightVisits equal parts, one visit at the start of each;

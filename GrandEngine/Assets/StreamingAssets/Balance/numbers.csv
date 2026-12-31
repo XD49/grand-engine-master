@@ -216,6 +216,10 @@ watch.hide_trees_m,6,m; trees standing within this of him count toward hiding hi
 watch.hide_tree_min_m,1.5,m; a tree lower than this is a stump and does not count toward hiding him (only with watch.poor_sight on; office stand-in),0,10
 watch.hide_trees_n,3,trees that near hide him from the Watcher; 0 = trees never do (only with watch.poor_sight on; office stand-in),0,50
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
+patrol.player_strength,0.5,how strongly he himself draws them; the stronger thing wins (a fire 1; the crash 1.5; a shot 2); 0 = not at all; only with the switch patrol.by_player on (PATROL-PLAYER-1 stand-in; director tunes),0,10
+patrol.draw_reach_m,150,m from a signal to the nearest player beyond which it draws no patrol; only with patrol.by_player on (PATROL-PLAYER-1 stand-in; director tunes),20,200
+patrol.building_reach_m,150,m from a player within which they search his nearest building after a search that found nothing; only with patrol.by_player on (PATROL-PLAYER-1 stand-in; director tunes),0,200
+patrol.cue_at_m,30,m from a player at which the patrol is heard once from the nearest machine; only with patrol.by_player on (PATROL-PLAYER-1 stand-in; director tunes),5,45
 sleeper.count,3,sleepers,0,3
 sleeper.search_far_m,700,m from the crash; when the places within 600 m give fewer sleepers than sleeper.count the search goes out this far (Lead stand-in),600,1500
 sleeper.thaw_s,120,seconds,5,1800
