@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using GE.Survival.Camp;
 using GE.Survival.Core;
 using GE.Survival.Dig2;
 using GE.Survival.Hud;
@@ -172,6 +173,20 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return WindowMakeByName("ammo", inv);
             WinCheck(winMade && Has(CrashWatchPatrol.MagId) > mag0, $"magazines in the pack {mag0} to {Has(CrashWatchPatrol.MagId)}");
             End("ammo");
+
+            // ---- the forest's warm clothes: which of the two rows the window shows, and the make ----
+            if (MakeBook.SwitchOn("forest.rows"))
+            {
+                Begin("clothes_forest"); yield return AtBench();
+                WinCheck(FrozenDead.I && !FrozenDead.ClothesOn, "he has none before");
+                Recipe old = WinRecipe("clothes"), coat = WinRecipe("clothes_forest"); var list = Win.Book.Listed();
+                WinCheck(coat != null && list.Contains(coat) && !list.Contains(old), $"the window lists the forest's warm clothes ({(coat != null && list.Contains(coat) ? "yes" : "no")}) and not the old ones ({(old != null && list.Contains(old) ? "listed" : "not listed")})");
+                WinCheck(coat != null && string.Join(" ", coat.Parts.Select(p => $"{p.Id}:{p.N}").OrderBy(x => x)) == "coat:1 scrap:4", $"it costs {(coat == null ? "?" : string.Join(" + ", coat.Parts.Select(p => $"{p.N} {p.Id}")))}");
+                yield return WindowMakeByName("clothes_forest", inv);
+                WinCheck(winMade && FrozenDead.I && FrozenDead.ClothesOn, "the warm clothes are worn");
+                if (FrozenDead.I) FrozenDead.I.SetClothes(false); // off again: the later crafts are tried as before
+                End("clothes_forest");
+            }
 
             // ---- snowshoes: they carry him ----
             Begin("snowshoes"); bool lanes = SnowLanes(body);
