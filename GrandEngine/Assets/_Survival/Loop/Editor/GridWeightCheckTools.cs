@@ -94,7 +94,24 @@ namespace GE.Survival.Loop.EditorTools
                 Check(g && hl && !hl.On, $"the builder and the hauling are in the seeded world, hauling by weight is off ({(hl ? hl.On.ToString() : "no hauling")})");
                 if (g && hl && !hl.On)
                 {
-                    foreach (var q in made) w.Pieces.Remove(q); made.Clear(); yield return Frames(3);
+                    // ---- a log laid by HaulStock.Put weighs what was asked: the switch on and off, wood sizes 1 and 2, on both sides of the log / trunk border ----
+            {
+                float woodWas = GE.Survival.Core.SizeLook.Wood; var lines = new List<string>(); bool allOk = true; var kindsSeen = new HashSet<string>();
+                foreach (float size in new[] { 1f, 2f }) foreach (bool on in new[] { true, false })
+                {
+                    GE.Survival.Core.SizeLook.Wood = size; one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, on ? 1f : 0f); yield return Frames(6);
+                    foreach (float kg in new[] { 6f, 20f, 60f })
+                    {
+                        var p = HaulStock.Make(W, "log", kg, At(2f, 0f)); float got = GE.Survival.FireScene.ArmfulSettings.KgOf(p); bool okP = Mathf.Abs(got - kg) < 0.02f * kg && Mathf.Abs(p.Kg - kg) < 0.02f * kg;
+                        allOk &= okP; kindsSeen.Add($"{(on ? "on" : "off")}/{size:0}/{p.Kind}"); lines.Add($"size {size:0} {(on ? "on" : "off")} {kg:0} kg -> a {p.Kind} of {got:0.00} kg, {p.Cm:0.0} cm{(okP ? "" : " WRONG")}");
+                        w.Pieces.Remove(p); yield return Frames(2);
+                    }
+                }
+                GE.Survival.Core.SizeLook.Wood = woodWas; one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 1f); yield return Frames(6);
+                bool both = true; foreach (var st in new[] { "on/1", "off/1", "on/2", "off/2" }) both &= kindsSeen.Contains(st + "/log") && kindsSeen.Contains(st + "/trunk");
+                Check(allOk && both, "P: a log laid by HaulStock.Put weighs what was asked, and each setting made both a log and a trunk: " + string.Join("; ", lines));
+            }
+            foreach (var q in made) w.Pieces.Remove(q); made.Clear(); yield return Frames(3);
                     bool had = hl.TheSledge != null; var sl = had ? hl.TheSledge : hl.MakeSledge(At(2.5f, 0f), 0f); yield return Frames(3);
                     var a = At(1.5f, 1.2f); var lg = w.MakeOf("log", 14f, 0.9f, 0.1f, a - pl.right * 0.45f, a + pl.right * 0.45f); w.Pieces.Add(lg); yield return Frames(3);
                     float lgKg = GE.Survival.FireScene.ArmfulSettings.KgOf(lg), stray = g.KgNearOf("log"), own = g.KgOwnOf("log");
