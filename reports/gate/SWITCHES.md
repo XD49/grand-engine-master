@@ -179,6 +179,30 @@
 - **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `gear.head_lamp,0`
 
+### Snowshoes
+
+- **Its name in the file:** `gear.snowshoes`
+- **What it does:** the bench makes a pair of snowshoes from 4 sticks and 2 cloth. He wears them at once. Wide feet spread his weight, so he sinks less in loose snow, walks faster in it, and packs a shallower trail. On a packed trail or bare ground they change nothing. They never wear out.
+- **Default: OFF.** Off means no recipe, and he sinks as before. It needs the bench: `craft.slice,1`. In deep fresh snow the shoes show on top of the snow and he half squats; with `anim.knee_reach,1` his legs are straighter and the snow hides the shoes.
+- **To turn it on:** write `gear.snowshoes,1`
+- **To turn it off again:** delete the row, or write `gear.snowshoes,0`
+
+### Shovel
+
+- **Its name in the file:** `gear.shovel`
+- **What it does:** the bench makes a metal plate from 3 wreck metal, and a shovel from 2 sticks and 1 plate. The shovel goes on the bar. With it in hand: press the left mouse to scoop snow, hold to load the blade, let go to throw it where you look, up to 3 m away. Snow thrown on a fire puts it out. It never wears out.
+- **Default: OFF.** Off means no recipe and no shovel. It needs the bench: `craft.slice,1`. For charcoal from the dead fire: `fire.charcoal,1`.
+- **To turn it on:** write `gear.shovel,1`
+- **To turn it off again:** delete the row, or write `gear.shovel,0`
+
+### Storage box
+
+- **Its name in the file:** `gear.storage_box`
+- **What it does:** a wooden box that stands in the world and holds 12 places of things. The bench counts and takes what is in a box within 5 m of it. Look at the box: F with a thing of the bar in hand puts all of that place in; F with empty hands takes the last thing out.
+- **Default: OFF.** Off means no box. For now `Ctrl` + `Page Down` sets one down in front of him, for tests and free: the hammer and its price in planks come with the building system.
+- **To turn it on:** write `gear.storage_box,1`
+- **To turn it off again:** delete the row, or write `gear.storage_box,0`
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`
@@ -383,7 +407,7 @@
 ### One pack and make window
 
 - **Its name in the file:** `play.one_window`
-- **What it does:** work in progress on the one window he approved on 30 Dec (pack, equipment, make). So far, with it on, the pack shows 6 places to a row (30 places, 6 x 5), and moving a stack goes through the one new move rule that can never lose or double a thing. The equipment slots, the make list and its queue come in the next steps. No look of its own yet: the game's own pack style.
+- **What it does:** the one window he approved on 30 Dec, in place of the pack and the bench list. **I** opens it, **Esc** closes it. EQUIPMENT on the left: the slots from `Tables/gear_slots.csv` round a plain figure (gear he wears today shows in its slot; right click wears a thing or takes it off, the old piece back to the pack). The PACK in the middle, 6 x 5 with a weight line: drag, right click splits, shift click to the bar and back, ctrl click or a drag out drops at his feet; every move goes through one rule that never loses or doubles a thing. MAKE on the right: HAND is always lit, BENCH only near a built bench; tabs, the recipe tiles from `Tables/recipes.csv` (lit: can make; dim: short; dashed: the bench is not near), have / need per part (counting what lies by the bench, then the pack), and a MAKING queue that waits while he is away from the bench and gives everything back on cancel. It brings **work and fight mode** (`play.two_modes`) with it: **Tab** switches; work = the bar of 10 as today, fight = 1 rifle, 2 second weapon, 3 pistol from its slot, 4 throw; a WORK / FIGHT sign by the bar. To see everything turn on `craft.slice` too (the crash bench, its loose metal, cloth and powder, and the make side's bench recipes) and `gear.head_lamp` (the head light row and its slot). Not there yet: the hammer and any building from the window; recipes whose game side is not built (they stay off the list); a storage box's things (REACH-BOX-1, not in the trunk); its own drawn look (it uses the game's pack style).
 - **Default: OFF.** Off means the pack ten to a row and the bench list, exactly as today.
 - **To turn it on:** write `play.one_window,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `play.one_window,0`
