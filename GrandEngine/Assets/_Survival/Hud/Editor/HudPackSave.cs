@@ -32,6 +32,8 @@ namespace GE.Survival.Hud.EditorTools
             System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
             GateRun.Begin();
             mostS = 1500;
+            // the start's question reads the check's own file, never a real last save of this PC: run 1 names a file that is not there (no question), run 2 the save of run 1
+            System.Environment.SetEnvironmentVariable("GE_START_SAVE", Path.Combine(PackDir, write ? "none.sav" : "carried.sav"));
             Begin(file, RunPackSave(write));
         }
         static string PackDir => Path.Combine(Application.temporaryCachePath, "pack_save_gate");
@@ -103,7 +105,7 @@ namespace GE.Survival.Hud.EditorTools
             var bag = Object.FindAnyObjectByType<LoopInventory>(); var v = bag.Inv;
             Say(SaveParts.On && GridBuild.FrameOn && OneWindow.On, $"the rows are read: save.carried {SaveParts.On}, grid.frame {GridBuild.FrameOn}, play.one_window {OneWindow.On}");
             if (!SaveParts.On) yield break;
-            bool win = O.Valley is IWindowSave ws && ws.Windowed; Say(win, "the ground is the seeded world: the save is the game's own (F5 and F9)"); if (!win) yield break;
+            bool win = O.Valley is IWindowSave ws && ws.Windowed; Say(win, "the ground is the seeded world: the save is the game's own (ALT+F5 and ALT+F9)"); if (!win) yield break;
             Directory.CreateDirectory(PackDir); string sav = Path.Combine(PackDir, "carried.sav"), want = Path.Combine(PackDir, "carried.txt");
             yield return Kept(3);
 
@@ -190,13 +192,17 @@ namespace GE.Survival.Hud.EditorTools
 
             // ===== a new start of the game: nothing of the last run is in memory =====
             Say(File.Exists(sav) && File.Exists(want), $"the save and the list of the run before are there ({(File.Exists(sav) ? new FileInfo(sav).Length / 1024 : 0)} KB)"); if (!File.Exists(sav) || !File.Exists(want)) yield break;
-            // the question at the start: asked only when this PC has a last save (the F5 file); the check answers "new world" by the one call and loads its own file below
-            bool asked = GE.Survival.Hud.World.StartAsk.Asking; if (asked) { GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, false); yield return null; }
-            if (asked) Say(GE.Survival.Hud.World.StartAsk.Answer == 2 && !GE.Survival.Hud.World.StartAsk.Asking, "the start asked (this PC has a last save); answered \"new world\" by its one call: the question is gone, the new world goes on");
-            else Log($"   --   the start did not ask: this PC has {(File.Exists(OneSave.Path) ? "a last save, but the question was not up" : "no last save (F5 file)")}; \"continue\" is NOT played by this check");
             var fresh = PackLines(bag); Log($"   --   before the load, as a new game starts him: {v.Total} things; {fresh.Find(x => x.StartsWith("rifle:"))}; {fresh.Find(x => x.StartsWith("boxes:"))}; {fresh.Find(x => x.StartsWith("hearths:"))}; {fresh.Find(x => x.StartsWith("frozen dead:"))}; {fresh.Find(x => x.StartsWith("thaw site 1:"))}");
             Say(v.Total < 10 && !(CraftSlice.I && CraftSlice.I.BenchBuilt) && !(StorageBoxes.I && StorageBoxes.I.All.Count > 0) && !(LoopHearth.I && LoopHearth.I.All.Count > 0), $"a new start has nothing of it: {v.Total} things in the pack, no bench, no box, no hearth");
-            string loaded = O.LoadDebug(sav); var got = PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
+            // ---- the question at the start, answered "continue" by its one call: the load is the game's own, not the check's ----
+            var ask = GE.Survival.Hud.World.StartAsk.I; float t1 = Time.realtimeSinceStartup + 20f; while (Time.realtimeSinceStartup < t1 && !GE.Survival.Hud.World.StartAsk.Holding) yield return null;
+            Say(GE.Survival.Hud.World.StartAsk.Asking && GE.Survival.Hud.World.StartAsk.Holding && Time.timeScale == 0f, $"the start asks \"continue the last save\" or \"new world\" (its file is the check's own) and holds time: time scale {Time.timeScale}");
+            float warm0 = Cold.Warmth; double play0 = O.Valley.Ground.PlayTime; float r0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < r0 + 3f) yield return null;
+            Say(Cold.Warmth == warm0 && O.Valley.Ground.PlayTime == play0, $"3 real seconds under the question: his warmth {warm0:0.00} -> {Cold.Warmth:0.00}, the world's play time moved {O.Valley.Ground.PlayTime - play0:0.000} s");
+            GE.Survival.Hud.World.StartAsk.Choose(SaveParts.Me, true);
+            t1 = Time.realtimeSinceStartup + 60f; while (Time.realtimeSinceStartup < t1 && GE.Survival.Hud.World.StartAsk.Said == "") yield return null;
+            Say(GE.Survival.Hud.World.StartAsk.Answer == 1 && Time.timeScale > 0f && !GE.Survival.Hud.World.StartAsk.Asking, $"answered \"continue\": the question is gone, time runs again (scale {Time.timeScale})");
+            string loaded = GE.Survival.Hud.World.StartAsk.Said; var got = PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
             Say(loaded.StartsWith("loaded") && SaveParts.Failed == 0, $"loaded: \"{loaded}\"; {SaveParts.Read} blocks put back, {SaveParts.Skipped} not known, {SaveParts.Failed} failed ('{SaveParts.LastWhy}')");
             int armsWant = int.Parse(File.ReadAllText(Path.Combine(PackDir, "arms.txt"))); int near = 0; var here = O.Valley.Player.transform.position;
             foreach (var p in Wood.W.Pieces) if (p.Kind == "branch" && !p.Held && Vector3.Distance(p.Mid, here) < 3f) near++;
@@ -219,7 +225,7 @@ namespace GE.Survival.Hud.EditorTools
             // ===== a death: nothing is carried over it =====
             int lost = bag.LoseAllOnDeath(); yield return Kept(1);
             Say(v.Total <= 6 && v.CountOf("cobble") == 0, $"a death (the game's own call): {lost} things lost, {v.Total} left in the pack (the respawn's matches): the save is not read by a death");
-            Log("   --   NOT played here: the death's whole way (dying of cold, the black screen, the respawn), F5 and F9 by the keys, wood carried in the arms, a second player");
+            Log("   --   NOT played here: the death's whole way (dying of cold, the black screen, the respawn), ALT+F5 and ALT+F9 by the keys, the question's keys C and N and its picture (no window in this run), \"new world\" at the question, wood carried in the arms, a second player");
         }
     }
 }
