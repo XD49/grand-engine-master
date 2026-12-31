@@ -11,7 +11,8 @@ namespace GE.Survival.CrashWatch
     // THAW-1 (the director 31 Dec): the thaw sites of the world, steps 1 to 3 (Thaw/ThawWorld.cs, Tables/thaw_sites.csv). This file is only
     // the scene side: the ice and what is in it when he is near, the fire's warmth at the ice, the world's clock, and once thawed a place to
     // search like any other (CrashWatchSearch). The sleeper is not in here. Switch thaw.sites, OFF.
-    // Where sites lie: the office's placement (PLACE-1) sets Places; until then SeededPlaces, a rule, nothing by hand.
+    // Where sites lie and how many: the world's own places (Place/Places.cs, rows soldier, crate and machine of places.csv). This file only refuses a
+    // place on the wreck, a sleeper, a tree, water or ground too steep for the block; the next place of the row is asked then. Fewer fit = fewer are laid.
     public static class CrashWatchThaw
     {
         public static bool On;
@@ -24,35 +25,44 @@ namespace GE.Survival.CrashWatch
             var r = CrashWatchRig.I; bool live = r && r.Fire && r.Fire.W != null && r.One && r.One.Clock != null; if (!said) { said = true; Debug.Log(live ? $"THAW the sleeper thaws by its row: from {sleeper.StallC:0} C, full at {sleeper.FullC:0} C, top speed {sleeper.TopSpeed:0.0}" : "THAW the sleeper switch is on, but there is no fire or clock to read: it thaws as before"); } if (!live) return SwarmSleeper.ThawRate(s.settings, s.FaceC);
             return ThawRule.Rate(sleeper, s.GateFaceC >= 0f ? s.GateFaceC : FireC(r.Fire.W, s.Front), true, DayClock.NightS(r.One.Clock.S)); // asked only while its fire is lit
         }
-        /// <summary>The placement's answer for this world; null = the stand-in rule below</summary>
-        public static System.Func<CrashWatchRig, IThawPlaces> Places;
-        /// <summary>A further must for the stand-in: may a site lie here? (the forest's, when it is in this land). Null = anywhere good</summary>
-        public static System.Func<float, float, bool> Allowed;
         /// <summary>A site whose row draws the patrol is thawing: who, where, how strongly, and for how long since the last call, s. Office/patrol-signals-1 listens when it is in; nobody does now</summary>
         public static System.Action<ThawSite, Vector3, float, float> Calls;
         public static ThawWorld World { get; private set; } public static List<ThawKind> Kinds { get; private set; } public static int Thawed { get; private set; } public static int Emptied { get; private set; }
-        // the stand-in's ring round the crash and the ground it takes; what is drawn near him; how far he must be for one to come back
-        const float FromM = 60f, ToM = 450f, WaterM = 8f, EvenDeg = 12f, SeenM = 110f, GoneM = 140f, AwayM = 80f, FlameM = 4.5f, EveryS = 0.5f, WordM = 4f;
+        // the ground a block takes: off his wake place, off every piece of the wreck, off the sleepers and off sites of another kind; what is drawn near him; how far he must be for one to come back
+        public const float WakeM = 60f, WreckM = 20f, SleeperM = 60f, OthersM = 60f; const float WaterM = 8f, EvenDeg = 12f, SeenM = 110f, GoneM = 140f, AwayM = 80f, FlameM = 4.5f, EveryS = 0.5f, WordM = 4f;
 
         public sealed class Look { public ThawSite Site; public int Come; public Transform Root, Ice; public Material IceMat; public BoxCollider Body; public CrashWatchSearch.Spot Spot; public Renderer[] In; }
         public static readonly List<Look> Shown = new List<Look>();
-        static Transform madeFor; static float next, clockWas, saidAt; static Material grey, dark; static string mine = "";
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { World = null; Kinds = null; Shown.Clear(); madeFor = null; next = saidAt = 0f; clockWas = -1f; mine = ""; Thawed = Emptied = 0; grey = dark = null; Places = null; Allowed = null; Calls = null; sleeper = null; said = false; } // not ThawBy: the switches are read before this runs, and it would wipe the one just set
+        static Transform madeFor; static GE.Survival.Terrain.TerrainGen madeOn; static float next, clockWas, saidAt; static Material grey, dark; static string mine = "";
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { World = null; Kinds = null; Shown.Clear(); madeFor = null; madeOn = null; next = saidAt = 0f; clockWas = -1f; mine = ""; Thawed = Emptied = 0; grey = dark = null; Calls = null; sleeper = null; said = false; } // not ThawBy: the switches are read before this runs, and it would wipe the one just set
 
+        /// <summary>The world's places as the sites ask for them: the row of the kind's name, then this file's own ground test</summary>
+        sealed class RowPlaces : IThawPlaces
+        {
+            readonly CrashWatchRig r; public RowPlaces(CrashWatchRig rig) { r = rig; }
+            public int Wanted(ThawKind k) => GE.Survival.Place.Places.Wanted(k.Id);
+            public bool Next(ThawKind k, ref int from, IReadOnlyList<Vector2> same, IReadOnlyList<Vector2> others, Vector2? him, float awayM, out Vector2 at)
+            {
+                int i = from; while (GE.Survival.Place.Places.Next(k.Id, ref i, same, him, awayM, 0f, out at))
+                { bool ok = true; for (int o = 0; ok && o < others.Count; o++) ok = (others[o] - at).magnitude >= OthersM; if (ok && Ground(r, k, at)) { from = i; return true; } }
+                return false;
+            }
+        }
         // even dry ground all over the block's own circle, off the wreck and off the sleepers: read from the land itself, so it needs no loaded ground
         public static bool Ground(CrashWatchRig r, ThawKind k, Vector2 q)
         {
-            if (Allowed != null && !Allowed(q.x, q.y)) return false; var g = r.T.Gen; float R = 0.5f * Mathf.Max(k.Size.x, k.Size.z) + 1.5f, h0 = g.Height(q.x, q.y), most = Mathf.Tan(EvenDeg * Mathf.Deg2Rad) * R;
+            if ((q - new Vector2(r.SpawnAt.x, r.SpawnAt.z)).magnitude < WakeM) return false; if (CrashLayout.Current != null) foreach (var p in CrashLayout.Current.Puts) if (p.Inside(q, WreckM)) return false; var g = r.T.Gen; float R = 0.5f * Mathf.Max(k.Size.x, k.Size.z) + 1.5f, h0 = g.Height(q.x, q.y), most = Mathf.Tan(EvenDeg * Mathf.Deg2Rad) * R;
             for (int a = 0; a < 8; a++) { float w = a * Mathf.PI / 4f; if (Mathf.Abs(g.Height(q.x + Mathf.Sin(w) * R, q.y + Mathf.Cos(w) * R) - h0) > most) return false; }
             if (g.Info(q.x, q.y, WaterM + 4f).WaterDist <= WaterM) return false;
-            foreach (var s in CrashWatchSleepers.Spots) if (new Vector2(s.At.x - q.x, s.At.z - q.y).magnitude < 60f) return false;
+            if (g.Valley?.Forest != null && g.Valley.Forest.Near(q.x, q.y, 0.5f * Mathf.Max(k.Size.x, k.Size.z) + 0.3f).Count > 0) return false; // no trunk through the ice (the rows do not ask for trees)
+            foreach (var s in CrashWatchSleepers.Spots) if (new Vector2(s.At.x - q.x, s.At.z - q.y).magnitude < SleeperM) return false;
             return true;
         }
         static void Make(CrashWatchRig r)
         {
             Clear(); Kinds = ThawKind.All(); var mid = new Vector2(r.SpawnAt.x, r.SpawnAt.z);
-            World = new ThawWorld(r.T.Seed, Places?.Invoke(r) ?? new SeededPlaces(r.T.Seed, mid, FromM, ToM, (k, q) => Ground(r, k, q))); World.Make(Kinds); clockWas = -1f; Thawed = Emptied = 0;
-            var b = new System.Text.StringBuilder(); foreach (var s in World.Sites) b.Append($" {s.Kind.Id} {(s.At - mid).magnitude:0} m;"); Debug.Log($"THAW sites, seed {r.T.Seed}: {World.Sites.Count} laid{(Places != null ? "" : " by the stand-in rule")}:{b}{(World.Short.Count > 0 ? " SHORT: " + string.Join(", ", World.Short) : "")}");
+            World = new ThawWorld(r.T.Seed, new RowPlaces(r)); World.Make(Kinds); foreach (var k in Kinds) if (k.Model != "none" && !GE.Survival.Place.Places.Has(k.Id)) Debug.LogError($"THAW: no row \"{k.Id}\" in places.csv: none is laid"); clockWas = -1f; Thawed = Emptied = 0;
+            var b = new System.Text.StringBuilder(); foreach (var s in World.Sites) b.Append($" {s.Kind.Id} {(s.At - mid).magnitude:0} m;"); Debug.Log($"THAW sites, seed {r.T.Seed}: {World.Sites.Count} laid:{b}{(World.Short.Count > 0 ? " SHORT: " + string.Join(", ", World.Short) : "")}");
         }
         static void Clear() { foreach (var l in Shown) Hide(l); Shown.Clear(); World = null; }
 
@@ -60,7 +70,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!On || !r.CrashLaid || !r.CrashRoot) { if (World != null) { Clear(); madeFor = null; } return; }
             if (r.S.sleepersOn && !CrashWatchSleepers.Picked) return; // the sleepers' places first: the sites keep off them
-            if (madeFor != r.CrashRoot) { madeFor = r.CrashRoot; Make(r); }
+            GE.Survival.Place.Places.Ask(); if (madeFor != r.CrashRoot || madeOn != r.T.Gen) { if (!GE.Survival.Place.Places.Ready) return; madeFor = r.CrashRoot; madeOn = r.T.Gen; Make(r); }
             var one = r.One; if (!r.T.Player || !one || one.Clock == null) return; var him3 = r.T.Player.transform.position; Words(r, him3);
             if (Time.time < next) return; next = Time.time + EveryS;
             var cs = one.Clock.S; float t = one.Clock.T, cyc = DayClock.CycleS(cs), dt = clockWas < 0f ? 0f : Mathf.Repeat(t - clockWas, cyc); clockWas = t; if (dt > 0.9f * cyc) dt = 0f; /* the clock set back a little: not a day gone by */

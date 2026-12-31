@@ -34,9 +34,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             void Places(string when)
             {
                 float pair = 1e9f, low = 1e9f, far = 0f; int bad = 0; for (int i = 0; i < w.Sites.Count; i++) { var s = w.Sites[i]; float d = (s.At - new Vector2(sp.x, sp.z)).magnitude; low = Mathf.Min(low, d); far = Mathf.Max(far, d); if (!CrashWatchThaw.Ground(r, s.Kind, s.At)) bad++; for (int k = i + 1; k < w.Sites.Count; k++) pair = Mathf.Min(pair, (s.At - w.Sites[k].At).magnitude); }
-                Say($"  {when}: {string.Join("; ", w.Sites.Select(s => $"{s.Kind.Id} {s.N + 1} at {s.At.x:0},{s.At.y:0} ({(s.At - new Vector2(sp.x, sp.z)).magnitude:0} m)"))}"); Check22(bad == 0, $"{when}: every site on even dry ground, off the sleepers ({bad} not)"); Check22(pair >= 80f, $"{when}: the nearest two {pair:0} m apart; {low:0} to {far:0} m from the crash");
+                Say($"  {when}: {string.Join("; ", w.Sites.Select(s => $"{s.Kind.Id} {s.N + 1} at {s.At.x:0},{s.At.y:0} ({(s.At - new Vector2(sp.x, sp.z)).magnitude:0} m)"))}"); Check22(bad == 0, $"{when}: every site on even dry ground, off the sleepers ({bad} not)"); Check22(pair >= CrashWatchThaw.OthersM, $"{when}: the nearest two {pair:0} m apart; {low:0} to {far:0} m from the crash");
             }
-            Places("as made"); foreach (var k in CrashWatchThaw.Kinds) if (k.Count > 0) Check22(w.Sites.Count(s => s.Kind == k) == k.Count, $"{k.Id}: {w.Sites.Count(s => s.Kind == k)} of {k.Count}");
+            Places("as made"); int Want(ThawKind k) => GE.Survival.Place.Places.Wanted(k.Id); foreach (var k in CrashWatchThaw.Kinds) if (Want(k) > 0) Check22(w.Sites.Count(s => s.Kind == k) == Want(k) || w.Sites.Any(s => s.Kind == k) && w.Short.Any(x => x.StartsWith(k.Id + ":")), $"{k.Id}: {w.Sites.Count(s => s.Kind == k)} of {Want(k)} (places.csv)");
             var calls = new Dictionary<string, int>(); CrashWatchThaw.Calls = (s, at, much, dt) => { calls.TryGetValue(s.Kind.Id, out int n); calls[s.Kind.Id] = n + 1; };
             var W0 = r.Fire.W; var done = new List<ThawSite>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwThawFires") >= 0)
@@ -62,7 +62,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             foreach (var k in CrashWatchThaw.Kinds)
             {
-                if (k.Count == 0) continue;
+                if (Want(k) == 0) continue;
                 var s = w.Sites.First(x => x.Kind == k); var at = new Vector3(s.At.x, 0f, s.At.y); look = at; var side = Quaternion.Euler(0f, s.FaceDeg, 0f) * Vector3.right; float out1 = 0.5f * k.Size.x + 0.9f;
                 Vector3 On(Vector3 p) { p.y = r.GroundY(p.x, p.z); return p; } var stand = On(at + side * (out1 + 1.7f)); T.Player.Teleport(stand + Vector3.up * 0.5f, s.FaceDeg - 90f);
                 yield return Until(() => CrashWatchThaw.Shown.Any(x => x.Site == s), 40f); yield return Wait(3f); stand = On(stand); T.Player.Teleport(stand + Vector3.up * 0.3f, s.FaceDeg - 90f); yield return Wait(1.5f);

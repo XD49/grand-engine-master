@@ -10,7 +10,7 @@ namespace GE.Survival.Thaw
     //   speed; between them the speed rises evenly. top_speed: that speed, 1 = as "nights" says. nights: the time at speed 1, in lengths of one
     //   night (1 = a whole night, whatever a night lasts). The warmth is the fire's own, not capped as it is for his body: 11 degrees a kW at it. draws: how strongly the thaw calls the
     //   patrol, 0 = the site calls nobody (a fire there is still a fire). back_days: game days until it lies at another place.
-    //   count, apart_m: how many in the world and how far apart; the placement rows (PLACE-1) take these two over.
+    //   How many there are, where, and how far apart: the row of the same name in places.csv (Place/PlaceRule.cs), not here. No row there = none laid.
     //   The row "sleeper" gives only the thaw of the sleeper (switch thaw.sleeper_big_fire); its place, raid and core are its own.
     //   Every number is a stand-in for the director to tune.
     static class ThawTables
@@ -24,8 +24,7 @@ namespace GE.Survival.Thaw
             .Text("word", 40).Text("model", 60)
             .Number("x_m", 0.2f, 10f).Number("y_m", 0.2f, 10f).Number("z_m", 0.2f, 10f)
             .Number("stall_c", 0f, 2000f).Number("full_c", 0.1f, 5000f).Number("top_speed", 0.1f, 100f).Number("nights", 0.001f, 10f)
-            .Number("draws", 0f, 10f).Number("back_days", 0f, 1000f)
-            .Whole("count", 0, 1000).Number("apart_m", 0f, 5000f));
+            .Number("draws", 0f, 10f).Number("back_days", 0f, 1000f));
         }
     }
 }

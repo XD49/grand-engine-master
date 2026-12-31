@@ -389,7 +389,7 @@
 ### Frozen things to thaw
 
 - **Its name in the file:** `thaw.sites`
-- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The counts, times and sizes are rows in thaw_sites.csv.
+- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The times and sizes are rows in thaw_sites.csv; how many there are and where is the rows `soldier`, `crate` and `machine` of places.csv. When a row has no spare place, the emptied one stays empty until there is one.
 - **Default: OFF.** Off, there are none.
 - **Start a new world after changing it.**
 - **To turn it on:** write `thaw.sites,1` (read as Play starts)
@@ -483,6 +483,14 @@
 - **To turn it on:** write `grid.frame,1`
 - **To turn it off again:** delete the row, or write `grid.frame,0`
 - **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold B (a stand-in key: the pack reads Q with no claim) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
+
+### Places from the table, written down only
+
+- **Its name in the file:** `place.shadow`
+- **What it does:** when the crash world stands, the game works out the places of the rows in `Tables/places.csv` (today one row, the first sleepers) and writes them in the Console beside the places the sleepers really have (`PLACE-1 shadow ...`). It places nothing and changes nothing in the world.
+- **Default: OFF.** Off, nothing is worked out. The table itself is read at the start, as every table is.
+- **To turn it on:** write `place.shadow,1`
+- **To turn it off again:** delete the row, or write `place.shadow,0`
 
 ### One pack and make window
 
