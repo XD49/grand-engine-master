@@ -14,6 +14,7 @@ namespace GE.Survival.Loop
     public static class OnePutDown
     {
         public static bool On;
+        public static readonly Color GhostNoRoom = new Color(1f, 0.3f, 0.25f, 0.4f); // JOINT-16: no free place in reach
         /// <summary>world state: things laid by this path, for their lasting ids (100000 + n as the stone always had)</summary>
         public static int WorldLaid;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { On = false; WorldLaid = 0; }
@@ -26,11 +27,11 @@ namespace GE.Survival.Loop
 
     public sealed partial class LoopInventory
     {
-        GameObject hGhost; string hGhostId; Material hGhostMat;
+        GameObject hGhost; string hGhostId; Material hGhostMat, hGhostNoMat; bool hNoRoom, hNoRoomSaid; Vector3 hNoRoomAt;
         /// <summary>HAUL-ONE-PUTDOWN-1: where the thing in his hand would lie now (the ghost and Q read this one answer); false: why not</summary>
         public bool HauledPlace(out string id, out Vector3 at, out float yaw, out string why)
         {
-            at = default; yaw = 0f; why = ""; id = null;
+            at = default; yaw = 0f; why = ""; id = null; hNoRoom = false;
             if (!items || items.Table == null || Inv == null || Inv.Selected < 0 || rig.Live != null || rig.Hands.Count > 0 || rig.Dragged != null) return false;
             var s = Inv.Slots[Inv.Selected]; if (s.Empty || !OnePutDown.Hauled(s.Id)) return false; id = s.Id;
             string tid = id; int row = items.Table.rows.FindIndex(r => r.id == tid); if (row < 0) { why = $"no shape for a {id}"; return false; }
@@ -45,20 +46,34 @@ namespace GE.Survival.Loop
                 var p = me + dir * m; p.y = one.Valley.Ground.SurfaceHeight(p.x, p.z) + size.y * 0.35f;
                 if (!Blocked(p, size, rot)) { at = p; return true; }
             }
+            // JOINT-16 (the Lead 1 Jan): no free place in reach: the ghost shows red where he aims, with these words (never a silent refusal)
+            hNoRoom = true; hNoRoomAt = me + dir * Mathf.Max(near, d.magnitude); hNoRoomAt.y = one.Valley.Ground.SurfaceHeight(hNoRoomAt.x, hNoRoomAt.z) + size.y * 0.35f;
             why = $"no room to lay the {id} here"; return false;
         }
         readonly Collider[] hHits = new Collider[16];
         bool Blocked(Vector3 p, Vector3 size, Quaternion rot)
         {
-            int n = Physics.OverlapBoxNonAlloc(p + Vector3.up * size.y * 0.15f, size * 0.45f, hHits, rot, ~0, QueryTriggerInteraction.Ignore);
+            // JOINT-16 (put-down a3: the stone went 0.06 m into the other one): small things (a cobble) have a trigger box, not a solid one, and
+            // the test ignored triggers, so the ghost never met the other stone. Triggers now count when they are a thing's; built pieces count by
+            // their side (a wall, a block standing taller than the thing), not a low floor the thing would rest on
+            int n = Physics.OverlapBoxNonAlloc(p + Vector3.up * size.y * 0.15f, size * 0.45f, hHits, rot, ~0, QueryTriggerInteraction.Collide);
             var pl = one.Valley.Player.transform;
-            for (int i = 0; i < n; i++) { var c = hHits[i]; if (!c || c.transform.IsChildOf(pl) || (hGhost && c.transform.IsChildOf(hGhost.transform)) || c.GetComponentInParent<ItemThing>() == null && c.attachedRigidbody == null) continue; return true; } // another thing (a stone, a laid item, a body): it rests against it; the ground never blocks
+            for (int i = 0; i < n; i++)
+            {
+                var c = hHits[i]; if (!c || c.transform.IsChildOf(pl) || (hGhost && c.transform.IsChildOf(hGhost.transform))) continue;
+                bool thing = c.GetComponentInParent<ItemThing>() != null;
+                if (c.isTrigger) { if (thing) return true; continue; }
+                if (thing || c.attachedRigidbody != null) return true;
+                if (Grid.GridBuild.Built(c) && (c.GetComponentInParent<Grid.GridWall>() != null || c.bounds.max.y > p.y + size.y)) return true;
+            } // another thing (a stone, a laid item, a body): it rests against it; the ground never blocks
             return false;
         }
         void AimHauled()
         {
             string id = null; Vector3 at = default; float yaw = 0f; bool show = OnePutDown.On && HauledPlace(out id, out at, out yaw, out _);
-            if (!show) { if (hGhost) hGhost.SetActive(false); return; }
+            bool red = !show && hNoRoom && OnePutDown.On;
+            if (red) { at = hNoRoomAt; id = Inv.Slots[Inv.Selected].Id; var f = one.Valley.Player.transform.forward; f.y = 0f; yaw = f.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(f.normalized, Vector3.up).eulerAngles.y : 0f; }
+            if (!show && !red) { if (hGhost) hGhost.SetActive(false); hNoRoomSaid = false; return; }
             if (!hGhost || hGhostId != id)
             {
                 if (hGhost) Destroy(hGhost);
@@ -72,11 +87,16 @@ namespace GE.Survival.Loop
                 if (!hGhostMat) hGhostMat = GE.Survival.Hold.HoldRig.Ghostly(GE.Survival.Hold.HoldRig.GhostDrop);
                 foreach (var r in hGhost.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = hGhostMat; r.sharedMaterials = ms; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
             }
+            if (!hGhostNoMat) hGhostNoMat = GE.Survival.Hold.HoldRig.Ghostly(OnePutDown.GhostNoRoom);
+            var want = red ? hGhostNoMat : hGhostMat;
+            foreach (var r in hGhost.GetComponentsInChildren<Renderer>(true)) if (r.sharedMaterial != want) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = want; r.sharedMaterials = ms; }
+            if (red && !hNoRoomSaid) { hNoRoomSaid = true; Say($"no room to lay the {id} here"); } else if (!red) hNoRoomSaid = false;
             hGhost.SetActive(true); hGhost.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
         }
         public Vector3 HauledGhostAt => hGhost && hGhost.activeSelf ? hGhost.transform.position : Vector3.positiveInfinity;
         public float HauledGhostYaw => hGhost && hGhost.activeSelf ? hGhost.transform.eulerAngles.y : float.NaN;
         public bool HauledGhostShown => hGhost && hGhost.activeSelf;
+        public bool HauledGhostRed => HauledGhostShown && hNoRoom;
         /// <summary>HAUL-ONE-PUTDOWN-1: Q with a hauled thing in the hand: the one call. False: no hauled thing in the hand (Q goes on as before)</summary>
         bool LayHauled()
         {
@@ -89,5 +109,14 @@ namespace GE.Survival.Loop
             if (hGhost) hGhost.SetActive(false);
             Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;
         }
+    }
+}
+
+namespace GE.Survival.Loop.Grid
+{
+    public sealed partial class GridBuild
+    {
+        /// <summary>JOINT-16 (the one put-down path): is this collider a piece he built (not the ghost)</summary>
+        public static bool Built(Collider c) => c && Live && Live.root && c.transform.IsChildOf(Live.root) && !(Live.ghost && c.transform.IsChildOf(Live.ghost));
     }
 }

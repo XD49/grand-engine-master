@@ -1,6 +1,7 @@
 using System.Collections;
 using GE.Survival.Items;
 using GE.Survival.Loop;
+using GE.Survival.Loop.Grid;
 using GE.Survival.Loop.EditorTools;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -43,6 +44,44 @@ namespace GE.Survival.Hud.EditorTools
             Say(p.y - ground > -0.15f && p.y - ground < 0.4f, $"{where}: it sits on the snow ({p.y - ground:0.00} m above the surface; the ghost was {gAt.y - ground:0.00})");
         }
 
+        // the laid stone and the other one: their collider boxes do not overlap, and their middles are near (it rests against it)
+        static IEnumerator PdAgainst(LoopInventory bag, string where, Vector3 stand, float yaw, ItemThing other)
+        {
+            if (!other) { Say(false, $"{where}: the other stone was set (FORCED)"); yield break; }
+            O.Move.Place(Ground(stand), yaw); yield return Kept(1.5);
+            yield return PdLay(bag, where, other.transform.position, true);
+            var st = bag.LastStone; if (!st || st == other) yield break;
+            var a = other.GetComponentInChildren<Collider>(); var b = st.GetComponentInChildren<Collider>();
+            float apart = Vector3.Distance(other.transform.position, st.transform.position);
+            bool overlap = a && b && Physics.ComputePenetration(a, a.transform.position, a.transform.rotation, b, b.transform.position, b.transform.rotation, out _, out float depth) && depth > 0.005f;
+            Say(!overlap && apart > 0.12f && apart < 0.9f, $"{where}: it rests against the other stone, not in it: {apart:0.00} m between their middles, their boxes {(overlap ? "overlap" : "do not overlap")}");
+        }
+        // a block (a wall piece, FORCED: set by the check) 3 m ahead: the stone stops at its side; then right before it: red ghost, words, nothing laid
+        static IEnumerator PdBlock(LoopInventory bag, Vector3 at)
+        {
+            var gb = GridBuild.Live; if (!gb) { Say(false, "3d. the builder is there for a block"); yield break; }
+            var s = gb.SetSlab(Ground(at), 90f, 1f); var w = s != null ? gb.SetWall(s, Vector2Int.zero, 0) : null; yield return Kept(1);
+            var wc = w ? w.GetComponentInChildren<Collider>() : null;
+            Say(wc, "3d. a block stands (FORCED: set by the check)"); if (!wc) yield break;
+            var wb = wc.bounds; float half = wb.extents.x;
+            O.Move.Place(Ground(new Vector3(wb.center.x - half - 1.4f, 0f, wb.center.z)), 90f); yield return Kept(1.5);
+            yield return PdLay(bag, "3d. against a block's side", wb.center, true);
+            var st = bag.LastStone; var sc = st ? st.GetComponentInChildren<Collider>() : null;
+            if (sc)
+            {
+                bool overlap = Physics.ComputePenetration(wc, wc.transform.position, wc.transform.rotation, sc, sc.transform.position, sc.transform.rotation, out _, out float depth) && depth > 0.005f;
+                float gap = (wb.center.x - half) - sc.bounds.max.x;
+                Say(!overlap && gap > -0.005f && gap < 0.3f, $"3d. it rests against the block's side, not in it: {gap * 100f:0.0} cm between the stone and the block, their boxes {(overlap ? "overlap" : "do not overlap")}");
+            }
+            // 3e. right before the block (its side 0.4 m from him): every place in reach is taken
+            O.Move.Place(Ground(new Vector3(wb.center.x - half - 0.4f, 0f, wb.center.z)), 90f); yield return Kept(1.5);
+            var v = bag.Inv; int n0 = v.CountOf("cobble"), down0 = bag.StonesDown;
+            yield return CoalLook(wb.center); yield return Kept(0.6);
+            bool red = bag.HauledGhostRed; string said = bag.LastSay;
+            yield return GateInput.Tap(Key.Q); yield return Kept(1);
+            Say(red && said.StartsWith("no room") && bag.StonesDown == down0 && v.CountOf("cobble") == n0 && bag.LastSay.StartsWith("no room"), $"3e. no free place in reach: the ghost shows red ({red}) and says \"{said}\"; Q lays nothing and says \"{bag.LastSay}\"");
+        }
+
         static IEnumerator RunPutDown()
         {
             yield return Play(true);
@@ -53,7 +92,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(OnePutDown.On && OnePutDown.Hauled("cobble") && !OnePutDown.Hauled("stick"), $"haul.one_putdown is on ({OnePutDown.On}); the stone's row says hauled ({OnePutDown.Hauled("cobble")}), the stick's not yet");
             if (!OnePutDown.On) yield break;
             yield return ForestCalm();
-            for (int i = 0; i < 4; i++) bag.Inv.Add("cobble", null); Log($"   --   FORCED: 4 stones in his pack ({bag.Inv.CountOf("cobble")})");
+            for (int i = 0; i < 9; i++) bag.Inv.Add("cobble", null); Log($"   --   FORCED: 9 stones in his pack ({bag.Inv.CountOf("cobble")})");
             var pl = O.Valley.Player.transform; Vector3 Ahead(float m) { var f = pl.forward; f.y = 0f; return Ground(pl.position + f.normalized * m); }
 
             // 1. flat snow: the flattest spot near where he stands
@@ -68,15 +107,18 @@ namespace GE.Survival.Hud.EditorTools
             // 2. a slope
             O.Move.Place(Ground(slope), 90f); yield return Kept(1.5);
             yield return PdLay(bag, "2. a slope (" + (steep * 100f).ToString("0") + " %)", Ahead(1.5f), true);
-            // 3. against another stone, set by hand 1.5 m ahead on flat snow
-            O.Move.Place(Ground(flat + new Vector3(0f, 0f, 4f)), 90f); yield return Kept(1.5);
-            var other = items.SetByHand("cobble", Ahead(1.5f) + Vector3.up * 0.05f, 0f, 960); yield return Kept(1);
-            yield return PdLay(bag, "3. against another stone", other ? other.transform.position : Ahead(1.5f), true);
-            if (other && bag.LastStone && bag.LastStone != other)
-            {
-                float apart = Vector3.Distance(other.transform.position, bag.LastStone.transform.position);
-                Say(apart > 0.12f && apart < 0.9f, $"3. it rests against the other stone, not in it: {apart:0.00} m between their middles");
-            }
+            // 3. against another stone, set by hand 1.5 m ahead: from one side, from the other side, and on the slope
+            // JOINT-16 (the Lead 1 Jan): the ghost itself must stop at the other stone, so the stone lies where he saw it; tried from two sides
+            // and on the slope, and the two stones' boxes must not overlap (not only their middles apart)
+            var sA = Ground(flat + new Vector3(0f, 0f, 4f) + Vector3.right * 1.5f);
+            var other = items.SetByHand("cobble", sA + Vector3.up * 0.05f, 0f, 960); yield return Kept(1);
+            yield return PdAgainst(bag, "3a. against another stone, from one side", sA - Vector3.right * 1.5f, 90f, other);
+            yield return PdAgainst(bag, "3b. against the same stone, from the other side", sA + Vector3.right * 1.5f, 270f, other);
+            var sS = Ground(slope + Vector3.right * 1.5f);
+            var other2 = items.SetByHand("cobble", sS + Vector3.up * 0.05f, 0f, 961); yield return Kept(1);
+            yield return PdAgainst(bag, "3c. against another stone on the slope", slope, 90f, other2);
+            // 3d. against a block's side; 3e. a block right before him: no free place in reach
+            yield return PdBlock(bag, Ground(flat + new Vector3(0f, 0f, -5f)));
             // 4. out of reach
             yield return PdLay(bag, "4. out of reach (6 m)", Ahead(6f), false);
             Say(errors.Count == err0, $"no errors since he woke ({errors.Count - err0}{(errors.Count > err0 ? ": " + errors[err0] : "")})");
