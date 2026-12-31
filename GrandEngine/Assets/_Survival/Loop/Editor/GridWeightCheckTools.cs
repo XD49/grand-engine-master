@@ -50,7 +50,7 @@ namespace GE.Survival.Loop.EditorTools
             var o = O; var gd = o.Valley.Ground; var pl = o.Valley.Player.transform; Time.captureFramerate = 30; weightBad = 0; weightFirst = ""; Application.logMessageReceived += WeightLog;
             var one = GE.Survival.Core.SheetRows.switches.Find(x => x.Name == "haul.one_weight");
             Check(one != null, "the switch haul.one_weight is in the list"); if (one == null) { Application.logMessageReceived -= WeightLog; Done(); yield break; }
-            FrameSwitchSet(true); one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 1f); HaulRules.Live.byWeight = false; yield return Seconds(4f);
+            FrameSwitchSet(true); string lookB = GridBuildHome.Look(W); Check(Object.FindAnyObjectByType<GridBuild>(), $"with grid.frame on the builder is in the seeded world (\"{lookB}\")"); one.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 1f); HaulRules.Live.byWeight = false; yield return Seconds(4f);
             var w = W.W; Vector3 At(float fwd, float side) { var p = pl.position + pl.forward * fwd + pl.right * side; p.y = gd.SurfaceHeight(p.x, p.z) + 0.15f; return p; }
             Debug.Log($"LOOPC WEIGHT seed {seed}: haul.one_weight {GE.Survival.FireScene.ArmfulSettings.OneWeight}, haul.by_weight {HaulRules.Live.byWeight}, grid.frame on; the ground under him {gd.SurfaceHeight(pl.position.x, pl.position.z):0.00}");
             WeightScan("the land's own wood as the world starts");
@@ -64,7 +64,9 @@ namespace GE.Survival.Loop.EditorTools
             // a stick of the land really taken into the pack (the pack's own Store) and dropped out again
             {
                 var pack = I.Inv; WoodPiece land = null; float ld = float.MaxValue;
-                foreach (var p in w.Pieces) { if (p.Kind != "stick" || p.Held || p.Carried || made.Contains(p)) continue; float d = (p.Mid - pl.position).magnitude; if (d < ld) { ld = d; land = p; } }
+                string no = ""; int refusedN = 0;
+                foreach (var p in w.Pieces) { if (p.Kind != "stick" || p.Held || p.Carried || made.Contains(p)) continue; if (!I.OneHand(p, out string wh)) { refusedN++; if (no == "") no = wh; continue; } float d = (p.Mid - pl.position).magnitude; if (d < ld) { ld = d; land = p; } }
+                Debug.Log($"LOOPC WEIGHT the pack's one-hand rule refuses {refusedN} of the land's sticks (first reason: '{no}')");
                 float kg0 = land != null ? GE.Survival.FireScene.ArmfulSettings.KgOf(land) : 0f; int had = pack.CountOf("stick");
                 bool stored = land != null && I.Store(land); yield return Frames(5); int inPack = pack.CountOf("stick");
                 int slot = -1; for (int n = 0; n < pack.Slots.Length; n++) if (!pack.Slots[n].Empty && pack.Slots[n].Id == "stick") slot = n;
