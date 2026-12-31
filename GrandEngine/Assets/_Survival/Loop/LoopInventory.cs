@@ -311,7 +311,7 @@ namespace GE.Survival.Loop
             if (FromBar == null || rig.Live != FromBar) { FromBar = null; return; }
             var p = FromBar; FromBar = null;
             rig.PutAway(p); rig.W.Pieces.Remove(p); // out of the hand; its twin goes with it (the rig's sync)
-            if (Inv.Add(IdOf(p), p) < 0) { rig.W.Pieces.Add(p); rig.PlaceAt(p, one.Valley.Player.transform.position + one.Valley.Player.transform.forward * 0.6f, one.Valley.Player.transform.right); }
+            if (Inv.PutBack(IdOf(p), p) < 0) { rig.W.Pieces.Add(p); rig.PlaceAt(p, one.Valley.Player.transform.position + one.Valley.Player.transform.forward * 0.6f, one.Valley.Player.transform.right); }
         }
         void BarHand()
         {
@@ -321,12 +321,14 @@ namespace GE.Survival.Loop
                 if (++upWait < 2) return; // the rig makes its twin on the frame after
                 var p = upNext; upNext = null;
                 if (HandTake(p)) { FromBar = p; CameUp++; }
-                else { Inv.Add(IdOf(p), p); rig.W.Pieces.Remove(p); }
+                else { Inv.PutBack(IdOf(p), p); rig.W.Pieces.Remove(p); }
                 return;
             }
+            if (FromBar == null) Inv.Out(-1, null); // nothing of the bar is in the hand: no place is kept
+            if (Inv.Dragging) return; // the window moves things by the mouse now
             if (Inv.Selected < 0 || FromBar != null || rig.Live != null || rig.Dragged != null || rig.Hands.Count > 0) return;
             var s = Inv.Slots[Inv.Selected]; if (s.Empty || !(s.Things[s.Count - 1] is WoodPiece)) return;
-            var w = (WoodPiece)Inv.TakeFrom(Inv.Selected);
+            string kind = s.Id; var w = (WoodPiece)Inv.TakeFrom(Inv.Selected); Inv.Out(Inv.Selected, kind); // PLAY-FIX-3: it goes back to this place
             var pl = one.Valley.Player.transform; var at = pl.position + Vector3.up * 1.0f + pl.forward * (OldBarSpawn ? 0.45f : (settings ? settings.barSpawnM : 1.0f));
             var d = pl.right * (w.Len * 0.5f); w.A = at - d; w.B = at + d; w.Held = false;
             // CAM-DROP fix (director's play 12-17): the next bar piece is laid at rest on the ground (PlaceAt) for the two frames
@@ -510,6 +512,7 @@ namespace GE.Survival.Loop
         /// <summary>The place in the hand is about to change: what the hand took from it goes back first</summary>
         public void HandBack(int a, int b)
         {
+            if (FromBar != null && FromBar.AnyHot) return; // a burning piece stays in the hand, never into the pack
             if (a == Inv.Selected || b == Inv.Selected) StowHand();
         }
         /// <summary>n things of a place onto the ground before him: wood as itself, the rest as a bundle</summary>

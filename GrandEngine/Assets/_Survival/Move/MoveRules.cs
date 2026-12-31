@@ -103,11 +103,12 @@ namespace GE.Survival.Move
             if (alongDeg >= 0f)
             {
                 float tob = Mathf.Exp(-s.toblerK * Mathf.Abs(g + 0.05f)) / Mathf.Exp(-s.toblerK * 0.05f);
-                speed = Mathf.Min(1f, Mathf.Pow(Mathf.Min(1f, tob), m.slopeLossMul));
+                float full = Mathf.Min(1f, Mathf.Pow(Mathf.Min(1f, tob), m.slopeLossMul)); // the whole loss: a scramble keeps it
+                speed = 1f - (1f - full) * Mathf.Clamp01(s.uphillLossShare); // UPHILL-HALF (the director 12-31): walking and running uphill lose only this share of it
                 effortMul = 1f + s.upEffortPerGrade * g;
                 if (alongDeg > s.steepFromDeg) effortMul *= 1f + s.steepEffortPerDeg * (alongDeg - s.steepFromDeg); // STAM-1: the steep rise
                 if (alongDeg >= m.refuseUpDeg) { refused = true; speed = 0f; }
-                else if (alongDeg >= s.scrambleFromDeg) { scramble = true; speed = Mathf.Min(speed, s.scrambleSpeed); effortMul *= s.scrambleEffortMul; }
+                else if (alongDeg >= s.scrambleFromDeg) { scramble = true; speed = Mathf.Min(full, s.scrambleSpeed); effortMul *= s.scrambleEffortMul; }
             }
             else
             {
