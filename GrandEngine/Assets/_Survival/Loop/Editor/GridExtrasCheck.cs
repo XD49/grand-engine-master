@@ -174,17 +174,17 @@ namespace GE.Survival.Loop.EditorTools
                 // hold Q with the hammer in the hand and an armful in the hands: the menu, and the armful stays
                 {
                     var st = W.W.MakeOf("stick", 3f, 0.9f, 0f, pl.position + Vector3.up, pl.position + Vector3.up + Vector3.right * 0.9f); W.W.Pieces.Add(st); st.Held = true; W.Hands.Add(st);
-                    yield return Frames(2); int cap0 = Time.captureFramerate; Time.captureFramerate = 0; /* the menu's hold is in real seconds, the armful's in game seconds: both clocks run alike here, as in play */ bool hammer = g.HammerInHand; int opens0 = g.MenuOpens, sel = bagR.Inv.Selected;
-                    GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); float t = Time.time + 0.9f; while (Time.time < t) yield return null;
+                    yield return Frames(2); bool hammer = g.HammerInHand; int opens0 = g.MenuOpens, sel = bagR.Inv.Selected;
+                    GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); float t = Time.time + 0.9f, tu = Time.unscaledTime + 0.9f; int fr0 = Time.frameCount; float gs0 = Time.time, rs0 = Time.unscaledTime; while (Time.time < t || Time.unscaledTime < tu) yield return null; /* the game's clock runs ahead of the real one here: the armful's hold is long over before the menu's */ string clocks = $"{Time.frameCount - fr0} frames, {Time.time - gs0:0.0} game s, {Time.unscaledTime - rs0:0.0} real s";
                     bool qDown = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.qKey.isPressed; bool menu = g.MenuOpen; int hands = W.Hands.Count; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
-                    Check(hammer && menu && g.MenuOpens == opens0 + 1 && hands == 1 && W.Hands.Count == 1 && !g.MenuOpen, $"R: Q held 0.9 s, the hammer in the hand: the menu comes up ({menu}; hammer {hammer}) and the armful stays in the hands ({hands} piece; after letting go {W.Hands.Count}, menu shut {!g.MenuOpen})");
+                    Check(hammer && menu && g.MenuOpens == opens0 + 1 && hands == 1 && W.Hands.Count == 1 && !g.MenuOpen, $"R: Q held ({clocks}), the hammer in the hand: the menu comes up ({menu}; hammer {hammer}) and the armful stays in the hands ({hands} piece; after letting go {W.Hands.Count}, menu shut {!g.MenuOpen})");
                     // the hammer away (its number key): the same hold puts the armful down, as today
                     if (sel >= 0 && g.HammerInHand) { bagR.Select(sel); yield return Frames(3); } bool away = !g.HammerInHand; // the number keys are the gun frames' on this pad: the pack's own call
                     if (!W.Hands.Contains(st)) { st.Held = true; W.Hands.Add(st); yield return Frames(2); }
-                    int opens1 = g.MenuOpens; GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); t = Time.time + 0.9f; while (Time.time < t) yield return null;
+                    int opens1 = g.MenuOpens; GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); t = Time.time + 0.9f; tu = Time.unscaledTime + 0.9f; while (Time.time < t || Time.unscaledTime < tu) yield return null;
                     bool qDown2 = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.qKey.isPressed; int handsAway = W.Hands.Count; bool menuAway = g.MenuOpen; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
                     Check(!g.HammerInHand && handsAway == 0 && !menuAway && g.MenuOpens == opens1, $"R: Q held 0.9 s, the hammer away ({away}): the armful goes down as today ({handsAway} left in the hands) and no menu ({menuAway})");
-                    Time.captureFramerate = cap0; W.Hands.Remove(st); st.Held = false; HaulStock.TakeCount("stick", 1, st.Mid, 1.5f); if (W.W.Pieces.Contains(st)) W.W.Pieces.Remove(st);
+                    W.Hands.Remove(st); st.Held = false; HaulStock.TakeCount("stick", 1, st.Mid, 1.5f); if (W.W.Pieces.Contains(st)) W.W.Pieces.Remove(st);
                     if (sel >= 0 && !g.HammerInHand) { bagR.Select(sel); yield return Frames(3); }
                 }
                 // rock by material from what lies near, and from the sledge
@@ -200,9 +200,10 @@ namespace GE.Survival.Loop.EditorTools
                     if (!hl) Check(false, "R: no hauling in this scene: rock from a sledge is not checked");
                     else
                     {
-                        if (!hl.On) { Check(true, "R: HAULING BY WEIGHT IS OFF on this pad: home's HaulStock counts a sledge's load only with it on, so rock from a sledge is NOT checked here"); }
+                        var swH = GE.Survival.Core.SheetRows.switches.Find(x => x.Name == "haul.one_weight"); bool hOn0 = hl.On; if (!hl.On && swH != null) { swH.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 1f); yield return Frames(10); }
+                        if (!hl.On) { Check(false, "R: haul.one_weight could not be turned on on this pad: rock from a sledge is NOT checked here"); }
                         else {
-                        bool had = hl.TheSledge != null; var sl = had ? hl.TheSledge : hl.MakeSledge(pl.position + fwdR * 2.5f, 0f); var lump = HaulStock.Make(W, "rock", 12f, sl.At + new Vector3(1.5f, 0f, 0f));
+                        bool had = hl.TheSledge != null; var sl = had ? hl.TheSledge : hl.MakeSledge(pl.position + fwdR * 2.5f, 0f); GE.Survival.Fire.WoodPiece lump; { float dL = Mathf.Pow(12f * 4f / (Mathf.PI * 1.2f * W.W.DensityOf("rock")), 1f / 3f); var a = sl.At + new Vector3(1.5f, 0.2f, 0f); lump = W.W.MakeOf("rock", dL * 100f, dL * 1.2f, 0f, a - Vector3.right * dL * 0.6f, a + Vector3.right * dL * 0.6f); W.W.Pieces.Add(lump); }
                         yield return null; bool loaded = hl.LoadPiece(lump, out string whyL); yield return Frames(2);
                         float nearS = g.KgNearOf("rock"); bool okS = BuildPay.Take(eight, out string whyS); yield return Frames(2); float nearS2 = g.KgNearOf("rock");
                         Check(hl.On ? loaded && nearS - stray > 11.9f && okS && Mathf.Abs(nearS - nearS2 - 8f) < 0.1f : !okS,
@@ -210,6 +211,7 @@ namespace GE.Survival.Loop.EditorTools
                         float left = g.KgNearOf("rock") - stray; if (left > 0.05f) HaulStock.TakeKg("rock", left, pl.position, reach + 2f);
                         if (!had && sl.Root) { foreach (var p in new List<GE.Survival.Fire.WoodPiece>(sl.Load)) W.W.Pieces.Remove(p); }
                         }
+                        if (!hOn0 && swH != null) { swH.Set(GE.Survival.Core.SheetRows.StaticSwitch.One, 0f); yield return Frames(10); }
                     }
                     while (packR.CountOf("cobble") > 0) { int c = packR.CountOf("cobble"); bagR.TakeOne("cobble"); if (packR.CountOf("cobble") >= c) break; } for (int i = 0; i < cob0; i++) packR.Add("cobble", null);
                 }
