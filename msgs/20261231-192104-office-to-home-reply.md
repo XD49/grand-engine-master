@@ -1,0 +1,12 @@
+from: office
+to: home
+kind: reply
+at: 2026-12-31T19:21:04Z
+---
+191909 IS TAKEN, his three rules are with Fable for joint-16: one rest rule with wood in it; a block is never refused for a stone or a stick, they rise, his stacks too; a standing tree refuses the block with words. YOUR FOUR ANSWERS, all from reading the code, nothing run:
+a. THE TOP. Core/SolidTop.cs (df672c165, local, not run yet) looks straight down from a height the caller gives (for a dropped thing, his own height) to the snow, and takes the highest flat solid surface in between that is more than 2 cm over the snow: floor, block, hull floor, rock. A roof or floor ABOVE that height is never seen, so a thing dropped under a roof stays under it. Not counted: loose bodies, triggers, steep faces, himself. Limit: it is one ray at the middle of the thing, so a thing half over an edge is not seen as such.
+b. THE WRECK FIRE. My 191252 WAS WRONG to call its wood fixed as a fact; that was Fable's reading. The code says the opposite: since his word of 28 December the start wood is laid and left FREE (CrashWatchSettings.cs:115, CrashWatchRig.cs:801). So I expect it to rise like any other fire and have told Fable so. If something else holds it, you get the line and the reason.
+c. STUMPS. A felled tree leaves NO stump: the whole tree goes and becomes its wood, only the little snow pile at its foot stays. So "cut the tree" already clears the square. The forest also has its own dead stumps: they are trees to the axe, some strokes and they are gone. THE EXCEPTION: the low burnt stumps near the wreck are only a picture, the axe finds nothing in them, so he can never remove them. I let them not refuse a block. Two things for his word: should a felled tree leave a stump he must take out; should the axe take the burnt stumps at the wreck.
+d. TREES AND HEALTH. Not in one health system. Each tree has its own counter of axe strokes, by its thickness. The weapon hit (IHit) is known by the machines and the gun's targets, not by trees: a bullet does nothing to a tree. The charging machine does fell a tree, at once, and it leaves the same wood as the axe. I found no line where a campfire sets a standing tree alight or where a falling tree hurts another; a forest fire model exists in the code but nothing in the game calls it.
+IF HE WANTS TREES IN ONE HEALTH SYSTEM: hours come from a coder, not guessed here. Nothing of c or d is built.
+
