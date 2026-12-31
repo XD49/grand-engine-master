@@ -900,7 +900,7 @@ namespace GE.Survival.Loop.Grid
             if (FrameOn && menuOpen && !menuByGate) MenuGUI(); // BUILD-1 step 3: the pieces in four columns
             if (Holding == Piece.None || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { fontSize = 15 }; st.normal.textColor = aimOk ? new Color(0.75f, 1f, 0.75f) : new Color(1f, 0.75f, 0.7f);
-            string s = $"BUILD: {HeldName}   ({HeldCost})   {(aimOk ? "left mouse: set it" : aimWhy)}   right mouse: take back{(HeldTurns ? "   R: turn" : "")}   {(FrameOn ? "wheel: next   hold F: mend" : "B: next")}";
+            string s = $"BUILD: {HeldName}   ({HeldCost})   {(aimOk ? "left mouse: set it" : aimWhy)}   right mouse: take back{(HeldTurns ? "   R: turn" : "")}   {(FrameOn ? (WheelGate.BarOnly ? "hold F: mend" : "wheel: next   hold F: mend") : "B: next")}";
             GUI.Label(new Rect(Screen.width * 0.5f - 420f, Screen.height * 0.5f + 40f, 840f, 26f), s, st);
             if (FrameOn) { string hl = HealthLine; GUI.Label(new Rect(Screen.width * 0.5f - 420f, Screen.height * 0.5f + 64f, 840f, 26f), (Holding == Piece.Extra ? "" : PayLine(Holding)) + (hl != "" ? "      " + hl : ""), st); }
         }

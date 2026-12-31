@@ -28,7 +28,7 @@ namespace GE.Survival.Loop
             SheetRows.Where<ModeSettings>(() => new[] { LoopModes.S });
             SheetRows.H<ModeSettings>("mode.draw_s", s => s.drawS, (s, v) => s.drawS = v);
             SheetRows.SwStatic("play.two_modes", () => LoopModes.Own, v => LoopModes.Active = v);
-            SheetRows.SwStatic("play.wheel_bar", () => GE.Survival.Hold.HoldRig.WheelBar, v => GE.Survival.Hold.HoldRig.WheelBar = v); // WHEEL-BAR-1 (the director 1 Jan), off: the wheel as before
+            SheetRows.SwStatic("play.wheel_bar", () => WheelGate.BarOnly, v => WheelGate.BarOnly = v); // WHEEL-BAR-1 (the director 1 Jan), off: the wheel as before
         }
     }
 

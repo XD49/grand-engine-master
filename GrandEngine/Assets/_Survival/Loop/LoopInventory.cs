@@ -153,10 +153,9 @@ namespace GE.Survival.Loop
         float wheelAcc; GE.Survival.Loop.Grid.GridBuild wheelGrid;
         void Wheel()
         {
-            if (!GE.Survival.Hold.HoldRig.WheelBar) { wheelAcc = 0f; return; }
+            int n = GE.Survival.Core.WheelGate.Bar(ref wheelAcc); if (n == 0) return; // the one place the wheel is read
             if (!wheelGrid) wheelGrid = FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>();
-            int n = LoopWheel.Notches(ref wheelAcc); if (n == 0) return;
-            var who = LoopWheel.Owner(this, rig.Hands.Count > 0 || rig.Dragged != null, wheelGrid); LoopWheel.LastOwner = who;
+            var who = LoopWheel.Owner(this, wheelGrid); LoopWheel.LastOwner = who;
             int dir = n < 0 ? 1 : -1; // down is the next place, as the hammer's next piece
             for (int k = 0; k < Mathf.Abs(n); k++)
             {

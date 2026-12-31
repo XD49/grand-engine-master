@@ -47,12 +47,8 @@ namespace GE.Survival.Hud.EditorTools
             foreach (var death in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) death.enabled = false;
             var bag = Object.FindAnyObjectByType<LoopInventory>(); var v = bag.Inv; var grid = Object.FindAnyObjectByType<GridBuild>(); var hold = Object.FindAnyObjectByType<GE.Survival.Hold.HoldRig>();
             int B = Mathf.Min(10, v.BarSlots);
-            Say(GE.Survival.Hold.HoldRig.WheelBar, $"play.wheel_bar is on (his rows: play.two_modes {LoopModes.Active}, grid.frame {GridBuild.FrameOn}); the bar has {B} places");
+            Say(WheelGate.BarOnly, $"play.wheel_bar is on (his rows: play.two_modes {LoopModes.Active}, grid.frame {GridBuild.FrameOn}); the bar has {B} places");
             string bar = ""; for (int i = 0; i < B; i++) bar += $" {i + 1}:{(v.Slots[i].Empty ? "-" : v.Slots[i].Id)}"; Log($"   --   the bar:{bar}");
-            // keep the hammer and the shovel off the places the bar walks over in the first parts (they have their own part below)
-            int Place(string id) { for (int i = 0; i < B; i++) if (v.Slots[i].Id == id) return i; return -1; }
-            int FreeAt(int from) { for (int i = from; i < B; i++) if (v.Slots[i].Empty) return i; return -1; }
-            foreach (var id in new[] { GridBuild.HammerId, "shovel", "pick" }) { int at = Place(id); if (at < 0) continue; for (int j = B; j < v.Size; j++) if (v.Slots[j].Empty) { v.Swap(at, j); Log($"   --   FORCED: the {id} moved from bar place {at + 1} into the pack for the first parts"); break; } }
             if (v.Selected >= 0) bag.Select(v.Selected); yield return Kept(0.5);
 
             // 1. empty hands: down = next, up = the one before, round at both ends; a notch of 1 counts as one too
@@ -74,27 +70,30 @@ namespace GE.Survival.Hud.EditorTools
             yield return Notch(120f); Say(v.Selected == B - 1 && Wood.Hands.Count > 0, $"2. one notch up: {BarIs(v)}, still {Wood.Hands.Count} in the arms");
             Say(hold && hold.SetDownYawDeg == yaw0, $"2. the carried wood did not turn: set-down turn {(hold ? hold.SetDownYawDeg : -1f):0.0} deg (it was {yaw0:0.0})");
 
-            // 3. the hammer with wood in the arms: the bar has the wheel, not the hammer
-            int hp = FreeAt(1); if (hp < 0) hp = 1; int hi = v.Add(GridBuild.HammerId, new Worn(GridBuild.HammerId, 999)); if (hi >= 0 && hi != hp) v.Swap(hi, hp); yield return Kept(0.3);
-            if (v.Selected != hp) bag.Select(hp); yield return Kept(1);
-            var piece0 = grid ? grid.Holding : GridBuild.Piece.None;
-            yield return Notch(-120f); Say(v.Selected == LoopWheel.Next(hp, B, 1) && Wood.Hands.Count > 0 && (!grid || grid.Holding == piece0), $"3. the hammer in the bar's hand AND wood in the arms: the bar steps ({BarIs(v)}), the hammer's piece stays {piece0}; reader {LoopWheel.LastOwner}");
             Wood.DropAll(); yield return Kept(1.5);
 
-            // 4. the hammer with free hands keeps the wheel (its next piece), the bar stays
-            if (v.Selected != hp) bag.Select(hp); yield return Kept(1.5);
-            piece0 = grid ? grid.Holding : GridBuild.Piece.None;
-            yield return Notch(-120f); var piece1 = grid ? grid.Holding : GridBuild.Piece.None;
-            Say(v.Selected == hp && LoopWheel.LastOwner == LoopWheel.Who.Hammer && piece1 != piece0, $"4. the hammer with free hands keeps the wheel: {BarIs(v)}, its piece {piece0} -> {piece1}");
-            yield return Notch(120f); Say(v.Selected == hp && (grid ? grid.Holding : GridBuild.Piece.None) == piece0, $"4. and back the other way: {BarIs(v)}, its piece {(grid ? grid.Holding : GridBuild.Piece.None)}");
-
-            // 5. the shovel with free hands keeps the wheel, the bar stays
-            int sp = FreeAt(hp + 1); if (sp < 0) sp = (hp + 2) % B; int si = v.Add("shovel", new Worn("shovel", 999)); if (si >= 0 && si != sp) v.Swap(si, sp); yield return Kept(0.3);
-            bag.Select(sp); yield return Kept(1.5);
-            Say(ShovelTool.InHand, $"5. the shovel in the hand: {BarIs(v)}");
-            yield return Notch(-120f); Say(v.Selected == sp && LoopWheel.LastOwner == LoopWheel.Who.Shovel, $"5. the shovel keeps the wheel (down): {BarIs(v)}; reader {LoopWheel.LastOwner}");
-            yield return Notch(120f); Say(v.Selected == sp, $"5. and up: {BarIs(v)}");
-            bag.Select(sp); yield return Kept(0.5);
+            // 3. every thing he can hold: the hammer, the shovel and the axe go onto the bar too; for each bar place one notch down moves the bar
+            // by one and changes nothing else (the hammer's piece, the shovel's tool, the arms, the set-down turn), and one notch up comes back
+            foreach (var id in new[] { GridBuild.HammerId, "shovel", "axe" })
+            {
+                if (v.CountOf(id) > 0) continue; int free = -1; for (int i = 0; i < B; i++) if (v.Slots[i].Empty) { free = i; break; }
+                int at = v.Add(id, new Worn(id, 999)); if (at >= 0 && free >= 0 && at != free) v.Swap(at, free); Log($"   --   FORCED: a {id} onto the bar ({(free >= 0 ? "place " + (free + 1) : "no free place: " + at)})");
+            }
+            yield return Kept(0.5);
+            bar = ""; for (int i = 0; i < B; i++) bar += $" {i + 1}:{(v.Slots[i].Empty ? "-" : v.Slots[i].Id)}"; Log($"   --   the bar now:{bar}");
+            string Else() => $"hammer piece {(grid ? grid.Holding : GridBuild.Piece.None)}, {Wood.Hands.Count} in the arms, set-down turn {(hold ? hold.SetDownYawDeg : 0f):0}";
+            for (int i = 0; i < B; i++)
+            {
+                if (v.Selected != i) bag.Select(i); yield return Kept(1.2);
+                string thing = v.Slots[i].Empty ? "nothing" : v.Slots[i].Id, e0 = Else();
+                yield return Notch(-120f); string e1 = Else(); int to = v.Selected;
+                yield return Kept(0.8); if (v.Selected != i) bag.Select(i); yield return Kept(1.2); string e2 = Else();
+                yield return Notch(120f); int back = v.Selected;
+                Say(to == LoopWheel.Next(i, B, 1) && back == LoopWheel.Next(i, B, -1) && e1 == e0 && e2 == e0,
+                    $"3. {thing} in the hand (place {i + 1}): a notch down goes to place {to + 1}, a notch up to place {back + 1}; nothing else moved: {e0} / after the notches: {e1} / {e2}");
+                Say(grid == null || e1.Split(',')[0] == e0.Split(',')[0], $"3. {thing}: the hammer's piece did not change on the wheel ({e0.Split(',')[0]} -> {e1.Split(',')[0]})");
+            }
+            if (v.Selected >= 0) bag.Select(v.Selected); yield return Kept(0.5);
 
             // 6. a window open: nothing moves
             yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);

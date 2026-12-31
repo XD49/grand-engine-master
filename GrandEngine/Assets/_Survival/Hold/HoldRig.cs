@@ -564,16 +564,14 @@ namespace GE.Survival.Hold
         // HANDS-1 (director 12-13): the fire scenes host the hold with its own keys (WoodFireHold) but the wheel and the right-mouse
         // poke are the bench's: on with HostInput
         public bool HostInput;
-        // WHEEL-BAR-1 (the director 1 Jan), switch play.wheel_bar, off: on, the wheel steps the bar (LoopWheel) and carried wood no longer turns:
-        // it is laid as it is held, the ghost follows, the squaring to a neighbour stays
-        public static bool WheelBar;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetWheelBar() => WheelBar = false;
+        // WHEEL-BAR-1 (the director 1 Jan), switch play.wheel_bar (Core WheelGate), off: on, the wheel steps the bar and carried wood no longer
+        // turns: it is laid as it is held, the ghost follows, the squaring to a neighbour stays
         void WheelTurn()
         {
-            if (WheelBar) { wheelAcc = 0f; return; } // WHEEL-BAR-1: the notch is the bar's, never the held piece's
+            if (GE.Survival.Core.WheelGate.BarOnly) { wheelAcc = 0f; return; } // WHEEL-BAR-1: the notch is the bar's, never the held piece's
             // HOLD-FEEL 3: the wheel turns where a held piece will be set down (the ghost follows), WheelStepDeg a notch
             var ms = Mouse.current; if (ms == null || !Mover.Piece || Dragging) return;
-            float w = ms.scroll.ReadValue().y;
+            float w = GE.Survival.Core.WheelGate.Tool(); // WHEEL-BAR-1: the one wheel reader
             // a notch is 120 on some set-ups and 1 on others (the Input System's scroll setting): either reads as one notch
             if (Mathf.Abs(w) > 1e-3f) wheelAcc += Mathf.Abs(w) >= 10f ? w / 120f : w;
             while (Mathf.Abs(wheelAcc) >= 0.999f) { float n = Mathf.Sign(wheelAcc); wheelAcc -= n; SetDownYawDeg = Mathf.Repeat(SetDownYawDeg + n * WheelStepDeg + 180f, 360f) - 180f; }
@@ -1238,7 +1236,7 @@ namespace GE.Survival.Hold
             string dbg = DebugOn ? (held ? $"<b>mover {Mover.Name}</b>   " : "") + $"{(MoverOverride >= 0 ? "[Tab] override on" : "by weight   [Tab] override")}\nrest {(RuleRest ? "(b) physics until asleep, then a rule pose" : "(a) full physics")}   [M]      shrink resting [K]\n" : "";
             string s = dbg +
                        (held ? (Dragging ? $"dragging the {held.Name} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Name} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F let go") : aimed ? $"F: take the {aimed.Name} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
-                       (held && !Dragging && !WheelBar ? "   wheel: turn" : "") +
+                       (held && !Dragging && !GE.Survival.Core.WheelGate.BarOnly ? "   wheel: turn" : "") +
                        (held && !Dragging && (Pointing || Mover == (IHoldMover)SlideMover && SlideMover.Torch) ? (Pointing ? "   pointing (right mouse)" : "   right mouse point it") : "") +
                        (DebugOn ? $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "") : "");
             GUI.Label(new Rect(16f, Screen.height - 120f, 900f, 110f), s, label);

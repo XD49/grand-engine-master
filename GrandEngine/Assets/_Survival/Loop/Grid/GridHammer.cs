@@ -76,7 +76,7 @@ namespace GE.Survival.Loop.Grid
             if (Holding == Piece.None) { Holding = lastHeld != Piece.None ? lastHeld : Slabs.Count == 0 ? Piece.Slab : Piece.Wall; stairTurn = 0; SayPiece(); }
             ExtraStillThere(); MenuKeys(kb, locked); if (TapMenuKeys(kb, ms)) return;
             if (menuOpen) { GateLeft = GateRight = GateTurn = GateNext = GatePrev = GateMend = false; mendT = 0f; return; } // the menu up: nothing is set, taken or mended under it
-            float wheel = ms != null && locked && HandsFree ? ms.scroll.ReadValue().y : 0f; // something in the hands: the wheel is the hold's (it turns the held piece)
+            float wheel = ms != null && locked && HandsFree ? WheelGate.Tool() : 0f; // WHEEL-BAR-1: with play.wheel_bar on 0 (no next piece by wheel; the build menu picks, the last piece stays) // something in the hands: the wheel is the hold's (it turns the held piece)
             if (GateNext || wheel < 0f) { GateNext = false; StepWithExtras(1); } else if (GatePrev || wheel > 0f) { GatePrev = false; StepWithExtras(-1); }
             if (Holding == Piece.Stair && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; stairTurn = (stairTurn + 1) % 4; StairTurns++; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
             if (Holding == Piece.Extra && extra is IBuildExtraAt && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; extraTurn = (extraTurn + 1) % 4; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
@@ -89,10 +89,10 @@ namespace GE.Survival.Loop.Grid
             int i = System.Array.IndexOf(hammerOrder, Holding); if (i < 0) i = 0;
             Holding = hammerOrder[((i + by) % hammerOrder.Length + hammerOrder.Length) % hammerOrder.Length]; stairTurn = 0; SayPiece(); Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f);
         }
-        void SayPiece() => Say($"build: {HeldName} ({HeldCost})   left mouse: set   right mouse: take down   hold F: mend{(HeldTurns ? "   R: turn" : "")}   wheel: next piece   hold {MenuKey}: all pieces");
+        void SayPiece() => Say($"build: {HeldName} ({HeldCost})   left mouse: set   right mouse: take down   hold F: mend{(HeldTurns ? "   R: turn" : "")}{(WheelGate.BarOnly ? "" : "   wheel: next piece")}   hold {MenuKey}: all pieces");
         string HintFrame()
         {
-            if (Holding != Piece.None) return $"BUILD {HeldName}: wheel: next piece   left mouse: set   right mouse: take down   hold F: mend{(HeldTurns ? "   R: turn" : "")}   hold {MenuKey}: all pieces";
+            if (Holding != Piece.None) return $"BUILD {HeldName}: {(WheelGate.BarOnly ? "" : "wheel: next piece   ")}left mouse: set   right mouse: take down   hold F: mend{(HeldTurns ? "   R: turn" : "")}   hold {MenuKey}: all pieces";
             var h = hintPrev?.Invoke(); return (string.IsNullOrEmpty(h) ? "" : h + "    ") + (Hammers > 0 ? "hammer in the hand: build" : $"B: make a hammer ({HammerCost()})");
         }
 
