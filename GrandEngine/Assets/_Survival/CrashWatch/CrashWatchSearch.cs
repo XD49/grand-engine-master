@@ -21,7 +21,7 @@ namespace GE.Survival.CrashWatch
         public static CrashWatchSearch I { get; private set; }
         CrashWatchRig r; CrashWatchSettings S => r.S;
         OneRig one; WoodFireRig fire; LoopInventory inv;
-        public sealed class Spot { public CrashWatchSettings.Find Row; public Transform Root; public Vector3 At; public bool Searched; public Renderer[] Look; public readonly List<(string word, int n)> Left = new List<(string, int)>(); public string Got = "", Holds = ""; public float MovedM; }
+        public sealed class Spot { public CrashWatchSettings.Find Row; public Transform Root; public Vector3 At; public bool Searched; public Renderer[] Look; public List<(string word, int n)> Left = new List<(string, int)>(); public string Got = "", Holds = ""; public float MovedM; public string Word; /* THAW-1: its own word, else the model's */ }
         public readonly List<Spot> Spots = new List<Spot>();
         public Spot Aimed { get; private set; }
         public float HoldT { get; private set; }
@@ -62,7 +62,8 @@ namespace GE.Survival.CrashWatch
         public static System.Func<GE.Survival.Inventory.Inventory, string, bool> PackTakes;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; PackTakes = null; }
         static CrashWatchSettings Set => CrashWatchRig.I ? CrashWatchRig.I.S : null;
-        static string Name(string w) => w == "bar" ? "ration bar" : w == "officer" ? "officer's ration" : w;
+        static string Name(string w) => w == "bar" ? "ration bar" : w == "officer" ? "officer's ration" : w.Replace('_', ' ');
+        public static string WordOf(Spot s) => s.Word ?? WordOf(s.Row.model);
         // gives what fits; what does not fit stays in the list. Words the game knows: magazine (the rifle's spare), matches, cloth (the
         // frozen soldier's cloth scrap). Any other word enters the pack under its own name and does nothing yet
         public static string Give(List<(string word, int n)> left, LoopInventory inv, LoopGun gun, out int got)
@@ -224,7 +225,7 @@ namespace GE.Survival.CrashWatch
             if (got.Length > 0) s.Got = s.Got.Length > 0 ? s.Got + ", " + got : got;
             if (s.Left.Count == 0) { s.Searched = true; Searches++; foreach (var mr in s.Look) if (mr) mr.sharedMaterial = done; } // seen: it goes dark, searched
             Sfx.Play("pickup_rustle", s.At, 1f, 0.8f);
-            LastSaid = empty ? $"{WordOf(s.Row.model)}: nothing" : s.Left.Count == 0 ? $"found: {got}" : n > 0 ? $"found: {got} ({Left(s.Left, inv)}: the rest stays here)" : $"{Left(s.Left, inv)}: it stays here";
+            LastSaid = empty ? $"{WordOf(s)}: nothing" : s.Left.Count == 0 ? $"found: {got}" : n > 0 ? $"found: {got} ({Left(s.Left, inv)}: the rest stays here)" : $"{Left(s.Left, inv)}: it stays here";
             if (got.Contains("cloth") && FrozenDead.I) LastSaid += FrozenDead.I.ClothHint(); // CLOTHES-CRAFT-1
             if (fire) fire.Say(LastSaid, 4f);
             return got;
@@ -244,13 +245,13 @@ namespace GE.Survival.CrashWatch
             HoldT += Time.deltaTime; if (HoldT >= S.searchHoldS) { moving = false; FrozenDead.Searching(Aimed.At, S.searchHoldS, 1f); Search(Aimed); }
         }
         // HUD-1 step 2: for the one HUD
-        public string SearchWord => Aimed == null ? "" : HoldT > 0f ? "searching" : $"{WordOf(Aimed.Row.model)}: hold to search";
+        public string SearchWord => Aimed == null ? "" : HoldT > 0f ? "searching" : $"{WordOf(Aimed)}: hold to search";
         public float SearchShare => Aimed == null ? -1f : Mathf.Clamp01(HoldT / Mathf.Max(0.1f, S.searchHoldS));
         void OnGUI()
         {
             if (Aimed == null || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 15 }; st.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
-            GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), HoldT > 0f ? "searching..." : $"{WordOf(Aimed.Row.model)}: hold F to search", st);
+            GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), HoldT > 0f ? "searching..." : $"{WordOf(Aimed)}: hold F to search", st);
             if (HoldT > 0f) { float w = 120f, k = Mathf.Clamp01(HoldT / Mathf.Max(0.1f, S.searchHoldS)); var bar = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.5f + 68f, w, 4f); GUI.color = new Color(1f, 1f, 1f, 0.25f); GUI.DrawTexture(bar, Texture2D.whiteTexture); GUI.color = new Color(1f, 1f, 1f, 0.85f); GUI.DrawTexture(new Rect(bar.x, bar.y, w * k, 4f), Texture2D.whiteTexture); GUI.color = Color.white; }
         }
     }

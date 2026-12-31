@@ -367,6 +367,23 @@
 - **To turn it on:** write `enemy.packs_snow,1`
 - **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
 
+### Frozen things to thaw
+
+- **Its name in the file:** `thaw.sites`
+- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The counts, times and sizes are rows in thaw_sites.csv.
+- **Default: OFF.** Off, there are none.
+- **Start a new world after changing it.**
+- **To turn it on:** write `thaw.sites,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `thaw.sites,0`
+
+### A bigger fire thaws the sleeper faster
+
+- **Its name in the file:** `thaw.sleeper_big_fire`
+- **What it does:** the sleeper thaws by the same rule as the other frozen things: the hotter the fire at the ice, the faster, up to 4 times as fast. Its row is `sleeper` in thaw_sites.csv.
+- **Default: OFF.** Off, the sleeper thaws as he played it.
+- **To turn it on:** write `thaw.sleeper_big_fire,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `thaw.sleeper_big_fire,0`
+
 ### One weight: things weigh what they are
 
 - **Its name in the file:** `haul.one_weight`
