@@ -239,7 +239,7 @@
 - [Soot on snow: one effect](soot-on-snow-one-effect.md) — 30 Dec: wreck dark patch + ash = one snow shader layer, no new mesh; Lead proposal awaits his yes
 - [Fire light = warmth reach](fire-light-matches-warmth.md) — 30 Dec DECIDED: light edge lies on the warm edge; warmth is the master
 - [Charcoal from dead fires](charcoal-from-dead-fires.md) — 30 Dec DECIDED: fire that dies with wood left gives charcoal = better fuel; ash is never a material
-- [Coder 6 state 30 Dec](coder6-state-30-dec.md) — torch-1, charcoal-1, soot-fire-1: heads and what each waits for
+- [Coder 6 state 30 Dec](coder6-state-30-dec.md) — PARKED 31 Dec: heater-2 46b741974 green; park note in the shared notes folder, Coder6-PARK-2026-12-31.md
 - [Patrol: one behaviour, no script](patrol-one-behaviour-no-script.md) — 30 Dec DECIDED: signal draws, they search ~2 min, seeing him starts the fight, fire light reveals him, back next night; burn warning yes
 - [Day darker, loot brightest](day-darker-loot-brightest.md) — 30 Dec: day light a little darker so loot beams and enemy lights are the brightest things; three steps ordered at Coder 4
 - [Work mode / weapon mode](work-mode-weapon-mode.md) — 30 Dec TRY: one key switches; bar of 10 without guns (axe, torch) vs fixed fight keys, max 2 weapons, short draw, wake in work mode
