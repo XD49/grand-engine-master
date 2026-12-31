@@ -64,8 +64,10 @@ namespace GE.Survival.Hud.EditorTools
             l.Add($"boxes: {(StorageBoxes.I ? StorageBoxes.I.All.Count.ToString() : "none")}");
             if (LoopHearth.I) foreach (var h in LoopHearth.I.All) l.Add($"hearth: at {h.At.x:0.00}, {h.At.z:0.00}, radius {h.R:0.00}, {h.Stones.Count} stones, {h.PaidKg:0.0} kg paid");
             l.Add($"hearths: {(LoopHearth.I ? LoopHearth.I.All.Count.ToString() : "none")}");
-            l.AddRange(CrashWatchThaw.SiteLines());
-            l.Add($"thaw sites: {(CrashWatchThaw.SiteCount >= 0 ? CrashWatchThaw.SiteCount.ToString() : "none")}");
+            // JOINT-16 (Lead, b1): the sites by KIND AND PLACE, only those thawed or emptied; with place.fill the list holds only changed and near
+            // ones, so "site 3" is another site each time and the count follows where he stands: neither is what he carries back
+            if (CrashWatchThaw.World != null) { var ts = new List<string>(); foreach (var s in CrashWatchThaw.World.Sites) if (s.Thaw > 0f || s.Emptied) ts.Add($"thaw site {s.Kind.Id} at {s.At.x:0.0}, {s.At.y:0.0}: thawed {s.Thaw:0.000}, emptied {s.Emptied}, holds {s.Left.Count}"); ts.Sort(System.StringComparer.Ordinal); l.AddRange(ts); }
+            l.Add($"thaw world: {(CrashWatchThaw.World != null ? "there" : "none")}");
             var dead = GE.Survival.Camp.FrozenDead.I; l.Add($"frozen dead: {(dead ? dead.Bodies.FindAll(b => b.Searched).Count + " of " + dead.Bodies.Count + " searched" : "none")}");
             var hot = new List<string>(); foreach (var h in HotCarry.InHeater) hot.Add(ThingLine(h));
             l.Add($"heater: worn {(Heater.I ? Heater.I.Worn.ToString() : "none")}, in it {HotCarry.InHeater.Count}: {string.Join(" | ", hot)}");
@@ -208,9 +210,13 @@ namespace GE.Survival.Hud.EditorTools
                 if (LoopHearth.I) { hearth = LoopHearth.I.Set(Ground(me + new Vector3(-3f, 0f, 1f)), 0.8f); hearth.PaidKg = 12.5f; }
                 Say(box != null && box.Inside.Total == 9 && hearth != null, $"a storage box 2.2 m from him holds {(box != null ? box.Inside.Total : 0)} things (stones on its place 6, a magazine, a wet stick), a stone hearth of {(hearth != null ? hearth.Stones.Count : 0)} stones 3 m from him");
                 // ---- the world: one thaw site part thawed, another thawed and emptied; two of the frozen dead searched ----
-                int sites = CrashWatchThaw.SiteCount; bool thawSet = CrashWatchThaw.GateSet(0, 0.42f, false) && CrashWatchThaw.GateSet(1, 1f, true);
+                // JOINT-16 (Lead): the two sites NEAREST him, not the list's first two (with place.fill those can lie anywhere)
+                int sites = CrashWatchThaw.SiteCount, n0 = -1, n1 = -1;
+                if (CrashWatchThaw.World != null) { var me2 = new Vector2(me.x, me.z); var tws = CrashWatchThaw.World.Sites; for (int i = 0; i < tws.Count; i++) { float d = (tws[i].At - me2).sqrMagnitude; if (n0 < 0 || d < (tws[n0].At - me2).sqrMagnitude) { n1 = n0; n0 = i; } else if (n1 < 0 || d < (tws[n1].At - me2).sqrMagnitude) n1 = i; }
+                    if (n1 >= 0) Log($"   the two nearest sites: {tws[n0].Kind.Id} {(tws[n0].At - me2).magnitude:0} m, {tws[n1].Kind.Id} {(tws[n1].At - me2).magnitude:0} m from him"); }
+                bool thawSet = n1 >= 0 && CrashWatchThaw.GateSet(n0, 0.42f, false) && CrashWatchThaw.GateSet(n1, 1f, true);
                 var fd = GE.Survival.Camp.FrozenDead.I; int shut = 0; if (fd) for (int i = 0; i < fd.Bodies.Count && shut < 2; i++) { fd.SearchedFromSave(fd.Bodies[i]); shut++; }
-                Say(thawSet && shut == 2, $"the world: {sites} thaw sites, the first set to 0.42 thawed and the second thawed and emptied (set by the check, not by a fire); {shut} of the {(fd ? fd.Bodies.Count : 0)} frozen dead marked searched");
+                Say(thawSet && shut == 2, $"the world: {sites} thaw sites, the nearest set to 0.42 thawed and the next thawed and emptied (set by the check, not by a fire); {shut} of the {(fd ? fd.Bodies.Count : 0)} frozen dead marked searched");
                 // ---- the bar's stick in the hand, his body not full ----
                 bag.Select(3); yield return Kept(2);
                 Cold.Warmth = 61.5f; Cold.Health = 83.25f;

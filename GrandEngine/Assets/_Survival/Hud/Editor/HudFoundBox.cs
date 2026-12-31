@@ -51,10 +51,14 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         // he stands on the solid thing at top, lets one stone go out of the window (DropOut), the bundle must lie on it; he looks at it and takes it back with F
-        static IEnumerator FbDrop(string name, Vector3 top)
+        // JOINT-16 (Lead, b1): the game lays a bundle 1 m ahead of him (DropOut). The claim is "the bundle lies on the top of what is under its
+        // spot" (the first solid straight down from above, or the snow), not "on the piece he stands on": on a one-cell floor 1 m ahead is past
+        // its edge, and there the snow beside is right. toward: he faces it, so the spot lies over it
+        static IEnumerator FbDrop(string name, Vector3 top, Vector3? toward = null)
         {
             var inv = fdBag.Inv;
-            O.Move.Place(top + Vector3.up * 0.15f, 0f); yield return Kept(1.2);
+            float yaw = toward.HasValue ? Mathf.Atan2(toward.Value.x - top.x, toward.Value.z - top.z) * Mathf.Rad2Deg : 0f;
+            O.Move.Place(top + Vector3.up * 0.15f, yaw); yield return Kept(1.2);
             var pl = O.Valley.Player.transform;
             Log($"--- dropped {name}: he stands {pl.position.y - top.y:0.00} m over its top (the snow {top.y - FdH(top.x, top.z):0.00} m under it)");
             if (inv.CountOf("cobble") == 0) inv.Add("cobble", "cobble"); // as one picked from the land holds it
@@ -63,7 +67,10 @@ namespace GE.Survival.Hud.EditorTools
             var bun = fdBag.Bundles.Count > b0 ? fdBag.Bundles[fdBag.Bundles.Count - 1] : null;
             if (bun == null || !bun.Go) { Say(false, $"{name}: a stone let go makes a bundle"); yield break; }
             float at = bun.Go.position.y - 0.12f, snow = FdH(bun.Go.position.x, bun.Go.position.z);
-            Say(at - snow > 0.05f && at <= pl.position.y + 0.1f, $"{name}: the bundle lies {at - snow:0.00} m over the snow, {pl.position.y - at:0.00} m under his feet");
+            var bp = bun.Go.position; float under = snow; string what = "the snow";
+            foreach (var h in Physics.RaycastAll(new Vector3(bp.x, pl.position.y + 2.5f, bp.z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.transform.IsChildOf(pl) && h.point.y > under + 0.01f && h.point.y < pl.position.y + 2.4f) { under = h.point.y; what = h.collider.name; }
+            Say(Mathf.Abs(at - under) <= 0.06f, $"{name}: the bundle lies on the top of what is under its spot: {at - snow:0.00} m over the snow, the top there ({what}) {under - snow:0.00} m");
             yield return GateInput.LookAt(O.Valley.Camera, bun.Go.position, 0.8f, 160); yield return Frames(5);
             yield return GateInput.Tap(UnityEngine.InputSystem.Key.F); yield return Frames(6);
             bool byF = !fdBag.Bundles.Contains(bun);
@@ -169,9 +176,12 @@ namespace GE.Survival.Hud.EditorTools
             if (!floor2) yield break; float dTop = floor2.transform.position.y;
             float f2 = floor2.Col ? floor2.Col.bounds.max.y : dTop;
             Log($"   FORCED: a second floor laid by the check, its top {f2 - FdH(dm.x, dm.z):0.00} m over the snow");
-            yield return FbDrop("on the floor", new Vector3(dm.x, f2, dm.z));
+            var ke = new Vector2Int(0, 3); var em = g.CellWorld(sb, ke); var floor3 = FbFloor(g, sb, ke, out _, out string f3Why); fdForced++; yield return Frames(3);
+            Say(floor3, floor3 ? "a third floor beside it, 1 m on (FORCED): he stands on the one and drops onto the other" : $"a third floor: refused '{f3Why}'");
+            if (floor3) yield return FbDrop("on the floor", new Vector3(dm.x, f2, dm.z), new Vector3(em.x, f2, em.z));
+            yield return FbDrop("over the floor's edge", new Vector3(dm.x, f2, dm.z), new Vector3(dm.x + (dm.x - em.x), f2, dm.z + (dm.z - em.z)));
             var bt = sb.Cells[Vector2Int.zero].Block.position;
-            yield return FbDrop("on the block", bt);
+            yield return FbDrop("from the block over its edge", bt);
             var patrol = Object.FindAnyObjectByType<GE.Survival.CrashWatch.CrashWatchPatrol>();
             var over = GE.Survival.FireScene.WoodFireRig.FloorOver;
             if (patrol && over != null && patrol.RifleAt != Vector3.zero)
