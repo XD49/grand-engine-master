@@ -29,7 +29,7 @@ namespace GE.Survival.CrashWatch
         public static System.Action<ThawSite, Vector3, float, float> Calls;
         public static ThawWorld World { get; private set; } public static List<ThawKind> Kinds { get; private set; } public static int Thawed { get; private set; } public static int Emptied { get; private set; }
         // the ground a block takes: off his wake place, off every piece of the wreck, off the sleepers and off sites of another kind; what is drawn near him; how far he must be for one to come back
-        public const float WakeM = 60f, WreckM = 20f, SleeperM = 60f, OthersM = 60f; public const float GoneM = 140f; const float WaterM = 8f, EvenDeg = 12f, SeenM = 110f, AwayM = 80f, FlameM = 4.5f, EveryS = 0.5f, WordM = 4f;
+        public const float WakeM = 60f, WreckM = 20f, SleeperM = 60f, OthersM = 60f; const float WaterM = 8f, EvenDeg = 12f, SeenM = 110f, GoneM = 140f, AwayM = 80f, FlameM = 4.5f, EveryS = 0.5f, WordM = 4f;
 
         public sealed class Look { public ThawSite Site; public int Come; public Transform Root, Ice; public Material IceMat; public BoxCollider Body; public CrashWatchSearch.Spot Spot; public Renderer[] In; }
         public static readonly List<Look> Shown = new List<Look>();
@@ -74,7 +74,7 @@ namespace GE.Survival.CrashWatch
             var one = r.One; if (!r.T.Player || !one || one.Clock == null) return; var him3 = r.T.Player.transform.position; Words(r, him3);
             if (Time.time < next) return; next = Time.time + EveryS;
             var cs = one.Clock.S; float t = one.Clock.T, cyc = DayClock.CycleS(cs), dt = clockWas < 0f ? 0f : Mathf.Repeat(t - clockWas, cyc); clockWas = t; if (dt > 0.9f * cyc) dt = 0f; /* the clock set back a little: not a day gone by */
-            var him = new Vector2(him3.x, him3.z); World.Step(dt, him, AwayM, null, GoneM); // GoneM: as far as a site can still be drawn
+            var him = new Vector2(him3.x, him3.z); World.Step(dt, him, AwayM);
             foreach (var s in World.Sites)
             {
                 float d = (s.At - him).magnitude; var l = Shown.Find(x => x.Site == s);
@@ -158,7 +158,7 @@ namespace GE.Survival.CrashWatch
         static void Search(Look l, float dayS)
         {
             var find = CrashWatchSearch.I; var s = l.Site; if (s.Emptied || !find || !find.Laid) return;
-            if (l.Spot != null && l.Spot.Searched) { World.Empty(s, dayS); Emptied++; foreach (var m in l.In) if (m) m.sharedMaterial = dark; Drop(l); Debug.Log($"THAW {s.Kind.Id} {s.N + 1} is emptied: back, at another place if one is free, after {s.Kind.BackDays:0.#} days"); return; }
+            if (l.Spot != null && l.Spot.Searched) { World.Empty(s, dayS); Emptied++; foreach (var m in l.In) if (m) m.sharedMaterial = dark; Drop(l); Debug.Log($"THAW {s.Kind.Id} {s.N + 1} is emptied: back at another place after {s.Kind.BackDays:0.#} days, when one is free; {World.Waiting} wait for a place now"); return; }
             if (l.Spot != null && find.Spots.Contains(l.Spot)) return; // laid again after a restart of the search: put back
             l.Spot = new CrashWatchSearch.Spot { Row = new CrashWatchSettings.Find { name = "thaw " + s.Kind.Id, model = CrashWatchSettings.FindModel.KitBag, holds = "" }, Word = s.Kind.Word, At = l.Root.position + Vector3.up * 0.35f, Look = l.In };
             l.Spot.Left = s.Left; find.Spots.Add(l.Spot);

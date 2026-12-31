@@ -76,18 +76,12 @@ namespace GE.Survival.Thaw.Tests
                 Assert.IsFalse(s.Emptied); Assert.AreEqual(farther ? new Vector2(0f, 900f) : new Vector2(-100f, 0f), s.At, "not the one 30 m off, not the one beside the other machine");
             }
         }
-        [Test] public void NoSpare_HeIsInSightOfIt_ItStaysEmpty_AndTakesAPlaceWhenThereIsOne()
+        [Test] public void NoSpare_AnEmptiedSiteStaysEmpty_AndTakesAPlaceWhenThereIsOne()
         {
-            var l = new ListPlaces(); l.At.Add(new Vector2(0f, 0f)); l.At.Add(new Vector2(500f, 0f)); var w = new ThawWorld(1, l); w.Make(new[] { K("machine", 2, 200f) }); Assert.AreEqual(2, w.Sites.Count); var s = w.Sites[0]; var was = s.At; var him = new Vector2(-100f, 0f); // past the 80 m, inside the 140 m he sees it from
-            s.Thaw = 1f; w.Empty(s, Day); var moved = new List<ThawSite>(); for (int i = 0; i < 60; i++) w.Step(Day, him, 80f, moved, 140f);
-            Assert.IsTrue(s.Emptied); Assert.AreEqual(was, s.At); Assert.AreEqual(0, s.Come); Assert.IsEmpty(s.Left); Assert.IsEmpty(moved); Assert.IsFalse(w.Sites[1].Emptied);
-            l.At.Add(new Vector2(0f, 900f)); w.Step(61.0, him, 80f, moved, 140f); Assert.IsFalse(s.Emptied); Assert.AreEqual(new Vector2(0f, 900f), s.At); Assert.AreEqual(1, moved.Count);
-        }
-        [Test] public void NoSpare_HeIsFar_ItFreezesAgainAtItsOldPlace_WholeAndNew()
-        {
-            var l = new ListPlaces(); l.At.Add(new Vector2(0f, 0f)); l.At.Add(new Vector2(500f, 0f)); var w = new ThawWorld(1, l); w.Make(new[] { K("machine", 2, 200f) }); var s = w.Sites[0]; var far = new Vector2(-141f, 0f);
-            s.Thaw = 1f; w.Empty(s, Day); w.Step(1.9 * Day, far, 80f, null, 140f); Assert.IsTrue(s.Emptied, "not before its days are over"); w.Step(Day, far, 80f, null, 140f);
-            Assert.IsFalse(s.Emptied); Assert.AreEqual(Vector2.zero, s.At); Assert.AreEqual("old", s.Back); Assert.AreEqual(0f, s.Thaw); Assert.AreEqual(1, s.Come); Assert.IsEmpty(s.Left); Assert.IsFalse(w.OtherFree(s, far, 80f));
+            var l = new ListPlaces(); l.At.Add(new Vector2(0f, 0f)); l.At.Add(new Vector2(500f, 0f)); var w = new ThawWorld(1, l); w.Make(new[] { K("machine", 2, 200f) }); Assert.AreEqual(2, w.Sites.Count); var s = w.Sites[0]; var was = s.At; var him = new Vector2(9999f, 0f);
+            s.Thaw = 1f; w.Empty(s, Day); var moved = new List<ThawSite>(); for (int i = 0; i < 60; i++) w.Step(Day, him, 80f, moved);
+            Assert.IsTrue(s.Emptied); Assert.AreEqual(1, w.Waiting); Assert.IsFalse(w.OtherFree(s, him, 80f)); Assert.AreEqual(was, s.At); Assert.AreEqual(0, s.Come); Assert.IsEmpty(s.Left); Assert.IsEmpty(moved); Assert.IsFalse(w.Sites[1].Emptied);
+            l.At.Add(new Vector2(0f, 900f)); Assert.IsTrue(w.OtherFree(s, him, 80f)); w.Step(61.0, him, 80f, moved); Assert.IsFalse(s.Emptied); Assert.AreEqual(0, w.Waiting); Assert.AreEqual(new Vector2(0f, 900f), s.At); Assert.AreEqual(1, moved.Count);
         }
         [Test] public void NothingWanted_NothingLaid() { var w = W(1, K("sleeper", 0)); Assert.IsEmpty(w.Sites); Assert.IsEmpty(w.Short); }
         // the kind's own sites and the others are told apart: the spacing of the row is for its own only
