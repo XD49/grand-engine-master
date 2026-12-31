@@ -172,6 +172,16 @@ namespace GE.Survival.Loop.EditorTools
                 Check(g.MendClaims && LoopInventory.FClaimed() && g.HealthLine.Contains($"{hw2.Hp:0} of {hw2.MaxHp:0} health, holds {g.BackOf(hw2)} of {hcost}") && g.HealthLine.Contains("hold F: mend"), $"H2: a damaged piece under the crosshair: F is the hammer's, the pack is told so ('{g.HealthLine}')");
                 int mh0 = g.MendHits; float hp0 = hw2.Hp; GridBuild.GateMend = true; yield return Seconds(HammerSettings.Live.mendS * 2.6f); GridBuild.GateMend = false; yield return Frames(2);
                 int st1 = hw2.Hp < hw2.MaxHp * 0.4f ? 2 : hw2.Hp < hw2.MaxHp * 0.7f ? 1 : 0; Check(g.MendHits >= mh0 + 2 && hw2.Hp > hp0 + add && hw2.Stage == st1, $"H2: F held on it for {HammerSettings.Live.mendS * 2.6f:0.0} s mends it hit by hit ({g.MendHits - mh0} hits, {hp0:0} -> {hw2.Hp:0}), and its look follows (stage {hw2.Stage}, by its health {st1})");
+                if (FPick.On)
+                {
+                    // LOOK-AT-1: the real key, not the gate's hold. The piece is still under the crosshair by GateAim
+                    hw2.Damage(hw2.MaxHp * 0.3f); bool lockWas = GridBuild.GateLocked; GridBuild.GateLocked = true; yield return Frames(3);
+                    bool outlined = ReferenceEquals(FPick.What, hw2); int mh1 = g.MendHits; float hp1 = hw2.Hp;
+                    bool keysWere = GateInput.On; GateInput.Begin(); GateInput.Hold(UnityEngine.InputSystem.Key.F, true); float fEnd = Time.time + HammerSettings.Live.mendS * 1.6f;
+                    while (Time.time < fEnd) { GateInput.Tick(); yield return null; }
+                    GateInput.Hold(UnityEngine.InputSystem.Key.F, false); GateInput.Tick(); yield return Frames(3); if (!keysWere) GateInput.End(); GridBuild.GateLocked = lockWas;
+                    Check(outlined && g.MendHits > mh1 && hw2.Hp > hp1, $"H2 look: with look.aim_outline on the damaged piece is the arbiter's pick ({outlined}; it has '{FPick.What}') and the real F held on it mends it ({g.MendHits - mh1} hits, {hp1:0} -> {hw2.Hp:0})");
+                }
                 GridBuild.GateAim = null; HS.Walls.Remove(hw2); Object.Destroy(hw2.gameObject); yield return Frames(2);
                 g.NearForget(); int n0 = g.NearCount("stick"); var mp = pl.transform.position; var laid = new System.Collections.Generic.List<GE.Survival.Fire.WoodPiece>();
                 for (int i = 0; i < 5; i++)
