@@ -87,10 +87,15 @@ namespace GE.Survival.Place.EditorTools
                 int w1 = Wood(home), n1 = TakenThings.Count; Say("  " + O.SaveDebug(after)); yield return Frames(5);
                 Say("  " + O.LoadDebug(before)); yield return Frames(120); Check(TakenThings.Count == 0 || TakenThings.Count == 1 && P(c, 0) != null, $"the save from before: {TakenThings.Count} on the list, {Lying(c)} of {all} lie"); Check(P(c, 0) != null, "the taken one lies there again"); Check(Wood(home) == w0, $"none lies double after the load: {Wood(home)} within 12 m, {w0} at the save");
                 Say("  " + O.LoadDebug(after)); yield return Frames(120); Check(TakenThings.Count == n1 && P(c, 0) == null, $"the save from after: {TakenThings.Count} on the list ({n1} at the save), {Lying(c)} lie, the taken one does not"); Check(Wood(home) == w1, $"none lies double after the load: {Wood(home)} within 12 m, {w1} at the save");
+                // Coder 4's find: a tree 26 to 34 m from him has its wood lying, but after a load its notes wait until he comes; a second save must keep them
+                yield return GoTo(away, 20f); int w2 = Wood(home); float dc = ((new Vector2(c.x, c.y) + new Vector2(0.5f, 0.5f)) * DeadForest.CellM - V(Me)).magnitude; Check(Laid.Contains(c) && dc > 26f && dc < 34f, $"he stands {dc:0.0} m from the tree and its wood still lies"); string far1 = Path.Combine(Path.GetDirectoryName(file), "plc_far1.sav"), far2 = Path.Combine(Path.GetDirectoryName(file), "plc_far2.sav");
+                Say("  " + O.SaveDebug(far1)); yield return Frames(5); Say("  " + O.LoadDebug(far1)); yield return Frames(120); Check(!Laid.Contains(c) && Wood(home) == w2, $"loaded there: its wood lies ({Wood(home)}, {w2} before) and its notes wait");
+                Say("  " + O.SaveDebug(far2)); yield return Frames(5); Say("  " + O.LoadDebug(far2)); yield return Frames(120); yield return GoTo(home, 1.5f); yield return Frames(120);
+                Check(Wood(home) == w2, $"save, load, save, load, then up to the tree: {Wood(home)} within 12 m, {w2} at the save"); Check(P(c, 0) == null && TakenThings.Count == n1, $"the taken one is still away, {TakenThings.Count} on the list");
             }
             g = T.Ground; g.PlayTime += 19 * day; yield return Frames(30); yield return Trip(); Check(P(c, 0) == null, "after 19 days: not there");
             g.PlayTime += 1.2 * day; yield return Frames(120); Check(P(c, 0) == null, "after 20 days, while he stands there: nothing appears before his eyes"); yield return Trip(); var b0 = P(c, 0);
-            if (on) { Check(b0 != null && b0.Kind == kind && (V(b0.A) - V(a0)).magnitude < 0.3f, $"away and back after 20 days: it lies there, {(b0 != null ? (V(b0.A) - V(a0)).magnitude : -1f):0.00} m from its place"); Check(P(c, 1) == null, "the moved one still lies beside it: no second one is laid"); }
+            if (on) { Check(b0 != null && b0.Kind == kind && (V(b0.A) - V(a0)).magnitude < 0.3f, $"away and back after 20 days: it lies there, {(b0 != null ? (V(b0.A) - V(a0)).magnitude : -1f):0.00} m from its place"); Check(P(c, 1) == null, "the moved one still lies beside it: no second one is laid"); Check(Wood(home) == w0, $"and the whole count is as at the start: {Wood(home)} within 12 m, {w0} then"); }
             else Check(b0 == null, "off, as today: it does not come back");
         }
     }
