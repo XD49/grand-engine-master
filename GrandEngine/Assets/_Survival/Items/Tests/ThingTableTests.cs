@@ -163,7 +163,8 @@ namespace GE.Survival.Items.Tests
         {
             // ONE-WEIGHT-1 step 2: Coder 6's measured pieces (reports/world/weights-1) and the small hand rock; the rest stay not set (OneWeightTests)
             var set = new[] { "stick", "kindling", "cobble", "flake", "twig", "charcoal" }; // CHARCOAL-1: the lump
-            foreach (var r in Load("things").Rows) { Assert.AreEqual(set.Contains(r.Id), r.Has("material"), $"{r.Id}: material"); Assert.AreEqual(set.Contains(r.Id), r.Has("volume_l"), $"{r.Id}: volume_l"); }
+            // BUILD-1: scrap and metal, by name, also name a material (the hammer pays by it) but no volume
+            foreach (var r in Load("things").Rows) { Assert.AreEqual(set.Contains(r.Id) || OneWeightTests.PaysByMaterial.Contains(r.Id), r.Has("material"), $"{r.Id}: material"); Assert.AreEqual(set.Contains(r.Id), r.Has("volume_l"), $"{r.Id}: volume_l"); }
         }
 
         [Test]

@@ -156,10 +156,13 @@ namespace GE.Survival.Loop.Grid
         public bool FHooked => fHooked;
         void HookF() { if (fHooked) return; fHooked = true; fPrev = LoopInventory.FClaimed; var prev = fPrev; fMine = () => (prev != null && prev()) || (this && MendClaims); LoopInventory.FClaimed = fMine;
             qPrev = LoopInventory.QClaimed; var qp = qPrev; qMine = () => (qp != null && qp()) || (this && QClaims); LoopInventory.QClaimed = qMine;
+            qoPrev = LoopInventory.QHoldOff; var qo = qoPrev; qoMine = () => (qo != null && qo()) || (this && QHoldMine); LoopInventory.QHoldOff = qoMine;
             hPrev = LoopInventory.HandBenchHidden; var hp = hPrev; hMine = () => (hp != null && hp()) || (this && BenchIsPiece); LoopInventory.HandBenchHidden = hMine; }
         void UnhookF() { if (!fHooked) return; fHooked = false; if (LoopInventory.FClaimed == fMine) LoopInventory.FClaimed = fPrev; fMine = fPrev = null;
-            if (LoopInventory.QClaimed == qMine) LoopInventory.QClaimed = qPrev; qMine = qPrev = null; if (LoopInventory.HandBenchHidden == hMine) LoopInventory.HandBenchHidden = hPrev; hMine = hPrev = null; }
-        System.Func<bool> qMine, qPrev, hMine, hPrev;
+            if (LoopInventory.QClaimed == qMine) LoopInventory.QClaimed = qPrev; qMine = qPrev = null; if (LoopInventory.QHoldOff == qoMine) LoopInventory.QHoldOff = qoPrev; qoMine = qoPrev = null; if (LoopInventory.HandBenchHidden == hMine) LoopInventory.HandBenchHidden = hPrev; hMine = hPrev = null; }
+        System.Func<bool> qMine, qPrev, qoMine, qoPrev, hMine, hPrev;
+        /// <summary>With the hammer in his hand a held Q is the hammer's from the moment it is pressed: the pack's hold never counts, whichever clock runs ahead</summary>
+        public bool QHoldMine => FrameOn && isActiveAndEnabled && HammerInHand;
         // Q is shared with the pack: a tap puts one down as today; a hold with the hammer in the hand opens the menu of pieces
         // (and the pack then drops no armful). The menu opens a little before the pack's own hold would act.
         static float MenuHoldS => Mathf.Min(HammerSettings.Live.menuHoldS, GE.Survival.FireScene.ArmfulSettings.Live.allHoldS * 0.8f);

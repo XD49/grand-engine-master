@@ -18,6 +18,8 @@ namespace GE.Survival.Loop.Grid
     public sealed partial class GridBuild
     {
         public int ColumnsSet; float aimSink; GameObject ghostCol;
+        /// <summary>The column's ghost is drawn this frame</summary>
+        public bool GhostColumn => ghostCol && ghostCol.activeSelf;
         public static bool IsColumn(Piece p) => p == Piece.Column || p == Piece.ColumnTall;
         public static int ColSteps(Piece p) => p == Piece.Column ? 2 : p == Piece.ColumnTall ? 4 : 0;
         public Piece PieceOf(GridWall w) => w.Column ? (w.High >= 4 ? Piece.ColumnTall : Piece.Column) : w.Stair ? Piece.Stair : Piece.Wall;
