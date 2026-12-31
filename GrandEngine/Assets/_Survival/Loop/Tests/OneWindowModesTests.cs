@@ -13,7 +13,7 @@ namespace GE.Survival.Loop.Tests
             GE.Survival.Inventory.OneWindow.On = true;
             Assert.That(LoopModes.Active, Is.True, "the window's switch alone: the modes are on");
             Assert.That(LoopModes.Own, Is.False, "play.two_modes still reads as its own row says");
-            Assert.That(LoopModes.PackKeyName, Is.EqualTo("I"), "the pack on I");
+            Assert.That(LoopModes.PackKeyName, Is.EqualTo("E"), "the pack on E (PLAY-FIX-1)");
             GE.Survival.Inventory.OneWindow.On = false;
             Assert.That(LoopModes.Active, Is.False);
             LoopModes.Active = true; Assert.That(LoopModes.Active, Is.True, "play.two_modes alone still works");

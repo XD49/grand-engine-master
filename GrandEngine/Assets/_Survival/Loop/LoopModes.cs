@@ -38,12 +38,13 @@ namespace GE.Survival.Loop
     public static class LoopModes
     {
         // every key of the modes is here and nowhere else
-        // Tab is the director's pick (12-30): easy to understand. The pack gives it up and opens on I, only while the switch is on
+        // Tab is the director's pick (12-30): easy to understand. The pack gives it up and opens on E, only while the switch is on (I before 31 Dec, PLAY-FIX-1;
+        // E did nothing in the crash world before)
         public const Key SwitchKey = Key.Tab;
         public static Key PackKey => PackKeyWith(active);
-        public static Key PackKeyWith(bool twoModes) => twoModes ? Key.I : Key.Tab;
+        public static Key PackKeyWith(bool twoModes) => twoModes ? Key.E : Key.Tab;
         /// <summary>The pack's key as the help lines write it</summary>
-        public static string PackKeyName => active ? "I" : "Tab";
+        public static string PackKeyName => active ? "E" : "Tab";
         public const Key FirstWeapon = Key.Digit1;
         public const Key SecondWeapon = Key.Digit2;
         public const Key Injector = Key.Digit3;

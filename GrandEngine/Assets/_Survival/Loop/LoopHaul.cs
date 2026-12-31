@@ -160,7 +160,7 @@ namespace GE.Survival.Loop
             }
             if (mouse != null)
             {
-                if (mouse.leftButton.wasPressedThisFrame && !GE.Survival.Core.CursorGate.Locked && !(inv && inv.PackShown)) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+                if (mouse.leftButton.wasPressedThisFrame && !GE.Survival.Core.CursorGate.Locked && !(inv && inv.PackShown) && !GE.Survival.Core.CursorGate.ScreenHeld) { GE.Survival.Core.CursorGate.Captures++; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
                 if (sv.Camera && GE.Survival.Core.CursorGate.Locked) sv.Camera.Look(mouse.delta.ReadValue());
             }
             var w = sv.Player; w.Move = m.normalized; w.Sprint = false; if (sv.Camera) w.Yaw = sv.Camera.Yaw;
