@@ -1,7 +1,7 @@
 # The thaw sites at the land's own places
 
 Branch `office/thaw-places-1`: `office/place-4` with joint-15 (f65ee5428) merged in. Switches `thaw.sites` and `place.fill`, both off.
-**State: written; its tests are green in Unity; run in the game on seed 1 (below).**
+**State: written; its tests are green in Unity; run in the game on seeds 1, 2 and 7 (below).**
 
 ## What it does
 
@@ -31,12 +31,14 @@ With both on:
   - its days over and he 200 m off: it is gone and one lies elsewhere;
   - saved and loaded: one half thawed and one emptied are as they were, the same trees stand, none is there twice; the days of the emptied one go on (71aefaa43: due at 3654 s of the thaw clock before and after).
 
+- **Seeds 2 and 7, the same evening** (04f5fc6a1): the places' own check and the thaw check, both green on both seeds, no exception, no refused sheet. The first thaw run on seed 2 was stopped half way by the memory guard (under 4 GB free on the PC); the second went through.
+
 The check gives the days and most of the thaw by hand.
 
 ## Not proven
 
 1. Whether a fire's wood stays put at 15 degrees. At 9.9 degrees the farthest piece lay 0.7 m from the fire's middle. Until a run shows it, soldier and crate stay at 12.
 2. What the look twice a second costs in frame time.
-3. Any other seed in the game.
+3. Any seed but 1, 2 and 7 in the game.
 
 Berry bushes and old hulls are not laid by this branch.
