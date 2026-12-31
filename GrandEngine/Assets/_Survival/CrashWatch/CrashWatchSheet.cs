@@ -59,6 +59,8 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("zone.start.near_fire_flame_h", s => s.nearFireFlameH, (s, v) => s.nearFireFlameH = v); // PLAY-FIX-6 (1)
             H<CrashWatchSettings>("zone.start.fires_flame_min_h", s => s.firesFlameMinH, (s, v) => s.firesFlameMinH = v); // PLAY-FIX-6 (2)
             H<CrashWatchSettings>("zone.start.fires_flame_max_h", s => s.firesFlameMaxH, (s, v) => s.firesFlameMaxH = v); // PLAY-FIX-6 (2)
+            H<CrashWatchSettings>("forest.big_rock_bank_m", s => GE.Survival.Terrain.DeadForest.BigRockBankM, (s, v) => GE.Survival.Terrain.DeadForest.BigRockBankM = v); // LAND-12K-1 (Coder 4): one number for the whole game, written beside the rig's own
+            H<CrashWatchSettings>("crash.own_gouge_full_share", s => CrashLayout.R.OwnGougeFullShare, (s, v) => CrashLayout.R.OwnGougeFullShare = v); // CRASH-REBUILD-1: the land is cut before this file is loaded, so CrashLayout asks Early() for it
             // the cold
             H<CrashWatchSettings>("cold.coat_c", s => s.coatC, (s, v) => s.coatC = v);
             // the fire
@@ -68,6 +70,28 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("crash.ammo_cases", Cases, SetCases);
             H<CrashWatchSettings>("crash.case_magazines", CaseMags, SetCaseMags);
             H<CrashWatchSettings>("sleeper.box_magazines", s => s.sleeperBoxMags, (s, v) => s.sleeperBoxMags = R(v));
+            // PATROL-SEARCH-1
+            H<CrashWatchSettings>("search.circle_m", s => s.searchCircleM, (s, v) => s.searchCircleM = v);
+            H<CrashWatchSettings>("search.stop_s", s => s.searchStopS, (s, v) => s.searchStopS = v);
+            H<CrashWatchSettings>("search.held_s", s => s.searchHeldS, (s, v) => s.searchHeldS = v);
+            H<CrashWatchSettings>("search.walk_s", s => s.searchWalkS, (s, v) => s.searchWalkS = v);
+            H<CrashWatchSettings>("search.step_deg", s => s.searchStepDeg, (s, v) => s.searchStepDeg = v);
+            H<CrashWatchSettings>("search.mouth_m", s => s.searchMouthM, (s, v) => s.searchMouthM = v);
+            H<CrashWatchSettings>("search.for_s", s => s.searchForS, (s, v) => s.searchForS = v);
+            H<CrashWatchSettings>("search.beam_deg", s => s.beamDeg, (s, v) => s.beamDeg = v);
+            H<CrashWatchSettings>("search.beam_sweep_deg", s => s.huntSweepDeg, (s, v) => s.huntSweepDeg = v);
+            H<CrashWatchSettings>("search.beam_follow_deg_s", s => s.beamFollowDegS, (s, v) => s.beamFollowDegS = v);
+            H<CrashWatchSettings>("search.beam_bright", s => s.beamBright, (s, v) => s.beamBright = v);
+            H<CrashWatchSettings>("search.beam_haze", s => s.beamHaze, (s, v) => s.beamHaze = v);
+            H<CrashWatchSettings>("search.sight_lit_m", s => s.sightLitM, (s, v) => s.sightLitM = v);
+            H<CrashWatchSettings>("search.sight_lamp_m", s => s.sightLampM, (s, v) => s.sightLampM = v);
+            H<CrashWatchSettings>("search.sight_torch_m", s => s.sightTorchM, (s, v) => s.sightTorchM = v);
+            H<CrashWatchSettings>("search.notice_lit_s", s => s.noticeLitS, (s, v) => s.noticeLitS = v);
+            H<CrashWatchSettings>("search.notice_drain_s", s => s.noticeDrainS, (s, v) => s.noticeDrainS = v);
+            H<CrashWatchSettings>("search.route_far_m", s => s.routeFarM, (s, v) => s.routeFarM = v);
+            H<CrashWatchSettings>("search.route_along_m", s => s.routeAlongM, (s, v) => s.routeAlongM = v);
+            H<CrashWatchSettings>("search.crash_strength", s => s.crashStrength, (s, v) => s.crashStrength = v);
+            H<CrashWatchSettings>("drop.beam_grow_cap_m", s => s.dropBeamGrowCapM, (s, v) => s.dropBeamGrowCapM = v);
             H<CrashWatchSettings>("crash.injectors", s => s.wreckInjectors, (s, v) => s.wreckInjectors = R(v));
             H<CrashWatchSettings>("pack.most_injectors", s => s.injectorsMost, (s, v) => s.injectorsMost = R(v));
             H<CrashWatchSettings>("soldier.injector_share", s => s.soldierInjector, (s, v) => s.soldierInjector = v);
@@ -184,6 +208,14 @@ namespace GE.Survival.CrashWatch
             if (I || SwitchedOff) return; I = r.gameObject.AddComponent<CrashWatchSheet>(); I.r = r; I.Load(); I.LoadMine();
         }
         CrashWatchRig r; public readonly List<string> FileFaults = new List<string>(); public bool LastGood { get; private set; } public string NoLast = ""; // the file was refused: why; the last good one is in use, or why not
+        // a number the land is made from, asked before the rig has loaded the file: the same file as Load, then the same last good one, else the game's own
+        public static float Early(string name, float own)
+        {
+            if (SwitchedOff) return own;
+            foreach (var f in new[] { Arg("-sheetFile") ?? Path.Combine(Application.streamingAssetsPath, FileName), Arg("-sheetLast") ?? Path.Combine(Application.persistentDataPath, "Balance", "numbers_last_good.csv") })
+                try { if (!File.Exists(f)) continue; var sh = Parse(File.ReadAllText(f)); if (!sh.Refused) return sh.Numbers.TryGetValue(name, out var row) ? row.Value : own; } catch (Exception) { }
+            return own;
+        }
         void Load()
         {
             From = Arg("-sheetFile") ?? Path.Combine(Application.streamingAssetsPath, FileName);
@@ -229,7 +261,11 @@ namespace GE.Survival.CrashWatch
 
         static void MySwitches()
         {
+            SwStatic("crash.fires_at_wreck", () => CrashLayout.FiresAtWreckOn, v => CrashLayout.FiresAtWreckOn = v); // CRASH-FIRES-1, off: the fires stand up the slide by their rows
+            SwStatic("crash.real_logs", () => CrashLogs.On, v => CrashLogs.On = v); // CRASH-LOGS-1, off: the felled and burnt trees of the crash are pictures
+            SwStatic("crash.forest_side", () => CrashLayout.ForestSideOn, v => CrashLayout.ForestSideOn = v); // CRASH-FOREST-SIDE-1, off: the crash on any side of the start; read as Play starts, before the land is cut
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
+            SwStatic("crash.patrol_search", () => CrashWatchPatrol.SearchOn, v => CrashWatchPatrol.SearchOn = v); // PATROL-SEARCH-1, off: OWN-JOB-1 as it is
             SwStatic("crash.wall_solid", () => CrashWatchRig.WallSolidOn, v => CrashWatchRig.WallSolidOn = v); // WALL-SOLID-1, off: nothing between the two skins of a hull's wall
             SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
             SwStatic("thaw.sites", () => CrashWatchThaw.On, v => CrashWatchThaw.On = v); // THAW-1, off: no thaw sites (soldier, crate, small machine in ice)

@@ -1,5 +1,5 @@
-id,word,model,x_m,y_m,z_m,stall_c,full_c,top_speed,nights,draws,back_days,count,apart_m
-soldier,a frozen soldier,CF_Crewman_Side,1.1,0.7,2.2,10,1200,4,0.15,0,5,6,80
-crate,a frozen crate,CF_Locker_Down,1.5,1.0,2.2,10,1200,4,0.3,0,8,4,120
-machine,a frozen machine,machine,1.8,1.4,2.2,10,1200,4,2,1,12,2,200
-sleeper,a sleeper,none,1,1,1,10,1200,4,0.8,1,0,0,0
+id,word,model,x_m,y_m,z_m,stall_c,full_c,top_speed,nights,draws,back_days
+soldier,a frozen soldier,CF_Crewman_Side,1.1,0.7,2.2,10,1200,4,0.15,0,5
+crate,a frozen crate,CF_Locker_Down,1.5,1.0,2.2,10,1200,4,0.3,0,8
+machine,a frozen machine,machine,1.8,1.4,2.2,10,1200,4,2,1,12
+sleeper,a sleeper,none,1,1,1,10,1200,4,0.8,1,0

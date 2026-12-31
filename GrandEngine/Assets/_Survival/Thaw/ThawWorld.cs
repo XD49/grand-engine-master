@@ -10,8 +10,8 @@ namespace GE.Survival.Thaw
     /// <summary>One step of the ladder: a row of Tables/thaw_sites.csv</summary>
     public sealed class ThawKind
     {
-        public string Id, Word, Model; public Vector3 Size; public float StallC, FullC, TopSpeed, Nights, Draws, BackDays, ApartM; public int Count;
-        public static ThawKind Of(TableRow r) => new ThawKind { Id = r.Id, Word = r.Text("word"), Model = r.Text("model"), Size = new Vector3(r.Number("x_m"), r.Number("y_m"), r.Number("z_m")), StallC = r.Number("stall_c"), FullC = r.Number("full_c"), TopSpeed = r.Number("top_speed"), Nights = r.Number("nights"), Draws = r.Number("draws"), BackDays = r.Number("back_days"), ApartM = r.Number("apart_m"), Count = r.Whole("count") };
+        public string Id, Word, Model; public Vector3 Size; public float StallC, FullC, TopSpeed, Nights, Draws, BackDays;
+        public static ThawKind Of(TableRow r) => new ThawKind { Id = r.Id, Word = r.Text("word"), Model = r.Text("model"), Size = new Vector3(r.Number("x_m"), r.Number("y_m"), r.Number("z_m")), StallC = r.Number("stall_c"), FullC = r.Number("full_c"), TopSpeed = r.Number("top_speed"), Nights = r.Number("nights"), Draws = r.Number("draws"), BackDays = r.Number("back_days") };
         public static List<ThawKind> All() { var l = new List<ThawKind>(); foreach (var r in TableReader.Get("thaw_sites").Rows) l.Add(Of(r)); return l; }
     }
 
@@ -35,35 +35,13 @@ namespace GE.Survival.Thaw
         public static float Rate(ThawKind k, float iceC, bool flame, float nightS) => !flame ? 0f : Speed(k, iceC) / Mathf.Max(1f, k.Nights * nightS);
     }
 
-    /// <summary>Where sites lie. The office's placement (PLACE-1) answers this; SeededPlaces stands in until it does. The same seed gives the same places in the same order</summary>
+    /// <summary>Where sites lie and how many: the world's own places answer this (Place/Places, the rows of places.csv). The same seed gives the same places in the same order</summary>
     public interface IThawPlaces
     {
-        /// <summary>The next spare place for this kind: at least the kind's apart_m from every used one and awayM from him. "from" is where the kind's list is read on from, and is moved past the place taken</summary>
-        bool Next(ThawKind kind, ref int from, IReadOnlyList<Vector2> used, Vector2? him, float awayM, out Vector2 at);
-    }
-
-    /// <summary>The stand-in: places drawn from the seed in a ring round a middle; the first ones that pass the ground's test. Nothing by hand</summary>
-    public sealed class SeededPlaces : IThawPlaces
-    {
-        readonly int seed; readonly Vector2 mid; readonly float loM, hiM; readonly Func<ThawKind, Vector2, bool> ground; public int Most = 6000;
-        public SeededPlaces(int seed, Vector2 middle, float fromM, float toM, Func<ThawKind, Vector2, bool> groundTakes) { this.seed = seed; mid = middle; loM = fromM; hiM = toM; ground = groundTakes; }
-        static uint H(int a, int b, int c) { unchecked { uint h = 2166136261u; h = (h ^ (uint)a) * 16777619u; h ^= h >> 15; h = (h ^ (uint)b) * 16777619u; h ^= h >> 15; h = (h ^ (uint)c) * 16777619u; h ^= h >> 13; h *= 2246822519u; return h ^ (h >> 16); } }
-        internal static int Name(string s) { unchecked { int h = 17; foreach (char c in s) h = h * 31 + c; return h; } }
-        public Vector2 Candidate(ThawKind k, int i)
-        {
-            int n = Name(k.Id); float a = H(seed ^ n, i, 1) / 4294967296f * Mathf.PI * 2f, u = H(seed ^ n, i, 2) / 4294967296f, m = Mathf.Sqrt(Mathf.Lerp(loM * loM, hiM * hiM, u));
-            return mid + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * m;
-        }
-        public bool Next(ThawKind kind, ref int from, IReadOnlyList<Vector2> used, Vector2? him, float awayM, out Vector2 at)
-        {
-            for (int i = from; i < Most; i++)
-            {
-                var q = Candidate(kind, i); if (him.HasValue && (q - him.Value).magnitude < awayM) continue;
-                bool near = false; for (int k = 0; k < used.Count && !near; k++) near = (q - used[k]).magnitude < kind.ApartM; if (near) continue;
-                if (ground != null && !ground(kind, q)) continue; at = q; from = i + 1; return true;
-            }
-            at = default; return false;
-        }
+        /// <summary>How many of this kind the world is to have; 0 = none</summary>
+        int Wanted(ThawKind kind);
+        /// <summary>The next spare place for this kind: its row's spacing from every one of "same" (the kind's own that stand now), clear of "others" (all other sites), awayM from him. "from" is where the kind's list is read on from, and is moved past the place taken. False: none, "from" stays</summary>
+        bool Next(ThawKind kind, ref int from, IReadOnlyList<Vector2> same, IReadOnlyList<Vector2> others, Vector2? him, float awayM, out Vector2 at);
     }
 
     public sealed class ThawSite
@@ -83,15 +61,16 @@ namespace GE.Survival.Thaw
         readonly IThawPlaces places; readonly Dictionary<string, int> next = new Dictionary<string, int>();
         public ThawWorld(int seed, IThawPlaces places) { Seed = seed; this.places = places; }
 
-        List<Vector2> Used(ThawSite but = null) { var l = new List<Vector2>(); foreach (var s in Sites) if (s != but) l.Add(s.At); return l; }
-        float Face(ThawSite s) => Mathf.Abs((Seed * 73 + SeededPlaces.Name(s.Kind.Id) * 7 + s.N * 131 + s.Come * 37) % 360);
+        internal static int Name(string s) { unchecked { int h = 17; foreach (char c in s) h = h * 31 + c; return h; } }
+        bool Next(ThawKind k, ref int from, Vector2? him, float awayM, out Vector2 at) { List<Vector2> same = new List<Vector2>(), others = new List<Vector2>(); foreach (var s in Sites) (s.Kind == k ? same : others).Add(s.At); return places.Next(k, ref from, same, others, him, awayM, out at); }
+        float Face(ThawSite s) => Mathf.Abs((Seed * 73 + Name(s.Kind.Id) * 7 + s.N * 131 + s.Come * 37) % 360);
         public void Make(IEnumerable<ThawKind> kinds)
         {
             foreach (var k in kinds)
             {
-                int from = 0, made = 0;
-                for (; made < k.Count; made++) { if (!places.Next(k, ref from, Used(), null, 0f, out var at)) break; var s = new ThawSite { Kind = k, N = made, At = at }; s.FaceDeg = Face(s); Sites.Add(s); }
-                next[k.Id] = from; if (made < k.Count) Short.Add($"{k.Id}: {made} of {k.Count} placed");
+                int from = 0, made = 0, want = places.Wanted(k);
+                for (; made < want; made++) { if (!Next(k, ref from, null, 0f, out var at)) break; var s = new ThawSite { Kind = k, N = made, At = at }; s.FaceDeg = Face(s); Sites.Add(s); }
+                next[k.Id] = from; if (made < want) Short.Add($"{k.Id}: {made} of {want} placed");
             }
         }
         /// <summary>Warmth on the ice for dt seconds of the world's clock. True on the step it thaws through</summary>
@@ -99,7 +78,7 @@ namespace GE.Survival.Thaw
         {
             s.IceC = iceC; s.Rate = s.Thawed ? 0f : ThawRule.Rate(s.Kind, iceC, flame, nightS); if (s.Rate <= 0f || dt <= 0f) return false;
             s.Thaw = Mathf.Min(1f, s.Thaw + s.Rate * dt); if (!s.Thawed) return false;
-            s.Left.Clear(); foreach (var d in ThawGifts.Roll(s.Kind.Id, new System.Random(unchecked(Seed * 9176 + SeededPlaces.Name(s.Kind.Id) + s.N * 7919 + s.Come * 104729)))) s.Left.Add(d);
+            s.Left.Clear(); foreach (var d in ThawGifts.Roll(s.Kind.Id, new System.Random(unchecked(Seed * 9176 + Name(s.Kind.Id) + s.N * 7919 + s.Come * 104729)))) s.Left.Add(d);
             return true;
         }
         public void Empty(ThawSite s, float dayS) { if (s.Emptied) return; s.Emptied = true; s.BackAtS = NowS + s.Kind.BackDays * (double)dayS; }
@@ -110,8 +89,8 @@ namespace GE.Survival.Thaw
             foreach (var s in Sites)
             {
                 if (!s.Emptied || NowS < s.BackAtS || (s.At - him).magnitude < awayM) continue;
-                int from = next.TryGetValue(s.Kind.Id, out int f) ? f : 0; bool got = places.Next(s.Kind, ref from, Used(), him, awayM, out var at);
-                if (!got && f > 0) { from = 0; got = places.Next(s.Kind, ref from, Used(), him, awayM, out at); } // the list is used up: from its start again, past the used places
+                int from = next.TryGetValue(s.Kind.Id, out int f) ? f : 0; bool got = Next(s.Kind, ref from, him, awayM, out var at);
+                if (!got && f > 0) { from = 0; got = Next(s.Kind, ref from, him, awayM, out at); } // the list is used up: from its start again, past the used places
                 if (!got) { s.BackAtS = NowS + 60.0; continue; } // none free now: asked again a little later
                 next[s.Kind.Id] = from; s.At = at; s.Come++; s.Thaw = 0f; s.Emptied = false; s.Left.Clear(); s.FaceDeg = Face(s); Returned++; moved?.Add(s);
             }

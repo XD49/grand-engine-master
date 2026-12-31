@@ -79,7 +79,7 @@ namespace GE.Survival.Terrain
             float th = R(1) * Mathf.PI; ca = Mathf.Cos(th); sa = Mathf.Sin(th); Up = new Vector2(ca, sa);
             pondU = Mathf.Lerp(S.pondOffsetU.x, S.pondOffsetU.y, R(2)); pondV = Mathf.Lerp(S.pondOffsetV.x, S.pondOffsetV.y, R(3));
             sideHi = Mathf.Lerp(S.steepSide.x, S.steepSide.y, R(4)); sideLo = Mathf.Lerp(S.gentleSide.x, S.gentleSide.y, R(5));
-            regionalDeg = S.regionalWindDeg >= 0f ? S.regionalWindDeg : R(6) * 360f; steepPos = R(13) < 0.5f;
+            regionalDeg = WindTowardOf(S, Seed); steepPos = R(13) < 0.5f;
 
             // the river: from riverTopU down through the pond (u = 0) and on to riverEndU, meandering inside the floor (BIOME-1: the Lead
             // 12-16, end to end: it feeds the pond and leaves it down the valley)
@@ -242,6 +242,8 @@ namespace GE.Survival.Terrain
         }
         // ---- the valley frame ----
         float R(int k) => Noise.Hash01(Seed, k, 211, 17);
+        /// <summary>The seed's own regional wind, the bearing it blows TOWARD: known before its land is made (the forest's rule asks it)</summary>
+        public static float WindTowardOf(ValleyShape S, int seed) => S.regionalWindDeg >= 0f ? S.regionalWindDeg : Noise.Hash01(seed, 6, 211, 17) * 360f;
         static float Sq(float v) => v * v;
         static float Gauss(System.Random r) { double a = 1.0 - r.NextDouble(), b = r.NextDouble(); return (float)(System.Math.Sqrt(-2.0 * System.Math.Log(a)) * System.Math.Cos(2.0 * System.Math.PI * b)); }
         static float Smooth(float a, float b, float t) { t = Mathf.Clamp01((t - a) / (b - a)); return t * t * (3f - 2f * t); }
@@ -585,10 +587,11 @@ namespace GE.Survival.Terrain
             float mx = x + SpawnM.x, mz = z + SpawnM.y, wl = WaterLevelM(mx, mz, out _, out iceM, out snowShare);
             // VALLEY-NATURAL-1: a snow lip, not a wall: on land by water the born snow thins to none at the waterline (over shoreLipH of rise)
             float near = wl != GroundData.NoWater ? wl : ShoreLevelM(mx, mz);
-            if (near == GroundData.NoWater || S.shoreLipH <= 0f) return wl;
+            if (near == GroundData.NoWater || S.shoreLipH <= 0f) { if (Forest != null && wl == GroundData.NoWater) snowShare = ForestSnow(x, z, snowShare); return wl; }
             float h = HeightM(mx, mz); if (wl != GroundData.NoWater && wl > h) return wl;
-            iceM = 0f; snowShare = Smooth(0f, S.shoreLipH, h - near); return wl;
+            iceM = 0f; snowShare = Smooth(0f, S.shoreLipH, h - near); if (Forest != null) snowShare = ForestSnow(x, z, snowShare); return wl;
         }
+        float ForestSnow(float x, float z, float share) => share * (1f + (Forest.K.SnowMul - 1f) * Forest.Alive(x, z)); // LAND-12K-1: deeper snow among the trees
         // the level of a water body whose bank this is (just past its shore), or NoWater
         float ShoreLevelM(float x, float z)
         {
@@ -868,6 +871,8 @@ namespace GE.Survival.Terrain
             return Mathf.Max(0f, (RiverLevelAt(a) - RiverLevelAt(b)) / Mathf.Max(1f, (river[b] - river[a]).magnitude));
         }
         static float Hash01(Vector2 m) => Mathf.Repeat(Mathf.Sin(m.x * 12.9898f + m.y * 78.233f) * 43758.547f, 1f);
+        /// <summary>LAND-12K-1: a river's or creek's water stands here (world metres), not a pond's or lake's</summary>
+        public bool RunningAt(float x, float z) { var m = new Vector2(x + SpawnM.x, z + SpawnM.y); if (!Wet(m)) return false; var k = WaterKindAt(m); return k == PointWater.River || k == PointWater.Creek; }
         bool Wet(Vector2 m) => WaterLevelM(m.x, m.y, out _, out _, out _) > HeightM(m.x, m.y);
         float maxChannelHalf = -1f;
         float MaxChannelHalf()
@@ -917,6 +922,7 @@ namespace GE.Survival.Terrain
         }
         // the wind field: the way the air goes here (unit, xz) times a strength share (1 = the open floor). Down the valley line
         // near the floor, blended to the regional bearing up high; stronger with height, weaker in sheltered sub-biomes.
+        public DeadForest Forest; // LAND-12K-1 stage 3; null = none
         public Vector2 Wind(float x, float z, out float share)
         {
             var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Frame(m, out _, out float fl); float above = Mathf.Max(0f, HeightM(m.x, m.y) - fl);
@@ -926,9 +932,13 @@ namespace GE.Survival.Terrain
             if (net == null && Vector2.Dot(down, reg) < 0f) down = -down;
             float k = Smooth(0f, Mathf.Max(1f, S.windBlendM), above);
             var dir = Vector2.Lerp(down, reg, k); if (dir.sqrMagnitude < 1e-6f) dir = reg; dir.Normalize();
-            share = (1f + S.windGainPer100m * above / 100f) * WindShare(Sub(x, z));
+            share = WindGain(above) * WindShare(Sub(x, z));
+            if (Forest != null) { float fs = Forest.Alive(x, z); if (fs > 0f) share = Mathf.Lerp(share, Forest.K.WindShare, fs); } // LAND-12K-1: the trees hold the wind
             return dir;
         }
+        float WindGain(float above) => 1f + S.windGainPer100m * above / 100f;
+        /// <summary>The height part of the wind's share alone (1 on the valley floor), without the sub-biome and the forest: WEATHER-WORLD-1 (Coder 3) reads it</summary>
+        public float WindHeight(float x, float z) { var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Frame(m, out _, out float fl); return WindGain(Mathf.Max(0f, HeightM(m.x, m.y) - fl)); }
         public float RegionalWindDeg => regionalDeg;
         float WindShare(SubBiome b)
         {
