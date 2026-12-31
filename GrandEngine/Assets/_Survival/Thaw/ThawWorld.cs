@@ -51,6 +51,7 @@ namespace GE.Survival.Thaw
         /// <summary>What it still holds; known from the seed when it thaws</summary>
         public List<(string word, int n)> Left = new List<(string, int)>();
         public float IceC, Rate; // read-outs: the warmth at the ice and the speed now
+        public string Back = ""; // read-out: which step brought it back: "far" (the row's whole spacing from its old place), "near" (clear of it only), "old" (its old place, nothing else was free)
     }
 
     /// <summary>Every thaw site of a world, their state and their coming back. No scene in here: the host gives the warmth and the clock</summary>
@@ -83,19 +84,24 @@ namespace GE.Survival.Thaw
         }
         public void Empty(ThawSite s, float dayS) { if (s.Emptied) return; s.Emptied = true; s.BackAtS = NowS + s.Kind.BackDays * (double)dayS; }
         /// <summary>The clock moves on; an emptied site whose days are over lies at the next spare place, never while he is within awayM of the old one or the new one. Those that moved are added to "moved"</summary>
-        public void Step(double dt, Vector2 him, float awayM, List<ThawSite> moved = null)
+        /// <remarks>THAW-BACK-1, one rule for every seed (Lead 31 Dec, a stand-in): a place the row's whole spacing from the old one; none: one clear of it like of another thing; none: the old place, and there he must be farther than seenM, so nothing appears before his eyes</remarks>
+        public void Step(double dt, Vector2 him, float awayM, List<ThawSite> moved = null, float seenM = 0f)
         {
             NowS += Math.Max(0.0, dt);
             foreach (var s in Sites)
             {
                 if (!s.Emptied || NowS < s.BackAtS || (s.At - him).magnitude < awayM) continue;
-                int from = next.TryGetValue(s.Kind.Id, out int f) ? f : 0; bool got = Next(s.Kind, ref from, him, awayM, out var at);
+                string how = "far"; int from = next.TryGetValue(s.Kind.Id, out int f) ? f : 0; bool got = Next(s.Kind, ref from, him, awayM, out var at);
                 if (!got && f > 0) { from = 0; got = Next(s.Kind, ref from, him, awayM, out at); } // the list is used up: from its start again, past the used places
-                if (!got) { from = 0; got = Next(s.Kind, ref from, him, awayM, out at, s); } // THAW-BACK-1: none that far from the place it leaves: that one is only a thing to lie clear of, not one more of its kind
+                if (!got) { how = "near"; from = 0; got = Next(s.Kind, ref from, him, awayM, out at, s); } // that one is only a thing to lie clear of, not one more of its kind
+                if (!got && (s.At - him).magnitude >= Mathf.Max(awayM, seenM)) { how = "old"; from = f; at = s.At; got = true; }
                 if (!got) { s.BackAtS = NowS + 60.0; continue; } // none free now: asked again a little later
-                next[s.Kind.Id] = from; s.At = at; s.Come++; s.Thaw = 0f; s.Emptied = false; s.Left.Clear(); s.FaceDeg = Face(s); Returned++; moved?.Add(s);
+                next[s.Kind.Id] = from; s.At = at; s.Come++; s.Thaw = 0f; s.Emptied = false; s.Left.Clear(); s.FaceDeg = Face(s); s.Back = how; Returned++; moved?.Add(s);
             }
         }
+
+        /// <summary>For the checks: is any other place free for this site now, by the first two steps?</summary>
+        public bool OtherFree(ThawSite s, Vector2 him, float awayM) { int a = 0, b = 0; return Next(s.Kind, ref a, him, awayM, out _) || Next(s.Kind, ref b, him, awayM, out _, s); }
 
         // ---- the state as text, one line a site: ready for the one save when it is there (nothing calls it in play yet) ----
         static string F(double v) => v.ToString("R", CultureInfo.InvariantCulture); static double D(string s) => double.Parse(s, CultureInfo.InvariantCulture);
