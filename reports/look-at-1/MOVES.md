@@ -69,3 +69,30 @@ This one goes after all the others: a part that still reads the key stands down 
 ## Then
 
 When the second block of `f_readers.txt` is empty, the lines in `FPick.Pick` that let such parts go first come out, and so does `WillAct.Say` for F.
+
+## Moved by the office (31 Dec, branch office/look-at-1 on joint-16 c849ae836)
+
+Written and committed, NOT compiled and NOT run yet (the office's Unity turn waits). All behind `look.aim_outline`; with it off every part reads the plain key through `FPick.Down/Held/Up`, which is the old key.
+
+| commit | parts | kind in f_order.csv | laid for the pair check |
+|---|---|---|---|
+| f640c43b4 | Camp/FrozenDead.cs | frozen soldier | yes |
+| 7e11a066e | CrashWatchSearch, CrashWatchPatrol, CrashWatchMags | search place, rifle, ammo case, sleeper's box | yes |
+| b098cab65 | Loop/Processes.cs (not in the list above: it came with joint-15 and read F by itself) | station | yes; no outline yet, it has no shape |
+| c154e6bb5 | Loop/FTake.cs, LoopBushes, LoopHotStone, LoopEmbers | bush, hot stone (above stone); embers has no row | bush and hot stone yes; embers no |
+| d0f32198d | Camp/WorldBoxes.cs, Camp/Expedition.cs, Loop/Grid/GridHammer.cs | buried box; the mending has no row | the world's box yes; mending no |
+
+Still to move: CrashWatch/CraftSlice.cs (after office/window-rows-1), Swarm/SwarmSleeper.cs, then the go-first lines in FPick.Pick.
+
+**Who calls FTake:** only LoopBushes and LoopHotStone (Join, Mine, Pressed). LoopEmbers never did: it read the key by itself. Moving FTake alone could not move the two: each drew its outline through WillAct.Say, and the arbiter lets a part that still says so go first, so the go-first lines could never come out. So both now offer their thing themselves, and FTake only passes the press on.
+
+**Not in the pair check, and why:** a kind with no row in f_order.csv comes last in a tie and is not asked for by the check.
+- embers: a live pit with a hot piece takes seconds of fire to form; it cannot be laid at once.
+- mending: needs the hammer in the hand and a damaged piece of a frame build; the check empties the hands before each press.
+Both need a press of their own in a run (not done).
+
+**The check's switch file must turn the parts on**, or their row has nothing to lay and the line "every kind in f_order.csv can be laid" is red: `gear.storage_box`, `craft.slice`, `make.processes`, `item.berry_bush`, `item.hot_stone`, `fire.hot_stones`, `box.loot`. This is the check's rule, not the game's: in play a row whose part is off does nothing.
+
+**The laid box of the check** is added to the box store under a number from 990000 and taken out of its list again; its number stays in the store's "hump laid" and "opened" notes of that check world. Do not save a world the pair check ran in.
+
+**Changed for him with the switch on (not yet seen by him):** with a core that owns F, the world's box no longer says the core's word; the arbiter gives the box nothing then.
