@@ -1,7 +1,7 @@
 {
   "name": "GE.Survival.Place.Editor",
   "rootNamespace": "GE.Survival.Place.EditorTools",
-  "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.Place", "GE.Survival.Place.Shadow", "GE.Survival.Items", "GE.Survival.Kept", "GE.Survival.Camp", "GE.Survival.CrashWatch", "GE.Survival.Swarm", "GE.Survival.CrashWatch.Editor", "GE.Survival.One", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Loop", "GE.Survival.Loop.Editor", "GE.Survival.LoopScene.Editor", "GE.Survival.Place.Bushes"],
+  "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.Place", "GE.Survival.Place.Shadow", "GE.Survival.Thaw", "GE.Survival.Items", "GE.Survival.Kept", "GE.Survival.Camp", "GE.Survival.CrashWatch", "GE.Survival.Swarm", "GE.Survival.CrashWatch.Editor", "GE.Survival.One", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Loop", "GE.Survival.Loop.Editor", "GE.Survival.LoopScene.Editor", "GE.Survival.Place.Bushes"],
   "includePlatforms": ["Editor"],
   "autoReferenced": false
 }

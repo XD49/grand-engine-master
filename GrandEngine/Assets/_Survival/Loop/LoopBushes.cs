@@ -170,6 +170,18 @@ namespace GE.Survival.Loop
                 if (!bag) return false;
                 rig = bag.GetComponent<WoodFireRig>();
                 FTake.Join(this, () => Aimed(out float cost) ? cost : float.MaxValue);
+                // LOOK-AT-1: every bush with berries in his reach is offered to the one arbiter of F
+                FPick.Register(this, to =>
+                {
+                    if (All.Count == 0 || !bag.Ready || !one || bag.PackShown || rig.Dragged != null) return;
+                    var aim = new Aim(one);
+                    foreach (var b in All) if (b && b.Full && aim.Metres(b.transform.position) <= ReachM) to.Add(new FPick.Offer { Kind = "bush", What = b, Root = b.transform });
+                });
+                FPick.Lays["bush"] = at =>
+                {
+                    var b = kinds.Count > 0 ? Make(kinds[0].Id, at, 0f, "laid for the check " + All.Count, 0f) : null;
+                    return new FPick.Laid { What = b, LookAt = () => b ? b.Top : at, State = () => b ? b.Full.ToString() : "gone", Away = () => { if (!b) return; Picks.Full(b.PlacedId, 1f, double.MaxValue, 1f); All.Remove(b); Destroy(b.gameObject); } }; // Full with the time far on: its pick is forgotten
+                };
                 if (!FKey.CrossHas.Contains(OnCross)) FKey.CrossHas.Add(OnCross);
             }
             return bag.Ready && one && one.Valley.Ground != null && rig.W != null;
@@ -181,7 +193,15 @@ namespace GE.Survival.Loop
             Picks.Time(Now);
             All.RemoveAll(b => !b);
             foreach (var b in All) Tend(b);
-            if (FTake.Pressed(this)) Pick(Aimed(out _));
+            if (FTake.Pressed(this))
+            {
+                var b = FPick.On ? FPick.What as BerryBush : Aimed(out _);
+                if (b && b.Full)
+                {
+                    WillAct.Did(WillAct.Key.F, this, b);
+                    Pick(b);
+                }
+            }
         }
 
         float ReachM => items ? items.reachM : 2f;

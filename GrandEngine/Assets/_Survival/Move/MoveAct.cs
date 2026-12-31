@@ -209,7 +209,7 @@ namespace GE.Survival.Move
         {
             if (Now != Act.None || (w && w.Swimming)) return; d.y = 0f; if (d.sqrMagnitude < 0.01f) return; LastBinding = binding;
             if (!Pay(settings.diveStamina)) { Refuse(); return; }
-            float snow = body ? body.SnowShare : w.SpeedFactor;
+            float snow = body ? body.SnowHold : w.SpeedFactor;
             Dives++; dir = d.normalized; from = transform.position; want = settings.diveM * Mathf.Clamp(snow, settings.diveSnowMin, 1f); LastDiveWant = want; LastDiveM = 0f;
             Begin(Act.Dive); Say("effort_breath", from + Vector3.up * 1.5f, 0.9f, Random.Range(0.95f, 1.05f));
         }

@@ -21,7 +21,7 @@ namespace GE.Survival.CrashWatch
         public static CrashWatchSearch I { get; private set; }
         CrashWatchRig r; CrashWatchSettings S => r.S;
         OneRig one; WoodFireRig fire; LoopInventory inv;
-        public sealed class Spot { public CrashWatchSettings.Find Row; public Transform Root; public Vector3 At; public bool Searched; public Renderer[] Look; public List<(string word, int n)> Left = new List<(string, int)>(); public string Got = "", Holds = ""; public float MovedM; public string Word; /* THAW-1: its own word, else the model's */ }
+        public sealed class Spot { public CrashWatchSettings.Find Row; public Transform Root; public Vector3 At; public bool Searched; public Renderer[] Look; public List<(string word, int n)> Left = new List<(string, int)>(); public string Got = "", Holds = ""; public float MovedM; public int Begun; /* LOOK-AT-1: holds of F begun on it */ public string Word; /* THAW-1: its own word, else the model's */ }
         public readonly List<Spot> Spots = new List<Spot>();
         public Spot Aimed { get; private set; }
         public float HoldT { get; private set; }
@@ -112,7 +112,10 @@ namespace GE.Survival.CrashWatch
         void Begin()
         {
             Clear(); I = this; one = FindAnyObjectByType<OneRig>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>();
-            if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || Aimed != null || tookFrame == Time.frameCount; }
+            if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || !FPick.On && (Aimed != null || tookFrame == Time.frameCount); }
+            // LOOK-AT-1: the place he could search is offered to the one arbiter of F; what a press does is asked there (Update)
+            FPick.Register(this, to => { if (CrashWatchDeath.Down) return; var s = InAim(); if (s != null) to.Add(new FPick.Offer { Kind = "search_place", What = s, Root = Shown(s) }); });
+            FPick.Lays["search_place"] = at => { var s = AddSpot("check", default, at, 0f, ""); return new FPick.Laid { What = s, LookAt = () => s.At, State = () => $"{s.Searched} {s.Left.Count} {s.Begun}", Away = () => { Spots.Remove(s); if (Aimed == s) { Aimed = null; HoldT = 0f; } if (s.Root) Destroy(s.Root.gameObject); } }; };
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross);
             CrashFinds.Begin(r); laid = false; extrasLaid = false; wholeAt = r ? r.ModelWholeN : 0; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
             if (!GetComponent<ClothesTeach>()) gameObject.AddComponent<ClothesTeach>(); // CLOTHES-CRAFT-1
@@ -222,6 +225,8 @@ namespace GE.Survival.CrashWatch
         bool OnCross(Ray ray, float pad) { var s = InAim(); return s != null && LoopInventory.Passes(ray, s.At, 0.3f + pad); } // CORE-F-1b
         void OnDestroy() { LoopInventory.CrossHas.Remove(OnCross); if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } if (FrozenDead.Finds == SoldierFinds) FrozenDead.Finds = null; if (moving) { moving = false; FrozenDead.Searching(Aimed != null ? Aimed.At : transform.position, S.searchHoldS, -1f); } Clear(); if (I == this) I = null; }
 
+        // what the outline draws: a thaw site keeps its own object, so its spot has no Root (Clear would destroy it)
+        static Transform Shown(Spot s) => s.Root ? s.Root : s.Look != null && s.Look.Length > 0 && s.Look[0] ? s.Look[0].transform.root : null;
         public Spot InAim()
         {
             if (!one || one.Valley == null || !one.Valley.Player) return null;
@@ -255,12 +260,12 @@ namespace GE.Survival.CrashWatch
             if (laid && !extrasLaid && (r.ModelWholeN > wholeAt || Time.time - beganAt > 45f)) { extrasLaid = true; if (!CrashFinds.Active(r)) LayExtras(); }
             if (extrasLaid && CrashFinds.Active(r)) RuleTick();
             if (CrashWatchDeath.Down) { if (moving && Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); moving = false; Aimed = null; HoldT = 0f; return; } // no prompt and no search while he lies dead
-            var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (LoopInventory.CoreOwnsF) needUp = true;
+            var best = FPick.On ? FPick.Wins(this) ? FPick.What as Spot : null : InAim(); bool hold = FPick.Held(this); if (!hold) needUp = false; else if (LoopInventory.CoreOwnsF) needUp = true;
             if (moving && (best != Aimed || !hold || needUp)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
             if (best != Aimed) HoldT = 0f; Aimed = best;
             if (Aimed == null || !hold || needUp) { HoldT = 0f; return; }
-            FrozenDead.Searching(Aimed.At, S.searchHoldS, Mathf.Clamp01(HoldT / Mathf.Max(0.01f, S.searchHoldS))); moving = true;
-            HoldT += Time.deltaTime; if (HoldT >= S.searchHoldS) { moving = false; FrozenDead.Searching(Aimed.At, S.searchHoldS, 1f); Search(Aimed); }
+            FrozenDead.Searching(Aimed.At, S.searchHoldS, Mathf.Clamp01(HoldT / Mathf.Max(0.01f, S.searchHoldS))); if (!moving) Aimed.Begun++; moving = true;
+            HoldT += Time.deltaTime; if (HoldT >= S.searchHoldS) { moving = false; FrozenDead.Searching(Aimed.At, S.searchHoldS, 1f); WillAct.Did(WillAct.Key.F, this, Aimed); Search(Aimed); }
         }
         // HUD-1 step 2: for the one HUD
         public string SearchWord => Aimed == null ? "" : HoldT > 0f ? "searching" : $"{WordOf(Aimed)}: hold to search";

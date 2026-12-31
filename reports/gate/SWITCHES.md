@@ -83,7 +83,7 @@
 ### Crafting slice
 
 - **Its name in the file:** `craft.slice`
-- **What it does:** the first crafting slice: a bench at the wake hull, built by hand from wreck metal, with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
+- **What it does:** the first crafting slice: a bench for 4 sticks (the price is its row in `Tables/pieces.csv`; with `grid.frame,1` it is a piece of the hammer, set where he aims; else built by hand at the wake hull), with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
 - **Default: OFF.** Off is the old bench as today: its ghost by the cloth, F on it.
 - **Not finished:** in some worlds there is no place for the bench at the wreck, so it can't be built there.
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
@@ -290,6 +290,15 @@
 - **To turn it on:** write `gear.heater,1`
 - **To turn it off again:** delete the row, or write `gear.heater,0`
 
+### Outline on what he will act on
+
+- **Its name in the file:** `look.aim_outline`
+- **What it does:** a thin faint line round the one thing his next press acts on: F, or the left button while the axe is in his hand. Not through walls. One part (`Core/FPick.cs`) picks the one thing F is for: the thing the crosshair is on, else the nearest to its line. The outline and the press both go by it. On it now: the pack (wood, stones, a dropped bundle, the bench, the sledge) and the storage box. The finds, the rifle and ammo cases, places to search, frozen soldiers, buried boxes, berry bushes, warm stones and the embers for the tin have the outline too, but still read the key themselves: two of those side by side can both act on one press. No outline yet: a sleeper's core, mending with the hammer, the fire for a stick in his hand. While the rope is in his hand there is no line, by the Lead's word. More: `reports/look-at-1/README.md`.
+- **Default: OFF.** Off means no line, nothing is picked, and F works as before.
+- **To turn it on:** write `look.aim_outline,1`
+- **To turn it off again:** delete the row, or write `look.aim_outline,0`
+- **Its look:** `look.aim_look` in `numbers.csv` picks a line of `Tables/aim_looks.csv`: 1 pale warm, 2 pale cold, 3 yellow (colour, width, strength; stand-ins)
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`
@@ -365,10 +374,18 @@
 ### Work mode and weapon mode
 
 - **Its name in the file:** `play.two_modes`
-- **What it does:** Tab changes between two modes; the pack opens and closes on I instead. While the pack or a list is open Tab does nothing. Work mode is the bar as it is; the rifle stays on his back, also with empty hands. In weapon mode the bar hides and the rifle is in his hands; 1 is the rifle, 5 (or U) the head lamp; 2, 3 and 4 only give a dull "no" for now. The change takes `mode.draw_s`. What he carries is laid at his feet. With `fire.torch` on, a burning stick laid down this way stays lit; without it a loose stick can go out in the wind. A burning stick in his hand is laid flat before him and a little to his right, the flame outward so he sees it, and it warms him there at once. It keeps that place while it burns: it sinks with the snow but does not slide downhill; no room on the right, then the left, then straight ahead. Known, not mended: with a built floor under him or at all three places, a step of more than 0.6 m there, or a wall in front of each, the stick is dropped as by Q and warms him as a fire only once it lies still, up to 8 s later.
+- **What it does:** Tab changes between two modes; the pack opens and closes on E instead (I before the director's 31 Dec play fix). While the pack or a list is open Tab does nothing. Work mode is the bar as it is; the rifle stays on his back, also with empty hands. In weapon mode the bar hides and the rifle is in his hands; 1 is the rifle, 5 (or U) the head lamp; 2, 3 and 4 only give a dull "no" for now. The change takes `mode.draw_s`. What he carries is laid at his feet. With `fire.torch` on, a burning stick laid down this way stays lit; without it a loose stick can go out in the wind. A burning stick in his hand is laid flat before him and a little to his right, the flame outward so he sees it, and it warms him there at once. It keeps that place while it burns: it sinks with the snow but does not slide downhill; no room on the right, then the left, then straight ahead. Known, not mended: with a built floor under him or at all three places, a step of more than 0.6 m there, or a wall in front of each, the stick is dropped as by Q and warms him as a fire only once it lies still, up to 8 s later.
 - **Default: OFF.** Off is today: empty hands bring the rifle out, Tab is the pack.
 - **To turn it on:** write `play.two_modes,1`. Works in the play world (read as Play starts). It needs the crash site's part of MODES-1 (Coder 3).
 - **To turn it off again:** delete the row, or write `play.two_modes,0`
+
+### The mouse wheel steps the bar
+
+- **Its name in the file:** `play.wheel_bar`
+- **What it does:** the director's 1 Jan word: "Remove all tools function that use scroll. Only keep scroll in the shortcut tool bar". One notch of the mouse wheel steps the bar one place (down: the next place, up: the one before), round at both ends, whatever is in the hand (the hammer and the shovel too) and with wood in the arms (the wood stays in the arms). In weapon mode it steps the four weapons as the keys 1 to 4 do. With the pack, a list or the build menu open it does nothing. No tool reads the wheel any more: carried sticks and logs no longer turn (they are laid as they are held, the ghost shows where, the squaring to a neighbour stays); the hammer picks its pieces from the build menu only (the last piece stays chosen); a tool with a size (the level and raise brush, the stake's height) takes **Z** (less) and **X** (more) instead. Lists that scroll inside an open window keep scrolling.
+- **Default: OFF.** Off is today: the wheel turns the carried wood.
+- **To turn it on:** write `play.wheel_bar,1`
+- **To turn it off again:** delete the row, or write `play.wheel_bar,0`
 
 ### A burning stick is a torch
 
@@ -410,6 +427,14 @@
 - **To turn it on:** write `box.loot,1`. Read as Play starts.
 - **To turn it off again:** delete the row, or write `box.loot,0`
 
+### Boxes by the land's rule alone
+
+- **Its name in the file:** `box.world_rules`
+- **What it does:** the buried boxes are laid by the seed and the land alone. A box no longer keeps a distance from the crash (the sheet's `crash_m` is not read); it only keeps off the ground the wreck itself lies on, with `box.wreck_off_m` (15 m) round its pieces, its fires and its finds, and off ground that another placing rule holds. So boxes can lie nearer to where he wakes. How many lie in a square km is the sheet's, as before. An older save keeps every box he has been near or opened, where it was and as he left it. Needs `box.loot` on.
+- **Default: OFF.** Off means the boxes of today: each keeps its row's distance from the crash.
+- **To turn it on:** write `box.world_rules,1` (and `box.loot,1`). Read as Play starts.
+- **To turn it off again:** delete the row, or write `box.world_rules,0`
+
 ### Machines: ice blue glow
 
 - **Its name in the file:** `enemy.ice_blue_glow`
@@ -429,7 +454,7 @@
 ### Frozen things to thaw
 
 - **Its name in the file:** `thaw.sites`
-- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The times and sizes are rows in thaw_sites.csv; how many there are and where is the rows `soldier`, `crate` and `machine` of places.csv. When a row has no spare place, the emptied one stays empty until there is one.
+- **What it does:** frozen soldiers, crates and small machines stand in blocks of ice in the world. A fire close by thaws them, a bigger fire faster. Once thawed, he searches them like any other find. An emptied one comes back some days later at another place. The times and sizes are rows in thaw_sites.csv; how many there are and where is the rows `soldier`, `crate` and `machine` of places.csv. When a row has no spare place, the emptied one stays empty until there is one. With `place.fill` on too, how many there are and where comes from places_fill.csv instead: they lie all over the land, and how steep the ground may be is that sheet's number alone.
 - **Default: OFF.** Off, there are none.
 - **Start a new world after changing it.**
 - **To turn it on:** write `thaw.sites,1` (read as Play starts)
@@ -446,7 +471,7 @@
 ### One weight: things weigh what they are
 
 - **Its name in the file:** `haul.one_weight`
-- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. Things with nothing to measure weigh what the real thing does (column `real_kg` in `Tables/things.csv`: a rifle 4, an axe 1.5, a tin 0.4). A piece is carried alone in the arms from 3 kg (row `haul.alone_kg_real`), so a branch still goes five at a time. How long wood burns does not change. The pack's limit and how many fit in one place do not change.
+- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. Things with nothing to measure weigh what the real thing does (column `real_kg` in `Tables/things.csv`: a rifle 4, an axe 1.5, a tin 0.4). A piece is carried alone in the arms from 3 kg (row `haul.alone_kg_real`), so a branch still goes five at a time. How long wood burns follows the same drawn weight (size times material), as the fire does everywhere. The pack's limit and how many fit in one place do not change.
 - **Default: OFF.** Off means every weight and the hand rock's size are exactly as today.
 - **To turn it on:** write `haul.one_weight,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `haul.one_weight,0`
@@ -518,6 +543,16 @@
 - **To turn it on:** write `forest.litter_back,1`
 - **To turn it off again:** delete the row, or write `forest.litter_back,0`
 
+### The wood of the wreck's trees lies spread out
+
+- **Its name in the file:** `forest.wreck_spread`
+- **What it does:** the dead trees the game plants round the wreck keep at most 3 sticks and 3 twigs under one trunk. The others lie 2.5 to 7 m out from it, as the forest's do, and do not bring another trunk over its 3 while there is room elsewhere. No piece is laid in a trunk, in something solid (the hull, a bank, a rock), in water, on ice or near a burning fire. A tree still gets one piece back per 600 s, up to its stock. A tree the crash takes away (within 90 m of his wake place or a crash fire) lays no wood; with the switch off its 22 pieces lie there with no tree over them.
+- **Its numbers (numbers.csv):** `forest.wreck_stock` (22 pieces a tree), `forest.wreck_sticks_under` (3), `forest.wreck_twigs_under` (3; 0 = no limit), `forest.wreck_spread_near_m` (2.5), `forest.wreck_spread_far_m` (7). They count only with the switch on.
+- **An old save:** nothing that lies there is moved or taken away.
+- **Default: OFF.** Off is today: all of a tree's wood lies within 2 m (snag) or 3.5 m (standing tree) of it.
+- **To turn it on:** write `forest.wreck_spread,1`
+- **To turn it off again:** delete the row, or write `forest.wreck_spread,0`
+
 ### Hand rocks come back
 
 - **Its name in the file:** `forest.rocks_back`
@@ -535,6 +570,15 @@
 - **To turn it on:** write `place.shadow,1`
 - **To turn it off again:** delete the row, or write `place.shadow,0`
 
+### Places by the land and the seed
+
+- **Its name in the file:** `place.fill`
+- **What it does:** when the world is made, the places of `Tables/places_fill.csv` (soldiers, crates, dead machines, berry bushes, old hulls) are worked out for the ground round him, and later ahead of him on a worker. The dead forest leaves out the trees in their footprints. The save holds what he changed, by the place's number. With `thaw.sites` on as well, the frozen soldiers, crates and small machines lie at these places, and what he has thawed or emptied goes into the save. It lays no berry bush and no old hull yet: there you see a clearing in the forest and nothing in it.
+- **Default: OFF.** Off is the land exactly as today: the forest is not asked anything new, no object is made and not a byte goes into the save.
+- **To turn it on:** write `place.fill,1`, and start the game again. It needs `land.biomes_by_land,1`.
+- **To turn it off again:** delete the row, or write `place.fill,0`, and start again.
+- **The number beside it:** `place.tuned_reaches_old_save` in the number sheet, 1 = tuned numbers of `places_fill.csv` also count in an old save, 0 = a world keeps the numbers it was made with.
+
 ### Harm by material
 
 - **Its name in the file:** `harm.materials`
@@ -549,12 +593,23 @@
 - **Default: OFF.** Off is the building of today.
 - **To turn it on:** write `grid.frame,1`
 - **To turn it off again:** delete the row, or write `grid.frame,0`
-- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold B (a stand-in key: the pack reads Q with no claim) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Columns (step 4): the hammer has a 1 m and a 2 m column, paid in logs lying near; the foot goes down to the earth, the top holds a floor. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
+- **Step 3, the hammer (with it on):** B no longer walks the pieces. B makes a hammer (1 stick, 1 hand rock; a stand-in key until the make window gives things). The hammer in the hand, from its place on the bar, is build mode: the wheel walks the pieces, left mouse sets, right mouse takes down, hold F mends. A damaged piece gives back only what it still holds; mending takes the missing sticks. The hammer's weight and its missing picture are stand-ins. **Second part:** hold Q (or, since the director's 31 Dec play fix, tap the right mouse button with the hammer in the hand) shows the pieces in four columns (frame, walls, floors, camp); let go over a piece or click it. What the pack lacks for a piece is taken from sticks and stones lying within 5 m (`grid.near_m`), with a disc under each one it would take. Aimed at a piece, a line gives its health and what it still holds. While he aims at a piece to mend, F is the hammer's and the pack takes nothing; with something in the hands the wheel turns the held piece and walks no build piece. Columns (step 4): the hammer has a 1 m and a 2 m column, paid in logs lying near; the foot goes down to the earth, the top holds a floor. Hook part: with it on the hammer also offers every piece in `BuildExtras.All` (other files' bench, box, hearth), after its own, on the wheel and in the menu; with it off the list is never read.
+
+### The foundation: stone blocks, and walls that reach down
+
+- **Its name in the file:** `grid.foundation`
+- **What it does:** step one of the foundation. The hammer's STONE SLAB becomes a STONE BLOCK of one square. The first block begins a build: it sets the grid's place, its turn and its level, and carries a mark (a dark plate with a notch). Every further block goes on a square of that build and fills it from the ground up to a whole level. There is NO range any more: squares are drawn two round every standing piece, however far from the first block, and all of them are drawn. Walls reach down: a wall or stair on the ground no longer asks for flat ground or a column, it stands on the build's level and its body goes down to the ground under the snow, 2 m at most; deeper it is refused with words. A block costs 2 stones and gives them back when taken up (right mouse); the first block goes last. The big slab is refused with words. Two builds never join: a first block is refused right beside another build. With it on, a slab of an older save loads as a first block. The numbers are in `numbers.csv`: `grid.block_stones`, `grid.block_margin`, `grid.reach_down_m`.
+- **It needs:** `grid.frame,1`, and the hammer in the hand.
+- **Saved:** yes, with the builds (ALT+F5, ALT+F9). A build of blocks keeps its rules if the switch is turned off later; a game older than this step reads it as a frame build without its blocks.
+- **Default: OFF.** Off is the slab and the building of today.
+- **To turn it on:** write `grid.foundation,1`
+- **To turn it off again:** delete the row, or write `grid.foundation,0`
+- **Not in this step:** whole-metre steps by choice, the pressed land with a blended edge, a fire lifted onto a block. Wood and machines do not stand on a block's top yet. The block is one stretched grey block.
 
 ### One pack and make window
 
 - **Its name in the file:** `play.one_window`
-- **What it does:** the one window he approved on 30 Dec, in place of the pack and the bench list. **I** opens it, **Esc** closes it. EQUIPMENT on the left: the slots from `Tables/gear_slots.csv` round a plain figure (gear he wears today shows in its slot; right click wears a thing or takes it off, the old piece back to the pack). The PACK in the middle, 6 x 5 with a weight line: drag, right click splits, shift click to the bar and back, ctrl click or a drag out drops at his feet; every move goes through one rule that never loses or doubles a thing. MAKE on the right: HAND is always lit, BENCH only near a built bench; tabs, the recipe tiles from `Tables/recipes.csv` (lit: can make; dim: short; dashed: the bench is not near), have / need per part (counting what lies by the bench, then the pack), and a MAKING queue that waits while he is away from the bench and gives everything back on cancel. It brings **work and fight mode** (`play.two_modes`) with it: **Tab** switches; work = the bar of 10 as today, fight = 1 rifle, 2 second weapon, 3 pistol from its slot, 4 throw; a WORK / FIGHT sign by the bar. To see everything turn on `craft.slice` too (the crash bench, its loose metal, cloth and powder, and the make side's bench recipes) and `gear.head_lamp` (the head light row and its slot). Not there yet: the hammer and any building from the window; recipes whose game side is not built (they stay off the list); a storage box's things (REACH-BOX-1, not in the trunk); its own drawn look (it uses the game's pack style).
+- **What it does:** the one window he approved on 30 Dec, in place of the pack and the bench list. **E** opens it, **Esc** closes it (I before 31 Dec). EQUIPMENT on the left: the slots from `Tables/gear_slots.csv` round a plain figure (gear he wears today shows in its slot; right click wears a thing or takes it off, the old piece back to the pack). The PACK in the middle, 6 x 5 with a weight line: drag, right click splits, shift click to the bar and back, ctrl click or a drag out drops at his feet; every move goes through one rule that never loses or doubles a thing. MAKE on the right: HAND is always lit, BENCH only near a built bench; tabs, the recipe tiles from `Tables/recipes.csv` (lit: can make; dim: short; dashed: the bench is not near), have / need per part (counting what lies by the bench, then the pack), and a MAKING queue that waits while he is away from the bench and gives everything back on cancel. It brings **work and fight mode** (`play.two_modes`) with it: **Tab** switches; work = the bar of 10 as today, fight = 1 rifle, 2 second weapon, 3 pistol from its slot, 4 throw; a WORK / FIGHT sign by the bar. To see everything turn on `craft.slice` too (the crash bench, its loose metal, cloth and powder, and the make side's bench recipes) and `gear.head_lamp` (the head light row and its slot). Not there yet: the hammer and any building from the window; recipes whose game side is not built (they stay off the list); a storage box's things (REACH-BOX-1, not in the trunk); its own drawn look (it uses the game's pack style).
 - **Default: OFF.** Off means the pack ten to a row and the bench list, exactly as today.
 - **To turn it on:** write `play.one_window,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `play.one_window,0`
@@ -621,6 +676,26 @@
 - **To turn it on:** write `item.berry_bush,1`
 - **To turn it off again:** delete the row, or write `item.berry_bush,0`
 
+### Pickups go to the pack
+
+- **Its name in the file:** `pack.pickups_to_pack`
+- **What it does:** a thing that comes in by itself (picked up, looted, made, taken from a storage box) no longer lands on an empty bar place. It joins a stack of its kind wherever that stack lies, the bar too; else it takes a pack place. The bar changes only by his hand. With the pack full the thing is refused and stays where it was, though the bar has room. What he wakes with (the matches) still lies on the bar. A thing that takes the place of the one in his hand stays in his hand: a hot stone gone cold as he lays it, a filled embers tin, the stick he held when he empties his hand.
+- **It needs:** nothing. A made hammer or axe now lands in the pack: he drags it to the bar before he can use it. The hammer's words then say it lies in the pack.
+- **Saved:** nothing of its own.
+- **Default: OFF.** Off is today: the bar fills first.
+- **To turn it on:** write `pack.pickups_to_pack,1`
+- **To turn it off again:** delete the row, or write `pack.pickups_to_pack,0`
+
+### One way to put a thing down
+
+- **Its name in the file:** `haul.one_putdown`
+- **What it does:** one put-down path for every thing marked `hauled` = 1 in `StreamingAssets/Tables/things.csv`. Today that is the stone; wood moves onto it after 2 January, and planks and ore follow by a row. With such a thing in the hand, a pale blue ghost of its own shape (the colour of the wood's set-down ghost) shows where it will lie, within the same reach. Q lays it exactly there, turned the way he faces, never at a random turn, and it then sits into its snow dent. Against another thing it rests against it. Out of reach there is no ghost, and Q says "too far".
+- **It needs:** nothing.
+- **Saved:** nothing of its own. The laid stone is kept as before.
+- **Default: OFF.** Off is today: Q lays a stone at the crosshair with a random turn and no ghost.
+- **To turn it on:** write `haul.one_putdown,1`
+- **To turn it off again:** delete the row, or write `haul.one_putdown,0`
+
 ### Hot stone in the pack
 
 - **Its name in the file:** `item.hot_stone`
@@ -663,3 +738,11 @@
 - **Default: OFF.** Off is today: no id for a made thing, nothing hangs on the fire, and the save is as with `kept.store` alone.
 - **To turn it on:** write `kept.store,1` and `kept.made,1`
 - **To turn it off again:** delete the row, or write `kept.made,0`
+
+### What he carries is saved
+
+- **Its name in the file:** `save.carried`
+- **What it does:** ALT+F5 also saves what he carries and wears, and ALT+F9 brings it back, also after the game was closed: the pack, the bar with its places, what is worn and held. Without it a save holds the world and where he stands, and the pack is empty after the game was closed. A death is still a fresh start: nothing is carried over it. The save gets one more part at its end, in two halves: the world's own (storage boxes with their content, stone hearths, thaw sites, the frozen dead he searched) and the player's own. Wood in his arms is laid at his feet by a load. With a save on this PC the game also asks at its start: "continue the last save" (C or Enter) or "new world" (N), on a plain stand-in screen; time stands and the mouse is free until he answers; with no save it does not ask.
+- **Default: OFF.** Off is today: the save file is today's file byte for byte.
+- **To turn it on:** write `save.carried,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `save.carried,0`

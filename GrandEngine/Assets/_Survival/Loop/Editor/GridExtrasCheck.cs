@@ -104,12 +104,25 @@ namespace GE.Survival.Loop.EditorTools
             // ---- a cost by material: anything of that material pays, by weight (the hearth's rock) ----
             {
                 var hc = BuildPay.CostOf("hearth"); var packM = g.GetComponent<LoopInventory>().Inv; int c0 = packM.CountOf("cobble"); float own0 = g.KgOwnOf("rock");
-                Check(BuildPay.IsTag("rock") && BuildPay.IsTag("plank") && !BuildPay.IsTag("cobble") && !BuildPay.IsTag("metal") && !BuildPay.IsTag("stick") && hc.Count == 1 && hc[0].Tag && hc[0].Id == "rock" && Mathf.Abs(hc[0].Kg - 40f) < 0.01f,
-                    $"M: rock and plank are materials, cobble, metal and stick are things; the hearth's row costs {(hc.Count > 0 ? hc[0].ToString() : "?")}");
+                var bc = BuildPay.CostOf("bench"); var wc = BuildPay.CostOf("wall");
+                Check(hc.Count == 1 && hc[0].Tag && hc[0].Id == "rock" && Mathf.Abs(hc[0].Kg - 40f) < 0.01f && bc.Count == 2 && !bc[0].Tag && bc[1].Tag && bc[1].Id == "metal" && Mathf.Abs(bc[1].Kg - 5f) < 0.01f && !wc[0].Tag,
+                    $"M: the row names what is paid by material: the hearth costs {(hc.Count > 0 ? hc[0].ToString() : "?")}, the bench {(bc.Count > 1 ? bc[0] + " and " + bc[1] : "?")}, the wall {wc[0]}");
                 for (int i = 0; i < 3; i++) packM.Add("cobble", null); int c1 = packM.CountOf("cobble"); float oneC = GridBuild.KgOfOne("cobble"), own1 = g.KgOwnOf("rock");
                 Check(c1 == c0 + 3 && oneC > 0f && Mathf.Abs(own1 - own0 - 3f * oneC) < 0.01f, $"M: three cobbles more in the pack are {own1 - own0:0.0} kg of rock more ({oneC:0.0} kg each)");
                 var part = new List<BuildPay.Part> { new BuildPay.Part { Id = "rock", Kg = oneC * 2f, Tag = true } }; var tookM = new List<object>(); bool okM = own1 + 1e-3f >= oneC * 2f && BuildPay.Take(part, out string whyM, tookM);
                 Check(okM && packM.CountOf("cobble") == c1 - 2, $"M: {oneC * 2f:0.0} kg of rock: two cobbles leave the pack ({c1} -> {packM.CountOf("cobble")})");
+                // metal by material: scrap pays first, the 20 kg piece is not eaten for 5 kg
+                {
+                    int s0 = packM.CountOf("scrap"), m0 = packM.CountOf("metal"); for (int i = 0; i < 6; i++) packM.Add("scrap", null); packM.Add("metal", null);
+                    var five = new List<BuildPay.Part> { new BuildPay.Part { Id = "metal", Kg = 5f, Tag = true } };
+                    bool ok5 = BuildPay.Take(five, out _);
+                    Check(ok5 && packM.CountOf("scrap") == s0 + 1 && packM.CountOf("metal") == m0 + 1, $"M: 5 kg of metal with six scraps and a 20 kg piece in the pack: five scraps go, the piece stays (scrap {s0 + 6} -> {packM.CountOf("scrap")}, metal pieces {m0 + 1} -> {packM.CountOf("metal")})");
+                    while (packM.CountOf("scrap") > s0) g.GetComponent<LoopInventory>().TakeOne("scrap");
+                    float near0 = g.KgNearOf("metal"); bool ok5b = BuildPay.Take(five, out _);
+                    Check(ok5b && packM.CountOf("metal") == m0 && (Mathf.Abs(g.RestLooseKg - 15f) < 0.1f || g.RestBack == 15), $"M: 5 kg of metal with only the 20 kg piece: the piece goes and the rest comes back ({g.RestLooseKg:0.#} kg loose at his feet, {g.KgNearOf("metal") - near0:0.#} kg more near; {g.RestBack} scraps into the pack; {g.RestLostKg:0.#} kg gone)");
+                    while (packM.CountOf("scrap") > s0) g.GetComponent<LoopInventory>().TakeOne("scrap");
+                    if (g.RestLooseKg > 0f) HaulStock.TakeKg("metal", g.RestLooseKg, pl.position, 6f);
+                }
                 while (packM.CountOf("cobble") > c0) g.GetComponent<LoopInventory>().TakeOne("cobble");
             }
             var me = pl.position; var logs = new List<GE.Survival.Fire.WoodPiece>();
@@ -128,6 +141,82 @@ namespace GE.Survival.Loop.EditorTools
             Check(!again && whyP.Contains("kg log") && g.HaveOf("stick") == sticks1, $"P: no log left near: nothing is taken, not the sticks either ('{whyP}')");
             foreach (var q in logs) W.W.Pieces.Remove(q); foreach (var x in tookP) if (x is GE.Survival.Fire.WoodPiece wpz && wpz.Kind == "stick") I.Inv.Add("stick", wpz);
             g.NearForget();
+            // ---- R: REAL INPUT (the mouse and held keys through the input system, not the builder's own calls) ----
+            {
+                var lock0 = Cursor.lockState; GridBuild.GateLocked = true; bool driven0 = GE.Survival.Core.CursorGate.Driven; GE.Survival.Core.CursorGate.Driven = true; /* the camera turns by the mouse only with a locked cursor */ bool inOn = GateInput.On; if (!inOn) { GateInput.Begin(); yield return null; yield return null; } var home0 = pl.position; var bagR = g.GetComponent<LoopInventory>(); var fwdR = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
+                // a column set by the left mouse, with its ghost, paid with logs lying near
+                GridBuild.Slab sR = null; Vector2Int kR = default; var pR = GridBuild.Piece.Column;
+                foreach (var s in g.Slabs)
+                {
+                    if (!s.Frame || sR != null) continue;
+                    foreach (var kv in s.Cells)
+                    {
+                        var c = g.CellWorld(s, kv.Key);                         foreach (var p in new[] { GridBuild.Piece.Column, GridBuild.Piece.ColumnTall }) if (sR == null && g.ColumnOk(s, kv.Key, p, out _, out _, out _)) { sR = s; kR = kv.Key; pR = p; }
+                        if (sR != null) break;
+                    }
+                }
+                Check(sR != null, $"R: a free square for a column ({(sR != null ? pR + " at " + kR : "none")}); the cursor is {lock0} in batch mode (no window), so the check tells the builder to read the mouse and keys as if it were locked");
+                if (sR != null)
+                {
+                    var at = g.CellWorld(sR, kR); at.y = o.Valley.Ground.SurfaceHeight(at.x, at.z); if (float.IsNaN(at.y)) at.y = pl.position.y;
+                    { var back = (g.CellWorld(sR, Vector2.zero) - at); back.y = 0f; if (back.sqrMagnitude < 0.01f) back = Vector3.back; var stand = at + back.normalized * 3f; stand.y = pl.position.y; o.Valley.Player.Place(stand, 0f); yield return Frames(20); }
+                    fwdR = Vector3.ProjectOnPlane(at - pl.position, Vector3.up).normalized; g.Hold(pR); int need = g.CostOf(pR);
+                    for (int i = 0; i < need; i++) { var a = pl.position - fwdR * 2f + Vector3.right * (i * 0.5f) + Vector3.up * 0.12f; var q = W.W.MakeOf("log", 18f, 1.2f, 0f, a - Vector3.forward * 0.6f, a + Vector3.forward * 0.6f); W.W.Pieces.Add(q); }
+                    yield return Frames(3); g.NearForget();
+                    yield return GateInput.LookAt(cam, at, 1f, 240); yield return Frames(4);
+                    var kA = g.AimK; bool aim = g.AimOk, ghost = g.GhostColumn; /* the square under the crosshair is the one that counts: from 3 m the ray may meet the ground one square nearer */ int setR0 = g.ColumnsSet, wpR0 = W.W.Pieces.Count, walls0 = sR.Walls.Count; string lineAim = g.LastLine;
+                    yield return GateInput.Click(); yield return Frames(3);
+                    Check(aim && ghost && g.ColumnsSet == setR0 + 1 && W.W.Pieces.Count == wpR0 - need && sR.Walls.Count == walls0 + 1,
+                        $"R: the crosshair on a free square ({kA}, looked for {kR}): the column's ghost shows ({ghost}, ok {aim}); the left mouse sets it ({g.ColumnsSet - setR0} column) and {wpR0 - W.W.Pieces.Count} of {need} logs lying near are gone (in the hammer {g.Holding}, aimed at {g.AimK}: '{g.AimWhy}'; '{g.LastLine}')");
+                    if (sR.Walls.Count == walls0 + 1) { var cw = sR.Walls[sR.Walls.Count - 1]; sR.Walls.Remove(cw); Object.Destroy(cw.gameObject); yield return Frames(2); }
+                    else for (int i = W.W.Pieces.Count - 1; i >= 0 && W.W.Pieces.Count > wpR0 - need; i--) if (W.W.Pieces[i].Kind == "log") W.W.Pieces.RemoveAt(i);
+                }
+                // hold Q with the hammer in the hand and an armful in the hands: the menu, and the armful stays
+                {
+                    var st = W.W.MakeOf("stick", 3f, 0.9f, 0f, pl.position + Vector3.up, pl.position + Vector3.up + Vector3.right * 0.9f); W.W.Pieces.Add(st); st.Held = true; W.Hands.Add(st);
+                    yield return Frames(2); bool hammer = g.HammerInHand; int opens0 = g.MenuOpens, sel = bagR.Inv.Selected;
+                    GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); float t = Time.time + 0.9f, tu = Time.unscaledTime + 0.9f; int fr0 = Time.frameCount; float gs0 = Time.time, rs0 = Time.unscaledTime; while (Time.time < t || Time.unscaledTime < tu) yield return null; /* the game's clock runs ahead of the real one here: the armful's hold is long over before the menu's */ string clocks = $"{Time.frameCount - fr0} frames, {Time.time - gs0:0.0} game s, {Time.unscaledTime - rs0:0.0} real s";
+                    bool qDown = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.qKey.isPressed; bool menu = g.MenuOpen; int hands = W.Hands.Count; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
+                    Check(hammer && menu && g.MenuOpens == opens0 + 1 && hands == 1 && W.Hands.Count == 1 && !g.MenuOpen, $"R: Q held ({clocks}), the hammer in the hand: the menu comes up ({menu}; hammer {hammer}) and the armful stays in the hands ({hands} piece; after letting go {W.Hands.Count}, menu shut {!g.MenuOpen})");
+                    // the hammer away (its number key): the same hold puts the armful down, as today
+                    if (sel >= 0 && g.HammerInHand) { bagR.Select(sel); yield return Frames(3); } bool away = !g.HammerInHand; // the number keys are the gun frames' on this pad: the pack's own call
+                    if (!W.Hands.Contains(st)) { st.Held = true; W.Hands.Add(st); yield return Frames(2); }
+                    int opens1 = g.MenuOpens; GateInput.Hold(UnityEngine.InputSystem.Key.Q, true); t = Time.time + 0.9f; tu = Time.unscaledTime + 0.9f; while (Time.time < t || Time.unscaledTime < tu) yield return null;
+                    bool qDown2 = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.qKey.isPressed; int handsAway = W.Hands.Count; bool menuAway = g.MenuOpen; GateInput.Hold(UnityEngine.InputSystem.Key.Q, false); yield return Frames(4);
+                    Check(!g.HammerInHand && handsAway == 0 && !menuAway && g.MenuOpens == opens1, $"R: Q held 0.9 s, the hammer away ({away}): the armful goes down as today ({handsAway} left in the hands) and no menu ({menuAway})");
+                    W.Hands.Remove(st); st.Held = false; HaulStock.TakeCount("stick", 1, st.Mid, 1.5f); if (W.W.Pieces.Contains(st)) W.W.Pieces.Remove(st);
+                    if (sel >= 0 && !g.HammerInHand) { bagR.Select(sel); yield return Frames(3); }
+                }
+                // rock by material from what lies near, and from the sledge
+                {
+                    var packR = bagR.Inv; int cob0 = packR.CountOf("cobble"); while (packR.CountOf("cobble") > 0) { int c = packR.CountOf("cobble"); bagR.TakeOne("cobble"); if (packR.CountOf("cobble") >= c) break; }
+                    var eight = new List<BuildPay.Part> { new BuildPay.Part { Id = "rock", Kg = 8f, Tag = true } }; float reach = HammerSettings.Live.nearM;
+                    float stray = g.KgNearOf("rock"); { float dR = Mathf.Pow(10f * 4f / (Mathf.PI * 1.2f * W.W.DensityOf("rock")), 1f / 3f); var a = pl.position + fwdR * 2f + Vector3.up * 0.1f; var q = W.W.MakeOf("rock", dR * 100f, dR * 1.2f, 0f, a - Vector3.right * dR * 0.6f, a + Vector3.right * dR * 0.6f); W.W.Pieces.Add(q); } yield return Frames(3); // no body: the far pad gives the rig no height
+                    float near1 = g.KgNearOf("rock"); bool okN = BuildPay.Take(eight, out string whyN); yield return Frames(2); float near2 = g.KgNearOf("rock");
+                    Check(Mathf.Abs(near1 - stray - 10f) < 0.1f && okN && near1 - near2 > 7.9f,
+                        $"R: a 10 kg rock 2 m from him, none in the pack: 8 kg of rock is paid from near ({near1:0.0} -> {near2:0.0} kg near; of the lump's rest {g.RestLooseKg:0.0} kg laid back, {g.RestLostKg:0.0} kg gone: the pad gives no height to lay it on) '{whyN}'");
+                    if (near2 - stray > 0.05f) HaulStock.TakeKg("rock", near2 - stray, pl.position, reach + 2f);
+                    var hl = Object.FindAnyObjectByType<LoopHaul>();
+                    if (!hl) Check(false, "R: no hauling in this scene: rock from a sledge is not checked");
+                    else
+                    {
+                        bool hOn0 = hl.On; if (!hl.On) { HaulRules.Live.byWeight = true; yield return Frames(10); } /* home's HaulStock counts a sledge's load only with hauling by weight (haul.by_weight) on */
+                        if (!hl.On) { Check(false, "R: hauling by weight (haul.by_weight) could not be turned on on this pad: rock from a sledge is NOT checked here"); }
+                        else {
+                        bool had = hl.TheSledge != null; var sl = had ? hl.TheSledge : hl.MakeSledge(pl.position + fwdR * 2.5f, 0f); GE.Survival.Fire.WoodPiece lump; { float dL = Mathf.Pow(12f * 4f / (Mathf.PI * 1.2f * W.W.DensityOf("rock")), 1f / 3f); var a = sl.At + new Vector3(1.5f, 0.2f, 0f); lump = W.W.MakeOf("rock", dL * 100f, dL * 1.2f, 0f, a - Vector3.right * dL * 0.6f, a + Vector3.right * dL * 0.6f); W.W.Pieces.Add(lump); }
+                        yield return null; bool loaded = hl.LoadPiece(lump, out string whyL); yield return Frames(2);
+                        float nearS = g.KgNearOf("rock"); bool okS = BuildPay.Take(eight, out string whyS); yield return Frames(2); float nearS2 = g.KgNearOf("rock");
+                        Check(hl.On ? loaded && nearS - stray > 11.9f && okS && nearS - nearS2 > 7.9f : !okS,
+                            $"R: {(hl.On ? "" : "HAULING BY WEIGHT IS OFF HERE: home's HaulStock counts a sledge's load only with it on, so nothing is paid off it. ")}a 12 kg rock on the sledge 2.5 m from him (loaded {loaded} '{whyL}'; hauling by weight on: {hl.On}): 8 kg of rock is paid off it ({nearS:0.0} -> {nearS2:0.0} kg near or on the sledge; of the lump's rest {g.RestLooseKg:0.0} kg laid back, {packR.CountOf("cobble")} cobbles into the pack: the pad gives no height to lay it on; {sl.Load.Count} on the sledge) '{whyS}'");
+                        float left = g.KgNearOf("rock") - stray; if (left > 0.05f) HaulStock.TakeKg("rock", left, pl.position, reach + 2f);
+                        if (!had && sl.Root) { foreach (var p in new List<GE.Survival.Fire.WoodPiece>(sl.Load)) W.W.Pieces.Remove(p); }
+                        }
+                        if (!hOn0) { HaulRules.Live.byWeight = false; yield return Frames(10); }
+                    }
+                    while (packR.CountOf("cobble") > 0) { int c = packR.CountOf("cobble"); bagR.TakeOne("cobble"); if (packR.CountOf("cobble") >= c) break; } for (int i = 0; i < cob0; i++) packR.Add("cobble", null);
+                }
+                GridBuild.GateLocked = false; GE.Survival.Core.CursorGate.Driven = driven0; if (!inOn) GateInput.End(); o.Valley.Player.Place(home0, 0f); yield return Frames(10);
+            }
             GridBuild.GateLeft = GridBuild.GateRight = GridBuild.GateTurn = false; g.Hold(start); yield return Frames(2);
         }
     }

@@ -1,0 +1,18 @@
+id,name,note
+mend,a damaged piece to mend,only with the hammer in the hand: before any pick-up as today
+embers,embers for the tin,only with a tin in the hand: before any pick-up as today
+hot_stone,a hot stone,above the stone: the same thing is offered by the pack as a stone
+stone,a stone,a tie goes to the line above: small lying things first
+wood,a piece of wood,sticks and logs
+bundle,a dropped bundle,
+sledge,the sledge,
+box,the storage box,
+bench,the bench,
+frozen_soldier,a frozen soldier,
+search_place,a place to search,
+rifle,the rifle lying,
+ammo_case,an ammo case,
+sleepers_box,the ammo box at a sleeper,
+station,a place to work at,the sawing place and the fire of processes.csv
+bush,a bush with berries,
+buried_box,a buried box,the world's boxes and the first one

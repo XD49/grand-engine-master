@@ -17,6 +17,7 @@ zone.start.trees_min_m,8,m (Lead stand-in; director tunes),2,100
 zone.start.trees_max_m,40,m (Lead stand-in; director tunes),5,200
 zone.start.trees_near_n,3,trees (Lead stand-in; director tunes),0,60
 zone.start.trees_near_m,15,m (Lead stand-in; director tunes),3,200
+crash.pile_pieces,0,pieces of wood in the pile by the hull fire (the director 1 Jan: remove it; it was 8),0,30
 zone.start.lying_n,8,pieces (Lead stand-in; director tunes),0,60
 zone.start.lying_min_m,4,m (Lead stand-in; director tunes),1,100
 zone.start.lying_max_m,15,m (Lead stand-in; director tunes),2,200
@@ -100,7 +101,7 @@ rifle.damage,10,health,1,500
 rifle.rounds_per_s,10,rounds,0.5,30
 rifle.magazine,45,rounds,1,200
 rifle.reload_s,2,seconds,0.2,10
-rifle.start_spare,1,magazines,0,50
+rifle.start_spare,3,magazines (the director 1 Jan: full spare magazines with the first rifle; stand-in; it was 1),0,50
 rifle.most_spare,6,magazines,1,99
 axe.damage,30,health,1,500
 crash.ammo_cases,5,cases,0,5
@@ -113,12 +114,12 @@ pack.hurt_flash_s,0.4,s the red flash of the open pack takes to fade (PACK-FLASH
 soldier.injector_share,0.125,share,0,1
 soldier.food_share,0.25,share,0,1
 box.steam_foot_x,2,times thicker at the foot of a buried box's steam,1,4
+box.wreck_off_m,15,m a buried box keeps off the wreck's pieces and fires and finds (only with the switch box.world_rules; stand-in),0,200
 soldier.cloth_least,1,cloth,0,10
 soldier.cloth_most,2,cloth,0,10
 clothes.cloth,3,cloth,1,50
 clothes.cloth_no_coat,6,cloth,1,50
 craft.on,0,switch,0,1
-craft.bench_metal,6,metal,0,50
 craft.bench_build_m,5,m,0,50
 craft.clothes_metal,2,metal,0,50
 craft.ammo_powder,1,powder,1,50
@@ -140,6 +141,8 @@ swarm.speed_high,1.08,share,0.1,3
 player.walk,1.5,m/s,0.2,10
 player.walk_x,1.45,times,0.2,5
 player.run,2.4,m/s,0.2,10
+move.uphill_loss_share,0.5,share of the uphill speed loss that counts walking and running; 1 = all of it as before 12-31; 0 = as fast as on the flat (director tunes),0,1
+move.snow_loss_share,0.5,share of the loose snow's speed loss that counts for him; 1 = all of it as before 12-31; 0 = as fast as on firm ground; speed only and the machines do not gain (director tunes),0,1
 climb.from_deg,60,deg (Lead stand-in; director tunes; was 42),45,60
 climb.steep_walk_x,0.6,share of walk (Lead stand-in; director tunes),0.1,1
 swarm.hunters,12,machines,0,60
@@ -252,6 +255,7 @@ raid.wave8_machines,15,machines,0,60
 raid.wave9_at_s,108,seconds,0,1800
 raid.wave9_machines,16,machines,0,60
 haul.by_weight,0,1 is on,0,1
+haul.loss_share,0.3,share of the speed loss from what he carries or pulls or drags that counts; 1 = all of it as before 12-31; 0 = none; speed only (director tunes),0,1
 haul.hands_kg,40,kg,5,100
 haul.pack_share,0.25,times,0,1
 haul.drag_share,0.35,times,0,1
@@ -356,8 +360,14 @@ check.walk_ms,2.175,m/s,2.153,2.197
 check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
 forest.big_rock_bank_m,6,m,0,30
-forest.litter_back_days,20,game days until a stick or kindling he took from under a dead tree lies there again (with forest.litter_back),0,200
-forest.rocks_back_days,20,game days until a hand rock he picked up lies there again (with forest.rocks_back),0,200
+forest.litter_back_days,2,game days until a stick or kindling he took from under a dead tree lies there again (with forest.litter_back); the director 31 Dec: a stand-in he tunes,0,200
+forest.rocks_back_days,3,game days until a hand rock he picked up lies there again (with forest.rocks_back); the director 31 Dec: a stand-in he tunes,0,200
+forest.wreck_stock,22,twigs and sticks a dead tree by the wreck keeps (with forest.wreck_spread; whole pieces),0,60
+forest.wreck_sticks_under,2,sticks at most under one trunk (with forest.wreck_spread),0,30
+forest.wreck_twigs_under,3,twigs at most under one trunk; 0 = no limit (with forest.wreck_spread),0,30
+forest.wreck_spread_near_m,2.5,m from the trunk: the other sticks lie this far out at least (with forest.wreck_spread),1,10
+forest.wreck_spread_far_m,7,m from the trunk: the other sticks lie this far out at most (with forest.wreck_spread),2,15
+place.tuned_reaches_old_save,1,1 = new numbers of Tables/places_fill.csv also count in an old save; 0 = a world keeps the numbers it was made with (with place.fill),0,1
 crash.own_gouge_full_share,0.7,share,0,1
 crash.fire_lie_deg,25,degrees,5,60
 crash.fire_bed_deg,10,degrees steeper than this a burning wreck fire gets a level bed (FIRE-BED-1; 90 = never),1,90
@@ -436,10 +446,19 @@ box.bench_reach_m,5,m from the bench within which it counts what a storage box h
 box.hand_reach_m,2.4,m from which he can use a storage box (FOREST-ITEMS-A stand-in),0.5,5
 process.work_m,2.5,m from which he works at a station of processes.csv (JOB 3b stand-in),0.5,10
 process.reach_m,1.5,m from a sawing place within which hauled logs are sawn (JOB 3b stand-in),0.2,10
+look.aim_look,1,which line of Tables/aim_looks.csv the outline is drawn with: 1 pale warm; 2 pale cold; 3 yellow (LOOK-AT-1 stand-in; the director picks),1,9
 grid.mend_hp,6,health a hit,1,60
 grid.mend_s,0.6,s,0.1,5
 grid.near_m,5,m he pays a piece from what lies this near (BUILD-1 stand-in; director tunes),0,30
 grid.menu_hold_s,0.25,s the menu key is held before the pieces show,0.05,2
+grid.take_hold_s,0.3,s the right mouse button is held with the hammer to take a piece back; let go sooner it is a tap and opens the pieces,0.05,2
+grid.start_sticks,0,sticks in his pack at the start of a play in the seeded world (the director 31 Dec: none; it was 60),0,60
+grid.loose_sticks,0,sticks laid in a stack beside him at the start (the director 31 Dec: none; it was 20),0,60
+grid.start_stones,0,stones in his pack at the start of a play in the seeded world (the director 1 Jan: none; it was 12),0,60
+grid.loose_stones,0,stones laid beside him at the start (the director 1 Jan: none; it was 6),0,60
+grid.start_magazines,0,pistol magazines topped up at the start in the seeded world (the director 1 Jan: none; it was full: 16; 999 = full),0,999
+grid.start_shells,0,launcher shells topped up at the start in the seeded world (the director 1 Jan: none; it was full: 20; 999 = full),0,999
+grid.start_rifle_magazines,0,spare rifle magazines topped up at the start in the seeded world (the director 1 Jan: none; 999 = full),0,999
 item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
 item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
 item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20
@@ -457,3 +476,7 @@ item.hot_hold_share,1,share of its time a hot thing gives all its degrees; 1 = n
 item.hot_worth_share,0.25,share of its full time under which a warm stone is said to be not worth taking yet (stand-in),0,1
 item.hot_too_far_s,600,s a cold stone may need to full heat at its place; longer and he is told it is too far from the fire (stand-in),60,3600
 item.hot_warn_s,60,seconds before the last hot thing of the heater or the pack is out when he is warned (stand-in),0,600
+grid.rock_allow_m,0.15,m a piece may overlap a rock or a trunk at its edge and still go (BUILD-1 stand-in; director tunes),0,0.5
+grid.block_stones,2,stones one stone block costs (FOUNDATION-1; back when it is taken up),1,12
+grid.block_margin,2,squares drawn round every standing piece of a build of blocks,1,6
+grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth at most,0.5,6

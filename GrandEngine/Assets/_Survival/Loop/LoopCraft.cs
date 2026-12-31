@@ -297,10 +297,15 @@ namespace GE.Survival.Loop
             return true;
         }
         // F on the bench: a piece from the hands into it; built: the list
+        /// <summary>WINDOW-ROWS-1: the one window at this bench (play.one_window); the pack's key shows it too</summary>
+        public static System.Func<bool> SledgeInWindow; // WINDOW-ROWS-1: the window has the sledge's row now (the hauler, forest.rows); set by the window
+        public void OpenWindow() { ListShown = false; inv.PackShown = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+        public static string WindowWord(string what) => $"{what}: make it in the pack window ({LoopModes.PackKeyName}, or F at a bench)"; // WINDOW-ROWS-1: no dead key without a word
         public void UseBench()
         {
             var b = TheBench;
             if (ListShown) { ListShown = false; return; }
+            if (b.Built && GE.Survival.Inventory.OneWindow.On && !(SledgeReady && !(SledgeInWindow != null && SledgeInWindow()))) { OpenWindow(); return; } // WINDOW-ROWS-1 (answer 5): F on the built bench opens the one window, no old list; only the old logs+reeds sledge, which has no row without forest.rows, keeps its list (never a thing that cannot be made)
             if (b.Built && BenchHook != null && BenchHook()) return; // FROZEN-1: F on the built bench with enough scraps makes the clothes
             if (b.Built) { ListShown = !ListShown; return; }
             if (SticksBench) { BenchSticks(b); return; } // BUILD-PLAY-1 (Lead 12-18): the bench costs sticks

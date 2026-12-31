@@ -103,6 +103,7 @@ namespace GE.Survival.Loop
         public int Laid { get; private set; }
 
         List<HotKind> kinds;
+        static int laidHot;
         LoopInventory bag;
         WoodFireRig rig;
         OneRig one;
@@ -141,6 +142,16 @@ namespace GE.Survival.Loop
                 if (!bag) return false;
                 rig = bag.GetComponent<WoodFireRig>();
                 FTake.Join(this, () => Aimed(out _, out _, out float cost) ? cost : float.MaxValue);
+                // LOOK-AT-1: the hot thing is offered to the one arbiter of F. The pack offers the same thing as a stone: the row "hot_stone" stands
+                // above "stone" in f_order.csv, so the tie is this part's
+                FPick.Register(this, to => { var t = Aimed(out _, out _, out _); if (t) to.Add(new FPick.Offer { Kind = "hot_stone", What = t, Root = t.transform }); });
+                FPick.Lays["hot_stone"] = at =>
+                {
+                    var k = kinds.Find(x => x.FilledFrom == null && x.Heat.Known && x.Cold != null);
+                    var it = k != null ? items.SetByHand(k.Cold, at, 0f, 940000 + laidHot++) : null;
+                    if (it) HotStones.Put(KeyOf(it), it.transform.position, k.StartC, k.Kg, one.Snow.AirC, one.Valley.Ground.PlayTime, it);
+                    return new FPick.Laid { What = it, LookAt = () => it ? it.transform.position : at, State = () => it ? "lies" : "taken", Away = () => { if (it) Destroy(it.gameObject); } };
+                };
             }
             return bag.Ready && one && items && one.Snow && rig.W != null;
         }
@@ -151,7 +162,12 @@ namespace GE.Survival.Loop
             if (FTake.Pressed(this))
             {
                 var thing = Aimed(out var kind, out float c, out _);
-                Take(thing, kind, c);
+                // with the arbiter on the press is for the thing with the outline; if this part would take another now, nothing is taken
+                if (thing && (!FPick.On || ReferenceEquals(thing, FPick.What)))
+                {
+                    WillAct.Did(WillAct.Key.F, this, thing);
+                    Take(thing, kind, c);
+                }
             }
             if (!bag.PackShown && Keyboard.current != null && Keyboard.current.qKey.wasReleasedThisFrame) LayStart(HotInHand());
         }
@@ -168,10 +184,10 @@ namespace GE.Survival.Loop
             layingFrom = bag.Inv.Selected;
             downBefore = bag.StonesDown;
             bag.Inv.Remove(hot);
-            int place = bag.Inv.Add(hot.Kind.Cold, hot.Kind.Cold);
+            int place = bag.Inv.AddAt(layingFrom, hot.Kind.Cold, hot.Kind.Cold); // PACK-FIRST-1: the stone in his hand stays in his hand
             if (place < 0)
             {
-                bag.Inv.Add(hot.Kind.Id, hot);
+                bag.Inv.AddAt(layingFrom, hot.Kind.Id, hot);
                 return;
             }
             bag.Inv.Selected = place;
@@ -188,7 +204,7 @@ namespace GE.Survival.Loop
             {
                 // Q did something else (the sledge's rope): it is the hot one again
                 bag.TakeOne(hot.Kind.Cold);
-                bag.Inv.Add(hot.Kind.Id, hot);
+                bag.Inv.AddAt(layingFrom, hot.Kind.Id, hot);
                 return;
             }
             float air = one.Snow.AirC;

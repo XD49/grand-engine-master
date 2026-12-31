@@ -111,7 +111,10 @@ namespace GE.Survival.Loop
         void ClaimF()
         {
             var before = LoopInventory.FClaimed;
-            LoopInventory.FClaimed = () => before != null && before() || this && (heldS >= 0f || spent || CanFill(out _, out _));
+            LoopInventory.FClaimed = () => before != null && before() || this && !FPick.On && (heldS >= 0f || spent || CanFill(out _, out _));
+            FPick.OwnPress["embers"] = "the forest check (Hud/Editor/HudForest.cs), step 2";
+            // LOOK-AT-1: the pit he could fill the tin from is offered to the one arbiter of F, drawn as the hot piece found in it
+            FPick.Register(this, to => { if (spent || bag.PackShown || !CanFill(out _, out _)) return; to.Add(new FPick.Offer { Kind = "embers", What = pitAimed, A = hotAimed.A, B = hotAimed.B, R = WoodFireRig.VisR(hotAimed) }); });
         }
 
         void Update()
@@ -125,8 +128,7 @@ namespace GE.Survival.Loop
 
         void Fill(double now)
         {
-            var kb = Keyboard.current;
-            bool down = gateHold || kb != null && kb.fKey.isPressed && !bag.PackShown;
+            bool down = gateHold || FPick.Held(this) && !bag.PackShown;
             if (!down)
             {
                 if (heldS >= 0f) rig.Say("let go before the tin was full");
@@ -149,6 +151,7 @@ namespace GE.Survival.Loop
             if (heldS < S.fillS) return;
             heldS = -1f;
             spent = true;
+            WillAct.Did(WillAct.Key.F, this, pitAimed);
             Take(kind, hot, now);
         }
 
@@ -162,9 +165,9 @@ namespace GE.Survival.Loop
             {
                 int place = bag.Inv.Selected;
                 var tin = bag.Inv.TakeFrom(place);
-                if (bag.Inv.Add(kind.Id, new HotThing(kind, kind.StartC, now)) < 0)
+                if (bag.Inv.AddAt(place, kind.Id, new HotThing(kind, kind.StartC, now)) < 0) // PACK-FIRST-1: the tin in his hand stays in his hand
                 {
-                    bag.Inv.Add(kind.FilledFrom, tin);
+                    bag.Inv.AddAt(place, kind.FilledFrom, tin);
                     rig.Say("no room in the pack for it");
                     LoopSound.Play(LoopSound.Refused, man.position + Vector3.up);
                     return;
@@ -200,6 +203,10 @@ namespace GE.Survival.Loop
             return kind != null && EmbersAimed();
         }
 
+        // found by the last EmbersAimed that said yes
+        FirePits.Pit pitAimed;
+        WoodPiece hotAimed;
+
         bool EmbersAimed()
         {
             foreach (var pit in rig.W.Pits.Pits)
@@ -209,7 +216,10 @@ namespace GE.Survival.Loop
                 foreach (var p in rig.W.Pieces)
                 {
                     if (p.Held || p.Carried || !p.AnyHot) continue;
-                    if (Flat(p.Mid, pit.At) <= r + 0.5f && Flat(p.Mid, new Vector2(man.position.x, man.position.z)) <= S.reachM) return true;
+                    if (Flat(p.Mid, pit.At) > r + 0.5f || Flat(p.Mid, new Vector2(man.position.x, man.position.z)) > S.reachM) continue;
+                    pitAimed = pit;
+                    hotAimed = p;
+                    return true;
                 }
             }
             return false;

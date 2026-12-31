@@ -353,6 +353,8 @@ namespace GE.Survival.FireScene
         }
         // FIRE-ROCKS-1: the cobbles lying near (FireRocks, only with fire.rocks on), each a still box of its size on the floor here, so wood stops against it
         readonly List<BoxCollider> stoneBoxes = new List<BoxCollider>();
+        /// <summary>FOUNDATION-1: is this collider one of the wood world's own stand-ins for a ring stone</summary>
+        public bool StoneBox(Collider c) => c is BoxCollider bx && stoneBoxes.Contains(bx);
         public int StonesNow { get; private set; }
         public void SetStones(IList<FireRocks.Stone> stones)
         {

@@ -251,6 +251,8 @@ namespace GE.Survival.Camp
         LootBoxes boxes; WorldBoxes world; bool boxDue; public WorldBoxes World => world; public LootBoxes Boxes => boxes;
         /// <summary>BOX-LOOT-1: is this a world with a crash, and where he wakes there (null: not laid yet). Set by LoopScene/World/CrashPlace.cs</summary>
         public static System.Func<(bool crash, Vector3? wake)> CrashPlace;
+        /// <summary>BOX-RULES-1: the ground the wreck lies on, with this much round it, m; safe on any thread. Set by LoopScene/World/CrashPlace.cs</summary>
+        public static System.Func<float, System.Func<Vector2, bool>> WreckGround;
         void Box(Vector3 c)
         {
             float lightDeg = Deg(LightAt - c), mazeDeg = WallDeg; Vector3 best = c + Dir(lightDeg + 180f) * settings.boxM.y; float bestS = float.MaxValue;
@@ -395,6 +397,7 @@ namespace GE.Survival.Camp
         // hint, then F within 2.6 m). Now aiming at it shows the action like the frozen soldier: buried, "hold F to dig it out" (each
         // scoop throws snow off it, heard as the deep footstep crunch); dug out, "hold F to open it": the lid swings up with a clunk,
         // a warm light spills out and the lamp comes to the hands. Hold Z still digs anywhere.
+        bool fAsked;
         void OpenBox(Keyboard kb, Transform p)
         {
             BoxAimed = false; if (BoxOpen || !boxT) { OpenHold = 0f; return; }
@@ -402,23 +405,32 @@ namespace GE.Survival.Camp
             var top = BoxAt + Vector3.up * settings.boxSize.y;
             BoxDistNow = Flat(p.position - BoxAt); var cf = cam.transform.forward; cf.y = 0f; var tc = top - cam.transform.position; tc.y = 0f;
             BoxAimDegNow = Vector3.Angle(cf, tc); // flat, like the items' aim: the third-person camera looks over the shoulder, so the box at the feet is below its line
-            if (BoxDistNow > settings.boxReachM || BoxAimDegNow > settings.boxAimDeg) { OpenHold = 0f; return; }
-            if (!fHooked) { fHooked = true; fPrev = GE.Survival.Loop.LoopInventory.FClaimed; GE.Survival.Loop.LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || FKey.Owned; }
-            if (!FKey.CoreOwns && !BoxParts.OwnsF(cam, p, BoxAt, rig, kb != null && kb.fKey.isPressed)) { OpenHold = 0f; return; } // ONE-F-1: he looks at a loose thing more than at the box: F and the prompt are its
-            BoxAimed = true; bool hold = kb != null && kb.fKey.isPressed && !FKey.CoreOwns;
+            // LOOK-AT-1: with the arbiter on, the shut box in his reach is offered to it, and F is the box's when it has the outline
+            if (!fAsked) { fAsked = true; FPick.Register(this, to => { if (BoxOpen || !boxT || one.Valley == null || !one.Valley.Player) return; if (Flat(one.Valley.Player.transform.position - BoxAt) <= settings.boxReachM) to.Add(new FPick.Offer { Kind = "buried_box", What = boxT, Root = boxT }); }); }
+            if (FPick.On && !FKey.CoreOwns) // while a core owns F the box he aims at, found the old way, says the core's word
+            {
+                if (BoxDistNow > settings.boxReachM || !FPick.Is(this, boxT)) { OpenHold = 0f; return; }
+            }
+            else
+            {
+                if (BoxDistNow > settings.boxReachM || BoxAimDegNow > settings.boxAimDeg) { OpenHold = 0f; return; }
+                if (!fHooked) { fHooked = true; fPrev = GE.Survival.Loop.LoopInventory.FClaimed; GE.Survival.Loop.LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || !FPick.On && FKey.Owned; }
+                if (!FKey.CoreOwns && !BoxParts.OwnsF(cam, p, BoxAt, rig, FPick.Held(this))) { OpenHold = 0f; return; } // ONE-F-1: he looks at a loose thing more than at the box: F and the prompt are its
+            }
+            BoxAimed = true; bool hold = FPick.Held(this) && !FKey.CoreOwns;
             if (FKey.CoreOwns) { OpenHold = 0f; if (rig) rig.Say(FKey.CoreWord, 0.3f); return; } // CORE-WORDS-1: this F is the core's, the line says so
             if (!Uncovered)
             {
                 OpenHold = 0f;
                 if (!hold) { if (rig) rig.Say("a buried box: hold F to dig it out", 0.3f); return; }
                 if (rig) rig.Say("digging...", 0.3f);
-                if (Time.time >= scoopT) { scoopT = Time.time + settings.scoopS; FKey.Acted(); var side = Vector3.Cross(Vector3.up, (BoxAt - p.position).normalized); if (ScoopAt(BoxAt, Random.value < 0.5f ? side : -side) > 0f) FScoops++; }
+                if (Time.time >= scoopT) { scoopT = Time.time + settings.scoopS; FKey.Acted(); WillAct.Did(WillAct.Key.F, this, boxT); var side = Vector3.Cross(Vector3.up, (BoxAt - p.position).normalized); if (ScoopAt(BoxAt, Random.value < 0.5f ? side : -side) > 0f) FScoops++; }
                 if (clods && Flat(p.position - BoxAt) < settings.patchM + 3f) { Destroy(clods); clods = null; }
                 return;
             }
             if (!hold) { OpenHold = 0f; if (rig) rig.Say("the box: hold F to open it", 0.3f); return; }
             OpenHold += Time.deltaTime; if (rig) rig.Say("opening...", 0.3f);
-            if (OpenHold >= settings.boxOpenHoldS) { FKey.Acted(); OpenNow(); }
+            if (OpenHold >= settings.boxOpenHoldS) { FKey.Acted(); WillAct.Did(WillAct.Key.F, this, boxT); OpenNow(); }
         }
         public void OpenNow()
         {

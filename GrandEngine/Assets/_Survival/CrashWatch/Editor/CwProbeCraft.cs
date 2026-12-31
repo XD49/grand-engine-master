@@ -115,16 +115,17 @@ namespace GE.Survival.CrashWatch.EditorTools
                 inv.Inv.Selected = slot == 0 ? 1 : 0;
             }
 
-            // ---- 3b the bench, built by hand from wreck metal ----
+            // ---- 3b the bench, built by hand (its row in pieces.csv) ----
             {
-                if (Metal() < S.craftBenchMetal + 2) { int add = S.craftBenchMetal + 2 - Metal(); for (int k = 0; k < add; k++) inv.Inv.Add(CraftSlice.Metal, CraftSlice.Metal); Say($"  FORCED: {add} scrap metal put into his pack (the steps before gave too little on this seed)"); }
-                int mb = Metal(); float spotFar = Flat(cs.BenchAt - pt.position).magnitude; string rowFar = inv.HandNeeds(1); bool canFar = inv.HandCan(1); inv.ByHand(1); yield return Wait(0.4f);
-                Check22(spotFar > S.craftBenchBuildM && !canFar && !cs.BenchBuilt && Metal() == mb && cs.LastSaid.Contains("go there"), $"{spotFar:0} m from the spot with {mb} scrap metal: the row reads 'BENCH {rowFar}' and BY HAND, BENCH is refused in words: '{cs.LastSaid}' (the limit {S.craftBenchBuildM:0} m)");
+                int Pay() => inv.Inv.CountOf(CraftSlice.BenchPays); if (Pay() < CraftSlice.BenchCosts) { int add = CraftSlice.BenchCosts - Pay(); for (int k = 0; k < add; k++) inv.Inv.Add(CraftSlice.BenchPays, CraftSlice.BenchPays); Say($"  FORCED: {add} {CraftSlice.BenchPays}s put into his pack for the bench"); }
+                if (Metal() < 2) { int add = 2 - Metal(); for (int k = 0; k < add; k++) inv.Inv.Add(CraftSlice.Metal, CraftSlice.Metal); Say($"  FORCED: {add} scrap metal put into his pack (the steps before gave too little on this seed)"); }
+                int mb = Pay(); float spotFar = Flat(cs.BenchAt - pt.position).magnitude; string rowFar = inv.HandNeeds(1); bool canFar = inv.HandCan(1); inv.ByHand(1); yield return Wait(0.4f);
+                Check22(spotFar > S.craftBenchBuildM && !canFar && !cs.BenchBuilt && Pay() == mb && cs.LastSaid.Contains("go there"), $"{spotFar:0} m from the spot with {mb} {CraftSlice.BenchPays}s: the row reads 'BENCH {rowFar}' and BY HAND, BENCH is refused in words: '{cs.LastSaid}' (the limit {S.craftBenchBuildM:0} m)");
                 O.Move.Place(cs.BenchAt, cs.BenchYaw); yield return Wait(0.5f); inv.ByHand(1); yield return Wait(0.4f);
                 Check22(!cs.BenchBuilt && cs.LastSaid.Contains("step aside"), $"standing on the spot it is refused in words: '{cs.LastSaid}'");
                 yield return Aim(cs.BenchAt + Vector3.up * 0.5f, 2.5f, () => true); spotFar = Flat(cs.BenchAt - pt.position).magnitude; bool can = inv.HandCan(1); string row = inv.HandNeeds(1); inv.ByHand(1); yield return Wait(0.15f);
                 float sc = cs.BenchSolid ? cs.BenchSolid.transform.localScale.x : -1f; yield return Still("3c_bench_rising"); yield return Wait(0.8f);
-                Check22(can && cs.BenchBuilt && Metal() == mb - S.craftBenchMetal && sc > 0f && sc < 1f, $"BY HAND, BENCH (row 'BENCH {row}') builds it from {S.craftBenchMetal} scrap metal: in the pack {mb} to {Metal()}; he stood {spotFar:0.0} m from its spot and it rose before him (at {sc * 100f:0} percent of its size 0.15 s after the build; '{cs.LastSaid}'); the row now reads 'BENCH {inv.HandNeeds(1)}'");
+                Check22(can && cs.BenchBuilt && Pay() == mb - CraftSlice.BenchCosts && sc > 0f && sc < 1f, $"BY HAND, BENCH (row 'BENCH {row}') builds it from {CraftSlice.BenchCosts} {CraftSlice.BenchPays}s: in the pack {mb} to {Pay()}; he stood {spotFar:0.0} m from its spot and it rose before him (at {sc * 100f:0} percent of its size 0.15 s after the build; '{cs.LastSaid}'); the row now reads 'BENCH {inv.HandNeeds(1)}'");
                 inv.ByHand(1); yield return Wait(0.3f); Check22(cs.BenchBuilds == 1 && cs.LastSaid.Contains("is built"), $"a second BY HAND, BENCH builds nothing: '{cs.LastSaid}'");
             }
             if (!cs.BenchBuilt) { Check22(false, "the bench was not built: the bench steps, the restart and the death are NOT run"); Time.captureFramerate = 0; In5.End(); yield break; }
@@ -222,9 +223,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                     string how = round == 0 ? "Alt+R" : "death"; int rs0 = CrashWatchRestart.Count;
                     if (round == 1)
                     {   // something to lose again: metal into the pack, the bench built
-                        for (int k = 0; k < S.craftBenchMetal + 2; k++) inv.Inv.Add(CraftSlice.Metal, CraftSlice.Metal);
+                        for (int k = 0; k < CraftSlice.BenchCosts; k++) inv.Inv.Add(CraftSlice.BenchPays, CraftSlice.BenchPays); for (int k = 0; k < 2; k++) inv.Inv.Add(CraftSlice.Metal, CraftSlice.Metal);
                         yield return Aim(cs.BenchAt + Vector3.up * 0.5f, 2.5f, () => true); inv.ByHand(1); yield return Wait(1f);
-                        Say($"  FORCED before the death: {S.craftBenchMetal + 2} scrap metal put in the pack, the bench built again ({(cs.BenchBuilt ? "built" : "NOT built")}, the crash holds {r.BenchSolids.Count} solid), {Metal()} scrap metal left in the pack");
+                        Say($"  FORCED before the death: {CraftSlice.BenchCosts} {CraftSlice.BenchPays}s and 2 scrap metal put in the pack, the bench built again ({(cs.BenchBuilt ? "built" : "NOT built")}, the crash holds {r.BenchSolids.Count} solid), {Metal()} scrap metal left in the pack");
                         cb.Kill("FORCED: killed by the gate");
                     }
                     else yield return AltR36();

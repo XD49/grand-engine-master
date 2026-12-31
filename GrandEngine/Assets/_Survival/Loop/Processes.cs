@@ -116,6 +116,20 @@ namespace GE.Survival.Loop
             BuildExtras.Placed += OnPlaced;
             BuildExtras.Gone += OnGone;
             FKey.CrossHas.Add(OnCross);
+            // LOOK-AT-1: the station he aims at is offered to the one arbiter of F. It has no mesh of its own here (the sawing place is the builder's piece,
+            // the fire is the fire's wood), so it is offered by its ends with no radius: it can win the press, and no line is drawn round it yet
+            FPick.Register(this, to => { if (Running == null || !inv || inv.PackShown) return; var st = StationAt(); if (st != null) to.Add(new FPick.Offer { Kind = "station", What = st, A = Foot, B = Foot + Vector3.up * 0.8f }); });
+            FPick.Lays["station"] = at => { SawingPlaces.Add(at); var st = new Station { At = at }; sawn.Add(st); return new FPick.Laid { What = st, LookAt = () => at + Vector3.up * 0.4f, State = () => $"{st.Presses} {st.Goes}", Away = () => { int i = sawn.IndexOf(st); if (i >= 0) { sawn.RemoveAt(i); SawingPlaces.RemoveAt(i); } } }; };
+        }
+        /// <summary>LOOK-AT-1: a station as a thing F can be pressed on. Presses and Goes: what F did at it</summary>
+        public sealed class Station { public Vector3 At; public int Presses, Goes; }
+        readonly List<Station> sawn = new List<Station>(); readonly Station fireStation = new Station();
+        Station StationAt()
+        {
+            if (AimedAt == Process.Fire) return fireStation; if (AimedAt != Process.SawingPlace) return null;
+            while (sawn.Count < SawingPlaces.Count) sawn.Add(new Station { At = SawingPlaces[sawn.Count] });
+            int best = -1; float bd = 0.5f; for (int i = 0; i < SawingPlaces.Count; i++) { float d = Vector3.Distance(SawingPlaces[i], Foot); if (d < bd) { bd = d; best = i; } }
+            return best >= 0 ? sawn[best] : null;
         }
         void OnDestroy()
         {
@@ -124,13 +138,13 @@ namespace GE.Survival.Loop
             BuildExtras.Gone -= OnGone;
             FKey.CrossHas.Remove(OnCross);
         }
-        void OnPlaced(string id, Vector3 at, float yaw) { if (id == Process.SawingPlace) SawingPlaces.Add(at); }
+        void OnPlaced(string id, Vector3 at, float yaw) { if (id == Process.SawingPlace) { while (sawn.Count < SawingPlaces.Count) sawn.Add(new Station { At = SawingPlaces[sawn.Count] }); SawingPlaces.Add(at); sawn.Add(new Station { At = at }); } }
         void OnGone(string id, Vector3 at)
         {
             if (id != Process.SawingPlace) return;
             int best = -1; float bd = 0.5f;
             for (int i = 0; i < SawingPlaces.Count; i++) { float d = Vector3.Distance(SawingPlaces[i], at); if (d < bd) { bd = d; best = i; } }
-            if (best >= 0) SawingPlaces.RemoveAt(best);
+            if (best >= 0) { SawingPlaces.RemoveAt(best); if (best < sawn.Count) sawn.RemoveAt(best); }
         }
 
         bool OnCross(Ray ray, float pad) => Running != null && FKey.Passes(ray, AimedPoint, 0.6f + pad);
@@ -149,16 +163,16 @@ namespace GE.Survival.Loop
             if (AimedAt != was || Vector3.Distance(AimedPoint, wasAt) > 0.5f) Done = 0f; // another station: start again
             if (Running == null || inv.PackShown) return;
             if (FKey.CoreOwns) return;
-            FKey.Own();
+            var won = FPick.On ? FPick.Wins(this) ? FPick.What as Station : null : null; if (FPick.On && won == null) { Done = 0f; return; } // LOOK-AT-1: another thing has F
+            FKey.Own(); if (won != null && FPick.Down(this)) won.Presses++;
             float have = Have(Running);
             if (!Running.Enough(have, out string why)) { Done = 0f; Say($"{Name(AimedAt)}: {why}"); return; }
             if (!Running.ByKg && !inv.Inv.HasRoom(Running.Out)) { Say($"{Name(AimedAt)}: no room in the pack"); return; }
-            var kb = Keyboard.current;
-            if (kb != null && kb.fKey.isPressed)
+            if (FPick.Held(this))
             {
                 FKey.Acted();
                 Done += Running.SecondsOfOne <= 0f ? 1f : Time.deltaTime / Running.SecondsOfOne;
-                if (Done >= 1f) { Done = 0f; Run(Running); return; }
+                if (Done >= 1f) { Done = 0f; if (won != null) { won.Goes++; WillAct.Did(WillAct.Key.F, this, won); } Run(Running); return; }
                 Say($"{Name(AimedAt)}: {Running.Says}  {Mathf.FloorToInt(Done * 100f)} %");
                 return;
             }

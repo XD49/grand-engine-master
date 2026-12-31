@@ -142,7 +142,7 @@ namespace GE.Survival.Items.Tests
             foreach (var l in lines.Skip(1))
             {
                 var c = l.Split(','); string id = c[0];
-                var ids = new System.Collections.Generic.List<string>(); if (id != "bench") ids.Add(c[gives]); // the bench is a build (a hammer piece), not a thing
+                var ids = new System.Collections.Generic.List<string>(); if (id != "bench" && id != "hauler") ids.Add(c[gives]); // the bench is a build (a hammer piece) and the hauler the haul's sledge in the world, not things
                 foreach (int col in new[] { parts, noCoat }) if (col >= 0 && col < c.Length) foreach (var p in c[col].Split(';')) if (p.Trim().Length > 0) ids.Add(p.Split(':')[0].Trim());
                 foreach (var x in ids) if (x.Length > 0) { named++; Assert.IsTrue(t.Has(x), $"recipes.csv {id}: {x} is not a row of things.csv"); }
             }
@@ -163,7 +163,8 @@ namespace GE.Survival.Items.Tests
         {
             // ONE-WEIGHT-1 step 2: Coder 6's measured pieces (reports/world/weights-1) and the small hand rock; the rest stay not set (OneWeightTests)
             var set = new[] { "stick", "kindling", "cobble", "flake", "twig", "charcoal" }; // CHARCOAL-1: the lump
-            foreach (var r in Load("things").Rows) { Assert.AreEqual(set.Contains(r.Id), r.Has("material"), $"{r.Id}: material"); Assert.AreEqual(set.Contains(r.Id), r.Has("volume_l"), $"{r.Id}: volume_l"); }
+            // BUILD-1: scrap and metal, by name, also name a material (the hammer pays by it) but no volume
+            foreach (var r in Load("things").Rows) { Assert.AreEqual(set.Contains(r.Id) || OneWeightTests.PaysByMaterial.Contains(r.Id), r.Has("material"), $"{r.Id}: material"); Assert.AreEqual(set.Contains(r.Id), r.Has("volume_l"), $"{r.Id}: volume_l"); }
         }
 
         [Test]

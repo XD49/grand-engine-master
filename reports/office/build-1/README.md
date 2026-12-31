@@ -222,6 +222,81 @@ The director with home, 31 Dec: stick pieces are weak and let wind through; plan
 - **Nothing reads these yet.** The game does not read `wind_share`, `tier`, the plank rows or the plank reach row. Today's stick wall still stops the wind whole in play. Letting wind through a stick wall changes what he has played, so it goes behind `grid.frame` when it is built.
 - No piece of the hammer builds a plank row yet, and "plank" is not a thing of the pack (`things.csv` has no row): paying in planks needs the sawing place's output first.
 
+## Before the shared part: metal, held Q, real input, stills (31 Dec, on 5dda2af7e)
+
+**Pay by material (0bd387fae).** A row in pieces.csv now says in its own column `by_material` which of its cost words mean the MATERIAL
+(rock, wood, metal, plank) and not a thing of that name: bench and sawing place `metal`, hearth `rock`, the plank pieces and the storage box
+`plank`. Everything of that material counts, smallest pieces first, so 5 kg of metal takes five scraps and leaves a 20 kg piece alone.
+If only a big piece is there it goes and the rest is laid back as loose weight at his feet (home's `HaulStock.Put`); where the ground gives
+no height (the far test pad) the rest comes back as the smallest things into the pack. The older `TakeKg` was mended the same way: it no
+longer stops after one cobble. Changed outside my folders, to be named: `things.csv` rows `scrap` and `metal` now have material `metal`
+(`machine_scrap` left as it was); `pieces.csv` was rewritten by a csv tool, so many of its lines show as changed though only the new column is new.
+
+**Held Q (702c391b6, a follow-up on c4722c929).** With the hammer in his hand a held Q is the hammer's from the moment it is pressed:
+the pack's own hold does not count at all (`LoopInventory.QHoldOff`, one more line in home's file), so it no longer hangs on which of two
+timers is first. A tap is as today. With the hammer away, or with grid.frame off, nothing changes.
+
+**Real input, in the builder's check (block "R:"), through the gate's mouse and keys:**
+- a column set by the left mouse with its ghost showing, paid with two logs lying near;
+- Q held with the hammer in the hand: the menu comes up and the armful stays (held 3.3 game seconds against 0.9 real seconds, so the armful's own timer was long over);
+- Q held with the hammer away: the armful goes down as today, no menu;
+- 8 kg of rock paid from a 10 kg rock lying near;
+- 8 kg of rock paid off a 12 kg rock on a sledge, with hauling by weight turned on for that line.
+
+Batch mode has no window, so the check sets two gate-only flags (`GridBuild.GateLocked`, `CursorGate.Driven`) to have the mouse and keys read as with a locked cursor.
+
+**A question for home: the sledge.** Home's `HaulStock` counts a sledge's load only while hauling by weight (`haul.by_weight`,
+`HaulRules.byWeight`) is on, and the note in `HaulRules.cs` says that is off in the play world. `haul.one_weight` does not change it.
+So in play today nothing on a sledge is counted for pay. Should `HaulStock` count a sledge's load without hauling by weight, or does pay
+off a sledge wait until that rule is on in play?
+
+**Stills of columns on a slope** (outside git: `office-stills/build-1/columns/seed1` and `seed19`, four each, notes in `stills.txt`;
+tool `LoopTools.GridColumnStills`). Seed 1: the ground falls 1.17 m over 4 m; four 2 m columns go down the slope with their tops level and
+four floors on them; the two squares furthest down are refused with "the earth lies 1.4 m under the build's level here: a column of 2 m is
+too short". The best ones: `step4_columns_1_side.png` and `step4_columns_4_ghost.png` (his view, the green ghost on the next square).
+On seed 19 the view from below is hidden by boulders.
+
+**Weak points.** The far test pad has no ground height, so "the rest laid loose at his feet" is proven only by the pad's other path (into
+the pack); the loose path gave the right weights once (15 kg at his feet), but with the pad's not-a-number errors in the log, so it is not proven clean: it wants a look in the seeded world. A rest smaller than the smallest thing is
+lost only on that pack path. If game time runs faster than real time the menu opens later counted in game seconds; it can no longer drop the armful.
+
+## No piece in a rock or trunk, the sledge always pays, a log laid at its weight (31 Dec, on 8e9b3cc8d)
+
+All behind `grid.frame`. Full check on 5eff2c7ea: every step green (fresh checkout, switches, sheet rows, compile, seed 1 start,
+grid-frame, the three save checks, the new seeded-world step), tests 222 run, 220 passed. The 2 red ones are
+`OneWeightTests.OnlyMeasuredThingsHaveAVolumeAndEachNamesAMaterialWithADensity` and
+`ThingTableTests.MaterialAndVolumeAreSetOnlyForTheMeasuredPieces` in `GE.Survival.Items.Tests`: scrap and metal have a material
+without a volume since 0bd387fae. Known; the Office Coder mends them on the joint branch, not here.
+
+**No piece inside a rock or through a trunk** (`Loop/Grid/GridRocks.cs`, 5b3808474). A wall piece, stair, column, floor, box or slab
+whose box overlaps a boulder, an edge rock or a standing trunk is refused; the ghost is red and says "a rock stands there: no piece
+goes into it" or "a tree stands there: no piece goes through it". Nothing of the land is removed. The box is asked smaller by
+`grid.rock_allow_m` (0.15 m, a stand-in row he tunes), so a piece that only touches a rock at its edge still goes. A load sets pieces
+without asking, so what stands in an old save stays.
+- Seed 19, at the place of the column stills: beside a boulder 7 m wide 40 of a slab's 49 squares are refused and 8 right beside them
+  go; a column is refused there too; with the switch off nothing is asked. In his view, crosshair on a square at the rock's edge: refused.
+- The answer on the old seed 19 column stills: four of their six squares, (1,0), (2,0), (1,1), (2,1), were INSIDE that boulder. They are refused now.
+- Seed 1, a standing trunk 0.78 m thick: its square is refused for a wall piece and for a column, all 4 squares beside it go, switch off asks nothing.
+- Stills, outside git: `office-stills/build-1/rocks/seed19/` (`rock_1_red_ghost.png`: the red ghost is small, at the boulder's foot; `rock_2_side.png`; `stills.txt`).
+
+**A sledge's load near him always pays** (`Loop/Grid/BuildPay.cs`, 9ffe986f5; Lead's pick, home agreed). HaulStock counts a sledge's
+load only with `haul.by_weight` on, which is off in the play world. With that rule off the builder counts and takes the load itself,
+each piece at what it weighs as a thing. Seed 1, `haul.one_weight` on, `haul.by_weight` off: a 30.48 kg split log on the sledge,
+18.29 kg paid, the log leaves the sledge, and the rest lies at his feet on real ground as a log of 12.19 kg, 0.08 m over the ground.
+
+**A log laid by `HaulStock.Put` weighs what was asked** (`Loop/HaulStock.cs`, `Make`, 5eff2c7ea; home's yes, mail 20261231-095754).
+With `haul.one_weight` on, Make sized a log by its plain weight and the maker then gave it the drawn weight: 12.19 kg owed back lay
+there as a trunk of 48.77 kg. Make now sizes the log by the factor of the kind it ends up as. Checked: 6, 20 and 60 kg, switch on and
+off, wood sizes 1 and 2, each weighs what was asked, each setting makes both a log and a trunk. Off, the numbers are as before.
+
+**The weight that is not a number** (Lead's question): only the far pad. In the seeded world with `haul.one_weight` on, the land's
+wood, made wood, a stick through the pack and out, held Q, save and load, all read clean. A stick laid where the pad gives no height
+gave the error lines by itself.
+
+**Weak points.** The red ghost in the still is small. The trunk line ran on one tree of seed 1 only. Only bulk material on a sledge
+(log, rock, plank) is counted with the weight rule off, not counted items such as sticks. Axe-felled and branch-broken wood was not
+driven in the weight run. Nothing here was tried by hand in a window.
+
 ## Not yet seen by him
 
 | Step | How he turns it on | What to try | What he would see |
@@ -232,7 +307,11 @@ The director with home, 31 Dec: stick pieces are weak and let wind through; plan
 | 3: pieces of other files | The same switch, and the switch of an owner that has added itself (none in the trunk yet) | Turn the wheel past the last piece | The owner's piece with a box ghost, R turns it, left mouse sets it, right mouse takes it back. Seen so far only with the check's two stand-in pieces |
 | 4: columns | The same switch, the hammer in the hand, logs lying within 5 m | On a slope set a slab, turn the wheel to COLUMN 2 M, aim at squares downhill, set four, then floors on their tops | A post from the earth up to the level of the wall tops, its foot in the ground; floors across the posts, level, over the slope |
 | Hold Q for the menu | The same switch, the hammer in the hand | Hold Q a quarter second; let go over a piece. Then put the hammer away and hold Q with an armful | The menu of pieces on Q; with the hammer away the armful drops as before |
+| Metal by material | The same switch, the hammer in the hand, six scraps and one 20 kg metal piece in the pack, 30 kg of logs near | Set the BENCH (5 kg metal). Then with only the 20 kg piece | Five scraps go and the big piece stays. With only the big piece: it goes and 15 kg of metal lies at his feet |
+| Held Q, the new rule | The same switch, the hammer in the hand, an armful of sticks | Hold Q for a long time | The menu, and the armful never goes down, however long |
 | The builder in the crash world | The same switch | Start the crash world, press B | The build pieces of the grid pad, in the seeded world. Not tried by hand: other keys or the gun may clash there |
+| No piece in a rock or trunk | The same switch, the hammer in the hand | Aim a wall piece, a column or a floor at a square inside a boulder, at its edge, and on a tree | Red ghost and the line "a rock stands there: no piece goes into it" (or the tree line); beside the rock the piece goes |
+| The sledge pays | The same switch, a log on the sledge within 5 m, no logs in the pack | Set a column or the bench | The log leaves the sledge; if it was more than owed, the rest lies at his feet as a smaller log |
 
 Stills: see "The Unity runs of 31 Dec". The older drawn picture `step1-one-level-drawn.png` is drawn from the rule, not from the game.
 

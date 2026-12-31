@@ -60,8 +60,22 @@ namespace GE.Survival.Inventory.Tests
             var am = b.RecipeOf("ammo"); Assert.That(PartOf(am, "powder_tin"), Is.EqualTo((int)s["craft.ammo_powder"])); Assert.That(PartOf(am, "metal"), Is.EqualTo((int)s["craft.ammo_metal"]));
             var hl = b.RecipeOf("head_light"); Assert.That(PartOf(hl, "lens"), Is.EqualTo((int)s["lamp.cost_lens"])); Assert.That(PartOf(hl, "wire"), Is.EqualTo((int)s["lamp.cost_wire"])); Assert.That(PartOf(hl, "scrap"), Is.EqualTo((int)s["lamp.cost_cloth"]));
             foreach (var r in b.Recipes) if (r.Station != "hand") Assert.That(r.Station, Is.EqualTo("bench"), r.Id);
-            var be = b.RecipeOf("bench"); Assert.That(be.Station, Is.EqualTo("hand")); Assert.That(PartOf(be, "metal"), Is.EqualTo((int)s["craft.bench_metal"]), "the bench costs what the crash bench costs today");
+            var be = b.RecipeOf("bench"); Assert.That(be.Station, Is.EqualTo("hand")); Assert.That(be.Parts.Count, Is.EqualTo(1), "one thing pays the bench: no metal (the director 12-31)"); { var p = GE.Survival.Core.TableReader.Get("pieces")["bench"]; Assert.That(PartOf(be, p.Text("pay")), Is.EqualTo(p.Whole("cost")), "the bench costs what its piece costs (pieces.csv, the price the hammer takes)"); Assert.That(p.Text("pay"), Is.EqualTo("stick")); Assert.That(p.Number("kg"), Is.EqualTo(0f)); Assert.That(p.Pairs("also_kg"), Is.Empty); Assert.That(s.ContainsKey("craft.bench_metal"), Is.False, "no second price"); }
             var ha = b.RecipeOf("hammer"); Assert.That(ha.Station, Is.EqualTo("hand")); Assert.That(PartOf(ha, "stick"), Is.EqualTo(1)); Assert.That(PartOf(ha, "cobble"), Is.EqualTo(1));
+        }
+
+        [Test] public void TheOldListsRowsTakeWhatTheOldListTakes()
+        {
+            // WINDOW-ROWS-1: the four rows the old bench list had (BenchMakes); each row's maker is that BenchMakes row, so the window calls the same code. The cost lives twice
+            // (here and in numbers.csv, which the old list reads): this keeps them equal. One source for both is a proposal for after joint-16
+            var b = Book(); var s = Sheet();
+            var sh = b.RecipeOf("snowshoes"); Assert.That(PartOf(sh, "stick"), Is.EqualTo((int)s["shoes.cost_stick"])); Assert.That(PartOf(sh, "scrap"), Is.EqualTo((int)s["shoes.cost_cloth"])); Assert.That(sh.Parts.Count, Is.EqualTo(2));
+            var sv = b.RecipeOf("shovel"); Assert.That(PartOf(sv, "stick"), Is.EqualTo((int)s["shovel.cost_stick"])); Assert.That(PartOf(sv, "plate"), Is.EqualTo((int)s["shovel.cost_plate"])); Assert.That(sv.Parts.Count, Is.EqualTo(2));
+            var pl = b.RecipeOf("plate"); Assert.That(PartOf(pl, "metal"), Is.EqualTo((int)s["plate.cost_metal"])); Assert.That(pl.Parts.Count, Is.EqualTo(1));
+            var he = b.RecipeOf("heater"); Assert.That(PartOf(he, "plate"), Is.EqualTo((int)s["heater.cost_plate"])); Assert.That(PartOf(he, "wire"), Is.EqualTo((int)s["heater.cost_wire"]));
+            Assert.That(PartOf(he, "moving_part"), Is.EqualTo((int)s["heater.cost_moving_part"])); Assert.That(PartOf(he, "chip"), Is.EqualTo((int)s["heater.cost_chip"])); Assert.That(he.Parts.Count, Is.EqualTo(4));
+            foreach (var id in new[] { "snowshoes", "shovel", "plate", "heater" }) { var r = b.RecipeOf(id); Assert.That(r.Maker, Is.EqualTo(id), id + ": made by its own BenchMakes row"); Assert.That(r.Gives, Is.EqualTo(id)); Assert.That(r.Station, Is.EqualTo("bench")); Assert.That(r.When, Is.Empty, id + ": shown by its own switch, not by a when"); }
+            var hl = b.RecipeOf("head_light"); Assert.That(hl.Parts.Count, Is.EqualTo(3), "the head light takes only lens, wire and cloth (TheRowsTakeWhatTodaysMakersTake checks the numbers)");
         }
 
         [Test] public void TheHammerAndTheBenchAreBuildsNotInTheList()
@@ -87,6 +101,21 @@ namespace GE.Survival.Inventory.Tests
                 CollectionAssert.Contains(b.Listed().ConvertAll(r => r.Id), "axe", "the others stay");
             }
             finally { MakeBook.SwitchHook = null; MakeBook.MakerKnown = null; }
+        }
+
+        // JOB 3a: the hauler is the haul's one sledge, made from a row of its own at the bench with forest.rows on (sticks + cloth + wreck metal, no planks)
+        [Test] public void TheHaulerIsTheSledgeMadeFromItsRowWithTheForestRows()
+        {
+            var b = Book(); var h = b.RecipeOf("hauler");
+            Assert.That(h.Maker, Is.EqualTo("loop_sledge"), "the one sledge of the haul (LoopHaul)"); Assert.That(h.When, Is.EqualTo("forest.rows")); Assert.That(h.Station, Is.EqualTo("bench"));
+            Assert.That(PartOf(h, "stick"), Is.GreaterThan(0)); Assert.That(PartOf(h, "scrap"), Is.GreaterThan(0)); Assert.That(PartOf(h, "metal"), Is.GreaterThan(0));
+            Assert.That(PartOf(h, "plank"), Is.EqualTo(0), "no planks: they need hauled logs");
+            try
+            {
+                MakeBook.SwitchHook = n => false; CollectionAssert.DoesNotContain(b.Listed().ConvertAll(r => r.Id), "hauler", "forest.rows off: today's sledge from the old bench only");
+                MakeBook.SwitchHook = n => n == "forest.rows"; CollectionAssert.Contains(b.Listed().ConvertAll(r => r.Id), "hauler", "forest.rows on: made in the window");
+            }
+            finally { MakeBook.SwitchHook = null; }
         }
 
         [Test] public void TheForestClothesStandBesideTodaysAndTheSwitchPicksOne()

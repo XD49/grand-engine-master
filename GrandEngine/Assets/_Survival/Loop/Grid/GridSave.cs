@@ -16,7 +16,7 @@ namespace GE.Survival.Loop.Grid
     {
         public const string BuildsKey = "builds";
         public const int SaveVersion = 1;
-        const int KWall = 0, KStair = 1, KFloor = 2, KBox = 3, KColumn = 4; /* BUILD-1 step 4: its length (m), then its sink, grounded, steps */ // these numbers are in save files: add at the end, never renumber
+        const int KWall = 0, KStair = 1, KFloor = 2, KBox = 3, KColumn = 4, KBlock = 5; /* FOUNDATION-1: a stone block of its square, its level */ /* BUILD-1 step 4: its length (m), then its sink, grounded, steps */ // these numbers are in save files: add at the end, never renumber
         const int HeadN = 3, BuildN = 8, PieceN = 10;
         public int BuildsSaved { get; private set; }
         public int BuildsLoaded { get; private set; }
@@ -34,8 +34,9 @@ namespace GE.Survival.Loop.Grid
             foreach (var s in Slabs)
             {
                 if (which != null && !which(s)) continue; n++;
-                a.Add(s.Frame ? 1f : 0f); a.Add(s.At.x - corner.x); a.Add(s.At.y); a.Add(s.At.z - corner.z); a.Add(s.Yaw); a.Add(s.R); a.Add(s.Level0);
+                a.Add(s.Found ? 2f : s.Frame ? 1f : 0f); /* 2: a build of blocks (FOUNDATION-1); an older game reads it as a frame build */ a.Add(s.At.x - corner.x); a.Add(s.At.y); a.Add(s.At.z - corner.z); a.Add(s.Yaw); a.Add(s.R); a.Add(s.Level0);
                 int at = a.Count, pieces = 0; a.Add(0f);
+                foreach (var c in s.Cells.Values) if (c.Block) { Put(a, KBlock, c.K, c.BlockLv, 0f, 0f, 1f, 0f, 0f, 0f); pieces++; } // first, so walls find their block at a load
                 foreach (var w in s.Walls) { if (!w) continue; Put(a, w.Column ? KColumn : w.Stair ? KStair : KWall, w.K, w.Level, w.Hp, w.MaxHp, w.Column ? w.High * StepM : 1f, w.Column ? w.Sink : w.Stair ? w.Face : -1f, w.Grounded ? 1f : 0f, w.High); pieces++; }
                 foreach (var f in s.Floors) { if (!f || !f.Standing) continue; Put(a, KFloor, f.K, f.Level, 0f, 0f, 1f, f.TopY, 0f, 0f); pieces++; }
                 foreach (var b in Boxes) { if (b.S != s || b.C == null) continue; Put(a, KBox, b.C.K, b.On ? b.On.Level : -1, 0f, 0f, 1f, b.Mags, b.Shells, b.Rifle); pieces++; }
@@ -59,23 +60,25 @@ namespace GE.Survival.Loop.Grid
                 for (int i = 0; i < n; i++)
                 {
                     if (p + BuildN > a.Length) { why = "the list of builds is cut short"; break; }
-                    bool frame = a[p] > 0.5f; var at = new Vector3(a[p + 1] + corner.x, a[p + 2], a[p + 3] + corner.z); float yaw = a[p + 4], r = a[p + 5], l0 = a[p + 6]; int pieces = Mathf.RoundToInt(a[p + 7]); p += BuildN;
+                    bool frame = a[p] > 0.5f, found = a[p] > 1.5f, turn = !found && frame && FoundOn; /* FOUNDATION-1: with the switch on an old slab loads as a first block */ var at = new Vector3(a[p + 1] + corner.x, a[p + 2], a[p + 3] + corner.z); float yaw = a[p + 4], r = a[p + 5], l0 = a[p + 6]; int pieces = Mathf.RoundToInt(a[p + 7]); p += BuildN;
                     if (p + pieces * PieceN > a.Length) { why = "the list of pieces is cut short"; break; }
-                    var s = SetSlab(at, yaw, r); s.Frame = frame; s.At.y = at.y; s.Root.position = s.At; Read(s); s.Level0 = l0;
+                    var s = found || turn ? FoundBegin(at, yaw) : SetSlab(at, yaw, r); s.Frame = frame; s.At.y = at.y; s.Root.position = s.At; Read(s); s.Level0 = l0; if (turn) FoundBlock(s, Vector2Int.zero, 0);
                     // the wall pieces in the order they were set, then the floors, then the boxes
                     for (int pass = 0; pass < 3; pass++)
                         for (int q = p; q < p + pieces * PieceN; q += PieceN)
                         {
                             int kind = Mathf.RoundToInt(a[q]); var k = new Vector2Int(Mathf.RoundToInt(a[q + 1]), Mathf.RoundToInt(a[q + 2])); int lv = Mathf.RoundToInt(a[q + 3]);
-                            if (pass == 0 && (kind == KWall || kind == KStair || kind == KColumn))
+                            if (pass == 0 && kind == KBlock) { if (s.Found) FoundBlock(s, k, lv); }
+                            else if (pass == 0 && (kind == KWall || kind == KStair || kind == KColumn))
                             {
                                 var w = kind == KColumn ? SetWall(s, k, lv, -1, Mathf.Max(2, Mathf.RoundToInt(a[q + 9])), a[q + 7]) : SetWall(s, k, lv, kind == KStair ? Mathf.RoundToInt(a[q + 7]) : -1);
-                                w.MaxHp = a[q + 5]; w.Grounded = a[q + 8] > 0.5f; w.High = Mathf.Max(1, Mathf.RoundToInt(a[q + 9])); w.Restore(a[q + 4]);
+                                w.MaxHp = a[q + 5]; w.Grounded = a[q + 8] > 0.5f; w.High = Mathf.Max(1, Mathf.RoundToInt(a[q + 9])); w.Restore(a[q + 4]); if (s.Found) { FoundReach(s, w); Reshape(s, k, w.Level); }
                             }
                             else if (pass == 1 && kind == KFloor) SetFloor(s, k, lv, a[q + 7]);
                             else if (pass == 2 && kind == KBox && s.Cells.TryGetValue(k, out var c))
                             { var b = SetBox(s, c, lv >= 0 ? FloorAt(s, k, lv) : null); b.Mags = Mathf.RoundToInt(a[q + 7]); b.Shells = Mathf.RoundToInt(a[q + 8]); b.Rifle = Mathf.RoundToInt(a[q + 9]); }
                         }
+                    if (s.Found) FoundCells(s);
                     p += pieces * PieceN; made++;
                 }
             }

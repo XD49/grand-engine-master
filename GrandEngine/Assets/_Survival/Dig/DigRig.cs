@@ -164,7 +164,7 @@ namespace GE.Survival.Dig
                 if (kb.xKey.wasPressedThisFrame && locked) RemoveAimed();
             }
             if (mouse == null) return;
-            float wheel = mouse.scroll.ReadValue().y;
+            float wheel = GE.Survival.Core.WheelGate.Tool(); // WHEEL-BAR-1: the old dig scene; 0 with play.wheel_bar on
             if (Mathf.Abs(wheel) > 0.01f && locked)
             {
                 float notches = Mathf.Sign(wheel) * Mathf.Max(1f, Mathf.Round(Mathf.Abs(wheel) / 120f));

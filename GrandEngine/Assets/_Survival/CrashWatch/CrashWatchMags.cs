@@ -23,7 +23,7 @@ namespace GE.Survival.CrashWatch
         public bool HasRifle { get; private set; } public bool RifleLies => rifleLie; public Vector3 RifleAt { get; private set; } public float RifleTakenAtS { get; private set; } = -1f;
         public int PackMags => inv && inv.Inv != null ? inv.Inv.CountOf(MagId) : 0;
         public int MagsUsed { get; private set; } public int MagsNoRoom { get; private set; }
-        Transform rifleLie; int mirror = -1; GE.Survival.Inventory.Inventory stackOn; float fDownT = -1f, holdBeatT = -9f;
+        Transform rifleBody; /* the rifle alone, without its plate, beam and glow */ Transform rifleLie; int mirror = -1; GE.Survival.Inventory.Inventory stackOn; float fDownT = -1f, holdBeatT = -9f;
 
         // the new body draws its own rifle and keeps it on his back when it is not in his hands (Loop/WorldPlayer): hidden till he takes the one in the hull
         Renderer[] bodyRifle; public bool BodyRifleShown { get; private set; } = true;
@@ -131,7 +131,7 @@ namespace GE.Survival.CrashWatch
             var held = BodyRifleT(); if (!held) held = Gun.Held;
             if (held)
             {
-                var copy = Instantiate(held.gameObject, root, false); copy.name = "rifle (a copy of the one he holds)"; copy.SetActive(true); copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity; copy.transform.localScale = held.lossyScale;
+                var copy = Instantiate(held.gameObject, root, false); copy.name = "rifle (a copy of the one he holds)"; rifleBody = copy.transform; copy.SetActive(true); copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity; copy.transform.localScale = held.lossyScale;
                 foreach (var mb in copy.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(mb); foreach (var col in copy.GetComponentsInChildren<Collider>(true)) Destroy(col); foreach (var rd in copy.GetComponentsInChildren<Renderer>(true)) rd.enabled = true;
                 // 12-25, the Lead's gate: pale, like the magazines, so its shape reads against the dark floor from his place
                 if (!rifleMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); rifleMat = new Material(sh) { name = "Rifle lying (pale steel, as the magazines)", color = RiflePale }; rifleMat.SetFloat("_Smoothness", 0.25f); }
@@ -180,6 +180,15 @@ namespace GE.Survival.CrashWatch
             rifleLie = root; RifleAt = best;
             Debug.Log($"CW rifle: lying {(RifleOutside ? "outside at the hull's mouth" : "in the hull (no free place outside was found)")}{(RifleFireLit ? $", in the light of {RifleLitBy} {RifleLitM:0.0} m off" : ", NOT in a fire's light (no free place within 9 m of a fire with a clear line was found)")}, on a dark plate, a drop beam and its name over it, at ({best.x:0.0}, {best.y:0.0}, {best.z:0.0}), {Flat(best - body).magnitude:0.0} m from his hull place, {Flat(best - r.HullFireAt).magnitude:0.0} m from the hull fire; his hands are empty; {Gun.InMag} rounds in its magazine");
         }
+        // PACK-SAVE-1: the rifle as the save had it: in his hands with so many rounds in it and spare magazines in the gun, or lying where this world laid it
+        public void RifleFromSave(bool has, int inMag, int spare)
+        {
+            if (has && !HasRifle) { HasRifle = true; RifleTakenAtS = Time.time - WokeAt; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null; BodyRifle(true); }
+            else if (!has && HasRifle && RifleInHull) { HasRifle = false; LayRifle(); RifleAway(); }
+            if (!has || !Gun) return;
+            Gun.Frames[3].Mag = Mathf.Clamp(inMag, 0, Gun.Frames[3].MagSize); Gun.HandOverRifle();
+            Gun.TopUpRifle(spare, spare); mirror = Gun.RifleMags; // the spare magazines are the pack's (its own block brings them): the counter is set and my mirror with it, so my next look sees no rise and gives nothing twice
+        }
         public bool RifleInReach()
         {
             if (!rifleLie || HasRifle || !one || one.Valley == null || !one.Valley.Player) return false; var me = one.Valley.Player.transform.position;
@@ -187,7 +196,7 @@ namespace GE.Survival.CrashWatch
         }
         public bool TakeRifle()
         {
-            if (!RifleInReach()) return false; tookFrame = Time.frameCount; HasRifle = true; RifleTakenAtS = Time.time - WokeAt; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null;
+            if (!RifleInReach()) return false; GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, rifleLie); tookFrame = Time.frameCount; HasRifle = true; RifleTakenAtS = Time.time - WokeAt; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null;
             int spare = AddMags(S.startSpareMags); CrashWatchSheet.RifleGiven(Gun, spare); BodyRifle(true);
             if (LoopModes.Active ? LoopModes.WeaponOut : inv.Inv.Selected < 0 && !Carrying()) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
             Say($"took the rifle: {Gun.InMag} rounds in it{(spare > 0 ? $", {spare} magazine{(spare == 1 ? "" : "s")} into the pack" : S.startSpareMags > 0 ? "; no room in the pack for its spare magazine" : "")}");
@@ -196,15 +205,16 @@ namespace GE.Survival.CrashWatch
             return true;
         }
         // F held on at a case or a box: one more magazine each beat, as far as the pack has room
+        SleeperBox BoxInReach() { SleeperBox box = null; foreach (var b in Boxes) if (b.In && b.Rifle > 0) box = b; return box; }
         void HoldFTick()
         {
-            var kb = Keyboard.current; if (kb == null) return;
-            if (kb.fKey.wasPressedThisFrame) fDownT = Time.time; if (!kb.fKey.isPressed || LoopInventory.CoreOwnsF) { fDownT = -1f; return; }
+            if (GE.Survival.Core.FPick.Down(this)) fDownT = Time.time; if (!GE.Survival.Core.FPick.Held(this) || LoopInventory.CoreOwnsF) { fDownT = -1f; return; }
             if (!HoldFTakesMore || fDownT < 0f || Time.time - fDownT < HoldAfterS || Time.time - holdBeatT < HoldBeatS) return;
-            var c = CaseInReach(); SleeperBox box = null; if (c == null) foreach (var b in Boxes) if (b.In && b.Rifle > 0) box = b;
+            bool pick = GE.Survival.Core.FPick.On; object won = pick ? Picked : null; // LOOK-AT-1: with the arbiter the case or the box is the one he pressed on
+            var c = pick ? won as Case : CaseInReach(); if (pick && !CaseNear(c)) c = null; SleeperBox box = pick ? won as SleeperBox : c == null ? BoxInReach() : null; if (pick && box != null && !(box.In && box.Rifle > 0)) box = null;
             if (c != null)
             {
-                int at = c.Left.FindIndex(x => x.word == "magazine" || x.word == "magazines"); if (at < 0) return; holdBeatT = Time.time; tookFrame = Time.frameCount;
+                int at = c.Left.FindIndex(x => x.word == "magazine" || x.word == "magazines"); if (at < 0) return; GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, c); holdBeatT = Time.time; tookFrame = Time.frameCount;
                 if (AddMags(1) <= 0) { Say("no room in the pack"); fDownT = -1f; return; }
                 var (w, n) = c.Left[at]; if (n <= 1) c.Left.RemoveAt(at); else c.Left[at] = (w, n - 1); c.Mags = Mathf.Max(0, c.Mags - 1);
                 Say($"took 1 magazine ({PackMags} in the pack)"); GE.Survival.Core.Sfx.Play("reload_end", c.At, 0.55f);
@@ -212,7 +222,7 @@ namespace GE.Survival.CrashWatch
             }
             else if (box != null)
             {
-                holdBeatT = Time.time; tookFrame = Time.frameCount; if (AddMags(1) <= 0) { Say("no room in the pack"); fDownT = -1f; return; }
+                GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, box); box.ByF++; holdBeatT = Time.time; tookFrame = Time.frameCount; if (AddMags(1) <= 0) { Say("no room in the pack"); fDownT = -1f; return; }
                 box.Rifle--; BoxBeats++; Say($"from the box: a rifle magazine ({PackMags} in the pack); it has {box.Rifle} left"); GE.Survival.Core.Sfx.Play("reload_end", box.Root.position + Vector3.up * 0.4f, 0.55f);
                 if (box.Rifle == 0) { if (box.Closed) box.Closed.SetActive(false); if (box.Open) box.Open.SetActive(true); }
             }

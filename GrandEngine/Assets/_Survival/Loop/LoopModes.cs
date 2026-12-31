@@ -28,6 +28,7 @@ namespace GE.Survival.Loop
             SheetRows.Where<ModeSettings>(() => new[] { LoopModes.S });
             SheetRows.H<ModeSettings>("mode.draw_s", s => s.drawS, (s, v) => s.drawS = v);
             SheetRows.SwStatic("play.two_modes", () => LoopModes.Own, v => LoopModes.Active = v);
+            SheetRows.SwStatic("play.wheel_bar", () => WheelGate.BarOnly, v => WheelGate.BarOnly = v); // WHEEL-BAR-1 (the director 1 Jan), off: the wheel as before
         }
     }
 
@@ -38,16 +39,18 @@ namespace GE.Survival.Loop
     public static class LoopModes
     {
         // every key of the modes is here and nowhere else
-        // Tab is the director's pick (12-30): easy to understand. The pack gives it up and opens on I, only while the switch is on
+        // Tab is the director's pick (12-30): easy to understand. The pack gives it up and opens on E, only while the switch is on (I before 31 Dec, PLAY-FIX-1;
+        // E did nothing in the crash world before)
         public const Key SwitchKey = Key.Tab;
         public static Key PackKey => PackKeyWith(active);
-        public static Key PackKeyWith(bool twoModes) => twoModes ? Key.I : Key.Tab;
+        public static Key PackKeyWith(bool twoModes) => twoModes ? Key.E : Key.Tab;
         /// <summary>The pack's key as the help lines write it</summary>
-        public static string PackKeyName => active ? "I" : "Tab";
+        public static string PackKeyName => active ? "E" : "Tab";
         public const Key FirstWeapon = Key.Digit1;
         public const Key SecondWeapon = Key.Digit2;
-        public const Key Injector = Key.Digit3;
-        public const Key Throwable = Key.Digit4;
+        // C5 (the director's list, 31 Dec): 1 and 2 the weapons, 3 the pistol, 4 the grenades, with the one window on or off; the injector has no key
+        public const Key PistolKey = Key.Digit3;
+        public const Key GrenadeKey = Key.Digit4;
         public const Key Lamp = Key.Digit5;
 
         public static readonly ModeSettings S = new ModeSettings();
@@ -201,12 +204,13 @@ namespace GE.Survival.Loop
                 Switch(r);
                 return;
             }
-            if (!r.Weapon) return;
-            // the first weapon is the one in his hands; the second place is empty, and nothing to throw or inject is built yet
+            if (!r.Weapon) { weaponAt = 0; return; }
+            for (int i = 0; i < 4; i++) if (kb[Key.Digit1 + i].wasPressedThisFrame) weaponAt = i; // WHEEL-BAR-1: the wheel goes on from the last weapon key
+            // the first weapon is the one in his hands; the second place is empty; no pistol to draw and no grenades are built yet (C5: his list, window on or off)
             if (kb[LoopModes.SecondWeapon].wasPressedThisFrame) No("no second weapon");
             if (GE.Survival.Inventory.OneWindow.On) Pistol(kb); // PACK-WINDOW-1 (the director 12-30): the pistol's key from its slot row; the injector gets no key
-            else if (kb[LoopModes.Injector].wasPressedThisFrame) No("the injector is not built in this world");
-            if (kb[LoopModes.Throwable].wasPressedThisFrame) No("nothing to throw");
+            else if (kb[LoopModes.PistolKey].wasPressedThisFrame) No("no pistol");
+            if (kb[LoopModes.GrenadeKey].wasPressedThisFrame) No("no grenades");
             if (!kb[LoopModes.Lamp].wasPressedThisFrame) return;
             if (HeadLamp.I && HeadLamp.I.Worn) HeadLamp.I.Click();
             else No("no lamp on his head");
@@ -415,6 +419,18 @@ namespace GE.Survival.Loop
         }
 
         Vector3 Me => one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position + Vector3.up * 1.1f : transform.position;
+
+        // WHEEL-BAR-1 (switch play.wheel_bar): a wheel notch steps the four weapons as their keys 1-4 do, round at the ends
+        int weaponAt;
+        public int WeaponAt => weaponAt;
+        public void WeaponStep(int dir)
+        {
+            if (!LoopModes.WeaponOut) return;
+            weaponAt = ((weaponAt + dir) % 4 + 4) % 4;
+            if (weaponAt == 1) No("no second weapon");
+            else if (weaponAt == 2) { if (!GE.Survival.Inventory.OneWindow.On) No("no pistol"); else { int g = GE.Survival.Inventory.OneWindow.GearOf("pistol"); if (bag && g >= 0 && g < bag.Inv.Gear.Length && !bag.Inv.Gear[g].Empty) No("the pistol is in its slot; drawing it comes with the window"); } } // as its key: no pistol in its slot, nothing happens
+            else if (weaponAt == 3) No("no grenades");
+        }
 
         void No(string why)
         {

@@ -22,7 +22,7 @@ namespace GE.Survival.CrashWatch
         public static float LastTookS { get; private set; } = -1f; // real seconds from the key to the new scene in
         public static string LastWhy { get; private set; } = "";
         public static bool Busy => driver;
-        static CrashWatchRestart driver; static List<MethodInfo> resets, before, after; string why;
+        static CrashWatchRestart driver; static List<MethodInfo> resets, assembled, before, after; string why;
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; AgainInBlack = 0; lockWas = false; firstTaken = false; FirstTakenOver = 0; lockTryUntil = -1; LockWasReads = 0; LockAsks.Clear(); firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
@@ -53,7 +53,7 @@ namespace GE.Survival.CrashWatch
             { int f0 = Time.frameCount; float w0 = Time.realtimeSinceStartup; while (Time.frameCount < f0 + 3 && Time.realtimeSinceStartup - w0 < 0.5f) yield return null; }
             var gap = SceneManager.CreateScene("restart " + (Count + 1)); SceneManager.SetActiveScene(gap);
             var op = SceneManager.UnloadSceneAsync(old); while (op != null && !op.isDone) yield return null;
-            Fill(); foreach (var m in resets) Call(m); foreach (var m in before) Call(m);
+            Fill(); foreach (var m in resets) Call(m); foreach (var m in assembled) Call(m); foreach (var m in before) Call(m);
             bool loaded = false; UnityEngine.Events.UnityAction<Scene, LoadSceneMode> on = null;
             on = (s, m) => { if (s.path != path) return; SceneManager.sceneLoaded -= on; foreach (var a in after) Call(a); loaded = true; };
             SceneManager.sceneLoaded += on;
@@ -139,7 +139,7 @@ namespace GE.Survival.CrashWatch
               if (real != "" && SceneManager.GetActiveScene().path != real)
               {
                   int f0 = Time.frameCount; float w0 = Time.realtimeSinceStartup; while (Time.frameCount < f0 + 3 && Time.realtimeSinceStartup - w0 < 0.5f) yield return null; int drawn = Time.frameCount - f0;
-                  Fill(); foreach (var m in resets) Call(m); foreach (var m in before) Call(m);
+                  Fill(); foreach (var m in resets) Call(m); foreach (var m in assembled) Call(m); foreach (var m in before) Call(m);
                   bool loaded = false; UnityEngine.Events.UnityAction<Scene, LoadSceneMode> on = null;
                   on = (sc, m) => { if (sc.path != real) return; SceneManager.sceneLoaded -= on; foreach (var a2 in after) Call(a2); loaded = true; };
                   SceneManager.sceneLoaded += on; float l0 = Time.realtimeSinceStartup;
@@ -252,7 +252,7 @@ namespace GE.Survival.CrashWatch
 
         static void Fill()
         {
-            if (resets != null) return; resets = new List<MethodInfo>(); before = new List<MethodInfo>(); after = new List<MethodInfo>();
+            if (resets != null) return; resets = new List<MethodInfo>(); assembled = new List<MethodInfo>(); before = new List<MethodInfo>(); after = new List<MethodInfo>();
             const BindingFlags all = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
             foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
             {
@@ -266,6 +266,7 @@ namespace GE.Survival.CrashWatch
                         if (m.GetParameters().Length != 0 || m.IsGenericMethod) continue;
                         var a = m.GetCustomAttribute<RuntimeInitializeOnLoadMethodAttribute>(); if (a == null) continue;
                         if (a.loadType == RuntimeInitializeLoadType.SubsystemRegistration) resets.Add(m);
+                        else if (a.loadType == RuntimeInitializeLoadType.AfterAssembliesLoaded) assembled.Add(m); // SWITCH-READ-1: the switch file, after the clears
                         else if (a.loadType == RuntimeInitializeLoadType.BeforeSceneLoad) before.Add(m);
                         else if (a.loadType == RuntimeInitializeLoadType.AfterSceneLoad) after.Add(m);
                     }

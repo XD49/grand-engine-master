@@ -119,7 +119,7 @@ namespace GE.Survival.Loop.EditorTools
         static IEnumerator SiegeRun()
         {
             float t = Time.time; LoopGun gun = null; GridBuild g = null; SiegeRules rules = null; SwarmRig rig = null; SwarmLife life = null;
-            while ((W == null || !W.Ready || I == null || I.Inv == null || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || (g = Object.FindAnyObjectByType<GridBuild>()) == null || (rules = Object.FindAnyObjectByType<SiegeRules>()) == null || rules.StartAt == Vector3.zero || (rig = Object.FindAnyObjectByType<SwarmRig>()) == null || g.LooseStonesLaid == 0) && Time.time - t < 90f) yield return null;
+            while ((W == null || !W.Ready || I == null || I.Inv == null || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || (g = Object.FindAnyObjectByType<GridBuild>()) == null || (rules = Object.FindAnyObjectByType<SiegeRules>()) == null || rules.StartAt == Vector3.zero || (rig = Object.FindAnyObjectByType<SwarmRig>()) == null || !g.StartDone) && Time.time - t < 90f) yield return null;
             if (rules == null || g == null || rig == null) { Check(false, "the siege scene did not come up"); Done(); yield break; }
             life = rig.GetComponent<SwarmLife>();
             var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player; var inv = I; var cb = Object.FindAnyObjectByType<ColdBody>();

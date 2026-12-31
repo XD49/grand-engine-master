@@ -35,11 +35,11 @@ namespace GE.Survival.Loop.EditorTools
         {
             if (kb == null) return;
             kb.MakeCurrent(); ms.MakeCurrent();
-            if (dirty || delta != Vector2.zero)
+            if (dirty || delta != Vector2.zero || scroll != Vector2.zero)
             {
                 InputSystem.QueueStateEvent(kb, new KeyboardState(down.ToArray()));
-                InputSystem.QueueStateEvent(ms, new MouseState { position = pos, delta = delta, buttons = (ushort)((lmb ? 1 : 0) | (rmb ? 2 : 0) | (mmb ? 4 : 0)) });
-                dirty = false; delta = Vector2.zero;
+                InputSystem.QueueStateEvent(ms, new MouseState { position = pos, delta = delta, scroll = scroll, buttons = (ushort)((lmb ? 1 : 0) | (rmb ? 2 : 0) | (mmb ? 4 : 0)) });
+                dirty = false; delta = Vector2.zero; scroll = Vector2.zero;
             }
         }
         public static void Hold(Key k, bool on) { if (on ? down.Add(k) : down.Remove(k)) dirty = true; }
@@ -47,6 +47,9 @@ namespace GE.Survival.Loop.EditorTools
         public static void Right(bool on) { if (rmb != on) { rmb = on; dirty = true; } } // PACK-WINDOW-1: right click splits / wears
         public static void Middle(bool on) { if (mmb != on) { mmb = on; dirty = true; } }
         public static void MoveDelta(Vector2 d) { delta += d; }
+        // WHEEL-BAR-1: a real wheel event through the gate's mouse, one frame; notch = 120 (Windows) or 1, as the set-up gives it
+        static Vector2 scroll;
+        public static IEnumerator Wheel(float notch) { scroll = new Vector2(0f, notch); yield return Frames(3); }
         public static void At(Vector2 screen) { pos = screen; dirty = true; }
         public static bool Down(Key k) => down.Contains(k);
 

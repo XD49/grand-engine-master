@@ -50,6 +50,7 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("zone.start.trees_max_m", s => s.hullTreeMaxM, (s, v) => s.hullTreeMaxM = v); // PLAY-FIX-1 (5)
             H<CrashWatchSettings>("zone.start.trees_near_n", s => s.hullTreesNearN, (s, v) => s.hullTreesNearN = v); // PLAY-FIX-1 (5)
             H<CrashWatchSettings>("zone.start.trees_near_m", s => s.hullTreesNearM, (s, v) => s.hullTreesNearM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("crash.pile_pieces", s => s.pilePieces, (s, v) => s.pilePieces = Mathf.RoundToInt(v)); // PLAY-FIX-4: the wood pile by the hull fire
             H<CrashWatchSettings>("zone.start.lying_n", s => s.hullLyingN, (s, v) => s.hullLyingN = v); // PLAY-FIX-1 (5)
             H<CrashWatchSettings>("zone.start.lying_min_m", s => s.hullLyingMinM, (s, v) => s.hullLyingMinM = v); // PLAY-FIX-1 (5)
             H<CrashWatchSettings>("zone.start.lying_max_m", s => s.hullLyingMaxM, (s, v) => s.hullLyingMaxM = v); // PLAY-FIX-1 (5)
@@ -100,7 +101,6 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("soldier.injector_share", s => s.soldierInjector, (s, v) => s.soldierInjector = v);
             H<CrashWatchSettings>("soldier.food_share", s => s.soldierBar, (s, v) => s.soldierBar = v);
             H<CrashWatchSettings>("craft.on", s => s.craftOn ? 1f : 0f, (s, v) => s.craftOn = v > 0.5f); // CRAFT-SLICE-1
-            H<CrashWatchSettings>("craft.bench_metal", s => s.craftBenchMetal, (s, v) => s.craftBenchMetal = R(v));
             H<CrashWatchSettings>("craft.bench_build_m", s => s.craftBenchBuildM, (s, v) => s.craftBenchBuildM = v);
             H<CrashWatchSettings>("craft.clothes_metal", s => s.craftClothesMetal, (s, v) => s.craftClothesMetal = R(v));
             H<CrashWatchSettings>("craft.ammo_powder", s => s.craftAmmoPowder, (s, v) => s.craftAmmoPowder = R(v));
@@ -364,7 +364,10 @@ namespace GE.Survival.CrashWatch
             { float raid = Hits(S.raidHp, h => SwarmRig.HpAfter(h, dmg, false)), pat = Hits(S.patrolHp, h => SwarmRig.HpAfter(h, dmg, false)); Res("hits_small", raid); if (pat != raid) { Wrong["check.hits_small"] = $"raid {raid:0}, patrol {pat:0}: one machine must take the same"; Debug.LogWarning("SHEET check.hits_small: " + Wrong["check.hits_small"]); } }
             { var b = New<BreakerSettings>(); Res("charger_hits_open", Hits(b.hp, h => h - SwarmBreaker.Takes(b, dmg, true))); }
             yield return null;
-            if (fire != null && ns != null)
+            // JOINT-16 (Lead, the laptop profile: 1.0 ms of every frame): in his own play nobody waits for the two pretend logs, so they burn
+            // only in batch mode (the gate) or when a check sets FlameMs; rounds_start, rounds_crash and ChecksDone still come
+            FlameSkipped = !Application.isBatchMode && FlameMs < 0f;
+            if (fire != null && ns != null && !FlameSkipped)
             {
                 float still = 0f, hull = 0f; yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, 0f, 0f, v => still = v); Res("log_flame_still_min", still);
                 yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, WindOut(ns), 1f, v => hull = v); Res("log_flame_hull_min", hull); FlameDone = true;
@@ -400,7 +403,7 @@ namespace GE.Survival.CrashWatch
             Slice(); Debug.Log($"SHEET flame check: {n} steps in {frames} frames, {sum:0} ms in all, {sum / frames:0.00} ms a frame, the longest {worst:0.0} ms");
             LogLine += $"wind {windMs:0.##} m/s, shelter {shelter:0.##}: {t / 60f:0.00} min, neighbours give {log.S[0].QOther:0.00} kW (full speed needs {2f * W.KeepNeed(cm):0.00}); "; done(t / 60f);
         }
-        public string LogLine = "";
+        public string LogLine = ""; public bool FlameSkipped;
 
         // ---------------- the test panel (F12) ----------------
         // F12 is the one switch of the test lines (the HUD's OldHud.ShowTests)
@@ -413,7 +416,7 @@ namespace GE.Survival.CrashWatch
             if (Off.Count > 0) { b.Append("NOT the file's number in the game:\n"); Some(b, Pairs(Off)); }
             if (Data.Unknown.Count > 0) { b.Append("names the game does not know:\n"); Some(b, Data.Unknown); }
             if (Data.NotInSheet.Count > 0) { b.Append("not in the sheet:\n"); Some(b, Data.NotInSheet); }
-            b.Append($"{Results.Count} of {checkNames.Count} results worked out, {Results.Count - Wrong.Count} as the sheet says\n"); if (Wrong.Count > 0) { b.Append("NOT as the sheet says:\n"); Some(b, Pairs(Wrong)); }
+            b.Append($"{Results.Count} of {checkNames.Count} results worked out, {Results.Count - Wrong.Count} as the sheet says{(FlameSkipped ? " (the two log flame checks run only in the gate)" : "")}\n"); if (Wrong.Count > 0) { b.Append("NOT as the sheet says:\n"); Some(b, Pairs(Wrong)); }
             return b.ToString();
         }
         static List<string> Pairs(SortedDictionary<string, string> d) { var l = new List<string>(); foreach (var k in d) l.Add(k.Key + ": " + k.Value); return l; }

@@ -223,6 +223,13 @@ namespace GE.Survival.Loop
             if (kg <= 0f || !Ready()) return;
             Make(haul.Fire, material, kg, at);
         }
+        // how thick a wood piece of this kind must be made for WoodFire.MakeOf to give it this weight (MakeOf: the plain size's weight x FireKOf squared)
+        static float WoodCm(WoodFireRig rig, string kind, float kg, float len)
+        {
+            float cm = Mathf.Sqrt(kg * 4f / (Mathf.PI * len * rig.W.DensityOf(kind))) * 100f;
+            float k = WoodFire.FireKOf(new WoodPiece { Kind = kind, Cm = cm, Len = len });
+            return k > 0f ? cm / k : cm;
+        }
         /// <summary>The same, and the piece itself (for hauling's own use and its gate)</summary>
         public static WoodPiece Make(WoodFireRig rig, string material, float kg, Vector3 at)
         {
@@ -242,7 +249,25 @@ namespace GE.Survival.Loop
                 cm = Mathf.Sqrt(kg * 4f / (Mathf.PI * len * rho)) * 100f;
             }
             string kind = material == "log" && cm >= 16f ? "trunk" : material;
+            // HAUL-PUT-WEIGHT (office, home's yes 31 Dec): with haul.one_weight on WoodFire.MakeOf gives wood its drawn weight (the drawn
+            // factor squared), so a log sized by the plain weight came out that much too heavy (12 kg asked, 48 kg laid at wood size 2).
+            // The log is sized so that what MakeOf makes weighs what was asked, by the factor of the kind it ends up as. Off: as before.
             var half = Vector3.right * (len * 0.5f);
+            if (material == "log" && WoodFire.OneWeightOn)
+            {
+                float thin = WoodCm(rig, "log", kg, len);
+                kind = thin >= 16f ? "trunk" : "log";
+                cm = kind == "trunk" ? WoodCm(rig, "trunk", kg, len) : thin;
+            }
+            // HAUL-PUT-WEIGHT 2 (office, the Lead 31 Dec): every other wood piece too weighs what was asked, by the one scale the arms, the sledge and
+            // the builder read (ArmfulSettings.KgOf). With haul.one_weight on that scale counts a plank as drawn (wood size squared) while MakeOf makes it
+            // plain, so 6 kg asked lay there as 24 kg at wood size 2, and the rest of a too big plank came back four times too heavy. One piece is made
+            // to be weighed, then the thickness is set by it. Off, and for stone: nothing here runs.
+            else if (WoodFire.OneWeightOn && !WoodPiece.IsStone(material))
+            {
+                float got = ArmfulSettings.KgOf(rig.W.MakeOf(kind, cm, len, 0f, at - half, at + half));
+                if (got > 1e-6f && Mathf.Abs(got - kg) > 1e-4f * kg) cm *= Mathf.Sqrt(kg / got);
+            }
             var p = rig.W.MakeOf(kind, cm, len, 0f, at - half, at + half);
             rig.W.Pieces.Add(p);
             rig.PlaceAt(p, at, Vector3.right);
