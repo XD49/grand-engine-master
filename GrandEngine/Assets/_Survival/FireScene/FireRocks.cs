@@ -121,7 +121,7 @@ namespace GE.Survival.FireScene
             for (int i = 0; i < n; i++)
             {
                 float yaw = 50f + 80f * i / Mathf.Max(1, n - 1) + (float)rng.NextDouble() * 10f, d = 2.2f + (float)rng.NextDouble() * 1.2f;
-                var at = me.position + Quaternion.Euler(0f, yaw, 0f) * fwd * d; at.y = ground(at.x, at.z);
+                var at = me.position + Quaternion.Euler(0f, yaw, 0f) * fwd * d; at.y = ground(at.x, at.z); if (GE.Survival.Core.SolidTop.Find(at, Mathf.Max(me.position.y, at.y) + 1f, at.y, out float top, me)) at.y = top; // FINDS-REST-1: on the floor where one is (the hull's), else on the snow as before
                 var t = Lay(at, (float)rng.NextDouble() * 360f); if (t != null) laid.Add(t);
             }
             Debug.Log($"FIRE-ROCKS {laid.Count} loose cobbles laid near the start (stand-in source)");

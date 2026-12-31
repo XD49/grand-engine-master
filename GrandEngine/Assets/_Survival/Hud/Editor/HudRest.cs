@@ -24,6 +24,8 @@ namespace GE.Survival.Hud.EditorTools
             UnityEditor.AssetDatabase.LoadAssetAtPath<GE.Survival.Terrain.TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").seed = i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out int n) ? n : 1;
             EditorSceneManager.OpenScene(SleeperStart.LoopScene); SleeperStart.Set(true); System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1"); GateRun.Begin(); mostS = 1500; Begin("finds_rest.txt", RunFindsRest());
         }
+        static string HandName(GE.Survival.Items.ItemThing t) { if (t.Member < 300000 || t.Member >= 300100) return "land "; var b = Object.FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>(); return b && b.Loose.Contains(t) ? "START " : "FIRE "; } // two hands give the same numbers: the builder's start stones and the fire's cobbles
+        static Vector3 SizeOf(GE.Survival.Items.ItemThing t) { var tb = Object.FindAnyObjectByType<GE.Survival.Items.ItemsRig>().Table; return tb.rows[t.Row].Size; }
         /// <summary>every face of the wreck in the column, solid and drawn, top down, down to this height</summary>
         static List<(float y, string name, bool solid)> FacesAt(CrashWatchRig r, float x, float z, float low)
         {
@@ -71,8 +73,8 @@ namespace GE.Survival.Hud.EditorTools
             // every loose thing round him, whoever laid it: the land's own stones and reeds, what the start lays beside him, the wood
             O.Move.Place(home + Vector3.up * 0.1f, 0f); yield return Kept(8); Physics.SyncTransforms(); var mine = new HashSet<GE.Survival.Items.ItemThing>(CrashFinds.All.Where(x => x.Item).Select(x => x.Item)); var all = new Dictionary<string, int[]>(); int told = 0;
             void One(string kind, Vector3 at) { float d = new Vector2(at.x - home.x, at.z - home.z).magnitude; if (d > 40f) return; bool b = RestBad(r, new CrashFinds.Thing { Row = kind, At = at, FromM = d }, out string says); if (!all.TryGetValue(kind, out var c)) all[kind] = c = new int[2]; c[0]++; if (!b || !(says.Contains("UNDER") || says.Contains("INSIDE") || says.Contains("covered"))) return; c[1]++; if (told++ < 60) Log("   ==   ROUND HIM " + says); }
-            foreach (var t in Object.FindObjectsByType<GE.Survival.Items.ItemThing>(FindObjectsSortMode.None)) if (!mine.Contains(t)) One((t.Member >= 300000 && t.Member < 300100 ? "START " : "land ") + t.Id, t.transform.position);
-            foreach (var t in Object.FindObjectsByType<GE.Survival.Items.ItemThing>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (t.Member >= 300000 && t.Member < 300100) Log($"   ==   START stone, number {t.Member}, {(t.gameObject.activeInHierarchy ? "there" : "hidden")}, at {t.transform.position}, {new Vector2(t.transform.position.x - home.x, t.transform.position.z - home.z).magnitude:0.0} m from where he wakes");
+            foreach (var t in Object.FindObjectsByType<GE.Survival.Items.ItemThing>(FindObjectsSortMode.None)) if (!mine.Contains(t)) One(HandName(t) + t.Id, t.transform.position);
+            foreach (var t in Object.FindObjectsByType<GE.Survival.Items.ItemThing>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (t.Member >= 300000 && t.Member < 300100) Log($"   ==   {HandName(t)}stone, number {t.Member}, {(t.gameObject.activeInHierarchy ? "there" : "hidden")}, at {t.transform.position}, {new Vector2(t.transform.position.x - home.x, t.transform.position.z - home.z).magnitude:0.0} m from where he wakes");
             foreach (var p in Wood.W.Pieces) if (!p.Held && !p.Carried) One("wood " + p.Kind, p.Mid);
             Log($"   ==   TOTAL ROUND HIM, seed {r.T.Seed}, within 40 m, under the wreck or in it: {string.Join(", ", all.OrderByDescending(x => x.Value[1]).Select(x => $"{x.Key} {x.Value[1]} of {x.Value[0]}"))}");
             // the pictures: from where he wakes to the stones, then from close by
@@ -82,6 +84,16 @@ namespace GE.Survival.Hud.EditorTools
                 O.Move.Place(home + Vector3.up * 0.1f, 0f); yield return Kept(6); int n = 0; foreach (var x in new[] { st[0], st[st.Count / 2], st[st.Count - 1] }) { yield return LookAt(x.At); yield return Shot(); File.WriteAllBytes(to + $"seed{r.T.Seed}_wake_{++n}.png", shot.EncodeToPNG()); }
                 n = 0; foreach (var x in st.Take(4)) { var d = home - x.At; d.y = 0f; var p = x.At + d.normalized * 2f; p.y = Mathf.Max(r.GroundY(p.x, p.z), r.StandY(p.x, p.z)) + 0.1f; O.Move.Place(p, 0f); yield return Kept(2); yield return LookAt(x.At); yield return Shot(); File.WriteAllBytes(to + $"seed{r.T.Seed}_near_{++n}.png", shot.EncodeToPNG()); }
             }
+            // the fire's cobbles laid once more by the game's own call, out on open ground: each must lie where the snow's height puts it, as before the mend
+            var lay = typeof(FireRocks).GetMethod("LayAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static); var laidF = typeof(FireRocks).GetField("laid", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static); int open = 0, off = 0;
+            if (FireRocks.On && FireRocks.Lay != null && lay != null && laidF != null) for (int k = 0; k < 24 && open < 12; k++)
+            {
+                var q = home + Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward * (60f + 20f * (k / 8)); q.y = r.GroundY(q.x, q.z); if (O.Valley.Ground.WaterDepth(q.x, q.z) > 0f) continue; O.Move.Place(q + Vector3.up * 0.1f, 0f); yield return Kept(8); Physics.SyncTransforms();
+                var list = (List<object>)laidF.GetValue(null); var keep = new List<object>(list); list.Clear(); System.Func<float, float, float> g = (x, z) => O.Valley.Ground.SurfaceHeight(x, z); lay.Invoke(null, new object[] { O.Valley.Player.transform, g });
+                foreach (var o in list) if (o is GE.Survival.Items.ItemThing t && t) { var a = t.transform.position; float snow = g(a.x, a.z); bool floor = SolidTop.Find(new Vector3(a.x, snow, a.z), Mathf.Max(O.Move.transform.position.y, snow) + 1f, snow, out float _, t.transform, O.Move.transform); if (floor) { Log($"   ==   OPEN GROUND place {k}: something solid under this one, not counted, {a.x:0.0000} {a.z:0.0000}, {(a.y - snow) * 100f:0.00} cm over the snow"); continue; } open++; if (Mathf.Abs(a.y - snow - 0.35f * SizeOf(t).y) > 0.0005f) off++; Log($"   ==   OPEN GROUND place {k}: cobble at {a.x:0.0000} {a.y:0.0000} {a.z:0.0000}, {(a.y - snow) * 100f:0.00} cm over the snow"); }
+                foreach (var o in list) FireRocks.Unlay?.Invoke(o); list.Clear(); list.AddRange(keep);
+            }
+            Say(!FireRocks.On || open > 0 && off == 0, $"{open} cobbles laid on open ground by the game's own call; {off} not at the snow's height, where they lay before the mend");
             keepWell = false; CursorGate.Driven = false; GateInput.End(); Log($"   --   errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}"); yield return Play(false);
         }
     }
