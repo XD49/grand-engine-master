@@ -22,6 +22,9 @@ namespace GE.Survival.Loop.Grid
         public float Hp { get; private set; }
         public int Stage { get; private set; } // 0 whole, 1 leaning, 2 cracked, 3 broken
         public GridBuild.Slab S; public Vector2Int K; public int Level;
+        // BUILD-1 (grid.frame): in a frame build Level counts half-metre steps from the build's level 0 and High is the piece's own
+        // height in steps; Grounded: it was set on the ground; RowId: its row of Tables/pieces.csv. In a build of today all three stay unset.
+        public bool Grounded; public int High = 2; public string RowId = "";
         public bool Capped { get; set; } // FLOOR-1: a standing floor unit rests on its top (GridBuild.Support sets it)
         // STAIR-1 (director 12-20): a stair is a wall piece in every rule (held, broken, gnawed, the swarm's wall) with steps for a
         // body: Face = the D4 side its high end is on (he walks up toward it), StepM = the rise a step (1 m / a whole number of steps)
@@ -199,6 +202,10 @@ namespace GE.Survival.Loop.Grid
             int s = Hp <= 0f ? 3 : Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0;
             if (s > Stage) SetStage(s);
         }
+        // BUILD-1 step 2: a load gives a piece the health it had (and the look that goes with it)
+        public void Restore(float hp) { Hp = Mathf.Clamp(hp, 0f, MaxHp); int s = Hp <= 0f ? 3 : Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0; if (s > Stage) { _ = Bounds; SetStage(s); } }
+        // BUILD-1 step 3 (the hammer, behind grid.frame): mending also gives back the look of the health it has (no lean, no cracks)
+        public void Mend(float hp) { Restore(hp); if (Stage >= 3) return; int s = Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0; if (s < Stage) { Stage = s; leanGoal = s == 0 ? 0f : s == 1 ? 4f : 8f; cracks.SetActive(s >= 2 && !Stair); } }
         public void SetStage(int s)
         {
             Stage = s;
@@ -206,7 +213,7 @@ namespace GE.Survival.Loop.Grid
             if (s >= 3)
             {
                 // it falls apart: a stump, nothing to stop a body or the wind
-                body.gameObject.SetActive(false); stump.SetActive(Level == 0); // a piece up a stack leaves no stump in the air (SWARM-3b cascade)
+                body.gameObject.SetActive(false); stump.SetActive(Level == 0 || Grounded); // a piece up a stack leaves no stump in the air (SWARM-3b cascade)
                 foreach (var c in Colliders) c.enabled = false;
                 BreakCells.Changed();
                 Sfx.Play("wood_crack", Mid, 0.9f, 0.85f); Sfx.Play("log_drop_snow", Mid, 0.7f);
