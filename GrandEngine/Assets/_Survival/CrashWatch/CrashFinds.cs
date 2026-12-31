@@ -40,6 +40,23 @@ namespace GE.Survival.CrashWatch
         public static bool SeenAwake(Vector3 thing) => Seen(thing, r.HullBodyAt, 0.12f);
         static bool Seen(Vector3 thing, Vector3 stand, float up) { var eye = stand + Vector3.up * 1.6f; var to = thing + Vector3.up * up; var d = to - eye; float len = d.magnitude; if (len < 0.5f) return true; d /= len; for (float m = 0.5f; m < len - 0.4f; m += 0.5f) { var q = eye + d * m; if (r.GroundY(q.x, q.z) > q.y) return false; } return !Physics.Raycast(eye + d * 0.4f, d, len - 0.7f, ~0, QueryTriggerInteraction.Ignore); }
 
+        /// <summary>FINDS-VIEW-1 (31 Dec, seed 4: a loose log laid seconds after the finds hid the bag). Would a thing put down now at c, half as wide and high as said, lie on a find or stand in a line that find was laid by: from the pile or his wake place, or from a fire that lights it.
+        /// Asked by whatever is laid near the hull after the finds; what lies there before them, the finds themselves see. Rule off: never</summary>
+        public static bool Spoils(Vector3 c, float half, float high)
+        {
+            if (!Active(r)) return false; float gy = r.GroundY(c.x, c.z); var rows = TableReader.Get("crash_finds");
+            bool Cuts(Vector3 a, Vector3 b) { var ab = Flat(b - a); float t = ab.sqrMagnitude > 1e-4f ? Mathf.Clamp01(Vector3.Dot(Flat(c - a), ab) / ab.sqrMagnitude) : 0f; var q = Vector3.Lerp(a, b, t); return Flat(q - c).magnitude < half + ViewFreeM && q.y - gy < high + ViewFreeM; }
+            foreach (var x in All)
+            {
+                if (Flat(x.At - c).magnitude < half + OnFindM) return true; if (x.Near != "sight") continue; bool rock = x.What == "rock";
+                if (Cuts((rock ? r.HullBodyAt : r.PileAt) + Vector3.up * 1.6f, x.At + Vector3.up * (rock ? 0.12f : 0.35f))) return true; if (!x.Lit) continue;
+                float litM = rows != null ? rows[x.Row].Number("lit_m") : 0f; bool Fire(Vector3 f) => Flat(f - x.At).magnitude <= litM && Cuts(f + Vector3.up * FlameUpM, x.At + Vector3.up * 0.12f);
+                if (Fire(r.HullFireAt)) return true; foreach (var f in r.FirePoints) if (Fire(f)) return true;
+            }
+            return false;
+        }
+        const float ViewFreeM = 0.1f, OnFindM = 0.5f;
+
         /// <summary>the same line put in words, for the checks: what stops it and where, and how near it passes over the ground. Reads only, decides nothing</summary>
         public static string LineSays(Thing x)
         {

@@ -1373,13 +1373,13 @@ namespace GE.Survival.CrashWatch
             hullWoodDone = true; if (!axe13) axe13 = FindAnyObjectByType<WoodAxe>(); if (!axe13) { HullWoodNote = "no axe rig: no trees planted"; Debug.LogWarning("CW hull wood: " + HullWoodNote); return; }
             var rng = new System.Random(T.Seed * 9176 + 431); var home = HullBodyAt; var NS = ns.Settings; var lying = new List<Vector3>(); var bench = Core.CraftAsk.BenchAt; if (bench == Vector3.zero && BenchSpotSet) bench = BenchSpotAt; // the reserved bench spot is kept clear of lying wood before a bench stands
             float WayDist(Vector3 c) { float best = 1e9f; if (wakeWay != null) for (int k = 1; k < wakeWay.Count; k++) { var a = Flat(wakeWay[k - 1]); var b = Flat(wakeWay[k]) - a; float L2 = b.sqrMagnitude, t = L2 > 1e-4f ? Mathf.Clamp01(Vector3.Dot(Flat(c) - a, b) / L2) : 0f; best = Mathf.Min(best, (Flat(c) - a - b * t).magnitude); } return best; }
-            bool Free(Vector3 c, float fromFire, float fromWay, float fromThings, float gap)
+            bool Free(Vector3 c, float fromFire, float fromWay, float fromThings, float gap, float half, float high) // half as wide and as high as the thing: it may not lie on a find or hide one
             {
                 if (T.Ground == null || !T.Ground.Contains(c.x, c.z) || !SpotClear(T.Player, c, G(c.x, c.z))) return false;
                 if (Mathf.Abs(G(c.x + 0.7f, c.z) - G(c.x - 0.7f, c.z)) > 1f || Mathf.Abs(G(c.x, c.z + 0.7f) - G(c.x, c.z - 0.7f)) > 1f) return false; // not on a bank side
                 if (Flat(c - HullFireAt).magnitude < fromFire) return false; foreach (var f in FirePoints) if (Flat(c - f).magnitude < fromFire) return false;
                 if (Flat(c - PileAt).magnitude < fromThings || (AxeLaid && Flat(c - AxeAt).magnitude < fromThings) || (bench != Vector3.zero && Flat(c - bench).magnitude < fromThings) || Flat(c - home).magnitude < fromThings) return false;
-                if (WayDist(c) < fromWay) return false;
+                if (WayDist(c) < fromWay) return false; if (CrashFinds.Spoils(c, half, high)) return false; // FINDS-VIEW-1
                 foreach (var t in hullTrees) if (Flat(t.At - c).magnitude < gap) return false; foreach (var l in lying) if (Flat(l - c).magnitude < 1f) return false;
                 if (Lay?.Lane is CrashLane ln) { var c2 = new Vector2(c.x, c.z); foreach (var d in ln.Lying) if (CrashLane.Seg(c2, new Vector2(d.A.x, d.A.z), new Vector2(d.B.x, d.B.z)) < 0.5f) return false; foreach (var s in ln.Stubs) if (Vector2.Distance(s.At, c2) < 0.5f) return false; } // nor in a felled trunk of the lane or its stump
                 return true;
@@ -1389,7 +1389,7 @@ namespace GE.Survival.CrashWatch
             for (int i = 0; i < want; i++)
                 for (int t = 0; t < 60; t++)
                 {
-                    var c = i < nearN ? Ring(lo, nearM) : Ring(lo, hi); if (!Free(c, 4f, 2f, 2f, 2.5f)) continue;
+                    var c = i < nearN ? Ring(lo, nearM) : Ring(lo, hi); if (!Free(c, 4f, 2f, 2f, 2.5f, 0.35f, 50f)) continue;
                     var tree = axe13.PlantAt(c, NS.snagCm * Mathf.Lerp(0.85f, 1.1f, (float)rng.NextDouble()), NS.snagTopCm, NS.snagH * Mathf.Lerp(0.85f, 1.15f, (float)rng.NextDouble()), "dead tree");
                     hullTrees.Add(tree); if (ns.Fall != null) ns.Fall.Add(tree, true); if (Flat(c - home).magnitude <= nearM) near++; break;
                 }
@@ -1397,8 +1397,8 @@ namespace GE.Survival.CrashWatch
             for (int i = 0; i < lieN; i++)
                 for (int t = 0; t < 60; t++)
                 {
-                    var c = Ring(S.hullLyingMinM, Mathf.Max(S.hullLyingMinM + 1f, S.hullLyingMaxM)); if (!Free(c, 2.5f, 1f, 1.2f, 1f)) continue;
-                    string kind = i % 2 == 0 ? "stick" : "log"; float len = 0.7f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len;
+                    var c = Ring(S.hullLyingMinM, Mathf.Max(S.hullLyingMinM + 1f, S.hullLyingMaxM)); string kind = i % 2 == 0 ? "stick" : "log"; float len = 0.7f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len;
+                    if (!Free(c, 2.5f, 1f, 1.2f, 1f, 0.5f * len, 0.5f)) continue;
                     var dir = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward; var p = Wood(WoodAsk.Lay(kind, 0f, len, c, dir, true)); myWood.Add(p);
                     lying.Add(c); laid++; break;
                 }
