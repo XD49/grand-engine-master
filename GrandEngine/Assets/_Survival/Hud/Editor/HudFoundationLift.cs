@@ -66,7 +66,8 @@ namespace GE.Survival.Hud.EditorTools
                     inv.Selected = place; yield return Kept(1.5);
                     if (fdBag.FromBar != st) { Log($"   {name}, {how}: NOT ASKED: the stick did not come up into his hand"); continue; }
                     var aim = target; aim.y = top; yield return GateInput.LookAt(O.Valley.Camera, aim, 0.6f, 160); yield return Frames(5);
-                    yield return GateInput.Tap(UnityEngine.InputSystem.Key.Q); yield return Kept(3.5);
+                    yield return GateInput.Tap(UnityEngine.InputSystem.Key.Q); yield return Kept(3.5); for (int w = 0; w < 12 && st.Held; w++) yield return Kept(0.5); // it is "held" until it has landed
+                    if (st.Held) Log($"   {name}, {how}: after 9.5 s the stick is still held: it is {(Mathf.Min(st.A.y, st.B.y) - top) * 100f:0} cm from the top, {(Flat3((st.A + st.B) * 0.5f) - Flat3(pl.position)).magnitude:0.00} m from him; in his hand: {fdBag.FromBar == st}; the bar place holds '{(inv.Slots[place].Empty ? "" : inv.Slots[place].Id)}'");
                 }
                 var mid = (st.A + st.B) * 0.5f; float low = Mathf.Min(st.A.y, st.B.y) - WoodFireRig.VisR(st), land = FdH(mid.x, mid.z);
                 bool lies = !st.Held && Wood.W.Pieces.Contains(st), over = (Flat3(mid) - Flat3(sqA)).magnitude < 0.5f || (Flat3(mid) - Flat3(sqB)).magnitude < 0.5f;
@@ -350,7 +351,8 @@ namespace GE.Survival.Hud.EditorTools
                     }
                 }
             }
-            { int most = g.LiftsBy.Count > 0 ? g.LiftsBy.Values.Max() : 0; Say(most <= 1 && g.LiftsBy.Count > 0, $"no lift repeats: {g.LiftsBy.Count} pieces of wood were lifted, each at most {most} time(s) ({g.LiftedWood} lifts, {g.LiftedThings} things, in {g.LiftPasses} passes)"); }
+            { foreach (var kv in g.LiftsBy) if (kv.Value > 1) { var p = Wood.W.Pieces.FirstOrDefault(x => x.Id == kv.Key); Log($"   lifted {kv.Value} times: {(p != null ? $"{p.Name} {p.Len:0.00} m long at ({(p.A.x + p.B.x) * 0.5f:0.0}, {(p.A.z + p.B.z) * 0.5f:0.0}), {(Flat3((p.A + p.B) * 0.5f) - Flat3(s.At)).magnitude:0.0} m from the fire build's first block, burning {p.AnyBurning}" : "a piece no longer in the world")}"); }
+              int most = g.LiftsBy.Count > 0 ? g.LiftsBy.Values.Max() : 0; Say(most <= 1 && g.LiftsBy.Count > 0, $"no lift repeats: {g.LiftsBy.Count} pieces of wood were lifted, each at most {most} time(s) ({g.LiftedWood} lifts, {g.LiftedThings} things, in {g.LiftPasses} passes)"); }
 
             // ---- save and load ----
             Log("--- ALT+F5, then ALT+F9");
