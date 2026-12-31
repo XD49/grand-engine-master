@@ -44,8 +44,9 @@ namespace GE.Survival.CrashWatch
             y = r.GroundY(x, z); onFloor = false; float ground = y, low = ground - FloorUnderM, drawn = r.ModelTop(x, z, 1e9f, true), from = Mathf.Max(drawn, ground + 2f) + 0.5f; faces.Clear();
             for (int k = 0; k < 40 && from > low; k++) { if (!Physics.Raycast(new Vector3(x, from, z), Vector3.down, out var h, from - low, ~0, QueryTriggerInteraction.Ignore)) break; if (r.CrashRoot && h.collider.transform.IsChildOf(r.CrashRoot)) faces.Add((h.point.y, h.normal.y > 0.85f)); from = h.point.y - 0.01f; }
             for (int k = 0; k < 40 && drawn > low; k++) { faces.Add((drawn, false)); drawn = r.ModelTop(x, z, drawn - 0.01f, true); }
-            float best = -1e9f; bool under = false; foreach (var f in faces) { if (f.floor && f.y <= ground + 0.02f) under = true; if (f.floor && f.y > ground - 0.01f && f.y <= ground + FloorMostM && f.y > best && Free(f.y)) best = f.y; }
-            if (best > -1e8f) { y = Mathf.Max(best, ground); onFloor = true; return true; }
+            bool under = false; foreach (var f in faces) if (f.floor && f.y <= ground + 0.02f) under = true;
+            if (SolidTop.Find(new Vector3(x, ground, z), ground + FloorMostM, ground, out float top)) // the game's one rule for the top of what is solid here; only the wreck's own floor carries a find, not a log or a rock
+            { bool floor = false; foreach (var f in faces) if (f.floor && Mathf.Abs(f.y - top) < 0.02f) floor = true; y = top; onFloor = floor; return floor && Free(top); }
             foreach (var f in faces) if (f.y > ground + 0.02f) { onFloor = under; return under && Free(ground); } // covered: only where the hull's floor lies under the snow he stands on
             return true;
             bool Free(float at) { foreach (var f in faces) if (f.y > at + 0.02f && f.y < at + FreeOverM) return false; return true; }
