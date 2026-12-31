@@ -60,8 +60,8 @@ namespace GE.Survival.Hud.EditorTools
             l.Add($"boxes: {(StorageBoxes.I ? StorageBoxes.I.All.Count.ToString() : "none")}");
             if (LoopHearth.I) foreach (var h in LoopHearth.I.All) l.Add($"hearth: at {h.At.x:0.00}, {h.At.z:0.00}, radius {h.R:0.00}, {h.Stones.Count} stones, {h.PaidKg:0.0} kg paid");
             l.Add($"hearths: {(LoopHearth.I ? LoopHearth.I.All.Count.ToString() : "none")}");
-            if (CrashWatchThaw.World != null) { int k = 0; foreach (var s in CrashWatchThaw.World.Sites) { k++; if (k <= 3 || s.Thaw > 0f || s.Emptied) l.Add($"thaw site {k}: {s.Kind.Id} at {s.At.x:0.0}, {s.At.y:0.0}, thawed {s.Thaw:0.000}, emptied {s.Emptied}, holds {s.Left.Count}"); } }
-            l.Add($"thaw sites: {(CrashWatchThaw.World != null ? CrashWatchThaw.World.Sites.Count.ToString() : "none")}");
+            l.AddRange(CrashWatchThaw.SiteLines());
+            l.Add($"thaw sites: {(CrashWatchThaw.SiteCount >= 0 ? CrashWatchThaw.SiteCount.ToString() : "none")}");
             var dead = GE.Survival.Camp.FrozenDead.I; l.Add($"frozen dead: {(dead ? dead.Bodies.FindAll(b => b.Searched).Count + " of " + dead.Bodies.Count + " searched" : "none")}");
             var hot = new List<string>(); foreach (var h in HotCarry.InHeater) hot.Add(ThingLine(h));
             l.Add($"heater: worn {(Heater.I ? Heater.I.Worn.ToString() : "none")}, in it {HotCarry.InHeater.Count}: {string.Join(" | ", hot)}");
@@ -179,9 +179,9 @@ namespace GE.Survival.Hud.EditorTools
                 if (LoopHearth.I) { hearth = LoopHearth.I.Set(Ground(me + new Vector3(-3f, 0f, 1f)), 0.8f); hearth.PaidKg = 12.5f; }
                 Say(box != null && box.Inside.Total == 9 && hearth != null, $"a storage box 2.2 m from him holds {(box != null ? box.Inside.Total : 0)} things (stones on its place 6, a magazine, a wet stick), a stone hearth of {(hearth != null ? hearth.Stones.Count : 0)} stones 3 m from him");
                 // ---- the world: one thaw site part thawed, another thawed and emptied; two of the frozen dead searched ----
-                var tw = CrashWatchThaw.World; if (tw != null && tw.Sites.Count >= 2) { tw.Sites[0].Thaw = 0.42f; tw.Sites[1].Thaw = 1f; tw.Sites[1].Emptied = true; }
+                int sites = CrashWatchThaw.SiteCount; bool thawSet = CrashWatchThaw.GateSet(0, 0.42f, false) && CrashWatchThaw.GateSet(1, 1f, true);
                 var fd = GE.Survival.Camp.FrozenDead.I; int shut = 0; if (fd) for (int i = 0; i < fd.Bodies.Count && shut < 2; i++) { fd.SearchedFromSave(fd.Bodies[i]); shut++; }
-                Say(tw != null && tw.Sites.Count >= 2 && shut == 2, $"the world: {(tw != null ? tw.Sites.Count : 0)} thaw sites, the first set to 0.42 thawed and the second thawed and emptied (set by the check, not by a fire); {shut} of the {(fd ? fd.Bodies.Count : 0)} frozen dead marked searched");
+                Say(thawSet && shut == 2, $"the world: {sites} thaw sites, the first set to 0.42 thawed and the second thawed and emptied (set by the check, not by a fire); {shut} of the {(fd ? fd.Bodies.Count : 0)} frozen dead marked searched");
                 // ---- the bar's stick in the hand, his body not full ----
                 bag.Select(3); yield return Kept(2);
                 Cold.Warmth = 61.5f; Cold.Health = 83.25f;
