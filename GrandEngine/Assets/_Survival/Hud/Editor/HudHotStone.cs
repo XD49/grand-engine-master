@@ -77,6 +77,7 @@ namespace GE.Survival.Hud.EditorTools
                 Log($"   {t.Name} fire, looking into it and Q: the rock lies {Flat(t.Laid.transform.position, t.Fire):0.00} m from its middle; it sees {seen * 100f:0} % of a fire of {source:0} C");
                 string words = LoopHotStone.I.WarmWords(out _);
                 Say(words.Contains("full heat in"), $"{t.Name} fire: looking at it he reads '{words}'");
+                yield return StonePicture($"stone_{t.Name}_heating");
             }
 
             // the wait, all three at once
@@ -106,6 +107,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(1.5);
             yield return CoalLook(mid.Laid.transform.position);
             Log($"   he reads '{LoopHotStone.I.WarmWords(out _)}'; F would act on: {bag.AimNote()}");
+            yield return StonePicture("stone_middle_full");
             yield return GateInput.Tap(Key.F);
             yield return Kept(0.6);
             var hot = bag.Inv.Slots.SelectMany(s => s.Things).OfType<HotThing>().FirstOrDefault();
@@ -118,6 +120,15 @@ namespace GE.Survival.Hud.EditorTools
             float air = O.Snow.AirC;
             float left = HotCarry.HeaterLeftS(air);
             Say(LoopHot.I.WarmC == hot.Kind.HeaterC, $"in the heater it gives {LoopHot.I.WarmC:0.0} C for {left / 60f:0.0} min; the clock stands at {HotCarry.HeaterRing(air) * 100f:0} %");
+            // the clock in the open pack, at the heater's place
+            if (Heater.I) Heater.I.Wear();
+            yield return GateInput.Tap(LoopModes.PackKey);
+            yield return Kept(0.5);
+            Say(bag.PackShown, "the pack is open");
+            yield return StonePicture("pack_heater_clock");
+            yield return GateInput.Tap(LoopModes.PackKey);
+            yield return Kept(0.5);
+            left = HotCarry.HeaterLeftS(air);
             int warned = LoopHot.I.Warned, ended = LoopHot.I.Ended;
             O.Valley.Ground.PlayTime += Mathf.Max(0f, left - HotClockSettings.Live.warnS - 5f);
             yield return Until(() => LoopHot.I.Warned > warned, 20);
@@ -127,6 +138,13 @@ namespace GE.Survival.Hud.EditorTools
             keepWell = false;
             CursorGate.Driven = false;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+        }
+
+        // the screen with the HUD on it, where the stills go (GE_CHARCOAL_OUT)
+        static IEnumerator StonePicture(string name)
+        {
+            yield return Kept(0.5);
+            yield return CoalScreen(name);
         }
 
         static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
