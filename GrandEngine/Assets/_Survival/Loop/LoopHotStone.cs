@@ -28,6 +28,17 @@ namespace GE.Survival.Loop
             return null;
         }
 
+        // less than this he does not feel, C (stand-in)
+        public const float FeltFromC = 0.5f;
+
+        /// <summary>What he is told as he takes it: how hot it is, and whether that is enough to feel from the pack</summary>
+        public static string Words(HotKind k, float c, float feltC)
+        {
+            float about = Mathf.Round(c / 10f) * 10f;
+            string how = feltC >= FeltFromC ? "it warms you from the pack" : "too weak to feel from the pack, leave it longer by the fire";
+            return $"the {k.Name}, about {about:0} C: {how}";
+        }
+
         /// <summary>The temperature it goes into the pack at: never over the row's start_c, or a stone would beat the embers tin</summary>
         public static float Taken(HotKind k, float c) => Mathf.Min(c, k.StartC);
     }
@@ -197,7 +208,7 @@ namespace GE.Survival.Loop
             items.Pack.Use(ItemsPack.Into(row), Mathf.Max(1, row.count));
             Took++;
             LoopSound.Play(LoopSound.PickUp, at);
-            rig.Say($"the {kind.Name}: it warms you from the pack until it is cold");
+            rig.Say(HotStoneRule.Words(kind, hot.C, HotCarry.FromPackC(hot, one.Snow.AirC, rig.W.Set.feltCPerKw)));
         }
 
         HotThing HotInHand()

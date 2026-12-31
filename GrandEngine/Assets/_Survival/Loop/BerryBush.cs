@@ -17,6 +17,7 @@ namespace GE.Survival.Loop
                 .Number("tall_m", 0.1f, 5f)
                 .Number("wide_m", 0.1f, 5f)
                 .Number("out_m", 0.05f, 5f)
+                .Text("berry_colour", 6)
                 .OptionalText("note", 200));
         }
     }
@@ -33,6 +34,8 @@ namespace GE.Survival.Loop
         public float WideM;
         // however deep the snow, this much of it stands out
         public float OutM;
+        // of the berries, as six hex digits; the stems stay grey
+        public Color BerryColour;
 
         public static List<BushKind> Read(Table table)
         {
@@ -48,9 +51,18 @@ namespace GE.Survival.Loop
                     TallM = r.Number("tall_m"),
                     WideM = r.Number("wide_m"),
                     OutM = r.Number("out_m"),
+                    BerryColour = Hex(r.Text("berry_colour")),
                 });
             }
             return all;
+        }
+
+        /// <summary>RRGGBB as a colour</summary>
+        public static Color Hex(string s)
+        {
+            if (s == null || s.Length != 6) throw new System.FormatException($"a colour is six hex digits, not '{s}'");
+            int n = System.Convert.ToInt32(s, 16);
+            return new Color((n >> 16 & 255) / 255f, (n >> 8 & 255) / 255f, (n & 255) / 255f);
         }
 
         /// <summary>Where its foot goes: on the ground, or higher under deep snow</summary>

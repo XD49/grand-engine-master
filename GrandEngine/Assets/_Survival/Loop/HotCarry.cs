@@ -137,6 +137,9 @@ namespace GE.Survival.Loop
 
         static float Felt(HotThing t, float share, float airC, float feltCPerKw) => feltCPerKw * t.Kw(airC) / (NearM * NearM) * share;
 
+        /// <summary>The degrees one hot thing adds from the pack</summary>
+        public static float FromPackC(HotThing t, float airC, float feltCPerKw) => Felt(t, PackShare, airC, feltCPerKw);
+
         /// <summary>The degrees all his hot things add to what he feels</summary>
         public static float FeltC(Bag bag, float airC, float feltCPerKw)
         {

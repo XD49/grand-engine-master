@@ -40,7 +40,8 @@ namespace GE.Survival.Loop
         List<BushKind> kinds;
         readonly Dictionary<string, Mesh[]> shapes = new Dictionary<string, Mesh[]>();
         Material twigGrey;
-        Material berryGrey;
+        // a paint for each colour of berries in the rows
+        readonly Dictionary<Color, Material> berryPaints = new Dictionary<Color, Material>();
         LoopInventory bag;
         WoodFireRig rig;
         OneRig one;
@@ -71,7 +72,7 @@ namespace GE.Survival.Loop
                 foreach (var m in pair) Destroy(m);
             }
             if (twigGrey) Destroy(twigGrey);
-            if (berryGrey) Destroy(berryGrey);
+            foreach (var m in berryPaints.Values) Destroy(m);
             if (I == this) I = null;
         }
 
@@ -120,15 +121,15 @@ namespace GE.Survival.Loop
 
         void Look(BerryBush b)
         {
-            if (!twigGrey) twigGrey = Grey(0.3f);
-            if (!berryGrey) berryGrey = Grey(0.12f);
+            if (!twigGrey) twigGrey = Paint(new Color(0.3f, 0.3f, 0.3f));
+            if (!berryPaints.TryGetValue(b.Kind.BerryColour, out var berryPaint)) berryPaints[b.Kind.BerryColour] = berryPaint = Paint(b.Kind.BerryColour);
             if (!shapes.TryGetValue(b.Kind.Id, out var pair))
             {
                 BushShape.Make(b.Kind, out var twigs, out var berries);
                 shapes[b.Kind.Id] = pair = new[] { twigs, berries };
             }
             Part(b, "twigs", pair[0], twigGrey);
-            b.Berries = Part(b, "berries", pair[1], berryGrey);
+            b.Berries = Part(b, "berries", pair[1], berryPaint);
         }
 
         static GameObject Part(BerryBush b, string name, Mesh mesh, Material grey)
@@ -140,10 +141,10 @@ namespace GE.Survival.Loop
             return g;
         }
 
-        static Material Grey(float g)
+        static Material Paint(Color c)
         {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "bush grey" };
-            m.SetColor("_BaseColor", new Color(g, g, g));
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "bush" };
+            m.SetColor("_BaseColor", c);
             m.SetFloat("_Smoothness", 0.08f);
             return m;
         }

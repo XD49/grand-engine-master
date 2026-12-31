@@ -58,6 +58,7 @@ namespace GE.Survival.Loop.Tests
         static HotKind Stone() => new HotKind
         {
             Id = "hot_stone",
+            Name = "hot stone",
             Kg = 2f,
             StartC = 250f,
             OutC = 60f,
@@ -108,6 +109,22 @@ namespace GE.Survival.Loop.Tests
             }
             minutes = (float)(s / 60);
             return felt;
+        }
+
+        [Test]
+        public void HeIsToldHowHotTheStoneIs()
+        {
+            Assert.AreEqual("the hot stone, about 250 C: it warms you from the pack", HotStoneRule.Words(Stone(), 250f, 0.58f));
+            StringAssert.StartsWith("the hot stone, about 70 C: too weak", HotStoneRule.Words(Stone(), 69f, 0.18f));
+        }
+
+        [Test]
+        public void TheBerriesAreRed()
+        {
+            var c = BushKind.Hex("6B1A1A");
+            Assert.AreEqual(107f / 255f, c.r, 1e-4f);
+            Assert.AreEqual(26f / 255f, c.b, 1e-4f);
+            Assert.Throws<System.FormatException>(() => BushKind.Hex("red"));
         }
 
         [Test]
