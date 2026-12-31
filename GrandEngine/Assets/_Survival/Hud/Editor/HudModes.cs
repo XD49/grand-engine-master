@@ -48,15 +48,20 @@ namespace GE.Survival.Hud.EditorTools
             }, 400);
             while (CrashWatchRestart.BlackUp) yield return null;
             GateInput.Begin();
+            GE.Survival.Core.CursorGate.Driven = Application.isBatchMode; // PLAY-FIX-1: no window in batch mode: the mouse counts as his (the mode keys count only then), as in HudGate.Window
             yield return Wait(8);
             yield return GateInput.Click();
             keepWell = true;
             foreach (var l in Object.FindObjectsByType<GE.Survival.Swarm.SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
             foreach (var death in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) death.enabled = false;
+            // PLAY-FIX-1: with the director's rows play.one_window is on, and it brings the two modes with it: the off part turns it off for itself
+            bool windowWas = GE.Survival.Inventory.OneWindow.On;
+            if (windowWas) { GE.Survival.Inventory.OneWindow.On = false; Log("   --   play.one_window is on from the rows: the check turns it off for the off part and on again after"); yield return Kept(0.5); }
             Say(!Object.FindAnyObjectByType<ModeKeys>(), "off: nothing of it is in the scene");
             var bag = Object.FindAnyObjectByType<LoopInventory>();
             yield return ModePack(bag, "off", Key.Tab, Key.I);
             LoopModes.Active = true;
+            if (windowWas) GE.Survival.Inventory.OneWindow.On = true;
             LoopTorch.On = true;
             yield return Kept(1);
             yield return ModePack(bag, "on", Key.E, Key.X);
