@@ -237,6 +237,7 @@ namespace GE.Survival.Loop
             foreach (var t in axe.Trees)
             {
                 if (t.Falling) continue;
+                if (t.Stump) continue; // tree.stump: bare fists take no stump out
                 var d = t.At - p; d.y = 0f; float dist = d.magnitude - WoodAxe.TrunkR(t); // SIZE-C: to the drawn bark
                 var dc = t.At - c; dc.y = 0f; float ang = dc.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(f, dc);
                 // the trunk's own width widens the cone a little when near (a 30 cm trunk at 1 m is 8 deg either side)

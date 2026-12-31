@@ -28,6 +28,8 @@ namespace GE.Survival.Fire
     {
         /// <summary>tree.harm, OFF: nothing asks these rules and the three counts are today's</summary>
         public static bool On;
+        /// <summary>tree.stump, OFF: a felled tree leaves nothing standing, as today. It needs tree.harm</summary>
+        public static bool StumpOn;
         /// <summary>One set, the game's own (numbers.csv)</summary>
         public static readonly TreeHarmSettings S = new TreeHarmSettings();
         public static float StrokeHarm => Mathf.Max(0.01f, S.strokeHarm);

@@ -2080,6 +2080,7 @@ namespace GE.Survival.CrashWatch
             for (int i = axe13.Trees.Count - 1; i >= 0; i--)
             {
                 var t = axe13.Trees[i]; if (forestTrees.Contains(t) || (logs && logs.Has(t))) continue; if (t == null || t.Falling || !t.Go || t.Swings > 0 || hullTrees.Contains(t) || ZoneDist(t.At) > S.noTreeM) continue;
+                if (t.Stump) continue; // tree.stump
                 var go = t.Go; axe13.Trees.RemoveAt(i); t.Go = null; Destroy(go.gameObject);
                 // a tree laid AGAIN at a charred place: taken away, nothing new. After a restart the camp planted twice (Camp/CampRig.cs:105 through Loop/LoopRig.NewForest: this clearing took the list's first tree away, which reads there as a new forest), and each lay left its charred parts: 10 parts more than at a first start (the office, 044c93a59)
                 bool twice = false; foreach (var c in charredAt) if (Flat(c - t.At).sqrMagnitude < 0.01f) { twice = true; break; } if (twice) { CharredTwice++; Debug.Log($"CW charred stand: a '{t.Name}' laid again at ({t.At.x:0.0}, {t.At.z:0.0}), {Time.timeSinceLevelLoad:0.0} s after the scene loaded: taken away, no second charred part ({CharredTwice} so far)"); continue; }
@@ -2110,7 +2111,7 @@ namespace GE.Survival.CrashWatch
             }
             else if (h >= 0.9f) { go.rotation = Quaternion.AngleAxis(3f + 9f * u, Vector3.Cross(Vector3.up, away)); CharredSnags++;
                 if (stands) { var lean = go.rotation; RealLogs().AddTree(st, () => { var s2 = axe13.PlantAt(t.At, t.ButtCm, top, h, "charred snag"); s2.Go.SetParent(charRoot, true); s2.Go.rotation = lean; foreach (var r in s2.Go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = charMat; return s2; }); axe13.Trees.Add(st); } }
-            else CharredStumps++;
+            else { CharredStumps++; if (TreeHarm.On && TreeHarm.StumpOn) { st.Go = go; if (!axe13.TakeBurnt(st, WoodCut.FellSwings(axe13.Cut, t.ButtCm * 0.01f))) { st.Go = null; Destroy(go.gameObject); } } } // tree.stump: a real one, not a picture
         }
         // the world's own loose dead wood near the hull fire goes as it is made real; wood he has had in his hands is never touched
         void HullNightTick()

@@ -521,11 +521,19 @@
 ### One health for each tree
 
 - **Its name in the file:** `tree.harm`
-- **What it does:** a tree has one health. The axe and the fists both take from it. It falls to the same number of strokes and blows as today. What he may notice: a tree he first punched falls sooner to the axe, and the other way round. It cracks once when it is about to fall (stand-in sound). A harmed forest tree keeps its harm in a save. Not in yet: bullets, blasts and the stump.
-- **Its number:** `tree.stroke_harm` in numbers.csv (30, a stand-in): what one stroke takes from wood. It changes no stroke count by itself. `tree.near_fall` (0.8): from this share gone it cracks. Three more wait there for the stump: `tree.stump_high_m`, `tree.stump_share`, `tree.stump_digs`.
+- **What it does:** a tree has one health. The axe and the fists both take from it. It falls to the same number of strokes and blows as today. What he may notice: a tree he first punched falls sooner to the axe, and the other way round. It cracks once when it is about to fall (stand-in sound). A harmed forest tree keeps its harm in a save. Not in yet: bullets and blasts.
+- **Its number:** `tree.stroke_harm` in numbers.csv (30, a stand-in): what one stroke takes from wood. It changes no stroke count by itself. `tree.near_fall` (0.8): from this share gone it cracks. Three more are the stump's: `tree.stump_high_m`, `tree.stump_share`, `tree.stump_digs`.
 - **Default: OFF.** Off is today.
 - **To turn it on:** write `tree.harm,1`
 - **To turn it off again:** delete the row, or write `tree.harm,0`
+
+### A felled tree leaves a stump
+
+- **Its name in the file:** `tree.stump`
+- **What it does:** a felled tree leaves a stump 30 cm high. It takes half the tree's strokes to take out, with the axe; a shovel takes it out in 8 digs. Bare fists do not. It gives a few short pieces of firewood. The burnt stumps at the wreck become real too. A stump, its harm and that it is out are kept in a save.
+- **It needs** `tree.harm` on.
+- **Default: OFF.** Off is today: a felled tree leaves nothing. Turn it on before the game starts: the wreck's burnt stumps are laid at the start.
+- **To turn it on:** write `tree.stump,1`
 
 ### A health bar on a harmed tree
 
