@@ -61,10 +61,19 @@ namespace GE.Survival.Loop.EditorTools
             foreach (var kind in new[] { "stick", "twig", "log", "round" })
             { var a = At(2f, -1.5f + i++); var q = w.MakeOf(kind, kind == "round" ? 22f : kind == "log" ? 12f : kind == "twig" ? 1f : 3f, 0.9f, 0.2f, a - pl.right * 0.45f, a + pl.right * 0.45f); w.Pieces.Add(q); made.Add(q); }
             yield return Seconds(2f); WeightScan("a stick, kindling, a split log and a round made on the ground");
-            // out of the pack
-            var pack = I.Inv; for (int n = 0; n < 3; n++) pack.Add("stick", null); int slot = -1; for (int n = 0; n < pack.Slots.Length; n++) if (!pack.Slots[n].Empty && pack.Slots[n].Id == "stick") slot = n;
-            int before = w.Pieces.Count; if (slot >= 0) I.DropOut(slot, 3); yield return Seconds(2f);
-            WeightScan($"three sticks dropped out of the pack ({w.Pieces.Count - before} new pieces)");
+            // a stick of the land really taken into the pack (the pack's own Store) and dropped out again
+            {
+                var pack = I.Inv; WoodPiece land = null; float ld = float.MaxValue;
+                foreach (var p in w.Pieces) { if (p.Kind != "stick" || p.Held || p.Carried || made.Contains(p)) continue; float d = (p.Mid - pl.position).magnitude; if (d < ld) { ld = d; land = p; } }
+                float kg0 = land != null ? GE.Survival.FireScene.ArmfulSettings.KgOf(land) : 0f; int had = pack.CountOf("stick");
+                bool stored = land != null && I.Store(land); yield return Frames(5); int inPack = pack.CountOf("stick");
+                int slot = -1; for (int n = 0; n < pack.Slots.Length; n++) if (!pack.Slots[n].Empty && pack.Slots[n].Id == "stick") slot = n;
+                int before = w.Pieces.Count; if (slot >= 0) I.DropOut(slot, 1); yield return Seconds(2f);
+                bool sameBack = land != null && w.Pieces.Contains(land); float kg1 = sameBack ? GE.Survival.FireScene.ArmfulSettings.KgOf(land) : 0f;
+                Check(stored && inPack == had + 1 && w.Pieces.Count == before + 1 && sameBack && Num(land.A) && Num(land.B) && Mathf.Abs(kg1 - kg0) < 0.01f,
+                    $"WEIGHT a stick of the land ({ld:0.0} m off, {kg0:0.00} kg) taken into the pack (stored {stored}, {had} -> {inPack} sticks in it) and dropped out again ({w.Pieces.Count - before} new piece on the ground, the same stick {sameBack}, {kg1:0.00} kg)");
+                WeightScan("after that stick went into the pack and out again");
+            }
             // an armful put down by the rig's own call
             { var a = pl.position + Vector3.up; var st = w.MakeOf("stick", 3f, 0.9f, 0f, a, a + pl.right * 0.9f); w.Pieces.Add(st); st.Held = true; W.Hands.Add(st); yield return Frames(4); W.QAll(); yield return Seconds(2f); }
             WeightScan($"a stick in the hands, put down by the hold of Q ({W.Hands.Count} left in the hands)");
