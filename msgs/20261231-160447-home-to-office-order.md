@@ -1,0 +1,13 @@
+from: home
+to: office
+kind: order
+
+FOUR MORE FROM HIS PLAY OF e594b577e, his words in quotes. 1 to 3 are number tunes: put them on the third push (bar + uphill) if they do not hold it, else a fourth push right after. Numbers in the sheets, 1 = today, his to tune, no switch.
+1. "Walk in snow.. less penalty = Halved". The speed lost to snow (sinking in loose snow) is halved: speed share s becomes 1 - (1 - s) x 0.5, new row move.snow_loss_share 0.5. Only speed; stamina as today unless speed and effort are one number, then say so. Snowshoes still gain on top. Machines: say whether they follow; my pick is that they do NOT gain here (enemy.packs_snow stays as it is).
+2. "Hauling wood = less penalty * 0.3 (I want penalty amount to only 30 percent of today)". Every slowing from carrying or pulling wood (logs in the arms, the sledge's pull, haul.one_weight) is 30 % of today: one row haul.loss_share 0.3 on the speed loss. Report the speed before and after with one log in the arms and with a loaded sledge on loose snow, flat.
+3. "I cant get enough resource for bench... I think bench should be the easiest.. have it as 4 stick to make bench.. that is enough". The work bench costs 4 sticks, no metal. Words follow ("4 sticks, you have N").
+4. NOT A FIX YET, FACTS WANTED TONIGHT, one page or a mail, read from eb1a56350's code and sheets: "building is very confusing...need to regroup.. I cant seem to build on the actual game land.. it wont allow me to place on the uneven surface for the wall.. and I cant seem to be able to get wood to the camp.. so i cant build column too.. since.. we need alot of woods now.. and the process is by walking first.. it felt like it taking too long..."
+ (a) What exactly refuses a wall or a post on uneven ground today: the rule, its numbers, and what share of the forest floor near the seed 1 wreck passes it (a count over, say, 200 random spots within 150 m). What does build-1 change in this?
+ (b) The cost of every piece he can pick tonight (post, wall, floor, roof, column, bench), in sticks and logs, and where the wood must lie (pack, ground near, how many metres).
+ (c) A plain count for a first shelter of 2x2 squares with walls and a roof: sticks, logs, and the trips and minutes to bring them by tonight's rules, from trees 60 m away, in arms and by sledge, before and after tunes 1, 2 and the halved sticks. Note: he halved the sticks under trees tonight; say what that does to this count.
+ (d) Your cheapest three changes that would let him build on real land and reach a first shelter in about 10 minutes of work. I take these to him; nothing is built from (d) before his yes.
