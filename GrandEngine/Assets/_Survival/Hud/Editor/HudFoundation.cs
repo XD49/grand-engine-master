@@ -52,6 +52,7 @@ namespace GE.Survival.Hud.EditorTools
         // he is set down beside the square (2.6 m this side of it), looks at the point and clicks the left button
         static IEnumerator FdClick(GridBuild.Slab s, Vector2 local, Vector3 lookAt, bool right = false)
         {
+            fdWhole = false;
             if (s != null)
             {
                 // as he would: if the ghost is not on the square he means (the land hides it from here), he steps to another side of it
@@ -61,22 +62,20 @@ namespace GE.Survival.Hud.EditorTools
                     var st = Ground(fdG.CellWorld(s, local + o)); O.Move.Place(st, s.Yaw); yield return Kept(0.6);
                     yield return GateInput.LookAt(O.Valley.Camera, lookAt, 0.8f, 160);
                     yield return Frames(5);
+                    fdWhole = whole; fdWant = want;
                     if (!whole || fdG.AimK == want) break;
                     fdMoved++;
                 }
             }
             else { yield return GateInput.LookAt(O.Valley.Camera, lookAt, 0.8f, 160); yield return Frames(5); }
-            int set0 = fdG.Placed, ref0 = fdG.Refused, rem0 = fdG.Removed;
-            if (right) { GateInput.Right(true); yield return Frames(3); GateInput.Right(false); yield return Frames(3); } else yield return GateInput.Click();
-            yield return Frames(3);
-            if (fdG.Placed == set0 && fdG.Refused == ref0 && fdG.Removed == rem0)
-            {
-                fdForced++; // without a window the mouse is not locked to the view, and the hammer takes a button only then: the check's own press
-                if (right) GridBuild.GateRight = true; else GridBuild.GateLeft = true;
-                yield return Frames(4);
-            }
-            else fdReal++;
+            // the press is the check's own (without a window the mouse is not locked to the view, and the hammer takes a button only then);
+            // it falls on a frame when the ghost is on the square he means: the view still settles after he is set down
+            for (int t = 0; t < 8 && fdWhole && fdG.AimK != fdWant; t++) { yield return GateInput.LookAt(O.Valley.Camera, lookAt, 0.6f, 160); yield return Frames(4); fdSettled++; }
+            fdForced++;
+            if (right) GridBuild.GateRight = true; else GridBuild.GateLeft = true;
+            yield return Frames(4);
         }
+        static bool fdWhole; static Vector2Int fdWant; static int fdSettled;
 
         static IEnumerator FdSite(string name, Vector3 at)
         {
@@ -259,7 +258,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(reach2 == reach0, $"the walls reach down as before the load ({reach0} m -> {reach2} m)");
 
             Log($"WORDS at the three places: {(fdWords.Count == 0 ? "nothing was refused" : string.Join("; ", fdWords.Select(x => $"{x.Value} x {x.Key}")))}");
-            Log($"   clicks: {fdReal} by the real mouse button, {fdForced} FORCED (the check's own press: without a window the mouse is not locked to the view); he stepped to another side of a square {fdMoved} times because the ghost was not on it");
+            Log($"   clicks: {fdForced}, all FORCED (the check's own press: without a window the mouse is not locked to the view); it looked again {fdSettled} times while the view settled; he stepped to another side of a square {fdMoved} times because the ghost was not on it");
             Say(errors.Count == err0, $"no errors since he woke ({errors.Count - err0}{(errors.Count > err0 ? ": " + errors[err0] : "")})");
         }
     }
