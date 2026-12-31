@@ -89,7 +89,7 @@ namespace GE.Survival.Hud.EditorTools
                 int hs = System.Array.FindIndex(inv.Slots, x => !x.Empty && x.Id == GridBuild.HammerId);
                 if (hs >= inv.BarSlots) { inv.Swap(hs, inv.BarSlots - 2); hs = inv.BarSlots - 2; Log("   FORCED: the hammer moved to the bar"); }
                 yield return GateInput.Tap(GateInput.Digit(hs)); yield return Frames(4);
-                for (int i = 0; i < 4; i++) inv.Add("cobble", null);
+                for (int i = 0; i < 4; i++) inv.Add("cobble", "cobble");
                 var top = new Vector3(foot.x, 0f, foot.z); top = Ground(top);
                 O.Move.Place(Ground(top - new Vector3(2.6f, 0f, 0f)), 90f); yield return Kept(1);
                 yield return FdHold(GridBuild.Piece.Slab);

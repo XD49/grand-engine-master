@@ -57,7 +57,7 @@ namespace GE.Survival.Hud.EditorTools
             O.Move.Place(top + Vector3.up * 0.15f, 0f); yield return Kept(1.2);
             var pl = O.Valley.Player.transform;
             Log($"--- dropped {name}: he stands {pl.position.y - top.y:0.00} m over its top (the snow {top.y - FdH(top.x, top.z):0.00} m under it)");
-            if (inv.CountOf("cobble") == 0) inv.Add("cobble", null);
+            if (inv.CountOf("cobble") == 0) inv.Add("cobble", "cobble"); // as one picked from the land holds it
             int place = System.Array.FindIndex(inv.Slots, x => !x.Empty && x.Id == "cobble"), c0 = inv.CountOf("cobble"), b0 = fdBag.Bundles.Count;
             fdBag.DropOut(place, 1); yield return Frames(3);
             var bun = fdBag.Bundles.Count > b0 ? fdBag.Bundles[fdBag.Bundles.Count - 1] : null;
@@ -118,7 +118,7 @@ namespace GE.Survival.Hud.EditorTools
             var boxes = StorageBoxes.I;
             Say(boxes != null, "the storage boxes are in the world (gear.storage_box)");
             if (boxes == null) yield break;
-            for (int i = 0; i < 12; i++) inv.Add("cobble", null);
+            for (int i = 0; i < 12; i++) inv.Add("cobble", "cobble");
             var p1 = Ground(he + new Vector3(-3f, 0f, 3f));
             O.Move.Place(Ground(p1 - new Vector3(2.6f, 0f, 0f)), 90f); yield return Kept(1);
             yield return FdHold(GridBuild.Piece.Slab);
