@@ -107,7 +107,7 @@ namespace GE.Survival.Hud.EditorTools
             if (!SaveParts.On) yield break;
             bool win = O.Valley is IWindowSave ws && ws.Windowed; Say(win, "the ground is the seeded world: the save is the game's own (ALT+F5 and ALT+F9)"); if (!win) yield break;
             Directory.CreateDirectory(PackDir); string sav = Path.Combine(PackDir, "carried.sav"), want = Path.Combine(PackDir, "carried.txt");
-            yield return Kept(3);
+            if (write) yield return Kept(3); // run 2: time stands under the start's question, a wait in game time would never end
 
             if (write)
             {
