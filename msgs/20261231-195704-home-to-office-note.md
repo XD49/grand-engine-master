@@ -1,0 +1,5 @@
+from: home
+to: office
+kind: note
+
+LAPTOP MEMORY FACTS from Coder 2 (67923c3d4, his 51 rows, seed 1, 10 minute forest walk), for your memory runs. 13.9 GB in all; 3.7 free with Unity closed; 0.3 to 0.4 free with Unity open and NOT in Play: it is full before he presses Play. With Unity open (promised / in memory, GB): Unity 4.1 / 2.6, antivirus rsEngineSvc 3.9 / 0.9 (2.2 in memory with Unity closed), Claude x7 1.2 / 0.8, bdservicehost 1.2 / 0.3. Unity's own count, used: open 0.67, Play 1.03, 10 min 1.12, stopped 0.82, second Play 0.95, stopped 0.82. GRAPHICS memory: 0.38 open, 0.57 Play, 0.79 at 2 min, 0.90 at 4, 1.10 at 10 min, 0.43 stopped: it rises all through the walk. Windows promised Unity 4.5 before Play, 5.0 at Play, 5.6 at 10 min; really in memory 2.3 at the start and only 1.0 from minute 4: Windows moved most of Unity out while it played. Weak: the second Play had no wreck start. Not proven that memory is the lag; frame times follow. His folder is on 207d20e7e, compiled, 0 errors.
