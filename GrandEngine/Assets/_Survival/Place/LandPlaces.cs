@@ -47,7 +47,9 @@ namespace GE.Survival.Place
         }
 
         // ---- the ground he has seen, by squares of 64 m, and under which sheets ----
-        int SeenAt(float x, float z) { int i = Mathf.FloorToInt((x + start.x + Low) / SeenM), j = Mathf.FloorToInt((z + start.y + Low) / SeenM); return i < 0 || j < 0 || i >= SeenN || j >= SeenN ? -1 : j * SeenN + i; }
+        static int Sq(float a) => Mathf.FloorToInt((a + Low) / SeenM);
+        // walked by whole squares, never by metres: "z = Min(z + 64, end)" until "z >= end" does not end where the machine holds "end" finer than z (Unity's Mono did, 31 Dec)
+        int SeenAt(float x, float z) => SeenCell(Sq(x + start.x), Sq(z + start.y)); static int SeenCell(int i, int j) { return i < 0 || j < 0 || i >= SeenN || j >= SeenN ? -1 : j * SeenN + i; }
         int First(int cell) { int m = cell < 0 ? 0 : seen[cell]; if (m == 0) return Now; int v = 0; while ((m & 1) == 0) { m >>= 1; v++; } return v; }
         /// <summary>He is here: the ground within m counts as seen</summary>
         public void See(Vector2 p, float m) => Mark(Round(p, m), Now);
@@ -55,7 +57,7 @@ namespace GE.Survival.Place
         public void SawWithout(Rect r) => Mark(r, 0);
         void Mark(Rect r, int sheet)
         {
-            for (float z = r.yMin; ; z = Mathf.Min(z + SeenM, r.yMax)) { for (float x = r.xMin; ; x = Mathf.Min(x + SeenM, r.xMax)) { int c = SeenAt(x, z); if (c >= 0) seen[c] |= (ushort)(1 << sheet); if (x >= r.xMax) break; } if (z >= r.yMax) break; }
+            int i1 = Sq(r.xMax + start.x), j1 = Sq(r.yMax + start.y); for (int j = Sq(r.yMin + start.y); j <= j1; j++) for (int i = Sq(r.xMin + start.x); i <= i1; i++) { int c = SeenCell(i, j); if (c >= 0) seen[c] |= (ushort)(1 << sheet); }
         }
         public int SeenCells { get { int n = 0; foreach (var s in seen) if (s != 0) n++; return n; } }
 
@@ -66,7 +68,7 @@ namespace GE.Survival.Place
         // its ground, whole, was first seen under this very sheet (or not yet), and no older thing stands too near: it is laid as at the start of a world, and its trees are out
         bool Clean(int v, PlaceFill f, Vector2 at)
         {
-            if (sheets.Count == 1) return true; float m = f.RoomM; for (float z = at.y - m; ; z = Mathf.Min(z + SeenM, at.y + m)) { for (float x = at.x - m; ; x = Mathf.Min(x + SeenM, at.x + m)) { if (First(SeenAt(x, z)) != v) return false; if (x >= at.x + m) break; } if (z >= at.y + m) break; }
+            if (sheets.Count == 1) return true; float m = f.RoomM; int i1 = Sq(at.x + m + start.x), j1 = Sq(at.y + m + start.y); for (int j = Sq(at.y - m + start.y); j <= j1; j++) for (int i = Sq(at.x - m + start.x); i <= i1; i++) if (First(SeenCell(i, j)) != v) return false;
             for (int o = 0; o < v; o++) foreach (var q in fills[o]) { float gap = Gap(f, q); foreach (var s in In(q, Round(at, gap))) if ((s.At - at).sqrMagnitude < gap * gap && !lost(q, s.At) && Clean(o, q, s.At)) return false; }
             return true;
         }
