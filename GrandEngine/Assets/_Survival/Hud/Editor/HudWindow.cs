@@ -209,14 +209,8 @@ namespace GE.Survival.Hud.EditorTools
             var life = Object.FindAnyObjectByType<GE.Survival.Swarm.SwarmLife>();
             Say(life, "the swarm is in this world");
             if (!life) { yield return Shut(bag); yield break; }
-            life.enabled = true;
-            var me = O.Valley.Player.transform.position; var sw = GE.Survival.Swarm.SwarmRig.I; int made = 0;
-            if (sw) { var from = Ground(me + new Vector3(12f, 0f, 0f)); made = sw.SpawnGroup(from, me - from, 4, GE.Survival.Swarm.SwarmRig.Shape.Line); } // as the crash watch sends a group
-            yield return Frames(2);
-            int called = life.Call(me, 60f), b0 = life.Bites;
-            float t0 = Time.time; while (Time.time - t0 < 40f && life.Bites == b0) yield return null;
-            Say(life.Bites > b0 && Win.Open, $"{made} sent 12 m off, {called} called on him: {life.Bites - b0} bite(s) in {Time.time - t0:0} s, the window still open");
-            yield return WindowStill("window_attacked");
+            // WINDOW-BITES-1: at the bench it is only printed (steel protects him there); the bites and the red flash are asked on open ground
+            yield return BitesAtBoth(life);
             int a = Lay(v, "stick", 2, v.BarSlots), e = a >= 0 ? EmptyPack(v) : -1;
             if (a >= 0 && e >= 0)
             {
