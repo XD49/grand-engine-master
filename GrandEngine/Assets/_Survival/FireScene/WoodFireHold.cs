@@ -259,7 +259,7 @@ namespace GE.Survival.FireScene
                 var E = e == 0 ? p.A : p.B; bool inPit = false;
                 foreach (var pit in W.Pits.Pits) if (pit.Live && Vector2.Distance(new Vector2(E.x, E.z), pit.At) < pit.R - 0.05f) inPit = true;
                 if (!inPit) continue;
-                float floor = bound.SurfaceHeight(E.x, E.z) + r;
+                float floor = SnowTop(E.x, E.z) + r;
                 foreach (var q in W.Pieces) { if (q == p || q.Held) continue; foreach (var sg in q.S) if (Vector2.Distance(new Vector2(sg.At.x, sg.At.z), new Vector2(E.x, E.z)) < 0.25f) floor = Mathf.Max(floor, sg.At.y + q.R + r); }
                 if (E.y - floor < 0.03f) continue;
                 if (e == 0) p.A.y = floor; else p.B.y = floor; p.Layout(); bodies?.Put(p, false); PitDrops++;
@@ -283,12 +283,12 @@ namespace GE.Survival.FireScene
         bool InLooseSnow(WoodPiece p, HoldPiece t)
         {
             if (!(one.Valley.Ground is GE.Survival.Core.IFirmGround fg) || (t.Body && t.Body.linearVelocity.y > 0.2f)) return false;
-            var m = (t.A + t.B) * 0.5f; return fg.LooseDepth(m.x, m.z) > 0.03f && m.y < one.Valley.Ground.SurfaceHeight(m.x, m.z);
+            var m = (t.A + t.B) * 0.5f; return fg.LooseDepth(m.x, m.z) > 0.03f && m.y < SnowTop(m.x, m.z);
         }
         void OnSnowTop(WoodPiece p, HoldPiece t)
         {
-            var g = one.Valley.Ground; float r = VisR(p), need = 0f;
-            for (int k = 0; k <= 4; k++) { var q = Vector3.Lerp(p.A, p.B, k / 4f); need = Mathf.Max(need, g.SurfaceHeight(q.x, q.z) + r - q.y); }
+            float r = VisR(p), need = 0f;
+            for (int k = 0; k <= 4; k++) { var q = Vector3.Lerp(p.A, p.B, k / 4f); need = Mathf.Max(need, SnowTop(q.x, q.z) + r - q.y); }
             if (need <= 0.005f) return;
             p.A += Vector3.up * need; p.B += Vector3.up * need; if (t != null) { t.Thaw(); Pose(t, p); t.Freeze(); } SnowLifts++;
         }

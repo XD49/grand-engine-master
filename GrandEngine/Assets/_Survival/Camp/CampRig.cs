@@ -120,28 +120,51 @@ namespace GE.Survival.Camp
             if (axe) foreach (var t in axe.Trees) if (Vector2.Distance(f, new Vector2(t.At.x, t.At.z)) < rr + WoodAxe.TrunkR(t) + 0.5f) return false;
             return true;
         }
-        public bool Reachable(Vector3 to, float clear)
+        public bool Reachable(Vector3 to, float clear) => Reachable(HomeAt, to, clear);
+        public bool Reachable(Vector3 home, Vector3 to, float clear)
         {
-            var home = HomeAt; float len = Vector2.Distance(new Vector2(home.x, home.z), new Vector2(to.x, to.z)); int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f));
+            float len = Vector2.Distance(new Vector2(home.x, home.z), new Vector2(to.x, to.z)); int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f));
             var prev = home;
             for (int i = 1; i <= n; i++) { var p = Vector3.Lerp(home, to, i / (float)n); if (Wet(p.x, p.z) || Steep(prev, p)) return false; prev = p; }
             for (int a = 0; a < 8 && clear > 0f; a++) { float r = a * Mathf.PI / 4f; if (Wet(to.x + Mathf.Sin(r) * clear, to.z + Mathf.Cos(r) * clear)) return false; }
             return true;
         }
+        /// <summary>BOX-LOOT-1: every place he can walk to from here within so many metres, on dry ground and no steeper than Reachable allows, round what stands in the way; how long the walk is, m, or -1</summary>
+        public System.Func<Vector3, float> WalksFrom(Vector3 from, float within)
+        {
+            const float Step = 2f; int r = Mathf.CeilToInt(within / Step), n = 2 * r + 1; var far = new float[n * n]; for (int i = 0; i < far.Length; i++) far[i] = -1f;
+            Vector3 At(int i, int j) { float x = from.x + (i - r) * Step, z = from.z + (j - r) * Step; return new Vector3(x, 0f, z); }
+            var todo = new Queue<int>(); far[r * n + r] = 0f; todo.Enqueue(r * n + r);
+            while (todo.Count > 0)
+            {
+                int c = todo.Dequeue(), ci = c % n, cj = c / n; var p = At(ci, cj);
+                for (int k = 0; k < 9; k++)
+                {
+                    int di = k % 3 - 1, dj = k / 3 - 1, i = ci + di, j = cj + dj; if ((di == 0 && dj == 0) || i < 0 || j < 0 || i >= n || j >= n) continue;
+                    float d = far[c] + Step * (di != 0 && dj != 0 ? 1.4142f : 1f); int q = j * n + i; if (far[q] >= 0f && far[q] <= d + 0.01f) continue;
+                    var o = At(i, j); if (!T.Ground.Contains(o.x, o.z) || Wet(o.x, o.z) || Steep(p, o)) continue; far[q] = d; todo.Enqueue(q);
+                }
+            }
+            return to => { int i = Mathf.RoundToInt((to.x - from.x) / Step) + r, j = Mathf.RoundToInt((to.z - from.z) / Step) + r; return i < 0 || j < 0 || i >= n || j >= n ? -1f : far[j * n + i]; };
+        }
         public Vector3 HomeAt => ns && ns.Done ? ns.StartAt : Vector3.zero;
 
         // the land side: per bearing the dry, walkable run out from home (to landLookM); the best run, smoothed over its neighbours
-        void Land()
+        public static float[] LandReach(TerrainGen g, Vector3 site, CampSettings settings)
         {
             int nb = Mathf.Max(8, settings.bearings); var reach = new float[nb];
             for (int b = 0; b < nb; b++)
             {
-                float a = b * 2f * Mathf.PI / nb; var d = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var o = T.StartSite; var prev = o; float r = 0f; // PULL-1: round the start site
-                for (float m = 2f; m <= settings.landLookM; m += 2f) { var p = o + d * m; if (Wet(p.x, p.z) || Steep(prev, p)) break; r = m; prev = p; }
+                float a = b * 2f * Mathf.PI / nb; var d = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var o = site; var prev = o; float r = 0f;
+                for (float m = 2f; m <= settings.landLookM; m += 2f) { var p = o + d * m; float hp = g.BareHeight(p.x, p.z); if (g.WaterLevel(p.x, p.z) > hp + 0.05f || Mathf.Atan2(Mathf.Abs(hp - g.BareHeight(prev.x, prev.z)), 2f) * Mathf.Rad2Deg > settings.landSteepDeg) break; r = m; prev = p; } // CRASH-REBUILD-1: the wind reads the BARE land, so a landmark cut into the land never turns it
                 reach[b] = r;
             }
-            int best = 0; float bs = -1f;
-            for (int b = 0; b < nb; b++) { float s = reach[b] * 2f + reach[(b + 1) % nb] + reach[(b + nb - 1) % nb]; if (s > bs) { bs = s; best = b; } }
+            return reach;
+        }
+        void Land()
+        {
+            var reach = LandReach(T.Gen, T.StartSite, settings); int nb = reach.Length; // PULL-1: round the start site
+            int best = LandSide.Best(T.Gen, reach);
             float ab = best * 2f * Mathf.PI / nb; LandDir = new Vector3(Mathf.Sin(ab), 0f, Mathf.Cos(ab)); LandReachM = reach[best];
             Debug.Log($"CAMP land side: bearing {ab * Mathf.Rad2Deg:0} deg, dry and walkable {LandReachM:0} m out (of {settings.landLookM:0})");
         }

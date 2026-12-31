@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using GE.Survival.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -21,67 +23,140 @@ namespace GE.Survival.Terrain
         public static int LastRiverHoles { get; private set; } public static int LastRiverFloating { get; private set; }
         public static int LastRiverCells { get; private set; } public static float LastRiverMs { get; private set; }
 
-        public static int Build(ValleyMap v, Transform parent, float step = 1f)
+        // LAND-KEEP-1: the sheets of the start before this one, on new objects with a new material
+        public static int Put(List<(string name, Mesh mesh)> kept, Transform parent)
+        {
+            var mat = Look();
+            foreach (var (name, mesh) in kept)
+            {
+                var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            return kept.Count;
+        }
+        public static List<(string name, Mesh mesh)> Sheets(Transform parent)
+        {
+            var l = new List<(string name, Mesh mesh)>();
+            foreach (Transform c in parent) if (c.name == "Water (stand-in)" || c.name == "River (stand-in)") l.Add((c.name, c.GetComponent<MeshFilter>().sharedMesh));
+            return l;
+        }
+        static Material Look()
         {
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             mat.SetColor("_BaseColor", StandIn); mat.SetFloat("_Smoothness", 0.85f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Cull", 0f); // both faces: the river strip's winding follows its line
-            int made = 0;
-            for (int k = 0; k < v.WaterBodies; k++)
-            {
-                // ICE-WET-1: a frozen body keeps its sheet just under the ice (its open mouths show water)
-                var box = v.WaterBox(k); float level = v.WaterLevelOf(k) - (v.WaterIceOf(k) ? 0.04f : 0f);
-                int nx = Mathf.CeilToInt(box.width / step) + 1, nz = Mathf.CeilToInt(box.height / step) + 1;
-                var wet = new bool[nx * nz];
-                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
-                {
-                    float x = box.x + i * step, z = box.y + j * step;
-                    // only its open water (a mouth, a lead): the frozen part is drawn by the ground (ice, its snow)
-                    wet[j * nx + i] = Mathf.Abs(v.WaterLevel(x, z, out float iceM, out _) - v.WaterLevelOf(k)) < 0.01f && iceM < GE.Survival.Core.GroundData.MinWalkIce;
-                }
-                var vs = new List<Vector3>(); var tris = new List<int>(); var map = new int[nx * nz];
-                for (int n = 0; n < map.Length; n++) map[n] = -1;
-                int V(int i, int j)
-                {
-                    int n = j * nx + i; if (map[n] >= 0) return map[n];
-                    map[n] = vs.Count; vs.Add(new Vector3(box.x + i * step, level + 0.02f, box.y + j * step)); return map[n];
-                }
-                for (int j = 0; j < nz - 1; j++) for (int i = 0; i < nx - 1; i++)
-                {
-                    // a quad when any corner is wet (the sheet reaches a little past the shore; the bank hides its edge)
-                    if (!wet[j * nx + i] && !wet[j * nx + i + 1] && !wet[(j + 1) * nx + i] && !wet[(j + 1) * nx + i + 1]) continue;
-                    int a = V(i, j), b = V(i + 1, j), c = V(i, j + 1), d = V(i + 1, j + 1);
-                    tris.Add(a); tris.Add(c); tris.Add(b); tris.Add(b); tris.Add(c); tris.Add(d);
-                }
-                if (tris.Count == 0) continue;
-                var mesh = new Mesh { name = "Water stand-in", indexFormat = vs.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-                mesh.SetVertices(vs); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
-                var go = new GameObject("Water (stand-in)"); go.transform.SetParent(parent, false);
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
-                made++;
-            }
-            if (v.RiverPoints > 1 && !RiverStrip) { if (RiverFromField(v, parent, mat, step)) made++; }
-            else if (v.RiverPoints > 1)
-            {
-                var vs = new List<Vector3>(); var tris = new List<int>();
-                for (int k = 0; k < v.RiverPoints; k++)
-                {
-                    var p = v.RiverWorld(k); var d = v.RiverWorld(Mathf.Min(k + 1, v.RiverPoints - 1)) - v.RiverWorld(Mathf.Max(k - 1, 0));
-                    var side = new Vector2(-d.y, d.x).normalized * v.RiverHalfWidthAt(k); float y = v.RiverLevelAt(k) + (v.RiverFrozen ? -0.04f : 0.02f);
-                    vs.Add(new Vector3(p.x - side.x, y, p.y - side.y)); vs.Add(new Vector3(p.x + side.x, y, p.y + side.y));
-                    if (k > 0 && !v.RiverBreak(k - 1) && v.RiverWetAt(k - 1) && v.RiverWetAt(k)) { int a = 2 * k - 2; tris.Add(a); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 3); }
-                }
-                var mesh = new Mesh { name = "River stand-in", indexFormat = vs.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-                mesh.SetVertices(vs); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
-                var go = new GameObject("River (stand-in)"); go.transform.SetParent(parent, false);
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
-                made++;
-            }
+            return mat;
+        }
+
+        // LAND-12K-1 cut 1: a sheet's numbers, made on any thread; only the mesh and its object need the main thread
+        sealed class Sheet { public List<Vector3> V; public List<int> T; }
+
+        // every sheet, made before this returns (the gates, a remade land, the editor)
+        public static int Build(ValleyMap v, Transform parent, float step = 1f)
+        {
+            var mat = Look(); int made = 0;
+            for (int k = 0; k < v.WaterBodies; k++) if (Hang(Still(v, k, step), "Water (stand-in)", "Water stand-in", parent, mat)) made++;
+            if (v.RiverPoints > 1 && !RiverStrip) { if (Hang(River(v, step), "River (stand-in)", "River stand-in", parent, mat)) made++; }
+            else if (v.RiverPoints > 1) { Strip(v, parent, mat); made++; }
             return made;
         }
 
-        static bool RiverFromField(ValleyMap v, Transform parent, Material mat, float step)
+        // the same sheets on other threads while the main one goes on with the start: the river by itself, the still waters by distance, the nearest first
+        public static WaterLater Later(ValleyMap v, Vector2 near, float step = 1f)
+        {
+            int nb = v.WaterBodies; var w = new WaterLater { Valley = v, bodies = new Task<object>[nb], order = new int[nb] }; var far = new float[nb];
+            for (int k = 0; k < nb; k++) { var b = v.WaterBox(k); w.order[k] = k; far[k] = (new Vector2(Mathf.Clamp(near.x, b.xMin, b.xMax), Mathf.Clamp(near.y, b.yMin, b.yMax)) - near).sqrMagnitude; }
+            System.Array.Sort(far, w.order);
+            if (v.RiverPoints > 1 && !RiverStrip) w.river = Task.Factory.StartNew<object>(() => River(v, step), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            var done = new TaskCompletionSource<object>[nb]; for (int k = 0; k < nb; k++) { done[k] = new TaskCompletionSource<object>(); w.bodies[k] = done[k].Task; }
+            var order = w.order;
+            Task.Factory.StartNew(() => { foreach (int k in order) try { done[k].SetResult(Still(v, k, step)); } catch (System.Exception e) { done[k].SetException(e); } }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            return w;
+        }
+
+        // the sheets still on their way
+        public sealed class WaterLater
+        {
+            internal ValleyMap Valley; internal Task<object>[] bodies; internal Task<object> river; internal int[] order; Material mat; readonly Dictionary<int, GameObject> hung = new Dictionary<int, GameObject>(); readonly HashSet<int> seen = new HashSet<int>();
+            public int Made { get; private set; }
+            public bool Done => seen.Count == bodies.Length + 1;
+            /// <summary>Hang the sheets that are ready, nearest first; at most `most` of them. True once all hang</summary>
+            public bool Put(Transform parent, int most, bool wait = false)
+            {
+                if (!mat) mat = Look();
+                for (int q = -1; q < order.Length && most > 0; q++)
+                {
+                    int k = q < 0 ? bodies.Length : order[q]; if (seen.Contains(k)) continue; var job = q < 0 ? river : bodies[k];
+                    if (job == null) { if (Valley.RiverPoints > 1) { hung[k] = Strip(Valley, parent, mat); Made++; } seen.Add(k); continue; }
+                    if (!wait && !job.IsCompleted) continue;
+                    seen.Add(k); most--; Sheet s;
+                    try { s = (Sheet)job.GetAwaiter().GetResult(); } catch (System.Exception e) { Debug.LogError($"WATER sheet {k} failed on its thread: {e}"); continue; }
+                    var go = Hang(s, q < 0 ? "River (stand-in)" : "Water (stand-in)", q < 0 ? "River stand-in" : "Water stand-in", parent, mat); if (go) { hung[k] = go; Made++; }
+                }
+                return Done;
+            }
+            /// <summary>The hung sheets in Build's own order (the still waters, then the river)</summary>
+            public List<(string name, Mesh mesh)> Sheets()
+            {
+                var l = new List<(string name, Mesh mesh)>(); for (int k = 0; k <= bodies.Length; k++) if (hung.TryGetValue(k, out var g) && g) l.Add((g.name, g.GetComponent<MeshFilter>().sharedMesh)); return l;
+            }
+        }
+
+        static GameObject Hang(Sheet s, string name, string meshName, Transform parent, Material mat)
+        {
+            if (s == null || s.T.Count == 0) return null;
+            var mesh = new Mesh { name = meshName, indexFormat = s.V.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            mesh.SetVertices(s.V); mesh.SetTriangles(s.T, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
+            return go;
+        }
+
+        static Sheet Still(ValleyMap v, int k, float step)
+        {
+            // ICE-WET-1: a frozen body keeps its sheet just under the ice (its open mouths show water)
+            var box = v.WaterBox(k); float own = v.WaterLevelOf(k), level = own - (v.WaterIceOf(k) ? 0.04f : 0f);
+            int nx = Mathf.CeilToInt(box.width / step) + 1, nz = Mathf.CeilToInt(box.height / step) + 1;
+            var wet = new bool[nx * nz];
+            Parallel.For(0, nz, j =>
+            {
+                for (int i = 0; i < nx; i++)
+                {
+                    float x = box.x + i * step, z = box.y + j * step;
+                    // only its open water (a mouth, a lead): the frozen part is drawn by the ground (ice, its snow)
+                    wet[j * nx + i] = Mathf.Abs(v.WaterLevel(x, z, out float iceM, out _) - own) < 0.01f && iceM < GE.Survival.Core.GroundData.MinWalkIce;
+                }
+            });
+            var vs = new List<Vector3>(); var tris = new List<int>(); var map = new int[nx * nz];
+            for (int n = 0; n < map.Length; n++) map[n] = -1;
+            int V(int i, int j)
+            {
+                int n = j * nx + i; if (map[n] >= 0) return map[n];
+                map[n] = vs.Count; vs.Add(new Vector3(box.x + i * step, level + 0.02f, box.y + j * step)); return map[n];
+            }
+            for (int j = 0; j < nz - 1; j++) for (int i = 0; i < nx - 1; i++)
+            {
+                // a quad when any corner is wet (the sheet reaches a little past the shore; the bank hides its edge)
+                if (!wet[j * nx + i] && !wet[j * nx + i + 1] && !wet[(j + 1) * nx + i] && !wet[(j + 1) * nx + i + 1]) continue;
+                int a = V(i, j), b = V(i + 1, j), c = V(i, j + 1), d = V(i + 1, j + 1);
+                tris.Add(a); tris.Add(c); tris.Add(b); tris.Add(b); tris.Add(c); tris.Add(d);
+            }
+            return new Sheet { V = vs, T = tris };
+        }
+
+        static GameObject Strip(ValleyMap v, Transform parent, Material mat)
+        {
+            var vs = new List<Vector3>(); var tris = new List<int>();
+            for (int k = 0; k < v.RiverPoints; k++)
+            {
+                var p = v.RiverWorld(k); var d = v.RiverWorld(Mathf.Min(k + 1, v.RiverPoints - 1)) - v.RiverWorld(Mathf.Max(k - 1, 0));
+                var side = new Vector2(-d.y, d.x).normalized * v.RiverHalfWidthAt(k); float y = v.RiverLevelAt(k) + (v.RiverFrozen ? -0.04f : 0.02f);
+                vs.Add(new Vector3(p.x - side.x, y, p.y - side.y)); vs.Add(new Vector3(p.x + side.x, y, p.y + side.y));
+                if (k > 0 && !v.RiverBreak(k - 1) && v.RiverWetAt(k - 1) && v.RiverWetAt(k)) { int a = 2 * k - 2; tris.Add(a); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 3); }
+            }
+            return Hang(new Sheet { V = vs, T = tris }, "River (stand-in)", "River stand-in", parent, mat);
+        }
+
+        static Sheet River(ValleyMap v, float step)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             // the nodes within each wet point's reach (+3 m: the sheet reaches a little past the shore, the bank hides its edge)
@@ -99,7 +174,7 @@ namespace GE.Survival.Terrain
             var lvl = new float[keys.Length]; var wet = new bool[keys.Length]; var gnd = new float[keys.Length]; var openW = new bool[keys.Length];
             // a lake's or a pond's own water is drawn by its sheet above (the same level: the two would fight)
             int nb = v.WaterBodies; var bBox = new Rect[nb]; var bLvl = new float[nb]; for (int k = 0; k < nb; k++) { bBox[k] = v.WaterBox(k); bLvl[k] = v.WaterLevelOf(k); }
-            System.Threading.Tasks.Parallel.For(0, keys.Length, n =>
+            Parallel.For(0, keys.Length, n =>
             {
                 float x = (int)(keys[n] >> 32) * step, z = (int)(uint)(keys[n] & 0xffffffffL) * step;
                 float l = v.WaterLevel(x, z, out float iceM, out _);
@@ -174,13 +249,7 @@ namespace GE.Survival.Terrain
             }
             LastRiverSmallPools = small; LastRiverShoreSlivers = shore; LastRiverShoreSliverDeep = shoreDeep;
             Debug.Log($"WATER river surface from the field: {keys.Length} nodes sampled, {cells} cells drawn, {LastRiverMs:0} ms; open pools in the ice under 4 m {LastRiverSmallPools} (8-way, ice all round; slivers under 4 m where a seam meets the bank {LastRiverShoreSlivers}, deepest {LastRiverShoreSliverDeep:0.00} m); wet nodes not drawn {holes}; edge vertices over dry ground by 5 cm+ {floating} (worst {worstFloat:0.00} m)");
-            if (tris.Count == 0) return false;
-            var mesh = new Mesh { name = "River stand-in", indexFormat = vs.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            mesh.SetVertices(vs); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
-            var go = new GameObject("River (stand-in)"); go.transform.SetParent(parent, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off;
-            return true;
+            return new Sheet { V = vs, T = tris };
         }
     }
 }

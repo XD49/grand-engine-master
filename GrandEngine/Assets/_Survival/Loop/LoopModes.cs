@@ -27,7 +27,7 @@ namespace GE.Survival.Loop
         {
             SheetRows.Where<ModeSettings>(() => new[] { LoopModes.S });
             SheetRows.H<ModeSettings>("mode.draw_s", s => s.drawS, (s, v) => s.drawS = v);
-            SheetRows.SwStatic("play.two_modes", () => LoopModes.Active, v => LoopModes.Active = v);
+            SheetRows.SwStatic("play.two_modes", () => LoopModes.Own, v => LoopModes.Active = v);
         }
     }
 
@@ -52,15 +52,17 @@ namespace GE.Survival.Loop
 
         public static readonly ModeSettings S = new ModeSettings();
         static readonly ModeRule rule = new ModeRule();
-        static bool active;
+        static bool own;
+        public static bool Own => own; // play.two_modes as its row says
+        static bool active => own || GE.Survival.Inventory.OneWindow.On; // PACK-WINDOW-1: play.one_window implies the two modes
 
         /// <summary>play.two_modes</summary>
         public static bool Active
         {
-            get => active;
+            get => active; // own switch or play.one_window
             set
             {
-                active = value;
+                own = value;
                 if (Application.isPlaying) Match();
             }
         }
@@ -85,6 +87,7 @@ namespace GE.Survival.Loop
             HasWeapon = false;
             Refusals = 0;
             RefusedWhy = "";
+            GE.Survival.Inventory.OneWindow.Turned = () => { if (Application.isPlaying) Match(); }; // PACK-WINDOW-1
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -147,6 +150,7 @@ namespace GE.Survival.Loop
         void Update()
         {
             if (!Find()) return;
+            KeepLaid();
             // some of them are made at run time
             if (!haul) haul = bag.GetComponent<LoopHaul>();
             if (!craft) craft = bag.GetComponent<LoopCraft>();
@@ -200,11 +204,21 @@ namespace GE.Survival.Loop
             if (!r.Weapon) return;
             // the first weapon is the one in his hands; the second place is empty, and nothing to throw or inject is built yet
             if (kb[LoopModes.SecondWeapon].wasPressedThisFrame) No("no second weapon");
-            if (kb[LoopModes.Injector].wasPressedThisFrame) No("the injector is not built in this world");
+            if (GE.Survival.Inventory.OneWindow.On) Pistol(kb); // PACK-WINDOW-1 (the director 12-30): the pistol's key from its slot row; the injector gets no key
+            else if (kb[LoopModes.Injector].wasPressedThisFrame) No("the injector is not built in this world");
             if (kb[LoopModes.Throwable].wasPressedThisFrame) No("nothing to throw");
             if (!kb[LoopModes.Lamp].wasPressedThisFrame) return;
             if (HeadLamp.I && HeadLamp.I.Worn) HeadLamp.I.Click();
             else No("no lamp on his head");
+        }
+
+        // PACK-WINDOW-1: the pistol's key (3 in the slot row). No pistol in its slot: nothing happens. Drawing it comes with the window's slots
+        void Pistol(Keyboard kb)
+        {
+            int k = GE.Survival.Inventory.OneWindow.KeyOf("pistol"), g = GE.Survival.Inventory.OneWindow.GearOf("pistol");
+            if (k < 1 || k > 9 || !kb[Key.Digit1 + (k - 1)].wasPressedThisFrame) return;
+            if (g < 0 || g >= bag.Inv.Gear.Length || bag.Inv.Gear[g].Empty) return;
+            No("the pistol is in its slot; drawing it comes with the window");
         }
 
         void Switch(ModeRule r)
@@ -281,9 +295,72 @@ namespace GE.Survival.Loop
                 twin.Freeze();
                 var outward = side == 0f ? right : (right * side + ahead * 0.4f).normalized;
                 wood.PlaceAt(p, at, BurnsAtB(p) ? outward : -outward);
+                laid.RemoveAll(l => l.P == p);
+                // on other wood it belongs to that heap: only one that lies on the snow is kept in its place
+                float snow = Mathf.Max(OnSnow(p.Mid, p).y, OnSnow(p.A, p).y, OnSnow(p.B, p).y);
+                if (p.Mid.y - snow < WoodBodies.DropM + 0.04f) laid.Add(new Laid { P = p, At = p.Mid, Way = (p.B - p.A).normalized });
                 return true;
             }
             return false;
+        }
+
+        sealed class Laid
+        {
+            public Fire.WoodPiece P;
+            public Vector3 At;
+            public Vector3 Way;
+        }
+        readonly List<Laid> laid = new List<Laid>();
+
+        // The Lead's ruling: a burning stick laid by Tab rests where it is laid. As loose wood it is woken by the snow it melts and by its own
+        // burning thinner, and on a slope it then goes downhill, some 0.4 m in a minute. So each time it is awake or has moved it is stilled over
+        // its place again, before it is drawn, on the snow as it is now: it goes down with the snow and nowhere else.
+        // Once it is out, taken up or put elsewhere it is loose wood again
+        void KeepLaid()
+        {
+            for (int i = laid.Count - 1; i >= 0; i--)
+            {
+                var l = laid[i];
+                var p = l.P;
+                var gone = p.Mid - l.At;
+                gone.y = 0f;
+                bool there = wood.Bodies != null && one != null && one.Valley != null && one.Valley.Ground != null && wood.W.Pieces.Contains(p);
+                if (!there || p.Held || p.Carried || !p.AnyHot || gone.magnitude > 0.3f)
+                {
+                    laid.RemoveAt(i);
+                    continue;
+                }
+                var body = wood.Bodies.Of(p);
+                if (gone.magnitude < 0.001f && (body == null || !body.Awake)) continue;
+                // still first: a body that is awake writes its own place over the one given here
+                wood.Bodies.Put(p, false);
+                LayOnSnow(p, l);
+                wood.Bodies.Put(p, false);
+                wood.W.Moved(p);
+            }
+        }
+
+        // both ends on the snow, its length kept, and lifted where the snow between them is higher
+        void LayOnSnow(Fire.WoodPiece p, Laid l)
+        {
+            var half = l.Way * (p.Len * 0.5f);
+            var way = (OnSnow(l.At + half, p) - OnSnow(l.At - half, p)).normalized;
+            var mid = l.At;
+            mid.y = -1e6f;
+            for (int k = -2; k <= 2; k++)
+            {
+                var off = way * (p.Len * 0.25f * k);
+                mid.y = Mathf.Max(mid.y, OnSnow(l.At + off, p).y - off.y);
+            }
+            p.A = mid - way * (p.Len * 0.5f);
+            p.B = mid + way * (p.Len * 0.5f);
+            p.Layout();
+        }
+
+        Vector3 OnSnow(Vector3 at, Fire.WoodPiece p)
+        {
+            at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + WoodFireRig.VisR(p);
+            return at;
         }
 
         const float FeetM = 0.8f;
