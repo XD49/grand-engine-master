@@ -786,3 +786,7 @@ A hand rock he picked up from the ground lies there again after 20 game days (`f
 - Seed 1 only; frame time not measured. The list is looked through every 2 seconds.
 
 **One row, no code?** Not here. Only the hand rock comes back. The other things of the same list (reeds, twigs, bark, grass) stay taken; to let one of them come back is a small change in the code.
+
+**Rocks and bushes after two saves and loads (31 Dec)** (`check_twice.txt`, one start on seed 1 with `forest.rocks_back`, `item.berry_bush` and `land.biomes_by_land` on)
+
+He takes a rock and picks a bush, goes 225 m from the rock and 150 m from the bush, then save, load, save, load, and back to both. The rock is still away (110 of 111 rocks lie within 60 m), the bush is still bare with 19.99 of its 20 days left, and 2 things are on the list. The litter's fault is not there: both lists are written whole into every save. The same from 600 m away was not reached: the check ran into its own limit of 15 minutes.
