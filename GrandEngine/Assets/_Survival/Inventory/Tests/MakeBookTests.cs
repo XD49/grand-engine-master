@@ -89,6 +89,21 @@ namespace GE.Survival.Inventory.Tests
             finally { MakeBook.SwitchHook = null; MakeBook.MakerKnown = null; }
         }
 
+        // JOB 3a: the hauler is the haul's one sledge, made from a row of its own at the bench with forest.rows on (sticks + cloth + wreck metal, no planks)
+        [Test] public void TheHaulerIsTheSledgeMadeFromItsRowWithTheForestRows()
+        {
+            var b = Book(); var h = b.RecipeOf("hauler");
+            Assert.That(h.Maker, Is.EqualTo("loop_sledge"), "the one sledge of the haul (LoopHaul)"); Assert.That(h.When, Is.EqualTo("forest.rows")); Assert.That(h.Station, Is.EqualTo("bench"));
+            Assert.That(PartOf(h, "stick"), Is.GreaterThan(0)); Assert.That(PartOf(h, "scrap"), Is.GreaterThan(0)); Assert.That(PartOf(h, "metal"), Is.GreaterThan(0));
+            Assert.That(PartOf(h, "plank"), Is.EqualTo(0), "no planks: they need hauled logs");
+            try
+            {
+                MakeBook.SwitchHook = n => false; CollectionAssert.DoesNotContain(b.Listed().ConvertAll(r => r.Id), "hauler", "forest.rows off: today's sledge from the old bench only");
+                MakeBook.SwitchHook = n => n == "forest.rows"; CollectionAssert.Contains(b.Listed().ConvertAll(r => r.Id), "hauler", "forest.rows on: made in the window");
+            }
+            finally { MakeBook.SwitchHook = null; }
+        }
+
         [Test] public void TheForestClothesStandBesideTodaysAndTheSwitchPicksOne()
         {
             var b = Book(); var today = b.RecipeOf("clothes"); var forest = b.RecipeOf("clothes_forest");
