@@ -48,16 +48,17 @@ namespace GE.Survival.LoopScene.EditorTools
             // twice: all that is drawn, then the game's own far land alone (what is left when the Watcher's sheet keeps out of it)
             foreach (bool alone in new[] { false, true }) foreach (float r in new[] { 200f, 400f, 800f })
             {
-                var gap = new List<float>(); int none = 0, bySheet = 0, air = 0, sunk = 0, half = 0; var near = new List<ForestTree>();
+                var gap = new List<float>(); int close = 0, none = 0, bySheet = 0, air = 0, sunk = 0, half = 0; var near = new List<ForestTree>();
                 for (int k = 0; k < 120; k++)
                 {
                     float a = k * Mathf.PI / 60f; var c = w + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r; near.Clear(); f.Near(c.x, c.y, 8f, near); near.RemoveAll(q => q.Kind == ForestTreeKind.Fallen); if (near.Count == 0) continue;
                     var tr = near.OrderBy(q => (q.Pos - c).sqrMagnitude).First(); float x = tr.Pos.x, z = tr.Pos.y, land = t.Gen.Height(x, z), foot = t.ForestView.GroundY(x, z), end = foot - DeadForestView.RootM(foot, land, tr.ButtCm * 0.005f * SizeLook.Wood) - DeadForestView.FarRootM;
+                    { var ch = t.Chunks; float cs = ch.CellsPerChunk * ch.Data.Cell; if (ch.Drawn(Mathf.FloorToInt((x - ch.Data.Origin.x) / cs), Mathf.FloorToInt((z - ch.Data.Origin.y) / cs))) { close++; continue; } } // the near ground itself is drawn there: the tree stands on it
                     float y1 = float.NegativeInfinity; foreach (var s in own) y1 = Mathf.Max(y1, s.Y(x, z)); float y2 = sheet != null && !alone ? sheet.Y(x, z) : float.NegativeInfinity, y = Mathf.Max(y1, y2);
                     if (float.IsNegativeInfinity(y)) { none++; continue; } if (y2 > y1) bySheet++; float g = foot - y; gap.Add(g); if (y < end) air++; if (g < -0.5f) sunk++; if (Mathf.Abs(g) > 1.5f) half++;
                 }
                 int all = gap.Count + none; if (all == 0) { Say($"  FEET {r:0} m: no trees there"); continue; } gap.Sort(); float P(float q) => gap.Count == 0 ? float.NaN : gap[Mathf.Clamp(Mathf.RoundToInt(q * (gap.Count - 1)), 0, gap.Count - 1)];
-                Say($"  FEET {(alone ? "ALONE " : "")}{r:0} m: {all} trees; foot over the drawn ground, m: middle {P(0.5f):0.00}, lowest {P(0f):0.00}, highest {P(1f):0.00} (1 in 10 under {P(0.1f):0.00}, 1 in 10 over {P(0.9f):0.00}); {100f * air / all:0} % end in the air, {100f * sunk / all:0} % sunk over 0.5 m, {100f * half / all:0} % more than 1.5 m off; the coarse sheet is on top at {100f * bySheet / all:0} %; no drawn ground at {none}");
+                Say($"  FEET {(alone ? "ALONE " : "")}{r:0} m: {all} trees; foot over the drawn ground, m: middle {P(0.5f):0.00}, lowest {P(0f):0.00}, highest {P(1f):0.00} (1 in 10 under {P(0.1f):0.00}, 1 in 10 over {P(0.9f):0.00}); {100f * air / all:0} % end in the air, {100f * sunk / all:0} % sunk over 0.5 m, {100f * half / all:0} % more than 1.5 m off; the coarse sheet is on top at {100f * bySheet / all:0} %; no drawn ground at {none}; {close} more stand on the near ground");
             }
         }
     }
