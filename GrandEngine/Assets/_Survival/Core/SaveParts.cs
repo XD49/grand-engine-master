@@ -23,7 +23,7 @@ namespace GE.Survival.Core
         /// <summary>The player this PC plays: 0 until there is a second one</summary>
         public static int Me;
 
-        public sealed class Block { public byte Part; public string Key; public Action<BinaryWriter> Write; public Action<BinaryReader> Read; }
+        public sealed class Block { public byte Part; public string Key; public Action<int, BinaryWriter> Write; public Action<int, BinaryReader> Read; }
         static readonly List<Block> blocks = new List<Block>();
         // counted for the checks (all 0 with the switch off)
         public static long BytesWritten; public static int Written, Read, Skipped, Failed; public static string LastWhy = "";
@@ -34,7 +34,13 @@ namespace GE.Survival.Core
         /// <summary>An owner names its block (as its object comes up). The same name again replaces the old one. The names are the file's: small letters, never changed once saved</summary>
         public static void Add(byte part, string key, Action<BinaryWriter> write, Action<BinaryReader> read)
         {
-            Remove(key); blocks.Add(new Block { Part = part, Key = key, Write = write, Read = read });
+            Remove(key); blocks.Add(new Block { Part = part, Key = key, Write = (_, w) => write(w), Read = (_, r) => read(r) });
+        }
+        /// <summary>A block of the PLAYERS part: its calls are told WHICH player they write or put back (co-op rule 1 and 2; one player, id 0, today).
+        /// A name this build does not know is stepped over, so a later record (his looks) needs no change here</summary>
+        public static void AddPlayer(string key, Action<int, BinaryWriter> write, Action<int, BinaryReader> read)
+        {
+            Remove(key); blocks.Add(new Block { Part = Player, Key = key, Write = write, Read = read });
         }
         public static void Remove(string key) => blocks.RemoveAll(b => b.Key == key);
         public static bool Has(string key) => blocks.Exists(b => b.Key == key);
@@ -61,7 +67,7 @@ namespace GE.Survival.Core
                 try
                 {
                     var one = new MemoryStream();
-                    using (var o = new BinaryWriter(one, System.Text.Encoding.UTF8, true)) k.Write(o);
+                    using (var o = new BinaryWriter(one, System.Text.Encoding.UTF8, true)) k.Write(player, o);
                     done.Add((k.Key, one.ToArray())); Written++;
                 }
                 catch (Exception e) { Failed++; LastWhy = $"the block '{k.Key}' was not written ({e.GetType().Name}: {e.Message})"; Debug.LogWarning("SAVE: " + LastWhy); }
@@ -107,7 +113,7 @@ namespace GE.Survival.Core
                     if (part == Player && player != Me) { Skipped++; continue; } // another player's: kept by the host one day, not this PC's to wear
                     var owner = blocks.Find(x => x.Key == key && x.Part == part);
                     if (owner == null) { Skipped++; continue; }
-                    try { using var one = new BinaryReader(new MemoryStream(bytes)); owner.Read(one); Read++; }
+                    try { using var one = new BinaryReader(new MemoryStream(bytes)); owner.Read(player, one); Read++; }
                     catch (Exception e) { Failed++; LastWhy = $"the block '{key}' was not put back ({e.GetType().Name}: {e.Message})"; Debug.LogWarning("SAVE: " + LastWhy); }
                 }
             }

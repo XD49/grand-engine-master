@@ -25,7 +25,36 @@ namespace GE.Survival.Loop
 
         public static void Hook(LoopInventory bag)
         {
-            SaveParts.Add(SaveParts.Player, Key, w => Write(w, bag), r => Read(r, bag));
+            // one bag today, player 0's: the id is the argument a second player's bag is found by later
+            SaveParts.AddPlayer(Key, (player, w) => Write(w, bag), (player, r) => Read(r, bag));
+            SaveParts.AddPlayer("arms", (player, w) => ArmsOut(w, bag), (player, r) => ArmsIn(r, bag));
+        }
+
+        // ---- the wood in his arms, in his hand (not the bar's piece: the pack's block has it) and the trunk he drags ----
+        // Saved by kind, size, weight and water like the pack's wood. A piece that BURNS when he saves is not kept (ArmsLost counts it).
+        // A load takes what he holds now out of the world and lays the saved pieces at his feet: nothing is put into his arms.
+        public static int ArmsSaved, ArmsLaid, ArmsLost;
+        static void ArmsOut(BinaryWriter w, LoopInventory bag)
+        {
+            var fire = bag.GetComponent<WoodFireRig>(); var things = new List<object>(); var bar = bag.HandPiece;
+            if (fire) { foreach (var p in fire.Hands) if (p != bar) { if (p.AnyHot) ArmsLost++; else things.Add(p); } var d = fire.Dragged; if (d != null && !things.Contains(d)) { if (d.AnyHot) ArmsLost++; else things.Add(d); } }
+            w.Write(Version); SlotOut(w, things.Count > 0 ? "arms" : null, things); ArmsSaved += things.Count;
+        }
+        static void ArmsIn(BinaryReader r, LoopInventory bag)
+        {
+            int version = r.ReadInt32(); if (version != Version) throw new InvalidDataException($"the arms' block is version {version}, this build reads {Version}");
+            var fire = bag.GetComponent<WoodFireRig>(); var (id, things) = SlotIn(r, fire); if (!fire) return;
+            // what he holds at this moment (a load in the same run) goes: the save's pieces take its place
+            var d = fire.Dragged; if (d != null) { fire.DropAll(); fire.W.Pieces.Remove(d); }
+            var live = fire.Live; if (live != null && fire.PutAway(live)) fire.W.Pieces.Remove(live);
+            foreach (var p in fire.Hands.ToArray()) { p.Held = false; fire.Hands.Remove(p); fire.W.Pieces.Remove(p); }
+            if (id == null) return;
+            var one = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); if (!one) return; var pl = one.Valley.Player.transform; int i = 0;
+            foreach (var o in things) if (o is WoodPiece p)
+            {
+                var at = pl.position + pl.forward * (0.6f + 0.15f * (i / 3)) + pl.right * ((i % 3) - 1) * 0.25f; i++;
+                fire.W.Pieces.Add(p); fire.PlaceAt(p, at, pl.right); ArmsLaid++;
+            }
         }
 
         static void Write(BinaryWriter w, LoopInventory bag)

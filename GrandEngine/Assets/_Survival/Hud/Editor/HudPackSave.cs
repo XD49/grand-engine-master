@@ -157,9 +157,15 @@ namespace GE.Survival.Hud.EditorTools
                 bag.Select(3); yield return Kept(2);
                 Cold.Warmth = 61.5f; Cold.Health = 83.25f;
                 Say(bag.HandPiece != null, $"bar place 4 is in the hand: a stick is out of its place and held ({v.Slots[3].Count} left in the place)");
+                // ---- two branches in his arms (picked up by the rig's own take) ----
+                var feet = O.Valley.Player.transform; int inArms = 0;
+                for (int i = 0; i < 2; i++) { var br = Wood.W.Make("branch", 0.2f, Vector3.zero, Vector3.right); Wood.W.Pieces.Add(br); Wood.PlaceAt(br, feet.position + feet.forward * 0.7f, feet.right); yield return Kept(1); if (Wood.TakeIntoHand(br)) inArms++; yield return Kept(1); }
+                bool barStill = bag.HandPiece != null;
+                Say(inArms == 2 && Wood.Hands.Count >= 2, $"two branches are in his arms ({Wood.Hands.Count} pieces in the hands{(barStill ? ", the bar's stick among them" : "; the bar's stick went back to its place")})");
                 var lines = PackLines(bag); File.WriteAllLines(want, lines); int things0 = PackSave.Saved;
+                File.WriteAllText(Path.Combine(PackDir, "arms.txt"), (Wood.Hands.Count - (barStill ? 1 : 0)).ToString());
                 string said = O.SaveDebug(sav);
-                Say(said.StartsWith("saved") && File.Exists(sav) && SaveParts.BytesWritten > 0 && SaveParts.Failed == 0, $"saved: \"{said}\"; the carried section is {SaveParts.BytesWritten} bytes, {SaveParts.Written} blocks, {PackSave.Saved - things0} things of the pack ({SaveParts.Failed} blocks failed: '{SaveParts.LastWhy}'); {StandSave.BoxesSaved} box, {StandSave.HearthsSaved} hearth");
+                Say(said.StartsWith("saved") && File.Exists(sav) && SaveParts.BytesWritten > 0 && SaveParts.Failed == 0, $"saved: \"{said}\"; the carried section is {SaveParts.BytesWritten} bytes, {SaveParts.Written} blocks, {PackSave.Saved - things0} things of the pack ({SaveParts.Failed} blocks failed: '{SaveParts.LastWhy}'); {StandSave.BoxesSaved} box, {StandSave.HearthsSaved} hearth, {PackSave.ArmsSaved} pieces from his arms");
                 Say(PackSave.Unknown == 0, $"no thing of a kind the save does not know ({PackSave.Unknown})");
                 foreach (var s in lines) Log("   --   " + s);
                 // ---- the switch off: the file is today's file, byte for byte (the same moment saved again without the section) ----
@@ -181,6 +187,9 @@ namespace GE.Survival.Hud.EditorTools
             Say(v.Total < 10 && !(CraftSlice.I && CraftSlice.I.BenchBuilt) && !(StorageBoxes.I && StorageBoxes.I.All.Count > 0) && !(LoopHearth.I && LoopHearth.I.All.Count > 0), $"a new start has nothing of it: {v.Total} things in the pack, no bench, no box, no hearth");
             string loaded = O.LoadDebug(sav); var got = PackLines(bag); var wanted = new List<string>(File.ReadAllLines(want));
             Say(loaded.StartsWith("loaded") && SaveParts.Failed == 0, $"loaded: \"{loaded}\"; {SaveParts.Read} blocks put back, {SaveParts.Skipped} not known, {SaveParts.Failed} failed ('{SaveParts.LastWhy}')");
+            int armsWant = int.Parse(File.ReadAllText(Path.Combine(PackDir, "arms.txt"))); int near = 0; var here = O.Valley.Player.transform.position;
+            foreach (var p in Wood.W.Pieces) if (p.Kind == "branch" && !p.Held && Vector3.Distance(p.Mid, here) < 3f) near++;
+            Say(PackSave.ArmsLaid == armsWant && near == armsWant && armsWant >= 2, $"the wood of his arms: {armsWant} pieces saved, {PackSave.ArmsLaid} laid at his feet by the load, {near} branches lie within 3 m (they are not put back into the arms)");
             // the bench comes with its land page a moment later: its line is compared after that
             int same = 0, diff = 0;
             for (int i = 0; i < Mathf.Max(got.Count, wanted.Count); i++)
