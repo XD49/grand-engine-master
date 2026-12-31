@@ -79,8 +79,9 @@ namespace GE.Survival.Hud.EditorTools
             Log($"   ==   TOTAL CAMP STONES, seed {r.T.Seed}: {campBad} of {campN} do not rest as they should");
             foreach (var p in Wood.W.Pieces) if (!p.Held && !p.Carried) One("wood " + p.Kind, p.Mid);
             Log($"   ==   TOTAL ROUND HIM, seed {r.T.Seed}, within 40 m, under the wreck or in it: {string.Join(", ", all.OrderByDescending(x => x.Value[1]).Select(x => $"{x.Key} {x.Value[1]} of {x.Value[0]}"))}");
+            int handN = all.Where(x => x.Key.StartsWith("START") || x.Key.StartsWith("FIRE")).Sum(x => x.Value[0]), handBad = all.Where(x => x.Key.StartsWith("START") || x.Key.StartsWith("FIRE")).Sum(x => x.Value[1]); Say(handBad == 0, $"{handBad} of {handN} stones the start lays beside him lie under a floor or inside a body");
             // the pictures: from where he wakes to the stones, then from close by
-            string to = (System.Environment.GetEnvironmentVariable("GE_WINDOW_OUT") ?? Out) + "/"; Directory.CreateDirectory(to); var st = CrashFinds.All.Where(x => x.What == "rock").OrderBy(x => x.FromM).ToList(); foreach (var t in Object.FindObjectsByType<GE.Survival.Items.ItemThing>(FindObjectsSortMode.None)) if (t.Member >= 300000 && t.Member < 300100) { st.Insert(0, new CrashFinds.Thing { Row = "START", At = t.transform.position }); break; }
+            string to = (System.Environment.GetEnvironmentVariable("GE_WINDOW_OUT") ?? Out) + "/"; Directory.CreateDirectory(to); var st = CrashFinds.All.Where(x => x.What == "rock").OrderBy(x => x.FromM).ToList(); foreach (var t in Object.FindObjectsByType<GE.Survival.Items.ItemThing>(FindObjectsSortMode.None)) if (t.Member >= 300000 && t.Member < 300100) st.Insert(0, new CrashFinds.Thing { Row = "START", At = t.transform.position });
             if (st.Count > 0)
             {
                 O.Move.Place(home + Vector3.up * 0.1f, 0f); yield return Kept(6); int n = 0; foreach (var x in new[] { st[0], st[st.Count / 2], st[st.Count - 1] }) { yield return LookAt(x.At); yield return Shot(); File.WriteAllBytes(to + $"seed{r.T.Seed}_wake_{++n}.png", shot.EncodeToPNG()); }

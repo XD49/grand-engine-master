@@ -121,7 +121,10 @@ namespace GE.Survival.FireScene
             for (int i = 0; i < n; i++)
             {
                 float yaw = 50f + 80f * i / Mathf.Max(1, n - 1) + (float)rng.NextDouble() * 10f, d = 2.2f + (float)rng.NextDouble() * 1.2f;
-                var at = me.position + Quaternion.Euler(0f, yaw, 0f) * fwd * d; at.y = ground(at.x, at.z); if (GE.Survival.Core.SolidTop.Find(at, Mathf.Max(me.position.y, at.y) + 1f, at.y, out float top, me)) at.y = top; // FINDS-REST-1: on the floor where one is (the hull's), else on the snow as before
+                Vector3 Spot(float turn, out bool floor) { var q = me.position + Quaternion.Euler(0f, yaw + turn, 0f) * fwd * d; q.y = ground(q.x, q.z); floor = GE.Survival.Core.SolidTop.Find(q, Mathf.Max(me.position.y, q.y) + 1f, q.y, out float top, me); if (floor) q.y = top; return q; }
+                var at = Spot(0f, out bool onFloor); // FINDS-REST-1: on the floor where one is (the hull's), else on the snow as before
+                // on a floor, never in a crate or behind a wall: a spot he has no clear line to turns 9 degrees on, to one side and the other
+                if (onFloor) for (int k = 1; k <= 20 && Physics.Linecast(me.position + Vector3.up, at + Vector3.up * 0.15f, ~0, QueryTriggerInteraction.Ignore); k++) { var q = Spot((k % 2 == 1 ? 9f : -9f) * ((k + 1) / 2), out bool f); if (f) at = q; }
                 var t = Lay(at, (float)rng.NextDouble() * 360f); if (t != null) laid.Add(t);
             }
             Debug.Log($"FIRE-ROCKS {laid.Count} loose cobbles laid near the start (stand-in source)");
