@@ -31,7 +31,7 @@ namespace GE.Survival.Loop.Grid
     public sealed class HammerSettings
     {
         public static readonly HammerSettings Live = new HammerSettings();
-        public float mendHp = 6f, mendS = 0.6f, nearM = 5f, menuHoldS = 0.25f;
+        public float mendHp = 6f, mendS = 0.6f, nearM = 5f, menuHoldS = 0.25f, rockAllowM = 0.15f;
     }
     static class HammerSheetRows
     {
@@ -42,6 +42,7 @@ namespace GE.Survival.Loop.Grid
             H<HammerSettings>("grid.mend_s", s => s.mendS, (s, v) => s.mendS = v);
             H<HammerSettings>("grid.near_m", s => s.nearM, (s, v) => s.nearM = v);
             H<HammerSettings>("grid.menu_hold_s", s => s.menuHoldS, (s, v) => s.menuHoldS = v);
+            H<HammerSettings>("grid.rock_allow_m", s => s.rockAllowM, (s, v) => s.rockAllowM = v);
         }
         static IEnumerable<HammerSettings> Live() { yield return HammerSettings.Live; }
     }

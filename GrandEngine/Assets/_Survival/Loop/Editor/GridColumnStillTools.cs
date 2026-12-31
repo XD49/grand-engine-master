@@ -13,6 +13,9 @@ namespace GE.Survival.Loop.EditorTools
     //   Unity -batchmode -executeMethod GE.Survival.Loop.EditorTools.LoopTools.GridColumnStills -gridSeed 19 -stillDir <folder>
     public static partial class LoopTools
     {
+        static bool rockMode;
+        /// <summary>BUILD-1: at the same slope, the refusal of a piece inside a rock, with one still of the red ghost (-gridSeed, -stillDir)</summary>
+        public static void GridRockStills() { rockMode = true; GridColumnStills(); }
         public static void GridColumnStills()
         {
             int seed = 19; var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-gridSeed");
@@ -55,6 +58,45 @@ namespace GE.Survival.Loop.EditorTools
             FrameSwitchSet(true); yield return Frames(3);
             float yaw = Mathf.Atan2(-down.z, down.x) * Mathf.Rad2Deg; // the slab's +x runs downhill
             var A = g.SetSlab(at, yaw, g.slabR); yield return Frames(3);
+            if (rockMode)
+            {
+                notes[0] = $"BUILD-1, no piece inside a rock or through a trunk, seed {seed}, the switch grid.frame on, the same slope as the column stills. Asked by the builder's own rule; nothing is set but the slabs.";
+                // the six squares of the column stills, asked again
+                foreach (var k in new[] { new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(3, 0), new Vector2Int(1, 1), new Vector2Int(2, 1), new Vector2Int(3, 1) })
+                { string w1 = "", w2 = ""; bool ok = A.Cells.ContainsKey(k) && (g.ColumnOk(A, k, GridBuild.Piece.Column, out _, out _, out w1) || g.ColumnOk(A, k, GridBuild.Piece.ColumnTall, out _, out _, out w2)); notes.Add($"the column stills' square {k}: {(ok ? "a column goes" : "no column: " + (w2 != "" ? w2 : w1))}"); }
+                // the rock nearest the place, a slab beside it, every square of that slab asked for a wall piece
+                GE.Survival.Items.ItemThing rock = null; float rd = float.MaxValue; int rocks = 0;
+                foreach (var th in Object.FindObjectsByType<GE.Survival.Items.ItemThing>(FindObjectsSortMode.None))
+                { if (!th || !th.gameObject.activeInHierarchy || !GE.Survival.Items.ItemShapes.IsRock(th.Id) || !th.GetComponentInChildren<Collider>()) continue; rocks++; float d = (th.transform.position - at).magnitude; if (d < rd) { rd = d; rock = th; } }
+                Check(rock != null, $"seed {seed}: a rock of the land is near the place ({rocks} rocks in the scene, the nearest {rd:0.0} m off)");
+                if (rock == null) { File.WriteAllLines(Path.Combine(dir, "stills.txt"), notes); Done(); yield break; }
+                var rb = rock.GetComponentInChildren<Collider>().bounds; var rp = rb.center; var away = Vector3.ProjectOnPlane(at - rp, Vector3.up); if (away.sqrMagnitude < 0.01f) away = Vector3.forward; away.Normalize();
+                var bAt = rp + away * (Mathf.Max(rb.extents.x, rb.extents.z) + 1.5f); bAt.y = H(bAt.x, bAt.z);
+                var B = g.SetSlab(bAt, 0f, g.slabR); yield return Frames(3);
+                int inRock = 0, free = 0, edgeFree = 0; Vector2Int kIn = default; float kd = float.MaxValue; var refused = new HashSet<Vector2Int>();
+                foreach (var kv in B.Cells) { g.PieceOk(B, kv.Key, g.Foot(B, kv.Key), out string w); if (w == GridBuild.InRockWhy) { inRock++; refused.Add(kv.Key); float d = Vector3.ProjectOnPlane(g.CellWorld(B, kv.Key) - rp, Vector3.up).magnitude; if (d < kd) { kd = d; kIn = kv.Key; } } }
+                foreach (var kv in B.Cells) { if (refused.Contains(kv.Key)) continue; g.PieceOk(B, kv.Key, g.Foot(B, kv.Key), out string w); if (w == GridBuild.InRockWhy) continue; free++; foreach (var d4 in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right }) if (refused.Contains(kv.Key + d4)) { edgeFree++; break; } }
+                string wc = ""; bool colNo = inRock > 0 && !g.ColumnOk(B, kIn, GridBuild.Piece.ColumnTall, out _, out _, out wc);
+                notes.Add($"The rock: {rock.Id} at ({rp.x:0.0}, {rp.z:0.0}), {rd:0.0} m from the place, its box {rb.size.x:0.0} x {rb.size.y:0.0} x {rb.size.z:0.0} m. A slab {Vector3.ProjectOnPlane(bAt - rp, Vector3.up).magnitude:0.0} m from its middle.");
+                notes.Add($"Of the slab's {B.Cells.Count} squares {inRock} are refused for a wall piece with \"{GridBuild.InRockWhy}\"; {free} are not refused for the rock, {edgeFree} of them right beside a refused one (a piece at the rock's edge still goes; grid.rock_allow_m = {HammerSettings.Live.rockAllowM:0.00}).");
+                Check(inRock > 0 && edgeFree > 0, $"seed {seed}: squares inside the rock are refused ({inRock}) and squares right beside them are not ({edgeFree})");
+                Check(colNo && wc == GridBuild.InRockWhy, $"seed {seed}: a column is refused in the rock too ('{wc}')");
+                FrameSwitchSet(false); yield return Frames(2); bool offOk = inRock > 0 && (g.PieceOk(B, kIn, g.Foot(B, kIn), out string wOff) || wOff != GridBuild.InRockWhy); FrameSwitchSet(true); yield return Frames(2);
+                Check(offOk, $"seed {seed}: with the switch off the rock is not asked, as before");
+                // his own view: a wall piece held, the crosshair on the refused square
+                var packR = I.Inv; if (packR.CountOf(GridBuild.HammerId) == 0) packR.Add(GridBuild.HammerId, GridBuild.HammerId);
+                int hs = -1; for (int i = 0; i < packR.Slots.Length; i++) if (!packR.Slots[i].Empty && packR.Slots[i].Id == GridBuild.HammerId) hs = i;
+                var cIn = g.CellWorld(B, kIn); cIn.y = H(cIn.x, cIn.z); var standR = cIn + away * 3f; standR.y = H(standR.x, standR.z);
+                pl.Place(standR + Vector3.up * 0.2f, 0f); yield return Seconds(1.5f); I.Select(hs); yield return Frames(4);
+                bool inOnR = GateInput.On; if (!inOnR) { GateInput.Begin(); yield return null; yield return null; } GE.Survival.Core.CursorGate.Driven = true; GridBuild.GateLocked = true;
+                g.Hold(GridBuild.Piece.Wall); yield return GateInput.LookAt(cam, cIn + Vector3.up * 0.1f, 1f, 240); yield return Seconds(0.6f);
+                bool red = !g.AimOk && g.AimWhy == GridBuild.InRockWhy; string line = g.BuildLine;
+                GE.Survival.Core.CursorGate.Driven = false; GridBuild.GateLocked = false; if (!inOnR) GateInput.End();
+                Check(g.HammerInHand && red, $"seed {seed}: his view, a wall piece held, the crosshair on the square in the rock: refused ('{g.AimWhy}', aimed at {g.AimK}, looked for {kIn})");
+                Shot("rock_1_red_ghost.png", cam.Cam.transform.position, cam.Cam.transform.position + cam.Cam.transform.forward * 5f, $"his own view, a wall piece in the hammer, the crosshair on a square inside the rock: the ghost is red. The game's line: \"{line}\"");
+                Shot("rock_2_side.png", cIn + Quaternion.Euler(0f, 60f, 0f) * away * 6f + Vector3.up * 2f, cIn, "the same from the side");
+                File.WriteAllLines(Path.Combine(dir, "stills.txt"), notes); Debug.Log("LOOPC GRIDSTILL notes:\n" + string.Join("\n", notes)); Done(); yield break;
+            }
             int cols = 0, floors = 0; var said = new List<string>();
             foreach (var k in new[] { new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(3, 0), new Vector2Int(1, 1), new Vector2Int(2, 1), new Vector2Int(3, 1) })
             {
