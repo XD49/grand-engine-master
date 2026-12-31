@@ -36,6 +36,7 @@ namespace GE.Survival.Camp
     {
         public CampSettings settings;
         public static float BodyShelter, Quiet;               // the body's shelter now (0..1); the wind sound's cut
+        public static System.Func<Vector3, float> OnHim;      // warmth he carries on his body, deg C as SnowRig.ExtraHeat: the wind at the fire does not take it (its setter clears it)
         public static WindShelter I { get; private set; }
         public float KeepNow { get; private set; } = 1f;     // the last felt-heat share given (the gates)
         public Transform Bank { get; private set; }
@@ -59,7 +60,7 @@ namespace GE.Survival.Camp
             if (S.on)
             {
                 rig.FireWindStripPerMs = 0f;
-                if (snow.ExtraHeat != mine) { inner = snow.ExtraHeat; mine = c => inner == null ? 0f : inner(c) * Keep(c); snow.ExtraHeat = mine; }
+                if (snow.ExtraHeat != mine) { inner = snow.ExtraHeat; mine = c => (inner == null ? 0f : inner(c) * Keep(c)) + (OnHim == null ? 0f : OnHim(c)); snow.ExtraHeat = mine; }
             }
             else if (mine != null && snow.ExtraHeat == mine) { snow.ExtraHeat = inner; mine = null; }
             BodyShelter = S.on ? Mathf.Clamp01(snow.Now.Shelter) : 0f;
