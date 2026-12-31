@@ -597,3 +597,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Start is now cell (687, 586), 549 m from BIOME-LAYERS-2's. Wind 315 needs one setting in the game.
 - Key items ease their limits until they fit; without that 8 of 50 seeds had no dead machine.
 - Open: lanes of broken trees (my idea), first box always holds the lens, real walking speed in snow.
+
+## 1 Jan 2027, OUTCROPS-1 and NEW-START-1
+- Pages: reports/level/outcrops-1, reports/level/new-start-1. Pictures only on the home PC: reports/lead/outcrops-1, reports/lead/new-start-1.
+- Tools: outcrops.py, outcrops_draw.py, outcrops_fog.py, new_start.py. All read the nets from forest_net.sh.
+- An outcrop = joined ground of 42 degrees or more, 30 to 150 m long, 8 m high, in dead forest. The land has no rock under about 20 m; smaller ones are Art's cover rock models.
+- Verdict: seed 2 stays. Seed 4 has the massif hidden by a near rise; on 50 seeds the top is hidden on 4, 5, 37 and 41.
+- Open: which rocks the director meant; share of outcrops with a find (two in three is a stand-in); a sign at crate and soldier; lanes of broken trees (my idea).
+- Fallen away: first crate always holds the lens. Speed in snow: half loss for snow and uphill, set 31 Dec.

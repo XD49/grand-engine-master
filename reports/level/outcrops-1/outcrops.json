@@ -1,0 +1,3438 @@
+[
+ {
+  "seed": 1,
+  "ha": 1412,
+  "n": 58,
+  "next": [
+   113,
+   274,
+   2675
+  ],
+  "way": [
+   312,
+   2051
+  ],
+  "start": 317,
+  "kinds": {
+   "machine": 10,
+   "crate": 11,
+   "soldier": 8
+  },
+  "nofoot": 12,
+  "high": [
+   27,
+   53,
+   82
+  ],
+  "long": [
+   35,
+   84,
+   146
+  ],
+  "today": {
+   "machine": 134,
+   "crate": 206,
+   "soldier": 484
+  },
+  "luck": 27,
+  "start_xz": [
+   -412,
+   -500
+  ],
+  "outcrops": [
+   {
+    "xz": [
+     -3824,
+     -417
+    ],
+    "high": 81.9,
+    "long": 145.7,
+    "face": 55.9,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 40.4,
+    "over": 78.6,
+    "find_xz": [
+     -3735,
+     -431
+    ]
+   },
+   {
+    "xz": [
+     668,
+     949
+    ],
+    "high": 80.1,
+    "long": 133.3,
+    "face": 52.6,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -3996,
+     -734
+    ],
+    "high": 79.5,
+    "long": 144.8,
+    "face": 55.3,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -3251,
+     -4157
+    ],
+    "high": 79.3,
+    "long": 125.6,
+    "face": 49.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -151,
+     3642
+    ],
+    "high": 79.1,
+    "long": 140.4,
+    "face": 55.0,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 39.2,
+    "over": 76.7,
+    "find_xz": [
+     -186,
+     3706
+    ]
+   },
+   {
+    "xz": [
+     -3515,
+     -1305
+    ],
+    "high": 78.4,
+    "long": 131.9,
+    "face": 53.8,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 41.6,
+    "over": 77.7,
+    "find_xz": [
+     -3520,
+     -1373
+    ]
+   },
+   {
+    "xz": [
+     -483,
+     2209
+    ],
+    "high": 73.4,
+    "long": 106.0,
+    "face": 53.9,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 39.2,
+    "over": 73.1,
+    "find_xz": [
+     -539,
+     2167
+    ]
+   },
+   {
+    "xz": [
+     -3679,
+     -3517
+    ],
+    "high": 72.2,
+    "long": 141.4,
+    "face": 54.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2669,
+     2193
+    ],
+    "high": 72.1,
+    "long": 131.5,
+    "face": 53.2,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -474,
+     1827
+    ],
+    "high": 70.8,
+    "long": 133.3,
+    "face": 53.4,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 69.2,
+    "find_xz": [
+     -500,
+     1745
+    ]
+   },
+   {
+    "xz": [
+     -2493,
+     -585
+    ],
+    "high": 70.2,
+    "long": 131.5,
+    "face": 50.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -525,
+     1501
+    ],
+    "high": 68.8,
+    "long": 90.4,
+    "face": 51.1,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 50.0,
+    "over": 70.0,
+    "find_xz": [
+     -510,
+     1422
+    ]
+   },
+   {
+    "xz": [
+     2482,
+     1692
+    ],
+    "high": 68.1,
+    "long": 140.4,
+    "face": 51.8,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 57.2,
+    "over": 71.0,
+    "find_xz": [
+     2569,
+     1637
+    ]
+   },
+   {
+    "xz": [
+     4074,
+     2392
+    ],
+    "high": 66.9,
+    "long": 98.0,
+    "face": 50.5,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 55.5,
+    "over": 68.3,
+    "find_xz": [
+     4039,
+     2314
+    ]
+   },
+   {
+    "xz": [
+     -1531,
+     2220
+    ],
+    "high": 66.1,
+    "long": 144.8,
+    "face": 53.6,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 35.3,
+    "over": 61.8,
+    "find_xz": [
+     -1520,
+     2127
+    ]
+   },
+   {
+    "xz": [
+     -4628,
+     -2143
+    ],
+    "high": 61.8,
+    "long": 131.5,
+    "face": 49.9,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 52.8,
+    "over": 64.8,
+    "find_xz": [
+     -4667,
+     -2225
+    ]
+   },
+   {
+    "xz": [
+     5485,
+     -1367
+    ],
+    "high": 61.2,
+    "long": 109.6,
+    "face": 43.9,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     4426,
+     -4163
+    ],
+    "high": 61.0,
+    "long": 84.3,
+    "face": 43.7,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -3809,
+     -3957
+    ],
+    "high": 60.6,
+    "long": 76.6,
+    "face": 47.2,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -810,
+     -362
+    ],
+    "high": 60.4,
+    "long": 144.8,
+    "face": 51.8,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 39.2,
+    "over": 68.3,
+    "find_xz": [
+     -941,
+     -559
+    ]
+   },
+   {
+    "xz": [
+     -2606,
+     807
+    ],
+    "high": 58.8,
+    "long": 114.8,
+    "face": 50.2,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2366,
+     2313
+    ],
+    "high": 57.9,
+    "long": 87.7,
+    "face": 51.2,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 41.6,
+    "over": 59.7,
+    "find_xz": [
+     2431,
+     2353
+    ]
+   },
+   {
+    "xz": [
+     4198,
+     2213
+    ],
+    "high": 56.4,
+    "long": 122.8,
+    "face": 49.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -1438,
+     1990
+    ],
+    "high": 56.4,
+    "long": 141.4,
+    "face": 52.4,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 40.4,
+    "over": 51.4,
+    "find_xz": [
+     -1422,
+     1902
+    ]
+   },
+   {
+    "xz": [
+     2497,
+     1441
+    ],
+    "high": 55.2,
+    "long": 111.8,
+    "face": 49.0,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     2543,
+     2777
+    ],
+    "high": 54.7,
+    "long": 84.3,
+    "face": 49.2,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 39.2,
+    "over": 52.4,
+    "find_xz": [
+     2569,
+     2716
+    ]
+   },
+   {
+    "xz": [
+     -2805,
+     814
+    ],
+    "high": 53.9,
+    "long": 84.3,
+    "face": 50.7,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -3238,
+     -3392
+    ],
+    "high": 53.9,
+    "long": 76.6,
+    "face": 48.1,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 49.8,
+    "find_xz": [
+     -3235,
+     -3461
+    ]
+   },
+   {
+    "xz": [
+     3122,
+     731
+    ],
+    "high": 53.3,
+    "long": 96.6,
+    "face": 50.2,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -3822,
+     887
+    ],
+    "high": 52.4,
+    "long": 69.3,
+    "face": 48.8,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2286,
+     2453
+    ],
+    "high": 52.0,
+    "long": 96.6,
+    "face": 50.0,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 58.8,
+    "over": 52.3,
+    "find_xz": [
+     2275,
+     2382
+    ]
+   },
+   {
+    "xz": [
+     -3092,
+     1679
+    ],
+    "high": 50.4,
+    "long": 110.9,
+    "face": 49.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -3367,
+     1712
+    ],
+    "high": 48.0,
+    "long": 70.7,
+    "face": 47.7,
+    "kind": "machine",
+    "why": "",
+    "lee": false,
+    "off": 40.4,
+    "over": 47.3,
+    "find_xz": [
+     -3412,
+     1745
+    ]
+   },
+   {
+    "xz": [
+     -3092,
+     -3504
+    ],
+    "high": 47.1,
+    "long": 70.7,
+    "face": 48.9,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 31.0,
+    "over": 44.3,
+    "find_xz": [
+     -3137,
+     -3500
+    ]
+   },
+   {
+    "xz": [
+     -3848,
+     647
+    ],
+    "high": 46.9,
+    "long": 62.8,
+    "face": 47.4,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 50.0,
+    "over": 45.9,
+    "find_xz": [
+     -3784,
+     618
+    ]
+   },
+   {
+    "xz": [
+     4499,
+     1120
+    ],
+    "high": 45.0,
+    "long": 69.3,
+    "face": 48.1,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 26.7,
+    "find_xz": [
+     4471,
+     1000
+    ]
+   },
+   {
+    "xz": [
+     -3918,
+     -1482
+    ],
+    "high": 44.6,
+    "long": 65.8,
+    "face": 45.7,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -562,
+     168
+    ],
+    "high": 43.3,
+    "long": 41.6,
+    "face": 44.6,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -2794,
+     572
+    ],
+    "high": 42.8,
+    "long": 62.8,
+    "face": 48.5,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 40.4,
+    "over": 34.8,
+    "find_xz": [
+     -2794,
+     627
+    ]
+   },
+   {
+    "xz": [
+     -2480,
+     843
+    ],
+    "high": 42.3,
+    "long": 57.2,
+    "face": 45.6,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 43.8,
+    "over": 20.8,
+    "find_xz": [
+     -2422,
+     873
+    ]
+   },
+   {
+    "xz": [
+     -435,
+     133
+    ],
+    "high": 42.2,
+    "long": 122.8,
+    "face": 46.5,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 54.7,
+    "find_xz": [
+     -461,
+     -127
+    ]
+   },
+   {
+    "xz": [
+     61,
+     466
+    ],
+    "high": 40.2,
+    "long": 83.8,
+    "face": 46.9,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2130,
+     2457
+    ],
+    "high": 39.4,
+    "long": 74.7,
+    "face": 48.1,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -4032,
+     -2132
+    ],
+    "high": 38.1,
+    "long": 62.8,
+    "face": 44.2,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     28,
+     -5962
+    ],
+    "high": 37.0,
+    "long": 41.6,
+    "face": 45.2,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 39.2,
+    "over": 38.0,
+    "find_xz": [
+     29,
+     -5912
+    ]
+   },
+   {
+    "xz": [
+     2431,
+     2794
+    ],
+    "high": 36.8,
+    "long": 41.6,
+    "face": 45.2,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -3948,
+     953
+    ],
+    "high": 36.8,
+    "long": 57.2,
+    "face": 45.8,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 39.2,
+    "over": 36.4,
+    "find_xz": [
+     -3931,
+     902
+    ]
+   },
+   {
+    "xz": [
+     265,
+     -6354
+    ],
+    "high": 36.6,
+    "long": 57.2,
+    "face": 42.7,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     4694,
+     1485
+    ],
+    "high": 36.2,
+    "long": 65.8,
+    "face": 43.9,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -4789,
+     -2304
+    ],
+    "high": 36.2,
+    "long": 52.8,
+    "face": 44.5,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 37.7,
+    "find_xz": [
+     -4735,
+     -2304
+    ]
+   },
+   {
+    "xz": [
+     4336,
+     2232
+    ],
+    "high": 36.1,
+    "long": 49.0,
+    "face": 44.5,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -2847,
+     701
+    ],
+    "high": 35.7,
+    "long": 62.0,
+    "face": 47.2,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 41.6,
+    "over": 35.7,
+    "find_xz": [
+     -2814,
+     647
+    ]
+   },
+   {
+    "xz": [
+     929,
+     1108
+    ],
+    "high": 35.6,
+    "long": 41.6,
+    "face": 43.5,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     4624,
+     -3931
+    ],
+    "high": 34.8,
+    "long": 35.3,
+    "face": 42.1,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     47,
+     -6194
+    ],
+    "high": 33.5,
+    "long": 35.3,
+    "face": 42.4,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     1863,
+     2270
+    ],
+    "high": 31.0,
+    "long": 35.3,
+    "face": 43.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -534,
+     -186
+    ],
+    "high": 29.5,
+    "long": 52.8,
+    "face": 43.4,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 50.0,
+    "over": 32.0,
+    "find_xz": [
+     -480,
+     -216
+    ]
+   },
+   {
+    "xz": [
+     3072,
+     1775
+    ],
+    "high": 27.4,
+    "long": 35.3,
+    "face": 42.8,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 58.8,
+    "over": 32.3,
+    "find_xz": [
+     3137,
+     1765
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "ha": 1279,
+  "n": 37,
+  "next": [
+   74,
+   514,
+   1593
+  ],
+  "way": [
+   478,
+   5079
+  ],
+  "start": 1231,
+  "kinds": {
+   "machine": 9,
+   "crate": 7,
+   "soldier": 5
+  },
+  "nofoot": 6,
+  "high": [
+   26,
+   59,
+   88
+  ],
+  "long": [
+   31,
+   97,
+   145
+  ],
+  "today": {
+   "machine": 129,
+   "crate": 195,
+   "soldier": 434
+  },
+  "luck": 14,
+  "start_xz": [
+   -647,
+   2363
+  ],
+  "outcrops": [
+   {
+    "xz": [
+     -2056,
+     -4253
+    ],
+    "high": 88.1,
+    "long": 141.4,
+    "face": 50.3,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -2217,
+     -4210
+    ],
+    "high": 81.4,
+    "long": 139.3,
+    "face": 48.8,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 57.2,
+    "over": 40.6,
+    "find_xz": [
+     -2294,
+     -4137
+    ]
+   },
+   {
+    "xz": [
+     2176,
+     2853
+    ],
+    "high": 79.4,
+    "long": 127.8,
+    "face": 55.6,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 39.2,
+    "over": 76.1,
+    "find_xz": [
+     2225,
+     2902
+    ]
+   },
+   {
+    "xz": [
+     418,
+     769
+    ],
+    "high": 74.4,
+    "long": 114.3,
+    "face": 53.5,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 58.8,
+    "over": 54.4,
+    "find_xz": [
+     520,
+     745
+    ]
+   },
+   {
+    "xz": [
+     1462,
+     -1176
+    ],
+    "high": 72.4,
+    "long": 141.4,
+    "face": 53.9,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     1304,
+     2880
+    ],
+    "high": 72.1,
+    "long": 114.3,
+    "face": 53.0,
+    "kind": "machine",
+    "why": "",
+    "lee": false,
+    "off": 39.2,
+    "over": 72.7,
+    "find_xz": [
+     1324,
+     2931
+    ]
+   },
+   {
+    "xz": [
+     2673,
+     2722
+    ],
+    "high": 69.8,
+    "long": 90.4,
+    "face": 52.1,
+    "kind": "machine",
+    "why": "",
+    "lee": false,
+    "off": 35.3,
+    "over": 64.1,
+    "find_xz": [
+     2647,
+     2775
+    ]
+   },
+   {
+    "xz": [
+     1520,
+     204
+    ],
+    "high": 69.6,
+    "long": 136.2,
+    "face": 49.7,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     1738,
+     745
+    ],
+    "high": 69.4,
+    "long": 141.4,
+    "face": 53.5,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 35.3,
+    "over": 64.9,
+    "find_xz": [
+     1667,
+     725
+    ]
+   },
+   {
+    "xz": [
+     1589,
+     651
+    ],
+    "high": 69.3,
+    "long": 127.5,
+    "face": 52.8,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 52.8,
+    "over": 64.2,
+    "find_xz": [
+     1657,
+     716
+    ]
+   },
+   {
+    "xz": [
+     2644,
+     -2669
+    ],
+    "high": 69.2,
+    "long": 111.8,
+    "face": 52.8,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -1089,
+     -2317
+    ],
+    "high": 63.9,
+    "long": 90.4,
+    "face": 50.7,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     3198,
+     -232
+    ],
+    "high": 63.3,
+    "long": 111.8,
+    "face": 52.4,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 40.4,
+    "over": 54.0,
+    "find_xz": [
+     3216,
+     -314
+    ]
+   },
+   {
+    "xz": [
+     865,
+     4512
+    ],
+    "high": 63.1,
+    "long": 106.0,
+    "face": 52.1,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2745,
+     -2508
+    ],
+    "high": 61.7,
+    "long": 100.9,
+    "face": 51.8,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 31.0,
+    "over": 60.1,
+    "find_xz": [
+     2696,
+     -2529
+    ]
+   },
+   {
+    "xz": [
+     -1620,
+     -3250
+    ],
+    "high": 61.3,
+    "long": 104.2,
+    "face": 49.0,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 57.2,
+    "over": 65.2,
+    "find_xz": [
+     -1539,
+     -3245
+    ]
+   },
+   {
+    "xz": [
+     591,
+     2705
+    ],
+    "high": 60.8,
+    "long": 144.8,
+    "face": 48.5,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 57.9,
+    "find_xz": [
+     627,
+     2627
+    ]
+   },
+   {
+    "xz": [
+     2158,
+     -906
+    ],
+    "high": 59.2,
+    "long": 76.6,
+    "face": 50.6,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -2749,
+     -4359
+    ],
+    "high": 58.6,
+    "long": 125.6,
+    "face": 46.3,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     1249,
+     4150
+    ],
+    "high": 57.2,
+    "long": 84.3,
+    "face": 49.8,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 58.8,
+    "over": 57.4,
+    "find_xz": [
+     1265,
+     4059
+    ]
+   },
+   {
+    "xz": [
+     846,
+     -336
+    ],
+    "high": 56.3,
+    "long": 69.3,
+    "face": 47.7,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 50.0,
+    "over": 21.8,
+    "find_xz": [
+     912,
+     -363
+    ]
+   },
+   {
+    "xz": [
+     -2026,
+     -2840
+    ],
+    "high": 55.9,
+    "long": 96.6,
+    "face": 51.5,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     2543,
+     3920
+    ],
+    "high": 55.5,
+    "long": 100.9,
+    "face": 50.3,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 49.0,
+    "over": 54.5,
+    "find_xz": [
+     2578,
+     3990
+    ]
+   },
+   {
+    "xz": [
+     -1408,
+     -1091
+    ],
+    "high": 53.3,
+    "long": 105.6,
+    "face": 49.2,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -684,
+     261
+    ],
+    "high": 51.8,
+    "long": 79.0,
+    "face": 50.8,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 43.8,
+    "over": 51.0,
+    "find_xz": [
+     -647,
+     314
+    ]
+   },
+   {
+    "xz": [
+     -1542,
+     -3430
+    ],
+    "high": 47.5,
+    "long": 57.2,
+    "face": 46.9,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     588,
+     5602
+    ],
+    "high": 42.4,
+    "long": 62.8,
+    "face": 46.4,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 35.3,
+    "over": 35.8,
+    "find_xz": [
+     618,
+     5637
+    ]
+   },
+   {
+    "xz": [
+     1803,
+     951
+    ],
+    "high": 41.2,
+    "long": 74.7,
+    "face": 47.3,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 59.6,
+    "over": 30.1,
+    "find_xz": [
+     1804,
+     863
+    ]
+   },
+   {
+    "xz": [
+     1126,
+     975
+    ],
+    "high": 39.7,
+    "long": 49.0,
+    "face": 46.1,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2255,
+     -3088
+    ],
+    "high": 39.5,
+    "long": 41.6,
+    "face": 42.7,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -1071,
+     -1715
+    ],
+    "high": 39.2,
+    "long": 57.2,
+    "face": 45.4,
+    "kind": "machine",
+    "why": "",
+    "lee": false,
+    "off": 52.8,
+    "over": 42.9,
+    "find_xz": [
+     -1029,
+     -1667
+    ]
+   },
+   {
+    "xz": [
+     -1279,
+     -1071
+    ],
+    "high": 38.5,
+    "long": 49.0,
+    "face": 44.7,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -987,
+     -2613
+    ],
+    "high": 37.5,
+    "long": 43.8,
+    "face": 45.3,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 40.4,
+    "find_xz": [
+     -941,
+     -2578
+    ]
+   },
+   {
+    "xz": [
+     -1015,
+     961
+    ],
+    "high": 30.7,
+    "long": 35.3,
+    "face": 44.0,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 55.5,
+    "over": 32.1,
+    "find_xz": [
+     -971,
+     922
+    ]
+   },
+   {
+    "xz": [
+     561,
+     -2990
+    ],
+    "high": 29.1,
+    "long": 62.8,
+    "face": 43.2,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 50.0,
+    "over": 33.2,
+    "find_xz": [
+     500,
+     -3020
+    ]
+   },
+   {
+    "xz": [
+     -990,
+     -1498
+    ],
+    "high": 26.9,
+    "long": 35.3,
+    "face": 43.5,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -1088,
+     961
+    ],
+    "high": 25.6,
+    "long": 31.0,
+    "face": 42.2,
+    "kind": null,
+    "why": "the seed says no"
+   }
+  ]
+ },
+ {
+  "seed": 4,
+  "ha": 1402,
+  "n": 45,
+  "next": [
+   126,
+   325,
+   1911
+  ],
+  "way": [
+   415,
+   1844
+  ],
+  "start": 245,
+  "kinds": {
+   "machine": 5,
+   "crate": 10,
+   "soldier": 8
+  },
+  "nofoot": 9,
+  "high": [
+   20,
+   54,
+   86
+  ],
+  "long": [
+   31,
+   84,
+   146
+  ],
+  "today": {
+   "machine": 142,
+   "crate": 211,
+   "soldier": 468
+  },
+  "luck": 27,
+  "start_xz": [
+   1265,
+   529
+  ],
+  "outcrops": [
+   {
+    "xz": [
+     294,
+     -1739
+    ],
+    "high": 86.0,
+    "long": 141.4,
+    "face": 54.7,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 43.8,
+    "over": 50.2,
+    "find_xz": [
+     441,
+     -1863
+    ]
+   },
+   {
+    "xz": [
+     1249,
+     -682
+    ],
+    "high": 83.7,
+    "long": 124.8,
+    "face": 54.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -458,
+     881
+    ],
+    "high": 78.7,
+    "long": 98.0,
+    "face": 47.3,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 40.4,
+    "over": 35.5,
+    "find_xz": [
+     -245,
+     931
+    ]
+   },
+   {
+    "xz": [
+     -3449,
+     -2419
+    ],
+    "high": 70.6,
+    "long": 124.8,
+    "face": 53.9,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 40.4,
+    "over": 64.1,
+    "find_xz": [
+     -3373,
+     -2412
+    ]
+   },
+   {
+    "xz": [
+     -782,
+     -3272
+    ],
+    "high": 69.5,
+    "long": 145.7,
+    "face": 54.3,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 59.8,
+    "find_xz": [
+     -784,
+     -3382
+    ]
+   },
+   {
+    "xz": [
+     3484,
+     -168
+    ],
+    "high": 69.0,
+    "long": 118.1,
+    "face": 52.1,
+    "kind": "machine",
+    "why": "",
+    "lee": false,
+    "off": 59.6,
+    "over": 70.4,
+    "find_xz": [
+     3471,
+     -69
+    ]
+   },
+   {
+    "xz": [
+     2946,
+     1893
+    ],
+    "high": 68.8,
+    "long": 106.0,
+    "face": 50.8,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 59.6,
+    "over": 78.8,
+    "find_xz": [
+     2863,
+     1853
+    ]
+   },
+   {
+    "xz": [
+     1297,
+     912
+    ],
+    "high": 68.6,
+    "long": 109.6,
+    "face": 52.9,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -175,
+     1018
+    ],
+    "high": 65.0,
+    "long": 98.0,
+    "face": 55.5,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 31.0,
+    "over": 58.5,
+    "find_xz": [
+     -137,
+     971
+    ]
+   },
+   {
+    "xz": [
+     3388,
+     1394
+    ],
+    "high": 64.9,
+    "long": 106.0,
+    "face": 50.1,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     4688,
+     1512
+    ],
+    "high": 64.9,
+    "long": 145.7,
+    "face": 53.0,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 39.2,
+    "over": 61.1,
+    "find_xz": [
+     4716,
+     1431
+    ]
+   },
+   {
+    "xz": [
+     3637,
+     4640
+    ],
+    "high": 64.5,
+    "long": 118.5,
+    "face": 52.5,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 39.2,
+    "over": 64.6,
+    "find_xz": [
+     3588,
+     4598
+    ]
+   },
+   {
+    "xz": [
+     -741,
+     -3597
+    ],
+    "high": 61.8,
+    "long": 98.0,
+    "face": 51.4,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -3642,
+     4958
+    ],
+    "high": 61.7,
+    "long": 124.8,
+    "face": 48.3,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -637,
+     -3525
+    ],
+    "high": 59.7,
+    "long": 139.3,
+    "face": 52.6,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 35.3,
+    "over": 47.0,
+    "find_xz": [
+     -578,
+     -3598
+    ]
+   },
+   {
+    "xz": [
+     3720,
+     -2489
+    ],
+    "high": 59.4,
+    "long": 98.0,
+    "face": 51.4,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 35.3,
+    "over": 57.8,
+    "find_xz": [
+     3725,
+     -2431
+    ]
+   },
+   {
+    "xz": [
+     -547,
+     -1970
+    ],
+    "high": 59.0,
+    "long": 133.3,
+    "face": 51.6,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2427,
+     1488
+    ],
+    "high": 58.5,
+    "long": 96.6,
+    "face": 50.1,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 63.4,
+    "find_xz": [
+     2510,
+     1373
+    ]
+   },
+   {
+    "xz": [
+     -4759,
+     -1794
+    ],
+    "high": 58.0,
+    "long": 109.6,
+    "face": 43.9,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -4094,
+     -1424
+    ],
+    "high": 55.6,
+    "long": 84.3,
+    "face": 50.6,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -671,
+     -2966
+    ],
+    "high": 55.2,
+    "long": 70.7,
+    "face": 48.0,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 39.2,
+    "over": 51.0,
+    "find_xz": [
+     -725,
+     -2971
+    ]
+   },
+   {
+    "xz": [
+     3763,
+     -1457
+    ],
+    "high": 54.2,
+    "long": 76.6,
+    "face": 47.1,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 52.8,
+    "over": 56.6,
+    "find_xz": [
+     3833,
+     -1441
+    ]
+   },
+   {
+    "xz": [
+     3541,
+     -2851
+    ],
+    "high": 54.0,
+    "long": 114.3,
+    "face": 42.7,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 54.1,
+    "find_xz": [
+     3578,
+     -2902
+    ]
+   },
+   {
+    "xz": [
+     -3018,
+     -1201
+    ],
+    "high": 47.5,
+    "long": 55.5,
+    "face": 46.4,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -5304,
+     1696
+    ],
+    "high": 47.3,
+    "long": 90.4,
+    "face": 48.4,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     4401,
+     -1860
+    ],
+    "high": 46.5,
+    "long": 57.2,
+    "face": 43.1,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -249,
+     -627
+    ],
+    "high": 46.3,
+    "long": 69.3,
+    "face": 46.5,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     3410,
+     -2903
+    ],
+    "high": 46.1,
+    "long": 57.2,
+    "face": 42.7,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -596,
+     -3653
+    ],
+    "high": 46.1,
+    "long": 96.6,
+    "face": 47.1,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 35.3,
+    "over": 36.8,
+    "find_xz": [
+     -529,
+     -3618
+    ]
+   },
+   {
+    "xz": [
+     -1860,
+     -3417
+    ],
+    "high": 45.8,
+    "long": 62.8,
+    "face": 47.8,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     3862,
+     -2366
+    ],
+    "high": 45.3,
+    "long": 69.3,
+    "face": 47.2,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 50.0,
+    "over": 18.0,
+    "find_xz": [
+     3931,
+     -2343
+    ]
+   },
+   {
+    "xz": [
+     -3415,
+     5019
+    ],
+    "high": 41.1,
+    "long": 49.0,
+    "face": 45.1,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     1167,
+     882
+    ],
+    "high": 39.3,
+    "long": 57.2,
+    "face": 46.9,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 41.1,
+    "find_xz": [
+     1206,
+     833
+    ]
+   },
+   {
+    "xz": [
+     -2012,
+     -180
+    ],
+    "high": 38.7,
+    "long": 70.7,
+    "face": 45.3,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -4234,
+     -1532
+    ],
+    "high": 36.8,
+    "long": 41.6,
+    "face": 45.1,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -2556,
+     -3997
+    ],
+    "high": 36.4,
+    "long": 41.6,
+    "face": 42.4,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     3181,
+     1025
+    ],
+    "high": 34.7,
+    "long": 43.8,
+    "face": 43.1,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     4905,
+     -1208
+    ],
+    "high": 34.3,
+    "long": 43.8,
+    "face": 42.3,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     3598,
+     4770
+    ],
+    "high": 32.3,
+    "long": 35.3,
+    "face": 44.2,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 52.8,
+    "over": 32.4,
+    "find_xz": [
+     3578,
+     4716
+    ]
+   },
+   {
+    "xz": [
+     -5152,
+     1735
+    ],
+    "high": 32.0,
+    "long": 52.8,
+    "face": 46.3,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 34.3,
+    "find_xz": [
+     -5196,
+     1686
+    ]
+   },
+   {
+    "xz": [
+     -583,
+     -1480
+    ],
+    "high": 31.6,
+    "long": 35.3,
+    "face": 44.7,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -436,
+     608
+    ],
+    "high": 29.7,
+    "long": 35.3,
+    "face": 43.3,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 27.4,
+    "find_xz": [
+     -392,
+     578
+    ]
+   },
+   {
+    "xz": [
+     1314,
+     -3588
+    ],
+    "high": 25.7,
+    "long": 31.0,
+    "face": 43.6,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 39.2,
+    "over": 24.8,
+    "find_xz": [
+     1314,
+     -3627
+    ]
+   },
+   {
+    "xz": [
+     1108,
+     725
+    ],
+    "high": 22.2,
+    "long": 31.0,
+    "face": 43.3,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 27.8,
+    "find_xz": [
+     1147,
+     765
+    ]
+   },
+   {
+    "xz": [
+     348,
+     1162
+    ],
+    "high": 20.1,
+    "long": 55.5,
+    "face": 42.5,
+    "kind": null,
+    "why": "the seed says no"
+   }
+  ]
+ },
+ {
+  "seed": 7,
+  "ha": 1310,
+  "n": 36,
+  "next": [
+   91,
+   333,
+   1728
+  ],
+  "way": [
+   471,
+   4963
+  ],
+  "start": 373,
+  "kinds": {
+   "machine": 7,
+   "crate": 8,
+   "soldier": 5
+  },
+  "nofoot": 5,
+  "high": [
+   29,
+   54,
+   74
+  ],
+  "long": [
+   35,
+   90,
+   146
+  ],
+  "today": {
+   "machine": 140,
+   "crate": 204,
+   "soldier": 471
+  },
+  "luck": 23,
+  "start_xz": [
+   -157,
+   461
+  ],
+  "outcrops": [
+   {
+    "xz": [
+     -495,
+     750
+    ],
+    "high": 73.8,
+    "long": 122.8,
+    "face": 44.6,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 57.2,
+    "over": 43.5,
+    "find_xz": [
+     -422,
+     676
+    ]
+   },
+   {
+    "xz": [
+     3874,
+     -1491
+    ],
+    "high": 69.3,
+    "long": 127.5,
+    "face": 52.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -4899,
+     2249
+    ],
+    "high": 66.2,
+    "long": 127.8,
+    "face": 52.9,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -2449,
+     -2759
+    ],
+    "high": 64.4,
+    "long": 145.7,
+    "face": 51.8,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 61.0,
+    "find_xz": [
+     -2471,
+     -2843
+    ]
+   },
+   {
+    "xz": [
+     -5239,
+     1666
+    ],
+    "high": 63.0,
+    "long": 90.4,
+    "face": 50.2,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 52.8,
+    "over": 64.5,
+    "find_xz": [
+     -5176,
+     1627
+    ]
+   },
+   {
+    "xz": [
+     -1852,
+     -1780
+    ],
+    "high": 62.1,
+    "long": 98.0,
+    "face": 51.8,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 40.4,
+    "over": 51.9,
+    "find_xz": [
+     -1784,
+     -1824
+    ]
+   },
+   {
+    "xz": [
+     3581,
+     -2695
+    ],
+    "high": 61.4,
+    "long": 122.8,
+    "face": 52.9,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 41.6,
+    "over": 56.4,
+    "find_xz": [
+     3549,
+     -2765
+    ]
+   },
+   {
+    "xz": [
+     3557,
+     -2857
+    ],
+    "high": 61.4,
+    "long": 90.4,
+    "face": 51.0,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 27.7,
+    "over": 54.4,
+    "find_xz": [
+     3529,
+     -2824
+    ]
+   },
+   {
+    "xz": [
+     -5271,
+     1432
+    ],
+    "high": 60.9,
+    "long": 109.6,
+    "face": 49.8,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     4370,
+     -126
+    ],
+    "high": 60.3,
+    "long": 92.5,
+    "face": 50.9,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -3717,
+     -2000
+    ],
+    "high": 59.1,
+    "long": 92.5,
+    "face": 51.3,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -1745,
+     -2046
+    ],
+    "high": 58.7,
+    "long": 124.8,
+    "face": 51.3,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2951,
+     -901
+    ],
+    "high": 58.3,
+    "long": 145.7,
+    "face": 50.4,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     4053,
+     1503
+    ],
+    "high": 56.7,
+    "long": 114.8,
+    "face": 51.2,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 41.6,
+    "over": 56.8,
+    "find_xz": [
+     4020,
+     1431
+    ]
+   },
+   {
+    "xz": [
+     -5146,
+     1184
+    ],
+    "high": 56.5,
+    "long": 111.8,
+    "face": 49.2,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 43.8,
+    "over": 59.9,
+    "find_xz": [
+     -5127,
+     1255
+    ]
+   },
+   {
+    "xz": [
+     -4792,
+     550
+    ],
+    "high": 55.8,
+    "long": 90.4,
+    "face": 49.3,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 58.8,
+    "over": 56.1,
+    "find_xz": [
+     -4873,
+     569
+    ]
+   },
+   {
+    "xz": [
+     -1076,
+     -3428
+    ],
+    "high": 55.0,
+    "long": 90.4,
+    "face": 50.1,
+    "kind": "machine",
+    "why": "",
+    "lee": false,
+    "off": 27.7,
+    "over": 48.6,
+    "find_xz": [
+     -1059,
+     -3392
+    ]
+   },
+   {
+    "xz": [
+     -4818,
+     1314
+    ],
+    "high": 54.3,
+    "long": 104.2,
+    "face": 50.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     4690,
+     -281
+    ],
+    "high": 54.2,
+    "long": 69.3,
+    "face": 48.8,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 57.2,
+    "over": 40.3,
+    "find_xz": [
+     4735,
+     -353
+    ]
+   },
+   {
+    "xz": [
+     3811,
+     1277
+    ],
+    "high": 53.8,
+    "long": 79.0,
+    "face": 49.4,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     40,
+     898
+    ],
+    "high": 53.6,
+    "long": 55.5,
+    "face": 45.8,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 40.4,
+    "over": 46.4,
+    "find_xz": [
+     69,
+     853
+    ]
+   },
+   {
+    "xz": [
+     -3564,
+     -168
+    ],
+    "high": 53.0,
+    "long": 92.5,
+    "face": 48.7,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 41.6,
+    "over": 50.1,
+    "find_xz": [
+     -3510,
+     -206
+    ]
+   },
+   {
+    "xz": [
+     -1000,
+     -3753
+    ],
+    "high": 48.9,
+    "long": 87.7,
+    "face": 48.0,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 45.2,
+    "find_xz": [
+     -1039,
+     -3814
+    ]
+   },
+   {
+    "xz": [
+     -1858,
+     -2143
+    ],
+    "high": 48.2,
+    "long": 83.2,
+    "face": 46.6,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 39.2,
+    "over": 43.5,
+    "find_xz": [
+     -1843,
+     -2078
+    ]
+   },
+   {
+    "xz": [
+     -2661,
+     70
+    ],
+    "high": 46.5,
+    "long": 62.8,
+    "face": 46.4,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -2864,
+     79
+    ],
+    "high": 45.1,
+    "long": 57.2,
+    "face": 46.3,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 52.8,
+    "over": 46.3,
+    "find_xz": [
+     -2814,
+     39
+    ]
+   },
+   {
+    "xz": [
+     3235,
+     -1606
+    ],
+    "high": 44.1,
+    "long": 65.8,
+    "face": 47.0,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 41.6,
+    "over": 41.1,
+    "find_xz": [
+     3294,
+     -1627
+    ]
+   },
+   {
+    "xz": [
+     -2593,
+     -3794
+    ],
+    "high": 43.7,
+    "long": 49.0,
+    "face": 42.9,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     4461,
+     1376
+    ],
+    "high": 43.7,
+    "long": 76.6,
+    "face": 44.0,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     2090,
+     1116
+    ],
+    "high": 43.3,
+    "long": 69.3,
+    "face": 46.5,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -1118,
+     382
+    ],
+    "high": 43.2,
+    "long": 84.3,
+    "face": 46.4,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 50.0,
+    "over": 16.9,
+    "find_xz": [
+     -1039,
+     353
+    ]
+   },
+   {
+    "xz": [
+     -1942,
+     -2110
+    ],
+    "high": 40.9,
+    "long": 62.8,
+    "face": 46.7,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -325,
+     810
+    ],
+    "high": 40.1,
+    "long": 49.0,
+    "face": 43.0,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -2658,
+     -72
+    ],
+    "high": 38.8,
+    "long": 65.8,
+    "face": 47.3,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 52.8,
+    "over": 44.0,
+    "find_xz": [
+     -2716,
+     -118
+    ]
+   },
+   {
+    "xz": [
+     -3034,
+     -2012
+    ],
+    "high": 29.1,
+    "long": 52.8,
+    "face": 45.3,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -3768,
+     -255
+    ],
+    "high": 29.0,
+    "long": 35.3,
+    "face": 43.0,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 50.0,
+    "over": 30.0,
+    "find_xz": [
+     -3716,
+     -245
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 19,
+  "ha": 1228,
+  "n": 43,
+  "next": [
+   99,
+   382,
+   1586
+  ],
+  "way": [
+   402,
+   2756
+  ],
+  "start": 812,
+  "kinds": {
+   "machine": 8,
+   "crate": 10,
+   "soldier": 5
+  },
+  "nofoot": 9,
+  "high": [
+   20,
+   46,
+   84
+  ],
+  "long": [
+   35,
+   79,
+   150
+  ],
+  "today": {
+   "machine": 137,
+   "crate": 179,
+   "soldier": 425
+  },
+  "luck": 21,
+  "start_xz": [
+   -1108,
+   98
+  ],
+  "outcrops": [
+   {
+    "xz": [
+     -4821,
+     3851
+    ],
+    "high": 84.3,
+    "long": 127.8,
+    "face": 53.9,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 58.8,
+    "over": 47.8,
+    "find_xz": [
+     -4716,
+     3853
+    ]
+   },
+   {
+    "xz": [
+     3717,
+     3867
+    ],
+    "high": 69.1,
+    "long": 136.2,
+    "face": 53.0,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 40.4,
+    "over": 66.5,
+    "find_xz": [
+     3716,
+     3775
+    ]
+   },
+   {
+    "xz": [
+     4667,
+     1858
+    ],
+    "high": 67.5,
+    "long": 149.7,
+    "face": 50.0,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2492,
+     -2205
+    ],
+    "high": 67.3,
+    "long": 97.1,
+    "face": 52.8,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 41.6,
+    "over": 59.2,
+    "find_xz": [
+     2461,
+     -2265
+    ]
+   },
+   {
+    "xz": [
+     -3035,
+     389
+    ],
+    "high": 67.2,
+    "long": 98.0,
+    "face": 52.5,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     597,
+     -2591
+    ],
+    "high": 67.2,
+    "long": 111.8,
+    "face": 52.5,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -2177,
+     -3373
+    ],
+    "high": 64.3,
+    "long": 145.7,
+    "face": 53.4,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 52.8,
+    "over": 33.5,
+    "find_xz": [
+     -2088,
+     -3431
+    ]
+   },
+   {
+    "xz": [
+     1818,
+     -1893
+    ],
+    "high": 62.2,
+    "long": 83.2,
+    "face": 49.5,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 59.3,
+    "find_xz": [
+     1794,
+     -1961
+    ]
+   },
+   {
+    "xz": [
+     1869,
+     1002
+    ],
+    "high": 58.9,
+    "long": 70.7,
+    "face": 45.5,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     4892,
+     -467
+    ],
+    "high": 58.2,
+    "long": 127.5,
+    "face": 43.2,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 59.6,
+    "over": 79.6,
+    "find_xz": [
+     4971,
+     -461
+    ]
+   },
+   {
+    "xz": [
+     2659,
+     5266
+    ],
+    "high": 57.1,
+    "long": 97.1,
+    "face": 43.3,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -3221,
+     154
+    ],
+    "high": 56.0,
+    "long": 87.7,
+    "face": 48.6,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     4074,
+     -1606
+    ],
+    "high": 54.8,
+    "long": 119.7,
+    "face": 49.2,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 58.8,
+    "over": 31.7,
+    "find_xz": [
+     4039,
+     -1706
+    ]
+   },
+   {
+    "xz": [
+     -2383,
+     656
+    ],
+    "high": 54.2,
+    "long": 84.3,
+    "face": 50.1,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -3180,
+     449
+    ],
+    "high": 52.6,
+    "long": 131.5,
+    "face": 49.4,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -2820,
+     96
+    ],
+    "high": 52.3,
+    "long": 87.7,
+    "face": 49.1,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 39.2,
+    "over": 57.2,
+    "find_xz": [
+     -2892,
+     -29
+    ]
+   },
+   {
+    "xz": [
+     -5021,
+     3714
+    ],
+    "high": 49.7,
+    "long": 106.0,
+    "face": 47.1,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     3621,
+     4010
+    ],
+    "high": 49.3,
+    "long": 106.0,
+    "face": 50.8,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 47.5,
+    "find_xz": [
+     3647,
+     3922
+    ]
+   },
+   {
+    "xz": [
+     4670,
+     2030
+    ],
+    "high": 48.8,
+    "long": 79.0,
+    "face": 44.4,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -4633,
+     470
+    ],
+    "high": 47.5,
+    "long": 98.0,
+    "face": 45.3,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 39.2,
+    "over": 44.2,
+    "find_xz": [
+     -4559,
+     451
+    ]
+   },
+   {
+    "xz": [
+     -900,
+     -2099
+    ],
+    "high": 46.9,
+    "long": 69.3,
+    "face": 47.4,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     2821,
+     1385
+    ],
+    "high": 46.4,
+    "long": 74.7,
+    "face": 43.4,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     990,
+     -3109
+    ],
+    "high": 46.0,
+    "long": 145.7,
+    "face": 49.1,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -2509,
+     -49
+    ],
+    "high": 45.6,
+    "long": 133.3,
+    "face": 48.0,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 35.3,
+    "over": 45.0,
+    "find_xz": [
+     -2578,
+     -69
+    ]
+   },
+   {
+    "xz": [
+     -3989,
+     -2526
+    ],
+    "high": 45.3,
+    "long": 62.8,
+    "face": 47.2,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 52.8,
+    "over": 28.8,
+    "find_xz": [
+     -3922,
+     -2500
+    ]
+   },
+   {
+    "xz": [
+     -846,
+     890
+    ],
+    "high": 44.5,
+    "long": 70.7,
+    "face": 47.4,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 49.0,
+    "over": 43.0,
+    "find_xz": [
+     -863,
+     824
+    ]
+   },
+   {
+    "xz": [
+     4510,
+     3045
+    ],
+    "high": 43.8,
+    "long": 62.8,
+    "face": 45.1,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 57.2,
+    "over": 53.1,
+    "find_xz": [
+     4490,
+     2980
+    ]
+   },
+   {
+    "xz": [
+     2587,
+     5371
+    ],
+    "high": 43.4,
+    "long": 41.6,
+    "face": 43.3,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -581,
+     -1888
+    ],
+    "high": 43.4,
+    "long": 96.6,
+    "face": 45.9,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     940,
+     -2741
+    ],
+    "high": 43.2,
+    "long": 74.7,
+    "face": 46.2,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 39.2,
+    "over": 37.0,
+    "find_xz": [
+     892,
+     -2735
+    ]
+   },
+   {
+    "xz": [
+     -2465,
+     263
+    ],
+    "high": 41.6,
+    "long": 76.6,
+    "face": 46.8,
+    "kind": "soldier",
+    "why": "",
+    "lee": false,
+    "off": 40.4,
+    "over": 36.8,
+    "find_xz": [
+     -2461,
+     324
+    ]
+   },
+   {
+    "xz": [
+     -3020,
+     90
+    ],
+    "high": 39.9,
+    "long": 57.2,
+    "face": 46.3,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     4041,
+     1371
+    ],
+    "high": 39.1,
+    "long": 41.6,
+    "face": 43.3,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     3729,
+     1665
+    ],
+    "high": 38.3,
+    "long": 35.3,
+    "face": 43.3,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 43.8,
+    "over": 30.6,
+    "find_xz": [
+     3686,
+     1637
+    ]
+   },
+   {
+    "xz": [
+     2495,
+     317
+    ],
+    "high": 38.0,
+    "long": 62.8,
+    "face": 44.1,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 57.2,
+    "over": 42.4,
+    "find_xz": [
+     2559,
+     294
+    ]
+   },
+   {
+    "xz": [
+     4293,
+     -563
+    ],
+    "high": 37.4,
+    "long": 49.0,
+    "face": 45.8,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 43.8,
+    "over": 37.1,
+    "find_xz": [
+     4343,
+     -578
+    ]
+   },
+   {
+    "xz": [
+     3473,
+     678
+    ],
+    "high": 37.4,
+    "long": 65.8,
+    "face": 45.6,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     3529,
+     538
+    ],
+    "high": 37.0,
+    "long": 41.6,
+    "face": 44.1,
+    "kind": "crate",
+    "why": "",
+    "lee": true,
+    "off": 52.8,
+    "over": 37.6,
+    "find_xz": [
+     3588,
+     559
+    ]
+   },
+   {
+    "xz": [
+     -5015,
+     -397
+    ],
+    "high": 34.1,
+    "long": 43.8,
+    "face": 44.8,
+    "kind": null,
+    "why": "the seed says no"
+   },
+   {
+    "xz": [
+     -3574,
+     -2623
+    ],
+    "high": 31.3,
+    "long": 43.8,
+    "face": 43.1,
+    "kind": "crate",
+    "why": "",
+    "lee": false,
+    "off": 57.2,
+    "over": 21.5,
+    "find_xz": [
+     -3529,
+     -2569
+    ]
+   },
+   {
+    "xz": [
+     935,
+     -3192
+    ],
+    "high": 30.8,
+    "long": 43.8,
+    "face": 43.1,
+    "kind": "machine",
+    "why": "",
+    "lee": true,
+    "off": 40.4,
+    "over": 23.0,
+    "find_xz": [
+     1000,
+     -3167
+    ]
+   },
+   {
+    "xz": [
+     3935,
+     606
+    ],
+    "high": 28.0,
+    "long": 43.8,
+    "face": 44.6,
+    "kind": null,
+    "why": "no level foot"
+   },
+   {
+    "xz": [
+     -221,
+     882
+    ],
+    "high": 19.6,
+    "long": 59.6,
+    "face": 42.8,
+    "kind": "soldier",
+    "why": "",
+    "lee": true,
+    "off": 9.8,
+    "over": 10.6,
+    "find_xz": [
+     -196,
+     873
+    ]
+   }
+  ]
+ }
+]

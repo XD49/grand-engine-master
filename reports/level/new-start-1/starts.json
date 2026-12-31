@@ -1,0 +1,337 @@
+[
+ {
+  "seed": 1,
+  "start": [
+   -412,
+   -500
+  ],
+  "up": 1.7,
+  "patch_ha": 198,
+  "near": 1,
+  "peak": [
+   1294,
+   -2490
+  ],
+  "peak_m": 2621,
+  "peak_up": 1038,
+  "peak_deg": 21.6,
+  "summit_seen": true,
+  "light_needs_m": 0,
+  "hider": {
+   "m": 2561,
+   "up": 998
+  },
+  "between": {
+   "m": 708,
+   "up": 68,
+   "deg": 5.4
+  },
+  "top_showing_m": 791,
+  "massif_deg": [
+   -67,
+   59
+  ],
+  "massif_shows": 79,
+  "snow": {
+   "walk": 83,
+   "straight": 81,
+   "at": [
+    -333,
+    -520
+   ],
+   "through": [
+    "dead forest",
+    "snowfield"
+   ],
+   "climb": 0,
+   "drop": 3,
+   "steepest": 7,
+   "ha": 235
+  },
+  "cliff_pc": 4.0,
+  "cliff45_pc": 0.8,
+  "nearest_cliff": 186,
+  "cliff_above_pc": 99,
+  "ground": [
+   -25,
+   84
+  ],
+  "ways": {
+   "direct": 24,
+   "round_": 0,
+   "none": 0,
+   "worst": 518
+  },
+  "walk_to_top": 0,
+  "walk_to_massif": 0,
+  "walk_to_300": 0
+ },
+ {
+  "seed": 2,
+  "start": [
+   -647,
+   2363
+  ],
+  "up": 13.0,
+  "patch_ha": 210,
+  "near": 1,
+  "peak": [
+   -3069,
+   1245
+  ],
+  "peak_m": 2667,
+  "peak_up": 1031,
+  "peak_deg": 21.1,
+  "summit_seen": true,
+  "light_needs_m": 0,
+  "hider": {
+   "m": 2605,
+   "up": 979
+  },
+  "between": {
+   "m": 679,
+   "up": 217,
+   "deg": 17.6
+  },
+  "top_showing_m": 182,
+  "massif_deg": [
+   -90,
+   40
+  ],
+  "massif_shows": 43,
+  "snow": {
+   "walk": 98,
+   "straight": 97,
+   "at": [
+    -559,
+    2324
+   ],
+   "through": [
+    "dead forest",
+    "snowfield"
+   ],
+   "climb": 1,
+   "drop": 5,
+   "steepest": 12,
+   "ha": 254
+  },
+  "cliff_pc": 14.0,
+  "cliff45_pc": 5.5,
+  "nearest_cliff": 196,
+  "cliff_above_pc": 96,
+  "ground": [
+   -44,
+   129
+  ],
+  "ways": {
+   "direct": 22,
+   "round_": 1,
+   "none": 1,
+   "worst": 1086
+  },
+  "walk_to_top": 0,
+  "walk_to_massif": 0,
+  "walk_to_300": 86
+ },
+ {
+  "seed": 4,
+  "start": [
+   1265,
+   529
+  ],
+  "up": -43.4,
+  "patch_ha": 424,
+  "near": 1,
+  "peak": [
+   -765,
+   2853
+  ],
+  "peak_m": 3085,
+  "peak_up": 1077,
+  "peak_deg": 19.2,
+  "summit_seen": false,
+  "light_needs_m": 27.3,
+  "hider": {
+   "m": 135,
+   "up": 50
+  },
+  "between": {
+   "m": 135,
+   "up": 50,
+   "deg": 19.7
+  },
+  "top_showing_m": -27,
+  "massif_deg": [
+   -69,
+   46
+  ],
+  "massif_shows": 0,
+  "snow": {
+   "walk": 215,
+   "straight": 212,
+   "at": [
+    1382,
+    353
+   ],
+   "through": [
+    "dead forest",
+    "snowfield"
+   ],
+   "climb": 5,
+   "drop": 1,
+   "steepest": 12,
+   "ha": 247
+  },
+  "cliff_pc": 6.4,
+  "cliff45_pc": 1.4,
+  "nearest_cliff": 112,
+  "cliff_above_pc": 100,
+  "ground": [
+   -4,
+   117
+  ],
+  "ways": {
+   "direct": 24,
+   "round_": 0,
+   "none": 0,
+   "worst": 544
+  },
+  "walk_to_top": 10,
+  "walk_to_massif": 10,
+  "walk_to_300": 59
+ },
+ {
+  "seed": 7,
+  "start": [
+   -157,
+   461
+  ],
+  "up": 1.8,
+  "patch_ha": 311,
+  "near": 1,
+  "peak": [
+   -382,
+   2794
+  ],
+  "peak_m": 2344,
+  "peak_up": 1036,
+  "peak_deg": 23.8,
+  "summit_seen": true,
+  "light_needs_m": 0,
+  "hider": {
+   "m": 2282,
+   "up": 1005
+  },
+  "between": {
+   "m": 492,
+   "up": 146,
+   "deg": 16.4
+  },
+  "top_showing_m": 346,
+  "massif_deg": [
+   -61,
+   75
+  ],
+  "massif_shows": 65,
+  "snow": {
+   "walk": 120,
+   "straight": 118,
+   "at": [
+    -108,
+    353
+   ],
+   "through": [
+    "dead forest",
+    "snowfield"
+   ],
+   "climb": 9,
+   "drop": 5,
+   "steepest": 11,
+   "ha": 201
+  },
+  "cliff_pc": 7.1,
+  "cliff45_pc": 2.8,
+  "nearest_cliff": 169,
+  "cliff_above_pc": 98,
+  "ground": [
+   -37,
+   126
+  ],
+  "ways": {
+   "direct": 21,
+   "round_": 3,
+   "none": 0,
+   "worst": 824
+  },
+  "walk_to_top": 0,
+  "walk_to_massif": 0,
+  "walk_to_300": 0
+ },
+ {
+  "seed": 19,
+  "start": [
+   -1108,
+   98
+  ],
+  "up": -0.6,
+  "patch_ha": 180,
+  "near": 1,
+  "peak": [
+   -304,
+   2902
+  ],
+  "peak_m": 2917,
+  "peak_up": 1038,
+  "peak_deg": 19.6,
+  "summit_seen": true,
+  "light_needs_m": 0,
+  "hider": {
+   "m": 2791,
+   "up": 969
+  },
+  "between": {
+   "m": 1071,
+   "up": 162,
+   "deg": 8.5
+  },
+  "top_showing_m": 601,
+  "massif_deg": [
+   -50,
+   70
+  ],
+  "massif_shows": 66,
+  "snow": {
+   "walk": 86,
+   "straight": 84,
+   "at": [
+    -1059,
+    29
+   ],
+   "through": [
+    "dead forest",
+    "snowfield"
+   ],
+   "climb": 10,
+   "drop": 0,
+   "steepest": 13,
+   "ha": 502
+  },
+  "cliff_pc": 1.3,
+  "cliff45_pc": 0.0,
+  "nearest_cliff": 337,
+  "cliff_above_pc": 98,
+  "ground": [
+   -22,
+   99
+  ],
+  "ways": {
+   "direct": 24,
+   "round_": 0,
+   "none": 0,
+   "worst": 500
+  },
+  "walk_to_top": 0,
+  "walk_to_massif": 0,
+  "walk_to_300": 0
+ }
+]
