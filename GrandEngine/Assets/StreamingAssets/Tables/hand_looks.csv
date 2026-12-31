@@ -1,0 +1,7 @@
+id,shape,across_m,high_m,grey,inside_grey,glow,note
+tin,can,0.075,0.1,0.42,0.3,0,EAT-HANDS-1 stand-in shape until Art makes the tin
+officer,can,0.085,0.09,0.36,0.3,0,EAT-HANDS-1 stand-in
+empty_tin,can,0.075,0.1,0.42,0.05,0,EAT-HANDS-1 stand-in: the same tin with a dark inside
+embers_tin,can,0.075,0.1,0.3,0.1,1,EAT-HANDS-1 stand-in: the inside glows
+bar,lump,0.03,0.02,0.3,0,0,EAT-HANDS-1 stand-in
+berries,lump,0.022,0.022,0.12,0,0,EAT-HANDS-1 stand-in

@@ -131,7 +131,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             int blows = Blows(), emptyWas = Has("empty_tin");
             Check22(LoopEat.I.InHand >= 0, $"the tin is still in his hand ({Is()})");
             yield return Click(); bool began = LoopEat.I.Rules.Eating;
-            yield return Go(LoopEat.S.eatS * 0.5f); ShovelStill("eating", 0.9f, 0.3f); // half way through
+            var hand = LoopHandItem.I; float mouth = -1f;
+            if (hand) Check22(hand.Shown == "tin", $"the tin is seen in his hand ({hand.Shown ?? "nothing"})");
+            yield return Go(LoopEat.S.eatS * 0.5f);
+            if (hand && hand.Body) mouth = Vector3.Distance(hand.At, hand.Body.Mouth);
+            ShovelStill("eating", 0.9f, 0.3f); // half way through
+            if (hand) Check22(mouth >= 0f && mouth < 0.15f, $"half way through the tin is at his mouth: {mouth * 100f:0} cm from it");
             yield return Go(LoopEat.S.eatS * 0.5f + 0.5f);
             Check22(began && LoopEat.I.Eaten == ate + 1 && Has("tin") == tins - 1, $"the left button eats it in {LoopEat.S.eatS:0.0} s: {tins} before, {Has("tin")} now ({Is()})");
             Check22(Has("empty_tin") == emptyWas + 1, "it leaves an empty tin");
@@ -159,9 +164,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return LookAt(fire + Vector3.up * 0.1f);
             Say($"  he stands {Flat(T.Player.transform.position - fire).magnitude:0.0} m from the hull fire; F would act on: {inv.AimNote()}");
             int filled = LoopEmbers.I.Filled, sticks = Has("stick"), pieces = W.W.Pieces.Count;
-            In5.Hold(Key.F, true); yield return Go(LoopEmbers.S.fillS * 0.6f); ShovelStill("filling", 0.9f, 0.3f);
+            float high = hand ? hand.At.y : 0f;
+            if (hand) Check22(hand.Shown == "empty_tin", $"the empty tin is seen in his hand ({hand.Shown ?? "nothing"})");
+            In5.Hold(Key.F, true); yield return Go(LoopEmbers.S.fillS * 0.6f);
+            if (hand) Check22(high - hand.At.y > 0.15f, $"he holds it down to the fire: {(high - hand.At.y) * 100f:0} cm lower than before, {Vector3.Distance(hand.At, fire):0.0} m from the fire");
+            ShovelStill("filling", 0.9f, 0.3f);
             yield return Go(LoopEmbers.S.fillS * 0.4f + 0.6f); In5.Hold(Key.F, false); yield return Go(0.4f);
             Check22(LoopEmbers.I.Filled == filled + 1 && Has("embers_tin") == 1 && Has("empty_tin") == emptyWas, $"F held for {LoopEmbers.S.fillS:0.0} s fills it ({Is()})");
+            if (hand) Check22(hand.Shown == "embers_tin" || PlaceOf("embers_tin") != inv.Inv.Selected, $"the full tin is seen in his hand ({hand.Shown ?? "nothing"})");
             Check22(W.Hands.Count == 0 && Has("stick") == sticks && W.W.Pieces.Count == pieces, $"the same F takes nothing out of the fire (in his hands {W.Hands.Count}, sticks {Has("stick") - sticks}, pieces {W.W.Pieces.Count - pieces})");
             HotThing Hot() => inv.Inv.Slots.SelectMany(s => s.Things).OfType<HotThing>().FirstOrDefault();
             var hot = Hot();

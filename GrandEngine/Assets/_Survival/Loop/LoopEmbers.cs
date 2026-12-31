@@ -52,6 +52,8 @@ namespace GE.Survival.Loop
         public static LoopEmbers I { get; private set; }
 
         public int Filled { get; private set; }
+        /// <summary>How far the filling is, 0 to 1; -1: he fills nothing (LoopHandItem shows it)</summary>
+        public float FillShare => heldS < 0f ? -1f : Mathf.Clamp01(heldS / Mathf.Max(0.01f, S.fillS));
         /// <summary>How often a hand was looked at for a tin to fill, this Play: with the switch off never (the gate reads it)</summary>
         public static int Asked { get; private set; }
 
