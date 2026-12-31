@@ -5,7 +5,7 @@ namespace GE.Survival.Terrain
     // LAND-12K-1 stage 6: the walk from home to every place, and the four tiers: far AND high (the director 12-25; the Level Designer's
     // reports/level/ld-handover-1, steps 5 to 7). By rule from the finished net, nothing by chance. Lengths are whole centimetres, so the
     // answer is the same on every machine. A border may leave the pure walk line by BeltM: inside that belt it settles on ridges and valley lines.
-    public sealed class LandTiers
+    public sealed partial class LandTiers
     {
         /// <summary>Tier 2, 3 and 4: at least this walk from home (on foot, then hands) and this height over home, m</summary>
         public static readonly int[] WalkM = { 1500, 3000, 4500 }, UpM = { 95, 191, 286 };

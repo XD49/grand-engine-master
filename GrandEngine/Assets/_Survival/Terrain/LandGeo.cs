@@ -14,7 +14,7 @@ namespace GE.Survival.Terrain
     // Tables/biome_rules.csv: one row is one biome, the first row that fits wins, an empty cell is no limit. A new biome is a new row, no code.
     // Tables/land_facts.csv: how the facts are measured and where the start may lie. Tables/start_passes.csv: how even the start must be, the first pass that finds one wins
     // (the Level Designer's reports/level/forest-rule-1). Only the forest and the start read this so far.
-    public sealed class LandGeo
+    public sealed partial class LandGeo
     {
         /// <summary>The switch land.biomes_by_land, off: the forest is land-forest-1's circle round home. Works only with the 12 km land and its forest on</summary>
         public static bool On;
@@ -41,7 +41,7 @@ namespace GE.Survival.Terrain
         {
             Fresh();
             lock (gate) if (starts.TryGetValue(seed, out var v)) return v; // asked often
-            return new LandGeo(seed, NetKeep.Get(seed, Land12k.Net(seed)), seedWindToward).Start;
+            return LandGeoKeep.Get(seed, NetKeep.Get(seed, Land12k.Net(seed)), seedWindToward).Start;
         }
 
         /// <summary>Where the wind comes from by this map, deg: the row's wind_from_deg, or the seed's own where the row says -1</summary>
@@ -187,7 +187,7 @@ namespace GE.Survival.Terrain
             int k = j * N + i; float a = f[k], b = f[k + 1], c = f[k + N], d = f[k + N + 1]; if (a + b + c + d <= 0f) return 0f; u -= i; v -= j; return (a + (b - a) * u) * (1f - v) + (c + (d - c) * u) * v;
         }
         public ulong Fingerprint() { ulong f = 1469598103934665603UL; foreach (byte b in biome) { f ^= b; f *= 1099511628211UL; } return f; }
-        public string Summary() => $"LAND GEO: start {(StartCell < 0 ? "NONE (" + Fault + ")" : $"cell {StartCell / N},{StartCell % N} at {Start.x:0},{Start.y:0}, {StartDeepM:0} m inside a patch of {PatchHa:0} ha, {StartRoughM:0.0} m uneven, pass {StartPass}")}, wind from {WindFromDeg:0}, map {Fingerprint():x16}, made in {BuildMs:0} ms";
+        public string Summary() => $"LAND GEO: start {(StartCell < 0 ? "NONE (" + Fault + ")" : $"cell {StartCell / N},{StartCell % N} at {Start.x:0},{Start.y:0}, {StartDeepM:0} m inside a patch of {PatchHa:0} ha, {StartRoughM:0.0} m uneven, pass {StartPass}")}, wind from {WindFromDeg:0}, map {Fingerprint():x16}, {(Kept ? "unpacked" : "made")} in {BuildMs:0} ms{(LandGeoKeep.On ? "; " + LandGeoKeep.LastSaid : "")}";
     }
 
     static class LandGeoTables
