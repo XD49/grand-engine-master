@@ -113,6 +113,7 @@ pack.hurt_flash_s,0.4,s the red flash of the open pack takes to fade (PACK-FLASH
 soldier.injector_share,0.125,share,0,1
 soldier.food_share,0.25,share,0,1
 box.steam_foot_x,2,times thicker at the foot of a buried box's steam,1,4
+box.wreck_off_m,15,m a buried box keeps off the wreck's pieces and fires and finds (only with the switch box.world_rules; stand-in),0,200
 soldier.cloth_least,1,cloth,0,10
 soldier.cloth_most,2,cloth,0,10
 clothes.cloth,3,cloth,1,50

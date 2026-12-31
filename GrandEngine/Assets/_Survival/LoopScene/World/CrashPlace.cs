@@ -9,7 +9,14 @@ namespace GE.Survival.LoopScene
     static class CrashPlace
     {
         static CrashWatchRig rig;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() => Expedition.CrashPlace = Where;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { Expedition.CrashPlace = Where; Expedition.WreckGround = Ground; }
+        // BOX-RULES-1: from the crash's layout alone, which is the seed's: the same at every start and after a load. Its pieces, its fires, and the ring round his place where its finds are laid. An old crash with no layout: 60 m round his place
+        static System.Func<Vector2, bool> Ground(float off)
+        {
+            var at = Where(); if (!at.crash || at.wake == null) return _ => false; var w = new Vector2(at.wake.Value.x, at.wake.Value.z); var l = rig.Lay; if (l == null) return p => (p - w).sqrMagnitude < 3600f;
+            var puts = l.Puts.ToArray(); var fires = l.Fires.ToArray(); float ring = rig.S.findsNearM + off;
+            return p => { if ((p - w).sqrMagnitude < ring * ring) return true; foreach (var f in fires) if ((f.At - p).sqrMagnitude < off * off) return true; foreach (var u in puts) if (u.Inside(p, off)) return true; return false; };
+        }
         static (bool crash, Vector3? wake) Where()
         {
             if (!rig) rig = Object.FindAnyObjectByType<CrashWatchRig>();

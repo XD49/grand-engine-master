@@ -81,7 +81,13 @@ namespace GE.Survival.Camp
             var b = new LootBox { Id = id, Kind = kind, Pool = pool, At = at, DropM = dropM, Show = show }; All.Add(b); if (opened.ContainsKey(id)) dirty = true; return b;
         }
         /// <summary>The world is laid again from the start: no box, none opened (the camp has taken the things set by hand away)</summary>
-        public void Clear() { All.Clear(); opened.Clear(); humps.Clear(); dirty = false; }
+        public void Clear() { All.Clear(); opened.Clear(); humps.Clear(); dirty = false; SeenChanges++; }
+        /// <summary>BOX-RULES-1: goes up whenever the save brings in a box he has been near or opened, or all are forgotten</summary>
+        public int SeenChanges { get; private set; }
+        /// <summary>BOX-RULES-1: every box he has been near (its hump was laid) or opened, with its place</summary>
+        public List<KeyValuePair<int, Vector2>> Seen() { var l = new List<KeyValuePair<int, Vector2>>(humps); foreach (var kv in opened) if (!humps.ContainsKey(kv.Key)) l.Add(kv); l.Sort((a, b) => a.Key.CompareTo(b.Key)); return l; }
+        /// <summary>BOX-RULES-1: a box is taken out of the list (it comes back under the number the save knows it by)</summary>
+        public void Remove(LootBox b) { if (b == null) return; foreach (var t in b.Lying.Values) if (t) { items.ByHand.Remove(t); Destroy(t.gameObject); } b.Lying.Clear(); All.Remove(b); }
         /// <summary>Is the snow hump over this box still to be laid? Once laid the ground's pages carry it, dug or not</summary>
         public bool HumpDue(LootBox b) { if (humps.ContainsKey(b.Id)) return false; humps[b.Id] = new Vector2(b.At.x, b.At.z); return true; }
         /// <summary>He comes near a box of the world, or goes: its dropped things lie only while its ground is there</summary>
@@ -124,7 +130,7 @@ namespace GE.Survival.Camp
         }
         void OnDestroy() => Unhook();
         void Unhook() { if (data != null) { data.PageExported -= PageOut; data.PageImported -= PageIn; data.Reloading -= OnReloading; } data = null; }
-        void OnReloading() { opened.Clear(); humps.Clear(); dirty = true; Reloads++; }
+        void OnReloading() { opened.Clear(); humps.Clear(); dirty = true; Reloads++; SeenChanges++; }
         void PageOut(GroundData.Page p, int i0, int j0)
         {
             Out(p, i0, j0, PageKey, opened); Out(p, i0, j0, HumpKey, humps);
@@ -135,7 +141,7 @@ namespace GE.Survival.Camp
             foreach (var kv in of) if (kv.Value.x >= x0 && kv.Value.x < x0 + p.W * data.Cell && kv.Value.y >= z0 && kv.Value.y < z0 + p.H * data.Cell) { (a ??= new List<float>()).Add(kv.Key); a.Add(kv.Value.x); a.Add(kv.Value.y); }
             if (a != null) { (p.Extra ??= new Dictionary<string, float[]>())[key] = a.ToArray(); p.Changed = true; }
         }
-        void PageIn(GroundData.Page p, int i0, int j0) { if (In(p, PageKey, opened)) dirty = true; In(p, HumpKey, humps); }
+        void PageIn(GroundData.Page p, int i0, int j0) { bool o = In(p, PageKey, opened), h = In(p, HumpKey, humps); if (o) dirty = true; if (o || h) SeenChanges++; }
         static bool In(GroundData.Page p, string key, Dictionary<int, Vector2> to)
         {
             if (p.Extra == null || !p.Extra.TryGetValue(key, out var a)) return false; bool any = false;
