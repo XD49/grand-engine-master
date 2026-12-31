@@ -19,6 +19,7 @@ namespace GE.Survival.Move
             H<MoveSettings>("player.walk_x", s => s.climb.walkSpeedMul, (s, v) => s.climb.walkSpeedMul = v);
             H<MoveSettings>("climb.from_deg", s => s.climb.handsFromDeg, (s, v) => { s.climb.handsFromDeg = v; s.climb.handsToDeg = Mathf.Max(50f, v); });
             H<MoveSettings>("player.run", s => s.player.sprintSpeed, (s, v) => s.player.sprintSpeed = v);
+            H<MoveSettings>("move.uphill_loss_share", s => s.slope.uphillLossShare, (s, v) => s.slope.uphillLossShare = v); // UPHILL-HALF
         }
         static IEnumerable<MoveSettings> MoveSettingsLive() { var m = FindAnyObjectByType<MoveRig>(); if (m && m.Settings) yield return m.Settings; yield break; }
     }

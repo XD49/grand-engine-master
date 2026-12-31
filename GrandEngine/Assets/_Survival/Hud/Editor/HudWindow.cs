@@ -66,7 +66,7 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator WindowMakes(LoopInventory bag)
         {
             var v = bag.Inv; var cs = CraftSlice.I;
-            if (!bag.PackShown) yield return GateInput.Tap(Key.I);
+            if (!bag.PackShown) yield return GateInput.Tap(LoopModes.PackKey);
             yield return Kept(0.5);
             Say(Win.Open && Win.StationLit(0) && !Win.StationLit(1), "the window: HAND lit, BENCH dark (none built)");
             int sticks0 = Count(v, "stick"), cobble0 = Count(v, "cobble"), axes0 = Count(v, "axe");
@@ -91,14 +91,14 @@ namespace GE.Survival.Hud.EditorTools
             Say(cs, "the crash site's crafting is in this world");
             if (!cs) { yield return Shut(bag); yield break; }
             Say(Win.TileOf("bench") < 0 && !Win.Book.Listed().Exists(k => k.Id == "bench"), "no bench tile: the bench is a build, built by hand at the hull until the hammer exists");
-            yield return GateInput.Tap(Key.I);
+            yield return GateInput.Tap(LoopModes.PackKey);
             int need = 0; for (int i = 0; i < 12 && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); need++; if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
             bool built = cs.BuildBench(); yield return Kept(2);
             Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})");
             if (!cs.BenchBuilt) { yield return Shut(bag); yield break; }
             Lay(v, CraftSlice.Powder, 2, v.BarSlots); Lay(v, CraftSlice.Metal, 2, v.BarSlots);
             int mags0 = Count(v, CrashWatchPatrol.MagId), powder0 = Count(v, CraftSlice.Powder);
-            yield return GateInput.Tap(Key.I); yield return Kept(0.5);
+            yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
             Say(Win.StationLit(1), "beside the bench: BENCH lit");
             yield return ClickRect(Win.TabRect(Win.TabOf("ammo")));
             GateInput.At(MouseAt(Win.TileRect(Win.TileOf("ammo")))); yield return Frames(4);
@@ -154,7 +154,7 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator WindowHard(LoopInventory bag)
         {
             var v = bag.Inv; var carry = Resources.Load<CarrySettings>("CarrySettings");
-            if (!bag.PackShown) yield return GateInput.Tap(Key.I);
+            if (!bag.PackShown) yield return GateInput.Tap(LoopModes.PackKey);
             yield return Kept(0.5);
             Say(Win.Open, "the window is open for the hard part");
             if (!Win.Open) { yield return Shut(bag); yield break; }
@@ -300,10 +300,10 @@ namespace GE.Survival.Hud.EditorTools
             Say(Sign == "WORK" && !LoopModes.WeaponOut, $"the sign says {Sign} in work mode");
             yield return WindowStill("sign_work");
 
-            // I opens the one window; the old pack stays shut; the bar of 10 is below it
-            yield return GateInput.Tap(Key.I);
+            // E opens the one window; the old pack stays shut; the bar of 10 is below it
+            yield return GateInput.Tap(LoopModes.PackKey);
             yield return Kept(0.5);
-            Say(bag.PackShown && Win && Win.Open && !H.Pack.Open, "on: I opens the one window, the old pack stays shut");
+            Say(bag.PackShown && Win && Win.Open && !H.Pack.Open, $"on: {LoopModes.PackKeyName} opens the one window, the old pack stays shut");
             if (!Win || !Win.Open) yield break;
             var wr = Win.WindowRt; var corners = new Vector3[4]; wr.GetWorldCorners(corners);
             float winBottom = Screen.height - RectTransformUtility.WorldToScreenPoint(null, corners[0]).y;

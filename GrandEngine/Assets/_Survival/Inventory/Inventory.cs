@@ -41,6 +41,19 @@ namespace GE.Survival.Inventory
         /// kinds). By default the bar and the pack take anything and the gear places nothing</summary>
         public System.Func<int, string, bool> Takes;
         internal void Changed() => Version++;
+        // PLAY-FIX-3 (the director, 31 Dec): a thing taken in the hand is out of its place, and the place stays its own: it goes back there, and
+        // another kind picked up meanwhile takes the next empty place (this one only when there is no other). -1: nothing is out
+        public int OutPlace { get; private set; } = -1; public string OutId { get; private set; }
+        public void Out(int place, string id) { OutPlace = place >= 0 && place < Slots.Length ? place : -1; OutId = OutPlace < 0 ? null : id; }
+        /// <summary>From the hand back into its place; that is taken or full: as any new thing. Out: the place, -1 when full</summary>
+        public int PutBack(string id, object thing)
+        {
+            int i = OutPlace; bool own = i >= 0 && OutId == id; Out(-1, null); if (!own) return Add(id, thing);
+            var s = Slots[i]; if (!s.Empty && (s.Id != id || s.Count >= StackOf(id))) return Add(id, thing);
+            if (s.Empty) { s.Id = id; s.Things.Clear(); } s.Things.Add(thing); Version++; return i;
+        }
+        /// <summary>The window holds a stack by the mouse: the hand takes nothing out of a place meanwhile</summary>
+        public bool Dragging;
 
         public Inventory(int barSlots = 10, int packSlots = 30)
         {
@@ -56,8 +69,9 @@ namespace GE.Survival.Inventory
         {
             int max = StackOf(id);
             for (int i = 0; i < Slots.Length; i++) if (Slots[i].Id == id && Slots[i].Count > 0 && Slots[i].Count < max) return i;
-            for (int i = 0; i < Slots.Length; i++) if (Slots[i].Empty) return i;
-            return -1;
+            bool kept = OutPlace >= 0 && Slots[OutPlace].Empty; if (kept && OutId == id) return OutPlace;
+            for (int i = 0; i < Slots.Length; i++) if (Slots[i].Empty && !(kept && i == OutPlace)) return i;
+            return kept ? OutPlace : -1;
         }
         public bool HasRoom(string id) => RoomFor(id) >= 0;
         // in: the place it went to, -1 when full
@@ -103,6 +117,6 @@ namespace GE.Survival.Inventory
             B.Id = id; B.Things.Clear(); B.Things.AddRange(tmp);
             if (A.Count == 0) A.Id = null; if (B.Count == 0) B.Id = null; Version++;
         }
-        public List<object> Clear() { var all = new List<object>(); foreach (var s in Slots) { all.AddRange(s.Things); s.Things.Clear(); s.Id = null; } Version++; return all; }
+        public List<object> Clear() { var all = new List<object>(); foreach (var s in Slots) { all.AddRange(s.Things); s.Things.Clear(); s.Id = null; } Out(-1, null); Version++; return all; }
     }
 }

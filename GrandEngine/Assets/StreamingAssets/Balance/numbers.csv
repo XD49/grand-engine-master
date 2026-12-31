@@ -140,6 +140,7 @@ swarm.speed_high,1.08,share,0.1,3
 player.walk,1.5,m/s,0.2,10
 player.walk_x,1.45,times,0.2,5
 player.run,2.4,m/s,0.2,10
+move.uphill_loss_share,0.5,share of the uphill speed loss that counts walking and running; 1 = all of it as before 12-31; 0 = as fast as on the flat (director tunes),0,1
 climb.from_deg,60,deg (Lead stand-in; director tunes; was 42),45,60
 climb.steep_walk_x,0.6,share of walk (Lead stand-in; director tunes),0.1,1
 swarm.hunters,12,machines,0,60
@@ -446,6 +447,7 @@ grid.mend_hp,6,health a hit,1,60
 grid.mend_s,0.6,s,0.1,5
 grid.near_m,5,m he pays a piece from what lies this near (BUILD-1 stand-in; director tunes),0,30
 grid.menu_hold_s,0.25,s the menu key is held before the pieces show,0.05,2
+grid.take_hold_s,0.3,s the right mouse button is held with the hammer to take a piece back; let go sooner it is a tap and opens the pieces,0.05,2
 item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
 item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
 item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20

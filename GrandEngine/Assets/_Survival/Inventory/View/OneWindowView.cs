@@ -99,7 +99,7 @@ namespace GE.Survival.Inventory
 
         public void Show(bool open)
         {
-            if (Open && !open) grab = default; // closing forgets the grab: nothing has moved
+            if (Open && !open) { grab = default; if (Inv != null) Inv.Dragging = false; } // closing forgets the grab: nothing has moved
             Open = open; if (!root) return;
             win.gameObject.SetActive(open); dim.gameObject.SetActive(open); if (!open) ghost.gameObject.SetActive(false);
         }
@@ -120,13 +120,15 @@ namespace GE.Survival.Inventory
         public Rect PlaceRect(int place) => place < Inv.BarSlots ? (Bar ? Bar.PlaceRect(place) : default) : place < Inv.Size ? OnScreen(Look.Pack(place - Inv.BarSlots)) : OnScreen(Look.Gear(place - Inv.Size));
 
         // ---- the input, once a frame (mouse px from the bottom left, as the mouse has it) ----
-        public void Tick(Pointer m)
+        public void Tick(Pointer m) { if (Inv == null || !Open) return; Mouse(m); Inv.Dragging = grab.Held; }
+        void Mouse(Pointer m)
         {
-            if (Inv == null || !Open) return;
             var p = new Vector2(m.At.x, SH - m.At.y); Input2D = p;
             int at = At(p); pointed = at >= 0 ? at : -1;
             if (!grab.Held && MakeClick(p, m)) return; // the make side: tabs, tiles, cancel
             if (grab.Held && !Moves.Still(Inv, grab)) grab = default; // a hit or a make took the whole stack: the grab is forgotten
+            // PLAY-FIX-3: a piece of this bar place that is in his hand goes back first, so the whole stack is there to take
+            if ((m.LeftDown || m.RightDown) && !grab.Held && at >= 0 && at == Inv.Selected) Moving?.Invoke(at, at);
             if (m.LeftDown && at >= 0 && !Moves.At(Inv, at).Empty)
             {
                 if (m.Ctrl) { Drop(at, Moves.At(Inv, at).Count); return; }

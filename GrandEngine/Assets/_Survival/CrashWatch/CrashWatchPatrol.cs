@@ -550,7 +550,7 @@ namespace GE.Survival.CrashWatch
         }
         bool RockAt(float x, float z)
         {
-            if (r && r.BenchSpotSet && Mathf.Abs(x - r.BenchSpotAt.x) <= 0.5f && Mathf.Abs(z - r.BenchSpotAt.z) <= 0.5f) return true; // BENCH-SPOT (the Lead 12-28): the reserved bench cell is closed on their map from the start, so the map needs no rebuild when the bench is built
+            if (r && r.BenchSpotSet && !CraftSlice.BenchByHammer && Mathf.Abs(x - r.BenchSpotAt.x) <= 0.5f && Mathf.Abs(z - r.BenchSpotAt.z) <= 0.5f) return true; // PLAY-FIX-1 (5): with the bench a piece of the hammer nothing is reserved at the hull: the cell is open // BENCH-SPOT (the Lead 12-28): the reserved bench cell is closed on their map from the start, so the map needs no rebuild when the bench is built
             if (WreckAt(x, z)) return true;
             if (!RocksBlock || rockCols.Count == 0) return false; bool near = false;
             for (int i = 0; i < rockCols.Count && !near; i++) { var c = rockCols[i]; if (!c) continue; var b = c.bounds; near = x > b.min.x - 0.5f && x < b.max.x + 0.5f && z > b.min.z - 0.5f && z < b.max.z + 0.5f; }

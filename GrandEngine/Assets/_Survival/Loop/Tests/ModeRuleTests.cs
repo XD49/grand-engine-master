@@ -71,7 +71,7 @@ namespace GE.Survival.Loop.Tests
         public void TabIsThePackWithTheSwitchOffAndTheModeWithItOn()
         {
             Assert.AreEqual(Key.Tab, LoopModes.PackKeyWith(false));
-            Assert.AreEqual(Key.I, LoopModes.PackKeyWith(true));
+            Assert.AreEqual(Key.E, LoopModes.PackKeyWith(true)); // PLAY-FIX-1: the director, 31 Dec (I before)
             Assert.AreEqual(Key.Tab, LoopModes.SwitchKey);
             Assert.AreEqual(Key.Tab, LoopModes.PackKey, "off as the game stands");
             Assert.AreEqual("Tab", LoopModes.PackKeyName);
