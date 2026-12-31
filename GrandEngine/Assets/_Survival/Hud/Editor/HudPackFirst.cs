@@ -50,6 +50,8 @@ namespace GE.Survival.Hud.EditorTools
         {
             yield return Play(true);
             yield return ForestBegin();
+            // what the editor logged before he woke is not the game's (Unity's own search index on a fresh checkout): shown, not counted
+            int err0 = errors.Count; foreach (var e in errors) Log($"   logged before he woke, not counted: {e}");
             var bag = Object.FindAnyObjectByType<LoopInventory>();
             var items = Object.FindAnyObjectByType<ItemsRig>();
             Say(bag && bag.Inv != null && items, "he has a pack and the land has things");
@@ -73,7 +75,7 @@ namespace GE.Survival.Hud.EditorTools
             Log($"   bar before [{bar0}], after [{PfBar(inv)}]; the rock lies in place {at + 1}");
             if (on) Say(inv.CountOf("cobble") == 1 && at >= bar && PfBar(inv) == bar0, $"F takes a rock: it lies in the pack (place {at + 1}, the bar has {bar}) and the bar is as it was");
             else Say(inv.CountOf("cobble") == 1 && at >= 0 && at < bar, $"switch off: F takes a rock and it lies on the bar as before (place {at + 1})");
-            if (!on) { Say(errors.Count == 0, $"no errors ({errors.Count})"); yield break; }
+            if (!on) { Say(errors.Count == err0, $"no errors since he woke ({errors.Count - err0}{(errors.Count > err0 ? ": " + errors[err0] : "")})"); yield break; }
             // 2. the second joins the first's stack in the pack
             yield return PfTake(bag, items, 0.5f);
             Say(inv.CountOf("cobble") == 2 && at >= 0 && inv.Slots[at].Count == 2 && PfBar(inv) == bar0, $"a second rock joins the first in the pack ({(at >= 0 ? inv.Slots[at].Count : 0)} in place {at + 1})");
@@ -106,7 +108,7 @@ namespace GE.Survival.Hud.EditorTools
             string bar1 = PfBar(inv);
             yield return PfTake(bag, items, 1.5f);
             Say(inv.CountOf("cobble") == 0 && pfRock && pfRock.gameObject.activeInHierarchy && PfBar(inv) == bar1, $"with the pack full F does not take the rock: it stays on the ground and the bar is as it was; he reads '{Wood.LastSay}'");
-            Say(errors.Count == 0, $"no errors ({errors.Count})");
+            Say(errors.Count == err0, $"no errors since he woke ({errors.Count - err0}{(errors.Count > err0 ? ": " + errors[err0] : "")})");
         }
     }
 }
