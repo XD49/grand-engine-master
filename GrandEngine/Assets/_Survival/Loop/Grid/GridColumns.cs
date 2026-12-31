@@ -53,6 +53,7 @@ namespace GE.Survival.Loop.Grid
                 var any = PieceAt(s, k, l, false); if (any) { why = any.Blocking ? "a piece stands there" : "a broken piece lies there: clear it first (right mouse)"; return false; }
                 if (FloorAt(s, k, l) != null) { why = "a floor is there"; return false; }
             }
+            why = ColumnIn(s, k, lv, steps, sink); if (why != "") return false; // not into a rock, not through a trunk
             var lp = ToLocal(s, Me); float r = 0.35f / cellM, y1 = BaseY(s, k, lv) + GridWall.LevelH, y0 = y1 - steps * StepM - sink, py = Me.y;
             if (Mathf.Abs(lp.x - k.x) < GridWall.ColW * 0.5f / cellM + r && Mathf.Abs(lp.y - k.y) < GridWall.ColW * 0.5f / cellM + r && py < y1 && py + 1.8f > y0) { why = "you stand there"; return false; }
             return true;

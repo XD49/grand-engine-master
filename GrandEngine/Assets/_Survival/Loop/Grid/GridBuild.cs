@@ -351,6 +351,7 @@ namespace GE.Survival.Loop.Grid
             if (any && !any.Blocking) { why = "a broken piece lies there: clear it first (right mouse)"; return false; }
             if (any) { why = "a piece stands there: aim at its top to stack, or at its side to set one beside it"; return false; }
             if (FloorAt(s, k, lv) != null) { why = "a floor is there"; return false; }
+            why = WallIn(s, k, lv); if (why != "") return false; // BUILD-1: not into a rock, not through a trunk (grid.frame)
             int foot = Foot(s, k);
             if (s.Frame && foot < 0 && lv <= foot) { why = $"the ground lies {(s.Level0 - c.Lo):0.0} m under the build's level here: that takes a column (the frame pieces of the hammer)"; return false; }
             if (s.Frame && lv < foot) { why = "under the ground here: aim at the ground"; return false; }
@@ -497,6 +498,7 @@ namespace GE.Survival.Loop.Grid
             var any = PieceAt(s, k, lv, false); if (any) { why = any.Blocking ? "a wall piece stands there" : "a broken piece lies there: clear it first (right mouse)"; return false; }
             var under = PieceAt(s, k, lv - Up(s)); if (under && under.Stair) { why = "a stair is under it: set the floor past its top step"; return false; }
             if (FloorDistIf(s, k, lv, top) < 0) { why = $"nothing holds it: a floor reaches {floorReachN} units from a wall top"; return false; }
+            why = FloorIn(s, k, top); if (why != "") return false; // BUILD-1: not into a rock, not through a trunk (grid.frame)
             var lp = ToLocal(s, Me); float r = 0.35f / cellM, py = Me.y;
             if (Mathf.Abs(lp.x - k.x) < 0.5f + r && Mathf.Abs(lp.y - k.y) < 0.5f + r && py < top - 0.05f && py + 1.8f > top - GridFloor.Thick) { why = "you stand there"; return false; }
             return true;
@@ -678,6 +680,7 @@ namespace GE.Survival.Loop.Grid
             if (Holding == Piece.Slab || Holding == Piece.BigSlab)
             {
                 foreach (var s in Slabs) if (Vector3.Distance(Flat(s.At), Flat(aimAt)) < 1.2f) { aimWhy = "a slab is there"; return; }
+                aimWhy = WorldThingIn(aimAt + Vector3.up * 0.15f, new Vector3(cellM * 0.5f, 0.15f, cellM * 0.5f), 0f); if (aimWhy != "") return; // BUILD-1 (grid.frame)
                 aimOk = true; return;
             }
             // the grid the point is in (the nearest slab whose radius holds it)
@@ -692,6 +695,7 @@ namespace GE.Survival.Loop.Grid
                 if (aimCell.Box != null) { aimWhy = "a box is there"; return; }
                 { var wp = PieceAt(aimSlab, k0, Mathf.Max(0, Foot(aimSlab, k0)), false); if (wp != null) { aimWhy = wp.Stair ? "a stair is there (an ammo box goes on the ground or a floor)" : "a wall piece is there"; return; } }
                 if (k0 == Vector2Int.zero) { aimWhy = "the slab itself: the next cell"; return; }
+                aimWhy = WorldThingIn(aimCell.At + Vector3.up * 0.3f, new Vector3(0.35f, 0.3f, 0.35f), aimSlab.Yaw); if (aimWhy != "") return; // BUILD-1 (grid.frame)
                 aimOk = true; return;
             }
             if (IsColumn(Holding)) { aimK = k0; aimOk = ColumnOk(aimSlab, k0, Holding, out aimLv, out aimSink, out aimWhy); return; } // BUILD-1 step 4
