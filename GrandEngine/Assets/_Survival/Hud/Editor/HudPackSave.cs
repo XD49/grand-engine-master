@@ -162,6 +162,15 @@ namespace GE.Survival.Hud.EditorTools
                 Say(said.StartsWith("saved") && File.Exists(sav) && SaveParts.BytesWritten > 0 && SaveParts.Failed == 0, $"saved: \"{said}\"; the carried section is {SaveParts.BytesWritten} bytes, {SaveParts.Written} blocks, {PackSave.Saved - things0} things of the pack ({SaveParts.Failed} blocks failed: '{SaveParts.LastWhy}'); {StandSave.BoxesSaved} box, {StandSave.HearthsSaved} hearth");
                 Say(PackSave.Unknown == 0, $"no thing of a kind the save does not know ({PackSave.Unknown})");
                 foreach (var s in lines) Log("   --   " + s);
+                // ---- the switch off: the file is today's file, byte for byte (the same moment saved again without the section) ----
+                string offSav = Path.Combine(PackDir, "off.sav"); int section = SaveParts.BytesWritten; SaveParts.On = false; string saidOff = O.SaveDebug(offSav); SaveParts.On = true;
+                byte[] onB = File.ReadAllBytes(sav), offB = File.ReadAllBytes(offSav); int pre = 0; while (pre < offB.Length && pre < onB.Length && onB[pre] == offB[pre]) pre++;
+                int post = 0; while (post < offB.Length - pre && onB[onB.Length - 1 - post] == offB[offB.Length - 1 - post]) post++;
+                Say(saidOff.StartsWith("saved") && onB.Length > offB.Length && pre + post == offB.Length, $"switch off, the same moment saved again: {offB.Length} bytes, the on file is the same bytes with one piece of {onB.Length - offB.Length} bytes put in at byte {pre} (the section said {section}); nothing else differs");
+                // ---- an older save (one without the section) loads as today with the switch on ----
+                int read0 = SaveParts.Read, failed0 = SaveParts.Failed; string oldLoad = O.LoadDebug(offSav); yield return Kept(2);
+                var kept = PackLines(bag); int moved = 0; for (int i = 0; i < kept.Count && i < lines.Count; i++) if (!kept[i].StartsWith("body:") && !kept[i].StartsWith("bench:") && kept[i] != lines[i]) moved++;
+                Say(oldLoad.StartsWith("loaded") && SaveParts.Read == read0 && SaveParts.Failed == failed0 && moved == 0, $"a save without the section loads as today with the switch on: \"{oldLoad}\", no block read, what he carries is left as it was ({moved} lines moved)");
                 Log("   --   the game is closed now (this run ends); PackSaveRead is a new start");
                 yield break;
             }
