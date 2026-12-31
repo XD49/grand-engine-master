@@ -121,7 +121,7 @@ namespace GE.Survival.FireScene
                 if (seen.Contains(kv.Key)) continue;
                 var k = kv.Value; float dt = (float)System.Math.Max(0.0, nowS - k.S), c; bool charging;
                 if (!double.IsNaN(k.Until)) { c = HeatRule.Away(k.C, rock, k.Kg, k.Src, k.Exp, airC, (float)(k.Until - k.S), dt); charging = nowS < k.Until; }
-                else if (!Gone(k.Obj)) { Source(w, k.At, out float src, out float exp); c = HeatRule.Step(k.C, rock, k.Kg, src, exp, airC, dt); k.Src = src; k.Exp = exp; charging = HeatRule.Settles(rock, src, exp, airC) - airC > S.keepC; }
+                else if (!Gone(k.Obj)) { Source(w, k.At, out float src, out float exp, out _); c = HeatRule.Step(k.C, rock, k.Kg, src, exp, airC, dt); k.Src = src; k.Exp = exp; charging = HeatRule.Settles(rock, src, exp, airC) - airC > S.keepC; }
                 else { c = HeatRule.Step(k.C, rock, k.Kg, 0f, 0f, airC, dt); k.Exp = 0f; charging = false; }
                 if (c - airC <= S.keepC && !charging) { drop.Add(kv.Key); continue; }
                 if (!double.IsNaN(k.Until) && !charging) { k.Exp = 0f; k.Until = double.NaN; } // its fire died: from here it only cools
