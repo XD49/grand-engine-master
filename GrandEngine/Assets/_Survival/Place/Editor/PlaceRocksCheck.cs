@@ -59,6 +59,9 @@ namespace GE.Survival.Place.EditorTools
         static ItemThing Rock() { foreach (var t in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None)) if (t.Key == key) return t; return null; }
         static bool Lies => Rock(); static bool Listed => I.Taken.Contains(key);
         static int Rocks() { int n = 0; foreach (var t in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None)) if (t.Id == ItemsRig.BackId && (t.At - at).magnitude < 60f) n++; return n; }
+        // the 64 m square the rock is laid with: made now?
+        static bool Cell() { var made = (IDictionary)typeof(ItemsRig).GetField("made", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(I); var q = key.Split(':'); return made.Contains(new Vector2Int(int.Parse(q[0]), int.Parse(q[1]))); }
+        static IEnumerator Secs(float s) { float t = Time.time; while (Time.time < t + s) yield return null; }
         static IEnumerator Still() { yield return Frames(30); int k = 0; while (!I.Settled && k++ < 3000) yield return null; yield return Frames(30); }
         static void Shadow() { if (GE.Survival.Kept.KeptWorld.On) { var d = I.KeptCompare(); Check(d.Differences == 0, $"the store agrees with the list: {d}"); } }
         static IEnumerator All()
@@ -68,8 +71,8 @@ namespace GE.Survival.Place.EditorTools
             O = Object.FindAnyObjectByType<OneRig>(); cold = Object.FindAnyObjectByType<ColdBody>(); foreach (var f in Object.FindObjectsByType<FallHurt>(FindObjectsSortMode.None)) Object.DestroyImmediate(f); yield return Still();
             var g = T.Ground; double day = DayClock.CycleS(O.DaySettings.clock); bool on = ItemsRig.Back; int list0 = TakenThings.Count; Say($"the switch is {(on ? "on" : "off")}; back after {ItemsRig.BackDays} days of {day:0} s"); Check(TakenThings.InUse == on, $"the list of times is {(TakenThings.InUse ? "in use" : "not in use")}, {list0} on it");
             ItemThing rock = null; float best = 1e9f; foreach (var t in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None)) if (t.Id == ItemsRig.BackId && t.Cx != -999999) { float d = (t.At - new Vector2(Me.x, Me.z)).magnitude; if (d > 15f && d < best) { best = d; rock = t; } }
-            Check(rock, "a hand rock lies near"); if (!rock) yield break; key = rock.Key; at = rock.At; var home = at; var start = new Vector2(T.StartSite.x, T.StartSite.z); var away = home + (home - start).normalized * 360f; int all = Rocks(); Say($"  {key} at {at.x:0.0}, {at.y:0.0}, {best:0} m from him; {all} rocks within 60 m");
-            IEnumerator Trip() { yield return GoTo(away, 1f); yield return Still(); Check(!Lies && Rocks() == 0, $"360 m away nothing lies there; the ground's window {(T.Ground.Contains(home.x, home.y) ? "still holds" : "has left")} the place"); yield return GoTo(home, 1.5f); yield return Still(); }
+            Check(rock, "a hand rock lies near"); if (!rock) yield break; key = rock.Key; at = rock.At; var home = at; var start = new Vector2(T.StartSite.x, T.StartSite.z); var away = home + (home - start).normalized * 480f; int all = Rocks(); Say($"  {key} at {at.x:0.0}, {at.y:0.0}, {best:0} m from him; {all} rocks within 60 m");
+            IEnumerator Trip() { yield return GoTo(away, 1f); yield return Still(); Check(!Lies && !Cell(), $"{(home - new Vector2(Me.x, Me.z)).magnitude:0} m away its square is not made ({Rocks()} rocks of the squares beside it still lie within 60 m of it); the ground's window {(T.Ground.Contains(home.x, home.y) ? "still holds" : "has left")} the place"); yield return GoTo(home, 1.5f); yield return Still(); }
             string before = Path.Combine(Path.GetDirectoryName(file), "prc_before.sav"), after = Path.Combine(Path.GetDirectoryName(file), "prc_after.sav");
             yield return GoTo(home, 1.5f); yield return Still(); Say("  " + O.SaveDebug(before)); yield return Frames(5);
             rock = Rock(); Check(rock && I.Take(rock), "he takes it"); yield return Frames(200); Check(!Lies && Listed && TakenThings.Count == list0 + (on ? 1 : 0), $"it is gone; {TakenThings.Count} on the list of times"); Shadow();
@@ -77,7 +80,7 @@ namespace GE.Survival.Place.EditorTools
             Say("  " + O.LoadDebug(before)); yield return Still(); yield return Frames(200); Check(Lies && !Listed && Rocks() == all, $"the save from before: it lies there, {Rocks()} of {all}"); Shadow();
             Say("  " + O.LoadDebug(after)); yield return Still(); yield return Frames(200); Check(!Lies && Listed && Rocks() == all - 1, $"the save from after: it does not, {Rocks()} of {all}"); Shadow();
             g = T.Ground; g.PlayTime += 19 * day; yield return Frames(200); yield return Trip(); Check(!Lies && Listed, "after 19 days: not there");
-            g.PlayTime += 1.2 * day; yield return Frames(200); yield return Still(); Check(!Lies, "after 20 days, while he stands there: nothing appears before his eyes"); Check(Listed == !on, on ? "  and it is off the list" : "  still on the list"); Shadow();
+            g.PlayTime += 1.2 * day; yield return Secs(5f); /* the rig looks every 2 s */ yield return Still(); Check(!Lies, "after 20 days, while he stands there: nothing appears before his eyes"); Check(Listed == !on, on ? "  and it is off the list" : "  still on the list"); Shadow();
             yield return Trip(); rock = Rock(); if (!on) { Check(!rock, "off, as today: it does not come back"); yield break; }
             Check(rock && rock.At == home && Rocks() == all, $"away and back after 20 days: it lies there, {(rock ? (rock.At - home).magnitude : -1f):0.00} m from its place, {Rocks()} of {all}"); Shadow();
             yield return Trip(); Check(Lies && !Listed, "away and back once more: it still lies there, the page's old list does not take it again");

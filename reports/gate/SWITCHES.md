@@ -413,7 +413,7 @@
 ### Hand rocks come back
 
 - **Its name in the file:** `forest.rocks_back`
-- **What it does:** a hand rock he picked up from the ground lies there again after `forest.rocks_back_days` game days (numbers.csv, 20), at its own place. It is laid the next time he comes there from 260 m off or more, or after a load, never while he stands by it. Every hand rock the land lays counts, in the forest and outside it. Rocks he put down himself are as before.
+- **What it does:** a hand rock he picked up from the ground lies there again after `forest.rocks_back_days` game days (numbers.csv, 20), at its own place. It is laid when he comes back after being so far off that the game dropped that piece of ground (260 to 450 m, by the direction he went), or after a load, never while he stands by it. Every hand rock the land lays counts, in the forest and outside it. Rocks he put down himself are as before.
 - **Saved:** when he took it, and its days go on after a load (played time). In a save made without the switch, the days of a rock already taken start when the save is first loaded with it.
 - **Default: OFF.** Off is today: a rock he picked up never comes back.
 - **To turn it on:** write `forest.rocks_back,1`

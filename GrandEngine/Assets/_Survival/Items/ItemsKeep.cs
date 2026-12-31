@@ -32,7 +32,7 @@ namespace GE.Survival.Items
         }
 
         // ROCKS-BACK-1 (forest.rocks_back, off): a hand rock he picked up lies there again after BackDays game days, at its own place: its name goes off the taken list, and the
-        // cell lays it the next time it is made (he comes back from 256 m or more, or a load), so never before his eyes. When it was taken is kept in the save (Place/TakenThings, by the
+        // cell lays it the next time it is made (he comes back from 260 to 450 m, or a load), so never before his eyes. When it was taken is kept in the save (Place/TakenThings, by the
         // rock's own name). A rock on the list with no time (a save from before the switch): its days start now. Off: nothing here runs and not one byte more is saved
         public static bool Back; public static float BackDays = 20f; public const string BackId = "cobble"; static readonly int BackHash = IdHash(BackId);
         public sealed class BackNumbers { public static readonly BackNumbers[] All = { new BackNumbers() }; } // where the sheet finds BackDays
