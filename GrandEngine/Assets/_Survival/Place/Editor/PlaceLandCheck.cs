@@ -23,6 +23,7 @@ namespace GE.Survival.Place.EditorTools
     //   on     the calls, a page asked too early, take and come back, save and load. Saves the world to -plSave and what he saw beside it
     //   tuned  a start with ANOTHER places_fill.csv (the caller changed the file) that loads the save of "on" (or of "off"): what he had seen stands as it stood
     //   run    2 km over the land, 10 m/s, every frame timed. With the switch off it is the measure to compare with
+    //   felled a tree he felled and one the axe holds, beside a place another sheet has not: to that sheet's world and back by a load, neither is there twice and the felled one stays gone
     // Forced by the check: he is carried and kept in health; days pass by nothing here.
     public static class PlaceLandCheck
     {
@@ -65,7 +66,7 @@ namespace GE.Survival.Place.EditorTools
             var black = typeof(CrashWatchRig).Assembly.GetType("GE.Survival.CrashWatch.CrashWatchRestart").GetProperty("BlackUp", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
             while (!T || !T.Ready || (bool)black.GetValue(null)) { if (!T) T = Object.FindAnyObjectByType<TerrainOne>(); yield return null; }
             O = Object.FindAnyObjectByType<OneRig>(); cold = Object.FindAnyObjectByType<ColdBody>(); foreach (var f in Object.FindObjectsByType<FallHurt>(FindObjectsSortMode.None)) Object.DestroyImmediate(f); yield return Trees(); bool on = PlaceSwitch.Fill; Check(on == PlaceLand.On, $"the switch is {(on ? "on" : "off")}, the places are {(PlaceLand.On ? "there" : "not there")}"); if (on) Say("  " + PlaceLand.Said);
-            if (mode == "off") yield return Off(); else if (mode == "on") yield return On(); else if (mode == "tuned") yield return Tuned(); else yield return Run();
+            if (mode == "off") yield return Off(); else if (mode == "on") yield return On(); else if (mode == "tuned") yield return Tuned(); else if (mode == "felled") yield return Felled(); else yield return Run();
         }
         static IEnumerator Off()
         {
@@ -94,6 +95,22 @@ namespace GE.Survival.Place.EditorTools
             foreach (var s in now.Where(q => !old.Contains(q))) { var p = s.Split(' '); var at = PlaceFill.Where(int.Parse(p[1]), T.Gen.Valley.SpawnM); Check(!near.Any(t => (t.Pos - at).magnitude < Room(p[0])), $"  {p[0]} at {at.x:0}, {at.y:0}: no tree in it"); }
             // to ground he had not seen: the new numbers in full, no tree in a place
             var land = LandBiome.Box(T.Gen.Valley); yield return GoTo(Me + (land.center - Me).normalized * 600f, 20f); Clear("600 m on, ground he had not seen");
+        }
+        static object Priv(object o, string f) => o.GetType().GetField(f, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(o);
+        static IEnumerator Felled()
+        {
+            var axe = Object.FindAnyObjectByType<WoodAxe>(); var wood = ForestWood.I; var V = DeadForestView.I; var real = (Dictionary<Vector2Int, WoodAxe.Standing>)Priv(wood, "real"); var hidden = (HashSet<Vector2Int>)Priv(V, "hidden"); var fallen = (HashSet<Vector2Int>)Priv(wood, "felled");
+            int g = 0; List<PlaceSpot> all; while ((all = Near("soldier", 400f)) == null && g++ < 3000) yield return null; string mine = PlaceLand.I.SheetNow, other = mine.Replace("\nsoldier,-1,90,", "\nsoldier,-1,60,").Replace("\nsoldier,0,90,", "\nsoldier,0,60,"); Check(other != mine, "another sheet: soldiers 60 m apart"); if (other == mine) { Say(mine); yield break; }
+            WoodAxe.Standing Up(PlaceSpot s, Vector2Int not) { WoodAxe.Standing b = null; float best = 9f; foreach (var kv in real) { float d = (new Vector2(kv.Value.At.x, kv.Value.At.z) - s.At).magnitude; if (kv.Key != not && !kv.Value.Falling && kv.Value.H > 2f && axe.Trees[0] != kv.Value && d < best) { best = d; b = kv.Value; } } return b; }
+            Vector2Int CellOf(WoodAxe.Standing t) { foreach (var kv in real) if (kv.Value == t) return kv.Key; return new Vector2Int(int.MinValue, 0); }
+            PlaceSpot at = default; WoodAxe.Standing cut = null, stay = null; Vector2Int cutC = default, stayC = default; var none = new Vector2Int(int.MinValue, 0);
+            foreach (var s in all.OrderBy(q => (q.At - Me).magnitude).Take(8)) { yield return GoTo(s.At + new Vector2(2f, 0f), 20f); yield return Frames(120); cut = Up(s, none); if (cut == null) continue; cutC = CellOf(cut); stay = Up(s, cutC); if (stay == null) continue; stayC = CellOf(stay); at = s; break; }
+            Check(stay != null, $"beside the soldier's place at {at.At.x:0}, {at.At.y:0} the axe holds two trees"); if (stay == null) yield break;
+            axe.GateTree = cut; int k = 0; while (cut.Go && !cut.Falling && k++ < 80) { axe.Hit(cut.At + Vector3.up); float w = Time.time + 0.2f; while (Time.time < w) yield return null; } axe.GateTree = null; float till = Time.time + 6f; while (Time.time < till) yield return null; Check(fallen.Contains(cutC), $"one is felled, {k} blows");
+            string Say2() { int a = 0; foreach (var t in axe.Trees) if (t.Go && (t.At - stay.At).sqrMagnitude < 0.04f) a++; near.Clear(); V.Near(Me.x, Me.y, 40f, near); int drawn = near.Count(t => t.Cell == stayC && !hidden.Contains(t.Cell)), stump = near.Count(t => t.Cell == cutC && !hidden.Contains(t.Cell)), held = axe.Trees.Count(t => t.Go && (t.At - cut.At).sqrMagnitude < 0.04f); return $"standing {a + drawn}, felled {stump + held}"; }
+            var stayAt = stay.At; stay = new WoodAxe.Standing { At = stayAt }; Seen(130f); string trees = Cells(); Say("  before: " + Say2()); Check(Say2() == "standing 1, felled 0", "the standing one is there once, the felled one is gone"); Say("  " + O.SaveDebug(save)); yield return Frames(5); int was = V.TilesUp;
+            PlaceLand.AsIf(other, Me); int left = V.TilesUp; yield return Trees(); yield return Frames(120); Seen(130f); int differ = Cells().Split('\n').Except(trees.Split('\n')).Count() + trees.Split('\n').Except(Cells().Split('\n')).Count(); Say($"  the other sheet's world: {was - left} of {was} tiles made again, {differ} trees differ; {Say2()}"); Check(differ > 0 && left > 0, "other trees stand there, and not every tile was made again"); Check(Say2().EndsWith("felled 0") && !Say2().StartsWith("standing 2"), "none twice, the felled one stays gone"); int inside = 0; foreach (var t in axe.Trees) if (t.Go && real.ContainsValue(t) && axe.Trees[0] != t && !t.Falling && PlaceLand.I.TreesOff(t.At.x, t.At.z)) inside++; Check(inside == 0, $"the axe holds no tree of the forest in a place ({inside})"); Clear("there");
+            Say("  " + O.LoadDebug(save)); yield return Frames(5); yield return Trees(); yield return Frames(120); Seen(130f); Say("  " + PlaceLand.Said); Check(Cells() == trees, "loaded: the same trees as when it was saved"); Check(Say2() == "standing 1, felled 0", "  " + Say2() + ": neither is there twice, the felled one stays gone"); Clear("after the load");
         }
         static IEnumerator Run()
         {

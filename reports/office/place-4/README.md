@@ -118,6 +118,7 @@ The random places are the same for every row of a seed. Another spacing or slope
 1. **While the world loads:** the nine pages of 512 m round him are worked out in the land's maker, after the crash and before any tree. A save's own places take their part when its page is read, and the pages are made again only if its sheet differs.
 2. **Later pages** ahead of him (700 m), one at a time on a worker, in parts of 64 m. The lock is given back between the parts.
 3. **No tree that then vanishes.** A tree on ground whose page is not made gets its answer worked out for that one spot. So the answer is always the true one and never "not known yet".
+   When a loaded world has other places than the one that stood there, only the forest's tiles where the trees differ are made again (`DeadForestView.Remake`, a new method, never called with the switch off). A felled tree stays gone.
 4. **The two calls** (`PlaceLand.Laid`, `PlaceLand.NextSpare`) never wait. On ground not worked out they say "not yet" and the page is made next.
 5. "Not on what he built" knows his wood, his fires and log piles. Built walls and floors are not asked here: the thaw side must refuse them when it lays the thing.
 6. The degrees are in `places_fill.csv` AND in the thaw side's own code (12) today. Both must read one row when that side is built. The crate stays at 12 until a run shows that a fire's wood stays put at 15.

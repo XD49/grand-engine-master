@@ -81,10 +81,12 @@ namespace GE.Survival.Place
         static void Old(TerrainOne T) { loading = false; var l = new LandPlaces(start, box, new List<string> { "", sheet }, null, make, lost); foreach (var r in oldPages) l.SawWithout(r); var p = T.Player.transform.position; Loaded(l, new Vector2(p.x, p.z), $"it was made without places, {oldPages.Count} pages of it count as seen"); }
         static void Loaded(LandPlaces l, Vector2 middle, string say)
         {
-            var was = I; bool odd = l.OddTrees || was.OddTrees; l.PagesFrom(was); asked.Clear(); job = null; Take(l); Now(middle); Said += $"; from a save: {l.Changes} changed places, {l.SeenCells} squares seen, {l.Sheets} sheet(s) known{(say.Length > 0 ? "; " + say : "")}"; Debug.Log(Said); if (odd) Remake?.Invoke();
+            var was = I; bool odd = l.OddTrees || was.OddTrees || l.SheetNow != was.SheetNow; l.PagesFrom(was); asked.Clear(); job = null; Take(l); Now(middle); Said += $"; from a save: {l.Changes} changed places, {l.SeenCells} squares seen, {l.Sheets} sheet(s) known{(say.Length > 0 ? "; " + say : "")}"; Debug.Log(Said); if (odd) Remake?.Invoke(r => l.OtherTrees(was, new Rect(r.xMin - LongestM, r.yMin - LongestM, r.width + 2f * LongestM, r.height + 2f * LongestM)) /* a fallen trunk asks along its whole length */);
         }
+        /// <summary>A check only: the world as another sheet would have it, nothing seen or changed yet</summary>
+        public static void AsIf(string other, Vector2 middle) => Loaded(new LandPlaces(start, box, new List<string> { other }, null, make, lost), middle, "");
         /// <summary>The drawn trees must be made again: the save's world has others than the one that stood here</summary>
-        public static Action Remake;
+        public static Action<Func<Rect, bool>> Remake;
     }
 
     [DefaultExecutionOrder(-500)] // before the forest's view and the axe's trees

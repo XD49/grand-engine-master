@@ -52,6 +52,12 @@ namespace GE.Survival.Terrain
         void OnDestroy() { Clear(); if (bark) Destroy(bark); if (barkMap) Destroy(barkMap); if (charred) Destroy(charred); if (I == this) I = null; }
         void Free(Tile t) { if (t.Go) Destroy(t.Go); if (t.Mesh) Destroy(t.Mesh); if (t.Feet) Destroy(t.Feet); }
         public void Clear() { foreach (var t in tiles.Values) Free(t); tiles.Clear(); hidden.Clear(); gen = null; }
+        /// <summary>The forest's answer has changed somewhere (PLACE-4: a loaded world with other places): the drawn tiles this is so for are made again, and those being made now. What is hidden stays hidden: a felled tree does not come back, the axe's own is not drawn twice. How many went</summary>
+        public int Remake(System.Func<Rect, bool> changed)
+        {
+            drop.Clear(); foreach (var kv in tiles) if (kv.Value.Job != null || changed(new Rect(kv.Key.x * TileM, kv.Key.y * TileM, TileM, TileM))) drop.Add(kv.Key);
+            foreach (var k in drop) { Free(tiles[k]); tiles.Remove(k); } return drop.Count;
+        }
         /// <summary>A cell's tree is drawn by someone else now (made real), or by nobody (felled): out of the tile, or back in</summary>
         public void Hide(Vector2Int cell, bool hide)
         {

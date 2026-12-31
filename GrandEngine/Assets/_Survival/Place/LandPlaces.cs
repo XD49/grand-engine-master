@@ -111,6 +111,16 @@ namespace GE.Survival.Place
             System.Threading.Interlocked.Increment(ref Late); bool mine = System.Threading.Thread.CurrentThread.ManagedThreadId == main; long t0 = mine ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; bool yes = Ask(p);
             if (mine) { LateMain++; LateMainMs = Math.Max(LateMainMs, (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency); } return yes;
         }
+        /// <summary>May trees whose foot is in this part of the land have another answer in the other world? Yes too where a page is not made in both</summary>
+        public bool OtherTrees(LandPlaces o, Rect r) { if (ReferenceEquals(pages, o.pages)) return false; var a = new HashSet<(Vector2, float)>(); var b = new HashSet<(Vector2, float)>(); return !Rings(r, a) || !o.Rings(r, b) || !a.SetEquals(b); }
+        bool Rings(Rect r, HashSet<(Vector2, float)> into)
+        {
+            for (int j = Down(r.yMin + start.y + Low); j <= Down(r.yMax + start.y + Low); j++) for (int i = Down(r.xMin + start.x + Low); i <= Down(r.xMax + start.x + Low); i++)
+            {
+                if (i < 0 || j < 0 || i >= PagesWide || !OnLand(Key(i, j))) continue; if (!pages.TryGetValue(Key(i, j), out var g)) return false; foreach (var l in g.Off) if (l != null) foreach (var q in l) if (Far(r, q.At) < q.M) into.Add((q.At, q.M));
+            }
+            return true;
+        }
         bool Ask(Vector2 p)
         {
             foreach (var q in savedRings) if ((q.At - p).sqrMagnitude < q.M * q.M) return true;

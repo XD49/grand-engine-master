@@ -36,6 +36,13 @@ namespace GE.Survival.Place
             var l = CrashLayout.Current; bool lies = l != null && l.Ok; var c = lies ? Object.FindAnyObjectByType<CrashWatchRig>() : null; return (!Night || night.Fall != null) && (!lies || c && (c.HullNightLaid || c.HullNightGivenUp) && (!c.S.sleepersOn || CrashWatchSleepers.Picked));
         }
         static bool Busy(Vector2 p, float roomM) { if (!fire) fire = Object.FindAnyObjectByType<WoodFireRig>(); if (fire && fire.W != null) foreach (var w in fire.W.Pieces) if ((new Vector2(w.Mid.x, w.Mid.z) - p).sqrMagnitude < roomM * roomM) return true; return false; } // a fire place, a log pile, his wood
-        static void Remake() { } // waits for the Lead's yes to DeadForestView.Remake
+        // the loaded world has other places than the one that stood here: only the tiles of the forest where that is so are made again
+        static void Remake(System.Func<Rect, bool> changed)
+        {
+            int n = DeadForestView.I ? DeadForestView.I.Remake(changed) : 0, back = 0; var f = PlaceLand.Gen.Valley.Forest;
+            // an untouched tree the axe holds near him, where this world has none: it is called far, so the forest takes it back by its own rule within 0.1 s, and the new tile does not have it
+            var axe = Object.FindAnyObjectByType<WoodAxe>(); if (axe && GE.Survival.Camp.ForestWood.I) foreach (var s in GE.Survival.Camp.ForestWood.I.Standing) if (s.Go && axe.Trees.Count > 0 && axe.Trees[0] != s && !s.Falling && s.Swings == 0 && f.KeepFree(s.At.x, s.At.z)) { s.At += new Vector3(1000f, 0f, 0f); back++; }
+            Debug.Log($"PLACE-4: {n} tiles of the forest are made again, {back} trees near him go back to it");
+        }
     }
 }
