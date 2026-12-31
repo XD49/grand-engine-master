@@ -114,8 +114,8 @@ namespace GE.Survival.CrashWatch
             Clear(); I = this; one = FindAnyObjectByType<OneRig>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || !FPick.On && (Aimed != null || tookFrame == Time.frameCount); }
             // LOOK-AT-1: the place he could search is offered to the one arbiter of F; what a press does is asked there (Update)
-            FPick.Register(this, to => { if (CrashWatchDeath.Down) return; var s = InAim(); if (s != null) to.Add(new FPick.Offer { Kind = "search place", What = s, Root = Shown(s) }); });
-            FPick.Lays["search place"] = at => { var s = AddSpot("check", default, at, 0f, ""); return new FPick.Laid { What = s, LookAt = () => s.At, State = () => $"{s.Searched} {s.Left.Count} {s.Begun}", Away = () => { Spots.Remove(s); if (Aimed == s) { Aimed = null; HoldT = 0f; } if (s.Root) Destroy(s.Root.gameObject); } }; };
+            FPick.Register(this, to => { if (CrashWatchDeath.Down) return; var s = InAim(); if (s != null) to.Add(new FPick.Offer { Kind = "search_place", What = s, Root = Shown(s) }); });
+            FPick.Lays["search_place"] = at => { var s = AddSpot("check", default, at, 0f, ""); return new FPick.Laid { What = s, LookAt = () => s.At, State = () => $"{s.Searched} {s.Left.Count} {s.Begun}", Away = () => { Spots.Remove(s); if (Aimed == s) { Aimed = null; HoldT = 0f; } if (s.Root) Destroy(s.Root.gameObject); } }; };
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross);
             CrashFinds.Begin(r); laid = false; extrasLaid = false; wholeAt = r ? r.ModelWholeN : 0; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
             if (!GetComponent<ClothesTeach>()) gameObject.AddComponent<ClothesTeach>(); // CLOTHES-CRAFT-1

@@ -107,3 +107,7 @@ Not done: the words still come from the HUD's own chain, not from the arbiter's 
 
 The pair check now also reads the words: first each kind lying alone (what its sign reads when the arbiter has it), then for every pair whether the sign is the picked thing's. Every mismatch is printed by name ("WORDS MISMATCH"), as a note and not a red line; one the player can really meet is mended on its own.
 NEXT STEP AFTER JOINT-16: the full rule. Each offer carries its words, and the HUD shows the winner's; then the HUD's own chain of F signs goes.
+
+## The rows' ids (31 Dec, first run)
+
+A sheet id takes small letters, digits and `_` only, so the first run refused f_order.csv and with it every F. The six ids with a space are now `hot_stone`, `frozen_soldier`, `search_place`, `ammo_case`, `sleepers_box`, `buried_box`, in the sheet and in the parts that offer them; where this page says them with a space it means these rows. No test reads f_order.csv, so the tests were green on the refused sheet: only a run in play shows it.

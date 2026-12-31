@@ -75,7 +75,7 @@ namespace GE.Survival.CrashWatch
             Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; visitNext = 1; visitFirstH = -1f; leaveAtH = Evening(S.patrolLeaveHour); Visits = 0; standDone = false; standTries = 0; standNext = 0f; Note = ""; OwnBegin(); SearchBegin();
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || !GE.Survival.Core.FPick.On && (CaseInReach() != null || RifleInReach() || tookFrame == Time.frameCount); }
-            GE.Survival.Core.FPick.Register(this, Offers); GE.Survival.Core.FPick.Lays["rifle"] = LayRifle; GE.Survival.Core.FPick.Lays["ammo case"] = LayCase; GE.Survival.Core.FPick.Lays["sleeper's box"] = LayBox; // LOOK-AT-1
+            GE.Survival.Core.FPick.Register(this, Offers); GE.Survival.Core.FPick.Lays["rifle"] = LayRifle; GE.Survival.Core.FPick.Lays["ammo_case"] = LayCase; GE.Survival.Core.FPick.Lays["sleepers_box"] = LayBox; // LOOK-AT-1
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross); if (!LoopInventory.HoldAnswers.Contains(BoxGives)) LoopInventory.HoldAnswers.Add(BoxGives);
             LayCases();
             Debug.Log($"CW-17 patrol: on; {Cases.Count} ammo cases; the first patrol {S.patrolAfterAxeS:0} s after the axe or {S.patrolAfterWakeS:0} s after waking; the second group {(S.patrol2On ? $"at {S.patrol2Hour:0.0}" : "off")}");
@@ -729,8 +729,8 @@ namespace GE.Survival.CrashWatch
         {
             if (!r || !r.CrashLaid || one == null) return;
             if (RifleInReach()) to.Add(new GE.Survival.Core.FPick.Offer { Kind = "rifle", What = rifleLie, Root = rifleBody ? rifleBody : rifleLie });
-            foreach (var c in Cases) if (CaseNear(c)) to.Add(new GE.Survival.Core.FPick.Offer { Kind = "ammo case", What = c, Root = c.Root });
-            if (HoldFTakesMore) foreach (var b in Boxes) if (b.In && b.Rifle > 0) to.Add(new GE.Survival.Core.FPick.Offer { Kind = "sleeper's box", What = b, Root = b.Root });
+            foreach (var c in Cases) if (CaseNear(c)) to.Add(new GE.Survival.Core.FPick.Offer { Kind = "ammo_case", What = c, Root = c.Root });
+            if (HoldFTakesMore) foreach (var b in Boxes) if (b.In && b.Rifle > 0) to.Add(new GE.Survival.Core.FPick.Offer { Kind = "sleepers_box", What = b, Root = b.Root });
         }
         /// <summary>What this part's F is for: with the arbiter its winner, if it is this part's; else null</summary>
         object Picked => GE.Survival.Core.FPick.Wins(this) ? GE.Survival.Core.FPick.What : null;

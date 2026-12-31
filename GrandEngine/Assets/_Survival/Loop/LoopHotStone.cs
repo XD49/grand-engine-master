@@ -142,10 +142,10 @@ namespace GE.Survival.Loop
                 if (!bag) return false;
                 rig = bag.GetComponent<WoodFireRig>();
                 FTake.Join(this, () => Aimed(out _, out _, out float cost) ? cost : float.MaxValue);
-                // LOOK-AT-1: the hot thing is offered to the one arbiter of F. The pack offers the same thing as a stone: the row "hot stone" stands
+                // LOOK-AT-1: the hot thing is offered to the one arbiter of F. The pack offers the same thing as a stone: the row "hot_stone" stands
                 // above "stone" in f_order.csv, so the tie is this part's
-                FPick.Register(this, to => { var t = Aimed(out _, out _, out _); if (t) to.Add(new FPick.Offer { Kind = "hot stone", What = t, Root = t.transform }); });
-                FPick.Lays["hot stone"] = at =>
+                FPick.Register(this, to => { var t = Aimed(out _, out _, out _); if (t) to.Add(new FPick.Offer { Kind = "hot_stone", What = t, Root = t.transform }); });
+                FPick.Lays["hot_stone"] = at =>
                 {
                     var k = kinds.Find(x => x.FilledFrom == null && x.Heat.Known && x.Cold != null);
                     var it = k != null ? items.SetByHand(k.Cold, at, 0f, 940000 + laidHot++) : null;

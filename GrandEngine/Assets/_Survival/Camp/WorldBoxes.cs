@@ -21,8 +21,8 @@ namespace GE.Survival.Camp
 
         public void Begin(Expedition e, LootBoxes b, OneRig o, TerrainOne t, WoodFireRig r) { ex = e; boxes = b; one = o; T = t; rig = r; FKey.CrossHas.Add(OnCross); fPrev = GE.Survival.Loop.LoopInventory.FClaimed; claim = () => (fPrev != null && fPrev()) || !FPick.On && FKey.Owned; GE.Survival.Loop.LoopInventory.FClaimed = claim;
             // LOOK-AT-1: every shut box in his reach is offered to the one arbiter of F
-            FPick.Register(this, to => { if (!Laid || one.Valley == null || !one.Valley.Player) return; var pp = one.Valley.Player.transform.position; foreach (var x in all) if (x.Root && x.OpenAt < 0f && Flat(pp - x.Box.At) <= ex.settings.boxReachM) to.Add(new FPick.Offer { Kind = "buried box", What = x, Root = x.T }); });
-            FPick.Lays["buried box"] = at =>
+            FPick.Register(this, to => { if (!Laid || one.Valley == null || !one.Valley.Player) return; var pp = one.Valley.Player.transform.position; foreach (var x in all) if (x.Root && x.OpenAt < 0f && Flat(pp - x.Box.At) <= ex.settings.boxReachM) to.Add(new FPick.Offer { Kind = "buried_box", What = x, Root = x.T }); });
+            FPick.Lays["buried_box"] = at =>
             {
                 var row = TableReader.Get("box_biomes").Rows[0]; var site = new BoxSite { Id = 990000 + laidForCheck++, Kind = row.Text("box"), Pool = row.Text("pool"), Biome = "laid for the check", At = at };
                 var x = new Body { Site = site, Box = Add(site) }; all.Add(x); Make(x);
