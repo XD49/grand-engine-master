@@ -99,3 +99,4 @@ Coder 6 state, 30 Dec 2026 (nothing here was run in Unity at home: the editor st
 - heater-2: Lead 31 Dec: heat falloff STAYS (no office change); 'too far' = item.hot_too_far_s 600, judged by a cold stone at the place. Timer moved to the fire's right edge.
 - heater-2: LoopHotStone.Thing/First decide stone vs wood (stone under the crosshair, or wood he can't take); LoopInventory (office's) is untouched again. Next laptop run must show the wind lines.
 - heater-2 = f3c95a10c: Coder 5's ring merged, HUD top throw mended. Laptop has the order: 5x HotStoneSmall, HotStone, Forest, Loop tests, CwProbe heater seeds 2,3 on+off. Open: last-minute strip is pale white, ring red (pick: red too, asked the Lead).
+- LOOK-AT-1: my Say/Did lines are on survival/heater-2-look 561e0b28a (heater-2 + look-at-1), not in heater-2. Owed: LoopHaul sledge tell after the office's TapF Answer(tell); LoopEmbers fills without asking CoreOwns/case (old fault, unproven).
