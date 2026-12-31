@@ -43,15 +43,15 @@ namespace GE.Survival.Look.Forest
         public static Color ShadeTint = new Color(0.80f, 0.90f, 1.10f);           // linear multipliers: the shade loses red, keeps blue
         public static float SkyUp = 1.2f, SkySide = 1f, SkyDown = 0.78f;          // the flat ambient times these: from above, from the sides, from below
         public static float GradeAmt = 1f;
-        public static float MistAmt = 1f, MistHighM = 0.9f, MistPerM = 0.045f, MistPatchM = 14f;   // the ground mist: falls to 1/e at this height, thickness per metre at the ground
-        public static float GlowAmt = 1f, GlowK = 0.03f, ShaftAmt = 0.9f, ShaftDepthM = 4f;        // the fire's glow per metre of air; how dark a shaft, how near the fire's depth a trunk must stand
+        public static float MistAmt = 1f, MistHighM = 1.2f, MistPerM = 0.07f, MistPatchM = 14f;   // the ground mist: falls to 1/e at this height, thickness per metre at the ground
+        public static float GlowAmt = 1f, GlowK = 0.04f, ShaftAmt = 0.9f, ShaftDepthM = 4f;        // the fire's glow per metre of air; how dark a shaft, how near the fire's depth a trunk must stand
         public static float AirSnowAmt = 1f, AirSkyAmt = 1f;
 
         static readonly int idCap = Shader.PropertyToID("_GEF_Cap"), idWood = Shader.PropertyToID("_GEF_Wood"), idSway = Shader.PropertyToID("_GEF_Sway"), idFog = Shader.PropertyToID("_GEF_Fog"), idMist = Shader.PropertyToID("_GEF_Mist"),
             idMistAt = Shader.PropertyToID("_GEF_MistAt"), idWind = Shader.PropertyToID("_GEF_Wind"), idSnow = Shader.PropertyToID("_GEF_Snow"), idShade = Shader.PropertyToID("_GEF_ShadeCol"), idSnowCol = Shader.PropertyToID("_GEF_SnowCol");
         const string GameGround = "GE/Survival/GroundVertexLit", BenchGround = "GE/Survival/Look/ForestGround", BenchBark = "GE/Survival/Look/ForestBark";
 
-static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.PropertyToID("_GEF_Air2"), idAirMist = Shader.PropertyToID("_GEF_AirMist"), idAirSnow = Shader.PropertyToID("_GEF_AirSnowCol");
+static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.PropertyToID("_GEF_Air2"), idAirMist = Shader.PropertyToID("_GEF_AirMist"), idAirSnow = Shader.PropertyToID("_GEF_AirSnowCol"), idAirSlope = Shader.PropertyToID("_GEF_AirSlope");
         static readonly int[] idL = { Shader.PropertyToID("_GEF_AirL0"), Shader.PropertyToID("_GEF_AirL1"), Shader.PropertyToID("_GEF_AirL2"), Shader.PropertyToID("_GEF_AirL3") };
         static readonly int[] idC = { Shader.PropertyToID("_GEF_AirC0"), Shader.PropertyToID("_GEF_AirC1"), Shader.PropertyToID("_GEF_AirC2"), Shader.PropertyToID("_GEF_AirC3") };
 
@@ -122,8 +122,8 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
                 foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Point && l.isActiveAndEnabled) fires.Add(l);
             }
             float fogEnd = Mathf.Max(20f, RenderSettings.fogEndDistance);
-            Shader.SetGlobalVector(idAir, new Vector4(AirMist ? MistAmt : 0f, AirGlow || AirShafts ? GlowAmt : 0f, AirShafts ? ShaftAmt : 0f, AirSnow ? AirSnowAmt : 0f));
-            Shader.SetGlobalVector(idAir2, new Vector4(AirSky ? AirSkyAmt : 0f, GlowK * Mathf.Clamp(140f / fogEnd, 0.6f, 2.5f), ShaftDepthM, 0f));
+            Shader.SetGlobalVector(idAir, new Vector4(AirMist ? MistAmt : 0f, AirGlow || AirShafts ? GlowAmt : 0f, AirShafts ? ShaftAmt * Mathf.Clamp(fogEnd / 60f, 0.35f, 1f) : 0f, AirSnow ? AirSnowAmt : 0f));
+            Shader.SetGlobalVector(idAir2, new Vector4(AirSky ? AirSkyAmt : 0f, GlowK * Mathf.Clamp(140f / fogEnd, 0.6f, 1.8f), ShaftDepthM, 0f));
             Shader.SetGlobalVector(idAirSnow, (Vector4)(RenderSettings.fogColor.linear * 1.18f));
         }
         void OnEnable() { RenderPipelineManager.beginCameraRendering += PerCamera; }
@@ -134,7 +134,10 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
             var at = cam.transform.position; float ground = at.y - 1.7f;
             if (!land) land = FindAnyObjectByType<TerrainOne>();
             if (land && land.Ground != null) ground = land.Ground.Contains(at.x, at.z) ? land.Ground.SurfaceHeight(at.x, at.z) : land.Gen != null ? land.Gen.Height(at.x, at.z) : ground;
-            Shader.SetGlobalVector(idAirMist, new Vector4(ground, MistHighM, MistPerM, MistPatchM));
+            Vector2 slope = Vector2.zero;
+            if (land && land.Ground != null && land.Ground.Contains(at.x + 6f, at.z + 6f) && land.Ground.Contains(at.x - 6f, at.z - 6f))
+                slope = new Vector2(land.Ground.SurfaceHeight(at.x + 6f, at.z) - land.Ground.SurfaceHeight(at.x - 6f, at.z), land.Ground.SurfaceHeight(at.x, at.z + 6f) - land.Ground.SurfaceHeight(at.x, at.z - 6f)) / 12f;
+            Shader.SetGlobalVector(idAirMist, new Vector4(ground, MistHighM, MistPerM, MistPatchM)); Shader.SetGlobalVector(idAirSlope, new Vector4(slope.x, slope.y, 0f, 0f));
             // the four fires nearest this camera
             for (int k = 0; k < 4; k++) { pick[k] = null; pickD[k] = 80f * 80f; }
             foreach (var l in fires)

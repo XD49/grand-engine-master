@@ -1,0 +1,14 @@
+Each camera: the picture with every switch off BEFORE any lever was thrown, against the picture with every switch off AFTER all of them had been on (time standing still).
+blizzard_f: identical, every pixel
+blizzard_g3: identical, every pixel
+calm_a: identical, every pixel
+calm_b: identical, every pixel
+day_a: identical, every pixel
+day_b: identical, every pixel
+day_c: identical, every pixel
+day_d: identical, every pixel
+day_g1: identical, every pixel
+night_e: identical, every pixel
+night_g2: identical, every pixel
+nightbliz_e: 7362 of 2073600 pixels differ
+nightbliz_g2: identical, every pixel

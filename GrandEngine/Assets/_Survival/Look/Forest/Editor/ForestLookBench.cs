@@ -73,6 +73,19 @@ namespace GE.Survival.Look.Forest.EditorTools
             if (cold) { cold.Health = 100f; cold.Hold = true; }
             try { if (run.Count == 0) { Done(); return; } var e = run.Peek(); if (!e.MoveNext()) run.Pop(); else if (e.Current is IEnumerator inner) run.Push(inner); } catch (System.Exception x) { Check(false, "exception " + x); Done(); }
         }
+        // The game's own night rule (NightScene, "free day") turns Clear and Blizzard back into the day's snowfall every frame. While the bench holds a weather it
+        // switches that rule off in memory (never saved) and puts it back after; the night blizzard is NOT held: the bench waits for the game to bring it.
+        static object nightSet; static FieldInfo freeDay; static bool free0, freeKnown;
+        static void Rule(bool on)
+        {
+            if (!freeKnown)
+            {
+                foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "NightScene")
+                { var pr = mb.GetType().GetProperty("Settings"); nightSet = pr != null ? pr.GetValue(mb) : null; if (nightSet != null) freeDay = nightSet.GetType().GetField("freeDay"); }
+                if (freeDay != null) { free0 = (bool)freeDay.GetValue(nightSet); freeKnown = true; Say($"  the night rule (free day) is {(free0 ? "on" : "off")} in the game"); } else { Say("  NO night rule found: a held weather may turn back"); return; }
+            }
+            freeDay.SetValue(nightSet, on && free0);
+        }
         static IEnumerator Frames(int n) { for (int k = 0; k < n; k++) yield return null; }
         static IEnumerator Secs(float s) { float t = Time.time; while (Time.time < t + s) yield return null; }
         static float Y(float x, float z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z);
@@ -125,9 +138,23 @@ namespace GE.Survival.Look.Forest.EditorTools
             var back = Quaternion.Euler(0f, c.Yaw, 0f) * Vector3.back * 2.5f; float x = c.X + back.x, z = c.Z + back.z;
             T.Player.Teleport(new Vector3(x, Y(x, z) + 0.05f, z), c.Yaw); yield return Secs(4f);
         }
-        static void Light(bool night, WeatherKind k)
+        static void Light(bool night, WeatherKind k, bool held = false)
         {
-            var c = O.Clock; float day = DayClock.DayS(c.S); c.Paused = true; c.Set(night ? day + DayClock.NightS(c.S) * 0.5f : day * 0.5f); O.SetWeatherNow(k);
+            var c = O.Clock; float day = DayClock.DayS(c.S); c.Paused = true; c.Set(night ? day + DayClock.NightS(c.S) * 0.5f : day * 0.5f); Rule(!held); O.SetWeatherNow(k);
+        }
+        // the day blizzard, held (the night rule off meanwhile). The clear day is not shot: another rule of the game turns it back, and it is not an approved look.
+        static IEnumerator Held(Dictionary<string, Cam> cams)
+        {
+            Light(false, WeatherKind.Blizzard, true); yield return Secs(60f); yield return Series(cams["f"], "blizzard", true); if (cams.ContainsKey("g3")) yield return Series(cams["g3"], "blizzard", false);
+            Rule(true);
+        }
+        // the game's own night: calm and clear for some minutes after dark, then its blizzard with the wind rising. The bench only waits for it.
+        static IEnumerator NightBlizzard(Dictionary<string, Cam> cams, bool fresh)
+        {
+            if (fresh) { Light(false, WeatherKind.Snowfall); yield return Secs(20f); Light(true, WeatherKind.Snowfall); yield return Stand(cams["e"]); yield return Secs(20f); yield return Fire(cams["e"]); }
+            float t0 = Time.time; while (Time.time < t0 + 420f && O.Snow.Weather.Kind != WeatherKind.Blizzard) yield return null; yield return Secs(60f);
+            Say($"  the game's night weather after {Time.time - t0:0} s: {O.Snow.Weather.Kind}, wind {O.Snow.Weather.WindMs:0.0} m/s");
+            yield return Series(cams["e"], "nightbliz", true); if (cams.ContainsKey("g2")) yield return Series(cams["g2"], "nightbliz", false);
         }
         static IEnumerator Series(Cam c, string state, bool levers)
         {
@@ -214,19 +241,24 @@ namespace GE.Survival.Look.Forest.EditorTools
                 foreach (var n in new[] { "e", "g2" }) { yield return Stand(cams[n]); Time.timeScale = 0f; yield return Frames(3); foreach (var s in nightSets) { Set(s); yield return Frames(6); Shot(cams[n], s, "night"); } Set("today"); Time.timeScale = 1f; }
                 yield break;
             }
+            if (mode == "wx")
+            {   // a short run: the sky by day, the held clear day and blizzard, and the game's own night blizzard by the fire
+                foreach (var n in new[] { "a", "b" }) { yield return Stand(cams[n]); Time.timeScale = 0f; yield return Frames(3); foreach (var st in new[] { "today", "airsky", "best" }) { Set(st); yield return Frames(6); Shot(cams[n], st, "day"); } Set("today"); Time.timeScale = 1f; }
+                yield return Held(cams); yield return NightBlizzard(cams, true); Rule(true); Set("today"); yield return Frames(5); yield break;
+            }
             foreach (var n in new[] { "a", "b", "c", "d", "e", "f" }) if (!cams.ContainsKey(n)) { Check(false, "no camera " + n); yield break; }
             // the white day, snow falling
             foreach (var n in new[] { "a", "b", "c", "d" }) yield return Series(cams[n], "day", true);
+            if (cams.ContainsKey("g1")) yield return Series(cams["g1"], "day", false); // the game's own camera behind him
             // the fog thinned: forced (the fog's end times 2.5), and the game's own calm and clear days
             foreach (var n in new[] { "a", "b" }) { yield return Stand(cams[n]); Time.timeScale = 0f; foreach (var s in new[] { "today", "best" }) { Set(s); yield return Frames(6); Shot(cams[n], s, "day", 2.5f, "fog end x2.5 (forced)"); } Set("today"); Time.timeScale = 1f; }
             if (Arg("-flCost") != "0") yield return Cost(cams["a"], "day");
             Light(false, WeatherKind.Calm); yield return Secs(60f); foreach (var n in new[] { "a", "b" }) yield return Series(cams[n], "calm", false);
-            Light(false, WeatherKind.Clear); yield return Secs(60f); foreach (var n in new[] { "a", "b" }) yield return Series(cams[n], "clear", false);
-            // the blizzard
-            Light(false, WeatherKind.Blizzard); yield return Secs(60f); yield return Series(cams["f"], "blizzard", true);
+            yield return Held(cams);
             // the night by one fire
-            Light(true, WeatherKind.Snowfall); yield return Stand(cams["e"]); yield return Secs(50f); yield return Fire(cams["e"]); yield return Series(cams["e"], "night", true);
+            Light(true, WeatherKind.Snowfall, false); yield return Stand(cams["e"]); yield return Secs(50f); yield return Fire(cams["e"]); yield return Series(cams["e"], "night", true); if (cams.ContainsKey("g2")) yield return Series(cams["g2"], "night", false);
             if (Arg("-flCost") != "0") yield return Cost(cams["e"], "night");
+            yield return NightBlizzard(cams, false); Rule(true);
             // everything off again: nothing of the bench may be left
             Set("today"); yield return Frames(5);
             int left = 0; foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) foreach (var m in r.sharedMaterials) if (m && m.shader && m.shader.name.StartsWith("GE/Survival/Look/")) left++;
