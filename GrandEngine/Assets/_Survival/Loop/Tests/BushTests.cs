@@ -60,8 +60,8 @@ namespace GE.Survival.Loop.Tests
             Id = "hot_stone",
             Name = "hot stone",
             Kg = 2f,
-            StartC = 250f,
-            OutC = 60f,
+            StartC = 400f,
+            OutC = 100f,
             Cold = "cobble",
             Heat = new MaterialHeat { HoldsJkgK = 790f, LosesWm2K = 10f, TakesWm2K = 40f, KgM3 = 2600f },
         };
@@ -82,8 +82,8 @@ namespace GE.Survival.Loop.Tests
         {
             var kinds = new List<HotKind> { Tin(), Stone() };
             Assert.IsNull(HotStoneRule.Of(kinds, "cobble", Air));
-            Assert.IsNull(HotStoneRule.Of(kinds, "cobble", 60f));
-            Assert.AreEqual("hot_stone", HotStoneRule.Of(kinds, "cobble", 61f).Id);
+            Assert.IsNull(HotStoneRule.Of(kinds, "cobble", 100f));
+            Assert.AreEqual("hot_stone", HotStoneRule.Of(kinds, "cobble", 101f).Id);
             Assert.IsNull(HotStoneRule.Of(kinds, "stick", 200f));
             Assert.IsNull(HotStoneRule.Of(kinds, "empty_tin", 200f), "a tin is filled, not picked up hot");
         }
@@ -92,7 +92,20 @@ namespace GE.Survival.Loop.Tests
         public void ItComesAtItsOwnHeatUpToTheRowsMost()
         {
             Assert.AreEqual(140f, HotStoneRule.Taken(Stone(), 140f));
-            Assert.AreEqual(250f, HotStoneRule.Taken(Stone(), 400f));
+            Assert.AreEqual(400f, HotStoneRule.Taken(Stone(), 500f));
+        }
+
+        [Test]
+        public void AFullPackOfStonesWarmsAsOne()
+        {
+            var bag = new Bag();
+            bag.Add("hot_stone", new HotThing(Stone(), 400f, 0.0));
+            float one = HotCarry.FeltC(bag, Air, PerKw);
+            Assert.That(one, Is.InRange(0.5f, 1f));
+            for (int n = 0; n < 20; n++) bag.Add("hot_stone", new HotThing(Stone(), 300f, 0.0));
+            Assert.AreEqual(one, HotCarry.FeltC(bag, Air, PerKw), 1e-4f);
+            bag.Add("embers_tin", new HotThing(Tin(), 600f, 0.0));
+            Assert.That(HotCarry.FeltC(bag, Air, PerKw), Is.InRange(one, 1.4f), "the tin is the best one now");
         }
 
         static float First(HotKind k, out float minutes)

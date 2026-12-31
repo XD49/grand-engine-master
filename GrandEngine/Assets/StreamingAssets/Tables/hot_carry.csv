@@ -1,3 +1,3 @@
 id,name,material,kg,start_c,out_c,filled_from,cold,note
 embers_tin,tin of embers,embers,0.5,600,60,empty_tin,empty_tin,stand-in: embers from a wood fire at its fire_low; out at 60 C
-hot_stone,hot stone,rock,2,250,60,,cobble,stand-in: a hand rock warmed at a fire; start_c is the hottest it is carried at so it stays weaker than the tin; cold at 60 C
+hot_stone,hot stone,rock,2,400,100,,cobble,stand-in: a hand rock warmed at a fire; start_c is the hottest it is carried at so it is felt but stays weaker than the tin; under 100 C it is an ordinary rock

@@ -140,18 +140,20 @@ namespace GE.Survival.Loop
         /// <summary>The degrees one hot thing adds from the pack</summary>
         public static float FromPackC(HotThing t, float airC, float feltCPerKw) => Felt(t, PackShare, airC, feltCPerKw);
 
-        /// <summary>The degrees all his hot things add to what he feels</summary>
+        /// <summary>The degrees his hot things add to what he feels: the heater's, and the best one of the pack. More of them in the pack
+        /// add nothing (Lead 12-31): a full pack of stones would beat the heater</summary>
         public static float FeltC(Bag bag, float airC, float feltCPerKw)
         {
-            float sum = Heater != null ? Felt(Heater, HeaterShare, airC, feltCPerKw) : 0f;
+            float heater = Heater != null ? Felt(Heater, HeaterShare, airC, feltCPerKw) : 0f;
+            float best = 0f;
             foreach (var slot in bag.Slots)
             {
                 foreach (var o in slot.Things)
                 {
-                    if (o is HotThing t && t != Heater) sum += Felt(t, PackShare, airC, feltCPerKw);
+                    if (o is HotThing t && t != Heater) best = Mathf.Max(best, Felt(t, PackShare, airC, feltCPerKw));
                 }
             }
-            return sum;
+            return heater + best;
         }
 
         /// <summary>Cools the heater's to now. True once, as it goes out</summary>

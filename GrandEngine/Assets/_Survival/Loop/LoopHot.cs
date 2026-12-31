@@ -87,7 +87,7 @@ namespace GE.Survival.Loop
             bag.Inv.Remove(t);
             LoopEat.Leave(bag, one, t.Kind.Cold);
             WentOut++;
-            rig.Say(t.Kind.FilledFrom == null ? $"the {t.Kind.Name} is cold now" : $"the {t.Kind.Name} is out: nothing hot in it now");
+            rig.Say(t.Kind.FilledFrom == null ? $"the {t.Kind.Name} has cooled: an ordinary one now" : $"the {t.Kind.Name} is out: nothing hot in it now");
         }
     }
 }

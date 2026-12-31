@@ -523,7 +523,7 @@
 ### Hot stone in the pack
 
 - **Its name in the file:** `item.hot_stone`
-- **What it does:** a hand rock that lies hot at a fire (over 60 C) is taken hot with F. It warms him from the pack, weaker than the tin of embers but longer, and is an ordinary hand rock again once it is cold. The hottest it is carried at is `start_c` of its row in `StreamingAssets/Tables/hot_carry.csv` (250 C, stand-in). Q sets it down as hot as it is, and F takes it up again.
+- **What it does:** a hand rock that lies hot at a fire (over 100 C) is taken hot with F. It warms him from the pack, weaker than the tin of embers but longer, and is an ordinary hand rock again once it is cold. The hottest it is carried at is `start_c` of its row in `StreamingAssets/Tables/hot_carry.csv` (400 C, stand-in). Only the best hot thing in the pack warms him; more of them add nothing. Q sets it down as hot as it is, and F takes it up again.
 - **It needs:** `fire.rocks,1` and `fire.hot_stones,1`.
 - **Not saved yet:** how hot it is.
 - **Set it before Play, not during it,** when the wind shelter switch is on too.

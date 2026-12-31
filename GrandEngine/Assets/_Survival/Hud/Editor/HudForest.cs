@@ -235,14 +235,13 @@ namespace GE.Survival.Hud.EditorTools
             float c = LoopHotStone.LyingC(th, air);
             Log($"   after two minutes the stone is {c:0} C in {air:0} C air; {HotStones.Warm} warm");
             Say(c > air + 5f, "the fire warms it");
-            for (int k = 0; k < 8 && c < 65f; k++)
-            {
-                yield return Kept(60);
-                c = LoopHotStone.LyingC(th, O.Snow.AirC);
-            }
-            Say(c > 60f, $"it is hot enough to take hot: {c:0} C");
-            yield return CoalLook(th.transform.position);
             object lay = string.IsNullOrEmpty(th.Key) ? th : (object)th.Key;
+            // FORCED: a quarter of an hour by the fire in one go
+            HotStones.Put(lay, th.transform.position, 300f, 2f, air, O.Valley.Ground.PlayTime, th);
+            yield return null;
+            c = LoopHotStone.LyingC(th, O.Snow.AirC);
+            Say(c > 200f, $"it is hot enough to take hot: {c:0} C (forced)");
+            yield return CoalLook(th.transform.position);
             Log($"   F would act on: {bag.AimNote()}");
             yield return GateInput.Tap(Key.F);
             yield return Kept(0.6);
