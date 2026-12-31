@@ -288,7 +288,7 @@ namespace GE.Survival.CrashWatch
         int BenchNeed => Mathf.Max(0, S.craftBenchMetal);
         string IBuildExtra.Id => GE.Survival.Loop.Grid.GridBuild.BenchId;
         string IBuildExtra.Name => "Work bench";
-        string IBuildExtra.Cost => r && r.S ? $"{BenchNeed} wreck metal, you have {Pack(Metal)}" : "";
+        string IBuildExtra.Cost => r && r.S ? $"{BenchNeed} wreck metal, you have {Pack(Metal)}   (it cannot be moved later)" : ""; // the builder shows this in the menu and on the sign while the ghost shows
         bool IBuildExtra.Ok(out string why) { why = "aim at the ground or a floor"; return false; }
         void IBuildExtra.Set(out string why) { why = "aim at the ground or a floor"; }
         bool IBuildExtra.Back(out string why) { why = ""; return false; }

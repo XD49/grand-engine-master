@@ -85,7 +85,7 @@ namespace GE.Survival.Hud.EditorTools
             var camp = g.MenuExtras("camp"); IBuildExtra piece = camp.Find(x => x.Id == GridBuild.BenchId);
             Say(g.HammerInHand && piece != null, $"hammer in the hand: the menu's camp column lists \"{piece?.Name}\" with \"{piece?.Cost}\"");
             if (piece == null) yield break;
-            Say(piece.Name == "Work bench" && piece.Cost == "6 wreck metal, you have 0" && g.BenchIsPiece, $"its words with no metal: \"{piece.Cost}\"; the old BY HAND row is hidden ({g.BenchIsPiece})");
+            Say(piece.Name == "Work bench" && piece.Cost.StartsWith("6 wreck metal, you have 0") && piece.Cost.Contains("it cannot be moved later") && g.BenchIsPiece, $"its words with no metal: \"{piece.Cost}\"; the old BY HAND row is hidden ({g.BenchIsPiece})");
             Say(!cs.BenchBuilt && !cs.CanBuildBench, "no bench stands at the hull, and none can be built by hand there");
 
             // ===== well away from the hull: too little metal, then 6 =====
@@ -132,6 +132,26 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
             Say(Win && Win.Open && !Win.StationLit(1), "back at the hull, 60 m from it: the BENCH mark is dark (nothing stands at the reserved spot)");
             yield return Shut(bag);
+
+            // ===== he goes far: its land page leaves the window, and comes back =====
+            {
+                bool away = false; float went = 0f;
+                foreach (float d in new[] { 800f, 1600f, 3000f })
+                {
+                    O.Move.Place(Ground(at + new Vector3(0f, 0f, d)), 0f); went = d; double until = NowS + 40; while (NowS < until && !cs.BenchAway) { Keep(); var p = O.Valley.Player.transform.position; if (O.Valley.Ground.Contains(p.x, p.z)) { float y = O.Valley.Ground.SurfaceHeight(p.x, p.z); if (!float.IsNaN(y) && p.y < y - 1f) O.Move.Place(Ground(p), 0f); } yield return null; }
+                    if (cs.BenchAway) { away = true; break; }
+                }
+                if (!away) Log($"   --   NOT PLAYED: its land page did not leave the window within {went:0} m (bench built {cs.BenchBuilt})");
+                else
+                {
+                    Log($"   --   {went:0} m off its land page left the window: the bench is out of the scene, kept with the page");
+                    Say(!cs.BenchBuilt && !cs.OkAt(Ground(O.Valley.Player.transform.position + Vector3.forward * 3f), 0f, out string whyAway) && whyAway.StartsWith("one work bench"), "while it is away no second one can be set");
+                    int back0 = cs.BenchLoads; O.Move.Place(Ground(at + new Vector3(2f, 0f, 0f)), 270f);
+                    yield return Until(() => cs.BenchBuilt, 90); yield return Kept(2);
+                    Say(cs.BenchBuilt && (cs.BenchAt - at).magnitude < 0.01f && Mathf.Abs(Mathf.DeltaAngle(cs.BenchYaw, yawAt)) < 0.01f && cs.BenchLoads == back0 + 1, $"back at its place: the bench stands again where it stood ({(cs.BenchAt - at).magnitude:0.000} m off)");
+                }
+                O.Move.Place(Ground(hull + new Vector3(3f, 0f, 0f)), 0f); yield return Kept(3);
+            }
 
             // ===== save, load =====
             string with = Path.Combine(dir, "with.sav"); said = O.SaveDebug(with);
