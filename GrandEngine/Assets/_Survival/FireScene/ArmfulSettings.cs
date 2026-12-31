@@ -28,19 +28,31 @@ namespace GE.Survival.FireScene
         // ONE-WEIGHT-1 (home 12-29, switch haul.one_weight): off, a piece weighs what the fire counts (wood + its water, as before). On, for
         // the arms, the drag and the sledge it weighs what is drawn: the fire's wood and water times (drawn thickness / the fire's thickness)
         // squared, with the same density. One function for every piece, a standard stick or an odd one (a cut log, a burnt end: what is left
-        // of it counts). Stone pieces are drawn as the fire counts them, so they stay. The fire and the physics keep the fire's mass.
-        public static bool OneWeight;
+        // of it counts). Stone pieces are drawn as the fire counts them, so they stay.
+        // FIRE-WEIGHT-1 (the director 30 Dec, "Fire uses the drawn weight"): on, the fire itself counts each wood piece as drawn
+        // (WoodFire.FireKOf), so its wood IS the drawn weight: the fire, the bodies, the arms and the pack read the one number, and DrawnK is 1.
+        public static bool OneWeight
+        {
+            get => WoodFire.OneWeightOn;
+            set { WoodFire.OneWeightOn = value; WoodFire.DrawnHook = value ? drawn : null; }
+        }
+        static readonly System.Func<WoodPiece, float> drawn = p => WoodFireRig.RadiusHook != null ? WoodFireRig.RadiusHook(p) : 1f;
         public static float KgOf(WoodPiece p) => OneWeight ? DrawnKg(p) : FireKg(p);
-        /// <summary>What the fire counts: its wood and water (KgOf with the switch off)</summary>
-        public static float FireKg(WoodPiece p) => p.Kg + p.S[0].Water * p.S.Length;
+        /// <summary>What the fire counted before FIRE-WEIGHT-1 (by kind, FireK): the one-hand check's measure, today's numbers. Off it is the
+        /// fire's own wood and water (KgOf with the switch off), to the bit</summary>
+        public static float FireKg(WoodPiece p)
+        {
+            float kg = p.Kg + p.S[0].Water * p.S.Length; if (!OneWeight || p.Stone) return kg;
+            float k = WoodFire.FireK(p.Kind) / WoodFire.FireKOf(p); return kg * k * k; // on, the fire holds the drawn wood: back to the old count
+        }
         /// <summary>What the piece weighs as drawn, kg (wood + water)</summary>
         public static float DrawnKg(WoodPiece p)
         {
-            float kg = FireKg(p); if (p.Stone) return kg;
+            float kg = p.Kg + p.S[0].Water * p.S.Length; if (p.Stone) return kg; // the fire's own wood and water
             float k = DrawnK(p.Kind, p); return kg * k * k;
         }
         /// <summary>How many times thicker a kind is drawn than the fire counts it (the land's wood size x the drops' look / the fire's own)</summary>
-        public static float DrawnK(string kind, WoodPiece p = null) => GE.Survival.Core.SizeLook.Wood * (p != null && WoodFireRig.RadiusHook != null ? WoodFireRig.RadiusHook(p) : 1f) / WoodFire.FireK(kind);
+        public static float DrawnK(string kind, WoodPiece p = null) => GE.Survival.Core.SizeLook.Wood * (p != null && WoodFireRig.RadiusHook != null ? WoodFireRig.RadiusHook(p) : 1f) / (p != null ? WoodFire.FireKOf(p) : WoodFire.FireK(kind));
         public static System.Func<WoodPiece, int> StoneCost;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStoneCost() { StoneCost = null; }
         // 0 = not an armful piece (alone in empty arms, or dragged)
