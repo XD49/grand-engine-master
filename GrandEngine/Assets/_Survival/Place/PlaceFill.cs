@@ -30,7 +30,8 @@ namespace GE.Survival.Place
         public PlaceFill(PlaceRule r, float laidShare, int seed, Vector2 start, Rect box, IEnumerable<PlaceFill> above, Func<Vector2, bool> ground, Func<Vector2, bool> cheap, Func<Vector2, bool> dear, int perApart = 4)
         {
             Rule = r; LaidShare = laidShare; this.seed = seed; this.start = start; this.box = box; this.above = new List<PlaceFill>(above).ToArray(); this.ground = ground; this.cheap = cheap; this.dear = dear; salt = PlaceChooser.Salt(r.Id);
-            CellM = Mathf.Floor(Mathf.Max(8f, (r.Count > 0 ? 200f : r.ApartM) / perApart) * PerM) / PerM; // whole quarter metres, as the spots: reach = Mathf.CeilToInt(r.ApartM / CellM);
+            CellM = Mathf.Floor(Mathf.Max(8f, (r.Count > 0 ? 200f : r.ApartM) / perApart) * PerM) / PerM; // whole quarter metres, as the spots
+            reach = Mathf.CeilToInt(r.ApartM / CellM);
         }
         float H(int x, int z, uint draw) => PlaceChooser.H01(seed, salt, x, z, draw);
         // A place's number IS where it lies: the land's own metres in quarters, 16 bits each way. So a number says the same spot whatever the sheet's numbers are, and a changed place can be found again from its number alone after a tuning
