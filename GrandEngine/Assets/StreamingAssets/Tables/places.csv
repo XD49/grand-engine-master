@@ -1,8 +1,8 @@
-id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes,ground,per_km2,clear_m,back_days,note
-sleeper_first,world,3,0,256,150,first_crash,300,600,20,25,25,watcher,way_25;turn_60,,,,,
-old_hull,world,5,3,1024,450,first_crash,300,1700,18,12,20,,,forest,,120,,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved
-ritual_place,world,1,1,4096,0,first_crash,700,1200,10,6,20,,,forest,,200,,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved
-machine,world,2,2,4096,500,first_crash,900,1700,12,6,20,,,forest,,200,,stand-in: the count is the Thaw table's and the rest is FOREST-RULE-1 page 2 - not approved; small dead machine
-soldier,world,6,4,1024,250,old_hull,100,300,25,3,20,,,forest,,80,,stand-in: the count is the Thaw table's and the rest is FOREST-RULE-1 page 2 - not approved; frozen soldier
-crate,world,4,3,1024,350,old_hull,150,400,22,4,20,,,forest,,100,,stand-in: the count is the Thaw table's and the rest is FOREST-RULE-1 page 2 - not approved; frozen crate or small wreck
-berry_bush,world,13,0,1024,150,first_crash,150,1700,30,2,20,,,forest,,90,20,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved; the spacing is mine; 20 days is the director's
+id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,slope_mean_m,step_deg,water_m,seen_by,wishes,ground,beyond_m,per_km2,clear_m,back_days,note
+sleeper_first,world,3,0,256,150,first_crash,300,600,20,25,,,25,watcher,way_25;turn_60,,,,,,
+old_hull,world,5,3,4096,450,first_crash,300,1700,18,12,40,,20,,,forest,,,120,,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved
+ritual_place,world,1,1,4096,0,first_crash,700,1200,10,6,,,20,,,forest,2000,,200,,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved; beyond_m is a stand-in
+machine,world,2,2,4096,500,first_crash,900,1700,12,6,,,20,,,forest,2000,,200,,stand-in: the count is the Thaw table's and the rest is FOREST-RULE-1 page 2 - not approved; small dead machine; beyond_m is a stand-in
+soldier,world,6,4,1024,250,old_hull,100,300,25,3,,,20,,,forest,,,80,,stand-in: the count is the Thaw table's and the rest is FOREST-RULE-1 page 2 - not approved; frozen soldier
+crate,world,4,3,1024,350,old_hull,150,400,22,4,,,20,,,forest,,,100,,stand-in: the count is the Thaw table's and the rest is FOREST-RULE-1 page 2 - not approved; frozen crate or small wreck
+berry_bush,world,13,0,1024,150,first_crash,150,1700,30,2,,,20,,,forest,,,90,20,stand-in from FOREST-RULE-1 page 2 (seed 1) - not approved; the spacing is mine; 20 days is the director's

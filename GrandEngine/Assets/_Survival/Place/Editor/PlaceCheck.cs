@@ -53,8 +53,8 @@ namespace GE.Survival.Place.EditorTools
                 {
                     Placed p = null; string why = null; double nm = Ms(() => p = w.Place(r, out why)); if (p == null) { Red($"seed {seed}: {why}"); continue; }
                     all += Key(p); for (int i = 0; i < p.At.Count; i++) Judge(w, r, p, i, seed, crash, eye); if (p.KeyShort) Red($"seed {seed} {r.Id}: {p.At.Count} placed, {r.Key} must exist"); if (sayWhy && r.Key > 0) Why(w, r, p, seed);
-                    if (!byRow.TryGetValue(r.Id, out var got)) byRow[r.Id] = got = new List<int>(); got.Add(p.At.Count); if (forest && w.Points.TryGetValue("first_crash", out var home)) foreach (var q in p.At) Say($"   {r.Id} {(q - home).magnitude:0} m from the wreck, game x z {q.x:0} {q.y:0}");
-                    if (r.Id != "sleeper_first") { Say($"seed {seed} {r.Id}: {p.At.Count} of {p.Wanted}, dropped: {(p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped))}, {nm:0} ms"); continue; }
+                    if (!byRow.TryGetValue(r.Id, out var got)) byRow[r.Id] = got = new List<int>(); got.Add(p.At.Count); if (forest && w.Points.TryGetValue("first_crash", out var home)) foreach (var q in p.At) Say($"   {r.Id} {(q - home).magnitude:0} m from the wreck, game x z {q.x:0} {q.y:0}; steepest 1 m step within 3 m {CrashWatchSleepers.Steepest(g, q.x, q.y, 3f):0}, 6 m {CrashWatchSleepers.Steepest(g, q.x, q.y, 6f):0}, 12 m {CrashWatchSleepers.Steepest(g, q.x, q.y, 12f):0} degrees; mean over 40 m {MeanDeg(g, q):0}");
+                    if (r.Id != "sleeper_first") { Say($"seed {seed} {r.Id}: {p.At.Count} of {p.Wanted}{(p.Outside > 0 ? $", {p.Outside} outside its ground" : "")}, dropped: {(p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped))}, {nm:0} ms"); continue; }
                     sum.Today += today.Count; sum.New += p.At.Count; if (p.At.Count < today.Count) sum.Fewer++; sum.TodayMs += tm; sum.NewMs += nm; sum.TodayMost = System.Math.Max(sum.TodayMost, tm); sum.NewMost = System.Math.Max(sum.NewMost, nm);
                     string d = p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped); Add(sum.Dropped, d); Add(sum.Got, p.At.Count.ToString()); var c = new Vector2(crash.x, crash.z);
                     Say($"seed {seed}: today {today.Count} in {tm:0} ms:{Facts(w, S, crash, eye, today)} | new {p.At.Count} in {nm:0} ms, dropped: {d}:{Facts(w, S, crash, eye, p.At)}{(p.At.Count < today.Count ? " | FEWER THAN TODAY" : "")}");
@@ -85,11 +85,13 @@ namespace GE.Survival.Place.EditorTools
         // every must of the row, asked with today's own code
         static void Judge(PlaceWorld w, PlaceRule r, Placed p, int i, int seed, Vector3 crash, Vector3 eye)
         {
-            var g = w.Land; var q = p.At[i]; string bad = ""; float d = float.MaxValue; bool ring = false; foreach (var from in From(w, r)) { float e = (q - from).magnitude; d = Mathf.Min(d, e); ring |= e >= r.FromMinM - 0.1f && e <= r.FromMaxM + 0.1f; } if (!ring) bad += $" {d:0} m from the nearest {r.From};"; if (r.ClearM > 0f) foreach (var u in r.Above) foreach (var o in w.Place(u, out _).At) if ((o - q).magnitude < r.ClearM) bad += $" {(o - q).magnitude:0} m from a {u.Id};";
-            float st = CrashWatchSleepers.Steepest(g, q.x, q.y, r.SlopeReachM); if (st > r.SlopeDeg) bad += $" {st:0.0} degrees;"; float wd = g.Info(q.x, q.y, r.WaterM + 4f).WaterDist; if (wd <= r.WaterM) bad += $" water at {wd:0.0} m;";
+            var g = w.Land; var q = p.At[i]; string bad = ""; float d = float.MaxValue; bool ring = false; foreach (var from in From(w, r)) { float e = (q - from).magnitude; d = Mathf.Min(d, e); ring |= e >= r.FromMinM - 0.1f && e <= (i >= p.At.Count - p.Outside ? r.BeyondM : r.FromMaxM) + 0.1f; } if (!ring) bad += $" {d:0} m from the nearest {r.From};"; if (r.ClearM > 0f) foreach (var u in r.Above) foreach (var o in w.Place(u, out _).At) if ((o - q).magnitude < r.ClearM) bad += $" {(o - q).magnitude:0} m from a {u.Id};";
+            if (i >= p.At.Count - p.Outside) { if (g.Valley.Tiers.Way(q.x, q.y) != 1) bad += " not reached on foot;"; Say($"seed {seed} {r.Id} place {i + 1}: OUTSIDE its ground, {d:0} m from {r.From}, {EdgeOf(w, r, q)}, {g.Valley.Tiers.Walk(q.x, q.y):0} m to walk from home"); }
+            float st = CrashWatchSleepers.Steepest(g, q.x, q.y, r.SlopeReachM), step = r.SlopeMeanM > 0f ? r.StepDeg > 0f ? r.StepDeg : 90f : r.SlopeDeg; if (r.SlopeMeanM > 0f && LandAsk.MeanDeg(g, q.x, q.y, r.SlopeMeanM) > r.SlopeDeg) bad += $" {LandAsk.MeanDeg(g, q.x, q.y, r.SlopeMeanM):0.0} degrees on the mean;"; if (st > step) bad += $" {st:0.0} degrees;"; float wd = g.Info(q.x, q.y, r.WaterM + 4f).WaterDist; if (wd <= r.WaterM) bad += $" water at {wd:0.0} m;";
             if (r.SeenBy == "watcher" && !CrashWatchRocks.LandSeen(g, eye, q.x, q.y)) bad += " not seen;"; for (int k = 0; k < i; k++) if ((p.At[k] - q).magnitude < r.ApartM) bad += $" {(p.At[k] - q).magnitude:0} m from place {k + 1};";
             if (bad.Length > 0) Red($"seed {seed} {r.Id} place {i + 1} breaks a must:{bad}");
         }
+        static string EdgeOf(PlaceWorld w, PlaceRule r, Vector2 q) { if (!w.Grounds.TryGetValue(r.Ground, out var on)) return ""; if (on(q.x, q.y)) return "yet on such ground"; for (float m = 10f; m <= 1500f; m += 10f) for (int a = 0; a < 72; a++) { float rad = a * 5f * Mathf.Deg2Rad; if (on(q.x + Mathf.Sin(rad) * m, q.y + Mathf.Cos(rad) * m)) return $"about {m:0} m from the nearest {r.Ground}"; } return $"no {r.Ground} within 1500 m"; }
         // for a row that must exist: of 4,096 spots of its ring, what they fail on (in this order), and how many of the rest pass the steepness at each reach; "fit" = how many of those stand far enough apart
         static bool sayWhy;
         static void Why(PlaceWorld w, PlaceRule r, Placed p, int seed)
@@ -108,12 +110,7 @@ namespace GE.Survival.Place.EditorTools
             }
             Say($"seed {seed} {r.Id} why: {p.At.Count} placed, key {r.Key}; of 4096 spots {noGround} not on its ground, {near} too near another kind, {wet} at water, {left.Count} left; of these no step over {r.SlopeDeg:0} degrees within{t.TrimEnd(',', ';')}; the row asks {r.SlopeReachM:0} m and {r.Tries} spots");
         }
-        const float CellM = Land12k.WorldM / 1224f; // the 12 km net's cell
-        static float MeanDeg(TerrainGen g, Vector2 q)
-        {
-            var h = new float[7, 7]; for (int j = 0; j < 7; j++) for (int i = 0; i < 7; i++) h[j, i] = g.Height(q.x + (i - 3) * CellM, q.y + (j - 3) * CellM);
-            float sum = 0f; for (int j = 1; j < 6; j++) for (int i = 1; i < 6; i++) { float gx = (h[j, i + 1] - h[j, i - 1]) / (2f * CellM), gz = (h[j + 1, i] - h[j - 1, i]) / (2f * CellM); sum += Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; } return sum / 25f;
-        }
+        static float MeanDeg(TerrainGen g, Vector2 q) => LandAsk.MeanDeg(g, q.x, q.y, 40f);
         // how often an emptied one can come back elsewhere before the list has to start again: as many stand as wanted, the oldest goes, its next place is apart_m from all that stand and from its old one. And how many fit side by side
         static string Spare(PlaceRule r, List<Vector2> good, int want)
         {

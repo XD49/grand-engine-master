@@ -10,8 +10,10 @@ namespace GE.Survival.Place.Tests
     public class PlaceTests
     {
         const string Head = "id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes,ground,per_km2,clear_m,back_days,note\n";
-        static PlaceRule Rule(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Head + row, "test"); Assert.IsFalse(t.Refused, string.Join("\n", t.Faults)); var f = new List<string>(); var l = PlaceRule.All(t, f); Assert.IsEmpty(f); return l[0]; }
-        static string Why(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Head + row, "test"); if (t.Refused) return t.Faults[0]; var f = new List<string>(); Assert.IsEmpty(PlaceRule.All(t, f)); return f[0]; }
+        // the columns a test does not speak of, left empty: a sheet must have every column in its first line
+        static string Whole(string sheet) { var l = sheet.TrimEnd('\n').Split('\n'); foreach (var c in new[] { "slope_mean_m", "step_deg", "beyond_m" }) if (("," + l[0] + ",").IndexOf("," + c + ",", System.StringComparison.Ordinal) < 0) { l[0] += "," + c; for (int i = 1; i < l.Length; i++) l[i] += ","; } return string.Join("\n", l); }
+        static PlaceRule Rule(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Whole(Head + row), "test"); Assert.IsFalse(t.Refused, string.Join("\n", t.Faults)); var f = new List<string>(); var l = PlaceRule.All(t, f); Assert.IsEmpty(f); return l[0]; }
+        static string Why(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Whole(Head + row), "test"); if (t.Refused) return t.Faults[0]; var f = new List<string>(); Assert.IsEmpty(PlaceRule.All(t, f)); return f[0]; }
         const string Row = "a,world,3,0,256,150,p,300,600,20,25,25,,way_25;turn_60,,,,,";
         static readonly Vector2 C = new Vector2(1000f, -500f);
         static Placed Go(PlaceRule r, int seed, System.Func<Vector2, bool> must = null, System.Func<Vector2, float> way = null) => PlaceChooser.Choose(r, seed, C, must ?? (_ => true), (p, _) => way == null ? 0f : way(p));
@@ -25,9 +27,26 @@ namespace GE.Survival.Place.Tests
         {
             var r = Rule(Row); var a = Go(r, 7).At; CollectionAssert.AreEqual(a, Go(Rule(Row), 7).At); CollectionAssert.AreNotEqual(a, Go(r, 8).At); Assert.AreEqual(3, a.Count);
         }
+        [Test] public void AMeanSlopeIsAColumnAndAStepCapNeedsIt()
+        {
+            string head = Head.Replace("slope_reach_m,", "slope_reach_m,slope_mean_m,step_deg,"), with = "a,world,3,0,256,150,p,300,600,20,25,{0},25,,way_25;turn_60,,,,,"; List<PlaceRule> All(string cells, List<string> f) => PlaceRule.All(TableReader.Parse(TableReader.Spec("places"), Whole(head + string.Format(with, cells)), "test"), f);
+            var faults = new List<string>(); var r = All("40,30", faults)[0]; Assert.AreEqual(40f, r.SlopeMeanM); Assert.AreEqual(30f, r.StepDeg); r = All(",", faults)[0]; Assert.AreEqual(0f, r.SlopeMeanM); Assert.AreEqual(0f, Rule(Row).SlopeMeanM, "empty cells are as before"); Assert.IsEmpty(faults);
+            CollectionAssert.AreEqual(Go(Rule(Row), 7).At, Go(r, 7).At); Assert.IsEmpty(All(",30", faults)); StringAssert.Contains("step_deg", faults[0]);
+        }
+        [Test] public void ARowGoesOnOutsideItsGroundOnlyWhenShortAndNearestFirst([NUnit.Framework.Range(1, 8)] int seed)
+        {
+            string head = Head.Replace("per_km2,", "beyond_m,per_km2,"); PlaceRule R(string beyond, List<string> f) { var l = PlaceRule.All(TableReader.Parse(TableReader.Spec("places"), Whole(head + $"a,world,3,0,256,150,p,300,600,20,25,25,,,forest,{beyond},,,,"), "test"), f); return l.Count > 0 ? l[0] : null; }
+            var none = new List<string>(); var r = R("2000", none); Assert.IsEmpty(none); Assert.AreEqual(0f, R("", none).BeyondM); R("200", none); StringAssert.Contains("beyond_m", none[0]);
+            var cells = new List<(int, Vector2)>(); for (int z = 0; z < 420; z++) for (int x = 0; x < 420; x++) cells.Add((z * 420 + x, C + new Vector2((x - 210) * 10f, (z - 210) * 10f))); cells.Reverse(); var from = new[] { C }; var near = PlaceChooser.NearestFirst(cells, from, 300f, 2000f);
+            for (int i = 1; i < near.Count; i++) Assert.LessOrEqual((near[i - 1] - C).magnitude, (near[i] - C).magnitude + 0.01f); Assert.AreEqual(C + new Vector2(0f, -300f), near[0], "four lie 300 m off: the lowest number"); Assert.LessOrEqual((near[near.Count - 1] - C).magnitude, 2000.1f);
+            var full = Go(r, seed); var was = full.At.ToList(); PlaceChooser.Beyond(full, near, _ => true); CollectionAssert.AreEqual(was, full.At); Assert.AreEqual(0, full.Outside); // room enough: nothing is touched
+            bool Far(Vector2 p) => (p - C).magnitude >= 800f; var a = Go(r, seed, Far); Assert.AreEqual(0, a.At.Count); PlaceChooser.Beyond(a, near, Far); Assert.AreEqual(3, a.At.Count); Assert.AreEqual(3, a.Outside);
+            Assert.That((a.At[0] - C).magnitude, Is.InRange(799.9f, 800.1f)); for (int i = 0; i < 3; i++) { Assert.AreEqual(256 + i, a.Spots[i].Id); for (int j = 0; j < i; j++) Assert.GreaterOrEqual((a.At[i] - a.At[j]).magnitude, 150f); }
+            var b = Go(r, seed, Far); PlaceChooser.Beyond(b, near, Far); CollectionAssert.AreEqual(a.At, b.At); var no = Go(r, seed, _ => false); PlaceChooser.Beyond(no, near, _ => false); Assert.AreEqual(0, no.At.Count);
+        }
         [Test] public void AnotherRowOrAnotherOrderChangesNothing()
         {
-            var t = TableReader.Parse(TableReader.Spec("places"), Head + "b,world,5,0,64,20,p,10,90,20,5,5,,,,,,,\n" + Row, "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
+            var t = TableReader.Parse(TableReader.Spec("places"), Whole(Head + "b,world,5,0,64,20,p,10,90,20,5,5,,,,,,,\n" + Row), "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
             CollectionAssert.AreEqual(Go(Rule(Row), 7).At, Go(l[1], 7).At); Assert.AreEqual(5, Go(l[0], 7).At.Count);
         }
         [Test] public void RingSpacingAndTurnHold([NUnit.Framework.Range(1, 20)] int seed)
@@ -70,7 +89,7 @@ namespace GE.Survival.Place.Tests
         }
 
         // ---- step 2: a rate for each km2 of its ground, and a ring round another row's places ----
-        static List<PlaceRule> Rules(string rows) { var t = TableReader.Parse(TableReader.Spec("places"), Head + rows, "test"); Assert.IsFalse(t.Refused, string.Join("\n", t.Faults)); var f = new List<string>(); var l = PlaceRule.All(t, f); Assert.IsEmpty(f); return l; }
+        static List<PlaceRule> Rules(string rows) { var t = TableReader.Parse(TableReader.Spec("places"), Whole(Head + rows), "test"); Assert.IsFalse(t.Refused, string.Join("\n", t.Faults)); var f = new List<string>(); var l = PlaceRule.All(t, f); Assert.IsEmpty(f); return l; }
         [Test] public void ARateCountsTheGroundNotTheRing()
         {
             var r = Rules("box,world,20,2,512,50,p,0,1000,20,5,5,,,forest,2,,,\n")[0]; Assert.AreEqual(6, PlaceChooser.HowMany(r, 1f)); Assert.AreEqual(3, PlaceChooser.HowMany(r, 0.5f)); // 3.14 km2 of ring
@@ -98,7 +117,7 @@ namespace GE.Survival.Place.Tests
         // ---- what the thaw sites build on (Coder 3, 31 Dec) ----
         static void Made(int seed, System.Func<bool> stands) // a made world whose one row is laid by the chooser alone, without a land
         {
-            var t = TableReader.Parse(TableReader.Spec("places"), Head + Row, "test"); Places.Make(new PlaceWorld { Seed = seed }, t, new List<string>(), stands);
+            var t = TableReader.Parse(TableReader.Spec("places"), Whole(Head + Row), "test"); Places.Make(new PlaceWorld { Seed = seed }, t, new List<string>(), stands);
             ((Dictionary<string, Placed>)typeof(Places).GetField("lists", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null))["a"] = Go(Rule(Row), seed);
         }
         [Test] public void ThawTheSameSeedGivesTheSameOrderWhateverWasAsked([NUnit.Framework.Range(1, 5)] int seed)
