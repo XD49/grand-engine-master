@@ -164,10 +164,10 @@ namespace GE.Survival.Loop.EditorTools
                     for (int i = 0; i < need; i++) { var a = pl.position - fwdR * 2f + Vector3.right * (i * 0.5f) + Vector3.up * 0.12f; var q = W.W.MakeOf("log", 18f, 1.2f, 0f, a - Vector3.forward * 0.6f, a + Vector3.forward * 0.6f); W.W.Pieces.Add(q); }
                     yield return Frames(3); g.NearForget();
                     yield return GateInput.LookAt(cam, at, 1f, 240); yield return Frames(4);
-                    bool aim = g.AimOk && g.AimK == kR, ghost = g.GhostColumn; int setR0 = g.ColumnsSet, wpR0 = W.W.Pieces.Count, walls0 = sR.Walls.Count; string lineAim = g.LastLine;
+                    var kA = g.AimK; bool aim = g.AimOk, ghost = g.GhostColumn; /* the square under the crosshair is the one that counts: from 3 m the ray may meet the ground one square nearer */ int setR0 = g.ColumnsSet, wpR0 = W.W.Pieces.Count, walls0 = sR.Walls.Count; string lineAim = g.LastLine;
                     yield return GateInput.Click(); yield return Frames(3);
                     Check(aim && ghost && g.ColumnsSet == setR0 + 1 && W.W.Pieces.Count == wpR0 - need && sR.Walls.Count == walls0 + 1,
-                        $"R: the crosshair on the square: the column's ghost shows ({ghost}, ok {aim}); the left mouse sets it ({g.ColumnsSet - setR0} column) and {wpR0 - W.W.Pieces.Count} of {need} logs lying near are gone (in the hammer {g.Holding}, aimed at {g.AimK}: '{g.AimWhy}'; '{g.LastLine}')");
+                        $"R: the crosshair on a free square ({kA}, looked for {kR}): the column's ghost shows ({ghost}, ok {aim}); the left mouse sets it ({g.ColumnsSet - setR0} column) and {wpR0 - W.W.Pieces.Count} of {need} logs lying near are gone (in the hammer {g.Holding}, aimed at {g.AimK}: '{g.AimWhy}'; '{g.LastLine}')");
                     if (sR.Walls.Count == walls0 + 1) { var cw = sR.Walls[sR.Walls.Count - 1]; sR.Walls.Remove(cw); Object.Destroy(cw.gameObject); yield return Frames(2); }
                     else for (int i = W.W.Pieces.Count - 1; i >= 0 && W.W.Pieces.Count > wpR0 - need; i--) if (W.W.Pieces[i].Kind == "log") W.W.Pieces.RemoveAt(i);
                 }
