@@ -13,6 +13,8 @@ namespace GE.Survival.FireScene
     // numbers) goes with the page of ground it stands on into the save. A load makes every piece anew; before this each tree then
     // knew none of them, counted as bare and laid its whole cap a second time. The same while its ground is put away: the wood lies
     // frozen with the page, so the tree keeps its count, its wait runs on, and what is owed is laid when the ground is back.
+    // A save made before that has no notes: a tree on such ground takes the twigs and sticks lying under it for its own, once. It then
+    // lays none on top of them, and nothing that lies there is ever removed (his own pile under a tree counts too, until he uses it).
     public sealed class Deadfall
     {
         public sealed class Tree
@@ -21,7 +23,7 @@ namespace GE.Survival.FireScene
             public int Stock; public bool Real, Felled; public float Acc; public System.Random Rng;
             public readonly List<WoodPiece> Lying = new List<WoodPiece>();
             public int CapAll => Cap.x + Cap.y + Cap.z;
-            internal int[] Ids; internal bool Asks; internal float Late; // after a load: the numbers of its saved wood; its ground is not back yet; what the wait came to since
+            internal int[] Ids; internal bool Asks; internal bool Old; internal float Late; // (Old: from a save with no notes, its wood not counted yet) after a load: the numbers of its saved wood; its ground is not back yet; what the wait came to since
         }
         public readonly List<Tree> Trees = new List<Tree>();
         public int Made, Refilled, Waiting;
@@ -39,31 +41,37 @@ namespace GE.Survival.FireScene
         public const string PageKey = "deadfall";
         readonly Dictionary<GE.Survival.Core.GroundData.Page, List<Tree>> away = new Dictionary<GE.Survival.Core.GroundData.Page, List<Tree>>(); // the pages put away now that hold a tree
         readonly List<float[]> notes = new List<float[]>(); // read, and no tree stands there yet
+        readonly List<Rect> old = new List<Rect>(); bool everLoaded; // the ground of a save with no notes
         bool loaded; public bool TakeLoaded() { bool b = loaded; loaded = false; return b; } // a load since the last ask: the clock was SET, no time went by
         static float[] Note(List<Tree> l)
         {
-            var a = new List<float>(); foreach (var t in l) { if (t.Asks) continue; a.Add(t.At.x); a.Add(t.At.z); a.Add(t.Real ? 1f : 0f); a.Add(t.Stock); a.Add(t.Acc); a.Add(t.Ids?.Length ?? t.Lying.Count); if (t.Ids != null) foreach (int id in t.Ids) a.Add(id); else foreach (var p in t.Lying) a.Add(p.Id); }
+            var a = new List<float>(); foreach (var t in l) { if (t.Asks && !t.Old) continue; a.Add(t.At.x); a.Add(t.At.z); a.Add(t.Old ? -1f : t.Real ? 1f : 0f); a.Add(t.Stock); a.Add(t.Acc); a.Add(t.Ids?.Length ?? t.Lying.Count); if (t.Ids != null) foreach (int id in t.Ids) a.Add(id); else foreach (var p in t.Lying) a.Add(p.Id); }
             return a.ToArray();
         }
         void OnPageOut(GE.Survival.Core.GroundData.Page page, int i0, int j0)
         {
-            float x0 = g.Origin.x + i0 * g.Cell, z0 = g.Origin.y + j0 * g.Cell, x1 = x0 + page.W * g.Cell, z1 = z0 + page.H * g.Cell; List<Tree> l = null;
-            foreach (var t in Trees) if (t.At.x >= x0 && t.At.x < x1 && t.At.z >= z0 && t.At.z < z1 && (t.Real || t.Stock != t.CapAll)) (l ??= new List<Tree>()).Add(t);
-            if (l == null) return; if (!g.SaveExport) away[page] = l;
-            (page.Extra ??= new Dictionary<string, float[]>())[PageKey] = Note(l); page.Changed = true;
+            float x0 = g.Origin.x + i0 * g.Cell, z0 = g.Origin.y + j0 * g.Cell, x1 = x0 + page.W * g.Cell, z1 = z0 + page.H * g.Cell; List<Tree> l = null; bool any = false;
+            foreach (var t in Trees) if (t.At.x >= x0 && t.At.x < x1 && t.At.z >= z0 && t.At.z < z1) { (l ??= new List<Tree>()).Add(t); any |= t.Real || t.Old || t.Stock != t.CapAll; }
+            if (l == null) return; if (any && !g.SaveExport) away[page] = l;
+            (page.Extra ??= new Dictionary<string, float[]>())[PageKey] = Note(l); if (any) page.Changed = true; // trees never come near are noted too, so that a page with no note is an old save's
         }
         void OnSaving() { foreach (var kv in away) kv.Key.Extra[PageKey] = Note(kv.Value); } // the wait ran on while the page was away
-        void OnReloading() { loaded = true; away.Clear(); notes.Clear(); foreach (var t in Trees) { t.Lying.Clear(); t.Ids = null; t.Real = false; t.Stock = t.CapAll; t.Acc = t.Late = 0f; t.Asks = true; } } // as never seen, until its page says otherwise
+        void OnReloading() { loaded = everLoaded = true; away.Clear(); notes.Clear(); old.Clear(); foreach (var t in Trees) { t.Lying.Clear(); t.Ids = null; t.Real = t.Old = false; t.Stock = t.CapAll; t.Acc = t.Late = 0f; t.Asks = true; } } // as never seen, until its page says otherwise
         void OnPageIn(GE.Survival.Core.GroundData.Page page, int i0, int j0)
         {
-            bool mine = away.Remove(page); if (page.Extra == null || !page.Extra.TryGetValue(PageKey, out var a)) return;
+            bool mine = away.Remove(page); float[] a = null;
+            if (page.Extra == null || !page.Extra.TryGetValue(PageKey, out a))
+            {
+                if (mine || !everLoaded) return; var r = new Rect(g.Origin.x + i0 * g.Cell, g.Origin.y + j0 * g.Cell, page.W * g.Cell, page.H * g.Cell); old.Add(r);
+                foreach (var t in Trees) if (t.Asks && r.Contains(new Vector2(t.At.x, t.At.z))) t.Old = true; return;
+            }
             page.Extra.Remove(PageKey); if (mine) return; // walked back to: the trees know it themselves
             for (int k = 0; k + 6 <= a.Length; k += 6 + (int)a[k + 5]) { var n = new float[6 + (int)a[k + 5]]; System.Array.Copy(a, k, n, 0, n.Length); bool found = false; foreach (var t in Trees) if (Read(t, n)) { found = true; break; } if (!found) notes.Add(n); }
         }
         static bool Read(Tree t, float[] n)
         {
             if (new Vector2(t.At.x - n[0], t.At.z - n[1]).sqrMagnitude > 0.01f) return false;
-            t.Real = n[2] > 0.5f; t.Stock = (int)n[3]; t.Acc = n[4] + t.Late; t.Late = 0f; t.Asks = false; t.Lying.Clear(); t.Ids = new int[(int)n[5]]; for (int i = 0; i < t.Ids.Length; i++) t.Ids[i] = (int)n[6 + i]; return true;
+            t.Real = n[2] > 0.5f; t.Old = n[2] < -0.5f; t.Stock = (int)n[3]; t.Acc = n[4] + t.Late; t.Late = 0f; t.Asks = false; t.Lying.Clear(); t.Ids = new int[(int)n[5]]; for (int i = 0; i < t.Ids.Length; i++) t.Ids[i] = (int)n[6 + i]; return true;
         }
         // its ground and the wood round it lie in the window (a wood piece leaves with the page IT lies on)
         bool Here(Tree t) { float m = t.Radius + 1f; return g == null || (g.Contains(t.At.x - m, t.At.z - m) && g.Contains(t.At.x + m, t.At.z + m)); }
@@ -73,6 +81,7 @@ namespace GE.Survival.FireScene
             var t = new Tree { Stand = stand, At = stand.At, Snag = snag, Index = Trees.Count, Radius = snag ? s.snagRadius : s.standRadius, Cap = snag ? s.snagPieces : s.standPieces };
             t.Stock = t.CapAll; t.Rng = new System.Random(seed * 7919 + t.Index * 104729 + 13); Trees.Add(t);
             for (int k = 0; k < notes.Count; k++) if (Read(t, notes[k])) { notes.RemoveAt(k); break; } // a save read before the tree was planted
+            foreach (var r in old) if (r.Contains(new Vector2(t.At.x, t.At.z))) t.Old = true;
             return t;
         }
 
@@ -89,10 +98,15 @@ namespace GE.Survival.FireScene
                     if (byId == null) { byId = new Dictionary<int, WoodPiece>(); foreach (var p in rig.W.Pieces) byId[p.Id] = p; }
                     foreach (int id in t.Ids) if (byId.TryGetValue(id, out var p)) t.Lying.Add(p); t.Ids = null;
                 }
+                if (here && t.Old)
+                {
+                    t.Old = false; t.Ids = null; t.Lying.Clear(); foreach (var p in rig.W.Pieces) if (!p.Held && !p.Carried && !p.Fixed && System.Array.IndexOf(Kinds, p.Kind) >= 0 && Flat(p.Mid - t.At).magnitude <= t.Radius + 1f) t.Lying.Add(p);
+                    if (t.Lying.Count > 0) { t.Real = true; t.Stock = 0; } // none at all: as a tree he never came near
+                }
                 if (here) t.Lying.RemoveAll(p => p.Held || !(there != null ? there.Contains(p) : rig.W.Pieces.Contains(p)) || Flat(p.Mid - t.At).magnitude > t.Radius + 1f);
                 if (!t.Felled && t.Stand != null && t.Stand.Go == null) t.Felled = true;
                 bool near = Flat(t.At - player).magnitude <= s.realM;
-                if (!t.Real && near) { t.Real = true; for (int n = 0; n < t.Stock; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; }
+                if (!t.Real && near && !t.Old) { t.Real = true; for (int n = 0; n < t.Stock; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; }
                 if (t.Felled) continue;
                 // refill: perDay a cycle, and 1 a game minute x (wind - windFromMs) / windPerMs in a strong wind
                 float perS = s.perDay / Mathf.Max(1f, dayS) + Mathf.Max(0f, windMs - s.windFromMs) / Mathf.Max(0.1f, s.windPerMs) / 60f;
