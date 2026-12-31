@@ -27,20 +27,32 @@ namespace GE.Survival.Loop
 
     public sealed partial class LoopInventory
     {
-        GameObject hGhost; string hGhostId; Material hGhostMat, hGhostNoMat; bool hNoRoom, hNoRoomSaid; Vector3 hNoRoomAt;
+        GameObject hGhost; string hGhostId; Material hGhostMat, hGhostNoMat; bool hNoRoom, hNoRoomSaid, hOnTop; Vector3 hNoRoomAt;
         /// <summary>HAUL-ONE-PUTDOWN-1: where the thing in his hand would lie now (the ghost and Q read this one answer); false: why not</summary>
         public bool HauledPlace(out string id, out Vector3 at, out float yaw, out string why)
         {
-            at = default; yaw = 0f; why = ""; id = null; hNoRoom = false;
+            at = default; yaw = 0f; why = ""; id = null; hNoRoom = false; hOnTop = false;
             if (!items || items.Table == null || Inv == null || Inv.Selected < 0 || rig.Live != null || rig.Hands.Count > 0 || rig.Dragged != null) return false;
             var s = Inv.Slots[Inv.Selected]; if (s.Empty || !OnePutDown.Hauled(s.Id)) return false; id = s.Id;
             string tid = id; int row = items.Table.rows.FindIndex(r => r.id == tid); if (row < 0) { why = $"no shape for a {id}"; return false; }
-            var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
+            var pl = one.Valley.Player.transform; var me = pl.position;
+            // JOINT-16 (his rule: everything lands on the top of what is there): the crosshair's aim point sees only wood and the ground, so the
+            // crosshair ray is also cast against what he built: on a block's top the thing lies on that top; on its side the search starts there
+            var ray = one.Valley.Camera.AimRay; var aimAt = rig.AimPoint; RaycastHit hb = default; bool bh = false;
+            foreach (var h in Physics.RaycastAll(ray, Vector3.Distance(ray.origin, rig.AimPoint) + 0.05f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.transform.IsChildOf(pl) && Grid.GridBuild.Built(h.collider) && (!bh || h.distance < hb.distance)) { hb = h; bh = true; }
+            if (bh) aimAt = hb.point;
+            var d = aimAt - me; d.y = 0f;
             float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
             var f = pl.forward; f.y = 0f; yaw = f.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(f.normalized, Vector3.up).eulerAngles.y : 0f;
             if (d.sqrMagnitude < 1e-4f) d = f;
             if (d.magnitude > reach + 0.01f) { why = $"too far to lay the {id} there: come closer"; return false; }
             var size = items.Table.rows[row].Size; var dir = d.normalized; var rot = Quaternion.Euler(0f, yaw, 0f);
+            if (bh && hb.normal.y > 0.7f)
+            {
+                var top = new Vector3(hb.point.x, hb.point.y + size.y * 0.35f, hb.point.z);
+                if (!Blocked(top, size, rot)) { at = top; hOnTop = true; return true; } // something already lies there: beside it, as on the snow
+            }
             for (float m = Mathf.Max(near, d.magnitude); m >= near - 0.001f; m -= 0.05f)
             {
                 var p = me + dir * m; p.y = one.Valley.Ground.SurfaceHeight(p.x, p.z) + size.y * 0.35f;
@@ -103,7 +115,7 @@ namespace GE.Survival.Loop
             if (Inv == null || Inv.Selected < 0 || Inv.Slots[Inv.Selected].Empty || !OnePutDown.Hauled(Inv.Slots[Inv.Selected].Id)) return false;
             if (!HauledPlace(out var id, out var at, out float yaw, out var why)) { if (why != "") Say(why); return true; }
             string tid = id; int row = items.Table.rows.FindIndex(r => r.id == tid);
-            at.y -= rig.StoneDent(at, items.Table.rows[row].Size, yaw); // it sits in its dent (x, z and the turn are the ghost's)
+            if (!hOnTop) at.y -= rig.StoneDent(at, items.Table.rows[row].Size, yaw); // on a block's top there is no snow to dent // it sits in its dent (x, z and the turn are the ghost's)
             Inv.TakeFrom(Inv.Selected); StonesDown++; OnePutDown.WorldLaid++;
             LastStone = items.SetByHand(id, at, yaw, 100000 + OnePutDown.WorldLaid);
             if (hGhost) hGhost.SetActive(false);

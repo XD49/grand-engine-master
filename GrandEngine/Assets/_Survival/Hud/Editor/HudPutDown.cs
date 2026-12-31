@@ -73,6 +73,19 @@ namespace GE.Survival.Hud.EditorTools
                 float gap = (wb.center.x - half) - sc.bounds.max.x;
                 Say(!overlap && gap > -0.005f && gap < 0.3f, $"3d. it rests against the block's side, not in it: {gap * 100f:0.0} cm between the stone and the block, their boxes {(overlap ? "overlap" : "do not overlap")}");
             }
+            // 3f. (his rule: everything lands on the top of what is there) the crosshair on the block's TOP: a green ghost there, the stone lies on the top
+            {
+                var top = new Vector3(wb.center.x - half + 0.3f, wb.max.y, wb.center.z);
+                O.Move.Place(Ground(new Vector3(wb.center.x - half - 1.2f, 0f, wb.center.z)), 90f); yield return Kept(1.5);
+                var cam = O.Valley.Camera; Log($"   --   3f. the block's top is {cam.AimRay.origin.y - wb.max.y:0.00} m under his eye");
+                yield return CoalLook(top); yield return Kept(0.6);
+                bool shown = bag.HauledGhostShown, redT = bag.HauledGhostRed; var gAt = bag.HauledGhostAt; var v0 = bag.Inv; int n1 = v0.CountOf("cobble"), dn = bag.StonesDown;
+                yield return GateInput.Tap(Key.Q); yield return Kept(1);
+                var st2 = bag.LastStone; bool laid2 = bag.StonesDown == dn + 1 && st2 && v0.CountOf("cobble") == n1 - 1;
+                var q = laid2 ? st2.transform.position : Vector3.zero;
+                bool onIt = laid2 && q.x > wb.min.x && q.x < wb.max.x && q.z > wb.min.z && q.z < wb.max.z && q.y - wb.max.y > -0.02f && q.y - wb.max.y < 0.12f;
+                Say(shown && !redT && onIt && new Vector2(q.x - gAt.x, q.z - gAt.z).magnitude < 0.01f, $"3f. the crosshair on the block's top: ghost {(shown ? (redT ? "red" : "green") : "none")}; the stone {(laid2 ? $"lies {q.y - wb.max.y:0.00} m over the top, {new Vector2(q.x - gAt.x, q.z - gAt.z).magnitude * 100f:0.0} cm from the ghost" : $"was not laid ({bag.LastSay})")}");
+            }
             // 3e. right before the block (its side 0.4 m from him): every place in reach is taken
             O.Move.Place(Ground(new Vector3(wb.center.x - half - 0.4f, 0f, wb.center.z)), 90f); yield return Kept(1.5);
             var v = bag.Inv; int n0 = v.CountOf("cobble"), down0 = bag.StonesDown;
