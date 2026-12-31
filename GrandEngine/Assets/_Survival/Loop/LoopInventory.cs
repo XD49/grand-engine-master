@@ -86,7 +86,7 @@ namespace GE.Survival.Loop
         // BUILD-1 (home's yes, 31 Dec), set only with grid.frame on. QClaimed: the hammer in his hand has taken this HOLD of Q for its menu of
         // pieces, so the hold does not put the armful down; a tap of Q still puts one down, and with the hammer away Q is as it was.
         // HandBenchHidden: the bench is a piece of the hammer now, so the by-hand BENCH row is not shown and makes nothing.
-        public static System.Func<bool> QClaimed, HandBenchHidden;
+        public static System.Func<bool> QClaimed, QHoldOff, HandBenchHidden; // QHoldOff: while true the pack's own HOLD of Q does not count at all (the hammer is in his hand); a tap is as today
         static bool BenchHidden => HandBenchHidden != null && HandBenchHidden();
         // CORE-F-1 (Lead 12-27): the core he aims at within reach owns F: no bag, ammo case or soldier answers the same hold. Beside FClaimed,
         // not in its chain (the chain's owners put back what they found, so a claim hooked in later could be lost)
@@ -118,7 +118,7 @@ namespace GE.Survival.Loop
         public static int FActedFrame { get => GE.Survival.Core.FKey.ActedFrame; set => GE.Survival.Core.FKey.ActedFrame = value; } // the last frame a hold or press of F did something (bag, rifle, case, soldier): that same hold never goes on to the core
         public static bool DigitsTaken; // GUN-PLAY-2: set by LoopGun (GunPlay): the number keys pick the weapon frame, not the bar
         public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; QClaimed = null; HandBenchHidden = null; HoldAnswers.Clear(); } // AUDIT-STATICS-1: Play starts without a domain reload
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; QClaimed = null; QHoldOff = null; HandBenchHidden = null; HoldAnswers.Clear(); } // AUDIT-STATICS-1: Play starts without a domain reload
         public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
 
         // ---------------- keys ----------------
@@ -134,7 +134,7 @@ namespace GE.Survival.Loop
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
             if (qDownAt >= 0f && !qHeld && QClaimed != null && QClaimed()) qHeld = true; // BUILD-1: this hold is the hammer's menu: no armful down, and no tap when he lets go
-            if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; if (!(haul && haul.HoldPutKey())) rig.QAll(); }
+            if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && !(QHoldOff != null && QHoldOff()) && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; if (!(haul && haul.HoldPutKey())) rig.QAll(); }
             if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !(haul && haul.PutKey()) && !PutStone()) rig.QTap(); qDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) { int h0 = rig.Hands.Count; rig.ThrowTop(); if (rig.Hands.Count < h0) { LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.Throw, one.Valley.Player.transform.position + Vector3.up); } }
             if (kb.cKey.wasPressedThisFrame && Inv.CountOf(Match) > 0) StrikeMatch();

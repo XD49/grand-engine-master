@@ -5,7 +5,7 @@ burnt,5,10,,,carry,,
 cobble,2,50,rock,0.775,carry,pack,
 reeds,0.5,50,,,carry,pack,0.3
 matches,0,50,,,carry,pack,0.02
-scrap,1,50,,,carry,pack,
+scrap,1,50,metal,,carry,pack,
 core,10,1,,,carry,pack,
 axe,5,1,,,carry,pack,1.5
 tin,1,10,,,carry,pack,0.4
@@ -18,7 +18,7 @@ shell,2,10,,,carry,pack,
 rifle,10,1,,,carry,hands,4
 launcher,20,1,,,carry,hands,7
 stone,20,20,,,carry,pack,
-metal,20,20,,,carry,pack,
+metal,20,20,metal,,carry,pack,
 component,1,50,,,carry,,
 powder,0.5,50,,,carry,,
 flare,1,10,,,carry,pack,0.3

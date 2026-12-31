@@ -77,7 +77,8 @@ namespace GE.Survival.Loop.Grid
         bool aimOk; string aimWhy = ""; Slab aimSlab; Cell aimCell; Vector2Int aimK; int aimLv; Vector3 aimAt; bool aimHas;
         public Vector2Int AimK => aimK; public int AimLevel => aimLv; public bool AimOk => aimOk; public string AimWhy => aimWhy; public bool GhostPole => ghostPole && ghostPole.gameObject.activeSelf;
         public static bool GateB, GateLeft, GateRight; // the gate's presses (real input is read too)
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetGate() { GateTurn = GateB = GateLeft = GateRight = false; } // AUDIT-STATICS-1: Play starts without a domain reload
+        public static bool GateLocked; // the gate only: batch mode has no window and so no locked cursor; with this the real mouse and keys are read as in play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetGate() { GateTurn = GateB = GateLeft = GateRight = GateLocked = false; } // AUDIT-STATICS-1: Play starts without a domain reload
 
         void Update()
         {
@@ -142,7 +143,7 @@ namespace GE.Survival.Loop.Grid
         // ---------------- input ----------------
         void Keys()
         {
-            var kb = Keyboard.current; var ms = Mouse.current; bool locked = Cursor.lockState == CursorLockMode.Locked && !inv.PackShown;
+            var kb = Keyboard.current; var ms = Mouse.current; bool locked = (Cursor.lockState == CursorLockMode.Locked || GateLocked) && !inv.PackShown;
             if (FrameOn) { KeysFrame(kb, ms, locked); return; } // BUILD-1 step 3: the hammer in the hand is build mode (GridHammer.cs)
             if (GateB || (kb != null && kb.bKey.wasPressedThisFrame && locked)) { GateB = false; Cycle(); }
             if (Holding == Piece.None) { GateLeft = GateRight = GateTurn = false; return; }
