@@ -156,7 +156,7 @@ namespace GE.Survival.Loop
         // builder pays (BuildPay: the pack first, then what lies within grid.near_m). It stands free where he aims: ground or a floor, turned by R.
         // The hammer's right-click hold takes it down and gives back what was paid; a box that holds anything refuses, with words.
         // Co-op: whoever holds the hammer pays; each box has a lasting id (where it was set); what is inside is world state, saved with it.
-        // SAVED with the land page under it (GroundData.Page.Extra "box:<id>" and "boxin:<id>:<place>:<thing>"), as the bench; a page that
+        // SAVED with the land page under it (GroundData.Page.Extra "box:<id>" and "boxin:<id>:<place>:<thing>", and "boxst:..." for a thing with a state of its own), as the bench; a page that
         // leaves the window takes its boxes out of the scene and brings them back. On fixed ground it is not saved.
         public const string BoxId = "storage_box"; public const int BoxSaveVersion = 1;
         public int BoxSets { get; private set; } public int BoxBacks { get; private set; } public int BoxLoads { get; private set; }
@@ -214,7 +214,7 @@ namespace GE.Survival.Loop
         }
 
         // ---------------- the save, as the bench's: with the land page under it ----------------
-        GroundData saveData; readonly List<(string key, Vector3 at, float yaw, float paidKg, List<(int slot, string id, float[] things)> inside)> kept = new List<(string, Vector3, float, float, List<(int, string, float[])>)>();
+        GroundData saveData; readonly List<(string key, Vector3 at, float yaw, float paidKg, List<(int slot, string id, float[] things)> inside, Dictionary<(int place, int i), (string words, float[] n)> states)> kept = new List<(string, Vector3, float, float, List<(int, string, float[])>, Dictionary<(int, int), (string, float[])>)>();
         static string KeyOf(Vector3 foot) => $"{Mathf.RoundToInt(foot.x * 100f)}_{Mathf.RoundToInt(foot.z * 100f)}";
         void SaveTick()
         {
@@ -224,7 +224,7 @@ namespace GE.Survival.Loop
             {
                 var k = kept[i]; kept.RemoveAt(i);
                 var b = Build(k.at, k.yaw); b.Key = k.key; b.PaidKg = k.paidKg; BoxLoads++;
-                foreach (var s in k.inside) Restore(b, s.slot, s.id, s.things);
+                foreach (var s in k.inside) Restore(b, s.slot, s.id, s.things, k.states);
                 BuildExtras.SayPlaced(BoxId, b.At, k.yaw);
             }
         }
@@ -232,7 +232,7 @@ namespace GE.Survival.Loop
         static void ClearBoxes(GroundData.Page page)
         {
             if (page.Extra == null) return; var gone = new List<string>();
-            foreach (var kv in page.Extra) if (kv.Key.StartsWith("box:") || kv.Key.StartsWith("boxin:")) gone.Add(kv.Key);
+            foreach (var kv in page.Extra) if (kv.Key.StartsWith("box:") || kv.Key.StartsWith("boxin:") || ThingState.IsPlaceKey(kv.Key)) gone.Add(kv.Key);
             foreach (var k in gone) page.Extra.Remove(k);
         }
         void OnPageOut(GroundData.Page page, int i0, int j0)
@@ -250,6 +250,7 @@ namespace GE.Survival.Loop
                     var sl = b.Inside.Slots[s]; if (sl.Empty) continue; var f = new List<float> { sl.Things.Count };
                     foreach (var t in sl.Things) { if (t is WoodPiece w) { f.Add(w.Cm); f.Add(w.Len); f.Add(w.Wet); } else { f.Add(-1f); f.Add(0f); f.Add(0f); } }
                     ex[$"boxin:{b.Key}:{s}:{sl.Id}"] = f.ToArray();
+                    ThingState.PlaceOut(ex, b.Key, s, sl, g.PlayTime); // a hot thing's heat, a tool's uses, what a device or a gun holds: beside the names, only where there is any
                 }
                 page.Changed = true;
                 if (g.SaveExport) continue;
@@ -271,20 +272,20 @@ namespace GE.Survival.Loop
                     if (!kv2.Key.StartsWith("boxin:" + key + ":")) continue; var rest = kv2.Key.Substring(6 + key.Length + 1); int cut = rest.IndexOf(':');
                     if (cut > 0 && int.TryParse(rest.Substring(0, cut), out int slot)) inside.Add((slot, rest.Substring(cut + 1), kv2.Value));
                 }
-                kept.Add((key, new Vector3(c.x + a[1], a[2], c.z + a[3]), a[4], a[5], inside));
+                kept.Add((key, new Vector3(c.x + a[1], a[2], c.z + a[3]), a[4], a[5], inside, ThingState.BoxIn(page.Extra, key)));
             }
             ClearBoxes(page);
         }
         // a load is about to replace the whole window: the boxes that stand go, the save's come with their pages
         void OnReloading() { foreach (var b in All) if (b.Root) Destroy(b.Root.gameObject); All.Clear(); kept.Clear(); }
-        void Restore(StorageBox b, int slot, string id, float[] f)
+        void Restore(StorageBox b, int slot, string id, float[] f, Dictionary<(int place, int i), (string words, float[] n)> states)
         {
             if (f == null || f.Length < 1 || slot < 0 || slot >= b.Inside.Size) return; int n = Mathf.RoundToInt(f[0]);
             for (int i = 0; i < n; i++)
             {
                 int o = 1 + i * 3; object t = null;
                 if (o + 2 < f.Length && f[o] > 0f && fire && fire.W != null) { var at = b.At; var w = fire.W.MakeOf(id == "kindling" ? "twig" : id, f[o], f[o + 1], f[o + 2], at, at + Vector3.right * f[o + 1]); fire.W.Pieces.Remove(w); t = w; }
-                else t = id;
+                else t = states != null && states.TryGetValue((slot, i), out var st) ? ThingState.In(id, st.words, st.n, one.Valley.Ground.PlayTime) : id;
                 var sl = b.Inside.Slots[slot]; // JOINT-16: back into the place it was saved in (the save names it); Add closed the places up
                 if (sl.Empty || (sl.Id == id && sl.Count < b.Inside.StackOf(id))) { if (sl.Empty) { sl.Id = id; sl.Things.Clear(); } sl.Things.Add(t); } else b.Inside.Add(id, t);
             }
