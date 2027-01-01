@@ -187,7 +187,7 @@
 
 - **Its name in the file:** `crash.hull_open`
 - **What it does:** the machines can walk in through the open side of the wreck and reach him inside: at the bench, at the place where he wakes and by the hull fire. The walls stay closed to them, and steel between him and a machine still stops its bite.
-- **Default: OFF.** Off, the hull's own floor counts as steel for them, so they stop some 3 m from the bench and cannot bite him there.
+- **Default: OFF.** Off, the hull's own floor counts as steel for them, so they stop some 3 m from the bench and cannot bite him there. Not in every run: now and then the floor is known in time, and then they bite him with the switch off too.
 - **To turn it on:** write `crash.hull_open,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.hull_open,0`
 
