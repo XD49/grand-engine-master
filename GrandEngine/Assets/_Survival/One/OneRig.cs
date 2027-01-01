@@ -204,14 +204,15 @@ namespace GE.Survival.One
                 FireLit = snow.FireLit, FirePos = snow.FirePos, ClockT = Clock != null ? Clock.T : 0f, ClockPaused = Clock != null && Clock.Paused };
             if (Valley is IWindowSave ws && ws.Windowed)
             {
-                float t0 = Time.realtimeSinceStartup; int pages;
-                using (var f = System.IO.File.Create(path)) pages = OneSave.WriteWorld(f, ws, r);
+                float t0 = Time.realtimeSinceStartup; int pages = 0;
+                try { OneSave.WriteSafe(path, f => pages = OneSave.WriteWorld(f, ws, r)); } catch (System.Exception e) { return NotSaved(e); } // SAVE-SAFE-1
                 LastSaveMs = (Time.realtimeSinceStartup - t0) * 1000f; LastSavePages = pages;
                 return $"saved (debug, world): {new System.IO.FileInfo(path).Length / 1024} KB, {pages} pages";
             }
-            using (var f = System.IO.File.Create(path)) OneSave.Write(f, Valley.Ground, r); DebugSaved?.Invoke(path);
+            try { OneSave.WriteSafe(path, f => OneSave.Write(f, Valley.Ground, r)); } catch (System.Exception e) { return NotSaved(e); } DebugSaved?.Invoke(path); // SAVE-SAFE-1
             return $"saved (debug): {new System.IO.FileInfo(path).Length / 1024} KB";
         }
+        string NotSaved(System.Exception e) { Debug.LogWarning("ONE save failed: " + e); return $"NOT saved ({e.GetType().Name}: {e.Message}); the last save is kept"; } // SAVE-SAFE-1
         public float LastSaveMs { get; private set; }
         public float LastLoadMs { get; private set; }
         public int LastSavePages { get; private set; }
