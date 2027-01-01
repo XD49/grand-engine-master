@@ -31,6 +31,7 @@ Shader "GE/WatchBeamLight"
         float4 _WbShX, _WbShY, _WbShZ; // world to the shadow picture: across, up it (0..1) and metres along the light
         float4 _WbShP; // its depth m, one texel m, how much of it counts, soft edge in texels
         float _WbThin; // the shaft's least radius, share of the distance to where it lands
+        float _WbNear; // WB_NEAR (SEARCHER-1): how high the near lamp hangs over where its light lands
         float _WbFull; // 1: the mesh is the whole view (while the view is dimmed)
         CBUFFER_END
         struct A { float4 p : POSITION; };
@@ -44,7 +45,18 @@ Shader "GE/WatchBeamLight"
             return o; }
         float Fog(float d) { return SAMPLE_TEXTURE2D_LOD(_WbFog, sampler_WbFog, float2(sqrt(saturate(d / _WbA.w)), 0.5), 0).r; }
         float3 Across(float3 q) { q -= _WbDir.xyz * dot(q, _WbDir.xyz); return q + _WbFlat.xyz * dot(q, _WbFlat.xyz) * _WbFlat.w; }
-        float Axis(float3 w) { return length(Across(w - _WbLand.xyz)); }
+    #if defined(WB_NEAR)
+        // a lamp close by: its light is a cone that begins at the lamp; every level cut through it is round, and where it lands it is as wide as the far eye's. 0: over the lamp
+        float Cone(float3 w) { float h = (w.y - _WbLand.y) / _WbNear; return h >= 1 ? 0 : clamp(1 - h, 0.06, 1.3); }
+    #endif
+        float Axis(float3 w)
+        {
+        #if defined(WB_NEAR)
+            float c = Cone(w); return c > 0 ? length(Across(w - _WbLand.xyz)) / c : 1e5;
+        #else
+            return length(Across(w - _WbLand.xyz));
+        #endif
+        }
         bool Sky(float raw)
         {
         #if UNITY_REVERSED_Z
@@ -133,6 +145,7 @@ Shader "GE/WatchBeamLight"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_local _ WB_NEAR
             float4 frag(V i) : SV_Target
             {
                 float2 uv = GetNormalizedScreenSpaceUV(i.p); float3 cam = _WorldSpaceCameraPos; float pool, ring, face; if (!Lit(uv, SampleSceneDepth(uv), cam, pool, ring, face)) return float4(_WbB.zzz * 0.5, 1); // the blend doubles: up to x2 also on a target that cannot hold more than 1
@@ -147,6 +160,7 @@ Shader "GE/WatchBeamLight"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_local _ WB_NEAR
             float4 frag(V i) : SV_Target
             {
                 float2 uv = GetNormalizedScreenSpaceUV(i.p); float raw = SampleSceneDepth(uv); float3 cam = _WorldSpaceCameraPos;
@@ -162,6 +176,16 @@ Shader "GE/WatchBeamLight"
                     add = Tint() * pool * face * (put + _WbLit.x * lerp(1, min(2, c / max(lum, 1e-3)), 0.6) * lerp(0.6, 1, saturate(lum / _WbLit.y)));
                 }
                 float away = smoothstep(150, 900, distance(cam, _WbLand.xyz)); float s = sqrt(disc), t0 = max(0, (-B - s) / A2), t1 = min(L, (-B + s) / A2); if (t1 <= t0) return float4(add, 0);
+            #if defined(WB_NEAR)
+                t1 = min(t1, t0 + 12 * R); float dtn = (t1 - t0) / 20, jn = InterleavedGradientNoise(i.p.xy, 0), sumn = 0;
+                for (int m = 0; m < 20; m++)
+                {
+                    float t = t0 + (m + jn) * dtn; float3 w = cam + v * t; float c = Cone(w); if (c <= 0) continue; float x = length(Across(w - _WbLand.xyz)) / (R * c);
+                    sumn += saturate(1 - x * x) * min(1 / c, 4) * lerp(1, max(_WbQ.w, 0.25), Fog(t)); // the same light in a narrower place is brighter
+                }
+                float kn = min(0.9, (1 - exp(-1.5 * sumn * dtn / R)) / 0.78 * lerp(_WbA.x, _WbB.w, smoothstep(15, 60, t0)) * _WbCol.w);
+                return float4(_WbCol.rgb * _WbA.z * kn + add, kn * lerp(0.3, 1, saturate(_WbQ.x)));
+            #endif
                 t1 = min(t1, t0 + 8 * R); float dt = (t1 - t0) / 4, j = InterleavedGradientNoise(i.p.xy, 0), sum = 0;
                 for (int n = 0; n < 4; n++)
                 {

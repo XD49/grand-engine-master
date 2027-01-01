@@ -496,6 +496,23 @@
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
+### The searcher: a flying machine in place of the eye on the summit (a test)
+
+- **Its name in the file:** `watch.searcher`
+- **What it does:** one big flying machine searches the dead forest with a light. The eye on the summit stops looking, and its beam and glow are not drawn. In its light and in its line of sight he is found: it comes lower, holds the light on him, and the raid comes as it does for the Watcher. He can hide from it before it finds him, but on foot he cannot outrun it. Once it has found him only a flash shakes it, or 4 magazines shoot it down; then it drops one component and a new one comes after 5 minutes. Its numbers are the rows `searcher.*`. Its body, its sounds and all its numbers are stand-ins.
+- **Default: OFF.** Off is the Watcher on the summit exactly as before.
+- **To turn it on:** write three rows: `watch.searcher,1`, `land.biomes_by_land,1` and `land.start_low,1`. The last two give seed 1 its dead forest. Crash world only.
+- **To try the flash:** the Delete key flashes it without using up a flashbang.
+- **To turn it off again:** delete the row, or write `watch.searcher,0`
+
+### Heavy shooting calls the searcher
+
+- **Its name in the file:** `watch.searcher_hears`
+- **What it does:** about 40 rifle shots close together call the flying searcher to the place of the sound. It does not know where he is: it flies to that place, searches round it for 90 s within 80 m. If it finds nobody, its rounds stay away from the players for 3 minutes, unless new shooting calls it. If he has run he got away; if its light finds him, all goes on as before. More shooting while it is on its way or searching moves it to the newer place. Blasts count as 10 shots. A shot now and then, the axe, a falling tree and running never call it. He can tell it is coming by its sound growing from that side. Its numbers are the rows `searcher.hear_*`, all stand-ins. `searcher.hear_calls_at_shots` is how many shots it takes: one full magazine held down is enough at 40. `searcher.hear_far_m` is how far it hears.
+- **Default: OFF.** Off is the searcher as it was: it hears nothing.
+- **To turn it on:** write `watch.searcher_hears,1` beside the three rows of the searcher above. Without `watch.searcher` it does nothing.
+- **To turn it off again:** delete the row, or write `watch.searcher_hears,0`
+
 ### He sees and hears that he is burning
 
 - **Its name in the file:** `fire.burn_signs`
