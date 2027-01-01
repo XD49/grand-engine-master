@@ -863,7 +863,7 @@ namespace GE.Survival.Look.Forest.EditorTools
             if (mode == "haze") { yield return HazeRun(); yield break; }
             if (mode == "nightset")
             {   // the night set for the hand-in: calm night and night blizzard, each lever and the set
-                string[] ns = { "today", "airglow", "airglow+airshafts", "fireshadow", "airglow+airshafts+fireshadow", "airglow+airshafts+fireshadow+airsnow", "today_again" };
+                string[] ns = { "today", "today_ctl", /* the control: two pictures with no switch between */ "airglow", "airglow+airshafts", "fireshadow", "airglow+airshafts+fireshadow", "airglow+airshafts+fireshadow+airsnow", "today_again" };
                 Light(true, WeatherKind.Snowfall, false); yield return Stand(cams["e"]); yield return Secs(50f); yield return Fire(cams["e"]);
                 foreach (var n in new[] { "g2", "e" }) { yield return Stand(cams[n]); yield return Secs(5f); /* the fire's light and the flakes need running time after the camera moves: without it the first picture is taken before they are back (j17a) */ Time.timeScale = 0f; yield return Frames(3); foreach (var st in ns) { Set(st); yield return Frames(6); Shot(cams[n], st, "night"); } Set("today"); Time.timeScale = 1f; }
                 Light(true, WeatherKind.Blizzard, true); yield return Secs(60f);
