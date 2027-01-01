@@ -22,6 +22,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool SwimOff => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwimOff") >= 0;
         static int underIceSw, underSw, camUnderSw, framesSw, swamSw; static int keyLost, spaceSw; static bool spaceOkSw; static float headLowSw, camLowSw, deepSw, fastSw; static bool watchSw; static float hangSw, hangMaxSw; static Vector3 hangAtSw; // the longest he stood, grounded or held, over water deep enough to swim in and too high in it
         static GroundData GSw => T.Ground;
+        static string notTestedSw = ""; // JOINT-17 (the Lead 1 Jan): a part not tested in this world; the run then never ends as PASS
         // JOINT-17 (the Lead 1 Jan): where the Office's fixed places hold no water (his rows lay the land elsewhere), the water of this world is searched in the ground
         // window he stands in: every second cell that passes ok, nearest to from first, at least apart m between two; at most 12
         static List<Vector3> WaterNearSw(Vector3 from, System.Func<int, int, bool> ok, float apart)
@@ -113,7 +114,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator KeysLive() { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.KeysDead && UnityEditor.EditorApplication.timeSinceStartup - w0 < 600) yield return null; Check22(!CrashWatchRestart.KeysDead, "the start's black has lifted and his keys live before the gate moves him"); }
         static IEnumerator RunSw()
         {
-            fails22 = 0; keyLost = 0; yield return Up6(); yield return KeysLive(); var r = CrashWatchRig.I;
+            fails22 = 0; keyLost = 0; notTestedSw = ""; yield return Up6(); yield return KeysLive(); var r = CrashWatchRig.I;
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed || CrashWatchSleepers.Made.Count == 0) && Time.time - t < 240f) yield return null; }
             var wp = WorldPlayer.I; cb30 = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var act = T.Player.GetComponent<MoveAct>(); pre = $"swim_seed{seed}_{(SwimOff ? "off_" : "")}";
             Say($"=== WATER-1 step A, the swim gate, seed {T.Seed}{(SwimOff ? " (-cwSwimOff: FORCED, swimming is off: how it was)" : "")} ===");
@@ -160,7 +161,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (mids.Count == 0)
             {   // JOINT-17: no deep water on the straight line: the nearest deep water of this world around his start (the claims below are as before)
                 yield return PutSw(cam, sp, line); yield return Seconds(1.5f); watchSw = false;
-                var wn = WaterNearSw(sp, (i, j) => GSw.WaterDepthAt(i, j) > 1.5f, 60f); if (wn.Count > 0) mids.Add(wn[0]);
+                var wn = WaterNearSw(sp, (i, j) => GSw.WaterDepthAt(i, j) > 1.5f, 60f); if (wn.Count > 0) mids.Add(wn[0]); else notTestedSw += " 2 (no deep water found)";
                 Say($"  2: no deep water on the straight line; searched in the ground around his start: {(wn.Count > 0 ? $"the nearest deep water at ({wn[0].x:0.0}, {wn[0].z:0.0}), {Flat(wn[0] - sp).magnitude:0} m from the crash (FOUND by search, not a fixed place)" : "none")}");
             }
             foreach (var mid in mids)
@@ -194,6 +195,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ===== 4. the Office's places on seed 1 =====
             // JOINT-17: the Office's seed-1 places were measured on the lake at (27, 52); they run where that lake is (in the ground he stands in, or the crash within 300 m of it)
             var lake4 = new Vector3(27f, 0f, 52f); bool lakeHere4 = GSw.Contains(lake4.x, lake4.z) ? GSw.WaterDepth(lake4.x, lake4.z) > 0.3f || GSw.IceThickness(lake4.x, lake4.z) > 0.001f : Flat(sp - lake4).magnitude < 300f;
+            if (T.Seed == 1 && !lakeHere4) notTestedSw += " 4 (the Office's lake not in this world)";
             if (T.Seed == 1 && !lakeHere4) Say($"  4: NOT TESTED: the Office's seed-1 places (the lake at 27, 52) are not in this world (the crash at ({sp.x:0}, {sp.z:0}), {Flat(sp - lake4).magnitude:0} m off, no water there)");
             if (T.Seed == 1 && lakeHere4)
             {
@@ -246,7 +248,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return PutSw(cam, deepAt, line); yield return Seconds(1f); var gun = CrashWatchPatrol.I.Gun; int mag = gun.InMag; GateInput.Mouse(true); yield return Seconds(0.3f); GateInput.Mouse(false); yield return Seconds(0.3f);
             Say($"  3: put into {deep:0.0} m of water: {FeetSw()}, feet {GSw.WaterDepth(pl.position.x, pl.position.z) - (pl.position.y - GSw.GroundHeight(pl.position.x, pl.position.z)):0.00} m under the surface; the rifle {mag} -> {gun.InMag}");
             Check22(SwimOff || T.Player.Swimming, "3: put on the bed, he comes up and swims"); Check22(gun.InMag < mag, "3: the rifle fires as before (step A leaves it)");
-            watchSw = false; GateInput.End(); Pump32(false); Say($"  the gate's own: W pressed again {keyLost} times (it had not arrived)"); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
+            watchSw = false; GateInput.End(); Pump32(false); Say($"  the gate's own: W pressed again {keyLost} times (it had not arrived)"); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {(fails22 == 0 && notTestedSw == "" ? "PASS" : fails22 == 0 ? "NOT TESTED:" + notTestedSw : fails22 + " RED" + (notTestedSw != "" ? ", NOT TESTED:" + notTestedSw : ""))}"); Done(fails22 == 0 && notTestedSw == "" ? 0 : 1);
         }
     }
 }

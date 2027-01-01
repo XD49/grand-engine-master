@@ -101,6 +101,7 @@ namespace GE.Survival.Loop.EditorTools
             yield return Seconds(2f);
             GateInput.Begin(); yield return null; yield return null;
             yield return GateInput.Click(); yield return null;
+            GE.Survival.Core.CursorGate.Driven = Application.isBatchMode; // JOINT-17 (the Lead 1 Jan): no window in batch, the mouse counts as his, as HudModes; without it WalkTo's turns never reach the view and W is never pressed (he stood still)
             Vector3 On(Vector3 p) => new Vector3(p.x, g.SurfaceHeight(p.x, p.z), p.z);
             float night = DayClock.NightS(clock.S), day = DayClock.DayS(clock.S);
             var S = rig.Last;
@@ -407,6 +408,7 @@ namespace GE.Survival.Loop.EditorTools
                 Debug.Log($"LOOPC FIRE-STATUS near fires: {fires} fires burning ({rig.W.Groups.Count(q => !q.Held && q.Kw > 0f)} at the end), no fire looked at: {rig.LastFire == null}; {spent:0} s real time, {fr} frames, {rig.LastEarly - e1} counts done before he looks (the nearest fire within {S.lookM + S.earlyM:0.0} m, again after {S.earlyAgainS:0} s): at most {rig.LastEarlyMaxMs:0.00} ms in a frame (the frame that makes the copy {rig.LastEarlyMakeMaxMs:0.00}), {rig.LastEarlySumMs / fr:0.000} ms on the mean; {rig.LastEarlyBusy} frames with a count under way; in the others, only looking for the nearest, at most {rig.LastEarlyIdleMaxMs:0.000} ms; the longest single step {rig.LastEarlyStepMaxMs:0.00} ms ({rig.LastEarlyStepWhy})");
             }
             foreach (var c in walls) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
+            GE.Survival.Core.CursorGate.Driven = false;
             Done();
         }
     }
