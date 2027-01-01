@@ -21,7 +21,10 @@ namespace GE.Survival.Rig
         public readonly List<string> Red = new List<string>();
         /// <summary>Red lines that wait for a later sha (the HUD lines until sha 5)</summary>
         public readonly List<string> Waiting = new List<string>();
-        public bool PlayerOk => Players == 1 && Rigs == 1 && Cameras == 1 && Inputs == 1 && Bodies == 1 && OldBodies == 0 && Listeners == 1;
+        /// <summary>Bodies in the list of players (Core/Players), and whether the player of this PC is the one the keys drive</summary>
+        public int Listed;
+        public bool LocalDriven;
+        public bool PlayerOk => Listed == 1 && LocalDriven && Players == 1 && Rigs == 1 && Cameras == 1 && Inputs == 1 && Bodies == 1 && OldBodies == 0 && Listeners == 1;
         public bool HudOk => Huds == 1 && Drawers.Count == 0;
 
         static readonly Dictionary<System.Type, bool> drawsCache = new Dictionary<System.Type, bool>();
@@ -50,6 +53,10 @@ namespace GE.Survival.Rig
                 foreach (var c in cams) cam |= c.Target == w;
                 if (keys || cam) { n.Players++; n.PlayerNames.Add($"{Where(w)} (keys {(keys ? "yes" : "NO")}, camera {(cam ? "yes" : "NO")})"); }
             }
+            n.Listed = Core.Players.All.Count;
+            var local = Core.Players.Local;
+            foreach (var i in inputs)
+                n.LocalDriven |= local && i.Walker == local.Body;
             n.Rigs = Object.FindObjectsByType<PlayerRig>(FindObjectsSortMode.None).Length;
             n.Bodies = Object.FindObjectsByType<MixBody>(FindObjectsSortMode.None).Length;
             n.Listeners = Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length;
@@ -74,6 +81,9 @@ namespace GE.Survival.Rig
 
             void Line(bool ok, string s) { if (!ok) n.Red.Add($"{moment}: {s}"); }
             Line(n.Players == 1, $"{n.Players} players, must be 1 ({string.Join("; ", n.PlayerNames)})");
+            Line(n.Listed == 1, $"{n.Listed} players in the list (Core/Players), must be 1");
+            Line(local, "the player of this PC is not in the list");
+            Line(!local || n.LocalDriven, "the player of this PC is not the walker the keys drive");
             Line(n.Rigs == 1, $"{n.Rigs} PlayerRig, must be 1");
             Line(n.Cameras == 1, $"{n.Cameras} player cameras, must be 1");
             Line(n.Inputs == 1, $"{n.Inputs} sets of player keys, must be 1");
