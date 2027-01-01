@@ -628,3 +628,19 @@ Which switches each picture had. All wall pictures of g19 and g20: the bench set
 - **The slope gale pair, same instant: YES, the floor at 0.12 is acceptable.** `phone12_gale_1_as_approved.png`, `phone12_gale_2_steady_ground_drift.png`. The two differ by 3 levels of 255 on average, 36 at most. The snow's grain stays in the foreground; the ground is a little paler and the far slope's drift a little fuller. No fade near the camera is needed at this strength. Honest doubt: at 0.12 the floor is so weak that it may not answer "between gusts there is nothing" either; the wall-end clip shows ground that still clears between gusts.
 
 Cost: not measured. Added since g16 and all unmeasured: the turn map, 8 more map reads per ground-layer pixel near a blocker, the spill's step back (10 map reads per spill streamer), the floor (no skipped pixels in a gale when on).
+
+## Run g21 (1 Jan, 17:38:58 to 17:40:45, one other editor): the wind meeting the wall at 45 degrees, commit c6e64f5dc
+
+The director: "Can i see another angle of wind. 45 degree". The stand-in wall is turned so the wind meets its face at 45 degrees; nothing else changed. 0 compile or shader errors, 5 PASS 0 FAIL, switches off = today (0 difference). Switches as wind9: `hazebest+snowbest+colour2`, 14 m/s, `look.snow_gale_floor` ON at 0.12. The end-on strand fix (474fba669) rode with it.
+
+The field, in the wall's own frame:
+- 1 m before the face: 0.67 of the wind everywhere, turned 15 degrees at the upwind end growing to 37 at the downwind end, all one way. So the air does slide along the face to the downwind end, not to both ends. RIGHT.
+- It does not speed up as it slides (0.67 from end to end), and 0.5 m beyond the downwind end the wind is 1.00 and straight: NO strong stream leaves that end. WRONG. (Square on, the ends gave 1.37.)
+- 0.5 m beyond the upwind end: 0.62, turned 39 degrees the other way. Doubtful; I would expect little there.
+- The calm behind: 5 m downwind of the middle it lies from 4 m on the downwind end's side to 2 m on the other (the wall's shadow is 4.2 m each way); 10 m behind, from 2 m to 0 m. It closes in from both sides at nearly the same slope. So the wedge is only slightly skewed. MOSTLY WRONG: it should lean clearly to one side.
+
+The pictures:
+- **Eye height: NO.** `wind10_wall_45deg_eye_30fps.webp`. My camera is poor: the wall is small and a trunk stands before its near end. The ground drift passes; no stream leaving the downwind end can be seen, because there is none in the field.
+- **Raised: NO.** `wind10_wall_45deg_raised_30fps.webp`. A calm patch lies behind the wall, but its lean to one side cannot be read, and the wall is too far off.
+
+Plain answer: at 45 degrees the field is half right (one-way slide) and half wrong (no end stream, wedge nearly even). Not polished, as ordered.
