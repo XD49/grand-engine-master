@@ -256,9 +256,9 @@ namespace GE.Survival.Hud.EditorTools
                 {
                     int took0 = LoopHotStone.I ? LoopHotStone.I.Took : -1; float c0 = LoopHotStone.LyingC(hot, air); var hp = hot.transform.position;
                     O.Move.Place(Ground(at + Quaternion.Euler(0f, s.Yaw, 0f) * new Vector3(1.15f, 0f, 0.22f)), 0f); yield return Kept(1);
-                    yield return GateInput.LookAt(O.Valley.Camera, hp + Vector3.up * 0.04f, 0.8f, 160); yield return Frames(5);
-                    yield return GateInput.Tap(UnityEngine.InputSystem.Key.F); yield return Frames(8);
-                    int took1 = LoopHotStone.I ? LoopHotStone.I.Took : -1; bool gone = !hot;
+                    int fs = 0; string read = ""; // F takes what he looks at: a ring stone may lie before the warm one, so up to 8 times
+                    while (hot && fs < 8) { yield return GateInput.LookAt(O.Valley.Camera, hp + Vector3.up * 0.04f, 0.5f, 160); yield return Frames(5); yield return GateInput.Tap(UnityEngine.InputSystem.Key.F); yield return Frames(8); fs++; read += $" '{fdBag.LastSay}'"; }
+                    int took1 = LoopHotStone.I ? LoopHotStone.I.Took : -1; bool gone = !hot; Log($"   F pressed {fs} time(s) looking at the warm stone; he read:{read}");
                     Say(gone && took1 == took0 + 1, $"   the warm stone picked up from the lifted ring with F (he stands on the land beside the block, {Vector3.Distance(O.Valley.Player.transform.position, hp):0.00} m from it): {(gone ? "it left the block" : "IT STILL LIES THERE")}, warm stones taken {took0} > {took1}; it lay at {c0:0} degrees; he read '{fdBag.LastSay}'");
                 }
                 bool again = g.BlockOk(s, k, out _, out string whyAgain); Log($"   a second block on the same square (stacked, or raised again): {(again ? "ALLOWED" : "refused: '" + whyAgain + "'")}: the game has no stacking today, so the stones are lifted once");

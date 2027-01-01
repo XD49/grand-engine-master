@@ -39,6 +39,8 @@ namespace GE.Survival.Loop.Grid
         bool InSquare(Vector3 mid, float yaw, Vector3 p) { var d = Quaternion.Euler(0f, -yaw, 0f) * (p - mid); return Mathf.Abs(d.x) <= 0.5f * cellM && Mathf.Abs(d.z) <= 0.5f * cellM; }
         // does a piece of wood lie over the square anywhere along its length
         bool OverSquare(Vector3 mid, float yaw, WoodPiece p) { for (int i = 0; i <= 8; i++) if (InSquare(mid, yaw, Vector3.Lerp(p.A, p.B, i / 8f))) return true; return false; }
+        // its lowest point OVER the square (run 13: a stick tipped over the block's edge hangs its low end outside, in the open: by that end it was lifted again and again)
+        float LowOver(Vector3 mid, float yaw, WoodPiece p) { float lo = float.MaxValue; for (int i = 0; i <= 8; i++) { var q = Vector3.Lerp(p.A, p.B, i / 8f); if (InSquare(mid, yaw, q)) lo = Mathf.Min(lo, q.y); } return lo; }
         void FoundLiftAll(Slab s) { foreach (var c in s.Cells.Values) if (c.Block) FoundLift(s, c.K); }
         /// <summary>What lies inside the block of this square rises to its top (the one rule)</summary>
         public void FoundLift(Slab s, Vector2Int k)
@@ -50,7 +52,7 @@ namespace GE.Survival.Loop.Grid
                 liftWood.Clear(); float low = float.MaxValue;
                 foreach (var p in rig.W.Pieces)
                 {
-                    if (p.Held || p.Fixed || p.AllAsh || !InSquare(mid, s.Yaw, (p.A + p.B) * 0.5f)) continue; float lo = Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p); // by its MIDDLE: a piece that only reaches in with an end would fall off the top again, and be lifted again (run 7: fires beside a block)
+                    if (p.Held || p.Fixed || p.AllAsh || !InSquare(mid, s.Yaw, (p.A + p.B) * 0.5f)) continue; float lo = LowOver(mid, s.Yaw, p) - WoodFireRig.VisR(p); // by its MIDDLE: a piece that only reaches in with an end would fall off the top again, and be lifted again (run 7: fires beside a block)
                     if (lo > top - LiftLeastM) continue; // it lies on the top already (or over it)
                     liftWood.Add(p); low = Mathf.Min(low, lo);
                 }
