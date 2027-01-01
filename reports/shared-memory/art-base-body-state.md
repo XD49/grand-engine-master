@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: d45c1f05-1232-43ea-8a6c-639a6e55ecb6
-  modified: 2027-01-01T07:18:41.627Z
+  modified: 2027-01-01T07:48:36.710Z
 ---
 
 The Art seat session (local_860ddac3-c761-41b2-adf9-da21dcd38c18) reports to the Lead (local_02a763ff-6e6d-45ad-a30e-983ccab19d7e).
@@ -20,7 +20,11 @@ The Art seat session (local_860ddac3-c761-41b2-adf9-da21dcd38c18) reports to the
 
 **Stopped by the Lead:** the under-suit texture takes (knit, quilt, cable) on the stand-in body. The quilt and cable bakes came out black and were never fixed.
 
-**In progress: BASE-BODY-REF-1, reference boards for the director's phone**
+**BASE-BODY-REF-1: all 7 boards were sent to the Lead on 1 Jan; waiting for the director's picks.**
+- Boards: reports/art/base-body-ref-1/*.jpg. Scripts: 7a4a841e1.
+- Art's picks: A1 with A4 wraps as found gear; B at 3,500-4,500 tris with a real head of about 1,000-1,200 tris (the head is 136 tris now; the hands already have 150 tris each with fingers); seams placed on clothing seams (raglan or yoke); cold shown as frost-bead and red-skin decals.
+
+**Earlier brief: BASE-BODY-REF-1, reference boards for the director's phone**
 - Format: 1920 wide, a big title, 4-6 large pictures, and one line on what we take from it. Free sources only. Open each board before sending it, and send each one to the Lead as soon as it is ready.
 - Boards:
   - A1 heated flying suit (the Lead's lean)
