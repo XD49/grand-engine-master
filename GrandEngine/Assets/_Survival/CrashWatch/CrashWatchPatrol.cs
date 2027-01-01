@@ -275,7 +275,7 @@ namespace GE.Survival.CrashWatch
             {
                 var arc = AxeArc(out var chest, out var f); int n = 0;
                 if (GE.Survival.Move.MoveAct.Busy) { AxeBusyNos++; return true; } // the Checker + the Lead 12-26: a strike that comes due while he dives or is down is swallowed, wood or machine, as the gun's script does (LoopGun.AxeHit)
-                foreach (var d in new List<LoopGun.Tgt>(arc)) { var p = d.Centre - (d.Centre - chest).normalized * 0.25f; d.H.Hit(Gun.axeDmg, p, false); n++; }
+                foreach (var d in new List<LoopGun.Tgt>(arc)) { var p = d.Centre - (d.Centre - chest).normalized * 0.25f; d.H.Hit(Gun.axeDmg, p, false, "cut", GE.Survival.Core.Players.LocalId); n++; }
                 if (n > 0) { AxeMachineHits += n; LoopCraft.ExtraStrikes++; GE.Survival.Core.Sfx.Play("bullet_hit_metal", chest + f, 0.5f); Debug.Log($"CW axe: the swing landed on {n} machine{(n == 1 ? "" : "s")} ({Gun.axeDmg:0} each, reach {Gun.axeReachM:0.0} m, cone {Gun.axeConeDeg:0} degrees: the gun's own numbers)"); return true; }
                 return axeOrig != null && axeOrig != axeMine && axeOrig(at);
             }

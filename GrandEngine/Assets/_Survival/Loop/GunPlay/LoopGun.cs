@@ -681,8 +681,8 @@ namespace GE.Survival.Loop.GunPlay
         void Land(IHit t, Collider c, Vector3 p, Vector3 back, int bouncesLeft, float dmg, int burst)
         {
             pelletHit.Add(t); bool weak = c && c.name == "eye";
-            float hit = dmg * (burst > 0 ? Mathf.Pow(A(GunMod.Burst), burst) : 1f) * (weak ? weakX : 1f);
-            t.Hit(hit, p, weak, FrameNow == GunFrame.Axe ? "cut" : "bullet"); Hits++; HitLog.Add(hit); if (HitLog.Count > 4000) HitLog.RemoveRange(0, 2000);
+            float hit = dmg * (burst > 0 ? Mathf.Pow(A(GunMod.Burst), burst) : 1f) * (weak && !t.OwnSums ? weakX : 1f);
+            t.Hit(hit, p, weak, FrameNow == GunFrame.Axe ? "cut" : "bullet", Players.LocalId); Hits++; HitLog.Add(hit); if (HitLog.Count > 4000) HitLog.RemoveRange(0, 2000);
             float loud = Mathf.Clamp01(hit / damage);
             Spark(p, back, Mathf.RoundToInt(Mathf.Lerp(3f, weak ? 16f : 10f, loud)));
             if (Time.time - hitSndT > 0.03f) { hitSndT = Time.time; if (FrameNow == GunFrame.Axe) Snd("axe_chop_wood", "axe_chop_wood", p, 0.3f + 0.4f * loud, 1.15f); else if (!(t is GunDummy)) Snd("bullet_hit_metal", "bullet_hit", p, 0.2f + 0.35f * loud, Random.Range(0.92f, 1.08f)); /* SIEGE-JOIN: a machine of the swarm: metal */ else Snd("bullet_hit", "stone_clack", p, 0.15f + 0.35f * loud, weak ? 1.25f : 1f); }
@@ -738,7 +738,7 @@ namespace GE.Survival.Loop.GunPlay
                 var h = overlap[i].GetComponentInParent<IHit>(); if (h == null || blastHit.Contains(h)) continue; blastHit.Add(h);
                 if (once != null) { if (!once.Add(h)) { BurstSpared++; continue; } BurstBodies++; }
                 if (burstPull >= 0 && burstPull == pullNo) { BurstOnBody.TryGetValue(h, out int bn); BurstOnBody[h] = bn + 1; }
-                h.Hit(dmg, overlap[i].ClosestPoint(p), false, "blast"); HitLog.Add(dmg);
+                h.Hit(dmg, overlap[i].ClosestPoint(p), false, "blast", Players.LocalId); HitLog.Add(dmg);
             }
             Spark(p, Vector3.up, Mathf.RoundToInt(10 + r * 6));
             if (hurtsMe)
@@ -789,7 +789,7 @@ namespace GE.Survival.Loop.GunPlay
                         if (t != null && sh.Pierce > 0)
                         {
                             // pierce: through this body (a hit on the way), the shell loses A of what it carries
-                            sh.Pierce--; sh.Passed.Add(t); PassedThrough++; float d = shellHitDmg * sh.K; t.Hit(d, hp, h.collider.name == "eye", "bullet"); HitLog.Add(d); Hits++;
+                            sh.Pierce--; sh.Passed.Add(t); PassedThrough++; float d = shellHitDmg * sh.K; t.Hit(d, hp, h.collider.name == "eye", "bullet", Players.LocalId); HitLog.Add(d); Hits++;
                             sh.K *= 1f - A(GunMod.Pierce); Spark(hp, -step, 10); Snd("bullet_hit", "stone_clack", hp, 0.45f, 0.75f); continue;
                         }
                         at = hp; boom = true; break;
