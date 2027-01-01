@@ -212,6 +212,8 @@ namespace GE.Survival.Hud.EditorTools
             var wood = OldWoodNear(); OldWoodWrite("trunk_read_wood.txt", wood);
             var written = new List<string>(File.ReadAllLines(Path.Combine(OldDir, "written.txt")));
             foreach (var s in written) Log($"   --   {(lines.Contains(s) ? "the old game keeps " : "the old game does NOT keep ")} \"{s}\"");
+            // the Lead 1 Jan: no box at all after the old load is said plainly as "the box is gone", never "the box is empty"
+            if (written.Any(s => s.StartsWith("box:")) && !lines.Any(s => s.StartsWith("box:"))) Log("   --   THE BOX IS GONE: after the old game's own load no storage box stands at all (not an empty box: none)");
             Log($"   --   wood within {OldNearM:0} m after its load: {wood.Count} pieces, {OldBurning(wood)} burning at the fire, {wood.Count(x => x.Under)} under the ground");
         }
     }
