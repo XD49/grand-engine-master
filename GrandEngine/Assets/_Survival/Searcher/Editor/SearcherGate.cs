@@ -20,24 +20,24 @@ using UnityEngine;
 namespace GE.Survival.Searcher.EditorTools
 {
     // SEARCHER-1's check in the director's own world, batch:
-    //   -executeMethod GE.Survival.Searcher.EditorTools.SearcherGate.RunAndQuit -seaOut <folder> [-seaClip | -seaOff] -mySwitches <csv with watch.searcher,1>
+    //   -executeMethod GE.Survival.Searcher.EditorTools.SearcherGate.RunAndQuit -seaOut <folder> [-seaClip | -seaOff | -seaHear] -mySwitches <csv with watch.searcher,1>
     // -seaOff: the switch stays off: nothing of it is made and the old eye is as it was. -seaClip: pictures and the engine's own sound of one pass.
     // What the check forces is said by the word FORCED.
     [InitializeOnLoad]
-    public static class SearcherGate
+    public static partial class SearcherGate
     {
         static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
         static bool Has(string n) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), n) >= 0;
-        static readonly string dir = Arg("-seaOut"); static readonly bool clip = Has("-seaClip"), off = Has("-seaOff"); static int fails, frame = -1, seedWas; static float black0;
+        static readonly string dir = Arg("-seaOut"); static readonly bool clip = Has("-seaClip"), off = Has("-seaOff"), hear = Has("-seaHear"); static int fails, frame = -1, seedWas; static float black0;
         static readonly Stack<IEnumerator> stack = new Stack<IEnumerator>(); static readonly List<string> errors = new List<string>();
-        static string Tag => off ? "off" : clip ? "clip" : "play";
+        static string Tag => off ? "off" : hear ? "hear" : clip ? "clip" : "play";
         static SearcherGate() { if (dir != null) EditorApplication.update += Step; }
         static void Say(string s) { Debug.Log("SEAGATE " + s); File.AppendAllText(Path.Combine(dir, $"searcher_{Tag}.txt"), s + "\n"); }
         static void Check(bool ok, string s) { if (!ok) fails++; Say((ok ? "PASS " : "FAIL ") + s); }
         public static void RunAndQuit() { Directory.CreateDirectory(dir); File.Delete(Path.Combine(dir, $"searcher_{Tag}.txt")); LoopSceneTools.Land().seed = int.TryParse(Arg("-seaSeed"), out int s) ? s : 1; EditorApplication.delayCall += () => SleeperStart.Play(); }
         static void Step()
         {
-            if (!EditorApplication.isPlaying || Time.frameCount == frame) return; if (frame < 0) Application.logMessageReceived += (m, t, k) => { if (k == LogType.Exception || k == LogType.Error || k == LogType.Assert) errors.Add(m + " | " + (t ?? "").Split('\n')[0]); }; frame = Time.frameCount;
+            if (!EditorApplication.isPlaying || Time.frameCount == frame) return; if (frame < 0) Application.logMessageReceived += (m, t, k) => { if (k == LogType.Exception || k == LogType.Error || k == LogType.Assert) errors.Add(m + " | " + (t ?? "").Split('\n')[0]); }; frame = Time.frameCount; if (GateInput.On) GateInput.Tick();
             try { if (stack.Count == 0) stack.Push(Run()); while (stack.Count > 0) { var top = stack.Peek(); if (!top.MoveNext()) { stack.Pop(); continue; } if (top.Current is IEnumerator inner) { stack.Push(inner); continue; } return; } End(); } catch (System.Exception e) { fails++; Say("EXCEPTION " + e); End(); }
         }
         static void End()
@@ -68,6 +68,8 @@ namespace GE.Survival.Searcher.EditorTools
             sr = SearcherRig.I; Check(sr && g.Host == (IGazeHost)sr, "ON: the searcher is the gaze's eye"); if (!sr) yield break; Check(CrashWatchRig.HideBeam && CrashWatchRig.HideGlow, "the summit's beam and glow are off"); yield return Until(() => sr.Up, 20f);
             Say($"  {sr.Id}: {Flat(sr.transform.position - Him.position).magnitude:0} m from him, {sr.HeightOverTops:0.0} m over the treetops, health {sr.Health:0}"); Speed(); Clock(false);
             if (clip) { yield return Clip(); yield break; }
+            Check(SearcherEars.On == hear, $"watch.searcher_hears is {(SearcherEars.On ? "on" : "off")}"); if (hear) { yield return Hear(); yield break; }
+            Check(sr.Ears == null, "with it off nothing listens");
             // put into the live forest, where trees stand
             var spot = ForestSpot(sr.Pool, 50f); Put(spot, YawTo(spot, sr.transform.position)); Say($"  FORCED: he is put into the live forest, {Flat(spot - sr.Pool).magnitude:0} m from its light"); yield return Wait(6f);
             { var a = sr.GetComponentInChildren<SearcherBody>().GetComponentInChildren<AudioSource>(); string l = ""; foreach (float m in new[] { 20f, 50f, 100f, 150f, 200f, 250f, 300f }) l += $" {m:0} m {a.volume * a.GetCustomCurve(AudioSourceCurveType.CustomRolloff).Evaluate(m / a.maxDistance):0.00}"; Say("  its sound by distance (1 = the file as it is):" + l); }

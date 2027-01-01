@@ -491,3 +491,11 @@ searcher.back_s,300,s until a new one comes after one is shot down (stand-in),5,
 searcher.drop_n,1,components it drops when it comes down (stand-in),0,20
 searcher.sound_x,1,times its loudness; the sounds are stand-ins,0,3
 searcher.blown_snow_x,1,times the snow it blows about; only seen and the snow's depth does not change (stand-in),0,3
+searcher.hear_shot,0.5,noise a rifle shot adds to its place (only with watch.searcher_hears; stand-in),0,20
+searcher.hear_blast,5,noise a blast adds to its place; 10 shots' worth (stand-in),0,100
+searcher.hear_trip,20,noise at which the searcher comes to the place; about 40 shots close together (stand-in),1,500
+searcher.hear_fade_s,0.2,noise a place loses each second; one shot each 2.5 s for ever never calls it (stand-in),0,10
+searcher.hear_again,5,new noise that moves it to the newer place while it is on its way or searching; about 10 shots (stand-in),0.5,500
+searcher.hear_place_m,60,m; shots within this of each other count as one place (stand-in),5,400
+searcher.hear_search_s,90,s it searches round the place before it goes back to its rounds (stand-in),5,900
+searcher.hear_search_m,80,m from the place it searches (stand-in),10,300

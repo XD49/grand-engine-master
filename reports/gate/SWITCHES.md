@@ -472,6 +472,14 @@
 - **To try the flash:** the Delete key flashes it without using up a flashbang.
 - **To turn it off again:** delete the row, or write `watch.searcher,0`
 
+### Heavy shooting calls the searcher
+
+- **Its name in the file:** `watch.searcher_hears`
+- **What it does:** about 40 rifle shots close together call the flying searcher to the place of the sound. It does not know where he is: it flies to that place, searches round it for 90 s within 80 m, and goes back to its rounds. If he has run he got away; if its light finds him, all goes on as before. More shooting while it is on its way or searching moves it to the newer place. Blasts count as 10 shots. A shot now and then, the axe, a falling tree and running never call it. He can tell it is coming by its sound growing from that side. Its numbers are the rows `searcher.hear_*`, all stand-ins.
+- **Default: OFF.** Off is the searcher as it was: it hears nothing.
+- **To turn it on:** write `watch.searcher_hears,1` beside the three rows of the searcher above. Without `watch.searcher` it does nothing.
+- **To turn it off again:** delete the row, or write `watch.searcher_hears,0`
+
 ### He sees and hears that he is burning
 
 - **Its name in the file:** `fire.burn_signs`
