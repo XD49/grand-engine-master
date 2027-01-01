@@ -443,6 +443,7 @@ esources\codex.exe` (not on PATH; nothing installed) | Input: `_codex/input_gb_v
 | 2026-12-20 | MANNEQUIN-3c: hand-pose clips Grip_R_pistolgrip, Grip_L_foreend, Hand_relaxed_L/R (finger + thumb bones only) | own work on the frozen Mixamo skeleton of Mannequin_v03_zoned; script tools/art/mannequin_v03/hand_poses_v03c.py | ArtSource/Characters/BaseMesh/v03_zones/hand_poses/ | free |
 | 2026-12-20 | MANNEQUIN-3d: Grip_L_cup hand-pose clip (left support hand cupped under the handguard) | own work on the frozen Mixamo skeleton of Mannequin_v03_zoned; script tools/art/mannequin_v03/hand_pose_cup_v03d.py | ArtSource/Characters/BaseMesh/v03_zones/hand_poses/ | free |
 | 2026-12-20 | MANNEQUIN-3e: Grip_L_cup v2 (tight U after the director's drawing) | own work on the frozen Mixamo skeleton of Mannequin_v03_zoned; script tools/art/mannequin_v03/hand_pose_cup_v03e.py | ArtSource/Characters/BaseMesh/v03_zones/hand_poses/ | free |
+| 2027-01-02 | BASE-BODY-1 concepts: unclothed state A/B/C, creator lineup of six, read from behind | own Blender renders on Mannequin_v03_zoned (no downloads) | tools/art/base_body_1/, reports/art/base-body-1/ | concepts only, nothing in Unity |
 
 ## Prompts too long for the table (as sent, word for word)
 
