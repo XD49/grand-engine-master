@@ -2,6 +2,27 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 1 Jan 2027, ROLLER-2: spiked mine, eye hole, magnet (newest)
+
+Decided by the director: shell A the MINE, spikes all round, units hold by MAGNET, the square barred port is rejected. Own outline drawings (Pillow), no AI, nothing downloaded.
+
+| Picture | What it shows |
+|---|---|
+| `ROLLER2_eye_hole.jpg` | 6 eye holes on the spiked mine: iris, furnace door, parting seam, pierced grille, deep socket, ring of holes. Each shut, opening, open, and at 10 m in fog. **My pick: 2, the furnace door.** Second: 3, the seam. |
+| `ROLLER2_spiked_mine.jpg` | 3 kinds of spike (horns, studs, short thick spikes = my pick). 0.7 m beside 0.9 m. Rolling on spikes in fresh snow and on a packed trail, the track. The kick ram = the fat spike opposite the eye. Leap hit, run over, crowded. Numbers. Weak points. |
+| `ROLLER2_magnet_joining.jpg` | The hold (blue spark + hum), a killed unit goes dark and the form breaks there, climbing iron walls. Chain 12, wall 9, ram 4, tall one 15, all at 0.9 m. Magnet against hooks, frankly. |
+
+Frank:
+
+- At 10 m all six eye holes are a 2 cm spot of fire. He reads lit or dark, not the shape. The shape matters inside 5 m and on the boss forms.
+- Spikes cost: about 420 triangles near, 110 far, about 16,800 for 96 (was 10,500). 3 moving parts. Estimates.
+- With spikes, piles do not stack by themselves any more. They need the magnet to look right.
+- The magnet hold is invisible. All reading hangs on the spark and the dark dead unit. In thick fog at 30 m he will not see sparks.
+- My proposals, not decided: bleed from a spike wound; magnet only on by a Shepherd's order; metal walls climbable and wood or stone safe; 0.9 m shell.
+- `SWARM_D_roller_*.jpg` and the roller row in the fog test still show the old smooth mine with hook and ring. Record only.
+
+Tools: `tools/mine.py`, `tools/mine_sheets.py [eye|mine|magnet|all]`.
+
 ## STATUS 1 Jan 2027, latest: the ROLLER is the swarm body (director: "Yes", if the drawings hold up)
 
 Hauler, hound and strider are dropped. Their pictures stay as a record. All pictures are my own outline drawings (Pillow). No AI, nothing downloaded.

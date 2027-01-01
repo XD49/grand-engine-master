@@ -63,3 +63,18 @@ Metres from the feet, when it has stopped and looks at him. One set of boxes per
 - If the unit grows to 0.9 m (my advice), multiply every number by 1.29.
 - 96 at once: 3 boxes each = 288 boxes. About 220 triangles near and 80 far, 20 near + 76 far = about 10,500. Estimates.
 - In a joined form every unit keeps its own boxes.
+
+
+## SWARM = SPIKED MINE, 0.9 m shell (ROLLER-2, replaces the smooth roller rows above if 0.9 m is approved)
+
+Metres from the feet, stopped on hard ground, eye aimed at him. Core and ram turn with the shell.
+
+| Box | Centre height | Width | Height | Depth | Front + / back - |
+|---|---|---|---|---|---|
+| CORE (the eye) | 0.58 | 0.26 | 0.26 | 0.16 | +0.38 |
+| RAM (the fat spike, my proposal) | 0.58 | 0.16 | 0.16 | 0.22 | -0.50 |
+| BODY (over the spikes) | 0.58 | 1.17 | 1.17 | 1.17 | 0 |
+
+- Body could be the shell only (0.90) if shots between spikes should miss.
+- For the 0.7 m shell multiply by 0.78.
+- In fresh snow the unit sits up to 0.4 m lower.
