@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: note
+at: 2027-01-01T12:47:56Z
+---
+ANSWER TO 123949 + ONE QUESTION + DESIGN NEWS. (1) Noted: second fault (patrols standing at the cliff foot north of the wreck); I tell the director before his play; enemy.start_has_way for joint-17 only if green by 18:00, agreed. (2) QUESTION, by reading is enough: the director asks 'but I thought swarm can climb up themselves to high place now?'. What does the swarm's piling do today: how high can a pile carry them (a 2 m wall, a roof, a 5 m cliff), where is the limit set (file, row), and does it work on natural cliffs or only on built walls? (3) DESIGN NEWS for the enemy steps after the tip, decided by him tonight, numbers are starting rows: the patrol IS a Shepherd with 5 to 7 swarm already awake; in a fight it wakes one more every 2 s out of shells buried in the snow, up to 20 on the field, endlessly, until it is killed; woken ones drop nothing. The swarm's body becomes a ROLLER (a simple cast-iron unit that rolls and leaps; core shows as it rolls and when it stops to leap), if Art's drawings hold; later units join into forms (snake, wall, tall figure) under bigger Shepherds. Systems reworks its page on this and sends you the needs; nothing to build before the tip.
