@@ -73,31 +73,78 @@ if MODE == 'check':
                                  ('legs', 60, 5.0, (0.3, 0.1, 1.1), 1.3, 30), ('arm', -60, 6.5, (-1.0, -1.8, 4.0), 4.2, 0), ('plant', -55, 10.5, (-0.6, -1.2, 3.0), 3.0, 183), ('plantL', 70, 10.5, (0, -1.0, 3.0), 2.6, 183), ('gap', 12, 6.0, (0.1, -0.4, 2.7), 2.4, 0)):
         view(az, d, aim, h); shot('%s_chk_%s' % (PRE, nm), f, (1100, 1100))
         if nm in ('fl', 'right', 'left', 'plant'): shot('%s_chk_%s_off' % (PRE, nm), f, (1100, 1100), off=('Plate_',))
+elif MODE == 'fit':                                            # close looks at what the terrain order changed: forked thigh, forked heel, drag shoe, slim shoulder stack, the heavy walk
+    man.location = (30, 30, 0)
+    for nm, az, d, aim, h, f in (('legsF', 25, 5.2, (0.1, 0.1, 1.0), 1.2, 0), ('legsB', 150, 5.2, (0.1, 0.2, 1.0), 1.5, 0), ('legsR', -80, 5.5, (0, 0.2, 1.0), 1.0, 0), ('shoe', -70, 3.6, (-1.55, 2.7, 0.35), 0.7, 0), ('shoeU', -100, 3.2, (-1.55, 2.6, 0.3), 0.12, 0),
+                                 ('shoulder', -20, 5.0, (-1.2, -0.9, 3.1), 3.3, 0), ('hw_fall', -80, 15.0, (0, 0.8, 2.7), 2.0, 242), ('hw_lift', -80, 15.0, (0, 0.8, 2.7), 2.0, 272), ('hw_fallL', 70, 9.0, (0, 0, 2.2), 2.0, 284)):
+        view(az, d, aim, h); shot('%s_fit_%s' % (PRE, nm), f, (900, 900))
+elif MODE == 'step':                                           # what the game will do, posed by hand: left foot on a 1 m block, the staff's shoe on a 1 m bump, then in a 1 m dip
+    man.location = (2.6, -2.2, 0); scene.frame_set(0)
+    for o in bpy.data.objects: o.animation_data_clear()
+    U = bpy.context.view_layer.update; U(); P_ = lambda n: OBJ[n].matrix_world.translation.copy(); ang = lambda v: math.atan2(v.z, v.y)
+    rock = plain('rock', (0.16, 0.17, 0.19)); fogwrap(rock)
+    def block(x0, x1, y0, y1, z0, z1):
+        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)) @ Matrix.Diagonal((x1 - x0, y1 - y0, z1 - z0, 1)))
+        me = bpy.data.meshes.new('blk'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('blk', me); me.materials.append(rock); coll.objects.link(o); return o
+    T, S, F = OBJ['Thigh_L'], OBJ['Shin_L'], OBJ['Foot_L']; P, K, A = P_('Thigh_L'), P_('Shin_L'), P_('Foot_L'); a, b = (K - P).length, (A - K).length
+    Q = Vector((A.x, A.y - 0.5, A.z + 1.0)); d = (Q - P).length; side = 1 if (K - P).cross(A - P).x > 0 else -1
+    th = ang(Q - P) - side * math.acos((a * a + d * d - b * b) / (2 * a * d)); Kn = P + Vector((0, a * math.cos(th), a * math.sin(th))); dT = th - ang(K - P); dS = ang(Q - Kn) - ang(A - K)
+    T.rotation_euler.x += dT; S.rotation_euler.x += dS - dT; F.rotation_euler.x -= dS; U()
+    block(A.x - 0.55, A.x + 0.75, Q.y - 1.6, Q.y + 0.75, 0, 1.0)
+    G = P_('Staff'); gl = 6.0; r0 = OBJ['Staff'].rotation_euler.x; a0 = -math.asin(G.z / gl)
+    def staff(dz): a1 = -math.asin((G.z - dz) / gl); OBJ['Staff'].rotation_euler.x = r0 + (a1 - a0); U(); return G.y + gl * math.cos(a1), math.degrees(a1 - a0)
+    y1, d1 = staff(1.0); bl = block(G.x - 0.9, G.x + 0.9, y1 - 1.3, y1 + 1.5, 0, 1.0); print('STAFF UP 1 m: turn', round(d1, 1))
+    view(-62, 17.5, (0.2, 1.4, 2.5), 2.4); shot(PRE + '_step_up', 0, (1400, 1000))
+    mp = tuple(man.location); man.location = (30, 30, 0); view(82, 7.5, (0.6, -0.3, 1.5), 1.7); shot(PRE + '_step_leg', 0, (1000, 1000)); man.location = mp
+    view(-75, 5.0, (G.x, y1 - 0.2, 1.1), 1.5); shot(PRE + '_step_shoe', 0, (1000, 1000))
+    y2, d2 = staff(-1.0); print('STAFF DOWN 1 m: turn', round(d2, 1))
 elif MODE == 'stills':
     man.location = (3.3, 0.8, 0); man.rotation_euler = (0, 0, R(20))
     view(38, 12.0, (0.5, 0.1, 2.55), 2.2); shot(PRE + '_look_tq', 0, (1100, 1100))
     man.location = (-2.6, -3.0, 0)
     view(-86, 15.0, (0, 1.0, 2.7), 2.0); shot(PRE + '_look_right', 0, (1100, 1100))
     view(-86, 13.0, (0, -0.8, 3.0), 2.0); shot(PRE + '_look_right_planted', 183, (1100, 1100))
+elif MODE == 'cmp':                                            # one wide strip of the walk, seen from its right: v01 plays Walk at 0.75 m/s, v02 plays WalkHeavy at 0.51 m/s
+    man.location = (-2.2, -4.6, 0); scene.render.resolution_x, scene.render.resolution_y = 1280, 360; random.seed(3); PUF = []
+    F0, N, SPD = (230, 84, 1.8 / 84) if HAS else (2, 58, 1.8 / 58)
+    for i in range(168):
+        if STEP > 1 and i % STEP: continue
+        f = F0 + i % N; mover.location = (0, 4.2 - i * SPD, 0); scene.frame_set(f)
+        if HAS:
+            bpy.context.view_layer.update(); E = wpos('Emit_WalkDrive')
+            if f in (242, 243, 244, 245, 284, 285, 286, 287): PUF.append(dict(p=E.copy(), v=Vector((random.uniform(-0.008, 0.008), 0.016, 0.055)), r0=0.17, a0=0.95, age=0, life=60))
+            elif i % 6 == 0: PUF.append(dict(p=E.copy(), v=Vector((random.uniform(-0.005, 0.005), 0.010, 0.035)), r0=0.09, a0=0.55, age=0, life=42))
+            for q in PUF: q['p'] += q['v']; q['v'] *= 0.975; q['age'] += 1; q['r'] = q['r0'] + 0.011 * q['age']; q['a'] = q['a0'] * (1 - q['age'] / q['life'])
+            PUF[:] = [q for q in PUF if q['age'] < q['life']][-len(SMOKE):]; put(SMOKE, PUF); put(SPARK, []); k = 0.72 + 0.28 * math.sin(i * 2 * math.pi / 36); CORE.default_value = 1.9 * k; glow.data.energy = 300 * k
+        view(-90, 27.0, (0, 0.6, 2.7), 2.3); scene.render.filepath = os.path.join(OUT, '%s_%04d.png' % (PRE, i)); bpy.ops.render.render(write_still=True)
 else:
     man.location = (0.3, -4.3, 0); random.seed(3)
-    W1 = list(range(2, 60)); seq = [(f, i) for i, f in enumerate(W1 + W1)] ; nw = len(seq); T = 2.4 / 58
-    seq = [(f, None) for f, _ in seq] + [(f, None) for f in range(60, 98)] + [(f, None) for f in range(98, 128)] + [(127, None)] * 4 + [(f, None) for f in range(128, 154)] + [(154, None)] * 3
+    # the pose pops between the end of WalkHeavy and the start of WindUp: cross-fade over 8 frames, as the game will (written to spare frames 400 to 407 of this open file only)
+    def snap(f): scene.frame_set(f); return {n: (o.location.copy(), o.rotation_euler.x) for n, o in OBJ.items()}
+    A_ = snap(314)
+    for k in range(8):
+        B_ = snap(61 + k); w = (k + 1) / 9.0; w = w * w * (3 - 2 * w)
+        for n, o in OBJ.items():
+            if n not in A_ or o.animation_data is None: continue
+            d = (B_[n][1] - A_[n][1] + math.pi) % (2 * math.pi) - math.pi; o.location = A_[n][0].lerp(B_[n][0], w); o.rotation_euler.x = A_[n][1] + d * w
+            o.keyframe_insert('location', frame=400 + k); o.keyframe_insert('rotation_euler', frame=400 + k)
+    W1 = list(range(230, 314)); seq = [(f, i) for i, f in enumerate(W1 + W1[:1])]; nw = len(seq); SPD = 1.8 / 84
+    seq = [(f, None) for f, _ in seq] + [(400 + k, None) for k in range(8)] + [(f, None) for f in range(69, 98)] + [(f, None) for f in range(98, 128)] + [(127, None)] * 4 + [(f, None) for f in range(128, 154)] + [(154, None)] * 3
     seq += [(f, None) for f in range(155, 203)] + [(202, None)] * 3 + [(f, None) for f in range(155, 203)] + [(202, None)] * 3 + [(f, None) for f in range(155, 190)]
     hits = {}; k = 0
     for i, (f, _) in enumerate(seq):
         if (f == 127 and seq[i - 1][0] == 126): hits[i] = 0.16
         if (f in (154, 202) and seq[i - 1][0] != f): hits[i] = 0.10
-        if i < nw and (i % 58) in (10, 39): hits[i] = 0.035
+        if f in (242, 284): hits[i] = 0.05
     scene.render.resolution_x, scene.render.resolution_y = 1280, 720; amp = 0.0; PUF = []; SPK = []
     for i, (f, _) in enumerate(seq):
         if STEP > 1 and i % STEP: continue
-        mover.location = (0, max(0.0, (nw - i) * T * 0.75), 0); scene.frame_set(f)
+        mover.location = (0, max(0.0, (nw - i) * SPD), 0); scene.frame_set(f)
         if HAS:                                                   # the emits, stepped frame by frame
             bpy.context.view_layer.update(); E = wpos('Emit_WalkDrive'); A = wpos('Emit_ArmDrive'); walking = i < nw
-            if walking and (i % 58) in (10, 11, 12, 13, 39, 40, 41, 42): PUF.append(dict(p=E.copy(), v=Vector((random.uniform(-0.008, 0.008), 0.016, 0.055)), r0=0.17, a0=0.95, age=0, life=60))
+            if f in (242, 243, 244, 245, 284, 285, 286, 287): PUF.append(dict(p=E.copy(), v=Vector((random.uniform(-0.008, 0.008), 0.016, 0.055)), r0=0.17, a0=0.95, age=0, life=60))
             elif i % (5 if walking else 11) == 0: PUF.append(dict(p=E.copy(), v=Vector((random.uniform(-0.005, 0.005), 0.010, 0.035)), r0=0.09, a0=0.55, age=0, life=42))
-            ns = 14 if (i in hits and f in (127, 154, 202)) else 2 if (61 <= f <= 126) else 1 if (161 <= f <= 190 and seq[i - 1][0] != f) else 0
+            ns = 14 if (i in hits and f in (127, 154, 202)) else 2 if (61 <= f <= 126 or f >= 400) else 1 if (161 <= f <= 190 and seq[i - 1][0] != f) else 0
             for _ in range(ns): SPK.append(dict(p=A + Vector((random.uniform(-0.2, 0.2), random.uniform(-0.3, 0.1), 0)), v=Vector((random.uniform(-0.05, 0.05), random.uniform(-0.09, 0.03), random.uniform(-0.02, 0.07))), age=0, life=random.randint(9, 18)))
             for q in PUF: q['p'] += q['v']; q['v'] *= 0.975; q['age'] += 1; q['r'] = q['r0'] + 0.011 * q['age']; q['a'] = q['a0'] * (1 - q['age'] / q['life'])
             for q in SPK: q['v'].z -= 0.011; q['p'] += q['v']; q['age'] += 1; q['r'] = 0.032; q['a'] = 1.0

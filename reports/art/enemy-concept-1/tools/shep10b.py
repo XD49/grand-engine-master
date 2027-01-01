@@ -63,7 +63,7 @@ p.table([['', 'Alive', 'Damaged', 'Dead'],
          ['ARM DRIVE: sparks', 'Sparks fall from under the shoulder guard when the arm works. Burst at every blow.', 'Sparks all the time, the rim ring flickers.', 'No sparks, ring dark. The arm hangs.']], [380, 540, 480, 420], sz=30)
 p.text('With the armour ON you still see each one: smoke above the hip guard, sparks below the shoulder guard, red in the gaps. So he knows something is under the plate.', sz=36)
 p.bar('WHAT CHANGED, WHAT DID NOT')
-p.table([['', 'v01 block', 'v02'], ['Triangles', '1200', str(J['tris'])], ['Old objects, names, tree, pivots', '28', 'the same 28'], ['New objects', '-', '4: the stack and 3 emit points'], ['Clip frames', '0 to 229', 'the same, none moved'], ['Plates', '7', '7 (an 8-plate file is beside it)']], [700, 500, 720], sz=36)
+p.table([['', 'v01 block', 'v02'], ['Triangles', '1200', str(J['tris'])], ['Old objects, names, tree, pivots', '28', 'the same 28'], ['New objects', '-', '4: the stack and 3 emit points'], ['Clip frames', '0 to 229', 'the same, none moved. One NEW clip after them: the heavy walk, 230 to 314'], ['Plates', '7', '7 (an 8-plate file is beside it)']], [700, 500, 720], sz=36)
 p.save('SHEPHERD10_crane_v02_right.jpg')
 
 # ------------------------------------------------------------------ the note for the Coder, beside the model
@@ -76,13 +76,13 @@ pivsame = all(O1[n]['pivot'] == O2[n]['pivot'] and O1[n]['parent'] == O2[n]['par
 NOTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'ArtSource', 'Creatures', 'Shepherd', 'PH_ShepherdCrane_s0_v02_NOTE.md')
 open(NOTE, 'w', encoding='utf-8').write('''# PH_ShepherdCrane_s0_v02: the Crane after the look pass
 
-Art 2, 1 Jan 2027, order SHEPHERD-10 item 2 (+ the director's add: old machine, clear armour, modules emit). Same machine as v01. Read `PH_ShepherdCrane_s0_v01_NOTE.md` first: the tree, the pivots, the hinges and the clip frame table there all still hold. This note only says what is different.
+Art 2, 1 Jan 2027, order SHEPHERD-10 item 2 (+ the director's add: old machine, clear armour, modules emit). Updated 2 Jan 2027 for two more adds: it must walk on terrain and take a 1 m step, the staff must drag on any ground, and a heavier walk (see the last three sections). Same machine as v01. Read `PH_ShepherdCrane_s0_v01_NOTE.md` first: the tree, the pivots, the hinges and the clip frame table there all still hold. This note only says what is different.
 
 Files here (models and pictures stay on disk, git ignores them): `PH_ShepherdCrane_s0_v02.fbx`, `.blend`, `textures/T_Crane_*.png`, and `PH_ShepherdCrane_s0_v02_8plates.fbx` (see the end). v01 is untouched. Made by `reports/art/enemy-concept-1/tools/crane_rig2.py` (model) and `tex10.py` (textures).
 
 ## Weak points first
 
-- NOT opened in Unity. Read back into Blender: the 28 old objects sit and turn exactly as in v01 on 12 checked frames (0.0000 off), same parents.
+- NOT opened in Unity. Read back into Blender: the 28 old objects sit and turn exactly as in v01 on 12 checked frames of the old clips (0.0000 off), same parents.
 - FOUR NEW OBJECTS, nothing renamed: `Stack_WalkDrive` (mesh, child of `Hips`) and three empties `Emit_Core`, `Emit_ArmDrive` (children of `Body`), `Emit_WalkDrive` (child of `Hips`). None of them is animated; they ride their parent.
 - The emits are NOT in the file. They are effects for you to build at the three empties (table below). My pictures and clip fake them with balls.
 - The modules and the plates now carry bolts, teeth and spokes, so they are not strictly convex. A convex Mesh Collider wraps them, which is what you want.
@@ -92,7 +92,7 @@ Files here (models and pictures stay on disk, git ignores them): `PH_ShepherdCra
 ## What is the same as v01
 
 - The 28 object names, parents, pivots: %s (checked by script against v01).
-- The clips: one take, frames 0 to 229, same table. No frame moved. No retime.
+- The old clips: one take, frames 0 to 229, same table. No frame moved. The heavier walk is a NEW clip after them, `WalkHeavy` 230 to 314, so nothing you built on `Walk` breaks (last section).
 - Metres, scale 1, faces -Y in Blender, feet at zero, local X hinges only.
 
 ## What changed
@@ -111,7 +111,7 @@ Place in the rest pose, metres: right / up / forward from the feet. Each empty h
 | Empty | Parent | Place | What | Alive | Damaged | Dead |
 |---|---|---|---|---|---|---|
 | `Emit_Core` | `Body` | 0.00 / 2.51 / +0.53 | a RED LIGHT, inside the cage | slow pulse, one beat each 1.5 s (light and `M_Crane_Core` together); it leaks through the gaps between the four body plates | beat twice as fast and uneven, brighter | light off, core material black |
-| `Emit_WalkDrive` | `Hips` | -0.93 / 3.07 / -0.56 (top of the tall stack; it is on its LEFT) | BLACK SMOKE, rising and drifting back | one thick puff at each footfall (Walk frames 12 and 41), a thin trickle otherwise | thick smoke all the time, small flames at the stack | nothing |
+| `Emit_WalkDrive` | `Hips` | -0.96 / 3.07 / -0.56 (top of the tall stack; it is on its LEFT) | BLACK SMOKE, rising and drifting back | one thick puff at each footfall (`Walk` frames 12 and 41; `WalkHeavy` frames 242 and 284), a thin trickle otherwise | thick smoke all the time, small flames at the stack | nothing |
 | `Emit_ArmDrive` | `Body` | +0.83 / 2.60 / +1.41 (under the front rim of the shoulder guard) | ORANGE SPARKS, falling | 2 a frame while the arm works (WindUp, SwingPlant to frame 126), 1 a frame while the weight is hauled (HammerLoop 161 to 190), a burst of about 14 at the stab (127) and at each blow (154, 202) | sparks all the time; flicker the ring in `M_Crane_Glow` | nothing; glow off |
 
 - With the plates ON the emits still show: smoke above the hip guard, sparks below the shoulder guard, red in the gaps. That is on purpose (the director asked for a leak past the plate edge).

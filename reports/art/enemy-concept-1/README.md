@@ -2,7 +2,33 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-10 item 2: the Crane v02, the look pass + the director's add (newest). Shown to the Lead; STOPPED, waiting for the verdict
+## STATUS 2 Jan 2027, SHEPHERD-10 item 2, two more adds on the Crane v02 (newest): terrain + 1 m step, staff drags on any ground, heavier walk. Shown to the Lead; STOPPED, waiting for the verdict
+
+The director: "Make sure the shepherd can walk on terrain and walk up 1 meter step". "The staffs need to drag on every ground terrain". "Make the walk animation heavier too".
+
+- Same files, rebuilt: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v02.fbx` and `..._v02_8plates.fbx`. v01 untouched. The Coder's note `PH_ShepherdCrane_s0_v02_NOTE.md` has three new sections at its end: pivot names and free ranges, the staff, the `WalkHeavy` clip.
+- Picture for the Lead: `SHEPHERD10_crane_v02_terrain_walk.jpg` (the two earlier pictures were re-rendered with the new legs). Clip (outside git): `D:/Game Dev/wind-clips/enemy/crane_v02_walk_swing_plant_hammer.mp4`, now v01 walk above v02 heavy walk, then heavy walk, wind-up, swing, plant, hammer.
+- Found by test, then fixed in the mesh (pivots, names, outline unchanged): the shin went through the thigh at a 0.3 m step and the weight cut the shoulder guard at rest. Now the lower thigh and the heel are forks, the shoulder stack is slimmer, the weight is 0.32 m across.
+- Result (`tools/range10.py`, mesh overlap test): one foot up 1.0 m is clean at every tested place with the hips at rest height (1.0 to 1.6 m by place); with the hips 0.25 m lower some places stop at 0.8 m. The staff's hand pivot `Staff` turns free all the way round; tip up 1 m = +10.5 degrees, tip down 1 m = -11.8 degrees. Rule for the arm: grip at least 0.9 m from the shoulder pivot.
+- Drag shoe on the staff's dragged end: a wedge with a flat sole at the drag angle and worn bolted runners.
+- Heavy walk = NEW clip `WalkHeavy`, frames 230 to 314 (loop 230 to 313), 0.514 m/s, 3.5 s a cycle, footfalls on 242 (left) and 284 (right). The old `Walk` and all frames 0 to 229 are exactly as in v01 (read back: 0.0 off), so the fight room does not break.
+- 5928 triangles (8-plate file 5984). 32 objects as before.
+- Tools added or changed: `tools/range10.py` (ranges, steps, and a scan of every clip frame for parts passing through each other), `tools/look10.py` (modes `fit`, `step`, `cmp` added), `tools/shep10c.py` (picture 3 + the note sections), `tools/clip10.py` (joins the clip), `tools/check10.py` (also reads the heavy walk frames). No AI.
+
+Weak points:
+- The step and the bump are poses made by hand. Nothing is tested in Unity; the Coder owns the motion.
+- 1 m is the edge of the leg's reach, not the middle. Lowering the hips makes it worse.
+- The walk now sinks the body 0.25 m, the hammer blow 0.26 m: close. The blow still pitches more. If the walk steals the drop's weight, lower the walk's sink in `crane_rig2.py` (`p_heavy`).
+- 0.51 m/s is slow (old walk 0.75).
+- Old clips keep two small faults I may not fix without changing v01's motion: the forearm grazes the shoulder guard on 5 frames of `Walk`, the lamp passes the arm drive on 11 frames of the swing. `WalkHeavy` is clean.
+- `WindUp` starts from the old walk's end pose; from `WalkHeavy` it needs a cross-fade of about 8 frames.
+- The rags and icicles are rigid and do not swing late; only the lamp does.
+- The shoe's sole is cut for flat ground; on a bump it rides on toe or heel.
+- Clip and stills still use 42 m fog, and the emits are hand-drawn balls.
+
+NEXT: nothing until the Lead answers.
+
+## STATUS 1 Jan 2027, SHEPHERD-10 item 2: the Crane v02, the look pass + the director's add. Superseded in part by the block above (triangle count, legs, clip)
 
 The director: "Can we have art do the model better? One pass." Then: "Please have art make it looks cool and lonely dreadful old machine. And make the armor looks cool and very clear that these are armor. Seperately from the body and module ( emit something )".
 
