@@ -46,7 +46,7 @@ Shader "GE/Survival/Look/SnowWind"
                 o.fld = float4(fd.r, fd.g, feed, up);
                 float t = _GEF_Wind.w; // the sheet heaves a little as it runs
                 ws.y = h + _GES_Sheet.x * up * (0.75 + 0.5 * GefNoise((ws.xz - _GES_Run.yz * 1.5) * 0.21 + _GES_Sheet.w));
-                if (_GES_CoverOn.x > 0) { float4 cvv = GesCover(uv); float lfv = cvv.g * (1.0 - cvv.a); ws.y += 0.8 * lfv * lfv * smoothstep(0.3, 1.0, _GES_B.z); } /* batch 5, LIFT: in the last 3 m before a windward face the layer leaves the ground, up to 0.8 m at the face's middle in a gale; nothing in calm air */
+                if (_GES_CoverOn.x > 0) { float4 cvv = GesCover(uv); float lfv = cvv.g * (1.0 - cvv.a); ws.y += 0.0 * lfv * lfv * smoothstep(0.3, 1.0, _GES_B.z); /* g22: raised, the layer read as a FILM with hard folds (its mesh is coarse). Height 0 again; the lift is the streamers' work */ } /* batch 5, LIFT: in the last 3 m before a windward face the layer leaves the ground, up to 0.8 m at the face's middle in a gale; nothing in calm air */
                 o.edge = (all(uv > 0.02) && all(uv < 0.98)) ? saturate((1.0 - max(abs(i.v.x), abs(i.v.z)) / _GES_Sheet.z) * 4.0) : 0.0;
                 o.ws = ws; o.pos = TransformWorldToHClip(ws); o.sp = ComputeScreenPos(o.pos); return o;
             }

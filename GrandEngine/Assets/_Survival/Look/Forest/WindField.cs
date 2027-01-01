@@ -293,6 +293,21 @@ namespace GE.Survival.Look.Forest
             }
             return sh;
         }
+        /// <summary>A blocker's two ends as the wind sees them (its farthest points across the wind), which of them lies downwind, and how slanted it stands to the wind: 0 = square on, 1 = at 45 degrees or more.</summary>
+        static void Ends(in WindBox b, Vector2 wd, Vector2 ac, out Vector2 dn, out Vector2 up, out float sl)
+        {
+            float mx = -1e9f, mn = 1e9f; Vector2 c0 = default, c1 = default, c2 = default, c3 = default;
+            for (int i = 0; i < 4; i++)
+            {
+                float ox = (i & 1) == 0 ? -b.Half.x : b.Half.x, oz = (i & 2) == 0 ? -b.Half.y : b.Half.y; var c = new Vector2(b.At.x + ox * b.Cos + oz * b.Sin, b.At.y - ox * b.Sin + oz * b.Cos);
+                if (i == 0) c0 = c; else if (i == 1) c1 = c; else if (i == 2) c2 = c; else c3 = c; float a = Vector2.Dot(c, ac); if (a > mx) mx = a; if (a < mn) mn = a;
+            }
+            Vector2 sMax = Vector2.zero, sMin = Vector2.zero; float nMax = 0f, nMin = 0f; // corners that tie (a wall square to the wind: both corners of an end) count together, so a square wall or room is never taken for a slanted one
+            for (int i = 0; i < 4; i++) { var c = i == 0 ? c0 : i == 1 ? c1 : i == 2 ? c2 : c3; float a = Vector2.Dot(c, ac); if (a >= mx - 0.05f) { sMax += c; nMax++; } if (a <= mn + 0.05f) { sMin += c; nMin++; } }
+            sMax /= Mathf.Max(nMax, 1f); sMin /= Mathf.Max(nMin, 1f); var d = sMax - sMin; float e = Vector2.Dot(d, wd), l = d.magnitude;
+            sl = l > 0.5f ? Mathf.Clamp01((Mathf.Abs(e) / l - 0.1f) * 1.65f) : 0f; if (e >= 0f) { dn = sMax; up = sMin; } else { dn = sMin; up = sMax; }
+        }
+        public static float LeanSlope = 0.3f; // a wall slanted to the wind: the calm behind it leans toward its downwind end's side, by this much per metre at 45 degrees
         static float SideOpen(List<WindBox> boxes, float ground, float x, float z, Vector2 wd, Vector2 ac, float sgn, float edge)
         {
             if (Stop(boxes, ground, x, z, wd, ac, sgn * WedgeSlope, edge) > 0.5f || Stop(boxes, ground, x, z, wd, ac, sgn * 0.5f, edge) > 0.5f || Stop(boxes, ground, x, z, wd, ac, sgn, edge) > 0.5f) return 0f;
@@ -325,6 +340,19 @@ namespace GE.Survival.Look.Forest
             if (!any) return r;
             if (r.Inside) { r.Share = 0f; if (Deflect && !r.Roofed) r.Shift = ShiftOf(boxes, ground, x, z, windToward, new Vector2(-windToward.y, windToward.x)); return r; }
             var wd = windToward; var ac = new Vector2(-wd.y, wd.x); float edge = 1f / Mathf.Max(1f, WindField.LeeLongs);
+            float xs = x, zs = z;
+            if (Deflect && !r.Roofed)
+            {   /* 45 DEGREES (g21: the calm closed in evenly from both ends). REAL: the air that slides along a slanted face leaves its downwind end still moving sideways and carries the wake with it,
+                   so the calm leans toward that end's side and its long edge lies there. The lee is asked at a place moved back across the wind, more the farther behind the wall. */
+                for (int k = 0; k < boxes.Count; k++)
+                {
+                    var b = boxes[k]; if (b.Hi - ground <= WallFromM || b.Lo - ground >= RoofFromM) continue;
+                    Ends(b, wd, ac, out var eDn, out var eUp, out float eSl); if (eSl < 0.1f) continue;
+                    float qx = x - b.At.x, qz = z - b.At.y, uW = qx * wd.x + qz * wd.y, sA = qx * ac.x + qz * ac.y, aW = 0.5f * Mathf.Abs(Vector2.Dot(eDn - eUp, ac));
+                    if (uW <= 0f || uW > ReachM || Mathf.Abs(sA) > aW + 0.3f * uW + 2f) continue;
+                    float lean = Mathf.Sign(Vector2.Dot(eDn - b.At, ac)) * LeanSlope * eSl * uW * b.Share; xs = x - ac.x * lean; zs = z - ac.y * lean;
+                }
+            }
             var fan = r.Roofed ? fanRoom : fanOpen; float open = 0f, tC = 1e9f, hC = 0f;
             for (int f = 0; f < fan.Length; f++)
             {   // upwind: five lines, fanned. Behind a gap the middle ones pass and the outer ones meet the wall: the jet thins with distance
@@ -332,7 +360,7 @@ namespace GE.Survival.Look.Forest
                 for (int k = 0; k < boxes.Count && stop < 1f; k++)
                 {
                     var b = boxes[k]; if (b.Hi - ground <= WallFromM || b.Lo - ground >= RoofFromM) continue;
-                    float t = Hit(b, x, z, dx, dz, ReachM); if (t < 0f) continue;
+                    float t = Hit(b, xs, zs, dx, dz, ReachM); if (t < 0f) continue;
                     float lee = r.Roofed && t < 12f ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(edge * 0.5f, edge * 1.8f, (b.Hi - ground) / Mathf.Max(t, 0.25f))); // under a roof the air cannot come down over the wall
                     stop = Mathf.Max(stop, lee * b.Share); if (f == 0 && lee * b.Share > 0.5f && t < tC) { tC = t; hC = b.Hi - ground; }
                 }
@@ -343,7 +371,7 @@ namespace GE.Survival.Look.Forest
             if (defl && tC < 3f) { r.Spill = Mathf.Clamp01((3f - tC) / 1f); r.Top = hC; } /* batch 2: the strip is 3 m deep (1.5 m gave a few dots, not a sheet) */ // just behind the wall: snow comes over its top edge as a thin sheet
             if (defl && r.Share < 0.99f)
             {   // THE LEE IS A WEDGE: the gale closes in again from the wall's two ends
-                float oL = SideOpen(boxes, ground, x, z, wd, ac, 1f, edge), oR = SideOpen(boxes, ground, x, z, wd, ac, -1f, edge), o = Mathf.Max(oL, oR);
+                float oL = SideOpen(boxes, ground, xs, zs, wd, ac, 1f, edge), oR = SideOpen(boxes, ground, xs, zs, wd, ac, -1f, edge), o = Mathf.Max(oL, oR);
                 if (o > 0f && tC < 1e8f)
                 {
                     r.Share = Mathf.Max(r.Share, o >= 1f ? 0.8f : 0.45f);
@@ -353,7 +381,7 @@ namespace GE.Survival.Look.Forest
                 else if (tC < 1e8f && r.Share < CurlShare && tC < 2f * hC)
                 {   // calm but not dead: close behind a lone wall a weak curl runs back toward it. Not in a yard closed on both sides (g17: the test by steep lines left a hole on the middle line; now a line straight out to each side, 12 m)
                     bool freeL = true, freeR = true;
-                    for (int k = 0; k < boxes.Count; k++) { var b2 = boxes[k]; if (b2.Hi - ground <= 0.5f || b2.Lo - ground >= RoofFromM) continue; if (Hit(b2, x, z, ac.x, ac.y, 12f) >= 0f) freeL = false; if (Hit(b2, x, z, -ac.x, -ac.y, 12f) >= 0f) freeR = false; }
+                    for (int k = 0; k < boxes.Count; k++) { var b2 = boxes[k]; if (b2.Hi - ground <= 0.5f || b2.Lo - ground >= RoofFromM) continue; if (Hit(b2, xs, zs, ac.x, ac.y, 12f) >= 0f) freeL = false; if (Hit(b2, xs, zs, -ac.x, -ac.y, 12f) >= 0f) freeR = false; }
                     if (freeL || freeR) { r.Share = CurlShare; r.Dir = -wd; }
                 }
             }
@@ -362,7 +390,7 @@ namespace GE.Survival.Look.Forest
                 r.Shift = ShiftOf(boxes, ground, x, z, wd, ac);
             }
             if (r.Share <= 0f) return r;
-            float turnK = 0f;
+            float turnK = 0f, faceGain = 0f;
             for (int k = 0; k < boxes.Count; k++)
             {   // downwind: a wall close ahead. The air piles against it and climbs; what runs INTO the face dies, what runs ALONG it stays and is sent to the nearer end
                 var b = boxes[k]; if (b.Hi - ground <= 0.5f || b.Lo - ground >= RoofFromM) continue;
@@ -382,23 +410,35 @@ namespace GE.Survival.Look.Forest
                 float cx = Mathf.Clamp(ox, -b.Half.x, b.Half.x), cz = Mathf.Clamp(oz, -b.Half.y, b.Half.y), ddx = ox - cx, ddz = oz - cz, dist = Mathf.Sqrt(ddx * ddx + ddz * ddz);
                 float range = Mathf.Clamp(1.5f * (b.Hi - ground), 1.5f, 6f); if (dist < 1e-3f || dist >= range) continue;
                 float nx = ddx / dist, nz = ddz / dist, wlx = wd.x * b.Cos - wd.y * b.Sin, wlz = wd.x * b.Sin + wd.y * b.Cos, into = -(wlx * nx + wlz * nz); if (into <= 0.05f) continue;
-                float kk = (1f - dist / range) * b.Share * into; if (kk <= turnK) continue; turnK = kk;
                 float tx = -nz, tz = nx, half = Mathf.Max(0.5f, Mathf.Abs(tx) * b.Half.x + Mathf.Abs(tz) * b.Half.y), along = Mathf.Clamp((cx * tx + cz * tz) / half, -1f, 1f), k1 = (1f - dist / range) * b.Share;
+                float kk = k1 * into * Mathf.Clamp01(half - 0.5f); /* 45 DEGREES: a wall's thin END is no face (g21: beyond the upwind end the air was slowed to 0.62 and turned 39 degrees the wrong way: it had "met" the 0.4 m wide end) */ if (kk <= turnK) continue; turnK = kk;
+                /* 45 DEGREES: on a slanted face all the air slides ONE way, to the downwind end, and gathers speed as it goes (square on it parts to both ends, as before) */
+                float wt = wlx * tx + wlz * tz, slT = Mathf.Clamp01(Mathf.Abs(wt) * 1.6f - 0.15f), sgT = wt < 0f ? -1f : 1f; faceGain = 0.7f * slT * k1 * (along * sgT + 1f) * 0.5f; along = Mathf.Lerp(along, sgT, slT);
                 float vx = wlx + nx * into * k1 + tx * (k1 * into * 0.8f * along), vz = wlz + nz * into * k1 + tz * (k1 * into * 0.8f * along), vl = Mathf.Sqrt(vx * vx + vz * vz);
                 if (vl > 1e-3f) r.Dir = new Vector2((vx * b.Cos + vz * b.Sin) / vl, (-vx * b.Sin + vz * b.Cos) / vl);
             }
             if (!defl) r.Share *= 1f - 0.35f * r.Lift;
-            else if (turnK > 0f) r.Share *= Mathf.Lerp(1f, FaceSlow, turnK); // slowest at the middle of the face, where the air runs straight into it
+            else if (turnK > 0f) r.Share *= Mathf.Lerp(1f, FaceSlow, turnK) * (1f + faceGain); // slowest at the middle of the face, where the air runs straight into it
             if (open >= 0.999f && r.Lift <= 0f && turnK <= 0f)
             {   // beside a wall's end: the air squeezes past faster, within about one wall height
-                float near = 0f;
+                float near = 0f, stream = 0f, upCut = 0f;
                 for (int k = 0; k < boxes.Count; k++)
                 {
                     var b = boxes[k]; if (b.Hi - ground <= 0.5f || b.Lo - ground >= RoofFromM) continue; float rng = defl ? Mathf.Clamp(b.Hi - ground, 1.5f, 4f) : 1.5f;
+                    if (defl)
+                    {   /* 45 DEGREES (g21: no stream left the downwind end). The air that slid along the face leaves the DOWNWIND end as one strong stream, 8 m long and fading; the upwind end gets little */
+                        Ends(b, wd, ac, out var eDn, out var eUp, out float eSl);
+                        if (eSl > 0.1f)
+                        {
+                            float qx = x - eDn.x, qz = z - eDn.y, s = qx * wd.x + qz * wd.y, dp = Mathf.Abs(qx * ac.x + qz * ac.y);
+                            if (s > -1f && s < 8f && dp < 2.5f) stream = Mathf.Max(stream, 1.5f * eSl * b.Share * (1f - dp / 2.5f) * (1f - Mathf.Max(s, 0f) / 8f) * Mathf.Clamp01(s + 1f));
+                            float ux = x - eUp.x, uz = z - eUp.y; upCut = Mathf.Max(upCut, eSl * Mathf.Clamp01(1f - Mathf.Sqrt(ux * ux + uz * uz) / 4f));
+                        }
+                    }
                     float t = Hit(b, x, z, ac.x, ac.y, rng); if (t >= 0f) near = Mathf.Max(near, 1f - t / rng);
                     t = Hit(b, x, z, -ac.x, -ac.y, rng); if (t >= 0f) near = Mathf.Max(near, 1f - t / rng);
                 }
-                r.Share *= 1f + (defl ? EndGain : 0.25f) * near;
+                r.Share *= 1f + (defl ? EndGain : 0.25f) * Mathf.Max(near * (1f - upCut), stream);
             }
             return r;
         }
