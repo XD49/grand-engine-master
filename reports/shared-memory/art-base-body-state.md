@@ -110,3 +110,9 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - Sliders: height, shoulders, chest and waist, arms, legs. Allowed ranges and bone sets are in reports/art/body-own-1/UNDER3_proposal_hair_faces_body.md section (c). Test tool: tools/art/body_own_1/undersuit/slider_test.py. Sheet: BODY_SHAPE_sliders.jpg.
 - My rule from now on: every garment is skinned to Mixamo bones only (no helper bones), with soft joint weights; run slider_test at the allowed ends (T + run) before delivery.
 - Female base = second body on the same skeleton (hm08 female targets, same scripts). Torso and hip garments get refitted; gloves, boots, hats, pack and hair do not.
+
+## UNDER-4 in progress (1 Jan 2027, after compaction)
+- Work dir D:/Game Dev/art-out/body-own-1/us4; scripts tools/art/body_own_1/undersuit/{make_undersuit4,paint_undersuit4,fit_undersuit4,look_head4,make_hair2}.py (NOT committed yet).
+- Head done: MH hm08 head reduced whole (1362 tris + eyeballs), ears welded 82 tris each, no face UV seam, no sharp edges, average_islands_scale; crack + pink rims + collar tooth fixed.
+- Hair (make_hair2): messy 1598 tris, long tied 1470 (hair6.png); ragged lock alpha, cards from inside out, tail hangs on nape; needs two-sided + cut-out alpha in game.
+- Still to do: crew/side part/slick back + beard (<=350 or leave out), two CC0 faces (old_lightskinned, middleage_darkskinned in art-out/body-own-1/src/mh_skins), face sheet + hair sheet (reports/art/body-own-1/UNDER4_a_face.jpg, UNDER4_b_hair.jpg), source-log row, commit, SendMessage Lead. Sliders already in a5b375f7a.
