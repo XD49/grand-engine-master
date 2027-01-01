@@ -103,6 +103,17 @@ namespace GE.Survival.Terrain
 
         // the live key: the seed and every shape number and curve key (a change makes the land again)
         string Key() => Seed + "|" + WorldScale.ToString("0.00") + "/" + KeepFloorM.ToString("0") + "|" + JsonUtility.ToJson(settings.shape);
+        // TERRAIN-GARBAGE-1: Update asked Key() every frame: the whole shape written out as text, 20 KB of garbage a frame, to notice a live
+        // change of the shape. Now the seed and the scale are looked at every frame as before (they cost nothing) and the text is written four
+        // times a second: a live change of a curve is seen up to 0.25 s later. Every Rebuild forgets the kept text (liveKey = null), so the first
+        // build, a new world, a load and F6 are read in the very next frame, as before
+        string liveKey; float liveKeyNext, liveScale, liveFloor; int liveSeed; const float LiveKeyEveryS = 0.25f;
+        string LiveKey()
+        {
+            float now = Time.unscaledTime, sc = WorldScale, fl = KeepFloorM;
+            if (liveKey == null || now >= liveKeyNext || Seed != liveSeed || sc != liveScale || fl != liveFloor) { liveKey = Key(); liveKeyNext = now + LiveKeyEveryS; liveSeed = Seed; liveScale = sc; liveFloor = fl; }
+            return liveKey;
+        }
         // SCALE-1 (director 12-14): F6 world scale x1 / x0.75 / x0.5 (horizontal only, heights kept), F8 fog distance (the weather's,
         // 120, 250, 500 m), F9 falling snow (the weather's, light = 30 %, off); the ruler trees (Night1's spacing at the start) never scale
         // SCALE-2 (director 12-14: "I like the 0.5 scale horizontal"): x0.5 is the default; one more step keeps the home floor
@@ -205,7 +216,7 @@ namespace GE.Survival.Terrain
             Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);
             if (toStart) Camera.ResetView(axisYaw);
             ColdFloorY = Gen.Valley != null && settings.shape.valley.fromNet ? Gen.Height(ZeroSite.x, ZeroSite.z) : float.NaN; // PULL-1: the cold floor at the start (the camp feels as before)
-            builtKey = Key(); pendingKey = null; Builds++; Ready = true;
+            builtKey = Key(); liveKey = null; pendingKey = null; Builds++; Ready = true;
             if (Gen.Valley != null) Debug.Log("BIOME " + Gen.Valley.Describe());
             Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +
                       $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms; the land is {(keepLand ? LandKeep.LastSaid : "made, not kept")}{(have ? "" : "; its river net " + NetKeep.LastSaid)}");
@@ -250,7 +261,7 @@ namespace GE.Survival.Terrain
                 if (kb.f9Key.wasPressedThisFrame && GE.Survival.Core.OldHud.Tests) SetFlakeStep(flakeStep + 1);
             }
             // live shaping: wait for the numbers to settle (dragging a curve), then make the land again where the walker stands
-            var k = Key();
+            var k = LiveKey();
             if (k != builtKey)
             {
                 if (k != pendingKey) { pendingKey = k; keyChangedAt = Time.unscaledTime; }
