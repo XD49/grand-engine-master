@@ -578,3 +578,24 @@ Why the picture does not show it:
 Second batch, planned: the ground-wind layer's lines turned by the turn map; streamers born at a face shortened and bent; the spill drawn as one thin sheet along the top edge; the two faults above; samples right beside the ends.
 
 Cost: not measured (waits for the alone run). The drawn map took 42 to 76 ms for a whole window in this run, against about the same before; no number to trust until alone.
+
+## Run g18 (1 Jan, 17:05:15 to 17:07:29, one other editor): deflection, second batch
+
+0 compile or shader errors, 5 PASS 0 FAIL, switches off = today at both day views (0 difference).
+
+**Verdict, frank: better, still NOT readable at a glance.** `wind7_wall_deflect2_30fps.webp`. In a gust the ground lines now curve round the wall's near end instead of stopping at it; that part is his "spread around". Between gusts there is nothing to see, and the gale side still ends at the wall as a flat white field. The spill shows as pale smears that read as marks ON the wall's face, not as snow going over its top. Not sent as an answer; no phone still made.
+
+The field's numbers are now right in every place I sampled (12 m stand-in wall):
+- Beside the ends, level with the wall: 1.37 at 0.2 m out, 1.27 at 1 m, 1.14 at 2 m. The faster corner stream is proven in the field.
+- 3 m behind: the 0.15 return curl right across, no hole.
+- 10 m behind: 0.00 on the middle, 0.80 turned 14 degrees inward at 5 m, 0.92 just outside the end, 1.00 beyond. The order is right.
+- The lines' sideways shift: 5 m at the wall's ends, 3.5 m three metres behind, 1.8 m ten metres behind.
+
+The closed room: still 0.00 and roofed inside; the picture from inside is calm as before. The parting round it is NOT too wide: the lines shift 1.0 to 1.7 m at its corners and 0 from 1.2 m outside. If anything it is too small to see.
+
+Why it still does not read:
+1. The lines are only there in a gust, and are faint white on white.
+2. The faster corner stream is in the field but the drawn layer is not brighter there.
+3. Spill ribbons start at the top edge but are seen against the wall's own face from this view.
+
+Third batch, proposed: the ground layer brighter and denser where the field is faster than 1 (the two corner streams become two bright bands leaving the ends); a thin bright band before the face where the lines part; spill ribbons start 0.3 m behind the lee edge and run level for a metre before sinking.
