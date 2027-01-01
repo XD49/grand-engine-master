@@ -364,6 +364,8 @@ namespace GE.Survival.CrashWatch
             return n;
         }
         public float FloorTop(float x, float z) => floorChunks.Count > 0 || plates.Count > 0 ? PlateTop(x, z) : -1e9f; Bounds crashBox; public bool InCrashBox(Vector3 p) => crashBox.size.x > 0f && p.x > crashBox.min.x && p.x < crashBox.max.x && p.z > crashBox.min.z && p.z < crashBox.max.z;
+        /// <summary>HULL-OPEN-1: how often the heights of the hull's floor were worked out in this world; the machines' map must be read after the last of them</summary>
+        public int FloorsRead { get; private set; }
         void SolidFloors() { var tmS = System.Diagnostics.Stopwatch.StartNew(); SolidFloorsIn(); TmAdd("SolidFloors", tmS); } // the timing probe (the Lead 12-28): black-start time by step
         void SolidFloorsIn()
         {
@@ -396,7 +398,7 @@ namespace GE.Survival.CrashWatch
                 var cm = new Mesh { name = mf.name + " solid", indexFormat = v.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 }; cm.vertices = v; cm.triangles = tr; cm.RecalculateBounds();
                 var go = new GameObject("SOOT_solid_" + mf.name); go.transform.SetParent(sootFloorRoot.transform, false); go.layer = mf.gameObject.layer; go.AddComponent<MeshCollider>().sharedMesh = cm; sheets++;
             }
-            Physics.SyncTransforms(); sw.Stop();
+            Physics.SyncTransforms(); sw.Stop(); FloorsRead++; /* HULL-OPEN-1 */
             { var home = HullNightLaid ? HullBodyAt : SpawnAt; string o = ""; var lit = new List<int>(); for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) if (FireWood[i].Count > 0) lit.Add(i);
               foreach (int i in lit) { float nn = 1e9f; foreach (int j in lit) if (j != i) nn = Mathf.Min(nn, Flat(FirePoints[i] - FirePoints[j]).magnitude); if (HullNightLaid) nn = Mathf.Min(nn, Flat(FirePoints[i] - HullFireAt).magnitude); o += $" [{FireName(i)}: {Flat(FirePoints[i] - home).magnitude:0} m from where he wakes, {nn:0} m to the nearest other fire, {FireWood[i].Count} pieces, {(i < FirePlan.Count ? FirePlan[i] : "")}]"; }
               int t15 = 0, t40 = 0; float tn = 1e9f; foreach (var t in hullTrees) { if (t == null) continue; float d = Flat(t.At - home).magnitude; tn = Mathf.Min(tn, d); if (d <= 15f) t15++; if (d <= 40f) t40++; }

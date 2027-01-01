@@ -23,5 +23,18 @@ Gate passed, no exception, no refused sheet, 51 rows taken.
   hull's nose. The nearest came to 3.4 m; a bite needs 1.35 m. The hull's nose stood in the line then. Their way to him ended
   there (way left 0 at 3.4 to 4.7 m). Height was not the reason (0.2 m). He was found again and again, not lost for good.
 
-**Not proven:** other seeds, other rows, the whole long window check with the new steps, and why the way ends outside the hull
-(from the code: his own cell reads closed at the bench, so the way is made to the nearest open cell, which can lie across the steel).
+## The proof, second play (code 70c66115f, same seed and rows, 31 Dec): the machines' map is read too early
+
+The map is read before the height of the hull's floor is known, so the floor counts as steel. The check read the map again and asked once more:
+
+| | the bench, as the game is | the bench, map read again by the check | open ground |
+|---|---|---|---|
+| bitten | no, 40 s, nearest 3.4 m | **yes, after 6.1 s** | yes, after 6.2 s |
+| window open and red | no bite, no flash | yes | yes |
+
+- 108 cells were closed and are open after the second read, none the other way; 20 of them within 8 m of him. His own cell was closed and is open.
+- One full read of the map takes 387 to 423 ms (three reads). Seen in play that is a stop of the picture: it must be behind the black, or only the wreck's box.
+- Steel still stopped the way elsewhere: the hull's walls stayed closed. 0 bites were stopped by steel in the check.
+- **The game itself is not mended.** Only this check reads the map again.
+
+**Not proven:** other seeds, other rows, the whole long window check with the new steps.

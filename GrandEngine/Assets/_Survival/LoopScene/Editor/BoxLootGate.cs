@@ -25,7 +25,7 @@ namespace GE.Survival.LoopScene.EditorTools
     // above loaded into a world laid by the land's rule (lines "R:"). With box.world_rules,1 in the file the whole check above runs in a world started that way.
     public static class BoxLootGate
     {
-        static string file; static bool on, placeOnly; static int bad, seedWas, seed, lastF; static double t0; static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static System.Reflection.PropertyInfo blackUp; static readonly List<string> errors = new List<string>(), warns = new List<string>(); static ColdBody cb;
+        static string file; static bool on, placeOnly; static int bad, seedWas, seed, lastF; static double waitSaid; static double t0; static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static System.Reflection.PropertyInfo blackUp; static readonly List<string> errors = new List<string>(), warns = new List<string>(); static ColdBody cb;
         static void Say(string s) { Debug.Log("BOXLOOT " + s); File.AppendAllText(file, s + "\n"); }
         static void Check(bool ok, string s) { if (!ok) bad++; Say((ok ? "PASS " : "FAIL ") + s); }
         static bool Has(string n) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), n) >= 0;
@@ -40,7 +40,7 @@ namespace GE.Survival.LoopScene.EditorTools
         static void Heard(string s, string st, LogType t) { if (t == LogType.Exception || t == LogType.Error || t == LogType.Assert) errors.Add(s); else if (t == LogType.Warning && s.StartsWith("PULL-1")) warns.Add(s); }
         static void Step()
         {
-            if (EditorApplication.timeSinceStartup - t0 > (Has("-blRules") ? 1800 : 900)) { Check(false, "timeout"); Done(); return; }
+            if (EditorApplication.timeSinceStartup - t0 > (Arg("-blLimitS") != null ? double.Parse(Arg("-blLimitS")) : Has("-blRules") ? 1800 : 900)) { Check(false, "timeout"); Done(); return; } // JOINT-16: -blLimitS n, a shorter limit
             if (!EditorApplication.isPlaying || Time.frameCount == lastF) return; lastF = Time.frameCount; GateInput.Tick(); if (!cb) cb = Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Warmth = 100f; cb.Health = 100f; }
             try { var j = jobs.Peek(); if (j.MoveNext()) { if (j.Current is IEnumerator k) jobs.Push(k); } else { jobs.Pop(); if (jobs.Count == 0) Done(); } }
             catch (System.Exception e) { Check(false, "exception " + e); Done(); }
@@ -192,7 +192,10 @@ namespace GE.Survival.LoopScene.EditorTools
             while (true)
             {
                 t = Object.FindAnyObjectByType<TerrainOne>(); ex = Object.FindAnyObjectByType<Expedition>(); one = Object.FindAnyObjectByType<OneRig>(); items = Object.FindAnyObjectByType<ItemsRig>(); inv = Object.FindAnyObjectByType<LoopInventory>();
-                if (t && t.Ready && ex && ex.MazeN > 0 && one && one.Ready && items && inv && inv.Inv != null && blackUp != null && !(bool)blackUp.GetValue(null)) break; yield return null;
+                if (t && t.Ready && ex && ex.MazeN > 0 && one && one.Ready && items && inv && inv.Inv != null && blackUp != null && !(bool)blackUp.GetValue(null)) break;
+                // JOINT-16 (jm1: a 30-minute stop with no error): every 20 s, what it still waits for
+                if (EditorApplication.timeSinceStartup - waitSaid > 20) { waitSaid = EditorApplication.timeSinceStartup; Say($"  waiting {EditorApplication.timeSinceStartup - t0:0} s: land {(t ? (t.Ready ? "ready" : "not ready") : "none")}, expedition {(ex ? $"maze {ex.MazeN}" : "none")}, rig {(one ? (one.Ready ? "ready" : "not ready") : "none")}, items {(bool)items}, pack {(inv ? (inv.Inv != null ? "there" : "no inventory") : "none")}, black {(blackUp == null ? "no rule" : (bool)blackUp.GetValue(null) ? "still up" : "lifted")}, time scale {Time.timeScale}"); }
+                yield return null;
             }
             var box = ex.BoxAt; bool there = ex.HumSource; // as the black lifts, before any wait
             yield return Secs(3f); var p = t.Player.transform; var cp = Expedition.CrashPlace != null ? Expedition.CrashPlace() : (false, null); Check(LootBoxes.On == on, $"box.loot is {(LootBoxes.On ? "on" : "off")}"); Check(cp.Item1 && cp.Item2.HasValue, "the crash world tells the camp where he wakes"); if (!cp.Item2.HasValue) yield break; var wake = cp.Item2.Value;
@@ -310,8 +313,16 @@ namespace GE.Survival.LoopScene.EditorTools
             Check(bo != null && Same(bo.At, site.At) && bo.Open && ex.World.LooksOpen(id2) && Words(Lying(items, id2).Select(x => x.Id)) == left1, $"R: the box he opened (box {id2}) is where it was, open ({bo != null && bo.Open}), its lid up, and there lie {Words(Lying(items, id2).Select(x => x.Id))} (the save: {left1}); the picked-up one is not back");
             { float closest = 9999f; var l = ex.World.Sites; for (int i = 0; i < l.Count; i++) for (int j = 0; j < i; j++) closest = Mathf.Min(closest, Flat(l[i].At, l[j].At)); Check(closest > 1.5f && l.Select(q => q.Id).Distinct().Count() == l.Count, $"R: no two boxes on one place, no number twice ({l.Count} boxes, the nearest two {closest:0} m apart)"); }
             // a box of the land's own in that world: opened, saved, loaded
+            // JOINT-16 (1 Jan): the save's boxes come in page by page as he walks; a land box whose page brings a save's box at its place takes the
+            // save's number (the rule, line "the old save" above), so that box is not the land's own: the check then takes the next one (at most 4)
             var fresh = ex.World.Sites.Where(q => q.Id >= BoxSites.LandIdBase && !seenOn.Any(x => x.Key == q.Id)).OrderBy(q => Flat(q.At, site.At)).First(); int idF = fresh.Id;
-            yield return Far(fresh.At.x + 25f, fresh.At.z, () => ex.World.HasBody(idF)); var bf = ex.World.BoxOf(idF); Check(bf != null && ex.World.HasBody(idF), $"R: a box of the land's rule (box {idF}, {fresh.Biome}, {Flat(fresh.At, wake):0} m from where he wakes) has a body near him"); if (bf == null || !ex.World.HasBody(idF)) yield break;
+            for (int tries = 0; tries < 4; tries++)
+            {
+                yield return Far(fresh.At.x + 25f, fresh.At.z, () => ex.World.HasBody(idF) || !ex.World.Sites.Any(q => q.Id == idF));
+                if (ex.World.Sites.Any(q => q.Id == idF)) break;
+                var took = ex.World.Sites.FirstOrDefault(q => Flat(q.At, fresh.At) < 0.05f); Say($"  box {idF} took the save's number {took.Id} when its ground came in: the next land box is taken");
+                var nx = ex.World.Sites.Where(q => q.Id >= BoxSites.LandIdBase && !ex.Boxes.Seen().Any(x => x.Key == q.Id)).OrderBy(q => Flat(q.At, fresh.At)).FirstOrDefault(); if (nx.Id == 0) break; fresh = nx; idF = fresh.Id;
+            } var bf = ex.World.BoxOf(idF); Check(bf != null && ex.World.HasBody(idF), $"R: a box of the land's rule (box {idF}, {fresh.Biome}, {Flat(fresh.At, wake):0} m from where he wakes) has a body near him"); if (bf == null || !ex.World.HasBody(idF)) yield break;
             yield return Side(bf.At); yield return OpenAt(bf.At, () => bf.Open); string gotF = Words(Lying(items, idF).Select(x => x.Id)); Check(bf.Open && gotF != "nothing" && gotF == Pick(fresh.Pool, t.Seed, idF), $"R: dug out and opened with F it drops its seeded pick: {gotF}");
             string onSave = Path.Combine(dir, "rules_on.bin"); Say("  " + one.SaveDebug(onSave)); yield return Secs(0.5f); foreach (var x in Lying(items, idF)) items.Take(x); yield return Secs(0.3f); Say("  " + one.LoadDebug(onSave)); yield return Secs(3f);
             bf = ex.World.BoxOf(idF); Check(bf != null && bf.Open && ex.World.LooksOpen(idF) && Words(Lying(items, idF).Select(x => x.Id)) == gotF, $"R: a save of the ON world, loaded: box {idF} is open ({bf != null && bf.Open}), its lid up ({ex.World.LooksOpen(idF)}), with {Words(Lying(items, idF).Select(x => x.Id))} (the save: {gotF})");

@@ -49,12 +49,13 @@ namespace GE.Survival.Hud.EditorTools
         }
         static float FlatM(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
-        static bool FoundBites, FoundFlash;
+        static bool FoundBites, FoundFlash, hullProof; static int ThroughSteel;
         static readonly List<int> sent = new List<int>();
         static readonly List<int> sentGen = new List<int>();
         static bool StillMine(SwarmRig sw, int i) => sw.IsAlive(sent[i]) && sw.Gen[sent[i]] == sentGen[i];
 
         /// <summary>Four sent at him from there. Ends at the first bite and its flash, or after 40 s. Leaves the answer in FoundBites and FoundFlash</summary>
+        static System.Action eachFrame; static bool callAgain; // the hull check: a call lasts some seconds only and the way round a wreck can be longer, so it calls again when none hunts
         static IEnumerator SendFour(string name, Vector3 from, SwarmLife life, string still)
         {
             FoundBites = FoundFlash = false; sent.Clear(); sentGen.Clear();
@@ -68,7 +69,7 @@ namespace GE.Survival.Hud.EditorTools
             int called = life.Call(me, 60f), b0 = life.Bites, s0 = life.BitesBlocked, w0 = life.WindUps, f0 = Win.Flashes;
             string Say1() => $"bites {life.Bites - b0}, stopped by steel {life.BitesBlocked - s0}, wind-ups {life.WindUps - w0}";
             Log($"   --   {name}: he stands at ({me.x:0.0}, {me.y:0.00}, {me.z:0.0}), ground there {O.Valley.Ground.SurfaceHeight(me.x, me.z):0.00}, hull floor {CrashWatchRig.I.FloorTop(me.x, me.z):0.00}; {patrol.BodyNote(me)}. {made} sent from ({from.x:0.0}, {from.z:0.0}), {called} called, {before.Count} others alive; clock {O.Clock.Face}, night or fog {patrol.OwnDark}, in the forest {patrol.InWoods(me)}");
-            float t0 = Time.time, next = 0f, alpha = 0f;
+            float t0 = Time.time, next = 0f, alpha = 0f; int bitesHeard = b0;
             var lives = Object.FindObjectsByType<SwarmLife>(FindObjectsSortMode.None); int on = 0; foreach (var l in lives) if (l.enabled) on++;
             Log($"   --   {name}: the hunting script runs again {life.isActiveAndEnabled} ({on} of {lives.Length} in this world run), its machines held still {sw.Frozen}");
             var nearM = new float[sent.Count]; var nearUp = new float[sent.Count]; for (int i = 0; i < sent.Count; i++) nearM[i] = float.MaxValue;
@@ -76,7 +77,9 @@ namespace GE.Survival.Hud.EditorTools
             {
                 Keep();
                 var him = O.Valley.Player.transform.position;
+                if (life.Bites > bitesHeard) { bitesHeard = life.Bites; if (life.LastBiter >= 0 && patrol.SteelBetween(sw.Pos[life.LastBiter], him)) ThroughSteel++; }
                 for (int i = 0; i < sent.Count; i++) if (StillMine(sw, i)) { float d = FlatM(sw.Pos[sent[i]], him); if (d < nearM[i]) { nearM[i] = d; nearUp[i] = sw.Pos[sent[i]].y - him.y; } }
+                eachFrame?.Invoke(); if (callAgain && life.Hunters == 0) life.Call(him, 60f);
                 if (Time.time - t0 >= next)
                 {
                     next += 1f; me = O.Valley.Player.transform.position;
@@ -91,6 +94,7 @@ namespace GE.Survival.Hud.EditorTools
                 }
                 yield return null;
             }
+            if (life.Bites > bitesHeard && life.LastBiter >= 0 && patrol.SteelBetween(sw.Pos[life.LastBiter], O.Valley.Player.transform.position)) ThroughSteel++;
             FoundBites = life.Bites > b0;
             float took = Time.time - t0;
             if (Win.Flashes > f0)
@@ -108,6 +112,30 @@ namespace GE.Survival.Hud.EditorTools
                 Log($"          machine {sent[i]} at the end: {(StillMine(sw, i) ? $"{FlatM(sw.Pos[sent[i]], me):0.00} m from him, {sw.Pos[sent[i]].y - me.y:+0.00;-0.00} m high" : "gone")}; its nearest in the run {nearM[i]:0.00} m, {nearUp[i]:+0.00;-0.00} m high then (a bite needs {life.settings.meleeM:0.00} m and under 1.5 m of height)");
         }
         static void TakeAway(SwarmLife life) { var sw = life.GetComponent<SwarmRig>(); for (int i = 0; i < sent.Count; i++) if (StillMine(sw, i)) sw.Remove(sent[i]); sent.Clear(); sentGen.Clear(); }
+
+        /// <summary>The proof asked by the Lead 31 Dec: is the machines' stored map of open and closed ground older than the rule it is made from? The map is copied, read again by
+        /// the game's own ReadGround, and compared cell by cell. Only this check reads it again; the game does not</summary>
+        static void ReadMapAgain(SwarmRig sw, Vector3 him)
+        {
+            T Of<T>(string f) => (T)typeof(SwarmRig).GetField(f, Hidden).GetValue(sw);
+            var was = (byte[])Of<byte[]>("open").Clone(); var ms = new List<string>();
+            for (int i = 0; i < 3; i++) { var w = System.Diagnostics.Stopwatch.StartNew(); sw.ReadGround(); ms.Add($"{w.Elapsed.TotalMilliseconds:0.0}"); }
+            var now = Of<byte[]>("open"); var fo = Of<Vector2>("fo"); float fc = Of<float>("fc"); int nx = sw.Nx, nz = sw.Nz, opened = 0, shut = 0, nearOpened = 0, nearShut = 0, nearSame = 0;
+            for (int c = 0; c < now.Length; c++)
+            {
+                bool near = FlatM(new Vector3(fo.x + (c % nx + 0.5f) * fc, 0f, fo.y + (c / nx + 0.5f) * fc), him) <= 8f;
+                if (was[c] == now[c]) { if (near) nearSame++; } else if (now[c] != 0) { opened++; if (near) nearOpened++; } else { shut++; if (near) nearShut++; }
+            }
+            int hx = Mathf.FloorToInt((him.x - fo.x) / fc), hz = Mathf.FloorToInt((him.z - fo.y) / fc), h = hz * nx + hx;
+            Log($"   --   the machines' map read again ({nx} x {nz} cells of {fc:0.0} m; one full read takes {string.Join(", ", ms)} ms): {opened} cells were closed and are open, {shut} were open and are closed; within 8 m of him {nearOpened} opened, {nearShut} closed, {nearSame} the same. His own cell: was {(was[h] != 0 ? "open" : "CLOSED")}, is {(now[h] != 0 ? "open" : "CLOSED")}");
+            Log("   --   the cells round him, north up: H him, . open, # closed, o was closed and is open, x was open and is closed");
+            for (int z = Mathf.Min(nz - 1, hz + 9); z >= Mathf.Max(0, hz - 9); z--)
+            {
+                var row = new System.Text.StringBuilder("          ");
+                for (int x = Mathf.Max(0, hx - 12); x <= Mathf.Min(nx - 1, hx + 12); x++) { int c = z * nx + x; row.Append(c == h ? 'H' : was[c] == now[c] ? now[c] != 0 ? '.' : '#' : now[c] != 0 ? 'o' : 'x').Append(' '); }
+                Log(row.ToString());
+            }
+        }
 
         static bool OpenFound; static Vector3 OpenFrom;
         /// <summary>Puts him on the nearest open ground 25 m or more from every solid of the wreck, where four machines 12 m off all see him. Read from this world, no fixed place</summary>
@@ -151,13 +179,20 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         /// <summary>A, then B. He stands at the bench and the window is open when it begins; it ends with him on the open ground, the window open and the four of B alive</summary>
-        static IEnumerator BitesAtBoth(SwarmLife life)
+        static IEnumerator BitesAtBoth(SwarmLife life, bool proof = false)
         {
             var me = O.Valley.Player.transform.position;
             yield return SendFour("A, at the bench", Ground(me + new Vector3(BiteFromM, 0f, 0f)), life, "bites_a");
             Log($"   --   A, at the bench (printed only: steel protects him there): {(FoundBites ? "bitten" : "not bitten")}");
             TakeAway(life); life.enabled = false;
             yield return Kept(1);
+            if (proof)
+            {
+                ReadMapAgain(life.GetComponent<SwarmRig>(), me); yield return Kept(1);
+                yield return SendFour("A2, at the bench, map read again", Ground(me + new Vector3(BiteFromM, 0f, 0f)), life, "bites_a2");
+                Log($"   --   A2, at the bench with the map read again (printed only): {(FoundBites ? "BITTEN" : "not bitten")}");
+                TakeAway(life); life.enabled = false; yield return Kept(1);
+            }
             yield return ToOpenGround();
             Say(OpenFound, "open ground 25 m or more from the wreck, with a clear line from 12 m");
             if (!OpenFound) yield break;
@@ -195,15 +230,24 @@ namespace GE.Survival.Hud.EditorTools
             O.Snow.SetWeatherNow(WeatherKind.Clear);
 
             // the bench by hand and he beside it, as the window check has it
-            for (int i = 0; i < 12 && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
-            bool built = cs.BuildBench(); yield return Kept(4);
-            Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})");
-            if (!bag.PackShown) yield return GateInput.Tap(Key.I);
+            if (CraftSlice.BenchByHammer)
+            {   // grid.frame on (his full set): the bench is a piece of the hammer. He stands where the check always had him, the bench goes to its place at the hull first, else to clear ground round him
+                var spot = cs.BenchAt; float yaw = cs.BenchYaw; O.Move.Place(Ground(spot + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5);
+                Lay(v, CraftSlice.BenchPays, CraftSlice.BenchCosts, v.BarSlots); yield return Frames(4); var me = O.Valley.Player.transform.position; cs.SetAt(spot, yaw, out string why); string first = why; bool atHull = cs.BenchSets > 0;
+                for (int k = 0; k < 16 && cs.BenchSets == 0; k++) { float a = k * 45f; cs.SetAt(Ground(me + Quaternion.Euler(0f, a, 0f) * Vector3.forward * (k < 8 ? 3.5f : 6f)), a + 180f, out why); }
+                yield return Until(() => cs.BenchBuilt, 20); yield return Kept(4);
+                Say(cs.BenchBuilt, $"grid.frame on: the bench set the hammer's way for {CraftSlice.BenchCosts} {CraftSlice.BenchPays}, {(atHull ? "at its place at the hull" : $"{FlatM(cs.BenchAt, me):0.0} m from him (its place at the hull: {first})")} ({cs.BenchNote}{(cs.BenchBuilt ? "" : "; last word: " + why)})");
+            }
+            for (int i = 0; i < 12 && !CraftSlice.BenchByHammer && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
+            if (!CraftSlice.BenchByHammer) { bool built = cs.BuildBench(); yield return Kept(4); Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})"); }
+            if (!bag.PackShown) yield return GateInput.Tap(LoopModes.PackKey);
             yield return Kept(0.5);
-            Say(Win && Win.Open, "I opens the one window");
+            Say(Win && Win.Open, $"{LoopModes.PackKeyName} opens the one window");
             if (!Win || !Win.Open) yield break;
 
-            yield return BitesAtBoth(patrol.Life);
+            if (hullProof) yield return HullAsked(patrol, bag);
+            else yield return BitesAtBoth(patrol.Life, true);
+            patrol = CrashWatchPatrol.I; bag = Object.FindAnyObjectByType<LoopInventory>(); // a restart made new ones
             TakeAway(patrol.Life); patrol.Life.enabled = false;
             yield return Shut(bag);
             keepWell = false;

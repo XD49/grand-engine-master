@@ -153,8 +153,10 @@ namespace GE.Survival.Hud.EditorTools
             var he = forestHe;
             // FORCED: stones, sticks, a hammer
             FdStock();
-            if (inv.CountOf(GridBuild.HammerId) == 0) inv.Add(GridBuild.HammerId, GridBuild.HammerId);
+            // JOINT-16 (the Lead 1 Jan): AddToBar, as what he wakes with: with pack.pickups_to_pack on, Add lays a new thing in the pack (PACK-FIRST-1) and the number key never reached it
+            if (inv.CountOf(GridBuild.HammerId) == 0) inv.AddToBar(GridBuild.HammerId, GridBuild.HammerId);
             int hs = System.Array.FindIndex(inv.Slots, x => !x.Empty && x.Id == GridBuild.HammerId);
+            Say(hs >= 0 && hs < inv.BarSlots, $"the hammer lies in the bar before it is taken: place {hs + 1}");
             Say(inv.CountOf("cobble") >= 30 && hs >= 0, $"FORCED: {inv.CountOf("cobble")} stones, {inv.CountOf("stick")} sticks and a hammer in his pack (the hammer in place {hs + 1})");
             if (hs >= 0 && hs < inv.BarSlots) { yield return GateInput.Tap(GateInput.Digit(hs)); yield return Frames(4); }
             if (!g.HammerInHand && hs >= 0 && hs < inv.BarSlots) { inv.Selected = hs; fdForced++; Log("   FORCED: the hammer was put in his hand by the check (the number key did not)"); yield return Frames(4); }
