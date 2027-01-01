@@ -274,3 +274,4 @@
 - [Damage model direction](enemy-armour-answers.md) — 1 Jan: health + damage numbers not rounds; swarm 12 body / 4 weak-spot rounds, stagger + knockback, Shepherd x2 + armour, rifle 8-12 +4 magazine; PoE-style formula (damage-model)
 - [Art: base body state](art-base-body-state.md) — 1 Jan NOW BODY-2K-1: hand-built ~2,000-tri body, head + hands first then stop for his eyes; v04 rejected, v03 stays
 - [Enemy parts are components](enemy-parts-are-components.md) — 1 Jan IDEA: weak point under armour = working component; shoot it = kill/disable but lose it, spare it = salvage; weapons steal enemy attacks
+- [Wind affects bodies](wind-affects-bodies.md) — 1 Jan: gale look approved; wind should push player (lean, arm up, slower upwind) and enemies; Lead's plan awaits his yes
