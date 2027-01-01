@@ -654,3 +654,21 @@ The director on the wall-end clip: "I feel like the wind need to lift a bit befo
 - Climbers cutting into the wall or hanging off it: not seen cutting in; they stand close to the face. Too few to judge well.
 
 So neither of his two wishes is answered yet. What I take from it: the lift must not be a raised sheet; it has to be carried by many small streamers that leave the ground, and the climb by many more and softer ones that overlap into one rolling band.
+
+## Run g23 (1 Jan, 17:46:28 to about 17:49, alone): the 45 degree case mended, first try, commit f39a4c956
+
+0 compile or shader errors, 5 PASS 0 FAIL, switches off = today (0 difference). Switches as wind9; stand-in wall turned 45 degrees to the wind.
+
+The field now:
+- 1 m before the face: 0.67 at the upwind end rising to 1.03 at the downwind end, all turned 37 degrees the same way. The air slides one way and gathers speed. RIGHT.
+- 0.5 m beyond the upwind end: 1.00, straight. The wrong turn is gone. RIGHT.
+- The calm leans: 5 m behind the middle it lies from 4 m on the downwind end's side to the middle line; 10 m behind, around 4 m on that side. RIGHT in kind.
+- The stream off the downwind end: NOT THERE. 0.5 m beyond that end the field reads 0.15 and turned back (the curl). My lean moved the calm over the very end it should leave, and the stream with it. WRONG, my fault.
+- The square wall, asked again: its lee, its ends (1.37) and its shift are unchanged; but 1 m before the face beside the ends it now reads 1.19, 1.08, 0.81, 0.59 where g20 read 0.88, 0.72, 0.59, 0.52. CHANGED, my fault: at a wall's corner the new slide rule took the corner for a slanted face.
+
+The pictures:
+- **Eye height, first camera: NO.** `wind12_wall_45deg_eye_a_30fps.webp`. A broken trunk stands right before the wall's end again.
+- **Eye height, second camera (taken in the same batch): the camera is good, the picture is NO.** `wind12_wall_45deg_eye_b_30fps.webp`. The wall is large and clear; the calm before it and the drift passing beyond it read. No stream leaves the near (downwind) end.
+- **Raised: nearly.** `wind12_wall_45deg_raised_30fps.webp`. The wall is clear; behind it a bare calm patch with drift streaking past on one side only, so the lean can be read. Without the end stream it is still not the honest picture.
+
+Mended in code after this run (not yet run): the lean starts at the downwind end, not at the wall's middle; the stream runs along the calm's leaned edge, just outside it; the slide rule counts only on a face, not at a corner.
