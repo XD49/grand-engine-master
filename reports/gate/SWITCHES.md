@@ -208,6 +208,17 @@
 - **To turn it on:** write `crash.patrol_search,1`
 - **To turn it off again:** delete the row, or write `crash.patrol_search,0`
 
+### The patrol comes for the players, not for the wreck
+
+- **Its name in the file:** `patrol.by_player`
+- **What it does:** everything that gives off heat, light or noise draws a patrol, wherever it is: a fire, a light, a shot, and a player himself as the weakest. The patrol is made out of sight, 77 to 126 m from the player nearest to that thing, and walks to it. It is heard from where a machine is, once, when one first comes within 30 m of a player. After a search that found nothing they search the building nearest to a player, then walk off. A sleeper no longer holds a patrol back; a raid still does.
+- **It works only with** `crash.patrol_search,1`.
+- **A fire left burning is a decoy:** it is stronger than a player, so they go to the fire. It draws only with a player within 150 m of it.
+- **Its numbers:** `patrol.player_strength`, `patrol.draw_reach_m`, `patrol.building_reach_m`, `patrol.cue_at_m`. All are first guesses.
+- **Default: OFF.** Off, a fire, a light or a shot counts only near the wreck, the patrol goes to the wreck, and it is held while a player is at a sleeper.
+- **To turn it on:** write `patrol.by_player,1`
+- **To turn it off again:** delete the row, or write `patrol.by_player,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`

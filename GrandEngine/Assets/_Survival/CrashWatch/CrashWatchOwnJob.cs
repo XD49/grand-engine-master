@@ -164,6 +164,7 @@ namespace GE.Survival.CrashWatch
         }
         int OwnSpawn(int n, int route)
         {
+            if (Rule) return RuleSpawn(n); // PATROL-PLAYER-1
             var me = Me(); int alive = PatrolAlive, room = PatrolCap - alive, want = Mathf.Min(n, room);
             if (want <= 0) { Debug.Log($"CW own job: a visit is due at {one.Clock.Face}, none made: {alive} patrol machines are alive, the most is {PatrolCap}"); ownPendN = 0; return 0; }
             if (!OwnSpawnPlace(route, me, out var at, out var toward))

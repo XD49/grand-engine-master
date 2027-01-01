@@ -223,6 +223,7 @@ namespace GE.Survival.Hud.EditorTools
             var patrol = CrashWatchPatrol.I; Say(patrol.EnsureSwarm(), "the swarm is in this world");
             if (!patrol.Swarm) yield break;
             if (mapProof) { yield return MapAsked(patrol); yield break; } // MAP-READ-1's check
+            if (enemyPart != null) { yield return EnemyAsked(patrol); yield break; } // PATROL-PLAYER-1's check
             foreach (var l in Object.FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
             var bag = Object.FindAnyObjectByType<LoopInventory>(); var v = bag.Inv; var cs = CraftSlice.I;
             Say(OneWindow.On && CrashWatchPatrol.SearchOn && cs, $"seed {CrashWatchRig.I.T.Seed}, the play set is in: one window {OneWindow.On}, patrol search {CrashWatchPatrol.SearchOn}, forest sight {CrashWatchPatrol.ForestSight}, clear ground {CrashLayout.ClearGroundOn}, the crash site's crafting {(bool)cs}");

@@ -48,7 +48,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(unseen == 0, $"the Watcher sees the ground of every place ({unseen} unseen: there a sleeper's beat cannot bring the raid)");
             // ---- the swarm's map before any raid ----
             yield return Wait(3f);
-            if (pat && pat.Swarm) Check22(Flat(pat.Swarm.Site - sp).magnitude < 2f && !pat.Aside, $"before any raid the one swarm rig's map is round the crash (it is {Flat(pat.Swarm.Site - sp).magnitude:0} m from it; given back {pat.SiteBacks} time(s); stepped aside {pat.Asides})");
+            bool ruled = CrashWatchPatrol.ByPlayer && pat && pat.Swarm && pat.HuntNow != "Out" && pat.Swarm.Alive > 0; // PATROL-PLAYER-1: with a patrol out the map lies round what it searches
+            if (pat && pat.Swarm) Check22((ruled ? Flat(pat.Swarm.SiteWanted - pat.RingAt).magnitude < 21f : Flat(pat.Swarm.Site - sp).magnitude < 2f) && !pat.Aside, $"before any raid the one swarm rig's map is round {(ruled ? "what the patrol searches" : "the crash")} (it is {Flat(pat.Swarm.Site - sp).magnitude:0} m from it; given back {pat.SiteBacks} time(s); stepped aside {pat.Asides})");
             else Check22(false, "the one swarm rig stands before a sleeper can call");
             Check22(Object.FindObjectsByType<SwarmRig>(FindObjectsSortMode.None).Length == 1, $"one swarm rig in the crash world ({Object.FindObjectsByType<SwarmRig>(FindObjectsSortMode.None).Length})");
             // ---- which sleeper ----
