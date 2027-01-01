@@ -66,13 +66,14 @@ All are `searcher.*` at the end of `numbers.csv`. All are stand-ins except `spee
 
 ## It blows the ground snow (an opening, nobody listens yet)
 
-`SearcherRig.GroundWind` tells each frame which searcher it is, where, its rim (6 m) and the wind along the ground there: 16 m/s up to 22 m over the ground, less above, 0 when it is shot down or gone. Coder 7's `SnowLook.LocalWinds` (survival/forest-look-1) is to listen. When both are on the trunk, add `GE.Survival.Look.Forest` to `GE.Survival.Searcher.asmdef` and this line to `SearcherRig`:
+Each searcher keeps one record in the world's list `GE.Survival.Core.LocalWinds.All` (Core/LocalWinds.cs): its Id, where it is, the rim (6 m), the wind along the ground at the rim, its height over the ground. The record is there while it blows and gone when it is shot down, taken away or switched off.
 
-```
-[RuntimeInitializeOnLoadMethod] static void JoinSnow() { var w = new GE.Survival.Look.Forest.SnowLook.LocalWind(); GroundWind = (id, at, r, ms) => { w.At = at; w.RadiusM = r; w.Ms = ms; var l = GE.Survival.Look.Forest.SnowLook.LocalWinds; if (ms <= 0f) l.Remove(w); else if (!l.Contains(w)) l.Add(w); }; }
-```
+- The wind: 16 m/s up to 22 m over the ground, less above (`searcher.snow_wind_ms`, `searcher.snow_full_m`). The searcher lowers it itself; a reader does not do it again.
+- The snow's wall at the rim: full up to 22 m, lowest from 45 m on (`searcher.snow_low_m`). `LocalWind.Low` gives 1 to 0 between them.
+- Fires still read their own number (`searcher.wash_ms`, 11): the director is asked whether they may read this one.
+- `LocalWinds.Over(place)` = all local winds together at a place in the open. The world's own wind and the walls are not in it.
 
-One searcher at a time; for more, one `LocalWind` for each Id.
+`SnowRig.LookWalls` is the second list of blockers: what stops the wind he sees and not the cold (floors, roofs, debris). Nobody fills it yet.
 
 ## It hears heavy shooting (`watch.searcher_hears`, off; needs `watch.searcher`)
 

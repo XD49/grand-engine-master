@@ -38,7 +38,7 @@ namespace GE.Survival.Searcher
         public float health = 1800f, backS = 300f;         // 4 magazines (4 x 45 rounds of 10); a new one comes after this long
         public float dropN = 1f;                           // components it drops
         public float loud = 1f, blow = 1f;                 // the sound's and the blown snow's strength
-        public float snowMs = 16f, snowM = 6f, snowFullM = 22f; // the wind it makes along the ground at the rim of its rotor, for the look of the snow there; that rim; up to this far over the ground it is at its full
+        public float snowMs = 16f, snowM = 6f, snowFullM = 22f, snowLowM = 45f; // the wind it makes along the ground at the rim of its rotor, for the look of the snow there; that rim; up to this far over the ground it is at its full
         // watch.searcher_hears: heavy shooting calls it
         public float hearShot = 1f, hearBlast = 10f, hearBlastM = 2.5f; // what a shot and a blast add to the noise of their place; a smaller blast is a round's own burst and no noise of its own
         public float hearTrip = 40f, hearFade = 0.4f;      // at this it comes; what the noise loses each second. The noise is counted in rifle shots
@@ -82,6 +82,7 @@ namespace GE.Survival.Searcher
             H<SearcherSettings>("searcher.snow_wind_ms", s => s.snowMs, (s, v) => s.snowMs = v);
             H<SearcherSettings>("searcher.snow_wind_m", s => s.snowM, (s, v) => s.snowM = v);
             H<SearcherSettings>("searcher.snow_full_m", s => s.snowFullM, (s, v) => s.snowFullM = v);
+            H<SearcherSettings>("searcher.snow_low_m", s => s.snowLowM, (s, v) => s.snowLowM = v);
             H<SearcherSettings>("searcher.hear_shot", s => s.hearShot, (s, v) => s.hearShot = v);
             H<SearcherSettings>("searcher.hear_blast", s => s.hearBlast, (s, v) => s.hearBlast = v);
             H<SearcherSettings>("searcher.hear_blast_m", s => s.hearBlastM, (s, v) => s.hearBlastM = v);
@@ -265,15 +266,15 @@ namespace GE.Survival.Searcher
             var local = Quaternion.Euler(0f, -yaw, 0f) * vel; transform.SetPositionAndRotation(new Vector3(flat.x, y, flat.z), Quaternion.Euler(local.z * 1.2f, yaw, -local.x * 1.2f - yawV * 0.25f));
             if (fire && fire.W != null && fire.W.WindHook == null) fire.W.WindHook = WindAt;
         }
-        /// <summary>The wind it makes on the ground under it, told each frame to whoever draws the snow there; nobody listens = nothing happens. World state, no player in it:
-        /// which searcher (its Id), where it is (x and z count), the rotor's rim in m, m/s along the ground at that rim. 0 m/s = it has stopped</summary>
-        public static System.Action<string, Vector3, float, float> GroundWind;
-        public float GroundWindMs { get; private set; } // full up to snowFullM over the ground (found, it hangs low), then less with its height
+        /// <summary>The wind it makes along the ground, as the world's own record of it (LocalWinds): there while it blows, gone when it is down or taken away. Nobody reads it = nothing happens</summary>
+        public LocalWind GroundWind { get; private set; }
         void BlowGround()
         {
-            float was = GroundWindMs, h = transform.position.y - cw.GroundY(transform.position.x, transform.position.z); GroundWindMs = Up && body ? S.snowMs * S.blow * Mathf.Min(1f, S.snowFullM / Mathf.Max(1f, h)) : 0f;
-            if (GroundWindMs > 0f || was > 0f) GroundWind?.Invoke(Id, transform.position, S.snowM, GroundWindMs);
+            if (!Up || !body) { CalmGround(); return; }
+            var p = transform.position; float h = Mathf.Max(0.1f, p.y - cw.GroundY(p.x, p.z)); if (GroundWind == null || GroundWind.Id != Id) { CalmGround(); LocalWinds.Add(GroundWind = new LocalWind { Id = Id }); }
+            var w = GroundWind; w.At = p; w.HeightM = h; w.RadiusM = S.snowM; w.Ms = S.snowMs * S.blow * Mathf.Min(1f, S.snowFullM / h); w.FullWallM = S.snowFullM; w.LowWallM = S.snowLowM; // full up to snowFullM over the ground (found, it hangs low), then less with its height
         }
+        void CalmGround() { if (GroundWind != null) LocalWinds.Remove(GroundWind); GroundWind = null; }
         // the wind at a place for the burning wood: the world's, and under the machine its downwash along the ground, outward from under it
         public (Vector2 toward, float ms) WindAt(Vector3 q)
         {
@@ -304,7 +305,7 @@ namespace GE.Survival.Searcher
             p.y = g; transform.position = p; transform.rotation = Quaternion.Euler(7f, yaw, 13f); Falling = false; vel = Vector3.zero; var to = Flat(Nearest(p).position - p); body.Crashed(to.magnitude > S.sizeM * 0.6f);
             DropAt = Ground(p + (to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward) * (S.sizeM * 0.5f + 1.5f)); GroundDrops.Lay(DropItem, R(S.dropN), DropAt, one.Valley, Vector3.zero); Debug.Log($"SEARCHER {Id} lies at ({p.x:0},{p.z:0})");
         }
-        void OnDestroy() { if (GroundWindMs > 0f) { GroundWindMs = 0f; GroundWind?.Invoke(Id, transform.position, S.snowM, 0f); } Ears?.Close(); OldEye(false); WatchBeamRig.Near = false; if (fire && fire.W != null && fire.W.WindHook == WindAt) fire.W.WindHook = null; WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
+        void OnDestroy() { CalmGround(); Ears?.Close(); OldEye(false); WatchBeamRig.Near = false; if (fire && fire.W != null && fire.W.WindHook == WindAt) fire.W.WindHook = null; WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
         public CrashWatchRig Crash => cw; public OneRig One => one;
     }
 }

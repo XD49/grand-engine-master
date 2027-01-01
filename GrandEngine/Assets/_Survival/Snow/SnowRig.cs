@@ -320,6 +320,9 @@ namespace GE.Survival.Snow
         public readonly List<Collider> ExtraWalls = new List<Collider>();
         // the share of the wind each extra wall stops (0..1; missing = 1): a porous wall (a lattice with some snow on it) shelters less
         public readonly Dictionary<Collider, float> ExtraShare = new Dictionary<Collider, float>();
+        // WIND ONE FORCE (the Lead 1 Jan): what stops the wind he SEES and not the cold: floors, roofs, debris. The owner adds and removes its own colliders, as in ExtraWalls.
+        // The snow's look reads both lists; the shelter rays (the cold, the fires) never read this one. Nothing is in both
+        public readonly List<Collider> LookWalls = new List<Collider>();
 
         // the shelter rule (pure; tested): a fan of rays upwind at two heights; a ray that meets the ground (snow) or the wall
         // close by shelters more; the high ray counts fully, the low one 0.6
