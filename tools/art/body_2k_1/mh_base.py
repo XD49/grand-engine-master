@@ -24,7 +24,7 @@ def load(col, name="MH"):
     co = [Vector((vs[i][0], -vs[i][2], vs[i][1])) for i in used]            # obj y-up, faces +z  ->  z-up, faces -y
     me = bpy.data.meshes.new(name); me.from_pydata(co, [], [[remap[i] for i in f] for f in faces]); me.update()
     ob = bpy.data.objects.new(name, me); col.objects.link(ob)
-    ob["n_used"] = len(used); load.remap = remap
+    ob["n_used"] = len(used); load.remap = remap; load.vs = vs
     load.helpers = {g: Vector((sum(vs[i][0] for i in ix), -sum(vs[i][2] for i in ix), sum(vs[i][1] for i in ix))) / len(ix) for g, ix in helpers.items()}
     return ob
 

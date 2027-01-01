@@ -5,15 +5,16 @@
 #   loops_on_mh()  (b) our own loop layout (palm 12-rings, 6-side finger rings, shared knuckle row, webbing, thumb
 #                  from its mound) rebuilt from the MH joint landmarks and ray-snapped onto the MH surface
 # Skin: MH bone weights mapped onto Mixamo (wrist/metacarpals -> Hand, finger N-1/2/3 -> HandIndex2/3/4 for all four
-# fingers, thumb finger1-1/2/3 -> HandThumb1/2/3, lower arm -> ForeArm). No bones added.
+# fingers, thumb finger1-1/2/3 -> HandThumb2/3/4, lower arm -> ForeArm). No bones added.
 import bpy, bmesh, math, json, os, sys
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import mh_base
 WTS = "D:/Game Dev/art-out/body-2k-1/src/mh_rigs/default_weights.mhw"
+SKEL = "D:/Game Dev/art-out/body-2k-1/src/mh_rigs/default.mhskel"   # CC0, makehuman master
 MAP = {"wrist.L": "Hand", "metacarpal1.L": "Hand", "metacarpal2.L": "Hand", "metacarpal3.L": "Hand", "metacarpal4.L": "Hand",
-       "lowerarm01.L": "ForeArm", "lowerarm02.L": "ForeArm", "finger1-1.L": "HandThumb1", "finger1-2.L": "HandThumb2", "finger1-3.L": "HandThumb3"}
+       "lowerarm01.L": "ForeArm", "lowerarm02.L": "ForeArm", "finger1-1.L": "HandThumb2", "finger1-2.L": "HandThumb3", "finger1-3.L": "HandThumb4"}
 for f in (2, 3, 4, 5):
     MAP["finger%d-1.L" % f], MAP["finger%d-2.L" % f], MAP["finger%d-3.L" % f] = "HandIndex2", "HandIndex3", "HandIndex4"
 HANDB = [k for k in MAP if not k.startswith("lowerarm")]
@@ -37,22 +38,21 @@ def mh_full(col, arm, side="Left"):
     """The MakeHuman left hand on our wrist. Returns (object, landmarks dict in world space, part vertex sets)."""
     body = mh_base.load(col, "MHbody"); remap = mh_base.load.remap; W = _weights(remap)
     co = [v.co.copy() for v in body.data.vertices]
-    J = lambda a, b: _joint(W, a, b, co)
-    L = {"W": J("lowerarm02.L", "wrist.L")}
-    for f, m in ((2, 1), (3, 2), (4, 3), (5, 4)):
-        L["K%d" % f] = J("metacarpal%d.L" % m, "finger%d-1.L" % f); L["P%d" % f] = J("finger%d-1.L" % f, "finger%d-2.L" % f)
-        L["D%d" % f] = J("finger%d-2.L" % f, "finger%d-3.L" % f)
-        d_ = (L["D%d" % f] - L["P%d" % f]).normalized()
-        L["T%d" % f] = max((co[i] for i, w in W["finger%d-3.L" % f].items() if w > 0.5), key=lambda c: c.dot(d_))
-    L["t1"] = J("wrist.L", "finger1-1.L"); L["t2"] = J("finger1-1.L", "finger1-2.L"); L["t3"] = J("finger1-2.L", "finger1-3.L")
-    d_ = (L["t3"] - L["t2"]).normalized(); L["t4"] = max((co[i] for i, w in W["finger1-3.L"].items() if w > 0.5), key=lambda c: c.dot(d_))
-    # frames: MH (a along hand, b across toward the index/thumb side) -> v03 (same, from the Mixamo bones)
+    sk = json.load(open(SKEL, encoding="utf8"))["joints"]; vs = mh_base.load.vs
+    def JT(n):
+        ix = sk[n]; p = [sum(vs[i][k] for i in ix) / len(ix) for k in range(3)]; return Vector((p[0], -p[2], p[1]))
+    L = {"W": JT("wrist.L____head")}
+    for f in (2, 3, 4, 5):
+        L["K%d" % f], L["P%d" % f], L["D%d" % f], L["T%d" % f] = (JT("finger%d-%d.L____head" % (f, 1)), JT("finger%d-%d.L____head" % (f, 2)),
+                                                                  JT("finger%d-%d.L____head" % (f, 3)), JT("finger%d-%d.L____tail" % (f, 3)))
+    L["t1"], L["t2"], L["t3"], L["t4"] = JT("finger1-1.L____head"), JT("finger1-2.L____head"), JT("finger1-3.L____head"), JT("finger1-3.L____tail")
+    # frames: MH index knuckle -> Mixamo Index2 head (the index knuckle), across the knuckle row -> forward (-y)
     mw = arm.matrix_world; H = lambda n: mw @ arm.data.bones["mixamorig:%s%s" % (side, n)].head_local
-    wrist, kmid = H("Hand"), H("HandIndex2")
-    a = (L["K3"] - L["W"]).normalized(); b = (L["K2"] - L["K5"]); b = (b - a * b.dot(a)).normalized(); c = a.cross(b)
-    a2 = (kmid - wrist).normalized(); v0 = Vector((0, -1, 0)); b2 = (v0 - a2 * v0.dot(a2)).normalized(); c2 = a2.cross(b2)
+    wrist, kidx = H("Hand"), H("HandIndex2")
+    a = (L["K2"] - L["W"]).normalized(); b = (L["K2"] - L["K5"]); b = (b - a * b.dot(a)).normalized(); c = a.cross(b)
+    a2 = (kidx - wrist).normalized(); v0 = Vector((0, -1, 0)); b2 = (v0 - a2 * v0.dot(a2)).normalized(); c2 = a2.cross(b2)
     R = Matrix((a2, b2, c2)).transposed() @ Matrix((a, b, c))
-    s = (kmid - wrist).length / (L["K3"] - L["W"]).length
+    s = (kidx - wrist).length / (L["K2"] - L["W"]).length
     T = lambda p: wrist + R @ ((p - L["W"]) * s)
     for v in body.data.vertices: v.co = T(v.co)
     L = {k: T(p) for k, p in L.items()}
@@ -104,9 +104,11 @@ def mh_full(col, arm, side="Left"):
     m = ob.modifiers.new("arm", "ARMATURE"); m.object = arm
     bpy.data.objects.remove(body)
     for p in me.polygons: p.use_smooth = True
-    frame = dict(u=a2, v=b2, back=-c2 if c2.z > 0 else c2, knuckle=kmid, wrist=wrist)
-    frame["back"] = c2 * (1 if (L["K3"] - L["P3"]).length >= 0 else 1)
-    return ob, L, frame
+    print("MH scale", round(s, 5))
+    for k in ("W", "K2", "P2", "D2", "T2", "K3", "T3", "K5", "T5", "t1", "t2", "t3", "t4"):
+        near = min(("Hand", "HandIndex1", "HandIndex2", "HandIndex3", "HandIndex4", "HandThumb1", "HandThumb2", "HandThumb3", "HandThumb4"), key=lambda n: (L[k] - H(n)).length)
+        print("  LM", k, tuple(round(x, 3) for x in L[k]), "nearest bone", near, round((L[k] - H(near)).length * 1000, 1), "mm")
+    return ob, L
 
 def tris(ob): return sum(len(p.vertices) - 2 for p in ob.data.polygons)
 
@@ -156,27 +158,38 @@ def loops_on_mh(col, src, L, frame, arm, side="Left", name="B_loops"):
     # across split points on the knuckle row: between the MH knuckles, ends half a gap beyond
     ks = [K[2], K[3], K[4], K[5]]
     mids = [(ks[i] + ks[i + 1]) / 2 for i in range(3)]
-    ends = [ks[0] + (ks[0] - mids[0]), ks[3] + (ks[3] - mids[2])]
+    ends = [ks[0] + (ks[0] - mids[0]) * 0.5, ks[3] + (ks[3] - mids[2]) * 0.2]
     split = [ends[0]] + mids + [ends[1]]                        # T0..T4 positions (thumb side -> pinky)
-    def ring12(pts, side_pts, wts, push=0.0):
-        """T0..T4 up, Spk, B4..B0 down, Sidx: rays from the palm mid-plane"""
-        cs = [centre(p) for p in pts]
-        T = [mk(c + bk * 0.05, c, wts) for c in cs]
-        B = [mk(c - bk * 0.05, c, wts) for c in cs]
-        sp = centre(side_pts[1]); si = centre(side_pts[0])
-        Sp = mk(sp - v * 0.05, sp + v * 0.012, wts); Si = mk(si + v * 0.05, si - v * 0.012, wts)
+    def cast(c, tgt):
+        d = tgt - c; hit = bvh.ray_cast(c, d.normalized(), 0.2)
+        return hit[0] if hit[0] is not None else bvh.find_nearest(tgt)[0]
+    def ring12(pts, side_pts, wts, c0=None):
+        """T0..T4 up, Spk, B4..B0 down, Sidx: rays from one centre inside the palm toward targets above/below each split"""
+        c0 = c0 if c0 is not None else centre(sum(pts, Vector()) / len(pts)); cs = [centre(p) for p in pts]
+        def V_(p): 
+            x = bm.verts.new(p)
+            for nm, wt in wts: x[dl][g("mixamorig:%s%s" % (side, nm))] = wt
+            return x
+        os_ = [c0 + v * (p - c0).dot(v) for p in pts]             # straight up / down from under each split point
+        T = [V_(cast(o, o + bk * 0.1)) for o in os_]
+        B = [V_(cast(o, o - bk * 0.1)) for o in os_]
+        Sp = V_(cast(c0, c0 - v * 0.2)); Si = V_(cast(c0, c0 + v * 0.2))
         return T + [Sp] + list(reversed(B)) + [Si], cs
     # wrist ring and mid-palm ring: same across layout, scaled toward the centre line
-    def row(at, k):
-        c0 = W0 + u * (at - W0).dot(u)
-        return [c0 + (p - (W0 + u * (p - W0).dot(u))) * k for p in split]
-    fa = [W0 - u * (CUT - 0.004) + (p - (W0 + u * (p - W0).dot(u))) * 0.62 for p in split]
-    rF, _ = ring12(fa, [fa[0], fa[-1]], [("ForeArm", 1)])
-    rW, _ = ring12(row(W0, 0.66), [row(W0, 0.66)[0], row(W0, 0.66)[-1]], [("Hand", .6), ("ForeArm", .4)])
-    mp = W0 + (K[3] - W0) * 0.5
-    rM, _ = ring12(row(mp, 0.96), [row(mp, 0.96)[0], row(mp, 0.96)[-1]], [("Hand", 1)])
-    rK, kc = ring12(split, [split[0], split[-1]], [("Hand", .5), ("HandIndex2", .5)])
+    Km = sum(K.values(), Vector()) / 4; ua = (Km - W0).normalized()
+    def row(c, k):                                           # the split points moved to the section at c, spread scaled by k
+        return [c + (p - Km - ua * (p - Km).dot(ua)) * k for p in split]
+    fa_c = W0 - ua * (CUT - 0.006); mp_c = W0 + (Km - W0) * 0.3
+    rF, _ = ring12(row(fa_c, 0.62), None, [("ForeArm", 1)], fa_c)
+    rW, _ = ring12(row(W0, 0.70), None, [("Hand", .6), ("ForeArm", .4)], W0)
+    rM, _ = ring12(row(mp_c, 0.96), None, [("Hand", 1)], mp_c)
+    rK, kc = ring12(split, None, [("Hand", .5), ("HandIndex2", .5)], Km - ua * 0.004)
     bridge(rF, rW); bridge(rW, rM); bridge(rM, rK)
+    if os.environ.get("DBG"):
+        rel = lambda p: tuple(round(x * 1000) for x in ((p - W0).dot(ua), (p - W0).dot(v), (p - W0).dot(bk)))
+        for nm, r in (("F", rF), ("W", rW), ("M", rM), ("K", rK)): print("DBG ring", nm, [rel(x.co) for x in r])
+        print("DBG split", [rel(p) for p in split], "kc", [rel(p) for p in kc])
+        for k in ("t1", "t2", "t3", "t4", "K2", "K5", "P2"): print("DBG", k, rel(L[k]))
     T, Bt, S_idx, S_pk = rK[0:5], [rK[10], rK[9], rK[8], rK[7], rK[6]], rK[11], rK[5]
     Wb = [None] + [mk(kc[i] + u * 0.010 - bk * 0.05, kc[i] + u * 0.010, [("Hand", .5), ("HandIndex2", .5)]) for i in (1, 2, 3)] + [None]
     for fi, f in enumerate((2, 3, 4, 5)):
@@ -185,25 +198,25 @@ def loops_on_mh(col, src, L, frame, arm, side="Left", name="B_loops"):
         P, D, Tp = L["P%d" % f], L["D%d" % f], L["T%d" % f]
         rings = [root]
         for c_, dirv, wts in ((P, (D - P), [("HandIndex2", .5), ("HandIndex3", .5)]), (D, (Tp - D), [("HandIndex3", .5), ("HandIndex4", .5)]),
-                              (D + (Tp - D) * 0.62, (Tp - D), [("HandIndex4", 1)])):
+                              (D + (Tp - D) * 0.7, (Tp - D), [("HandIndex4", 1)])):
             dn = dirv.normalized(); a1 = (v - dn * v.dot(dn)).normalized(); a2 = dn.cross(a1)
             if a2.dot(bk) < 0: a2 = -a2
             hx = [a1, a1 * .6 + a2, -a1 * .6 + a2, -a1, -a1 * .6 - a2, a1 * .6 - a2]
             rings.append([mk(c_ + h.normalized() * 0.03, c_, wts) for h in hx])
         for r1, r2 in zip(rings, rings[1:]): bridge(r1, r2)
-        cap = mk(Tp, None, [("HandIndex4", 1)])
+        cap = mk(cast(D + (Tp - D) * 0.7, Tp + (Tp - D) * 0.5), None, [("HandIndex4", 1)])
         for j in range(6): bm.faces.new((rings[-1][j], rings[-1][(j + 1) % 6], cap))
     # thumb from a hole in the thumb-side pad (B1, B0, Sidx between the wrist and mid rings)
-    hv = [rW[9], rW[10], rW[11], rM[11], rM[10], rM[9]]
+    hv = [rM[9], rM[10], rM[11], rK[11], rK[10], rK[9]]          # thumb leaves the palm between the low palm ring and the knuckle row
     bm.faces.ensure_lookup_table()
-    hole = [f for f in bm.faces if set(f.verts) in ({rW[9], rW[10], rM[10], rM[9]}, {rW[10], rW[11], rM[11], rM[10]})]
+    hole = [f for f in bm.faces if set(f.verts) in ({rM[9], rM[10], rK[10], rK[9]}, {rM[10], rM[11], rK[11], rK[10]})]
     bmesh.ops.delete(bm, geom=hole, context="FACES_ONLY")
-    bm.edges.ensure_lookup_table(); wire = bm.edges.get((rW[10], rM[10]))
+    bm.edges.ensure_lookup_table(); wire = bm.edges.get((rM[10], rK[10]))
     if wire is not None and not wire.link_faces: bm.edges.remove(wire)
     t1, t2, t3, t4 = L["t1"], L["t2"], L["t3"], L["t4"]
     tr = []
-    for c_, dirv, wts in ((t1 + (t2 - t1) * 0.45, t2 - t1, [("Hand", .4), ("HandThumb1", .6)]), (t2, t3 - t2, [("HandThumb1", .5), ("HandThumb2", .5)]),
-                          (t3, t4 - t3, [("HandThumb2", .5), ("HandThumb3", .5)]), (t3 + (t4 - t3) * 0.6, t4 - t3, [("HandThumb3", 1)])):
+    for c_, dirv, wts in ((t2, t3 - t2, [("HandThumb2", .5), ("HandThumb3", .5)]),
+                          (t3, t4 - t3, [("HandThumb3", .5), ("HandThumb4", .5)]), (t3 + (t4 - t3) * 0.6, t4 - t3, [("HandThumb4", 1)])):
         dn = dirv.normalized(); a1 = (bk - dn * bk.dot(dn)).normalized(); a2 = dn.cross(a1)
         hx = [a1, a1 * .6 + a2, -a1 * .6 + a2, -a1, -a1 * .6 - a2, a1 * .6 - a2]
         tr.append([mk(c_ + h.normalized() * 0.03, c_, wts) for h in hx])
@@ -218,7 +231,7 @@ def loops_on_mh(col, src, L, frame, arm, side="Left", name="B_loops"):
         try: bm.faces.new((hv[k], hv[(k + 1) % 6], tt[(k + 1) % 6], tt[k]))
         except ValueError: bm.faces.new((tt[k], tt[(k + 1) % 6], hv[(k + 1) % 6], hv[k]))
     for r1, r2 in zip(tr, tr[1:]): bridge(r1, r2)
-    cap = mk(t4, None, [("HandThumb3", 1)])
+    cap = mk(cast(t3 + (t4 - t3) * 0.6, t4 + (t4 - t3) * 0.5), None, [("HandThumb4", 1)])
     for j in range(6): bm.faces.new((tr[-1][j], tr[-1][(j + 1) % 6], cap))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     for f in bm.faces: f.smooth = True
@@ -240,9 +253,27 @@ def grip(arm, side="Left", curl=(0, 75, 80, 45), thumb=(40, 20, 20)):
     u = (B("HandIndex3") - B("HandIndex2")).normalized(); v0 = Vector((0, -1, 0)); v = (v0 - u * v0.dot(u)).normalized()
     sx = 1 if side == "Left" else -1
     for bn, d in zip(("HandIndex1", "HandIndex2", "HandIndex3", "HandIndex4"), curl): rot(bn, v * -sx, d)
-    rot("HandThumb1", u * sx, thumb[0])
-    for bn, d in zip(("HandThumb2", "HandThumb3"), thumb[1:]): rot(bn, v * sx, d)
+    rot("HandThumb2", u * sx, thumb[0])
+    for bn, d in zip(("HandThumb3", "HandThumb4"), thumb[1:]): rot(bn, v * sx, d)
 
 def reset_pose(arm):
     for pb in arm.pose.bones: pb.matrix_basis = Matrix()
     bpy.context.view_layer.update()
+
+def fit_bones(arm, L, side="Left"):
+    """TEST ONLY (not the frozen rig): move the Index chain onto the mean of the four MH fingers' joints, and the thumb
+    chain onto the MH thumb joints. Same bones, names and parents; only bind positions change. Call before skinning."""
+    import bpy
+    bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode="EDIT")
+    inv = arm.matrix_world.inverted(); eb = arm.data.edit_bones; n = lambda b: "mixamorig:%s%s" % (side, b)
+    mean = lambda k: sum((L["%s%d" % (k, f)] for f in (2, 3, 4, 5)), Vector()) / 4
+    K, P, D, T = mean("K"), mean("P"), mean("D"), mean("T")
+    # keep the across (v) position of the index finger: the axis runs across, so only the along/back position matters
+    off = L["K2"] - K; K, P, D, T = K + off, P + off, D + off, T + off
+    for b, h, t in (("HandIndex2", K, P), ("HandIndex3", P, D), ("HandIndex4", D, T)):
+        eb[n(b)].head = inv @ h; eb[n(b)].tail = inv @ t
+    eb[n("HandIndex1")].tail = inv @ K
+    for b, h, t in (("HandThumb2", L["t1"], L["t2"]), ("HandThumb3", L["t2"], L["t3"]), ("HandThumb4", L["t3"], L["t4"])):
+        eb[n(b)].head = inv @ h; eb[n(b)].tail = inv @ t
+    eb[n("HandThumb1")].tail = inv @ L["t1"]
+    bpy.ops.object.mode_set(mode="OBJECT")
