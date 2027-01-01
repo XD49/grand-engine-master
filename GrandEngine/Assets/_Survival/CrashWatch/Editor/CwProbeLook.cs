@@ -283,7 +283,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (body != null)
             {
                 Bring(body.Root, ref body.At, At(0f, 1.3f)); yield return ShovelGo(0.3f);
-                Say($"  JOINT-16: the soldier before the hold: shown {(body.Root && body.Root.gameObject.activeInHierarchy)}, {Vector3.Distance(body.At, T.Player.transform.position):0.00} m from him (reach {fd.settings.frozen.reachM}), searched {body.Searched}");
+                Say($"  JOINT-16: the soldier before the hold: shown {(body.Root && body.Root.gameObject.activeInHierarchy)}, {Vector3.Distance(body.At, T.Player.transform.position):0.00} m from him (reach {fd.settings.frozen.reachM}), searched {body.Searched}; bundles lying within 2 m of him: {string.Join("; ", UnityEngine.Object.FindAnyObjectByType<LoopInventory>().Bundles.FindAll(x => x.Go && Vector3.Distance(x.Go.position, T.Player.transform.position) < 2f).ConvertAll(x => $"{string.Join("+", x.Things)} {Vector3.Distance(x.Go.position, body.At):0.00} m from the soldier, drawn parts {x.Go.GetComponentsInChildren<Renderer>().Length}"))}");
                 yield return PackPress("a frozen soldier, F held", body, () => body.At + Vector3.up * 0.3f, () => true, holdBody + 0.4f);
                 // a tap: nobody but the soldier is told
                 body.Searched = false; var q = At(8f, 1.3f); var stick = fire.W.Make("stick", 0.1f, q, q + Vector3.right * 0.5f); fire.W.Pieces.Add(stick); fire.PlaceAt(stick, q, Vector3.right); yield return ShovelGo(0.3f);

@@ -7,7 +7,7 @@ _Survival/Core/FPick.cs | 1 | Coder 5 | the one place that reads the key
 _Survival/Core/WillAct.cs | 1 | Coder 5 | hands what was done to the arbiter; reads no key
 
 # --- waiting for its owner: these go when the part is moved
-_Survival/CrashWatch/CraftSlice.cs | 8 | Coder 3 | waits: metal, stock and tube lying in the snow, and the bench's list
+_Survival/CrashWatch/CraftSlice.cs | 9 | Coder 3 | waits: metal, stock and tube lying in the snow, and the bench's list; the 9th (JOINT-16, the Lead 1 Jan): WINDOW-ROWS-1's F on the bench opens the list, through FPick in joint-17 with look.aim_outline
 _Survival/Swarm/SwarmSleeper.cs | 3 | Enemy Coder | waits: the core. Until then FKey.CoreOwns stops the arbiter while F is the core's
 
 # --- not in the game's world: older scenes and test keys, silent where the pack runs

@@ -313,8 +313,16 @@ namespace GE.Survival.LoopScene.EditorTools
             Check(bo != null && Same(bo.At, site.At) && bo.Open && ex.World.LooksOpen(id2) && Words(Lying(items, id2).Select(x => x.Id)) == left1, $"R: the box he opened (box {id2}) is where it was, open ({bo != null && bo.Open}), its lid up, and there lie {Words(Lying(items, id2).Select(x => x.Id))} (the save: {left1}); the picked-up one is not back");
             { float closest = 9999f; var l = ex.World.Sites; for (int i = 0; i < l.Count; i++) for (int j = 0; j < i; j++) closest = Mathf.Min(closest, Flat(l[i].At, l[j].At)); Check(closest > 1.5f && l.Select(q => q.Id).Distinct().Count() == l.Count, $"R: no two boxes on one place, no number twice ({l.Count} boxes, the nearest two {closest:0} m apart)"); }
             // a box of the land's own in that world: opened, saved, loaded
+            // JOINT-16 (1 Jan): the save's boxes come in page by page as he walks; a land box whose page brings a save's box at its place takes the
+            // save's number (the rule, line "the old save" above), so that box is not the land's own: the check then takes the next one (at most 4)
             var fresh = ex.World.Sites.Where(q => q.Id >= BoxSites.LandIdBase && !seenOn.Any(x => x.Key == q.Id)).OrderBy(q => Flat(q.At, site.At)).First(); int idF = fresh.Id;
-            yield return Far(fresh.At.x + 25f, fresh.At.z, () => ex.World.HasBody(idF)); var bf = ex.World.BoxOf(idF); Check(bf != null && ex.World.HasBody(idF), $"R: a box of the land's rule (box {idF}, {fresh.Biome}, {Flat(fresh.At, wake):0} m from where he wakes) has a body near him"); if (bf == null || !ex.World.HasBody(idF)) yield break;
+            for (int tries = 0; tries < 4; tries++)
+            {
+                yield return Far(fresh.At.x + 25f, fresh.At.z, () => ex.World.HasBody(idF) || !ex.World.Sites.Any(q => q.Id == idF));
+                if (ex.World.Sites.Any(q => q.Id == idF)) break;
+                var took = ex.World.Sites.FirstOrDefault(q => Flat(q.At, fresh.At) < 0.05f); Say($"  box {idF} took the save's number {took.Id} when its ground came in: the next land box is taken");
+                var nx = ex.World.Sites.Where(q => q.Id >= BoxSites.LandIdBase && !ex.Boxes.Seen().Any(x => x.Key == q.Id)).OrderBy(q => Flat(q.At, fresh.At)).FirstOrDefault(); if (nx.Id == 0) break; fresh = nx; idF = fresh.Id;
+            } var bf = ex.World.BoxOf(idF); Check(bf != null && ex.World.HasBody(idF), $"R: a box of the land's rule (box {idF}, {fresh.Biome}, {Flat(fresh.At, wake):0} m from where he wakes) has a body near him"); if (bf == null || !ex.World.HasBody(idF)) yield break;
             yield return Side(bf.At); yield return OpenAt(bf.At, () => bf.Open); string gotF = Words(Lying(items, idF).Select(x => x.Id)); Check(bf.Open && gotF != "nothing" && gotF == Pick(fresh.Pool, t.Seed, idF), $"R: dug out and opened with F it drops its seeded pick: {gotF}");
             string onSave = Path.Combine(dir, "rules_on.bin"); Say("  " + one.SaveDebug(onSave)); yield return Secs(0.5f); foreach (var x in Lying(items, idF)) items.Take(x); yield return Secs(0.3f); Say("  " + one.LoadDebug(onSave)); yield return Secs(3f);
             bf = ex.World.BoxOf(idF); Check(bf != null && bf.Open && ex.World.LooksOpen(idF) && Words(Lying(items, idF).Select(x => x.Id)) == gotF, $"R: a save of the ON world, loaded: box {idF} is open ({bf != null && bf.Open}), its lid up ({ex.World.LooksOpen(idF)}), with {Words(Lying(items, idF).Select(x => x.Id))} (the save: {gotF})");
