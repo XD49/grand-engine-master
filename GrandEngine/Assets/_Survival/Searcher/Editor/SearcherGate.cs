@@ -30,7 +30,7 @@ namespace GE.Survival.Searcher.EditorTools
         static bool Has(string n) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), n) >= 0;
         static readonly string dir = Arg("-seaOut"); static readonly bool clip = Has("-seaClip"), off = Has("-seaOff"), hear = Has("-seaHear"); static int fails, frame = -1, seedWas; static float black0;
         static readonly Stack<IEnumerator> stack = new Stack<IEnumerator>(); static readonly List<string> errors = new List<string>();
-        static string Tag => off ? "off" : hear ? "hear" : clip ? "clip" : "play";
+        static string Tag => off ? "off" : roofRun ? "roof" : hear ? "hear" : clip ? "clip" : "play";
         static SearcherGate() { if (dir != null) EditorApplication.update += Step; }
         static void Say(string s) { Debug.Log("SEAGATE " + s); File.AppendAllText(Path.Combine(dir, $"searcher_{Tag}.txt"), s + "\n"); }
         static void Check(bool ok, string s) { if (!ok) fails++; Say((ok ? "PASS " : "FAIL ") + s); }
@@ -59,6 +59,7 @@ namespace GE.Survival.Searcher.EditorTools
         {
             float up = Time.realtimeSinceStartup; while (!(g = GazeRig.I) || !g.Ready || !(one = Object.FindAnyObjectByType<OneRig>()) || !one.Ready || !(cw = CrashWatchRig.I) || !cw.Built || CrashWatchRestart.BlackUp) { if (Time.realtimeSinceStartup - up > 900f) { Check(false, "the world came up (900 s)"); yield break; } yield return null; }
             body = Object.FindAnyObjectByType<ColdBody>(); yield return Wait(4f); Say($"=== SEARCHER-1 {Tag}, seed {T.Seed}, batch {Application.isBatchMode} ===");
+            if (roofRun) { yield return RoofRun(); yield break; }
             if (off)
             {
                 Check(!SearcherRig.On && !SearcherRig.I && GazeRig.MakeHost == null, "OFF: nothing is made, the gaze's opening is empty"); Check(g.Host is CrashGazeHost, $"the gaze's eye is the old one ({g.Host.GetType().Name})"); Check(!CrashWatchRig.HideBeam && !CrashWatchRig.HideGlow && !WatchBeamRig.Near, "its beam and glow are drawn");
