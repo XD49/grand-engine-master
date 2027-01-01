@@ -97,6 +97,14 @@ namespace GE.Survival.Loop.EditorTools
                 var pat = GE.Survival.CrashWatch.CrashWatchPatrol.I; float wr = Time.time; while (pat && !pat.Armed && Time.time - wr < 40f) yield return null;
                 if (pat && !pat.HasRifle) { rig.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, pl.eulerAngles.y); yield return Seconds(0.6f); pat.TakeRifle(); yield return Seconds(0.6f); }
                 Check(pat && pat.HasRifle, "2: FORCED: set down at the lying rifle, the game's own TakeRifle gives it to him");
+                // JOINT-17 FORM (the Lead 1 Jan, joint-17): with play.two_modes on the rifle is taken onto his back; he draws it with his own keys, Tab then 1
+                if (LoopModes.Active) GE.Survival.Core.CursorGate.Driven = Application.isBatchMode; // as HudModes (PLAY-FIX-1): no window focus in batch, the mouse counts as his
+                if (LoopModes.Active)
+                {
+                    Debug.Log($"LOOPC     two_modes on: after the pick-up, weapon out {LoopModes.WeaponOut}, on his back {mix.RifleStowed}; he presses Tab, then 1");
+                    yield return GateInput.Tap(LoopModes.SwitchKey); yield return Seconds(LoopModes.S.drawS + 0.6f); yield return GateInput.Tap(LoopModes.FirstWeapon); yield return Seconds(0.4f);
+                    Debug.Log($"LOOPC     two_modes on: after Tab and 1, weapon out {LoopModes.WeaponOut}, changing {LoopModes.Changing}, refusals {LoopModes.Refusals} '{LoopModes.RefusedWhy}'");
+                }
                 float w = Time.time; while (Time.time - w < 5f && (!wp.RifleOut || mix.RifleStowed || mix.Reaching)) yield return null;
                 var held = gun.Held;
                 Check(wp.RifleOut && !mix.RifleStowed, $"2: the rifle is in his hands (out {wp.RifleOut}, on his back {mix.RifleStowed})");
@@ -114,7 +122,8 @@ namespace GE.Survival.Loop.EditorTools
                 Shot("sleeper_2_aiming", pl.position + pl.right * 2.0f + Vector3.up * 1.5f - pl.forward * 0.4f, pl.position + Vector3.up * 1.2f, "SLEEPER-1: aiming");
                 yield return Seconds(0.2f);
                 int mag = gun.InMag; GateInput.Mouse(true); yield return Seconds(0.6f); GateInput.Mouse(false); yield return Seconds(0.3f);
-                Check(gun.InMag < mag, $"2: left mouse fires ({mag} to {gun.InMag} in the magazine)");
+                mouseLines = true; Check(gun.InMag < mag, $"2: left mouse fires ({mag} to {gun.InMag} in the magazine)"); mouseLines = false;
+                if (Application.isBatchMode) { int magT = gun.InMag; LoopGun.GateTrigger = true; yield return Seconds(0.4f); Debug.Log($"LOOPC     (logged, not a claim) batch: the mouse cannot lock here ({Cursor.lockState}); by the gun's own trigger gate it fires {(gun.InMag < magT ? "yes" : "NO")} ({magT} to {gun.InMag} in the magazine)"); }
                 // TURN-AIM (Lead 12-24): standing and aiming, the view jumps 35 deg: he waits, then steps round. The rifle stays along the view through the whole step
                 foreach (float jump in new[] { -35f, 35f })
                 {
@@ -160,6 +169,17 @@ namespace GE.Survival.Loop.EditorTools
                 Check(worst < 12f, $"2: walking and aiming, the rifle stays along the view (at most {worst:0} deg off; limit 12; it was 24 to 25 before the chest was held)");
                 LoopGun.GateAim = false; yield return Seconds(0.6f);
 
+                // JOINT-17 FORM: with two_modes the number keys are the weapons' in fight mode, so Tab (not a bar place) puts it away and brings it back
+                if (LoopModes.Active)
+                {
+                    yield return GateInput.Tap(LoopModes.SwitchKey); w = Time.time; while (Time.time - w < 4f && !(mix.RifleStowed && !gun.enabled)) yield return null;
+                    Check(!gun.enabled && mix.RifleStowed && !LoopModes.WeaponOut && gun.Held && gun.Held.gameObject.activeInHierarchy, $"2: Tab back to work: the rifle is on his back and seen (gun on {gun.enabled}, on his back {mix.RifleStowed}, weapon out {LoopModes.WeaponOut})");
+                    yield return Seconds(0.3f); int magW = gun.InMag; GateInput.Mouse(true); yield return Seconds(0.6f); GateInput.Mouse(false); yield return Seconds(0.3f);
+                    mouseLines = true; Check(gun.InMag == magW, $"2: in work mode left mouse does not fire ({magW} to {gun.InMag} in the magazine)"); mouseLines = false;
+                    yield return GateInput.Tap(LoopModes.SwitchKey); w = Time.time; while (Time.time - w < 5f && !(wp.RifleOut && !mix.RifleStowed && !mix.Reaching)) yield return null;
+                    Check(wp.RifleOut && !mix.RifleStowed, $"2: Tab again: the rifle is back in his hands (out {wp.RifleOut}, on his back {mix.RifleStowed})");
+                }
+                else {
                 // a bar place: the rifle goes on his back; hands empty again: it comes round
                 yield return GateInput.Tap(GateInput.Digit(0)); w = Time.time; while (Time.time - w < 4f && !(mix.RifleStowed && !gun.enabled)) yield return null;
                 Check(!gun.enabled && mix.RifleStowed && gun.Held && gun.Held.gameObject.activeInHierarchy, $"2: a bar place picked: the rifle is on his back and seen (gun on {gun.enabled}, on his back {mix.RifleStowed})");
@@ -167,6 +187,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return Seconds(0.2f);
                 yield return GateInput.Tap(GateInput.Digit(0)); w = Time.time; while (Time.time - w < 5f && !(wp.RifleOut && !mix.RifleStowed && !mix.Reaching)) yield return null;
                 Check(wp.RifleOut && !mix.RifleStowed, $"2: the same key again: the rifle is back in his hands (out {wp.RifleOut}, on his back {mix.RifleStowed})");
+                }
             }
 
             // ===== 3. crouch =====
