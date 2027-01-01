@@ -5,8 +5,11 @@ import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
 argv = sys.argv[sys.argv.index('--') + 1:]; OUT, PRE, MODE = argv[0], argv[1], argv[2]; os.makedirs(OUT, exist_ok=True)
 STEP = int(argv[3]) if len(argv) > 3 else 1
+for _im in bpy.data.images:                                     # SHEPHERD-12: try another paint on the same model (env ARMOUR_TEX / YELLOW_TEX = a png path)
+    for _k, _e in (('T_Crane_Armour', 'ARMOUR_TEX'), ('T_Crane_Yellow', 'YELLOW_TEX')):
+        if _im.name.startswith(_k) and os.environ.get(_e): _im.filepath = os.environ[_e]; _im.reload()
 R = math.radians; scene = bpy.context.scene; coll = scene.collection; OBJ = {o.name: o for o in bpy.data.objects}
-FOGLEN = 1e6 if MODE == 'check' else 42.0; FOG = tuple(((c / 255) ** 2.2) for c in (203, 207, 214))
+FOGLEN = 1e6 if MODE == 'check' else float(os.environ.get('FOG', 42.0)); FOG = tuple(((c / 255) ** 2.2) for c in (203, 207, 214))
 try: scene.render.engine = 'BLENDER_EEVEE'
 except Exception: scene.render.engine = 'BLENDER_EEVEE_NEXT'
 scene.view_settings.view_transform = 'Standard'; scene.render.image_settings.file_format = 'PNG'; scene.render.image_settings.color_mode = 'RGB'
@@ -103,6 +106,62 @@ elif MODE == 'close':                                          # v03: close look
     for nm, az, d, aim, h, f, off in (('armourF', 28, 4.6, (0.1, -0.75, 2.45), 2.5, 0, ()), ('armourB', 150, 5.2, (0.1, 0.0, 2.7), 3.3, 0, ()), ('walk', 75, 4.4, (0.9, 0.0, 1.75), 1.9, 0, ()), ('walk_off', 75, 4.4, (0.9, 0.0, 1.75), 1.9, 0, ('Plate_7',)),
                                       ('arm', -72, 4.6, (-0.9, -1.0, 3.1), 3.0, 0, ()), ('arm_off', -72, 4.6, (-0.9, -1.0, 3.1), 3.0, 0, ('Plate_6',)), ('armF', -28, 5.4, (-0.6, -0.9, 2.9), 2.9, 0, ())):
         view(az, d, aim, h); shot('%s_close_%s' % (PRE, nm), f, (1000, 1000), off=off)
+elif MODE == 'ab':                                             # SHEPHERD-13: the armour's SHAPE: three-quarter, the front from where the player stands, the back, the left side
+    man.location = (3.3, 0.8, 0); man.rotation_euler = (0, 0, R(20)); view(38, 12.6, (0.3, 0.1, 2.75), 2.2); shot(PRE + '_tq', 0, (860, 1100)); man.location = (30, 30, 0)
+    for nm, az, d, aim, h in (('front', 12, 5.6, (0.55, 0.0, 2.55), 1.3), ('back', 150, 5.2, (0.1, 0.0, 2.7), 3.3), ('left', 78, 5.6, (0.5, 0.0, 2.3), 2.0), ('right', -62, 6.2, (-0.5, -0.8, 2.6), 2.6)):
+        view(az, d, aim, h); shot('%s_%s' % (PRE, nm), 0, (900, 900))
+elif MODE == 'faith':                                          # SHEPHERD-12: one paint scheme: the three-quarter view, a close one, and far off in the game's own 19 m fog (run that one with env FOG=19)
+    if os.environ.get('CLOTH'):                                # mock-up only: strips of old cloth hung from the breastplate and the hip guard (not in the model)
+        bpy.context.view_layer.update(); cl = plain('cloth', (0.13, 0.115, 0.10)); fogwrap(cl); bm = bmesh.new(); rnd = random.Random(2)
+        for nm, n_, wd, ln_ in (('Plate_2_BodyFront', 2, 0.30, 0.85), ('Plate_7_HipGuardLeft', 1, 0.34, 0.75)):
+            o = OBJ[nm]; pts = sorted((o.matrix_world @ v.co for v in o.data.vertices), key=lambda q: q.z)[:6]; c = sum(pts, Vector()) / len(pts); ax = Vector((1, 0, 0)) if nm.endswith('Front') else Vector((0, 1, 0)); out = Vector((0, -0.05, 0)) if nm.endswith('Front') else Vector((0.05, 0, 0))
+            for i in range(n_):
+                p = c + ax * (i - (n_ - 1) / 2) * wd * 1.25 + out; L_ = ln_ * rnd.uniform(0.6, 1.0); sw = out * rnd.uniform(0.5, 3.0)
+                vs = [bm.verts.new(q) for q in (p - ax * wd / 2 + Vector((0, 0, 0.30)), p + ax * wd / 2 + Vector((0, 0, 0.30)), p + ax * wd * 0.5 + sw - Vector((0, 0, L_ * 0.5)), p - ax * wd * 0.45 + sw - Vector((0, 0, L_ * 0.55)), p + ax * wd * 0.35 + sw * 1.5 - Vector((0, 0, L_ * 0.93)), p - ax * wd * 0.3 + sw * 1.5 - Vector((0, 0, L_)))]
+                bm.faces.new((vs[0], vs[1], vs[2], vs[3])); bm.faces.new((vs[3], vs[2], vs[4], vs[5]))
+        me = bpy.data.meshes.new('cloth'); bm.to_mesh(me); bm.free(); me.materials.append(cl); coll.objects.link(bpy.data.objects.new('cloth', me))
+    if FOGLEN < 30: man.location = (3.3, 0.8, 0); view(38, 26.0, (0.5, 0.1, 3.0), 2.0, lens=70); shot(PRE + '_far', 0, (700, 900))
+    else:
+        man.location = (3.3, 0.8, 0); man.rotation_euler = (0, 0, R(20)); view(38, 12.6, (0.3, 0.1, 2.75), 2.2); shot(PRE + '_tq', 0, (860, 1100))
+        man.location = (30, 30, 0); view(28, 4.6, (0.1, -0.75, 2.45), 2.5); shot(PRE + '_closeF', 0, (900, 900)); view(-60, 6.2, (-0.5, -0.8, 2.6), 2.6); shot(PRE + '_closeR', 0, (900, 900))
+elif MODE == 'seq':                                            # SHEPHERD-12: the whole act (heavy walk, wind-up, swing, plant, hammer) for any version, frames read from its json (env RIGJSON). Half a screen wide: two versions go side by side.
+    import json as _j
+    J = _j.load(open(os.environ['RIGJSON'])); CL = {c['name']: (c['first'], c['last']) for c in J['clips']}; E = J.get('events') or dict(staff_plant=127, weight_starts_up=161, weight_starts_down=190, footfall_left=242, footfall_right=284, walk_speed_m_s=1.8 / 84)
+    SL = 2 if 'events' in J else 1; TOTAL = int(os.environ.get('TOTAL', 0)); PARTS, PART = int(os.environ.get('PARTS', 1)), int(os.environ.get('PART', 0))
+    man.location = (0.3, -4.3, 0); random.seed(3); (W0, W1), (U0, U1), (S0, S1), (H0, H1) = CL['WalkHeavy'], CL['WindUp'], CL['SwingPlant'], CL['HammerLoop']; PL = E['staff_plant']; NX = 8 * SL
+    def snap(f): scene.frame_set(f); return {n: (o.location.copy(), o.rotation_euler.x) for n, o in OBJ.items()}
+    A_ = snap(W1)
+    for k in range(NX):                                        # the pose pops between the walk and the wind-up: cross-fade, as the game will (spare frames 900+ of this open file only)
+        B_ = snap(U0 + k); w = (k + 1) / (NX + 1.0); w = w * w * (3 - 2 * w)
+        for n, o in OBJ.items():
+            if n not in A_ or o.animation_data is None: continue
+            d = (B_[n][1] - A_[n][1] + math.pi) % (2 * math.pi) - math.pi; o.location = A_[n][0].lerp(B_[n][0], w); o.rotation_euler.x = A_[n][1] + d * w
+            o.keyframe_insert('location', frame=900 + k); o.keyframe_insert('rotation_euler', frame=900 + k)
+    walk = list(range(W0, W1)) + [W0]; nw = len(walk); SPD = E['walk_speed_m_s'] / 24.0; loop = [H1] * 3 + list(range(H0 + 1, H1 + 1))
+    seq = walk + [900 + k for k in range(NX)] + list(range(U0 + NX, U1 + 1)) + list(range(S0, PL + 1)) + [PL] * 4 + list(range(PL + 1, S1 + 1)) + [H0] * 3 + list(range(H0 + 1, H1 + 1)) + loop + [H1] * 3 + list(range(H0 + 1, H0 + int((H1 - H0) * 0.7)))
+    while len(seq) < TOTAL: seq += loop
+    if TOTAL: seq = seq[:TOTAL]
+    print('SEQ LEN', len(seq), 'walk', nw)
+    hits = {}
+    for i, f in enumerate(seq):
+        if f == PL and seq[i - 1] != PL: hits[i] = 0.16
+        if f in (H0, H1) and seq[i - 1] != f and i > nw: hits[i] = 0.10
+        if f in (E['footfall_left'], E['footfall_right']): hits[i] = 0.05
+    scene.render.resolution_x, scene.render.resolution_y = 640, 720; amp = 0.0; PUF = []; SPK = []; FF = [E['footfall_left'] + k for k in range(4)] + [E['footfall_right'] + k for k in range(4)]
+    for i, f in enumerate(seq):
+        mover.location = (0, max(0.0, (nw - 1 - i) * SPD), 0); scene.frame_set(f)
+        bpy.context.view_layer.update(); Ew = wpos('Emit_WalkDrive'); Aw = wpos('Emit_ArmDrive'); walking = i < nw
+        if f in FF: PUF.append(dict(p=Ew.copy(), v=Vector((random.uniform(-0.008, 0.008), 0.016, 0.055)), r0=0.17, a0=0.95, age=0, life=60))
+        elif i % (5 if walking else 11) == 0: PUF.append(dict(p=Ew.copy(), v=Vector((random.uniform(-0.005, 0.005), 0.010, 0.035)), r0=0.09, a0=0.55, age=0, life=42))
+        ns = 14 if (i in hits and hits[i] > 0.06) else 2 if (U0 <= f <= U1 or f >= 900) and i % SL == 0 else 1 if (E['weight_starts_up'] <= f <= E['weight_starts_down'] and seq[i - 1] != f and i % SL == 0) else 0
+        for _ in range(ns): SPK.append(dict(p=Aw + Vector((random.uniform(-0.2, 0.2), random.uniform(-0.3, 0.1), 0)), v=Vector((random.uniform(-0.05, 0.05), random.uniform(-0.09, 0.03), random.uniform(-0.02, 0.07))), age=0, life=random.randint(9, 18)))
+        for q in PUF: q['p'] += q['v']; q['v'] *= 0.975; q['age'] += 1; q['r'] = q['r0'] + 0.011 * q['age']; q['a'] = q['a0'] * (1 - q['age'] / q['life'])
+        for q in SPK: q['v'].z -= 0.011; q['p'] += q['v']; q['age'] += 1; q['r'] = 0.032; q['a'] = 1.0
+        PUF[:] = [q for q in PUF if q['age'] < q['life']][-len(SMOKE):]; SPK[:] = [q for q in SPK if q['age'] < q['life'] and q['p'].z > 0.02][-len(SPARK):]
+        put(SMOKE, PUF); put(SPARK, SPK); k = 0.72 + 0.28 * math.sin(i * 2 * math.pi / 36); CORE.default_value = 1.9 * k; glow.data.energy = 300 * k
+        amp = max(amp * 0.80, hits.get(i, 0.0)); view(-52, 13.5, (-0.6, -0.6, 4.7), 2.1, lens=42); cam.location.z += amp * random.uniform(-1, 1); cam.location.x += amp * 0.5 * random.uniform(-1, 1)
+        if i % PARTS != PART or (STEP > 1 and i % STEP): continue
+        scene.render.filepath = os.path.join(OUT, '%s_%04d.png' % (PRE, i)); bpy.ops.render.render(write_still=True)
 elif MODE == 'stills':
     man.location = (3.3, 0.8, 0); man.rotation_euler = (0, 0, R(20))
     view(38, 12.0, (0.5, 0.1, 2.55), 2.2); shot(PRE + '_look_tq', 0, (1100, 1100))

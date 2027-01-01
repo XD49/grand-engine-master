@@ -2,7 +2,56 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-11: the Crane v03 (newest). Kit-style armour made old, wordless markings, drives that read as vital. Shown to the Lead; STOPPED, waiting for the verdict
+## STATUS 2 Jan 2027, SHEPHERD-13: the armour MODELLED, A mecha hard surface against B knight trial (newest). Shown to the Lead; STOPPED, waiting for the verdict
+
+The director, 2 Jan: "It still doesnt look technological design hard surface. It need more mecha hardsurface shape", and as a trial: model and texture the armour like knight armour.
+
+| See | What |
+|---|---|
+| `SHEPHERD13_armour_A_vs_B.jpg` | A against B, same camera: left side, back, front, three-quarter. Weak points first, my view (A) |
+| `SHEPHERD13_faith_paint_on_shapes.jpg` | The five faith paints on both shapes. This replaces SHEPHERD12's sheets as the paint picture |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v05_mecha.fbx`, `_v05_knight.fbx`, `PH_ShepherdCrane_s0_v05_NOTE.md` | The two trial models. v04's body, pivots, names and clip frames |
+| `D:/Game Dev/wind-clips/enemy/crane_v04_half_speed.mp4` (outside git) | The half-speed motion, v03 left, v04 right (side by side, not above and below: the machine is tall). 26.5 s |
+
+Weak points:
+1. From 12 m and more A and B look almost the same. The plate outlines are the approved ones; the difference is inside the plates and shows from about 8 m.
+2. A is stepped blocks (4 to 28 cm deep), not wild mecha. Fins or wings that break the outline would change the approved silhouette; not done unasked.
+3. B reads as old boiler plate more than as a knight: keel, flutes and lames are shallow at this count and dark steel hides them. The helm pushes towards "a man in armour".
+4. Dark paint hides the modelling; only the pale SHROUD shows it, and SHROUD melts in fog. A mix (dark plates, a few bone-white blocks) is offered, not made.
+5. The chest faces the ground (the body leans), so it is the plate seen least.
+6. Triangles: 6,368 before; A 7,780; B 8,394.
+7. Checked in Blender only, not in Unity. FBX read-back of both: 32 objects, every object on every checked frame where v04 has it (difference 0.0).
+8. KNOWN FAULT on A: the forearm passes through the new shoulder guard on 47 frames (v04 and B: 6 frames). Three tries at thinning it did not cure it; it needs a proper look before A is used.
+9. The thicker chest pushes the rags 0.08 m forward, so a raised foot meets them sooner: shin fold 38 degrees (was 46), foot tilt on a 1 m step 52 and 14 degrees (were 60 and 26). The rags are cloth; the Coder may let the foot pass through them.
+10. The pictures were rendered before the last small fix to A's shoulder guard and hood cheeks (a few cm); the views shown do not change in any way you can see.
+
+My view: A for the shape; keep "knight" as paint and trim on A. Paint pick on A: c POURED GOLD.
+
+Tools: `tools/armour5.py` (both styles as plate data), `tools/crane_rig5.py` (env `STYLE`, `PAINT`), `tools/tex13.py` (tex12's five schemes on armour5), `tools/look10.py` (mode `ab`), `tools/shep13.py` (sheets).
+
+## STATUS 2 Jan 2027, SHEPHERD-12: faith colour ideas + the Crane v04 at half speed. Superseded in part: the paint sheets are redone on the new shapes (see above); the v04 motion stands
+
+The director on v03: the kit armour stands; olive is "too military", he wants it to relate to faith (knight? gold?) and asks for ideas; the Shepherd moves too fast and feels weightless, about x0.5, hammer too; the walk is too fast just before the foot lands.
+
+| See | What |
+|---|---|
+| `SHEPHERD12_faith_colours_1.jpg` | Five paint schemes on the same v03 model and camera: close, three-quarter, and 26 m off in the game's 19 m fog. Weak points first |
+| `SHEPHERD12_faith_colours_2.jpg` | The five close on the chest, what each is, the liturgy words, my pick (c POURED GOLD), and why faith from far needs shape, not paint |
+| `D:/Game Dev/wind-clips/enemy/crane_v04_half_speed.mp4` (outside git) | Left v03, right v04, in step: heavy walk, wind-up, swing, plant, hammer |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v04.fbx` + `_NOTE.md` | v03's model with the new motion; new clip frame table and impact frames for the Coder |
+
+Weak points:
+1. Paint alone reads only close up: at 26 m in real fog four of the five schemes look the same. Faith from far needs a shape (cloth, chains, a halo of spikes), which touches the approved outline.
+2. Gold against the bronze drives (worst in b), yellow-black drive bands against gold (so a, b, c use bone white and black), a second red in d, pale plates melting in fog in d.
+3. The KNIGHT cloth is a mock-up drawn only in the picture, not in the model.
+4. The liturgy (HER HAND, HER ROAD, HEART) hides what a part does; the plain word could stay small under it.
+5. v04 walks at 0.26 m/s: very slow for a fight. A design question for the Lead, not an art one.
+6. Slowing by a time warp also slows the ring-out after each hit; I kept that part nearer the old speed, but it is a retime, not new animation.
+7. v04 still wears the olive paint. Not opened in Unity. Fog in the clip is 42 m; smoke, sparks, red light and the camera shake are hand-drawn (the real shake is the Coder's).
+
+Tools: `tools/tex12.py` (the five atlases, hooks into tex11.py), `tools/look10.py` (modes `faith` and `seq`, env `ARMOUR_TEX`, `YELLOW_TEX`, `FOG`, `CLOTH`, `RIGJSON`), `tools/shep12.py` (sheets), `tools/crane_rig4.py` (v04 = crane_rig3.py with the retime), `tools/clip12.py` (the clip).
+
+## STATUS 2 Jan 2027, SHEPHERD-11: the Crane v03. Verdict: armour direction stands, colour and motion change (see above). Kit-style armour made old, wordless markings, drives that read as vital. Shown to the Lead; STOPPED, waiting for the verdict
 
 The director on v02: armour shape and detail in a kit-mecha language with its decals, but old and worn; the drives must show they are important.
 
