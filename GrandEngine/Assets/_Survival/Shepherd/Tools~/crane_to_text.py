@@ -8,14 +8,19 @@ root = bpy.data.objects["Crane"]; order = []
 def walk(o):
     order.append(o)
     for c in sorted(o.children, key=lambda x: x.name): walk(c)
-walk(root); F0, F1 = 0, 229
+walk(root)
+# the first 28 parts keep the order the game knows (Art's v01); what later models add comes after them
+V01 = "Crane Hips Body Cage Core Module_ArmDrive Plate_1_Hood Plate_2_BodyFront Plate_3_BodyBack Plate_4_FlankRight Plate_5_FlankLeft Plate_6_ShoulderGuard Rags UpperArm Censer Censer_Fire Forearm Staff Weight HipShaft Module_WalkDrive Plate_7_HipGuardLeft Thigh_L Shin_L Foot_L Thigh_R Shin_R Foot_R".split()
+missing = set(V01) - {o.name for o in order}; assert not missing, missing
+order.sort(key=lambda o: V01.index(o.name) if o.name in V01 else 99); F0, F1 = 0, 229
 parts = []; idx = {o.name: i for i, o in enumerate(order)}
 for o in order:
     p = dict(name=o.name, parent=idx[o.parent.name] if o.parent and o is not root else -1, mat="", v=[], t=[])
     if o.type == "MESH":
         me = o.data; me.calc_loop_triangles(); mats = [m.name for m in me.materials]
         p["mat"] = mats[me.loop_triangles[0].material_index] if mats else ""
-        if len({t.material_index for t in me.loop_triangles}) > 1: print("MORE THAN ONE MATERIAL", o.name, mats)
+        used = sorted({t.material_index for t in me.loop_triangles})
+        if len(used) > 1: p["mats"] = [mats[u] for u in used]; p["m"] = [used.index(t.material_index) for t in me.loop_triangles]  # each triangle's material
         for v in me.vertices:
             u = C.to_3x3() @ v.co; p["v"] += [round(x, 4) for x in u]
         for t in me.loop_triangles: a, b, c = t.vertices; p["t"] += [a, c, b]

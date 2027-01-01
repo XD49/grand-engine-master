@@ -485,18 +485,38 @@ shepherd.windup_s,1.5,seconds it winds up for the one heavy swing; again each ti
 shepherd.swing_plant_s,1.2,seconds of the swing until the staff stands planted upright; then the weight goes up for the first blow (Art's clip of 1 Jan),0,30
 shepherd.lose_s,5,seconds without sight of anyone before it stops striking,0.5,120
 shepherd.walk_ms,0.26,m/s on good ground (the director 2 Jan: half of Art's heavy walk of 0.51),0.05,10
-shepherd.clip_speed,0.5,how fast it moves: wind-up; swing; plant; hammer and the turn of its body; 1 = as Art made the clips (the director 2 Jan: x0.5),0.1,3
-shepherd.wakes_a_blow,1,rollers one blow wakes,0,10
+shepherd.clip_speed,0.5,how fast it moves: wind-up; swing; plant; haul and the turn of its body (the blows have their own seconds: wake_s in Tables/shepherd_tiers.csv); 1 = as Art made the clips (the director 2 Jan: x0.5),0.1,3
+shepherd.wakes_a_blow,2,rollers one blow wakes (the director 2 Jan: 2 each blow; the seconds from blow to blow are wake_s in Tables/shepherd_tiers.csv),0,10
 shepherd.shake_plant,1,how hard the camera shakes beside it as the staff plants; 0 = not,0,2
 shepherd.shake_blow,0.7,the same at each blow of the hammer,0,2
 shepherd.shake_step,0.18,the same at each footfall,0,2
+shepherd.shake_strike,0.9,the same when a swing of its staff lands on somebody or slams into the ground,0,2
 shepherd.shake_reach_m,45,m from it where no shake is felt any more,1,300
 shepherd.shake_s,0.7,seconds a shake lasts,0.05,5
 shepherd.shake_deg,2.5,degrees the view turns at a shake of 1,0,15
+swing.range_m,7,m: a player it sees within this is swung at; beyond it stops and hammers again (the staff reaches about 7.7; the director 2 Jan: until we move away),1,12
+swing.harm,40,harm of one hit of the staff (Lead stand-in),0,500
+swing.combo,3,swings in one combo; the last is the slam over the top (the director 2 Jan: 3),1,9
+swing.windup_s,1,seconds it winds up for the first swing at Art's speed: with shepherd.clip_speed 0.5 he sees 2 s,0.1,10
+swing.next_s,0.7,the same before a further sweep: he sees 1.4 s,0.1,10
+swing.slam_s,0.9,the same before the slam: he sees 1.8 s,0.1,10
+swing.strike_s,0.35,seconds of the strike itself as he sees it: very fast,0.05,3
+swing.recover_s,1.25,seconds it rests after the last swing at Art's speed: he sees 2.5 s,0,20
+swing.turn_deg_s,60,degrees a second it turns to him as it winds up; in the last quarter it holds still,0,360
+swing.thick_m,0.25,m: half the thickness of the staff as it hits,0.05,1
+swing.high_m,1.1,m over the ground he stands on: how high a sweep goes; a body that rolls goes under it,0.3,2
+swing.roll_s,0.1,s after he presses his roll until he counts as low: a last-moment roll is a good roll,0,1
+swing.roll_m,0.6,m: how high a rolling body still stands,0.6,1.8
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60
 shepherd.lost_stand_s,8,seconds it stands and looks round after it lost everyone; then it wanders on (Lead stand-in; number Coder 3),0,300
 shepherd.turn_deg_s,90,degrees a second its hood turns,5,1000
-shepherd.hit_look_s,4,seconds it looks the way a hit came from; it fights only if it then sees someone; 0 = it does not turn,0,60
+shepherd.search_hit,210,harm by ALL players together that makes it come and look; about a third of a magazine (the director 2 Jan: a threshold; Lead stand-in); a lost plate or drive does it at once,0,5000
+shepherd.search_hit_s,5,seconds within which that harm adds up,0.1,120
+shepherd.search_turn_deg_s,30,degrees a second its hood and then its body turn to where the shots came from,1,360
+shepherd.search_hold_s,1.5,seconds it stares that way before it walks,0,30
+shepherd.search_s,60,seconds it looks round once it is there; then it wanders on (as patrol.shot_visit_s),1,600
+shepherd.search_m,8,m round the place it looks,1,60
+shepherd.search_look_s,6,seconds at each spot (as patrol.shot_search_look_s),0,60
 sight.hood_m,2,m over the ground: the eye in the Shepherd's hood (Lead stand-in),0.2,8
 sight.roller_m,0.9,m over the ground: a roller's iris (Lead stand-in),0.1,4
 sight.every_s,0.2,seconds from one look to the next,0.02,2
@@ -510,14 +530,15 @@ wander.stand_most_s,12,the same at most,0,600
 wander.look_deg,60,degrees to each side its hood sweeps while it stands,0,180
 wander.arrive_m,2,m from a stop that counts as there,0.2,20
 wander.give_up_s,20,seconds longer than the walk should take before it drops a stop it cannot reach,1,300
-rise.near_m,3,m from the Shepherd a roller comes up at the nearest,0,100
-rise.far_m,10,the same at the farthest (Lead stand-in),1,200
+rise.near_m,4,m from the Shepherd a roller comes up at the nearest,0,100
+rise.far_m,10,the same at the farthest (the director 2 Jan: 4 to 10 m),1,200
 rise.from_player_m,6,m: the snow swells no nearer to any player than this,0,100
 rise.under_m,1.5,m: a player this near to the bulge as it bursts: it swells elsewhere instead,0,20
 rise.apart_m,1.2,m from any other roller,0,20
 rise.bulge_s,1,seconds the snow swells before it bursts; nothing can hit it yet,0,30
 rise.rise_s,0.5,seconds from the burst until it stands; every hit then is a core hit,0,30
 rise.tries,24,places tried at a blow; none good: it wakes nobody,1,200
+pile.on,1,1 = rollers pile up; 0 = they never do (they go round; snap onto metal and eat wood in their way),0,1
 pile.unit_m,0.9,m: one roller's size in a pile,0.1,5
 pile.layer_m,0.78,m each further layer adds,0.05,5
 pile.join_s,1.5,seconds from one roller joining a pile to the next,0.05,30
@@ -528,6 +549,7 @@ guard.front_m,3,m from the Shepherd to its wall,0.5,30
 guard.hold_s,6,seconds after the last hit on the Shepherd or its wall until the wall comes apart,0,120
 guard.again_s,10,seconds after that before it builds again,0,300
 guard.turn_deg,45,degrees the shots must come from beside the wall before it moves over,5,180
+guard.open_deg,45,degrees the wall may stand aside of an open side towards the shots; 0 = right before the hole; 180 = always towards the shots (the director 2 Jan: the rollers protect the open side; stand-in),0,180
 guard.side_s,3,seconds of harm counted to choose which player the wall faces,0.1,60
 guard.keep_attacking,2,rollers that always stay in the attack before any goes to the wall (Coder 3's stand-in),0,60
 guard.arrive_m,2,m from the wall's foot that counts as being there,0.1,20
@@ -545,7 +567,7 @@ roller.bite,14,health a leap costs him,0,500
 roller.recover_s,1.2,seconds it lies after a leap,0,20
 roller.leap_most,5,that wind up or leap at the same time,1,200
 roller.stuck_s,3,seconds without getting nearer before they pile up at what is in the way,0.5,60
-roller.gnaw_s,25,health a second its spikes take from wood,0,1000
+roller.gnaw_s,6,health a second its spikes take from wood,0,1000
 roller.gnaw_most,2,rollers that eat one piece at the same time,0,50
 pile.far_m,6,m round him in which they pile up when he stands high,1,50
 pile.wait_m,2.5,m from the foot that counts as waiting to join,0.5,20

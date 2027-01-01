@@ -43,9 +43,11 @@ namespace GE.Survival.Shepherd
         readonly ShepherdNumbers n; readonly IRollerWorld w; readonly Dictionary<int, Mind> minds = new Dictionary<int, Mind>(); readonly List<int> gone = new List<int>();
         /// <summary>The part of its speed the snow, a slope and the wind leave a roller here, going that way; null = all of it</summary>
         public Func<Vector3, Vector3, float> Ease;
+        /// <summary>They pile up (row pile.on). Off: no pile is begun, the ones there come apart; they go round, snap onto metal and eat the wood in their way as before</summary>
+        public bool Piles;
         public readonly List<Heap> Heaps = new List<Heap>(); public readonly List<SwarmEvent> Events = new List<SwarmEvent>();
         readonly Dictionary<int, int> gnawers = new Dictionary<int, int>(); int leaping;
-        public SwarmMoves(ShepherdNumbers numbers, IRollerWorld world) { n = numbers; w = world; }
+        public SwarmMoves(ShepherdNumbers numbers, IRollerWorld world) { n = numbers; w = world; Piles = n.pileOn > 0.5f; }
 
         public RollerAct ActOf(int roller) => minds.TryGetValue(roller, out var m) ? m.Act : RollerAct.Rolls;
         /// <summary>0..1 through its wind-up (looks)</summary>
@@ -119,11 +121,12 @@ namespace GE.Survival.Shepherd
             m.Crowd -= dt; m.MarkT += dt; if (m.MarkT >= 0.5f) { bool moved = Flat.Dist(m.Mark, r.At) > n.rollerMs * 0.5f * 0.35f, shut = w.Ahead(r.At, Flat.Dir(r.At, goal), Mathf.Max(0.1f, flat - 0.5f), n.rollerOverM, out _); m.Stuck = shut ? m.Stuck + m.MarkT * (moved || m.Crowd > 0f ? 0.4f : 1f) : 0f; m.Mark = r.At; m.MarkT = 0f; }
             if (hunts && (high ? flat < n.pileFarM : m.Stuck >= n.rollerStuckS))
             {
-                var dir = Flat.Dir(r.At, goal); var near = Near(r.At, goal, high);
+                var dir = Flat.Dir(r.At, goal); var near = Piles ? Near(r.At, goal, high) : null;
                 if (near != null && Flat.Dist(r.At, near.Foot) < n.pileFarM) { m.Heap = near; m.Act = RollerAct.ToPile; return; }
                 if (w.Ahead(r.At, dir, 1.2f, n.rollerOverM, out var b))
                 {
                     if (b.Kind == BarrierKind.Metal) { Snap(r, m, b); return; }
+                    if (!Piles) { if (Eat(dt, r, b.Piece)) { r.Face = Flat.Toward(r.Face, dir, 360f * dt); Settle(r, dt); return; } Roll(dt, r, m, goal, n.rollerMs, high); return; }
                     var h = new Heap { Foot = Flat3(b.At + b.Out * (n.rollerRadiusM + 0.05f), w.Ground(r.At, 0.3f)), Out = b.Out, Top = b.Top, Piece = b.Piece, Kind = b.Kind, High = high }; h.Base = h.Foot.y; Heaps.Add(h); m.Heap = h; m.Act = RollerAct.ToPile; Say(SwarmEventKind.Pile, r, r.Prey, 0f, b.Piece); return;
                 }
             }
@@ -159,17 +162,19 @@ namespace GE.Survival.Shepherd
                 }
             m.Side = -m.Side; m.SideT = side != 0f ? 1.5f : 0f; return Vector3.zero; // that side is closed: the other one
         }
-        void Eat(float dt, Roller r, int piece)
+        /// <summary>Only a roller that knows of a player eats, and only what stands between them or under him. False: it does not eat</summary>
+        bool Eat(float dt, Roller r, int piece)
         {
-            if (piece == 0) return; gnawers.TryGetValue(piece, out int c); if (c >= n.rollerGnawMost) return; gnawers[piece] = c + 1; Say(SwarmEventKind.Gnaw, r, -1, n.rollerGnawS * dt, piece);
-            if (!w.Gnaw(piece, n.rollerGnawS * dt)) return; Say(SwarmEventKind.Broke, r, -1, 0f, piece);
+            if (piece == 0 || r.Prey < 0) return false; gnawers.TryGetValue(piece, out int c); if (c >= n.rollerGnawMost) return false; gnawers[piece] = c + 1; Say(SwarmEventKind.Gnaw, r, -1, n.rollerGnawS * dt, piece);
+            if (!w.Gnaw(piece, n.rollerGnawS * dt)) return true; Say(SwarmEventKind.Broke, r, -1, 0f, piece);
             foreach (var h in Heaps) if (h.Piece == piece) h.Idle = float.PositiveInfinity; // what it leaned on is gone
+            return true;
         }
 
         void StepHeap(float dt, Heap h, List<Roller> rollers)
         {
             // somebody it is for: a roller that hunts still has prey high or behind it near the foot
-            bool wanted = false; foreach (var r in rollers) if (r.Prey >= 0 && Flat.Dist(r.Goal, h.Foot) < n.pileFarM && (!h.High || r.Goal.y > h.Base + n.rollerOverM)) { wanted = true; break; }
+            bool wanted = false; if (Piles) foreach (var r in rollers) if (r.Prey >= 0 && Flat.Dist(r.Goal, h.Foot) < n.pileFarM && (!h.High || r.Goal.y > h.Base + n.rollerOverM)) { wanted = true; break; }
             h.Idle = wanted && !float.IsPositiveInfinity(h.Idle) ? 0f : h.Idle + dt;
             if (float.IsPositiveInfinity(h.Idle)) { h.Fell.Clear(); h.P.Clear(h.Fell); Drop(h, rollers); End(h, rollers); return; }
             if (h.Idle > 1f) { for (h.ApartT += dt; h.ApartT >= 0.3f && h.P.Count > 0; h.ApartT -= 0.3f) { int u = h.P.TakeLast(); Fall(u, rollers); } if (h.P.Count == 0) End(h, rollers); return; }

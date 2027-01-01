@@ -1,9 +1,9 @@
 id,health,walk_least,walk_most,wake_s,cap,wall,source
-tier_1,336,5,7,2,20,6,the director 1 Jan: 5 to 7 awake; one each 2 s; up to 20; about 6 in the wall
-tier_2,437,6,8,1.8,20,6,stand-in (Systems pages 1 Jan)
-tier_3,568,7,9,1.6,24,6,stand-in (Systems pages 1 Jan)
-tier_4,738,8,10,1.4,24,6,stand-in (Systems pages 1 Jan)
-tier_5,960,9,11,1.2,28,10,stand-in (Systems pages 1 Jan)
-tier_6,1248,10,12,1,28,10,stand-in (Systems pages 1 Jan)
-tier_7,1622,11,13,0.9,32,10,stand-in (Systems pages 1 Jan)
-tier_8,2109,12,14,0.8,40,15,stand-in (Systems pages 1 Jan)
+tier_1,336,5,7,4,20,6,the director 1 Jan: 5 to 7 awake; one each 4 s (2 Jan); up to 20; about 6 in the wall
+tier_2,437,6,8,3.6,20,6,stand-in (Systems pages 1 Jan)
+tier_3,568,7,9,3.2,24,6,stand-in (Systems pages 1 Jan)
+tier_4,738,8,10,2.8,24,6,stand-in (Systems pages 1 Jan)
+tier_5,960,9,11,2.4,28,10,stand-in (Systems pages 1 Jan)
+tier_6,1248,10,12,2,28,10,stand-in (Systems pages 1 Jan)
+tier_7,1622,11,13,1.8,32,10,stand-in (Systems pages 1 Jan)
+tier_8,2109,12,14,1.6,40,15,stand-in (Systems pages 1 Jan)

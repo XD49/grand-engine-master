@@ -42,7 +42,10 @@ namespace GE.Survival.Shepherd
 
     /// <summary>A player as the game gives them. At: the feet. There: can be seen at all (not dead, not gone). RangeM: from how far a machine sees
     /// them where they stand now: today's rows patrol.sight_* (day, night or fog, forest), without the extra for a fire. TallM: as the body stands now</summary>
-    public struct Seen { public int Player; public Vector3 At; public bool There; public float RangeM, TallM; }
+    public struct Seen { public int Player; public Vector3 At; public bool There; public float RangeM, TallM;
+        /// <summary>How high he stands for a swing of the staff. rollS: s since he pressed his roll, under 0 = he does not roll; tip: 0 upright .. 1 flat. A roll counts as low swing.roll_s after the press, before his body is down: a last-moment roll is a good roll</summary>
+        public static float Tall(float upright, float rollS, float tip, ShepherdNumbers n) => rollS >= n.swingRollS ? n.swingRollM : Mathf.Lerp(upright, n.swingRollM, tip);
+    }
 
     static class Flat
     {

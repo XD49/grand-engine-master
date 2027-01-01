@@ -750,7 +750,7 @@
 ### The Shepherd's fight (a test room)
 
 - **Its name in the file:** `shepherd.room`
-- **What it does:** opens the test room with one Crane Shepherd and its rollers. It works only in the room's own scene or its own game (`Survival_ShepherdRoom`), never in the crash world. The body, keys, rifle, pack and snow are the game's own. No crash site, no Watcher, no raid, always noon, no cold. The key ` left of 1 opens the sliders; Alt+R starts the fight again.
+- **What it does:** opens the test room with one Crane Shepherd and its rollers. It works only in the room's own scene or its own game (`Survival_ShepherdRoom`), never in the crash world. The body, keys, rifle, pack and snow are the game's own. No crash site, no Watcher, no raid, always noon, no cold. The key ` left of 1 opens the sliders; Alt+R starts the fight again. Inside 7 m the Shepherd stops hammering and swings its staff three times (roll with Left Ctrl and a direction); shot hard from out of sight it comes to look; two rollers come up at each blow.
 - **Default: OFF.**
 - **To turn it on:** write `shepherd.room,1` (read as Play starts). The room's own game folder has it on already
 - **To turn it off again:** delete the row, or write `shepherd.room,0`
@@ -758,7 +758,7 @@
 ### The Shepherd's patrol (rules only so far)
 
 - **Its name in the file:** `patrol.make`
-- **What it does:** nothing yet, on or off. The rules are in (`_Survival/Shepherd`): enemy health and parts, the Shepherd that wanders slowly, fights only when one of its eyes sees a player (walls block it) plants its staff with one heavy swing and then hammers, and at each blow a roller comes up out of plain snow near it (the snow swells first), the pile whose height comes from the number, and the guard wall. The patrol and the swarm do not read them yet; that comes after joint-17.
+- **What it does:** nothing yet, on or off. The rules are in (`_Survival/Shepherd`): enemy health and parts, the Shepherd that wanders slowly, fights only when one of its eyes sees a player (walls block it) plants its staff with one heavy swing and then hammers, and at each blow two rollers come up out of plain snow near it (the snow swells first), the pile whose height comes from the number, and the guard wall. The patrol and the swarm do not read them yet; that comes after joint-17.
 - **Default: OFF.**
 - **To turn it on:** write `patrol.make,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `patrol.make,0`

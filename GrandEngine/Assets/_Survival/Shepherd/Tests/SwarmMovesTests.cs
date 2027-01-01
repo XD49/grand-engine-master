@@ -78,12 +78,28 @@ namespace GE.Survival.Shepherd.Tests
         {
             var w = new World(); w.B.Add(Block(6f, BarrierKind.Wood, 9)); var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, w); var r = Many(5); float broke = -1f, two = -1f; bool fell = false;
             Run(m, r, Him(0f, 6f, 0f), 60f, t => { if (two < 0f && m.Events.Count(e => e.Kind == SwarmEventKind.Gnaw) == 2) two = t; Assert.LessOrEqual(m.Events.Count(e => e.Kind == SwarmEventKind.Gnaw), 2); foreach (var e in m.Events) { if (e.Kind == SwarmEventKind.Broke) broke = t; if (e.Kind == SwarmEventKind.PileFell) fell = true; } });
-            Assert.Greater(broke, 0f); Assert.IsTrue(fell); Assert.That(broke - two, Is.InRange(4f, 6.1f)); // 300 health, two at 25 a second, one of them some seconds earlier
+            Assert.Greater(broke, 0f); Assert.IsTrue(fell); Assert.That(broke - two, Is.InRange(20f, 25.1f)); // 300 health, two at 6 a second, one of them some seconds earlier
         }
         [Test] public void ShutInHeIsPiledAtAfterThreeSeconds()
         {
             var w = new World(); foreach (var (x0, x1, z0, z1, k) in new[] { (-3f, 3f, -3f, -2.7f, 1), (-3f, 3f, 2.7f, 3f, 2), (-3f, -2.7f, -3f, 3f, 3), (2.7f, 3f, -3f, 3f, 4) }) w.B.Add(new Box { X0 = x0, X1 = x1, Z0 = z0, Z1 = z1, Top = 2.4f, Kind = BarrierKind.Wood, Piece = k });
             var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, w); var r = Many(8); int b = 0; float pile = -1f; Run(m, r, Him(0f, 0f, 0f), 60f, t => { b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); if (pile < 0f && m.Heaps.Count > 0) pile = t; }); Assert.Greater(pile, 3f); Assert.Less(pile, 25f); Assert.Greater(b, 0);
+        }
+        static World Shut() { var w = new World(); foreach (var (x0, x1, z0, z1, k) in new[] { (-3f, 3f, -3f, -2.7f, 1), (-3f, 3f, 2.7f, 3f, 2), (-3f, -2.7f, -3f, 3f, 3), (2.7f, 3f, -3f, 3f, 4) }) w.B.Add(new Box { X0 = x0, X1 = x1, Z0 = z0, Z1 = z1, Top = 2.4f, Kind = BarrierKind.Wood, Piece = k }); return w; }
+        [Test] public void WithPilesOffTheyEatTheirWayInAndNeverPile()
+        {
+            var w = Shut(); var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f, pileOn = 0f }, w); var r = Many(8); float broke = -1f, bite = -1f; int most = 0;
+            Run(m, r, Him(0f, 0f, 0f), 90f, t => { Assert.IsEmpty(m.Heaps); foreach (var g in m.Events.Where(e => e.Kind == SwarmEventKind.Gnaw).GroupBy(e => e.Piece)) most = Mathf.Max(most, g.Count()); foreach (var e in m.Events) { if (e.Kind == SwarmEventKind.Broke && broke < 0f) broke = t; if (e.Kind == SwarmEventKind.Bite && bite < 0f) bite = t; } });
+            Assert.Greater(broke, 25f); Assert.Less(broke, 70f); Assert.Greater(bite, broke); Assert.LessOrEqual(most, 2); TestContext.Progress.WriteLine($"piles off: through the wood after {broke:0} s");
+        }
+        [Test] public void NobodyKnownNoWoodIsEaten()
+        {
+            foreach (float on in new[] { 0f, 1f })
+            {
+                var w = Shut(); var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f, pileOn = on }, w); var r = Many(8); Run(m, r, Him(0f, 0f, 0f), 25f); var was = w.B.Select(b => b.Health).ToArray(); int ate = 0;
+                for (float t = 0f; t < 30f; t += Dt) { foreach (var q in r) { q.Prey = -1; q.Goal = Vector3.zero; } m.Step(Dt, r, new List<Seen>()); ate += m.Events.Count(e => e.Kind == SwarmEventKind.Gnaw); }
+                Assert.AreEqual(0, ate); CollectionAssert.AreEqual(was, w.B.Select(b => b.Health).ToArray());
+            }
         }
         [Test] public void WhenHeLeavesThePileComesApart()
         {

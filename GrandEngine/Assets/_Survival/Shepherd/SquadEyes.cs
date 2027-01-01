@@ -74,6 +74,8 @@ namespace GE.Survival.Shepherd
         public void Stand(float s) { Walks = false; left = s; }
         /// <summary>Straight to a place, if there is a way (a check's order)</summary>
         public bool Go(Vector3 at, Vector3 to, float seconds) { if (way != null && !way(at, to)) { Stand(StandS); return false; } To = to; Walks = true; left = seconds; return true; }
+        /// <summary>It gives the way up after so long</summary>
+        public void Limit(float seconds) => left = seconds;
         float StandS => Mathf.Lerp(n.wanderStandLeastS, n.wanderStandMostS, Roll.Share(seed, id, Leg, 23));
         public void Step(float dt, Vector3 at, float speed)
         {

@@ -4,11 +4,11 @@ using UnityEngine;
 namespace GE.Survival.Shepherd
 {
     // THE THREE THINGS THAT LIVE IN IT (the Lead's order of 2 Jan): the core beats red through the gaps, the walk drive smokes black, the arm drive throws
-    // sparks. Each has three looks: alive, damaged, dead. Until Art's v03 brings its stack the smoke rises from the walk drive itself.
+    // sparks. Each has three looks: alive, damaged, dead. They rise from the three empties in Art's model.
     public sealed class CraneVitals
     {
         static readonly Color Red = new Color(1f, 0.1f, 0.05f);
-        readonly CraneBody body; readonly EnemyLife life; readonly ShepherdNumbers n; readonly Transform arm, walk; readonly Light core, flame; readonly Vector3 stack; readonly ParticleSystem smoke; float smokeT, sparkT, clock;
+        readonly CraneBody body; readonly EnemyLife life; readonly ShepherdNumbers n; readonly Transform arm, walk; readonly Light core, flame; readonly Vector3 stack; readonly ParticleSystem smoke; float smokeT, sparkT, clock, burst;
         public Vital Core { get; private set; } public Vital Arm { get; private set; } public Vital Walk { get; private set; } public float Beat { get; private set; } public int Puffs, Sparks; // read-outs
 
         public CraneVitals(CraneBody b, EnemyLife l, ShepherdNumbers numbers, Transform armDrive, Transform walkDrive, Vector3 stackTop, Light coreLight)
@@ -20,7 +20,8 @@ namespace GE.Survival.Shepherd
         public void Step(float dt, bool winds, bool hauls, bool open)
         {
             clock += dt; Core = VitalRule.Of(life, "shepherd_core", n.damagedShare); Arm = VitalRule.Of(life, "shepherd_arm_drive", n.damagedShare); Walk = VitalRule.Of(life, "shepherd_walk_drive", n.damagedShare);
-            Beat = Core == Vital.Dead ? 0f : VitalRule.Heart(clock, Core == Vital.Damaged); core.enabled = Core != Vital.Dead; core.intensity = (1f + 11f * Beat) * (Core == Vital.Damaged ? 1.6f : 1f) * (open ? 1.5f : 1f);
+            if (Core == Vital.Dead) burst += dt; float flare = Core == Vital.Dead ? Mathf.Exp(-burst * 3.5f) : 0f; // the core bursts: one great light, then dark for ever
+            Beat = Core == Vital.Dead ? 0f : Core == Vital.Kept ? 0.4f + 0.06f * Mathf.Sin(clock * 1.2f) : VitalRule.Heart(clock, Core == Vital.Damaged); core.enabled = Core != Vital.Dead || flare > 0.01f; core.range = 6f + 12f * flare; core.intensity = Core == Vital.Dead ? 90f * flare : (1f + 11f * Beat) * (Core == Vital.Damaged ? 1.6f : 1f) * (open ? 1.5f : 1f);
             float rate = Walk == Vital.Alive ? 5f : Walk == Vital.Damaged ? 22f : 0f; flame.enabled = Walk == Vital.Damaged; if (flame.enabled) flame.intensity = 3f + 2f * Mathf.PerlinNoise(clock * 9f, 0.3f);
             for (smokeT += dt * rate; smokeT >= 1f; smokeT -= 1f) Puff(1, Walk == Vital.Damaged ? 0.55f : 0.25f, Walk == Vital.Damaged ? 1.6f : 1f);
             if (Walk == Vital.Damaged && Random.value < dt * 12f) FightBits.Burst(FightBits.Puff.Spark, Top, Vector3.up, 2, 1.6f, 0.05f, 0.3f, 0.5f);
@@ -32,7 +33,7 @@ namespace GE.Survival.Shepherd
         public void Footfall() { if (Walk != Vital.Dead) Puff(9, 0.6f, 1.9f); }
         /// <summary>The staff struck, or the weight fell</summary>
         public void Blow() { if (Arm != Vital.Dead) Spark(14, 5f); }
-        void Spark(int k, float ms) { Sparks += k; FightBits.Burst(FightBits.Puff.Spark, arm.position + body.transform.forward * 0.35f, (Vector3.down + body.transform.forward * 0.6f).normalized, k, ms, 0.045f, 0.9f, 0.9f); }
+        void Spark(int k, float ms) { Sparks += k; FightBits.Burst(FightBits.Puff.Spark, arm.position, (Vector3.down + body.transform.forward * 0.6f).normalized, k, ms, 0.045f, 0.9f, 0.9f); }
         void Puff(int k, float size, float ms)
         {
             Puffs += k; for (int i = 0; i < k; i++) smoke.Emit(new ParticleSystem.EmitParams { position = Top + Random.insideUnitSphere * 0.12f, velocity = Vector3.up * ms * Random.Range(0.7f, 1.2f) - body.transform.forward * Random.Range(0.1f, 0.5f) + Random.insideUnitSphere * 0.2f, startSize = size * Random.Range(0.7f, 1.3f), startLifetime = Random.Range(1.8f, 3.2f), rotation = Random.Range(0f, 360f), startColor = new Color(0.03f, 0.03f, 0.035f, Random.Range(0.45f, 0.75f)) }, 1);

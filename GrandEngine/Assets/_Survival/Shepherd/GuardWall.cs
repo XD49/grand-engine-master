@@ -11,6 +11,8 @@ namespace GE.Survival.Shepherd
     //   5 the Shepherd's fire stays visible above it                            the wall is never higher than the tier's number gives
     //   6 the Shepherd goes on hammering behind it                              nothing here touches the blows
     //   7 only rollers near the Shepherd; those near a player never turn back   guard.near_m, guard.player_m
+    // And since 2 Jan (the director: an open side "stay open but the roller must try to protect it"): once a body plate is off, the wall stands before that hole, as
+    // near to the line of the shots as guard.open_deg allows; of two holes before the one the shots come nearest to. It goes up the moment the plate goes.
     // World state. In co-op it faces the player who did the Shepherd the most harm in the last guard.side_s seconds.
     public sealed class GuardWall
     {
@@ -29,7 +31,7 @@ namespace GE.Survival.Shepherd
         public bool Turning => old.Count > 0;
 
         /// <summary>A round met the Shepherd, plate or body: the first one starts the wall</summary>
-        public void ShotAtShepherd(int player, Vector3 from, float dmg) { harm.Add(new Harm { Player = player, Dmg = dmg, T = clock, From = from }); if (Up || again <= 0f) { Up = true; hold = n.guardHoldS; } }
+        public void ShotAtShepherd(int player, Vector3 from, float dmg, bool opened = false) { if (opened) again = 0f; harm.Add(new Harm { Player = player, Dmg = dmg, T = clock, From = from }); if (Up || again <= 0f) { Up = true; hold = n.guardHoldS; } }
         /// <summary>A round met the wall itself: it holds on</summary>
         public void ShotAtWall() { if (Up) hold = n.guardHoldS; }
 
@@ -46,13 +48,14 @@ namespace GE.Survival.Shepherd
         }
 
         /// <summary>wallMost: the tier's number. canOrder: it lives and the part that holds the wall is whole (enemy_parts.csv, the job wall)</summary>
-        public void Step(float dt, Vector3 shepherd, bool canOrder, int wallMost, List<Roller> rollers, IReadOnlyList<Seen> players)
+        public void Step(float dt, Vector3 shepherd, bool canOrder, int wallMost, List<Roller> rollers, IReadOnlyList<Seen> players, IReadOnlyList<OpenSide> open = null)
         {
             clock += dt; if (again > 0f) again -= dt;
             if (!Up) { harm.RemoveAll(h => clock - h.T > n.guardSideS); return; }
             if (!canOrder) { Break(rollers); return; }
             hold -= dt; bool some = now.Count + old.Count > 0 || rollers.Exists(r => r.State == RollerState.ToWall);
-            if (Side(shepherd, out var dir) && (!some || Vector3.Angle(dir, Eye) > n.guardTurnDeg))
+            if (Side(shepherd, out var dir)) dir = Before(dir, open); else dir = Eye;
+            if (harm.Count > 0 && (!some || Vector3.Angle(dir, Eye) > n.guardTurnDeg))
             {
                 if (now.Count > 0) { old.Clear(fell); Free(rollers); (old, now) = (now, new Pile()); turn = 0f; } // what stands goes over one by one; a wall still going over from before is let go
                 Eye = dir; Foot = shepherd + dir * n.guardFrontM;
@@ -86,6 +89,13 @@ namespace GE.Survival.Shepherd
             now.Step(dt, waiting, n.guardJoinS, joined); foreach (var id in joined) { Set(rollers, id, RollerState.InWall); stood = true; }
             Vector3 along = new Vector3(Eye.z, 0f, -Eye.x);
             foreach (var r in rollers) if (r.State == RollerState.InWall && now.PlaceOf(r.Id, n, out float a, out float up)) r.Goal = Foot + along * a + Vector3.up * up;
+        }
+
+        // before the hole nearest to the shots, turned towards them as far as it still covers the hole
+        Vector3 Before(Vector3 shots, IReadOnlyList<OpenSide> open)
+        {
+            if (open == null || open.Count == 0) return shots; var way = open[0].Way; foreach (var o in open) if (Vector3.Angle(o.Way, shots) < Vector3.Angle(way, shots)) way = o.Way;
+            return Flat.Toward(way, shots, n.guardOpenDeg);
         }
 
         bool NearPlayer(Roller r, IReadOnlyList<Seen> players) { if (players != null) foreach (var p in players) if (Flat.Dist(r.At, p.At) < n.guardPlayerM) return true; return false; }

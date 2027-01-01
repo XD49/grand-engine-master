@@ -20,11 +20,12 @@ namespace GE.Survival.Shepherd
         public float OffGround { get; private set; } public float TooShort { get; private set; }
 
         float G(Vector3 at, float y) { at.y = y; return ground(at, Over); }
+        // held: how it came down: 0 not yet, 1 along the slope, 2 level over an edge; a foot that stands does not change that, or it would jump
         // what a flat sole rests on at a place: on an even slope it lies along it, over an edge it stays level on the highest part
-        float Rest(Vector3 at, float y, Vector3 fwd, out Vector3 normal, bool stands = false)
+        float Rest(Vector3 at, float y, Vector3 fwd, out Vector3 normal, int held = 0)
         {
             var right = new Vector3(fwd.z, 0f, -fwd.x); float h = G(at - fwd * 0.4f, y), m = G(at + fwd * 0.2f, y), t = G(at + fwd * 0.8f, y), l = G(at - right * 0.28f, y), r = G(at + right * 0.28f, y); normal = Vector3.up;
-            float p = (t - h) / 1.2f, q = (r - l) / 0.56f, line = h + (t - h) / 3f; if (Mathf.Abs(p) < 0.85f && Mathf.Abs(q) < 0.85f && Mathf.Abs(m - (h + t) * 0.5f) < (stands ? 0.25f : 0.1f)) { normal = (Vector3.up - fwd * p - right * q).normalized; return Mathf.Max(line, (l + r) * 0.5f - 0.05f); }
+            float p = (t - h) / 1.2f, q = (r - l) / 0.56f, line = h + (t - h) / 3f; float steep = held == 1 ? 1.2f : 0.85f; if (held != 2 && Mathf.Abs(p) < steep && Mathf.Abs(q) < steep && Mathf.Abs(m - (h + t) * 0.5f) < (held == 1 ? 0.25f : 0.1f)) { normal = (Vector3.up - fwd * p - right * q).normalized; return Mathf.Max(line, (l + r) * 0.5f - 0.05f); }
             return Mathf.Max(Mathf.Max(h, m), t);
         }
         static float Smooth(float u) { u = Mathf.Clamp01(u); return u * u * (3f - 2f * u); }
@@ -36,7 +37,7 @@ namespace GE.Survival.Shepherd
             for (int i = 0; i < 2; i++)
             {
                 var f = feet[i]; var home = at + q * new Vector3(f.Side * HipM, 0f, i == 0 ? homeL : homeR);
-                if (!f.Set || Flat.Dist(f.At, home) > 3f) { f.Set = true; f.Air = false; f.Yaw = yaw; f.At = home; f.At.y = Rest(home, at.y, fwd, out f.Normal); } // put down somewhere new
+                if (!f.Set || Flat.Dist(f.At, home) > 3f) { f.Set = true; f.Air = false; f.Yaw = yaw; f.At = home; f.At.y = Rest(home, at.y, fwd, out f.Normal); f.Even = f.Normal != Vector3.up; } // put down somewhere new
                 if (phase >= 0f)
                 {
                     float u = Mathf.Repeat(phase - (i == 0 ? FirstPhase + 0.5f : FirstPhase), 1f) / 0.5f;
@@ -48,7 +49,7 @@ namespace GE.Survival.Shepherd
                     if (f.Air) f.Timed = true; else if ((Flat.Dist(f.At, home) > 0.25f || Mathf.Abs(Mathf.DeltaAngle(f.Yaw, yaw)) > 20f) && !feet[1 - i].Air) { f.Air = f.Timed = true; f.From = f.At; f.U = 0f; } // it stands or turns: one foot after the other
                     if (f.Air) { f.U += dt / StepS; f.To = home; if (f.U >= 1f) { f.To.y = Rest(f.To, at.y, fwd, out var on); f.Tilt = on != Vector3.up; Land(f, fwd); } }
                 }
-                if (f.Air) { f.Yaw = yaw; Swing(f, at.y, fwd); } else { float y = Rest(f.At, f.At.y, f.Fwd, out var nm, f.Even); f.Normal = Vector3.Slerp(f.Normal, nm, dt * 6f); f.At.y = Mathf.MoveTowards(f.At.y, y, Mathf.Max(0.5f, Mathf.Abs(y - f.At.y) * 5f) * dt); OffGround = Mathf.Max(OffGround, Mathf.Abs(f.At.y - y)); }
+                if (f.Air) { f.Yaw = yaw; Swing(f, at.y, fwd); } else { float y = Rest(f.At, f.At.y, f.Fwd, out var nm, f.Even ? 1 : 2); f.Normal = Vector3.Slerp(f.Normal, nm, dt * 6f); f.At.y = Mathf.MoveTowards(f.At.y, y, Mathf.Max(0.5f, Mathf.Abs(y - f.At.y) * 5f) * dt); OffGround = Mathf.Max(OffGround, Mathf.Abs(f.At.y - y)); }
             }
             float a = Base(feet[0]), b = Base(feet[1]), want = Mathf.Min((a + b) * 0.5f, Mathf.Min(a, b) + 0.6f); if (!set) { set = true; rootY = want; } rootY = Mathf.SmoothDamp(rootY, want, ref rootV, 0.28f, 10f, Mathf.Max(dt, 1e-4f));
         }

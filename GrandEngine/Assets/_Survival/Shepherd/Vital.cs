@@ -2,14 +2,14 @@ using UnityEngine;
 
 namespace GE.Survival.Shepherd
 {
-    public enum Vital { Alive, Damaged, Dead }
+    public enum Vital { Alive, Damaged, Dead, Kept } // Kept: the machine is dead and its core is whole: there to take
 
     /// <summary>How a module shows itself, from the world's own state of it (EnemyLife): the same for every player</summary>
     public static class VitalRule
     {
         public static Vital Of(EnemyLife life, string part, float damagedShare)
         {
-            if (life.Dead || life.Lost(part)) return Vital.Dead; var p = life.Kind[part]; float whole = p.Kind == EnemyPart.Core ? life.Kind.Health : p.Health, left = p.Kind == EnemyPart.Core ? life.Health : life.Left(part);
+            if (life.Lost(part)) return Vital.Dead; if (life.Dead) return life.Kind[part].Kind == EnemyPart.Core ? Vital.Kept : Vital.Dead; float whole = life.Most(part), left = life.Left(part);
             return whole > 0f && left < whole * damagedShare ? Vital.Damaged : Vital.Alive;
         }
         /// <summary>The heart's light, 0..1, at t seconds: two knocks close together, then dark. Hurt: twice as fast, and no beat as strong as the last</summary>

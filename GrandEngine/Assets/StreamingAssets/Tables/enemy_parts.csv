@@ -3,7 +3,7 @@ roller_body,roller,body,0,0,1,,,,
 roller_core,roller,core,0,0,2,,,life,the eye: double
 shepherd_body,shepherd,body,0,0,1,,,,the cage round the core: struck only through an open side
 shepherd_iron,shepherd,solid,0,0,0,,,,legs and rail: solid iron (Systems 1 Jan: a start)
-shepherd_core,shepherd,core,0,0,2,,,life,mid-body; one (the director 1 Jan)
+shepherd_core,shepherd,core,0,1,0,,,life,mid-body; one (the director 1 Jan); its health = core_share in enemies.csv; hits on it take nothing from the body
 shepherd_arm_drive,shepherd,component,40,1.5,1,,,blows;wall;rail,the arm drive at the right shoulder: a kinetic module (the director: broken = no more blows so no more waking); that it ends the wall too is Systems proposal
 shepherd_walk_drive,shepherd,component,40,1.5,1,,,walk,the walk drive at the left hip only: a kinetic module (the director: broken = it can no longer walk; it still hammers)
 shepherd_front,shepherd,plate,80,0.35,0,shepherd_core,front,,the director 1 Jan: four body plates cover the core; one off opens that side only. Healths: Systems stand-ins cross-carrier-req-1
@@ -11,5 +11,6 @@ shepherd_back,shepherd,plate,40,0.35,0,shepherd_core,back,,half the front: going
 shepherd_left,shepherd,plate,60,0.35,0,shepherd_core,left,,the machine's own left
 shepherd_right,shepherd,plate,60,0.35,0,shepherd_core,right,,the machine's own right
 shepherd_shoulder,shepherd,plate,100,0.35,0,shepherd_arm_drive,,,the shoulder guard: the thickest
-shepherd_hip,shepherd,plate,40,0.35,0,shepherd_walk_drive,,,the left hip guard; the right hip has none
+shepherd_hip,shepherd,plate,40,0.35,0,shepherd_walk_drive,,,the left hip guard
+shepherd_hip_right,shepherd,plate,40,0.35,0,,,,the right hip guard (the director 2 Jan: EIGHT plates): nothing under it
 shepherd_hood,shepherd,plate,60,0.35,0,,,,a false face: nothing under it

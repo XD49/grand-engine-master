@@ -22,7 +22,7 @@ namespace GE.Survival.Shepherd
         static void Tables() { foreach (var s in Specs()) TableReader.Define(s); }
         public static TableSpec[] Specs() => new[]
         {
-            new TableSpec("enemies").Number("health", 1f, 100000f).Number("core_kill_part_chance", 0f, 1f).Number("core_blast", 0f, 1000f).Number("core_blast_m", 0f, 50f).Text("source", 400, true),
+            new TableSpec("enemies").Number("health", 1f, 100000f).Number("core_share", 0f, 5f).Number("core_kill_part_chance", 0f, 1f).Number("core_blast", 0f, 1000f).Number("core_blast_m", 0f, 50f).Text("source", 400, true),
             new TableSpec("enemy_parts").Text("enemy", 40).OptionalWord("kind", EnemyPart.Plate, EnemyPart.Component, EnemyPart.Core, EnemyPart.Body, EnemyPart.Solid).Number("health", 0f, 100000f).Number("part_x", 0f, 20f).Number("body_x", 0f, 20f).List("covers", 8).OptionalWord("side", EnemyPart.Front, EnemyPart.Back, EnemyPart.Left, EnemyPart.Right).List("stops", 8).Text("source", 400, true),
             new TableSpec("shepherd_tiers").Number("health", 1f, 100000f).Whole("walk_least", 0, 60).Whole("walk_most", 0, 60).Number("wake_s", 0.1f, 120f).Whole("cap", 0, 200).Whole("wall", 0, 60).Text("source", 400, true),
         };
@@ -37,7 +37,7 @@ namespace GE.Survival.Shepherd
 
     public sealed class EnemyKind
     {
-        public string Id; public float Health, CoreKillPartChance, CoreBlast, CoreBlastM; public EnemyPart[] Parts;
+        public string Id; public float Health, CoreShare, CoreKillPartChance, CoreBlast, CoreBlastM; public EnemyPart[] Parts;
         readonly Dictionary<string, EnemyPart> by = new Dictionary<string, EnemyPart>();
         public EnemyPart this[string id] => by.TryGetValue(id, out var p) ? p : throw new KeyNotFoundException($"ENEMY {Id}: no part {id} in enemy_parts.csv");
         public EnemyPart CorePart => Parts.First(p => p.Kind == EnemyPart.Core);
@@ -46,10 +46,11 @@ namespace GE.Survival.Shepherd
         public static EnemyKind From(Table enemies, Table parts, string id)
         {
             var r = enemies[id] ?? throw new KeyNotFoundException($"ENEMY {id}: no row in enemies.csv");
-            var k = new EnemyKind { Id = id, Health = r.Number("health"), CoreKillPartChance = r.Number("core_kill_part_chance"), CoreBlast = r.Number("core_blast"), CoreBlastM = r.Number("core_blast_m") };
+            var k = new EnemyKind { Id = id, Health = r.Number("health"), CoreShare = r.Number("core_share"), CoreKillPartChance = r.Number("core_kill_part_chance"), CoreBlast = r.Number("core_blast"), CoreBlastM = r.Number("core_blast_m") };
             k.Parts = parts.Rows.Where(p => p.Text("enemy") == id).Select((p, i) => new EnemyPart { Id = p.Id, At = i, Kind = p.Has("kind") ? p.Text("kind") : "", Health = p.Number("health"), PartX = p.Number("part_x"), BodyX = p.Number("body_x"), Covers = p.List("covers").ToArray(), Side = p.Has("side") ? p.Text("side") : "", Stops = p.List("stops").ToArray() }).ToArray();
             foreach (var p in k.Parts) k.by[p.Id] = p;
             if (k.Parts.Count(p => p.Kind == EnemyPart.Core) != 1 || k.Parts.Count(p => p.Kind == EnemyPart.Body) != 1) throw new InvalidOperationException($"ENEMY {id}: it needs one core and one body in enemy_parts.csv");
+            if (k.CoreShare > 0f ? k.CorePart.PartX <= 0f : k.CorePart.BodyX <= 0f) throw new InvalidOperationException($"ENEMY {id}: nothing can hurt its core: with a core_share its core needs part_x, without one body_x");
             foreach (var p in k.Parts)
             {
                 if (p.Kind.Length == 0) throw new InvalidOperationException($"ENEMY {p.Id}: no kind");

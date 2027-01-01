@@ -101,6 +101,32 @@ namespace GE.Survival.Shepherd
             if (at < 0) return false; var c = hits[at].collider; var cell = c.GetComponentInParent<IBreakCell>(); var f = new Vector3(outward.x, 0f, outward.z); f = f.sqrMagnitude > 1e-4f ? f.normalized : -dir;
             b = new Barrier { At = new Vector3(p.x, feet.y, p.z), Out = f, Top = TopOf(p - f * 0.15f, feet.y), Piece = Id(cell), Kind = cell is FightPiece fp ? fp.Kind : cell != null ? BarrierKind.Wood : Land(c) ? BarrierKind.Natural : BarrierKind.Natural }; return true;
         }
+        // FOR A ROLLER: what it can go UNDER is not in its way. Its own size (BodyR) says how low an opening may be
+        public float BodyR = 0.45f;
+        bool IRollerWorld.Ahead(Vector3 feet, Vector3 dir, float reach, float over, out Barrier b)
+        {
+            b = default; if (over < BodyR) return Ahead(feet, dir, reach, over, out b); int low = Body(feet, dir, reach, 0.1f); if (low == 0) return false; // nothing at its own height: free, whatever is above
+            if (!Ahead(feet, dir, reach, over, out b)) return false; // low enough to go over
+            return low == 2 || over < 0.6f || Body(feet, dir, reach, 0.6f) != 0; // over a sill and under the edge above
+        }
+        /// <summary>Its body pushed along, its underside `lift` over the feet. 0 free, 1 something is in the way, 2 it touches the land already: this cast cannot say</summary>
+        int Body(Vector3 feet, Vector3 dir, float reach, float lift)
+        {
+            float r = BodyR * 0.9f; Casts++; var o = feet + Vector3.up * (lift + r); int n = Physics.SphereCastNonAlloc(o, r, dir, hits, Mathf.Max(0.05f, reach), FightBits.World, QueryTriggerInteraction.Ignore), all = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var h = hits[i]; if (Skip(h.collider)) continue; var nrm = h.normal;
+                if (h.distance <= 0f) { if (Land(h.collider)) { if (!(h.collider is TerrainCollider)) all = 2; continue; } var q = h.collider.ClosestPoint(o); nrm = o - q; if (nrm.sqrMagnitude < 1e-6f) nrm = -dir; nrm.Normalize(); }
+                if (nrm.y > 0.6f || Vector3.Dot(nrm, dir) > -0.1f) continue; if (all == 0) all = 1;
+            }
+            return all;
+        }
+        float IRollerWorld.Ground(Vector3 at, float over)
+        {
+            float top = Ground(at, over); if (top <= at.y + 0.3f) return top; float floor = Ground(at, 0.25f); if (floor > at.y + 0.3f || top - floor < BodyR * 2f) return top; // it stands low and something is over it: stay below if it fits there
+            float r = BodyR * 0.9f; Casts++; int k = Physics.OverlapSphereNonAlloc(new Vector3(at.x, floor + 0.1f + r, at.z), r, near, FightBits.World, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < k; i++) if (!Skip(near[i]) && !(Land(near[i]) && Shape(near[i]))) return top; return floor;
+        }
         float TopOf(Vector3 at, float feet) { float best = surface(at.x, at.z); int n = Physics.RaycastNonAlloc(new Vector3(at.x, feet + 15f, at.z), Vector3.down, hits, 16f, FightBits.World, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!Skip(hits[i].collider) && hits[i].point.y > best) best = hits[i].point.y; return best; }
         int Id(IBreakCell c) { if (c == null) return 0; if (!ids.TryGetValue(c, out int i)) { ids[c] = i = cells.Count; cells.Add(c); } return i; }
         public IBreakCell Cell(int piece) => piece > 0 && piece < cells.Count ? cells[piece] : null;

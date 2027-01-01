@@ -22,21 +22,25 @@ namespace GE.Survival.Shepherd
     {
         public static ShepherdNumbers Now = new ShepherdNumbers();
 
-        public float plantedTurnDegS = 0f, winchS = 1.1f, windupS = 1.5f, swingPlantS = 1.2f, loseS = 5f, lostStandS = 8f, turnDegS = 90f, hitLookS = 4f, walkMs = 0.26f, swarmLostS = 3f;
-        public float riseNearM = 3f, riseFarM = 10f, riseFromPlayerM = 6f, riseUnderM = 1.5f, riseApartM = 1.2f, riseBulgeS = 1f, riseRiseS = 0.5f, riseTries = 24f;
+        public float plantedTurnDegS = 0f, winchS = 1.1f, windupS = 1.5f, swingPlantS = 1.2f, loseS = 5f, lostStandS = 8f, turnDegS = 90f, walkMs = 0.26f, swarmLostS = 3f;
+        public float riseNearM = 4f, riseFarM = 10f, riseFromPlayerM = 6f, riseUnderM = 1.5f, riseApartM = 1.2f, riseBulgeS = 1f, riseRiseS = 0.5f, riseTries = 24f;
         /// <summary>The Shepherd on the land: the highest step up and down, the steepest long slope, its half width, its speed over a high step; what snow, slope and wind take of it (1 = as much as of a man); water and ice; how hard a foot packs the snow</summary>
         public float stepUpM = 1.1f, stepDownM = 1.1f, slopeDeg = 35f, bodyHalfM = 0.95f, stepSlow = 0.6f, snowShare = 0.4f, slopeShare = 0.5f, windShare = 0.3f, waterM = 0.8f, iceLeastM = 0.3f, pressShare = 0.8f, footHalfM = 0.4f, leanDeg = 5f, staffFurrowM = 0.18f, staffFurrowHalfM = 0.13f, damagedShare = 0.5f;
         // the director 2 Jan: half the speed of Art's clips, "it make it felt weightless when it fast"; and the ground shakes
-        public float clipSpeed = 0.5f, shakePlant = 1f, shakeBlow = 0.7f, shakeStep = 0.18f, shakeReachM = 45f, shakeS = 0.7f, shakeDeg = 2.5f; public int wakesABlow = 1;
+        public float clipSpeed = 0.5f, shakePlant = 1f, shakeBlow = 0.7f, shakeStep = 0.18f, shakeReachM = 45f, shakeS = 0.7f, shakeDeg = 2.5f; public int wakesABlow = 2;
         /// <summary>The seconds as they are played: the rows are at the clip's own speed</summary>
         float Clip => UnityEngine.Mathf.Max(0.05f, clipSpeed); public float WindS => windupS / Clip; public float SwingS => swingPlantS / Clip; public float HaulS => winchS / Clip; public float TurnS => turnDegS * Clip; public float Slowed(float s) => s / Clip;
+        /// <summary>Shot at by someone it does not see (ShotSearch): harm of all players together within so many seconds that makes it look; how fast its hood turns to it, and how long it stares before it walks; how long and how far round the place it looks, and how long at each spot</summary>
+        public float searchHit = 210f, searchHitS = 5f, searchTurnDegS = 30f, searchHoldS = 1.5f, searchS = 60f, searchM = 8f, searchLookS = 6f;
         public float sightHoodM = 2f, sightRollerM = 0.9f, sightEveryS = 0.2f, sightChestShare = 0.62f, sightHeadShare = 0.92f;
         public float wanderHomeM = 80f, wanderLegLeastM = 15f, wanderLegMostM = 40f, wanderStandLeastS = 4f, wanderStandMostS = 12f, wanderLookDeg = 60f, wanderArriveM = 2f, wanderGiveUpS = 20f;
-        public float pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
-        public float rollerMs = 2.4f, rollerSnowShare = 0.4f, rollerSlopeShare = 0.5f, rollerWindShare = 0.6f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 25f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
+        public float pileOn = 1f, pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
+        public float rollerMs = 2.4f, rollerSnowShare = 0.4f, rollerSlopeShare = 0.5f, rollerWindShare = 0.6f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 6f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
         /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
         public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPlateX = 1f, fightPieceHealth = 300f;
-        public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
+        /// <summary>Its close attack (StaffCombo): how near a player must be; harm of one hit; how many swings; the wind-ups (first, next, the slam) and the rest after the last, at the clip's own speed; the strike, in real seconds; how fast it turns while it winds up; half the bar's thickness; how high a sweep goes; how high a rolling body still stands; the shake</summary>
+        public float swingRangeM = 7f, swingHarm = 40f, swingWindupS = 1f, swingNextS = 0.7f, swingSlamS = 0.9f, swingRecoverS = 1.25f, swingStrikeS = 0.35f, swingTurnDegS = 60f, swingThickM = 0.25f, swingHighM = 1.1f, swingRollM = 0.6f, swingRollS = 0.1f, shakeStrike = 0.9f; public int swingCombo = 3;
+        public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
     }
 
     static class ShepherdSheetRows
@@ -53,6 +57,20 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.shake_s", n => n.shakeS, (n, v) => n.shakeS = v);
             H<ShepherdNumbers>("shepherd.shake_deg", n => n.shakeDeg, (n, v) => n.shakeDeg = v);
             H<ShepherdNumbers>("shepherd.wakes_a_blow", n => n.wakesABlow, (n, v) => n.wakesABlow = UnityEngine.Mathf.RoundToInt(v));
+            H<ShepherdNumbers>("swing.range_m", n => n.swingRangeM, (n, v) => n.swingRangeM = v);
+            H<ShepherdNumbers>("swing.harm", n => n.swingHarm, (n, v) => n.swingHarm = v);
+            H<ShepherdNumbers>("swing.combo", n => n.swingCombo, (n, v) => n.swingCombo = UnityEngine.Mathf.RoundToInt(v));
+            H<ShepherdNumbers>("swing.windup_s", n => n.swingWindupS, (n, v) => n.swingWindupS = v);
+            H<ShepherdNumbers>("swing.next_s", n => n.swingNextS, (n, v) => n.swingNextS = v);
+            H<ShepherdNumbers>("swing.slam_s", n => n.swingSlamS, (n, v) => n.swingSlamS = v);
+            H<ShepherdNumbers>("swing.strike_s", n => n.swingStrikeS, (n, v) => n.swingStrikeS = v);
+            H<ShepherdNumbers>("swing.recover_s", n => n.swingRecoverS, (n, v) => n.swingRecoverS = v);
+            H<ShepherdNumbers>("swing.turn_deg_s", n => n.swingTurnDegS, (n, v) => n.swingTurnDegS = v);
+            H<ShepherdNumbers>("swing.thick_m", n => n.swingThickM, (n, v) => n.swingThickM = v);
+            H<ShepherdNumbers>("swing.high_m", n => n.swingHighM, (n, v) => n.swingHighM = v);
+            H<ShepherdNumbers>("swing.roll_s", n => n.swingRollS, (n, v) => n.swingRollS = v);
+            H<ShepherdNumbers>("swing.roll_m", n => n.swingRollM, (n, v) => n.swingRollM = v);
+            H<ShepherdNumbers>("shepherd.shake_strike", n => n.shakeStrike, (n, v) => n.shakeStrike = v);
             H<ShepherdNumbers>("shepherd.winch_s", n => n.winchS, (n, v) => n.winchS = v);
             H<ShepherdNumbers>("shepherd.windup_s", n => n.windupS, (n, v) => n.windupS = v);
             H<ShepherdNumbers>("shepherd.swing_plant_s", n => n.swingPlantS, (n, v) => n.swingPlantS = v);
@@ -69,7 +87,13 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("fight.home_m", n => n.fightHomeM, (n, v) => n.fightHomeM = v);
             H<ShepherdNumbers>("fight.plate_x", n => n.fightPlateX, (n, v) => n.fightPlateX = v);
             H<ShepherdNumbers>("fight.piece_health", n => n.fightPieceHealth, (n, v) => n.fightPieceHealth = v);
-            H<ShepherdNumbers>("shepherd.hit_look_s", n => n.hitLookS, (n, v) => n.hitLookS = v);
+            H<ShepherdNumbers>("shepherd.search_hit", n => n.searchHit, (n, v) => n.searchHit = v);
+            H<ShepherdNumbers>("shepherd.search_hit_s", n => n.searchHitS, (n, v) => n.searchHitS = v);
+            H<ShepherdNumbers>("shepherd.search_turn_deg_s", n => n.searchTurnDegS, (n, v) => n.searchTurnDegS = v);
+            H<ShepherdNumbers>("shepherd.search_hold_s", n => n.searchHoldS, (n, v) => n.searchHoldS = v);
+            H<ShepherdNumbers>("shepherd.search_s", n => n.searchS, (n, v) => n.searchS = v);
+            H<ShepherdNumbers>("shepherd.search_m", n => n.searchM, (n, v) => n.searchM = v);
+            H<ShepherdNumbers>("shepherd.search_look_s", n => n.searchLookS, (n, v) => n.searchLookS = v);
             H<ShepherdNumbers>("shepherd.step_up_m", n => n.stepUpM, (n, v) => n.stepUpM = v);
             H<ShepherdNumbers>("shepherd.step_down_m", n => n.stepDownM, (n, v) => n.stepDownM = v);
             H<ShepherdNumbers>("shepherd.slope_deg", n => n.slopeDeg, (n, v) => n.slopeDeg = v);
@@ -109,6 +133,7 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("rise.bulge_s", n => n.riseBulgeS, (n, v) => n.riseBulgeS = v);
             H<ShepherdNumbers>("rise.rise_s", n => n.riseRiseS, (n, v) => n.riseRiseS = v);
             H<ShepherdNumbers>("rise.tries", n => n.riseTries, (n, v) => n.riseTries = v);
+            H<ShepherdNumbers>("pile.on", n => n.pileOn, (n, v) => n.pileOn = v);
             H<ShepherdNumbers>("pile.unit_m", n => n.pileUnitM, (n, v) => n.pileUnitM = v);
             H<ShepherdNumbers>("pile.layer_m", n => n.pileLayerM, (n, v) => n.pileLayerM = v);
             H<ShepherdNumbers>("pile.join_s", n => n.pileJoinS, (n, v) => n.pileJoinS = v);
@@ -138,6 +163,7 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("guard.hold_s", n => n.guardHoldS, (n, v) => n.guardHoldS = v);
             H<ShepherdNumbers>("guard.again_s", n => n.guardAgainS, (n, v) => n.guardAgainS = v);
             H<ShepherdNumbers>("guard.turn_deg", n => n.guardTurnDeg, (n, v) => n.guardTurnDeg = v);
+            H<ShepherdNumbers>("guard.open_deg", n => n.guardOpenDeg, (n, v) => n.guardOpenDeg = v);
             H<ShepherdNumbers>("guard.side_s", n => n.guardSideS, (n, v) => n.guardSideS = v);
             H<ShepherdNumbers>("guard.keep_attacking", n => n.guardKeepAttacking, (n, v) => n.guardKeepAttacking = v);
             H<ShepherdNumbers>("guard.arrive_m", n => n.guardArriveM, (n, v) => n.guardArriveM = v);
