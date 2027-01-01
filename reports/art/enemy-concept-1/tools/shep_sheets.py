@@ -126,7 +126,7 @@ def scene2(L, mode, n=20):
         c = S(5.0, 4.6, ppm, ink=ink + (255,), ground=0.0, ss=1, core=lerp(CORE, FOG, t * 0.5) + (255,)); c.dark = lerp(M.DARK, FOG, t) + (255,)
         c.ox = 2.5
         if kind == 'side': M.mine_side(c, 'spike', (100, 250, 8, 170)[k % 4], eye=1.0 if k % 4 == 2 else 0.0)
-        elif kind == 'front': M.mine_front(c, 'door', 1.0 if k % 3 == 0 else 0.0)
+        elif kind == 'front': M.mine_front(c, 'iris', 1.0 if k % 3 == 0 else 0.0)
         elif kind == 'shep': L['rest'](c)
         else: L['front'](c)
         sp = c.im.crop((0, 0, c.w, c.h - int(0.30 * ppm))); cx = Wp / 2 + x * ppm
@@ -170,7 +170,7 @@ def boxes():
             L['front'](c)
             kind, fwd, cz, w, h, dp, note = L['boxes'][0]; c.box(0, cz, w, h, COL['core'] + (255,))
         def flockfront(c):
-            M.mine_front(c, 'door', 1.0)
+            M.mine_front(c, 'iris', 1.0)
         p.paste(strip([(5.4, 2.7, side, 'SIDE: red core, purple head, orange parts, blue frame'), (3.6, 1.8, front, 'FRONT: the core is mid-body'), (2.2, 1.1, flockfront, 'a roller, 0.9 m'), (1.8, 0.9, man, '1.8 m')], 3.9, snow=False))
         p.table([['Box', 'Centre height', 'Width', 'Height', 'Depth', 'Front + / back -', 'Note']] +
                 [[kind.upper(), '%.2f' % cz, '%.2f' % w, '%.2f' % h, '%.2f' % dp, ('%+.2f' % fwd) if fwd else '0', note] for kind, fwd, cz, w, h, dp, note in L['boxes']],

@@ -136,6 +136,60 @@ def metal_sheet():
                ('Sticking to each other anywhere', 'Forms, walls and machines all use the same spark. In a big fight there may be too many sparks to read.')], sz=38)
     p.save('ROLLER2_snap_onto_metal.jpg')
 
+def iris_sheet():
+    K = 3.2; e = 0.13 * K; LAMPC = (255, 214, 120, 255); DK = M.DARK + (255,)
+    def face(t):
+        def draw(c):
+            c.detail = True; y = 0.72
+            for k in range(10):
+                a = 2 * math.pi * (k + 0.5) / 10; c.poly([(0.6 * math.cos(a - 0.16), y + 0.6 * math.sin(a - 0.16)), (0.78 * math.cos(a), y + 0.78 * math.sin(a)), (0.6 * math.cos(a + 0.16), y + 0.6 * math.sin(a + 0.16))])
+            c.ell(0, y, 0.64, 0.64); M.eye(c, 'iris', t, 0, y, e)
+            if t > 0.3:
+                for dx in (-0.2, 0.0, 0.2): c.limb([(dx, y + e + 0.3), (dx + 0.05, y + e + 0.42), (dx - 0.03, y + e + 0.54)], 0.018, (150, 155, 165, 255))
+            c.detail = False
+        return draw
+    def section(c):
+        y = 0.95; wall = 0.06 * K; lf = 0.04 * K
+        for sg in (1, -1):
+            c.poly([(0, y + sg * e), (wall, y + sg * e), (wall + 0.08, y + sg * (e + 0.75)), (-0.1, y + sg * (e + 0.75)), (-0.18, y + sg * (e + 0.3)), (0, y + sg * (e + 0.3))])
+            c.poly([(-0.06 - lf, y + sg * 0.16), (-0.06, y + sg * 0.2), (-0.06, y + sg * (e + 0.26)), (-0.06 - lf, y + sg * (e + 0.26))], DK)       # a leaf, cut through
+            c.ell(-0.06 - lf / 2, y + sg * (e + 0.16), 0.05, 0.05, c.bg)                                                                   # its pin
+            c.poly([(-0.14 - lf, y + sg * (e + 0.02)), (-0.3 - lf, y + sg * (e + 0.02)), (-0.3 - lf, y + sg * (e + 0.24)), (-0.14 - lf, y + sg * (e + 0.24))])  # ring gear
+        c.ell(-1.0, y, 0.095 * K, 0.095 * K, c.corec); c.ell(-0.98, y - 0.02, 0.15, 0.14, LAMPC)
+        for dy in (-0.14, 0.0, 0.14): c.limb([(-0.6, y + dy), (-0.5, y + dy + 0.04), (-0.4, y + dy - 0.03), (-0.3, y + dy + 0.02)], 0.016, (230, 150, 70, 255))
+        c.label(0.32, y + 0.95, 'SHELL 6 cm', OR2); c.label(0.32, y + 0.45, 'LEAF 4 cm thick', OR2); c.label(0.32, y - 0.05, 'gap never seals', OR2)
+        c.label(0.32, y - 0.6, 'RING turns all six', OR2); c.label(-1.75, y + 0.55, 'CORE, 20 cm back', OR2)
+        c.d.line([c.P(0.4, y - e), c.P(0.4, y + e)], fill=(40, 90, 150), width=6); c.label(0.46, y - 0.33, '26 cm', (40, 90, 150))
+    def leaf(c):
+        y = 0.8
+        pts = [(-0.5, y - 0.2), (-0.1, y - 0.42), (0.42, y - 0.3), (0.62, y + 0.05), (0.3, y + 0.12), (0.05, y + 0.02), (-0.2, y + 0.3), (-0.52, y + 0.25)]
+        c.poly(pts); c.ell(-0.36, y + 0.05, 0.07, 0.07, c.bg); c.cut([(-0.1, y - 0.38), (0.0, y - 0.05)], 0.02); c.ell(0.3, y - 0.15, 0.05, 0.03, DK)
+        c.poly([(0.5, y + 0.07), (0.62, y + 0.05), (0.56, y - 0.04)], c.bg)
+        c.label(-0.62, y + 0.6, 'ONE LEAF: sand cast,', OR2); c.label(-0.62, y + 0.4, 'a chipped tip', OR2); c.label(-1.15, y - 0.55, 'pin hole', OR2)
+    OR2 = (190, 90, 10)
+    p = Page(8000)
+    p.title('ROLLER: THE IRIS EYE, CLOSE UP', 'Decided: the iris of cast leaves. Six thick, sooty, uneven leaves. A furnace port, not a lens.')
+    p.bar('WEAK POINT FIRST', RED)
+    p.bullets([('It is still the one closest to a pupil', 'A round hole that widens and looks at him. Everything below is there to fight that. In motion it will be judged again.')], sz=38)
+    p.bar('SHUT, A THIRD, TWO THIRDS, OPEN')
+    p.paste(strip([(1.9, 0.95, face(t), cap) for t, cap in ((0.0, 'SHUT, rolling: two cracks of fire'), (0.33, 'A THIRD: 0.2 s'), (0.67, 'TWO THIRDS: 0.4 s'), (1.0, 'OPEN: 26 cm, 0.6 s to shoot'))], 1.75, snow=False))
+    p.bullets([('Six-sided, never round', 'The hole is a crooked hexagon at every step. No two leaves are the same size. A lens is round and clean; this is neither.'),
+               ('It never seals', 'Shut, two seams leak a crack of fire. So a rolling unit blinks a thin line, not a dot.'),
+               ('Thick', 'Each leaf is 4 cm of cast iron. He sees a dark step, the edge of the leaves, all round the fire: the grey band in the picture.'),
+               ('Slow and grinding', 'It opens in jerks over 0.6 s: leaf by leaf, not all six smoothly. Iron on iron, and soot falls out.'),
+               ('Fire behind, not a glowing disc', 'The core sits 20 cm back. He looks down a short hot tunnel with heat haze over it. No flat orange lens.'),
+               ('It does not follow him', 'The eye has no pupil to move. The whole ball must turn to aim. That alone removes most of the "looking at me" feeling.')], sz=38)
+    p.bar('HOW IT IS BUILT')
+    p.paste(strip([(4.4, 2.2, section, 'CUT THROUGH THE PORT, from the side (outside is right)'), (3.2, 1.3, leaf, ''), ], 2.1, snow=False))
+    p.bullets([('Parts', 'Six leaves on six pins in the shell. One toothed ring behind them turns all six. Two moving pieces to animate: the ring, and the leaves as one set with a small offset each.'),
+               ('Target', 'The hit box stays the 26 cm round. Shots that hit a leaf edge when it is part open do not count.'),
+               ('Triangles', 'About 90 for the iris near (six leaves of 12, a rim, the tunnel). Far: a flat disc that swaps dark for lit. Inside the 420 already counted.')], sz=38)
+    p.bar('AT 10 m IN FOG')
+    ins = fog_inset('iris', 900, 330); row = Image.new('RGB', (W, 370), (215, 213, 206)); row.paste(ins, (510, 20)); p.paste(row)
+    p.bullets([('Honest', 'At 10 m it is a spot of fire about 2 cm on his screen, six-sided or not. He reads lit or dark. All of the leaf work is for the last 5 m and for the boss forms.'),
+               ('What carries at range', 'The crack of fire blinking as it rolls, then the spot growing in jerks. The jerks are the tell.')], sz=38)
+    p.save('ROLLER2_iris_closeup.jpg')
+
 def eye_sheet():
     p = Page(14000)
     p.title('ROLLER: THE EYE HOLE, 6 WAYS', 'On the spiked mine, 0.9 m. No square cut. A furnace port, not a pupil.')
@@ -150,7 +204,8 @@ def eye_sheet():
         im.paste(fog_inset(kind, int(cw * ppm) - 30, ih), (int(3 * cw * ppm) + 15, im.height - ih - 15))
         p.paste(im); p.bullets(notes, sz=36)
     p.bar('MY ANSWER')
-    p.bullets([('Clearest target', 'Iris and furnace door: a full round 26 cm. Then the seam (narrow), the grille (barred). Socket and ring of holes fail as targets.'),
+    p.bullets([('DECIDED after this sheet', 'The director chose 1, the IRIS. See the close-up sheet ROLLER2_iris_closeup.jpg. My pick below is kept as a record.'),
+               ('Clearest target', 'Iris and furnace door: a full round 26 cm. Then the seam (narrow), the grille (barred). Socket and ring of holes fail as targets.'),
                ('Clearest tell', 'Iris (he sees how far open), then furnace door, then the ring of holes (a countdown).'),
                ('Least like a cute eye', 'Furnace door and seam. The iris is the most like a pupil.'),
                ('My pick: 2, the FURNACE DOOR', 'Full target, clear tell, a sound, and nobody will call it cute. It is a stove door on a mine.'),
@@ -166,17 +221,17 @@ def mine_sheet():
     p.bar('3 KINDS OF SPIKE')
     p.paste(strip([(2.3, 1.15, lambda c: MS(c, 'horn', 15), 'A  HORNS: 8 long, capped, like a sea mine'), (2.3, 1.15, lambda c: MS(c, 'stud', 15), 'B  STUDS: 16 low cast knobs'),
                    (2.3, 1.15, lambda c: MS(c, 'spike', 15), 'C  SPIKES: 12 short and thick (my pick)'), (1.5, 0.75, man, '1.8 m')], 2.1, snow=False))
-    p.paste(strip([(2.3, 1.15, lambda c: MF(c, 'door', 1, var='horn'), 'A front'), (2.3, 1.15, lambda c: MF(c, 'door', 1, var='stud'), 'B front'),
-                   (2.3, 1.15, lambda c: MF(c, 'door', 1, var='spike'), 'C front, with the furnace door eye'), (1.5, 0.75, lambda c: None, '')], 1.5, snow=False))
+    p.paste(strip([(2.3, 1.15, lambda c: MF(c, 'iris', 1, var='horn'), 'A front'), (2.3, 1.15, lambda c: MF(c, 'iris', 1, var='stud'), 'B front'),
+                   (2.3, 1.15, lambda c: MF(c, 'iris', 1, var='spike'), 'C front, with the iris eye'), (1.5, 0.75, lambda c: None, '')], 1.5, snow=False))
     p.bullets([('A  Horns', 'The true sea-mine look: he knows it at once. But thin horns snap in his mind, they tangle when units stack, and long horns make it roll like a square wheel.'),
                ('B  Studs', 'Rolls best and stacks best. But a stud does not look like it wounds. It is a mace head or a dog toy.'),
                ('C  Spikes (my pick)', 'Short cast pyramids as thick as a fist. They clearly wound, they do not snap, and units mesh spike between spike.'),
                ('Count, honest', '12 round the rim in this side view. All over the ball it is about 40 spikes. That is the triangle cost: see numbers.')], sz=38)
     p.bar('SIZE: 0.9 m (decided)')
     def sizes(c):
-        MS(c, 'spike', 15); c.ox += 1.6; MF(c, 'door', 1); c.ox += 1.7; man(c)
+        MS(c, 'spike', 15); c.ox += 1.6; MF(c, 'iris', 1); c.ox += 1.7; man(c)
     def sunk(c):
-        MS(c, 'spike', 60); c.ox += 1.6; MF(c, 'door', 1); c.ox += 1.7; man(c); c.ox -= 3.3; snow(c, [(-1.2, 0), (-1.2, 0.4), (4.3, 0.4), (4.3, 0)])
+        MS(c, 'spike', 60); c.ox += 1.6; MF(c, 'iris', 1); c.ox += 1.7; man(c); c.ox -= 3.3; snow(c, [(-1.2, 0), (-1.2, 0.4), (4.3, 0.4), (4.3, 0)])
     p.paste(strip([(5.5, 1.2, sizes, 'Shell 0.9 m. 1.17 m over the spikes. Side and front.'), (5.5, 1.2, sunk, 'In 40 cm of fresh snow: 77 cm shows, hip high')], 2.1, snow=False))
     p.bullets([('The eye', 'A 26 cm port at 58 cm from the ground on hard snow, lower when it has sunk.'),
                ('The cost of 0.9', 'Forms get big: a chain of 12 is 11 m, a wall of 9 is 2.9 m high. And a loose pile of six already tops a 2 m wall.')], sz=38)
@@ -226,10 +281,10 @@ def mine_sheet():
              ['Hit boxes (m from feet)', 'core 0.35 high', 'core: centre 0.58, 0.26 wide, 0.26 high, 0.16 deep, front +0.38. Ram: centre 0.58, 0.16 x 0.16 x 0.22, back -0.50. Body: centre 0.58, 1.17 all ways']], [400, 430, 1010], sz=32)
     p.text('Estimates, not measured. The body box is over the spikes; it could be the shell only (0.9) if shots between spikes should miss.', sz=30, col=GREY)
     p.bar('WEAK POINTS', RED)
-    p.bullets([('Familiar', 'A spiked ball is a sea mine, a mace, a well-known game trap. The furnace door, the cast seam and the magnet forms must carry "ours".'),
+    p.bullets([('Familiar', 'A spiked ball is a sea mine, a mace, a well-known game trap. The heavy cast iris and the magnet forms must carry "ours".'),
                ('Stacking is no longer free', 'Smooth balls pile by themselves. Spiked ones lock at odd angles. The pile needs the magnet to look right, and piles will look messier than I draw.'),
                ('Spikes hide the eye', 'From the side the spikes round the port cover part of it. I keep a clear ring round the eye, so near the eye there are no spikes: a bald patch.'),
-               ('Cute is mostly gone', 'The spikes and the stove door do the work. What remains: a single leaping ball can still be funny when it misses and sticks in the snow.'),
+               ('Cute is mostly gone', 'The spikes and the heavy iris do the work. What remains: a single leaping ball can still be funny when it misses and sticks in the snow.'),
                ('Costs 60 percent more triangles', 'Still under the old bodies, but no longer half.')], sz=38)
     p.save('ROLLER2_spiked_mine.jpg')
 
@@ -271,7 +326,7 @@ def magnet_sheet():
         c.ox += 4.6
         for i in range(4):
             if i: spark(c, (i * D, 0.585), ((i - 1) * D, 0.585))
-        for i in range(4): at(c, i * D, 0, lambda c, i=i: MF(c, 'door', 1.0 if i % 2 == 0 else 0.0))
+        for i in range(4): at(c, i * D, 0, lambda c, i=i: MF(c, 'iris', 1.0 if i % 2 == 0 else 0.0))
         c.ox += 4.6; man(c)
     def figure(c):
         h = 0.9
@@ -319,3 +374,4 @@ if __name__ == '__main__':
     if a in ('mine', 'all'): mine_sheet()
     if a in ('magnet', 'all'): magnet_sheet()
     if a in ('metal', 'all'): metal_sheet()
+    if a in ('iris', 'all'): iris_sheet()

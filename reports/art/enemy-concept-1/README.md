@@ -2,6 +2,23 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 1 Jan 2027, IRIS: the eye hole is decided (newest)
+
+The director chose eye option 1, the IRIS OF CAST LEAVES (not the furnace door). Spike kind is not decided; C (short thick) is the stand-in.
+
+| Picture | What it shows |
+|---|---|
+| `ROLLER2_iris_closeup.jpg` | The iris at shut, a third, two thirds, open; a cut through the port (shell 6 cm, leaf 4 cm, ring, core 20 cm back); one leaf; the 10 m fog inset. |
+
+Redrawn with the iris: `SHEPHERD2_looks.jpg`, `SHEPHERD2_plates_boxes.jpg`, `ROLLER2_spiked_mine.jpg`, `ROLLER2_magnet_joining.jpg`, `ROLLER2_snap_onto_metal.jpg`, `SWARM_GROUP_fog_test.jpg` (row 4). `ROLLER2_eye_hole.jpg` keeps all six options and now carries a "decided: 1" line.
+
+Frank:
+
+- It is still the option closest to a pupil. The answers are on the sheet: six-sided and crooked, never sealed, a 4 cm dark step of leaf edge, opening in jerks, fire 20 cm back, and the eye cannot turn without the whole ball.
+- At 10 m it is a small spot of fire. The leaf work only shows in the last 5 m.
+- The jerky opening is a claim about motion. A still picture cannot prove it.
+- 0.6 s to open and about 90 triangles are my estimates.
+
 ## STATUS 1 Jan 2027, SHEPHERD-2: three looks with the decided roller (newest)
 
 | Picture | What it shows |

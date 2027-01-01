@@ -16,6 +16,7 @@ No downloaded picture, no third-party model and no reference photograph was used
 | `ROLLER2_eye_hole.jpg`, `ROLLER2_spiked_mine.jpg`, `ROLLER2_magnet_joining.jpg` | Pillow, `tools/mine.py` + `tools/mine_sheets.py` | Shapes written by Art 2 | Own work, no AI |
 | `ROLLER2_snap_onto_metal.jpg` | Pillow, `tools/mine.py` + `tools/mine_sheets.py` | Shapes written by Art 2 | Own work, no AI |
 | `SHEPHERD2_looks.jpg`, `SHEPHERD2_plates_boxes.jpg` | Pillow, `tools/shep_sheets.py` (+ `bodies.py`, `mine.py`) | Shapes written by Art 2 | Own work, no AI |
+| `ROLLER2_iris_closeup.jpg` | Pillow, `tools/mine_sheets.py iris` (+ `mine.py`) | Shapes written by Art 2 | Own work, no AI |
 
 Codex ran in an empty scratch folder with web search not used; it was given only the one input picture and the prompt text.
 No game, film or artist picture was used. Works named on the ENEMY-REF-1 boards stay named in words only.

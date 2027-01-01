@@ -31,12 +31,20 @@ def eye(c, kind, t, x, y, e, lit=True):
     col = c.corec if lit else DEADCORE; dark = getattr(c, 'dark', DARK)
     def circ(r, n=28, a0=0.0): return [(x + r * math.cos(a0 + 2 * math.pi * i / n), y + r * math.sin(a0 + 2 * math.pi * i / n)) for i in range(n)]
     c.ring(x, y, e * 1.16, 0.09 * e, c=c.bg)
-    if kind == 'iris':
-        r = max(e * t, 0.05 * e); a0 = t * 0.8
-        if t > 0: c.poly(circ(r, 6, a0), col)
+    if kind == 'iris':      # six thick cast leaves, uneven, never a clean lens
+        mult = (1.0, 0.94, 1.07, 0.95, 1.04, 0.93); a0 = 0.5 + t * 0.7; r = e * (0.07 + 0.93 * t); lip = 0.15 * e
+        ang = [a0 + math.pi * i / 3 + (0.07 if i % 2 else -0.05) for i in range(6)]
+        def hexa(shrink): return [(x + max(r * mult[i] - shrink, 0.0) * math.cos(ang[i]), y + max(r * mult[i] - shrink, 0.0) * math.sin(ang[i])) for i in range(6)]
+        if t > 0:
+            c.poly(hexa(0.0), dark); c.poly(hexa(lip), col)
+            if getattr(c, 'detail', False) and lit: c.ell(x + 0.05 * e, y - 0.03 * e, 0.42 * r, 0.38 * r, (255, 214, 120, 255))
+        v = hexa(0.0)
         for i in range(6):
-            a = a0 + 2 * math.pi * i / 6
-            c.cut([(x + r * math.cos(a), y + r * math.sin(a)), (x + 1.1 * e * math.cos(a + 1.15), y + 1.1 * e * math.sin(a + 1.15))], 0.06 * e)
+            c.cut([v[i], (x + 1.1 * e * math.cos(ang[i] + 1.15), y + 1.1 * e * math.sin(ang[i] + 1.15))], 0.075 * e)
+        if t == 0 and lit:      # the leaves never seal: a crack of fire shows
+            for i in (1, 4): c.limb([v[i], (x + 0.55 * e * math.cos(ang[i] + 1.15), y + 0.55 * e * math.sin(ang[i] + 1.15))], 0.04 * e, col)
+        for i in range(6):
+            pa = math.pi * i / 3 + 0.3; c.ell(x + 0.93 * e * math.cos(pa), y + 0.93 * e * math.sin(pa), 0.05 * e, 0.05 * e, c.bg)
     elif kind == 'door':
         for yy in (-1.12, 1.12): c.cut([(x - 1.1 * e, y + yy * e), (x + 3.2 * e, y + yy * e)], 0.07 * e)
         if t > 0: c.poly(circ(0.95 * e), col)

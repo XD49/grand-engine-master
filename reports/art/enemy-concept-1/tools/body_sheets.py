@@ -270,7 +270,7 @@ def group():
     p.text('Row 4 is the ROLLER, the swarm body, as the 0.9 m spiked mine. Rows 1 to 3 are the dropped bodies, kept to compare. Same places, fog and trunks in every row.', sz=34, col=GREY)
     _n = [0]
     def rf(c):
-        _n[0] += 1; M.mine_front(c, 'door', 1.0 if _n[0] % 3 == 0 else 0.0)
+        _n[0] += 1; M.mine_front(c, 'iris', 1.0 if _n[0] % 3 == 0 else 0.0)
     rows = [('4  ROLLER: spiked mine, 0.9 m', [lambda c: M.mine_side(c, 'spike', 100), lambda c: M.mine_side(c, 'spike', 250), lambda c: M.mine_side(c, 'spike', 8)], rf),
             ('1  HAULER', [lambda c: B.hauler(c, 'reach'), lambda c: B.hauler(c, 'pull'), lambda c: B.hauler(c, 'lift')], B.hauler_front),
             ('2  HOUND', [lambda c: B.hound(c, 'gather'), lambda c: B.hound(c, 'stretch'), lambda c: B.hound(c, 'land')], B.hound_front),
@@ -288,7 +288,7 @@ def group():
 
 VERDICT = {
     '4  ROLLER: spiked mine, 0.9 m': [('At 30 m', 'Better than the 0.7 m ball: a low row of spiked humps, countable. Still the lowest of the four, and the fire is a speck. The Shepherd and its light still lead the eye.'),
-                        ('At 10 m', 'Spiked domes, hip high, one in three with its furnace door open. A clear threat and a clear target. Nothing cute left.')],
+                        ('At 10 m', 'Spiked domes, hip high, one in three with its iris open. A clear threat and a clear target. Nothing cute left.')],
     '1  HAULER': [('At 30 m', 'A low line of hooks and rings. He reads "things with arms", not bodies. The fires are small but there.'),
                   ('At 10 m', 'The strongest of the three. Two raised arms, a ring, a slit of fire. Wide and angry. But the core is only a slit.')],
     '2  HOUND': [('At 30 m', 'The weakest. Low lumps that melt into each other. Only the bounding ones stand out.'),
