@@ -50,6 +50,7 @@ namespace GE.Survival.Hud.EditorTools
             var sw = patrol.Swarm; var r = CrashWatchRig.I; var life = patrol.Life; var logs = r.LogsNow; O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f); O.Snow.SetWeatherNow(WeatherKind.Clear); life.enabled = false; yield return Kept(8);
             Say(CrashWatchPatrol.MapStays && logs, $"seed {r.T.Seed}: enemy.patrol_map_stays {CrashWatchPatrol.MapStays}, the wreck's own trees and logs are there {(bool)logs}"); if (!CrashWatchPatrol.MapStays || !logs) yield break;
             int trees = SnagsThere(); Say(trees > 0, $"{trees} burnt trees of the wreck stand (none: this seed can show nothing)"); if (trees == 0) yield break;
+            if (CrashWatchPatrol.ByPlayer) { yield return BothOn(patrol); yield break; }
             CrashWatchPatrol.MapStays = false; yield return Until(() => FlatM(sw.Site, r.SiteAt) < 1f && !sw.SiteReading && patrol.WreckOnMap > 0 && Map<byte[]>(sw, "open") != null, 60); Say(FlatM(sw.Site, r.SiteAt) < 1f && patrol.WreckOnMap > 0, $"the map is round the crash, {patrol.WreckOnMap} solids of the wreck are on it");
 
             // his way out: the one that stays farthest from every sleeper (near one the map would move there)
@@ -78,6 +79,29 @@ namespace GE.Survival.Hud.EditorTools
             { MapsDiffer(good[0], Whole(sw), out string say); var w2 = Wrong(good[0], CopyMap(sw)); Say(w2.shut == 0 && w2.open == 0, $"ON, he is home: {w2.shut} cells wrongly closed, {w2.open} wrongly open. Beside a whole reading now, after his walk over the snow: {say}"); }
             if (at >= 0) { var got = new float[2]; yield return Sent("ON", patrol, at, from, got); Say(got[0] < 2f || (got[1] < 2f), $"ON: at the same place a machine comes to him: nearest {got[0]:0.0} m, the one that stood at the wreck {got[1]:0.0} m"); }
             yield return FellOne(patrol); yield return FromSleeper(patrol); yield return ToSleeper(patrol); SwarmRig.GateParts = false;
+        }
+
+        /// <summary>patrol.by_player on too: the map's place is then asked by the rule (RuleMap), not by PatrolTick. By hand a square of open ground is closed on the old map while he is away: only a map read anew opens it, so a machine that comes to him there walks on the new one. No machine lives on the way out and home: one would draw the map after its search</summary>
+        static IEnumerator BothOn(CrashWatchPatrol patrol)
+        {
+            var sw = patrol.Swarm; var r = CrashWatchRig.I; yield return Until(() => FlatM(sw.Site, r.SiteAt) < 1f && !sw.SiteReading && patrol.WreckOnMap > 0 && Map<byte[]>(sw, "open") != null, 60); Say(CrashWatchPatrol.SearchOn && FlatM(sw.Site, r.SiteAt) < 1f && patrol.WreckOnMap > 0, $"BOTH: patrol.by_player and enemy.patrol_map_stays are on, patrol search {CrashWatchPatrol.SearchOn}, the map is round the crash");
+            awayFrom = r.SiteAt; float clear = -1f; for (int a = 0; a < 360; a += 15) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward; float near = 9999f; foreach (var s in CrashWatchSleepers.Made) if (s) for (float m = 0f; m <= 450f; m += 15f) near = Mathf.Min(near, FlatM(awayFrom + d * m, s.transform.position)); if (near > clear) { clear = near; awayDir = d; } }
+            Say(clear > 115f, $"his way out, toward {Mathf.Repeat(Mathf.Atan2(awayDir.x, awayDir.z) * Mathf.Rad2Deg, 360f):0} degrees, stays {clear:0} m or more from every sleeper"); if (clear <= 115f) yield break;
+            SwarmRig.GateParts = true; for (int k = 0; k < SwarmRig.Max; k++) if (sw.IsAlive(k)) sw.Remove(k);
+            awayM = 12f; O.Move.Place(OnLand(awayFrom + awayDir * awayM) + Vector3.up * 0.2f, 0f); yield return Kept(7); yield return Waits(sw, 60, () => !sw.SiteReading); var start = CopyMap(sw); int nx = sw.Nx, trees = SnagsThere(), at = -1, from = -1;
+            bool Flat9(int c) { for (int j = -4; j <= 4; j++) for (int i = -4; i <= 4; i++) { int e = c + j * nx + i; if (start.Open[e] == 0 || Mathf.Abs(start.High[e] - start.High[e + 1]) > 0.5f || Mathf.Abs(start.High[e] - start.High[e + nx]) > 0.5f) return false; } return true; }
+            for (int c = 8 * nx + 8; c < start.Open.Length - 8 * nx - 8 && at < 0; c++)
+            {
+                if (c % nx < 8 || c % nx > nx - 9 || !Flat9(c)) continue; var m = CellMid(sw, c); if (FlatM(m, r.SiteAt) > 45f || FlatM(m, r.SiteAt) < 15f || !sw.Reachable(m) || O.Valley.Ground.WaterDepth(m.x, m.z) > 0.05f) continue;
+                foreach (int s in new[] { 7, -7, 7 * nx, -7 * nx }) { bool ok = true; for (int k = 1; k <= 7 && ok; k++) { int e = c + s / 7 * k, b = c + s / 7 * (k - 1); ok = start.Open[e] != 0 && Mathf.Abs(start.High[e] - start.High[b]) <= 0.5f; } if (ok) { from = c + s; at = c; break; } }
+            }
+            Say(at >= 0, "BOTH: an open, even place of 9 x 9 cells near the wreck with a straight way to it"); if (at < 0) yield break;
+            int made = patrol.MapAnews, reads = sw.WholeReads + sw.SoonRushes; yield return Goes(sw, 1, 8f, () => awayM > 320f && SnagsHiddenNow() == trees || awayM > 445f); yield return Waits(sw, 12);
+            var old = CopyMap(sw); int shut = 0; for (int j = -4; j <= 4; j++) for (int i = -4; i <= 4; i++) { int e = at + j * nx + i; if (old.Open[e] != 0) shut++; old.Open[e] = 0; } PutMap(sw, old); Say(shut > 0 && patrol.MapAnews == made, $"BOTH: he is {awayM:0} m from the wreck, {SnagsHiddenNow()} of {trees} burnt trees hidden; {shut} open cells are closed by hand on the old map");
+            yield return Goes(sw, -1, 4f, () => patrol.MapAnews > made || awayM <= 12f); yield return Waits(sw, 90, () => patrol.MapAnews > made && !sw.SiteReading); float wholeM = awayM; var got = CopyMap(sw); int still = 0; for (int j = -4; j <= 4; j++) for (int i = -4; i <= 4; i++) if (got.Open[at + j * nx + i] == 0) still++; if (patrol.MapAnews > made) SayEqual(sw, "BOTH, the frame it is whole");
+            yield return Goes(sw, -1, 4f, () => awayM <= 12f); yield return Waits(sw, 15); int anew = patrol.MapAnews - made, whole = sw.WholeReads + sw.SoonRushes - reads;
+            Say(anew == 1 && whole == 0 && still == 0, $"BOTH, he is home: the map was read anew {anew} time(s) (once is asked), whole with him {wholeM:0} m from the wreck; read whole in one frame {whole} time(s); {still} of the cells closed by hand are still closed");
+            guardK = -1; var came = new float[2]; yield return Sent("BOTH", patrol, at, from, came); Say(came[0] < 2f, $"BOTH: a machine comes to him on that ground, so it walks on the new map: nearest {came[0]:0.0} m; the map is now {FlatM(sw.Site, r.SiteAt):0} m from the wreck"); SwarmRig.GateParts = false;
         }
 
         /// <summary>out until the burnt trees are hidden, and home. got: the map as it is then</summary>
