@@ -4,13 +4,13 @@ roller_core,roller,core,0,0,2,,life,the eye: double
 shepherd_body,shepherd,body,0,0,1,,,the open flanks and belly
 shepherd_iron,shepherd,solid,0,0,0,,,legs and rail: solid iron (Systems 1 Jan: a start)
 shepherd_core,shepherd,core,0,0,2,,life,mid-body; one (the director 1 Jan)
-shepherd_hoist,shepherd,component,40,1.5,1,,blows;wall;rail,a kinetic module at the rail top (the director: broken = no more waking); that it ends the wall too is Systems' proposal
-shepherd_drive,shepherd,component,40,1.5,1,,walk,a kinetic module at the hip (the director: broken = it can no longer walk)
+shepherd_arm_drive,shepherd,component,40,1.5,1,,blows;wall;rail,the arm drive: a kinetic module (the director: broken = no more blows so no more waking); that it ends the wall too is Systems' proposal
+shepherd_walk_drive,shepherd,component,40,1.5,1,,walk,the walk drive: a kinetic module at the hip (the director: broken = it can no longer walk)
 shepherd_chest_1,shepherd,plate,60,0.35,0,shepherd_core,,eight plates (the director 1 Jan); health and covers of all eight: Systems' proposal cross-carrier-req-1
 shepherd_chest_2,shepherd,plate,60,0.35,0,shepherd_core,,
 shepherd_back_1,shepherd,plate,30,0.35,0,shepherd_core,,half the chest: going round it pays
 shepherd_back_2,shepherd,plate,30,0.35,0,shepherd_core,,half the chest: going round it pays
-shepherd_guard,shepherd,plate,100,0.35,0,shepherd_hoist,,the thickest: silencing it costs about as much as killing it
-shepherd_hip_1,shepherd,plate,40,0.35,0,shepherd_drive,,
-shepherd_hip_2,shepherd,plate,40,0.35,0,shepherd_drive,,
+shepherd_guard,shepherd,plate,100,0.35,0,shepherd_arm_drive,,the thickest: silencing it costs about as much as killing it
+shepherd_hip_1,shepherd,plate,40,0.35,0,shepherd_walk_drive,,
+shepherd_hip_2,shepherd,plate,40,0.35,0,shepherd_walk_drive,,
 shepherd_hood,shepherd,plate,60,0.35,0,,,a false face: nothing under it

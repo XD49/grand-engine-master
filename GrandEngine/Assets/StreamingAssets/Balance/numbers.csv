@@ -481,8 +481,8 @@ grid.block_stones,2,stones one stone block costs (FOUNDATION-1; back when it is 
 grid.block_margin,2,squares drawn round every standing piece of a build of blocks,1,6
 grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth at most,0.5,6
 shepherd.winch_s,1.2,seconds it winches the hammer up before a blow (PATROL-MAKE-1; all its rows work only with patrol.make on once the patrol reads it; director tunes),0.1,20
-shepherd.swing_s,2,seconds of the one heavy swing from its start until the staff strikes the ground; again each time it has walked (stand-in until the new clip),0,30
-shepherd.plant_s,1,seconds from there until the first winch (stand-in until the new clip),0,30
+shepherd.windup_s,2,seconds it winds up for the one heavy swing; again each time it has walked (stand-in until the new clip),0,30
+shepherd.swing_plant_s,1,seconds of the swing until the staff stands planted upright; then the weight goes up for the first blow (stand-in until the new clip),0,30
 shepherd.lose_s,5,seconds without sight of anyone before it stops striking,0.5,120
 shepherd.walk_ms,1.2,m/s,0.1,10
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60

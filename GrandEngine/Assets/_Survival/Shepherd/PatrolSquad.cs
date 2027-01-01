@@ -22,11 +22,11 @@ namespace GE.Survival.Shepherd
     }
 
     public enum ShepherdState { Walks, Looks, Plants, Stands, Dead } // Looks: it stands without a fight and looks round. Plants: one heavy swing drives the staff into the ground
-    public enum PatrolEventKind { Swing, Planted, Winch, Blow, Woke, Moved, Burst, Stood, FellBack, ShepherdDied } // Woke: the snow begins to swell; Moved: somebody stood on it, it swells elsewhere
+    public enum PatrolEventKind { WindUp, Swing, Planted, Winch, Blow, Woke, Moved, Burst, Stood, FellBack, ShepherdDied } // Woke: the snow begins to swell; Moved: somebody stood on it, it swells elsewhere
     public struct PatrolEvent { public PatrolEventKind Kind; public Vector3 At; public int Roller; public float Late; } // Late: how long before the end of this step it happened
 
-    // ONE SHEPHERD AND ITS SWARM (the director 1 Jan): it patrols with 5 to 7 awake; in a fight one heavy swing plants its staff, then it winches the
-    // hammer and drops it, and at each blow a roller comes up out of plain snow near it, one each 2 s, to the tier's cap. All of it is the world's state; players are ids.
+    // ONE SHEPHERD AND ITS SWARM (the director 1 Jan): it patrols with 5 to 7 awake; in a fight one heavy swing plants its staff upright,
+    // then a weight goes up it and drops, and at each blow a roller comes up out of plain snow near it, one each 2 s, to the tier's cap. All of it is the world's state; players are ids.
     // It WANDERS and does not hunt (the director 1 Jan): it never walks at a player or at a building. One of its eyes sees a player: it plants where it
     // stands and fights. Nobody seen for shepherd.lose_s: it stands a while (shepherd.lost_stand_s) and wanders on.
     public sealed class PatrolSquad
@@ -35,7 +35,7 @@ namespace GE.Survival.Shepherd
         /// <summary>What happened in the last Step or hit, in order (sound and looks hang on these)</summary>
         public readonly List<PatrolEvent> Events = new List<PatrolEvent>();
         readonly ShepherdNumbers n; readonly EnemyKind rollerKind; readonly RiseGround rise; readonly System.Func<Vector3, Vector3, bool> way; readonly int seed; int made, picks;
-        float plant, beat, hitLook, sweepT; bool struck, planted; Vector3 hitWay, sweepMid;
+        float plant, beat, hitLook, sweepT; bool struck, swung; Vector3 hitWay, sweepMid;
         public readonly SquadEyes Eyes; public readonly Wander Path;
 
         public Vector3 At; public ShepherdState State { get; private set; } = ShepherdState.Looks;
@@ -67,7 +67,7 @@ namespace GE.Survival.Shepherd
         }
 
         bool Can(string job) => !Life.Dead && Life.Works(job) > 0; // the jobs of enemy_parts.csv
-        /// <summary>Seconds from blow to blow; 0 = it can wake nobody any more: its hoist motor is broken</summary>
+        /// <summary>Seconds from blow to blow; 0 = it can wake nobody any more: its arm drive is broken</summary>
         public float WakeEvery => Can("blows") ? Tier.WakeS : 0f;
         public float WalkSpeed => State == ShepherdState.Walks && Can("walk") ? n.walkMs : 0f;
         bool CanWalk => Can("walk");
@@ -132,14 +132,14 @@ namespace GE.Survival.Shepherd
             {
                 if (!Fights) { Path.Step(dt, At, CanWalk ? n.walkMs : 0f); State = Path.Walks && CanWalk ? ShepherdState.Walks : ShepherdState.Looks; return; }
                 if (!Can("rail")) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; } // it has no use for its staff: it stands and faces him, only its rollers fight
-                State = ShepherdState.Plants; plant = 0f; planted = false; Say(PatrolEventKind.Swing, At); return;
+                State = ShepherdState.Plants; plant = 0f; swung = false; Say(PatrolEventKind.WindUp, At); return;
             }
             if (!Fights) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); beat = 0f; struck = false; return; } // the swing costs its time again
-            if (State == ShepherdState.Plants && !Can("rail")) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; } // the motor broke before the staff stood
+            if (State == ShepherdState.Plants && !Can("rail")) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; } // the arm drive broke before the staff stood
             if (State == ShepherdState.Plants)
             {
-                plant += dt; if (!planted && plant >= n.swingS) { planted = true; Say(PatrolEventKind.Planted, At, 0, plant - n.swingS); }
-                dt = plant - n.swingS - n.plantS; if (dt < 0f) return; State = ShepherdState.Stands; beat = 0f; struck = false; if (every > 0f) Say(PatrolEventKind.Winch, At, 0, dt);
+                plant += dt; if (!swung && plant >= n.windupS) { swung = true; Say(PatrolEventKind.Swing, At, 0, plant - n.windupS); }
+                dt = plant - n.windupS - n.swingPlantS; if (dt < 0f) return; State = ShepherdState.Stands; Say(PatrolEventKind.Planted, At, 0, dt); beat = 0f; struck = false; if (every > 0f) Say(PatrolEventKind.Winch, At, 0, dt);
             }
             if (every <= 0f) { beat = 0f; struck = false; return; } // it can wake nobody: it stands
             float winch = Mathf.Min(n.winchS, every * 0.6f); beat += dt; // a fast tier winches faster

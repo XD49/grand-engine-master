@@ -22,7 +22,7 @@ namespace GE.Survival.Shepherd
     {
         public static ShepherdNumbers Now = new ShepherdNumbers();
 
-        public float winchS = 1.2f, swingS = 2f, plantS = 1f, loseS = 5f, lostStandS = 8f, turnDegS = 90f, hitLookS = 4f, walkMs = 1.2f, swarmLostS = 3f;
+        public float winchS = 1.2f, windupS = 2f, swingPlantS = 1f, loseS = 5f, lostStandS = 8f, turnDegS = 90f, hitLookS = 4f, walkMs = 1.2f, swarmLostS = 3f;
         public float riseNearM = 3f, riseFarM = 10f, riseFromPlayerM = 6f, riseUnderM = 1.5f, riseApartM = 1.2f, riseBulgeS = 1f, riseRiseS = 0.5f, riseTries = 24f;
         public float sightHoodM = 2f, sightRollerM = 0.9f, sightEveryS = 0.2f, sightChestShare = 0.62f, sightHeadShare = 0.92f;
         public float wanderHomeM = 80f, wanderLegLeastM = 15f, wanderLegMostM = 40f, wanderStandLeastS = 4f, wanderStandMostS = 12f, wanderLookDeg = 60f, wanderArriveM = 2f, wanderGiveUpS = 20f;
@@ -37,8 +37,8 @@ namespace GE.Survival.Shepherd
             Where<ShepherdNumbers>(() => new[] { ShepherdNumbers.Now });
             SwStatic("patrol.make", () => PatrolMake.On, v => PatrolMake.On = v);
             H<ShepherdNumbers>("shepherd.winch_s", n => n.winchS, (n, v) => n.winchS = v);
-            H<ShepherdNumbers>("shepherd.swing_s", n => n.swingS, (n, v) => n.swingS = v);
-            H<ShepherdNumbers>("shepherd.plant_s", n => n.plantS, (n, v) => n.plantS = v);
+            H<ShepherdNumbers>("shepherd.windup_s", n => n.windupS, (n, v) => n.windupS = v);
+            H<ShepherdNumbers>("shepherd.swing_plant_s", n => n.swingPlantS, (n, v) => n.swingPlantS = v);
             H<ShepherdNumbers>("shepherd.lose_s", n => n.loseS, (n, v) => n.loseS = v);
             H<ShepherdNumbers>("shepherd.walk_ms", n => n.walkMs, (n, v) => n.walkMs = v);
             H<ShepherdNumbers>("shepherd.swarm_lost_s", n => n.swarmLostS, (n, v) => n.swarmLostS = v);
