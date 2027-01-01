@@ -228,9 +228,11 @@ namespace GE.Survival.FireScene
         LastSim lastSim; bool lastHas, lastDirty; string lastDirtyWhy;
         public float LastSimMs { get; private set; } public int LastSimFrames { get; private set; } public int LastSimSteps { get; private set; } // the last count's cost
         public bool LastBusy => lastSim != null;                // a count is under way (spread over frames)
+        // FIRE-WORDS-HOLD-1 (the Lead 1 Jan; fire.words_hold, off = as before): a change drops the count under way (Q2), a finished count holds until something real changes (Q1)
+        public static bool FireWordsHoldOn; int lastDrops; public int LastDrops { get; private set; }
         void LastTake(LastSim sim)
         {
-            var was = LastSays; bool had = lastHas; string saidWas = lastSaid;
+            lastDrops = 0; var was = LastSays; bool had = lastHas; string saidWas = lastSaid;
             LastLeftS = sim.SureT; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastSays = LastJudge(sim, had ? was : LastState.No, Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true; lastEmbers = sim.Embers; lastSaid = LastWordsOf(sim, LastSays, Last); lastMemory.Keep(new LastMemory.Answer { At = sim.At, Said = lastSaid, Says = LastSays, Embers = lastEmbers, Kw = sim.Kw0, Burning = sim.Burning0, Made = Time.time });
             if (had && was != LastSays) Debug.Log($"WOODFIRE last: now '{lastSaid}', before '{saidWas}' ({sim.Why}): holds {LastLeftS / 60f:0.0} min, dawn in {LastToDawnS / 60f:0.0} min, wind at the fire {LastWindAtFire:0.0} m/s");
         }
@@ -312,6 +314,7 @@ namespace GE.Survival.FireScene
             else if (lastSim == null && Time.time - lastCountAt >= Last.recountS) why = "time";
             LastFire = g;
             // a count under way is finished first (its answer shows), then the next one starts: nothing that changed is lost
+            if (why != null && lastSim != null && FireWordsHoldOn && why != "time" && lastDrops < 2) { lastSim = null; lastDrops++; LastDrops++; } // FIRE-WORDS-HOLD-1 (Q2): a real change drops the count under way; after two drops in a row it is let finish
             if (why != null && lastSim != null) { if (why != "time") { lastDirty = true; lastDirtyWhy = why; LastSig(g); } why = null; }
             if (why == null && lastSim == null && lastDirty) why = lastDirtyWhy;
             if (why == "he looks at it" && earlySim != null && (earlySim.At - g.At).sqrMagnitude <= 1f) { lastSim = earlySim; LastSig(g); why = null; } // the count begun before he looked goes on
