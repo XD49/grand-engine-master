@@ -305,7 +305,7 @@ namespace GE.Survival.Loop.Grid
             var me = Me; var me2 = new Vector2(me.x, me.z); if (!wood) wood = rig.GetComponent<LoopWood>();
             foreach (var p in rig.W.Pieces)
             {
-                if (p == null || p.Held || p.Carried || p.Fixed || p == rig.Dragged || p.AnyHot || p.AllAsh || (byKg || id == "log" ? p.Kind != id && LoopInventory.IdOf(p) != id : LoopInventory.IdOf(p) != id)) continue; // never one in a fire or burnt out
+                if (p == null || p.Held || p.Carried || p.Fixed || p == rig.Dragged || p.AnyHot || p.AllAsh || (byKg ? p.Kind != id && LoopInventory.IdOf(p) != id : id == "log" ? HaulStock.Material(p) != "log" && LoopInventory.IdOf(p) != id : LoopInventory.IdOf(p) != id)) continue; // never one in a fire or burnt out; a "log" is any log material (split log, round, trunk: the Lead 2 Jan)
                 float d = Vector2.Distance(new Vector2(p.Mid.x, p.Mid.z), me2); if (d > r) continue;
                 if (!byKg && id != "log" && (id == "stick" ? !BuildSticks.Counts(p, wood ? wood.BundleOf(p) : 1) : !inv.OneHand(p, out _))) continue;
                 l.Add(new NearThing { Wood = p, At = p.Mid, D = d, Kg = p.Kg });
@@ -317,9 +317,10 @@ namespace GE.Survival.Loop.Grid
                 if (LoopInventory.InvId(row) != id || (!byKg && Mathf.Max(1, row.count) != 1)) continue; // by count a thing that gives several at once is not paid with: none may be lost
                 var at = t.transform.position; l.Add(new NearThing { Item = t, At = at, D = Vector2.Distance(new Vector2(at.x, at.z), me2), Kg = Mathf.Max(1, row.count) * KgOfOne(id) });
             }
-            l.Sort((a, b) => a.D.CompareTo(b.D));
+            l.Sort((a, b) => !byKg && id == "log" && LogRank(a) != LogRank(b) ? LogRank(a).CompareTo(LogRank(b)) : a.D.CompareTo(b.D)); // a split log first, then a round, a whole trunk last
             return l;
         }
+        static int LogRank(NearThing t) => t.Wood == null || t.Wood.Kind == "log" ? 0 : t.Wood.Kind == "round" ? 1 : 2;
         /// <summary>Things of this kind lying within grid.near_m of him that a piece may be paid with (0 with the switch off)</summary>
         public int NearCount(string id) => FrameOn ? NearList(id).Count : 0;
         void TakeNear(string id, int n, List<object> took)
