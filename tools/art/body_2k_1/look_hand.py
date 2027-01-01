@@ -41,5 +41,6 @@ bar = bpy.context.active_object; bar.data.materials.append(dark)
 bar.rotation_euler = fr["v"].to_track_quat("Z", "Y").to_euler()
 bar.location = fr["knuckle"] - fr["back"] * 0.026 - fr["u"] * 0.002
 shot("grip_side", (0.05, -1.0, 0.1), 0.55, fr["knuckle"] - fr["back"] * 0.02)
-shot("grip_q", (0.5, -0.6, 0.6), 0.55, fr["knuckle"] - fr["back"] * 0.02)
+sun.rotation_euler = (-Vector((0.85, -0.45, 0.35))).to_track_quat("-Z", "Y").to_euler()   # light the finger side
+shot("grip_q", (0.85, -0.45, -0.15), 0.55, fr["knuckle"] - fr["back"] * 0.02)
 print("DONE")

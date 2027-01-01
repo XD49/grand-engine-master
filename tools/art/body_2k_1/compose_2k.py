@@ -16,16 +16,16 @@ def sheet(title, sub, rows, out):
             im.paste(Image.open(os.path.join(R, fn)).convert("RGB").resize((tile, tile)), (x, y + lab))
         y += tile + lab
     im.save(out, quality=90); print(out, im.size)
-HT, HA = os.environ.get("HEAD_TRIS", "518"), os.environ.get("HAND_TRIS", "270")
-sheet("BODY-2K-1  HEAD, rebuild B (grey, on v03 body)", ["Head %s tris  |  loops round eyes + mouth, nose = bridge + tip + wings" % HT,
+HT, HA = os.environ.get("HEAD_TRIS", "518"), os.environ.get("HAND_TRIS", "270"); V = os.environ.get("VER", "b")
+sheet("BODY-2K-1  HEAD, route %s (grey, on v03 body)" % V.upper(), ["Head %s tris  |  our loops, snapped onto a CC0 MakeHuman male head" % HT,
       "Level cap line + 8-side neck ring for helmet, mask, wrap"],
       [[("head_q34.png", "Front 3/4 - wire"), ("head_q34_smooth.png", "Front 3/4 - smooth")],
        [("head_front_smooth.png", "Front - smooth"), ("head_side_smooth.png", "Profile - smooth")],
        [("head_back_smooth.png", "Behind - smooth"), ("head_game.png", "Behind at game camera")]],
-      os.path.join(O, "BODY_2K_1_head_b.jpg"))
-sheet("BODY-2K-1  HAND, rebuild B (left, grey)", ["Hand %s tris each  |  flat fingers, 3 segments, cupped palm  |  bar 32 mm" % HA,
+      os.path.join(O, "BODY_2K_1_head_%s.jpg" % V))
+sheet("BODY-2K-1  HAND, pass %s (left, grey, own build)" % V.upper(), ["Hand %s tris each  |  flat fingers, 3 segments, cupped palm  |  bar 32 mm" % HA,
       "All 4 fingers ride the Index bones (no bones added): they curl together"],
       [[("hand_open_back.png", "Open back - wire"), ("hand_open_palm_smooth.png", "Open palm - smooth")],
-       [("hand_grip_q.png", "Grip - wire"), ("hand_grip_q_smooth.png", "Grip - smooth")],
+       [("hand_grip_q.png", "Grip, finger side - wire"), ("hand_grip_q_smooth.png", "Grip, finger side - smooth")],
        [("hand_grip_side.png", "Grip side - wire"), ("hand_grip_side_smooth.png", "Grip side - smooth")]],
-      os.path.join(O, "BODY_2K_1_hand_b.jpg"))
+      os.path.join(O, "BODY_2K_1_hand_%s.jpg" % V))

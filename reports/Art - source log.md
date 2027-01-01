@@ -446,6 +446,7 @@ esources\codex.exe` (not on PATH; nothing installed) | Input: `_codex/input_gb_v
 | 2027-01-02 | BASE-BODY-1 concepts: unclothed state A/B/C, creator lineup of six, read from behind | own Blender renders on Mannequin_v03_zoned (no downloads) | tools/art/base_body_1/, reports/art/base-body-1/ | concepts only, nothing in Unity |
 | 2027-01-01 | PS2-STUDY-1 stand-in mesh | Microsoft Rocketbox Male_Adult_04.fbx (github.com/microsoft/Microsoft-Rocketbox) | MIT | art-out/ps2-study-1/src; decimated copies in ArtSource/Characters/BaseMesh/ps2_study_1 (disk only); study only, not a game asset |
 | 2027-01-01 | BASE-BODY-REF-1 D1 + C boards (reference only) | Wikimedia Commons: Kincheloe, Kittinger (USAF), Joe Walker X-1E E-3361, McKay X-15 (NASA); Dome C winterover, Frosted, Veluwemeer skater, Henry Larsen, Nigel Vardy frostbite | PD; CC BY-SA 4.0; CC BY 2.0; CC0; PD; CC BY 4.0 | art-out/base-body-ref-1/src/d1, src/c; boards on disk only |
+| 2027-01-01 | BODY-2K-1 route C head: form guide | MakeHuman hm08 base.obj + macro/chin/head/nose/ear .target files, github.com/makehumancommunity/makehuman commit 3c701a8e5 (makehuman/data/...) | CC0 1.0 (file header: "This asset was explicitly released as CC0 in september 2020"; LICENSE.md section C: base mesh and targets CC0) | Used only as a surface to snap our own 518-tri loop head onto (tools/art/body_2k_1/head_2k_c.py); no MakeHuman topology kept. Raw files on disk only: D:/Game Dev/art-out/body-2k-1/src/makehuman/ |
 
 ## Prompts too long for the table (as sent, word for word)
 

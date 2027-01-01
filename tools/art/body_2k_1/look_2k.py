@@ -8,6 +8,7 @@ sc = bpy.context.scene
 for o in sc.objects:
     if o.type == "MESH" and o.name in ("Body_Head",): o.hide_render = True
 h = head_2k.build_head(sc.collection)
+h.visible_shadow = False        # no self-shadow: Eevee draws thin false seams on low-poly smooth faces
 def sharpen(me, deg=42):
     bm = bmesh.new(); bm.from_mesh(me)
     for e in bm.edges:

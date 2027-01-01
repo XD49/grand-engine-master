@@ -67,7 +67,7 @@ def build_hand(col, arm, side="Left", name=None):
         uu = (u + v * math.tan(math.radians(sp))).normalized()
         k = k_mid + v * off - u * arc(off)
         pip = k + uu * (ln * 0.50); dip = pip + uu * (ln * 0.29)
-        ud = (uu * math.cos(math.radians(15)) - back * math.sin(math.radians(15))).normalized()   # distal segment: relaxed 15 degree bend
+        ud = (uu * math.cos(math.radians(32)) - back * math.sin(math.radians(32))).normalized()   # distal segment: 32 degree hook (wraps the bar)
         tip = dip + ud * (ln * 0.17); end = tip + ud * 0.0035
         fr = [ring(hexa(k - uu * 0.008, v, back, w, h, 0.002), [("HandIndex1", .5), ("HandIndex2", .5)]),   # base half-bends, stays in the palm
               ring(hexa(pip, v, back, w * .93, h * .93, 0.001), [("HandIndex2", .5), ("HandIndex3", .5)]),
