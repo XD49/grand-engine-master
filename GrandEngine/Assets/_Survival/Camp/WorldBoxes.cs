@@ -26,7 +26,7 @@ namespace GE.Survival.Camp
             {
                 var row = TableReader.Get("box_biomes").Rows[0]; var site = new BoxSite { Id = 990000 + laidForCheck++, Kind = row.Text("box"), Pool = row.Text("pool"), Biome = "laid for the check", At = at };
                 var x = new Body { Site = site, Box = Add(site) }; all.Add(x); Make(x);
-                return new FPick.Laid { What = x, LookAt = () => x.T ? x.T.position : at, State = () => $"{(x.OpenAt >= 0f ? "open" : "shut")}, begun {x.Begun}, snow {T.Ground.SnowDepth(at.x, at.z):0.000}", Away = () => { if (x.Root) Drop(x); all.Remove(x); boxes.All.Remove(x.Box); } };
+                return new FPick.Laid { What = x, LookAt = () => x.T ? x.T.position : at, State = () => $"{(x.OpenAt >= 0f ? "open" : "shut")}, {(T.Ground.SnowDepth(at.x, at.z) - ex.settings.boxSize.y >= -0.1f ? "buried" : "dug out")}, begun {x.Begun} | land: snow {T.Ground.SnowDepth(at.x, at.z):0.000}" /* AIM-OUTLINE-2: after " | land" the land's change, not the box's own */, Away = () => { if (x.Root) Drop(x); all.Remove(x); boxes.All.Remove(x.Box); } };
             };
         }
         static int laidForCheck;

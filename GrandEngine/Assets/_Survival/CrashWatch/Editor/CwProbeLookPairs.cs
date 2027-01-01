@@ -53,6 +53,10 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             int presses = 0, thirds = 0, refused = 0, bypassed = FPick.Bypassed;
             var faults = new List<string>();
+            // AIM-OUTLINE-2 (the Lead 1 Jan): one act = one press until its release, on the thing outlined when it began; beats of one hold on that thing are one act.
+            // Two claims of their own keep what the beats no longer count: nothing else changes in an act, and a hold never goes over to another thing
+            var otherChanged = new List<string>(); var wentOver = new List<string>(); var beats = new List<string>(); var landOnly = new List<string>();
+            string Own(string s) { int k = s.IndexOf(" | land", StringComparison.Ordinal); return k < 0 ? s : s.Substring(0, k); }
             for (int i = 0; i < kinds.Count; i++)
             for (int j = i; j < kinds.Count; j++)
             for (int way = 0; way < 4; way++) // a tap on the one, a tap on the other, a tap between them, a hold on the one
@@ -97,8 +101,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                 bool no = fire.OutOfReach != far && shown is GE.Survival.Fire.WoodPiece; // the outlined log said "step up to it": an answer, and nothing may change
                 if (no) refused++;
 
-                bool ca = a.State() != a0, cb = b.State() != b0;
+                string a1 = a.State(), b1 = b.State();
+                bool ca = Own(a1) != Own(a0), cb = Own(b1) != Own(b0); // the thing's own state; the land's change (snow thrown on it) is logged apart
                 var acts = lookDid.FindAll(d => d.on == WillAct.Key.F);
+                var onShown = acts.FindAll(d => ReferenceEquals(d.what, shown)); var onOther = acts.FindAll(d => !ReferenceEquals(d.what, shown));
+                int partsOn = onShown.Select(d => d.by).Distinct().Count();
                 string Of(object o) => o == null ? "nothing" : ReferenceEquals(o, a.What) ? kinds[i] : ReferenceEquals(o, b.What) ? (i == j ? "the other " : "") + kinds[j] : "a third thing";
                 string why = "";
                 if (shown == null) why = "nothing is outlined";
@@ -108,7 +115,14 @@ namespace GE.Survival.CrashWatch.EditorTools
                 else if (no && (ca || cb)) why = "refused in words, and something changed";
                 else if (way != 3 && !third && !no && !ca && !cb) why = "the press changed nothing";
                 else if (ca != cb && !ReferenceEquals(ca ? a.What : b.What, shown)) why = "another thing changed than the outlined one";
-                else if (acts.Count > 1 || acts.Count == 1 && !ReferenceEquals(acts[0].what, shown)) why = "the part says it acted on another thing, or twice";
+                else if (onOther.Count > 0) why = "the part says it acted on another thing";
+                else if (partsOn > 1) why = "two parts acted on it";
+                else if (way != 3 && onShown.Count > 1) why = "one tap acted twice";
+                string pairName = $"{kinds[i]} and {kinds[j]}, {new[] { "tap on the first", "tap on the second", "tap between them", "hold on the first" }[way]}";
+                if (shown != null && right && !no && (ca != cb && !ReferenceEquals(ca ? a.What : b.What, shown) || ca && cb && !(way == 3 && i == j))) otherChanged.Add($"{pairName} (outlined {Of(shown)})");
+                if (onOther.Count > 0) wentOver.Add($"{pairName} (outlined {Of(shown)}; acted on {string.Join(", ", onOther.Select(d => Of(d.what)).Distinct())})");
+                if (way == 3 && onShown.Count > 1) beats.Add($"{Of(shown)} {onShown.Count}");
+                if (a1 != a0 && !ca || b1 != b0 && !cb) landOnly.Add($"{pairName}: {(a1 != a0 && !ca ? kinds[i] : "")} {(b1 != b0 && !cb ? kinds[j] : "")}");
                 if (why != "") faults.Add($"{kinds[i]} and {kinds[j]}, {new[] { "tap on the first", "tap on the second", "tap between them", "hold on the first" }[way]}: {why} (outlined {Of(shown)}; changed {(ca ? kinds[i] : "")} {(cb ? kinds[j] : "")})");
                 if (fire.Dragged != null || fire.Live != null)
                 {
@@ -122,6 +136,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             foreach (var f in faults.Take(20)) Say("  FAULT " + f);
             Check22(faults.Count == 0 && FPick.Bypassed == bypassed, $"{presses} presses over every two kinds: one press, one thing, the outlined one ({faults.Count} faults, {thirds} went to a thing of the world's lying there, {refused} refused in words as out of reach, {FPick.Bypassed - bypassed} acts past the arbiter {FPick.BypassedBy})");
 
+            Say($"  BEATS per held act (the outlined thing, beats in one hold; each hold one act): {(beats.Count == 0 ? "none over 1" : string.Join("; ", beats))}");
+            Say($"  LAND only (snow thrown on it, its own state unchanged: not the press's act on it): {landOnly.Count}{(landOnly.Count == 0 ? "" : ": " + string.Join("; ", landOnly.Take(12)))}");
+            foreach (var f in otherChanged.Take(10)) Say("  OTHER CHANGED " + f);
+            Check22(otherChanged.Count == 0, $"in every act no other thing than the outlined one changes its own state ({otherChanged.Count} acts where one did; a hold gathering its own kind in reach excepted)");
+            foreach (var f in wentOver.Take(10)) Say("  WENT OVER " + f);
+            Check22(wentOver.Count == 0, $"no press goes over to another thing before its release ({wentOver.Count} presses where a part acted on another thing than the outlined one)");
             foreach (var wf in wordFaults) Say("  WORDS MISMATCH " + wf);
             Say($"  WORDS: {wordsRead} signs read over the pairs, {wordFaults.Count} name another thing than the arbiter's (a note, not a red line: each is looked at on its own)");
 
