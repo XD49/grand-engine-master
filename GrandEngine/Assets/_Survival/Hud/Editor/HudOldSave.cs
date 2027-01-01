@@ -152,8 +152,10 @@ namespace GE.Survival.Hud.EditorTools
             // ---- a bench, set by the piece's own call, paid with 4 sticks of its own ----
             var st = KindSize("stick");
             for (int i = 0; i < 4; i++) { var p = Wood.W.MakeOf("stick", st.cm, st.len, 0.3f, Vector3.zero, Vector3.right * st.len); v.Add(LoopInventory.IdOf(p), p); }
-            var benchAt = Ground(oldAt + new Vector3(-2.5f, 0f, 0f)); var piece = (IBuildExtraAt)cs;
-            bool okAt = piece.OkAt(benchAt, 90f, out string whyAt); if (okAt) piece.SetAt(benchAt, 90f, out whyAt); yield return Kept(2);
+            // the bench's own OkAt picks the spot: 8 ways round him at 2.5 m, the first it takes (one spot alone met a slope on the trunk, 1 Jan)
+            var piece = (IBuildExtraAt)cs; var benchAt = Vector3.zero; bool okAt = false; string whyAt = "";
+            for (int k = 0; k < 8 && !okAt; k++) { float a = (180f + k * 45f) * Mathf.Deg2Rad; benchAt = Ground(oldAt + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 2.5f); okAt = piece.OkAt(benchAt, 90f, out whyAt); }
+            if (okAt) piece.SetAt(benchAt, 90f, out whyAt); yield return Kept(2);
             Say(cs.BenchBuilt, $"a bench is set 2.5 m from him ('{whyAt}')");
             // ---- things carried ----
             void Give(string id, int n) { for (int i = 0; i < n; i++) v.Add(id, id); }
@@ -183,6 +185,10 @@ namespace GE.Survival.Hud.EditorTools
                 string kind = i < 4 ? "twig" : i < 7 ? "stick" : "log"; float a = i * 45f * Mathf.Deg2Rad; var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 var p = Wood.W.Make(kind, 0f, Vector3.zero, Vector3.right); Wood.W.Pieces.Add(p); Wood.PlaceAt(p, oldFire + Vector3.up * (0.05f + 0.04f * (i / 4)), dir); if (first == null) first = p;
             }
+            // a tinder piece the match takes by the fire's own MatchTooThick (on the trunk even kindling is too thick for a match with fat sticks on, 1 Jan)
+            float tcm = KindSize("twig").cm; var tinder = Wood.W.MakeOf("twig", tcm, 0.3f, 0f, Vector3.zero, Vector3.right * 0.3f);
+            for (int g = 0; g < 8 && Wood.W.MatchTooThick(tinder); g++) { tcm *= 0.6f; tinder = Wood.W.MakeOf("twig", tcm, 0.3f, 0f, Vector3.zero, Vector3.right * 0.3f); }
+            Wood.W.Pieces.Add(tinder); Wood.PlaceAt(tinder, oldFire + Vector3.up * 0.03f, Vector3.forward); first = tinder;
             yield return Kept(3);
             var lit = Wood.W.Light(first, oldFire, true); yield return Kept(20);
             var wood = OldWoodNear(); int burning = OldBurning(wood), under = wood.Count(x => x.Under);
