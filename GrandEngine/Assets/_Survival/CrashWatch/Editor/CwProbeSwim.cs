@@ -250,7 +250,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // JOINT-17 (the Lead 1 Jan): with no deep water (over 1.5 m, step 2's own mark) step 3 is NOT TESTED; its fire line is a left-mouse line, NOT PROVEN when batch cannot lock the cursor
             if (deep <= 1.5f) { notTestedSw += " 3 (no deep water found)"; Say($"  3: NOT TESTED: the deepest water near is {deep:0.0} m"); }
             else { Check22(SwimOff || T.Player.Swimming, "3: put on the bed, he comes up and swims");
-                if (Application.isBatchMode && Cursor.lockState != CursorLockMode.Locked) { notTestedSw += " 3-fire (left mouse: NOT PROVEN IN BATCH)"; Say($"  3: NOT PROVEN IN BATCH (left mouse): the rifle fires as before (it read {gun.InMag < mag})"); }
+                if (Application.isBatchMode) { notTestedSw += " 3-fire (left mouse: NOT PROVEN IN BATCH)"; Say($"  3: NOT PROVEN IN BATCH (left mouse): the rifle fires as before (it read {gun.InMag < mag})"); }
                 else Check22(gun.InMag < mag, "3: the rifle fires as before (step A leaves it)"); }
             watchSw = false; GateInput.End(); Pump32(false); Say($"  the gate's own: W pressed again {keyLost} times (it had not arrived)"); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {(fails22 == 0 && notTestedSw == "" ? "PASS" : fails22 == 0 ? "NOT TESTED:" + notTestedSw : fails22 + " RED" + (notTestedSw != "" ? ", NOT TESTED:" + notTestedSw : ""))}"); Done(fails22 == 0 && notTestedSw == "" ? 0 : 1);
         }

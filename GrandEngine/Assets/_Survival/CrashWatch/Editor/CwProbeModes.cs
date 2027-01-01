@@ -86,9 +86,17 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 for (int a = 0; a < 12 && !cs.BenchBuilt && !CraftSlice.BenchByHammer; a++) { var by = cs.BenchAt + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 2.2f; by.y = CrashWatchRig.I.GroundY(by.x, by.z); O.Move.Place(by, a * 30f + 180f); yield return Go(0.4f); inv.ByHand(1); yield return Go(0.4f); }
                 Check22(cs.BenchBuilt, $"FORCED: the bench stands (can he build it: {cs.CanBuildBench}; {cs.BenchNeeds})"); yield return Go(0.4f); cs.OpenList(); yield return Go(0.3f);
-                Check22(cs.ListOpen, $"FORCED: its list is opened by the gate's own call, he stands {Flat(T.Player.transform.position - cs.BenchAt).magnitude:0.0} m from it");
+                if (!GE.Survival.Inventory.OneWindow.On) Check22(cs.ListOpen, $"FORCED: its list is opened by the gate's own call, he stands {Flat(T.Player.transform.position - cs.BenchAt).magnitude:0.0} m from it");
+                else // play.one_window (PACK-WINDOW-1, Lead 1 Jan): the bench opens the ONE window, the way he plays; its recipes must be in it
+                {
+                    var win = GE.Survival.Hud.GameHud.Get() ? GE.Survival.Hud.GameHud.Get().Window : null; var bk = win ? win.Book : null; int bi = bk != null ? bk.Stations.FindIndex(s => s.Id == "bench") : -1;
+                    var atBench = bk != null ? bk.Listed().FindAll(r => r.Station == "bench") : new System.Collections.Generic.List<GE.Survival.Inventory.Make.Recipe>(); int inTabs = atBench.FindAll(r => win.TabOf(r.Id) >= 0).Count;
+                    Check22(win && win.Open && inv.PackShown, $"FORCED: the bench opens the one window by the gate's own call (window open {(win ? win.Open : false)}, pack {inv.PackShown}), he stands {Flat(T.Player.transform.position - cs.BenchAt).magnitude:0.0} m from it");
+                    Check22(bi >= 0 && win.StationLit(bi) && atBench.Count > 0 && inTabs == atBench.Count, $"FORCED: the bench's recipes are in it: its BENCH mark lit {(bi >= 0 && win && win.StationLit(bi))}, {inTabs} of {atBench.Count} bench recipes in its tabs ({string.Join(", ", atBench.ConvertAll(r => r.Id))})");
+                    yield return Tap(LoopModes.PackKey); yield return Go(0.4f); Check22(!inv.PackShown && !(win && win.Open), $"{LoopModes.PackKey} on the one window: it closes (pack {inv.PackShown})");
+                }
             }
-            if (cs && cs.ListOpen)
+            if (cs && cs.ListOpen && !GE.Survival.Inventory.OneWindow.On) // the old list's own keys
             {
                 bool outWas = LoopModes.WeaponOut; if (want) { yield return Tap(Key.Tab); yield return Go(0.4f); Check22(cs.ListOpen && !inv.PackShown && LoopModes.WeaponOut == outWas, $"Tab on the open list: it stays open, no pack, no change of mode (list {cs.ListOpen}, pack {inv.PackShown}, {Is()})"); }
                 yield return Tap(LoopModes.PackKey); yield return Go(0.4f); Check22(!cs.ListOpen && inv.PackShown, $"{LoopModes.PackKey} on the open list: it closes and the pack opens (list {cs.ListOpen}, pack {inv.PackShown})");
