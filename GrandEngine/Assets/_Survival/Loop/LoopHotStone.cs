@@ -145,6 +145,8 @@ namespace GE.Survival.Loop
                 // LOOK-AT-1: the hot thing is offered to the one arbiter of F. The pack offers the same thing as a stone: the row "hot_stone" stands
                 // above "stone" in f_order.csv, so the tie is this part's
                 FPick.Register(this, to => { var t = Aimed(out _, out _, out _); if (t) to.Add(new FPick.Offer { Kind = "hot_stone", What = t, Root = t.transform }); });
+                // AIM-OUTLINE-2: a hot stone is this part's, so the pack's hold on a cold stone does not sweep it up with the others
+                FPick.Claim(this, o => o is ItemThing t && t && one && one.Snow && HotStones.On && HotStoneRule.Of(kinds, t.Id, LyingC(t, one.Snow.AirC)) != null);
                 FPick.Lays["hot_stone"] = at =>
                 {
                     var k = kinds.Find(x => x.FilledFrom == null && x.Heat.Known && x.Cold != null);

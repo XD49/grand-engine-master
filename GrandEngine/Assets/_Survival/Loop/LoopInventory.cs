@@ -405,7 +405,7 @@ namespace GE.Survival.Loop
         int GatherItems(ItemThing it)
         {
                 int n = 0; var id = InvId(items.Table.rows[it.Row]); var body = Flat2(one.Valley.Player.transform.position);
-                foreach (var t in items.InReach(body, id, settings.gatherReachM)) { if (!Inv.HasRoom(id)) break; if (StoreItem(t, quiet: true)) n++; }
+                foreach (var t in items.InReach(body, id, settings.gatherReachM)) { if (!Inv.HasRoom(id)) break; if (t != it && FPick.OthersClaim(this, t)) continue; /* AIM-OUTLINE-2 */ if (StoreItem(t, quiet: true)) n++; }
                 Say(n > 0 ? $"took {n} {id}" : "nothing to take"); Gathered += n; return n;
         }
         int GatherWood(WoodPiece a)
@@ -414,7 +414,7 @@ namespace GE.Survival.Loop
             if (!OneHand(a, out var why)) { Say(why); return 0; }
             string kind = a.Kind; var me = Flat2(one.Valley.Player.transform.position);
             var all = new List<WoodPiece>();
-            foreach (var p in rig.W.Pieces) if (p.Kind == kind && Vector2.Distance(Flat2(p.Mid), me) <= settings.gatherReachM && OneHand(p, out _)) all.Add(p);
+            foreach (var p in rig.W.Pieces) if (p.Kind == kind && Vector2.Distance(Flat2(p.Mid), me) <= settings.gatherReachM && OneHand(p, out _) && (p == a || !FPick.OthersClaim(this, p))) all.Add(p); // AIM-OUTLINE-2: not another part's
             all.Sort((x, y) => Vector2.Distance(Flat2(x.Mid), me).CompareTo(Vector2.Distance(Flat2(y.Mid), me)));
             foreach (var p in all) { if (Inv.Add(kind, p) < 0) break; rig.W.Pieces.Remove(p); n++; }
             Stored += n; Gathered += n;

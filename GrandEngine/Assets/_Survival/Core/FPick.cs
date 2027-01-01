@@ -62,8 +62,15 @@ namespace GE.Survival.Core
             public Asks Ask;
         }
 
+        sealed class Claimer
+        {
+            public Object By;
+            public Func<object, bool> Mine;
+        }
+
         public static bool On => WillAct.SwitchOn;
         static readonly List<Taker> takers = new List<Taker>();
+        static readonly List<Claimer> claimers = new List<Claimer>();
         /// <summary>The kinds the check can lay: it presses F at every pair of them</summary>
         public static readonly Dictionary<string, Func<Vector3, Laid>> Lays = new Dictionary<string, Func<Vector3, Laid>>();
         /// <summary>A kind that cannot be laid at once (it needs a fire burnt down, or a thing in his hand): the part names the check that
@@ -93,11 +100,13 @@ namespace GE.Survival.Core
         static readonly List<Offer> asked = new List<Offer>();
         static FollowCamera view;
         static readonly List<Renderer> shapes = new List<Renderer>();
+        static readonly List<Collider> solids = new List<Collider>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             takers.Clear();
+            claimers.Clear();
             Lays.Clear();
             OwnPress.Clear();
             What = null;
@@ -118,6 +127,22 @@ namespace GE.Survival.Core
         {
             takers.RemoveAll(t => !t.By || t.By == by);
             takers.Add(new Taker { By = by, Ask = ask });
+        }
+
+        /// <summary>AIM-OUTLINE-2: this part says which lying things are its own kind, though another part's hold could sweep them up with its own
+        /// (a hot stone is not a cold stone). A hold that takes "all of its kind in reach" leaves what another part claims. Only asked with the switch on</summary>
+        public static void Claim(Object by, Func<object, bool> mine)
+        {
+            claimers.RemoveAll(c => !c.By || c.By == by);
+            claimers.Add(new Claimer { By = by, Mine = mine });
+        }
+
+        /// <summary>Another part than by claims this thing as its own kind. Always false with the switch off</summary>
+        public static bool OthersClaim(Object by, object what)
+        {
+            if (!On || what == null) return false;
+            foreach (var c in claimers) if (c.By && c.By != by && c.Mine(what)) return true;
+            return false;
         }
 
         /// <summary>Gets a press with no winner (the pack: "nothing there", and a stick held into the fire)</summary>
@@ -269,32 +294,59 @@ namespace GE.Survival.Core
             }
         }
 
+        /// <summary>A thing laid as a line (no meshes) is never thinner than this, m: a line of no width could never be under the crosshair</summary>
+        public const float ThinnestR = 0.05f;
+        const float Reach = 50f;
+
+        // AIM-OUTLINE-2 (the Lead 1 Jan: one rule for everything that can be looked at, new things too). The crosshair is on a thing when it meets
+        // its shape: its own colliders where it has solid ones (the shape the world holds), else its meshes' own boxes. A skinned mesh's box
+        // is in its root bone's space (Unity's localBounds), not the renderer's: a frozen soldier lying down was missed while a box beside him won.
         public static Score OffCross(Ray cross, in WillAct.Thing t)
         {
             var least = new Score { Off = float.MaxValue, Deep = float.MaxValue };
             if (!t.Root)
             {
                 const int Steps = 32;
-                for (int i = 0; i <= Steps; i++) Take(ref least, cross, Vector3.Lerp(t.A, t.B, i / (float)Steps), t.R);
+                for (int i = 0; i <= Steps; i++) Take(ref least, cross, Vector3.Lerp(t.A, t.B, i / (float)Steps), Mathf.Max(ThinnestR, t.R));
                 return least;
             }
+            t.Root.GetComponentsInChildren(solids);
+            bool solid = false;
+            foreach (var c in solids)
+            {
+                if (!c.enabled || c.isTrigger) continue;
+                solid = true;
+                if (c.Raycast(cross, out var hit, Reach))
+                {
+                    if (least.Off > 0f || hit.distance < least.Deep) least.Deep = hit.distance;
+                    least.Off = 0f;
+                    continue;
+                }
+                var cb = c.bounds;
+                float along = Mathf.Max(0f, Vector3.Dot(cb.center - cross.origin, cross.direction));
+                var p = cross.GetPoint(along);
+                bool closest = !(c is MeshCollider mc) || mc.convex; // Unity finds the nearest point only on convex shapes
+                Take(ref least, cross, closest ? c.ClosestPoint(p) : cb.ClosestPoint(p), 0f);
+            }
+            if (solid) return least;
             t.Root.GetComponentsInChildren(shapes);
             foreach (var s in shapes)
             {
                 if (!s.enabled) continue;
                 // the mesh's own box, turned with it: closer to the shape than the world's box
                 var b = s.localBounds;
-                var into = s.worldToLocalMatrix;
+                var space = s is SkinnedMeshRenderer sk && sk.rootBone ? sk.rootBone : s.transform;
+                var into = space.worldToLocalMatrix;
                 var own = new Ray(into.MultiplyPoint3x4(cross.origin), into.MultiplyVector(cross.direction));
                 if (b.IntersectRay(own, out float far))
                 {
-                    float deep = Vector3.Distance(cross.origin, s.localToWorldMatrix.MultiplyPoint3x4(own.GetPoint(far)));
+                    float deep = Vector3.Distance(cross.origin, space.localToWorldMatrix.MultiplyPoint3x4(own.GetPoint(far)));
                     if (least.Off > 0f || deep < least.Deep) least.Deep = deep;
                     least.Off = 0f;
                     continue;
                 }
                 float along = Mathf.Max(0f, Vector3.Dot(b.center - own.origin, own.direction));
-                Take(ref least, cross, s.localToWorldMatrix.MultiplyPoint3x4(b.ClosestPoint(own.GetPoint(along))), 0f);
+                Take(ref least, cross, space.localToWorldMatrix.MultiplyPoint3x4(b.ClosestPoint(own.GetPoint(along))), 0f);
             }
             return least;
         }
