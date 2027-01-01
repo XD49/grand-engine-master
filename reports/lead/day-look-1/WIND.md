@@ -350,3 +350,56 @@ The Lead's order: cliff first, then the fresh wind's wires, then the rim as one 
   one. The wall stands only where the outflow is strongest and its streamers do not thin with height, to read as one ring.
 - Views: the cliff-foot camera moved onto the start of the face (z -1003); a new view half way up the face looking at the lip (`cliffmid_off`).
 Risk: the far plumes may now be too white against the fog (a glowing cloud). To be judged in the run.
+
+## Run g14 (1 Jan 15:38 to 15:44, no other editor, but no cost part). Fresh wind fixed; the cliff fails a third time
+
+Compiled first try, 0 errors, PASS, off = today 0. Sheets on disk: `haze/wind_g14_proofs_1.jpg`, `_2.jpg`, `_3.jpg`. No phone pictures.
+
+Still wrong, worst first:
+1. **The cliff: still no answer.** From the foot the lip sits in the top tenth of the frame, white plume on a pale sky: one faint wisp. Along the lip from the
+   top: one small puff, though the field says full spill 20 m away. I do not yet know whether the plumes are not drawn or only not seen; the next run must
+   count them (a number per view: how many far plumes passed, and the spill every 10 m along the lip), and look from a free camera out in the air, side on.
+2. **On the steep face the streamers are long straight rays** (they follow the ground, and on a 60 degree face that stretches them). Ugly. They must stop
+   on steep ground; a face needs its own thing (snow pouring down or swirling at the foot), which does not exist yet.
+3. **My new half-way view is inside the ground.** Wasted.
+4. **The rim** now stands as a wall of torn white cloud with straight spokes under it. Stronger and one thing, but it is smoke, too white and too high, and
+   over the slope and the cliff it is loose scraps in the sky.
+5. The slope's bands are a little less regular; still fairly combed.
+
+Fixed: **the fresh wind's wires are gone**: soft pale patches a hand to a metre wide that come and go. Gale on slope, flat and ridge as approved (unchanged).
+
+## Buildings block the wind (the director, 1 Jan): PLAN, nothing built
+
+His words: "The wind need to show that it being block by the wall too. No snow or wind go through our building".
+
+What blocks the field today: the land only. Trees are behind a switch, not yet judged. The hull: no. Buildings: no. And the drawing does not know a room:
+the sheet lies on all ground, streamers and plumes are only hidden by what stands in front of them.
+
+Plan:
+1. **One blocker map in the field.** The field's 2 m cells are too coarse for a 0.375 m wall. A second map over the same 128 m window at 0.5 m cells:
+   wall top height, and roof overhead. Kept on the processor too (so game code reads it) and sent to the shaders.
+2. **One source of blockers, the cold's own:** `SnowRig.ExtraWalls` (Coder 4) already holds the grid walls, the walk-in hull and the lean-tos, and is what the
+   cold's shelter rays use. Reading the same list makes cold and wind agree. Missing in it: floors/roofs (`GridFloor`) and the hull's debris pieces.
+3. **What a blocker does:** a lee behind it by the land's own rule (8 times its height, by its share); faster round its ends with the streamers bent round;
+   lift on the windward face so streamers rise and pile there; no loose snow feed under a roof.
+4. **A room:** ground that is roofed and walled off from the wind gets factor 0: the sheet discards there, no streamer or plume is born there, and a streamer
+   is cut where it would cross a wall cell. Seen through a doorway the gale outside is drawn, as it should be.
+5. **A gap or door:** yes, a jet, because the lee is found by marching upwind through the 0.5 m map: a 1 m gap leaves a 1 m jet. Real fact: through a gap in a
+   lone wall the jet runs far (about 8 gap widths); into a room with no second opening the air cannot pass, so only a short jet and swirl at the door
+   (about 3 gap widths) and calm beyond. There is no door piece in the building system: a gap is a missing piece.
+6. **Falling snow is not mine:** `Weather/Look/SnowIntensity` + `SnowStreaks` and `SnowRig`'s flakes (Coder 4). They have no roof test: they fall indoors
+   today. They must read the same map (`_GES_Cover` in a shader, one call on the processor).
+7. **Proof:** the bench is the one world, where no building stands. First proof with stand-in boxes of the real pieces' sizes (1 m cells, 0.375 m thick,
+   1 m a level) entered through the same list; real pieces when the building's owner can place them in the bench.
+
+## The field as a GAME input (bodies pushed by wind): what it takes
+
+- **Cost per query:** `WindField.At` = about 14 height readings and a few lines of arithmetic; my estimate 1 to 2 millionths of a second, NOT measured
+  (to be timed in the cost run). With trees in: a near-tree search on top, dearer. Fifty bodies ten times a second is nothing.
+- **Range:** no limit from the player. The query reads the land's heights directly, wherever the land is loaded. Only the DRAWN field is a 128 m window.
+- **Two players far apart:** the same answer for the same place: it depends on the land, the weather's wind and the world's list of local winds only.
+- **What is missing:** (a) GUSTS exist only in the shaders. A body would feel a steady wind while the snow pulses. The gust needs a processor twin on a
+  shared clock. (b) The wind's direction and speed, the land and the local winds are statics the LOOK sets each frame; with no camera (a server) nobody sets
+  them. (c) The blocker map above must exist on the processor.
+- **To leave the look branch:** `WindField.cs` is pure and can move to Core or Weather as it is; the weather owns wind direction, speed and the gust clock;
+  the game owns the list of local winds (world state, with ids) and the blockers; the look only reads. Who owns it is the Lead's call.
