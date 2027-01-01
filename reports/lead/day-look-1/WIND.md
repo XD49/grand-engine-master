@@ -434,6 +434,10 @@ radii up (`radial_flat_hi`) to show `HeightM`; the cliff gets THE COUNT (each cl
 flat pink) and a camera out in the air, side on to the lip (`cliffair_off`).
 
 ### Hand-over list: the wind as a game input (waits for the director's yes)
+
+**RULE FIRST (agreed with the Lead, 1 Jan): anything in the game that is pushed, chilled or sheltered by the wind asks `WindBlock.At` / `SnowLook.WindAt`, NEVER the drawn map.** The drawn map is a picture for the shaders; it is made a little each frame and may be up to a second behind a wall just placed (longer in a big base after a wind turn).
+
+**GAME-READY CONDITION, not met:** the first blocker map of a big base (load, teleport) and a 5 degree wind turn still cost about half a second of work with 300 pieces, spread over some 13 s. Needs a cheaper point (fewer rays or a coarser map far from the camera) before the wind is called game-ready.
 1. A processor twin of the gust on a shared clock (gusts are in the shaders only).
 2. The weather owns wind direction and speed (today the look sets them each frame; a server with no camera has none).
 3. The blockers on the processor: DONE in code as `WindBlock.At` (this pass), to be proven by a run.
