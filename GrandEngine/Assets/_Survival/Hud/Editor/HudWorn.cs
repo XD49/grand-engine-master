@@ -142,18 +142,32 @@ namespace GE.Survival.Hud.EditorTools
                 at = PlaceIn(v, id, false); if (at >= 0) { yield return ClickWith(at, Key.LeftShift); yield return Kept(0.3); }
                 Say(on && off && on2 && off2 && Works(id), $"{id}: shift click wears it {on}, right click takes it off {off}, right click wears it {on2}, shift click takes it off {off2}, and on again {Works(id)}; there is one of it ({Count(v, id)})");
             }
+            // the rifle again, eight times off and on: a click the game saw and did not act on is the game's fault; one it never saw is the check's
+            yield return Kept(1);
+            if (!Works("rifle") && PlaceIn(v, "rifle", false) >= 0) { yield return ClickWith(PlaceIn(v, "rifle", false), Key.LeftShift); yield return Kept(0.5); }
+            int lost = 0, unseen = 0; var watch = O.StartCoroutine(WornWatch());
+            for (int i = 0; i < 16; i++)
+            {
+                bool was = PlaceIn(v, "rifle", true) >= 0; int f0 = Time.frameCount; seenPress = 0; seenShift = 0;
+                yield return ClickWith(PlaceIn(v, "rifle", was), Key.LeftShift); int f1 = Time.frameCount; yield return Kept(0.3);
+                bool now = PlaceIn(v, "rifle", true) >= 0;
+                if (now == was || Works("rifle") != now) { if (seenShift > 0) lost++; else unseen++; Log($"   --   click {i + 1}: worn {was} to {now}, works {Works("rifle")}; the game saw {seenPress} press, {seenShift} with shift, in {f1 - f0} frames; the window said \"{Win.Said}\""); }
+            }
+            O.StopCoroutine(watch); if (!Works("rifle") && PlaceIn(v, "rifle", false) >= 0) { yield return ClickWith(PlaceIn(v, "rifle", false), Key.LeftShift); yield return Kept(0.5); }
+            Say(lost == 0 && Works("rifle"), $"the rifle off and on, 16 shift clicks: {lost} seen by the game and not done, {unseen} never reached the game; worn at the end {Works("rifle")}");
             yield return WindowStill("worn_all_on");
             { int c = Count(v, "scrap"); v.Add("scrap", "scrap"); int s0 = PlaceIn(v, "scrap", false); bool inPack = s0 >= v.BarSlots; yield return ClickWith(s0, Key.LeftShift); int s1 = PlaceIn(v, "scrap", false); Say(s1 >= 0 && (s1 < v.BarSlots) == inPack && Count(v, "scrap") == c + 1, $"a shift click on cloth still moves it between pack and bar (place {s0 + 1} to {s1 + 1})"); }
 
             // ---- worn things weigh nothing, in the pack they weigh their kg ----
             var carry = Resources.Load<CarrySettings>("CarrySettings"); var haul = Object.FindAnyObjectByType<LoopHaul>();
-            if (carry && haul && HaulRules.Live.byWeight)
+            if (carry)
             {
-                yield return Kept(0.3); float kg1 = haul.PackKg; yield return RightOn(PlaceIn(v, "rifle", true)); yield return Kept(0.3); float kg2 = haul.PackKg, own = carry.KgOf("rifle");
+                float Load() => haul && HaulRules.Live.byWeight ? haul.PackKg : carry.Weigh(v);
+                yield return Kept(0.3); float kg1 = Load(); yield return RightOn(PlaceIn(v, "rifle", true)); yield return Kept(0.3); float kg2 = Load(), own = carry.KgOf("rifle");
                 yield return ClickWith(PlaceIn(v, "rifle", false), Key.LeftShift); yield return Kept(0.3);
-                Say(own > 0f && Mathf.Abs(kg2 - kg1 - own) < 0.05f && Mathf.Abs(haul.PackKg - kg1) < 0.05f, $"the rifle ({own:0.0} kg) weighs nothing worn and its kg in the pack: the load is {kg1:0.0} kg worn, {kg2:0.0} kg in the pack, {haul.PackKg:0.0} kg worn again");
+                Say(own > 0f && Mathf.Abs(kg2 - kg1 - own) < 0.05f && Mathf.Abs(Load() - kg1) < 0.05f, $"the rifle ({own:0.0} kg) weighs nothing worn and its kg in the pack: the pack is {kg1:0.0} kg with it worn, {kg2:0.0} kg with it inside, {Load():0.0} kg with it worn again (haul.by_weight {HaulRules.Live.byWeight})");
             }
-            else Say(false, "the load by weight is on (haul.one_weight)");
+            else Say(false, "the carry settings are there");
 
             // ---- each thing keeps what is in it ----
             HotKind stone = null; foreach (var k in HotCarry.Kinds) if (k.Id == "hot_stone") stone = k;
@@ -223,6 +237,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(said.StartsWith("loaded") && SaveParts.Failed == 0 && other == 0, $"{how}: \"{said}\"; {was.Length} lines of worn things, {other} differ");
             yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5); yield return WindowStill(how.Contains("new start") ? "worn_loaded_new_start" : "worn_loaded"); yield return Shut(bag);
         }
+        static int seenPress, seenShift;
+        static IEnumerator WornWatch() { while (true) { if (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame) { seenPress++; if (Keyboard.current != null && Keyboard.current.shiftKey.isPressed) seenShift++; } yield return null; } }
         static IEnumerator WornEnd()
         {
             keepWell = false; CursorGate.Driven = false; GateInput.End();

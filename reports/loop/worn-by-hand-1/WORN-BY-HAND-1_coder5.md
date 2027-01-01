@@ -4,7 +4,7 @@ Branch `survival/worn-by-hand-17`, on joint-16 276ea3144. Switch `gear.worn_by_h
 
 ## Weak points first
 
-1. Not run in Unity yet. Play with it on, a save and load with worn things, and OFF being the same as joint-16 in the pictures are unproven.
+1. OFF being the same as joint-16 in every pixel is not compared. The Unity check with it off looks at what the game does (five lines), not at the pictures. In the very first run one of five shift clicks on the rifle did nothing; 16 more in the next run all worked, and the cause was not found.
 2. Things on the ground are not kept by a save, as today. A dropped rifle lies at the hull again after a load; a dropped coat is lost.
 3. With the rifle in the pack, the weapon keys answer "no weapon" (`Loop/LoopModes.cs`, not changed).
 4. The `about` and `said` words of `recipes.csv` for snowshoes and heater still say "worn at once". No window shows them today.
@@ -38,8 +38,10 @@ No line of `CrashWatchPatrol.cs` changed. The rifle's part is the new file `Cras
 
 ## Hot stones
 
-A hot stone dropped from the window keeps its name (`HotThing.ToString`). Its test needs Unity and has not run.
+A hot stone dropped from the window keeps its name (`HotThing.ToString`). Its test passed in Unity on 1 Jan (all 184 tests of Loop).
 
 ## What my check showed
+
+**Unity, 1 Jan, seed 1, the director's rows:** `HudGate.WornByHand` with the switch on passed, `HudGate.WornAgain` (a new start that loads the first run's save: 11 lines of worn things, 0 differ) passed, `WornByHand` with the switch off passed, the storage box check passed.
 
 Offline compile: 96 assemblies, 0 errors. Worn gear: 19 tests, all pass. The 8 red tests are the same old ones.

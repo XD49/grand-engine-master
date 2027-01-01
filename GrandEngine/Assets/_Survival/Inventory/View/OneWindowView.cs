@@ -44,7 +44,7 @@ namespace GE.Survival.Inventory
         public event Action<string> Refused;
         // a no is said in the help line for a few seconds, and told to the caller
         string said = ""; float saidUntil; const string HelpLine = "click: pick up, click a place: put down (or drag)    right click: split / wear    shift click: to the bar and back\nctrl click, or click or drag out of the window: drop    click a recipe: make    I or Esc: close";
-        const string WearHelp = "click: pick up, click a place: put down (or drag)    right click: split / wear    shift click: wear, or to the bar and back\nctrl click, or click or drag out of the window: drop    click a recipe: make    I or Esc: close"; // WORN-BY-HAND-1
+        const string WearHelp = "click: pick up, click a place: put down (or drag)    right click: split / wear    shift click: wear, or to the bar\nctrl click, or click or drag out of the window: drop    click a recipe: make    I or Esc: close"; // WORN-BY-HAND-1
         void No(string why) { said = why; saidUntil = Time.unscaledTime + 3f; Refused?.Invoke(why); }
         public string Said => Time.unscaledTime < saidUntil ? said : "";
         /// <summary>The bar's places on the screen (InventoryView.PlaceRect), so a drag can end on the bar</summary>
