@@ -471,3 +471,28 @@ EDITOR in batch mode, not a built game. Home PC only (RTX 5060 Ti, Ryzen 5 7600)
 - **Laptop:** no number. Its graphics card is not on record. Estimate by rule only: drawn parts scale with the card, processor parts with one core.
 
 The list of every wind in the game and its owner: `WINDS_IN_GAME.md`.
+
+## Run g15: buildings block the wind, first pictures (1 Jan, 16:01:36 to 16:07:44, beside one other editor)
+
+Compiled, 0 errors, PASS, off = today max difference 0. Stand-in boxes at the real pieces' sizes; the bench world also has 3 real blockers of the cold's near the wreck.
+
+By numbers, along the wind through each stand-in (share of the wind left):
+- **Wall (12 m long, 3 m high):** 8 m upwind 1.00; 1 m before the face 0.79 with lift 0.6; behind it 0.00 at 1.5, 3, 8 and 16 m; 1.00 again at 30 m.
+- **Gap (1 m):** 1.00 through the gap and to 3 m behind; 0.00 at 8 m. The jet dies at about 5 gap widths, not the 8 planned: to tune.
+- **Room:** 0.00 everywhere inside, roofed.
+
+By eye, judged hard:
+- **(b) inside the closed room, looking out: ANSWERS.** Still air and a plain floor inside, the gale bright and streaming in the doorway, a small tongue of
+  snow at the sill. Weak: the floor inside is the land's snow (a stand-in has no floor); the falling snow would still fall inside (Coder 4's).
+- **(a) the wall from the side: DOES NOT ANSWER. My camera's fault:** it looks along the wall, so the wall is a thin post and the two sides cannot be told
+  apart. No phone picture. Needs a raised three-quarter view showing the windward face and the lee at once.
+- **Behind the wall with the gap:** the lee is plainly calm and bare, with only a wisp at the gap; but the gale beyond is hidden by the wall, so it is half a proof.
+- **The room from outside:** veiled; streamers run in front of it; proves little.
+
+**The cliff COUNT: the plumes ARE drawn.** Painted pink they cover 24% of the picture from the cliff top, 7% from the air camera, 0.8% from the foot (three
+slivers at the top edge), and 0 when the wind blows AT the cliff (right). In the true picture the same plumes are nearly invisible. So three failures by eye
+were not a placing fault: they are drawn but not SEEN. Each is one huge faint sheet, white on white fog. The cure is contrast and shape (smaller, denser,
+a shaded side), not the field. From the foot they also stand almost out of frame: the lip is 60 m up.
+
+Also: streamers no longer stretch into rays on the cliff face. The rim with the source three radii up is lower and less white than at its own radius
+(`radial_flat_hi` against `radial_flat`): HeightM works; the low rim is still streaky white.
