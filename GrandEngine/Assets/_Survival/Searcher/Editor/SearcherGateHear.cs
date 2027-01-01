@@ -58,10 +58,11 @@ namespace GE.Survival.Searcher.EditorTools
 
         static IEnumerator Hear()
         {
-            foreach (var d in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) d.enabled = false; var pat = CrashWatchPatrol.I; yield return Until(() => pat.Gun, 20f);
-            if (LoopModes.Active) { GateInput.Begin(); yield return Wait(0.3f); yield return GateInput.Click(); }
+            NoFalls(); var pat = CrashWatchPatrol.I; yield return Until(() => pat.Gun, 20f);
+            if (LoopModes.Active) { CursorGate.Driven = true; GateInput.Begin(); yield return Wait(0.3f); } // the mode key counts only while the mouse is the game's: in a batch run nothing locks it, so the gate says so
             if (!pat.HasRifle) { Put(pat.RifleAt, 90f); yield return Wait(1f); Check(pat.TakeRifle(), "he takes the rifle at the wreck"); yield return Wait(2f); }
-            if (LoopModes.Active && !LoopModes.WeaponOut) { yield return GateInput.Tap(LoopModes.SwitchKey); yield return Until(() => LoopModes.WeaponOut && !LoopModes.Changing, 4f); }
+            if (LoopModes.Active && !LoopModes.WeaponOut) { yield return GateInput.Tap(LoopModes.SwitchKey); yield return Until(() => LoopModes.WeaponOut && !LoopModes.Changing, 4f); yield return Wait(0.5f); }
+            Check(Gun.enabled, $"the rifle is in his hands (two modes {LoopModes.Active}, drawn {LoopModes.WeaponOut}, refused {LoopModes.Refusals} {LoopModes.RefusedWhy})"); if (!Gun.enabled) yield break; // no gun: the cases below would prove nothing
             Check(E != null, "it listens"); if (E == null) yield break; { var p = ForestSpot(sr.Pool, 120f); Put(p, 0f); yield return Wait(4f); Speed(); }
 
             yield return Fresh("1: 45 rounds, then he runs 150 m"); int c0 = E.Calls; var place = Him.position; yield return Fire(45); Check(E.Calls == c0 + 1 && sr.Called.HasValue, "45 rounds call it"); Check(Flat(E.LastAt - place).magnitude < 3f, $"to the place of the sound ({Flat(E.LastAt - place).magnitude:0.0} m from where he stood)");
