@@ -270,3 +270,4 @@
 - [Death: body keeps the loot](death-body-keeps-loot.md) — 1 Jan 2027 DECIDED: wake with nothing, world carries on, items stay on the fallen body until fetched, body never despawns
 - [Real sun path + day look](real-sun-path-day-look.md) — 1 Jan 2027: propose a more beautiful realistic day; one sun path true to real directions; DAY-LOOK-1 at Coder 7
 - [Enemy armour answers](enemy-armour-answers.md) — 1 Jan 2027 DECIDED: swarm no plate, plates block fully, first armoured = big swarm then charger, patrol of 3 too easy; pistol-first OPEN
+- [Haul dead machine: forest first](haul-dead-machine-forest-first.md) — 1 Jan 2027: snowfield six decided (snow wall cut); hauling + processing a dead Shepherd is taught in the forest before the snowfield engine body
