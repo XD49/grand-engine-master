@@ -10,7 +10,7 @@ namespace GE.Survival.Shepherd
     public sealed class ShepherdDriver : MonoBehaviour
     {
         /// <summary>What the scene gives: everyone it could meet; their bodies; harm to one of them; a jolt felt at a place (0..1)</summary>
-        public Func<IReadOnlyList<Seen>> Players; public Func<IReadOnlyList<Collider>> PlayerBodies; public Action<int, float, Vector3> Harm; public Action<Vector3, float> Jolt;
+        public Func<IReadOnlyList<Seen>> Players; public Func<IReadOnlyList<Collider>> PlayerBodies; public Action<int, float, Vector3> Harm; ShepherdShake shake; public ShepherdShake Shake => shake;
         /// <summary>Who shoots and from where: the gun's hit names neither yet</summary>
         public Func<(int player, Vector3 from)> Shooter;
         public PatrolSquad Squad { get; private set; } public SwarmMoves Moves { get; private set; } public CraneBody Crane { get; private set; } public WorldFeel Feel { get; private set; } public EnemyKind Kind { get; private set; } public ShepherdTier Tier => Squad.Tier;
@@ -20,13 +20,13 @@ namespace GE.Survival.Shepherd
 
         public static ShepherdDriver Make(int id, int seed, Vector3 at, int tier, WorldFeel feel, float coneDeg, float plateX = 1f, IWalkLand land = null, Func<Vector3, bool> opens = null)
         {
-            var g = new GameObject("Shepherd fight " + id); var d = g.AddComponent<ShepherdDriver>(); d.n = ShepherdNumbers.Now; d.Feel = feel; var n = d.n;
+            var g = new GameObject("Shepherd fight " + id); var d = g.AddComponent<ShepherdDriver>(); d.n = ShepherdNumbers.Now; d.shake = g.AddComponent<ShepherdShake>(); d.Feel = feel; var n = d.n;
             var enemies = TableReader.Get("enemies"); var parts = TableReader.Get("enemy_parts"); var kind = d.Kind = EnemyKind.From(enemies, parts, "shepherd"); foreach (var p in kind.Parts) if (p.Kind == EnemyPart.Plate) p.Health *= plateX;
             at.y = feel.Ground(at + Vector3.up * 5f, 1f); d.Moves = new SwarmMoves(n, feel); d.Walk = new ShepherdWalk(n, land ?? feel); d.Squad = new PatrolSquad(id, seed, at, ShepherdTier.From(TableReader.Get("shepherd_tiers"), tier), kind, EnemyKind.From(enemies, parts, "roller"), new RiseGround(seed, n, opens ?? feel.Open, p => feel.Ground(p + Vector3.up * 3f, 1f)), n, feel.Clear, feel.Way, d.Walk.Plan); d.Squad.Path.WayM = () => d.Walk.LengthM;
-            d.Squad.Eyes.ConeDeg = coneDeg; foreach (var r in d.Squad.Rollers) { r.At.y = feel.Ground(r.At + Vector3.up * 3f, 1f); r.Goal = r.At; } d.Crane = CraneBody.Make(g.transform, d.Squad, n, d.HitCrane, feel.Ground);
+            d.Squad.Eyes.ConeDeg = coneDeg; foreach (var r in d.Squad.Rollers) { r.At.y = feel.Ground(r.At + Vector3.up * 3f, 1f); r.Goal = r.At; } d.Crane = CraneBody.Make(g.transform, d.Squad, n, d.HitCrane, feel.Ground, feel.Under);
             d.Crane.Trod += (a, b) => { d.Steps++; d.Trod?.Invoke(a, b); };
-            d.Crane.Stepped += p => { Sfx.Play("breaker_step", p, 0.5f, 0.85f); FightBits.Burst(FightBits.Puff.Snow, p, Vector3.up, 10, 1.6f, 0.09f, 1f); d.Jolt?.Invoke(p, 0.12f); };
-            d.Crane.Fell += p => { Sfx.Play("breaker_crash", p, 1f, 0.7f); FightBits.Ring(new Vector3(p.x, d.Squad.At.y, p.z), 1.2f, 24, 5f); d.Jolt?.Invoke(p, 0.8f); }; d.Say($"made: tier {tier}, health {d.Squad.Life.Health:0}, {d.Squad.Rollers.Count} rollers walk with it"); return d;
+            d.Crane.Stepped += p => { Sfx.Play("breaker_step", p, 0.5f, 0.85f); FightBits.Burst(FightBits.Puff.Snow, p, Vector3.up, 10, 1.6f, 0.09f, 1f); d.shake.Hit(p, d.n.shakeStep); };
+            d.Crane.Fell += p => { Sfx.Play("breaker_crash", p, 1f, 0.7f); FightBits.Ring(new Vector3(p.x, d.Squad.At.y, p.z), 1.2f, 24, 5f); d.shake.Hit(p, 0.8f); }; Shepherds.Add(d.Squad); d.Say($"made: tier {tier}, health {d.Squad.Life.Health:0}, {d.Squad.Rollers.Count} rollers walk with it"); return d;
         }
         public ShepherdWalk Walk { get; private set; }
         /// <summary>The scene's land answers: a foot came down (heel, toe); how the body leans into the wind (degrees about the world's axes)</summary>
@@ -57,13 +57,13 @@ namespace GE.Survival.Shepherd
                 {
                     case PatrolEventKind.WindUp: Say("winds up"); Sfx.Play("breaker_windup", e.At + Vector3.up * 3f, 1f, 0.8f); break;
                     case PatrolEventKind.Swing: Sfx.Play("dive_snow", e.At + Vector3.up * 4f, 0.8f, 0.5f); break;
-                    case PatrolEventKind.Planted: { var p = Crane.StaffFoot; Say("the staff stands"); Sfx.Play("breaker_crash", p, 1f, 0.75f); FightBits.Ring(p, 0.6f, 26, 6f); Jolt?.Invoke(p, 0.7f); break; }
+                    case PatrolEventKind.Planted: { var p = Crane.StaffFoot; Say("the staff stands"); Crane.Vitals.Blow(); Sfx.Play("breaker_crash", p, 1f, 0.75f); FightBits.Ring(p, 0.6f, 26, 6f); shake.Hit(p, n.shakePlant); break; }
                     case PatrolEventKind.Winch: Sfx.Play("cant_thud", Crane.WeightAt, 0.35f, 1.5f); break;
-                    case PatrolEventKind.Blow: { Blows++; var p = Crane.StaffFoot; Sfx.Play("pulse_1_big", p, 0.9f); Sfx.Play("breaker_hit", p, 0.8f, 0.8f); FightBits.Ring(p, 0.5f, 18, 4.5f); Jolt?.Invoke(p, 0.45f); break; }
+                    case PatrolEventKind.Blow: { Blows++; Crane.Vitals.Blow(); var p = Crane.StaffFoot; Sfx.Play("pulse_1_big", p, 0.9f); Sfx.Play("breaker_hit", p, 0.8f, 0.8f); FightBits.Ring(p, 0.5f, 18, 4.5f); shake.Hit(p, n.shakeBlow); break; }
                     case PatrolEventKind.Woke: Woke++; Sfx.Play("ice_crack_big", e.At, 0.5f, 1.3f); break;
                     case PatrolEventKind.Moved: Sfx.Play("ice_crack_big", e.At, 0.4f, 1.5f); break;
                     case PatrolEventKind.Burst: Burst++; Sfx.Play("dive_snow", e.At, 0.9f); Sfx.Play("breaker_step", e.At, 0.4f, 1.5f); FightBits.Burst(FightBits.Puff.Snow, e.At, Vector3.up, 34, 5f, 0.13f, 0.7f); break;
-                    case PatrolEventKind.ShepherdDied: { var p = Shooter != null ? Shooter().from : Squad.At + Vector3.forward; Say($"dead; {Squad.Rollers.Count} rollers stand lost"); Crane.Die(p); Sfx.Play("machine_die", e.At + Vector3.up * 2f, 1f, 0.6f); Sfx.Play("core_blast_boom", e.At + Vector3.up * 2f, 1f); FightBits.Burst(FightBits.Puff.Spark, Crane.CoreAt, Vector3.up, 60, 8f, 0.07f, 1f); Jolt?.Invoke(e.At, 0.6f); break; }
+                    case PatrolEventKind.ShepherdDied: { var p = Shooter != null ? Shooter().from : Squad.At + Vector3.forward; Say($"dead; {Squad.Rollers.Count} rollers stand lost"); Crane.Die(p); Sfx.Play("machine_die", e.At + Vector3.up * 2f, 1f, 0.6f); Sfx.Play("core_blast_boom", e.At + Vector3.up * 2f, 1f); FightBits.Burst(FightBits.Puff.Spark, Crane.CoreAt, Vector3.up, 60, 8f, 0.07f, 1f); shake.Hit(e.At, 0.6f); break; }
                 }
             Squad.Events.Clear();
         }
@@ -90,7 +90,7 @@ namespace GE.Survival.Shepherd
         {
             var (player, from) = Shooter != null ? Shooter() : (0, point - Vector3.forward); var back = (from - point).normalized; if (Squad.Life.Dead) { Sfx.Play("bullet_hit_metal", point, 0.4f, 0.8f); return; }
             string side = Crane.SideOf(from, point), takes = HitSide.Part(Squad.Life, part.Id, side);
-            if (takes == null) { Sfx.Play("bullet_hit_metal", point, 0.3f, 0.75f); FightBits.Burst(FightBits.Puff.Spark, point, back, 2, 2f, 0.025f); return; } // iron: a dull knock, a spark or two
+            if (takes == null) { Squad.Struck(player, from, "shepherd_iron", dmg); Sfx.Play("bullet_hit_metal", point, 0.3f, 0.75f); FightBits.Burst(FightBits.Puff.Spark, point, back, 2, 2f, 0.025f); return; } // iron: a dull knock, a spark or two
             float left = Squad.Life.Left(takes); var a = Squad.HitShepherd(player, from, takes, dmg, side); Crane.Flash(takes); var kind = Squad.Life.Kind[takes].Kind;
             if (kind == EnemyPart.Plate) { Sfx.Play("bullet_hit_metal", point, 0.75f, 1f); FightBits.Burst(FightBits.Puff.Spark, point, back, 7, 4f, 0.04f); float half = Squad.Life.Kind[takes].Health * 0.5f; if (left > half && Squad.Life.Left(takes) <= half && a.Broke == null) Sfx.Play("ice_crack_big", point, 0.9f, 0.8f); }
             else if (kind == EnemyPart.Core) { Sfx.Play("core_pulse_knock", point, 1f, 1.2f); Sfx.Play("bullet_hit", point, 0.9f); FightBits.Burst(FightBits.Puff.Spark, point, back, 18, 6f, 0.06f, 0.8f); }
@@ -100,7 +100,7 @@ namespace GE.Survival.Shepherd
         void Gave(string id, string side, Vector3 from)
         {
             Broken.Add(id); var at = Crane.PlaceOf(id); bool plate = Squad.Life.Kind[id].Kind == EnemyPart.Plate, body = Array.IndexOf(Squad.Life.Kind[id].Covers, "shepherd_core") >= 0; Say($"{id} broke{(body ? ": the core lies open on that side" : "")}, health {Squad.Life.Health:0}");
-            Crane.Broke(id, from); Sfx.Play(plate ? "breaker_crash" : "machine_die", at, 1f, plate ? 1.1f : 0.9f); FightBits.Burst(FightBits.Puff.Spark, at, Vector3.up, 40, 7f, 0.06f, 1f); FightBits.Burst(FightBits.Puff.Iron, at, Vector3.up, 14, 4f, 0.1f, 1f); if (body) Sfx.Play("core_whine_rise_02", at, 1f, 1.2f); if (!plate) Sfx.Play("core_blast_boom", at, 0.7f, 1.3f); Jolt?.Invoke(at, 0.3f);
+            Crane.Broke(id, from); Sfx.Play(plate ? "breaker_crash" : "machine_die", at, 1f, plate ? 1.1f : 0.9f); FightBits.Burst(FightBits.Puff.Spark, at, Vector3.up, 40, 7f, 0.06f, 1f); FightBits.Burst(FightBits.Puff.Iron, at, Vector3.up, 14, 4f, 0.1f, 1f); if (body) Sfx.Play("core_whine_rise_02", at, 1f, 1.2f); if (!plate) Sfx.Play("core_blast_boom", at, 0.7f, 1.3f); shake.Hit(at, 0.3f);
         }
         void HitRoller(RollerPart part, float dmg, Vector3 point)
         {
@@ -110,6 +110,6 @@ namespace GE.Survival.Shepherd
             if (!a.Died) return; Killed++; if (b != null) { b.Gone(true); bodies.Remove(r.Id); } Sfx.Play("machine_die", r.At, 0.6f, 1.6f); Read();
         }
         public Vector3 BodyOf(Roller r) => r.At + Vector3.up * 0.45f; public Vector3 IrisOf(Roller r) => r.At + Vector3.up * 0.51f + r.Face * 0.5f;
-        void OnDestroy() { foreach (var b in bodies.Values) b.Gone(false); bodies.Clear(); }
+        void OnDestroy() { Shepherds.Remove(Squad); foreach (var b in bodies.Values) b.Gone(false); bodies.Clear(); }
     }
 }

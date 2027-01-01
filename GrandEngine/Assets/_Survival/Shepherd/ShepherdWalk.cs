@@ -29,7 +29,7 @@ namespace GE.Survival.Shepherd
         sealed class Node { public int X, Z; public Vector3 At; public float G, F; public Node From; public bool Done; }
         const float SlopeOverM = 3f, HeadM = 4.2f; const int PerPlan = 7000, PerStep = 9000; const float Lean = 1.5f; // it looks toward its goal first: the way found may be half as long again as the best, for a tenth of the looking
         readonly ShepherdNumbers n; readonly IWalkLand land; readonly List<Node> heap = new List<Node>(); readonly Dictionary<long, Node> nodes = new Dictionary<long, Node>(); readonly List<Vector3> line = new List<Vector3>();
-        int budget = PerStep, at; float checkT, stuckT; Vector3 mark;
+        bool again; int budget = PerStep, at; float checkT, stuckT; Vector3 mark;
         public readonly List<Vector3> Points = new List<Vector3>();
         /// <summary>m of the way it has found</summary>
         public float LengthM { get; private set; }
@@ -86,11 +86,11 @@ namespace GE.Survival.Shepherd
         /// <summary>One step along the way. yaw: how its body stands now: it turns first, then walks. What comes back is its new place</summary>
         public Vector3 Step(float dt, Vector3 from, float ms, float yaw)
         {
-            if (Held || at >= Points.Count || ms <= 0f) return from; while (at < Points.Count - 1 && Flat.Dist(from, Points[at]) < 0.5f) at++; var to = Points[at]; float left = Flat.Dist(from, to); if (left < 0.05f) return from;
+            if (at >= Points.Count && !Held) { Held = true; Helds++; } if (Held || ms <= 0f) return from; while (at < Points.Count - 1 && Flat.Dist(from, Points[at]) < 0.5f) at++; var to = Points[at]; float left = Flat.Dist(from, to); if (left < 0.05f) return from;
             var d = Heading = Flat.Dir(from, to); float off = Mathf.Abs(Mathf.DeltaAngle(yaw, Flat.Yaw(d)));
             if ((checkT -= dt) <= 0f) { checkT = 0.5f; if (!Straight(from, to, 2.5f) && !Re(from)) return from; }
             Share = land.Share(from, d); var near = from + d * 0.9f; if (Mathf.Abs(land.Ground(near, n.stepUpM + 0.3f) - from.y) > 0.4f || Mathf.Abs(land.Ground(from - d * 0.5f, n.stepUpM + 0.3f) - from.y) > 0.4f) Share *= n.stepSlow; // a high step is heavy work
-            float go = off > 50f ? 0f : ms * Share * Mathf.Cos(off * Mathf.Deg2Rad); if (off <= 50f) stuckT += dt; if (Flat.Dist(from, mark) > 0.4f) { mark = from; stuckT = 0f; } else if (stuckT > 5f) { stuckT = 0f; if (!Re(from)) return from; stuckT = 2f; }
+            float go = off > 50f ? 0f : ms * Share * Mathf.Cos(off * Mathf.Deg2Rad); if (off <= 50f) stuckT += dt; if (Flat.Dist(from, mark) > 0.4f) { mark = from; stuckT = 0f; again = false; } else if (stuckT > Mathf.Max(4f, 2f / ms)) { if (again) { Held = true; Helds++; return from; } if (!Re(from)) return from; again = true; } // looked again once and still no step further: it gives this walk up
             var p = from + d * Mathf.Min(go * dt, left); float y = land.Ground(p, n.stepUpM + 0.3f); p.y = Mathf.MoveTowards(from.y, y, Mathf.Max(1f, Mathf.Abs(y - from.y) * 4f) * dt); return p;
         }
         bool Re(Vector3 from) { Again++; var goal = Points[Points.Count - 1]; from.y = land.Ground(from, n.stepUpM + 0.3f); Begin(); if (Plan(from, goal)) return true; Held = true; Helds++; return false; }

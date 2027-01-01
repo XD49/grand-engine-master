@@ -8,9 +8,10 @@ namespace GE.Survival.Shepherd
     // and never higher than the lower leg can reach. Two bones a leg, the knee bends the way the clip bends it.
     public sealed class CraneLegs
     {
-        public const float StrideM = 58f / 24f * 0.75f, FirstPhase = 10f / 58f; const float AnkleM = 0.22f, HipM = 0.65f, LandM = 0.39f, LiftM = 0.42f, ReachM = 2.3f, Over = 1.6f, StepS = 0.5f;
-        sealed class Foot { public Vector3 At, From, To, Normal = Vector3.up; public float U, Lift; public bool Air, Timed, Set, Even, Tilt; public int Side; }
-        readonly Foot[] feet = { new Foot { Side = -1 }, new Foot { Side = 1 } }; readonly Func<Vector3, float, float> ground; float rootY, rootV; bool set;
+        public const float StrideM = 58f / 24f * 0.75f, FirstPhase = 10f / 58f; const float AnkleM = 0.22f, HipM = 0.65f, LandM = 0.39f, LiftM = 0.42f, ReachM = 2.3f, Over = 1.6f; /// <summary>Seconds of a step while it stands or turns</summary>
+        public float StepS = 0.5f;
+        sealed class Foot { public Vector3 At, From, To, Normal = Vector3.up; public float U, Lift, Yaw; public Vector3 Fwd => new Vector3(Mathf.Sin(Yaw * Mathf.Deg2Rad), 0f, Mathf.Cos(Yaw * Mathf.Deg2Rad)); public bool Air, Timed, Set, Even, Tilt; public int Side; }
+        readonly Foot[] feet = { new Foot { Side = -1 }, new Foot { Side = 1 } }; readonly Func<Vector3, float, float> ground; float rootY, rootV, dropped, lastDt; bool set;
         /// <summary>A foot came down here; its heel and toe</summary>
         public event Action<Vector3> Stepped; public event Action<Vector3, Vector3> Trod;
         public CraneLegs(Func<Vector3, float, float> groundAt) { ground = groundAt; }
@@ -31,11 +32,11 @@ namespace GE.Survival.Shepherd
         /// <summary>at: where the rules say it is. phase 0..1 of the walk, or below 0 when it does not walk. homeZ: where the clip has each foot, m ahead of its middle</summary>
         public void Step(float dt, Vector3 at, float yaw, float phase, float homeL, float homeR)
         {
-            var q = Quaternion.Euler(0f, yaw, 0f); var fwd = q * Vector3.forward; OffGround = 0f;
+            var q = Quaternion.Euler(0f, yaw, 0f); var fwd = q * Vector3.forward; OffGround = 0f; lastDt = dt;
             for (int i = 0; i < 2; i++)
             {
                 var f = feet[i]; var home = at + q * new Vector3(f.Side * HipM, 0f, i == 0 ? homeL : homeR);
-                if (!f.Set || Flat.Dist(f.At, home) > 3f) { f.Set = true; f.Air = false; f.At = home; f.At.y = Rest(home, at.y, fwd, out f.Normal); } // put down somewhere new
+                if (!f.Set || Flat.Dist(f.At, home) > 3f) { f.Set = true; f.Air = false; f.Yaw = yaw; f.At = home; f.At.y = Rest(home, at.y, fwd, out f.Normal); } // put down somewhere new
                 if (phase >= 0f)
                 {
                     float u = Mathf.Repeat(phase - (i == 0 ? FirstPhase + 0.5f : FirstPhase), 1f) / 0.5f;
@@ -44,10 +45,10 @@ namespace GE.Survival.Shepherd
                 }
                 else
                 {
-                    if (f.Air) f.Timed = true; else if (Flat.Dist(f.At, home) > 0.25f && !feet[1 - i].Air) { f.Air = f.Timed = true; f.From = f.At; f.U = 0f; } // it stands or turns: one foot after the other
-                    if (f.Air) { f.U += dt / StepS; f.To = home; if (f.U >= 1f) Land(f, fwd); }
+                    if (f.Air) f.Timed = true; else if ((Flat.Dist(f.At, home) > 0.25f || Mathf.Abs(Mathf.DeltaAngle(f.Yaw, yaw)) > 20f) && !feet[1 - i].Air) { f.Air = f.Timed = true; f.From = f.At; f.U = 0f; } // it stands or turns: one foot after the other
+                    if (f.Air) { f.U += dt / StepS; f.To = home; if (f.U >= 1f) { f.To.y = Rest(f.To, at.y, fwd, out var on); f.Tilt = on != Vector3.up; Land(f, fwd); } }
                 }
-                if (f.Air) Swing(f, at.y, fwd); else { float y = Rest(f.At, at.y, fwd, out var nm, f.Even); f.Normal = Vector3.Slerp(f.Normal, nm, dt * 6f); f.At.y = Mathf.MoveTowards(f.At.y, y, Mathf.Max(0.5f, Mathf.Abs(y - f.At.y) * 5f) * dt); OffGround = Mathf.Max(OffGround, Mathf.Abs(f.At.y - y)); }
+                if (f.Air) { f.Yaw = yaw; Swing(f, at.y, fwd); } else { float y = Rest(f.At, f.At.y, f.Fwd, out var nm, f.Even); f.Normal = Vector3.Slerp(f.Normal, nm, dt * 6f); f.At.y = Mathf.MoveTowards(f.At.y, y, Mathf.Max(0.5f, Mathf.Abs(y - f.At.y) * 5f) * dt); OffGround = Mathf.Max(OffGround, Mathf.Abs(f.At.y - y)); }
             }
             float a = Base(feet[0]), b = Base(feet[1]), want = Mathf.Min((a + b) * 0.5f, Mathf.Min(a, b) + 0.6f); if (!set) { set = true; rootY = want; } rootY = Mathf.SmoothDamp(rootY, want, ref rootV, 0.28f, 10f, Mathf.Max(dt, 1e-4f));
         }
@@ -65,6 +66,7 @@ namespace GE.Survival.Shepherd
         {
             var p = root.position; p.y = rootY; root.position = p; float drop = 0f;
             for (int i = 0; i < 2; i++) { var hip = tr[i == 0 ? legL : legR].position; var a = Ankle(feet[i]); float h = Flat.Dist(hip, a), v = Mathf.Sqrt(Mathf.Max(0.04f, ReachM * ReachM - h * h)); if (!feet[i].Air) drop = Mathf.Max(drop, hip.y - a.y - v); }
+            dropped = Mathf.Max(Mathf.MoveTowards(dropped, drop, 2.5f * lastDt), drop - 0.15f); drop = dropped; // the hips sink, they do not jump
             if (drop > 0f) { p.y -= drop; root.position = p; } TooShort = Mathf.Max(0f, drop - 0.7f);
             Leg(tr, legL, feet[0], yaw); Leg(tr, legR, feet[1], yaw);
         }
@@ -74,7 +76,7 @@ namespace GE.Survival.Shepherd
             Transform a = tr[thigh], b = tr[thigh + 1], c = tr[thigh + 2]; var hip = a.position; var knee = b.position - hip; var to = Ankle(f) - hip; float la = knee.magnitude, lb = (c.position - b.position).magnitude, d = Mathf.Clamp(to.magnitude, Mathf.Abs(la - lb) + 0.05f, la + lb - 0.01f); var dir = to.normalized; to = dir * d;
             var bend = Vector3.ProjectOnPlane(knee, dir); if (bend.sqrMagnitude < 1e-4f) bend = Vector3.ProjectOnPlane(-(Quaternion.Euler(0f, yaw, 0f) * Vector3.forward), dir); bend.Normalize();
             float x = (la * la - lb * lb + d * d) / (2f * d), y = Mathf.Sqrt(Mathf.Max(0f, la * la - x * x)); a.rotation = Quaternion.FromToRotation(knee, dir * x + bend * y) * a.rotation;
-            b.rotation = Quaternion.FromToRotation(c.position - b.position, hip + to - b.position) * b.rotation; c.rotation = Quaternion.FromToRotation(Vector3.up, f.Normal) * Quaternion.Euler(0f, yaw, 0f);
+            b.rotation = Quaternion.FromToRotation(c.position - b.position, hip + to - b.position) * b.rotation; c.rotation = Quaternion.FromToRotation(Vector3.up, f.Normal) * Quaternion.Euler(0f, f.Yaw, 0f);
         }
     }
 }

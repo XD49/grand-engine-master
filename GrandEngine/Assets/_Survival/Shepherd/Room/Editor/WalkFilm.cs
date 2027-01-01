@@ -27,7 +27,7 @@ namespace GE.Survival.Shepherd.Room.EditorTools
     public sealed class WalkWatch
     {
         readonly ShepherdDriver d; readonly Func<float, float, float> surface; Vector3 was, mark; float markT, t0; bool on;
-        public float M, WorstOff, MeanOff, WorstTilt, StuckS, HighStep, LowY = 1e9f, HighY = -1e9f, WorstShort, FastestRise, WorstSink; int n; readonly float[] foot = new float[2]; readonly bool[] air = { true, true }; float endHigh, endLow, edgeS, flyS, dragS; int fell; bool hooked;
+        public float M, WorstOff, MeanOff, WorstTilt, StuckS, HighStep, LowY = 1e9f, HighY = -1e9f, WorstShort, FastestRise, WorstSink; int n; readonly float[] foot = new float[2]; readonly bool[] air = { true, true }; float endHigh, endLow, edgeS, flyS, dragS; int fell, clear; bool hooked;
         public WalkWatch(ShepherdDriver driver, Func<float, float, float> land) { d = driver; surface = land; }
         public float Seconds => Time.time - t0;
         public void Tick(float dt)
@@ -42,8 +42,8 @@ namespace GE.Survival.Shepherd.Room.EditorTools
         // the shaft against the land, read again here on its own (not the sums that set it): every 0.1 m from a third of it to its end
         void Staff1(float dt, Vector3 at)
         {
-            dragS += dt; if (d.Crane.OnEdge) edgeS += dt; var h = d.Crane.StaffHand; var e = d.Crane.StaffEnd; float gap = 9f, where = 0f; for (int i = 20; i <= 60; i++) { var p = Vector3.Lerp(h, e, i / 60f); float g = d.Feel.Ground(p + Vector3.up * 0.02f, 0.45f) - (Sink != null ? Sink(p) : 0f), o = p.y - 0.05f - g; if (o < gap) { gap = o; where = i / 10f; } }
-            if (!d.Crane.StaffFalls && gap > endHigh) { endHigh = gap; Note($"staff {gap:0.00} m over the land", at); } if (gap < endLow) { endLow = gap; Note($"staff {-gap:0.00} m in the land, {where:0.0} m out", at); } if (gap < -0.05f) flyS += dt; if (!d.Crane.StaffFalls && gap > 0.05f) offS += dt; if (d.Crane.StaffFalls) fallS += dt;
+            dragS += dt; if (d.Crane.OnEdge) edgeS += dt; var h = d.Crane.StaffHand; var e = d.Crane.StaffEnd; float gap = 9f, where = 0f; for (int i = 20; i <= 60; i++) { var p = Vector3.Lerp(h, e, i / 60f); float g = d.Feel.Under(p + Vector3.up * 0.02f, 0.45f) - (Sink != null ? Sink(p) : 0f), o = p.y - 0.05f - g; if (o < gap) { gap = o; where = i / 10f; } }
+            bool rests = !d.Crane.StaffFalls; int nowClear = rests && gap > 0.05f ? clear + 1 : 0; clear = nowClear; if (rests && (gap <= 0.05f || clear > 1) && gap > endHigh) { endHigh = gap; Note($"staff {gap:0.00} m over the land", at); } if (gap < endLow) { endLow = gap; Note($"staff {-gap:0.00} m in the land, {where:0.0} m out", at); } if (gap < -0.05f) flyS += dt; if (!d.Crane.StaffFalls && gap > 0.05f) offS += dt; if (d.Crane.StaffFalls) fallS += dt;
         }
         public Func<Vector3, float> Sink; float offS, fallS, noteT = -9f; void Note(string s, Vector3 at) { if (Time.time - noteT < 0.1f) return; noteT = Time.time; Debug.Log($"WATCH {Time.time - t0:0.00} s, frame {n}, at {at.x:0.0} {at.y:0.00} {at.z:0.0}: {s}"); }
         public float EndHigh => endHigh; public float EndLow => endLow; public string Staff => $"staff: dragged {dragS:0} s ({edgeS:0.0} s of it on an edge, {fallS:0.0} s falling off one, {fell} landings); never more than {endHigh:0.00} m clear of the land while it rests ({offS:0.0} s over 5 cm), never more than {-endLow:0.00} m into it ({flyS:0.0} s over 5 cm)";

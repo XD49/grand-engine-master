@@ -1,0 +1,54 @@
+using GE.Survival.Core;
+using UnityEngine;
+
+namespace GE.Survival.Shepherd
+{
+    // THE THREE THINGS THAT LIVE IN IT (the Lead's order of 2 Jan): the core beats red through the gaps, the walk drive smokes black, the arm drive throws
+    // sparks. Each has three looks: alive, damaged, dead. Until Art's v03 brings its stack the smoke rises from the walk drive itself.
+    public sealed class CraneVitals
+    {
+        static readonly Color Red = new Color(1f, 0.1f, 0.05f);
+        readonly CraneBody body; readonly EnemyLife life; readonly ShepherdNumbers n; readonly Transform arm, walk; readonly Light core, flame; readonly Vector3 stack; readonly ParticleSystem smoke; float smokeT, sparkT, clock;
+        public Vital Core { get; private set; } public Vital Arm { get; private set; } public Vital Walk { get; private set; } public float Beat { get; private set; } public int Puffs, Sparks; // read-outs
+
+        public CraneVitals(CraneBody b, EnemyLife l, ShepherdNumbers numbers, Transform armDrive, Transform walkDrive, Vector3 stackTop, Light coreLight)
+        {
+            body = b; life = l; n = numbers; arm = armDrive; walk = walkDrive; stack = stackTop; core = coreLight; core.color = Red; core.range = 6f; flame = new GameObject("walk drive flame").AddComponent<Light>(); flame.transform.SetParent(walk, false); flame.transform.localPosition = stack; flame.type = LightType.Point; flame.color = new Color(1f, 0.5f, 0.2f); flame.range = 4f; flame.shadows = LightShadows.None; flame.enabled = false; smoke = Smoke(b.transform);
+        }
+
+        /// <summary>Once a frame, after the pose. winds: the arm is winding up or swinging; hauls: the weight is being drawn up</summary>
+        public void Step(float dt, bool winds, bool hauls, bool open)
+        {
+            clock += dt; Core = VitalRule.Of(life, "shepherd_core", n.damagedShare); Arm = VitalRule.Of(life, "shepherd_arm_drive", n.damagedShare); Walk = VitalRule.Of(life, "shepherd_walk_drive", n.damagedShare);
+            Beat = Core == Vital.Dead ? 0f : VitalRule.Heart(clock, Core == Vital.Damaged); core.enabled = Core != Vital.Dead; core.intensity = (1f + 11f * Beat) * (Core == Vital.Damaged ? 1.6f : 1f) * (open ? 1.5f : 1f);
+            float rate = Walk == Vital.Alive ? 5f : Walk == Vital.Damaged ? 22f : 0f; flame.enabled = Walk == Vital.Damaged; if (flame.enabled) flame.intensity = 3f + 2f * Mathf.PerlinNoise(clock * 9f, 0.3f);
+            for (smokeT += dt * rate; smokeT >= 1f; smokeT -= 1f) Puff(1, Walk == Vital.Damaged ? 0.55f : 0.25f, Walk == Vital.Damaged ? 1.6f : 1f);
+            if (Walk == Vital.Damaged && Random.value < dt * 12f) FightBits.Burst(FightBits.Puff.Spark, Top, Vector3.up, 2, 1.6f, 0.05f, 0.3f, 0.5f);
+            float throws = Arm == Vital.Dead ? 0f : Arm == Vital.Damaged ? 26f : 0f; if (Arm != Vital.Dead) throws += winds ? 48f : hauls ? 24f : 0f;
+            for (sparkT += dt * throws; sparkT >= 1f; sparkT -= 1f) Spark(1, 2.2f);
+        }
+        Vector3 Top => walk.TransformPoint(stack);
+        /// <summary>A foot came down: the drive has pushed</summary>
+        public void Footfall() { if (Walk != Vital.Dead) Puff(9, 0.6f, 1.9f); }
+        /// <summary>The staff struck, or the weight fell</summary>
+        public void Blow() { if (Arm != Vital.Dead) Spark(14, 5f); }
+        void Spark(int k, float ms) { Sparks += k; FightBits.Burst(FightBits.Puff.Spark, arm.position + body.transform.forward * 0.35f, (Vector3.down + body.transform.forward * 0.6f).normalized, k, ms, 0.045f, 0.9f, 0.9f); }
+        void Puff(int k, float size, float ms)
+        {
+            Puffs += k; for (int i = 0; i < k; i++) smoke.Emit(new ParticleSystem.EmitParams { position = Top + Random.insideUnitSphere * 0.12f, velocity = Vector3.up * ms * Random.Range(0.7f, 1.2f) - body.transform.forward * Random.Range(0.1f, 0.5f) + Random.insideUnitSphere * 0.2f, startSize = size * Random.Range(0.7f, 1.3f), startLifetime = Random.Range(1.8f, 3.2f), rotation = Random.Range(0f, 360f), startColor = new Color(0.03f, 0.03f, 0.035f, Random.Range(0.45f, 0.75f)) }, 1);
+        }
+        static Material mat; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => mat = null;
+        static ParticleSystem Smoke(Transform on)
+        {
+            if (!mat)
+            {
+                const int S = 64; var t = new Texture2D(S, S, TextureFormat.RGBA32, true) { name = "soft puff", wrapMode = TextureWrapMode.Clamp }; var px = new Color32[S * S];
+                for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { float u = (x + 0.5f) / S * 2f - 1f, v = (y + 0.5f) / S * 2f - 1f, r = Mathf.Sqrt(u * u + v * v) + (Mathf.PerlinNoise(x * 0.11f, y * 0.11f) - 0.5f) * 0.45f; float a = Mathf.Clamp01(1.15f - r * 1.25f); px[y * S + x] = new Color32(255, 255, 255, (byte)(255f * a * a * (3f - 2f * a))); }
+                t.SetPixels32(px); t.Apply(true, true); mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")) { name = "crane smoke", renderQueue = 3000 }; mat.SetTexture("_BaseMap", t); mat.SetFloat("_Surface", 1f); mat.SetFloat("_SrcBlend", 5f); mat.SetFloat("_DstBlend", 10f); mat.SetFloat("_ZWrite", 0f); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.SetOverrideTag("RenderType", "Transparent");
+            }
+            var g = new GameObject("walk drive smoke"); g.transform.SetParent(on, false); var p = g.AddComponent<ParticleSystem>(); p.Stop(); var m = p.main; m.playOnAwake = false; m.loop = false; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 400; m.gravityModifier = -0.03f; var e = p.emission; e.enabled = false; var sh = p.shape; sh.enabled = false;
+            var size = p.sizeOverLifetime; size.enabled = true; size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.6f)); var col = p.colorOverLifetime; col.enabled = true; var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0f, 1f) }); col.color = gr;
+            var rr = g.GetComponent<ParticleSystemRenderer>(); rr.sharedMaterial = mat; rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; p.Play(); return p;
+        }
+    }
+}

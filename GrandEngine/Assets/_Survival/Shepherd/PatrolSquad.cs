@@ -29,14 +29,14 @@ namespace GE.Survival.Shepherd
     // then a weight goes up it and drops, and at each blow a roller comes up out of plain snow near it, one each 2 s, to the tier's cap. All of it is the world's state; players are ids.
     // It WANDERS and does not hunt (the director 1 Jan): it never walks at a player or at a building. One of its eyes sees a player: it plants where it
     // stands and fights. Nobody seen for shepherd.lose_s: it stands a while (shepherd.lost_stand_s) and wanders on.
-    public sealed class PatrolSquad
+    public sealed class PatrolSquad : IShepherdFacts
     {
         public readonly int Id; public readonly ShepherdTier Tier; public readonly EnemyLife Life; public readonly GuardWall Wall; public readonly List<Roller> Rollers = new List<Roller>();
         /// <summary>What happened in the last Step or hit, in order (sound and looks hang on these)</summary>
         public readonly List<PatrolEvent> Events = new List<PatrolEvent>();
-        readonly ShepherdNumbers n; readonly EnemyKind rollerKind; readonly RiseGround rise; readonly System.Func<Vector3, Vector3, bool> way; readonly int seed; int made, picks;
+        readonly ShepherdNumbers n; readonly int seed; readonly Waking waking;
         /// <summary>For the clips: seconds into the wind-up and swing; seconds since the winch began; seconds of one winch</summary>
-        public float PlantT => plant; public float BeatT => beat; public float WinchS => Mathf.Min(n.winchS, Tier.WakeS * 0.6f);
+        public float PlantT => plant; public float BeatT => beat; public float WinchS => Mathf.Min(n.HaulS, n.Slowed(Tier.WakeS) * 0.6f);
         float plant, beat, hitLook, sweepT; bool struck, swung; Vector3 hitWay, sweepMid;
         public readonly SquadEyes Eyes; public readonly Wander Path;
 
@@ -54,25 +54,20 @@ namespace GE.Survival.Shepherd
         public PatrolSquad(int id, int worldSeed, Vector3 at, ShepherdTier tier, EnemyKind shepherd, EnemyKind roller, RiseGround riseGround, ShepherdNumbers numbers,
             System.Func<Vector3, Vector3, bool> lineClear = null, System.Func<Vector3, Vector3, bool> wayFree = null, System.Func<Vector3, Vector3, bool> walkFree = null)
         {
-            Id = id; seed = worldSeed; At = at; Tier = tier; n = numbers; rollerKind = roller; rise = riseGround; way = wayFree; Wall = new GuardWall(numbers); Eyes = new SquadEyes(numbers, lineClear); Path = new Wander(worldSeed, id, at, numbers, walkFree ?? wayFree);
+            Id = id; seed = worldSeed; At = at; Tier = tier; n = numbers; waking = new Waking(id, worldSeed, numbers, roller, riseGround, Rollers, wayFree, Say); Wall = new GuardWall(numbers); Eyes = new SquadEyes(numbers, lineClear); Path = new Wander(worldSeed, id, at, numbers, walkFree ?? wayFree);
             float look = Roll.Share(worldSeed, id, 12) * Mathf.PI * 2f; Face = sweepMid = new Vector3(Mathf.Sin(look), 0f, Mathf.Cos(look));
             Life = new EnemyLife(shepherd, id * 4096, worldSeed, tier.Health);
             int walk = tier.WalkLeast + (int)(Roll.Of(worldSeed, id, 11) % (uint)(tier.WalkMost - tier.WalkLeast + 1));
             for (int i = 0; i < walk; i++)
             {
-                var o = Beside(i, walk); var r = Add(at + o, false); r.Face = o.normalized; // round it, 4 m off; the game sets them on free ground
+                var o = Beside(i, walk); var r = waking.Add(at + o, false); r.Face = o.normalized; // round it, 4 m off; the game sets them on free ground
             }
         }
-        static Vector3 Beside(int i, int all) { float a = i * Mathf.PI * 2f / Mathf.Max(1, all); return new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 4f; }
-        Roller Add(Vector3 at, bool woken)
-        {
-            int id = Id * 4096 + ++made; var r = new Roller { Id = id, At = at, Goal = at, Face = Flat.Dir(At, at), Woken = woken, Life = new EnemyLife(rollerKind, id, seed), State = woken ? RollerState.Bulging : RollerState.Free, RiseLeft = woken ? n.riseBulgeS : 0f };
-            Rollers.Add(r); return r;
-        }
-
+        // round it, as it faces, but not behind it on its right: there the staff drags
+        Vector3 Beside(int i, int all) { float a = (Flat.Yaw(Face) + Mathf.Lerp(-172f, 122f, all > 1 ? i / (all - 1f) : 0f)) * Mathf.Deg2Rad; return new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 4f; }
         bool Can(string job) => !Life.Dead && Life.Works(job) > 0; // the jobs of enemy_parts.csv
         /// <summary>Seconds from blow to blow; 0 = it can wake nobody any more: its arm drive is broken</summary>
-        public float WakeEvery => Can("blows") ? Tier.WakeS : 0f;
+        public float WakeEvery => Can("blows") ? n.Slowed(Tier.WakeS) : 0f;
         public float WalkSpeed => State == ShepherdState.Walks && Can("walk") ? n.walkMs : 0f;
         bool CanWalk => Can("walk");
 
@@ -81,7 +76,7 @@ namespace GE.Survival.Shepherd
         public void Step(float dt, IReadOnlyList<Seen> players, int othersAwake = 0)
         {
             Events.Clear();
-            ComeUp(dt, players);
+            waking.Step(dt, players);
             bool dead = State == ShepherdState.Dead;
             if (dead && LostLeft > 0f) { LostLeft = Mathf.Max(0f, LostLeft - dt); foreach (var r in Rollers) { r.Prey = -1; r.Goal = r.At; } return; }
             Eyes.Step(dt, At, Face, !dead, Rollers, players); Target = Eyes.Nearest(At, out var at); if (Target >= 0) LastSeen = at;
@@ -89,24 +84,6 @@ namespace GE.Survival.Shepherd
             Send();
         }
 
-        void ComeUp(float dt, IReadOnlyList<Seen> players)
-        {
-            for (int i = 0; i < Rollers.Count; i++)
-            {
-                var r = Rollers[i]; if (!r.Under) continue; r.RiseLeft -= dt;
-                if (r.State == RollerState.Bulging && r.RiseLeft <= 0f)
-                {
-                    if (!rise.StillClear(r.At, players))
-                    {
-                        if (rise.Pick(Id, ++picks, At, players, Rollers, r, way, out var to)) { r.At = r.Goal = to; r.RiseLeft = n.riseBulgeS; Say(PatrolEventKind.Moved, to, r.Id); }
-                        else { Rollers.RemoveAt(i--); Say(PatrolEventKind.FellBack, r.At, r.Id); }
-                        continue;
-                    }
-                    Say(PatrolEventKind.Burst, r.At, r.Id, -r.RiseLeft); r.State = RollerState.Rising; r.RiseLeft += n.riseRiseS;
-                }
-                if (r.State == RollerState.Rising && r.RiseLeft <= 0f) { r.State = RollerState.Free; Say(PatrolEventKind.Stood, r.At, r.Id, -r.RiseLeft); }
-            }
-        }
         void Say(PatrolEventKind kind, Vector3 at, int roller = 0, float late = 0f) => Events.Add(new PatrolEvent { Kind = kind, At = at, Roller = roller, Late = late });
 
         // every free roller: at the nearest player the squad knows of, to where they were last seen; nobody known: back beside the Shepherd
@@ -142,11 +119,11 @@ namespace GE.Survival.Shepherd
             if (State == ShepherdState.Plants && !Can("rail")) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; } // the arm drive broke before the staff stood
             if (State == ShepherdState.Plants)
             {
-                plant += dt; if (!swung && plant >= n.windupS) { swung = true; Say(PatrolEventKind.Swing, At, 0, plant - n.windupS); }
-                dt = plant - n.windupS - n.swingPlantS; if (dt < 0f) return; State = ShepherdState.Stands; Say(PatrolEventKind.Planted, At, 0, dt); beat = 0f; struck = false; if (every > 0f) Say(PatrolEventKind.Winch, At, 0, dt);
+                plant += dt; if (!swung && plant >= n.WindS) { swung = true; Say(PatrolEventKind.Swing, At, 0, plant - n.WindS); }
+                dt = plant - n.WindS - n.SwingS; if (dt < 0f) return; State = ShepherdState.Stands; Say(PatrolEventKind.Planted, At, 0, dt); beat = 0f; struck = false; if (every > 0f) Say(PatrolEventKind.Winch, At, 0, dt);
             }
             if (every <= 0f) { beat = 0f; struck = false; return; } // it can wake nobody: it stands
-            float winch = Mathf.Min(n.winchS, every * 0.6f); beat += dt; // a fast tier winches faster
+            float winch = Mathf.Min(n.HaulS, every * 0.6f); beat += dt; // a fast tier winches faster
             while (true)
             {
                 if (!struck && beat >= winch) { struck = true; Blow(players, others, beat - winch); }
@@ -157,15 +134,19 @@ namespace GE.Survival.Shepherd
         void Blow(IReadOnlyList<Seen> players, int others, float late)
         {
             Say(PatrolEventKind.Blow, At, 0, late);
-            if (Rollers.Count + others >= Tier.Cap || !rise.Pick(Id, ++picks, At, players, Rollers, null, way, out var at)) return; // enough are awake, or there is no good ground: the hammer falls for nothing
-            var r = Add(at, true); r.RiseLeft -= late; Say(PatrolEventKind.Woke, at, r.Id, late);
+            for (int i = 0; i < n.wakesABlow; i++) waking.Call(At, players, Tier.Cap, others, late); // enough are awake, or there is no good ground: the hammer falls for nothing
         }
 
+        // what others may read (ShepherdFacts.cs)
+        int IShepherdFacts.Id => Id; public Vector3 Place => At; public bool Dead => Life.Dead; public bool Hammering => State == ShepherdState.Stands && WakeEvery > 0f; public bool ArmDriveBroken => Life.Lost("shepherd_arm_drive");
+        public event System.Action<ShepherdHit> WasHit;
+        /// <summary>A round met it, whatever it did: on the frame too, where it hurts nothing</summary>
+        public void Struck(int player, Vector3 from, string part, float dmg) => WasHit?.Invoke(new ShepherdHit { Shepherd = Id, Player = player, From = from, Strength = dmg, Part = part });
         /// <summary>A round met the Shepherd. from: where the shooter stands. It does not know them by that: it looks that way, and the wall goes up on that side</summary>
         public HitAnswer HitShepherd(int player, Vector3 from, string part, float dmg, string side = null)
         {
             Events.Clear(); if (Life.Dead) return new HitAnswer { Blocked = true };
-            var a = Life.Hit(player, part, dmg, side); if (a.Died) { Die(); return a; }
+            var a = Life.Hit(player, part, dmg, side); Struck(player, from, part, dmg); if (a.Died) { Die(); return a; }
             LookAt(from); Wall.ShotAtShepherd(player, from, dmg); return a;
         }
         void LookAt(Vector3 from) { if (n.hitLookS <= 0f) return; hitWay = Flat.Dir(At, from); hitLook = n.hitLookS; }
@@ -181,7 +162,7 @@ namespace GE.Survival.Shepherd
         void Die()
         {
             State = ShepherdState.Dead; Target = -1; Eyes.Players.Clear(); LostLeft = n.swarmLostS; Wall.Break(Rollers); Say(PatrolEventKind.ShepherdDied, At);
-            for (int i = Rollers.Count - 1; i >= 0; i--) if (Rollers[i].Under) { var r = Rollers[i]; Rollers.RemoveAt(i); Say(PatrolEventKind.FellBack, r.At, r.Id); }
+            waking.Stop();
         }
     }
 }

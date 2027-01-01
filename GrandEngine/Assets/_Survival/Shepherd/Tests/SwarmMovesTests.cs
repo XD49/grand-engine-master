@@ -30,24 +30,24 @@ namespace GE.Survival.Shepherd.Tests
 
         [Test] public void OnTheLevelItRollsWindsUpLeapsAndBitesOnce()
         {
-            var n = new ShepherdNumbers(); var m = new SwarmMoves(n, new World()); var r = new List<Roller> { R(1, 0f, -12f) }; float wind = -1f, leap = -1f, bite = -1f; int bites = 0;
+            var n = new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }; var m = new SwarmMoves(n, new World()); var r = new List<Roller> { R(1, 0f, -12f) }; float wind = -1f, leap = -1f, bite = -1f; int bites = 0;
             Run(m, r, Him(0f, 0f, 0f), 6f, t => { foreach (var e in m.Events) { if (e.Kind == SwarmEventKind.WindUp && wind < 0f) wind = t; if (e.Kind == SwarmEventKind.Leap && leap < 0f) leap = t; if (e.Kind == SwarmEventKind.Bite) { bites++; if (bite < 0f) bite = t; Assert.AreEqual(14f, e.Harm); Assert.AreEqual(0, e.Player); } } });
             Assert.AreEqual(8f / 2.4f, wind, 0.1f); Assert.AreEqual(0.8f, leap - wind, 0.05f); Assert.That(bite - leap, Is.InRange(0.1f, 0.6f)); Assert.AreEqual(1, bites); // the second leap is not due before 6 s
         }
         [Test] public void AStepAsideInTheLeapSavesHim()
         {
-            var m = new SwarmMoves(new ShepherdNumbers(), new World()); var r = new List<Roller> { R(1, 0f, -5f) }; var p = Him(0f, 0f, 0f); int b = 0, l = 0;
+            var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, new World()); var r = new List<Roller> { R(1, 0f, -5f) }; var p = Him(0f, 0f, 0f); int b = 0, l = 0;
             Run(m, r, p, 3f, t => { foreach (var e in m.Events) { if (e.Kind == SwarmEventKind.Leap) { l++; var s = p[0]; s.At += Vector3.right * 2f; p[0] = s; } if (e.Kind == SwarmEventKind.Bite) b++; } }); Assert.AreEqual(1, l); Assert.AreEqual(0, b);
         }
         [Test] public void NeverMoreThanFiveLeapAtOnce()
         {
-            var m = new SwarmMoves(new ShepherdNumbers(), new World()); var r = Many(16); int most = 0; Run(m, r, Him(0f, 0f, 0f), 20f, t => most = Mathf.Max(most, r.Count(q => m.ActOf(q.Id) == RollerAct.WindsUp || m.ActOf(q.Id) == RollerAct.Leaps))); Assert.AreEqual(5, most);
+            var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, new World()); var r = Many(16); int most = 0; Run(m, r, Him(0f, 0f, 0f), 20f, t => most = Mathf.Max(most, r.Count(q => m.ActOf(q.Id) == RollerAct.WindsUp || m.ActOf(q.Id) == RollerAct.Leaps))); Assert.AreEqual(5, most);
         }
         [Test] public void TheyGoRoundAWallAndDoNotPile()
         {
             foreach (var k in new[] { BarrierKind.Wood, BarrierKind.Stone })
             {
-                var w = new World(); w.B.Add(new Box { X0 = -3f, X1 = 3f, Z0 = -0.15f, Z1 = 0.15f, Top = 2.4f, Kind = k, Piece = 7 }); var m = new SwarmMoves(new ShepherdNumbers(), w); var r = Many(8); int bites = 0, piles = 0;
+                var w = new World(); w.B.Add(new Box { X0 = -3f, X1 = 3f, Z0 = -0.15f, Z1 = 0.15f, Top = 2.4f, Kind = k, Piece = 7 }); var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, w); var r = Many(8); int bites = 0, piles = 0;
                 Run(m, r, Him(0f, 0f, 1.5f), 20f, t => { bites += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); piles += m.Events.Count(e => e.Kind == SwarmEventKind.Pile); }); Assert.Greater(bites, 0, k.ToString()); Assert.AreEqual(0, piles, k.ToString()); Assert.AreEqual(300f, w.B[0].Health);
             }
         }
@@ -55,7 +55,7 @@ namespace GE.Survival.Shepherd.Tests
         {
             foreach (var (c, gets) in new[] { (3, false), (5, false), (6, true), (9, true) })
             {
-                var w = new World(); w.B.Add(Block(2.4f, BarrierKind.Stone)); var n = new ShepherdNumbers(); var m = new SwarmMoves(n, w); var r = Many(c); float over = -1f, high = 0f, first = -1f;
+                var w = new World(); w.B.Add(Block(2.4f, BarrierKind.Stone)); var n = new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }; var m = new SwarmMoves(n, w); var r = Many(c); float over = -1f, high = 0f, first = -1f;
                 Run(m, r, Him(0f, 2.4f, 0f), 60f, t => { foreach (var e in m.Events) { if (e.Kind == SwarmEventKind.Over && over < 0f) over = t; if (e.Kind == SwarmEventKind.Joined && first < 0f) first = t; } foreach (var h in m.Heaps) high = Mathf.Max(high, m.HeightOf(h)); });
                 Assert.AreEqual(gets, over > 0f, c + " rollers"); if (!gets) Assert.AreEqual(Pile.HeightOf(c, n), high, 0.01f, c + " rollers"); else Assert.GreaterOrEqual(over - first, 5 * 1.5f - 0.1f);
                 if (gets) TestContext.Progress.WriteLine($"{c} rollers: the first joins at {first:0.0} s, one is over at {over:0.0} s");
@@ -63,31 +63,31 @@ namespace GE.Survival.Shepherd.Tests
         }
         [Test] public void OverTheTopItBitesHim()
         {
-            var w = new World(); w.B.Add(Block(2.4f, BarrierKind.Stone)); var m = new SwarmMoves(new ShepherdNumbers(), w); var r = Many(9); int b = 0; Run(m, r, Him(0f, 2.4f, 0f), 60f, t => b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite)); Assert.Greater(b, 0);
+            var w = new World(); w.B.Add(Block(2.4f, BarrierKind.Stone)); var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, w); var r = Many(9); int b = 0; Run(m, r, Him(0f, 2.4f, 0f), 60f, t => b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite)); Assert.Greater(b, 0);
         }
         [Test] public void AKilledLowOneDropsThoseAbove()
         {
-            var w = new World(); w.B.Add(Block(4f, BarrierKind.Stone)); var m = new SwarmMoves(new ShepherdNumbers(), w); var r = Many(6); var p = Him(0f, 4f, 0f); for (float t = 0f; t < 40f && (m.Heaps.Count == 0 || m.Heaps[0].Count < 6); t += Dt) Run(m, r, p, Dt);
+            var w = new World(); w.B.Add(Block(4f, BarrierKind.Stone)); var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, w); var r = Many(6); var p = Him(0f, 4f, 0f); for (float t = 0f; t < 40f && (m.Heaps.Count == 0 || m.Heaps[0].Count < 6); t += Dt) Run(m, r, p, Dt);
             Assert.AreEqual(6, m.Heaps[0].Count); r.Remove(r.First(q => q.At.y < 0.1f && m.ActOf(q.Id) == RollerAct.InPile)); int fell = 0; Run(m, r, p, Dt * 2f, t => fell += m.Events.Where(e => e.Kind == SwarmEventKind.PileFell).Sum(e => (int)e.Harm)); Assert.Greater(fell, 0); Assert.AreEqual(5 - fell, m.Heaps[0].Count);
         }
         [Test] public void OntoMetalTheySnapAndNeedNoPile()
         {
-            var w = new World(); w.B.Add(Block(2.4f, BarrierKind.Metal)); var m = new SwarmMoves(new ShepherdNumbers(), w); var r = new List<Roller> { R(1, 0f, -6f) }; int b = 0, s = 0; Run(m, r, Him(0f, 2.4f, 0f), 20f, t => { b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); s += m.Events.Count(e => e.Kind == SwarmEventKind.Snapped); Assert.IsEmpty(m.Heaps); }); Assert.Greater(s, 0); Assert.Greater(b, 0);
+            var w = new World(); w.B.Add(Block(2.4f, BarrierKind.Metal)); var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, w); var r = new List<Roller> { R(1, 0f, -6f) }; int b = 0, s = 0; Run(m, r, Him(0f, 2.4f, 0f), 20f, t => { b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); s += m.Events.Count(e => e.Kind == SwarmEventKind.Snapped); Assert.IsEmpty(m.Heaps); }); Assert.Greater(s, 0); Assert.Greater(b, 0);
         }
         [Test] public void WoodUnderHimIsEatenAndThePileFallsWithIt()
         {
-            var w = new World(); w.B.Add(Block(6f, BarrierKind.Wood, 9)); var m = new SwarmMoves(new ShepherdNumbers(), w); var r = Many(5); float broke = -1f, two = -1f; bool fell = false;
+            var w = new World(); w.B.Add(Block(6f, BarrierKind.Wood, 9)); var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, w); var r = Many(5); float broke = -1f, two = -1f; bool fell = false;
             Run(m, r, Him(0f, 6f, 0f), 60f, t => { if (two < 0f && m.Events.Count(e => e.Kind == SwarmEventKind.Gnaw) == 2) two = t; Assert.LessOrEqual(m.Events.Count(e => e.Kind == SwarmEventKind.Gnaw), 2); foreach (var e in m.Events) { if (e.Kind == SwarmEventKind.Broke) broke = t; if (e.Kind == SwarmEventKind.PileFell) fell = true; } });
             Assert.Greater(broke, 0f); Assert.IsTrue(fell); Assert.That(broke - two, Is.InRange(4f, 6.1f)); // 300 health, two at 25 a second, one of them some seconds earlier
         }
         [Test] public void ShutInHeIsPiledAtAfterThreeSeconds()
         {
             var w = new World(); foreach (var (x0, x1, z0, z1, k) in new[] { (-3f, 3f, -3f, -2.7f, 1), (-3f, 3f, 2.7f, 3f, 2), (-3f, -2.7f, -3f, 3f, 3), (2.7f, 3f, -3f, 3f, 4) }) w.B.Add(new Box { X0 = x0, X1 = x1, Z0 = z0, Z1 = z1, Top = 2.4f, Kind = BarrierKind.Wood, Piece = k });
-            var m = new SwarmMoves(new ShepherdNumbers(), w); var r = Many(8); int b = 0; float pile = -1f; Run(m, r, Him(0f, 0f, 0f), 60f, t => { b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); if (pile < 0f && m.Heaps.Count > 0) pile = t; }); Assert.Greater(pile, 3f); Assert.Less(pile, 25f); Assert.Greater(b, 0);
+            var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, w); var r = Many(8); int b = 0; float pile = -1f; Run(m, r, Him(0f, 0f, 0f), 60f, t => { b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); if (pile < 0f && m.Heaps.Count > 0) pile = t; }); Assert.Greater(pile, 3f); Assert.Less(pile, 25f); Assert.Greater(b, 0);
         }
         [Test] public void WhenHeLeavesThePileComesApart()
         {
-            var w = new World(); w.B.Add(Block(6f, BarrierKind.Stone)); var m = new SwarmMoves(new ShepherdNumbers(), w); var r = Many(8); Run(m, r, Him(0f, 6f, 0f), 20f); Assert.Greater(m.Heaps[0].Count, 3); Run(m, r, Him(0f, 0f, 25f), 8f); Assert.IsEmpty(m.Heaps); Run(m, r, Him(0f, 0f, 25f), 20f); foreach (var q in r) Assert.Less(Vector3.Distance(q.At, new Vector3(0f, 0f, 25f)), 8f);
+            var w = new World(); w.B.Add(Block(6f, BarrierKind.Stone)); var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, w); var r = Many(8); Run(m, r, Him(0f, 6f, 0f), 20f); Assert.Greater(m.Heaps[0].Count, 3); Run(m, r, Him(0f, 0f, 25f), 8f); Assert.IsEmpty(m.Heaps); Run(m, r, Him(0f, 0f, 25f), 20f); foreach (var q in r) Assert.Less(Vector3.Distance(q.At, new Vector3(0f, 0f, 25f)), 8f);
         }
     }
 }

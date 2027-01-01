@@ -81,10 +81,13 @@ namespace GE.Survival.Shepherd
 
         bool Skip(Collider c) => notWorld != null && notWorld(c) || c.attachedRigidbody && !c.attachedRigidbody.isKinematic; // loose wood stops nobody
         static bool Land(Collider c) => c is TerrainCollider || c is MeshCollider m && !m.convex;
+        /// <summary>The same for a long thing that lies: a thin trunk or snag (a capsule) is not ground to it</summary>
+        public float Under(Vector3 at, float over) { thin = true; float y = Ground(at, over); thin = false; return y; }
+        bool thin;
         public float Ground(Vector3 at, float over)
         {
             float s = surface(at.x, at.z), from = at.y + over + 0.05f, best = s <= from ? s : float.NegativeInfinity; Casts++; int n = Physics.RaycastNonAlloc(new Vector3(at.x, from, at.z), Vector3.down, hits, 30f, FightBits.World, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) if (!Skip(hits[i].collider) && hits[i].point.y > best) best = hits[i].point.y; return float.IsNegativeInfinity(best) ? s : best;
+            for (int i = 0; i < n; i++) if (!Skip(hits[i].collider) && !(thin && hits[i].collider is CapsuleCollider) && hits[i].point.y > best) best = hits[i].point.y; return float.IsNegativeInfinity(best) ? s : best;
         }
         public bool Ahead(Vector3 feet, Vector3 dir, float reach, float over, out Barrier b)
         {
@@ -111,6 +114,8 @@ namespace GE.Survival.Shepherd
         }
         public bool Way(Vector3 a, Vector3 b) { a.y = surface(a.x, a.z) + 1f; b.y = surface(b.x, b.z) + 1f; return Clear(a, b); }
         /// <summary>Room for a big body: nothing within r m of its upright, from low to high over the feet, but the land itself</summary>
+        /// <summary>A check's question: what stands there</summary>
+        public string What(Vector3 feet, float r, float low, float high) { int k = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * (low + r), feet + Vector3.up * Mathf.Max(low + r, high - r), r, near, FightBits.World, QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (!Skip(near[i]) && !(Land(near[i]) && Shape(near[i]))) return near[i].name + " " + near[i].GetType().Name + " under " + near[i].transform.root.name; return ""; }
         public bool Room(Vector3 feet, float r, float low, float high)
         {
             Casts++; int k = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * (low + r), feet + Vector3.up * Mathf.Max(low + r, high - r), r, near, FightBits.World, QueryTriggerInteraction.Ignore);

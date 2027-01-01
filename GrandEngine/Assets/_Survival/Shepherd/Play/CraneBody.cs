@@ -35,15 +35,15 @@ namespace GE.Survival.Shepherd
         Transform[] tr; Renderer[] rend; Collider[] cols; Mesh[] mesh; string[] ids; readonly Dictionary<string, int> at = new Dictionary<string, int>();
         Vector3[] pNow, pWas; Quaternion[] qNow, qWas; float blend = 1f, walked, clock, yaw, tip, tipMs, still; int clip = -1; bool down; Vector3 tipAxis; float[] flash; Light coreLight, fireLight; MaterialPropertyBlock mpb;
         PatrolSquad squad; ShepherdNumbers n; readonly HashSet<string> off = new HashSet<string>();
-        Func<Vector3, float, float> ground; CraneLegs legs; float staffY; /// <summary>Degrees about the world's axes it leans (the wind)</summary>
-        public Vector3 Lean; public CraneLegs Legs => legs;
+        Func<Vector3, float, float> ground, under; CraneLegs legs; float staffY; /// <summary>Degrees about the world's axes it leans (the wind)</summary>
+        public Vector3 Lean; public CraneLegs Legs => legs; public CraneVitals Vitals { get; private set; } bool winds, hauls;
         public event Action<Vector3> Stepped, Fell; public event Action<Vector3, Vector3> Trod; public Transform Torso => tr[Body]; public Vector3 CoreAt => tr[Core].position; public Vector3 WeightAt => tr[ArmLast].position; public float Yaw => yaw;
         public Vector3 StaffFoot { get { var w = tr[ArmLast].position; w.y = squad.At.y; w.y = ground(w, 1.6f); return w; } }
 
-        public static CraneBody Make(Transform parent, PatrolSquad squad, ShepherdNumbers n, Action<CranePart, float, Vector3> struck, Func<Vector3, float, float> ground)
+        public static CraneBody Make(Transform parent, PatrolSquad squad, ShepherdNumbers n, Action<CranePart, float, Vector3> struck, Func<Vector3, float, float> ground, Func<Vector3, float, float> under)
         {
             if (doc == null) { var t = Resources.Load<TextAsset>("Shepherd/crane"); if (!t) { Debug.LogError("SHEPHERD no Resources/Shepherd/crane.json"); return null; } doc = JsonUtility.FromJson<Doc>(t.text); }
-            var go = new GameObject("Shepherd") { layer = FightBits.Layer }; go.transform.SetParent(parent, false); var b = go.AddComponent<CraneBody>(); b.ground = ground; b.legs = new CraneLegs(ground); b.legs.Stepped += p => b.Stepped?.Invoke(p); b.legs.Trod += (x, y) => b.Trod?.Invoke(x, y); b.Build(squad, n, struck); return b;
+            var go = new GameObject("Shepherd") { layer = FightBits.Layer }; go.transform.SetParent(parent, false); var b = go.AddComponent<CraneBody>(); b.ground = ground; b.under = under; b.legs = new CraneLegs(ground); b.legs.Stepped += p => b.Stepped?.Invoke(p); b.legs.Trod += (x, y) => b.Trod?.Invoke(x, y); b.Build(squad, n, struck); return b;
         }
         void Build(PatrolSquad s, ShepherdNumbers numbers, Action<CranePart, float, Vector3> struck)
         {
@@ -58,6 +58,7 @@ namespace GE.Survival.Shepherd
             }
             coreLight = Lamp(tr[Core], new Color(1f, 0.45f, 0.15f), 7f); coreLight.enabled = false; fireLight = Lamp(tr[15], new Color(1f, 0.6f, 0.25f), 9f); fireLight.intensity = 6f;
             Sample(0f, pNow, qNow); for (int i = 0; i < k; i++) tr[i].SetLocalPositionAndRotation(pNow[i], qNow[i]);
+            var wd = tr[WalkDrive]; var top = rend[WalkDrive].bounds; Vitals = new CraneVitals(this, s.Life, n, tr[ArmDrive], wd, wd.InverseTransformPoint(new Vector3(top.center.x, top.max.y + 0.1f, top.center.z)), coreLight); legs.Stepped += _ => Vitals.Footfall();
         }
         static Light Lamp(Transform on, Color c, float m) { var l = new GameObject("lamp").AddComponent<Light>(); l.transform.SetParent(on, false); l.type = LightType.Point; l.color = c; l.range = m; l.intensity = 8f; l.shadows = LightShadows.None; return l; }
         static Material MatOf(string m) => m == "M_Crane_Plate" ? FightBits.Mat("plate", new Color(0.36f, 0.38f, 0.41f), 0.35f, 0.5f) : m == "M_Crane_Module" ? FightBits.Mat("module", new Color(0.5f, 0.3f, 0.16f), 0.4f, 0.6f) : m == "M_Crane_Core" ? FightBits.Mat("core", new Color(0.5f, 0.18f, 0.06f), 0.5f) : m == "M_Crane_Fire" ? FightBits.Mat("fire", new Color(0.6f, 0.25f, 0.08f)) : FightBits.Mat("frame", new Color(0.13f, 0.13f, 0.145f), 0.3f, 0.5f);
@@ -75,22 +76,22 @@ namespace GE.Survival.Shepherd
             clock += dt; if (squad.State == ShepherdState.Dead) { if (endSet) { endSet = false; DragEnded?.Invoke(); } TipOver(dt); Glow(dt); return; }
             var was = transform.position; transform.position = new Vector3(squad.At.x, legs.RootY, squad.At.z); float moved = Flat.Dist(was, squad.At); if (moved < 2f) walked += moved;
             // its staff stands in the ground: the body keeps its heading and only the hood looks round
-            yaw = Mathf.MoveTowardsAngle(yaw, Flat.Yaw(squad.Face), (squad.State == ShepherdState.Stands ? n.plantedTurnDegS : n.turnDegS) * dt); transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            yaw = Mathf.MoveTowardsAngle(yaw, Flat.Yaw(squad.Face), (squad.State == ShepherdState.Stands ? n.plantedTurnDegS : n.TurnS) * dt); transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             bool arm = squad.Life.Works("blows") > 0, leg = squad.Life.Works("walk") > 0; int c; float f;
             switch (squad.State)
             {
-                case ShepherdState.Plants: if (squad.PlantT < n.windupS) { c = 2; f = 61f + 36f * squad.PlantT / Mathf.Max(0.05f, n.windupS); } else { c = 3; f = 98f + 29f * Mathf.Clamp01((squad.PlantT - n.windupS) / Mathf.Max(0.05f, n.swingPlantS)); } break;
+                case ShepherdState.Plants: if (squad.PlantT < n.WindS) { c = 2; f = 61f + 36f * squad.PlantT / Mathf.Max(0.05f, n.WindS); } else { c = 3; f = 98f + 29f * Mathf.Clamp01((squad.PlantT - n.WindS) / Mathf.Max(0.05f, n.SwingS)); } break;
                 case ShepherdState.Stands: { float e = squad.WakeEvery; c = 4; f = e > 0f ? 154f + 48f * Mathf.Repeat((squad.BeatT - squad.WinchS) / e, 1f) : 154f; break; } // frame 154 and 202: the weight strikes
                 case ShepherdState.Walks: c = 1; if (clip % 10 != 1) walked = CraneLegs.FirstPhase * StrideM; f = 2f + 58f * Mathf.Repeat(walked / StrideM, 1f); break; // it sets out with the right foot, as it stands
                 default: if (leg) { c = 0; f = 0f; } else { c = 5; f = 228f; } break;
             }
-            if (!arm) c += 10; if (c != clip && clip >= 0 && !(clip == 2 && c == 3)) { Array.Copy(pNow, pWas, pNow.Length); Array.Copy(qNow, qWas, qNow.Length); blend = 0f; } clip = c;
-            Sample(f, pNow, qNow); if (!arm) Sample(203f + Mathf.Repeat(clock * doc.fps, 24f), pNow, qNow, ArmFirst, ArmLast); // the arm hangs, whatever the legs do
+            winds = c == 2 || c == 3 && f < 126f; hauls = c == 4 && f >= 161f && f <= 190f; if (!arm) c += 10; if (c != clip && clip >= 0 && !(clip == 2 && c == 3)) { Array.Copy(pNow, pWas, pNow.Length); Array.Copy(qNow, qWas, qNow.Length); blend = 0f; } clip = c;
+            Sample(f, pNow, qNow); if (!arm) Sample(203f + Mathf.Repeat(clock * doc.fps * n.clipSpeed, 24f), pNow, qNow, ArmFirst, ArmLast); // the arm hangs, whatever the legs do
             blend = Mathf.Min(1f, blend + dt / 0.3f); float k = blend * blend * (3f - 2f * blend);
             if (blend < 1f) for (int i = 0; i < tr.Length; i++) { pNow[i] = Vector3.Lerp(pWas[i], pNow[i], k); qNow[i] = Quaternion.Slerp(qWas[i], qNow[i], k); }
             for (int i = 1; i < tr.Length; i++) tr[i].SetLocalPositionAndRotation(pNow[i], qNow[i]);
             float hz(int k) => (pNow[1] + qNow[1] * (pNow[k] + qNow[k] * (pNow[k + 1] + qNow[k + 1] * pNow[k + 2]))).z; bool walks = c % 10 == 1; // where the clip has the feet
-            legs.Step(dt, squad.At, yaw, walks ? Mathf.Repeat(walked / StrideM, 1f) : -1f, hz(LegL), hz(LegR)); legs.Pose(transform, tr, 1, LegL, LegR, yaw);
+            legs.StepS = n.Slowed(0.5f); legs.Step(dt, squad.At, yaw, walks ? Mathf.Repeat(walked / StrideM, 1f) : -1f, hz(LegL), hz(LegR)); legs.Pose(transform, tr, 1, LegL, LegR, yaw);
             if (Lean.sqrMagnitude > 0.01f) tr[Body].Rotate(Lean, Space.World); Staff(dt, arm);
             float look = Mathf.Clamp(Mathf.DeltaAngle(yaw, Flat.Yaw(squad.Face)), -100f, 100f); if (Mathf.Abs(look) > 0.5f) tr[Hood].RotateAround(tr[Body].TransformPoint(new Vector3(0f, 1.3f, 0.9f)), Vector3.up, look);
             Glow(dt);
@@ -107,12 +108,12 @@ namespace GE.Survival.Shepherd
         static readonly Vector3 endLocal = new Vector3(0f, -3.0f, -5.2f); const float ThickM = 0.05f;
         void Staff(float dt, bool arm)
         {
-            var s = tr[StaffPart]; var st = squad.State; bool planted = st == ShepherdState.Stands || st == ShepherdState.Plants && squad.PlantT > n.windupS + n.swingPlantS * 0.6f, lies = !arm || st != ShepherdState.Stands && st != ShepherdState.Plants && squad.Life.Works("walk") > 0;
+            var s = tr[StaffPart]; var st = squad.State; bool planted = st == ShepherdState.Stands || st == ShepherdState.Plants && squad.PlantT > n.WindS + n.SwingS * 0.6f, lies = !arm || st != ShepherdState.Stands && st != ShepherdState.Plants && squad.Life.Works("walk") > 0;
             staffY = Mathf.MoveTowards(staffY, arm && planted ? Mathf.Clamp(StaffFoot.y - transform.position.y, -1.6f, 1.2f) : 0f, dt * 4f); if (Mathf.Abs(staffY) > 1e-3f) s.position += Vector3.up * staffY;
             dragW = Mathf.MoveTowards(dragW, lies ? 1f : 0f, dt * 3f); if (dragW <= 0f) { drag.Off(); endSet = false; return; }
             var hand = s.position; var to = s.TransformPoint(endLocal) - hand; float len = to.magnitude; var flat = new Vector3(to.x, 0f, to.z); float m = flat.magnitude; if (m < 0.3f) return; flat /= m; float now = -to.y / m;
-            float tan = drag.Step(dt, (x, y) => { var p = hand + flat * x; p.y = Mathf.Max(y + 1.3f, hand.y - x * drag.Tan + 0.8f); float g = ground(p, 0f); p.y = g; return Sink != null ? g - Sink(p) : g; }, hand.y, len, ThickM, now); tan = Mathf.Lerp(now, tan, dragW);
-            s.rotation = Quaternion.FromToRotation(to, flat - Vector3.up * tan) * s.rotation; StaffEnd = s.TransformPoint(endLocal); { var p = StaffEnd; p.y += 0.3f; float g = ground(p, 1.3f); p.y = g; EndOver = StaffEnd.y - ThickM - g + (Sink != null ? Sink(p) : 0f); } OnEdge = !drag.AtEnd || drag.Falls;
+            float tan = drag.Step(dt, (x, y) => { var p = hand + flat * x; p.y = Mathf.Max(y + 1.3f, hand.y - x * drag.Tan + 0.8f); float g = under(p, 0f); p.y = g; return Sink != null ? g - Sink(p) : g; }, hand.y, len, ThickM, now); tan = Mathf.Lerp(now, tan, dragW);
+            s.rotation = Quaternion.FromToRotation(to, flat - Vector3.up * tan) * s.rotation; StaffEnd = s.TransformPoint(endLocal); { var p = StaffEnd; p.y += 0.3f; float g = under(p, 1.3f); p.y = g; EndOver = StaffEnd.y - ThickM - g + (Sink != null ? Sink(p) : 0f); } OnEdge = !drag.AtEnd || drag.Falls;
             if (dragW < 1f) { if (endSet) DragEnded?.Invoke(); endSet = false; return; } var at = drag.AtEnd ? StaffEnd : hand + flat * drag.TouchM + Vector3.down * (drag.TouchM * tan); var v = endSet ? at - endAt : Vector3.zero; if (drag.AtEnd != dragLog) v = Vector3.zero; endSet = true; endAt = at; dragLog = drag.AtEnd; v.y = 0f;
             if (drag.Landed > 0f) StaffFell?.Invoke(at, drag.Landed); if (!drag.Falls && dt > 0f) Dragged?.Invoke(at, v.sqrMagnitude > 1e-8f ? v.normalized : -flat, v.magnitude / dt, drag.AtEnd);
         }
@@ -128,19 +129,18 @@ namespace GE.Survival.Shepherd
         void Glow(float dt)
         {
             bool open = false; foreach (var s in new[] { "shepherd_front", "shepherd_back", "shepherd_left", "shepherd_right" }) open |= off.Contains(s); bool dead = squad.Life.Dead;
-            coreLight.enabled = open && !dead; coreLight.intensity = 9f + 4f * Mathf.Sin(clock * 5f); fireLight.enabled = !dead;
+            Vitals.Step(dt, winds && !dead, hauls && !dead, open); fireLight.enabled = !dead;
             for (int i = 0; i < tr.Length; i++)
             {
                 if (!rend[i] || !rend[i].enabled) continue; flash[i] = Mathf.Max(0f, flash[i] - dt * 5f); var e = Color.white * flash[i] * 1.5f; var d = doc.parts[i].mat; var c = rend[i].sharedMaterial.GetColor("_BaseColor");
-                if (i == Core && !dead) e += new Color(3.2f, 0.9f, 0.2f) * (open ? 1.6f + 0.5f * Mathf.Sin(clock * 5f) : 0.5f); else if (d == "M_Crane_Fire" && !dead) e += new Color(3f, 1.2f, 0.3f) * (0.8f + 0.2f * Mathf.Sin(clock * 13f));
-                if (ids[i].Length > 0 && ids[i] != "shepherd_iron") { var p = squad.Life.Kind[ids[i]]; if (p.Health > 0f) { float left = squad.Life.Left(ids[i]) / p.Health; c *= squad.Life.Lost(ids[i]) ? 0.25f : left < 0.5f ? 0.6f : 1f; if (squad.Life.Lost(ids[i])) e += new Color(1f, 0.25f, 0.05f) * 0.25f; } }
+                if (i == Core && !dead) e += new Color(4.5f, 0.35f, 0.12f) * (0.15f + 1.4f * Vitals.Beat); else if (d == "M_Crane_Fire" && !dead) e += new Color(3f, 1.2f, 0.3f) * (0.8f + 0.2f * Mathf.Sin(clock * 13f));
+                if (ids[i].Length > 0 && ids[i] != "shepherd_iron") { var p = squad.Life.Kind[ids[i]]; if (p.Health > 0f) { float left = squad.Life.Left(ids[i]) / p.Health; c *= squad.Life.Lost(ids[i]) ? 0.25f : left < 0.5f ? 0.6f : 1f; } }
                 mpb.SetColor("_BaseColor", c); mpb.SetColor("_EmissionColor", e); rend[i].SetPropertyBlock(mpb);
             }
-            if (dt > 0f && !dead) foreach (var m in new[] { "shepherd_arm_drive", "shepherd_walk_drive" }) if (squad.Life.Lost(m) && UnityEngine.Random.value < dt * 6f) { FightBits.Burst(FightBits.Puff.Spark, tr[at[m]].position, Vector3.up, 6, 3f, 0.035f); if (UnityEngine.Random.value < 0.3f) Sfx.Play("bullet_hit_metal", tr[at[m]].position, 0.25f, 1.7f); }
         }
         public void Flash(string id) { if (id != null && at.TryGetValue(id, out int i)) flash[i] = 1f; }
         public Vector3 PlaceOf(string id) => at.TryGetValue(id, out int i) ? rend[i].bounds.center : CoreAt;
-        /// <summary>A plate comes off and falls. A module stays, dark and sparking</summary>
+        /// <summary>A plate comes off and falls. A module stays, dark and dead: no smoke, no sparks</summary>
         public void Broke(string id, Vector3 from)
         {
             if (!at.TryGetValue(id, out int i) || !off.Add(id)) return; var p = squad.Life.Kind[id]; if (p.Kind != EnemyPart.Plate) return;

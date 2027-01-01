@@ -484,7 +484,15 @@ shepherd.winch_s,1.1,seconds it winches the hammer up before a blow (PATROL-MAKE
 shepherd.windup_s,1.5,seconds it winds up for the one heavy swing; again each time it has walked (Art's clip of 1 Jan),0,30
 shepherd.swing_plant_s,1.2,seconds of the swing until the staff stands planted upright; then the weight goes up for the first blow (Art's clip of 1 Jan),0,30
 shepherd.lose_s,5,seconds without sight of anyone before it stops striking,0.5,120
-shepherd.walk_ms,1.2,m/s,0.1,10
+shepherd.walk_ms,0.26,m/s on good ground (the director 2 Jan: half of Art's heavy walk of 0.51),0.05,10
+shepherd.clip_speed,0.5,how fast it moves: wind-up; swing; plant; hammer and the turn of its body; 1 = as Art made the clips (the director 2 Jan: x0.5),0.1,3
+shepherd.wakes_a_blow,1,rollers one blow wakes,0,10
+shepherd.shake_plant,1,how hard the camera shakes beside it as the staff plants; 0 = not,0,2
+shepherd.shake_blow,0.7,the same at each blow of the hammer,0,2
+shepherd.shake_step,0.18,the same at each footfall,0,2
+shepherd.shake_reach_m,45,m from it where no shake is felt any more,1,300
+shepherd.shake_s,0.7,seconds a shake lasts,0.05,5
+shepherd.shake_deg,2.5,degrees the view turns at a shake of 1,0,15
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60
 shepherd.lost_stand_s,8,seconds it stands and looks round after it lost everyone; then it wanders on (Lead stand-in; number Coder 3),0,300
 shepherd.turn_deg_s,90,degrees a second its hood turns,5,1000
@@ -557,6 +565,7 @@ shepherd.foot_half_m,0.4,m: half the width of its print,0.1,1
 shepherd.lean_deg,5,degrees it leans into a wind of 20 m/s,0,20
 shepherd.staff_furrow_m,0.18,m: how deep the dragged staff cuts into loose snow,0,0.5
 shepherd.staff_furrow_half_m,0.13,m: half the width of that furrow,0.05,0.5
+shepherd.damaged_share,0.5,a module with less than this part of its health left shows itself damaged (smoke; sparks; a faster heart),0,1
 roller.snow_share,0.4,how much deep snow slows a roller; 1 = as much as the player,0,1
 roller.slope_share,0.5,how much an uphill slows a roller; the same,0,1
 roller.wind_share,0.6,how much a headwind slows a roller; the same,0,1
