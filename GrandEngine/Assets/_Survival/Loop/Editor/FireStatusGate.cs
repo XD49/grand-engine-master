@@ -399,6 +399,57 @@ namespace GE.Survival.Loop.EditorTools
                 HoldWind(windWant); yield return Seconds(2.6f);
                 after4: ;
             }
+            // ===== FIRE-WORDS-HOLD-1 (the Lead 1 Jan): fire.words_hold. Off = today; on: a quiet camp costs 0 or 1 count (the safety recounts named apart), wood, wall and wind
+            // each recount, wood pulled out never leaves a standing "lasts". Off first, on after, on the fire of 4 behind its walls, the clock running =====
+            if (Fire() == null) { Debug.Log("LOOPC FIRE-STATUS HOLD: NOT MEASURED, the fire of 4 is out"); unproven += (unproven == "" ? "" : "; ") + "the held words were not measured (no fire)"; }
+            else
+            {
+                bool holdWas = WoodFireRig.FireWordsHoldOn; Time.captureFramerate = 30; clock.Paused = false; HoldWind(windWant); yield return Seconds(2.6f);
+                int qc = 0, qe = 0, qn = 0, qBusy = 0, qSafe = 0; float qMs = 0f; string qWords = "", qWhy = "";
+                IEnumerator Quiet(float s, bool look) // s game seconds; looking at the fire, or at the sky near it (the early count)
+                {
+                    if (look) yield return LookAtFire(); else yield return Aim(pl.position + Vector3.up * 30f + up * 2f, 0.4f); yield return Frames(4);
+                    rig.LastEarlyReset(); int c = rig.LastCounts, e = rig.LastEarly, sf = rig.LastHeldSafety, n = 0, busy = 0; float ms = 0f, t = Time.time; string whys = "";
+                    while (Time.time - t < s) { int b = rig.LastCounts; Warm(); yield return null; n++; if (rig.LastBusy) busy++; if (rig.LastCounts != b) { ms += rig.LastSimMs; if (!whys.Contains(rig.LastWhy)) whys += (whys == "" ? "" : ", ") + rig.LastWhy; } }
+                    qc = rig.LastCounts - c; qe = rig.LastEarly - e; qn = n; qBusy = busy; qMs = (ms + rig.LastEarlySumMs) / Mathf.Max(1, n); qWords = rig.LastWords; qWhy = whys; qSafe = rig.LastHeldSafety - sf;
+                }
+                WoodFireRig.FireWordsHoldOn = false;
+                yield return Quiet(30f, true); int offC = qc, offBusy = qBusy, offN = qn; float offMs = qMs; string offW = qWords, offWhy = qWhy;
+                yield return Quiet(30f, false); int offE = qe; float offEMs = qMs;
+                Debug.Log($"LOOPC FIRE-STATUS HOLD off (today): 30 s looking at it: {offC} counts ({offWhy}), a count under way in {offBusy} of {offN} frames, {offMs:0.000} ms a frame on the mean; 30 s looking away near it: {offE} early counts, {offEMs:0.000} ms a frame; the words '{offW}' ({Line()})");
+                WoodFireRig.FireWordsHoldOn = true;
+                yield return LookAtFire(); int first = rig.LastCounts; float tOn = Time.time; while ((rig.LastCounts == first || rig.LastBusy) && Time.time - tOn < 90f) { Warm(); yield return null; } // the one count the switch needs (no held count yet)
+                yield return Quiet(30f, true); int onC = qc, onBusy = qBusy, onN = qn, onSafe = qSafe; float onMs = qMs; string onW = qWords, onWhy = qWhy;
+                yield return Quiet(30f, false); int onE = qe, onSafeE = qSafe; float onEMs = qMs;
+                Debug.Log($"LOOPC FIRE-STATUS HOLD on: 30 s looking at it: {onC} counts ({(onWhy == "" ? "none" : onWhy)}), a count under way in {onBusy} of {onN} frames, {onMs:0.000} ms a frame on the mean; 30 s looking away near it: {onE} early counts, {onEMs:0.000} ms a frame; safety recounts {onSafe + onSafeE} (every {S.holdAgainS:0} s); the words '{onW}'; a held 'lasts' fell {rig.LastHeldFalls} times so far");
+                Check(onC + onE - onSafe - onSafeE <= 1, $"HOLD: 60 s in a quiet camp with fire.words_hold on: {onC + onE} counts, of them {onSafe + onSafeE} safety recounts; at most 1 besides ({(onWhy == "" ? "no reason" : onWhy)}); off it was {offC + offE}");
+                Check(onW == offW, $"HOLD: the same words on as off: '{onW}' / '{offW}'");
+                // each real change recounts; a shown "lasts" falls at once where the change can only shorten it
+                IEnumerator Change(string what, System.Action act, string want, bool shortens)
+                {
+                    yield return LookAtFire(); int c = rig.LastCounts, f0 = rig.LastHeldFalls; string w0 = rig.LastWords; act(); yield return null; yield return null; string w1 = rig.LastWords;
+                    float t = Time.time; while ((rig.LastCounts == c || rig.LastBusy) && Time.time - t < 90f) { Warm(); yield return null; }
+                    Check(rig.LastCounts > c && rig.LastWhy.StartsWith(want), $"HOLD: {what}: counted again ('{rig.LastWhy}', {Time.time - t:0.0} s, {rig.LastCounts - c} counts): '{w0}' -> '{rig.LastWords}' ({Line()})");
+                    if (shortens) Check(w0 != S.yes || w1 != S.yes, $"HOLD: {what}: a shown '{S.yes}' does not stand two frames after ('{w0}' -> '{w1}'; it fell {rig.LastHeldFalls - f0} times)");
+                }
+                var stick = rig.W.MakeOf("stick", ls.stickCm, ls.stickLenM, 0.1f, lay + up * 0.3f + Vector3.up * 0.2f, lay - up * 0.3f + Vector3.up * 0.2f);
+                yield return Change("a lit stick laid on", () => { rig.W.Pieces.Add(stick); rig.PlaceAt(stick, lay + Vector3.up * 0.2f, up); rig.W.Light(stick, lay + Vector3.up * 0.2f, false); }, "fuel", false);
+                yield return Change("the upwind wall taken away", () => { sn.ExtraWalls.Remove(gap); sn.ExtraShare.Remove(gap); gap.gameObject.SetActive(false); Physics.SyncTransforms(); }, "the wind", true);
+                yield return Change("the wind up by 4 m/s", () => HoldWind(windWant + 4f), "the wind", true);
+                yield return Change("the wind back", () => HoldWind(windWant), "the wind", false);
+                yield return Change("the wall set again", () => { gap.gameObject.SetActive(true); sn.ExtraWalls.Add(gap); sn.ExtraShare[gap] = 1f; Physics.SyncTransforms(); }, "the wind", false);
+                var pull = logs.Where(p => p.AnyHot && !p.Held).OrderByDescending(p => p.Cm).FirstOrDefault();
+                if (pull == null) { Debug.Log("LOOPC FIRE-STATUS HOLD: wood pulled out: NOT MEASURED, no hot log"); unproven += (unproven == "" ? "" : "; ") + "wood pulled out not measured"; }
+                else
+                {
+                    yield return LookAtFire(); float t6 = Time.time; while (rig.LastBusy && Time.time - t6 < 90f) { Warm(); yield return null; } // its words settled first
+                    string w0 = rig.LastWords; int cP = rig.LastCounts; var away = On(lay + across * 4.5f) + Vector3.up * 0.1f; rig.PlaceAt(pull, away, across);
+                    int bad = 0; float t7 = Time.time; while (rig.LastCounts == cP && Time.time - t7 < 90f) { yield return null; if (rig.LastWords == S.yes) bad++; } // until a count made after the pull is done
+                    if (w0 != S.yes) { Debug.Log($"LOOPC FIRE-STATUS HOLD: wood pulled out: NOT MEASURED, it did not say '{S.yes}' before ('{w0}')"); unproven += (unproven == "" ? "" : "; ") + "wood pulled out not measured (no 'lasts' before)"; }
+                    else Check(bad == 0 && rig.LastCounts > cP, $"HOLD: a burning log pulled 4.5 m out of it: no '{S.yes}' from the old count stands ('{w0}' before; {bad} frames showed it before a count made after the pull was done ({rig.LastCounts - cP} done, {Time.time - t7:0.0} s); then '{rig.LastWords}', '{rig.LastWhy}'; {Line()})");
+                }
+                WoodFireRig.FireWordsHoldOn = holdWas; clock.Paused = true;
+            }
             // ===== the cost of counting a near fire before he looks, with 30 more fires lit round him by the gate (Lead 12-26: with 28 to 31). A number, no check =====
             {
                 var c0 = pl.position; for (int i = 0; i < 30; i++) { var at = On(c0 + across * ((i % 6 - 2.5f) * 1.7f) + up * ((i / 6 - 2f) * 1.7f)) + Vector3.up * 0.1f; for (int k = 0; k < 2; k++) { var dir = (k == 0 ? up : across); var p = rig.W.MakeOf("stick", ls.stickCm, ls.stickLenM, 0.1f, at - dir * (ls.stickLenM * 0.5f), at + dir * (ls.stickLenM * 0.5f)); rig.W.Pieces.Add(p); rig.PlaceAt(p, at + Vector3.up * (0.03f * k), dir); rig.W.Light(p, at, false); } }
