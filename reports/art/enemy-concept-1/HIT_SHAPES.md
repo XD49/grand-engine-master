@@ -10,6 +10,8 @@ For the enemy coder. One box per row. All numbers come from the block drawing (`
 
 ## SHEPHERD-10: the CRANE game model, 7 plates, 1 core, 2 modules (10 hit shapes). NEWEST; replaces SHEPHERD-6 below
 
+**v02 (item 2, look pass):** same objects and pivots; the plate outlines and thicknesses changed a little and the arm drive is wider (1.30 m across with its teeth). The v02 sizes are in the table in `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v02_NOTE.md`. The numbers below are v01's.
+
 The decided body: one arm on its right, core behind four body plates, walk drive on the LEFT hip only, arm drive at the RIGHT shoulder. Model and note: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v01.fbx`, `PH_ShepherdCrane_s0_v01_NOTE.md`. Numbers measured from that model by `tools/crane_rig.py` (`work/crane_rig.json`).
 
 Weak points: the best hit shape is the object itself (each plate, module and the core is its own small mesh in the FBX; use it as a convex collider and it follows the animation). The upright boxes below are the fallback and are bigger than the tilted plates. 7 plates, not 8, because I propose no guard on the right hip. Not checked in Unity.

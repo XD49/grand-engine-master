@@ -1,0 +1,254 @@
+"""SHEPHERD-10 item 2: the CRANE, one pass from blocks to a better model. v02.
+Same object names, same pivots, same tree, same clip frames as v01 (crane_rig.py): only the shapes and the materials change.
+The setup, the pivots and the clips are taken from crane_rig.py as they are; this file holds the new geometry.
+Run headless:  blender -b -P crane_rig2.py -- <fbx_out_dir> <work_dir>      (env EIGHT=1 adds Plate_8_HipGuardRight)"""
+import bpy, bmesh, sys, os, math, json
+from collections import defaultdict
+from mathutils import Vector, Matrix
+argv = sys.argv[sys.argv.index('--') + 1:]
+FBXDIR, PICDIR = argv[0], argv[1]
+NAME = 'PH_ShepherdCrane_s0_v02' + ('_8plates' if os.environ.get('EIGHT') == '1' else '')
+EIGHT = os.environ.get('EIGHT') == '1'
+HERE = os.path.dirname(os.path.abspath(__file__))
+v1 = open(os.path.join(HERE, 'crane_rig.py'), encoding='utf-8').read()
+def part(a, b): return v1[v1.index(a):v1.index(b)]
+exec(part('R = math.radians', '# ------------------------------------------------------------------ rest pose'))
+if EIGHT: STATIC['Plate_8_HipGuardRight'] = 'Hips'
+
+# ------------------------------------------------------------------ rest pose (as v01)
+p0 = pose(V, 2.45); p0['swing'] = 0.0
+N0, X0 = nodes(p0)
+sd = (math.cos(R(p0['sp'])), math.sin(R(p0['sp']))); nd = (-sd[1], sd[0]); hz = p0['hz']; Xb = p0['X'] - p0['Xf']
+def B(u, n, y=0.0): return Vector((Xb + u * sd[0] + n * nd[0], y, hz + u * sd[1] + n * nd[1]))
+PIV = {k: v[0].copy() for k, v in N0.items()}
+
+# ------------------------------------------------------------------ primitives that remember their material
+MI = dict(Steel=0, Plate=1, Module=2, Core=3, Glow=4, Fire=5, Frost=6); CUR = ['Steel']
+def mset(m): CUR[0] = m
+def _mark(fn):
+    def f(k, *a, **kw):
+        n0 = len(BM[k].faces); fn(k, *a, **kw)
+        for i, fc in enumerate(BM[k].faces):
+            if i >= n0: fc.material_index = MI[CUR[0]]
+    return f
+def _hull(k, pts):
+    bm_ = BM[k]; vs = [bm_.verts.new(Vector(p)) for p in pts]; r = bmesh.ops.convex_hull(bm_, input=vs)
+    junk = [g for g in r.get('geom_interior', []) + r.get('geom_unused', []) if isinstance(g, bmesh.types.BMVert) and g.is_valid and not g.link_faces]
+    if junk: bmesh.ops.delete(bm_, geom=junk, context='VERTS')
+def _beam(k, p0_, p1_, secs, ch=0.22):
+    """a forged bar: eight-sided, lofted through sections (fraction along, width across the machine, thickness in its plane)"""
+    M, Ln = frame(p0_, p1_); bm_ = BM[k]; rings = []
+    for s, w, t in secs:
+        c = ch * min(w, t); hw, ht = w / 2, t / 2; x = (s - 0.5) * Ln
+        rings.append([bm_.verts.new(M @ Vector((x, y, z))) for y, z in ((hw - c, ht), (hw, ht - c), (hw, -ht + c), (hw - c, -ht), (-hw + c, -ht), (-hw, -ht + c), (-hw, ht - c), (-hw + c, ht))])
+    for a_, b_ in zip(rings, rings[1:]):
+        for i in range(8): bm_.faces.new((a_[i], a_[(i + 1) % 8], b_[(i + 1) % 8], b_[i]))
+    bm_.faces.new(rings[0]); bm_.faces.new(rings[-1][::-1])
+bar, cyl, cube, ball, hull, beam = _mark(bar), _mark(cyl), _mark(cube), _mark(ball), _mark(_hull), _mark(_beam)
+def Y(p, y): return Vector((p[0], y, p[2] if len(p) > 2 else p[1]))
+def hub(k, c, y0, y1, r, segs=12): cyl(k, Y(c, y0), Y(c, y1), r, segs=segs)
+def cbox(k, u0, u1, n0, n1, y0, y1, c=0.05):
+    pts = []
+    for u, su in ((u0, 1), (u1, -1)):
+        for n, sn in ((n0, 1), (n1, -1)):
+            for y, sy in ((y0, 1), (y1, -1)): pts += [B(u + su * c, n, y), B(u, n + sn * c, y), B(u, n, y + sy * c)]
+    hull(k, pts)
+def un(pt): return Vector(pt).normalized()
+def fork(k, J, dv, w, r, yc):
+    """the parent's end at a joint: two cheeks with round ends, a pin through them"""
+    for s in (-1, 1):
+        y = yc + s * (w / 2 - w * 0.14); bar(k, Y(J - dv * r * 1.25, y), Y(J, y), w * 0.28, r * 1.5); hub(k, J, y - w * 0.14, y + w * 0.14, r, 10)
+    hub(k, J, yc - w * 0.56, yc + w * 0.56, r * 0.34, 6)
+
+Lt, Wt, Dt = V['Lt'], V['Wt'], V['Dt']
+# ================================================================== TORSO: a cage of forged members round the core
+mset('Steel')
+hull('Cage', [B(0.02 + 0.36 * math.cos(i * math.pi / 4 + math.pi / 8), 0.02 + 0.36 * math.sin(i * math.pi / 4 + math.pi / 8), y) for i in range(8) for y in (-0.38, 0.38)])      # pelvis casting round the hip shaft
+cbox('Cage', 0.16, 0.36, -0.30, 0.40, -0.40, 0.40, 0.05)                                   # cage floor
+cbox('Cage', 0.76 * Lt, 1.95, -0.30, 0.44, -0.43, 0.43, 0.07)                              # shoulder yoke
+hub('Cage', B(0.9 * Lt, 0.0), -0.43, -0.62, 0.15, 8)                                       # the stub the arm drive sits on
+beam('Cage', B(0.10, 0.27), B(0.80 * Lt, 0.27), [(0, 0.30, 0.22), (1, 0.26, 0.20)], 0.28)  # spine
+for u in (0.45, 0.80, 1.15): beam('Cage', B(u - 0.05, 0.27), B(u + 0.05, 0.27), [(0, 0.38, 0.28), (1, 0.38, 0.28)], 0.25)
+CORN = ((-0.30, 0.36), (-0.30, -0.36), (0.40, 0.36), (0.40, -0.36))
+for n_, y in CORN: beam('Cage', B(0.30, n_, y), B(0.78 * Lt, n_, y), [(0, 0.09, 0.09), (1, 0.09, 0.09)], 0.2)
+for u in (0.31 * Lt, 0.60 * Lt):
+    q = [B(u, -0.30, -0.36), B(u, -0.30, 0.36), B(u, 0.40, 0.36), B(u, 0.40, -0.36)]
+    for i in range(4): cyl('Cage', q[i], q[(i + 1) % 4], 0.04, segs=4)
+c = B(Lt * 0.455, Dt * 0.04); PIV['Core'] = c.copy(); PIV['Cage'] = PIV['Body'].copy()
+cyl('Cage', c + Vector((0, -0.36, 0)), c + Vector((0, -0.31, 0)), 0.05, segs=5); cyl('Cage', c + Vector((0, 0.31, 0)), c + Vector((0, 0.36, 0)), 0.05, segs=5); cyl('Cage', B(Lt * 0.455, 0.17), B(Lt * 0.455, 0.27), 0.06, segs=5)
+mset('Glow')                                                                                # the seam glow: a hot strip on each corner post, seen in the gaps between the body plates
+for n_, y in CORN:
+    o = Vector((0, 0.045 * (1 if y > 0 else -1), 0)) + (B(0, 1) - B(0, 0)) * (0.045 if n_ > 0 else -0.045)
+    beam('Cage', B(0.34, n_, y) + o, B(0.76 * Lt, n_, y) + o, [(0, 0.05, 0.05), (1, 0.05, 0.05)], 0.2)
+# the CORE: an ember ball in two iron hoops
+mset('Core'); bmesh.ops.create_icosphere(BM['Core'], subdivisions=2, radius=0.27, matrix=Matrix.Translation(c))
+for fc in BM['Core'].faces: fc.material_index = MI['Core']
+mset('Steel')
+for ax in (0, 1):
+    for i in range(8):
+        a0, a1 = i * math.pi / 4, (i + 1) * math.pi / 4; f = (lambda a_: c + (Vector((0, math.cos(a_), 0)) + (B(0, 1) - B(0, 0)) * math.sin(a_)) * 0.31) if ax == 0 else (lambda a_: c + ((B(1, 0) - B(0, 0)) * math.cos(a_) + (B(0, 1) - B(0, 0)) * math.sin(a_)) * 0.31)
+        cyl('Core', f(a0), f(a1), 0.035, segs=4)
+
+# ================================================================== PLATES: each its own readable shape, each one convex
+mset('Plate')
+def slab(nm, outline, to3, inner, outer, inset, extra=(), piv=None):
+    """a cast plate: an outline on the inner face, the same pulled in on the outer face, plus ridge points"""
+    cx = sum(p[0] for p in outline) / len(outline); cy = sum(p[1] for p in outline) / len(outline)
+    pts = [to3(a_, b_, inner) for a_, b_ in outline] + [to3(cx + (a_ - cx) * (1 - inset), cy + (b_ - cy) * (1 - inset), outer) for a_, b_ in outline] + [to3(*e) for e in extra]
+    PIV[nm] = piv if piv is not None else to3(cx, cy, (inner + outer) / 2); hull(nm, pts)
+def sym(h): return h + [(u, -y) for u, y in reversed(h)]
+# 2 breastplate: a shield with a keel, pointed at the bottom
+slab('Plate_2_BodyFront', sym([(1.52, 0.44), (1.05, 0.46), (0.55, 0.40), (0.19, 0.10)]), lambda u, y, n: B(u, n, y), -0.41, -0.50, 0.07, extra=[(1.42, 0.0, -0.61), (0.32, 0.0, -0.58)], piv=B(0.45 * Lt, -0.54 * Dt))
+# 3 back plate: an arched slab, a gravestone
+slab('Plate_3_BodyBack', sym([(0.12, 0.47), (1.35, 0.47), (1.55, 0.34), (1.62, 0.12)]), lambda u, y, n: B(u, n, y), 0.47, 0.56, 0.06, extra=[(0.40, 0.0, 0.60), (1.30, 0.0, 0.60)], piv=B(0.45 * Lt, 0.64 * Dt))
+# 4, 5 flank doors: eight-sided, with a boss over the core
+FL = [(0.42, -0.10), (0.42, 0.30), (0.70, 0.44), (1.30, 0.44), (1.48, 0.20), (1.48, -0.20), (1.25, -0.36), (0.65, -0.36)]
+for s, nm in ((-1, 'Plate_4_FlankRight'), (1, 'Plate_5_FlankLeft')):
+    slab(nm, FL, lambda u, n, y: B(u, n, y), s * 0.47, s * 0.55, 0.08, extra=[(0.86, 0.04, s * 0.60)], piv=B(0.45 * Lt, 0.05 * Dt, s * (Wt * 0.5 + 0.06)))
+# 1 hood: a beaked cowl on top of the yoke. It hides nothing.
+PIV['Plate_1_Hood'] = B(Lt + 0.40, -Dt * 0.4)
+hull('Plate_1_Hood', [B(u, n, s * w) for u, n, w in ((1.97, -0.36, 0.40), (1.97, 0.42, 0.40), (2.30, 0.30, 0.30), (2.62, -0.15, 0.16), (2.45, -0.80, 0.10), (2.00, -0.62, 0.34)) for s in (-1, 1)])
+mset('Steel'); PIV['Rags'] = B(Lt * 0.5, -Dt * 0.62)
+for i in range(5):
+    u = 0.42 + 0.22 * i; y = (i % 3 - 1) * 0.26; top = B(u, -0.50 - 0.09 * (1 - abs(y) / 0.44), y); ln = 0.5 + 0.22 * ((i * 7) % 4)
+    beam('Rags', top, top + Vector((0, 0, -ln)), [(0, 0.15, 0.025), (0.8, 0.13, 0.025), (1, 0.03, 0.02)], 0.1)
+
+# ================================================================== HIPS
+yo = V['sw'] + V['lt'] / 2                                         # 0.86: the outer face of the thigh hub
+HP = Vector((Xb, 0, hz)); PIV['HipShaft'] = PIV['Hips'].copy()
+hub('HipShaft', HP, -0.90, 1.05, 0.13, 8); hub('HipShaft', HP, -0.96, -0.87, 0.27, 10); hub('HipShaft', HP, -1.00, -0.96, 0.12, 6)          # shaft, the right bearing cap
+for i in range(4): a_ = i * math.pi / 2 + 0.6; cyl('HipShaft', Vector((Xb + 0.19 * math.cos(a_), -0.96, hz + 0.19 * math.sin(a_))), Vector((Xb + 0.19 * math.cos(a_), -0.985, hz + 0.19 * math.sin(a_))), 0.035, segs=5)
+# WALK DRIVE: a spoked flywheel with a crank and a counterweight, on the LEFT hip
+mset('Module'); yw0, yw1 = yo + 0.01, yo + 0.12
+for i in range(12):
+    a0, a1 = i * math.pi / 6, (i + 1) * math.pi / 6; q0 = Vector((Xb + 0.49 * math.cos(a0), (yw0 + yw1) / 2, hz + 0.49 * math.sin(a0))); q1 = Vector((Xb + 0.49 * math.cos(a1), (yw0 + yw1) / 2, hz + 0.49 * math.sin(a1)))
+    bar('Module_WalkDrive', q0 + (q0 - q1) * 0.04, q1 + (q1 - q0) * 0.04, yw1 - yw0, 0.11)
+for i in range(6): a_ = i * math.pi / 3; bar('Module_WalkDrive', Vector((Xb + 0.12 * math.cos(a_), (yw0 + yw1) / 2, hz + 0.12 * math.sin(a_))), Vector((Xb + 0.46 * math.cos(a_), (yw0 + yw1) / 2, hz + 0.46 * math.sin(a_))), 0.06, 0.07)
+hub('Module_WalkDrive', HP, yw0 - 0.005, yw1 + 0.03, 0.15, 10)
+hull('Module_WalkDrive', [Vector((Xb + r_ * math.cos(a_), y, hz + r_ * math.sin(a_))) for r_, aa in ((0.16, (2.4, 3.9)), (0.43, (2.5, 3.14, 3.8))) for a_ in aa for y in (yw1, yw1 + 0.05)])      # counterweight lobe
+cyl('Module_WalkDrive', Vector((Xb + 0.34, yw1 - 0.02, hz)), Vector((Xb + 0.34, yw1 + 0.07, hz)), 0.055, segs=6)                                                                     # crank pin
+mset('Glow'); hub('Module_WalkDrive', HP, yw1 + 0.03, yw1 + 0.06, 0.11, 8)                 # hot hub cap: the cue under the hip guard
+# 7 hip guard: a five-sided tasset, point down, with a keel
+mset('Plate')
+TAS = [(-0.55, 0.55), (0.55, 0.55), (0.68, -0.05), (0.0, -0.85), (-0.68, -0.05)]
+slab('Plate_7_HipGuardLeft', TAS, lambda x, z, y: Vector((Xb + x, y, hz + z)), yo + 0.21, yo + 0.28, 0.10, extra=[(0.0, 0.40, yo + 0.33), (0.0, -0.55, yo + 0.33)], piv=Vector((Xb, yo + 0.25, hz)))
+if EIGHT: slab('Plate_8_HipGuardRight', TAS, lambda x, z, y: Vector((Xb + x, y, hz + z)), -1.02, -1.09, 0.10, piv=Vector((Xb, -(yo + 0.25), hz)))      # Systems' plain right hip plate
+
+# ================================================================== LEGS: hub at the hip, fork at the knee, hub and lugs at the ankle
+mset('Steel'); lt = V['lt']
+for s, nm in SIDES:
+    y = s * V['sw']; K = X0['K'][nm]; ank = N0['Foot_' + nm][0]; hip = Y(HP, y); T, S_, Fo = 'Thigh_' + nm, 'Shin_' + nm, 'Foot_' + nm
+    dv = un(K - hip); hub(T, hip, y - lt / 2, y + lt / 2, 0.34, 12); hub(T, hip, y - lt / 2 - 0.0, y + lt / 2, 0.20, 8)
+    beam(T, hip + dv * 0.20, K - dv * 0.28, [(0, 0.40, 0.50), (0.45, 0.38, 0.44), (1, 0.40, 0.38)], 0.2); fork(T, K, dv, 0.40, 0.24, y)
+    pn = Vector((-dv[2], 0, dv[0])); beam(T, hip + dv * 0.30 + pn * 0.30, K - dv * 0.38 + pn * 0.26, [(0, 0.10, 0.10), (1, 0.10, 0.10)], 0.3)          # the ram on the back of the thigh
+    beam(T, hip + dv * 0.30 + pn * 0.18, hip + dv * 0.44 + pn * 0.33, [(0, 0.16, 0.12), (1, 0.16, 0.12)], 0.2); beam(T, K - dv * 0.52 + pn * 0.16, K - dv * 0.38 + pn * 0.30, [(0, 0.16, 0.12), (1, 0.16, 0.12)], 0.2)
+    dv2 = un(ank - K); hub(S_, K, y - 0.072, y + 0.072, 0.225, 10)
+    beam(S_, K, ank - dv2 * 0.10, [(0, 0.14, 0.30), (0.30, 0.30, 0.34), (0.55, 0.32, 0.30), (1, 0.26, 0.24)], 0.22); hub(S_, ank, y - 0.15, y + 0.15, 0.12, 8)
+    fx = ank[0] + 0.05; b_ = 0.33
+    hull(Fo, [(fx + a_, y + sb * (b_ - (0.05 if cz > 0 else 0.0)), cz) for a_, cz in ((-0.52, 0.0), (0.80, 0.0), (0.97, 0.04), (0.93, 0.10), (-0.48, 0.10)) for sb in (-1, 1)])                 # sole
+    hull(Fo, [(fx + a_, y + sb * w_, cz) for a_, cz, w_ in ((0.32, 0.10, 0.30), (0.93, 0.10, 0.28), (0.90, 0.19, 0.22), (0.45, 0.25, 0.24)) for sb in (-1, 1)])                                   # toe cap
+    hull(Fo, [(fx + a_, y + sb * w_, cz) for a_, cz, w_ in ((-0.48, 0.0, 0.16), (-0.48, 0.10, 0.16), (-0.80, 0.0, 0.03), (-0.74, 0.05, 0.03)) for sb in (-1, 1)])                                 # heel spur
+    for sb in (-1, 1):
+        yl = y + sb * 0.21; hull(Fo, [(ank[0] + a_, yl + d_, cz) for a_, cz in ((-0.20, 0.10), (0.20, 0.10), (0.12, 0.30), (-0.12, 0.30)) for d_ in (-0.045, 0.045)]); hub(Fo, ank, yl - 0.045, yl + 0.045, 0.13, 8)
+    hub(Fo, ank, y - 0.27, y + 0.27, 0.045, 6)
+
+# ================================================================== THE ARM, on its right: drum shoulder, fork elbow, rotary wrist
+at = V['at']; S, E, H = X0['S'], X0['E'], X0['H']; S3, E3, H3 = Vector((S[0], ya, S[1])), Vector((E[0], ya, E[1])), Vector((H[0], ya, H[1]))
+# ARM DRIVE: a cable drum and a toothed ring, inboard of the arm hub
+mset('Module'); PIV['Module_ArmDrive'] = Vector((S[0], (-Wt / 2 + ya - at / 2 - 0.05) / 2, S[1]))
+hub('Module_ArmDrive', S3, -0.62, -0.655, 0.50, 12); hub('Module_ArmDrive', S3, -0.655, -0.76, 0.36, 12); hub('Module_ArmDrive', S3, -0.76, -0.905, 0.55, 12)
+for i in range(12):
+    a_ = i * math.pi / 6; q = Vector((S[0] + 0.585 * math.cos(a_), -0.8325, S[1] + 0.585 * math.sin(a_))); cube('Module_ArmDrive', q, (0.13, 0.145, 0.12), Matrix.Rotation(-a_, 3, 'Y'))
+mset('Steel')
+for i in range(3): hub('Module_ArmDrive', S3, -0.665 - 0.03 * i, -0.685 - 0.03 * i, 0.385, 12)                    # the cable on the drum
+mset('Glow'); yr = ya - at / 2 - 0.10
+for i in range(12):
+    a0, a1 = i * math.pi / 6, (i + 1) * math.pi / 6; bar('Module_ArmDrive', Vector((S[0] + 0.585 * math.cos(a0), yr, S[1] + 0.585 * math.sin(a0))), Vector((S[0] + 0.585 * math.cos(a1), yr, S[1] + 0.585 * math.sin(a1))), 0.05, 0.07)
+# (the ring above)                       # hot ring under the rim of the shoulder guard
+# 6 shoulder guard: a round boss, a buckler
+mset('Plate'); PIV['Plate_6_ShoulderGuard'] = Vector((S[0], ya - at / 2 - 0.13, S[1])); yg = ya - at / 2
+hull('Plate_6_ShoulderGuard', [Vector((S[0] + r_ * math.cos(i * math.pi / 6), y, S[1] + r_ * math.sin(i * math.pi / 6))) for r_, y in ((0.70, yg - 0.135), (0.70, yg - 0.155), (0.44, yg - 0.185)) for i in range(12)] + [Vector((S[0], yg - 0.20, S[1]))])
+mset('Steel'); U, Fa = 'UpperArm', 'Forearm'
+dv = un(E3 - S3); pn = Vector((-dv[2], 0, dv[0])); pn = pn if pn[2] > 0 else -pn
+hub(U, S3, ya - at / 2, ya + at / 2, 0.40, 12); hub(U, S3, ya - at / 2 - 0.10, ya - at / 2, 0.16, 8)
+beam(U, S3 + dv * 0.25, E3 - dv * 0.28, [(0, 0.32, 0.50), (0.35, 0.30, 0.38), (1, 0.32, 0.34)], 0.2); fork(U, E3, dv, 0.34, 0.24, ya)
+cyl(U, S3 + dv * 0.1 + pn * 0.52, E3 - dv * 0.30 + pn * 0.30, 0.03, segs=4); beam(U, S3 + dv * 0.02 + pn * 0.30, S3 + dv * 0.12 + pn * 0.56, [(0, 0.12, 0.12), (1, 0.08, 0.08)], 0.2); beam(U, E3 - dv * 0.32 + pn * 0.12, E3 - dv * 0.30 + pn * 0.34, [(0, 0.10, 0.10), (1, 0.07, 0.07)], 0.2)
+hub(U, E3, ya + 0.19, ya + at + 0.04, 0.04, 5)                                                                  # the pin the lamp hangs on
+dv2 = un(H3 - E3); pn2 = Vector((-dv2[2], 0, dv2[0])); pn2 = pn2 if pn2[2] > 0 else -pn2
+hub(Fa, E3, ya - 0.06, ya + 0.06, 0.225, 10); beam(Fa, E3, H3 - dv2 * 0.05, [(0, 0.11, 0.28), (0.16, 0.26, 0.32), (1, 0.22, 0.22)], 0.22)
+hub(Fa, H3, ya - 0.14, ya + 0.14, 0.20, 10); hub(Fa, H3, ya - 0.14, ys + 0.18, 0.13, 8)                            # rotary wrist and its axle into the staff clamp
+cyl(Fa, E3 + dv2 * 0.40 + pn2 * 0.26, H3 - dv2 * 0.25 + pn2 * 0.19, 0.03, segs=4); beam(Fa, E3 + dv2 * 0.38 + pn2 * 0.12, E3 + dv2 * 0.40 + pn2 * 0.30, [(0, 0.09, 0.09), (1, 0.06, 0.06)], 0.2); beam(Fa, H3 - dv2 * 0.27 + pn2 * 0.08, H3 - dv2 * 0.25 + pn2 * 0.23, [(0, 0.09, 0.09), (1, 0.06, 0.06)], 0.2)
+# the lamp on its chain
+cb = Vector((E[0], ya + at, E[1] - 1.5)); top = Vector((E[0], ya + at, E[1]))
+for i in range(5): z0 = -0.02 - i * 0.265; bar('Censer', top + Vector((0, 0, z0)), top + Vector((0, 0, z0 - 0.23)), 0.05 if i % 2 else 0.018, 0.018 if i % 2 else 0.05)
+hull('Censer', [cb + Vector(q) for q in ((-.17, -.17, 0), (.17, -.17, 0), (-.17, .17, 0), (.17, .17, 0), (-.06, -.06, 0.20), (.06, -.06, 0.20), (-.06, .06, 0.20), (.06, .06, 0.20))])
+hull('Censer', [cb + Vector((a_, b_, -0.34)) for a_ in (-.15, .15) for b_ in (-.15, .15)] + [cb + Vector((0, 0, -0.55))] + [cb + Vector((a_, b_, -0.38)) for a_ in (-.15, .15) for b_ in (-.15, .15)])
+for a_ in (-.14, .14):
+    for b_ in (-.14, .14): cyl('Censer', cb + Vector((a_, b_, 0)), cb + Vector((a_, b_, -0.34)), 0.02, segs=4)
+mset('Fire'); PIV['Censer_Fire'] = cb - Vector((0, 0, 0.16)); cube('Censer_Fire', cb - Vector((0, 0, 0.17)), (0.20, 0.20, 0.26))
+
+# ================================================================== THE STAFF and its sliding weight
+mset('Steel'); G = N0['Staff'][0]; d = X0['d']; nrm = Vector((-d[2], 0, d[0])); foot = X0['foot']; Ls = V['Ls']; Wp = N0['Weight'][0]
+def along(a_): return foot + d * a_
+cyl('Staff', along(0.62), foot, 0.17, segs=4, r2=0.0)                                                                        # a four-sided forged spike
+beam('Staff', along(0.55), along(0.85), [(0, 0.30, 0.30), (0.3, 0.36, 0.36), (1, 0.34, 0.34)], 0.29)
+beam('Staff', along(0.85), along(1.25), [(0, 0.50, 0.50), (0.18, 0.64, 0.64), (0.82, 0.64, 0.64), (1, 0.56, 0.56)], 0.29)      # the anvil the weight lands on
+beam('Staff', along(1.25), along(Ls - 0.10), [(0, 0.26, 0.26), (1, 0.26, 0.26)], 0.29)                                        # the shaft
+for a_ in (2.55, 3.55, 4.55): beam('Staff', along(a_), along(a_ + 0.09), [(0, 0.32, 0.32), (1, 0.32, 0.32)], 0.29)
+gl = p0['gl']; beam('Staff', along(gl - 0.28), along(gl + 0.28), [(0, 0.30, 0.38), (0.18, 0.36, 0.46), (0.82, 0.36, 0.46), (1, 0.30, 0.38)], 0.25)      # the clamp the wrist holds
+beam('Staff', along(Ls - 0.10), along(Ls), [(0, 0.34, 0.34), (1, 0.30, 0.30)], 0.29)
+cbp = along(Ls - 0.12); beam('Staff', cbp - nrm * 0.85, cbp + nrm * 0.85, [(0, 0.16, 0.16), (0.08, 0.22, 0.22), (0.92, 0.22, 0.22), (1, 0.16, 0.16)], 0.25)      # the crossbar: the cross
+for s in (-1, 1):
+    tp = cbp + nrm * 0.74 * s; cyl('Staff', tp, tp - d * 0.62, 0.022, segs=4); cube('Staff', tp - d * 0.68, (0.10, 0.10, 0.12))
+beam('Weight', Wp - d * 0.45, Wp + d * 0.45, [(0, 0.38, 0.54), (0.10, 0.44, 0.66), (0.90, 0.44, 0.66), (1, 0.38, 0.54)], 0.2)
+for a_ in (-0.27, 0.27): beam('Weight', Wp + d * (a_ - 0.045), Wp + d * (a_ + 0.045), [(0, 0.48, 0.70), (1, 0.48, 0.70)], 0.2)
+
+# ------------------------------------------------------------------ objects, materials, UVs at 64 px a metre
+TEXDIR = os.path.join(FBXDIR, 'textures')
+def mat(name, tex=None, col=(0.1, 0.1, 0.1), emit=0.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; s = nt.nodes['Principled BSDF']; s.inputs['Base Color'].default_value = (*col, 1); s.inputs['Roughness'].default_value = 0.78; s.inputs['Metallic'].default_value = 0.0
+    if tex:
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(TEXDIR, tex + '.png')); t.interpolation = 'Linear'; nt.links.new(t.outputs['Color'], s.inputs['Base Color'])
+    if emit: s.inputs['Emission Color'].default_value = (*col, 1); s.inputs['Emission Strength'].default_value = emit
+    m.diffuse_color = (*col, 1); return m
+MATS = dict(Steel=mat('M_Crane_Frame', 'T_Crane_Steel'), Plate=mat('M_Crane_Plate', 'T_Crane_Plate'), Module=mat('M_Crane_Module', 'T_Crane_Module'), Frost=mat('M_Crane_Frost', 'T_Crane_Frost'),
+            Core=mat('M_Crane_Core', col=(1.0, 0.13, 0.02), emit=1.7), Glow=mat('M_Crane_Glow', col=(1.0, 0.22, 0.03), emit=1.25), Fire=mat('M_Crane_Fire', col=(1.0, 0.55, 0.16), emit=1.6))
+IM = {v: k for k, v in MI.items()}
+ALLP = dict(PARENT); ALLP.update(STATIC)
+OBJ = {}; TRIS = {}
+for n in ALLP:
+    if n in BM:
+        bm_ = BM[n]; bmesh.ops.recalc_face_normals(bm_, faces=bm_.faces); bmesh.ops.triangulate(bm_, faces=bm_.faces); uv = bm_.loops.layers.uv.new('UVMap')
+        for fc in bm_.faces:
+            nz = fc.normal
+            if IM[fc.material_index] in ('Steel', 'Plate', 'Module') and nz[2] > 0.55: fc.material_index = MI['Frost']          # snow and frost lie on what faces up
+            ax = max(range(3), key=lambda i: abs(nz[i])); i0, i1 = [i for i in range(3) if i != ax]
+            for lp in fc.loops: lp[uv].uv = (lp.vert.co[i0] / 2.0, lp.vert.co[i1] / 2.0)                                        # a 128 px tile every 2 m
+            fc.smooth = True
+        used = sorted({fc.material_index for fc in bm_.faces})
+        for fc in bm_.faces: fc.material_index = used.index(fc.material_index)
+        bmesh.ops.transform(bm_, matrix=Matrix.Translation(-cv(PIV[n])) @ C.to_4x4(), verts=bm_.verts)
+        me = bpy.data.meshes.new(n); bm_.to_mesh(me); TRIS[n] = len(bm_.faces); bm_.free()
+        for i in used: me.materials.append(MATS[IM[i]])
+        try: me.set_sharp_from_angle(angle=R(38))
+        except Exception as e: print('sharp', e)
+        o = bpy.data.objects.new(n, me)
+    else: o = bpy.data.objects.new(n, None); o.empty_display_size = 0.3
+    coll.objects.link(o); OBJ[n] = o
+for n, par in ALLP.items():
+    o = OBJ[n]; o.rotation_mode = 'XYZ'
+    if par: o.parent = OBJ[par]; o.location = cv(PIV[n]) - cv(PIV[par])
+A0 = {k: v[1] for k, v in N0.items()}
+
+# ------------------------------------------------------------------ clips and sizes: exactly v01's code
+exec(part('# ------------------------------------------------------------------ clips, all on one timeline', '# ------------------------------------------------------------------ export').replace("'crane_rig.json'", "'crane_rig2.json'" if not EIGHT else "'crane_rig2_8.json'"))
+json.dump({n: [round(x, 4) for x in (cv(PIV[n]))] for n in ALLP}, open(os.path.join(PICDIR, 'crane_piv2.json'), 'w'))
+
+# ------------------------------------------------------------------ export
+for o in bpy.data.objects: o.select_set(o.name in OBJ)
+bpy.context.view_layer.objects.active = OBJ['Crane']
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(FBXDIR, NAME + '.blend'))
+bpy.ops.export_scene.fbx(filepath=os.path.join(FBXDIR, NAME + '.fbx'), use_selection=True, object_types={'EMPTY', 'MESH'}, apply_scale_options='FBX_SCALE_UNITS', mesh_smooth_type='OFF', path_mode='COPY', embed_textures=True,
+                         bake_anim=True, bake_anim_use_all_bones=False, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=False, bake_anim_force_startend_keying=True, bake_anim_step=1.0, bake_anim_simplify_factor=0.0, add_leaf_bones=False)
+print('EXPORTED', NAME, 'tris', sum(TRIS.values()), 'frames', frame, RANGES)
+print('TRIS', json.dumps(TRIS))

@@ -2,7 +2,28 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-10 item 1: the Crane as a GAME MODEL for the fight room (newest)
+## STATUS 1 Jan 2027, SHEPHERD-10 item 2: the Crane v02, ONE look pass (newest). Shown to the Lead; STOPPED, waiting for the verdict
+
+The director: "Can we have art do the model better? One pass." Done as one pass, then stop and show.
+
+- Model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v02.fbx` (+ `.blend`, `textures/T_Crane_*.png`, and `..._v02_8plates.fbx` with Systems' plain right hip plate as a 29th object). v01 untouched. Note for the Coder: `PH_ShepherdCrane_s0_v02_NOTE.md` there. All on disk; git holds only the notes.
+- Pictures for the Lead: `SHEPHERD10_crane_v02_front.jpg`, `SHEPHERD10_crane_v02_right.jpg`. Clip (outside git): `D:/Game Dev/wind-clips/enemy/crane_v02_walk_swing_plant_hammer.mp4`.
+- Tools: `tools/tex10.py` (textures from the studio's CC0 photo sets), `tools/crane_rig2.py` (the model; takes setup, pivots and clips straight from `crane_rig.py`; `EIGHT=1` adds the eighth plate), `tools/look10.py` (day-look stills, close checks, the clip), `tools/check10.py` (reads an FBX back), `tools/shep10b.py` (sheets + note). No AI.
+- What it is: 4734 triangles (v01: 1200). Same 28 objects, names, tree, pivots; same 230 frames, none moved, no retime. Eight-sided forged members, fork-and-hub joints at hip, knee, ankle, shoulder, elbow, a rotary wrist. Plates each their own outline: beaked hood, keeled breastplate, arched back slab, eight-sided flank doors, round shoulder boss, five-sided hip tasset. Core = red ball in two hoops. Arm drive = cable drum + toothed ring. Walk drive = spoked flywheel + crank. Seam glow = orange strips on the cage corner posts seen between the body plates, a glow ring at the shoulder guard rim, a hot hub under the hip guard. Weight lands on an anvil on the staff.
+- Checks: rig against the pose function 0.00000 m; v02 FBX read back against v01 FBX on 12 frames, every object's place and turn identical.
+
+Weak points:
+- One pass: reads as a machine, not a final enemy. Low, hard shapes.
+- Textures are photo tiles laid by box projection: even frost and rust, no drawn rivets, welds or streaks. A proper unwrap and hand texture is the next pass if wanted.
+- The day-look stills and the clip use thinner fog (42 m) than the game (19 m), or the model could not be judged.
+- From its right the arm and staff still cross the shoulder guard; the arm drive's gear sits behind the arm hub, so from the right it shows mostly as the glow ring.
+- Not opened in Unity. Modules are not convex meshes (a convex collider wraps them).
+- 4734 triangles is four times v01; about 3000 is reachable by thinning teeth, spokes and hubs.
+- Plates still open between 7 and 8; both files exist.
+
+NEXT: nothing until the Lead answers. Do not start a second pass unasked.
+
+## STATUS 1 Jan 2027, SHEPHERD-10 item 1: the Crane as a GAME MODEL for the fight room
 
 The director: "I agree sheperd fight need playable first". Before that, on SHEPHERD-9: "I want to stay at 2 so maybe on the 2 hip for 2 legs. Only left leg has kinetic module. And right arm is the top kientic module ? And the 4 sides i think okay." = two kinetic modules only, walk drive at the LEFT hip, arm drive at the RIGHT shoulder, four body plates round the core approved.
 

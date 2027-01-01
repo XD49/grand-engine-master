@@ -28,6 +28,8 @@ No downloaded picture, no third-party model and no reference photograph was used
 | `SHEPHERD8_*.jpg`, `work/p9*_*.png`; clips `D:/Game Dev/wind-clips/enemy/cross_carrier_crane_heavy_*.mp4` (outside git) | Blender 5.1 headless `tools/cc7.py` (Eevee), `tools/shep8.py`, `tools/clip8.py` (Pillow, ffmpeg) | Block model and animation written by Art 2 | Own work, no AI |
 | `SHEPHERD9_*.jpg`, `work/a10_*.png` | Blender 5.1 headless `tools/cc7.py` (Eevee, set `armour`), `tools/shep9.py` (Pillow) | Block model written by Art 2 | Own work, no AI |
 | `SHEPHERD10_*.jpg`, `work/r10_*.png`, `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v01.fbx` + `.blend` | Blender 5.1 headless `tools/crane_rig.py` (Eevee for the pictures), `tools/shep10.py` (Pillow) | Block model written by Art 2 | Own work, no AI |
+| `SHEPHERD10_crane_v02_*.jpg`, `work/v1_*`, `work/v2_*`, `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v02*.fbx` + `.blend`, clip `crane_v02_walk_swing_plant_hammer.mp4` | Blender 5.1 headless `tools/crane_rig2.py`, `tools/look10.py` (Eevee), `tools/shep10b.py` (Pillow), ffmpeg | Model written by Art 2 | Own work, no AI |
+| `ArtSource/Creatures/Shepherd/textures/T_Crane_*.png` | `tools/tex10.py` (numpy + Pillow) | Photo sets already in the repo: ambientCG Metal038, Metal041B, Metal046B, Snow015 (`ArtSource/_PhotoSource/ambientCG`, see its README) | CC0 1.0 (ambientCG); graded and mixed by Art 2, no AI |
 
 Codex ran in an empty scratch folder with web search not used; it was given only the one input picture and the prompt text.
 No game, film or artist picture was used. Works named on the ENEMY-REF-1 boards stay named in words only.
