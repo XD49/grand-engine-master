@@ -83,7 +83,7 @@ A hot stone keeps its heat, a tool its uses, a lamp its charge, a rifle its roun
 **Where it is laid:** where he comes to rest, not where the fall clock started, or a man shot off a cliff would hang in the air.
 If that is in water, it goes to the last solid ground he stood on, so the loot can be reached.
 
-### How it is saved (proposal, to be agreed with the office's save-by-player step)
+### How it is saved (agreed with the office on 1 January, built in its step 2)
 
 One new block in the WORLD part of `Core/SaveParts.cs`, named `bodies`, version 1:
 
@@ -101,11 +101,12 @@ for each body:
     the pack
 ```
 
-**What I ask of the office in step 2:**
+**What the office does in step 2** (1 to 3 as asked and agreed, 4 is new from the office's own ask):
 
 1. **One writer for any pack.** `PackSave.Write` (`Loop/PackSave.cs:71`) is tied to the player's own bag today. Split it into "write this pack" and "find this player's pack". The player part and my body then use the same bytes.
 2. **A thing's own state for lamp, heater and rifle.** Today they are saved as flags on the player (`Hud/World/CarriedSave.cs`), not as things. Worn-by-hand has the thing for it (`GearThing`). `SlotOut` must write it in full.
 3. **Player id + 1 = maker**, as one agreed rule.
+4. **A block nobody reads is kept and written back.** See "The switch turned OFF later" below. `Core/SaveParts.cs` is the right place for it, so it holds for every block, not only mine.
 
 **Where the id's counter lives:** in this block, so the body does not need `kept.store`, which is off and has not been tried together with the pack save. If the store is on, both raise each other's counter at a load (`KeptStore.RaiseCounter` exists), so no id is given twice.
 
@@ -155,14 +156,31 @@ One guard: only the 40 nearest bodies are shown as full shapes. The others keep 
 
 **Snow:** falling snow would bury it. I propose it is lifted to lie half in the snow, as the soldiers do, so it can always be seen and reached.
 
+### What a machine or a fire does to a body: nothing
+
+- **Machines** do not see it, hunt it, bite it or take from it. They walk through it, and it never blocks their way or his.
+- **Fire** does not burn it or what lies on it. Wood in its pack does not catch. Cloth and magazines are safe.
+- **Heat** does not reach into it. Wet wood in it does not dry. A hot stone in it cools by its own clock, as in his pack.
+- **The body gives nothing off:** no heat and no sound, so it draws no machine.
+- **Shots, the axe, falling trees and a blast** do nothing to it.
+
+The reason is his rule: the body stays until someone takes the loot. Anything that can destroy it is a second way to lose everything.
+A fire or a wall may stand on the same spot. The body can still be searched there, because holding F asks only for reach and aim.
+
 ## 4. The office's two questions
 
 ### An old save made under the old rule
 
 - **It loads as before.** It has no `bodies` block, so there are no bodies, and he has what the save says. Nothing is converted.
 - **One trap:** if he died and then loads an older save, the bodies of now must go first. Otherwise he holds the pack and it also lies on a body. The storage box clears itself at a load (`Loop/StorageBox.cs:284`); the bodies must do the same.
-- **A save of the new rule in an older build:** that build steps over the block. The bodies are not there, and if it saves again their things are lost for good. The same is true with the switch turned off. I can write one line in the log, not prevent it.
-- **Alt+F5 works while he is dying.** A save at that moment would hold a dying man. I propose that a save is refused, with a word, from the fall until he is awake.
+- **A save of the new rule in an older build:** that build steps over the block. The bodies are not there, and if it saves again their things are lost for good. I can write one line in the log, not prevent it: that build is already made.
+- **The switch turned OFF later: the bodies are not lost.** At a load the block is read as raw bytes and not looked into. Every save writes the same bytes back. With the switch ON again the bodies lie where they lay, with their things.
+    - Today `SaveParts` steps over a block it does not know and forgets it (`Core/SaveParts.cs`, `Body`). The mend: keep those bytes, write them back unchanged, and drop them when another save is loaded.
+    - The same for a block that is damaged or from a newer build: kept as it is, not thrown away.
+    - A save that never had bodies still gets no such block, so OFF stays today's file to the byte.
+    - **Limit 1:** it needs `save.carried` on. With that off the whole part is not written, his pack neither.
+    - **Limit 2:** with the switch OFF a death is today's death, and it makes the whole world fresh, his buildings too. The bodies go with that world. The save file keeps them until he saves over it.
+- **Alt+F5 works while he is dying.** A save at that moment would hold a dying man. A save is refused, with a word, from the fall until he is awake (agreed).
 
 ### He dies a second time before fetching the first body
 
@@ -176,7 +194,7 @@ If both lie in one place, the nearer to his crosshair is taken, and the line say
 Each fresh start lays the crash rifle in the hull (`CrashWatch/CrashWatchPatrol.cs:215`).
 A save only says "he has the rifle" or "he has not" (`CrashWatchMags.cs:184`).
 So: he dies, the rifle lies on his body, he saves and closes the game. After "continue" there would be a rifle in the hull AND one on the body.
-The save must also say "the hull's rifle was taken". It is a small world fact, and it must be in the first version.
+The save must also say "the hull's rifle was taken". It is a small world fact. The office puts it in its step 2 (agreed).
 
 ## 5. Co-op ready
 
@@ -230,6 +248,8 @@ These are estimates, not measured. Step 4 is the least certain. Not in it: the o
 - Walk until the ground is gone and back: the same body, on the snow.
 - Die by cold, by fire, by a fall, by a machine, in a raid, on a wall, in water.
 - Switch OFF: today's death and today's save file.
+- Save with two bodies, load with the switch OFF, save again, load with it ON: the same two bodies, thing for thing.
+- A machine walks over a body, and a fire burns on one: every thing on it is the same after.
 
 ## What I could not judge by reading
 
