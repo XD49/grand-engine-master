@@ -1,0 +1,99 @@
+// DAY-LOOK-1, GROUND WIND second pass (bench, Coder 7), PLUMES: snow the wind tears UP off the ground (the director: "wind blow loose snow up from the ground").
+// In nature: where the running layer meets a lip (a drift's crest, the drift at a tree's foot, a drop in the ground) the air leaves the surface and carries the
+// snow with it: a plume that rises knee to chest high, leans downwind and thins out over a few metres. It comes in pulses, with the gusts. (From mountain and
+// polar pictures as I know them; no source checked: UNVERIFIED.)
+// HOW IT IS DRAWN: one draw, 256 ribbons (2,048 triangles), no particles, no script work per frame. The ground round the camera is cut in 3 m squares nailed to
+// the world; each square owns one ribbon. The vertex stage picks the square's best lip from the game's own snow (the _GES_Map window and the trees' feet that
+// SnowLook copies), stands the ribbon there, leans it downwind and turns its face to the eye. A square with no lip, or between gusts, draws nothing.
+Shader "GE/Survival/Look/SnowPlume"
+{
+    SubShader
+    {
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent-4" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Pass
+        {
+            Name "SnowPlume"
+            Tags { "LightMode" = "UniversalForward" }
+            Blend One OneMinusSrcAlpha
+            ZTest LEqual ZWrite Off Cull Off
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.5
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            #include "ForestAir.hlsl"
+            half4 _GE_Wx; float4 _GES_MapWin; float4 _GES_Fire0; float4 _GES_Fire1; half4 _GES_FireCol0; half4 _GES_FireCol1; half4 _GEF_AirSnowCol;
+            float4 _GEF_Haze;  // look.day_haze: xyz toward the sun, w its strength (0 = off)
+            float4 _GES_Plume; // x = strength 0..1 by the world wind, y = a FULL plume's length m, z = its height m, w = the side of a square m
+            TEXTURE2D(_GES_Map); SAMPLER(sampler_GES_Map); TEXTURE2D(_GES_Feet); SAMPLER(sampler_GES_Feet);
+            struct A { float4 v : POSITION; float2 id : TEXCOORD0; }; // v.x = along the ribbon 0..1, v.y = its side -1..1; id = the square, counted from the camera's
+            struct V { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; float4 sp : TEXCOORD1; float4 k : TEXCOORD2; float2 uv : TEXCOORD3; }; // k: x strength, y seed, z length m, w unused
+            V vert(A i)
+            {
+                V o; float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z; float cell = _GES_Plume.w;
+                float2 ci = floor(_WorldSpaceCameraPos.xz / cell) + i.id;
+                float best = 0.0, h = 0.0; float2 src = 0.0; float e = 1.5 * _GES_MapWin.z;
+                for (int q = 0; q < 3; q++)
+                {   // three places in the square; the best lip wins
+                    float2 p = (ci + float2(GefHash(ci + q * 17.1 + 0.7), GefHash(ci + q * 9.7 + 5.3))) * cell;
+                    float2 uv = (p - _GES_MapWin.xy) * _GES_MapWin.z;
+                    float h0 = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv, 0).r, hD = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv + wd * e, 0).r, hU = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv - wd * e, 0).r;
+                    float feet = SAMPLE_TEXTURE2D_LOD(_GES_Feet, sampler_GES_Feet, uv, 0).r;
+                    float crest = saturate((h0 - 0.5 * (hU + hD)) / 0.04) + saturate((h0 - hD - 0.04) / 0.2);   // a bump's top, or a drop on the downwind side
+                    float sc = 0.5 * GefHash(ci + q * 3.3 + 1.7) + 0.8 * saturate(crest) + 0.6 * saturate(feet / 0.04); // the small bumps are drawn, not in the snow's data: so some plumes stand by chance
+                    if (any(uv < 0.03) || any(uv > 0.97) || _GES_MapWin.w <= 0) sc = 0.0;
+                    if (sc > best) { best = sc; src = p; h = h0; }
+                }
+                float seed = GefHash(ci + 41.3), r2 = GefHash(ci + 77.7), r3 = GefHash(ci + 13.9);
+                float gust = GesGust(src);                                                                       // the same gusts as the running layer
+                float pulse = smoothstep(0.25, 0.7, GefNoise(float2(t * 0.45 + seed * 31.0, seed * 7.0)));       // and its own breath: a plume lives a second or two
+                float wS = _GES_Plume.x * gust * (0.25 + 0.75 * pulse), lS = 0.0; float2 Wv = wd * wS;
+                for (int lw = 0; lw < 4; lw++)
+                {   // LOCAL WINDS (a downwash): the plume is thrown outward from under the source, added to the world wind
+                    float4 LW = _GES_LW[lw]; float2 d = src - LW.xy; float r = length(d); float s1 = LW.w > 0 ? saturate(LW.w) * GesLocalProf(r / LW.z) * (0.5 + 0.5 * pulse) : 0.0;
+                    Wv += d / max(r, 0.01) * s1; lS += s1;
+                }
+                if (dot(Wv, Wv) > 1e-6) { wd = normalize(Wv); ac = float2(-wd.y, wd.x); }
+                float S = lerp(smoothstep(0.42, 0.9, best), 1.0, saturate(lS * 2.0)) * saturate(wS + lS) * (best > 0.0 ? 1.0 : 0.0); // under a downwash the snow lifts everywhere, not only at a lip
+                float big = saturate(max(_GES_Plume.x, lS));
+                float L = _GES_Plume.y * (0.45 + 0.55 * big) * (0.6 + 0.8 * r2), Hh = _GES_Plume.z * (0.35 + 0.65 * big) * (0.55 + 0.9 * r3);
+                float u = i.v.x; float rise = pow(max(u, 1e-3), 0.6);
+                float3 wdir = float3(wd.x, 0, wd.y), side = float3(ac.x, 0, ac.y);
+                float3 c = float3(src.x, h + 0.04 + Hh * rise, src.y) + wdir * (L * u) + side * (sin(u * 5.0 - t * 3.1 + seed * 6.28) * 0.22 * u); // it leans downwind and whips a little
+                float3 tan = normalize(wdir * L + float3(0, Hh * 0.6 * pow(max(u, 0.08), -0.4), 0));
+                float3 ev = normalize(_WorldSpaceCameraPos - c); float3 sv = cross(tan, ev); sv = sv / max(1e-3, length(sv));
+                float3 ws = c + sv * (i.v.y * (0.10 + (0.25 + 0.45 * Hh) * u));
+                o.ws = ws; o.pos = S < 0.02 ? float4(0, 0, 0, 0) : TransformWorldToHClip(ws); o.sp = ComputeScreenPos(o.pos);
+                o.k = float4(S, seed, L, 0); o.uv = float2(u, i.v.y); return o;
+            }
+            half4 frag(V i) : SV_Target
+            {
+                float t = _GEF_Wind.w, ms = _GEF_Wind.z; float run = _GES_Run.x; float u = i.uv.x, s = i.uv.y, seed = i.k.y, L = i.k.z;
+                // torn wisps that run out along the plume with the wind
+                float n1 = GefNoise(float2(u * L * 0.8 - run * 0.8 + seed * 40.0, s * 1.2 + seed * 9.0));
+                float n2 = GefNoise(float2(u * L * 2.4 - run * 1.9 + seed * 11.0, s * 2.8 + seed * 23.0));
+                float a = i.k.x * smoothstep(0.28, 0.78, n1 * 0.6 + n2 * 0.4) * smoothstep(0.0, 0.12, u) * pow(1.0 - u, 1.3) * saturate(1.0 - s * s);
+                float2 suv = i.sp.xy / i.sp.w; float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams); float me = i.sp.w;
+                a *= saturate((scene - me) / 0.35) * saturate((me - 2.5) / 3.0) * (1.0 - smoothstep(15.0, 22.0, me)); // gone within 2.5 m of the lens: a ribbon that close smeared half the sky
+                float3 ev = normalize(_WorldSpaceCameraPos - i.ws); half3 sunK = 1;
+                if (_GEF_Haze.w > 0)
+                {   // lit like the running layer (SnowWindSheet): bright and warm toward the sun, dark and blue in a trunk's shadow
+                    half hz = saturate(_GEF_Haze.w); half lit = MainLightRealtimeShadow(TransformWorldToShadowCoord(i.ws));
+                    half fwd = saturate(dot(-ev, normalize(_GEF_Haze.xyz))); fwd *= fwd; fwd *= fwd;
+                    sunK = lerp(half3(1, 1, 1), lerp(half3(0.62, 0.72, 0.90), half3(1.10, 1.02, 0.86) * (1.0 + 1.5 * fwd), lit), hz);
+                    a *= lerp(1.0, lerp(0.7, 1.0 + 0.9 * fwd, lit), hz);
+                }
+                a *= 0.7; if (a < 0.003) discard;
+                half3 c = max(_GEF_AirSnowCol.rgb, _GE_Wx.rgb * _GE_Wx.a) * 1.06;
+                float3 d0 = i.ws - _GES_Fire0.xyz, d1 = i.ws - _GES_Fire1.xyz;
+                c += _GES_FireCol0.rgb * (_GES_Fire0.w * 2.2 / (dot(d0, d0) + 1.5)) + _GES_FireCol1.rgb * (_GES_Fire1.w * 2.2 / (dot(d1, d1) + 1.5));
+                c *= sunK; c = MixFog(c, ComputeFogFactor(i.pos.z));
+                return half4(c * a, a * 0.55);
+            }
+            ENDHLSL
+        }
+    }
+}

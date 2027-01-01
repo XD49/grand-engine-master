@@ -104,6 +104,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                 case "shade": ForestLook.Shade = on; break; case "ridges": ForestLook.Ridges = on; break; case "fireshadow": ForestLook.FireShadow = on; break; case "skylight": ForestLook.SkyLight = on; break;
                 case "grade": ForestLook.Grade = on; break; case "control": ForestLook.Control = on; break;
                 // SNOW-LOOK-2
+                case "light": SnowLook.Light = on; break;
                 case "s_form": SnowLook.Form = on; break; case "s_blue": SnowLook.Blue = on; break; case "s_kinds": SnowLook.Kinds = on; break; case "s_contact": SnowLook.Contact = on; break; case "s_tracks": SnowLook.Tracks = on; break;
                 case "s_sparkle": SnowLook.Sparkle = on; break; case "s_blown": SnowLook.Blown = on; break; case "s_fire": SnowLook.Fire = on; break; case "s_wells": SnowLook.Wells = on; break; case "s_drifts": SnowLook.Drifts = on; break; case "s_relief": SnowLook.Relief = on; break;
                 // DAY-LOOK-1
@@ -118,7 +119,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         /// <summary>"today" = every switch off; "control" = the bench's shaders in, every lever 0; "best" = the combined set; else one lever alone</summary>
         static void Set(string set)
         {
-            ForestLook.AllOff(); SunPath.NoonDeg = 12f; SunPath.HazeVisibility = 1f; SunPath.HazeShaft = 0.85f; SunPath.HazeShaftMode = 2; SunPath.HazeSoft = 0.0125f; SunPath.HazeSoftUrp = false; SunPath.ColourStep = 1; SnowLook.BumpAmt = 2f; SnowLook.LineAmt = 1f;
+            ForestLook.AllOff(); SunPath.NoonDeg = 12f; SunPath.HazeVisibility = 1f; SunPath.HazeShaft = 0.85f; SunPath.HazeShaftMode = 2; SunPath.HazeSoft = 0.0125f; SunPath.HazeSoftUrp = false; SunPath.ColourStep = 1; SnowLook.BumpAmt = 2f; SnowLook.LineAmt = 1f; SnowLook.Light = false;
             if (set == "best") foreach (var b in best) Lever(b, true); else if (set == "snowbest") foreach (var b in snowBest) Lever(b, true); else if (!set.StartsWith("today")) foreach (var b in set.Split('+')) { if (b == "snowbest") foreach (var q in snowBest) Lever(q, true); else Lever(b, true); }
             ForestLook.Ensure();
         }
@@ -210,7 +211,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                     double ms = Draws(cam, rt, one, 30); cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
                     if (round > 0) got[s].Add(ms);
                 }
-            RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); Set("today"); yield return Frames(4); Time.timeScale = 1f;
+            RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); SnowLook.BenchWindMs = -1f; Set("today"); yield return Frames(4); Time.timeScale = 1f;
             foreach (var s in sets) { var l = got[s]; l.Sort(); File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "{0},{1},{2},{3:0.000},{4:0.000},{5:0.000}\n", state, c.Name, s, l[l.Count / 2], l[0], l[l.Count - 1])); }
             Say($"  cost {state} {c.Name}: today {got["today"][3]:0.000} ms, snowbest {got["snowbest"][3]:0.000} ms a draw (median of 6 rounds of 30)");
         }
@@ -275,12 +276,12 @@ namespace GE.Survival.Look.Forest.EditorTools
                 for (int round = 0; round < 7; round++)
                     foreach (var s in sets)
                     {
-                        Set(s); yield return Frames(6);
+                        { int w = s.IndexOf('@'); SnowLook.BenchWindMs = w < 0 ? -1f : float.Parse(s.Substring(w + 1), Inv); Set(w < 0 ? s : s.Substring(0, w)); } yield return Frames(6); // "@14" = the wind held at 14 m/s: the ground wind's own cost
                         var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
                         double ms = Draws(cam, rt, one, 30); cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
                         if (round > 0) got[s].Add(ms);
                     }
-                RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); Set("today"); yield return Frames(4); Time.timeScale = 1f;
+                RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); SnowLook.BenchWindMs = -1f; Set("today"); yield return Frames(4); Time.timeScale = 1f;
                 foreach (var s in sets) { var l = got[s]; l.Sort(); File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "day_noon,{0},{1},{2:0.000},{3:0.000},{4:0.000}\n", c.Name, s, l[l.Count / 2], l[0], l[l.Count - 1])); }
             }
             c0.Paused = true; Rule(true); Set("today"); yield return Frames(5);
@@ -360,10 +361,25 @@ namespace GE.Survival.Look.Forest.EditorTools
                     Set("today"); yield return Frames(3); Time.timeScale = 1f;
                 }
             }
+            if (parts.Contains("lt"))
+            {   // A CHEAPER SNOW (the Lead, 1 Jan: "the snow is 88% of the cost and the laptop is the limit"): the accepted set beside the same set with look.snow_light
+                yield return at("noon", dayS * 0.5f - turn * 0.5f);
+                foreach (var c in new[] { Turned(o, "gon", 20f, 14f), Turned(o, "gosun", 180f), Turned(o, "goside", 250f, 14f), Turned(o, "gobump", 140f, 14f), Turned(f, "gfn", 0f) })
+                {
+                    yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+                    foreach (var s in new[] { "hazebest+snowbest+colour2", "hazebest+snowbest+colour2+light" }) { Set(s); yield return Frames(8); DayShot(c, s.EndsWith("light") ? "light" : "full", "lt"); }
+                    Set("today"); yield return Frames(3); Time.timeScale = 1f;
+                }
+                if (Arg("-flClip") != null)
+                {   // the walking clip on the light snow: the noise must stay nailed to the ground as he walks
+                    string cd = Path.GetFullPath(Arg("-flClip")); Directory.CreateDirectory(cd); yield return Stand(Turned(o, "gosun", 180f)); Set("hazebest+snowbest+colour2+light"); yield return Frames(8);
+                    int nl = 0; yield return Filmed(Walk(180f, 8f), cd, () => nl++); yield return Filmed(Walk(250f, 8f), cd, () => nl++); Set("today"); Say($"  lt clip: {nl} frames in {cd}");
+                }
+            }
             if (parts.Contains("gw") && Arg("-flClip") != null)
             {   // GROUND WIND under the low hazy sun, judged in motion: the camera stands, the snow runs. The bench holds the wind: calm, a fresh wind, a gale
                 yield return at("noon", dayS * 0.5f - turn * 0.5f); string cd = Path.GetFullPath(Arg("-flClip"));
-                foreach (var c in new[] { Turned(o, "gon", 20f), Turned(o, "gosun", 180f), Turned(o, "goside", 250f) })
+                foreach (var c in new[] { Turned(o, "gosun", 180f), Turned(o, "gon", 20f) })
                     foreach (var w in new[] { 0f, 7f, 14f })
                     {
                         SnowLook.BenchWindMs = w; yield return Stand(c); Set("hazebest+snowbest+colour2"); yield return Secs(2f); DayShot(c, "wind" + w.ToString("0"), "gw");
@@ -372,6 +388,22 @@ namespace GE.Survival.Look.Forest.EditorTools
                         Set("today");
                     }
                 SnowLook.BenchWindMs = -1f;
+                {   // THE WIND TURNS AND RISES (the director: "Is it dynamic too?"). Nothing of the look is held here: the bench asks the GAME for its own change of weather
+                    // (the mild day to a blizzard, the game's own 6 s blend) and turns the world's wind 90 degrees in the same 10 s. The blown snow, the plumes and the
+                    // game's falling snow all read that one wind. (A wind written straight into the weather does not stay: the night scene writes it every frame.)
+                    var c = Turned(o, "gon", 20f); yield return Stand(c); Set("hazebest+snowbest+colour2"); float d0 = O.Snow.WindDeg; var k0 = O.Snow.Weather.Kind; float m0 = O.Snow.Weather.WindMs;
+                    yield return Secs(2f); string d = Path.Combine(cd, "turn"); Directory.CreateDirectory(d); int nf = 0;
+                    Rule(false); O.Snow.Weather.Set(O.Snow.Settings.weather, GE.Survival.Snow.WeatherKind.Blizzard);
+                    yield return Filmed(TurnWind(d0, 10f), d, () => nf++); Say($"  gw turn: the world's wind from {d0:0} to {O.Snow.WindDeg:0} deg and from {m0:0.0} to {O.Snow.Weather.WindMs:0.0} m/s ({k0} to {O.Snow.Weather.Kind}); the look read {SnowLook.WindAt(new Vector3(0f, 0f, 1e6f)).magnitude:0.0} m/s; {nf} frames");
+                    DayShot(c, "turned", "gw"); O.Snow.WindDeg = d0; O.Snow.Weather.Force(O.Snow.Settings.weather, k0); Rule(true); Set("today");
+                }
+                {   // A LOCAL WIND passes overhead (a stand-in for the searcher: 12 m across): the air is almost still, the source crosses 9 m in front of him in 9 s
+                    var c = Turned(o, "gon", 20f); SnowLook.BenchWindMs = 2f; yield return Stand(c); Set("hazebest+snowbest+colour2"); yield return Secs(2f);
+                    var lw = new SnowLook.LocalWind { RadiusM = 6f, Ms = 16f }; SnowLook.LocalWinds.Add(lw);
+                    string d = Path.Combine(cd, "local"); Directory.CreateDirectory(d); int nf = 0; yield return Filmed(PassOver(lw, 9f), d, () => nf++);
+                    { var f2 = T.Camera.Cam.transform.forward; f2.y = 0f; lw.At = T.Player.transform.position + f2.normalized * 11f; } yield return Secs(1f); Time.timeScale = 0f; yield return Frames(3); DayShot(c, "local", "gw"); Time.timeScale = 1f;
+                    SnowLook.LocalWinds.Remove(lw); SnowLook.BenchWindMs = -1f; Set("today"); Say($"  gw local: a 6 m source at 16 m/s passed; {nf} frames; {SnowLook.LocalWinds.Count} local winds left");
+                }
             }
             if (parts.Contains("clip") && Arg("-flClip") != null)
             {   // a walk toward the sun through the trunks, the pick on. Frames only; the film is made outside and stays out of git
@@ -383,17 +415,18 @@ namespace GE.Survival.Look.Forest.EditorTools
             {
                 yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(f, "gfsun", 180f); yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
                 var sets = new List<string> { "today", "today2", "haze+noshaft+softoff", "haze+march+softoff", "haze+softoff", "haze+noshaft", "haze+noshaft+softurp", "haze", "colour", "snowbest", "haze+snowbest", "haze+snowbest+colour", "haze+snowbest+colour2" };
+                if (parts.Contains("shares")) { sets = new List<string> { "today", "today2", "haze+colour2", "haze+snowbest+colour2", "haze+snowbest+colour2+light", "haze+snowbest+colour2+noline", "haze+snowbest+colour2@7", "haze+snowbest+colour2@14" }; if (parts.Contains("levers")) foreach (var lv in SnowLevers) { var rest = new List<string>(SnowLevers); rest.Remove(lv); sets.Add("haze+colour2+" + string.Join("+", rest)); sets.Add("haze+colour2+light+" + string.Join("+", rest)); } } // each snow lever LEFT OUT of the full set: its share, full and light
                 var got = new Dictionary<string, List<double>>(); foreach (var s in sets) got[s] = new List<double>();
                 var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
                 for (int round = 0; round < 7; round++)
                     foreach (var s in sets)
                     {
-                        Set(s); yield return Frames(6);
+                        { int w = s.IndexOf('@'); SnowLook.BenchWindMs = w < 0 ? -1f : float.Parse(s.Substring(w + 1), Inv); Set(w < 0 ? s : s.Substring(0, w)); } yield return Frames(6); // "@14" = the wind held at 14 m/s: the ground wind's own cost
                         var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
                         double ms = Draws(cam, rt, one, 30); cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
                         if (round > 0) got[s].Add(ms);
                     }
-                RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); Set("today"); yield return Frames(4); Time.timeScale = 1f;
+                RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); SnowLook.BenchWindMs = -1f; Set("today"); yield return Frames(4); Time.timeScale = 1f;
                 foreach (var s in sets) { var l = got[s]; l.Sort(); File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "haze_noon,{0},{1},{2:0.000},{3:0.000},{4:0.000}\n", c.Name, s, l[l.Count / 2], l[0], l[l.Count - 1])); Say($"  cost {s}: {l[l.Count / 2]:0.000} ms a draw (least {l[0]:0.000}, most {l[l.Count - 1]:0.000})"); }
             }
             c0.Paused = true; Rule(true); Set("today"); yield return Frames(5);
@@ -464,6 +497,15 @@ namespace GE.Survival.Look.Forest.EditorTools
             Check(!ForestLook.Live && left == 0 && SnowLook.Windows == 0, $"switches off again: no look object, {left} materials left on a bench shader, {SnowLook.Windows} snow windows left");
         }
         // runs a routine and takes a picture of the game's camera every frame of it (30 a second of game time)
+        static IEnumerator TurnWind(float deg0, float secs)
+        {
+            float t0 = Time.time; while (Time.time - t0 < secs) { float k = (Time.time - t0) / secs; O.Snow.WindDeg = Mathf.Repeat(deg0 + 90f * k, 360f); yield return null; }
+        }
+        static IEnumerator PassOver(SnowLook.LocalWind lw, float secs)
+        {
+            var p = T.Player.transform.position; var cam = T.Camera.Cam.transform; var fwd = cam.forward; fwd.y = 0f; fwd.Normalize(); var right = cam.right; right.y = 0f; right.Normalize();
+            float t0 = Time.time; while (Time.time - t0 < secs) { float k = (Time.time - t0) / secs; lw.At = p + fwd * 11f + right * Mathf.Lerp(-16f, 16f, k) + Vector3.up * 20f; yield return null; }
+        }
         static IEnumerator Filmed(IEnumerator inner, string folder, System.Func<int> next)
         {
             var st = new Stack<IEnumerator>(); st.Push(inner);
@@ -501,7 +543,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                     double ms = Draws(cam, rt, one, 30); cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
                     if (round > 0) got[s].Add(ms);
                 }
-            dp.SetValue(rp, depthWas); RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); Set("today"); yield return Frames(4); Time.timeScale = 1f;
+            dp.SetValue(rp, depthWas); RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); SnowLook.BenchWindMs = -1f; Set("today"); yield return Frames(4); Time.timeScale = 1f;
             foreach (var s in sets) { var l = got[s]; l.Sort(); File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "night,{0},{1}x{2},{3},{4:0.000},{5:0.000},{6:0.000}\n", c.Name, w, h, s, l[l.Count / 2], l[0], l[l.Count - 1])); }
             Say($"  night cost {w}x{h}: depth texture was {(depthWas ? "on" : "off")} in the render asset {rp.name}; today {got["today"][4]:0.000} ms, without depth {got["nodepth"][4]:0.000} ms");
         }
@@ -519,7 +561,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                     double ms = Draws(cam, rt, one, 30); cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
                     if (round > 0) got[s].Add(ms); // the first round warms the shaders' variants
                 }
-            RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); Set("today"); yield return Frames(4); Time.timeScale = 1f;
+            RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); SnowLook.BenchWindMs = -1f; Set("today"); yield return Frames(4); Time.timeScale = 1f;
             foreach (var s in sets) { var l = got[s]; l.Sort(); File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "{0},{1},{2},{3:0.000},{4:0.000},{5:0.000}\n", state, c.Name, s, l[l.Count / 2], l[0], l[l.Count - 1])); }
             Say($"  cost {state} {c.Name}: today {got["today"][3]:0.000} ms, best {got["best"][3]:0.000} ms a draw (median of 6 rounds of 30)");
         }

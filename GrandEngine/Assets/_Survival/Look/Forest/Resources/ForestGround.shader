@@ -35,6 +35,7 @@ Shader "GE/Survival/Look/ForestGround"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 4.5
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -42,6 +43,7 @@ Shader "GE/Survival/Look/ForestGround"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
+            #pragma multi_compile_fragment _ _GES_LIGHT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "ForestAir.hlsl"
@@ -50,6 +52,19 @@ Shader "GE/Survival/Look/ForestGround"
             // C: x wells, w = a lever that reads the window is on. MapWin: uv = (xz - xy) * z, w = the window is ready. Map: R surface m, G loose snow m, B pressed by feet m, A born crust m.
             half4 _GES_A; half4 _GES_B; half4 _GES_C; half4 _GES_D; float4 _GES_Carve; float4 _GES_MapWin; float4 _GES_Fire0; float4 _GES_Fire1; half4 _GES_FireCol0; half4 _GES_FireCol1;
             TEXTURE2D(_GES_Map); SAMPLER(sampler_GES_Map); TEXTURE2D(_GES_Feet); SAMPLER(sampler_GES_Feet);
+        #if defined(_GES_LIGHT)
+            // THE LIGHT SNOW (look.snow_light, for the laptop): the same smooth noise, read from a small picture of random numbers instead of worked out for every pixel.
+            // One reading fetches the four corner values the sum needs (worked out, each corner costs about ten sums). Same sizes, same strengths, same fade distances:
+            // only WHERE each bump lies differs. The numbers come round every 256 cells (the worked-out ones every 1024): 54 m for the finest bumps, kilometres for the big ones.
+            TEXTURE2D(_GES_Noise); // read through URP's own sampler_PointRepeat
+            float GesNoiseTex(float2 p)
+            {
+                float2 c = floor(p), f = p - c, u = f * f * (3.0 - 2.0 * f);
+                float4 g = GATHER_TEXTURE2D(_GES_Noise, sampler_PointRepeat, (c + 1.0) / 256.0); // x = (0,1), y = (1,1), z = (1,0), w = (0,0)
+                return lerp(lerp(g.w, g.z, u.x), lerp(g.x, g.y, u.x), u.y);
+            }
+            #define GefNoise GesNoiseTex
+        #endif
             float GesH(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv, 0).r; }
             float GesF(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_GES_Feet, sampler_GES_Feet, uv, 0).r; }
             half GesFoot(float m, float mu) { return saturate((m - mu) * 4.0) * smoothstep(0.2, 0.5, m); } // the steep upwind face of a lump, where it sees least sky. One side only: a band all round at one height draws closed loops
@@ -441,13 +456,18 @@ Shader "GE/Survival/Look/ForestGround"
                 half blown = 0;
                 if (_GES_B.z > 0)
                 {   // BLOWN SNOW: in wind the loose top layer streams over the surface in long thin veils, ankle high. It hides what lies under it: tracks and shade go soft and pale
-                    float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float run = _GEF_Wind.w * max(2.0, _GEF_Wind.z * 0.6);
-                    float2 q = float2(dot(i.positionWS.xz, ac) * 0.9, (dot(i.positionWS.xz, wd) - run) * 0.11);
+                    float2 wf = GesWindFrame(i.positionWS.xz);
+                    float2 q = float2(wf.x * 0.9, (wf.y - _GES_Run.x * 0.8) * 0.11);
                     float st = GefNoise(q) * 0.6 + GefNoise(q * float2(2.7, 1.9) + 5.5) * 0.4;
-                    float gust = smoothstep(0.32, 0.72, GefNoise((i.positionWS.xz - wd * (_GEF_Wind.w * _GEF_Wind.z * 0.8)) / 19.0 + 7.7)); // the same gusts as the sheets over it (SnowWindSheet)
-                    blown = smoothstep(0.42, 0.78, st) * _GES_B.z * lerp(gust, 0.45 + 0.55 * gust, _GES_B.z) * snowK * (1 - smoothstep(30.0, 55.0, camD)) * (1 - 0.75 * saturate(feetF / 0.04));
+                    float gust = GesGust(i.positionWS.xz); // the same gusts as the sheets over it (SnowWindSheet)
+                    blown = smoothstep(0.42, 0.78, st) * _GES_B.z * gust * snowK * (1 - smoothstep(30.0, 55.0, camD)) * (1 - 0.75 * saturate(feetF / 0.04));
                 }
-                half tot = min(0.36, sShade) * snowK * (1 - blown * 0.8);
+                for (int lw = 0; lw < 4; lw++)
+                {   // a LOCAL wind (a downwash): the ground under its ring is swept pale too
+                    float4 LW = _GES_LW[lw]; float2 ld = i.positionWS.xz - LW.xy; float lr = length(ld), lp = LW.w > 0 ? GesLocalProf(lr / LW.z) : 0.0;
+                    if (lp > 0.001) blown = max(blown, saturate(LW.w) * lp * smoothstep(0.35, 0.75, GesRadial(ld, lr, 14.0, 0.3, _GES_Run.w, lw * 13.0)) * snowK);
+                }
+                half tot = min(0.36, sShade) * snowK * (1 - blown * 0.5); // wind second pass: the blown layer hides half the ground's shading, not most of it (the Lead: "keep the ground readable in a gale")
                 // BLUE: light goes into snow and comes out again having lost its red, so every shade on snow is blue-grey, never neutral grey and never black
                 col *= 1.0 - tot * lerp(half3(1, 1, 1), _GES_C.z > 0 ? half3(1.2, 1.0, 0.6) : half3(1.1, 1.0, 0.86), saturate(max(_GES_A.y, _GES_C.z)));
                 col *= 1.0 + sLift * snowK;

@@ -30,7 +30,44 @@ namespace GE.Survival.Look.Forest
         public static float BlownFromMs = 4f, BlownFullMs = 13f;   // blown snow starts to creep at this wind and is a full running layer at this, m/s
         public static float LiftFromMs = 8f, LiftFullMs = 13f;     // above this the wind lifts it off the ground: the upper sheet (40 cm) comes in
         /// <summary>THE ONE CALL for "the wind at a place", m/s toward (world). Today it is the world's one wind everywhere. A local wind (the searcher's downwash) would be added HERE; not wired.</summary>
-        public static Vector3 WindAt(Vector3 place) => new Vector3(wind.x, 0f, wind.y) * windMs;
+        public static Vector3 WindAt(Vector3 place)
+        {
+            var w = new Vector3(wind.x, 0f, wind.y) * windMs;
+            foreach (var l in LocalWinds) { var d = new Vector3(place.x - l.At.x, 0f, place.z - l.At.z); float r = d.magnitude, rn = r / Mathf.Max(0.1f, l.RadiusM); if (rn < 3f && r > 0.01f) w += d / r * (l.Ms * Mathf.SmoothStep(0f, 1f, (rn - 0.2f) / 0.8f) * (1f - Mathf.SmoothStep(0f, 1f, (rn - 1f) / 2f))); }
+            return w;
+        }
+        // THE LIGHT SNOW (row look.snow_light, OFF): the ground's noise is read from a 256 x 256 picture of random numbers (made once from a fixed seed: the same on
+        // every machine, co-op safe) instead of worked out per pixel. The look's sizes and strengths are the same; the places of the bumps differ.
+        public static bool Light; static Texture2D noise; static bool lightOn; static readonly int idNoise = Shader.PropertyToID("_GES_Noise");
+        static void LightNow(bool on)
+        {
+            if (on == lightOn) return; lightOn = on;
+            if (on)
+            {
+                if (!noise)
+                {
+                    noise = new Texture2D(256, 256, TextureFormat.R16, false, true) { name = "snow noise (bench)", hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
+                    var px = new ushort[256 * 256]; uint s = 0x9E3779B9u; for (int k = 0; k < px.Length; k++) { s ^= s << 13; s ^= s >> 17; s ^= s << 5; px[k] = (ushort)(s >> 16); }
+                    noise.SetPixelData(px, 0); noise.Apply(false, true);
+                }
+                Shader.SetGlobalTexture(idNoise, noise); Shader.EnableKeyword("_GES_LIGHT");
+            }
+            else Shader.DisableKeyword("_GES_LIGHT");
+        }
+        public static float PlumeFromMs = 6f, PlumeFullMs = 13f;   // wind second pass: plumes torn up off lips start at this wind and are full at this, m/s
+        public static float PlumeLenM = 4.5f, PlumeHighM = 1.3f;   // a full plume's length downwind and its height (each plume 0.6 to 1.4 of it)
+        static Mesh plume; static Material plumeMat; static MaterialPropertyBlock plumeBlock; static readonly int idPlume = Shader.PropertyToID("_GES_Plume");
+        // ---------------- LOCAL WINDS (the Lead, 1 Jan: the searcher's downwash) ----------------
+        /// <summary>The shape of a local wind. Outward = a downwash: it blows out from under the source along the ground, strongest at the rim. (A blast is not built yet.)</summary>
+        public enum WindShape { Outward }
+        /// <summary>One local wind. At = where the SOURCE is (world; only x and z are used, the snow under it is found from the ground). RadiusM = the radius of its disc
+        /// (a 12 m rotor: 6). Ms = the wind it makes AT THE GROUND at the rim, m/s (the caller lowers it with height; 13 = a full running layer).</summary>
+        public sealed class LocalWind { public Vector3 At; public float RadiusM = 6f, Ms = 14f; public WindShape Shape; }
+        /// <summary>WORLD STATE, co-op neutral: every local wind that blows now. Other code adds its own LocalWind, moves its At each frame, and removes it when it stops.
+        /// Nothing here knows a player. The four nearest each camera are drawn.</summary>
+        public static readonly List<LocalWind> LocalWinds = new List<LocalWind>();
+        static float runD, localRun; static Vector2 gustV; static readonly Dictionary<Camera, Vector4> pivs = new Dictionary<Camera, Vector4>(); static readonly Vector4[] lwArr = new Vector4[4];
+        static readonly int idRun = Shader.PropertyToID("_GES_Run"), idPiv = Shader.PropertyToID("_GES_Piv"), idLW = Shader.PropertyToID("_GES_LW");
         public static float BenchWindMs = -1f; // the bench holds the ground wind's speed for a clip; -1 = the weather's own
         static float windMs; static Mesh sheet; static Material sheetMat; static MaterialPropertyBlock sheetLow, sheetHigh; const float SheetHalf = 24f;
         static readonly int idSheet = Shader.PropertyToID("_GES_Sheet");
@@ -55,7 +92,9 @@ namespace GE.Survival.Look.Forest
         /// <summary>Once a frame, from ForestLook (which lives while any lever of the bench is on)</summary>
         public static void Frame(Vector2 windToward, float ms)
         {
-            wind = windToward; if (BenchWindMs >= 0f) ms = BenchWindMs; windMs = ms;
+            wind = windToward; if (BenchWindMs >= 0f) ms = BenchWindMs; windMs = ms; LightNow(Light && Any);
+            float dt = Time.deltaTime; runD += Mathf.Max(3f, ms * 0.75f) * dt; gustV += wind * (ms * 0.8f * dt); localRun += 9f * dt; // the snow runs a little slower than the wind that carries it
+            Shader.SetGlobalVector(idRun, new Vector4(runD, gustV.x, gustV.y, localRun));
             float blown = Blown ? BlownAmt * Mathf.Clamp01((ms - BlownFromMs) / Mathf.Max(0.1f, BlownFullMs - BlownFromMs)) : 0f;
             Shader.SetGlobalVector(idA, new Vector4(Form ? FormAmt : 0f, Blue ? BlueAmt : 0f, Kinds ? KindsAmt : 0f, Contact ? ContactAmt : 0f));
             Shader.SetGlobalVector(idB, new Vector4(Tracks ? TracksAmt : 0f, Sparkle ? SparkleAmt : 0f, blown, Fire ? FireAmt : 0f));
@@ -69,6 +108,24 @@ namespace GE.Survival.Look.Forest
         {
             if (cam.cameraType != CameraType.Game) return;
             var at = cam.transform.position;
+            {   // the wind frame pivots on this camera: walking adds to it (nothing swims), a turn of the wind turns the streamers round the eye
+                var p = new Vector2(at.x, at.z); var ac = new Vector2(-wind.y, wind.x);
+                if (!pivs.TryGetValue(cam, out var pv)) pv = new Vector4(p.x, p.y, Vector2.Dot(p, ac), Vector2.Dot(p, wind));
+                else { var d = p - new Vector2(pv.x, pv.y); pv = new Vector4(p.x, p.y, pv.z + Vector2.Dot(d, ac), pv.w + Vector2.Dot(d, wind)); }
+                pivs[cam] = pv; Shader.SetGlobalVector(idPiv, pv);
+            }
+            int nLocal = 0;
+            {   // the four local winds nearest this camera
+                for (int k = 0; k < 4; k++) lwArr[k] = Vector4.zero;
+                if (Blown) foreach (var l in LocalWinds)
+                {
+                    if (l == null || l.Ms <= 0f || l.RadiusM <= 0f) continue; float d = new Vector2(l.At.x - at.x, l.At.z - at.z).magnitude; if (d > 3f * l.RadiusM + SheetHalf) continue;
+                    var v = new Vector4(l.At.x, l.At.z, l.RadiusM, BlownAmt * l.Ms / Mathf.Max(0.1f, BlownFullMs)); int slot = nLocal < 4 ? nLocal++ : -1;
+                    if (slot < 0) { float worst = d; for (int k = 0; k < 4; k++) { float dk = new Vector2(lwArr[k].x - at.x, lwArr[k].y - at.z).magnitude; if (dk > worst) { worst = dk; slot = k; } } }
+                    if (slot >= 0) lwArr[slot] = v;
+                }
+                Shader.SetGlobalVectorArray(idLW, lwArr);
+            }
             // the two fires nearest this camera (the glazed ring by the fire)
             Light a = null, b = null; float da = 60f * 60f, db = da;
             if (Fire) foreach (var l in fires) { if (!l || !l.isActiveAndEnabled || l.intensity <= 0f) continue; float d = (l.transform.position - at).sqrMagnitude; if (d < da) { b = a; db = da; a = l; da = d; } else if (d < db) { b = l; db = d; } }
@@ -84,12 +141,12 @@ namespace GE.Survival.Look.Forest
             if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
             if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); return; }
             Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet);
-            if (Blown && windMs > BlownFromMs) Sheets(cam, at);
+            if (Blown && (windMs > BlownFromMs || nLocal > 0)) Sheets(cam, at, nLocal > 0);
             // uv = (xz - xy) * z: the centre of texel 0 is grid point I0
             Shader.SetGlobalVector(idWin, new Vector4(ground.Origin.x + (w.I0 - 0.5f) * ground.Cell, ground.Origin.y + (w.J0 - 0.5f) * ground.Cell, 1f / (N * ground.Cell), 1f));
         }
         // GROUND WIND: two flat grids round the camera, 12 cm and 40 cm over the snow (the shader lifts them onto the snow's own height from the window)
-        static void Sheets(Camera cam, Vector3 at)
+        static void Sheets(Camera cam, Vector3 at, bool local)
         {
             if (!sheetMat) { var sh = Resources.Load<Shader>("SnowWindSheet"); if (!sh) return; sheetMat = new Material(sh) { name = "snow wind (bench)", hideFlags = HideFlags.HideAndDontSave }; sheetLow = new MaterialPropertyBlock(); sheetHigh = new MaterialPropertyBlock(); }
             if (!sheet)
@@ -102,7 +159,22 @@ namespace GE.Survival.Look.Forest
             var m = Matrix4x4.Translate(new Vector3(Mathf.Round(at.x), at.y, Mathf.Round(at.z))); // snapped to its own cell so the sheet's points do not swim as he walks
             float lift = Mathf.Clamp01((windMs - LiftFromMs) / Mathf.Max(0.1f, LiftFullMs - LiftFromMs));
             sheetLow.SetVector(idSheet, new Vector4(0.12f, 1f, SheetHalf, 0f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetLow, false, false, false);
-            if (lift > 0.01f) { sheetHigh.SetVector(idSheet, new Vector4(0.40f, lift, SheetHalf, 17.3f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetHigh, false, false, false); }
+            if (lift > 0.01f || local) { sheetHigh.SetVector(idSheet, new Vector4(0.40f, lift, SheetHalf, 17.3f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetHigh, false, false, false); }
+            float pk = Mathf.Clamp01((windMs - PlumeFromMs) / Mathf.Max(0.1f, PlumeFullMs - PlumeFromMs)) * BlownAmt; if (pk <= 0.01f && !local) return;
+            if (!plumeMat) { var sh = Resources.Load<Shader>("SnowWindPlume"); if (!sh) return; plumeMat = new Material(sh) { name = "snow plume (bench)", hideFlags = HideFlags.HideAndDontSave }; plumeBlock = new MaterialPropertyBlock(); }
+            if (!plume)
+            {   // 16 x 16 ribbons, each 4 steps long; where each stands is worked out on the graphics card
+                const int g = 16, seg = 4; var v = new List<Vector3>(); var id = new List<Vector2>(); var tri = new List<int>();
+                for (int j = 0; j < g; j++) for (int i = 0; i < g; i++)
+                {
+                    int b = v.Count;
+                    for (int q = 0; q <= seg; q++) { v.Add(new Vector3(q / (float)seg, -1f, 0f)); v.Add(new Vector3(q / (float)seg, 1f, 0f)); id.Add(new Vector2(i - g / 2, j - g / 2)); id.Add(new Vector2(i - g / 2, j - g / 2)); }
+                    for (int q = 0; q < seg; q++) { int a = b + q * 2; tri.Add(a); tri.Add(a + 1); tri.Add(a + 2); tri.Add(a + 2); tri.Add(a + 1); tri.Add(a + 3); }
+                }
+                plume = new Mesh { name = "snow plumes (bench)", hideFlags = HideFlags.HideAndDontSave }; plume.SetVertices(v); plume.SetUVs(0, id); plume.SetTriangles(tri, 0); plume.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f);
+            }
+            plumeBlock.SetVector(idPlume, new Vector4(pk, PlumeLenM, PlumeHighM, 3f));
+            Graphics.DrawMesh(plume, Matrix4x4.identity, plumeMat, 0, cam, 0, plumeBlock, false, false, false);
         }
         static void SetFire(int idP, int idCol, Light l)
         {
@@ -180,8 +252,9 @@ namespace GE.Survival.Look.Forest
         public static void Release()
         {
             if (data != null) { data.CellChanged -= Changed; data = null; }
+            LightNow(false); if (noise) Object.Destroy(noise); noise = null; pivs.Clear(); for (int k = 0; k < 4; k++) lwArr[k] = Vector4.zero; Shader.SetGlobalVectorArray(idLW, lwArr);
             foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); }
-            wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null;
+            wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null; if (plume) Object.Destroy(plume); if (plumeMat) Object.Destroy(plumeMat); plume = null; plumeMat = null;
             foreach (int id in new[] { idA, idB, idC, idWin, idF0, idF1, idFC0, idFC1 }) Shader.SetGlobalVector(id, Vector4.zero);
         }
     }
