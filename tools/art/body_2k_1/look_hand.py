@@ -4,7 +4,7 @@ from mathutils import Vector
 a = sys.argv[sys.argv.index("--") + 1:]; OUT, HERE = a[0], a[1]
 sys.path.insert(0, HERE); hand_2k = importlib.import_module(os.environ.get('HANDMOD', 'hand_2k'))
 curl = tuple(float(x) for x in a[2].split(",")) if len(a) > 2 else tuple(hand_2k.grip.__defaults__[1])
-thumb = tuple(float(x) for x in a[3].split(",")) if len(a) > 3 else (70, 40, 40)
+thumb = tuple(float(x) for x in a[3].split(",")) if len(a) > 3 else tuple(hand_2k.grip.__defaults__[2])
 sc = bpy.context.scene; arm = [o for o in sc.objects if o.type == "ARMATURE"][0]
 for o in sc.objects:
     if o.type == "MESH" and o.name in ("Body_Hand_L",): o.hide_render = True
@@ -39,7 +39,20 @@ hand_2k.grip(arm, "Left", curl, thumb)
 bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.016, depth=0.16)
 bar = bpy.context.active_object; bar.data.materials.append(dark)
 bar.rotation_euler = fr["v"].to_track_quat("Z", "Y").to_euler()
-bar.location = fr["knuckle"] - fr["back"] * 0.026 - fr["u"] * 0.002
+bar.location = fr["knuckle"] + fr["u"] * float(os.environ.get("BARU", "0.020")) - fr["back"] * float(os.environ.get("BARB", "0.024"))   # under the first finger segment
+if "rings" in fr:                                        # bar centre = centre of the circle the curled middle finger wraps
+    dg = bpy.context.evaluated_depsgraph_get(); ev = h.evaluated_get(dg); em = ev.to_mesh()
+    cs = [h.matrix_world @ (sum((em.vertices[i].co for i in r), Vector()) / len(r)) for r in fr["rings"]["middle"]]
+    ev.to_mesh_clear()
+    pl = lambda p: Vector(((p - fr["knuckle"]).dot(fr["u"]), (p - fr["knuckle"]).dot(fr["back"])))
+    P2 = [pl(c) for c in cs]
+    (ax_, ay_), (bx_, by_), (cx_, cy_) = P2[1], P2[2], P2[3]          # circle through pip, dip and tip ring centres
+    dd = 2 * (ax_ * (by_ - cy_) + bx_ * (cy_ - ay_) + cx_ * (ay_ - by_))
+    ux_ = ((ax_**2 + ay_**2) * (by_ - cy_) + (bx_**2 + by_**2) * (cy_ - ay_) + (cx_**2 + cy_**2) * (ay_ - by_)) / dd
+    uy_ = ((ax_**2 + ay_**2) * (cx_ - bx_) + (bx_**2 + by_**2) * (ax_ - cx_) + (cx_**2 + cy_**2) * (bx_ - ax_)) / dd
+    c = Vector((ux_, uy_)); best = ((c - P2[1]).length, c)
+    c2 = best[1]; bar.location = fr["knuckle"] + fr["u"] * c2.x + fr["back"] * c2.y
+    print("BAR centre (u, back)", tuple(round(x, 4) for x in c2), "curl radius (ring centres)", round(best[0], 4), "rings", [tuple(round(x, 3) for x in p) for p in P2])
 shot("grip_side", (0.05, -1.0, 0.1), 0.55, fr["knuckle"] - fr["back"] * 0.02)
 sun.rotation_euler = (-Vector((0.85, -0.45, 0.35))).to_track_quat("-Z", "Y").to_euler()   # light the finger side
 shot("grip_q", (0.85, -0.45, -0.15), 0.55, fr["knuckle"] - fr["back"] * 0.02)

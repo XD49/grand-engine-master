@@ -17,14 +17,14 @@ def sheet(title, sub, rows, out):
         y += tile + lab
     im.save(out, quality=90); print(out, im.size)
 HT, HA = os.environ.get("HEAD_TRIS", "518"), os.environ.get("HAND_TRIS", "270"); V = os.environ.get("VER", "b")
-sheet("BODY-2K-1  HEAD, route %s (grey, on v03 body)" % V.upper(), ["Head %s tris  |  our loops, snapped onto a CC0 MakeHuman male head" % HT,
-      "Level cap line + 8-side neck ring for helmet, mask, wrap"],
+sheet("BODY-2K-1  HEAD, route C fix pass (grey, v03)", ["Head %s tris  |  our loops on a CC0 MakeHuman male head  |  quad crown" % HT,
+      "Hard edges only at brow, cheekbone, jaw  |  level cap line + 8-side neck ring"],
       [[("head_q34.png", "Front 3/4 - wire"), ("head_q34_smooth.png", "Front 3/4 - smooth")],
        [("head_front_smooth.png", "Front - smooth"), ("head_side_smooth.png", "Profile - smooth")],
        [("head_back_smooth.png", "Behind - smooth"), ("head_game.png", "Behind at game camera")]],
       os.path.join(O, "BODY_2K_1_head_%s.jpg" % V))
-sheet("BODY-2K-1  HAND, pass %s (left, grey, own build)" % V.upper(), ["Hand %s tris each  |  flat fingers, 3 segments, cupped palm  |  bar 32 mm" % HA,
-      "All 4 fingers ride the Index bones (no bones added): they curl together"],
+sheet("BODY-2K-1  HAND, fix pass (left, grey, own build)", ["Hand %s tris each  |  thumb mound in the palm, blunt pad  |  bar 32 mm" % HA,
+      "All 4 fingers ride the Index bones: 2 posed bends + tip bend built in"],
       [[("hand_open_back.png", "Open back - wire"), ("hand_open_palm_smooth.png", "Open palm - smooth")],
        [("hand_grip_q.png", "Grip, finger side - wire"), ("hand_grip_q_smooth.png", "Grip, finger side - smooth")],
        [("hand_grip_side.png", "Grip side - wire"), ("hand_grip_side_smooth.png", "Grip side - smooth")]],

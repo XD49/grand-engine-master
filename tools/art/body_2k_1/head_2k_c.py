@@ -34,6 +34,22 @@ def zwarp(z, pairs):
         if a <= z <= b: t = (z - a) / (b - a); return a2 + (b2 - a2) * t
     return z + pairs[-1][1] - pairs[-1][0]
 
+def retopo_crown():
+    """Replace B's crown fan (Cs ring -> TOP pole) with a quad cap: centre spine Ca-Cb-Cc + two side points D1, D2.
+    Also turn the cheek quad (T, C3, L1, C2) so the cheekbone runs C2 -> C3 as a real edge."""
+    P, F = HB.P, HB.F
+    if "Ca" in P: return
+    cs = [Vector(P["Cs%d" % j]) for j in range(9)]
+    cen = Vector((0, sum(c.y for c in cs) / 9, 1.811))
+    lerp = lambda a, t: a.lerp(cen, t)
+    P["Ca"] = tuple(lerp(cs[0], .5)); P["Cc"] = tuple(lerp(cs[8], .5)); P["Cb"] = tuple(cen)
+    P["D1"] = tuple(lerp((cs[2] + cs[3]) / 2, .5)); P["D2"] = tuple(lerp(cs[5], .5))
+    for a in ("Ca", "Cb", "Cc"): P[a] = (0.0, P[a][1], P[a][2])
+    F[:] = [f for f in F if "TOP" not in f and tuple(f) != ("T", "C3", "L1", "C2")]
+    F += [("Cs0", "Cs1", "D1", "Ca"), ("Cs1", "Cs2", "Cs3", "D1"), ("Ca", "D1", "D2", "Cb"), ("D1", "Cs3", "Cs4", "D2"),
+          ("D2", "Cs4", "Cs5", "Cs6"), ("Cb", "D2", "Cs6", "Cc"), ("Cc", "Cs6", "Cs7", "Cs8"),
+          ("T", "C3", "C2"), ("C2", "C3", "L1")]
+
 def build_head(col, name="Head2kC", report=None):
     # 1. MakeHuman guide
     mh = mh_base.load(col, "MHguide")
@@ -64,7 +80,11 @@ def build_head(col, name="Head2kC", report=None):
              and f.calc_center_median().z > 1.58 and f.calc_center_median().y < -0.03]          # mouth + eye cavity walls: their normal ray hits flesh within 3 cm
     bmesh.ops.delete(bm, geom=inner, context="FACES")
     bvh = BVHTree.FromBMesh(bm); bm.free()
-    # 2. our loop head without ears
+    # 2. our loop head without ears. Fix pass: quad crown cap (no pole, no dent); sharp only brow, cheekbone, jaw
+    retopo_crown()
+    HB.SHARP[:] = [("B1", "B2"), ("B2", "B3"), ("B3", "B4"),                  # brow ridge
+                   ("E2_6", "C2"), ("C2", "C3"),                               # cheekbone: under the eye, out to the side
+                   ("S5", "Q5"), ("Q5", "J2"), ("J2", "H1"), ("H1", "H0")]     # jaw line, ear to chin
     HB_ear = HB.ear; HB.ear = lambda bm_, sd: None
     ob = HB.build_head(col, name); HB.ear = HB_ear
     me = ob.data
@@ -105,8 +125,12 @@ def build_head(col, name="Head2kC", report=None):
     bmh.normal_update(); bmh.verts.ensure_lookup_table()
     for v in bmh.verts:
         nm, sd = NAME.get(v.index, ("", 1))
-        if nm.startswith("M1_"): v.co += v.normal * 0.0025                     # lip volume
+        if nm in ("M1_0", "M1_1", "M1_2"): v.co += v.normal * 0.0030 + Vector((0, -0.0025, -0.0008))   # upper lip overhangs
+        elif nm.startswith("M1_"): v.co += v.normal * 0.0015                   # lower lip volume, tucked under
         elif nm.startswith("M0_"): v.co -= v.normal * 0.0015                   # lip line cut in
+        elif nm in ("C2", "C3", "E2_6"): v.co += Vector((sd * 0.0045, -0.0015, 0))   # cheekbone stands out
+        elif nm == "T": v.co -= Vector((sd * 0.004, 0, 0))                      # temple hollow: the front view is not an egg
+        elif nm == "L1": v.co -= Vector((sd * 0.002, 0, 0))                     # hollow under the cheekbone
         elif nm == "M3_1": v.co += Vector((sd * 0.004, -0.002, 0))             # nose wing flares
         elif nm == "M3_0": v.co += Vector((0, -0.003, 0))                      # nose tip
     bmh.to_mesh(me); bmh.free()
@@ -115,14 +139,14 @@ def build_head(col, name="Head2kC", report=None):
     k = L["ear_h"] / 0.042 * 0.85
     for sd in (1, -1):
         before = set(bme.verts); HB.ear(bme, sd); new = [v for v in bme.verts if v not in before]
+        top, bot = L["eye"].z + 0.020, L["nose"].z - 0.012                    # brow height .. nose base
+        k = (top - bot) / 0.042; ez = (top + bot) / 2
         for v in new:
-            c = v.co; c.y = L["ear"].y + (c.y - 0.008) * k; c.z = L["ear"].z + (c.z - 1.671) * k
+            c = v.co; c.y = L["ear"].y + (c.y - 0.008) * k; c.z = ez + (c.z - 1.671) * k
             root = abs(abs(c.x) - 0.071) < 1e-4
             sk = bvh.ray_cast(Vector((0, c.y, c.z)), Vector((sd, 0, 0)), 0.2)[0]
             sx = abs(sk.x) if sk is not None else 0.071
             c.x = sd * (sx - 0.004 if root else sx + (abs(c.x) - 0.071) * 0.8)
-    for e in bme.edges:
-        if not e.smooth: pass
     bmesh.ops.recalc_face_normals(bme, faces=bme.faces)
     bme.to_mesh(me); bme.free()
     for p in me.polygons: p.use_smooth = True
