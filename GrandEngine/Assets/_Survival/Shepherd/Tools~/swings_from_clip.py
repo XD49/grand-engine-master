@@ -9,6 +9,8 @@ staff, weight = bpy.data.objects["Staff"], bpy.data.objects["Weight"]; LONG = 6.
 wc = [v.co for v in weight.data.vertices]; wc = sum(wc, Vector()) / len(wc); U = lambda p: Vector((-p.x, p.z, -p.y))  # Blender faces -Y -> x its right, y up, z ahead
 def at(f):
     sc.frame_set(f); m = staff.matrix_world; return U(m.translation), U(m @ (AX * LONG)), U(weight.matrix_world @ wc)
+held = {}; old = os.path.join(out, "shepherd_swings.csv")  # hold_s (when it stops turning) is a rule of the fight, not in the clip: a tuned one stays
+if os.path.exists(old): held = {l.split(",")[0]: float(l.split(",")[5]) for l in open(old, encoding="utf-8").read().splitlines()[1:] if l}
 P = {f: at(f) for f in range(C["swings"][0]["windup"][0] - 1, C["again"][1] + 2)}
 path, rows = [], []; S = C["swings"]
 def part(i, name, a, b, every):
@@ -21,7 +23,7 @@ for k, s in enumerate(S):
     if k == 0: part(i, "again", C["rest"][1], C["again"][1], 4)
     # it harms while it is fast: until staff and weight are both under a third of the fastest they were
     sp = {f: max((P[f][j] - P[f - 1][j]).length for j in (1, 2)) for f in range(s0 + 1, f1)}; top = max(sp.values()); last = max(f for f in sp if sp[f] > top / 3)
-    rows.append([f"v{st:02d}_{i}", st, i, s["name"].replace(",", ";"), s["windup_s"], 0.4, s["strike_s"], round((last - s0) / fps, 3), round((f1 - s1) / fps, 3), round((C["rest"][1] - C["rest"][0] + 1) / fps, 3) if k == len(S) - 1 else 0,
+    rows.append([f"v{st:02d}_{i}", st, i, s["name"].replace(",", ";"), s["windup_s"], held.get(f"v{st:02d}_{i}", 0.4), s["strike_s"], round((last - s0) / fps, 3), round((f1 - s1) / fps, 3), round((C["rest"][1] - C["rest"][0] + 1) / fps, 3) if k == len(S) - 1 else 0,
                  round(P[s1][0].x, 2) if slam else 0, round((s["weight_hits"] - s0) / fps, 3) if slam else 0, f"Art's clip {os.path.basename(bpy.data.filepath)} frames {end} to {f1}; hold_s is a stand-in"])
     end = f1
 def write(name, head, new):
