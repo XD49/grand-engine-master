@@ -3,6 +3,7 @@ Own drawings (Pillow), no AI. Run: python body_sheets.py [hauler|hound|strider|g
 import os, sys, random, math
 from PIL import Image, ImageDraw
 import bodies as B
+import mine as M
 from bodies import S, man, lerp, INK, CORE
 import sheets
 from sheets import Page, F, W, GREY, RED, HIT, wrap
@@ -266,11 +267,11 @@ def scene(side_fns, front_fn, mode):
 def group():
     p = Page(9000)
     p.title('12 ROLLERS IN THE FOG', 'His eye height. Dead trunks, 30 cm of them sunk in snow. The robed Shepherd behind.')
-    p.text('Row 4 is the ROLLER, now the swarm body. Rows 1 to 3 are the dropped bodies, kept to compare. Same places, fog and trunks in every row.', sz=34, col=GREY)
+    p.text('Row 4 is the ROLLER, the swarm body, as the 0.9 m spiked mine. Rows 1 to 3 are the dropped bodies, kept to compare. Same places, fog and trunks in every row.', sz=34, col=GREY)
     _n = [0]
     def rf(c):
-        _n[0] += 1; B.roller_front(c, 1, look=(_n[0] % 3 == 0))
-    rows = [('4  ROLLER (new)', [lambda c: B.roller(c, 1, 100), lambda c: B.roller(c, 1, 250), lambda c: B.roller(c, 1, 8)], rf),
+        _n[0] += 1; M.mine_front(c, 'door', 1.0 if _n[0] % 3 == 0 else 0.0)
+    rows = [('4  ROLLER: spiked mine, 0.9 m', [lambda c: M.mine_side(c, 'spike', 100), lambda c: M.mine_side(c, 'spike', 250), lambda c: M.mine_side(c, 'spike', 8)], rf),
             ('1  HAULER', [lambda c: B.hauler(c, 'reach'), lambda c: B.hauler(c, 'pull'), lambda c: B.hauler(c, 'lift')], B.hauler_front),
             ('2  HOUND', [lambda c: B.hound(c, 'gather'), lambda c: B.hound(c, 'stretch'), lambda c: B.hound(c, 'land')], B.hound_front),
             ('3  STRIDER', [lambda c: B.strider(c, 'stepa'), lambda c: B.strider(c, 'stepb'), lambda c: B.strider(c, 'stand')], B.strider_front)]
@@ -286,18 +287,17 @@ def group():
     p.save('SWARM_GROUP_fog_test.jpg')
 
 VERDICT = {
-    '4  ROLLER (new)': [('At 30 m', 'Almost nothing. Grey bumps lower than a drift. He sees the Shepherd and its light, not the swarm. A blink of fire is the only sign.'),
-                        ('At 10 m', 'Low dark domes with lugs, one in three looking at him with a full fire. A field of mines: a threat, not cute. But half buried they can also read as helmets or crabs.')],
+    '4  ROLLER: spiked mine, 0.9 m': [('At 30 m', 'Better than the 0.7 m ball: a low row of spiked humps, countable. Still the lowest of the four, and the fire is a speck. The Shepherd and its light still lead the eye.'),
+                        ('At 10 m', 'Spiked domes, hip high, one in three with its furnace door open. A clear threat and a clear target. Nothing cute left.')],
     '1  HAULER': [('At 30 m', 'A low line of hooks and rings. He reads "things with arms", not bodies. The fires are small but there.'),
                   ('At 10 m', 'The strongest of the three. Two raised arms, a ring, a slit of fire. Wide and angry. But the core is only a slit.')],
     '2  HOUND': [('At 30 m', 'The weakest. Low lumps that melt into each other. Only the bounding ones stand out.'),
                  ('At 10 m', 'Head-on a hound is a narrow post with a ring. Twelve of them read as a row of stakes, not a pack.')],
     '3  STRIDER': [('At 30 m', 'The clearest. Each one is a separate upright box with its own fire. He can count them.'),
                    ('At 10 m', 'The clearest target: a big round fire at chest height on every one. But it is a little friendly, a lamp on legs.')]}
-SUMMARY = [('The roller is the hardest of the four to see', 'Honest result. It is knee high and sinks. At 30 m the outline alone does not carry it.'),
+SUMMARY = [('The roller is still the lowest of the four', 'At 0.9 m with spikes it now reads at 30 m as a row of spiked humps. It does not read as strongly as the strider did.'),
            ('So it must be read by its signs', 'The blink of fire as it rolls. A steam plume off each hot shell. Snow thrown from the bow. The groove. And the Shepherd\'s light over them. None of these are in this picture.'),
-           ('Make it bigger?', 'My advice: 0.9 m, not 0.7. Then half of it stands above 40 cm of snow. Still simple, still stacks. Say yes or no.'),
-           ('At 10 m it works', 'The eye that has come round is a clear target and a clear threat. The ones not looking are dark, so he knows which will leap.'),
+                      ('At 10 m it works', 'The eye that has come round is a clear target and a clear threat. The ones not looking are dark, so he knows which will leap.'),
            ('The dropped bodies', 'Strider read best, hauler had the most threat, hound lost. None of them can join into forms, and that is the point of the roller.'),
            ('Limits of this test', 'Flat outlines, no motion, no real fog or light. Motion and glow will help the roller most.')]
 

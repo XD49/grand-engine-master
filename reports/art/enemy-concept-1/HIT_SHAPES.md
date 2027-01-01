@@ -65,7 +65,7 @@ Metres from the feet, when it has stopped and looks at him. One set of boxes per
 - In a joined form every unit keeps its own boxes.
 
 
-## SWARM = SPIKED MINE, 0.9 m shell (ROLLER-2, replaces the smooth roller rows above if 0.9 m is approved)
+## SWARM = SPIKED MINE, 0.9 m shell (ROLLER-2; 0.9 m DECIDED 1 Jan 2027; replaces the smooth roller rows above)
 
 Metres from the feet, stopped on hard ground, eye aimed at him. Core and ram turn with the shell.
 
@@ -76,5 +76,5 @@ Metres from the feet, stopped on hard ground, eye aimed at him. Core and ram tur
 | BODY (over the spikes) | 0.58 | 1.17 | 1.17 | 1.17 | 0 |
 
 - Body could be the shell only (0.90) if shots between spikes should miss.
-- For the 0.7 m shell multiply by 0.78.
+- Clamped on a metal wall the same boxes apply, turned with the unit; its centre is 0.55 m out from the plate.
 - In fresh snow the unit sits up to 0.4 m lower.

@@ -56,6 +56,86 @@ def fog_inset(kind, w, h):
     d.text((14, 10), 'AT 10 m IN FOG, true size', font=F(26, True), fill=(70, 74, 82))
     return ins
 
+GREYU = (120, 123, 130, 255); IRON = (96, 100, 108, 255); WOOD = (128, 98, 66, 255)
+def U(c, x, y, ang=0, lit=True, eye=1.0):
+    """a unit with its CENTRE at x, y"""
+    ink = c.ink
+    if not lit: c.ink = GREYU
+    at(c, x, y - 0.585, lambda c: M.mine_side(c, 'spike', ang, lit=lit, eye=eye if lit else 0.0)); c.ink = ink
+
+def metal_sheet():
+    def wreck(c):
+        c.poly([(0, 0), (0.5, 2.9), (2.0, 4.3), (7.5, 4.7), (9.0, 3.6), (9.0, 0)], IRON); c.poly([(8.9, 2.5), (12.4, 3.1), (12.4, 3.45), (8.9, 3.3)], IRON)
+        for x in (2.2, 4.0, 5.8, 7.6): c.limb([(x, 0.1), (x + 0.15, 4.2)], 0.05, (70, 74, 82, 255))
+        c.poly([(3.2, 1.2), (4.6, 1.2), (4.4, 2.4), (3.3, 2.3)], (40, 42, 48, 255))
+        pts = [(-0.5, 0.62, 200), (-0.32, 1.72, 95), (0.0, 2.95, 320), (0.85, 3.98, 60), (3.0, 4.95, 150), (4.1, 5.05, 0)]
+        for x, y, a in pts: U(c, x, y, a)
+        for (x, y, a), (nx, ny) in zip(pts, ((1, 0.15), (1, 0.15), (0.8, -0.2), (0.7, -0.7), (0, -1), (0, -1))): spark(c, (x, y), (x + nx * 1.1, y + ny * 1.1))
+        # leap and stick
+        for i in range(9):
+            t = i / 9; c.ell(-5.2 + 3.4 * t, 0.6 + 4.6 * t - 3.4 * t * t, 0.045, 0.045, (110, 114, 122, 255))
+        U(c, -5.4, 0.585, 30); U(c, -1.65, 2.0, 10); spark(c, (-1.65, 2.0), (-0.55, 2.15))
+        c.d.line([c.P(-2.6, 2.6), c.P(-2.6, 0.02)], fill=(110, 145, 185), width=6); c.label(-5.3, 3.75, 'leap and stick: up to 2.5 m', (40, 90, 150))
+        c.label(1.5, 5.9, 'roll up: any height, slowly', (40, 90, 150))
+        c.ox += 14.2; man(c)
+    def larder(c):
+        c.poly([(0, 0), (0.4, 3.6), (1.0, 3.6), (1.2, 0)], IRON); c.poly([(0.3, 3.3), (6.8, 3.9), (6.8, 4.25), (0.3, 3.9)], IRON)
+        for x, a in ((1.9, 80), (2.95, 200), (4.0, 310), (5.05, 140), (6.1, 20)): U(c, x, 2.88 + (x - 0.3) * 0.092, a, lit=False)
+        for y in (0.62, 1.68): U(c, 1.72, y, 100 + y * 90, lit=False)
+        c.ox += 9.2; man(c)
+    def drop(c):
+        c.poly([(0, 0), (0.4, 3.6), (1.0, 3.6), (1.2, 0)], IRON); c.poly([(0.3, 3.3), (6.8, 3.9), (6.8, 4.25), (0.3, 3.9)], IRON)
+        U(c, 1.9, 3.0, 80, lit=False); U(c, 6.1, 3.4, 20, lit=False)
+        U(c, 2.95, 1.9, 200); U(c, 4.0, 0.9, 310); U(c, 5.2, 0.585, 0); U(c, 1.72, 0.62, 190)
+        for x, y in ((2.95, 2.75), (4.0, 1.8), (4.0, 2.4)): c.limb([(x, y), (x, y + 0.45)], 0.03, (150, 155, 165, 255))
+        c.ox += 9.4; B.shep_driver(c, 0.15)
+    def metalwall(c):
+        c.poly([(0, 0), (0.3, 0), (0.3, 3.0), (0, 3.0)], IRON)
+        for y in (0.75, 1.5, 2.25): c.limb([(0, y), (0.3, y)], 0.03, (70, 74, 82, 255))
+        for y, a in ((0.62, 190), (1.68, 80), (2.74, 300)): U(c, -0.55, y, a); spark(c, (-0.55, y), (0.45, y))
+        U(c, 0.25, 3.58, 350); c.ox += 2.2; man(c)
+    def woodwall(c):
+        c.poly([(0, 0), (0.3, 0), (0.3, 3.0), (0, 3.0)], WOOD)
+        for y in (0.5, 1.0, 1.5, 2.0, 2.5): c.limb([(0, y), (0.3, y)], 0.025, (90, 68, 46, 255))
+        k = 0
+        for row, n in enumerate((3, 2, 1)):
+            for i in range(n): U(c, -0.62 - (n - 1 - i) * 1.0 - row * 0.5, 0.585 + row * 0.87, 40 + 77 * k); k += 1
+        c.ox += 2.2; man(c)
+    def machine(c):
+        c.poly([(0, 0), (2.4, 0), (2.4, 1.8), (0, 1.8)], IRON); c.poly([(1.6, 1.8), (2.1, 1.8), (2.0, 3.4), (1.7, 3.4)], IRON); c.ell(0.8, 0.9, 0.5, 0.5, (70, 74, 82, 255))
+        U(c, -0.55, 0.62, 170); spark(c, (-0.55, 0.62), (0.45, 0.62)); U(c, 0.7, 2.36, 250); spark(c, (0.7, 2.36), (0.7, 1.4)); U(c, 2.95, 1.2, 20); spark(c, (2.95, 1.2), (1.95, 1.2))
+        c.ox += 4.6; man(c)
+    p = Page(12000)
+    p.title('ROLLER: THEY SNAP ONTO METAL', 'Decided: units clamp onto wrecks, metal walls and his metal buildings. Drawn at 0.9 m.')
+    p.bar('ON THE CRASH WRECK')
+    p.paste(strip([(21.4, 6.2, wreck, '')], 6.6, snow=False))
+    p.bullets([('Two ways up', 'ROLL UP: it rolls up the iron, spikes ticking on the plate, a blue spark at the contact. Half its ground speed. LEAP AND STICK: it leaps and clamps where it lands, up to 2.5 m.'),
+               ('How high', 'As high as the iron goes. The top of the wreck is not safe. My proposal.'),
+               ('Overhangs', 'A magnet would hold under an overhang. I propose: they can HANG there but not MOVE there. So the old rule stays true for him: an overhang stops a climbing swarm.'),
+               ('The tell', 'The tick of spikes on plate is loud and new. He hears them on his roof before he sees them.'),
+               ('Weak point while climbing', 'On a wall the eye turns round slowly and the unit cannot leap. Shoot it and it simply falls off. Climbing units are easy kills: that is the price they pay.')], sz=38)
+    p.bar('HIS BASE: IRON IS A LADDER, WOOD IS NOT')
+    p.paste(strip([(5.4, 2.2, metalwall, 'METAL WALL 3 m: they roll straight up and over'), (7.4, 4.3, woodwall, 'WOOD WALL 3 m: no grip. They must pile: six reach 2.9 m'), (8.6, 2.2, machine, 'HIS MACHINES: they clamp on')], 4.6, snow=False))
+    p.bullets([('Metal wall', 'Strong against damage, but a ladder for rollers. One unit is over a 3 m metal wall in a few seconds.'),
+               ('Wood wall', 'They cannot climb it. But they pile, and at 0.9 m six units already reach 2.9 m. So wood only wins if it is HIGHER than the pile they can make, or if he shoots the pile.'),
+               ('Honest about that', 'At 0.9 m the old "2 m wall" stops nothing. Wall heights in the building rules need a second look. My advice: piles cap at 3 high (2.6 m), so a 3 m wood wall holds and a 2 m one does not.'),
+               ('Stone and snow', 'No grip either. Same as wood.'),
+               ('His machines', 'Idea, not decided: a unit clamped on a machine jams it until he shoots it off. Strong pressure on a factory. Could be too much in number.'),
+               ('The choice it gives him', 'Metal: tough but climbable. Wood: weak and burns but no grip. That is a real building decision, and it comes free from one rule.')], sz=38)
+    p.bar('THE SHEPHERD HANGS ITS DORMANT SHELLS')
+    p.paste(strip([(11.4, 1.0, larder, 'DORMANT: dark, frosted, hung under a wreck like fruit'), (12.6, 1.0, drop, 'THE HAMMER FALLS: they light, let go and drop')], 4.8, snow=False))
+    p.bullets([('A second place to sleep', 'In the snow they are bumps he cannot see. On a wreck they are dark balls he CAN see, if he looks up. Wrecks are his loot places: now each one may be a nest.'),
+               ('Fair warning', 'Hung shells are dark, frost-white on top, no fire. He can count them before he goes in. He can shoot them while they sleep: slow, loud, and it may bring the Shepherd.'),
+               ('The waking act', 'The hammer blow runs through the iron. They light one by one, let go, and fall. A 3 m drop onto him is a leap hit.'),
+               ('Why would they hang?', 'Off the ground they do not get buried and lost. It reads as a keeper storing its flock.')], sz=38)
+    p.bar('WEAK POINTS', RED)
+    p.bullets([('Nowhere is safe', 'With magnets, height on iron is no refuge. Keep wood, stone, snow and overhangs as real refuges or the game loses its breathing places.'),
+               ('Wrecks are his reward places', 'If every wreck is a nest, looting becomes a chore. My advice: one wreck in three or four.'),
+               ('Climbing pathfinding', 'Rolling up arbitrary metal shapes is real work for the Coder. Flat walls and marked wreck faces first; not every surface.'),
+               ('His gun is metal', 'He will ask why his rifle and his metal gear are not pulled. Answer: the pull is short range, unit to plate. I would not add a pull on him.'),
+               ('Sticking to each other anywhere', 'Forms, walls and machines all use the same spark. In a big fight there may be too many sparks to read.')], sz=38)
+    p.save('ROLLER2_snap_onto_metal.jpg')
+
 def eye_sheet():
     p = Page(14000)
     p.title('ROLLER: THE EYE HOLE, 6 WAYS', 'On the spiked mine, 0.9 m. No square cut. A furnace port, not a pupil.')
@@ -92,16 +172,14 @@ def mine_sheet():
                ('B  Studs', 'Rolls best and stacks best. But a stud does not look like it wounds. It is a mace head or a dog toy.'),
                ('C  Spikes (my pick)', 'Short cast pyramids as thick as a fist. They clearly wound, they do not snap, and units mesh spike between spike.'),
                ('Count, honest', '12 round the rim in this side view. All over the ball it is about 40 spikes. That is the triangle cost: see numbers.')], sz=38)
-    p.bar('SIZE: 0.7 m OR 0.9 m')
+    p.bar('SIZE: 0.9 m (decided)')
     def sizes(c):
-        at(c, 0.0, 0, lambda c: MS(c, 'spike', 15, R=0.35)); at(c, 1.6, 0, lambda c: MS(c, 'spike', 15, R=0.45)); c.ox += 3.0; man(c)
+        MS(c, 'spike', 15); c.ox += 1.6; MF(c, 'door', 1); c.ox += 1.7; man(c)
     def sunk(c):
-        at(c, 0.0, 0, lambda c: MS(c, 'spike', 60, R=0.35)); at(c, 1.6, 0, lambda c: MS(c, 'spike', 60, R=0.45))
-        c.ox += 3.0; man(c); c.ox -= 3.0; snow(c, [(-1.2, 0), (-1.2, 0.4), (3.8, 0.4), (3.8, 0)])
-    p.paste(strip([(5.0, 1.0, sizes, '0.7 m shell (0.9 over the spikes)  and  0.9 m shell (1.17 over the spikes)'), (5.0, 1.2, sunk, 'The same two in 40 cm of fresh snow')], 2.1, snow=False))
-    p.bullets([('With spikes the question changes', 'The spikes add 20 to 27 cm. The 0.7 m shell is now 0.9 m across and shows 50 cm above fresh snow.'),
-               ('My advice now', 'Still the 0.9 m shell: 77 cm above the snow, hip high, and the eye is a 26 cm target. At 0.7 m the eye is only 20 cm.'),
-               ('The cost of 0.9', 'Forms get big: a chain of 12 is 11 m. A wall of 9 is 2.9 m high. See the magnet picture.')], sz=38)
+        MS(c, 'spike', 60); c.ox += 1.6; MF(c, 'door', 1); c.ox += 1.7; man(c); c.ox -= 3.3; snow(c, [(-1.2, 0), (-1.2, 0.4), (4.3, 0.4), (4.3, 0)])
+    p.paste(strip([(5.5, 1.2, sizes, 'Shell 0.9 m. 1.17 m over the spikes. Side and front.'), (5.5, 1.2, sunk, 'In 40 cm of fresh snow: 77 cm shows, hip high')], 2.1, snow=False))
+    p.bullets([('The eye', 'A 26 cm port at 58 cm from the ground on hard snow, lower when it has sunk.'),
+               ('The cost of 0.9', 'Forms get big: a chain of 12 is 11 m, a wall of 9 is 2.9 m high. And a loose pile of six already tops a 2 m wall.')], sz=38)
     p.bar('ROLLING ON SPIKES')
     def fresh(c):
         snow(c, [(-1.9, 0), (-1.9, 0.12), (-0.5, 0.12), (-0.5, 0)])
@@ -140,7 +218,7 @@ def mine_sheet():
                ('3  Crowded', 'Pressed between units he takes steady spike damage and cannot walk out: he must dodge or climb. This is "kill by crowding" made visible.'),
                ('Why it reads', 'He never has to be told why a rolling ball hurts. He can see it.')], sz=38)
     p.bar('WHAT SPIKES CHANGE IN THE NUMBERS')
-    p.table([['What', 'Smooth ball (before)', 'Spiked mine, 0.9 m'],
+    p.table([['What', 'Smooth ball 0.7 m (before)', 'Spiked mine, 0.9 m'],
              ['Triangles near', 'about 220', 'about 420 (40 spikes of 4 faces, shell 180, eye and ram 80)'],
              ['Triangles far', 'about 80', 'about 110 (a ball and 12 flat spikes)'],
              ['For 96 at once', 'about 10,500', 'about 16,800 (20 near + 76 far)'],
@@ -240,3 +318,4 @@ if __name__ == '__main__':
     if a in ('eye', 'all'): eye_sheet()
     if a in ('mine', 'all'): mine_sheet()
     if a in ('magnet', 'all'): magnet_sheet()
+    if a in ('metal', 'all'): metal_sheet()

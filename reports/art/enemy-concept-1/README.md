@@ -2,6 +2,23 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 1 Jan 2027, ROLLER-2 additions: 0.9 m decided, they snap onto metal
+
+Decided by the director: size 0.9 m; magnets: "Yes they can snap onto metal things."
+
+| Picture | What changed |
+|---|---|
+| `ROLLER2_snap_onto_metal.jpg` | NEW. Rollers up the crash wreck (roll up slowly, or leap and stick up to 2.5 m), metal wall against wood wall, clamped on his machines, and the Shepherd hanging dormant shells under a wreck. Weak points. |
+| `ROLLER2_spiked_mine.jpg` | Size section is 0.9 m only. |
+| `SWARM_GROUP_fog_test.jpg` | Row 4 is now the 0.9 m spiked mine with the furnace door eye. |
+
+Frank, new:
+
+- At 0.9 m a loose pile of six reaches 2.9 m. The old "2 m wall" stops nothing. Wall heights in the building rules need a second look.
+- With magnets, height on iron is no refuge. Wood, stone, snow and overhangs must stay real refuges.
+- My proposals, not decided: hang but not move under overhangs; piles cap at 3 high; one wreck in three or four is a nest; a clamped unit jams a machine.
+- Not redrawn: the three Shepherd looks and the first roller sheet still show the old 0.7 m smooth roller.
+
 ## STATUS 1 Jan 2027, ROLLER-2: spiked mine, eye hole, magnet (newest)
 
 Decided by the director: shell A the MINE, spikes all round, units hold by MAGNET, the square barred port is rejected. Own outline drawings (Pillow), no AI, nothing downloaded.
