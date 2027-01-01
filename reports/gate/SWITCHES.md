@@ -468,7 +468,8 @@
 - **Its name in the file:** `watch.searcher`
 - **What it does:** one big flying machine searches the dead forest with a light. The eye on the summit stops looking, and its beam and glow are not drawn. In its light and in its line of sight he is found: it comes lower, holds the light on him, and the raid comes as it does for the Watcher. He can hide from it before it finds him, but on foot he cannot outrun it. Once it has found him only a flash shakes it, or 4 magazines shoot it down; then it drops one component and a new one comes after 5 minutes. Its numbers are the rows `searcher.*`. Its body, its sounds and all its numbers are stand-ins.
 - **Default: OFF.** Off is the Watcher on the summit exactly as before.
-- **To turn it on:** write `watch.searcher,1`. Crash world only.
+- **To turn it on:** write three rows: `watch.searcher,1`, `land.biomes_by_land,1` and `land.start_low,1`. The last two give seed 1 its dead forest. Crash world only.
+- **To try the flash:** the Delete key flashes it without using up a flashbang.
 - **To turn it off again:** delete the row, or write `watch.searcher,0`
 
 ### He sees and hears that he is burning

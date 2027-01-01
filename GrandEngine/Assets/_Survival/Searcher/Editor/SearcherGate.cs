@@ -61,7 +61,7 @@ namespace GE.Survival.Searcher.EditorTools
             body = Object.FindAnyObjectByType<ColdBody>(); yield return Wait(4f); Say($"=== SEARCHER-1 {Tag}, seed {T.Seed}, batch {Application.isBatchMode} ===");
             if (off)
             {
-                Check(!SearcherRig.On && !SearcherRig.I && GazeRig.MakeHost == null, "OFF: nothing is made, the gaze's opening is empty"); Check(g.Host is CrashGazeHost, $"the gaze's eye is the old one ({g.Host.GetType().Name})"); Check(!CrashWatchRig.HideBeam && !CrashWatchRig.HideGlow, "its beam and glow are drawn");
+                Check(!SearcherRig.On && !SearcherRig.I && GazeRig.MakeHost == null, "OFF: nothing is made, the gaze's opening is empty"); Check(g.Host is CrashGazeHost, $"the gaze's eye is the old one ({g.Host.GetType().Name})"); Check(!CrashWatchRig.HideBeam && !CrashWatchRig.HideGlow && !WatchBeamRig.Near, "its beam and glow are drawn");
                 var d = Resources.Load<WatchGazeSettings>("WatchGaze/WatchGazeSettings"); Check(JsonUtility.ToJson(d) == JsonUtility.ToJson(g.S), "the gaze's numbers are the file's own"); var bs = Resources.Load<WatchBeamSettings>("WatchBeam/WatchBeamSettings"); Check(!bs || JsonUtility.ToJson(bs) == JsonUtility.ToJson(WatchBeamRig.I.S), "the light's numbers are the file's own");
                 bool took = g.Call(Him.position); float t0 = Time.time; yield return Until(() => g.Found, 60f); Check(took && g.Found, $"the old eye still finds him when called, after {Time.time - t0:0.0} s"); yield break;
             }
@@ -71,7 +71,10 @@ namespace GE.Survival.Searcher.EditorTools
             // put into the live forest, where trees stand
             var spot = ForestSpot(sr.Pool, 50f); Put(spot, YawTo(spot, sr.transform.position)); Say($"  FORCED: he is put into the live forest, {Flat(spot - sr.Pool).magnitude:0} m from its light"); yield return Wait(6f);
             { var a = sr.GetComponentInChildren<SearcherBody>().GetComponentInChildren<AudioSource>(); string l = ""; foreach (float m in new[] { 20f, 50f, 100f, 150f, 200f, 250f, 300f }) l += $" {m:0} m {a.volume * a.GetCustomCurve(AudioSourceCurveType.CustomRolloff).Evaluate(m / a.maxDistance):0.00}"; Say("  its sound by distance (1 = the file as it is):" + l); }
-            Check(sr.HeightOverTops > SearcherRig.S.highM - 3f && sr.HeightOverTops < SearcherRig.S.highM + 6f, $"searching it is {sr.HeightOverTops:0.0} m over the treetops ({sr.transform.position.y - sr.Surface(sr.transform.position.x, sr.transform.position.z):0} m over the ground)");
+            {
+                float u = Time.time + 20f, lo = 1e9f, hi = -1e9f, sum = 0f, way = 1e9f; int n = 0; while (Time.time < u && !g.Found) { Keep(); float h = sr.HeightOverUnder; lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); sum += h; way = Mathf.Min(way, sr.HeightOverTops); n++; yield return null; }
+                Check(n > 0 && sum / n > SearcherRig.S.highM - 3f && sum / n < SearcherRig.S.highM + 6f && lo > SearcherRig.S.highM - 3f, $"searching for 20 s it is {sum / Mathf.Max(1, n):0.0} m over the treetops under it (lowest {lo:0.0}, highest {hi:0.0}); over the highest treetop in the next 24 m of its way at least {way:0.0}");
+            }
             // he waits until it finds him by itself
             var p1 = Flat(sr.transform.position); float w = Time.time, far = 0f; var last = p1; Say($"he waits in the forest for it, {Flat(Him.position - sr.transform.position).magnitude:0} m away"); int shots = 0; float fast = 0f, heard = -1f;
             while (!g.Found && Time.time - w < 900f)

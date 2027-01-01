@@ -101,7 +101,7 @@ namespace GE.Survival.Searcher
         // ---- each player ----
         public readonly Dictionary<Transform, float> SeenS = new Dictionary<Transform, float>(); // how long each has stood in the searching light
 
-        public int Downs { get; private set; } public int Finds { get; private set; } public Vector3 Pool { get; private set; } public float TopM { get; private set; } public float HeightOverTops => transform.position.y - TopM;
+        public int Downs { get; private set; } public int Finds { get; private set; } public Vector3 Pool { get; private set; } public float TopM { get; private set; } public float HeightOverTops => transform.position.y - TopM; public float HeightOverUnder => transform.position.y - Top(transform.position); // over the highest treetop on its way; over those right under it
         public const string DropItem = "lens"; // the component it drops: the lamp's lens, a row of the item table
         public Vector3 DropAt { get; private set; } public Vector3 Velocity => vel;
         CrashWatchRig cw; OneRig one; GazeRig gaze; SearcherBody body; WoodFireRig fire; Transform him; float vy, yawV; Vector3 vel, goal, middle; float topT = -9f, topNow, yaw, spin; System.Random rng; bool set, beamWas, glowWas, held; float pale = 1f; Vector3? gazeLand;
