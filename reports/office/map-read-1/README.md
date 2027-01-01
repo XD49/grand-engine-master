@@ -85,6 +85,20 @@ On the joint without this branch (276ea3144) a profiler showed one frame of 372 
 - The map check now names the parts of its longest frame and looks up callers only in two of its cases. The parts carry names in Unity's profiler ("Swarm: ...").
 - The log line `SWARM-SPIKE` never counted the map's set-up, so it says 0.04 ms for such a frame.
 
+## Seeds 1 and 7 with the timers (1 January, a910dea9f): RED, 3 and 5 lines
+Every map was the right one: 0 of 16384 cells differ in open or closed. No exceptions, no refused sheet.
+
+| seed 1, seed 7 | one whole reading (today in one frame) | most reading in one frame now |
+|---|---|---|
+| coming near a sleeper | 413, 395 ms | 1.1, 4.0 ms |
+| leaving it | 271, 242 ms | 3.7, 4.2 ms |
+
+- **7 red lines:** 3.3 to 4.2 ms in one frame, the limit is 2 (3 with the row at 2). On seed 7 one single question took 3.15 of 4.04 ms, no C# clean-up in it; the old way has the same (3.17 ms, another cell). For the other 6 lines the slowest question was not written down. Cause not known.
+- **1 red line, seed 7:** the check claimed the map for the sleeper's place as noted at its start; the game set that sleeper down on the snow after that. By reading, not proven.
+- **The claim was CHANGED after these runs, with the Office Lead's yes.** It was: the most reading in one frame is under the limit. It is: (a) a frame WITHOUT its one slowest question is under the same limit, and every frame was timed; (b) the slowest question is under 6 ms, and at most 3 frames of a reading are over the limit. Each such frame is in the log with cell, place and ms.
+- Every whole frame over 100 ms while the map is read now has its own line.
+- A raid that begins in the middle takes the rest in one frame: 297 and 281 ms. Known, not mended.
+
 ## How often a raid still reads the whole map in one frame (1 January, from the rules in the code; not measured in play)
 One such read took 336 to 349 ms near seed 1's sleeper on the office PC. A world has 3 sleepers. Walking in and out costs none of them any more.
 
