@@ -145,8 +145,8 @@ namespace GE.Survival.FireScene
         // Something that blows on fires by itself (the searcher) adds its wind to WindAdds: the calm of a place and that wind then work together
         public float WindMsAt(Vector3 place) => one && one.Snow ? one.Snow.WindMsAt(place) : 0f;
         public float WindMsHim => one && one.Valley != null && one.Valley.Player ? WindMsAt(one.Valley.Player.transform.position) : WindMs;
-        [NonSerialized] public readonly List<Func<Vector3, Vector2>> WindAdds = new List<Func<Vector3, Vector2>>();
-        Func<Vector3, (Vector2 toward, float ms)> placeHook;
+        [System.NonSerialized] public readonly List<System.Func<Vector3, Vector2>> WindAdds = new List<System.Func<Vector3, Vector2>>();
+        System.Func<Vector3, (Vector2 toward, float ms)> placeHook;
         (Vector2 toward, float ms) WindOne(Vector3 q)
         {
             float ms = WindMsAt(q); var to = WindToward; if (WindAdds.Count == 0) return (to, ms);
