@@ -120,7 +120,15 @@ namespace GE.Survival.Swarm
         public static int Count => sets.Count;
         /// <summary>goes up at every change; a machine map reads its ground again when it does</summary>
         public static int Version { get; private set; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { sets.Clear(); Version = 0; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { sets.Clear(); Version = 0; changes.Clear(); }
+        // MAP-READ-1: where each change was, so that a map being read asks only those cells again
+        const int Remembered = 256; static readonly Queue<Bounds> changes = new Queue<Bounds>();
+        static void Change(Bounds b) { Version++; changes.Enqueue(b); if (changes.Count > Remembered) changes.Dequeue(); }
+        /// <summary>the boxes of every change after this version; false: too many since then to remember</summary>
+        public static bool ChangedSince(int version, List<Bounds> into)
+        {
+            into.Clear(); int n = Version - version; if (n < 0 || n > changes.Count) return false; int skip = changes.Count - n; foreach (var b in changes) if (skip-- <= 0) into.Add(b); return true;
+        }
 
         /// <summary>every solid under root (or only cols, if given). skip = one of them that is open to machines. The same owner and name hands over anew.</summary>
         public static void Hand(Object owner, string name, Transform root, Collider[] cols, SolidRule rule, System.Func<Collider, bool> skip = null)
@@ -129,16 +137,16 @@ namespace GE.Survival.Swarm
             Physics.SyncTransforms(); bool any = false; var b = new Bounds();
             foreach (var c in cols) { if (!c || c.isTrigger || !c.enabled || !c.gameObject.activeInHierarchy) continue; if (!any) { b = c.bounds; any = true; } else b.Encapsulate(c.bounds); }
             if (!any) return; b.Expand(2f * rule.ReachM + 0.1f);
-            sets.Add(new Set { Owner = owner, Name = name, Root = root, Cols = cols, Rule = rule, Skip = skip, Box = b }); Version++;
+            sets.Add(new Set { Owner = owner, Name = name, Root = root, Cols = cols, Rule = rule, Skip = skip, Box = b }); Change(b);
         }
         /// <summary>one closed square of ground (a place kept free, such as a bench spot)</summary>
         public static void HandCell(Object owner, string name, Vector3 at, float halfM)
         {
-            Drop(owner, name); sets.Add(new Set { Owner = owner, Name = name, Cell = true, Box = new Bounds(at, new Vector3(halfM * 2f, 0f, halfM * 2f)) }); Version++;
+            Drop(owner, name); sets.Add(new Set { Owner = owner, Name = name, Cell = true, Box = new Bounds(at, new Vector3(halfM * 2f, 0f, halfM * 2f)) }); Change(sets[sets.Count - 1].Box);
         }
         public static void Drop(Object owner, string name = null)
         {
-            for (int i = sets.Count - 1; i >= 0; i--) if (sets[i].Owner == owner && (name == null || sets[i].Name == name)) { sets.RemoveAt(i); Version++; }
+            for (int i = sets.Count - 1; i >= 0; i--) if (sets[i].Owner == owner && (name == null || sets[i].Name == name)) { var b = sets[i].Box; sets.RemoveAt(i); Change(b); }
         }
         /// <summary>is this spot inside a handed-over solid (the land's height is asked of the land)</summary>
         public static bool At(float x, float z, IGroundQuery land)
