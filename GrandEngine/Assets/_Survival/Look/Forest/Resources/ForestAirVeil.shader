@@ -31,6 +31,7 @@ Shader "GE/Survival/Look/ForestAirVeil"
             float4 _GEF_AirMist;             // x = the ground's height under this camera, y = mist height m (falls to 1/e), z = thickness per m at the ground, w = patch size m
             float4 _GEF_AirL0, _GEF_AirL1, _GEF_AirL2, _GEF_AirL3;     // fire lights: xyz place, w = reach m (0 = none)
             half4 _GEF_AirC0, _GEF_AirC1, _GEF_AirC2, _GEF_AirC3;      // their colour times strength (linear)
+            float4 _GEF_SunGlow, _GEF_SunGlow2; half4 _GEF_SunGlowCol, _GEF_SunBandCol; // DAY-LOOK-1 (SunPath writes them; all 0 = nothing)
             half4 _GEF_AirSnowCol;           // what a flake sends back under the sky's light alone
 
             struct V { float4 pos : SV_POSITION; };
@@ -105,6 +106,18 @@ Shader "GE/Survival/Look/ForestAirVeil"
                     half up = saturate(dir.y); half low = exp(-max(up - 0.2, 0.0) * 4.0);
                     half3 skyCol = unity_FogColor.rgb * lerp(0.92, 1.05, low); half a = (sky ? 0.85 : 0.85 * saturate((depth - 250.0) / 400.0) * low) * _GEF_Air2.x;
                     add = skyCol * a; alpha = a;
+                }
+
+                // DAY-LOOK-1, THE SUN BEHIND THE AIR: a thin overcast shows where the sun stands as a pale bright patch; in the blue hour a warm band lies on the horizon
+                // where the sun went. It is light IN the air, so a near trunk is not veiled by it: it grows with the depth of air looked through.
+                if (_GEF_SunGlow.w > 0 || _GEF_SunGlow2.z > 0)
+                {
+                    half air = sky ? 1.0 : saturate(depth * _GEF_SunGlow2.y * 1.2); air *= air;
+                    half toSun = saturate(dot(dir, normalize(_GEF_SunGlow.xyz)));
+                    half patch = (pow(toSun, _GEF_SunGlow2.x) * 0.55 + pow(toSun, _GEF_SunGlow2.x * 9.0) * 0.45) * _GEF_SunGlow.w;
+                    half2 flat = normalize(dir.xz + 1e-5), sunFlat = normalize(_GEF_SunGlow.xz + 1e-5);
+                    half band = exp(-abs(dir.y - 0.015) * 26.0) * pow(saturate(dot(flat, sunFlat) * 0.5 + 0.5), 6.0) * _GEF_SunGlow2.z;
+                    add += (_GEF_SunGlowCol.rgb * patch + _GEF_SunBandCol.rgb * band) * air * (1.0 - alpha);
                 }
 
                 // GROUND MIST: thickness falls off with height over the ground; the sum along the ray is closed form. Patches drift with the wind.

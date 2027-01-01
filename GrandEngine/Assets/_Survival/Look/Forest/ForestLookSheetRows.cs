@@ -28,6 +28,11 @@ namespace GE.Survival.Look.Forest
             SwStatic("look.forest_fireshadow", () => ForestLook.FireShadow, v => { ForestLook.FireShadow = v; ForestLook.Ensure(); }); // the fire's shadows lie on the snow
             SwStatic("look.forest_skylight", () => ForestLook.SkyLight, v => { ForestLook.SkyLight = v; ForestLook.Ensure(); });      // overcast light from above: tops lighter, undersides darker
             SwStatic("look.forest_grade", () => ForestLook.Grade, v => { ForestLook.Grade = v; ForestLook.Ensure(); });               // cool shadows, a touch of warmth in the lights, lifted blacks
+            // DAY-LOOK-1: the sun's path and the day's light (SunPath). What each is: reports/lead/day-look-1/README.md
+            SwStatic("look.sun_path", () => SunPath.Path, v => { SunPath.Path = v; ForestLook.Ensure(); });            // one sun path true to a far-north winter, every day, every weather
+            SwStatic("look.twilight", () => SunPath.Twilight, v => { SunPath.Twilight = v; ForestLook.Ensure(); });    // a blue hour at each end of the day, as a look only (the clock is not touched)
+            SwStatic("look.moon_path", () => SunPath.Moon, v => { SunPath.Moon = v; ForestLook.Ensure(); });           // the night's light comes from a moon on its own path
+            SwStatic("look.day_overcast", () => SunPath.Overcast, v => { SunPath.Overcast = v; ForestLook.Ensure(); }); // bright overcast: a pale patch where the sun stands, soft long shadows
             // SNOW-LOOK-2: the snow itself (SnowLook). What each is: reports/lead/snow-look-2/README.md
             SwStatic("look.snow_form", () => SnowLook.Form, v => { SnowLook.Form = v; ForestLook.Ensure(); });           // flat light: hollows a tone darker, crests a touch lighter
             SwStatic("look.snow_blue", () => SnowLook.Blue, v => { SnowLook.Blue = v; ForestLook.Ensure(); });           // every shade on snow is blue-grey, never neutral grey
@@ -37,6 +42,7 @@ namespace GE.Survival.Look.Forest
             SwStatic("look.snow_sparkle", () => SnowLook.Sparkle, v => { SnowLook.Sparkle = v; ForestLook.Ensure(); });  // crystal glints by fire and lamp, almost none by day
             SwStatic("look.snow_blown", () => SnowLook.Blown, v => { SnowLook.Blown = v; ForestLook.Ensure(); });        // a thin layer of snow streaming over the surface in wind
             SwStatic("look.snow_fire", () => SnowLook.Fire, v => { SnowLook.Fire = v; ForestLook.Ensure(); });           // the fire's light wraps into the snow; a glazed ring by the fire
+            SwStatic("look.snow_relief", () => SnowLook.Relief, v => { SnowLook.Relief = v; ForestLook.Ensure(); });     // wind-carved lumps and ridges 0.3 to 2 m, fine bump on top, scoured and soft patches
             SwStatic("look.snow_drifts", () => SnowLook.Drifts, v => { SnowLook.Drifts = v; ForestLook.Ensure(); });     // long low swells the wind lays across its path (drawn only)
             SwStatic("look.snow_wells", () => SnowLook.Wells, v => { SnowLook.Wells = v; ForestLook.Ensure(); });        // a hollow round each trunk foot and a tail of snow behind it (drawn only)
         }

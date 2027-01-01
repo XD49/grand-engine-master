@@ -14,13 +14,14 @@ namespace GE.Survival.Look.Forest
     public static class SnowLook
     {
         // ---------------- the switches ----------------
-        public static bool Form, Blue, Kinds, Contact, Tracks, Sparkle, Blown, Fire, Wells, Drifts;
-        public static bool Any => Form || Blue || Kinds || Contact || Tracks || Sparkle || Blown || Fire || Wells || Drifts;
+        public static bool Form, Blue, Kinds, Contact, Tracks, Sparkle, Blown, Fire, Wells, Drifts, Relief;
+        public static bool Any => Form || Blue || Kinds || Contact || Tracks || Sparkle || Blown || Fire || Wells || Drifts || Relief;
         static bool MapAny => Form || Kinds || Tracks || Wells || Drifts || Blown;
-        public static void AllOff() { Form = Blue = Kinds = Contact = Tracks = Sparkle = Blown = Fire = Wells = Drifts = false; }
+        public static void AllOff() { Form = Blue = Kinds = Contact = Tracks = Sparkle = Blown = Fire = Wells = Drifts = Relief = false; }
 
         // ---------------- the numbers ----------------
         public static float FormAmt = 1f, BlueAmt = 1f, KindsAmt = 1f, ContactAmt = 1f, TracksAmt = 1f, SparkleAmt = 0.35f, BlownAmt = 1f, FireAmt = 1f, WellsAmt = 1f, DriftsAmt = 1f;
+        public static float ReliefAmt = 1f;                          // pass 3: the surface relief (lumps, ridges, fine bump)
         public static float BlownFromMs = 4f, BlownFullMs = 13f;   // blown snow starts to creep at this wind and is a full running layer at this, m/s
         public static float LiftFromMs = 8f, LiftFullMs = 13f;     // above this the wind lifts it off the ground: the upper sheet (40 cm) comes in
         /// <summary>THE ONE CALL for "the wind at a place", m/s toward (world). Today it is the world's one wind everywhere. A local wind (the searcher's downwash) would be added HERE; not wired.</summary>
@@ -53,7 +54,7 @@ namespace GE.Survival.Look.Forest
             float blown = Blown ? BlownAmt * Mathf.Clamp01((ms - BlownFromMs) / Mathf.Max(0.1f, BlownFullMs - BlownFromMs)) : 0f;
             Shader.SetGlobalVector(idA, new Vector4(Form ? FormAmt : 0f, Blue ? BlueAmt : 0f, Kinds ? KindsAmt : 0f, Contact ? ContactAmt : 0f));
             Shader.SetGlobalVector(idB, new Vector4(Tracks ? TracksAmt : 0f, Sparkle ? SparkleAmt : 0f, blown, Fire ? FireAmt : 0f));
-            Shader.SetGlobalVector(idC, new Vector4(Wells ? WellsAmt : 0f, Drifts ? DriftsAmt : 0f, 0f, MapAny ? 1f : 0f));
+            Shader.SetGlobalVector(idC, new Vector4(Wells ? WellsAmt : 0f, Drifts ? DriftsAmt : 0f, Relief ? ReliefAmt : 0f, MapAny ? 1f : 0f));
             if (!Any) Release();
         }
 

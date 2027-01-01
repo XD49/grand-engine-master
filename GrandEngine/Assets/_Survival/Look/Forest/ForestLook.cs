@@ -24,14 +24,14 @@ namespace GE.Survival.Look.Forest
         // ---------------- the switches (my-switches rows look.forest_*, ForestLookSheetRows) ----------------
         public static bool SnowCap, Hoar, Wood, Sway, LowFog, ToneSteps, Veil, Sparkle, Shade, Ridges, FireShadow, SkyLight, Grade;
         public static bool BarkAny => SnowCap || Hoar || Wood || Sway || LowFog || ToneSteps || Veil || Control;
-        public static bool GroundAny => Sparkle || Shade || Ridges || FireShadow || LowFog || Veil || Control || SnowLook.Any;
+        public static bool GroundAny => Sparkle || Shade || Ridges || FireShadow || LowFog || Veil || Control || SnowLook.Any || SunPath.Overcast;
         // THE AIR (the full-screen layer of ForestAirVeil.shader): ground mist, the fire's glow in the air, the shafts trunks cut from it, falling snow in depth, the sky's haze
         public static bool AirMist, AirGlow, AirShafts, AirSnow, AirSky;
-        public static bool AirAny => AirMist || AirGlow || AirShafts || AirSnow || AirSky;
-        public static bool Any => BarkAny || GroundAny || SkyLight || Grade || AirAny;
+        public static bool AirAny => AirMist || AirGlow || AirShafts || AirSnow || AirSky || SunPath.AirNeeded;
+        public static bool Any => BarkAny || GroundAny || SkyLight || Grade || AirAny || SunPath.Any;
         /// <summary>The bench's control picture: both look shaders in, every lever at 0 (how far the bare shaders are from the game's own)</summary>
         public static bool Control;
-        public static void AllOff() { SnowCap = Hoar = Wood = Sway = LowFog = ToneSteps = Veil = Sparkle = Shade = Ridges = FireShadow = SkyLight = Grade = Control = AirMist = AirGlow = AirShafts = AirSnow = AirSky = false; SnowLook.AllOff(); }
+        public static void AllOff() { SnowCap = Hoar = Wood = Sway = LowFog = ToneSteps = Veil = Sparkle = Shade = Ridges = FireShadow = SkyLight = Grade = Control = AirMist = AirGlow = AirShafts = AirSnow = AirSky = false; SnowLook.AllOff(); SunPath.AllOff(); }
 
         // ---------------- the numbers (one place; the bench may write them) ----------------
         public static float CapUp = 0.55f, CapSide = 0.75f;                       // a face counts as up from this normal y; the windward stripe's share
@@ -93,7 +93,7 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
             Shader.SetGlobalVector(idSway, Sway ? new Vector4(SwayM, TrembleM, SwaySpeed, 1f) : Vector4.zero);
             Shader.SetGlobalVector(idFog, new Vector4(LowFog ? 1f : 0f, FogFallM, FogDownMax, ToneSteps ? Steps : 0f));
             Shader.SetGlobalVector(idMist, new Vector4(Veil ? VeilAmt : 0f, VeilHighM, VeilPatchM, 0f));
-            Shader.SetGlobalVector(idSnow, new Vector4(Sparkle ? SparkleAmt : 0f, Shade ? ShadeAmt : 0f, Ridges ? RidgeAmt : 0f, FireShadow ? 1f : 0f));
+            Shader.SetGlobalVector(idSnow, new Vector4(Sparkle ? SparkleAmt : 0f, Shade || SunPath.Overcast ? ShadeAmt : 0f, Ridges ? RidgeAmt : 0f, FireShadow ? 1f : 0f));
             Shader.SetGlobalVector(idShade, new Vector4(ShadeTint.r, ShadeTint.g, ShadeTint.b, 1f));
 
             if ((AirAny || SnowLook.Fire) && Time.unscaledTime >= nextFires)
@@ -101,6 +101,7 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
                 nextFires = Time.unscaledTime + 0.5f; fires.Clear();
                 foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Point && l.isActiveAndEnabled) fires.Add(l);
             }
+            SunPath.Frame(rig); // DAY-LOOK-1: the sun's path, the blue hour, the moon, the bright overcast (after the rig's own light; before the air reads the fog)
             Sky(SkyLight); Graded(Grade); Air(AirAny); SnowLook.Frame(toward, ms);
         }
 
