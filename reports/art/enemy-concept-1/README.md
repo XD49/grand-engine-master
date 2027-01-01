@@ -2,7 +2,26 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-16: the combo in THREE RHYTHMS, and SHROUD on the whole machine (newest). Shown to the Lead; STOPPED
+## STATUS 2 Jan 2027, SHEPHERD-17: PAINT DECIDED, bone white armour on black steel (newest). Shown to the Lead; STOPPED
+
+The director, 2 Jan: "I meant bone white at the armor". Pale = the eight plates that can be shot off; everything else is black steel. This replaces the full-shroud picture of SHEPHERD-16.
+
+| See | What |
+|---|---|
+| `SHEPHERD17_bone_armour.jpg` | A and B: whole machine, sides, back; three plates shot off; the game's fog at 12 m and 20 m (plain, dirty, all dark); two wind-up poses from 5 m |
+| `ArtSource/Creatures/Shepherd/textures/T_Crane_Armour_5A_FW.png`, `_5K_FW.png` (plain), `_FD.png` (dirty), `T_Crane_Yellow_FW.png`, `_FD.png` (drives: black) | The paint. Made by `tools/tex17.py`. No words, no red |
+
+Painted pale: the eight `Plate_*` objects only, through `M_Crane_Armour`. Black: all else; the drives' paint (`M_Crane_DrivePaint`) is black too. Base is the body's own forged steel (`T_Crane_Steel6`), no gold. The paint is a texture swap at render time (`look10.py`, env `ARMOUR_TEX` / `YELLOW_TEX`); **the v08 model files still carry the old paint** (poured gold on A, knight on B) until a paint is approved and the models are rebuilt.
+
+Weak points:
+1. At 20 m in the game's fog the pale plates are gone; the black frame, lamp and smoke carry the shape. Dirty plates do not fix it.
+2. From the front the armour hardly shows: the plates sit on the sides, top and back.
+3. At 12 m it works and is not a white machine. Shot-off plates show black steel and the core clearly.
+4. B shows more white than A.
+
+Tools: `tools/tex17.py`, `tools/look10.py` (env `HIDE` = plates shot off), `tools/shep17.py`.
+
+## STATUS 2 Jan 2027, SHEPHERD-16: the combo in THREE RHYTHMS, and SHROUD on the whole machine (shroud picture replaced by SHEPHERD-17)
 
 The director, 2 Jan: "It shouldnt be too rigid same rhythm or else it is too easy to dodge .. so the animation should consider the long wind up time and fast swing. And come up with 3 attack combo." And: "Can i see shroud too".
 

@@ -8,6 +8,7 @@ STEP = int(argv[3]) if len(argv) > 3 else 1
 for _im in bpy.data.images:                                     # SHEPHERD-12: try another paint on the same model (env ARMOUR_TEX / YELLOW_TEX = a png path)
     for _k, _e in (('T_Crane_Armour', 'ARMOUR_TEX'), ('T_Crane_Yellow', 'YELLOW_TEX')):
         if _im.name.startswith(_k) and os.environ.get(_e): _im.filepath = os.environ[_e]; _im.reload()
+_HIDE = [x for x in os.environ.get('HIDE', '').split(',') if x]                      # SHEPHERD-17: plates shot off
 R = math.radians; scene = bpy.context.scene; coll = scene.collection; OBJ = {o.name: o for o in bpy.data.objects}
 FOGLEN = 1e6 if MODE == 'check' else float(os.environ.get('FOG', 42.0)); FOG = tuple(((c / 255) ** 2.2) for c in (203, 207, 214))
 try: scene.render.engine = 'BLENDER_EEVEE'
@@ -68,7 +69,7 @@ def view(az, dist, aim, h, lens=50):
     a = R(az); cam.data.lens = lens; cam.location = (aim[0] + dist * math.sin(a), aim[1] - dist * math.cos(a), h); cam.rotation_euler = (Vector(aim) - cam.location).to_track_quat('-Z', 'Y').to_euler()
 def shot(name, f, res, off=()):
     scene.frame_set(f); fx_still()
-    for n, o in OBJ.items(): o.hide_render = any(n.startswith(x) for x in off)
+    for n, o in OBJ.items(): o.hide_render = any(n.startswith(x) for x in off) or n in _HIDE
     scene.render.resolution_x, scene.render.resolution_y = res; scene.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
 if MODE == 'check':
     man.location = (30, 30, 0)
