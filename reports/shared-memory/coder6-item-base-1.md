@@ -1,0 +1,14 @@
+---
+name: coder6-item-base-1
+description: Coder 6's item base order (1 Jan 2027) - every weapon, mod and magazine a systematic item; plan accepted, no code before the joint-17 tip
+metadata:
+  type: project
+---
+
+Lead's order, 1 Jan: one shared item type (id, class, rolled stats, mod slots, per-player ownership, no shared statics), rifle and magazine moved onto it first. Co-op step 3 ([[coder6-coop-base-1]]) runs inside it. Plan: `ITEM-BASE-1-plan.md` in the shared notes folder, version 4, all rulings in.
+
+**Why:** the director wants every weapon, mod and magazine to be a systematic item of its class, many more to come, co-op ready ([[weapon-loot-decisions-12-19]], [[inventory-direction-12-16]]).
+
+**Rulings 1 Jan:** my six differences from Systems' spec accepted. A reload still loses the rounds left (data flag). A weapon CAN lie in a pack slot, one slot, no stack (my "no" was reversed). Magazine stack 6, as a row.
+
+**How to apply:** no code before the joint-17 tip. First landing alone, no switch, no play change: the IHit line, player passed in LoopGun and at CrashWatchPatrol.cs:278 with "cut" (agreed), four machine_* rows at the END of materials.csv (density 7800, source text, heat empty), and `IHit.OwnSums` (false) that stops the doubling in LoopGun.Land (replaces the renamed "eye" ball). The rest behind `gear.items`, OFF. It stands on Coder 5's `survival/worn-by-hand-17` (`GearThing`, `WornGear`, `ThingState`), which already puts the rifle in the pack; if that is not in joint-17 the plan waits or grows. Ask Coder 5 for the lines in `Loop/Wear` after reading the tip.
