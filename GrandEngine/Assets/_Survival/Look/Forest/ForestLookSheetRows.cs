@@ -43,6 +43,8 @@ namespace GE.Survival.Look.Forest
             SwStatic("look.snow_tracks", () => SnowLook.Tracks, v => { SnowLook.Tracks = v; ForestLook.Ensure(); });     // a dent is blue inside by its depth, crumbs at its lip
             SwStatic("look.snow_sparkle", () => SnowLook.Sparkle, v => { SnowLook.Sparkle = v; ForestLook.Ensure(); });  // crystal glints by fire and lamp, almost none by day
             SwStatic("look.snow_gale_floor", () => SnowLook.GaleFloor, v => SnowLook.GaleFloor = v);   // in a gale the ground drift keeps a steady floor between gusts (off: as the slope gale was approved)
+            SwStatic("look.snow_wall_ribbons", () => SnowLook.WallRibbons, v => SnowLook.WallRibbons = v);   // snow meeting a wall as travelling ribbons (needs the blocker rule)
+            SwStatic("look.snow_wall_puffs", () => SnowLook.WallPuffs, v => SnowLook.WallPuffs = v);   // snow meeting a wall as soft puffs growing out of the ground drift (needs the blocker rule)
             SwStatic("look.snow_blown", () => SnowLook.Blown, v => { SnowLook.Blown = v; ForestLook.Ensure(); });        // a thin layer of snow streaming over the surface in wind
             SwStatic("look.snow_fire", () => SnowLook.Fire, v => { SnowLook.Fire = v; ForestLook.Ensure(); });           // the fire's light wraps into the snow; a glazed ring by the fire
             SwStatic("look.snow_relief", () => SnowLook.Relief, v => { SnowLook.Relief = v; ForestLook.Ensure(); });     // wind-carved lumps and ridges 0.3 to 2 m, fine bump on top, scoured and soft patches

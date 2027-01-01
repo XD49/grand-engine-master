@@ -84,7 +84,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 }
                 if (mode < 2.5 && lfB > 0.02) bt.b = 0.0; /* batch 6: in the open pass a streamer before a face is an ordinary one again; the climbers have their own pass */
                 bool clm = mode > 2.5 && _GES_CoverOn.x > 0 && bt.b > 0.03 && lfB > 0.02, spl = mode > 1.5 && bt.b > 0.03 && !clm; /* clm: it climbs a windward face. spl: the old ribbon behind a top edge, no longer drawn */
-                float seed = GefHash(ci + 41.3), r2 = GefHash(ci + 77.7), r3 = GefHash(ci + 13.9);
+                float seed = GefHash(ci + 41.3), r2 = GefHash(ci + 77.7), r3 = GefHash(ci + 13.9); bool puff = mode > 3.5; float pr = 0.0; /* mode 4, PUFFS (g24: a ribbon creases at a turn and separate strips never merge): the wall pass as soft round patches facing the eye, travelling the same path */
                 float steepK = 1.0;
                 if (mode > 1.5)
                 {   // run g14: on a steep face the streamers (which follow the ground) were stretched into long straight rays. They stop above about 45 degrees
@@ -142,12 +142,12 @@ Shader "GE/Survival/Look/SnowPlume"
                 if (clm)
                 {   /* the nearest wall ahead along the wind (up to 3.5 m), then the path up it */
                     float dF = 3.5; for (int j2 = 10; j2 >= 1; j2--) { if (GesCover((src + wd0 * (j2 * 0.35) - _GES_MapWin.xy) * _GES_MapWin.z).a > 0.25) dF = j2 * 0.35; }
-                    float Hw = bt.b * 8.0, yL = (0.4 + 0.5 * r3) * lerp(0.5, 1.0, saturate(lfB * 3.0)), rollK = r2 < 0.45 ? 1.0 : 0.0, yr = Hw * (0.35 + 0.4 * r3), Rr = 0.5 + 0.4 * GefHash(ci + 3.1), Lc, Lc2;
+                    float Hw = bt.b * 8.0, yL = (0.4 + 0.5 * r3) * lerp(0.5, 1.0, saturate(lfB * 3.0)), rollK = r2 < 0.45 ? 1.0 : 0.0, yr = Hw * (0.35 + 0.4 * r3), Rr = 0.5 + 0.4 * GefHash(ci + 3.1), Lc, Lc2; if (puff) yL *= saturate((dF - 0.87) / 2.5); /* a puff always starts ON the ground, in the drift, however near the face it is born */
                     /* batch 6: MANY SMALL ONES THAT TRAVEL. Each ribbon is a short piece (1.1 to 1.7 m) that runs along the path at 2.5 to 4.5 m/s: it leaves the ground, turns up, climbs, then rolls back or goes over the top, and starts again.
                        Together they overlap into one moving band. Soft at both ends of its run; and NOT DRAWN where the path must turn tighter than a ribbon can (a source nearer than 1.3 m to the face, a wall lower than 0.8 m). */
-                    float2 p0 = GesClimbPath(0.0, dF, Hw, yL, rollK, yr, Rr, Lc); float Lw = 1.1 + 0.6 * GefHash(ci + 8.3), ph = frac(seed * 7.3 + t * (2.5 + 2.0 * GefHash(ci + 6.1)) / max(Lc, 1.0)), sA = ph * max(Lc - Lw, 0.1) + u * Lw;
+                    float2 p0 = GesClimbPath(0.0, dF, Hw, yL, rollK, yr, Rr, Lc); float Lw = 1.1 + 0.6 * GefHash(ci + 8.3), ph = frac(seed * 7.3 + t * (2.5 + 2.0 * GefHash(ci + 6.1)) / max(Lc, 1.0)), sA = puff ? ph * Lc : ph * max(Lc - Lw, 0.1) + u * Lw;
                     p0 = GesClimbPath(sA, dF, Hw, yL, rollK, yr, Rr, Lc2); float2 p1 = GesClimbPath(sA + 0.08, dF, Hw, yL, rollK, yr, Rr, Lc2);
-                    S *= smoothstep(0.0, 0.12, ph) * (1.0 - smoothstep(0.85, 1.0, ph)); if (dF < 1.3 || Hw < 0.8) S = 0.0; Lc = Lw;
+                    S *= smoothstep(0.0, 0.12, ph) * (1.0 - smoothstep(0.85, 1.0, ph)); if (puff ? Hw < 0.4 : (dF < 1.3 || Hw < 0.8)) S = 0.0; Lc = Lw; if (puff) { pr = lerp(0.22, 0.45 + 0.25 * r3, smoothstep(0.0, 0.5, ph)); S *= 1.0 - 0.6 * smoothstep(0.5, 1.0, ph); } /* small and low where it leaves the drift, swelling as it climbs, thinning as it rolls back or is thrown over */
                     float3 w0 = float3(wd0.x, 0, wd0.y), s0 = float3(-wd0.y, 0, wd0.x);
                     c = float3(src.x, h + 0.04, src.y) + w0 * p0.x + float3(0, p0.y, 0) + s0 * ((GefHash(ci + 2.9) - 0.5) * 0.3); /* each a little to one side of its square, so they do not stand in rows */
                     ctan = normalize(w0 * (p1.x - p0.x) + float3(0, p1.y - p0.y, 0) + float3(0, 1e-4, 0)); L = Lc;
@@ -157,8 +157,9 @@ Shader "GE/Survival/Look/SnowPlume"
                 if (clm) tan = ctan;
                 float3 ev = normalize(_WorldSpaceCameraPos - c); float3 sv = cross(tan, ev); sv = sv / max(1e-3, length(sv));
                 float3 ws = c + sv * (i.v.y * (mode > 0.5 && mode < 1.5 ? 0.25 + (0.45 + 0.22 * Hh) * u : mode > 1.5 ? (clm ? 0.14 + 0.10 * sin(u * 3.14159) /* batch 6: 0.3 to 0.5 m wide and soft (g22: thin lines) */ : bt.b > 0.03 ? 0.08 + 0.75 * u : 0.08 + (0.18 + 0.35 * base) * u + 0.10 * Hh) : 0.10 + (0.25 + 0.45 * Hh) * u));
+                if (puff) { float3 prt = normalize(cross(float3(0, 1, 0), ev) + float3(1e-4, 0, 0)); float3 pup = cross(ev, prt); ws = c + float3(0, 0.1, 0) + prt * ((u * 2.0 - 1.0) * pr) + pup * (i.v.y * pr); } /* one flat patch facing the eye: nothing to crease */
                 o.ws = ws; o.pos = S < 0.02 ? float4(0, 0, 0, 0) : TransformWorldToHClip(ws); o.sp = ComputeScreenPos(o.pos);
-                o.k = float4(S, seed, L, mode > 1.5 ? 1.7 * lerp(1.0, 0.6, saturate(lH * 2.0)) : mode > 0.5 ? 3.0 : 1.0); /* run g14: the rim wall was white smoke; its streamers are dimmer and lower now */ o.uv = float3(u, i.v.y, sv.y); o.spill = spl ? saturate(bt.b * 16.0) : 0.0; o.k.w *= lerp(1.0, 0.5, o.spill); /* batch 4: spill ribbons half as opaque */ if (o.spill > 0.01) o.k.x *= 1.0 - smoothstep(0.75, 0.95, abs(dot(tan, ev))); /* a spill strand seen nearly end-on is hidden (g20: thin white lines hanging in the air by the wall's far end) */ return o;
+                o.k = float4(S, seed, L, mode > 1.5 ? 1.7 * lerp(1.0, 0.6, saturate(lH * 2.0)) : mode > 0.5 ? 3.0 : 1.0); /* run g14: the rim wall was white smoke; its streamers are dimmer and lower now */ o.uv = float3(u, i.v.y, sv.y); o.spill = spl ? saturate(bt.b * 16.0) : 0.0; o.k.w *= lerp(1.0, 0.5, o.spill); /* batch 4: spill ribbons half as opaque */ if (o.spill > 0.01) o.k.x *= 1.0 - smoothstep(0.75, 0.95, abs(dot(tan, ev))); /* a spill strand seen nearly end-on is hidden (g20: thin white lines hanging in the air by the wall's far end) */ if (puff) { o.uv.z = 2.0; o.k.w = 0.7; } /* uv.z = 2 tells the pixel stage it is a puff; each one thin, many overlapping */ return o;
             }
             half4 frag(V i) : SV_Target
             {
@@ -168,6 +169,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 float n2 = GefNoise(float2(u * L * 2.4 - run * 1.9 + seed * 11.0, s * 2.8 + seed * 23.0));
                 bool farP = _GES_PlumeB.x > 0.5 && _GES_PlumeB.x < 1.5;
                 float a = i.k.x * smoothstep(farP ? 0.15 : 0.28, farP ? 0.6 : 0.78, n1 * 0.6 + n2 * 0.4) * smoothstep(0.0, 0.12, u) * pow(1.0 - u, 1.3) * saturate(1.0 - s * s);
+                bool puffP = i.uv.z > 1.5; if (puffP) { float rr = saturate((u * 2.0 - 1.0) * (u * 2.0 - 1.0) + s * s); float nn = GefNoise(i.ws.xy * 2.3 + float2(seed * 17.0, -run * 0.6)) * 0.6 + GefNoise(i.ws.zy * 4.1 + seed * 5.0) * 0.4; a = i.k.x * (1.0 - rr) * (1.0 - rr) * lerp(0.55, 1.0, nn); } /* round, soft to nothing at its rim, a little torn inside */
                 if (i.spill > 0.01) { float st3 = abs(cos((s + 0.12 * sin(u * 9.0 + seed * 20.0)) * 4.712)); st3 *= st3; a *= lerp(1.0, st3 * st3, i.spill); } /* batch 4: each spill ribbon is THREE thin strands, not one wide rag (g19) */
                 float2 suv = i.sp.xy / i.sp.w; float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams); float me = i.sp.w;
                 a *= saturate((scene - me) / 0.35) * saturate((me - _GES_PlumeB.w) / 3.0) * (1.0 - smoothstep(_GES_PlumeB.y, _GES_PlumeB.z, me)); // gone within 2.5 m of the lens: a ribbon that close smeared half the sky
@@ -179,7 +181,7 @@ Shader "GE/Survival/Look/SnowPlume"
                     sunK = lerp(half3(1, 1, 1), lerp(half3(0.62, 0.72, 0.90), half3(1.10, 1.02, 0.86) * (1.0 + 1.5 * fwd), lit), hz);
                     a *= lerp(1.0, lerp(0.7, 1.0 + 0.9 * fwd, lit), hz);
                 }
-                if (_GES_CoverOn.x > 0) { float4 cv2 = GesCover((i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z); a *= lerp(smoothstep(0.05, 0.4, cv2.r * 1.5), (1.0 - cv2.b) * (1.0 - cv2.a), i.spill); } /* the spill over a wall is the one thing seen in its lee */ // BUILDINGS: a streamer is cut where it meets a wall; none over a room or a lee
+                if (_GES_CoverOn.x > 0) { float4 cv2 = GesCover((i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z); a *= lerp(smoothstep(0.05, 0.4, cv2.r * 1.5), (1.0 - cv2.b) * (1.0 - cv2.a * (puffP ? 0.0 : 1.0)), max(i.spill, puffP ? 1.0 : 0.0)); } /* a puff is not cut by the lee or the wall's footprint (it must pass over the top edge; the wall itself hides what is behind it), only by a roof */ /* the spill over a wall is the one thing seen in its lee */ // BUILDINGS: a streamer is cut where it meets a wall; none over a room or a lee
                 if (_GES_Count.x > 0.5) { if (_GES_PlumeB.x > 0.5 && _GES_PlumeB.x < 1.5) return half4(1, 0, 1, 1); discard; } // the bench's COUNT: every far plume that stands is painted flat pink, everything else of the wind hidden
                 a *= 0.7 * i.k.w; if (a < 0.003) discard;
                 half3 c = max(_GEF_AirSnowCol.rgb, _GE_Wx.rgb * _GE_Wx.a) * 1.06;

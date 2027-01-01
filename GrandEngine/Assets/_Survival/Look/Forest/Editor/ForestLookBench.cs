@@ -460,7 +460,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                 {
                     var q = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (q.Length < 9 || q[0].StartsWith("#")) continue;
                     float F(int k) => float.Parse(q[k], System.Globalization.CultureInfo.InvariantCulture);
-                    bool free = q.Length >= 11; SnowLook.GaleFloor = q[0].Contains("_floor"); /* a name with _floor in it: look.snow_gale_floor on */ SnowLook.TreesIn = q[0].EndsWith("_t") /* a view whose name ends in _t: the trunks are in the field */; var c = new Cam { Name = (free ? "f" : "g") + q[0], X = F(1), Z = F(2), Yaw = F(3), Pitch = F(4), Over = free ? F(9) : 0f, Fov = free ? F(10) : 0f }; O.Snow.WindDeg = F(5) >= 0f ? F(5) : deg0; SnowLook.BenchWindMs = F(6);
+                    bool free = q.Length >= 11; SnowLook.GaleFloor = q[0].Contains("_floor"); SnowLook.WallPuffs = q[0].Contains("_puff"); SnowLook.WallRibbons = !SnowLook.WallPuffs; /* a name with _puff in it: the wall's puffs instead of its ribbons */ /* a name with _floor in it: look.snow_gale_floor on */ SnowLook.TreesIn = q[0].EndsWith("_t") /* a view whose name ends in _t: the trunks are in the field */; var c = new Cam { Name = (free ? "f" : "g") + q[0], X = F(1), Z = F(2), Yaw = F(3), Pitch = F(4), Over = free ? F(9) : 0f, Fov = free ? F(10) : 0f }; O.Snow.WindDeg = F(5) >= 0f ? F(5) : deg0; SnowLook.BenchWindMs = F(6);
                     yield return Stand(c); Set("hazebest+snowbest+colour2"); yield return Secs(3f);
                     bool fill = q[0].EndsWith("_fill"); /* a name ending in _fill: the stand-in is placed as the clip starts, and the map is made a little each draw as in the game */ bool built = !fill && free && q.Length >= 13 && q[7] != "1" && StandIns(q[0], F(11), F(12), O.Snow.WindDeg + (q[0].Contains("_w45") ? -45f : 0f) /* a name with _w45 in it: the stand-in is turned, so the wind meets its face at 45 degrees */); if (built) yield return Secs(1.5f); // BUILDINGS BLOCK THE WIND: a view named wall.., gap.. or room.. gets stand-in boxes at its last two numbers (x z)
                     SnowLook.LocalWind lw = null; if (q[7] == "1") { lw = new SnowLook.LocalWind { RadiusM = 6f, Ms = 16f, HeightM = q[0].EndsWith("_hi") ? 18f : 6f /* a name ending in _hi: the source hangs three radii up, the rim wall should stand much lower */ }; SnowLook.LocalWinds.Add(lw); var f2 = Quaternion.Euler(0f, c.Yaw, 0f) * Vector3.forward; lw.At = q.Length >= 13 ? new Vector3(F(11), 0f, F(12)) : T.Player.transform.position + f2 * 14f; yield return Secs(1f); }
@@ -501,7 +501,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                     else DayShot(c, q[0], "wp");
                     if (q[0].StartsWith("cliff")) { Shader.SetGlobalVector("_GES_Count", new Vector4(1f, 0f, 0f, 0f)); DayShot(c, q[0] + "_count", "wp"); Shader.SetGlobalVector("_GES_Count", Vector4.zero); } // THE COUNT: the same view with every far plume that stands painted flat pink
                     if (q[8] == "1") { string d = Path.Combine(cd, "wp_" + q[0]); Directory.CreateDirectory(d); int nf = 0; filmFree = free; filmCam = c; if (fill) { SnowLook.BenchSpread = true; StandIns(q[0], F(11), F(12), O.Snow.WindDeg + (q[0].Contains("_w45") ? -45f : 0f) /* a name with _w45 in it: the stand-in is turned, so the wind meets its face at 45 degrees */); } yield return Filmed(lw != null && q.Length < 13 ? PassOver(lw, 9f) : Secs(6f), d, () => nf++); filmFree = false; SnowLook.BenchSpread = false; }
-                    if (lw != null) SnowLook.LocalWinds.Remove(lw); ClearStandIns(); SnowLook.GaleFloor = false; Set("today");
+                    if (lw != null) SnowLook.LocalWinds.Remove(lw); ClearStandIns(); SnowLook.GaleFloor = false; SnowLook.WallPuffs = false; SnowLook.WallRibbons = true; Set("today");
                 }
                 O.Snow.WindDeg = deg0; SnowLook.BenchWindMs = -1f; SnowLook.TreesIn = false;
             }
@@ -714,7 +714,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                 ("calm + one local wind", look, 1f, true, 0, 0), ("fresh + one local wind", look, 7f, true, 0, 0), ("gale + one local wind", look, 14f, true, 0, 0),
                 ("gale without the sheet", look, 14f, false, 1, 0), ("gale without the near plumes", look, 14f, false, 2, 0), ("gale without the streamers", look, 14f, false, 4, 0), ("gale without the far plumes", look, 14f, false, 8, 0),
                 ("gale, nothing of the wind drawn", look, 14f, false, 15, 0), ("fresh without the sheet", look, 7f, false, 1, 0), ("fresh without the streamers", look, 7f, false, 4, 0),
-                ("gale with a blocker map (100 pieces)", look, 14f, false, 0, 100),
+                ("gale with a blocker map (100 pieces)", look, 14f, false, 0, 100), ("blocker map, no wall ribbons", look, 14f, false, 16, 100), ("blocker map, puffs instead of wall ribbons", look, 14f, false, 16 | 64, 100), ("blocker map, deflection off", look, 14f, false, 128, 100),
             };
             var places = new[] { new Cam { Name = "gwcflat", X = 70f, Z = -1094f, Yaw = 185f, Pitch = 3f }, new Cam { Name = "gwcslope", X = 204f, Z = -1180f, Yaw = 190f, Pitch = 8f } };
             var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
@@ -730,7 +730,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                     {
                         var r = rows[k]; SnowLook.BenchWindMs = r.ms; SnowLook.BenchSkip = r.skip; Set(r.set);
                         if (r.local) SnowLook.LocalWinds.Add(lw);
-                        bool on = r.boxes > 0; if (on) Pieces(r.boxes, pp, O.Snow.WindDeg); else if (WindBlock.Own.Count > 0) { WindBlock.Own.Clear(); WindBlock.Touch(); } if (WindBlock.On != on) { WindBlock.On = on; WindBlock.Touch(); }
+                        { bool df = (r.skip & 128) == 0; if (WindBlock.Deflect != df) { WindBlock.Deflect = df; WindBlock.Touch(); } } bool on = r.boxes > 0; if (on) Pieces(r.boxes, pp, O.Snow.WindDeg); else if (WindBlock.Own.Count > 0) { WindBlock.Own.Clear(); WindBlock.Touch(); } if (WindBlock.On != on) { WindBlock.On = on; WindBlock.Touch(); }
                         yield return Frames(6);
                         var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
                         if (round == 0) { var warm = new List<double>(); Timed(cam, rt, one, 10, warm); } else Timed(cam, rt, one, 40, got[k]);
@@ -746,7 +746,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                     Say(string.Format(Inv, "  wcost {0} | {1}: median {2:0.000} ms, slowest twentieth {3:0.000} ms, least {4:0.000} ms ({5:+0.000;-0.000} against off) | {6}", c.Name, rows[k].n, med, p95, l[0], med - off, stats[k]));
                 }
                 // THE PROCESSOR'S SHARE, each timed alone at this place
-                Set(look); SnowLook.BenchWindMs = 14f; SnowLook.BenchSkip = 0; WindBlock.On = false; WindBlock.Own.Clear(); WindBlock.Touch(); yield return Frames(6);
+                Set(look); SnowLook.BenchWindMs = 14f; SnowLook.BenchSkip = 0; WindBlock.Deflect = true; WindBlock.On = false; WindBlock.Own.Clear(); WindBlock.Touch(); yield return Frames(6);
                 var fm = new List<float>(); for (int k = 0; k < 9; k++) { SnowLook.BenchRefill(); fm.Add(SnowLook.LastFieldMs); } fm.Sort();
                 Say(string.Format(Inv, "  wcost {0} | the field made again for one camera's window (64 x 64 points): median {1:0.00} ms, most {2:0.00} ms of 9. It is made when the window moves 4 m or the wind turns, not every frame. Last window copy {3:0.00} ms, last tracks pass {4:0.00} ms.", c.Name, fm[4], fm[8], SnowLook.LastWindowMs, SnowLook.LastFeetMs));
                 {
