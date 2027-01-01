@@ -616,3 +616,15 @@ The closed room: calm inside as before.
 **The slope gale pair** (`phone11_gale_1_as_approved.png`, `phone11_gale_2_steady_ground_drift.png`): the floor changes the approved look MUCH more than "a little". With it the whole foreground is under a white haze and the snow's grain is gone; without it the foreground between gusts is clear ground. The two are not the same instant (the gusts moved between them), so part of the difference is the gust. My view: 0.3 is too much; 0.1 to 0.15 would keep the grain. It stays OFF.
 
 Fourth batch, proposed: round the kink (blur the shift across 1 m); no crowding boost within 0.5 m of a wall; spill ribbons three times as many, a third as wide, half as opaque; the floor at 0.12.
+
+## Run g20 (1 Jan, 17:23:46 to 17:25:57, one other editor): deflection, fourth batch, commit 6b02450c1
+
+0 compile or shader errors, 5 PASS 0 FAIL, switches off = today at both day views (0 difference).
+
+Which switches each picture had. All wall pictures of g19 and g20: the bench set `hazebest+snowbest+colour2` (hazy sun as accepted, snow pass 3d with `look.snow_blown` = the whole wind system, colour step 2), the wall a STAND-IN box (12 m long, 3 m high), wind 14 m/s, and `look.snow_gale_floor` ON (0.3 in g19, 0.12 in g20). g17 and g18: the same set, no floor (it did not exist).
+
+- **Wall end at eye height: YES.** `wind9_wall_end_eye_30fps.webp`. The ground lines now curve round the wall's end, and a denser stream leaves it downwind. The V kink is gone but for a faint bend in a few frames; no hard line at the wall's foot. Fault left: a few thin white strand lines hang in the air by the wall's far end (spill strands seen end-on); they look drawn.
+- **Top edge from the lee: NO.** `wind9_wall_lee_top_eye_30fps.webp`. The rags are gone but what replaced them is worse: each ribbon's three strands show against the dark wall as small striped arrow-head marks. It looks like a drawn sign, not snow. Not to be shown. The spill over a wall's top is not solved by ribbons seen from the lee at 6 m; it needs another way (fine falling grains, not ribbons) or to be left out.
+- **The slope gale pair, same instant: YES, the floor at 0.12 is acceptable.** `phone12_gale_1_as_approved.png`, `phone12_gale_2_steady_ground_drift.png`. The two differ by 3 levels of 255 on average, 36 at most. The snow's grain stays in the foreground; the ground is a little paler and the far slope's drift a little fuller. No fade near the camera is needed at this strength. Honest doubt: at 0.12 the floor is so weak that it may not answer "between gusts there is nothing" either; the wall-end clip shows ground that still clears between gusts.
+
+Cost: not measured. Added since g16 and all unmeasured: the turn map, 8 more map reads per ground-layer pixel near a blocker, the spill's step back (10 map reads per spill streamer), the floor (no skipped pixels in a gale when on).
