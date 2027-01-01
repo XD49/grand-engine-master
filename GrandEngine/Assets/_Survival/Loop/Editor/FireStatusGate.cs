@@ -422,6 +422,24 @@ namespace GE.Survival.Loop.EditorTools
             {
                 bool holdWas = WoodFireRig.FireWordsHoldOn, coarseWas = WoodFireRig.FireWordsCoarseOn; WoodFireRig.FireWordsCoarseOn = false; CoarseCmp("HOLD, the fire of 4 behind its walls", Fire()); Time.captureFramerate = 30; clock.Paused = false; HoldWind(windWant); yield return Seconds(2.6f);
                 int qc = 0, qe = 0, qn = 0, qBusy = 0, qSafe = 0; float qMs = 0f; string qWords = "", qWhy = "";
+                // the Lead 1 Jan, logged not judged, the same for off / hold / hold + coarse: how long the plate is blank when he walks up to a fire the game forgot,
+                // and how late the words are after the upwind wall goes (until a count begun after it is done; a count under way at that moment is named)
+                IEnumerator Arrive(string tg)
+                {
+                    yield return Walk(On(stand + across * (S.lookM + S.earlyM + 1.5f)), 0.6f, 60f); rig.LastForget(); rig.LastGapReset(); int e0 = rig.LastEarly;
+                    var up5 = Walk(Stop(Fire().At, 1.8f), 0.4f, 60f); while (up5.MoveNext()) yield return up5.Current; yield return LookAtFire();
+                    int fr = 0; while (rig.LastWords == "" && fr < 8000) { fr++; Warm(); yield return null; }
+                    Debug.Log($"LOOPC FIRE-STATUS ARRIVE{tg}: the plate blank after he looks for {fr} more frames (at 60 fps {fr / 60f:0.0} s; the blank by the game's clock {rig.LastGapMaxS:0.0} s, since the game saw him look), then '{rig.LastWords}'; early counts {e0} -> {rig.LastEarly}; the last count {rig.LastSimSteps} steps, {rig.LastSimFrames} frames, {rig.LastSimMs:0} ms (at 60 fps {rig.LastSimFrames / 60f:0.0} s)");
+                    yield return Walk(stand, 0.35f, 60f);
+                }
+                IEnumerator WallLate(string tg)
+                {
+                    yield return LookAtFire(); bool busy0 = rig.LastBusy; int c0 = rig.LastCounts, need = busy0 && !WoodFireRig.FireWordsHoldOn ? 2 : 1, fr = 0; string w0 = rig.LastWords;
+                    sn.ExtraWalls.Remove(gap); sn.ExtraShare.Remove(gap); gap.gameObject.SetActive(false); Physics.SyncTransforms();
+                    while (rig.LastCounts < c0 + need && fr < 8000) { fr++; Warm(); yield return null; }
+                    Debug.Log($"LOOPC FIRE-STATUS WALL LATE{tg}: the upwind wall gone; the words of a count begun after it stand after {fr} frames (at 60 fps {fr / 60f:0.0} s); a count was under way then: {busy0}; '{w0}' -> '{rig.LastWords}' ('{rig.LastWhy}'; {Line()})");
+                    gap.gameObject.SetActive(true); sn.ExtraWalls.Add(gap); sn.ExtraShare[gap] = 1f; Physics.SyncTransforms(); float tw = Time.time; while (rig.LastBusy && Time.time - tw < 240f) { Warm(); yield return null; }
+                }
                 IEnumerator Quiet(float s, bool look) // s game seconds; looking at the fire, or at the sky near it (the early count)
                 {
                     if (look) yield return LookAtFire(); else yield return Aim(pl.position + Vector3.up * 30f + up * 2f, 0.4f); yield return Frames(4);
@@ -433,6 +451,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return Quiet(30f, true); int offC = qc, offBusy = qBusy, offN = qn; float offMs = qMs; string offW = qWords, offWhy = qWhy;
                 yield return Quiet(30f, false); int offE = qe; float offEMs = qMs;
                 Debug.Log($"LOOPC FIRE-STATUS HOLD off (today): 30 s looking at it: {offC} counts ({offWhy}), a count under way in {offBusy} of {offN} frames, {offMs:0.000} ms a frame on the mean; 30 s looking away near it: {offE} early counts, {offEMs:0.000} ms a frame; the words '{offW}' ({Line()})");
+                yield return Arrive(" OFF"); yield return WallLate(" OFF");
                 for (int pass = 0; pass < 2; pass++) // the Lead 1 Jan: the holding alone, then the holding with the coarse count (fire.words_coarse)
                 {
                     WoodFireRig.FireWordsCoarseOn = pass == 1; string tg = pass == 0 ? "" : " + COARSE"; float passT = Time.time; if (pass == 1) CoarseCmp("HOLD + COARSE, the fire of 4 after the first pass", Fire());
@@ -444,6 +463,7 @@ namespace GE.Survival.Loop.EditorTools
                     Check(onC + onE - onSafe - onSafeE <= 1, $"HOLD{tg}: 60 s in a quiet camp with fire.words_hold on: {onC + onE} counts, of them {onSafe + onSafeE} safety recounts; at most 1 besides ({(onWhy == "" ? "no reason" : onWhy)}); off it was {offC + offE}");
                     if (pass == 0) Check(onW == offW, $"HOLD: the same words on as off: '{onW}' / '{offW}'");
                     else Debug.Log($"LOOPC FIRE-STATUS HOLD{tg}: the words '{onW}' (the fire was changed by the first pass, so its words are judged by the fine count against the coarse one above, not against off's '{offW}')");
+                    yield return Arrive(tg == "" ? " HOLD" : " HOLD + COARSE"); yield return WallLate(tg == "" ? " HOLD" : " HOLD + COARSE");
                     // each real change recounts; a shown "lasts" falls at once where the change can only shorten it
                     IEnumerator Change(string what, System.Action act, string want, bool shortens)
                     {
