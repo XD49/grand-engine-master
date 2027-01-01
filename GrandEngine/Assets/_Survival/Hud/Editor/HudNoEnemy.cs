@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
 using GE.Survival.Fire;
@@ -120,7 +121,28 @@ namespace GE.Survival.Hud.EditorTools
                 }
                 allN += n - none; allCut += cut; Log($"   ==   he is {m:0} m from the wreck: TODAY {cut} of {n - none} starts are cut off from what draws them (with start_has_way {held} of these visits would wait); patrol.by_player, drawn by him: {hcut} of {hn - hnone} cut off ({hheld} would wait); no start at all {none} and {hnone}");
             }
-            CrashWatchPatrol.StartHasWay = was; Log($"   ==   TODAY, seed {r.T.Seed}, all places within 125 m of the wreck: {allCut} of {allN} starts are cut off ({100f * allCut / Mathf.Max(1, allN):0} %)"); Say(allN > 0, "starts were counted");
+            CrashWatchPatrol.StartHasWay = was; Log($"   ==   TODAY, seed {r.T.Seed}, all places within 125 m of the wreck: {allCut} of {allN} starts are cut off ({100f * allCut / Mathf.Max(1, allN):0} %)"); Say(allN > 0, "starts were counted"); yield return null; HisWays(r);
+        }
+        // ---- can he walk from the crash to a sleeper: the land alone (no wreck, no rocks, no snow), squares of 2 m, 8 ways on; no step up or down steeper than the limit. The gentlest way is the one
+        // with the lowest limit that gets there; its length is the shortest under that limit. Without lake ice if there is one, else over it. His own top: walking, and on his hands (MoveSettings.climb)
+        static void HisWays(CrashWatchRig r)
+        {
+            var c = O.Move.Settings.climb; float top = Mathf.Max(O.Move.Settings.slope.walkCapDeg, c.handsToDeg), hands = c.handsFromDeg; var spots = CrashWatchSleepers.Spots; const float M = 2f; var g = r.T.Gen; var clock = System.Diagnostics.Stopwatch.StartNew();
+            float half = 150f; foreach (var s in spots) half = Mathf.Max(half, Mathf.Abs(s.At.x - r.SpawnAt.x) + 150f, Mathf.Abs(s.At.z - r.SpawnAt.z) + 150f); int n = Mathf.CeilToInt(half * 2f / M); float ox = r.SpawnAt.x - half, oz = r.SpawnAt.z - half;
+            var h = new float[n * n]; var ice = new bool[n * n]; System.Threading.Tasks.Parallel.For(0, n, z => { for (int x = 0; x < n; x++) { float px = ox + (x + 0.5f) * M, pz = oz + (z + 0.5f) * M; h[z * n + x] = g.Height(px, pz); ice[z * n + x] = g.Info(px, pz, 8f).WaterDist < 1f; } });
+            int Cell(Vector3 p) => Mathf.Clamp((int)((p.z - oz) / M), 0, n - 1) * n + Mathf.Clamp((int)((p.x - ox) / M), 0, n - 1); int from = Cell(r.SpawnAt), found = 0; var says = new string[spots.Count]; var limits = new List<float>(); for (float d = 10f; d < top; d += 5f) limits.Add(d); if (hands < top) limits.Add(hands); limits.Add(top); limits.Sort();
+            foreach (bool overIce in new[] { false, true }) foreach (float deg in limits)
+            {
+                if (found == spots.Count) break; float tan = Mathf.Tan(deg * Mathf.Deg2Rad); var len = new int[n * n]; for (int i = 0; i < len.Length; i++) len[i] = int.MaxValue; var turn = new Queue<int>[16]; for (int i = 0; i < 16; i++) turn[i] = new Queue<int>(); len[from] = 0; turn[0].Enqueue(from); // lengths in tenths of a square: 10 on, 14 across
+                for (int now = 0, empty = 0; empty < 16; now++)
+                {
+                    var q = turn[now & 15]; if (q.Count == 0) { empty++; continue; } empty = 0;
+                    while (q.Count > 0) { int i = q.Dequeue(); if (len[i] != now) continue; int x = i % n, z = i / n; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { int X = x + dx, Z = z + dz; if ((dx == 0 && dz == 0) || X < 0 || Z < 0 || X >= n || Z >= n) continue; int j = Z * n + X, w = dx != 0 && dz != 0 ? 14 : 10; if ((ice[j] && !overIce) || Mathf.Abs(h[j] - h[i]) > tan * M * w * 0.1f || now + w >= len[j]) continue; len[j] = now + w; turn[(now + w) & 15].Enqueue(j); } }
+                }
+                for (int k = 0; k < spots.Count; k++) if (says[k] == null && len[Cell(spots[k].At)] != int.MaxValue) { found++; says[k] = $"{len[Cell(spots[k].At)] * 0.1f * M:0} m long, nothing over {deg:0} degrees{(deg > hands ? " (on his hands in places)" : "")}{(overIce ? ", over lake ice" : ", no lake ice")}"; }
+            }
+            for (int k = 0; k < spots.Count; k++) Log($"   ==   HIS WAY to sleeper place {k + 1}, {FlatM(spots[k].At, r.SpawnAt):0} m off in a straight line: {says[k] ?? $"NONE up to {top:0} degrees"}"); Log($"   ==   his ways, seed {r.T.Seed}: {found} of {spots.Count} places have one; {n} x {n} squares, {clock.ElapsedMilliseconds} ms; the land alone, rocks, the wreck and deep snow are not asked");
+            Say(found > 0, "a way he can walk leads from the crash to at least one sleeper");
         }
         static float placeT, wayT; static int wayN; static string wayLeast = ""; static float wayLeastPart = 2f;
         // once a second: does the finished way reach the open ground? The first time it leaves more than a sixth of it, the map is printed at once
