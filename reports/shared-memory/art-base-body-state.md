@@ -142,3 +142,6 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - UNDER-10 public part: uv7.py (8235ac664) re-lays PL_UnderHead UV for EVERY face: face island 207x235 px of 256, ~803 px/m (was ~475); old UV kept as UVMap_v06; blend art-out/body-own-1/us7/UnderSuit_v07_uv.blend. Faces 4/5/6 textures still need repainting on the new UV.
 - Head mesh facts: eye openings are holes (28 boundary verts each) with separate 34-vert eyeballs; neck ring z 1.5.
 - UNDER-11 (in progress): no eye hole (closed skin + painted eyes), lips painted exactly on the mouth loop (wire overlay), clean chin, clean hair (not a helmet, ~330 tris), ear seam speck. Also a short answer owed: how many faces can come from one base head.
+
+
+2 Jan 2027 UNDER-12 (private, art-out only): director rejected UNDER-11 (painted eyes closed, face shape shifted). Rule: HIS FACE IS THE TRUTH, mesh goes to the scan, nothing painted. His eyes are OPEN narrow slits (old fit_scan.py skipped lids as "closed" = root cause). Refit u12/fit12.py with lid/lip/seam landmarks: face 0.73 mm mean (was 1.16). Bake 512 from scan, clean-up only. Hair cap 312 tris from scan surface, shared hairline.py (symmetric, min -20 deg). Picture UNDER12_a_scan_head_phone.jpg sent to Lead, waiting verdict.
