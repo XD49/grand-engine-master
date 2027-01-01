@@ -554,3 +554,27 @@ the field again; each with the list's own cost, the number of draws that did wor
   faint grey smudges; from the top one ribbon fills 18% of the frame and shows as a few thin lines. Size was not the fault. What is left is strength: the
   plume's own opacity is far too low at these distances, and white snow on white fog has no contrast except its shaded side. Next try should raise opacity
   alone, with nothing else changed, and stop if that fails too.
+
+## Run g17 (1 Jan, 16:56:48 to 16:58:59, one other editor): DEFLECTION at blockers, first batch
+
+The director on the wall seen from above: "the moment the wind hit the wall, it shouldn't get cut off like that. The wind kind of spread around the wall or move up, like wind tunnel behavior."
+
+0 compile or shader errors (a first start stopped on one duplicate name in the bench), 5 PASS 0 FAIL.
+
+**Verdict, frank: the FIELD does it, the PICTURE does not show it yet.** `wind6_wall_deflect_30fps.webp` looks much as before: gale side, wall, calm lee. A few small puffs stand at the wall's top edge. The turn along the face and the stream round the ends cannot be read.
+
+What `WindBlock.At` now answers at the 12 m stand-in wall (wind straight at it):
+- 1 m before the face: speed 0.51 at the middle; turned 61 to 73 degrees toward the nearer end at 3 to 5 m from the middle; 0.88 and 12 degrees at 2 m past the end.
+- 3 m behind: 0.15, turned right round (the return curl) at 3 and 5 m from the middle, but 0.00 on the middle line: the curl has a hole in its middle. A fault.
+- 10 m behind: calm only within 3 m of the middle line; 0.80 turned 14 degrees inward at 5 m. The wedge works. At 6.5 m (outside the wall's end) it reads 0.74, less than inside: the order is wrong there. A fault.
+- No faster stream showed at the samples beside the ends (1.00). Not proven.
+- The closed room: 0.00, roofed, as before. The gap jet: as g16.
+
+Why the picture does not show it:
+1. The flat ground-wind layer carries most of what is seen and it does not turn; only its strength follows the wall.
+2. Streamers do turn, but each is a straight ribbon 7 m long: it cannot bend along a face and round a corner.
+3. The spill over the top is a few dots, not a sheet.
+
+Second batch, planned: the ground-wind layer's lines turned by the turn map; streamers born at a face shortened and bent; the spill drawn as one thin sheet along the top edge; the two faults above; samples right beside the ends.
+
+Cost: not measured (waits for the alone run). The drawn map took 42 to 76 ms for a whole window in this run, against about the same before; no number to trust until alone.
