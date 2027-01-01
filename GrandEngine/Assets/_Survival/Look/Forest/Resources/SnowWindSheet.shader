@@ -53,9 +53,15 @@ Shader "GE/Survival/Look/SnowWind"
             {
                 float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z;
                 float gust = GesGustK(i.ws.xz, _GES_B.z); // gusts: patches some 20 m across that travel with the wind; between them the layer all but dies
+                /* DEFLECTION, batch 3. (a) IN A GALE THE LAYER NEVER DROPS TO NOTHING: a steady floor with the gusts on top (real: above about 12 m/s the ground drift is unbroken, gusts only thicken it). */
+                gust = max(gust, 0.3 * smoothstep(0.7, 1.0, _GES_B.z));
+                /* (b) MORE SNOW IN FASTER AIR: beside a wall's end the air speeds up and its lines crowd together; the same snow passes through a narrower band, so the band is denser and steady. Density only, no light of its own. */
+                float2 uv0 = (i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z; float csh = 1.0, clf = 0.0, shf = 0.0;
+                if (_GES_CoverOn.x > 0) { float4 c0 = GesCover(uv0); csh = c0.r * 1.5; clf = c0.g * (1.0 - c0.a); shf = GesShift(uv0); }
                 if (gust <= 0.001 && _GES_LW[0].w <= 0) discard; // between gusts there is nothing to draw: the pixel stops here (same picture, less work)
                 float2 wf = GesWindFrame(i.ws.xz); float along = wf.y, across = wf.x + i.fld.y; float run = _GES_Run.x;
-                if (_GES_CoverOn.x > 0) across += GesShift((i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z); /* DEFLECTION, batch 2: the snakes run round a wall (this layer carries most of what is seen) */ // the streamers follow the bent wind round what bends it; // the snow runs a little slower than the wind that carries it; summed, so a change of wind never jumps
+                float crowd = fwidth(across + shf) / max(fwidth(across), 1e-4); float fast = max(saturate((csh - 1.0) / 0.35), saturate((crowd - 1.25) / 1.25)) * step(0.5, _GES_CoverOn.x); gust = max(gust, fast);
+                across += shf; /* DEFLECTION, batch 2: the snakes run round a wall (this layer carries most of what is seen) */ // the streamers follow the bent wind round what bends it; // the snow runs a little slower than the wind that carries it; summed, so a change of wind never jumps
                 // streamers: long along the wind, thin across it, two sizes, the finer one running faster
                 float s1 = GefNoise(float2(across * 0.55 + _GES_Sheet.w, (along - run) * 0.07));
                 float s2 = GefNoise(float2(across * 1.9 + 3.1 + _GES_Sheet.w * 2.0, (along - run * 1.35) * 0.16));
@@ -70,14 +76,16 @@ Shader "GE/Survival/Look/SnowWind"
                 // THIRD PASS: in a fresh wind the snakes are FEW, THIN and SHARP (a hand to a forearm wide, tens of metres long); they widen and join as the wind rises
                 // run g13: those were thin white WIRES that looked drawn. Now a fresh wind's snakes are wider (a hand and more), soft at the edge, and broken into short
                 // puffs that pass in a moment (no unbroken line)
-                float k2 = k * k, lo1 = lerp(0.68, 0.52, k2), hi1 = lerp(0.97, 0.93, k2);
+                float k2 = saturate(k * k + 0.7 * fast), lo1 = lerp(0.68, 0.52, k2), hi1 = lerp(0.97, 0.93, k2);
                 float snake = max(smoothstep(lo1, hi1, r1), 0.8 * smoothstep(lerp(0.78, 0.60, k2), lerp(0.98, 0.95, k2), r2)) * puff;
                 // white on white shows little: under the low sun each snake throws a thin shadow on the snow beside it, on the side away from the sun
                 float shd = 0.0;
                 if (_GEF_Haze.w > 0 && _GES_Sheet.x < 0.2)
                 { float sa = dot(normalize(_GEF_Haze.xz + 1e-5), ac); float r1s = 1.0 - abs(2.0 * GefNoise(float2((ax + sa * 0.22) * 0.42 + _GES_Sheet.w, (along - run) * 0.05)) - 1.0); shd = saturate(smoothstep(lo1, hi1, r1s) * puff - snake) * gust * smoothstep(0.0, 0.25, k); }
                 float a = (snake * (1.3 + 0.4 * (1.0 - k)) + smoothstep(0.5, 0.85, st) * k * k * 0.3) * gust * smoothstep(0.0, 0.25, k) * (0.8 + 0.4 * k); // snakes already in a fresh wind;
-                a *= smoothstep(0.2, 0.85, i.fld.x) * (1.0 + 1.2 * saturate(i.fld.x - 1.0)); shd *= smoothstep(0.2, 0.85, i.fld.x); // slack in a lee: the world wind's layer dies there; thicker on a crest
+                a *= smoothstep(0.2, 0.85, i.fld.x) * (1.0 + 1.2 * saturate(i.fld.x - 1.0)); shd *= smoothstep(0.2, 0.85, i.fld.x);
+                a *= (1.0 + 0.8 * fast) * (1.0 + 1.5 * clf); /* the corner streams; and before a face the slowed air is thick with the snow it can no longer carry */
+                // slack in a lee: the world wind's layer dies there; thicker on a crest
                 for (int q = 0; q < 4; q++)
                 {   // LOCAL WINDS (a downwash, the searcher's): snakes thrown OUTWARD from under the source in a ring, on top of the world wind's
                     float4 L = _GES_LW[q]; float2 d = i.ws.xz - L.xy; float r = length(d), pr = L.w > 0 ? GesLocalProf(r / L.z) : 0.0;

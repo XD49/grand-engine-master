@@ -86,7 +86,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 if (mode > 1.5 && _GES_CoverOn.x > 0)
                 {   /* DEFLECTION: the streamer runs the way the air goes where it is born: along a windward face to its end, inward behind a wall's end, back toward the wall in the curl */
                     float2 td = bt.rg * 2.0 - 1.0; float tl = length(td);
-                    if (tl > 0.3) { td /= tl; td0 = td; float cs0 = dot(wd0, td), sn0 = wd0.x * td.y - wd0.y * td.x; Wv = float2(Wv.x * cs0 - Wv.y * sn0, Wv.x * sn0 + Wv.y * cs0); }
+                    if (tl > 0.3 && bt.b <= 0.03) { /* batch 3: a SPILL streamer keeps the open wind's way (g18: born in the return curl it ran BACK onto the wall and read as smears on its face) */ td /= tl; td0 = td; float cs0 = dot(wd0, td), sn0 = wd0.x * td.y - wd0.y * td.x; Wv = float2(Wv.x * cs0 - Wv.y * sn0, Wv.x * sn0 + Wv.y * cs0); }
                 }
                 if (mode > 1.5) { float an = (GefHash(ci + 55.1) - 0.5) * 0.5; float sn, cs; sincos(an, sn, cs); Wv = float2(Wv.x * cs - Wv.y * sn, Wv.x * sn + Wv.y * cs); } // the Lead on g13: the bands ran parallel like combed hair. Each streamer now runs up to 14 degrees off the wind, so no two neighbours stay side by side for long
                 if (dot(Wv, Wv) > 1e-6) { wd = normalize(Wv); ac = float2(-wd.y, wd.x); }
@@ -104,6 +104,11 @@ Shader "GE/Survival/Look/SnowPlume"
                     Hh = 0.10 + 0.30 * top; S *= lerp(lerp(1.0, 0.55, r3 * r3), 1.0, saturate(lH * 2.0));
                     if (bt.b > 0.03) { base = bt.b * 8.0 + 0.15 * r3; Hh = 0.15; L = 3.0 + 2.0 * r2; S = max(S, saturate(wS) * 0.9); } /* a spill streamer starts at the wall's top edge; batch 2: longer and always there in wind, so together they read as one sheet */ // the rim's streamers do not thin with height: together they are ONE ring (g13: scattered puffs like small clouds)
                 }
+                if (mode > 1.5 && _GES_CoverOn.x > 0 && bt.b > 0.03)
+                {   /* batch 3: a spill streamer STARTS AT THE TOP EDGE: it steps back upwind to the wall and begins just behind it */
+                    float back = -1.0; for (int j = 1; j <= 10; j++) { float inw = GesCover((src - wd0 * (j * 0.3) - _GES_MapWin.xy) * _GES_MapWin.z).a; if (inw > 0.25 && back < 0.0) back = j * 0.3 - 0.45; }
+                    src -= wd0 * max(back, 0.0);
+                }
                 float2 bend = 0.0;
                 if (mode > 1.5 && _GES_CoverOn.x > 0 && bt.b <= 0.03)
                 {   /* batch 2: a streamer at a face is short and BENDS: it is aimed by the air where it is born and by the air a little farther on */
@@ -112,7 +117,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 float u = i.v.x; float rise = pow(max(u, 1e-3), 0.6);
                 float3 wdir = float3(wd.x, 0, wd.y), side = float3(ac.x, 0, ac.y);
                 float3 c = float3(src.x, h + 0.04 + base + Hh * rise, src.y) + wdir * (L * u) + float3(bend.x, 0, bend.y) * (L * u * u * 0.8) + side * (sin(u * 5.0 - t * 3.1 + seed * 6.28) * 0.22 * u); // it leans downwind and whips a little
-                if (mode > 1.5 && bt.b > 0.03) c.y -= bt.b * 8.0 * 0.6 * u * u; /* and sinks into the calm behind the wall as it runs out */
+                if (mode > 1.5 && bt.b > 0.03) { float us = saturate((u - 0.25) / 0.75); c.y -= bt.b * 8.0 * 0.6 * us * us; } /* level for its first quarter (about a metre), then it sinks */ /* and sinks into the calm behind the wall as it runs out */
                 if (mode > 1.5) { float2 uvc = (c.xz - _GES_MapWin.xy) * _GES_MapWin.z; if (all(uvc > 0.01) && all(uvc < 0.99)) c.y += SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uvc, 0).r - h; } // it follows the ground under it, it does not cut into a rise
                 float3 tan = normalize(wdir * L + float3(0, Hh * 0.6 * pow(max(u, 0.08), -0.4), 0));
                 float3 ev = normalize(_WorldSpaceCameraPos - c); float3 sv = cross(tan, ev); sv = sv / max(1e-3, length(sv));

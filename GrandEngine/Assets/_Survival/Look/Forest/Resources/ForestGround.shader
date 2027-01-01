@@ -460,7 +460,7 @@ Shader "GE/Survival/Look/ForestGround"
                     float2 wf = GesWindFrame(i.positionWS.xz); if (_GES_CoverOn.x > 0 && _GES_MapWin.w > 0) wf.x += GesShift((i.positionWS.xz - _GES_MapWin.xy) * _GES_MapWin.z); /* DEFLECTION: the veils run round a wall */
                     float2 q = float2(wf.x * 0.9, (wf.y - _GES_Run.x * 0.8) * 0.11);
                     float st = GefNoise(q) * 0.6 + GefNoise(q * float2(2.7, 1.9) + 5.5) * 0.4;
-                    float gust = GesGustK(i.positionWS.xz, _GES_B.z); // the same gusts as the sheets over it (SnowWindSheet)
+                    float gust = max(GesGustK(i.positionWS.xz, _GES_B.z), 0.3 * smoothstep(0.7, 1.0, _GES_B.z)); // the same gusts as the sheets over it (SnowWindSheet), and the same steady floor in a gale
                     blown = smoothstep(0.42, 0.78, st) * _GES_B.z * gust * snowK * (1 - smoothstep(30.0, 55.0, camD)) * (1 - 0.75 * saturate(feetF / 0.04));
                     if (_GES_CoverOn.x > 0 && _GES_MapWin.w > 0) blown *= GesCover((i.positionWS.xz - _GES_MapWin.xy) * _GES_MapWin.z).r * 1.5; // BUILDINGS: none behind a wall or in a room
                 }
