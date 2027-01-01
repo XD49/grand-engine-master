@@ -110,6 +110,12 @@ elif MODE == 'ab':                                             # SHEPHERD-13: th
     man.location = (3.3, 0.8, 0); man.rotation_euler = (0, 0, R(20)); view(38, 12.6, (0.3, 0.1, 2.75), 2.2); shot(PRE + '_tq', 0, (860, 1100)); man.location = (30, 30, 0)
     for nm, az, d, aim, h in (('front', 12, 5.6, (0.55, 0.0, 2.55), 1.3), ('back', 150, 5.2, (0.1, 0.0, 2.7), 3.3), ('left', 78, 5.6, (0.5, 0.0, 2.3), 2.0), ('right', -62, 6.2, (-0.5, -0.8, 2.6), 2.6)):
         view(az, d, aim, h); shot('%s_%s' % (PRE, nm), 0, (900, 900))
+elif MODE == 'body':                                           # SHEPHERD-14: the body's small systems. One full look with a 1.8 m figure, then close looks: legs (figure beside the foot), the arm, the staff head, the back
+    man.location = (2.2, 1.9, 0); man.rotation_euler = (0, 0, R(20)); view(40, 12.4, (0.3, 0.1, 2.75), 2.2); shot(PRE + '_tq', 0, (1000, 1280))
+    man.location = (1.0, 1.75, 0); view(62, 5.4, (0.25, 0.3, 1.25), 1.5); shot(PRE + '_legs', 0, (1000, 1000)); man.location = (30, 30, 0)
+    man.location = (-0.2, -2.6, 0); view(-95, 6.0, (0.1, -0.6, 1.5), 1.6); shot(PRE + '_rleg', 0, (900, 900)); man.location = (30, 30, 0)
+    for nm, az, d, aim, h in (('arm', -78, 8.5, (1.7, -1.1, 3.9), 3.0), ('armin', 60, 8.5, (1.7, -0.6, 3.9), 2.6), ('back', 150, 5.2, (0.1, 0.0, 2.7), 3.3), ('left', 78, 5.6, (0.5, 0.0, 2.3), 2.0)):
+        view(az, d, aim, h); shot('%s_%s' % (PRE, nm), 0, (900, 900))
 elif MODE == 'faith':                                          # SHEPHERD-12: one paint scheme: the three-quarter view, a close one, and far off in the game's own 19 m fog (run that one with env FOG=19)
     if os.environ.get('CLOTH'):                                # mock-up only: strips of old cloth hung from the breastplate and the hip guard (not in the model)
         bpy.context.view_layer.update(); cl = plain('cloth', (0.13, 0.115, 0.10)); fogwrap(cl); bm = bmesh.new(); rnd = random.Random(2)
