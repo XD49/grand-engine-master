@@ -31,23 +31,25 @@ Shader "GE/Survival/Look/SnowPlume"
             float4 _GEF_Haze;  // look.day_haze: xyz toward the sun, w its strength (0 = off)
             float4 _GES_Plume; // x = strength 0..1 by the world wind, y = a FULL plume's length m, z = its height m, w = the side of a square m
             TEXTURE2D(_GES_Map); SAMPLER(sampler_GES_Map); TEXTURE2D(_GES_Feet); SAMPLER(sampler_GES_Feet);
+            TEXTURE2D(_GES_Field); float4 _GES_High; // WIND SYSTEM: the world wind field (r speed factor, b lift, a spill)
             struct A { float4 v : POSITION; float2 id : TEXCOORD0; }; // v.x = along the ribbon 0..1, v.y = its side -1..1; id = the square, counted from the camera's
             struct V { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; float4 sp : TEXCOORD1; float4 k : TEXCOORD2; float2 uv : TEXCOORD3; }; // k: x strength, y seed, z length m, w unused
             V vert(A i)
             {
                 V o; float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z; float cell = _GES_Plume.w;
                 float2 ci = floor(_WorldSpaceCameraPos.xz / cell) + i.id;
-                float best = 0.0, h = 0.0; float2 src = 0.0; float e = 1.5 * _GES_MapWin.z;
+                float best = 0.0, h = 0.0; float2 src = 0.0; float4 fb = float4(1, 0, 0, 0); float e = 1.5 * _GES_MapWin.z;
                 for (int q = 0; q < 3; q++)
                 {   // three places in the square; the best lip wins
                     float2 p = (ci + float2(GefHash(ci + q * 17.1 + 0.7), GefHash(ci + q * 9.7 + 5.3))) * cell;
                     float2 uv = (p - _GES_MapWin.xy) * _GES_MapWin.z;
                     float h0 = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv, 0).r, hD = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv + wd * e, 0).r, hU = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv - wd * e, 0).r;
                     float feet = SAMPLE_TEXTURE2D_LOD(_GES_Feet, sampler_GES_Feet, uv, 0).r;
+                    float4 fd = _GES_High.y > 0 ? SAMPLE_TEXTURE2D_LOD(_GES_Field, sampler_LinearClamp, uv, 0) : float4(1, 0, 0, 0);
                     float crest = saturate((h0 - 0.5 * (hU + hD)) / 0.04) + saturate((h0 - hD - 0.04) / 0.2);   // a bump's top, or a drop on the downwind side
-                    float sc = 0.5 * GefHash(ci + q * 3.3 + 1.7) + 0.8 * saturate(crest) + 0.6 * saturate(feet / 0.04); // the small bumps are drawn, not in the snow's data: so some plumes stand by chance
+                    float sc = (0.5 * GefHash(ci + q * 3.3 + 1.7) + 0.8 * saturate(crest) + 0.6 * saturate(feet / 0.04)) * smoothstep(0.2, 0.8, fd.r) + 1.5 * fd.a; // none in a lee; a lip where the ground falls away downwind (a crest, a cliff top) always wins: SPINDRIFT // the small bumps are drawn, not in the snow's data: so some plumes stand by chance
                     if (any(uv < 0.03) || any(uv > 0.97) || _GES_MapWin.w <= 0) sc = 0.0;
-                    if (sc > best) { best = sc; src = p; h = h0; }
+                    if (sc > best) { best = sc; src = p; h = h0; fb = fd; }
                 }
                 float seed = GefHash(ci + 41.3), r2 = GefHash(ci + 77.7), r3 = GefHash(ci + 13.9);
                 float gust = GesGust(src);                                                                       // the same gusts as the running layer
@@ -62,6 +64,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 float S = lerp(smoothstep(0.42, 0.9, best), 1.0, saturate(lS * 2.0)) * saturate(wS + lS) * (best > 0.0 ? 1.0 : 0.0); // under a downwash the snow lifts everywhere, not only at a lip
                 float big = saturate(max(_GES_Plume.x, lS));
                 float L = _GES_Plume.y * (0.45 + 0.55 * big) * (0.6 + 0.8 * r2), Hh = _GES_Plume.z * (0.35 + 0.65 * big) * (0.55 + 0.9 * r3);
+                { float sp = fb.a * saturate(fb.r); L *= 1.0 + 1.5 * sp; Hh *= 1.0 + 3.0 * sp; } // off a lip the air leaves the ground: the plume is thrown several metres up and far out
                 float u = i.v.x; float rise = pow(max(u, 1e-3), 0.6);
                 float3 wdir = float3(wd.x, 0, wd.y), side = float3(ac.x, 0, ac.y);
                 float3 c = float3(src.x, h + 0.04 + Hh * rise, src.y) + wdir * (L * u) + side * (sin(u * 5.0 - t * 3.1 + seed * 6.28) * 0.22 * u); // it leans downwind and whips a little

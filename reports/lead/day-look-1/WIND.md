@@ -169,3 +169,37 @@ What the pictures show, weak points first:
 
 Files (on disk, not in git): haze/phone6_wind_1_fresh.png, haze/phone6_wind_2_downwash.png, haze/wind3_fresh_30fps.webp, haze/wind3_downwash_30fps.webp,
 haze/wind3_gale_toward_sun_30fps.webp, haze/wind3_turns_and_rises_30fps.webp. The clips are now 30 frames a second (every frame the bench filmed).
+
+## WIND SYSTEM step 1: the wind field (1 Jan; the director: "too flat to the ground ... how it will react with uneven land or cliffs? ... The system should account all of that")
+
+STATE: the C# compiled and ran (g8, 14:05, beside Coder 3's editor). The sheet shader had one broken line in that run (my edit; fixed after, NOT yet run again), so
+no picture of the sheets reading the field exists yet.
+
+What is built:
+- WindField.cs: ONE world function. WindField.At(ground, windToward, x, z) gives the wind's speed factor (0.2 deep in a lee, 1 open, up to 1.5 on a crest), its
+  direction bent along a steep face, a lift value (air climbing a face) and a spill value (ground dropping away downwind). From the ground's height alone. No
+  camera, no player. About 14 height readings a call.
+- SnowLook.WindAt(place) now answers with it (plus the local sources). SnowLook.Ground is the ground it asks.
+- A drawn copy round each camera (64 x 64, 2 m, the same 128 m as the snow window), remade with the window and when the wind has turned about 10 degrees.
+  Measured: 7.4 ms on the processor each time it is made; nothing per frame.
+- The sheets read it: they die in a lee, thicken on a crest, their lines bend with the wind, and (step 2, first cut) they LIFT in gusts: 12 cm to knee, 40 cm to waist.
+- Loose snow feeds them: read from the snow window already on the card (no new cost). Thin loose snow or a pressed trail gives less. At 1 m steps: a narrow trail is blurred.
+- Plumes: none in a lee; a lip where the ground falls away always gets one, up to 4 times as high and 2.5 times as long (about 5 m up).
+- LocalWind.HeightM: the rim wall is 1.5 times as high at one radius up or less, 0.4 times at three radii.
+
+The bench spot's own land (128 m round the player): speed factor 0.20 to 1.45, 4% of the ground in a lee, the ground spans 9.5 m of height, loose snow 22.7 cm.
+
+My lee against the cold's shelter (SnowRig.ShelterAt), five places:
+| place | my lee | the cold's shelter |
+| deepest lee (100, -1094) | 0.80 | 0.65 |
+| fastest / most spill (128, -1070) | 0.00 | 0.28 |
+| the player (70, -1108) | 0.00 | 0.00 |
+| 20 m upwind (90, -1105) | 0.00 | 0.21 |
+They agree where the LAND makes the shelter. They differ where TREES make it: the cold's rays hit trunks, my field knows no trunk (2 m cells). So he can stand in
+a calm of the cold behind trunks and still see snow streaming past. To close it the field needs the trees (the feet map has them) or the cold asks WindAt (hook).
+
+PROOF PLACES on the real land (seed 1, found by the bench's new part "places", within 2 km of the start; the world wind blows toward 260 deg):
+- cliff: x 142 z -1032, drops 18.9 m within 10 m toward north; 40 m from the start. (Next: x 142 z -1232, 22.6 m.)
+- ridge: x 62 z -1012, stands 9.5 m over the ground 20 m to each side; 100 m from the start.
+- bumpy slope: x 162 z -1072, 14 degrees, lumps 1.2 m; 20 m from the start.
+The world wind runs ALONG that cliff, not across it. For "wind across it" the bench turns the wind (toward north: off the top; toward south: at the face).

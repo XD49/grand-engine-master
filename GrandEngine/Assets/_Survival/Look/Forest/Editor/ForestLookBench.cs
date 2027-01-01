@@ -91,6 +91,38 @@ namespace GE.Survival.Look.Forest.EditorTools
         }
         static IEnumerator Frames(int n) { for (int k = 0; k < n; k++) yield return null; }
         static IEnumerator Secs(float s) { float t = Time.time; while (Time.time < t + s) yield return null; }
+        // WIND SYSTEM proofs: real places on the one world's land that show what the wind must do. Searched on the generator's height (no ground needed), 20 m apart,
+        // out to 2 km from the bench's start; the three nearest of each kind. A CLIFF: the land drops 8 m or more within 10 m. A RIDGE: 3 m or more above the ground
+        // 20 m away on both sides, across it. A BUMPY SLOPE: 12 to 25 degrees over 40 m with lumps of 0.4 m or more off the even slope.
+        static void Places()
+        {
+            var me = T.Player.transform.position; var g = T.Gen; var cl = new List<(float d, string s)>(); var rd = new List<(float d, string s)>(); var sl = new List<(float d, string s)>();
+            for (float z = -2000f; z <= 2000f; z += 20f) for (float x = -2000f; x <= 2000f; x += 20f)
+            {
+                float px = me.x + x, pz = me.z + z, h = g.Height(px, pz), dist = Mathf.Sqrt(x * x + z * z); if (dist > 2000f) continue;
+                float drop = 0f, ridge = 0f; int dropA = 0, ridgeA = 0;
+                for (int k = 0; k < 8; k++)
+                {
+                    float rad = k * 45f * Mathf.Deg2Rad, sx = Mathf.Sin(rad), sz = Mathf.Cos(rad);
+                    float d10 = h - g.Height(px + sx * 10f, pz + sz * 10f); if (d10 > drop) { drop = d10; dropA = k * 45; }
+                    if (k < 4) { float r = Mathf.Min(h - g.Height(px + sx * 20f, pz + sz * 20f), h - g.Height(px - sx * 20f, pz - sz * 20f)); if (r > ridge) { ridge = r; ridgeA = k * 45; } }
+                }
+                if (drop >= 8f) cl.Add((dist, $"x {px:0} z {pz:0} height {h:0}: drops {drop:0.0} m within 10 m toward {dropA} deg; {dist:0} m from the start"));
+                if (ridge >= 3f) rd.Add((dist, $"x {px:0} z {pz:0} height {h:0}: stands {ridge:0.0} m over the ground 20 m to each side, across {ridgeA} deg; {dist:0} m from the start"));
+                if (drop < 8f && ridge < 3f)
+                {
+                    float gx = (g.Height(px + 20f, pz) - g.Height(px - 20f, pz)) / 40f, gz = (g.Height(px, pz + 20f) - g.Height(px, pz - 20f)) / 40f, deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
+                    if (deg >= 12f && deg <= 25f)
+                    {
+                        float lump = 0f; for (int k = 0; k < 8; k++) { float rad = k * 45f * Mathf.Deg2Rad, sx = Mathf.Sin(rad) * 6f, sz = Mathf.Cos(rad) * 6f; lump = Mathf.Max(lump, Mathf.Abs(g.Height(px + sx, pz + sz) - (h + gx * sx + gz * sz))); }
+                        if (lump >= 0.4f) sl.Add((dist, $"x {px:0} z {pz:0} height {h:0}: {deg:0} deg slope falling toward {(Mathf.Atan2(-gx, -gz) * Mathf.Rad2Deg + 360f) % 360f:0} deg, lumps {lump:0.0} m; {dist:0} m from the start"));
+                    }
+                }
+            }
+            Say($"  PLACES for the wind proofs (seed {LoopSceneTools.Land().seed}, within 2 km of x {me.x:0} z {me.z:0}, the world wind blows toward {O.Snow.WindDeg:0} deg): {cl.Count} cliff points, {rd.Count} ridge points, {sl.Count} bumpy slope points");
+            void Three(string name, List<(float d, string s)> l) { l.Sort((p, q) => p.d.CompareTo(q.d)); float last = -1e9f; int n = 0; foreach (var e in l) { if (e.d - last < 120f) continue; Say($"    {name}: {e.s}"); last = e.d; if (++n >= 4) break; } }
+            Three("cliff", cl); Three("ridge", rd); Three("bumpy slope", sl);
+        }
         static float Y(float x, float z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z);
 
         // ---------------- the levers ----------------
@@ -300,6 +332,7 @@ namespace GE.Survival.Look.Forest.EditorTools
             var c0 = O.Clock; float dayS = DayClock.DayS(c0.S), turn = DayClock.TurnS(c0.S); Cam f = cams["gs2"], o = cams["go"]; // gs4 stands in the shadow of a ridge to the south at 12 deg: no sun reaches it
             System.Func<string, float, IEnumerator> at = null;
             at = (name, t) => AtTime(c0, name, t);
+            if (parts.Contains("places")) Places();
             if (parts.Contains("vis"))
             {
                 yield return at("noon", dayS * 0.5f - turn * 0.5f);
@@ -403,6 +436,30 @@ namespace GE.Survival.Look.Forest.EditorTools
                     string d = Path.Combine(cd, "local"); Directory.CreateDirectory(d); int nf = 0; yield return Filmed(PassOver(lw, 9f), d, () => nf++);
                     { var f2 = T.Camera.Cam.transform.forward; f2.y = 0f; lw.At = T.Player.transform.position + f2.normalized * 14f; } yield return Secs(1f); Time.timeScale = 0f; yield return Frames(3); DayShot(c, "local", "gw"); Time.timeScale = 1f;
                     SnowLook.LocalWinds.Remove(lw); SnowLook.BenchWindMs = -1f; Set("today"); Say($"  gw local: a 6 m source at 16 m/s passed; {nf} frames; {SnowLook.LocalWinds.Count} local winds left");
+                }
+                {   // THE WIND FIELD over the 128 m round the player: what the land does to the wind here, and its lee against the cold's own shelter (SnowRig.ShelterAt) at five places
+                    var g = SnowLook.Ground; var wt = O.Snow.WindToward; var pp = T.Player.transform.position;
+                    if (g != null)
+                    {
+                        float lo = 9f, hi = 0f, spill = 0f, lift = 0f, loose = 0f, hMin = 1e9f, hMax = -1e9f; int lee = 0, n = 0; Vector2 pLo = default, pHi = default, pSp = default;
+                        for (float z = -62f; z <= 62f; z += 4f) for (float x = -62f; x <= 62f; x += 4f)
+                        {
+                            var r = WindField.At(g, wt, pp.x + x, pp.z + z); n++; if (r.Factor < 0.6f) lee++;
+                            if (r.Factor < lo) { lo = r.Factor; pLo = new Vector2(pp.x + x, pp.z + z); } if (r.Factor > hi) { hi = r.Factor; pHi = new Vector2(pp.x + x, pp.z + z); }
+                            if (r.Spill > spill) { spill = r.Spill; pSp = new Vector2(pp.x + x, pp.z + z); } lift = Mathf.Max(lift, r.Lift);
+                            int gi = Mathf.Clamp(Mathf.RoundToInt((pp.x + x - g.Origin.x) / g.Cell), 0, g.Nx - 1), gj = Mathf.Clamp(Mathf.RoundToInt((pp.z + z - g.Origin.y) / g.Cell), 0, g.Nz - 1);
+                            loose += g.LooseAt(gi, gj); float h = g.SurfaceAt(gi, gj); hMin = Mathf.Min(hMin, h); hMax = Mathf.Max(hMax, h);
+                        }
+                        Say($"  wind field here: speed factor {lo:0.00} to {hi:0.00}; {100f * lee / n:0}% of the ground in a lee (under 0.6); most spill {spill:0.00}, most lift {lift:0.00}; the ground spans {hMax - hMin:0.0} m of height; loose snow {100f * loose / n:0.0} cm on average; the drawn field took {SnowLook.LastFieldMs:0.0} ms (processor, once a window)");
+                        var five = new[] { pLo, pHi, pSp, new Vector2(pp.x, pp.z), new Vector2(pp.x, pp.z) - wt * 20f }; var names = new[] { "deepest lee", "fastest", "most spill", "the player", "20 m upwind" };
+                        for (int k = 0; k < 5; k++)
+                        {
+                            var r = WindField.At(g, wt, five[k].x, five[k].y); int gi = Mathf.Clamp(Mathf.RoundToInt((five[k].x - g.Origin.x) / g.Cell), 0, g.Nx - 1), gj = Mathf.Clamp(Mathf.RoundToInt((five[k].y - g.Origin.y) / g.Cell), 0, g.Nz - 1);
+                            float sh = O.Snow.ShelterAt(new Vector3(five[k].x, g.SurfaceAt(gi, gj), five[k].y), 1f);
+                            Say($"    {names[k]} ({five[k].x:0}, {five[k].y:0}): my wind factor {r.Factor:0.00} (lee = {1f - Mathf.Min(1f, r.Factor):0.00}); the cold's shelter there {sh:0.00}");
+                        }
+                    }
+                    else Say("  wind field: no ground known to the look");
                 }
             }
             if (parts.Contains("clip") && Arg("-flClip") != null)

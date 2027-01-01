@@ -29,15 +29,22 @@ Shader "GE/Survival/Look/SnowWind"
             float4 _GEF_Haze; // look.day_haze: xyz toward the sun, w its strength (0 = off: nothing below changes)
             float4 _GES_Sheet; // x = this sheet's height over the snow m, y = its strength 0..1 (the upper sheet only in strong wind), z = half the grid's side m, w = its seed
             TEXTURE2D(_GES_Map); SAMPLER(sampler_GES_Map); TEXTURE2D(_GES_Feet); SAMPLER(sampler_GES_Feet);
+            TEXTURE2D(_GES_Field); float4 _GES_High; // WIND SYSTEM: the world wind field round this camera (r speed factor, g the streamers' sideways shift m, b lift, a spill); x = how far a gust lifts the layer
             struct A { float4 v : POSITION; };
-            struct V { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; float4 sp : TEXCOORD1; float edge : TEXCOORD2; };
+            struct V { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; float4 sp : TEXCOORD1; float edge : TEXCOORD2; float4 fld : TEXCOORD3; };
             V vert(A i)
             {
                 V o; float3 ws = TransformObjectToWorld(i.v.xyz);
                 float2 uv = (ws.xz - _GES_MapWin.xy) * _GES_MapWin.z;
-                float h = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv, 0).r;
+                float4 mp = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv, 0); float h = mp.r;
+                float4 fd = _GES_High.y > 0 ? SAMPLE_TEXTURE2D_LOD(_GES_Field, sampler_LinearClamp, uv, 0) : float4(1, 0, 0, 0);
+                // LOOSE SNOW FEEDS IT: deep loose snow gives much, a packed trail or a scoured crust little (g = loose m, b = what feet pressed m)
+                float feed = lerp(0.35, 1.0, smoothstep(0.0, 0.08, mp.g)) * (1.0 - 0.7 * saturate(mp.b / 0.05));
+                // HEIGHT, first cut: in a gust the layer LIFTS (creep to knee, the upper one to waist), more where the air climbs a face or leaves a lip
+                float up = 1.0 + _GES_High.x * GesGust(ws.xz) * _GES_B.z * saturate(fd.r) + 2.0 * fd.b + 1.5 * fd.a * saturate(fd.r);
+                o.fld = float4(fd.r, fd.g, feed, up);
                 float t = _GEF_Wind.w; // the sheet heaves a little as it runs
-                ws.y = h + _GES_Sheet.x * (0.75 + 0.5 * GefNoise((ws.xz - _GES_Run.yz * 1.5) * 0.21 + _GES_Sheet.w));
+                ws.y = h + _GES_Sheet.x * up * (0.75 + 0.5 * GefNoise((ws.xz - _GES_Run.yz * 1.5) * 0.21 + _GES_Sheet.w));
                 o.edge = (all(uv > 0.02) && all(uv < 0.98)) ? saturate((1.0 - max(abs(i.v.x), abs(i.v.z)) / _GES_Sheet.z) * 4.0) : 0.0;
                 o.ws = ws; o.pos = TransformWorldToHClip(ws); o.sp = ComputeScreenPos(o.pos); return o;
             }
@@ -46,7 +53,7 @@ Shader "GE/Survival/Look/SnowWind"
                 float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z;
                 float gust = GesGust(i.ws.xz); // gusts: patches some 20 m across that travel with the wind; between them the layer all but dies
                 if (gust <= 0.001 && _GES_LW[0].w <= 0) discard; // between gusts there is nothing to draw: the pixel stops here (same picture, less work)
-                float2 wf = GesWindFrame(i.ws.xz); float along = wf.y, across = wf.x; float run = _GES_Run.x; // the snow runs a little slower than the wind that carries it; summed, so a change of wind never jumps
+                float2 wf = GesWindFrame(i.ws.xz); float along = wf.y, across = wf.x + i.fld.y; float run = _GES_Run.x; // the streamers follow the bent wind round what bends it; // the snow runs a little slower than the wind that carries it; summed, so a change of wind never jumps
                 // streamers: long along the wind, thin across it, two sizes, the finer one running faster
                 float s1 = GefNoise(float2(across * 0.55 + _GES_Sheet.w, (along - run) * 0.07));
                 float s2 = GefNoise(float2(across * 1.9 + 3.1 + _GES_Sheet.w * 2.0, (along - run * 1.35) * 0.16));
@@ -66,6 +73,7 @@ Shader "GE/Survival/Look/SnowWind"
                 if (_GEF_Haze.w > 0 && _GES_Sheet.x < 0.2)
                 { float sa = dot(normalize(_GEF_Haze.xz + 1e-5), ac); float r1s = 1.0 - abs(2.0 * GefNoise(float2((ax + sa * 0.22) * 0.42 + _GES_Sheet.w, (along - run) * 0.05)) - 1.0); shd = saturate(smoothstep(lo1, hi1, r1s) * puff - snake) * gust * smoothstep(0.0, 0.25, k); }
                 float a = (snake * (1.5 + 1.2 * (1.0 - k)) + smoothstep(0.5, 0.85, st) * k * k * 0.3) * gust * smoothstep(0.0, 0.25, k) * (0.8 + 0.4 * k); // snakes already in a fresh wind;
+                a *= smoothstep(0.2, 0.85, i.fld.x) * (1.0 + 1.2 * saturate(i.fld.x - 1.0)); shd *= smoothstep(0.2, 0.85, i.fld.x); // slack in a lee: the world wind's layer dies there; thicker on a crest
                 for (int q = 0; q < 4; q++)
                 {   // LOCAL WINDS (a downwash, the searcher's): snakes thrown OUTWARD from under the source in a ring, on top of the world wind's
                     float4 L = _GES_LW[q]; float2 d = i.ws.xz - L.xy; float r = length(d), pr = L.w > 0 ? GesLocalProf(r / L.z) : 0.0;
@@ -82,7 +90,7 @@ Shader "GE/Survival/Look/SnowWind"
                 float feet = SAMPLE_TEXTURE2D_LOD(_GES_Feet, sampler_GES_Feet, uv, 0).r; float F = 1.0 - 0.75 * saturate(feet / 0.04);
                 // soft where it meets a trunk, a rock, the ground itself; gone right at the lens
                 float2 suv = i.sp.xy / i.sp.w; float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams); float me = i.sp.w;
-                F *= saturate((scene - me) / 0.35) * saturate((me - 0.6) / 1.5) * i.edge;
+                F *= i.fld.z; F *= saturate((scene - me) / 0.35) * saturate((me - 0.6) / 1.5) * i.edge;
                 // seen edge-on a flat sheet stacks into hard bands: it thins as the eye's line flattens, and with distance
                 float3 ev = normalize(_WorldSpaceCameraPos - i.ws);
                 F *= lerp(0.25, 1.0, smoothstep(0.03, 0.30, abs(ev.y))) * (1.0 - smoothstep(12.0, 23.0, me)); a *= F; shd *= F;

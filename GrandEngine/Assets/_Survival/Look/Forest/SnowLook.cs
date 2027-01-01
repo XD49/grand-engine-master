@@ -30,9 +30,15 @@ namespace GE.Survival.Look.Forest
         public static float BlownFromMs = 4f, BlownFullMs = 13f;   // blown snow starts to creep at this wind and is a full running layer at this, m/s
         public static float LiftFromMs = 8f, LiftFullMs = 13f;     // above this the wind lifts it off the ground: the upper sheet (40 cm) comes in
         /// <summary>THE ONE CALL for "the wind at a place", m/s toward (world). Today it is the world's one wind everywhere. A local wind (the searcher's downwash) would be added HERE; not wired.</summary>
+        /// WIND SYSTEM step 1: the world wind is now SHAPED BY THE LAND (WindField: slack in a lee, faster on a crest, turned along a steep face). It asks the world's
+        /// ground, not a camera: any code may ask at any place, for any player. Ground is set by whoever owns the ground (today: the first camera draw; see HANDOVER).
+        public static GroundData Ground; public static bool FieldOn = true;
+        public static float HighAmt = 1.8f;                          // step 2 first cut: in a gust a full wind lifts the running layers by this many times their own height (12 cm to knee, 40 cm to waist)
+        public static float LastFieldMs { get; private set; }
+        static readonly int idField = Shader.PropertyToID("_GES_Field"), idHigh = Shader.PropertyToID("_GES_High");
         public static Vector3 WindAt(Vector3 place)
         {
-            var w = new Vector3(wind.x, 0f, wind.y) * windMs;
+            var w2 = FieldOn && Ground != null ? WindField.Vector(Ground, wind, windMs, place.x, place.z) : wind * windMs; var w = new Vector3(w2.x, 0f, w2.y);
             foreach (var l in LocalWinds) { var d = new Vector3(place.x - l.At.x, 0f, place.z - l.At.z); float r = d.magnitude, rn = r / Mathf.Max(0.1f, l.RadiusM); if (rn < 3f && r > 0.01f) w += d / r * (l.Ms * Mathf.SmoothStep(0f, 1f, (rn - 0.2f) / 0.8f) * (1f - Mathf.SmoothStep(0f, 1f, (rn - 1f) / 2f))); }
             return w;
         }
@@ -62,11 +68,13 @@ namespace GE.Survival.Look.Forest
         public enum WindShape { Outward }
         /// <summary>One local wind. At = where the SOURCE is (world; only x and z are used, the snow under it is found from the ground). RadiusM = the radius of its disc
         /// (a 12 m rotor: 6). Ms = the wind it makes AT THE GROUND at the rim, m/s (the caller lowers it with height; 13 = a full running layer).</summary>
-        public sealed class LocalWind { public Vector3 At; public float RadiusM = 6f, Ms = 14f; public WindShape Shape; }
+        public sealed class LocalWind { public Vector3 At; public float RadiusM = 6f, Ms = 14f; public WindShape Shape;
+            /// <summary>The source's height over the ground, m (0 = not said). The lower it comes, the higher the wall of snow at its rim: at one radius up or less 1.5 times, at three radii 0.4 times.</summary>
+            public float HeightM; internal float Wall => HeightM <= 0f ? 1f : Mathf.Lerp(1.5f, 0.4f, Mathf.Clamp01((HeightM - RadiusM) / (2f * RadiusM))); }
         /// <summary>WORLD STATE, co-op neutral: every local wind that blows now. Other code adds its own LocalWind, moves its At each frame, and removes it when it stops.
         /// Nothing here knows a player. The four nearest each camera are drawn.</summary>
         public static readonly List<LocalWind> LocalWinds = new List<LocalWind>();
-        static float runD, localRun; static Vector2 gustV; static readonly Dictionary<Camera, Vector4> pivs = new Dictionary<Camera, Vector4>(); static readonly Vector4[] lwArr = new Vector4[4];
+        static float runD, localRun; static Vector2 gustV; static readonly Dictionary<Camera, Vector4> pivs = new Dictionary<Camera, Vector4>(); static readonly Vector4[] lwArr = new Vector4[4]; static readonly float[] lwWall = new float[4];
         static readonly int idRun = Shader.PropertyToID("_GES_Run"), idPiv = Shader.PropertyToID("_GES_Piv"), idLW = Shader.PropertyToID("_GES_LW");
         public static float BenchWindMs = -1f; // the bench holds the ground wind's speed for a clip; -1 = the weather's own
         static float windMs; static Mesh sheet; static Material sheetMat; static MaterialPropertyBlock sheetLow, sheetHigh; static Mesh ring; static Material ringMat; static readonly MaterialPropertyBlock[] ringBlock = new MaterialPropertyBlock[4]; static readonly int idRing = Shader.PropertyToID("_GES_Ring"); const float SheetHalf = 24f;
@@ -83,7 +91,7 @@ namespace GE.Survival.Look.Forest
 
         sealed class Win
         {
-            public Texture2D Tex, Feet; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
+            public Texture2D Tex, Feet, Field; public float[] FieldPx, Cross; public Vector2 FieldWind; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
             public int I0, J0, NI0, NJ0, Row = -1; public bool Ready, Dirty, FeetIn; public float NextApply, Ms; public Vector2 Wind;
         }
         static readonly Dictionary<Camera, Win> wins = new Dictionary<Camera, Win>(); static readonly List<Camera> dead = new List<Camera>();
@@ -122,7 +130,7 @@ namespace GE.Survival.Look.Forest
                     if (l == null || l.Ms <= 0f || l.RadiusM <= 0f) continue; float d = new Vector2(l.At.x - at.x, l.At.z - at.z).magnitude; if (d > 3f * l.RadiusM + SheetHalf) continue;
                     var v = new Vector4(l.At.x, l.At.z, l.RadiusM, BlownAmt * l.Ms / Mathf.Max(0.1f, BlownFullMs)); int slot = nLocal < 4 ? nLocal++ : -1;
                     if (slot < 0) { float worst = d; for (int k = 0; k < 4; k++) { float dk = new Vector2(lwArr[k].x - at.x, lwArr[k].y - at.z).magnitude; if (dk > worst) { worst = dk; slot = k; } } }
-                    if (slot >= 0) lwArr[slot] = v;
+                    if (slot >= 0) { lwArr[slot] = v; lwWall[slot] = l.Wall; }
                 }
                 Shader.SetGlobalVectorArray(idLW, lwArr);
             }
@@ -132,15 +140,15 @@ namespace GE.Survival.Look.Forest
             SetFire(idF0, idFC0, a); SetFire(idF1, idFC1, b);
 
             if (!MapAny || ground == null) { Shader.SetGlobalVector(idWin, Vector4.zero); return; }
-            if (data != ground) { if (data != null) data.CellChanged -= Changed; data = ground; data.CellChanged += Changed; foreach (var w0 in wins.Values) { w0.Ready = false; w0.Row = -1; } }
+            Ground = ground; if (data != ground) { if (data != null) data.CellChanged -= Changed; data = ground; data.CellChanged += Changed; foreach (var w0 in wins.Values) { w0.Ready = false; w0.Row = -1; } }
             if (!wins.TryGetValue(cam, out var w)) { wins[cam] = w = new Win(); Windows++; }
             int ci = Mathf.RoundToInt((at.x - ground.Origin.x) / ground.Cell), cj = Mathf.RoundToInt((at.z - ground.Origin.y) / ground.Cell);
             int far = Mathf.Max(Mathf.Abs(ci - (w.I0 + N / 2)), Mathf.Abs(cj - (w.J0 + N / 2)));
             if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; }
-            if (w.Row >= 0) Copy(w, ground); else if (w.Ready && w.FeetIn != Wells) Feet(w, ground); // the wells' switch was thrown: the trees' feet are drawn in or wiped
+            if (w.Row >= 0) Copy(w, ground); else if (w.Ready && FieldOn && Vector2.Dot(w.FieldWind, wind) < 0.985f) FieldFill(w, ground); else if (w.Ready && w.FeetIn != Wells) Feet(w, ground); // the wells' switch was thrown: the trees' feet are drawn in or wiped
             if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
             if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); return; }
-            Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet);
+            Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet); Shader.SetGlobalTexture(idField, w.Field); Shader.SetGlobalVector(idHigh, new Vector4(HighAmt, 1f, 0f, 0f));
             if (Blown && (windMs > BlownFromMs || nLocal > 0)) Sheets(cam, at, nLocal > 0);
             // uv = (xz - xy) * z: the centre of texel 0 is grid point I0
             Shader.SetGlobalVector(idWin, new Vector4(ground.Origin.x + (w.I0 - 0.5f) * ground.Cell, ground.Origin.y + (w.J0 - 0.5f) * ground.Cell, 1f / (N * ground.Cell), 1f));
@@ -172,7 +180,7 @@ namespace GE.Survival.Look.Forest
                         for (int j = 0, q = 0; j < up; j++) for (int i = 0; i < n; i++) { int a = j * (n + 1) + i; tri[q++] = a; tri[q++] = a + n + 1; tri[q++] = a + 1; tri[q++] = a + 1; tri[q++] = a + n + 1; tri[q++] = a + n + 2; }
                         ring = new Mesh { name = "snow ring (bench)", hideFlags = HideFlags.HideAndDontSave, vertices = v, triangles = tri, bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f) };
                     }
-                    for (int q = 0; q < 4; q++) if (lwArr[q].w > 0.02f) { var b = ringBlock[q] ?? (ringBlock[q] = new MaterialPropertyBlock()); b.SetVector(idRing, lwArr[q]); Graphics.DrawMesh(ring, Matrix4x4.identity, ringMat, 0, cam, 0, b, false, false, false); }
+                    for (int q = 0; q < 4; q++) if (lwArr[q].w > 0.02f) { var b = ringBlock[q] ?? (ringBlock[q] = new MaterialPropertyBlock()); { var rv = lwArr[q]; rv.w *= lwWall[q]; b.SetVector(idRing, rv); } Graphics.DrawMesh(ring, Matrix4x4.identity, ringMat, 0, cam, 0, b, false, false, false); }
                 }
             }
             float pk = Mathf.Clamp01((windMs - PlumeFromMs) / Mathf.Max(0.1f, PlumeFullMs - PlumeFromMs)) * BlownAmt; if (pk <= 0.01f && !local) return;
@@ -215,8 +223,20 @@ namespace GE.Survival.Look.Forest
             t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             (w.Cur, w.Next) = (w.Next, w.Cur); w.I0 = w.NI0; w.J0 = w.NJ0; w.Row = -1;
             w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.Ms += Since(t0); LastWindowMs = w.Ms;
-            t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Feet(w, g); LastFeetMs = Since(t0);
+            t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Feet(w, g); LastFeetMs = Since(t0); FieldFill(w, g);
             w.Ready = true;
+        }
+        // THE DRAWN CACHE of the world wind field (WindField) over this camera's window: 64 x 64 points, 2 m each (the same 128 m square as the snow window).
+        // Made when the window is, and again when the wind has turned about 10 degrees. Off (FieldOn false): open wind everywhere, as before.
+        const int NW = 64;
+        static void FieldFill(Win w, GroundData g)
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (w.FieldPx == null) { w.FieldPx = new float[NW * NW * 4]; w.Cross = new float[NW * NW]; }
+            if (!w.Field) w.Field = new Texture2D(NW, NW, TextureFormat.RGBAFloat, false, true) { name = "wind field (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+            if (FieldOn) WindField.Fill(w.FieldPx, w.Cross, NW, g, wind, g.Origin.x + (w.I0 - 0.5f) * g.Cell, g.Origin.y + (w.J0 - 0.5f) * g.Cell, N * g.Cell / NW);
+            else for (int k = 0; k < w.FieldPx.Length; k += 4) { w.FieldPx[k] = 1f; w.FieldPx[k + 1] = w.FieldPx[k + 2] = w.FieldPx[k + 3] = 0f; }
+            w.Field.SetPixelData(w.FieldPx, 0); w.Field.Apply(false, false); w.FieldWind = wind; LastFieldMs = Since(t0);
         }
         static float Since(long t0) => (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
 
@@ -268,7 +288,7 @@ namespace GE.Survival.Look.Forest
         {
             if (data != null) { data.CellChanged -= Changed; data = null; }
             LightNow(false); if (noise) Object.Destroy(noise); noise = null; pivs.Clear(); for (int k = 0; k < 4; k++) lwArr[k] = Vector4.zero; Shader.SetGlobalVectorArray(idLW, lwArr);
-            foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); }
+            foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); if (w.Field) Object.Destroy(w.Field); }
             wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null; if (ring) Object.Destroy(ring); if (ringMat) Object.Destroy(ringMat); ring = null; ringMat = null; if (plume) Object.Destroy(plume); if (plumeMat) Object.Destroy(plumeMat); plume = null; plumeMat = null;
             foreach (int id in new[] { idA, idB, idC, idWin, idF0, idF1, idFC0, idFC1 }) Shader.SetGlobalVector(id, Vector4.zero);
         }
