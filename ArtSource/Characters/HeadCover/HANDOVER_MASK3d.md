@@ -1,7 +1,7 @@
-# Head cover handover (MASK-3d): knit balaclava + M goggles
+# Head cover handover (MASK-3e, was MASK-3d): knit balaclava + M goggles
 
-Art, 2 Jan 2027. The shape was locked by the director ("I like M"). Files are on disk only (git holds no fbx or png):
-`D:/Game Dev/art-out/body-own-1/mask3d/handover/`. Art does not write into Unity.
+Art, 2 Jan 2027. The shape was locked by the director ("I like M"). MASK-3e changes only the goggles texture set (uneven, one-sided lens frost; glass UVs scaled up); mesh, ids, weights and tris are the same as MASK-3d. Use the MASK-3e files. Files are on disk only (git holds no fbx or png):
+`D:/Game Dev/art-out/body-own-1/mask3e/handover/`. Art does not write into Unity.
 
 ## Files
 | file | what |
