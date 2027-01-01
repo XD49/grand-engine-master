@@ -197,3 +197,26 @@ Not judged:
 4. Step 2 is the office's. It takes the helper in `CarriedSave` and keeps the raw blocks of absent players.
 
 Order: final joint-16, step 1, joint-17, step 2 (office), step 3. The Lead said yes to the step 1 lines in `TerrainOne.cs`, `PlayerRig.cs`, `PlayerCount.cs` and the two new files in `Core/`.
+
+## 8. Step 1 in Unity (1 Jan, f75d7d914 on joint-16 276ea3144)
+
+**Weak points first**
+1. Two world gates are red. They are red on joint-16 without my change too, with the same five lines. I did not mend them.
+2. I did not run the whole test list on joint-16 myself. The office's count there was 1373 passed and 8 skipped; mine is 1382 passed and 17 skipped, and I have not traced the difference. All 17 skipped are fire tests that are not part of the normal run; none is mine.
+3. `player_debt.csv` must be counted again on joint-17, because other branches add places that know only one player.
+4. The clothes, the heater and the rifle are still one each in the code. They come clean after a restart, but they move to the player only in step 3.
+5. No second real player was played. The second one is a test entry in the list.
+
+| Check | Result |
+|---|---|
+| All EditMode tests | 1382 passed, 0 failed, 17 skipped; my 17 new ones passed |
+| `HudGate.OnePlayer` | passed (`reports/hud1/players.txt`) |
+| `PlayerRigGate`, before and after | passes both times, same lines |
+| `SleeperWorldGate`, before and after | red both times, same 1 line (left mouse does not fire) |
+| `PlaygroundWorldGate`, before and after | red both times, same 4 lines (the climb with a log, the bench list, the slab twice) |
+
+"Same lines" means the words are the same. Numbers move a little from run to run, and three lines of the sleeper gate list their turn samples at slightly different moments.
+
+**Two restarts in a row (Alt+R), as the office asked.** Before each one he wore clothes, had one hot thing in the heater and had the rifle. After each one: one player, one camera, one set of keys; no clothes, an empty heater, no rifle, new parts. No "has a body already" in that log, and 0 errors.
+
+**Cost:** one look at a part of a player took 41 ns in the editor, with other programs running beside it.
