@@ -145,3 +145,10 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 
 
 2 Jan 2027 UNDER-12 (private, art-out only): director rejected UNDER-11 (painted eyes closed, face shape shifted). Rule: HIS FACE IS THE TRUTH, mesh goes to the scan, nothing painted. His eyes are OPEN narrow slits (old fit_scan.py skipped lids as "closed" = root cause). Refit u12/fit12.py with lid/lip/seam landmarks: face 0.73 mm mean (was 1.16). Bake 512 from scan, clean-up only. Hair cap 312 tris from scan surface, shared hairline.py (symmetric, min -20 deg). Picture UNDER12_a_scan_head_phone.jpg sent to Lead, waiting verdict.
+
+## 2027-01-02 UNDER-14 + add-on (Art seat, private, art-out only)
+- UNDER-14 delivered: eyes on own 64x32 UV islands (iris reads blue from cool photo ref4), hair cap 840 tris; Lead sent only the hair picture to the director.
+- Director 2 Jan: head x0.92 APPROVED; hair needs MESH VOLUME, realistic texture (his or clean own/CC0), hairline read as crooked.
+- Add-on done: x0.92 baked into PL_UnderHead (basis + face_scan) by Head weight, pivot (0,-.0243,1.5701) -> scan_work/UnderSuit_v15_scan.blend; suit untouched. Scan scaled the same in render_u15.
+- Hair = u15/hair15.py (exec'd by render_u15.py): 1512 tris, offset along smoothed skin normals (radial offset dropped the fringe over the brow), curtain below the skull behind the ears, line: flat high forehead, -27 deg sideburn, -36 deg behind ears, -26 nape. Texture = own numpy strands x his scan hair colour.
+- make_tex15 cleans dark scan hair under the new line (temple sides + above z 1.742 only; wider zones erased the brows). Pictures UNDER14_c_hairvolume_phone.jpg + UNDER14_d_body_phone.jpg sent to Lead. Weak: reads like a hood, no waves/sweep, greyish, small temple marks.
