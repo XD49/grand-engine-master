@@ -14,8 +14,9 @@ ridge_side 130 -1058 192 6 -1 14 0 0 1.5 55
 # 2. the cliff (lip near z -1032 at x 20, plateau 151 m, foot 90 m: about 60 degrees). Bench wind turned toward 0 = off the top
 clifftop_off 40 -1030 262 4 0 14 0 1 1.7 60
 cliffup_off 20 -990 180 -28 0 14 0 1 1.7 65
+cliffmid_off 20 -1012 180 -30 0 14 0 0 1.7 65
 # bench wind turned the other way, toward 180 = at the face
-clifffoot_at 20 -996 250 -8 180 14 0 1 1.7 60
+clifffoot_at 20 -1003 250 -10 180 14 0 1 1.7 60
 clifftop_at 40 -1032 262 4 180 14 0 0 1.7 60
 # 3. the radial source passing (6 m wide, 6 m up, 16 m/s down), world wind fresh: flat ground, the slope, the cliff foot
 radial_flat 70 -1094 185 10 -1 7 1 1 1.6 60

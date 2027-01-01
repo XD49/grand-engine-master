@@ -22,7 +22,7 @@ float GefNoise(float2 p)
 // is laid out from the camera's own place, so a turning wind turns the streamers round the eye instead of sweeping them sideways from the world's far zero.
 float4 _GES_Run;   // x = how far the blown snow has run so far, m; yz = how far the gusts have travelled (world xz), m; w = how far a local wind's snow has run, m
 float4 _GES_Piv;   // xy = this camera's place (world xz); zw = the wind frame's (across, along) at that place
-float4 _GES_LW[4]; // LOCAL WINDS near this camera (a downwash): xy = the ground under the source (world xz), z = its radius m, w = its strength 0..1 (0 = none)
+float _GES_LWWall[4]; /* how high each local wind's rim wall stands, 0.4 (source high up) to 1.5 (source low): from LocalWind.HeightM */ float4 _GES_LW[4]; // LOCAL WINDS near this camera (a downwash): xy = the ground under the source (world xz), z = its radius m, w = its strength 0..1 (0 = none)
 float2 GesWindFrame(float2 xz) { float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x), r = xz - _GES_Piv.xy; return float2(dot(r, ac), dot(r, wd)) + _GES_Piv.zw; } // x across the wind, y along it
 // k = how strong the wind is, 0..1. A fresh wind comes in separate gusts with clear ground between (about a third of the ground at a time); a gale hardly lets up
 // (about two thirds). First field run: at 14 m/s the layer showed for 1 s and was gone for 4: a gale does not pause like that.

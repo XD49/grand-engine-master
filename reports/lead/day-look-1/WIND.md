@@ -335,3 +335,18 @@ What works:
 
 Made for the phone, the slope question only: `haze/phone7_wind_1_slope.png`, `haze/phone7_wind_2_ridge.png`, clip `haze/wind4_slope_gale_30fps.webp`
 (180 frames, every frame). Nothing for the cliff or the radial source: they do not answer yet.
+
+## After g13, CODE ONLY, not compiled or run
+
+The Lead's order: cliff first, then the fresh wind's wires, then the rim as one ring; and the slope's bands were "a little too regular, like combed hair".
+- **Cliff, far plumes** (real fact: spindrift off a lip is lit snow thrown clear of the ground, so it is brighter than the hazy air in front of it).
+  At 70 m the plume had the fog's own colour. Now it keeps half its own light through the fog, is 2.4 times denser, much wider (metres, not a ribbon), and
+  each square tries 8 places for a lip instead of 6.
+- **Cliff, at the lip**: the near streamers stood four times higher there and drew thin straight rays. Now only twice; the lip's height is the plumes' work.
+- **Combed bands**: each streamer runs up to 14 degrees off the wind and their lengths differ by four times, so neighbours cross and part.
+- **Fresh wind's wires** (real fact: in a fresh wind snow snakes are soft-edged smoke a hand to a forearm wide, and each lives a second or two):
+  the sheet's snakes are wider, soft at the edge, dimmer at the core, and broken into short puffs with nothing between them. A gale is unchanged.
+- **Rim**: `LocalWind.HeightM` is back: it now drives the height of the rim's streamers (`_GES_LWWall`), up to 1.5 times for a low source, 0.4 for a high
+  one. The wall stands only where the outflow is strongest and its streamers do not thin with height, to read as one ring.
+- Views: the cliff-foot camera moved onto the start of the face (z -1003); a new view half way up the face looking at the lip (`cliffmid_off`).
+Risk: the far plumes may now be too white against the fog (a glowing cloud). To be judged in the run.

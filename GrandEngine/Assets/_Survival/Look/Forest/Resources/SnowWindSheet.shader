@@ -63,16 +63,18 @@ Shader "GE/Survival/Look/SnowWind"
                 float ax = across + (GefNoise(float2((along - run * 1.1) * 0.22, across * 0.15 + _GES_Sheet.w)) - 0.5) * 1.8 + (GefNoise(float2((along - run * 1.6) * 0.7 + 9.1, across * 0.4)) - 0.5) * 0.5;
                 float r1 = 1.0 - abs(2.0 * GefNoise(float2(ax * 0.42 + _GES_Sheet.w, (along - run) * 0.05)) - 1.0);
                 float r2 = 1.0 - abs(2.0 * GefNoise(float2(ax * 1.25 + 3.1 + _GES_Sheet.w * 2.0, (along - run * 1.3) * 0.11)) - 1.0);
-                float puff = 0.1 + 0.9 * smoothstep(0.3, 0.65, GefNoise(float2((along - run * 1.15) * 0.8 + _GES_Sheet.w, ax * 0.8)));
+                float puff = lerp(0.0, 0.1, _GES_B.z * _GES_B.z) + smoothstep(lerp(0.42, 0.3, _GES_B.z), 0.7, GefNoise(float2((along - run * 1.15) * 0.8 + _GES_Sheet.w, ax * 0.8)));
                 float k = _GES_B.z * _GES_Sheet.y; // 0..1 by the weather's wind
                 // THIRD PASS: in a fresh wind the snakes are FEW, THIN and SHARP (a hand to a forearm wide, tens of metres long); they widen and join as the wind rises
-                float k2 = k * k, lo1 = lerp(0.88, 0.52, k2), hi1 = lerp(0.96, 0.93, k2);
-                float snake = max(smoothstep(lo1, hi1, r1), 0.8 * smoothstep(lerp(0.93, 0.60, k2), lerp(0.98, 0.95, k2), r2)) * puff;
+                // run g13: those were thin white WIRES that looked drawn. Now a fresh wind's snakes are wider (a hand and more), soft at the edge, and broken into short
+                // puffs that pass in a moment (no unbroken line)
+                float k2 = k * k, lo1 = lerp(0.68, 0.52, k2), hi1 = lerp(0.97, 0.93, k2);
+                float snake = max(smoothstep(lo1, hi1, r1), 0.8 * smoothstep(lerp(0.78, 0.60, k2), lerp(0.98, 0.95, k2), r2)) * puff;
                 // white on white shows little: under the low sun each snake throws a thin shadow on the snow beside it, on the side away from the sun
                 float shd = 0.0;
                 if (_GEF_Haze.w > 0 && _GES_Sheet.x < 0.2)
                 { float sa = dot(normalize(_GEF_Haze.xz + 1e-5), ac); float r1s = 1.0 - abs(2.0 * GefNoise(float2((ax + sa * 0.22) * 0.42 + _GES_Sheet.w, (along - run) * 0.05)) - 1.0); shd = saturate(smoothstep(lo1, hi1, r1s) * puff - snake) * gust * smoothstep(0.0, 0.25, k); }
-                float a = (snake * (1.5 + 1.2 * (1.0 - k)) + smoothstep(0.5, 0.85, st) * k * k * 0.3) * gust * smoothstep(0.0, 0.25, k) * (0.8 + 0.4 * k); // snakes already in a fresh wind;
+                float a = (snake * (1.3 + 0.4 * (1.0 - k)) + smoothstep(0.5, 0.85, st) * k * k * 0.3) * gust * smoothstep(0.0, 0.25, k) * (0.8 + 0.4 * k); // snakes already in a fresh wind;
                 a *= smoothstep(0.2, 0.85, i.fld.x) * (1.0 + 1.2 * saturate(i.fld.x - 1.0)); shd *= smoothstep(0.2, 0.85, i.fld.x); // slack in a lee: the world wind's layer dies there; thicker on a crest
                 for (int q = 0; q < 4; q++)
                 {   // LOCAL WINDS (a downwash, the searcher's): snakes thrown OUTWARD from under the source in a ring, on top of the world wind's

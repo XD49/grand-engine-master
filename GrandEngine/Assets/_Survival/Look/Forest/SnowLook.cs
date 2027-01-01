@@ -93,7 +93,7 @@ namespace GE.Survival.Look.Forest
         /// Nothing here knows a player. The four nearest each camera are drawn.</summary>
         public static readonly List<LocalWind> LocalWinds = new List<LocalWind>();
         static float runD, localRun; static Vector2 gustV; static readonly Dictionary<Camera, Vector4> pivs = new Dictionary<Camera, Vector4>(); static readonly Vector4[] lwArr = new Vector4[4]; static readonly float[] lwWall = new float[4];
-        static readonly int idRun = Shader.PropertyToID("_GES_Run"), idPiv = Shader.PropertyToID("_GES_Piv"), idLW = Shader.PropertyToID("_GES_LW");
+        static readonly int idRun = Shader.PropertyToID("_GES_Run"), idPiv = Shader.PropertyToID("_GES_Piv"), idLW = Shader.PropertyToID("_GES_LW"), idLWWall = Shader.PropertyToID("_GES_LWWall");
         public static float BenchWindMs = -1f; // the bench holds the ground wind's speed for a clip; -1 = the weather's own
         static float windMs; static Mesh sheet; static Material sheetMat; static MaterialPropertyBlock sheetLow, sheetHigh; static Mesh ring; static Material ringMat; static readonly MaterialPropertyBlock[] ringBlock = new MaterialPropertyBlock[4]; static readonly int idRing = Shader.PropertyToID("_GES_Ring"); const float SheetHalf = 24f;
         static readonly int idSheet = Shader.PropertyToID("_GES_Sheet");
@@ -150,7 +150,7 @@ namespace GE.Survival.Look.Forest
                     if (slot < 0) { float worst = d; for (int k = 0; k < 4; k++) { float dk = new Vector2(lwArr[k].x - at.x, lwArr[k].y - at.z).magnitude; if (dk > worst) { worst = dk; slot = k; } } }
                     if (slot >= 0) { lwArr[slot] = v; lwWall[slot] = l.Wall; }
                 }
-                Shader.SetGlobalVectorArray(idLW, lwArr);
+                Shader.SetGlobalVectorArray(idLW, lwArr); Shader.SetGlobalFloatArray(idLWWall, lwWall); // the rim's height goes to the streamers (the rim wall is made of them since g13)
             }
             // the two fires nearest this camera (the glazed ring by the fire)
             Light a = null, b = null; float da = 60f * 60f, db = da;
@@ -327,7 +327,7 @@ namespace GE.Survival.Look.Forest
         public static void Release()
         {
             if (data != null) { data.CellChanged -= Changed; data = null; }
-            LightNow(false); if (noise) Object.Destroy(noise); noise = null; pivs.Clear(); for (int k = 0; k < 4; k++) lwArr[k] = Vector4.zero; Shader.SetGlobalVectorArray(idLW, lwArr);
+            LightNow(false); if (noise) Object.Destroy(noise); noise = null; pivs.Clear(); for (int k = 0; k < 4; k++) { lwArr[k] = Vector4.zero; lwWall[k] = 1f; } Shader.SetGlobalVectorArray(idLW, lwArr); Shader.SetGlobalFloatArray(idLWWall, lwWall);
             foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); if (w.Field) Object.Destroy(w.Field); }
             wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null; if (stream) Object.Destroy(stream); stream = null; if (ring) Object.Destroy(ring); if (ringMat) Object.Destroy(ringMat); ring = null; ringMat = null; if (plume) Object.Destroy(plume); if (plumeMat) Object.Destroy(plumeMat); plume = null; plumeMat = null;
             foreach (int id in new[] { idA, idB, idC, idWin, idF0, idF1, idFC0, idFC1 }) Shader.SetGlobalVector(id, Vector4.zero);
