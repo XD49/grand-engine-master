@@ -219,6 +219,14 @@
 - **To turn it on:** write `enemy.sleeper_map_stays,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `enemy.sleeper_map_stays,0`
 
+### The machines' map at the wreck stays good while he is away
+
+- **Its name in the file:** `enemy.patrol_map_stays`
+- **What it does:** when he walks more than about 300 m from the wreck, the machines there keep their map. When he is back, the map is read again a little each frame, so there is no stop. A burnt tree of the wreck he fells opens only its own spot on the map.
+- **Default: OFF.** Off, the whole map is read in one frame when he leaves and again when he comes home (a stop of about a tenth and a quarter of a second), and at that moment part of the ground is not there yet.
+- **To turn it on:** write `enemy.patrol_map_stays,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `enemy.patrol_map_stays,0`
+
 ### The hull's walls are solid
 
 - **Its name in the file:** `crash.wall_solid`
@@ -235,6 +243,17 @@
 - **Its numbers:** the rows that begin with `search.` in the numbers table. All are first guesses.
 - **To turn it on:** write `crash.patrol_search,1`
 - **To turn it off again:** delete the row, or write `crash.patrol_search,0`
+
+### The patrol comes for the players, not for the wreck
+
+- **Its name in the file:** `patrol.by_player`
+- **What it does:** everything that gives off heat, light or noise draws a patrol, wherever it is: a fire, a light, a shot, and a player himself as the weakest. The patrol is made out of sight, 77 to 126 m from the player nearest to that thing, and walks to it. It is heard from where a machine is, once, when one first comes within 30 m of a player. After a search that found nothing they search the building nearest to a player, then walk off. A sleeper no longer holds a patrol back; a raid still does.
+- **It works only with** `crash.patrol_search,1`.
+- **A fire left burning is a decoy:** it is stronger than a player, so they go to the fire. It draws only with a player within 150 m of it.
+- **Its numbers:** `patrol.player_strength`, `patrol.draw_reach_m`, `patrol.building_reach_m`, `patrol.cue_at_m`. All are first guesses.
+- **Default: OFF.** Off, a fire, a light or a shot counts only near the wreck, the patrol goes to the wreck, and it is held while a player is at a sleeper.
+- **To turn it on:** write `patrol.by_player,1`
+- **To turn it off again:** delete the row, or write `patrol.by_player,0`
 
 ### Logs keep their side
 
@@ -398,6 +417,16 @@
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.steady_way,1`
 - **To turn it off again:** delete the row, or write `enemy.steady_way,0`
+
+### Machines: a patrol starts where it has a way
+
+- **Its name in the file:** `enemy.start_has_way`
+- **What it does:** a patrol is made only at a place from which the machines can walk to what draws them. Today it can be made at the foot of a cliff it cannot climb, and it stands there. With this on, such a place is passed over and the next one is asked. If no place has a way, the visit waits and asks again every 2 seconds; the log says so, with the number of places asked. Coming down a cliff is allowed.
+- **It asks the land and deep water only,** not walls or the wreck's steel.
+- **Works with and without** `patrol.by_player`.
+- **Default: OFF.** Off is how patrols start today.
+- **To turn it on:** write `enemy.start_has_way,1`
+- **To turn it off again:** delete the row, or write `enemy.start_has_way,0`
 
 ### Machines: deep water is closed
 

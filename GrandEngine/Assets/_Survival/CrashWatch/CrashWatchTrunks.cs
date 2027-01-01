@@ -10,7 +10,7 @@ namespace GE.Survival.CrashWatch
     public sealed partial class CrashWatchPatrol
     {
         public static bool TrunksBlock;
-        sealed class Trunk { public CrashLogs.Log L; public Vector3 P, Q; public float R; public Bounds Box; public bool His; } // P, Q: the middles of the capsule's two round ends
+        sealed class Trunk { public CrashLogs.Log L; public Collider C; public Vector3 P, Q; public float R; public Bounds Box; public bool His; } // P, Q: the middles of the capsule's two round ends
         readonly List<Trunk> trunks = new List<Trunk>(); readonly HashSet<Collider> trunkCols = new HashSet<Collider>(); CrashLogs trunksOf; int trunksSeen;
         /// <summary>gates: the wreck's trunks under the one rule; those without a still shape, left to the old way; how often one became his and its cells were read again, and ms of the last time</summary>
         public int TrunksRuled => trunks.Count; public int TrunksPlain { get; private set; } public int TrunkReads { get; private set; } public double TrunkReadMs { get; private set; }
@@ -25,7 +25,7 @@ namespace GE.Survival.CrashWatch
             foreach (var l in logs.Logs)
             {
                 CapsuleCollider c = null; foreach (var q in caps) if (!trunkCols.Contains(q) && (q.transform.position - l.A).sqrMagnitude < 1e-6f) { c = q; break; } if (!c) { TrunksPlain++; continue; }
-                var up = c.transform.up; var mid = c.transform.TransformPoint(c.center); float half = Mathf.Max(0f, c.height * 0.5f - c.radius); var t = new Trunk { L = l, P = mid - up * half, Q = mid + up * half, R = c.radius, His = his.Contains(l.A) };
+                var up = c.transform.up; var mid = c.transform.TransformPoint(c.center); float half = Mathf.Max(0f, c.height * 0.5f - c.radius); var t = new Trunk { L = l, C = c, P = mid - up * half, Q = mid + up * half, R = c.radius, His = his.Contains(l.A) };
                 t.Box = new Bounds(t.P, Vector3.zero); t.Box.Encapsulate(t.Q); t.Box.Expand(2f * t.R); trunks.Add(t); trunkCols.Add(c);
             }
             Debug.Log($"CW trunks: {trunks.Count} trunks of the wreck are closed ground to the machines until he cuts or moves them{(TrunksPlain > 0 ? $"; {TrunksPlain} have no still shape and stay as before" : "")}"); return trunks.Count > 0;
