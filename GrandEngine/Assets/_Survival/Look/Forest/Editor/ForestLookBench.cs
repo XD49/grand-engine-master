@@ -721,7 +721,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                         var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
                         if (round == 0) { var warm = new List<double>(); Timed(cam, rt, one, 10, warm); } else Timed(cam, rt, one, 40, got[k]);
                         cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
-                        if (round == 1) { yield return null; stats[k] = string.Format(Inv, "editor's own counter after a frame: {0} batches, {1} draw calls, {2} set-pass, {3} k triangles", UnityStats.batches, UnityStats.drawCalls, UnityStats.setPassCalls, UnityStats.triangles / 1000); }
+                        if (round == 1) { yield return null; stats[k] = string.Format(Inv, "editor's own counter after a frame: {0} draw calls, {1} set-pass, {2} k triangles", UnityStats.drawCalls, UnityStats.setPassCalls, UnityStats.triangles / 1000); }
                         if (r.local) SnowLook.LocalWinds.Remove(lw);
                     }
                 double off = 0;

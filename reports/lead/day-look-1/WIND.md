@@ -438,3 +438,36 @@ flat pink) and a camera out in the air, side on to the lip (`cliffair_off`).
 2. The weather owns wind direction and speed (today the look sets them each frame; a server with no camera has none).
 3. The blockers on the processor: DONE in code as `WindBlock.At` (this pass), to be proven by a run.
 Lean for owners (the Lead): Weather for the field and the gust clock; the game for local winds and blockers.
+
+## The wind's cost, run wc1 (1 Jan, 15:57:42 to 16:00:07, ALONE)
+
+EDITOR in batch mode, not a built game. Home PC only (RTX 5060 Ti, Ryzen 5 7600). 1920 x 1080. ms a draw, each draw finished before the next,
+200 draws a row, rows taken in turn. PASS, 0 errors. Two "off" rows differ by 0.01 to 0.11 ms: that is the noise; differences under about 0.1 ms mean nothing.
+
+| Row (median / slowest twentieth, ms) | Flat floor x70 z-1094 | Approved slope x204 z-1180 |
+|---|---|---|
+| off = today | 4.36 / 5.15 | 3.84 / 4.59 |
+| the look, calm (1 m/s) | 5.88 / 6.83 | 5.79 / 6.97 |
+| fresh wind (7 m/s) | 6.21 / 7.30 | 6.01 / 7.16 |
+| gale (14 m/s) | 6.76 / 7.58 | 6.53 / 7.76 |
+| calm + one local wind | 6.41 / 7.28 | 6.31 / 7.09 |
+| fresh + one local wind | 6.65 / 7.94 | 6.63 / 7.49 |
+| gale + one local wind | 7.09 / 7.98 | 6.87 / 7.83 |
+| gale, nothing of the wind drawn | 5.92 / 6.65 | 5.88 / 7.31 |
+| gale with a 100-piece blocker map | 6.52 / 7.41 | 6.63 / 7.84 |
+
+- **The wind alone, over the look in calm:** fresh +0.33 / +0.22 ms; gale +0.88 / +0.74 ms; gale with a local wind +1.21 / +1.08 ms.
+- **Each part in a gale, by its absence, flat floor:** sheet 0.30, streamers 0.39, far plumes 0.05, near plumes 0.02 (all four 0.83). On the slope the four
+  together are 0.65 but the single parts are inside the noise: not resolved. Fresh wind, flat: sheet 0.21, streamers 0.11.
+- **Draw calls:** the editor's counter reads 0 in batch mode. By construction: fresh 1 draw, gale 5 draws, about 21 500 triangles; a local wind at most 1 more.
+- **The field made again for one window:** 7.5 / 7.3 ms, when the window moves 4 m or the wind turns. To be spread over frames before the game.
+- **One `WindField.At` query:** 1.4 to 1.5 microseconds. **One `SnowLook.WindAt`:** 1.6 microseconds.
+- **Blockers, the map's pass:** 10 pieces 33 / 14 ms; 100 pieces 188 / 127 ms; 300 pieces 494 / 362 ms. A freeze each time a wall is placed or the wind turns
+  2 degrees: NOT acceptable as written. Cure: spread over frames, remake only near the changed piece, a grid of pieces.
+  **One `WindBlock.At` query:** 2 / 13 / 26 microseconds for 10 / 100 / 300 pieces.
+- **A map present costs nothing measurable per frame.**
+- Seen by the way: the bench world has 3 real blockers in the cold's wall list near the wreck. The snow's own tracks pass printed 114 to 138 ms the last
+  time a window was made: the approved snow's, not the wind's; not looked into.
+- **Laptop:** no number. Its graphics card is not on record. Estimate by rule only: drawn parts scale with the card, processor parts with one core.
+
+The list of every wind in the game and its owner: `WINDS_IN_GAME.md`.
