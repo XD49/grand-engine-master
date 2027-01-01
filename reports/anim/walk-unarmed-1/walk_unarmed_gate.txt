@@ -1,0 +1,44 @@
+WALK-UNARMED-1. plain clips in the set: True; plainWalk 1.00. Turned = degrees to his right of the way he goes (the line through the shoulders, the line through the hips, the head's front), mean over 2 s; (least to most)
+the rifle in his hands (the rifle set, as before):
+  armed idle                         speed 0.00 m/s  shoulders +66.4 (+66 to +67)  hips +55.0 (+55 to +55)  head +21.3  plain 0.00  gait 0.00 rate x1.00  most a toe or hand went in a frame 0.1 cm
+      now, against his own front: Hips +55, Spine +57, Chest +60, UpperChest +63, Head +21; spine twist to the aim +0.0; body yaw against the walker +0.0
+  armed walk                         speed 2.18 m/s  shoulders +38.9 (+35 to +42)  hips +40.7 (+30 to +50)  head +23.0  plain 0.00  gait 0.00 rate x1.14  most a toe or hand went in a frame 9.5 cm
+      now, against his own front: Hips +50, Spine +47, Chest +40, UpperChest +27, Head +24; spine twist to the aim +0.0; body yaw against the walker +0.0
+  armed run                          speed 3.48 m/s  shoulders +52.3 (+46 to +57)  hips +37.9 (+34 to +42)  head +21.7  plain 0.00  gait 0.64 rate x1.07  most a toe or hand went in a frame 11.0 cm
+      now, against his own front: Hips +34, Spine +41, Chest +45, UpperChest +46, Head +23; spine twist to the aim +0.0; body yaw against the walker +0.0
+the rifle on his back, his arms hang (the plain set):
+  unarmed idle                       speed 0.00 m/s  shoulders +2.5 (+2 to +3)  hips +5.2 (+5 to +5)  head +1.5  plain 1.00  gait 0.00 rate x1.00  most a toe or hand went in a frame 0.0 cm
+      now, against his own front: Hips +5, Spine +3, Chest +3, UpperChest +3, Head +2; spine twist to the aim +0.0; body yaw against the walker +0.0
+  unarmed walk                       speed 2.18 m/s  shoulders +3.4 (-10 to +19)  hips -1.0 (-5 to +3)  head -2.2  plain 1.00  gait 0.13 rate x1.17  most a toe or hand went in a frame 9.4 cm
+      now, against his own front: Hips -1, Spine -2, Chest -3, UpperChest -4, Head -3; spine twist to the aim +0.0; body yaw against the walker +0.0
+  unarmed run                        speed 3.48 m/s  shoulders +0.8 (-22 to +18)  hips +0.3 (-14 to +14)  head +2.7  plain 1.00  gait 0.92 rate x1.02  most a toe or hand went in a frame 9.5 cm
+      now, against his own front: Hips +16, Spine +3, Chest -1, UpperChest -5, Head -1; spine twist to the aim +0.0; body yaw against the walker +0.0
+  unarmed walk right                 speed 2.18 m/s  shoulders -44.0 (-51 to -35)  hips -19.3 (-28 to -6)  head -84.3  plain 1.00  gait 0.07 rate x1.19  most a toe or hand went in a frame 10.2 cm
+      now, against his own front: Hips +71, Spine +59, Chest +52, UpperChest +45, Head +3; spine twist to the aim +0.0; body yaw against the walker -90.0
+  unarmed walk left                  speed 2.18 m/s  shoulders +41.8 (+35 to +50)  hips +22.0 (+7 to +29)  head +83.8  plain 1.00  gait 0.07 rate x1.19  most a toe or hand went in a frame 9.1 cm
+      now, against his own front: Hips -62, Spine -59, Chest -55, UpperChest -51, Head -7; spine twist to the aim +0.0; body yaw against the walker +90.0
+  unarmed walk forward right         speed 2.18 m/s  shoulders -20.3 (-30 to -8)  hips -10.2 (-17 to -2)  head -43.3  plain 1.00  gait 0.10 rate x1.18  most a toe or hand went in a frame 7.4 cm
+      now, against his own front: Hips +35, Spine +28, Chest +24, UpperChest +20, Head +0; spine twist to the aim +0.0; body yaw against the walker -45.0
+  unarmed walk back                  speed 2.18 m/s  shoulders -134.9 (-138 to -131)  hips -143.4 (-152 to -132)  head -167.1  plain 1.00  gait 0.00 rate x1.19  most a toe or hand went in a frame 9.9 cm
+      now, against his own front: Hips +40, Spine +44, Chest +38, UpperChest +29, Head +13; spine twist to the aim +0.0; body yaw against the walker +180.0
+the rifle on his back, the rifle set (plainWalk 0: as it was before this change):
+  before unarmed idle                speed 0.00 m/s  shoulders +66.3 (+66 to +67)  hips +55.0 (+55 to +55)  head +21.3  plain 0.00  gait 0.00 rate x1.00  most a toe or hand went in a frame 0.1 cm
+      now, against his own front: Hips +55, Spine +58, Chest +61, UpperChest +65, Head +21; spine twist to the aim +0.0; body yaw against the walker +0.0
+  before unarmed walk                speed 2.18 m/s  shoulders +38.9 (+35 to +42)  hips +40.7 (+30 to +50)  head +23.0  plain 0.00  gait 0.00 rate x1.14  most a toe or hand went in a frame 9.5 cm
+      now, against his own front: Hips +50, Spine +47, Chest +40, UpperChest +27, Head +24; spine twist to the aim +0.0; body yaw against the walker +0.0
+  before unarmed run                 speed 3.48 m/s  shoulders +52.4 (+46 to +57)  hips +38.0 (+34 to +42)  head +21.7  plain 0.00  gait 0.64 rate x1.07  most a toe or hand went in a frame 11.0 cm
+      now, against his own front: Hips +34, Spine +42, Chest +47, UpperChest +48, Head +23; spine twist to the aim +0.0; body yaw against the walker +0.0
+  before unarmed walk right          speed 2.18 m/s  shoulders -25.9 (-27 to -25)  hips -36.5 (-51 to -21)  head -75.9  plain 0.00  gait 0.00 rate x1.17  most a toe or hand went in a frame 9.1 cm
+      now, against his own front: Hips +61, Spine +60, Chest +58, UpperChest +45, Head +16; spine twist to the aim +0.0; body yaw against the walker -90.0
+  before unarmed walk left           speed 2.18 m/s  shoulders +146.2 (+144 to +150)  hips +140.9 (+128 to +160)  head +105.9  plain 0.00  gait 0.00 rate x1.15  most a toe or hand went in a frame 9.7 cm
+      now, against his own front: Hips +38, Spine +46, Chest +40, UpperChest +24, Head +11; spine twist to the aim +0.0; body yaw against the walker +90.0
+  before unarmed walk forward right  speed 2.18 m/s  shoulders -3.2 (-5 to -2)  hips -2.2 (-11 to +4)  head -21.3  plain 0.00  gait 0.00 rate x1.15  most a toe or hand went in a frame 11.7 cm
+      now, against his own front: Hips +48, Spine +50, Chest +38, UpperChest +20, Head +23; spine twist to the aim +0.0; body yaw against the walker -45.0
+  before unarmed walk back           speed 2.18 m/s  shoulders -121.4 (-124 to -117)  hips -143.4 (-152 to -132)  head -153.6  plain 0.00  gait 0.00 rate x1.19  most a toe or hand went in a frame 10.1 cm
+      now, against his own front: Hips +39, Spine +47, Chest +46, UpperChest +43, Head +27; spine twist to the aim +0.0; body yaw against the walker +180.0
+  walking, he takes the rifle (aim): most a toe went in one frame through the change of set 9.7 cm (plain now 0.00)
+  walking, the rifle goes on his back again: most a toe went in one frame 9.8 cm (plain now 1.00)
+armed walk: shoulders +38.9, hips +40.7. unarmed walk: shoulders +3.4, hips -1.0; run: +0.8, +0.3; idle: +2.5, +5.2
+errors 0
+foot slide: every walk and run row is within 10%
+GATE PASSED

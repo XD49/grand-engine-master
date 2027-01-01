@@ -117,6 +117,10 @@ namespace GE.Survival.AnimMix
         [Tooltip("2c. On real ground the clip's flat block is tilted to the top found (pitch and roll): near the top's height the hands ride the difference")] public bool climbTopTilt = true; [Tooltip("2c. A planted hand keeps its hold through a change of clip")] public bool climbHoldInJoin = true; [Tooltip("2c. A pinned foot's knee keeps the side the clip has it on")] public bool climbKneeKeep = true; [Tooltip("2c. The hips rise for a foot pinned above the clip's floor")] public bool climbHipsUp = true;
         [Header("ANIM-2: hands on the ground (the move rules' hands band): the all-fours loops")]
         [Tooltip("Set by the import: the three crawl clips are in the set (crawl run, crawl, crawl back)")] public bool handsClips;
+        [Tooltip("WALK-UNARMED-1. Set by the import: the plain walk, run and idle are in the set (no rifle in his hands)")] public bool plainClips;
+        [Tooltip("WALK-UNARMED-1. 1 = with the rifle on his back he walks, runs and stands in the plain set; 0 = the rifle set always, as before")] [Range(0f, 1f)] public float plainWalk = 1f;
+        [Tooltip("HUNCH-1. In the plain set (standing, walking, running) his upper body leans forward by this, deg: from the hips and the upper back, shoulders rounded, head a little down. 0 = upright as the clips are. Feet and stride are not touched")] [Range(0f, 25f)] public float hunchDeg;
+        [Tooltip("HUNCH-1. The share of that lean he keeps with the rifle in his hands and not aimed. 0 = none")] [Range(0f, 1f)] public float hunchWithRifle;
         [Tooltip("The clips' own speeds, m/s (read by the import): the loop's rate follows the walker's speed over these")] public float handsRunSpeed = 1.5f, handsCrawlSpeed = 0.6f, handsBackSpeed = 0.5f;
         [Tooltip("The forward loop: on = 'crawl run' (hands and feet, knees off the ground), off = 'crawl' (hands and knees)")] public bool handsRun = true;
         [Tooltip("Share of the ground's slope along his facing the body is tilted by on his hands (1 = hands and feet lie on the slope)")] [Range(0f, 1f)] public float handsPitch = 1f;
@@ -230,7 +234,7 @@ namespace GE.Survival.AnimMix
         [Header("Bench only")]
         [Tooltip("Crouched: this share of the walk speed (used only when the walk speed is not known)")] public float crouchShare = 0.8f;
         [Tooltip("SLEEPER-1. Walking and aiming: this share of the walk's swing is taken out of the chest, so the rifle keeps its line (0 = off, the rifle swings up to 24 deg left once a step)")] [Range(0f, 1f)] public float aimKeep = 1f;
-        [Tooltip("ANIM-1i. Crouched: the body moves at this speed, m/s; each crouch clip is played at the rate that makes its feet cover it. The import sets it to the clips' own speed")] public float crouchSpeed = 1.93f;
+        [Tooltip("ANIM-1i. Crouched: the body moves at this speed, m/s; each crouch clip is played at the rate that makes its feet cover it. The import does not touch it (it did till WALK-UNARMED-1)")] public float crouchSpeed = 1.93f;
         [Tooltip("The crouch clips' own speed at playback 1 (the slowest of the 8 directions), m/s: written by the import")] public float crouchNatural = 1.93f;
         [Tooltip("Hop (J): this high, m, in this long, s")] public float hopM = 0.45f, hopS = 0.6f;
         [Tooltip("The body follows the capsule's height with this time constant, s (steps)")] public float ySmoothS = 0.07f;
@@ -243,25 +247,37 @@ namespace GE.Survival.AnimMix
 
         // the speed the feet cover at playback 1 for gait g (0 walk, 1 run, 2 sprint, 3 crouch), going at `deg` clockwise from the
         // body's front. A blend's children run in step (their lengths blend), so its speed is (sum w v D) / (sum w D).
-        public float Natural(float g, float deg)
+        public float Natural(float g, float deg, float plain = 0f)
         {
             deg = Mathf.Repeat(deg, 360f); int d0 = Mathf.FloorToInt(deg / 45f) % 8, d1 = (d0 + 1) % 8; float fd = deg / 45f - Mathf.Floor(deg / 45f);
             int g0 = Mathf.Clamp(Mathf.FloorToInt(g), 0, 3), g1 = g0 >= 2 ? g0 : g0 + 1; float fg = g0 >= 2 ? 0f : Mathf.Clamp01(g - g0);
-            float L = 0f, D = 0f;
-            void Add(int gi, int di, float w) { var c = Find(Gaits[gi] + " " + Dirs[di]); if (c == null || w <= 0f) return; L += w * c.Speed * c.length; D += w * c.length; }
-            Add(g0, d0, (1f - fg) * (1f - fd)); Add(g0, d1, (1f - fg) * fd);
-            if (g0 < 2) { Add(g1, d0, fg * (1f - fd)); Add(g1, d1, fg * fd); }
+            float L = 0f, D = 0f, p = plainClips ? Mathf.Clamp01(plain) : 0f;
+            void Add(string n, float w) { var c = Find(n); if (c == null || w <= 0f) return; L += w * c.Speed * c.length; D += w * c.length; }
+            void Set(int gi, float w, bool pl)
+            {
+                if (w <= 0f) return;
+                if (pl && gi < 2)
+                {   // WALK-UNARMED-1: the plain set has four ways (forward, right, backward, left)
+                    int q0 = Mathf.FloorToInt(deg / 90f) % 4, q1 = (q0 + 1) % 4; float fq = deg / 90f - Mathf.Floor(deg / 90f);
+                    Add(PlainName(gi, q0), w * (1f - fq)); Add(PlainName(gi, q1), w * fq);
+                }
+                else { Add(Gaits[gi] + " " + Dirs[d0], w * (1f - fd)); Add(Gaits[gi] + " " + Dirs[d1], w * fd); }
+            }
+            Set(g0, (1f - fg) * (1f - p), false); Set(g0, (1f - fg) * p, true);
+            if (g0 < 2) { Set(g1, fg * (1f - p), false); Set(g1, fg * p, true); }
             return D > 1e-4f ? L / D : 0f;
         }
+        /// <summary>WALK-UNARMED-1: the clip of the plain set for gait 0 or 1 going forward (0), right (1), backward (2) or left (3)</summary>
+        public static string PlainName(int gait, int quarter) => Gaits[gait] + " plain " + (quarter == 0 ? "forward" : quarter == 1 ? "right" : quarter == 2 ? "backward" : "left");
 
         // the gait (0..2) for a speed going at deg: the walk clip alone up to walkStretch x its speed, then the walk-run blend whose
         // feet cover the speed at a playback easing from walkStretch back to 1 at the run, then run to sprint at playback 1
-        public float GaitFor(float speed, float deg)
+        public float GaitFor(float speed, float deg, float plain = 0f)
         {
-            float st = Mathf.Max(1f, walkStretch), n0 = Natural(0f, deg), n1 = Natural(1f, deg), n2 = Natural(2f, deg);
+            float st = Mathf.Max(1f, walkStretch), n0 = Natural(0f, deg, plain), n1 = Natural(1f, deg, plain), n2 = Natural(2f, deg, plain);
             if (speed <= n0 * st) return 0f;
-            if (speed < n1) { float lo = 0f, hi = 1f; for (int i = 0; i < 14; i++) { float m = (lo + hi) * 0.5f; if (Natural(m, deg) * Mathf.Lerp(st, 1f, m) < speed) lo = m; else hi = m; } return (lo + hi) * 0.5f; }
-            if (speed < n2) { float lo = 0f, hi = 1f; for (int i = 0; i < 14; i++) { float m = (lo + hi) * 0.5f; if (Natural(1f + m, deg) < speed) lo = m; else hi = m; } return 1f + (lo + hi) * 0.5f; }
+            if (speed < n1) { float lo = 0f, hi = 1f; for (int i = 0; i < 14; i++) { float m = (lo + hi) * 0.5f; if (Natural(m, deg, plain) * Mathf.Lerp(st, 1f, m) < speed) lo = m; else hi = m; } return (lo + hi) * 0.5f; }
+            if (speed < n2) { float lo = 0f, hi = 1f; for (int i = 0; i < 14; i++) { float m = (lo + hi) * 0.5f; if (Natural(1f + m, deg, plain) < speed) lo = m; else hi = m; } return 1f + (lo + hi) * 0.5f; }
             return 2f;
         }
     }

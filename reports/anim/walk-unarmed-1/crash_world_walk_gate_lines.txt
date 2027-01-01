@@ -1,0 +1,23 @@
+LOOPC WALK-UNARMED-1 in the crash world. plain clips in the set True, plainWalk 1.00, crouch speed 1.95 m/s. Turned = degrees to his right of the way he goes (standing: of his own front), mean over 2 s, the run 1.2 s (least to most)
+LOOPC ok: 1: the rifle is in his hands at the start
+LOOPC   the rifle in his hands, standing             went 0.0 m in 2.0 s, top speed 0.00 m/s  shoulders +66.3 (+66 to +67)  hips +55.0  plain 0.00  rifle on his back False  states Idle  open way found
+LOOPC still walk_unarmed_world_armed_walk_behind: WALK-UNARMED-1, the crash world: the rifle in his hands, walking, from behind
+LOOPC still walk_unarmed_world_armed_walk_side: WALK-UNARMED-1, the crash world: the rifle in his hands, walking, from the side
+LOOPC   the rifle in his hands, walking              went 3.6 m in 2.0 s, top speed 1.81 m/s  shoulders +38.8 (+35 to +42)  hips +40.7  plain 0.00  rifle on his back False  states Move  open way found
+LOOPC ok: 2: a bar place picked: the rifle is on his back (on his back True)
+LOOPC ok: 2: standing with the rifle on his back, the plain set is in (plain 1.00)
+LOOPC still walk_unarmed_world_unarmed_idle_behind: WALK-UNARMED-1, the crash world: the rifle on his back, standing, from behind
+LOOPC still walk_unarmed_world_unarmed_idle_side: WALK-UNARMED-1, the crash world: the rifle on his back, standing, from the side
+LOOPC   the rifle on his back, standing              went 0.0 m in 2.0 s, top speed 0.00 m/s  shoulders +3.5 (+2 to +5)  hips +5.8  plain 1.00  rifle on his back True  states Idle  open way NOT found
+LOOPC still walk_unarmed_world_unarmed_walk_behind: WALK-UNARMED-1, the crash world: the rifle on his back, walking, from behind
+LOOPC still walk_unarmed_world_unarmed_walk_side: WALK-UNARMED-1, the crash world: the rifle on his back, walking, from the side
+LOOPC   the rifle on his back, walking               went 3.1 m in 2.0 s, top speed 1.57 m/s  shoulders +4.7 (-8 to +19)  hips -1.2  plain 1.00  rifle on his back True  states Move  open way NOT found
+LOOPC still walk_unarmed_world_unarmed_run_behind: WALK-UNARMED-1, the crash world: the rifle on his back, running (Left Shift), from behind
+LOOPC still walk_unarmed_world_unarmed_run_side: WALK-UNARMED-1, the crash world: the rifle on his back, running (Left Shift), from the side
+LOOPC   the rifle on his back, running (Left Shift)  went 3.4 m in 1.2 s, top speed 2.93 m/s  shoulders +3.8 (-16 to +18)  hips +1.1  plain 1.00  rifle on his back True  states Move  open way found
+LOOPC ok: 3: standing unarmed he stands square (shoulders +3.5, hips +5.8; limit 8)
+LOOPC ok: 3: walking unarmed he is square to the way he goes (shoulders +4.7, hips -1.2; limit 8; with the rifle in his hands +38.8, +40.7)
+LOOPC ok: 3: running unarmed he is square to the way he goes (shoulders +3.8, hips +1.1; limit 8)
+LOOPC ok: 4: the same key again: the rifle is in his hands and the rifle set plays (plain 0.00)
+LOOPC errors logged: 0
+LOOPC GATE PASSED
