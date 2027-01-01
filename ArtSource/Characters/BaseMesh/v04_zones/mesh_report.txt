@@ -1,0 +1,4 @@
+tris v03 870 -> v04 1084
+zones 15
+seam vertex sets 109, max seam weight difference 0.00000
+zone tris {'Foot_L': 42, 'Foot_R': 42, 'ForeArm_L': 16, 'ForeArm_R': 16, 'Hand_L': 150, 'Hand_R': 150, 'Head': 136, 'Hips': 42, 'LowerLeg_L': 16, 'LowerLeg_R': 16, 'Torso': 243, 'UpperArm_L': 62, 'UpperArm_R': 75, 'UpperLeg_L': 39, 'UpperLeg_R': 39}

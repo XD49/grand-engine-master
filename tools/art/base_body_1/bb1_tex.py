@@ -25,10 +25,13 @@ TAKES = {
     # suit colour, main fabric photo + tile size (m), contrast
     "knit":  dict(col=(0.020, 0.022, 0.024), fab=f"{SRC}/acg/Fabric085/Fabric085_1K-JPG_Color.jpg", tile=0.26, con=1.5,
                   mot=f"{SRC}/ph/denmin_fabric_02_Diffuse.jpg", mtile=0.55, mcon=0.9),
-    "quilt": dict(col=(0.060, 0.056, 0.040), fab=f"{SRC}/acg/Fabric049/Fabric049_1K-JPG_Color.jpg", tile=0.30, con=1.6),
-    "cable": dict(col=(0.034, 0.038, 0.040), fab=f"{SRC}/ph/scuba_suede_Diffuse.jpg", tile=0.25, con=1.2),
+    "quilt": dict(col=(0.034, 0.031, 0.022), fab=f"{SRC}/acg/Fabric049/Fabric049_1K-JPG_Color.jpg", tile=0.30, con=1.4,
+                  mot=f"{SRC}/ph/denmin_fabric_02_Diffuse.jpg", mtile=0.55, mcon=0.7, hole=0.77, burn=0.64),
+    "cable": dict(col=(0.024, 0.025, 0.022), fab=f"{SRC}/ph/scuba_suede_Diffuse.jpg", tile=0.25, con=1.6,
+                  mot=f"{SRC}/ph/denmin_fabric_02_Diffuse.jpg", mtile=0.55, mcon=0.8, hole=0.74, burn=0.625),
 }
 T = TAKES[TAKE]
+PHOTO = os.path.join(os.path.dirname(bpy.data.filepath), "..", "..", "..", "_PhotoSource", "ambientCG")   # ArtSource/_PhotoSource/ambientCG
 
 # ------------------------------------------------------------------ mesh prep
 arm, body = L.base_objects()
@@ -133,6 +136,65 @@ def vmul(g, col, rgb):
     return vm.outputs[0]
 
 # ------------------------------------------------------------------ the suit texture (bake shader)
+def rect(g, cx, cy, hw, hh, soft=0.003, ux=None):
+    u = g.x if ux is None else ux
+    return g.mul(g.band(u, cx - hw, cx + hw, soft), g.band(g.y, cy - hh, cy + hh, soft))
+
+def take_details(g, tx, c, take):
+    """what makes each take its own suit, drawn before the crash damage so burns and soot go over it."""
+    x, y, z = g.x, g.y, g.z; ax = g.ab(x)
+    front = g.ramp(z, 0.0, 0.03); back = g.inv(g.ramp(z, -0.03, 0.0))
+    if take == "quilt":
+        # hand-sewn sacking patches over old tears: thigh, chest, belly-back, both elbows; dark stitched rims
+        hes = load(f"{SRC}/ph/hessian_230_Diffuse.jpg"); mh = mean_lum(hes)
+        spots = [(-0.10, 0.64, 0.050, 0.070, front), (0.10, 1.20, 0.048, 0.040, front), (0.07, 1.04, 0.060, 0.045, back),
+                 (0.11, 0.40, 0.040, 0.055, back)]
+        arms = [(0.44, 1.41, 0.045, 0.06), (-0.40, 1.41, 0.040, 0.06)]
+        pm = None; rimm = None
+        for cx, cy, hw, hh, side in spots:
+            a = g.mul(rect(g, cx, cy, hw, hh), side); r = g.mul(g.sub(a, g.mul(rect(g, cx, cy, hw - 0.006, hh - 0.006), side)), 1.0)
+            pm = a if pm is None else g.mx(pm, a); rimm = r if rimm is None else g.mx(rimm, r)
+        for cx, cy, hw, hh in arms:   # arms lie along x in rest: wrap all round the sleeve
+            a = g.mul(g.band(x, cx - hw, cx + hw, 0.003), tx.arm); r = g.sub(a, g.mul(g.band(x, cx - hw + 0.007, cx + hw - 0.007, 0.003), tx.arm))
+            pm = g.mx(pm, a); rimm = g.mx(rimm, r)
+        pc = tint(g, tx.sample(hes, 0.22, 17.0), (0.085, 0.068, 0.045), mh, 1.5)
+        c = g.mixc(pm, c, pc)
+        c = g.mixc(g.mul(g.mul(rimm, g.ramp(g.noise(300, 0), 0.45, 0.55)), 0.9), c, (0.012, 0.010, 0.008))
+        # laced front: a slit down the chest with a leather thong crossing it
+        lea = load(f"{PHOTO}/Leather037/Leather037_1K-JPG_Color.jpg"); ml = mean_lum(lea)
+        run = g.mul(g.mul(g.band(y, 1.12, 1.49, 0.004), front), g.inv(g.ramp(ax, 0.040, 0.046)))
+        slit = g.mul(run, g.inv(g.ramp(ax, 0.004, 0.007)))
+        tri = g.mul(g.ab(g.sub(g.m("FRACT", g.mul(y, 26.0)), 0.5)), 2.0)
+        lace = g.mul(run, g.inv(g.ramp(g.ab(g.sub(ax, g.mul(tri, 0.030))), 0.0025, 0.0045)))
+        eye = g.mul(run, g.mul(g.ramp(tri, 0.86, 0.92), g.band(ax, 0.026, 0.036, 0.002)))
+        c = g.mixc(slit, c, (0.004, 0.004, 0.004))
+        c = g.mixc(eye, c, (0.10, 0.09, 0.07))
+        c = g.mixc(lace, c, tint(g, tx.sample(lea, 0.12, 19.0), (0.060, 0.036, 0.018), ml, 1.2))
+    elif take == "cable":
+        # rubber cable runs: down each sleeve's back, across the shoulders, down the spine; two on the front
+        # from the chest heater socket to the hip tool sockets. Sockets = steel plates with a dark port.
+        met = load(f"{PHOTO}/Metal032/Metal032_1K-JPG_Color.jpg"); mm = mean_lum(met)
+        lea = load(f"{PHOTO}/Leather037/Leather037_1K-JPG_Color.jpg"); ml = mean_lum(lea)
+        armc = g.mul(g.mul(g.ramp(g.sub(0.0, tx.nz_obj), 0.955, 0.985), tx.arm), g.inv(g.ramp(ax, 0.60, 0.61)))
+        yoke = g.mul(g.mul(g.band(y, 1.432, 1.452, 0.003), back), g.inv(g.ramp(ax, 0.192, 0.196)))
+        spine = g.mul(g.mul(g.band(x, -0.011, 0.011, 0.003), g.band(y, 0.96, 1.45, 0.003)), back)
+        fr = g.mul(g.mul(g.band(ax, 0.052, 0.072, 0.003), g.band(y, 0.98, 1.27, 0.003)), front)
+        cab = g.mx(g.mx(armc, yoke), g.mx(spine, fr))
+        cc = tint(g, tx.sample(lea, 0.10, 23.0), (0.014, 0.014, 0.013), ml, 1.0)
+        c = g.mixc(cab, c, cc)
+        clip = g.mul(cab, g.ramp(g.m("FRACT", g.add(g.mul(y, 14.0), g.mul(ax, 14.0))), 0.90, 0.93))   # clips holding the runs down
+        c = g.mixc(clip, c, (0.09, 0.085, 0.075))
+        plates = g.mx(g.mx(g.mul(rect(g, 0.0, 1.29, 0.075, 0.042), front), g.mul(rect(g, 0.0, 1.44, 0.055, 0.045), back)),
+                      g.mx(g.mul(rect(g, 0.062, 0.95, 0.030, 0.030, ux=ax), front), g.mul(g.mul(g.band(ax, 0.55, 0.60, 0.003), tx.arm), g.ramp(g.sub(0.0, tx.nz_obj), 0.6, 0.7))))
+        pc = tint(g, tx.sample(met, 0.30, 29.0), (0.16, 0.15, 0.13), mm, 1.6)
+        c = g.mixc(plates, c, pc)
+        ports = g.mx(g.mul(rect(g, 0.0, 1.29, 0.030, 0.016), front), g.mul(rect(g, 0.0, 1.44, 0.020, 0.020), back))
+        ports = g.mx(ports, g.mul(rect(g, 0.062, 0.95, 0.010, 0.010, ux=ax), front))
+        c = g.mixc(ports, c, (0.006, 0.006, 0.006))
+        glow = g.mul(g.mul(rect(g, 0.0, 1.29, 0.024, 0.004), front), 0.8)          # a dead amber pilot strip
+        c = g.mixc(glow, c, (0.20, 0.08, 0.02))
+    return c
+
 def suit_color(g, take):
     tx = Tex(g)
     x, y, z = g.x, g.y, g.z
@@ -201,6 +263,7 @@ def suit_color(g, take):
     bars = g.mul(g.mul(bars, g.ramp(g.noise(25, 4), 0.30, 0.48)), 0.85)
     colm = g.mx(bandm, bars)
     c = g.mixc(colm, c, tint(g, tx.sample(fab, T["tile"], 9.0), BAND, m_fab, T["con"] * 0.8))
+    c = take_details(g, tx, c, take)
 
     # --- crash damage: soot, dirt, scorch (ash photo), holes showing skin
     soilc = tx.sample(soil, 0.45, 11.0)
@@ -216,8 +279,8 @@ def suit_color(g, take):
     c = g.mixc(soot, c, vmul(g, c, (0.45, 0.43, 0.42)))
     sv = g.n.new("ShaderNodeVectorMath"); sv.operation = "MULTIPLY"; g.l.new(g.rest, sv.inputs[0]); sv.inputs[1].default_value = (1.0, 0.45, 1.0)
     hn = g.noise(13, 5, 0.62, vec=sv.outputs[0], w=21.0)      # rips: small, ragged, stretched along the body
-    thr = 0.72
-    holes = g.mx(g.ramp(hn, thr, thr + 0.006), g.mul(g.ramp(scn, 0.612, 0.617), 1.0))   # torn holes + burnt-through
+    thr = T.get("hole", 0.72)
+    holes = g.mx(g.ramp(hn, thr, thr + 0.006), g.mul(g.ramp(scn, T.get("burn", 0.612), T.get("burn", 0.612) + 0.005), 1.0))   # torn holes + burnt-through
     rim = g.ramp(hn, thr - 0.05, thr)
     c = g.mixc(g.mul(rim, 0.9), c, vmul(g, c, (0.30, 0.28, 0.27)))
 
