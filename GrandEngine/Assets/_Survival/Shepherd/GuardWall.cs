@@ -45,7 +45,7 @@ namespace GE.Survival.Shepherd
             dir = Flat.Dir(shepherd, from); return true;
         }
 
-        /// <summary>wallMost: the tier's number. canOrder: it lives and its order coil is whole (EnemyLife)</summary>
+        /// <summary>wallMost: the tier's number. canOrder: it lives and the part that holds the wall is whole (enemy_parts.csv, the job wall)</summary>
         public void Step(float dt, Vector3 shepherd, bool canOrder, int wallMost, List<Roller> rollers, IReadOnlyList<Seen> players)
         {
             clock += dt; if (again > 0f) again -= dt;
@@ -105,7 +105,7 @@ namespace GE.Survival.Shepherd
         {
             fell.Clear(); now.Remove(id, fell); old.Remove(id, fell); int c = fell.Count; Free(rollers); return c;
         }
-        /// <summary>Its orders are gone (dead, or the order coil): the whole wall comes apart at once</summary>
+        /// <summary>Its orders are gone (dead, or the part with the job wall is broken): the whole wall comes apart at once</summary>
         public void Break(List<Roller> rollers)
         {
             fell.Clear(); now.Clear(fell); old.Clear(fell); Free(rollers); foreach (var r in rollers) if (r.State == RollerState.ToWall) r.State = RollerState.Free;

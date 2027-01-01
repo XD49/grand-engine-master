@@ -24,8 +24,8 @@ namespace GE.Survival.Shepherd
 
         public bool Lost(string part) => lost[Kind[part].At];
         public float Left(string part) => left[Kind[part].At];
-        /// <summary>How many parts that do this job are whole (a job with two grips: 2, 1, 0)</summary>
-        public int Works(string job) { int n = 0; foreach (var p in Kind.Parts) if (p.Stops == job && !lost[p.At]) n++; return n; }
+        /// <summary>How many parts that do this job are whole</summary>
+        public int Works(string job) { int n = 0; foreach (var p in Kind.Parts) if (!lost[p.At] && System.Array.IndexOf(p.Stops, job) >= 0) n++; return n; }
         /// <summary>Open: no plate lies over it, or one of them is off</summary>
         public bool Open(string part)
         {

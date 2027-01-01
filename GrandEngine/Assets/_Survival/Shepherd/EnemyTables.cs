@@ -10,9 +10,10 @@ namespace GE.Survival.Shepherd
     // Three tables of StreamingAssets/Tables. A new enemy, plate or tier is a row, no code line.
     //   enemies.csv         health: the body's. core_kill_part_chance: when it dies through the core, the chance that each other part is destroyed.
     //                       core_blast, core_blast_m: the harm and the reach of that blast.
-    //   enemy_parts.csv     enemy: a row of enemies. kind: plate, component, core or body. health: the part's own (0 = none, core and body).
+    //   enemy_parts.csv     enemy: a row of enemies. kind: plate, component (a module), core, body or solid (iron: a round does nothing). health: the part's own (0 = none: core, body, solid).
     //                       part_x: a hit's number times this harms the part. body_x: times this harms the body. covers: the parts a plate lies over;
-    //                       such a part is open when ONE plate over it is off. stops: what ends when it is lost (EnemyLife.Works).
+    //                       such a part is open when ONE plate over it is off. stops: each job that ends when it is lost (EnemyLife.Works): the
+    //                       Shepherd's are blows, rail (raising it), wall, walk, life. Move a word to another row and that part does the job.
     //   shepherd_tiers.csv  health: the Shepherd's. walk_least, walk_most: rollers awake on patrol. wake_s: one blow each so many seconds.
     //                       cap: awake at once. wall: rollers in the guard wall.
     public static class EnemyTables
@@ -21,15 +22,15 @@ namespace GE.Survival.Shepherd
         public static TableSpec[] Specs() => new[]
         {
             new TableSpec("enemies").Number("health", 1f, 100000f).Number("core_kill_part_chance", 0f, 1f).Number("core_blast", 0f, 1000f).Number("core_blast_m", 0f, 50f).Text("source", 400, true),
-            new TableSpec("enemy_parts").Text("enemy", 40).OptionalWord("kind", EnemyPart.Plate, EnemyPart.Component, EnemyPart.Core, EnemyPart.Body).Number("health", 0f, 100000f).Number("part_x", 0f, 20f).Number("body_x", 0f, 20f).List("covers", 8).Text("stops", 40, true).Text("source", 400, true),
+            new TableSpec("enemy_parts").Text("enemy", 40).OptionalWord("kind", EnemyPart.Plate, EnemyPart.Component, EnemyPart.Core, EnemyPart.Body, EnemyPart.Solid).Number("health", 0f, 100000f).Number("part_x", 0f, 20f).Number("body_x", 0f, 20f).List("covers", 8).List("stops", 8).Text("source", 400, true),
             new TableSpec("shepherd_tiers").Number("health", 1f, 100000f).Whole("walk_least", 0, 60).Whole("walk_most", 0, 60).Number("wake_s", 0.1f, 120f).Whole("cap", 0, 200).Whole("wall", 0, 60).Text("source", 400, true),
         };
     }
 
     public sealed class EnemyPart
     {
-        public const string Plate = "plate", Component = "component", Core = "core", Body = "body";
-        public string Id, Kind, Stops; public float Health, PartX, BodyX; public string[] Covers; public int At;
+        public const string Plate = "plate", Component = "component", Core = "core", Body = "body", Solid = "solid";
+        public string Id, Kind; public string[] Stops; public float Health, PartX, BodyX; public string[] Covers; public int At;
     }
 
     public sealed class EnemyKind
@@ -44,13 +45,14 @@ namespace GE.Survival.Shepherd
         {
             var r = enemies[id] ?? throw new KeyNotFoundException($"ENEMY {id}: no row in enemies.csv");
             var k = new EnemyKind { Id = id, Health = r.Number("health"), CoreKillPartChance = r.Number("core_kill_part_chance"), CoreBlast = r.Number("core_blast"), CoreBlastM = r.Number("core_blast_m") };
-            k.Parts = parts.Rows.Where(p => p.Text("enemy") == id).Select((p, i) => new EnemyPart { Id = p.Id, At = i, Kind = p.Has("kind") ? p.Text("kind") : "", Health = p.Number("health"), PartX = p.Number("part_x"), BodyX = p.Number("body_x"), Covers = p.List("covers").ToArray(), Stops = p.Text("stops") }).ToArray();
+            k.Parts = parts.Rows.Where(p => p.Text("enemy") == id).Select((p, i) => new EnemyPart { Id = p.Id, At = i, Kind = p.Has("kind") ? p.Text("kind") : "", Health = p.Number("health"), PartX = p.Number("part_x"), BodyX = p.Number("body_x"), Covers = p.List("covers").ToArray(), Stops = p.List("stops").ToArray() }).ToArray();
             foreach (var p in k.Parts) k.by[p.Id] = p;
             if (k.Parts.Count(p => p.Kind == EnemyPart.Core) != 1 || k.Parts.Count(p => p.Kind == EnemyPart.Body) != 1) throw new InvalidOperationException($"ENEMY {id}: it needs one core and one body in enemy_parts.csv");
             foreach (var p in k.Parts)
             {
                 if (p.Kind.Length == 0) throw new InvalidOperationException($"ENEMY {p.Id}: no kind");
                 if ((p.Kind == EnemyPart.Plate || p.Kind == EnemyPart.Component) && p.Health <= 0f) throw new InvalidOperationException($"ENEMY {p.Id}: a {p.Kind} needs health");
+                if (p.Kind == EnemyPart.Solid && (p.BodyX > 0f || p.Health > 0f || p.Stops.Length > 0)) throw new InvalidOperationException($"ENEMY {p.Id}: solid iron takes no harm and does no job");
                 if (p.Covers.Length > 0 && p.Kind != EnemyPart.Plate) throw new InvalidOperationException($"ENEMY {p.Id}: only a plate covers");
                 foreach (var c in p.Covers) if (!k.by.ContainsKey(c)) throw new InvalidOperationException($"ENEMY {p.Id}: it covers {c}, which {id} has not");
             }

@@ -65,19 +65,11 @@ namespace GE.Survival.Shepherd
             Rollers.Add(r); return r;
         }
 
-        int Knees => Life.Works("knee"); int Grips => Life.Works("grip");
-        /// <summary>Seconds from blow to blow; 0 = it can wake nobody any more: the hammer catch or both arms are gone, or the hoist motor is (shepherd.hoist_broken_wake_s 0)</summary>
-        public float WakeEvery
-        {
-            get
-            {
-                if (Life.Dead || Life.Works("hammer") == 0 || Grips == 0) return 0f;
-                if (Life.Works("hoist") > 0) return Tier.WakeS;
-                return n.hoistBrokenWakeS > 0f && Grips >= 2 ? n.hoistBrokenWakeS : 0f; // by hand, if he ever wants that: it needs both arms
-            }
-        }
-        public float WalkSpeed => State != ShepherdState.Walks || Life.Works("walk") == 0 || Knees == 0 ? 0f : n.walkMs * (Knees == 1 ? 0.5f : 1f);
-        bool CanWalk => Life.Works("walk") > 0 && Knees > 0;
+        bool Can(string job) => !Life.Dead && Life.Works(job) > 0; // the jobs of enemy_parts.csv
+        /// <summary>Seconds from blow to blow; 0 = it can wake nobody any more: its hoist motor is broken</summary>
+        public float WakeEvery => Can("blows") ? Tier.WakeS : 0f;
+        public float WalkSpeed => State == ShepherdState.Walks && Can("walk") ? n.walkMs : 0f;
+        bool CanWalk => Can("walk");
 
         /// <summary>One step. players: everyone it could meet, seen or not (the squad looks for itself). othersAwake: rollers of other Shepherds that count
         /// in the same cap (0 = the cap is this Shepherd's own). day: the world's day, for the shells that come back</summary>
@@ -88,7 +80,7 @@ namespace GE.Survival.Shepherd
             bool dead = State == ShepherdState.Dead;
             if (dead && LostLeft > 0f) { LostLeft = Mathf.Max(0f, LostLeft - dt); foreach (var r in Rollers) { r.Prey = -1; r.Goal = r.At; } return; }
             Eyes.Step(dt, At, Face, !dead, Rollers, players); Target = Eyes.Nearest(At, out var at); if (Target >= 0) LastSeen = at;
-            if (!dead) { Work(dt, players, day, othersAwake); Turn(dt); Wall.Step(dt, At, Life.Works("orders") > 0, Tier.Wall, Rollers, players); }
+            if (!dead) { Work(dt, players, day, othersAwake); Turn(dt); Wall.Step(dt, At, Can("wall"), Tier.Wall, Rollers, players); }
             Send();
         }
 
@@ -117,10 +109,12 @@ namespace GE.Survival.Shepherd
             float every = WakeEvery;
             if (State == ShepherdState.Walks || State == ShepherdState.Looks)
             {
-                if (!Fights) { Path.Step(dt, At, CanWalk ? n.walkMs * (Knees == 1 ? 0.5f : 1f) : 0f); State = Path.Walks && CanWalk ? ShepherdState.Walks : ShepherdState.Looks; return; }
-                State = ShepherdState.RaisesRail; rail = Knees < 2 || Grips < 2 ? n.railUpHurtS : n.railUpS; Events.Add(new PatrolEvent { Kind = PatrolEventKind.RailUp, At = At }); return;
+                if (!Fights) { Path.Step(dt, At, CanWalk ? n.walkMs : 0f); State = Path.Walks && CanWalk ? ShepherdState.Walks : ShepherdState.Looks; return; }
+                if (!Can("rail")) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; } // its rail stays down: it stands and faces him, only its rollers fight
+                State = ShepherdState.RaisesRail; rail = n.railUpS; Events.Add(new PatrolEvent { Kind = PatrolEventKind.RailUp, At = At }); return;
             }
             if (!Fights) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); beat = 0f; struck = false; return; } // the rail costs its time again
+            if (State == ShepherdState.RaisesRail && !Can("rail")) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; } // the motor broke before the rail stood
             if (State == ShepherdState.RaisesRail) { rail -= dt; if (rail > 0f) return; State = ShepherdState.Stands; dt = -rail; beat = 0f; struck = false; if (every > 0f) Events.Add(new PatrolEvent { Kind = PatrolEventKind.Winch, At = At, Late = dt }); }
             if (every <= 0f) { beat = 0f; struck = false; return; } // it can wake nobody: it stands
             float winch = Mathf.Min(n.winchS, every * 0.6f); beat += dt; // a fast tier winches faster

@@ -482,10 +482,8 @@ grid.block_margin,2,squares drawn round every standing piece of a build of block
 grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth at most,0.5,6
 shepherd.winch_s,1.2,seconds it winches the hammer up before a blow (PATROL-MAKE-1; all its rows work only with patrol.make on once the patrol reads it; director tunes),0.1,20
 shepherd.rail_up_s,3,seconds to swing the rail upright before the first winch; again each time it has walked,0,60
-shepherd.rail_up_hurt_s,6,the same with a knee or an arm gone,0,60
 shepherd.lose_s,5,seconds without sight of anyone before it stops striking,0.5,120
 shepherd.walk_ms,1.2,m/s,0.1,10
-shepherd.hoist_broken_wake_s,0,seconds from blow to blow with the hoist motor broken; 0 = it wakes nobody any more (the Lead's order; Systems proposes 6),0,120
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60
 shepherd.lost_stand_s,8,seconds it stands and looks round after it lost everyone; then it wanders on (Lead stand-in; number Coder 3),0,300
 shepherd.turn_deg_s,90,degrees a second its hood turns,5,1000
