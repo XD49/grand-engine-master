@@ -878,3 +878,324 @@
 - **Default: OFF.** Off is today: each thing is worn as it was before.
 - **To turn it on:** write `gear.worn_by_hand,1`, with `play.one_window` on. Its check passed in Unity on 1 Jan, on and off.
 - **To turn it off again:** delete the row, or write `gear.worn_by_hand,0`
+
+## The look switches of joint-17 (survival/joint17-look-1, Coder 7)
+
+Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and the rows' own notes in `Look/Forest/ForestLookSheetRows.cs` (the Lead, 1 Jan; Coder 7 could not push). Every one is OFF by default: off, nothing of the `Look` folder is loaded and the game draws as today (proven pixel for pixel, see the hand-in). While one is on, the ground and bark are drawn with the look's own copies of their shaders (about +0.3 ms, fixed). The air rows (`look.forest_air*`) need the depth texture: keep them off on the mobile render asset. Only the rows marked accepted were accepted by the director; every other row stays OFF.
+
+### look.forest_airmist
+
+- **Its name in the file:** `look.forest_airmist`
+- **What it does:** ground mist by depth and height over everything, drifting in patches.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airmist,1`
+- **To turn it off again:** delete the row, or write `look.forest_airmist,0`
+
+### look.forest_airglow
+
+- **Its name in the file:** `look.forest_airglow`
+- **What it does:** a fire lights the fog around it.
+- **Accepted:** accepted (night set).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airglow,1`
+- **To turn it off again:** delete the row, or write `look.forest_airglow,0`
+
+### look.forest_airshafts
+
+- **Its name in the file:** `look.forest_airshafts`
+- **What it does:** trunks cut dark rays out of the fire's glow (turns the glow on).
+- **Accepted:** accepted (night set); it turns `look.forest_airglow` on with it.
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airshafts,1`
+- **To turn it off again:** delete the row, or write `look.forest_airshafts,0`
+
+### look.forest_airsnow
+
+- **Its name in the file:** `look.forest_airsnow`
+- **What it does:** falling snow at three depths that takes the fire's light.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Mind:** left out of the night set: not proven in motion.
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airsnow,1`
+- **To turn it off again:** delete the row, or write `look.forest_airsnow,0`
+
+### look.forest_airsky
+
+- **Its name in the file:** `look.forest_airsky`
+- **What it does:** overcast sky: light low haze, a tone greyer overhead.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airsky,1`
+- **To turn it off again:** delete the row, or write `look.forest_airsky,0`
+
+### look.forest_snowcap
+
+- **Its name in the file:** `look.forest_snowcap`
+- **What it does:** snow on branch tops, on the windward side of trunks, up the foot.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_snowcap,1`
+- **To turn it off again:** delete the row, or write `look.forest_snowcap,0`
+
+### look.forest_hoar
+
+- **Its name in the file:** `look.forest_hoar`
+- **What it does:** hoar frost on thin parts and outlines.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_hoar,1`
+- **To turn it off again:** delete the row, or write `look.forest_hoar,0`
+
+### look.forest_wood
+
+- **Its name in the file:** `look.forest_wood`
+- **What it does:** wet near-black to dry silver-grey wood, never pure black.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_wood,1`
+- **To turn it off again:** delete the row, or write `look.forest_wood,0`
+
+### look.forest_sway
+
+- **Its name in the file:** `look.forest_sway`
+- **What it does:** poles swing a little in the wind, thin parts tremble.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_sway,1`
+- **To turn it off again:** delete the row, or write `look.forest_sway,0`
+
+### look.forest_lowfog
+
+- **Its name in the file:** `look.forest_lowfog`
+- **What it does:** the fog thins with height (forest bark and ground only).
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_lowfog,1`
+- **To turn it off again:** delete the row, or write `look.forest_lowfog,0`
+
+### look.forest_tonesteps
+
+- **Its name in the file:** `look.forest_tonesteps`
+- **What it does:** the poles step back in four grey tones (not nature).
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_tonesteps,1`
+- **To turn it off again:** delete the row, or write `look.forest_tonesteps,0`
+
+### look.forest_veil
+
+- **Its name in the file:** `look.forest_veil`
+- **What it does:** a knee-high veil of blown snow drifting with the wind.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_veil,1`
+- **To turn it off again:** delete the row, or write `look.forest_veil,0`
+
+### look.forest_sparkle
+
+- **Its name in the file:** `look.forest_sparkle`
+- **What it does:** crystal glints on near snow.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_sparkle,1`
+- **To turn it off again:** delete the row, or write `look.forest_sparkle,0`
+
+### look.forest_shade
+
+- **Its name in the file:** `look.forest_shade`
+- **What it does:** blue-grey shade on snow.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_shade,1`
+- **To turn it off again:** delete the row, or write `look.forest_shade,0`
+
+### look.forest_ridges
+
+- **Its name in the file:** `look.forest_ridges`
+- **What it does:** wind ridges on open snow.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_ridges,1`
+- **To turn it off again:** delete the row, or write `look.forest_ridges,0`
+
+### look.forest_fireshadow
+
+- **Its name in the file:** `look.forest_fireshadow`
+- **What it does:** the fire's shadows lie on the snow.
+- **Accepted:** accepted (night set).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_fireshadow,1`
+- **To turn it off again:** delete the row, or write `look.forest_fireshadow,0`
+
+### look.forest_skylight
+
+- **Its name in the file:** `look.forest_skylight`
+- **What it does:** overcast light from above: tops lighter, undersides darker.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_skylight,1`
+- **To turn it off again:** delete the row, or write `look.forest_skylight,0`
+
+### look.forest_grade
+
+- **Its name in the file:** `look.forest_grade`
+- **What it does:** cool shadows, a touch of warmth in the lights, lifted blacks.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_grade,1`
+- **To turn it off again:** delete the row, or write `look.forest_grade,0`
+
+### look.sun_path
+
+- **Its name in the file:** `look.sun_path`
+- **What it does:** GAP: home sends this switch's text (the Lead, 1 Jan). Its row's note says: one sun path true to a far-north winter, every day, every weather.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.sun_path,1`
+- **To turn it off again:** delete the row, or write `look.sun_path,0`
+
+### look.twilight
+
+- **Its name in the file:** `look.twilight`
+- **What it does:** a blue hour at each end of the day, as a look only (the clock is not touched).
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.twilight,1`
+- **To turn it off again:** delete the row, or write `look.twilight,0`
+
+### look.moon_path
+
+- **Its name in the file:** `look.moon_path`
+- **What it does:** the night's light comes from a moon on its own path.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.moon_path,1`
+- **To turn it off again:** delete the row, or write `look.moon_path,0`
+
+### look.day_overcast
+
+- **Its name in the file:** `look.day_overcast`
+- **What it does:** bright overcast: a pale patch where the sun stands, soft long shadows.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.day_overcast,1`
+- **To turn it off again:** delete the row, or write `look.day_overcast,0`
+
+### look.day_haze
+
+- **Its name in the file:** `look.day_haze`
+- **What it does:** the hazy sun: the foggy day with a low sun seen in the fog, shafts from the trunks, soft blue shadows.
+- **Accepted:** accepted (hazy sun day; rays on, soft edge halved).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.day_haze,1`
+- **To turn it off again:** delete the row, or write `look.day_haze,0`
+
+### look.day_colour
+
+- **Its name in the file:** `look.day_colour`
+- **What it does:** the wash toned down: air and shade a touch blue, sunlight a touch warm, more saturation.
+- **Accepted:** accepted (colour step 2).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.day_colour,1`
+- **To turn it off again:** delete the row, or write `look.day_colour,0`
+
+### look.snow_form
+
+- **Its name in the file:** `look.snow_form`
+- **What it does:** flat light: hollows a tone darker, crests a touch lighter.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_form,1`
+- **To turn it off again:** delete the row, or write `look.snow_form,0`
+
+### look.snow_blue
+
+- **Its name in the file:** `look.snow_blue`
+- **What it does:** every shade on snow is blue-grey, never neutral grey.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_blue,1`
+- **To turn it off again:** delete the row, or write `look.snow_blue,0`
+
+### look.snow_kinds
+
+- **Its name in the file:** `look.snow_kinds`
+- **What it does:** powder, wind crust with ridges and sheen, packed trail.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_kinds,1`
+- **To turn it off again:** delete the row, or write `look.snow_kinds,0`
+
+### look.snow_contact
+
+- **Its name in the file:** `look.snow_contact`
+- **What it does:** a soft dark line where things meet the snow.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_contact,1`
+- **To turn it off again:** delete the row, or write `look.snow_contact,0`
+
+### look.snow_tracks
+
+- **Its name in the file:** `look.snow_tracks`
+- **What it does:** a dent is blue inside by its depth, crumbs at its lip.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_tracks,1`
+- **To turn it off again:** delete the row, or write `look.snow_tracks,0`
+
+### look.snow_sparkle
+
+- **Its name in the file:** `look.snow_sparkle`
+- **What it does:** crystal glints by fire and lamp, almost none by day.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_sparkle,1`
+- **To turn it off again:** delete the row, or write `look.snow_sparkle,0`
+
+### look.snow_blown
+
+- **Its name in the file:** `look.snow_blown`
+- **What it does:** a thin layer of snow streaming over the surface in wind.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Mind:** NOT for the game in joint-17: it brings the whole wind system (ground wind, streamers, far plumes, blockers), which is not game-ready (agreed with the Lead, 1 Jan). Keep it OFF.
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_blown,1`
+- **To turn it off again:** delete the row, or write `look.snow_blown,0`
+
+### look.snow_fire
+
+- **Its name in the file:** `look.snow_fire`
+- **What it does:** the fire's light wraps into the snow; a glazed ring by the fire.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_fire,1`
+- **To turn it off again:** delete the row, or write `look.snow_fire,0`
+
+### look.snow_relief
+
+- **Its name in the file:** `look.snow_relief`
+- **What it does:** wind-carved lumps and ridges 0.3 to 2 m, fine bump on top, scoured and soft patches.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_relief,1`
+- **To turn it off again:** delete the row, or write `look.snow_relief,0`
+
+### look.snow_drifts
+
+- **Its name in the file:** `look.snow_drifts`
+- **What it does:** long low swells the wind lays across its path (drawn only).
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_drifts,1`
+- **To turn it off again:** delete the row, or write `look.snow_drifts,0`
+
+### look.snow_wells
+
+- **Its name in the file:** `look.snow_wells`
+- **What it does:** a hollow round each trunk foot and a tail of snow behind it (drawn only).
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_wells,1`
+- **To turn it off again:** delete the row, or write `look.snow_wells,0`
