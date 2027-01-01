@@ -8,6 +8,7 @@ namespace GE.Survival.Swarm
     // one (128 x 128; about 250 to 430 ms in one frame). Here the new map is read beside the old one, a few cells a frame; every machine walks on the old,
     // whole one until the last cell is in, then the map changes in one frame. Each cell is read by the same call as before (CellRead), so the cells are the same.
     // What changes meanwhile is read again, only the cells it touches: the land tells each point, box, slide of its window and page (GroundData's events), the
+    // (A spot of land that was touched is first read the cheap way, LandMoved: a snow step tells of every spot it touched, and nearly none of them changed.) The
     // handed-over solids tell their boxes (SwarmSolids.ChangedSince), a hole in the ice its box (ReadGround(min, max)). Only a change without a place (a rule,
     // another land) starts the reading over. What needs the map at once (a raid) finishes the rest in one frame, never more than the whole reading of before.
     public sealed partial class SwarmRig
@@ -34,7 +35,7 @@ namespace GE.Survival.Swarm
             soonTarget = target; soonFrame = Time.frameCount; double ms = SoonRead(settings.siteReadMs); SoonMs += ms; SoonMost = System.Math.Max(SoonMost, ms); SoonFrames++;
             if (SoonLeft > 0)
             {
-                if (SoonAgain <= soonOpen.Length) return false;
+                if (SoonAgain + SoonCheap / 20 <= soonOpen.Length) return false; // a cheap look costs far less than a twentieth of a question
                 SoonForced++; SoonRushMs = SoonRead(double.MaxValue); SoonSwap($", the last {SoonRushMs:0} ms in one frame: more cells had changed meanwhile than the map has"); return true; // the ground changes faster than it is read: never longer than one whole reading
             }
             SoonSwap(""); return true;
@@ -52,12 +53,12 @@ namespace GE.Survival.Swarm
         int SoonLeft => soonOpen.Length - soonNext + soonQueue.Count;
         void SoonStart(Vector3 p, string over)
         {
-            if (over != null) { SoonOvers++; Debug.Log($"SWARM map: the reading of the new map is started over after {soonNext} cells: {over}"); } else { soonBegan = Time.time; Who.Clear(); SoonMostWas = ""; SoonMs = SoonMost = 0; SoonFrames = SoonAgain = 0; }
+            if (over != null) { SoonOvers++; Debug.Log($"SWARM map: the reading of the new map is started over after {soonNext} cells: {over}"); } else { soonBegan = Time.time; Who.Clear(); SoonMostWas = ""; SoonMs = SoonMost = 0; SoonFrames = SoonAgain = SoonCheap = 0; }
             SoonHook(null); soonQueue.Clear(); soonOn = true; soonRush = false; soonOver = null; soonSite = p; soonNext = 0; soonFrame = Time.frameCount;
             soonSolids = SwarmSolids.Version; soonPoint = point; soonRules = settings.groundRules; soonBlocked = Blocked; soonFc = settings.flowCellM; soonNx = SoonCells;
             soonO = new Vector2(p.x - soonNx * soonFc * 0.5f, p.z - soonNx * soonFc * 0.5f); // as GridSetup lays it
             int n = soonNx * soonNx; if (soonHgt == null || soonHgt.Length != n) soonHgt = new float[n]; if (soonOpen == null || soonOpen.Length != n) soonOpen = new byte[n]; if (soonSnow == null || soonSnow.Length != n) soonSnow = new byte[n];
-            if (soonMark == null || soonMark.Length != n) soonMark = new bool[n]; else System.Array.Clear(soonMark, 0, n);
+            if (soonMark == null || soonMark.Length != n) { soonMark = new bool[n]; soonDear = new bool[n]; soonWater = new bool[n]; soonAsked = new float[n * 5]; } else { System.Array.Clear(soonMark, 0, n); System.Array.Clear(soonDear, 0, n); }
             SoonHook(Host.Ground);
         }
         int SoonCells => Mathf.Max(8, Mathf.RoundToInt(settings.windowM / settings.flowCellM));
@@ -76,22 +77,24 @@ namespace GE.Survival.Swarm
             while (SoonLeft > 0)
             {
                 bool re = soonNext >= all; byte o0 = 0, s0 = 0; float h0 = 0f;
-                int c; if (soonNext < all) c = soonNext++; else { c = soonQueue.Dequeue(); soonMark[c] = false; SoonAgain++; if (GateWho) { o0 = soonOpen[c]; s0 = soonSnow[c]; h0 = soonHgt[c]; } }
-                CellRead(g, gc, feet, soonO.x + (c % soonNx + 0.5f) * soonFc, soonO.y + (c / soonNx + 0.5f) * soonFc, out soonOpen[c], out soonHgt[c], out soonSnow[c]);
+                int c; if (soonNext < all) c = soonNext++; else { c = soonQueue.Dequeue(); soonMark[c] = false; if (GateWho) { o0 = soonOpen[c]; s0 = soonSnow[c]; h0 = soonHgt[c]; } }
+                float wx = soonO.x + (c % soonNx + 0.5f) * soonFc, wz = soonO.y + (c / soonNx + 0.5f) * soonFc; bool ask = !re || soonDear[c] || LandMoved(g, gc, feet, c, wx, wz); soonDear[c] = false;
+                if (ask) { if (re) SoonAgain++; CellRead(g, gc, feet, wx, wz, out soonOpen[c], out soonHgt[c], out soonSnow[c]); LandKeep(g, gc, feet, c, wx, wz); }
+                else { SoonCheap++; if (soonOpen[c] != 0) { soonHgt[c] = g.SurfaceHeight(wx, wz); if (soonRules) soonSnow[c] = SnowPrice(SnowLeaves(gc, wx, wz, feet)); } }
                 if (GateWho)
                 {
                     double t = MsSince(t0); if (t - at0 > worstMs) { worstMs = t - at0; worstC = c; } at0 = t; if (!re) fresh++;
-                    else { again++; var w = WhoRow(whoOf?[c] ?? "?"); w[2]++; bool same = o0 == soonOpen[c] && s0 == soonSnow[c]; if (same && Mathf.Abs(h0 - soonHgt[c]) <= 0.01f) w[3]++; else if (same) w[4]++; }
+                    else { again++; var w = WhoRow(whoOf?[c] ?? "?"); w[2]++; if (ask) w[5]++; bool same = o0 == soonOpen[c] && s0 == soonSnow[c]; if (same && Mathf.Abs(h0 - soonHgt[c]) <= 0.01f) w[3]++; else if (same) w[4]++; }
                 }
                 if (MsSince(t0) >= ms) break;
             }
-            double took = MsSince(t0); if (GateWho && took > SoonMost) SoonMostWas = $"{fresh} cells for the first time and {again} again; the slowest one took {worstMs:0.00} ms (cell {worstC}, open {(worstC >= 0 ? soonOpen[worstC] : 0)}); C#'s memory clean-ups in it {System.GC.CollectionCount(0) - gcs}";
+            double took = MsSince(t0); if (GateWho && ms < double.MaxValue && took > SoonMost) SoonMostWas = $"{fresh} cells for the first time and {again} again; the slowest one took {worstMs:0.00} ms (cell {worstC}, open {(worstC >= 0 ? soonOpen[worstC] : 0)}); C#'s memory clean-ups in it {System.GC.CollectionCount(0) - gcs}";
             return took;
         }
         void SoonSwap(string more)
         {
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); var target = soonTarget; SoonDrop(); SetSite(soonSite); soonWhole = true; GridSetup(); soonWhole = false; Target = target; SoonSwapMs = MsSince(t0); SoonTook = Time.time - soonBegan; SiteMoves++;
-            SiteNote = $"read in {SoonFrames} frames, {SoonTook:0.0} s, {SoonAgain} cells again as the ground changed{more}; the change of maps {SoonSwapMs:0.0} ms; since the start: started over {SoonOvers}, finished for a raid {SoonRushes}, for too many changes {SoonForced}";
+            SiteNote = $"read in {SoonFrames} frames, {SoonTook:0.0} s, {SoonAgain} cells asked again as the ground changed, {SoonCheap} more looked at the cheap way{more}; the change of maps {SoonSwapMs:0.0} ms; since the start: started over {SoonOvers}, finished for a raid {SoonRushes}, for too many changes {SoonForced}";
         }
         // SetSite was called for the very place being read (a raid claims the map): the set-up reads only what is left
         bool SoonRushIn()
@@ -110,17 +113,26 @@ namespace GE.Survival.Swarm
         // ---- what changes while it is read ----
         void SoonNoPlace(string why) { if (soonOn) soonOver = why; }
         // every cell whose middle lies in this box and that is read already is read again, once, after the rest
-        /// <summary>gates only (off: nothing of this runs): who marked cells to be read again, and how many of them had not changed. Per name: marks, cells marked, read again, of these the same (open and price the same, height within 1 cm), by height alone</summary>
+        /// <summary>gates only (off: nothing of this runs): who marked cells to be read again, and how many of them had not changed. Per name: marks, cells marked, read again, of these the same (open and price the same, height within 1 cm), by height alone, asked the closed question again</summary>
         public static bool GateWho; public readonly Dictionary<string, int[]> Who = new Dictionary<string, int[]>(); string[] whoOf; string whoNow;
         /// <summary>gates only: what the frame with the most reading was made of</summary>
         public string SoonMostWas { get; private set; } = "";
-        int[] WhoRow(string w) { if (!Who.TryGetValue(w, out var r)) Who[w] = r = new int[5]; return r; }
+        /// <summary>gates only: each touched spot of land asks the closed question again, as before the cheap way</summary>
+        public static bool GateAskAll;
+        /// <summary>gates, of the last reading: cells the land touched that the cheap way settled, without the closed question</summary>
+        public int SoonCheap { get; private set; }
+        const float LandStepM = 0.01f; /* as much as the snow's own step of telling (DriftSettings.writeStep) */ float[] soonAsked; bool[] soonWater, soonDear;
+        // the land where a cell was last asked if it is closed: its height in the middle and at the four corners, and the water's answer
+        void LandKeep(GroundData g, SwarmGround gc, in GroundFeet feet, int c, float x, float z) { float q = soonFc * 0.5f; int k = c * 5; soonAsked[k] = g.SurfaceHeight(x, z); soonAsked[k + 1] = g.SurfaceHeight(x - q, z - q); soonAsked[k + 2] = g.SurfaceHeight(x + q, z - q); soonAsked[k + 3] = g.SurfaceHeight(x - q, z + q); soonAsked[k + 4] = g.SurfaceHeight(x + q, z + q); soonWater[c] = gc.WaterCloses(x, z, feet); }
+        // has it moved a step since then (not since the last look: slow snow adds up). A change between the five points that none of them shows is missed
+        bool LandMoved(GroundData g, SwarmGround gc, in GroundFeet feet, int c, float x, float z) { float q = soonFc * 0.5f; int k = c * 5; bool Far(int i, float h) => Mathf.Abs(h - soonAsked[k + i]) > LandStepM; return Far(0, g.SurfaceHeight(x, z)) || Far(1, g.SurfaceHeight(x - q, z - q)) || Far(2, g.SurfaceHeight(x + q, z - q)) || Far(3, g.SurfaceHeight(x - q, z + q)) || Far(4, g.SurfaceHeight(x + q, z + q)) || soonWater[c] != gc.WaterCloses(x, z, feet); }
+        int[] WhoRow(string w) { if (!Who.TryGetValue(w, out var r)) Who[w] = r = new int[6]; return r; }
         static string WhoCalls() { var t = new System.Diagnostics.StackTrace(2, false); string s = ""; int n = 0; for (int i = 0; i < t.FrameCount && n < 3; i++) { var m = t.GetFrame(i).GetMethod(); string c = m?.DeclaringType?.Name; if (c == null || c == "SwarmRig" || c == "GroundData" && m.Name != "Import" || c.StartsWith("Action")) continue; s += (n++ > 0 ? " < " : "") + c + "." + m.Name; } return s; }
-        void SoonMark(float x0, float z0, float x1, float z1)
+        void SoonMark(float x0, float z0, float x1, float z1, bool land = false)
         {
             if (!soonOn) return; if (GateWho) { whoNow = WhoCalls(); if (whoOf == null || whoOf.Length != soonOpen.Length) whoOf = new string[soonOpen.Length]; WhoRow(whoNow)[0]++; }
             int i0 = Mathf.Max(0, Mathf.FloorToInt((x0 - soonO.x) / soonFc)), j0 = Mathf.Max(0, Mathf.FloorToInt((z0 - soonO.y) / soonFc)), i1 = Mathf.Min(soonNx - 1, Mathf.FloorToInt((x1 - soonO.x) / soonFc)), j1 = Mathf.Min(soonNx - 1, Mathf.FloorToInt((z1 - soonO.y) / soonFc));
-            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { int c = j * soonNx + i; if (c < soonNext && !soonMark[c]) { soonMark[c] = true; soonQueue.Enqueue(c); if (GateWho) { whoOf[c] = whoNow; WhoRow(whoNow)[1]++; } } }
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { int c = j * soonNx + i; if (c < soonNext && !land) soonDear[c] = true; if (c < soonNext && !soonMark[c]) { soonMark[c] = true; soonQueue.Enqueue(c); if (GateWho) { whoOf[c] = whoNow; WhoRow(whoNow)[1]++; } } }
         }
         void SoonHook(GroundData g)
         {
@@ -129,14 +141,15 @@ namespace GE.Survival.Swarm
         }
         void SoonPoint(int i, int j) { if (!soonGround.InRegionMark) SoonBox(i, j, i, j); }
         // a point of the land bears on the heights up to one point's step round it, and a cell asks up to half a body to each side of its middle
-        void SoonBox(int i0, int j0, int i1, int j1) { var g = soonGround; float m = g.Cell + 0.5f; SoonMark(g.Origin.x + i0 * g.Cell - m, g.Origin.y + j0 * g.Cell - m, g.Origin.x + i1 * g.Cell + m, g.Origin.y + j1 * g.Cell + m); }
-        void SoonPage(GroundData.Page p, int i0, int j0) => SoonBox(i0, j0, i0 + p.W - 1, j0 + p.H - 1);
+        void SoonBox(int i0, int j0, int i1, int j1) => SoonLand(i0, j0, i1, j1, !GateAskAll);
+        void SoonLand(int i0, int j0, int i1, int j1, bool land) { var g = soonGround; float m = g.Cell + 0.5f; SoonMark(g.Origin.x + i0 * g.Cell - m, g.Origin.y + j0 * g.Cell - m, g.Origin.x + i1 * g.Cell + m, g.Origin.y + j1 * g.Cell + m, land); }
+        void SoonPage(GroundData.Page p, int i0, int j0) => SoonLand(i0, j0, i0 + p.W - 1, j0 + p.H - 1, false); // another piece of land: all of it is asked
         void SoonReload() => SoonNoPlace("the land was loaded anew");
         // the land's window slid (it follows him): off it a cell is closed. The cells that came under it or left it are read again, with its edge
         void SoonShifted(int di, int dj)
         {
             var g = soonGround; var a = soonLand; var b = g.Origin; soonLand = b; float m = g.Cell + 0.5f, x0 = Mathf.Max(a.x, b.x) + m, z0 = Mathf.Max(a.y, b.y) + m, x1 = Mathf.Min(a.x, b.x) + g.SizeX - m, z1 = Mathf.Min(a.y, b.y) + g.SizeZ - m; // in both: the same land as before
-            for (int c = 0; c < soonNext; c++) { float x = soonO.x + (c % soonNx + 0.5f) * soonFc, z = soonO.y + (c / soonNx + 0.5f) * soonFc; if (x > x0 && x < x1 && z > z0 && z < z1) continue; if (!soonMark[c]) { soonMark[c] = true; soonQueue.Enqueue(c); if (GateWho) { if (whoOf == null || whoOf.Length != soonOpen.Length) whoOf = new string[soonOpen.Length]; whoOf[c] = "the land's window slid"; WhoRow(whoOf[c])[1]++; } } }
+            for (int c = 0; c < soonNext; c++) { float x = soonO.x + (c % soonNx + 0.5f) * soonFc, z = soonO.y + (c / soonNx + 0.5f) * soonFc; if (x > x0 && x < x1 && z > z0 && z < z1) continue; soonDear[c] = true; if (!soonMark[c]) { soonMark[c] = true; soonQueue.Enqueue(c); if (GateWho) { if (whoOf == null || whoOf.Length != soonOpen.Length) whoOf = new string[soonOpen.Length]; whoOf[c] = "the land's window slid"; WhoRow(whoOf[c])[1]++; } } }
         }
     }
 }
