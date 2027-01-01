@@ -19,7 +19,7 @@ namespace GE.Survival.Searcher
         static SearcherSettings S => SearcherRig.S;
         public SearcherEars(SearcherRig r) { rig = r; LoopGun.Blasted += Blast; }
         public void Close() { LoopGun.Blasted -= Blast; }
-        void Blast(Vector3 at, float r) => Hear(at, S.hearBlast);
+        void Blast(Vector3 at, float r) { if (r >= S.hearBlastM) Hear(at, S.hearBlast); } // where it goes off, not where he stands; a core's blast too. A bursting round is counted as its shot only
 
         // each frame; deaf: it has found somebody. Then the shots are counted as heard, and nothing is left over: who shakes it off is not called back to by the fight itself
         public void Step(float dt, bool deaf)

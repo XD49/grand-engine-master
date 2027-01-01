@@ -87,6 +87,7 @@ namespace GE.Survival.Searcher.EditorTools
             yield return Watch(two, null); Check(got || cameS >= 0f, "and it goes there");
 
             yield return Fresh("6: blasts"); c0 = E.Calls; LoopGun.TellBlast(Him.position, 3f); yield return Wait(1f); Check(E.Calls == c0 && Loudest > 4f, $"FORCED (the gun's own word of a blast): one blast makes a noise of {Loudest:0.0} and calls nothing"); for (int i = 0; i < 4; i++) LoopGun.TellBlast(Him.position, 3f); yield return null; Check(E.Calls == c0 + 1, "four more at once call it");
+            yield return Fresh("6b: small bursts"); c0 = E.Calls; for (int i = 0; i < 20; i++) LoopGun.TellBlast(Him.position, 1.5f); yield return null; Check(E.Calls == c0 && E.Places.Count == 0, "FORCED: twenty bursts of 1.5 m (a modded round's own) are no noise of their own");
 
             yield return Fresh("7: the switch off"); SearcherEars.On = false; yield return Wait(1f); Check(sr.Ears == null, "off: nothing listens"); yield return Fire(45); yield return Wait(5f); Check(!sr.Called.HasValue && sr.Ears == null, "off: 45 rounds call nothing"); if (GateInput.On) GateInput.End();
         }

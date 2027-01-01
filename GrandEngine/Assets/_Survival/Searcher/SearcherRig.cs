@@ -39,7 +39,7 @@ namespace GE.Survival.Searcher
         public float dropN = 1f;                           // components it drops
         public float loud = 1f, blow = 1f;                 // the sound's and the blown snow's strength
         // watch.searcher_hears: heavy shooting calls it
-        public float hearShot = 0.5f, hearBlast = 5f;      // what a shot and a blast add to the noise of their place
+        public float hearShot = 0.5f, hearBlast = 5f, hearBlastM = 2.5f; // what a shot and a blast add to the noise of their place; a smaller blast is a round's own burst and no noise of its own
         public float hearTrip = 20f, hearFade = 0.2f;      // at this it comes; what the noise loses each second
         public float hearAgain = 5f;                       // new noise that moves it to a newer place while it is on its way or searching
         public float hearPlaceM = 60f;                     // shots within this of each other are one place
@@ -78,6 +78,7 @@ namespace GE.Survival.Searcher
             H<SearcherSettings>("searcher.blown_snow_x", s => s.blow, (s, v) => s.blow = v);
             H<SearcherSettings>("searcher.hear_shot", s => s.hearShot, (s, v) => s.hearShot = v);
             H<SearcherSettings>("searcher.hear_blast", s => s.hearBlast, (s, v) => s.hearBlast = v);
+            H<SearcherSettings>("searcher.hear_blast_m", s => s.hearBlastM, (s, v) => s.hearBlastM = v);
             H<SearcherSettings>("searcher.hear_trip", s => s.hearTrip, (s, v) => s.hearTrip = v);
             H<SearcherSettings>("searcher.hear_fade_s", s => s.hearFade, (s, v) => s.hearFade = v);
             H<SearcherSettings>("searcher.hear_again", s => s.hearAgain, (s, v) => s.hearAgain = v);
