@@ -1,0 +1,21 @@
+---
+name: enemy-armour-answers
+description: 1 Jan 2027 DECIDED on the enemy armour page - swarm no plate, plates block fully, first armoured machine = big swarm (not the charger), health bar a later settings toggle, patrol of 3 too easy
+metadata:
+  type: project
+---
+
+1 Jan 2027, director on Systems' page `reports/lead/talk-pages-01-01/enemy-talk-armour.html`:
+- "Swarm enemy doesnt need plate" (small swarm machine has no armour; this narrows his own "every enemy has armour").
+- A bullet on a plate does not hurt the body behind it.
+- Health bar: "We should have options in setting later to be able to toggle it on or off."
+- First armoured machine is NOT the charger: "we should introduce a big version of swarm which does have plate armor. And it is significantly tougher. So charger is the second." This is the big swarm one of 25 Dec ([[raid-fog-brute-drops]]), now plated.
+- The Mourner (snowfield machine: man-sized, slow, upright, lamp, whole front plated, tends the war dead, ignores him until he takes from them, groups of 2-4): "Sound cool".
+- Patrol: "we should have more enemy sometimes", "Currently 3 swarm per patrol is too easy."
+- OPEN, he asked the Lead's view: "maybe rifle with the first swarm is too easy. We might need pistol first. And get rifle later?" Lead's view given: make the patrol harder first (size varies, plated lead, fewer magazines), keep the rifle ([[first-gun-rifle-and-restart]]), decide the pistol after his joint-16 play. Not decided.
+
+**How to apply:** page ENEMY-ARMOUR-2 at the enemy-talk session; no code before his yes. See [[enemy-redo]], [[make-it-hard]].
+
+**Later the same day, director on the patrol:** "If we keep the rifle. Then maybe the patrol needs to be like - atleast one armored big swarm (can you give it a name). 1-3 big swarm. - 3-5 swarm always. Or maybe the swarm need abit more health". Lead proposed the working name "the Shepherd" for the big plated swarm one (not confirmed by him) and flagged: each big one drops an item (25 Dec), so 1-3 per patrol floods loot; Lead's leaning = one always, 2-3 only at night/higher/farther, swarm health stays at two shots.
+
+**1 Jan 2027 DECIDED (director):** "Sheperd always and more only at night and further out" (name Shepherd used by him). "small machine needs it own health system as well as sheperd. Every enemy needs it stats and health. Not just 2 shots from everything. Enemy need to move into harm rules" = one enemy stat sheet per kind, and hits go through the game's harm rows (material x kind of harm), as trees do. Drops: "drops rate can be lower for weapons drop. And other drops can be machine parts we can use." Difficulty: "Currently we have strong guns and magazine that.. this is what felt too much like a calm day" (Lead's reading: rifle too strong + too many magazines in the first hours; options to be shown, not yet chosen). Also asked: check why attention never rises on loud noise (ATTENTION-CHECK-1 at Coder 3).

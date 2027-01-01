@@ -239,6 +239,9 @@
 - [Soot on snow: one effect](soot-on-snow-one-effect.md) — 30 Dec: wreck dark patch + ash = one snow shader layer, no new mesh; Lead proposal awaits his yes
 - [Fire light = warmth reach](fire-light-matches-warmth.md) — 30 Dec DECIDED: light edge lies on the warm edge; warmth is the master
 - [Charcoal from dead fires](charcoal-from-dead-fires.md) — 30 Dec DECIDED: fire that dies with wood left gives charcoal = better fuel; ash is never a material
+- [Coder 6 LAG-1 + built player](coder6-lag-1.md) — 1 Jan DONE: build works, a third faster; waits for the word on mends; branch survival/lag-build-1
+- [Coder 6 BUILD-READY-1](coder6-build-ready-1.md) — 1 Jan: built, proved, pushed; left: merge the final joint-16 and rebuild; branch survival/build-ready-1
+- [Coder 6 CO-OP-BASE-1](coder6-coop-base-1.md) — 1 Jan: players type agreed; wait for the final joint-16, rebuild the build, then step 1
 - [Coder 6 state 30 Dec](coder6-state-30-dec.md) — PARKED 31 Dec: heater-2 46b741974 green; park note in the shared notes folder, Coder6-PARK-2026-12-31.md
 - [Patrol: one behaviour, no script](patrol-one-behaviour-no-script.md) — 30 Dec DECIDED: signal draws, they search ~2 min, seeing him starts the fight, fire light reveals him, back next night; burn warning yes
 - [Day darker, loot brightest](day-darker-loot-brightest.md) — 30 Dec: day light a little darker so loot beams and enemy lights are the brightest things; three steps ordered at Coder 4
@@ -261,3 +264,9 @@
 - [Home coders pause after joint-15](home-coders-pause-after-joint15.md) — 31 Dec: after tonight's build, home coders stop; Lead = discussion + office orders only; watch tokens
 - [Joint workflow: night gates](joint-workflow-night-gates.md) — 31 Dec approved: one big joint 16 at the office, short check per piece, full gate at night; laptop away 1 Jan from 09:00
 - [Approved UI is the only UI](approved-ui-is-the-only-ui.md) — 31 Dec: he lost trust; new crafts went into the old bench list and the approved one window stayed off; check every switch against approvals
+- [Beam, not massif](beam-not-massif.md) — 1 Jan 2027 DECIDED: massif need not be seen from far, only the Watcher's beam; no far-land drawing
+- [Searcher replaces the far eye](searcher-replaces-far-eye.md) — 1 Jan 2027: test ordered; big slow loud flying searcher, shot down yes, no far beam, stays above treetops; verdict waits for his play
+- [Tree look answers](tree-look-answers.md) — 1 Jan 2027 DECIDED: bark 128 px/m, silver-based forest with variety, code-built but more realistic, hull texture method
+- [Death: body keeps the loot](death-body-keeps-loot.md) — 1 Jan 2027 DECIDED: wake with nothing, world carries on, items stay on the fallen body until fetched, body never despawns
+- [Real sun path + day look](real-sun-path-day-look.md) — 1 Jan 2027: propose a more beautiful realistic day; one sun path true to real directions; DAY-LOOK-1 at Coder 7
+- [Enemy armour answers](enemy-armour-answers.md) — 1 Jan 2027 DECIDED: swarm no plate, plates block fully, first armoured = big swarm then charger, patrol of 3 too easy; pistol-first OPEN

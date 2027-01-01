@@ -1,0 +1,20 @@
+---
+name: searcher-replaces-far-eye
+description: 1 Jan 2027 - director ordered a test of a big flying searcher (helicopter-like) in place of the far Watcher eye; his answers so far
+metadata:
+  type: project
+---
+
+1 Jan 2027 discussion, then "Yes please build the searcher". The far eye on the summit had line-of-sight trouble over random land; he proposed "a helicopter enemy that flies close by and there could be many".
+
+His answers (decided for the TEST, final verdict waits for his play):
+- Can be shot down; DECIDED: takes about 4 rifle magazines.
+- No far beam from the summit. The light need not be seen from the wake place ([[beam-not-massif]]).
+- Flies high; when it finds the player it lowers itself but stays above the treetops.
+- On foot you CANNOT outrun it (corrected by him the same day; the Lead first read it the other way). Only a vehicle outruns it. Before vehicles the only escape once found is the flashbang ([[flashbang-escape-idea]]); otherwise it calls the raid and there is no getting away. Purpose: it stays scary in the first hours.
+- His picture: "like a flying tank, big and slow and hard to shoot down". Lead's reading: heavy and slow to turn/accelerate, but top speed still above his sprint; lamp turns faster than the body.
+- A BIG flying thing. When it comes: a lot of sound and wind blowing, "just like helicopter". This overrules the Lead's "not a helicopter in sound" condition.
+
+Lead's proposals he has not answered: tower stays on the summit as the dark final place ([[the-watcher-idea]]); few searchers, not many, more with height ([[attention-follows-progress]]); shot down = drops a component, a new one arrives later; light angled forward so trunks cast hiding shadows.
+
+**How to apply:** test = SEARCHER-1 by Coder 4, switch `watch.searcher` OFF, old eye untouched until he has played it. Raid-follows-the-spotlight stays ([[sleeper-play-1-12-24]]). Build it co-op ready ([[coop-plan]]): hunts the nearest player, not `Him`.
