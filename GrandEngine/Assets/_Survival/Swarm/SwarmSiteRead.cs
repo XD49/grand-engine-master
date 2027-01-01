@@ -29,6 +29,11 @@ namespace GE.Survival.Swarm
         /// <summary>Ask each frame while the map should be round p: reads a little more of it (settings.siteReadMs). True in the frame the map has become p's; then target is where they go. With no map yet there is nothing to walk on meanwhile: it is set at once, as SetSite does</summary>
         public bool SiteSoon(Vector3 p, Vector3 target)
         {
+            bool shown = UnityEngine.Profiling.Profiler.enabled; if (!shown && !GateParts) return SiteStep(p, target);
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); if (shown) UnityEngine.Profiling.Profiler.BeginSample(PartNames[10]); bool whole = SiteStep(p, target); if (shown) UnityEngine.Profiling.Profiler.EndSample(); if (GateParts) PartAdd(10, MsSince(t0)); return whole;
+        }
+        bool SiteStep(Vector3 p, Vector3 target)
+        {
             if (hgt == null || main == null || Host == null || !Host.Ready || Host.Ground == null) { SetSite(p); Target = target; SiteMoves++; SiteNote = "read whole in one frame: there was no map to walk on meanwhile"; return true; }
             bool same = soonOn && SoonAt(p); string over = !same ? null : Time.frameCount - soonFrame > 1 ? "it was not asked for a while" : SoonUnfit();
             if (!same || over != null) SoonStart(p, over);
@@ -48,6 +53,22 @@ namespace GE.Survival.Swarm
         }
         /// <summary>the map stays where it is: a reading begun for another place is dropped</summary>
         public void SiteStay() { if (soonOn && !soonRush) SoonDrop(); }
+
+        // ---- what a frame's time went to: names in Unity's profiler, and ms for the checks. Off (no profiler, no check) nothing of this runs ----
+        static readonly string[] PartNames = { "Swarm: map set up, read whole if it is not ready", "Swarm: walk speed, snow shares", "Swarm: his trail read again", "Swarm: walls on the map", "Swarm: whole map again, solids changed", "Swarm: the ways (flow)", "Swarm: the high ways", "Swarm: the machines' steps", "Swarm: keep apart, out of walls", "Swarm: colliders, dead, drawing", "Swarm: the new map's reading and change", "Swarm: (the check) asking who marked" };
+        /// <summary>gates only: keep each part's ms for this frame and the one before</summary>
+        public static bool GateParts; readonly double[] partNow = new double[12], partWas = new double[12]; int partFrame = -1, partAt = -1; long partT; bool partShown;
+        void PartFrame() { if (partFrame == Time.frameCount) return; if (partFrame == Time.frameCount - 1) System.Array.Copy(partNow, partWas, partNow.Length); else System.Array.Clear(partWas, 0, partWas.Length); System.Array.Clear(partNow, 0, partNow.Length); partFrame = Time.frameCount; }
+        // the part that runs from here on; -1 = the end. The set-up is not in UpdateMs (the SWARM-SPIKE line), so that line never showed a whole reading
+        void PartIs(int part)
+        {
+            if (partAt >= 0) { if (partShown) UnityEngine.Profiling.Profiler.EndSample(); if (GateParts) partNow[partAt] += MsSince(partT); partAt = -1; }
+            if (part < 0) return; partShown = UnityEngine.Profiling.Profiler.enabled; if (!partShown && !GateParts) return;
+            if (GateParts) PartFrame(); partAt = part; if (partShown) UnityEngine.Profiling.Profiler.BeginSample(PartNames[part]); partT = System.Diagnostics.Stopwatch.GetTimestamp();
+        }
+        void PartAdd(int part, double ms) { PartFrame(); partNow[part] += ms; }
+        /// <summary>gates: the parts of the frame before this one, those of 1 ms and more; sum = all of them</summary>
+        public string PartsBefore(out double sum) { PartFrame(); sum = 0; string s = ""; for (int i = 0; i < partWas.Length; i++) { sum += partWas[i]; if (partWas[i] >= 1) s += $"{(s == "" ? "" : ", ")}{PartNames[i].Substring(7)} {partWas[i]:0.0} ms"; } return s == "" ? "no part of 1 ms" : s; }
 
         bool SoonAt(Vector3 p) => (soonSite - p).sqrMagnitude < 1e-8f;
         int SoonLeft => soonOpen.Length - soonNext + soonQueue.Count;
@@ -130,7 +151,7 @@ namespace GE.Survival.Swarm
         static string WhoCalls() { var t = new System.Diagnostics.StackTrace(2, false); string s = ""; int n = 0; for (int i = 0; i < t.FrameCount && n < 3; i++) { var m = t.GetFrame(i).GetMethod(); string c = m?.DeclaringType?.Name; if (c == null || c == "SwarmRig" || c == "GroundData" && m.Name != "Import" || c.StartsWith("Action")) continue; s += (n++ > 0 ? " < " : "") + c + "." + m.Name; } return s; }
         void SoonMark(float x0, float z0, float x1, float z1, bool land = false)
         {
-            if (!soonOn) return; if (GateWho) { whoNow = WhoCalls(); if (whoOf == null || whoOf.Length != soonOpen.Length) whoOf = new string[soonOpen.Length]; WhoRow(whoNow)[0]++; }
+            if (!soonOn) return; if (GateWho) { long tw = System.Diagnostics.Stopwatch.GetTimestamp(); whoNow = WhoCalls(); if (GateParts) PartAdd(11, MsSince(tw)); if (whoOf == null || whoOf.Length != soonOpen.Length) whoOf = new string[soonOpen.Length]; WhoRow(whoNow)[0]++; }
             int i0 = Mathf.Max(0, Mathf.FloorToInt((x0 - soonO.x) / soonFc)), j0 = Mathf.Max(0, Mathf.FloorToInt((z0 - soonO.y) / soonFc)), i1 = Mathf.Min(soonNx - 1, Mathf.FloorToInt((x1 - soonO.x) / soonFc)), j1 = Mathf.Min(soonNx - 1, Mathf.FloorToInt((z1 - soonO.y) / soonFc));
             for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { int c = j * soonNx + i; if (c < soonNext && !land) soonDear[c] = true; if (c < soonNext && !soonMark[c]) { soonMark[c] = true; soonQueue.Enqueue(c); if (GateWho) { whoOf[c] = whoNow; WhoRow(whoNow)[1]++; } } }
         }

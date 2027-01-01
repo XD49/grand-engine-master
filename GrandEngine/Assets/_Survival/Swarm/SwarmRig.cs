@@ -481,21 +481,21 @@ namespace GE.Survival.Swarm
         {
             if (Host == null) FindHost();
             if (Host == null || !Host.Ready || Host.Ground == null) return;
-            if (hgt == null || main == null) GridSetup();
-            var sw = Stopwatch.StartNew(); float dt = Mathf.Min(Time.deltaTime, 0.05f); var S = settings; var g = Host.Ground;
+            PartIs(0); if (hgt == null || main == null) GridSetup();
+            PartIs(1); var sw = Stopwatch.StartNew(); float dt = Mathf.Min(Time.deltaTime, 0.05f); var S = settings; var g = Host.Ground;
             var me = Host.Player ? Host.Player.transform.position : Target;
             if (FollowPlayer && Host.Player) Target = me;
             if (S.walkSpeed && WalkMs <= 0f && Host.Player) ReadWalk();
             if (S.snowSlows) SnowShares(g);
             PointUnit();
-            if (S.groundRules && S.trailReread && Host.Player && Time.time >= trailT) { trailT = Time.time + S.trailRereadS; TrailReread(g, me); }
-            if (BreakCells.Version != wallsSeen || settings.climbWallM != wallsClimbM) Walls();
-            if (solidsSeen != SwarmSolids.Version) ReadAll(); // a scene handed over (or took back) solids: the map is read again
-            Keep(main, Target);
+            PartIs(2); if (S.groundRules && S.trailReread && Host.Player && Time.time >= trailT) { trailT = Time.time + S.trailRereadS; TrailReread(g, me); }
+            PartIs(3); if (BreakCells.Version != wallsSeen || settings.climbWallM != wallsClimbM) Walls();
+            PartIs(4); if (solidsSeen != SwarmSolids.Version) ReadAll(); // a scene handed over (or took back) solids: the map is read again
+            PartIs(5); Keep(main, Target);
             Chasers = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0 && Doing[k] == Mode.Chase) Chasers++;
             if (!FollowPlayer && Chasers > 0 && Host.Player) Keep(toPlayer, me);
-            HighMaps(me);
-            Hash(); stuck = 0; float hardM = ApartM * S.hardShare; int hn = Mathf.Max(1, Mathf.CeilToInt(ApartM / fc));
+            PartIs(6); HighMaps(me);
+            PartIs(7); Hash(); stuck = 0; float hardM = ApartM * S.hardShare; int hn = Mathf.Max(1, Mathf.CeilToInt(ApartM / fc));
             float apartM = ApartM, apart2 = apartM * apartM, turn = S.turnDeg * dt;
             for (int k = 0; k < Count; k++)
             {
@@ -640,10 +640,10 @@ namespace GE.Survival.Swarm
                 else if (m == Mode.Chase && dist > 0.1f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turn);
                 gait[k] += hs * dt * S.stepsPerM * Mathf.PI * 2f;
             }
-            if (!Frozen) { Relax(me, hardM, hn, g); OutOfWalls(); }
-            Colliders();
+            PartIs(8); if (!Frozen) { Relax(me, hardM, hn, g); OutOfWalls(); }
+            PartIs(9); Colliders();
             Dead(dt);
-            Draw();
+            Draw(); PartIs(-1);
             UpdateMs = (float)sw.Elapsed.TotalMilliseconds;
         }
         // SWARM-5: the bodies walk at his walk speed (his mover's walk x its walk multiplier), a spread per group; the speedMs slider stays

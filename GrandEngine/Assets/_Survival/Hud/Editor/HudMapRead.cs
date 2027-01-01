@@ -51,21 +51,22 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         /// <summary>the map must go to that place. walk: run beside it, a step a frame. during: called each frame while it is read, with the cells read so far</summary>
-        static IEnumerator MapMoves(SwarmRig sw, string name, Vector3 to, IEnumerator walk = null, System.Action<int> during = null, bool old = false)
+        static IEnumerator MapMoves(SwarmRig sw, string name, Vector3 to, IEnumerator walk = null, System.Action<int> during = null, bool old = false, bool who = false)
         {
             var site0 = sw.Site; var open0 = Map<byte[]>(sw, "open"); var was = CopyMap(sw); int moves = sw.SiteMoves, overs = sw.SoonOvers, forced = sw.SoonForced, broke = 0, frames = 0; bool reading = false; float t0 = Time.realtimeSinceStartup, worst = 0f; var before = new List<float>();
             for (int i = 0; i < 60; i++) { if (sw.SiteReading || sw.SiteMoves != moves) break; before.Add(Time.unscaledDeltaTime * 1000f); Keep(); yield return null; }
-            int gc0 = System.GC.CollectionCount(0), gcWorst = 0; string worstWas = ""; var chunks = Object.FindObjectsByType<GroundChunks>(FindObjectsSortMode.None); int dirty0 = 0; SwarmRig.GateWho = true;
+            int gc0 = System.GC.CollectionCount(0), gcWorst = 0; string worstWas = ""; var chunks = Object.FindObjectsByType<GroundChunks>(FindObjectsSortMode.None); int dirty0 = 0, lastLaid = -1, over50 = 0; stepNote = ""; SwarmRig.GateWho = who; SwarmRig.GateParts = true; /* asking who marked costs a look at the callers for each mark: only where it is wanted */
             int k = sw.Spawn(OnLand(site0 + new Vector3(20f, 0f, 0f)), 0f), gen = k >= 0 ? sw.Gen[k] : -1; // one walks on the old map meanwhile
             while (sw.SiteMoves == moves && Time.realtimeSinceStartup - t0 < 180f)
             {
                 Keep(); if (walk != null && walk.MoveNext()) yield return walk.Current; else yield return null;
                 if (sw.SiteMoves != moves) break; if (!sw.SiteReading) continue; reading = true; frames++; int gc1 = System.GC.CollectionCount(0), dirty = 0; foreach (var x in chunks) if (x) dirty += x.Waiting;
-                if (Time.unscaledDeltaTime * 1000f > worst) { worst = Time.unscaledDeltaTime * 1000f; worstWas = $"frame {frames} of it, {sw.SoonFrames} read; memory clean-ups {gc1 - gc0}; ground chunks waiting {dirty0} before, {dirty} after; {stepNote}"; } gc0 = gc1; dirty0 = dirty;
+                string parts = sw.PartsBefore(out double sum); if (Time.unscaledDeltaTime > 0.05f) over50++; // this frame's delta is the length of the frame before
+                if (Time.unscaledDeltaTime * 1000f > worst) { worst = Time.unscaledDeltaTime * 1000f; worstWas = $"frame {frames} of it, {sw.SoonFrames} read; memory clean-ups {gc1 - gc0}; ground chunks waiting {dirty0} before, {dirty} after; {(lastLaid < 0 ? "the check had laid nothing" : $"the check last laid something {frames - lastLaid} frames before")}. THE SWARM'S PARTS OF IT, {sum:0.0} ms in all: {parts}; not the swarm's: {Time.unscaledDeltaTime * 1000f - sum:0.0} ms"; } gc0 = gc1; dirty0 = dirty;
                 var now = Map<byte[]>(sw, "open"); if (!ReferenceEquals(now, open0) || sw.Site != site0) broke++; else if (during == null) for (int c = 0; c < now.Length; c++) if (now[c] != was.Open[c]) { broke++; break; }
-                stepNote = "the check laid nothing"; during?.Invoke(Map<int>(sw, "soonNext"));
+                stepNote = ""; during?.Invoke(Map<int>(sw, "soonNext")); if (stepNote != "") lastLaid = frames;
             }
-            SwarmRig.GateWho = false;
+            SwarmRig.GateWho = SwarmRig.GateParts = false;
             float change = Time.unscaledDeltaTime * 1000f; bool moved = sw.SiteMoves == moves + 1 && FlatM(sw.Site, to) < 1f; Say(moved, $"{name}: the map has moved there"); if (!moved) yield break;
             double whole = SayEqual(sw, name); Log($"   --   {name}: {sw.SiteNote}");
             Say(reading && broke == 0, $"{name}: until then they had the old map ({frames} frames looked at, {broke} not so)");
@@ -73,8 +74,8 @@ namespace GE.Survival.Hud.EditorTools
             before.Sort(); float mid = before.Count > 0 ? before[before.Count / 2] : 0f;
             Say(old || sw.SoonMost < System.Math.Max(2.0, sw.settings.siteReadMs + 1.0), $"{name}: {sw.SoonMs:0} ms of reading over {sw.SoonFrames} frames, the most in one {sw.SoonMost:0.00} ms, {sw.SoonTook:0.0} s from start till whole on this run's clock, which steps 1/30 s a frame: {sw.SoonFrames / 60f:0.0} s at 60 frames a second, {sw.SoonFrames / 30f:0.0} s at 30; one whole reading now takes {whole:0} ms");
             Log($"   --   {name}: the change of maps itself {sw.SoonSwapMs:0.00} ms; whole frames: {mid:0.0} ms in the middle before, the longest while it read {worst:0.0} ms, the frame of the change {change:0.0} ms");
-            Log($"   --   {name}: the frame with the most reading ({sw.SoonMost:0.00} ms): {sw.SoonMostWas}"); Log($"   --   {name}: the longest whole frame ({worst:0.0} ms; asking who marked makes this run's frames longer): {worstWas}; the land's slow drift took at most {DriftMs():0.0} ms in any frame since the start"); int all = 0, same = 0; foreach (var v in sw.Who.Values) { all += v[2]; same += v[3]; }
-            Log($"   --   {name}: WHO MARKED, {all} cells read again, {same} of them had not changed"); foreach (var w in sw.Who.OrderByDescending(x => x.Value[1]).Take(8)) Log($"          {w.Key}: {w.Value[0]} marks, {w.Value[1]} cells marked, {w.Value[2]} read again: {w.Value[3]} not changed, {w.Value[4]} in height alone, {w.Value[2] - w.Value[3] - w.Value[4]} in open or price; {w.Value[5]} of them asked if they are closed");
+            Log($"   --   {name}: the frame with the most reading ({sw.SoonMost:0.00} ms): {sw.SoonMostWas}"); Log($"   --   {name}: the longest whole frame ({worst:0.0} ms; {over50} of {frames} over 50 ms{(who ? "; asking who marked makes this run's frames longer" : "")}): {worstWas}; the land's slow drift took at most {DriftMs():0.0} ms in any frame since the start"); int all = 0, same = 0; foreach (var v in sw.Who.Values) { all += v[2]; same += v[3]; }
+            if (who) Log($"   --   {name}: WHO MARKED, {all} cells read again, {same} of them had not changed"); foreach (var w in sw.Who.OrderByDescending(x => x.Value[1]).Take(8)) Log($"          {w.Key}: {w.Value[0]} marks, {w.Value[1]} cells marked, {w.Value[2]} read again: {w.Value[3]} not changed, {w.Value[4]} in height alone, {w.Value[2] - w.Value[3] - w.Value[4]} in open or price; {w.Value[5]} of them asked if they are closed");
             if (k >= 0 && sw.IsAlive(k) && sw.Gen[k] == gen) sw.Remove(k); yield return null;
         }
         /// <summary>what one whole reading is made of: the closed-ground question (physics), the height, the price of the snow</summary>
@@ -104,7 +105,7 @@ namespace GE.Survival.Hud.EditorTools
             IEnumerator Away() { Put(116f); float t = Time.time; while (FlatM(sw.Site, crash) > 1f && Time.time - t < 90f) { Keep(); yield return null; } Put(94f); yield return Kept(6); Say(FlatM(sw.Site, crash) < 1f && !sw.SiteReading, "94 m from the sleeper, the map round the crash: nothing is read"); }
 
             Put(94f); yield return Kept(20); Say(FlatM(sw.Site, crash) < 1f && !sw.SiteReading, "94 m from the sleeper nothing is read"); // 20 s: the fine ground comes under him first
-            Put(85f); yield return MapMoves(sw, "85 m from the sleeper", at);
+            Put(85f); yield return MapMoves(sw, "85 m from the sleeper", at, who: true);
             Put(94f); yield return Kept(5); Say(FlatM(sw.Site, at) < 1f && !sw.SiteReading, "back at 94 m it stays round the sleeper");
             Put(116f); yield return MapMoves(sw, "116 m from the sleeper", crash);
 
@@ -116,7 +117,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return MapMoves(sw, "he walks in while it is read", at, GateInput.WalkTo(O.Valley.Camera, he, at + way * 45f, 1f, 60f, 20f), _ => { var p = he.position; if (p.x > o1.x && p.z > o1.y && p.x < o1.x + side && p.z < o1.y + side) walked += FlatM(p, last); last = p; });
             GateInput.Hold(UnityEngine.InputSystem.Key.W, false); sw.settings.siteReadMs = ms; Say(walked > 5f && sw.SoonAgain + sw.SoonCheap > 0, $"he walked {walked:0} m on the new map's ground before it was whole; {sw.SoonAgain} cells were asked again and {sw.SoonCheap} looked at the cheap way");
             // the same walk the old way (every touched spot asks the closed question): both counts side by side, nothing demanded of it
-            int newAsk = sw.SoonAgain, newCheap = sw.SoonCheap, newFrames = sw.SoonFrames; double newMs = sw.SoonMs; yield return Away(); sw.settings.siteReadMs = 0.25f; SwarmRig.GateAskAll = true; Put(85f); yield return MapMoves(sw, "he walks in, the old way", at, GateInput.WalkTo(O.Valley.Camera, he, at + way * 45f, 1f, 60f, 20f), _ => { }, true); SwarmRig.GateAskAll = false; GateInput.Hold(UnityEngine.InputSystem.Key.W, false); sw.settings.siteReadMs = ms;
+            int newAsk = sw.SoonAgain, newCheap = sw.SoonCheap, newFrames = sw.SoonFrames; double newMs = sw.SoonMs; yield return Away(); sw.settings.siteReadMs = 0.25f; SwarmRig.GateAskAll = true; Put(85f); yield return MapMoves(sw, "he walks in, the old way", at, GateInput.WalkTo(O.Valley.Camera, he, at + way * 45f, 1f, 60f, 20f), _ => { }, true, true); SwarmRig.GateAskAll = false; GateInput.Hold(UnityEngine.InputSystem.Key.W, false); sw.settings.siteReadMs = ms;
             Say(newAsk < sw.SoonAgain, $"the same walk, new and old: {newAsk} and {sw.SoonAgain} cells asked again ({newCheap} and {sw.SoonCheap} the cheap way), {newFrames} and {sw.SoonFrames} frames till whole, {newMs:0} and {sw.SoonMs:0} ms of reading");
 
             // a trunk, a block and a wall laid while it is read, and a small thing put down anew each half second: only their cells are read again

@@ -76,3 +76,11 @@ The snow drift tells of every spot a step touched. In the runs on seed 1 about 1
 - **Known limit:** a change of more than 1 cm that lies between those five points and shows at none of them is missed until the next reading.
 - Seed 1: one single cell's question took 3.59 ms in one frame. Cause not known; one cell can't be split.
 - `enemy.map_read_ms` stays 1 (372 frames, 6.2 s at 60 frames a second). At 2: 179 frames, 3.0 s.
+
+## The long frame near a sleeper (1 January, by reading; timers are in, NOT RUN)
+On the joint without this branch (276ea3144) a profiler showed one frame of 372 to 465 ms, 200 to 400 m from the wreck, 348 ms of it in `SwarmRig.Update`.
+
+- **By reading it is the whole map reading this branch takes apart.** There, coming within 90 m of a sleeper throws the map away, and the next `SwarmRig.Update` reads all 16384 cells. Nothing else in that method walks the whole map's ground. One whole reading took 336 to 349 ms near seed 1's sleeper.
+- **The frames of 398 and 335 ms in this branch's check are likely the check's own, not the game's.** 398 ms: in that run each of 1.7 million snow marks looked up its caller. 335 ms (258 without that print): the check hands over solids while it reads, and then the map in use is read whole. No script of the game hands over solids while he plays.
+- The map check now names the parts of its longest frame and looks up callers only in two of its cases. The parts carry names in Unity's profiler ("Swarm: ...").
+- The log line `SWARM-SPIKE` never counted the map's set-up, so it says 0.04 ms for such a frame.
