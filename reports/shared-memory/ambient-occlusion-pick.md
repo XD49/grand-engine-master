@@ -13,3 +13,5 @@ metadata:
 **Why:** baked shadow fits the PS2 look and is free; screen AO covers everything at once but costs frame time and can flicker or smear in fog and snow.
 
 **How to apply:** never raise screen AO without his yes on a picture; for new characters and enemies bake occlusion from the low-poly mesh, not from scan wrinkles.
+
+**VERDICT 1 Jan 2027 ~23:40 (director, after the TODAY / MODEST / STRONG picture): "Ambient occulsion leave it as today. Dont change".** World screen AO stays at today (0.4 / 0.3 / 0.25). The switches look.ao_more and look.ao_strong on survival/forest-look-1 068d5c139 stay OFF and are not to be turned on or offered again unless he raises it. The baked occlusion on the CHARACTER (Art, UNDER-10) is a separate pick and still stands.
