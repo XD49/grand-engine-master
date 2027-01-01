@@ -66,6 +66,7 @@ namespace GE.Survival.Rig
             if (s.mix && s.mix.body) shape.GetComponent<Renderer>().enabled = false; // the mannequin stands in it
             rig.Cam.Target = rig.Player;
             rig.Input = on.AddComponent<WalkerInput>(); rig.Input.Walker = rig.Player; rig.Input.Cam = rig.Cam;
+            Players.Add(Players.LocalId, rig.Player, new PlayerView { Cam = rig.Cam, Keys = rig.Input });
             return rig;
         }
 

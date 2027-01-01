@@ -92,6 +92,7 @@ namespace GE.Survival.Terrain
                 if (body.bodyMaterial) shape.GetComponent<Renderer>().sharedMaterial = body.bodyMaterial;
                 Camera.Target = Player;
                 var input = gameObject.AddComponent<WalkerInput>(); input.Walker = Player; input.Cam = Camera;
+                Players.Add(Players.LocalId, Player, new PlayerView { Cam = Camera, Keys = input });
             }
 
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
