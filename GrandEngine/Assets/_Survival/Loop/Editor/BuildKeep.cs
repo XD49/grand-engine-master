@@ -35,6 +35,7 @@ namespace GE.Survival.Loop.EditorTools
             ("flake_see", PSimple, new[] { See, "_FADING_ON" }, false), ("steam_see", PSimple, new[] { See }, false), // the snow; the supply box's steam
             ("veil", "GE/ParticleVeil", new string[0], false), ("veil_see", "GE/ParticleVeil", new[] { See }, false),
             ("ghost", "GE/Survival/Ghost", new string[0], false),
+            ("glow_ring", "GE/SwarmGlowRing", new string[0], true), // the enemies' blue ring: drawn instanced by a material made in code
             ("wall_plate", "GE/Survival/WallPlate", new string[0], false), // JOINT-16: the hull's skins (CrashPieces.MatFor); no keyword of its own, _UseUV is a float
             ("sprite", "Sprites/Default", new string[0], false), ("lines", "Hidden/Internal-Colored", new string[0], false),
         };
