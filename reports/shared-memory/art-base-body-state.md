@@ -55,6 +55,8 @@ The Art seat session (local_860ddac3-c761-41b2-adf9-da21dcd38c18) reports to the
 - Picture: reports/art/base-body-1/15_joints_v03_v04.jpg.
 - The picture went to the director and the report went to the Lead. A coder has to import v04 into Unity; the Art seat does not.
 
+**1 Jan PASS D DONE (49080f9fb), sent to Lead, waits for verdict:** torso_2k.py welds a new upper torso (trap, collarbones, throat pit; rings R1/R2/R2B/R3 + cut ring z1.28 read from v03; arm sockets capped) onto the head's neck = 800 tris together. hand_2k_d.py = one closed hand (shared knuckle-row verts, webbing verts, thumb grown from a palm hole, v03 forearm copied in and stitched 12->4 at the wrist), 298 tris, only the elbow end open; grip default curl (0,40,80) thumb (70,40,40). Pictures reports/art/body-2k-1/BODY_2K_1_neck_d.jpg + hand_d.jpg (compose_2k_d.py; env TORSO=1 for look_2k, ROOTS=1 FINAL=1 HANDMOD=hand_2k_d for look_hand). Weak: capped arm socket shows as a flat patch in profile; step where new chest meets v03 belly at z1.28; thumb root streak at the wrist; forearm still the v03 box; bar sits forward of the palm.
+
 **Stopped by the Lead:** the under-suit texture takes (knit, quilt, cable) on the stand-in body. The quilt and cable bakes came out black and were never fixed.
 
 **BASE-BODY-REF-1: all 7 boards were sent to the Lead on 1 Jan; waiting for the director's picks.**
