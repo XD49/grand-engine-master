@@ -672,3 +672,21 @@ The pictures:
 - **Raised: nearly.** `wind12_wall_45deg_raised_30fps.webp`. The wall is clear; behind it a bare calm patch with drift streaking past on one side only, so the lean can be read. Without the end stream it is still not the honest picture.
 
 Mended in code after this run (not yet run): the lean starts at the downwind end, not at the wall's middle; the stream runs along the calm's leaned edge, just outside it; the slide rule counts only on a face, not at a corner.
+
+## Run g24 (1 Jan, 17:51:16 to 17:53:40, one other editor running): the 45 degree case mended again + batch 6, commit 1ed111dfd
+
+0 compile or shader errors, 5 PASS 0 FAIL, switches off = today (0 difference). Switches as wind9 (`hazebest+snowbest+colour2`, 14 m/s, gale floor ON 0.12, deflection on); stand-in boxes. No cost number from this run (it was not alone).
+
+45 degrees, the field:
+- The stream off the downwind end is THERE: 0.5 m beyond the end 1.30; 1 m on, 1.22 to 1.43 in a band 1 to 3 m outside the calm; 3 m on, 1.25 to 1.32; 6 m on, 1.09 to 1.13; gone by about 8 m. Inside it the calm (0.15, turned back).
+- Before the face 0.67 rising to 1.03, upwind end 1.00 straight, the calm leaning to the downwind end's side: as g23.
+- The square wall reads as g20 again in every row (1 m before the face 0.88, 0.72, 0.59, 0.52; ends 1.37; lee 0.15 turned back). The closed room: 0.00, and its picture is empty of drift.
+
+The pictures:
+- **45 degrees, eye height: YES, weakly.** `wind13_wall_45deg_eye_30fps.webp`. A pale stream now runs past the near end of the wall and the ground before the face stays bare. The stream is a soft smear, not a strong jet.
+- **45 degrees, raised: YES.** `wind13_wall_45deg_raised_30fps.webp`. A bare calm patch behind the wall, drift streaking past on the downwind end's side, the patch leaning.
+- **Batch 6 from upwind: NO.** `wind13_wall_from_upwind_climb_30fps.webp`. Plenty of ribbons now, and they do travel up the face, but they read as pale rags hanging on the wall, each one separate, and several show hard folded corners (a ribbon has four pieces; at the turn it creases and shows as a sharp triangle). Not one rolling band. No lift before the wall is seen from here.
+- **Batch 6 along the face: NO, nearer.** `wind13_wall_along_face_climb_30fps.webp`. The curl shapes are right in kind (hooks rising and rolling back) but they look painted onto the wall: they lie flat against it, 0.45 m off, with nothing between them and the ground drift.
+- **Batch 6 from 14 m (still): NO.** The far pass does show the wall "working" from a distance, but as the same rags with hard corners.
+
+What is wrong with batch 6, plainly: the ribbon is the wrong brush for a curl. A flat strip of four pieces cannot bend through a turn without creasing, and separate strips do not merge into a cloud. Honest next tries, each small: (a) never draw a ribbon across the foot or top turn, only on the straight climb and the straight approach, and let them fade there; (b) replace the climb by soft round puffs (camera-facing quads) that travel the same path, which merge by nature; (c) a plain soft haze band on the lower face from the same lift number, no moving parts. I would try (b).
