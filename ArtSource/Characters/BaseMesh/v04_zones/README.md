@@ -1,3 +1,4 @@
+**1 Jan 2027: NOT APPROVED.** The director prefers v03 ("I like the old version of base model more"). v03 stays the game body; this version is kept for the record only.
 # Mannequin_v04 zoned (MANNEQUIN-4, 1 Jan 2027, Art)
 Director's ask: "adjust the model at the sharp edge at how the leg connect to body. And at the shoulder."
 - `Mannequin_v04_zoned.fbx` / `.blend` beside this file (both kept out of git; rebuild with the script). v03 untouched.

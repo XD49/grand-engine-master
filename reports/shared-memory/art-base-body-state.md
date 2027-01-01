@@ -10,6 +10,8 @@ metadata:
 
 The Art seat session (local_860ddac3-c761-41b2-adf9-da21dcd38c18) reports to the Lead (local_02a763ff-6e6d-45ad-a30e-983ccab19d7e).
 
+**1 Jan verdict: v04 REJECTED.** The director said "I like the old version of base model more." v03 stays the game body. v04 files are kept on disk with no more work on them, and there are no more joint fixes unless he asks.
+
 **Done on 1 Jan 2027**
 - The director asked directly: "adjust the model at the sharp edge at how the leg connect to body. And at the shoulder."
 - Mannequin v04 answers it, commit 140768875. Tris went 870 -> 1084. The skeleton and the 15 zones are unchanged, and the seams hold. Shading is still flat.
