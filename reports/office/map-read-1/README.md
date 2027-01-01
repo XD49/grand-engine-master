@@ -111,7 +111,7 @@ Nothing else ran on the PC at the start. No exceptions, 58 switches taken, 0 ref
 - **The slow question:** 0 to 2 frames of a reading needed the new rule (3 allowed). It takes 3.10 to 3.19 ms each time, at other cells, open and closed, and the old way has it too (3.36 and 3.16 ms). So it is not the busy PC alone. Cause not known.
 - The seven reds of the run before would have passed the changed claim only if each came from one question; that run did not write it down.
 - A raid that begins in the middle: 244 and 226 ms in one frame. Known, not mended.
-- The whole frames over 100 ms were the check's own: asking who marked, and the solids it hands over. The 248 ms frame of the run before (seed 1, walking in) did not come again: 69 ms.
+- The whole frames over 100 ms were the check's own (asking who marked, the solids it hands over), but for one: seed 1, near, 187 ms in the part that asks who marked: 81 ms were that asking, 1 ms the reading, 105 ms no timer knows. The 248 ms frame of the run before (seed 1, walking in) did not come again: 69 ms.
 - **Not shown:** the home laptop, graphics on screen, a storm.
 
 ## How often a raid still reads the whole map in one frame (1 January, from the rules in the code; not measured in play)
