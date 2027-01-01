@@ -152,3 +152,10 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - Add-on done: x0.92 baked into PL_UnderHead (basis + face_scan) by Head weight, pivot (0,-.0243,1.5701) -> scan_work/UnderSuit_v15_scan.blend; suit untouched. Scan scaled the same in render_u15.
 - Hair = u15/hair15.py (exec'd by render_u15.py): 1512 tris, offset along smoothed skin normals (radial offset dropped the fringe over the brow), curtain below the skull behind the ears, line: flat high forehead, -27 deg sideburn, -36 deg behind ears, -26 nape. Texture = own numpy strands x his scan hair colour.
 - make_tex15 cleans dark scan hair under the new line (temple sides + above z 1.742 only; wider zones erased the brows). Pictures UNDER14_c_hairvolume_phone.jpg + UNDER14_d_body_phone.jpg sent to Lead. Weak: reads like a hood, no waves/sweep, greyish, small temple marks.
+
+## UNDER-15 (2 Jan 2027, delivered to the Lead as one gate picture, private)
+- Eyes: lids opened in the TEXTURE (eyes_photo.py OPEN 1.35: lid skin moved up/down, nothing painted), gaze level; whole eye patch desat .9 then one gain balance to his skin ring -> iris dark grey-brown, no blue. Eye island seam re-matched after PS2.
+- PS2 pass in make_tex15 (PS2=1): per-island blur sigma 4, eyes/brows kept crisper, light flatten .87-1.15 (not on eye islands); hand brow mask BROW; temple/brow-tail band -> his forehead skin; side skin one even tone; smooth pull fill for unscanned texels.
+- Hair (hair15.py; old copy hair15_pre_u15.py): NC 7 wave lumps (GROOVE 15 mm, S-bend), fringe swept to his left (+x flow + edge 7 deg lower on his left), sides end at SIDE_EL -5 deg, behind ear -21, nape -24, curtain only at the back, side boost .20, colour x[1.22,1.02,.82]x1.12 -> [.44,.33,.24], LUMPB light/dark lumps.
+- Blend WITH hair: scan_work/UnderSuit_v15b_hair.blend (saved by render_u15 full run). Picture: director-face-work/UNDER15_gate_phone.jpg (phone16.py). Before set in u15/r_c.
+- Weak, said to the Lead: hair still near a helmet from the front (his real hair is bigger + messier); fringe has no loose locks; ear only a tip; iris grey-brown not rich brown.
