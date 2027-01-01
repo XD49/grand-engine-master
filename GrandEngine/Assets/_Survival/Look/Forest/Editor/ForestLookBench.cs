@@ -751,6 +751,23 @@ namespace GE.Survival.Look.Forest.EditorTools
                     long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); for (int k = 0; k < N; k++) sum += WindBlock.At(g, wt, pp.x + ((k * 37) % 101 - 50) * 0.4f, pp.z + ((k * 53) % 103 - 51) * 0.4f).Share;
                     double q1 = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1e6 / System.Diagnostics.Stopwatch.Frequency / N;
                     Say(string.Format(Inv, "  wcost {0} | blockers, {1} pieces ({2} in the world's list): the drawn map's pass median {3:0.0} ms, most {4:0.0} ms of 5, for {5} points asked; one WindBlock.At query {6:0.00} microseconds (check sum {7:0})", c.Name, n, WindBlock.Boxes.Count, cm[2], cm[4], SnowLook.LastCoverPoints, q1, sum));
+                    {   // AS THE GAME RUNS IT (after run wc1): the work spread over draws. One wall placed among the n, then taken away; the whole map over again (the wind turned); the field over again.
+                        var cam2 = Aim(c, out _, out _, out _); var tg2 = cam2.targetTexture; cam2.targetTexture = rt; SnowLook.BenchSpread = true;
+                        for (int k = 0; k < 4; k++) cam2.Render();
+                        var wall = WindBox.Make(new Vector3(pp.x + 2.5f, Y(pp.x + 2.5f, pp.z + 2.5f) + 1.3f, pp.z + 2.5f), new Vector3(1f, 3.4f, 0.375f), 0f);
+                        string line = "";
+                        for (int act = 0; act < 4; act++)
+                        {
+                            SnowLook.BenchStepReset(); float touch = 0f;
+                            if (act == 0) { WindBlock.Own.Add(wall); WindBlock.Touch(); touch = WindBlock.LastTouchMs; }
+                            else if (act == 1) { WindBlock.Own.RemoveAt(WindBlock.Own.Count - 1); WindBlock.Touch(); touch = WindBlock.LastTouchMs; }
+                            else if (act == 2) SnowLook.BenchMapAgain(); else SnowLook.BenchFieldAgain();
+                            int draws = 0; do { cam2.Render(); draws++; } while (SnowLook.PendingFor(cam2) && draws < 4000);
+                            line += string.Format(Inv, " [{0}: list {1:0.000} ms, then {2} draws with work, the heaviest {3:0.00} ms{4}]", act == 0 ? "one wall placed" : act == 1 ? "it is removed" : act == 2 ? "whole map again" : "field again", touch, SnowLook.LastSteps, SnowLook.LastStepMs, draws >= 4000 ? ", NOT DONE in 4000 draws" : "");
+                        }
+                        SnowLook.BenchSpread = false; cam2.targetTexture = tg2;
+                        Say(string.Format(Inv, "  wcost {0} | spread over draws ({1:0.0} ms a draw allowed), {2} pieces:{3}", c.Name, SnowLook.StepMs, n, line));
+                    }
                 }
                 WindBlock.Own.Clear(); WindBlock.On = true; WindBlock.Touch(); SnowLook.BenchWindMs = -1f; Set("today"); yield return Frames(4); Time.timeScale = 1f;
             }

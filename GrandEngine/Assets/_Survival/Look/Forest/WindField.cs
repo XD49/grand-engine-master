@@ -88,11 +88,19 @@ namespace GE.Survival.Look.Forest
         /// sideways share along the open wind from 32 m upwind to here; the shaders add it to "across the wind", so the drawn lines bend round what bends the air.</summary>
         public static void Fill(float[] px, float[] cross, int n, GroundData g, Vector2 windToward, float x0, float z0, float cell)
         {
-            for (int v = 0; v < n; v++) for (int u = 0; u < n; u++)
+            FillRows(px, cross, n, g, windToward, x0, z0, cell, 0, n); FillEnd(px, cross, n, windToward, cell);
+        }
+        /// <summary>Fill in two parts, so a caller can spread it over frames: rows v0 to v1 (not v1 itself) of the raw field; then FillEnd once, when all rows are in.</summary>
+        public static void FillRows(float[] px, float[] cross, int n, GroundData g, Vector2 windToward, float x0, float z0, float cell, int v0, int v1)
+        {
+            for (int v = v0; v < v1 && v < n; v++) for (int u = 0; u < n; u++)
             {
                 var r = At(g, windToward, x0 + (u + 0.5f) * cell, z0 + (v + 0.5f) * cell); int at = (v * n + u) * 4;
                 px[at] = r.Factor; px[at + 2] = r.Lift; px[at + 3] = r.Spill; cross[v * n + u] = r.Cross;
             }
+        }
+        public static void FillEnd(float[] px, float[] cross, int n, Vector2 windToward, float cell)
+        {
             // first run: the raw shift drew fat worms (where it changes fast across the wind the drawn lines are pulled wide). So it is smoothed over 6 m and halved:
             // the lines lean round a face, they do not knot
             var sm = new float[n * n];
@@ -177,7 +185,63 @@ namespace GE.Survival.Look.Forest
         /// <summary>Goes up whenever Boxes changed: a drawn map made for an older number is stale.</summary>
         public static int Version { get; private set; }
         static readonly List<WindBox> fromWalls = new List<WindBox>(); static long wallsSum = -1;
-        public static void Touch() { Boxes.Clear(); Boxes.AddRange(fromWalls); Boxes.AddRange(Own); Version++; }
+        // Run wc1: one query asked every piece in reach (26 microseconds with 300). Now the pieces lie in a grid of 8 m squares and a query takes only those
+        // that can matter to it: from 2 m downwind of the place to the reach upwind, in a strip that widens upwind.
+        const float GridM = 8f; static readonly Dictionary<long, List<WindBox>> grid = new Dictionary<long, List<WindBox>>(); static float maxRad;
+        static long CellKey(int i, int j) => ((long)i << 32) ^ (uint)j;
+        // What changed, Touch by Touch, so a drawn map can remake only what a placed or removed piece can reach
+        struct Change { public int Ver; public WindBox Box; }
+        static readonly List<Change> log = new List<Change>(); static int logFloor; static HashSet<long> keys = new HashSet<long>(), keys2 = new HashSet<long>(); static readonly List<WindBox> prev = new List<WindBox>();
+        public static float LastTouchMs { get; private set; }
+        static long Key(in WindBox b)
+        {
+            unchecked
+            {
+                long h = 17; h = h * 31 + System.BitConverter.SingleToInt32Bits(b.At.x); h = h * 31 + System.BitConverter.SingleToInt32Bits(b.At.y); h = h * 31 + System.BitConverter.SingleToInt32Bits(b.Half.x); h = h * 31 + System.BitConverter.SingleToInt32Bits(b.Half.y);
+                h = h * 31 + System.BitConverter.SingleToInt32Bits(b.Cos); h = h * 31 + System.BitConverter.SingleToInt32Bits(b.Sin); h = h * 31 + System.BitConverter.SingleToInt32Bits(b.Lo); h = h * 31 + System.BitConverter.SingleToInt32Bits(b.Hi); h = h * 31 + System.BitConverter.SingleToInt32Bits(b.Share); return h;
+            }
+        }
+        public static void Touch()
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            prev.Clear(); prev.AddRange(Boxes); Boxes.Clear(); Boxes.AddRange(fromWalls); Boxes.AddRange(Own); Version++;
+            keys2.Clear(); foreach (var b in Boxes) keys2.Add(Key(b)); int n0 = log.Count;
+            foreach (var b in Boxes) if (!keys.Contains(Key(b))) log.Add(new Change { Ver = Version, Box = b });
+            foreach (var b in prev) if (!keys2.Contains(Key(b))) log.Add(new Change { Ver = Version, Box = b });
+            if (log.Count - n0 > 64) { log.Clear(); logFloor = Version; }
+            else if (log.Count > 256) { logFloor = log[127].Ver; log.RemoveRange(0, 128); } // the oldest half is forgotten: a map older than that is made whole again // too much at once (a base loaded): whoever keeps a map makes it whole again
+            (keys, keys2) = (keys2, keys);
+            foreach (var l0 in grid.Values) l0.Clear(); maxRad = 0f; // the lists are kept: no garbage each time a piece is placed
+            foreach (var b in Boxes)
+            {
+                long k = CellKey(Mathf.FloorToInt(b.At.x / GridM), Mathf.FloorToInt(b.At.y / GridM));
+                if (!grid.TryGetValue(k, out var l)) grid[k] = l = new List<WindBox>(); l.Add(b); if (b.Rad > maxRad) maxRad = b.Rad;
+            }
+            LastTouchMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
+        }
+        /// <summary>The pieces placed or removed since version ver, added to into. false: too much changed to tell (make the whole map again).</summary>
+        public static bool ChangesSince(int ver, List<WindBox> into)
+        {
+            if (ver < logFloor) return false; foreach (var c in log) if (c.Ver > ver) into.Add(c.Box); return true;
+        }
+        /// <summary>The pieces that can matter to the wind at a place (or anywhere within margin metres of it), added to into.</summary>
+        public static void Gather(float x, float z, Vector2 windToward, float margin, List<WindBox> into)
+        {
+            if (Boxes.Count == 0) return; if (Boxes.Count <= 12) { into.AddRange(Boxes); return; } float R = ReachM + maxRad + margin;
+            int i0 = Mathf.FloorToInt((x - R) / GridM), i1 = Mathf.FloorToInt((x + R) / GridM), j0 = Mathf.FloorToInt((z - R) / GridM), j1 = Mathf.FloorToInt((z + R) / GridM);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                if (!grid.TryGetValue(CellKey(i, j), out var l)) continue;
+                for (int k = 0; k < l.Count; k++)
+                {
+                    var b = l[k]; float dx = b.At.x - x, dz = b.At.y - z, up = -(dx * windToward.x + dz * windToward.y), side = Mathf.Abs(dz * windToward.x - dx * windToward.y);
+                    if (up < -(2f + b.Rad + margin) || up > ReachM + b.Rad + margin) continue;
+                    if (side > Mathf.Max(up, 0f) / 3f + b.Rad * 1.2f + 1.5f + margin * 1.34f) continue;
+                    into.Add(b);
+                }
+            }
+        }
+        [System.ThreadStatic] static List<WindBox> scratch;
         /// <summary>The cold's own list of walls (SnowRig.ExtraWalls and ExtraShare, read only): cheap to call often, it rebuilds only when the list changed.
         /// An upright box collider enters as itself; anything else (a hull's mesh) as the upright box round it, which is too big for a hollow thing: a weak point.</summary>
         public static void Walls(List<Collider> walls, Dictionary<Collider, float> share)
@@ -260,7 +324,8 @@ namespace GE.Survival.Look.Forest
         public static Reading At(GroundData g, Vector2 windToward, float x, float z)
         {
             if (!On || Boxes.Count == 0 || g == null) return new Reading { Share = 1f };
-            return At(Boxes, WindField.H(g, x, z), windToward, x, z);
+            var l = scratch ?? (scratch = new List<WindBox>(32)); l.Clear(); Gather(x, z, windToward, 0f, l); if (l.Count == 0) return new Reading { Share = 1f };
+            return At(l, WindField.H(g, x, z), windToward, x, z);
         }
     }
 }

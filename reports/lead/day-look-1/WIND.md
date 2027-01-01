@@ -496,3 +496,42 @@ a shaded side), not the field. From the foot they also stand almost out of frame
 
 Also: streamers no longer stretch into rays on the cliff face. The rim with the source three radii up is lower and less white than at its own radius
 (`radial_flat_hi` against `radial_flat`): HeightM works; the low rim is still streaky white.
+
+## The two processor passes, remade (CODE ONLY: not compiled, not run)
+
+Run wc1 found two passes that would freeze a frame: the blocker map (33 to 494 ms whole) and the field (7.5 ms whole). Both now work a little each draw,
+at most `SnowLook.StepMs` (0.6 ms) a draw of a camera, the field first and the map after it.
+
+**The blocker map**
+- It keeps a list of squares still to make and makes them row by row inside the draw's allowance.
+- **A piece placed or removed** puts only what it can reach on the list (2 m upwind of it to the end of its 26 m lee, widening downwind), at the front.
+  For one wall that is some 3 000 to 6 000 points; at the measured 2 to 8 microseconds a point, 10 to 40 ms of work in all, so about 20 to 70 draws
+  (about a second at most) before the lee is wholly right, and never more than the allowance in one frame. The target (under 1 ms in a frame, 300 pieces) is met
+  by construction, not yet by measurement.
+- **The window moved** (every 24 m walked): the map is slid along with the window and only the new strips are listed. They lie 40 m and more from the camera.
+- **The wind turned 5 degrees** (was 2): the whole window is listed and made over in place; old answers stand until their row is reached.
+- **The pieces lie in a grid of 8 m squares** (`WindBlock.Gather`), so one query asks only the pieces upwind of it, not all in reach. Game code calling
+  `WindBlock.At` gets this without a change. With 12 pieces or fewer the grid is skipped.
+- `WindBlock.Touch` now keeps a short record of what was placed and removed, so a map knows which squares to make. More than 64 pieces changed at once
+  (a base loaded): the whole window.
+
+**The field:** made into a second buffer some rows each draw, swapped in when whole: about 13 draws at 0.6 ms. A new window waits for its field before it
+is swapped in (13 draws later than before).
+
+**Weak points, frank**
+- Not compiled. The map's code was rewritten whole; a fault here shows as wrong lees, so g16 must repeat the wall views and give the same numbers as g15.
+- In a 300 piece base the FIRST map (loading, or after a teleport) is still about half a second of work: some 800 draws, 13 s at 60 a second, during which
+  far parts of the base have no lee drawn. The same on a 5 degree wind turn, where old and new answers stand side by side for that time. The true cure is a
+  cheaper point (most of the cost is five rays against every piece upwind), not more spreading. Not done.
+- If the wind turns faster than 5 degrees in the time a whole map takes, the map starts over and never ends. Only in a big base in a turning wind.
+- While a placed wall's square is being made, its lee is part old, part new for up to a second: a line that moves across the snow. To judge by eye.
+- The slide itself costs one copy of the map plus every square's piece list in the frame the window swaps: my guess 1 ms with 300 pieces, not measured.
+- Two cameras each keep their own map (as before); each takes its own allowance.
+- The game's push on bodies (if it comes) must ask `WindBlock.At`, never the drawn map: the map may be up to a second behind.
+
+**New rows for the next alone run** (part `wcost`): for 10, 100 and 300 pieces, spread as in the game: one wall placed, it removed, the whole map again,
+the field again; each with the list's own cost, the number of draws that did work, and the heaviest draw.
+
+**For the cheaper-snow list (not chased, by order):** the snow's tracks pass printed 114 to 138 ms in run wc1. It is the snow's own, not the wind's.
+
+**New wall views for proof (a):** `wall_q` (from 8 m up, off the wall's end on the windward side) and `wall_leeq` (the same from the lee side).

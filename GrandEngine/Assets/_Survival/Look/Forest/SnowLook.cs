@@ -39,7 +39,7 @@ namespace GE.Survival.Look.Forest
         /// <summary>THE COST RUN only: parts of the drawn wind left out (1 the sheet, 2 the near plumes, 4 the streamers, 8 the far plumes), so each can be timed by its absence. 0 in the game.</summary>
         public static int BenchSkip;
         /// <summary>THE COST RUN only: make every camera's wind field (and blocker map) again now; the time is in LastFieldMs and LastCoverMs.</summary>
-        public static void BenchRefill() { if (Ground == null) return; foreach (var w in wins.Values) if (w.Ready) FieldFill(w, Ground); }
+        public static void BenchRefill() { if (Ground == null) return; foreach (var w in wins.Values) if (w.Ready && w.Row < 0) { FieldStart(w, w.I0, w.J0); FieldStep(w, Ground, 1e9f); FieldSwap(w); w.CoverOff = true; CoverTick(w, Ground, 1e9f); } }
         static readonly int idField = Shader.PropertyToID("_GES_Field"), idHigh = Shader.PropertyToID("_GES_High");
         /// <summary>The trunks take wind off the ground (WindField.Trunks). OFF until it has run once on the bench: the code is written, not yet seen.</summary>
         public static bool TreesIn; static readonly List<ForestTree> askTrees = new List<ForestTree>(); static float[] shadePx;
@@ -116,7 +116,8 @@ namespace GE.Survival.Look.Forest
 
         sealed class Win
         {
-            public Texture2D Tex, Feet, Field, Cover; public Color32[] CoverPx; public int CoverVer = -1; public bool CoverAny; public Vector2 CoverWind; public float[] FieldPx, Cross; public Vector2 FieldWind; public bool FieldTrees; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
+            public Texture2D Tex, Feet, Field, Cover; public Color32[] CoverPx, CoverTmp; public List<WindBox>[] Buck; public int CoverVer = -1, CovDRow; public bool CoverAny, CoverOff = true, FDone; public Vector2 CoverWind; public float CovMs, FMs; public readonly List<RectInt> CovDirty = new List<RectInt>();
+            public float[] FieldPx, Cross, FieldNext, CrossNext; public int FRow = -1, FI0, FJ0; public Vector2 FWind; public bool FTrees; public Vector2 FieldWind; public bool FieldTrees; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
             public int I0, J0, NI0, NJ0, Row = -1; public bool Ready, Dirty, FeetIn; public float NextApply, Ms; public Vector2 Wind;
         }
         static readonly Dictionary<Camera, Win> wins = new Dictionary<Camera, Win>(); static readonly List<Camera> dead = new List<Camera>();
@@ -174,9 +175,17 @@ namespace GE.Survival.Look.Forest
             if (!wins.TryGetValue(cam, out var w)) { wins[cam] = w = new Win(); Windows++; }
             int ci = Mathf.RoundToInt((at.x - ground.Origin.x) / ground.Cell), cj = Mathf.RoundToInt((at.z - ground.Origin.y) / ground.Cell);
             int far = Mathf.Max(Mathf.Abs(ci - (w.I0 + N / 2)), Mathf.Abs(cj - (w.J0 + N / 2)));
-            if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; }
-            if (w.Row >= 0) Copy(w, ground); else if (w.Ready && FieldOn && (Vector2.Dot(w.FieldWind, wind) < 0.985f || w.FieldTrees != TreesIn)) FieldFill(w, ground); else if (w.Ready && w.FeetIn != Wells) Feet(w, ground); // the wells' switch was thrown: the trees' feet are drawn in or wiped
-            if (w.Ready && FieldOn && (w.CoverVer != WindBlock.Version || (w.CoverAny && Vector2.Dot(w.CoverWind, wind) < 0.9995f))) CoverFill(w, ground); // a wall was built or broken, or the wind turned 2 degrees
+            float budget = RowsADraw >= N && !BenchSpread ? 1e9f : StepMs; frameWork = 0f;
+            if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; w.FRow = -1; w.FDone = false; }
+            if (w.Row >= 0) Copy(w, ground, budget);
+            else if (w.Ready)
+            {
+                if (w.FRow < 0 && FieldOn && (Vector2.Dot(w.FieldWind, wind) < 0.985f || w.FieldTrees != TreesIn)) FieldStart(w, w.I0, w.J0);
+                if (w.FRow >= 0) { if (FieldStep(w, ground, budget)) FieldSwap(w); }
+                else if (w.FeetIn != Wells) Feet(w, ground); // the wells' switch was thrown: the trees' feet are drawn in or wiped
+                if (FieldOn && (frameWork <= 0f || budget > 1e8f)) CoverTick(w, ground, budget); // a wall was built or broken, or the wind turned
+            }
+            if (frameWork > 0f) { LastSteps++; if (frameWork > LastStepMs) LastStepMs = frameWork; }
             if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
             if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); Shader.SetGlobalVector(idCoverOn, Vector4.zero); return; }
             Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet); Shader.SetGlobalTexture(idField, w.Field); Shader.SetGlobalVector(idHigh, new Vector4(HighAmt, 1f, 0f, 0f));
@@ -257,71 +266,212 @@ namespace GE.Survival.Look.Forest
             i = Mathf.Clamp(i, 0, g.Nx - 1); j = Mathf.Clamp(j, 0, g.Nz - 1);
             px[at] = g.SurfaceAt(i, j); px[at + 1] = g.LooseAt(i, j); px[at + 2] = g.PressedAt(i, j); px[at + 3] = g.BasePackedAt(i, j);
         }
-        static void Copy(Win w, GroundData g)
+        static void Copy(Win w, GroundData g, float budget)
         {
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
-            int to = Mathf.Min(N, w.Row + Mathf.Max(1, RowsADraw));
+            int to = Mathf.Min(N, w.Row + Mathf.Max(1, RowsADraw)); bool rows = to > w.Row;
             for (int v = w.Row; v < to; v++) for (int u = 0; u < N; u++) Put(w.Next, (v * N + u) * 4, g, w.NI0 + u, w.NJ0 + v);
             w.Row = to; w.Ms += Since(t0);
-            if (to < N) return;
+            if (to < N || (rows && budget < 1e8f)) return;
+            // the rows are in. The new window's wind field is made BEFORE the swap, a little each draw, so it is never drawn against the wrong window
+            if (!w.FDone) { if (w.FRow < 0) FieldStart(w, w.NI0, w.NJ0); if (!FieldStep(w, g, budget)) return; w.FDone = true; if (budget < 1e8f) return; }
             if (!w.Tex) { w.Tex = new Texture2D(N, N, TextureFormat.RGBAFloat, false, true) { name = "snow window (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave }; }
             t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            int di = w.NI0 - w.I0, dj = w.NJ0 - w.J0;
             (w.Cur, w.Next) = (w.Next, w.Cur); w.I0 = w.NI0; w.J0 = w.NJ0; w.Row = -1;
             w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.Ms += Since(t0); LastWindowMs = w.Ms;
-            t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Feet(w, g); LastFeetMs = Since(t0); FieldFill(w, g);
+            t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Feet(w, g); LastFeetMs = Since(t0);
+            FieldSwap(w); w.FDone = false;
+            if (!w.Ready) w.CoverOff = true; else CoverShift(w, di, dj, g); // the blocker map moves with the window: only the new strips are made
             w.Ready = true;
+            if (budget > 1e8f && FieldOn) CoverTick(w, g, budget);
         }
         // THE DRAWN CACHE of the world wind field (WindField) over this camera's window: 64 x 64 points, 2 m each (the same 128 m square as the snow window).
         // Made when the window is, and again when the wind has turned about 10 degrees. Off (FieldOn false): open wind everywhere, as before.
+        // Run wc1 timed it at 7.5 ms in one frame. Now it is made into a second buffer a few rows each draw (StepMs a draw) and swapped in when whole.
         const int NW = 64;
-        static void FieldFill(Win w, GroundData g)
+        /// <summary>The most processor time the wind's field and blocker map may take in one draw of a camera, ms. They are made a little each draw.</summary>
+        public static float StepMs = 0.6f;
+        /// <summary>THE COST RUN only: spread the work as the game does, though the bench copies its windows at once.</summary>
+        public static bool BenchSpread;
+        /// <summary>THE COST RUN: the longest single step and the number of steps since BenchStepReset.</summary>
+        public static float LastStepMs { get; private set; } public static int LastSteps { get; private set; } static float frameWork;
+        public static void BenchStepReset() { LastStepMs = 0f; LastSteps = 0; }
+        /// <summary>THE COST RUN: as if the wind had turned: the whole blocker map (BenchMapAgain) or the field (BenchFieldAgain) is made over, spread as in the game.</summary>
+        public static void BenchMapAgain() { foreach (var w in wins.Values) w.CoverWind = Vector2.zero; }
+        public static void BenchFieldAgain() { foreach (var w in wins.Values) w.FieldWind = Vector2.zero; }
+        /// <summary>Some window, field or blocker map is still being made.</summary>
+        public static bool Pending { get { foreach (var w in wins.Values) if (Busy(w)) return true; return false; } }
+        /// <summary>The same for one camera's window.</summary>
+        public static bool PendingFor(Camera cam) => cam && wins.TryGetValue(cam, out var w) && Busy(w);
+        static bool Busy(Win w) => w.Row >= 0 || w.FRow >= 0 || w.CovDirty.Count > 0 || (w.Ready && FieldOn && (Vector2.Dot(w.FieldWind, wind) < 0.985f || (WindBlock.On && WindBlock.Boxes.Count > 0 && (w.CoverOff || w.CoverVer != WindBlock.Version || Vector2.Dot(w.CoverWind, wind) < 0.9962f))));
+        static void FieldStart(Win w, int i0, int j0)
+        {
+            if (w.FieldNext == null) { w.FieldNext = new float[NW * NW * 4]; w.CrossNext = new float[NW * NW]; }
+            w.FRow = 0; w.FI0 = i0; w.FJ0 = j0; w.FWind = wind; w.FTrees = TreesIn; w.FMs = 0f;
+        }
+        /// <summary>true when the field in the second buffer is whole</summary>
+        static bool FieldStep(Win w, GroundData g, float budget)
         {
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
-            if (w.FieldPx == null) { w.FieldPx = new float[NW * NW * 4]; w.Cross = new float[NW * NW]; }
-            if (!w.Field) w.Field = new Texture2D(NW, NW, TextureFormat.RGBAFloat, false, true) { name = "wind field (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
-            if (FieldOn) WindField.Fill(w.FieldPx, w.Cross, NW, g, wind, g.Origin.x + (w.I0 - 0.5f) * g.Cell, g.Origin.y + (w.J0 - 0.5f) * g.Cell, N * g.Cell / NW);
-            if (FieldOn && TreesIn)
+            float c = N * g.Cell / NW, ox = g.Origin.x + (w.FI0 - 0.5f) * g.Cell, oz = g.Origin.y + (w.FJ0 - 0.5f) * g.Cell;
+            if (!FieldOn) { for (int k = 0; k < w.FieldNext.Length; k += 4) { w.FieldNext[k] = 1f; w.FieldNext[k + 1] = w.FieldNext[k + 2] = w.FieldNext[k + 3] = 0f; } w.FRow = NW; }
+            else
             {
-                var view = DeadForestView.I;
-                if (view && view.Forest != null)
+                while (w.FRow < NW)
                 {
-                    float c = N * g.Cell / NW, ox = g.Origin.x + (w.I0 - 0.5f) * g.Cell, oz = g.Origin.y + (w.J0 - 0.5f) * g.Cell, half = N * g.Cell * 0.5f; if (shadePx == null) shadePx = new float[NW * NW];
-                    askTrees.Clear(); view.Near(ox + half, oz + half, half * 1.42f + WindField.TrunkLeeM, askTrees); WindField.Trunks(w.FieldPx, shadePx, NW, askTrees, wind, ox, oz, c);
+                    WindField.FillRows(w.FieldNext, w.CrossNext, NW, g, w.FWind, ox, oz, c, w.FRow, w.FRow + 1); w.FRow++;
+                    if (Since(t0) > budget) { float ms = Since(t0); w.FMs += ms; frameWork += ms; return false; }
+                }
+                WindField.FillEnd(w.FieldNext, w.CrossNext, NW, w.FWind, c);
+                if (w.FTrees)
+                {
+                    var view = DeadForestView.I;
+                    if (view && view.Forest != null)
+                    {
+                        float half = N * g.Cell * 0.5f; if (shadePx == null) shadePx = new float[NW * NW];
+                        askTrees.Clear(); view.Near(ox + half, oz + half, half * 1.42f + WindField.TrunkLeeM, askTrees); WindField.Trunks(w.FieldNext, shadePx, NW, askTrees, w.FWind, ox, oz, c);
+                    }
                 }
             }
-            if (!FieldOn) for (int k = 0; k < w.FieldPx.Length; k += 4) { w.FieldPx[k] = 1f; w.FieldPx[k + 1] = w.FieldPx[k + 2] = w.FieldPx[k + 3] = 0f; }
-            w.Field.SetPixelData(w.FieldPx, 0); w.Field.Apply(false, false); w.FieldWind = wind; w.FieldTrees = TreesIn; LastFieldMs = Since(t0);
-            CoverFill(w, g);
+            { float ms = Since(t0); w.FMs += ms; frameWork += ms; }
+            return true;
+        }
+        static void FieldSwap(Win w)
+        {
+            if (w.FieldNext == null) return;
+            (w.FieldPx, w.FieldNext) = (w.FieldNext, w.FieldPx); (w.Cross, w.CrossNext) = (w.CrossNext, w.Cross);
+            if (!w.Field) w.Field = new Texture2D(NW, NW, TextureFormat.RGBAFloat, false, true) { name = "wind field (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+            w.Field.SetPixelData(w.FieldPx, 0); w.Field.Apply(false, false); w.FieldWind = w.FWind; w.FieldTrees = w.FTrees; w.FRow = -1; LastFieldMs = w.FMs;
         }
         // THE DRAWN MAP OF THE BLOCKERS (WindBlock) over this camera's window: one point per point of the snow window (0.5 m), each the answer of WindBlock.At there.
-        // R = the share of the wind left / 1.25, G = lift at a windward face, B = under a roof, A = inside a wall. Made when the window is, when a wall is built or
-        // broken, and when the wind turns. No blockers near: no map, and the shaders do not ask (the picture is the same as before in every pixel).
+        // R = the share of the wind left / 1.25, G = lift at a windward face, B = under a roof, A = inside a wall.
+        // Run wc1: made whole in one frame it froze the game (33 ms for 10 pieces, 494 ms for 300). Now nothing is ever made whole in a frame:
+        //  - the map keeps a list of squares still to make, and makes them a little each draw (StepMs);
+        //  - a piece placed or removed puts only what it can reach (its lee, its face, its ends) on that list, at the front;
+        //  - the window moved: the map is slid along with it and only the new strips go on the list;
+        //  - the wind turned 5 degrees (was 2): the whole window goes on the list and is made over in place, old answers standing until each row is reached;
+        //  - each 8 m square of the window keeps its own short list of the pieces that can reach it, so a point asks few of them.
+        // No blockers near: no map, and the shaders do not ask (the picture is the same as before in every pixel).
         public static float LastCoverMs { get; private set; } public static int LastCoverPoints { get; private set; }
-        const int BK = 16; static readonly List<WindBox>[] bucket = new List<WindBox>[(N / BK) * (N / BK)];
-        static void CoverFill(Win w, GroundData g)
+        const int BK = 16, NB = N / BK; static readonly Color32 coverOpen = new Color32(204, 0, 0, 0); /* 204 / 255 x 1.25 = all of the wind */ static readonly List<WindBox> changedBoxes = new List<WindBox>();
+        static void Bucket(List<WindBox> l, int bu, int bv, Win w, GroundData g)
         {
-            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); w.CoverVer = WindBlock.Version; w.CoverAny = false; w.CoverWind = wind; LastCoverPoints = 0;
-            if (!FieldOn || !WindBlock.On || WindBlock.Boxes.Count == 0) return;
-            float c = g.Cell, ox = g.Origin.x + w.I0 * c, oz = g.Origin.y + w.J0 * c; int nb = N / BK; bool some = false; // point (u, v) of the window is grid point (I0 + u, J0 + v)
-            for (int bv = 0; bv < nb; bv++) for (int bu = 0; bu < nb; bu++)
-            {
-                var l = bucket[bv * nb + bu] ?? (bucket[bv * nb + bu] = new List<WindBox>()); l.Clear();
-                float mx = ox + (bu * BK + (BK - 1) * 0.5f) * c, mz = oz + (bv * BK + (BK - 1) * 0.5f) * c, half = BK * c * 0.71f;
-                foreach (var b in WindBlock.Boxes) { float dx = b.At.x - mx, dz = b.At.y - mz, r = WindBlock.ReachM + b.Rad + half; if (dx * dx + dz * dz < r * r) l.Add(b); }
-                some |= l.Count > 0;
-            }
-            if (!some) return;
-            if (w.CoverPx == null) w.CoverPx = new Color32[N * N];
-            var open = new Color32(204, 0, 0, 0); // 204 / 255 x 1.25 = all of the wind
-            for (int v = 0; v < N; v++) for (int u = 0; u < N; u++)
-            {
-                var l = bucket[(v / BK) * nb + u / BK]; if (l.Count == 0) { w.CoverPx[v * N + u] = open; continue; }
-                float h = g.SurfaceAt(Mathf.Clamp(w.I0 + u, 0, g.Nx - 1), Mathf.Clamp(w.J0 + v, 0, g.Nz - 1));
-                var r = WindBlock.At(l, h, wind, ox + u * c, oz + v * c); LastCoverPoints++;
-                w.CoverPx[v * N + u] = new Color32((byte)Mathf.RoundToInt(Mathf.Clamp01(r.Share / 1.25f) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(r.Lift) * 255f), (byte)(r.Roofed ? 255 : 0), (byte)(r.Inside ? 255 : 0));
-            }
+            l.Clear(); float c = g.Cell; // point (u, v) of the window is grid point (I0 + u, J0 + v)
+            WindBlock.Gather(g.Origin.x + (w.I0 + bu * BK + (BK - 1) * 0.5f) * c, g.Origin.y + (w.J0 + bv * BK + (BK - 1) * 0.5f) * c, w.CoverWind, BK * c * 0.71f, l);
+        }
+        static void BucketsAll(Win w, GroundData g)
+        {
+            if (w.Buck == null) { w.Buck = new List<WindBox>[NB * NB]; for (int k = 0; k < w.Buck.Length; k++) w.Buck[k] = new List<WindBox>(); }
+            bool any = false; for (int bv = 0; bv < NB; bv++) for (int bu = 0; bu < NB; bu++) { var l = w.Buck[bv * NB + bu]; Bucket(l, bu, bv, w, g); any |= l.Count > 0; }
+            w.CoverAny = any;
+        }
+        static void CoverPoint(Win w, int u, int v, GroundData g)
+        {
+            var l = w.Buck[(v / BK) * NB + u / BK]; if (l.Count == 0) { w.CoverPx[v * N + u] = coverOpen; return; }
+            float c = g.Cell, h = g.SurfaceAt(Mathf.Clamp(w.I0 + u, 0, g.Nx - 1), Mathf.Clamp(w.J0 + v, 0, g.Nz - 1));
+            var r = WindBlock.At(l, h, w.CoverWind, g.Origin.x + (w.I0 + u) * c, g.Origin.y + (w.J0 + v) * c); LastCoverPoints++;
+            w.CoverPx[v * N + u] = new Color32((byte)Mathf.RoundToInt(Mathf.Clamp01(r.Share / 1.25f) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(r.Lift) * 255f), (byte)(r.Roofed ? 255 : 0), (byte)(r.Inside ? 255 : 0));
+        }
+        static void CoverUp(Win w)
+        {
             if (!w.Cover) w.Cover = new Texture2D(N, N, TextureFormat.RGBA32, false, true) { name = "wind blockers (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
-            w.Cover.SetPixelData(w.CoverPx, 0); w.Cover.Apply(false, false); w.CoverAny = true; LastCoverMs = Since(t0);
+            w.Cover.SetPixelData(w.CoverPx, 0); w.Cover.Apply(false, false);
+        }
+        // the square being made is cut down to what is left of it, so another can go in front
+        static void CoverSplit(Win w)
+        {
+            if (w.CovDirty.Count > 0 && w.CovDRow > 0) { var r = w.CovDirty[0]; w.CovDirty[0] = new RectInt(r.xMin, r.yMin + w.CovDRow, r.width, r.height - w.CovDRow); }
+            w.CovDRow = 0;
+        }
+        // the whole window over again, in place (first time, or the wind turned)
+        static void CoverWhole(Win w, GroundData g)
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            bool fresh = w.CoverOff || w.CoverPx == null; if (w.CoverPx == null) w.CoverPx = new Color32[N * N];
+            w.CoverWind = wind; BucketsAll(w, g); w.CovDirty.Clear(); w.CovDRow = 0; LastCoverPoints = 0;
+            if (fresh || !w.CoverAny) for (int k = 0; k < w.CoverPx.Length; k++) w.CoverPx[k] = coverOpen;
+            if (w.CoverAny) w.CovDirty.Add(new RectInt(0, 0, N, N));
+            w.CoverVer = WindBlock.Version; w.CoverOff = false; w.CovMs = Since(t0); frameWork += w.CovMs;
+        }
+        // the window moved by (di, dj) points: the map is slid with it, the new strips go on the list
+        static void CoverShift(Win w, int di, int dj, GroundData g)
+        {
+            if (w.CoverPx == null || w.CoverOff || (di == 0 && dj == 0)) return;
+            if (Mathf.Abs(di) >= N || Mathf.Abs(dj) >= N) { w.CoverOff = true; w.CovDirty.Clear(); w.CovDRow = 0; return; }
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            CoverSplit(w); if (w.CoverTmp == null) w.CoverTmp = new Color32[N * N];
+            int u0 = Mathf.Max(0, -di), u1 = Mathf.Min(N, N - di);
+            for (int v = 0; v < N; v++)
+            {
+                int sv = v + dj, row = v * N;
+                if (sv < 0 || sv >= N) { for (int u = 0; u < N; u++) w.CoverTmp[row + u] = coverOpen; continue; }
+                for (int u = 0; u < u0; u++) w.CoverTmp[row + u] = coverOpen; for (int u = u1; u < N; u++) w.CoverTmp[row + u] = coverOpen;
+                System.Array.Copy(w.CoverPx, sv * N + u0 + di, w.CoverTmp, row + u0, u1 - u0);
+            }
+            (w.CoverPx, w.CoverTmp) = (w.CoverTmp, w.CoverPx);
+            for (int k = w.CovDirty.Count - 1; k >= 0; k--)
+            {
+                var r = w.CovDirty[k]; int x0 = Mathf.Clamp(r.xMin - di, 0, N), x1 = Mathf.Clamp(r.xMax - di, 0, N), y0 = Mathf.Clamp(r.yMin - dj, 0, N), y1 = Mathf.Clamp(r.yMax - dj, 0, N);
+                if (x1 <= x0 || y1 <= y0) w.CovDirty.RemoveAt(k); else w.CovDirty[k] = new RectInt(x0, y0, x1 - x0, y1 - y0);
+            }
+            BucketsAll(w, g);
+            if (w.CoverAny)
+            {
+                if (di > 0) w.CovDirty.Add(new RectInt(N - di, 0, di, N)); else if (di < 0) w.CovDirty.Add(new RectInt(0, 0, -di, N));
+                if (dj > 0) w.CovDirty.Add(new RectInt(0, N - dj, N, dj)); else if (dj < 0) w.CovDirty.Add(new RectInt(0, 0, N, -dj));
+            }
+            else { w.CovDirty.Clear(); w.CovDRow = 0; }
+            CoverUp(w); LastShiftMs = Since(t0);
+        }
+        public static float LastShiftMs { get; private set; }
+        // the points of this window a piece can reach: from 2 m upwind of it to the end of its lee, widening downwind (the same bounds as WindBlock.Gather)
+        static RectInt CoverReach(in WindBox b, Win w, GroundData g)
+        {
+            var wd = w.CoverWind; var ac = new Vector2(-wd.y, wd.x); float ta = -(2f + b.Rad), tb = WindBlock.ReachM + b.Rad, sd = tb / 3f + b.Rad * 1.2f + 1.5f;
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            for (int k = 0; k < 4; k++) { var q = b.At + wd * (k < 2 ? ta : tb) + ac * ((k & 1) == 0 ? sd : -sd); x0 = Mathf.Min(x0, q.x); x1 = Mathf.Max(x1, q.x); z0 = Mathf.Min(z0, q.y); z1 = Mathf.Max(z1, q.y); }
+            float c = g.Cell;
+            int u0 = Mathf.Clamp(Mathf.FloorToInt((x0 - g.Origin.x) / c) - w.I0, 0, N), u1 = Mathf.Clamp(Mathf.CeilToInt((x1 - g.Origin.x) / c) - w.I0 + 1, 0, N);
+            int v0 = Mathf.Clamp(Mathf.FloorToInt((z0 - g.Origin.y) / c) - w.J0, 0, N), v1 = Mathf.Clamp(Mathf.CeilToInt((z1 - g.Origin.y) / c) - w.J0 + 1, 0, N);
+            return new RectInt(u0, v0, u1 - u0, v1 - v0);
+        }
+        // once a draw for a window that stands: keeps its blocker map true, within the draw's budget
+        static void CoverTick(Win w, GroundData g, float budget)
+        {
+            if (!(WindBlock.On && WindBlock.Boxes.Count > 0)) { w.CoverAny = false; w.CoverOff = true; w.CovDirty.Clear(); w.CovDRow = 0; w.CoverVer = WindBlock.Version; return; }
+            bool whole = w.CoverOff || w.CoverPx == null || w.Buck == null || Vector2.Dot(w.CoverWind, wind) < 0.9962f;
+            if (!whole && w.CoverVer != WindBlock.Version)
+            {
+                changedBoxes.Clear();
+                if (!WindBlock.ChangesSince(w.CoverVer, changedBoxes)) whole = true; // too much changed at once (a base loaded): the whole window
+                else
+                {
+                    long t1 = System.Diagnostics.Stopwatch.GetTimestamp(); if (w.CovDirty.Count == 0) { w.CovMs = 0f; LastCoverPoints = 0; }
+                    foreach (var b in changedBoxes)
+                    {
+                        var r = CoverReach(b, w, g); if (r.width <= 0 || r.height <= 0) continue; CoverSplit(w); w.CovDirty.Insert(0, r);
+                        for (int bv = r.yMin / BK; bv <= (r.yMax - 1) / BK; bv++) for (int bu = r.xMin / BK; bu <= (r.xMax - 1) / BK; bu++) Bucket(w.Buck[bv * NB + bu], bu, bv, w, g);
+                    }
+                    w.CoverVer = WindBlock.Version; bool any = false; foreach (var l in w.Buck) if (l.Count > 0) { any = true; break; }
+                    w.CoverAny = any; { float ms = Since(t1); w.CovMs += ms; frameWork += ms; }
+                }
+            }
+            if (whole) CoverWhole(w, g);
+            if (w.CovDirty.Count == 0) return;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); bool full = false;
+            while (w.CovDirty.Count > 0 && !full)
+            {
+                var r = w.CovDirty[0];
+                while (w.CovDRow < r.height)
+                {
+                    int v = r.yMin + w.CovDRow; for (int u = r.xMin; u < r.xMax; u++) CoverPoint(w, u, v, g); w.CovDRow++;
+                    if (Since(t0) > budget) { full = true; break; }
+                }
+                if (w.CovDRow >= r.height) { w.CovDirty.RemoveAt(0); w.CovDRow = 0; }
+            }
+            CoverUp(w);
+            { float ms = Since(t0); w.CovMs += ms; frameWork += ms; } if (w.CovDirty.Count == 0) LastCoverMs = w.CovMs;
         }
         static float Since(long t0) => (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
 
