@@ -40,6 +40,11 @@ namespace GE.Survival.FireScene
         [Tooltip("FIRE-WORDS-HOLD-1 (fire.words_hold on): a held answer falls at once when the fire burns this share below the count's own curve; this share above it, it is counted again (the words stay meanwhile)")] public float holdKwShare = 0.25f;
         [Tooltip("FIRE-WORDS-HOLD-1: with nothing changed, a held answer is counted again this often anyway, s (against drift)")] public float holdAgainS = 120f;
         [Tooltip("FIRE-WORDS-HOLD-1: the clock may stray this far from the time that passed before it counts as set (a sleep, a set clock, a load), s")] public float holdClockS = 30f;
+        [Tooltip("FIRE-WORDS-COARSE-1 (fire.words_coarse on): the count steps coarseStepS from this far into it, game s")] public float coarseAfterS = 600f;
+        [Tooltip("FIRE-WORDS-COARSE-1: the coarse step, game s; the count's own step again in the last coarseNearS before the horizon, under coarseKwShare of its top kW, without a flame, and coarseEventS after a piece catches or burns through, or the wind steps (the wind is looked at ahead)")] public float coarseStepS = 3f;
+        [Tooltip("FIRE-WORDS-COARSE-1: the count's own step this long before the horizon, game s")] public float coarseNearS = 600f;
+        [Tooltip("FIRE-WORDS-COARSE-1: the count's own step under this share of the highest kW the count has seen")] public float coarseKwShare = 0.25f;
+        [Tooltip("FIRE-WORDS-COARSE-1: the count's own step this long after an event it sees, game s")] public float coarseEventS = 60f;
         [Tooltip("The count's own step, game s (the fire itself steps 0.1; bigger = a quicker, rougher count)")] public float countStepS = 1f;
         [Tooltip("On: the fire is out when the last flame is gone (Systems, SYS-COAL-2 5a). Off: when its heat falls under outKw (the glow counts)")] public bool byFlame = true;
         [Tooltip("Heat under this is no fire, kW (the count by heat)")] public float outKw = 0.5f;
@@ -104,13 +109,14 @@ namespace GE.Survival.FireScene
         // not by the same rule. The snow that falls now lands on the copy, not under a roof; the snow it lies in stays as it is; its wood does not move.
         public sealed class LastSim
         {
+            public bool Coarse; public float FineTill, KwNow, KwTop, WindWas; public int BurnN = -1; public bool FlameNow = true; // FIRE-WORDS-COARSE-1 (fire.words_coarse on)
             public HashSet<int> Ids; public List<float> Curve; // FIRE-WORDS-HOLD-1 (fire.words_hold on): the wood in the copy, and its kW at each whole minute of the count
             public ITonightWeather Sky; public float Open, FallMul, MadeAt; // Sky: the weather ahead, asked at each step; null = the wind and snow it began with
             public WoodFire F; public HashSet<int> Others; public float Fall; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, StepWind, Horizon, T, Now, FlameS, HeatS, StepS, GoneS; public bool Done, Embers; public float Kw0; public int Burning0; public string Why; public int Steps, Frames; public double Ms, StepMaxMs; public int StepMaxAt, Collected; public float Sure = 1f; public float SureT => T * Sure; public bool Loose, WideDue; public LastSim Wide; // Loose: sticks burn at two logs or more; Wide: the second count, with the wood further apart
         }
         public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked", bool ahead = false)
         {
-            var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = FireWind.HomeSource != null && g != null ? FireWind.At(g.At, true).toward : WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = g != null && g.Burning == 0 ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
+            var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = FireWind.HomeSource != null && g != null ? FireWind.At(g.At, true).toward : WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last), Coarse = FireWordsCoarseOn }; sim.GoneS = g != null && g.Burning == 0 ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
             sim.Sure = Mathf.Clamp(Last.sureShare, 0.5f, 1f); if (g == null || W == null) return sim; sim.Kw0 = g.Kw; sim.Burning0 = g.Burning;
             sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; sim.F.Roofs.AddRange(W.Roofs); sim.F.Overhead = W.Overhead; sim.F.OverheadStored = W.OverheadStored; // ROOF-1: the same answer the fire itself gets
             sim.Fall = Mathf.Max(0f, TonightFallCmH != null ? TonightFallCmH() : FallCmH) * (W.Snow != null ? W.Set.burnSpeed : 1f); // the fire's own rule: with a snow ground, landing snow counts on the burn clock; the copy has no snow ground, so it is put on here
@@ -164,8 +170,8 @@ namespace GE.Survival.FireScene
             int gc0 = System.GC.CollectionCount(0); double was = 0.0;
             while (true)
             {
-                LastSky(sim); sim.F.Step(sim.StepS, sim.WindToward, sim.StepWind, sim.Fall); sim.Now += sim.StepS; sim.Steps++;
-                if (LastFlame(sim)) sim.FlameS = sim.Now; float kwNow = LastSimKw(sim); if (kwNow >= Last.outKw) sim.HeatS = sim.Now; // the last flame seen, the last heat worth the name
+                LastSky(sim); float dt = sim.Coarse ? LastCoarseStep(sim) : sim.StepS; sim.F.Step(dt, sim.WindToward, sim.StepWind, sim.Fall); sim.Now += dt; sim.Steps++;
+                bool flame = LastFlame(sim); if (flame) sim.FlameS = sim.Now; float kwNow = LastSimKw(sim); if (sim.Coarse) LastCoarseSaw(sim, flame, kwNow); if (kwNow >= Last.outKw) sim.HeatS = sim.Now; // the last flame seen, the last heat worth the name
                 if (sim.Curve != null) while (sim.Curve.Count * 60f <= sim.Now) sim.Curve.Add(kwNow);
                 sim.T = Last.byFlame ? sim.FlameS : sim.HeatS;
                 double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * per;
@@ -174,6 +180,23 @@ namespace GE.Survival.FireScene
                 if (ms + one1 > budgetMs) { sim.Ms += ms; sim.Collected += System.GC.CollectionCount(0) - gc0; return false; } // stops before the step that would go over
             }
         }
+        // FIRE-WORDS-COARSE-1 (the Lead 1 Jan, fire.words_coarse): far from anything that decides, the count steps coarseStepS; it never steps past a whole minute (the kW curve is read there)
+        float LastCoarseStep(LastSim sim)
+        {
+            float c = Mathf.Max(sim.StepS, Last.coarseStepS), toMin = Mathf.Ceil((sim.Now + 1e-3f) / 60f) * 60f - sim.Now;
+            if (sim.Now < Last.coarseAfterS || sim.Now < sim.FineTill || !sim.FlameNow || sim.KwNow < sim.KwTop * Last.coarseKwShare) return sim.StepS;
+            if ((sim.Now + c) * sim.Sure >= sim.Horizon - Last.coarseNearS) return sim.StepS; // the last minutes before the horizon decide the words
+            if (sim.Sky != null && TonightWindMs == null && sim.Sky.Ahead(Mathf.Max(0f, sim.MadeAt + sim.Now + c - Time.time), out float wind, out _) && Mathf.Abs(Mathf.Max(0f, wind) * sim.Open - sim.StepWind) >= Last.windStepMs) return sim.StepS; // the wind steps inside it
+            return toMin >= sim.StepS ? Mathf.Min(c, toMin) : sim.StepS;
+        }
+        void LastCoarseSaw(LastSim sim, bool flame, float kw)
+        {
+            int n = 0; foreach (var p in sim.F.Pieces) if (p.AnyBurning && (sim.Others == null || !sim.Others.Contains(p.Id))) n++;
+            bool ev = (sim.BurnN >= 0 && n != sim.BurnN) || (sim.Steps > 1 && Mathf.Abs(sim.StepWind - sim.WindWas) >= Last.windStepMs) || flame != sim.FlameNow;
+            if (ev) sim.FineTill = sim.Now + Last.coarseEventS; sim.BurnN = n; sim.WindWas = sim.StepWind; sim.FlameNow = flame; sim.KwNow = kw; sim.KwTop = Mathf.Max(sim.KwTop, kw);
+        }
+        // the gates: a whole count with its kW at each whole minute, fine or coarse
+        public LastSim LastWholeCurve(WoodGroup g, float windAtFire, float horizon, bool coarse) { var sim = LastStart(g, windAtFire, horizon); sim.Coarse = coarse; if (sim.F != null) sim.Curve = new List<float> { LastSimKw(sim) }; while (!LastDone(sim, float.MaxValue)) { } return sim; }
         // GUARD (Lead 12-26): the fire's own wood set further from its middle, half the gap each
         public static void LastSpread(LastSim sim, float gapM)
         {
@@ -191,7 +214,7 @@ namespace GE.Survival.FireScene
             if (sim.Wide == null)
             {
                 WoodGroup g = null; float best = 1f; foreach (var q in W.Groups) { float d = (q.At - sim.At).sqrMagnitude; if (!q.Held && d < best) { best = d; g = q; } } // the fire's groups are made anew as it burns; none left: the second count is empty and falls short
-                sim.Wide = LastStart(g, sim.Wind, sim.Horizon, sim.Why, sim.Sky != null); sim.Wide.StepS = sim.StepS; LastSpread(sim.Wide, Last.apartM); LastWides++; return false;
+                sim.Wide = LastStart(g, sim.Wind, sim.Horizon, sim.Why, sim.Sky != null); sim.Wide.StepS = sim.StepS; sim.Wide.Coarse = sim.Coarse; LastSpread(sim.Wide, Last.apartM); LastWides++; return false;
             }
             if (!LastRun(sim.Wide, budgetMs)) return false;
             sim.Ms += sim.Wide.Ms; sim.Frames += sim.Wide.Frames; sim.Steps += sim.Wide.Steps; if (sim.Wide.StepMaxMs > sim.StepMaxMs) { sim.StepMaxMs = sim.Wide.StepMaxMs; sim.StepMaxAt = sim.Wide.StepMaxAt; } return true;
@@ -237,6 +260,7 @@ namespace GE.Survival.FireScene
         public float LastSimMs { get; private set; } public int LastSimFrames { get; private set; } public int LastSimSteps { get; private set; } // the last count's cost
         public bool LastBusy => lastSim != null;                // a count is under way (spread over frames)
         // FIRE-WORDS-HOLD-1 (the Lead 1 Jan; fire.words_hold, off = as before): a change drops the count under way (Q2), a finished count holds until something real changes (Q1)
+        public static bool FireWordsCoarseOn; // FIRE-WORDS-COARSE-1, off: the count steps as before
         public static bool FireWordsHoldOn; int lastDrops; public int LastDrops { get; private set; }
         public int LastHeldFalls { get; private set; } public int LastHeldSafety { get; private set; } float earlyLookAt; // a held "lasts" that fell; safety recounts begun
         LastMemory.Answer LastHeldOf(LastSim sim, LastMemory.Answer a) { if (sim.Ids == null) return a; a.Ids = sim.Ids; a.Curve = sim.Curve?.ToArray(); a.Wind = sim.Wind; a.Dawn = sim.Horizon; a.From = sim.MadeAt; a.R = sim.R; return a; }
