@@ -168,6 +168,17 @@ elif MODE == 'seq':                                            # SHEPHERD-12: th
         amp = max(amp * 0.80, hits.get(i, 0.0)); view(-52, 13.5, (-0.6, -0.6, 4.7), 2.1, lens=42); cam.location.z += amp * random.uniform(-1, 1); cam.location.x += amp * 0.5 * random.uniform(-1, 1)
         if i % PARTS != PART or (STEP > 1 and i % STEP): continue
         scene.render.filepath = os.path.join(OUT, '%s_%04d.png' % (PRE, i)); bpy.ops.render.render(write_still=True)
+elif MODE == 'combo':                                          # SHEPHERD-15: the three-swing combo. env FRAMES "a-b", CAM player|side|top, RES "w,h". A 1.8 m figure stands 6 m in front.
+    a_, b_ = [int(x) for x in os.environ['FRAMES'].split('-')]; CAMN = os.environ.get('CAM', 'player'); scene.render.resolution_x, scene.render.resolution_y = [int(x) for x in os.environ.get('RES', '960,720').split(',')]
+    man.location = (0.0, -6.0, 0)
+    for i, f in enumerate(range(a_, b_ + 1)):
+        if STEP > 1 and i % STEP: continue
+        scene.frame_set(f); fx_still(False)
+        if CAMN == 'player': view(12, 17.0, (0, -0.5, 3.6), 2.6, lens=30)
+        elif CAMN == 'waist': view(float(os.environ.get('AZ', 25)), 7.5, (0, 0, 2.3), 2.0, lens=35)
+        elif CAMN == 'side': view(-90, 22.0, (0, -2.0, 3.6), 3.0, lens=30)
+        else: cam.data.lens = 24; cam.location = (0, -2.5, 17); cam.rotation_euler = (0, 0, 0)
+        scene.render.filepath = os.path.join(OUT, '%s_%04d.png' % (PRE, f)); bpy.ops.render.render(write_still=True)
 elif MODE == 'stills':
     man.location = (3.3, 0.8, 0); man.rotation_euler = (0, 0, R(20))
     view(38, 12.0, (0.5, 0.1, 2.55), 2.2); shot(PRE + '_look_tq', 0, (1100, 1100))

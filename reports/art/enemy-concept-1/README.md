@@ -2,7 +2,26 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-14: TWO OPTIONS + the detailed body under the armour (newest). Shown to the Lead; STOPPED, waiting for the verdict
+## STATUS 2 Jan 2027, SHEPHERD-15: the close attack as a THREE-SWING COMBO (newest). Shown to the Lead; STOPPED
+
+The director, 2 Jan: "the attack should a slow and large swing. ( elden ring style ). Alot of anticipation. And very fast swing. 3 combo if we can doge it so it but still in the range it keep attacking unless we move away."
+
+| See | What |
+|---|---|
+| `D:/Game Dev/wind-clips/enemy/crane_v07_combo.mp4` (outside git) | The combo from behind the player and from above. Part 1: three swings and the recovery. Part 2: the player stays, it goes round again |
+| `SHEPHERD15_combo.jpg` | The three wind-up silhouettes, where each strike ends, the frames |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v07_mecha_8plates.fbx`, `_v07_knight_8plates.fbx`, `PH_ShepherdCrane_s0_v07_NOTE.md` | v06 eight plates + 8 clips (frames 571 to 1000). Old clips keep their frames |
+
+Weak points:
+1. The body now turns at the waist and cuts into the hips: the model has no turning ring. Mostly hidden between the hip guards. The fix is a model change, not done unasked.
+2. The feet do not move in the whole combo.
+3. Strikes are 5 and 6 frames: a blur. The player must read the wind-up.
+4. Leaving the combo after swing 1 or 2 has no clip; the game must blend to Stand.
+5. Blender only. Clip and sheet show A mecha; B has the same clips.
+
+Tools: `tools/crane_rig7.py`, `tools/look10.py` (mode `combo`), `tools/clip15.py`, `tools/shep15.py`.
+
+## STATUS 2 Jan 2027, SHEPHERD-14: TWO OPTIONS + the detailed body under the armour. Verdict on A or B still open
 
 The director, 2 Jan: "So make it 2 options. And make the inner structure have alot of detials too ... All very detail showing how big this machine is. Through small details."
 
