@@ -75,7 +75,7 @@ namespace GE.Survival.Hud.EditorTools
             // ---- the switch on ----
             sw.ReadGround(); CrashWatchPatrol.MapStays = true; yield return Kept(8); yield return Until(() => !sw.SiteReading, 30); // the first count under the switch reads whole once, by hand here, at the start of a play behind the black
             var good = new MapCopy[1]; yield return Trip("ON", patrol, true, good);
-            SayEqual(sw, "ON, he is home");
+            { MapsDiffer(good[0], Whole(sw), out string say); var w2 = Wrong(good[0], CopyMap(sw)); Say(w2.shut == 0 && w2.open == 0, $"ON, he is home: {w2.shut} cells wrongly closed, {w2.open} wrongly open. Beside a whole reading now, after his walk over the snow: {say}"); }
             if (at >= 0) { var got = new float[2]; yield return Sent("ON", patrol, at, from, got); Say(got[0] < 2f || (got[1] < 2f), $"ON: at the same place a machine comes to him: nearest {got[0]:0.0} m, the one that stood at the wreck {got[1]:0.0} m"); }
             yield return FellOne(patrol); SwarmRig.GateParts = false;
         }
@@ -95,10 +95,11 @@ namespace GE.Survival.Hud.EditorTools
                 var t = Wrong(CopyMap(sw), start); Say(began && patrol.MapAnewsDropped == dropped + 1 && patrol.MapAnews == anews && t.shut == 0 && t.open == 0, $"{name}: the map began to be read anew {beganM:0} m from the wreck ({began}), he turned round, the ground went again at {awayM:0} m: thrown away {patrol.MapAnewsDropped - dropped} time(s), and the old map stays ({t.shut} and {t.open} cells otherwise)");
                 yield return Goes(sw, 1, 8f, () => awayM > 320f && SnagsHiddenNow() == trees || awayM > 445f); yield return Waits(sw, 6);
             }
-            float wf = awayFrame, ws = awaySwarm; awayFrame = awaySwarm = 0f; awayParts = ""; int made = patrol.MapAnews; yield return Goes(sw, -1, 4f, () => awayM <= 12f); /* as fast as he runs: how much ground is back at the 5 s count hangs on it */ if (must) yield return Waits(sw, 90, () => patrol.MapAnews > made && !sw.SiteReading); else yield return Waits(sw, 12);
+            float wf = awayFrame, ws = awaySwarm; awayFrame = awaySwarm = 0f; awayParts = ""; int made = patrol.MapAnews; if (must) yield return Goes(sw, -1, 4f, () => patrol.MapAnews > made || awayM <= 12f); else yield return Goes(sw, -1, 4f, () => awayM <= 12f); /* as fast as he runs: how much ground is back at the 5 s count hangs on it */ if (must) yield return Waits(sw, 90, () => patrol.MapAnews > made && !sw.SiteReading); else yield return Waits(sw, 12);
+            if (must && patrol.MapAnews > made) { float a0 = awayFrame, b0 = awaySwarm; string p0 = awayParts; Log($"   --   {name}: the map is whole with him {awayM:0} m from the wreck"); SayEqual(sw, name + ", the frame it is whole"); /* in that very frame: his trail home presses the snow after it */ yield return Frames(3); yield return Goes(sw, -1, 4f, () => awayM <= 12f); yield return Waits(sw, 2); awayFrame = Mathf.Max(a0, awayFrame); if (b0 >= awaySwarm) { awaySwarm = b0; awayParts = p0; } }
             got[0] = CopyMap(sw); int all = sw.WholeReads + sw.SoonRushes - reads; string s2 = $"{name}: home again, {SnagsHiddenNow()} burnt trees hidden, {patrol.WreckOnMap} solids counted; on the whole trip the map was read whole in one frame {all} time(s); coming home the longest frame was {awayFrame:0} ms, the swarm's most {awaySwarm:0.0} ms ({awayParts}); going out {wf:0} and {ws:0.0} ms";
             if (must) { Say(all == 0 && patrol.MapAnews > made && awaySwarm < 30f, s2 + $"; read anew a little each frame {patrol.MapAnews - made} time(s): {sw.SiteNote}"); } else { Log("   --   " + s2); var w = System.Diagnostics.Stopwatch.StartNew(); Whole(sw); whole = w.Elapsed.TotalMilliseconds; PutMap(sw, got[0]); Log($"   --   one whole reading takes {whole:0} ms here"); }
-            Log($"   --   {name}: the machine that stood at the wreck all the while is there {Guard()}{(Guard() ? $", {FlatM(sw.Pos[guardK], r.SiteAt):0} m from the middle" : "")}");
+            Log($"   --   {name}: the machine that stood at the wreck all the while is there {Guard()} (the patrol's own job took {patrol.OwnRemoved} away in this play){(Guard() ? $", {FlatM(sw.Pos[guardK], r.SiteAt):0} m from the middle" : "")}");
         }
 
         /// <summary>he stands on one cell, a machine is set on another and called, with the one that stood at the wreck. got: how near each came in 45 s</summary>
