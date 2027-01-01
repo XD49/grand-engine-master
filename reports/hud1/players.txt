@@ -1,0 +1,36 @@
+   ok   first start: one player everywhere: first start: players 1, PlayerRig 1, player cameras 1, key sets 1, bodies 1, old bodies 0, listeners 1 | GameHud 1, other drawers 19
+   ok   first start: player 0 has the world's walker, its camera and its keys
+   ok   first start: his aim is the camera's own
+   ok   first start: his parts are new
+   ok   first start: no clothes, no coat (False, 0.0)
+   ok   first start: the heater is empty (0)
+   ok   first start: no rifle
+   ok   first start: not knocked down (-9.0)
+   ok   before restart 1: clothes on, 1 in the heater, the rifle his, his parts marked
+   ok   Alt+R loaded the world again (1 times)
+   ok   restart 1: the old body's handle is gone, a new one stands in the list
+   ok   restart 1: one player everywhere: restart 1: players 1, PlayerRig 1, player cameras 1, key sets 1, bodies 1, old bodies 0, listeners 1 | GameHud 1, other drawers 20
+   ok   restart 1: player 0 has the world's walker, its camera and its keys
+   ok   restart 1: his aim is the camera's own
+   ok   restart 1: his parts are new
+   ok   restart 1: no clothes, no coat (False, 0.0)
+   ok   restart 1: the heater is empty (0)
+   ok   restart 1: no rifle
+   ok   restart 1: not knocked down (-9.0)
+   ok   before restart 2: clothes on, 1 in the heater, the rifle his, his parts marked
+   ok   Alt+R loaded the world again (2 times)
+   ok   restart 2: the old body's handle is gone, a new one stands in the list
+   ok   restart 2: one player everywhere: restart 2: players 1, PlayerRig 1, player cameras 1, key sets 1, bodies 1, old bodies 0, listeners 1 | GameHud 1, other drawers 20
+   ok   restart 2: player 0 has the world's walker, its camera and its keys
+   ok   restart 2: his aim is the camera's own
+   ok   restart 2: his parts are new
+   ok   restart 2: no clothes, no coat (False, 0.0)
+   ok   restart 2: the heater is empty (0)
+   ok   restart 2: no rifle
+   ok   restart 2: not knocked down (-9.0)
+   ok   a second player in the list turns the count red: a second player: 2 players in the list (Core/Players), must be 1
+   ok   his handle taken away, the count is right again
+   --   one look at a part of his: 41 ns in the editor (1000000 looks, sum 0); other programs may have run beside it
+   ok   0 errors in the log
+   ok   no sheet is refused
+GATE PASSED

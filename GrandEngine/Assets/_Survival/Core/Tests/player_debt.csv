@@ -1,0 +1,714 @@
+kind,file,hits
+Camera.main,Anim/DensityRow.cs,1
+Camera.main,Camp/DayFog.cs,2
+Camera.main,Camp/Expedition.cs,3
+Camera.main,Camp/FrozenDead.cs,1
+Camera.main,Camp/PostWall.cs,1
+Camera.main,Camp/WorldBoxes.cs,1
+Camera.main,Core/FPick.cs,1
+Camera.main,Core/Sfx.cs,2
+Camera.main,CrashWatch/CraftSlice.cs,4
+Camera.main,CrashWatch/CrashWatchMags.cs,1
+Camera.main,CrashWatch/CrashWatchPanel.cs,1
+Camera.main,CrashWatch/CrashWatchPatrol.cs,4
+Camera.main,CrashWatch/CrashWatchRestart.cs,1
+Camera.main,CrashWatch/CrashWatchRig.cs,1
+Camera.main,CrashWatch/CrashWatchSearch.cs,1
+Camera.main,CrashWatch/CrashWatchThaw.cs,1
+Camera.main,FireScene/FireCrowd.cs,1
+Camera.main,FireScene/FireView.cs,2
+Camera.main,Hud/World/WorldHud.cs,1
+Camera.main,Loop/FTake.cs,1
+Camera.main,Loop/Grid/GridBuild.cs,4
+Camera.main,Loop/Grid/GridExtras.cs,2
+Camera.main,Loop/HaulSource.cs,1
+Camera.main,Loop/HaulWeight.cs,1
+Camera.main,Loop/LoopCraft.cs,4
+Camera.main,Loop/LoopHandItem.cs,2
+Camera.main,Loop/LoopHaul.cs,1
+Camera.main,Loop/LoopHotStone.cs,1
+Camera.main,Loop/LoopInventory.cs,4
+Camera.main,Loop/LoopRig.cs,1
+Camera.main,Loop/Processes.cs,1
+Camera.main,Loop/StorageBox.cs,1
+Camera.main,Swarm/GroundDrops.cs,1
+Camera.main,Swarm/SwarmLeave.cs,1
+Camera.main,Swarm/SwarmLife.cs,2
+Camera.main,Swarm/SwarmPlay.cs,2
+Camera.main,Swarm/SwarmSleeper.cs,1
+Camera.main,WatchBeam/BuildWalk/BuildWalk.cs,2
+Camera.main,WatchBeam/WatchBeamRig.cs,2
+Keyboard or Mouse.current,Anim/AnimRig.cs,1
+Keyboard or Mouse.current,Anim/Mix/FreeClimb/FreeClimber.cs,1
+Keyboard or Mouse.current,Anim/Mix/FreeClimb/FreeClimberBack.cs,1
+Keyboard or Mouse.current,Anim/Mix/FreeClimb/FreeClimberMore.cs,2
+Keyboard or Mouse.current,Anim/Mix/FreeClimb/FreeClimberPush.cs,1
+Keyboard or Mouse.current,Anim/Mix/FreeClimb/FreeClimberSlope.cs,1
+Keyboard or Mouse.current,Anim/Mix/MixClimber.cs,2
+Keyboard or Mouse.current,Anim/Mix/MixClimberWorld.cs,3
+Keyboard or Mouse.current,Anim/Mix/MixPlayHost.cs,2
+Keyboard or Mouse.current,Camp/Expedition.cs,2
+Keyboard or Mouse.current,Camp/PlayLog.cs,2
+Keyboard or Mouse.current,Camp/PostWall.cs,1
+Keyboard or Mouse.current,Core/FPick.cs,1
+Keyboard or Mouse.current,Core/WalkerInput.cs,2
+Keyboard or Mouse.current,Core/WheelGate.cs,2
+Keyboard or Mouse.current,CrashWatch/CraftSlice.cs,4
+Keyboard or Mouse.current,CrashWatch/CrashWatchPanel.cs,3
+Keyboard or Mouse.current,CrashWatch/CrashWatchPatrol.cs,1
+Keyboard or Mouse.current,CrashWatch/CrashWatchRestart.cs,4
+Keyboard or Mouse.current,Dig/DigRig.cs,2
+Keyboard or Mouse.current,Dig2/Dig2Rig.cs,2
+Keyboard or Mouse.current,FireScene/ColdBody.cs,1
+Keyboard or Mouse.current,FireScene/ColdMannequin.cs,1
+Keyboard or Mouse.current,FireScene/FireRig.cs,1
+Keyboard or Mouse.current,FireScene/LookTest.cs,1
+Keyboard or Mouse.current,FireScene/Structures/BuildRig.cs,1
+Keyboard or Mouse.current,FireScene/Tools/ToolBar.cs,1
+Keyboard or Mouse.current,FireScene/WoodFireRig.cs,1
+Keyboard or Mouse.current,Haul/TrunkRig.cs,1
+Keyboard or Mouse.current,Hold/HoldRig.cs,3
+Keyboard or Mouse.current,Hud/World/StartAsk.cs,1
+Keyboard or Mouse.current,Hud/World/WorldHud.cs,5
+Keyboard or Mouse.current,Loop/BuildPlay/BuildPlayRules.cs,1
+Keyboard or Mouse.current,Loop/Grid/GridBuild.cs,2
+Keyboard or Mouse.current,Loop/GunPlay/LoopGun.cs,2
+Keyboard or Mouse.current,Loop/HaulLook.cs,3
+Keyboard or Mouse.current,Loop/Heater.cs,1
+Keyboard or Mouse.current,Loop/IcePlay/IcePanel.cs,1
+Keyboard or Mouse.current,Loop/LoopCraft.cs,4
+Keyboard or Mouse.current,Loop/LoopEat.cs,2
+Keyboard or Mouse.current,Loop/LoopHaul.cs,2
+Keyboard or Mouse.current,Loop/LoopHotStone.cs,2
+Keyboard or Mouse.current,Loop/LoopInventory.cs,7
+Keyboard or Mouse.current,Loop/LoopModes.cs,1
+Keyboard or Mouse.current,Loop/LoopRig.cs,2
+Keyboard or Mouse.current,Loop/LoopWood.cs,1
+Keyboard or Mouse.current,Loop/ShovelTool.cs,1
+Keyboard or Mouse.current,Loop/StorageBox.cs,1
+Keyboard or Mouse.current,Loop/WorldPlayer.cs,1
+Keyboard or Mouse.current,Move/MoveAct.cs,1
+Keyboard or Mouse.current,Move/MoveRig.cs,1
+Keyboard or Mouse.current,Move/WalkPlay/WalkPlayHost.cs,1
+Keyboard or Mouse.current,One/OneRig.cs,1
+Keyboard or Mouse.current,Playground/Food/PlaygroundFood.cs,1
+Keyboard or Mouse.current,Playground/Pack/PlaygroundPack.cs,3
+Keyboard or Mouse.current,Playground/PlaygroundFreeClimb.cs,1
+Keyboard or Mouse.current,Playground/PlaygroundHost.cs,1
+Keyboard or Mouse.current,Playground/PlaygroundWorld.cs,1
+Keyboard or Mouse.current,Rig/HeadLamp/HeadLamp.cs,1
+Keyboard or Mouse.current,Rig/PlayerRig.cs,2
+Keyboard or Mouse.current,Snow/SnowRig.cs,1
+Keyboard or Mouse.current,Swarm/SwarmPlay.cs,1
+Keyboard or Mouse.current,Swarm/SwarmSleeper.cs,3
+Keyboard or Mouse.current,Terrain/TerrainOne.cs,1
+Keyboard or Mouse.current,WatchBeam/WatchBeamRig.cs,1
+Keyboard or Mouse.current,WatchGaze/GazeRig.cs,2
+Keyboard or Mouse.current,World/SurvivalWorld.cs,1
+Player.transform,Anim/AnimRig.cs,5
+Player.transform,Anim/DensityRow.cs,1
+Player.transform,Camp/CampRig.cs,1
+Player.transform,Camp/DayFog.cs,2
+Player.transform,Camp/Expedition.cs,5
+Player.transform,Camp/ForestWood.cs,1
+Player.transform,Camp/FrozenDead.cs,6
+Player.transform,Camp/LoopSfx.cs,2
+Player.transform,Camp/PlayLog.cs,2
+Player.transform,Camp/PostWall.cs,5
+Player.transform,Camp/WorldBoxes.cs,2
+Player.transform,CrashWatch/ClothesTeach.cs,4
+Player.transform,CrashWatch/CraftSlice.cs,9
+Player.transform,CrashWatch/CrashWatchMags.cs,1
+Player.transform,CrashWatch/CrashWatchOwnJob.cs,2
+Player.transform,CrashWatch/CrashWatchPatrol.cs,9
+Player.transform,CrashWatch/CrashWatchPatrolSearch.cs,1
+Player.transform,CrashWatch/CrashWatchRestart.cs,1
+Player.transform,CrashWatch/CrashWatchRifleSight.cs,1
+Player.transform,CrashWatch/CrashWatchRig.cs,10
+Player.transform,CrashWatch/CrashWatchSearch.cs,1
+Player.transform,CrashWatch/CrashWatchSleepers.cs,2
+Player.transform,CrashWatch/CrashWatchThaw.cs,1
+Player.transform,FireScene/ColdMannequin.cs,1
+Player.transform,FireScene/FireLampShadows.cs,2
+Player.transform,FireScene/FireRig.cs,18
+Player.transform,FireScene/FireRigTrunksAndOil.cs,1
+Player.transform,FireScene/LookTest.cs,3
+Player.transform,FireScene/Night/NightHealth.cs,1
+Player.transform,FireScene/Night/NightScene.cs,3
+Player.transform,FireScene/Structures/BuildRig.cs,3
+Player.transform,FireScene/Tools/ToolBar.cs,1
+Player.transform,FireScene/WoodAxe.cs,8
+Player.transform,FireScene/WoodFireHaul.cs,1
+Player.transform,FireScene/WoodFireLast.cs,2
+Player.transform,FireScene/WoodFireRig.cs,13
+Player.transform,Items/ItemsRig.cs,1
+Player.transform,Loop/BuildPlay/BuildPlayRules.cs,2
+Player.transform,Loop/DropsLook.cs,1
+Player.transform,Loop/FTake.cs,2
+Player.transform,Loop/Grid/GridBuild.cs,5
+Player.transform,Loop/Grid/GridExtras.cs,2
+Player.transform,Loop/GunPlay/LoopGun.cs,1
+Player.transform,Loop/HaulLook.cs,2
+Player.transform,Loop/HaulPark.cs,1
+Player.transform,Loop/HaulSource.cs,1
+Player.transform,Loop/HaulWeight.cs,5
+Player.transform,Loop/IcePlay/IceField.cs,2
+Player.transform,Loop/IcePlay/IcePanel.cs,1
+Player.transform,Loop/LoopCraft.cs,7
+Player.transform,Loop/LoopEat.cs,1
+Player.transform,Loop/LoopEmbers.cs,1
+Player.transform,Loop/LoopFeedback.cs,1
+Player.transform,Loop/LoopGrip.cs,1
+Player.transform,Loop/LoopHaul.cs,1
+Player.transform,Loop/LoopHearth.cs,2
+Player.transform,Loop/LoopHot.cs,1
+Player.transform,Loop/LoopInventory.cs,24
+Player.transform,Loop/LoopModes.cs,3
+Player.transform,Loop/LoopPutDown.cs,3
+Player.transform,Loop/LoopRig.cs,6
+Player.transform,Loop/LoopSwing.cs,1
+Player.transform,Loop/LoopTorch.cs,2
+Player.transform,Loop/LoopWood.cs,7
+Player.transform,Loop/PackSave.cs,1
+Player.transform,Loop/Processes.cs,1
+Player.transform,Loop/StorageBox.cs,3
+Player.transform,Loop/WorldPlayer.cs,1
+Player.transform,One/OneRig.cs,4
+Player.transform,Place/Bushes/PlaceBushes.cs,1
+Player.transform,Place/PlaceLand.cs,2
+Player.transform,Playground/Food/PlaygroundFood.cs,2
+Player.transform,Playground/Pack/PlaygroundPack.cs,3
+Player.transform,Playground/PlaygroundHud.cs,3
+Player.transform,Rig/HeadLamp/HeadLamp.cs,4
+Player.transform,Snow/SnowRig.cs,9
+Player.transform,Swarm/GroundDrops.cs,1
+Player.transform,Swarm/RaidClock.cs,1
+Player.transform,Swarm/SwarmBreaker.cs,2
+Player.transform,Swarm/SwarmClimbYard.cs,1
+Player.transform,Swarm/SwarmLeave.cs,2
+Player.transform,Swarm/SwarmLife.cs,6
+Player.transform,Swarm/SwarmMeasure.cs,1
+Player.transform,Swarm/SwarmPlay.cs,5
+Player.transform,Swarm/SwarmRig.cs,4
+Player.transform,Swarm/SwarmSleeper.cs,1
+Player.transform,Terrain/DeadForestView.cs,1
+Player.transform,Terrain/TerrainTrees.cs,1
+Player.transform,WatchBeam/BuildWalk/BuildWalk.cs,6
+Player.transform,WatchGaze/GazeHosts.cs,2
+Player.transform,Weather/Look/DayLook.cs,1
+Player.transform,Weather/Look/SnowIntensity.cs,3
+Valley.Player,Anim/DensityRow.cs,1
+Valley.Player,Camp/CampRig.cs,1
+Valley.Player,Camp/DayFog.cs,2
+Valley.Player,Camp/Expedition.cs,7
+Valley.Player,Camp/FallHurt.cs,2
+Valley.Player,Camp/FrozenDead.cs,10
+Valley.Player,Camp/LoopSfx.cs,4
+Valley.Player,Camp/PlayLog.cs,4
+Valley.Player,Camp/PostWall.cs,6
+Valley.Player,Camp/WorldBoxes.cs,4
+Valley.Player,CrashWatch/ClothesTeach.cs,5
+Valley.Player,CrashWatch/CraftSlice.cs,10
+Valley.Player,CrashWatch/CrashWatchMags.cs,2
+Valley.Player,CrashWatch/CrashWatchOwnJob.cs,3
+Valley.Player,CrashWatch/CrashWatchPatrol.cs,16
+Valley.Player,CrashWatch/CrashWatchPatrolSearch.cs,1
+Valley.Player,CrashWatch/CrashWatchRifleSight.cs,2
+Valley.Player,CrashWatch/CrashWatchRig.cs,4
+Valley.Player,CrashWatch/CrashWatchSearch.cs,2
+Valley.Player,FireScene/ColdBody.cs,1
+Valley.Player,FireScene/ColdBodyFrost.cs,2
+Valley.Player,FireScene/ColdMannequin.cs,1
+Valley.Player,FireScene/FireLampShadows.cs,4
+Valley.Player,FireScene/FireRig.cs,22
+Valley.Player,FireScene/FireRigTrunksAndOil.cs,1
+Valley.Player,FireScene/Night/NightHealth.cs,2
+Valley.Player,FireScene/Night/NightScene.cs,3
+Valley.Player,FireScene/Structures/BuildRig.cs,3
+Valley.Player,FireScene/WoodAxe.cs,8
+Valley.Player,FireScene/WoodFireDrag2.cs,1
+Valley.Player,FireScene/WoodFireHaul.cs,1
+Valley.Player,FireScene/WoodFireHold.cs,1
+Valley.Player,FireScene/WoodFireRig.cs,16
+Valley.Player,Haul/TrunkRig.cs,1
+Valley.Player,Hold/HoldRig.cs,1
+Valley.Player,Hud/World/WorldHud.cs,1
+Valley.Player,Loop/BuildPlay/BuildPlayRules.cs,5
+Valley.Player,Loop/DropsLook.cs,1
+Valley.Player,Loop/FTake.cs,2
+Valley.Player,Loop/Grid/GridBuild.cs,6
+Valley.Player,Loop/Grid/GridExtras.cs,2
+Valley.Player,Loop/Grid/GridHammer.cs,1
+Valley.Player,Loop/GunPlay/LoopGun.cs,2
+Valley.Player,Loop/HaulLook.cs,2
+Valley.Player,Loop/HaulPark.cs,1
+Valley.Player,Loop/HaulSource.cs,1
+Valley.Player,Loop/HaulWeight.cs,10
+Valley.Player,Loop/Heater.cs,1
+Valley.Player,Loop/LoopCraft.cs,9
+Valley.Player,Loop/LoopEat.cs,2
+Valley.Player,Loop/LoopEmbers.cs,1
+Valley.Player,Loop/LoopFeedback.cs,3
+Valley.Player,Loop/LoopGrip.cs,3
+Valley.Player,Loop/LoopHaul.cs,6
+Valley.Player,Loop/LoopHearth.cs,2
+Valley.Player,Loop/LoopHot.cs,1
+Valley.Player,Loop/LoopInventory.cs,27
+Valley.Player,Loop/LoopModes.cs,5
+Valley.Player,Loop/LoopPutDown.cs,3
+Valley.Player,Loop/LoopRig.cs,9
+Valley.Player,Loop/LoopSwing.cs,3
+Valley.Player,Loop/LoopTorch.cs,4
+Valley.Player,Loop/LoopWood.cs,8
+Valley.Player,Loop/PackSave.cs,1
+Valley.Player,Loop/Processes.cs,2
+Valley.Player,Loop/StorageBox.cs,5
+Valley.Player,One/OneRig.cs,5
+Valley.Player,Place/Bushes/PlaceBushes.cs,2
+Valley.Player,Playground/PlaygroundWorld.cs,1
+Valley.Player,WatchBeam/BuildWalk/BuildWalk.cs,6
+Valley.Player,WatchBeam/WatchBeamRig.cs,2
+Valley.Player,WatchGaze/GazeHosts.cs,4
+Valley.Player,Weather/Look/DayLook.cs,1
+Valley.Player,Weather/Look/SnowIntensity.cs,3
+find OneRig,Camp/CampRig.cs,1
+find OneRig,Camp/DayFog.cs,1
+find OneRig,Camp/Expedition.cs,1
+find OneRig,Camp/FallHurt.cs,1
+find OneRig,Camp/ForestLitter.cs,1
+find OneRig,Camp/ForestWood.cs,1
+find OneRig,Camp/FrozenDead.cs,1
+find OneRig,Camp/LoopSfx.cs,1
+find OneRig,Camp/PitScorch.cs,1
+find OneRig,Camp/PlayLog.cs,1
+find OneRig,Camp/PostWall.cs,1
+find OneRig,Camp/WindShelter.cs,1
+find OneRig,CrashWatch/ClothesTeach.cs,1
+find OneRig,CrashWatch/CraftSlice.cs,1
+find OneRig,CrashWatch/CrashWatchPatrol.cs,1
+find OneRig,CrashWatch/CrashWatchRestart.cs,2
+find OneRig,CrashWatch/CrashWatchRig.cs,1
+find OneRig,CrashWatch/CrashWatchSearch.cs,1
+find OneRig,FireScene/ColdBody.cs,1
+find OneRig,FireScene/ColdBodyFrost.cs,2
+find OneRig,FireScene/ColdMannequin.cs,1
+find OneRig,FireScene/ColdScene.cs,1
+find OneRig,FireScene/FireLampShadows.cs,1
+find OneRig,FireScene/FireSoot.cs,1
+find OneRig,FireScene/LookTest.cs,3
+find OneRig,FireScene/Night/NightHealth.cs,1
+find OneRig,FireScene/Night/NightScene.cs,1
+find OneRig,FireScene/Structures/BuildRig.cs,1
+find OneRig,FireScene/Tools/ToolBar.cs,1
+find OneRig,FireScene/WoodAxe.cs,1
+find OneRig,Haul/TrunkRig.cs,1
+find OneRig,Hud/World/StartAsk.cs,3
+find OneRig,Hud/World/WorldHud.cs,1
+find OneRig,Hud/World/WornDevices.cs,1
+find OneRig,Items/ItemsKeep.cs,1
+find OneRig,Loop/BuildPlay/BuildPlayRules.cs,1
+find OneRig,Loop/Grid/GridBuild.cs,1
+find OneRig,Loop/GunPlay/LoopGun.cs,1
+find OneRig,Loop/Heater.cs,1
+find OneRig,Loop/IcePlay/IceField.cs,1
+find OneRig,Loop/IcePlay/IcePanel.cs,1
+find OneRig,Loop/LoopBushes.cs,2
+find OneRig,Loop/LoopCraft.cs,1
+find OneRig,Loop/LoopEat.cs,1
+find OneRig,Loop/LoopEmbers.cs,1
+find OneRig,Loop/LoopFeedback.cs,1
+find OneRig,Loop/LoopGrip.cs,1
+find OneRig,Loop/LoopHaul.cs,1
+find OneRig,Loop/LoopHearth.cs,2
+find OneRig,Loop/LoopHot.cs,1
+find OneRig,Loop/LoopHotStone.cs,1
+find OneRig,Loop/LoopInventory.cs,1
+find OneRig,Loop/LoopModes.cs,1
+find OneRig,Loop/LoopRig.cs,1
+find OneRig,Loop/LoopSwing.cs,1
+find OneRig,Loop/LoopTorch.cs,3
+find OneRig,Loop/LoopWood.cs,1
+find OneRig,Loop/PackSave.cs,2
+find OneRig,Loop/Processes.cs,1
+find OneRig,Loop/ShovelTool.cs,1
+find OneRig,Loop/Siege/SiegeRules.cs,1
+find OneRig,Loop/StorageBox.cs,1
+find OneRig,One/OneSheetRows.cs,1
+find OneRig,Place/Bushes/PlaceBushes.cs,1
+find OneRig,Playground/PlaygroundWorld.cs,1
+find OneRig,Swarm/Hide/PoorSight.cs,2
+find OneRig,Swarm/SwarmDust.cs,1
+find OneRig,WatchBeam/BuildWalk/BuildWalk.cs,1
+find OneRig,WatchBeam/WatchBeamRig.cs,1
+find OneRig,WatchGaze/GazeRig.cs,1
+find OneRig,Weather/Look/DayLook.cs,1
+find OneRig,Weather/Look/SnowIntensity.cs,1
+find by type,Anim/Mix/FreeClimb/AnimMixSheetRows.cs,2
+find by type,Anim/Mix/MixPlayHost.cs,1
+find by type,Camp/BoxParts.cs,1
+find by type,Camp/CampRig.cs,8
+find by type,Camp/CampSheetRows.cs,1
+find by type,Camp/DayFog.cs,3
+find by type,Camp/Expedition.cs,3
+find by type,Camp/FallHurt.cs,2
+find by type,Camp/ForestLitter.cs,2
+find by type,Camp/ForestWood.cs,4
+find by type,Camp/FrozenDead.cs,4
+find by type,Camp/LoopSfx.cs,1
+find by type,Camp/PitScorch.cs,1
+find by type,Camp/PlayLog.cs,3
+find by type,Camp/PostWall.cs,3
+find by type,Camp/WindShelter.cs,1
+find by type,Core/FPick.cs,1
+find by type,Core/Sfx.cs,2
+find by type,CrashWatch/ClothesTeach.cs,6
+find by type,CrashWatch/CraftSlice.cs,3
+find by type,CrashWatch/CrashFinds.cs,1
+find by type,CrashWatch/CrashLogs.cs,2
+find by type,CrashWatch/CrashWatchMags.cs,1
+find by type,CrashWatch/CrashWatchPatrol.cs,9
+find by type,CrashWatch/CrashWatchRestart.cs,12
+find by type,CrashWatch/CrashWatchRig.cs,21
+find by type,CrashWatch/CrashWatchSearch.cs,3
+find by type,CrashWatch/CrashWatchSheet.cs,1
+find by type,CrashWatch/CrashWatchSleepers.cs,3
+find by type,Dig2/Dig2Rig.cs,1
+find by type,FireScene/ColdBody.cs,1
+find by type,FireScene/ColdBodyFrost.cs,3
+find by type,FireScene/ColdMannequin.cs,2
+find by type,FireScene/ColdScene.cs,2
+find by type,FireScene/FireCrowd.cs,2
+find by type,FireScene/FireLampShadows.cs,3
+find by type,FireScene/FireSceneSheetRows.cs,4
+find by type,FireScene/FireSoot.cs,2
+find by type,FireScene/FireView.cs,1
+find by type,FireScene/LookTest.cs,8
+find by type,FireScene/Night/NightHealth.cs,1
+find by type,FireScene/Night/NightScene.cs,4
+find by type,FireScene/Structures/BuildRig.cs,2
+find by type,FireScene/Tools/ToolBar.cs,4
+find by type,FireScene/WoodAxe.cs,1
+find by type,FireScene/WoodFireDrag2.cs,1
+find by type,Haul/TrunkRig.cs,2
+find by type,Hud/GameHud.cs,2
+find by type,Hud/World/CarriedSave.cs,2
+find by type,Hud/World/StartAsk.cs,3
+find by type,Hud/World/WindowMake.cs,5
+find by type,Hud/World/WorldHud.cs,7
+find by type,Hud/World/WornDevices.cs,1
+find by type,Items/ItemsKeep.cs,1
+find by type,Items/ItemsRig.cs,1
+find by type,Kept/Wood/KeptWood.cs,1
+find by type,Loop/BuildPlay/BuildPlayRules.cs,2
+find by type,Loop/DropsLook.cs,1
+find by type,Loop/Grid/BuildPay.cs,1
+find by type,Loop/Grid/GridBuild.cs,3
+find by type,Loop/Grid/GridBuildHome.cs,2
+find by type,Loop/Grid/GridFoundLift.cs,2
+find by type,Loop/Grid/GridHammer.cs,1
+find by type,Loop/Grid/GridRocks.cs,1
+find by type,Loop/GunPlay/LoopGun.cs,4
+find by type,Loop/GunPlay/LoopSheetRows.cs,1
+find by type,Loop/HaulStock.cs,2
+find by type,Loop/HaulWeight.cs,1
+find by type,Loop/Heater.cs,3
+find by type,Loop/IcePlay/IceField.cs,4
+find by type,Loop/IcePlay/IcePanel.cs,7
+find by type,Loop/LoopBushes.cs,4
+find by type,Loop/LoopCells.cs,1
+find by type,Loop/LoopCharcoal.cs,1
+find by type,Loop/LoopCraft.cs,2
+find by type,Loop/LoopEat.cs,3
+find by type,Loop/LoopEmbers.cs,2
+find by type,Loop/LoopFeedback.cs,1
+find by type,Loop/LoopGrip.cs,1
+find by type,Loop/LoopHandItem.cs,2
+find by type,Loop/LoopHaul.cs,1
+find by type,Loop/LoopHearth.cs,4
+find by type,Loop/LoopHot.cs,2
+find by type,Loop/LoopHotStone.cs,3
+find by type,Loop/LoopInventory.cs,3
+find by type,Loop/LoopModes.cs,2
+find by type,Loop/LoopRig.cs,3
+find by type,Loop/LoopSwing.cs,1
+find by type,Loop/LoopTorch.cs,6
+find by type,Loop/LoopWood.cs,1
+find by type,Loop/PackSave.cs,2
+find by type,Loop/Processes.cs,2
+find by type,Loop/ShovelTool.cs,1
+find by type,Loop/Siege/FloorTune.cs,3
+find by type,Loop/Siege/SiegeRules.cs,5
+find by type,Loop/StorageBox.cs,1
+find by type,Loop/WorldFeet.cs,2
+find by type,Loop/WorldPlayer.cs,2
+find by type,LoopScene/World/CrashPlace.cs,1
+find by type,Move/MoveRig.cs,1
+find by type,Move/MoveSheetRows.cs,1
+find by type,Move/WalkPlay/WalkPlayHost.cs,1
+find by type,One/OneSheetRows.cs,1
+find by type,Place/Bushes/PlaceBushes.cs,1
+find by type,Place/PlaceLand.cs,1
+find by type,Place/Shadow/PlaceLandStart.cs,5
+find by type,Playground/Food/PlaygroundFood.cs,1
+find by type,Playground/HaulYard.cs,2
+find by type,Playground/Pack/PlaygroundPack.cs,2
+find by type,Playground/PlaygroundFreeClimb.cs,1
+find by type,Playground/PlaygroundHud.cs,1
+find by type,Playground/PlaygroundWorld.cs,4
+find by type,Rig/HeadLamp/HeadLamp.cs,1
+find by type,Rig/PlayerCount.cs,8
+find by type,Snow/SnowSheetRows.cs,1
+find by type,Swarm/FirstRaid.cs,1
+find by type,Swarm/GroundDrops.cs,2
+find by type,Swarm/Hide/PoorSight.cs,5
+find by type,Swarm/RaidClock.cs,1
+find by type,Swarm/SwarmBreaker.cs,4
+find by type,Swarm/SwarmCrowd.cs,1
+find by type,Swarm/SwarmDust.cs,1
+find by type,Swarm/SwarmLeave.cs,1
+find by type,Swarm/SwarmLife.cs,6
+find by type,Swarm/SwarmPlay.cs,1
+find by type,Swarm/SwarmRig.cs,2
+find by type,Swarm/SwarmSheetRows.cs,1
+find by type,Swarm/SwarmSleeper.cs,6
+find by type,WatchBeam/BuildWalk/BuildWalk.cs,13
+find by type,WatchBeam/WatchBeamRig.cs,2
+find by type,WatchGaze/GazeCalls.cs,1
+find by type,WatchGaze/GazeRig.cs,1
+find by type,Weather/Look/DayLook.cs,1
+find by type,Weather/Look/SnowIntensity.cs,1
+static I,Camp/ForestWood.cs,1
+static I,Camp/FrozenDead.cs,1
+static I,Camp/WindShelter.cs,1
+static I,CrashWatch/ClothesTeach.cs,1
+static I,CrashWatch/CraftSlice.cs,1
+static I,CrashWatch/CrashWatchPatrol.cs,1
+static I,CrashWatch/CrashWatchRig.cs,1
+static I,CrashWatch/CrashWatchSearch.cs,1
+static I,CrashWatch/CrashWatchSheet.cs,1
+static I,FireScene/FireSoot.cs,1
+static I,FireScene/LookTest.cs,1
+static I,FireScene/Night/BurnSigns.cs,1
+static I,FireScene/Tools/ToolBar.cs,1
+static I,Hud/World/StartAsk.cs,1
+static I,Loop/AimOutline.cs,1
+static I,Loop/Heater.cs,1
+static I,Loop/IcePlay/IceField.cs,1
+static I,Loop/LoopBushes.cs,1
+static I,Loop/LoopCharcoal.cs,1
+static I,Loop/LoopEat.cs,1
+static I,Loop/LoopEmbers.cs,1
+static I,Loop/LoopHandItem.cs,1
+static I,Loop/LoopHearth.cs,1
+static I,Loop/LoopHot.cs,1
+static I,Loop/LoopHotStone.cs,1
+static I,Loop/LoopModes.cs,1
+static I,Loop/LoopTorch.cs,1
+static I,Loop/Processes.cs,1
+static I,Loop/StorageBox.cs,1
+static I,Loop/WorldFeet.cs,1
+static I,Loop/WorldPlayer.cs,1
+static I,Move/MoveAct.cs,1
+static I,Place/Bushes/PlaceBushes.cs,1
+static I,Place/PlaceLand.cs,2
+static I,Place/Shadow/PlaceShadow.cs,2
+static I,Rig/HeadLamp/HeadLamp.cs,1
+static I,Rig/Snowshoes/Snowshoes.cs,1
+static I,Swarm/FirstRaid.cs,1
+static I,Swarm/GroundDrops.cs,1
+static I,Swarm/Hide/PoorSight.cs,1
+static I,Swarm/RaidClock.cs,1
+static I,Swarm/SwarmLife.cs,1
+static I,Swarm/SwarmRig.cs,1
+static I,Swarm/SwarmSleeper.cs,1
+static I,Terrain/DeadForestView.cs,1
+static I,WatchBeam/WatchBeamRig.cs,1
+static I,WatchGaze/GazeRig.cs,1
+static field,Anim/Mix/FreeClimb/FreeClimber.cs,1
+static field,Anim/Mix/FreeClimb/FreeClimberFeet.cs,1
+static field,Anim/Mix/FreeClimb/FreeClimberMore.cs,1
+static field,Anim/Mix/LedgeFind.cs,1
+static field,Anim/Mix/MixPlayTune.cs,1
+static field,Camp/BoxParts.cs,2
+static field,Camp/BoxSites.cs,1
+static field,Camp/DayFog.cs,1
+static field,Camp/Expedition.cs,3
+static field,Camp/ForestLitter.cs,1
+static field,Camp/FrozenDead.cs,2
+static field,Camp/LoopSfx.cs,1
+static field,Camp/LootBoxes.cs,1
+static field,Camp/PlayLog.cs,2
+static field,Camp/WindShelter.cs,2
+static field,Camp/WorldBoxes.cs,1
+static field,Core/CellPower.cs,3
+static field,Core/CraftAsk.cs,8
+static field,Core/CursorGate.cs,3
+static field,Core/FKey.cs,4
+static field,Core/FPick.cs,7
+static field,Core/FollowCamera.cs,1
+static field,Core/FollowCameraClip.cs,4
+static field,Core/GroundChunks.cs,3
+static field,Core/SaveParts.cs,3
+static field,Core/Sfx.cs,2
+static field,Core/SizeLook.cs,1
+static field,Core/SnowSoot.cs,5
+static field,Core/TableReader.cs,1
+static field,Core/ViewOptions.cs,5
+static field,Core/WalkerEnv.cs,1
+static field,Core/WaterSettings.cs,1
+static field,Core/WheelGate.cs,1
+static field,Core/WillAct.cs,3
+static field,CrashWatch/ClothesTeach.cs,1
+static field,CrashWatch/CraftSlice.cs,1
+static field,CrashWatch/CrashFinds.cs,2
+static field,CrashWatch/CrashLayout.cs,54
+static field,CrashWatch/CrashLogs.cs,1
+static field,CrashWatch/CrashWatchMags.cs,4
+static field,CrashWatch/CrashWatchOwnJob.cs,2
+static field,CrashWatch/CrashWatchPatrol.cs,7
+static field,CrashWatch/CrashWatchPatrolSearch.cs,1
+static field,CrashWatch/CrashWatchRestart.cs,8
+static field,CrashWatch/CrashWatchRifleSight.cs,1
+static field,CrashWatch/CrashWatchRig.cs,21
+static field,CrashWatch/CrashWatchRocks.cs,5
+static field,CrashWatch/CrashWatchSearch.cs,1
+static field,CrashWatch/CrashWatchSheet.cs,1
+static field,CrashWatch/CrashWatchSleepers.cs,5
+static field,CrashWatch/CrashWatchThaw.cs,5
+static field,CrashWatch/CrashWatchWallOut.cs,2
+static field,Dig2/Dig2Rig.cs,1
+static field,Dig2/Dig2Rules.cs,2
+static field,Fire/AshOut.cs,1
+static field,Fire/FirePits.cs,1
+static field,Fire/FuelHeat.cs,2
+static field,Fire/TorchHook.cs,3
+static field,Fire/WoodFire.cs,7
+static field,FireScene/ArmfulSettings.cs,2
+static field,FireScene/FakeBounce.cs,1
+static field,FireScene/FireLight.cs,1
+static field,FireScene/FirePieces.cs,3
+static field,FireScene/FireRig.cs,1
+static field,FireScene/FireRocks.cs,5
+static field,FireScene/FireShadowPick.cs,2
+static field,FireScene/FireSignals.cs,1
+static field,FireScene/FireView.cs,9
+static field,FireScene/HotStones.cs,4
+static field,FireScene/LookTest.cs,3
+static field,FireScene/Night/BurnSigns.cs,1
+static field,FireScene/Night/DeadfallSpread.cs,2
+static field,FireScene/Night/NightScene.cs,1
+static field,FireScene/QuenchView.cs,1
+static field,FireScene/Tools/ToolBarSettings.cs,1
+static field,FireScene/WoodAxe.cs,1
+static field,FireScene/WoodBodies.cs,8
+static field,FireScene/WoodFireAway.cs,1
+static field,FireScene/WoodFireRig.cs,4
+static field,Frame/FrameSheetRows.cs,1
+static field,Haul/TrunkRig.cs,2
+static field,Hold/HoldPiece.cs,4
+static field,Hold/HoldRig.cs,3
+static field,Hud/HudBatteries.cs,4
+static field,Hud/HudCoal.cs,1
+static field,Hud/Switch/OldHud.cs,3
+static field,Hud/World/CarriedSave.cs,2
+static field,Hud/World/WorldHud.cs,1
+static field,Hud/World/WornDevices.cs,1
+static field,Inventory/Make/MakeBook.cs,4
+static field,Inventory/Make/Reach.cs,2
+static field,Inventory/Moves.cs,1
+static field,Inventory/View/CarrySettings.cs,1
+static field,Items/DropLook.cs,3
+static field,Items/Harm.cs,1
+static field,Items/ItemRules.cs,1
+static field,Items/ItemShapes.cs,2
+static field,Items/ItemsKeep.cs,1
+static field,Items/ItemsKept.cs,1
+static field,Items/ItemsRig.cs,2
+static field,Kept/KeptWorld.cs,6
+static field,Kept/Wood/KeptWood.cs,3
+static field,Loop/BuildPlay/BuildPlayRules.cs,1
+static field,Loop/FTake.cs,3
+static field,Loop/Grid/GridBuild.cs,3
+static field,Loop/Grid/GridFloor.cs,1
+static field,Loop/Grid/GridFound.cs,1
+static field,Loop/Grid/GridHammer.cs,5
+static field,Loop/Grid/GridWall.cs,1
+static field,Loop/GunPlay/GunDummy.cs,3
+static field,Loop/GunPlay/LoopGun.cs,4
+static field,Loop/HaulStock.cs,6
+static field,Loop/Heater.cs,1
+static field,Loop/HotCarry.cs,5
+static field,Loop/LoopBushes.cs,1
+static field,Loop/LoopCells.cs,1
+static field,Loop/LoopCharcoal.cs,1
+static field,Loop/LoopCraft.cs,5
+static field,Loop/LoopEat.cs,2
+static field,Loop/LoopEmbers.cs,1
+static field,Loop/LoopFeedback.cs,1
+static field,Loop/LoopGrip.cs,1
+static field,Loop/LoopGripHaul.cs,1
+static field,Loop/LoopHandItem.cs,1
+static field,Loop/LoopHearth.cs,1
+static field,Loop/LoopHot.cs,1
+static field,Loop/LoopHotStone.cs,2
+static field,Loop/LoopInventory.cs,10
+static field,Loop/LoopModes.cs,2
+static field,Loop/LoopPutDown.cs,2
+static field,Loop/LoopRig.cs,2
+static field,Loop/LoopSwing.cs,1
+static field,Loop/LoopTorch.cs,3
+static field,Loop/LoopWheel.cs,1
+static field,Loop/PackSave.cs,2
+static field,Loop/Processes.cs,2
+static field,Loop/ShovelTool.cs,2
+static field,Loop/StandSave.cs,1
+static field,Loop/StorageBox.cs,2
+static field,Loop/WorldPlayer.cs,1
+static field,LoopScene/World/CrashPlace.cs,1
+static field,Move/MoveAct.cs,2
+static field,Move/WalkPlay/WalkPlayTune.cs,1
+static field,One/OneRig.cs,2
+static field,Place/Bushes/PlaceBushes.cs,2
+static field,Place/PlaceFill.cs,1
+static field,Place/PlaceLand.cs,6
+static field,Place/PlaceRule.cs,2
+static field,Place/Shadow/PlaceLandStart.cs,1
+static field,Place/Shadow/PlaceShadow.cs,3
+static field,Playground/PlaygroundFeelTune.cs,1
+static field,Playground/PlaygroundYard.cs,1
+static field,Rig/HeadLamp/HeadLamp.cs,1
+static field,Rig/PlayerRig.cs,1
+static field,Rig/Snowshoes/Snowshoes.cs,1
+static field,Signals/Signals.cs,2
+static field,Snow/GateRun.cs,1
+static field,Snow/SnowRig.cs,2
+static field,Swarm/GroundDrops.cs,1
+static field,Swarm/Hide/PoorSight.cs,1
+static field,Swarm/RaidClock.cs,1
+static field,Swarm/SwarmBreaker.cs,4
+static field,Swarm/SwarmClimb.cs,1
+static field,Swarm/SwarmGlow.cs,3
+static field,Swarm/SwarmLife.cs,1
+static field,Swarm/SwarmRig.cs,1
+static field,Swarm/SwarmSleeper.cs,10
+static field,Terrain/DeadForest.cs,1
+static field,Terrain/DeadForestView.cs,1
+static field,Terrain/FarLand.cs,1
+static field,Terrain/LandGeo.cs,1
+static field,Terrain/LandGeoKeep.cs,2
+static field,Terrain/LandKeep.cs,2
+static field,Terrain/LandSide.cs,1
+static field,Terrain/NetJobs.cs,2
+static field,Terrain/NetKeep.cs,1
+static field,Terrain/TerrainGen.cs,1
+static field,Terrain/TerrainOne.cs,3
+static field,Terrain/ValleyMap.cs,1
+static field,Terrain/ValleyMapNet.cs,3
+static field,Terrain/ValleyNet.cs,2
+static field,Terrain/WaterSurfaces.cs,1
+static field,WatchBeam/BuildWalk/BuildWalk.cs,1
+static field,WatchBeam/WatchBeamRig.cs,5
+static field,WatchGaze/GazeRig.cs,3
+static field,Weather/Look/DayDim.cs,1
+static field,Weather/Look/SnowIntensity.cs,4
+static field,Weather/WeatherSim.cs,1
