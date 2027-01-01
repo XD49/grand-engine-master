@@ -55,11 +55,11 @@ namespace GE.Survival.Look.Forest
         public static Color ColourAir = new Color(0.93f, 0.975f, 1.05f), ColourSun = new Color(1f, 0.94f, 0.82f); // the air and the shade a touch blue, the sun's light a touch warm
         public static float ColourSaturation = 22f, ColourContrast = 8f;   // the grade: URP colour adjustments, -100..100 (step 1)
         public static int ColourStep = 1;                        // 1 = a first step, 2 = about double (the director picks)
-        public static Color ColourWarm1 = new Color(1.07f, 1.0f, 0.86f), ColourWarm2 = new Color(1.14f, 1.0f, 0.74f); // what the sun's light does to snow it strikes: a faint cream (the shade is blue already)
+        public static Color ColourWarm1 = new Color(1.10f, 1.02f, 0.86f), ColourWarm2 = new Color(1.19f, 1.04f, 0.72f); // what the sun's light does to snow it strikes: a faint cream (the shade is blue already)
         public static float ColourSaturation2 = 40f;
         // the hazy sun, second pass (the Lead, 1 Jan): rays, soft shadow edges, the ridge
         public static int HazeShaftMode = 2;                     // 0 = no shafts, 1 = the 20 step march in the air layer, 2 = the smeared half-size picture (many thin rays fanning from the sun)
-        public static float HazeRay = 1.0f, HazeRayRound = 0.7f; // mode 2: how bright the rays, how far round the sun's place the fog is their source (screen heights)
+        public static float HazeRay = 1.0f, HazeRayRound = 0.45f; // mode 2: how bright the rays, how far round the sun's place the fog is their source (screen heights)
         public static int HazeRayDiv = 2;                        // mode 2: the rays' picture is the screen's size over this
         public static float HazeSoft = 0.025f, HazeSoftMaxM = 0.5f; // the sun in fog is a wide lamp: a shadow's edge is this wide per metre from the thing that casts it (0 = the rig's own edge), and never wider than this
         public static bool HazeSoftUrp;                          // the bench: URP's own soft shadow at its widest instead (one fixed blur)
@@ -158,7 +158,7 @@ namespace GE.Survival.Look.Forest
                 float wa = Colour ? d * Mathf.Lerp(0.35f, 1f, sun ? Mathf.Clamp01(sun.shadowStrength * 2f) : 0f) : 0f;
                 Shader.SetGlobalVector(idWarm, new Vector4(warm.r, warm.g, warm.b, wa));
                 Shader.SetGlobalVector(idSoft, new Vector4(HazeSoftUrp ? 0f : HazeSoft * hz, HazeSoftMaxM, 0f, 0f));
-                if (Colour) hazeSun *= Color.Lerp(Color.white, warm, 0.6f);   // and the glow in the fog carries the same cream
+                if (Colour) hazeSun *= warm;   // and the glow in the fog carries the same cream
             }
             // TWILIGHT, the blue hour: the sun is under the horizon, the whole sky is the lamp and it is blue; a warm band lies on the horizon where the sun went
             float tw = Twilight ? d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, -3f, sd)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-7f, -12f, sd))) : 0f;

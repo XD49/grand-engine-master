@@ -451,7 +451,7 @@ Shader "GE/Survival/Look/ForestGround"
                 // BLUE: light goes into snow and comes out again having lost its red, so every shade on snow is blue-grey, never neutral grey and never black
                 col *= 1.0 - tot * lerp(half3(1, 1, 1), _GES_C.z > 0 ? half3(1.2, 1.0, 0.6) : half3(1.1, 1.0, 0.86), saturate(max(_GES_A.y, _GES_C.z)));
                 col *= 1.0 + sLift * snowK;
-                if (_GEF_Warm.a > 0) col *= lerp(half3(1, 1, 1), _GEF_Warm.rgb, _GEF_Warm.a * snowK * lerp(l.shadowAttenuation, 1, _NoShadows) * saturate(dot(n, l.direction) * 5.0) * (1 - saturate(tot * 4.0))); // MORE COLOUR: where the low sun strikes, snow is a faint cream against the blue shade
+                if (_GEF_Warm.a > 0) col *= lerp(half3(1, 1, 1), _GEF_Warm.rgb, _GEF_Warm.a * snowK * lerp(l.shadowAttenuation, 1, _NoShadows) * saturate(dot(n, l.direction) * 5.0) * (1 - saturate(tot * 1.5))); // MORE COLOUR: where the low sun strikes, snow is a faint cream against the blue shade
                 {   // GRAIN BY LIGHT (pass 3c, the director: "faint grain in the white snow, but in the shadow we see a bit more"). In full flat light every grain is lit from
                     // all sides and the grains nearly vanish in the glare; in shade the light comes from one side of the sky only, so each grain shows its own dark side
                     half shK = saturate(tot * 5.0 + (1 - lerp(l.shadowAttenuation, 1, _NoShadows)) * 2.0 + shade * shadeAmt);
