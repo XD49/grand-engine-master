@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GE.Survival.Core;
 using GE.Survival.Inventory;
 using UnityEngine;
 using Bag = GE.Survival.Inventory.Inventory;
@@ -11,6 +12,8 @@ namespace GE.Survival.Loop
     public interface IWearEffect
     {
         string Does { get; }
+        /// <summary>The id of the thing it works for now; null: it is off</summary>
+        string Works { get; }
         void On(WornGear who, WearRow row, GearThing thing);
         void Off(WornGear who, WearRow row, GearThing thing);
         /// <summary>Still worn: write what the device holds now into its thing (before a save)</summary>
@@ -23,7 +26,7 @@ namespace GE.Survival.Loop
     public sealed class WornGear
     {
         /// <summary>gear.worn_by_hand, off: each thing is worn its own old way</summary>
-        public static bool ByHand;
+        public static bool ByHand { get => WearRule.ByHand; set => WearRule.ByHand = value; }
 
         static readonly Dictionary<int, WornGear> players = new Dictionary<int, WornGear>();
         static readonly Dictionary<string, IWearEffect> effects = new Dictionary<string, IWearEffect>();
@@ -42,6 +45,8 @@ namespace GE.Survival.Loop
         public readonly int Player;
         public readonly Bag Pack;
         readonly string[] places;
+        readonly Func<int, string, bool> rule;
+        readonly HashSet<IWearEffect> known = new HashSet<IWearEffect>();
         // what works now, by gear place
         readonly Worked[] works;
         struct Worked { public object Thing; public WearRow Row; public IWearEffect Effect; }
@@ -56,8 +61,38 @@ namespace GE.Survival.Loop
             works = new Worked[places.Length];
             if (pack.Gear.Length != places.Length) pack.SetGear(places.Length);
             var before = pack.Takes;
-            pack.Takes = (place, id) => place < pack.Size ? before == null || before(place, id) : MayLie(place - pack.Size, id);
+            rule = (place, id) => place < pack.Size ? before == null || before(place, id) : MayLie(place - pack.Size, id);
+            windows = before;
+            pack.Takes = rule;
             players[player] = this;
+        }
+
+        /// <summary>The pack window sets its own rule for the gear places when it is first made; this one counts</summary>
+        public void HoldRule()
+        {
+            if (Pack.Takes == rule) return;
+            windows = Pack.Takes;
+            Pack.Takes = rule;
+        }
+        Func<int, string, bool> windows;
+        /// <summary>The switch went off: a device goes on as it is and its thing is gone with its place; a worn thing without one goes to the pack</summary>
+        public void Release(Action<object> lay)
+        {
+            Sync();
+            for (int g = 0; g < works.Length; g++)
+            {
+                var s = Pack.Gear[g];
+                if (s.Empty || WearRow.Of(s.Id) == null) continue;
+                string id = s.Id;
+                object t = s.Things[0];
+                bool runs = works[g].Effect != null;
+                s.Things.Clear();
+                s.Id = null;
+                if (!runs && IntoPack(id, t) < 0) lay(t);
+            }
+            Forget();
+            Pack.Takes = windows;
+            Pack.Touch();
         }
 
         bool MayLie(int g, string id)
@@ -170,7 +205,7 @@ namespace GE.Survival.Loop
         }
 
         // what he takes off goes to the pack, never to an empty place of the bar
-        int IntoPack(string id, object thing)
+        public int IntoPack(string id, object thing)
         {
             bool was = Pack.PackFirst;
             Pack.PackFirst = true;
@@ -222,6 +257,52 @@ namespace GE.Survival.Loop
                 e?.On(this, row, s.Things[0] as GearThing);
             }
         }
+        /// <summary>A device that works without a thing. Seen for the first time, or after a load (an older save, a test's start): its thing comes to
+        /// be in its place on him. Later: some maker put it on him the old way, and nothing is worn by itself, so the device stops and the thing
+        /// goes to the pack, or to the ground by lay</summary>
+        public void Adopt(Action<object> lay)
+        {
+            foreach (var e in effects.Values)
+            {
+                bool first = !known.Contains(e);
+                known.Add(e);
+                string id = e.Works;
+                var row = WearRow.Of(id);
+                if (row == null || PlaceOf(id) >= 0) continue;
+                var state = new GearThing(id);
+                object thing = row.Keeps != null ? state : (object)id;
+                int to = -1;
+                for (int g = 0; first && g < places.Length && to < 0; g++) if (Pack.Gear[g].Empty && Lists(row, places[g])) to = g;
+                if (to < 0)
+                {
+                    e.Off(this, row, state);
+                    if (IntoPack(id, thing) < 0) lay(thing);
+                    continue;
+                }
+                e.Sync(this, row, state);
+                Pack.Gear[to].Id = id;
+                Pack.Gear[to].Things.Add(thing);
+                works[to] = new Worked { Thing = thing, Row = row, Effect = e };
+                Pack.Touch();
+            }
+        }
+
+        /// <summary>A load fills the places anew: what worked before is forgotten, and no old thing is written to</summary>
+        public void Forget()
+        {
+            for (int g = 0; g < works.Length; g++) works[g] = default;
+            known.Clear();
+        }
+        /// <summary>After a load: a device whose thing is not worn in the save is off</summary>
+        public void RestUnworn()
+        {
+            foreach (var e in effects.Values)
+            {
+                string id = e.Works;
+                if (id != null && WearRow.Of(id) is WearRow row && PlaceOf(id) < 0) e.Off(this, row, new GearThing(id));
+            }
+        }
+
         static IWearEffect EffectOf(WearRow row) => row.Does != null && effects.TryGetValue(row.Does, out var e) ? e : null;
 
         /// <summary>Before a save: every worn thing holds what its device holds now</summary>

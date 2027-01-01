@@ -71,6 +71,7 @@ namespace GE.Survival.Loop
                 packT = 0.25f;
                 if (!carry) carry = Resources.Load<CarrySettings>("CarrySettings");
                 PackKg = carry ? carry.Weigh(inv.Inv) : 0f;
+                if (carry && inv.Worn?.Gear != null) PackKg += inv.Worn.Gear.Kg(carry.KgOf); // gear.worn_weighs, 0: worn things weigh nothing
                 walker.SetLoad(packKey, PackKg * Rules.packShare);
             }
             Redraw();

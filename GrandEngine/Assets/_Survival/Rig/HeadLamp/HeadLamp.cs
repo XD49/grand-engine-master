@@ -73,7 +73,7 @@ namespace GE.Survival.Rig
         {
             if (CellPower.InPack == null) return;
             if (!LensHeld && CellPower.InPack("lens") > 0) LensHeld = true;
-            if (Worn || CellPower.InPack(ThingId) <= 0 || !CellPower.TakeCell(ThingId)) return;
+            if (WearRule.ByHand || Worn || CellPower.InPack(ThingId) <= 0 || !CellPower.TakeCell(ThingId)) return;
             Wear(); Sfx.Play("pickup_rustle", lens.position, 1f, 0.9f); Tell("the head light: worn, and empty (U puts a power cell in)");
         }
         /// <summary>Puts one on him, switched off, with no cell in it (a crafted one) or with this one</summary>
@@ -105,6 +105,7 @@ namespace GE.Survival.Rig
         {
             LookInPack(); var kb = Keyboard.current;
             if (Worn && kb != null && Time.timeScale > 0f && kb.uKey.wasPressedThisFrame) Click();
+            else if (WearRule.ByHand && !Worn && kb != null && Time.timeScale > 0f && kb.uKey.wasPressedThisFrame && WearRule.Carries(ThingId)) Tell($"the head light is not on your head: {WearRule.How}");
             if (On && Power.Drain(Time.deltaTime)) Empty();
             // its charge: a sign with a line that gets shorter, by the HUD's own call (the HUD shows it once its list has the name)
             if (!hud && Time.unscaledTime >= hudT) { hudT = Time.unscaledTime + 1f; hud = FindAnyObjectByType<GameHud>(); }

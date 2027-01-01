@@ -97,14 +97,15 @@ namespace GE.Survival.Loop
             fire = GetComponent<WoodFireRig>();
             HotCarry.HeaterOut += WentOut;
             ShovelTool.PlateRow(inv, () => on || ShovelTool.SwitchOn);
-            BenchMakes.Add(new BenchMakes.Row
+            BenchMakes.Row row = null;
+            BenchMakes.Add(row = new BenchMakes.Row
             {
                 Id = ThingId,
                 Name = "Heater",
-                Gives = "worn at once: J puts a hot thing in, and all its heat reaches you",
+                Gives = WearRule.ByHand ? "to wear: J puts a hot thing in, and all its heat reaches you" : "worn at once: J puts a hot thing in, and all its heat reaches you",
                 Said = "made the heater: worn, and empty (J puts a hot thing in)",
                 Shown = () => on && I && inv && inv.Inv != null,
-                Done = () => Worn,
+                Done = () => WearRule.ByHand ? WearRule.Has(ThingId) : Worn,
                 Parts = () => new[]
                 {
                     new BenchMakes.Part(ShovelTool.PlateId, "metal plate", HeaterSettings.Live.costPlate),
@@ -112,7 +113,7 @@ namespace GE.Survival.Loop
                     new BenchMakes.Part("moving_part", "moving parts", HeaterSettings.Live.costMoving),
                     new BenchMakes.Part("chip", "chip", HeaterSettings.Live.costChip),
                 },
-                Made = Wear,
+                Made = () => { if (WearRule.ByHand) row.Said = WearRule.Made(ThingId, "heater"); else Wear(); },
             });
         }
 
@@ -139,6 +140,12 @@ namespace GE.Survival.Loop
             if (!Worn)
             {
                 if (inv.Inv.CountOf(ThingId) == 0) return;
+                if (WearRule.ByHand)
+                {
+                    var k = Keyboard.current;
+                    if (k != null && k.jKey.wasPressedThisFrame && Time.timeScale > 0f && !inv.PackShown) Say($"the heater is not on you: {WearRule.How}");
+                    return;
+                }
                 inv.TakeOne(ThingId); // found whole
                 Wear();
                 Say("the heater: worn, and empty (J puts a hot thing in)");

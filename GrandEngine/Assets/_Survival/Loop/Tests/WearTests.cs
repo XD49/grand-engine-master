@@ -30,10 +30,12 @@ namespace GE.Survival.Loop.Tests
         {
             public string Does { get; set; }
             public GearThing Now;
+            public bool Loose; // it works though nobody put it on (an older save)
+            public string Works => Now != null ? Now.Id : Loose ? "head_lamp" : null;
             public int Ons, Offs;
             public float Charge;
             public void On(WornGear who, WearRow row, GearThing t) { Assert.IsNull(Now, "two at once"); Now = t; Charge = t.Charge; Ons++; }
-            public void Off(WornGear who, WearRow row, GearThing t) { Assert.AreSame(Now, t); t.Charge = Charge; Now = null; Offs++; }
+            public void Off(WornGear who, WearRow row, GearThing t) { if (!Loose) Assert.AreSame(Now, t); t.Charge = Charge; Now = null; Loose = false; Offs++; }
             public void Sync(WornGear who, WearRow row, GearThing t) => t.Charge = Charge;
         }
 
@@ -178,6 +180,77 @@ namespace GE.Survival.Loop.Tests
             Assert.AreEqual(1, Moves.Take(bag, d1, 1, out _).Count);
             gear.Look();
             Assert.IsNull(light.Now);
+        }
+
+        [Test]
+        public void WhatWorkedBeforeGetsItsThingOnHim()
+        {
+            light.Loose = true;
+            light.Charge = 40f;
+            gear.Look();
+            gear.Adopt(_ => Assert.Fail("nothing falls"));
+            Assert.IsTrue(gear.Wears("head_lamp"));
+            gear.Look();
+            Assert.AreEqual(0, light.Ons, "it works already");
+            Assert.AreEqual(0, light.Offs);
+        }
+
+        [Test]
+        public void AMakerThatPutsItOnHimTheOldWayFindsItInThePack()
+        {
+            gear.Adopt(_ => { });
+            light.Loose = true;
+            gear.Look();
+            gear.Adopt(_ => Assert.Fail("the pack has room"));
+            Assert.IsFalse(gear.Wears("head_lamp"));
+            Assert.AreEqual(1, bag.CountOf("head_lamp"));
+            Assert.IsNull(light.Works);
+            while (bag.HasRoom("stick")) Put("stick");
+            light.Loose = true;
+            int lay = 0;
+            gear.Adopt(_ => lay++);
+            Assert.AreEqual(1, lay);
+        }
+
+        [Test]
+        public void ALoadSetsTheDevicesByTheSavedThings()
+        {
+            gear.Act(Put("head_lamp"), out _);
+            gear.Forget();
+            var place = bag.Gear[gear.PlaceOf("head_lamp")];
+            place.Things.Clear();
+            place.Id = null;
+            bag.Touch();
+            light.Now = null;
+            light.Loose = true; // the old block put it on
+            gear.RestUnworn();
+            gear.Look();
+            gear.Adopt(_ => Assert.Fail("nothing comes of it"));
+            Assert.IsNull(light.Works, "not worn in the save: off");
+            Assert.AreEqual(0, All(), "and no second one");
+        }
+
+        [Test]
+        public void TheSwitchGoesOffInTheMiddleOfAGame()
+        {
+            gear.Act(Put("head_lamp"), out _);
+            gear.Act(Put("snowshoes"), out _);
+            System.Func<int, string, bool> windows = (_, __) => true;
+            bag.Takes = windows;
+            gear.HoldRule();
+            gear.Release(_ => Assert.Fail("the pack has room"));
+            Assert.AreEqual(0, light.Offs, "the light goes on working");
+            Assert.AreEqual(1, All(), "the shoes have no device here: they go to the pack");
+            Assert.AreEqual(1, bag.CountOf("snowshoes"));
+            Assert.AreSame(windows, bag.Takes);
+        }
+
+        [Test]
+        public void TheWindowsOwnRuleDoesNotCount()
+        {
+            bag.Takes = (_, __) => true;
+            gear.HoldRule();
+            Assert.AreEqual(Moves.Result.Refused, Moves.Move(bag, Put("stick"), bag.Size, 1));
         }
 
         [Test]

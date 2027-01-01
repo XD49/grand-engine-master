@@ -42,6 +42,13 @@ namespace GE.Survival.Loop.Tests
         }
 
         [Test]
+        public void ADroppedHotStoneComesBackUnderItsOwnId()
+        {
+            object t = new HotThing(Stone, 300f, 10.0);
+            Assert.AreEqual("hot_stone", t.ToString()); // a bundle on the ground asks the thing for its id this way
+        }
+
+        [Test]
         public void AHotStoneKeepsItsHeatAndCoolsForTheTimeBetween()
         {
             var a = new HotThing(Stone, 300f, 400f, 1000.0, 0f);

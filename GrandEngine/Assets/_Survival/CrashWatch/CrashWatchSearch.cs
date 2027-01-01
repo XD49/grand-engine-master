@@ -73,13 +73,14 @@ namespace GE.Survival.CrashWatch
             {
                 var (w, n) = left[i]; int g = 0;
                 if (w == "magazine" || w == "magazines") { var pat = CrashWatchPatrol.I; if (pat) g = pat.AddMags(n, Set ? Set.spareMagsMax : 6); } // ONE-WORLD-1: into the pack; a tap tops it up to the top-up number
-                else if (w == "coat" && !FrozenDead.ClothesOn && FrozenDead.CoatC <= 0f && FrozenDead.I && Set) { FrozenDead.CoatC = Set.coatC; g = 1; said.Add($"a coat, put on (+{Set.coatC:0} warmer)"); left[i] = (w, n - 1); got++; continue; }
+                else if (w == "coat" && !WearRule.ByHand && !FrozenDead.ClothesOn && FrozenDead.CoatC <= 0f && FrozenDead.I && Set) { FrozenDead.CoatC = Set.coatC; g = 1; said.Add($"a coat, put on (+{Set.coatC:0} warmer)"); left[i] = (w, n - 1); got++; continue; }
                 else if (inv && inv.Inv != null)
                 {
                     string id = w == "matches" || w == "match" ? LoopInventory.Match : w == "cloth" ? "scrap" : w;
                     for (int k = 0; k < n; k++) { if (id == "injector" && Set && inv.Inv.CountOf(id) >= Set.injectorsMost) break; if (PackTakes != null && !PackTakes(inv.Inv, id)) break; if (inv.Inv.Add(id, id) < 0) break; g++; }
                 }
-                if (g > 0) { said.Add(w == "magazine" || w == "magazines" ? $"{g} rifle magazine{(g == 1 ? "" : "s")}" : g > 1 ? $"{Name(w)} x{g}" : Name(w)); got += g; }
+                if (g > 0 && WearRule.ByHand && WearRow.Of(w) != null) { said.Add($"{Name(w)}: {WearRule.How}"); got += g; }
+                else if (g > 0) { said.Add(w == "magazine" || w == "magazines" ? $"{g} rifle magazine{(g == 1 ? "" : "s")}" : g > 1 ? $"{Name(w)} x{g}" : Name(w)); got += g; }
                 left[i] = (w, n - g);
             }
             left.RemoveAll(x => x.n <= 0);
@@ -117,7 +118,7 @@ namespace GE.Survival.CrashWatch
             FPick.Register(this, to => { if (CrashWatchDeath.Down) return; var s = InAim(); if (s != null) to.Add(new FPick.Offer { Kind = "search_place", What = s, Root = Shown(s) }); });
             FPick.Lays["search_place"] = at => { var s = AddSpot("check", default, at, 0f, ""); return new FPick.Laid { What = s, LookAt = () => s.At, State = () => $"{s.Searched} {s.Left.Count} {s.Begun}", Away = () => { Spots.Remove(s); if (Aimed == s) { Aimed = null; HoldT = 0f; } if (s.Root) Destroy(s.Root.gameObject); } }; };
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross);
-            CrashFinds.Begin(r); laid = false; extrasLaid = false; wholeAt = r ? r.ModelWholeN : 0; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
+            CrashFinds.Begin(r); laid = false; extrasLaid = false; wholeAt = r ? r.ModelWholeN : 0; beganAt = Time.time; if (!WearRule.ByHand) FrozenDead.CoatC = 0f; FrozenDead.CoatWarmC = () => Set ? Set.coatC : 0f; FrozenDead.Finds = SoldierFinds;
             if (!GetComponent<ClothesTeach>()) gameObject.AddComponent<ClothesTeach>(); // CLOTHES-CRAFT-1
             CraftSlice.Lay(r); // CRAFT-SLICE-1
         }

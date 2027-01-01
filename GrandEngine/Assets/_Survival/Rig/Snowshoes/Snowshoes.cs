@@ -29,10 +29,11 @@ namespace GE.Survival.Rig
             var s = rig.gameObject.AddComponent<Snowshoes>(); s.rig = rig; I = s;
             if (!s.Fit()) { Debug.LogError("SNOWSHOES: his body has no foot bones; no snowshoes"); Destroy(s); return; }
             s.Show();
-            BenchMakes.Add(new BenchMakes.Row
+            BenchMakes.Row row = null;
+            BenchMakes.Add(row = new BenchMakes.Row
             {
-                Id = ThingId, Name = "Snowshoes", Gives = "worn at once: he sinks less in deep snow and walks faster", Said = "made the snowshoes: worn",
-                Shown = () => SwitchOn && I, Done = () => I && I.Worn, Made = () => { if (I) I.Wear(); },
+                Id = ThingId, Name = "Snowshoes", Gives = WearRule.ByHand ? "to wear: you sink less in deep snow and walk faster" : "worn at once: he sinks less in deep snow and walks faster", Said = "made the snowshoes: worn",
+                Shown = () => SwitchOn && I, Done = () => WearRule.ByHand ? WearRule.Has(ThingId) : I && I.Worn, Made = () => { if (WearRule.ByHand) row.Said = WearRule.Made(ThingId, "snowshoes"); else if (I) I.Wear(); },
                 Parts = () => new[] { new BenchMakes.Part("stick", "sticks", SnowshoesSettings.Live.costStick), new BenchMakes.Part("scrap", "cloth", SnowshoesSettings.Live.costCloth) }
             });
         }

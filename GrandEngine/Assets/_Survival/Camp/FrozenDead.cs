@@ -39,6 +39,12 @@ namespace GE.Survival.Camp
         public CampSettings settings;
         public static FrozenDead I { get; private set; }
         public static bool ClothesOn { get; private set; }
+        // WORN-BY-HAND-1: the clothes and the coat are things; worn or in the pack counts as having the clothes, and the bench takes a coat from the pack only
+        public const string ClothesId = "clothes", CoatId = "coat";
+        public static bool HasClothes => WearRule.ByHand ? WearRule.Has(ClothesId) : ClothesOn;
+        public static bool CoatForBench => WearRule.ByHand ? WearRule.Carries(CoatId) : CoatC > 0f;
+        /// <summary>Degrees a dead man's coat gives (the crash world's row)</summary>
+        public static System.Func<float> CoatWarmC = () => 0f;
         FrozenSettings S => settings.frozen;
 
         public sealed class Body { public Transform Root, Cap; public Renderer Look; public Vector3 At; public bool Searched; public int Scraps, Begun; /* LOOK-AT-1: holds of F begun on him */ public string Cause; }
@@ -63,7 +69,7 @@ namespace GE.Survival.Camp
         public static void Searching(Vector3 at, float seconds, float share) => SearchMove?.Invoke(at, seconds, share);
         bool needUp, moving; float quietTill;
 
-        void Awake() { I = this; }
+        void Awake() { I = this; GE.Survival.Loop.WornGear.Device(new WarmWear()); }
         void OnDestroy()
         {
             GE.Survival.Loop.LoopInventory.HoldAnswers.Remove(SearchAnswers); GE.Survival.Loop.LoopInventory.CrossHas.Remove(OnCross); if (I == this) I = null; ClothesOn = false; CoatC = 0f; GE.Survival.Snow.SnowRig.ClothesC = 0f; NightScene.ColdShiftC = 0f;
@@ -79,7 +85,7 @@ namespace GE.Survival.Camp
             FPick.Register(this, to => { if (!one || one.Valley == null || !one.Valley.Player) return; var me = one.Valley.Player.transform.position; foreach (var b in Bodies) if (!b.Searched && b.Root && b.Root.gameObject.activeInHierarchy && (b.At - me).sqrMagnitude <= S.reachM * S.reachM) to.Add(new FPick.Offer { Kind = "frozen_soldier", What = b, Root = b.Root }); });
             FPick.Lays["frozen_soldier"] = at => { Add(at, Vector3.forward, false, "laid for the check", 0f); var b = Bodies[Bodies.Count - 1]; return new FPick.Laid { What = b, LookAt = () => b.At + Vector3.up * 0.3f, State = () => $"{b.Searched} {b.Begun}", Away = () => { Bodies.Remove(b); if (Aimed == b) { Aimed = null; SearchT = 0f; } if (b.Root) Destroy(b.Root.gameObject); } }; };
             camp = GetComponent<CampRig>(); ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); bankT0 = Time.time;
-            if (ns) ns.Respawned += () => SetClothes(false); // FREE-DAY-1: a death loses everything carried; the clothes too
+            if (ns) ns.Respawned += () => { if (!WearRule.ByHand) SetClothes(false); }; // FREE-DAY-1: a death loses everything carried; the clothes too
         }
 
         void Update()
@@ -155,23 +161,27 @@ namespace GE.Survival.Camp
         // what the bench takes now: fewer scraps with the dead man's coat on him (crash world only: no other world has a coat)
         /// <summary>CRAFT-SLICE-1: another bench makes the clothes (the crash world's, with its own list and cost): a bench built by hand does not</summary>
         public static bool BenchElsewhere;
-        public int ClothPrice => Finds != null && CoatC <= 0f ? S.scrapsNoCoat : S.scrapsForClothes;
+        public int ClothPrice => Finds != null && !CoatForBench ? S.scrapsNoCoat : S.scrapsForClothes;
         public int ClothHave => inv && inv.Inv != null ? inv.Inv.CountOf("scrap") : 0;
         // after a find of cloth: what it is for and how much is still missing (the line the crash world's own search had lost)
-        public string ClothHint() => ClothesOn ? "" : ClothHave >= ClothPrice ? " (enough for warm clothes: a bench makes them)" : $" (warm clothes: {ClothHave} / {ClothPrice})";
+        public string ClothHint() => HasClothes ? "" : ClothHave >= ClothPrice ? " (enough for warm clothes: a bench makes them)" : $" (warm clothes: {ClothHave} / {ClothPrice})";
         string BenchLine()
         {
-            if (ClothesOn) return "CLOTHES   worn\n\n";
-            int c = ClothHave, k = ClothPrice; string coat = k != S.scrapsForClothes ? $", or {S.scrapsForClothes} with a coat worn" : "";
+            if (HasClothes) return ClothesOn ? "CLOTHES   worn\n\n" : "CLOTHES   in the pack\n\n";
+            int c = ClothHave, k = ClothPrice; string coat = k != S.scrapsForClothes ? $", or {S.scrapsForClothes} with a coat {(WearRule.ByHand ? "in the pack" : "worn")}" : "";
             return c >= k ? $"CLOTHES   cloth scrap {c} / {k}   READY: F here makes them\n\n" : $"CLOTHES   cloth scrap {c} / {k}{coat} (from the dead)\n\n";
         }
         public bool MakeClothes()
         {
-            if (ClothesOn || !inv || inv.Inv == null || inv.Inv.CountOf("scrap") < ClothPrice) return false;
+            if (HasClothes || !inv || inv.Inv == null || inv.Inv.CountOf("scrap") < ClothPrice) return false;
+            bool byHand = WearRule.ByHand, coat = byHand && CoatForBench;
             for (int i = 0, k = ClothPrice; i < k; i++) inv.TakeOne("scrap");
-            SetClothes(true); ClothesMade++;
+            if (coat) inv.TakeOne(CoatId);
+            string said = byHand ? WearRule.Made(ClothesId, "warm clothes") : $"made clothes from the scraps: worn (+{S.clothesC:0} warmer)";
+            if (!byHand) SetClothes(true);
+            ClothesMade++;
             Sfx.Play("pickup_rustle", one.Valley.Player.transform.position, 1f, 0.7f);
-            if (rig) rig.Say($"made clothes from the scraps: worn (+{S.clothesC:0} warmer)", 4f);
+            if (rig) rig.Say(said, 4f);
             PlayLog.Note("clothes made");
             return true;
         }
