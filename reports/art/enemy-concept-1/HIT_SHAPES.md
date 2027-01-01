@@ -8,6 +8,165 @@ For the enemy coder. One box per row. All numbers come from the block drawing (`
 - **Side** = how far to the side. + is the staff side. "+-" means one on each side.
 - Boxes stand upright unless the note says they lean.
 
+## SHEPHERD-10: the CRANE game model, 7 plates, 1 core, 2 modules (10 hit shapes). NEWEST; replaces SHEPHERD-6 below
+
+The decided body: one arm on its right, core behind four body plates, walk drive on the LEFT hip only, arm drive at the RIGHT shoulder. Model and note: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v01.fbx`, `PH_ShepherdCrane_s0_v01_NOTE.md`. Numbers measured from that model by `tools/crane_rig.py` (`work/crane_rig.json`).
+
+Weak points: the best hit shape is the object itself (each plate, module and the core is its own small mesh in the FBX; use it as a convex collider and it follows the animation). The upright boxes below are the fallback and are bigger than the tilted plates. 7 plates, not 8, because I propose no guard on the right hip. Not checked in Unity.
+
+Metres. **Right** = the machine's own right (+) or left (-). **Up** = height of the centre above the feet. **Forward** = in front (+) or behind (-) of the point between the feet. Box = width (left-right) / height / depth (front-back), upright.
+
+### The ten, their own shape
+
+| Object | What it is | Under it / what it does | Shape |
+|---|---|---|---|
+| `Core` | core | the thing to kill | ball, 0.54 across |
+| `Module_ArmDrive` | kinetic module | KINETIC MODULE 1: turns the arm | drum, 1.00 across, 0.86 long |
+| `Module_WalkDrive` | kinetic module | KINETIC MODULE 2: drives both legs | wheel, 1.09 across, 0.16 thick |
+| `Plate_1_Hood` | armour plate | nothing | wedge, about 1.09 long, 0.72 wide, 0.92 deep |
+| `Plate_2_BodyFront` | armour plate | the core, from the front | slab, 1.33 long, 0.90 wide, 0.10 thick |
+| `Plate_3_BodyBack` | armour plate | the core, from behind | slab, 1.48 long, 0.94 wide, 0.10 thick |
+| `Plate_4_FlankRight` | armour plate | the core, from its right | slab, 1.25 long, 0.82 wide, 0.12 thick |
+| `Plate_5_FlankLeft` | armour plate | the core, from its left | slab, 1.25 long, 0.82 wide, 0.12 thick |
+| `Plate_6_ShoulderGuard` | armour plate | the ARM DRIVE | disc, 1.35 across, 0.14 thick |
+| `Plate_7_HipGuardLeft` | armour plate | the WALK DRIVE | disc, 1.41 across, 0.10 thick |
+
+### Upright boxes in four poses: the ten hit shapes
+
+### STAND (frame 0)
+
+| Object | Centre: right / up / forward | Box: width / height / depth |
+|---|---|---|
+| `Core` | +0.00 / 2.51 / +0.53 | 0.46 / 0.54 / 0.48 |
+| `Module_ArmDrive` | +0.88 / 3.14 / +1.09 | 0.86 / 1.00 / 1.00 |
+| `Module_WalkDrive` | -0.94 / 1.83 / +0.00 | 0.16 / 1.09 / 1.09 |
+| `Plate_1_Hood` | +0.00 / 3.29 / +1.62 | 0.72 / 1.04 / 0.68 |
+| `Plate_2_BodyFront` | +0.00 / 2.21 / +0.88 | 0.90 / 1.08 / 0.92 |
+| `Plate_3_BodyBack` | -0.00 / 2.81 / +0.15 | 0.94 / 1.20 / 1.02 |
+| `Plate_4_FlankRight` | +0.51 / 2.51 / +0.52 | 0.12 / 1.49 / 1.43 |
+| `Plate_5_FlankLeft` | -0.51 / 2.51 / +0.52 | 0.12 / 1.49 / 1.43 |
+| `Plate_6_ShoulderGuard` | +1.39 / 3.14 / +1.09 | 0.14 / 1.35 / 1.35 |
+| `Plate_7_HipGuardLeft` | -1.11 / 1.83 / +0.00 | 0.10 / 1.41 / 1.41 |
+| WHOLE MACHINE | +0.35 / 2.59 / -0.21 | 3.02 / 5.22 / 6.18 |
+
+### WALK MID-STEP (frame 46)
+
+| Object | Centre: right / up / forward | Box: width / height / depth |
+|---|---|---|
+| `Core` | +0.00 / 2.57 / +0.43 | 0.46 / 0.54 / 0.49 |
+| `Module_ArmDrive` | +0.88 / 3.18 / +1.01 | 0.86 / 1.00 / 1.00 |
+| `Module_WalkDrive` | -0.94 / 1.90 / -0.12 | 0.16 / 1.09 / 1.09 |
+| `Plate_1_Hood` | +0.00 / 3.32 / +1.54 | 0.72 / 1.03 / 0.66 |
+| `Plate_2_BodyFront` | +0.00 / 2.26 / +0.77 | 0.90 / 1.06 / 0.95 |
+| `Plate_3_BodyBack` | -0.00 / 2.88 / +0.06 | 0.94 / 1.18 / 1.05 |
+| `Plate_4_FlankRight` | +0.51 / 2.57 / +0.42 | 0.12 / 1.48 / 1.44 |
+| `Plate_5_FlankLeft` | -0.51 / 2.57 / +0.42 | 0.12 / 1.48 / 1.44 |
+| `Plate_6_ShoulderGuard` | +1.39 / 3.18 / +1.01 | 0.14 / 1.35 / 1.35 |
+| `Plate_7_HipGuardLeft` | -1.11 / 1.90 / -0.12 | 0.10 / 1.41 / 1.41 |
+| WHOLE MACHINE | +0.35 / 2.60 / -0.24 | 3.02 / 5.24 / 6.12 |
+
+### PLANTED, WEIGHT UP (frame 184)
+
+| Object | Centre: right / up / forward | Box: width / height / depth |
+|---|---|---|
+| `Core` | +0.00 / 2.70 / +0.64 | 0.46 / 0.53 / 0.43 |
+| `Module_ArmDrive` | +0.88 / 3.44 / +1.06 | 0.86 / 0.98 / 0.98 |
+| `Module_WalkDrive` | -0.94 / 1.92 / +0.28 | 0.16 / 1.09 / 1.09 |
+| `Plate_1_Hood` | +0.00 / 3.68 / +1.54 | 0.72 / 1.12 / 0.80 |
+| `Plate_2_BodyFront` | +0.00 / 2.48 / +1.05 | 0.90 / 1.23 / 0.69 |
+| `Plate_3_BodyBack` | +0.00 / 2.91 / +0.21 | 0.94 / 1.36 / 0.76 |
+| `Plate_4_FlankRight` | +0.51 / 2.70 / +0.63 | 0.12 / 1.49 / 1.30 |
+| `Plate_5_FlankLeft` | -0.51 / 2.70 / +0.63 | 0.12 / 1.49 / 1.30 |
+| `Plate_6_ShoulderGuard` | +1.39 / 3.44 / +1.06 | 0.14 / 1.32 / 1.32 |
+| `Plate_7_HipGuardLeft` | -1.11 / 1.92 / +0.28 | 0.10 / 1.41 / 1.41 |
+| WHOLE MACHINE | +0.35 / 2.49 / +0.67 | 3.02 / 6.62 / 3.95 |
+
+### CRIPPLED (frame 228)
+
+| Object | Centre: right / up / forward | Box: width / height / depth |
+|---|---|---|
+| `Core` | +0.00 / 2.10 / +0.80 | 0.46 / 0.54 / 0.48 |
+| `Module_ArmDrive` | +0.88 / 2.73 / +1.36 | 0.86 / 1.00 / 1.00 |
+| `Module_WalkDrive` | -0.94 / 1.41 / +0.28 | 0.16 / 1.09 / 1.09 |
+| `Plate_1_Hood` | +0.00 / 2.88 / +1.89 | 0.72 / 1.05 / 0.68 |
+| `Plate_2_BodyFront` | +0.00 / 1.80 / +1.16 | 0.90 / 1.09 / 0.92 |
+| `Plate_3_BodyBack` | +0.00 / 2.39 / +0.43 | 0.94 / 1.21 / 1.01 |
+| `Plate_4_FlankRight` | +0.51 / 2.09 / +0.79 | 0.12 / 1.49 / 1.43 |
+| `Plate_5_FlankLeft` | -0.51 / 2.09 / +0.79 | 0.12 / 1.49 / 1.43 |
+| `Plate_6_ShoulderGuard` | +1.39 / 2.73 / +1.36 | 0.14 / 1.35 / 1.35 |
+| `Plate_7_HipGuardLeft` | -1.11 / 1.41 / +0.28 | 0.10 / 1.41 / 1.41 |
+| WHOLE MACHINE | +0.35 / 2.35 / +0.81 | 3.02 / 6.62 / 4.22 |
+
+### Upright boxes in four poses: the parts that only block shots
+
+### STAND (frame 0)
+
+| Object | Centre: right / up / forward | Box: width / height / depth |
+|---|---|---|
+| `Cage` | +0.00 / 2.61 / +0.61 | 0.89 / 2.30 / 2.04 |
+| `Thigh_L` | -0.65 / 1.24 / -0.33 | 0.46 / 1.42 / 1.07 |
+| `Shin_L` | -0.65 / 0.50 / -0.10 | 0.34 / 0.88 / 1.18 |
+| `Foot_L` | -0.65 / 0.15 / +0.65 | 0.63 / 0.30 / 1.50 |
+| `Thigh_R` | +0.65 / 1.50 / -0.59 | 0.46 / 1.06 / 1.42 |
+| `Shin_R` | +0.65 / 0.73 / -0.77 | 0.34 / 1.18 / 0.86 |
+| `Foot_R` | +0.65 / 0.15 / -0.25 | 0.63 / 0.30 / 1.50 |
+| `UpperArm` | +1.09 / 4.09 / +1.89 | 0.41 / 2.23 / 1.98 |
+| `Forearm` | +1.38 / 3.94 / +2.20 | 0.86 / 2.49 / 1.16 |
+| `Staff` | +1.56 / 1.97 / -0.29 | 0.57 / 3.97 / 6.01 |
+| `Weight` | +1.56 / 2.60 / +1.21 | 0.60 / 0.97 / 1.08 |
+| WHOLE MACHINE | +0.35 / 2.59 / -0.21 | 3.02 / 5.22 / 6.18 |
+
+### WALK MID-STEP (frame 46)
+
+| Object | Centre: right / up / forward | Box: width / height / depth |
+|---|---|---|
+| `Cage` | +0.00 / 2.67 / +0.51 | 0.89 / 2.27 / 2.08 |
+| `Thigh_L` | -0.65 / 1.64 / -0.75 | 0.46 / 0.96 / 1.45 |
+| `Shin_L` | -0.65 / 0.99 / -0.83 | 0.34 / 1.09 / 1.04 |
+| `Foot_L` | -0.65 / 0.49 / -0.19 | 0.63 / 0.30 / 1.50 |
+| `Thigh_R` | +0.65 / 1.31 / -0.44 | 0.46 / 1.41 / 1.06 |
+| `Shin_R` | +0.65 / 0.54 / -0.24 | 0.34 / 0.94 / 1.15 |
+| `Foot_R` | +0.65 / 0.15 / +0.48 | 0.63 / 0.30 / 1.50 |
+| `UpperArm` | +1.09 / 4.12 / +1.82 | 0.41 / 2.21 / 2.00 |
+| `Forearm` | +1.38 / 3.95 / +2.17 | 0.86 / 2.51 / 1.11 |
+| `Staff` | +1.56 / 1.97 / -0.29 | 0.57 / 3.97 / 6.01 |
+| `Weight` | +1.56 / 2.60 / +1.21 | 0.60 / 0.97 / 1.08 |
+| WHOLE MACHINE | +0.35 / 2.60 / -0.24 | 3.02 / 5.24 / 6.12 |
+
+### PLANTED, WEIGHT UP (frame 184)
+
+| Object | Centre: right / up / forward | Box: width / height / depth |
+|---|---|---|
+| `Cage` | +0.00 / 2.80 / +0.72 | 0.89 / 2.46 / 1.68 |
+| `Thigh_L` | -0.65 / 1.29 / +0.02 | 0.46 / 1.45 / 0.96 |
+| `Shin_L` | -0.65 / 0.52 / +0.29 | 0.34 / 0.90 / 1.17 |
+| `Foot_L` | -0.65 / 0.15 / +1.03 | 0.63 / 0.30 / 1.50 |
+| `Thigh_R` | +0.65 / 1.62 / -0.33 | 0.46 / 1.02 / 1.44 |
+| `Shin_R` | +0.65 / 0.79 / -0.79 | 0.34 / 1.15 / 0.37 |
+| `Foot_R` | +0.65 / 0.15 / -0.55 | 0.63 / 0.30 / 1.50 |
+| `UpperArm` | +1.09 / 4.48 / +0.38 | 0.41 / 2.36 / 1.78 |
+| `Forearm` | +1.38 / 5.22 / +0.80 | 0.86 / 0.68 / 2.58 |
+| `Staff` | +1.56 / 2.49 / +1.80 | 0.57 / 6.62 / 1.70 |
+| `Weight` | +1.56 / 3.99 / +1.80 | 0.60 / 0.90 / 0.60 |
+| WHOLE MACHINE | +0.35 / 2.49 / +0.67 | 3.02 / 6.62 / 3.95 |
+
+### CRIPPLED (frame 228)
+
+| Object | Centre: right / up / forward | Box: width / height / depth |
+|---|---|---|
+| `Cage` | +0.00 / 2.20 / +0.89 | 0.89 / 2.31 / 2.03 |
+| `Thigh_L` | -0.65 / 0.83 / -0.07 | 0.46 / 1.41 / 1.10 |
+| `Shin_L` | -0.65 / 0.31 / +0.21 | 0.34 / 0.52 / 1.19 |
+| `Foot_L` | -0.65 / 0.15 / +1.03 | 0.63 / 0.30 / 1.50 |
+| `Thigh_R` | +0.65 / 1.38 / -0.44 | 0.46 / 0.53 / 1.46 |
+| `Shin_R` | +0.65 / 0.79 / -0.86 | 0.34 / 1.18 / 0.47 |
+| `Foot_R` | +0.65 / 0.15 / -0.55 | 0.63 / 0.30 / 1.50 |
+| `UpperArm` | +1.09 / 3.77 / +0.68 | 0.41 / 2.36 / 1.79 |
+| `Forearm` | +1.38 / 4.90 / +1.11 | 0.86 / 0.86 / 2.53 |
+| `Staff` | +1.56 / 2.35 / +2.07 | 0.57 / 6.62 / 1.70 |
+| `Weight` | +1.56 / 2.06 / +2.08 | 0.60 / 0.90 / 0.60 |
+| WHOLE MACHINE | +0.35 / 2.35 / +0.81 | 3.02 / 6.62 / 4.22 |
+
 ## Shepherd (stands, 2.7 m)
 
 | Kind | Name | Centre height | Width | Height | Depth | Front + / back - | Side | Note |
@@ -170,7 +329,7 @@ Weak points: boxes are upright boxes around tilted plates, so back and chest box
 | H | Censer fire | component | 4.17 | 0.24 | 0.24 | 0.23 | +2.57 | +0.00 |
 | - | WHOLE MACHINE (rough) | | 2.73 | 1.62 | 5.45 | 3.66 | +0.93 | 0 |
 
-## SHEPHERD-6: the CROSS CARRIER, 8 plates, 1 core, 2 modules (11 hit boxes)
+## (OUT OF DATE, replaced by SHEPHERD-10 at the top) SHEPHERD-6: the CROSS CARRIER, 8 plates, 1 core, 2 modules (11 hit boxes)
 
 Metres from the feet. Replaces the SHEPHERD-4 table of 14 plates. Shapes and places are Art 2's proposal; counts are the director's; cover and health are from `reports/lead/talk-pages-01-01/cross-carrier-req-1.html`.
 

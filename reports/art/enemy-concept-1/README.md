@@ -2,17 +2,31 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## RESUME NOTE, 1 Jan 2027: DECIDED on SHEPHERD-9, next work NOT started (wait for the Lead's order)
+## STATUS 1 Jan 2027, SHEPHERD-10 item 1: the Crane as a GAME MODEL for the fight room (newest)
 
-The director: "I want to stay at 2 so maybe on the 2 hip for 2 legs. Only left leg has kinetic module. And right arm is the top kientic module ? And the 4 sides i think okay."
+The director: "I agree sheperd fight need playable first". Before that, on SHEPHERD-9: "I want to stay at 2 so maybe on the 2 hip for 2 legs. Only left leg has kinetic module. And right arm is the top kientic module ? And the 4 sides i think okay." = two kinetic modules only, walk drive at the LEFT hip, arm drive at the RIGHT shoulder, four body plates round the core approved.
 
-- DECIDED: two kinetic modules only. WALK DRIVE at the LEFT hip alone (no flywheel on the right hip). ARM DRIVE at the RIGHT arm's shoulder. The four body plates round the core are APPROVED.
-- The token window is over; normal pace. Do nothing until the Lead orders it.
-- The next order will be one item: the Crane updated to this (right hip with a plain guard or none: propose), the two guards and two modules given their own shapes (gear ring and cable drum for the arm drive, spoked flywheel and crank for the walk drive), a faint seam glow for the core, then the heavy walk and heavier drop clip on that body.
-- In `tools/cc7.py` the machine faces +x, so its right is -y: the arm is already on its right. The left hip is +y (plate 7). Today a flywheel is built on both sides in `build_machine` (the `for s, nm in ((-1, '8'), (1, '7'))` loop); the right one (-y, plate 8) must go.
-- Clips are rendered with `anim_side` / `anim_tq` on variant B and encoded with `tools/clip8.py`; armour pictures with the `armour` set and `tools/shep9.py`.
+Item 1 is done:
+- Model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v01.fbx` (+ `.blend`; both stay on disk, git ignores models). Note for the Coder beside it: `PH_ShepherdCrane_s0_v01_NOTE.md` (names, tree, pivots, sizes, which plate hides what, clip frames).
+- Picture for the Lead: `SHEPHERD10_crane_game_model.jpg`.
+- Hit shapes: the top section of `HIT_SHAPES.md`.
+- 28 objects, 1200 triangles. 7 plates, 2 modules and the core are each their own object. Legs, arm, staff, weight and lamp hang on pivots in a plain tree (no bones). 7 clips on one timeline: Stand, Walk, WindUp, SwingPlant, HammerLoop, ArmDead, Crippled.
+- Made by `tools/crane_rig.py` (takes its poses from `tools/cc7.py`, so it moves like the approved clip) and `tools/shep10.py` (sheet, note, hit shapes). No AI.
 
-## STATUS 1 Jan 2027, SHEPHERD-9: the core behind BODY PLATES; each weak point under its plate (newest)
+My pick for the right hip: NO guard, a bare bearing cap. So 7 plates, not 8. It opens the view to the right body plate.
+
+Weak points:
+- Not opened in Unity. The FBX was read back into Blender and matched on every checked frame.
+- The clips are one take; the Coder cuts them by the frame table in the note.
+- The hammer loop hauls the staff back up 0.16 m while the weight rises so it can loop; the film drove it deeper each blow.
+- ArmDead and Crippled are my own poses, not seen by the director.
+- Seen from its right in the carry pose, the arm and the staff cross the shoulder guard and the right body plate.
+- Nothing plays the way back from planted to walking, and there is no "hammer while crippled" clip.
+- Still plain blocks; the two drums still look alike.
+
+NEXT (item 2, ordered, not started): own shapes for the two guards and two modules (gear ring and cable drum for the arm drive, spoked flywheel and crank for the walk drive), a faint seam glow for the core, then the heavy walk and heavier drop clip on this body. Legs stay as approved. Report after each item; tell Coder 3 nothing, the Lead passes it on. No AI tools on this model without asking the Lead.
+
+## STATUS 1 Jan 2027, SHEPHERD-9: the core behind BODY PLATES; each weak point under its plate
 
 The director on the SHEPHERD-8 plates: "I think we have to have armor protect its core too. It should be like a body plate. And shooting it open a core location facing the player so we can start shooting it. Also can i see how the module weak point will situation under the armor. That hides it ?"
 

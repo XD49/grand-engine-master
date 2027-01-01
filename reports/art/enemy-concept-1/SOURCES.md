@@ -27,6 +27,7 @@ No downloaded picture, no third-party model and no reference photograph was used
 | `REF_ONE_ARM_SWING.md` | Written by Art 2 from general knowledge; works named in words | No pictures | Own text |
 | `SHEPHERD8_*.jpg`, `work/p9*_*.png`; clips `D:/Game Dev/wind-clips/enemy/cross_carrier_crane_heavy_*.mp4` (outside git) | Blender 5.1 headless `tools/cc7.py` (Eevee), `tools/shep8.py`, `tools/clip8.py` (Pillow, ffmpeg) | Block model and animation written by Art 2 | Own work, no AI |
 | `SHEPHERD9_*.jpg`, `work/a10_*.png` | Blender 5.1 headless `tools/cc7.py` (Eevee, set `armour`), `tools/shep9.py` (Pillow) | Block model written by Art 2 | Own work, no AI |
+| `SHEPHERD10_*.jpg`, `work/r10_*.png`, `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v01.fbx` + `.blend` | Blender 5.1 headless `tools/crane_rig.py` (Eevee for the pictures), `tools/shep10.py` (Pillow) | Block model written by Art 2 | Own work, no AI |
 
 Codex ran in an empty scratch folder with web search not used; it was given only the one input picture and the prompt text.
 No game, film or artist picture was used. Works named on the ENEMY-REF-1 boards stay named in words only.
