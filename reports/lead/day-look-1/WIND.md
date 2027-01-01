@@ -151,3 +151,21 @@ Written in `HANDOVER.md` ("Hooks the ground wind needs"): hull edges for plumes,
 1. Compile and run (`-flParts vis,gw,lt`): errors, switches off = today, the stills and four clips, the motion measure.
 2. `SnowWindRing.shader.meta` (Unity makes it on that run) into the commit.
 3. The clean cost run, alone: final set, light, wind at 7 and 14, full and light.
+
+## Third pass: FIRST RUN (g7, 1 Jan 13:55, beside Coder 3's editor, so no cost numbers)
+
+Compiled with 0 errors, bench PASS, switches off = today's picture (max difference 0 on two views).
+Motion (mean grey change over 0.2 s; second pass in brackets): fresh wind toward the sun 0.83 (0.23), fresh wind sun at the left third 2.42 (1.40),
+gale toward the sun 3.30 (2.31), gale sun at left third 1.52 (0.65), turning 4.07 (2.88), local source 3.38 (2.34).
+
+What the pictures show, weak points first:
+- STILL FLAT. Everything lies on the ground; only the rim wall stands, and it is thin. This is the director's complaint and it is not answered by this pass.
+- The rim wall reads as striped glass ribbons, not as a billowing wall of snow. It hides nothing. Needs body (more layers or a thicker noise) in the wind system work.
+- The hollow middle does not read from the walking view: the spokes cover it.
+- Fresh wind: the snakes read now, in stills too, but the thinnest ones are hairlines that look drawn (a wire lying on the snow). Toward the sun they are almost
+  invisible in a still (0.83 in motion).
+- The snake's shadow does not read as an outline; it is hardly seen at all.
+- Spokes: read clearly as snow thrown outward. The best part of this pass.
+
+Files (on disk, not in git): haze/phone6_wind_1_fresh.png, haze/phone6_wind_2_downwash.png, haze/wind3_fresh_30fps.webp, haze/wind3_downwash_30fps.webp,
+haze/wind3_gale_toward_sun_30fps.webp, haze/wind3_turns_and_rises_30fps.webp. The clips are now 30 frames a second (every frame the bench filmed).
