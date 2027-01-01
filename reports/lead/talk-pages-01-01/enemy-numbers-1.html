@@ -62,6 +62,13 @@
   </ul>
 </div>
 
+<div class="warn"><b>Changed on 2 Jan, after your decisions of that day.</b>
+<ul>
+  <li><b>The Shepherd column is replaced by CROSS CARRIER REQUIREMENT 1.</b> Do not build the Shepherd from this page: its plates, speed and bite here are old.</li>
+  <li>The Shepherd is rare: it is no longer part of a raid or of the night patrol.</li>
+  <li>The night patrol is 4 rollers. New rows for thaw rollers and the patrol are on THAW-ROLLERS-1, section 5.</li>
+</ul></div>
+
 <h2>1. The table</h2>
 <div class="tw"><table>
 <tr><th></th><th>Small swarm</th><th>Patrol machine</th><th>Shepherd</th><th>Charger</th></tr>
@@ -76,7 +83,7 @@
 <tr><td><b>Plates: health each</b> <b>[stand-in]</b></td><td></td><td></td><td>Chest 100. Two skirts, 80 each.</td><td>Front, two sides, rear: 150 each.</td></tr>
 <tr><td><b>Plates: what passes</b> <b>[decided]</b></td><td></td><td></td><td>Nothing. No stop and no push either.</td><td>Nothing. The 8% leak goes.</td></tr>
 <tr><td><b>When a plate breaks</b> <b>[stand-in]</b></td><td></td><td></td><td>It staggers for 0.4 s.</td><td>Nothing more.</td></tr>
-<tr><td><b>Bite</b></td><td>14, every 1.1 s, wind-up 0.4 s</td><td>8, every 1.1 s</td><td>28, after a 0.8 s rear-up</td><td>45 on the hit</td></tr>
+<tr><td><b>Bite</b></td><td>14, every 1.1 s, wind-up 0.4 s</td><td>14, every 1.1 s, wind-up 0.4 s <span class="small">(was 8)</span></td><td>28, after a 0.8 s rear-up</td><td>45 on the hit</td></tr>
 <tr><td><b>Check: starting rifle rounds</b></td><td class="n">8 body, 4 core</td><td class="n">8 body, 4 core</td><td class="n">24 body, 12 core.<br>Chest plate 21.</td><td class="n">40 body, 20 core.<br>One plate 31.</td></tr>
 </table></div>
 
@@ -93,7 +100,7 @@
   <li><b>How the stop works.</b> The machine halts for the stop time. Then it cannot be stopped again for the rest time. So steady fire holds a small one at about half speed.</li>
   <li>The stop and its rest belong to the machine, not to the player. Two players on one machine still slow it to half, no more.</li>
   <li>Each hit says which player fired. That is the co-op rule.</li>
-  <li>The patrol machine is a fourth row. It starts equal to the small one, with its own bite.</li>
+  <li><b>Changed 2 Jan: the patrol machine is the roller.</b> The night patrol is 4 rollers and no Shepherd. So it takes the roller's own bite of 14. One machine, one number. My proposal.</li>
 </ul>
 
 <h2>2. The four findings</h2>
@@ -109,7 +116,6 @@
 
 <h3>(b) FirstRaid.cs sets its own health of 20</h3>
 <ul>
-  <li><b>Correction from the office:</b> the 20 lives only in the old siege scene. In the crash world the raid and the patrol already read one row.</li>
   <li><b>It must read the small swarm row.</b> One number in one place: 112 with the switch on, today's 20 with it off.</li>
   <li>The same for the charger in the raid: 560, or today's number.</li>
   <li><div class="warn" style="margin:6px 0"><b>Flag.</b> With the switch on, the first raid is 9,968 health. The starting rifle with 7 magazines does 44% of that. So the raid cannot be won until the weapon upgrades exist. That is why the switch is off by default.</div></li>
@@ -143,7 +149,7 @@
 <tr><td>Head</td><td>A box on top at the front, above the chest plate. Factor 1.5.</td><td>Mine.</td></tr>
 <tr><td>In the rear-up</td><td>The chest plate lifts. For 0.8 s the core is open from the front.</td><td>Mine. The old sheet showed the belly here.</td></tr>
 <tr><td>Hit reactions</td><td>Stop 0.15 s, rest 0.5 s. Never pushed. A breaking plate staggers it 0.4 s.</td><td>Approved sheet: shots do not push it.</td></tr>
-<tr><td>Where it comes</td><td>Every sixth machine of a raid. One with each patrol of four.</td><td>Earlier pages. Not yet his answer.</td></tr>
+<tr><td>Where it comes</td><td><b>Changed 2 Jan.</b> Not in a raid and not in the night patrol. One in each 1,200 m square, none within 800 m of the first hull.</td><td>Decided: it is rarer. The numbers are my stand-ins, on THAW-ROLLERS-1.</td></tr>
 <tr><td>Later tiers</td><td>1.3 times the health for each tier, body and plates.</td><td>Decided 19 Dec.</td></tr>
 </table></div>
 <ul>
@@ -151,22 +157,13 @@
   <li>Not in the grey box yet: the hip motors behind the skirts, the lame walk, the head as caller. They wait for his answer on ENEMY-PARTS-1b.</li>
 </ul>
 
-<h2>3. Five rows the office adds, and I accept</h2>
-<ul>
-  <li><b>The push has the same rest as the stop: 0.35 s.</b> Otherwise steady core fire drives a machine off faster than it runs.</li>
-  <li><b>The hunter's 1.2 s retreat on a hit goes.</b> The stop replaces it. So hunters press harder than today.</li>
-  <li><b>A body hit breaks off a bite,</b> as today.</li>
-  <li><b>The sleeper's last blast still kills all in its ring.</b> A set event, not a harm number, for now.</li>
-  <li><b>The charger's top counts to the nearest plate.</b></li>
-</ul>
-<p><b>Still open for the director:</b> the head at 1.5 times. The Shepherd that is never pushed, against "core hits push it back". The charger's vent on its front.</p>
-
-<h2>4. Where I am unsure</h2>
+<h2>3. Where I am unsure</h2>
 <div class="warn">
   <ul>
     <li>The stop, rest and push numbers are a feel. Only play can set them.</li>
     <li><b>The core is now easy to hit.</b> Most small machines will die in 4 to 5 rounds, not in 8. If that is too soft, raise the health.</li>
-        <li>He said core hits push it back. The Shepherd's approved sheet says shots do not push it. I kept the sheet.</li>
+    <li>Does a body hit also break off a bite that has not landed? My pick is yes. He has not answered.</li>
+    <li>He said core hits push it back. The Shepherd's approved sheet says shots do not push it. I kept the sheet.</li>
     <li>I read the code on an older branch, not on the trunk after joint-17. The findings (a) to (d) are the office's, not mine.</li>
   </ul>
 </div>
