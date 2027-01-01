@@ -2,7 +2,23 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-17: PAINT DECIDED, bone white armour on black steel (newest). Shown to the Lead; STOPPED
+## STATUS 2 Jan 2027, SHEPHERD-18: Crane v09, the combo as a WEIGHT pass + turning ring at the waist, A mecha only (newest). Shown to the Lead; STOPPED
+
+The director, 2 Jan: "The animation should show that the hammer is really heavy.. and it if need to be slow then slow. To show the weight and scale. Keep the staff long." Also decided: "Mecha" (B knight dropped, files kept), turning ring "Yes", bone white on the armour.
+
+| See | What |
+|---|---|
+| `D:/Game Dev/wind-clips/enemy/crane_v09_combo_weight.mp4` (outside git) | Full speed: one round and the recovery. Then one round at half speed. Then the rest into the next round. The bar at the bottom is the beat |
+| `SHEPHERD18_combo_weight.jpg` | Weak points, the beat, where the weight shows, the waist before and now, numbers per swing, clip frames, changes for the game |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v09_mecha_8plates.fbx` / `.blend` / `_NOTE.md` | The model: 34 objects (new `SlewRing`), 10,454 triangles, frames 0 to 1109, bone white plates on black steel in the file. The note lists every change for Coder 3 |
+
+One round is 15.9 s (v08: 7.8 s): wind-ups 3.2 / 1.3 / 4.6 s, strikes 0.75 / 0.75 / 0.5 s. Six foot steps a round. Waist clashes: 32 pairs in v08, 1 now.
+
+Weak points: slow (by order); no snow effects in the model; short steps; the staff is one rigid bar (one joint above the heavy end would buy the most); reach grew to 6.0 / 6.4 m; the waist reads thin; arm and lamp still cut into the shoulder. Not opened in Unity.
+
+Tools: `tools/crane_rig9.py` (`EIGHT=1 STYLE=A PAINT=W`), `tools/clip18.py`, `tools/shep18.py`; checks `tools/check10.py` (write its json to `work/check17_mecha.json`, NOT over the rig json), `tools/range10.py`.
+
+## STATUS 2 Jan 2027, SHEPHERD-17: PAINT DECIDED, bone white armour on black steel. Shown to the Lead; STOPPED
 
 The director, 2 Jan: "I meant bone white at the armor". Pale = the eight plates that can be shot off; everything else is black steel. This replaces the full-shroud picture of SHEPHERD-16.
 

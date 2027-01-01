@@ -1,5 +1,7 @@
 # PH_ShepherdCrane_s0_v08_mecha_8plates and _v08_knight_8plates: note
 
+**REPLACED by v09 (`PH_ShepherdCrane_s0_v09_mecha_8plates_NOTE.md`): weight pass, turning ring, A mecha only. Do not use v08.**
+
 **v08 = v06 eight plates + the close attack as a THREE-SWING COMBO IN THREE RHYTHMS. It replaces v07** (same beat three times, 8 m reach; do not use v07).
 
 Director, 2 Jan: "It shouldnt be too rigid same rhythm or else it is too easy to dodge .. so the animation should consider the long wind up time and fast swing." The game reads each swing's timing from these clips.
