@@ -90,9 +90,12 @@ namespace GE.Survival.Terrain
             for (int ring = 0; ring <= reach && waiting < AtWork; ring++) for (int dz = -ring; dz <= ring && waiting < AtWork; dz++) for (int dx = -ring; dx <= ring && waiting < AtWork; dx++)
             {
                 if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dz)) != ring) continue; var k = new Vector2Int(cx + dx, cz + dz); if (k.x < x0 || k.x > x1 || k.y < z0 || k.y > z1 || tiles.ContainsKey(k)) continue;
-                var g = gen; tiles[k] = new Tile { Job = System.Threading.Tasks.Task.Run(() => Place(g, f, k)) }; waiting++;
+                tiles[k] = new Tile { Job = Ask(gen, f, k) }; waiting++;
             }
         }
+        // TERRAIN-GARBAGE-1: the worker's start in its own method. Written inside the loop above, the small object that carries the tile's place to the
+        // worker was made at every place looked at (680 a frame, 27 KB), also where no tile was missing. Here it is made only when a tile starts
+        static System.Threading.Tasks.Task<(List<ForestTree>, List<float>, List<float>, List<Vector4>)> Ask(TerrainGen g, DeadForest f, Vector2Int k) => System.Threading.Tasks.Task.Run(() => Place(g, f, k));
         // on a worker thread: the tile's trees, and the ground under each from the land itself (used where the near ground does not reach)
         static (List<ForestTree>, List<float>, List<float>, List<Vector4>) Place(TerrainGen g, DeadForest f, Vector2Int k)
         {
