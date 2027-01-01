@@ -64,26 +64,57 @@ namespace GE.Survival.Camp
             felled.Clear();
             foreach (var c in s) { if (real.TryGetValue(c, out var st)) { axe.Trees.Remove(st); if (st.Go) Destroy(st.Go.gameObject); real.Remove(c); } felled.Add(c); view.Hide(c, true); }
         }
+        // TREE-HARM (tree.harm, OFF: no block, nothing kept): how much of each harmed tree is gone, by its cell, beside the felled ones. The world's: whoever struck it
+        TreeBook harm = new TreeBook(), loadedHarm; bool harmHung; public TreeBook Harm => harm;
+        void HangHarm()
+        {
+            harmHung = true; SaveParts.Add(SaveParts.World, TreeBook.Key, w => { NoteHarm(); harm.Write(w); }, r => { loadedHarm = TreeBook.Read(r); next = 0f; });
+        }
+        // tree.stump: the stumps his felled trees left, by the tree's cell. They stand as real things out to stumpM (they are few), and come back with him
+        readonly Dictionary<Vector2Int, WoodAxe.Standing> stumps = new Dictionary<Vector2Int, WoodAxe.Standing>(); public int StumpsNear => stumps.Count; const float stumpM = 100f;
+        public WoodAxe.Standing StumpAt(Vector2Int cell) => stumps.TryGetValue(cell, out var s) ? s : null;
+        void DropStumps() { foreach (var s in stumps.Values) { if (axe) axe.Trees.Remove(s); if (s.Go) Destroy(s.Go.gameObject); } stumps.Clear(); }
+        void NoteStumps() { foreach (var kv in stumps) harm.HarmStump(kv.Key, kv.Value.Go ? kv.Value.Gone : 1f); }
+        void WorkStumps(DeadForestView view, Vector3 p)
+        {
+            NoteStumps(); gone.Clear();
+            foreach (var kv in stumps) { var s = kv.Value; if (!s.Go) gone.Add(kv.Key); else if ((new Vector2(s.At.x - p.x, s.At.z - p.z)).sqrMagnitude > (stumpM + 15f) * (stumpM + 15f) && axe.Trees[0] != s) { axe.Trees.Remove(s); Destroy(s.Go.gameObject); gone.Add(kv.Key); } }
+            foreach (var c in gone) stumps.Remove(c); gone.Clear();
+            foreach (var kv in harm.AllStumps)
+            {
+                if (kv.Value.Out || stumps.ContainsKey(kv.Key)) continue; float x = (kv.Key.x + 0.5f) * DeadForest.CellM - p.x, z = (kv.Key.y + 0.5f) * DeadForest.CellM - p.z; if (x * x + z * z > stumpM * stumpM) continue;
+                if (!view.Forest.TreeInCell(kv.Key, out var t) || !T.Ground.Contains(t.Pos.x, t.Pos.y)) continue;
+                var s = axe.PlantStump(new Vector3(t.Pos.x, view.GroundY(t.Pos.x, t.Pos.y) - 0.05f, t.Pos.y), t.ButtCm, WoodCut.FellSwings(axe.Cut, t.ButtCm * 0.01f), false); s.Kept = true; axe.Put(s, kv.Value.Gone); Dress(view, s, t); stumps[kv.Key] = s;
+            }
+        }
+        void Dress(DeadForestView view, WoodAxe.Standing s, ForestTree t) { if (!s.Go.Find("root")) view.Root(s.Go, s.At, t.ButtCm); foreach (var r in s.Go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = view.Bark; view.Tone(s.Go, t); }
+        void NoteHarm() { NoteStumps(); foreach (var kv in real) if (kv.Value.Go && !kv.Value.Falling) harm.Set(kv.Key, kv.Value.Gone); }
+        void PutHarm() { DropStumps(); harm = loadedHarm; loadedHarm = null; foreach (var kv in real) if (!kv.Value.Falling) axe.Put(kv.Value, harm.Gone(kv.Key)); }
         void Update() { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Work(); WorkMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; }
         void Work()
         {
+            if (TreeHarm.On && !harmHung) HangHarm();
             if (Time.time < next) return; next = Time.time + 0.1f;
             if (!T) T = FindAnyObjectByType<TerrainOne>(); if (!axe) axe = FindAnyObjectByType<WoodAxe>(); var view = DeadForestView.I;
             if (!T || !T.Ready || !axe || !view || view.Forest == null) return;
             // a new land or a restart: the axe has made its stand anew, so nothing planted here is left
+            if (gen != T.Gen || build != axe.Builds) { DropStumps(); harm.Clear(); }
             if (gen != T.Gen || build != axe.Builds) { foreach (var c in real.Keys) view.Hide(c, false); foreach (var c in felled) view.Hide(c, false); foreach (var kv in burnt) { view.Hide(kv.Key, false); if (kv.Value) Destroy(kv.Value.gameObject); } foreach (var c in lying.Keys) view.Hide(c, false); lying.Clear(); real.Clear(); felled.Clear(); burnt.Clear(); gen = T.Gen; build = axe.Builds; }
+            if (loadedFelled != null && TreeHarm.On && loadedHarm == null) loadedHarm = new TreeBook(); // a save with no harm in it: every tree whole, no stump
             if (loadedFelled != null) PutFelled(view); // JOINT-16: a load's felled trees
+            if (loadedHarm != null) PutHarm(); else if (TreeHarm.On) NoteHarm();
             if (!one) one = FindAnyObjectByType<GE.Survival.One.OneRig>(); if (one && one.Snow && one.Snow != told) { told = one.Snow; told.StandShelter = q => { var f = view ? view.Forest : null; return f != null ? f.K.FullShelter * f.Alive(q.x, q.z) : 0f; }; }
             if (!fire) fire = FindAnyObjectByType<WoodFireRig>(); if (!fire || fire.W == null) return;
             var p = T.Player.transform.position; litter ??= new ForestLitter(Ask); litter.Work(fire, T, view, p, felled); LiftFar(p, view); gone.Clear();
             foreach (var kv in real)
             {
                 var s = kv.Value; if (s.Falling && s.Go) { var rt = s.Go.Find("root"); if (rt) rt.gameObject.SetActive(false); } // what is under the snow stays there: it does not swing up with the falling trunk
+                if (TreeHarm.On && (!s.Go || !axe.Trees.Contains(s))) { harm.Fell(kv.Key, s.Left != null); if (s.Left != null && s.Left.Go && view.Forest.TreeInCell(kv.Key, out var was)) { stumps[kv.Key] = s.Left; Dress(view, s.Left, was); } }
                 if (!s.Go || !axe.Trees.Contains(s)) { felled.Add(kv.Key); gone.Add(kv.Key); continue; }
                 if (s.Falling || s.Swings > 0 || (new Vector2(s.At.x - p.x, s.At.z - p.z)).sqrMagnitude < dropM * dropM || axe.Trees[0] == s) continue; // the first tree of the list marks the stand for others
                 axe.Trees.Remove(s); Destroy(s.Go.gameObject); view.Hide(kv.Key, false); gone.Add(kv.Key);
             }
-            foreach (var c in gone) real.Remove(c); gone.Clear();
+            foreach (var c in gone) real.Remove(c); gone.Clear(); if (TreeHarm.On && TreeHarm.StumpOn) WorkStumps(view, p);
             foreach (var kv in burnt) if (!kv.Value || (new Vector2(kv.Value.position.x - p.x, kv.Value.position.z - p.z)).sqrMagnitude > dropM * dropM) { if (kv.Value) Destroy(kv.Value.gameObject); view.Hide(kv.Key, false); gone.Add(kv.Key); }
             foreach (var c in gone) burnt.Remove(c);
             near.Clear(); view.Near(p.x, p.z, realM, near); int made = 0; var g = T.Ground;
@@ -94,10 +125,12 @@ namespace GE.Survival.Camp
                 var at = new Vector3(t.Pos.x, view.GroundY(t.Pos.x, t.Pos.y) - 0.05f, t.Pos.y); var s = axe.PlantAt(at, t.ButtCm, t.TopCm, t.HeightM, t.Burnt ? "charred snag" : t.Kind == ForestTreeKind.Stump ? "dead stump" : "dead tree");
                 view.Root(s.Go, at, t.ButtCm); view.Stubs(s.Go, t); s.Go.rotation = DeadForestView.Lean(t); foreach (var r in s.Go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = t.Burnt ? view.Charred : view.Bark; if (!t.Burnt) view.Tone(s.Go, t);
                 if (t.Burnt) { axe.Trees.Remove(s); burnt[t.Cell] = s.Go; s.Go = null; } else real[t.Cell] = s; view.Hide(t.Cell, true); made++;
+                if (TreeHarm.On && !t.Burnt) { s.Kept = true; if (TreeHarm.StumpOn && t.Kind == ForestTreeKind.Stump) WoodAxe.MakeStump(s, WoodCut.FellSwings(axe.Cut, t.ButtCm * 0.01f)); }
+                if (TreeHarm.On && !t.Burnt && harm.Gone(t.Cell) > 0f) axe.Put(s, harm.Gone(t.Cell));
             }
         }
         /// <summary>The gates: the lower rim points of the trunks standing here as the axe's own and as burnt bodies, in the world</summary>
         public void Ends(List<Vector3> into) { void One(Transform g) { if (!g) return; var r = g.Find("root"); if (!r) { into.Add(g.position + Vector3.up * 99f); return; } var v = r.GetComponent<MeshFilter>().sharedMesh.vertices; for (int i = 0; i < DeadForestView.RootLow; i += 2) into.Add(r.TransformPoint(v[i])); } foreach (var s in real.Values) if (!s.Falling) One(s.Go); foreach (var b in burnt.Values) One(b); }
-        void OnDestroy() { if (I == this) SaveParts.Remove("felled"); litter?.Drop(); if (told) told.StandShelter = null; if (I == this) I = null; }
+        void OnDestroy() { if (I == this && harmHung) SaveParts.Remove(TreeBook.Key); if (I == this) SaveParts.Remove("felled"); litter?.Drop(); if (told) told.StandShelter = null; if (I == this) I = null; }
     }
 }

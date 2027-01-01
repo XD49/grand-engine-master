@@ -666,6 +666,7 @@ namespace GE.Survival.Loop.GunPlay
             {
                 var h = buf[i]; if (Mine(h.collider)) continue;
                 var t = h.collider.GetComponentInParent<IHit>();
+                if (t == null && GE.Survival.Fire.TreeHarm.On) TreeShot.Bullet(h, dir, dmg, SaveParts.Me); // TREE-HARM
                 if (t == null) { end = h.point; Miss(h); break; } // FIRST-RAID-1: by what it hit (snow, wood, hard)
                 if (pelletHit.Contains(t)) continue;
                 Land(t, h.collider, h.point, -dir, bounce, dmg, Count(GunMod.Burst));
@@ -727,6 +728,7 @@ namespace GE.Survival.Loop.GunPlay
         void Blow(Vector3 p, float r, float dmg, bool hurtsMe, float pitch, IHit not = null, int burstPull = -1)
         {
             Blasted?.Invoke(p, r);
+            if (GE.Survival.Fire.TreeHarm.On) TreeShot.Blast(p, r, dmg, SaveParts.Me); // TREE-HARM
             Blasts++; blastHit.Clear(); if (not != null) blastHit.Add(not);
             var once = burstPull >= 0 && burstOncePerPull ? BurstSet(burstPull) : null;
             foreach (var b in blasts) if (!b.T.gameObject.activeSelf) { b.T.gameObject.SetActive(true); b.T.position = p; b.At = Time.time; b.R = r; break; }
