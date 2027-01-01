@@ -63,39 +63,49 @@ There are 20 plain diffuse skins, plus 2 "special_suit" files I would skip.
 
 **Cost:** about 0.5 day for the first 6 faces once the method is final, then about 1 hour per extra face.
 
-## (c) Body shape: DECIDED by the director (2027-01-01), replaces my earlier option table
+## (c) Body shape: v2, redone without stacking (1 Jan 2027; the director withdrew the v1 approval: "try again with right method")
 
 Body shape comes from scaling sets of Mixamo bones, with five sliders: height, shoulders, chest and waist, arms, legs. It is looks only, with no effect on play. There is one male and one female base body.
 
-Picture: `reports/art/body-own-1/BODY_SHAPE_sliders.jpg`. It shows each slider at both tested ends, in the T pose and the run pose, on the UNDER-3 suit. It was made in Blender by `tools/art/body_own_1/undersuit/slider_test.py`.
+Picture: `reports/art/body-own-1/BODY_SHAPE_sliders_v2.jpg`, made by `tools/art/body_own_1/undersuit/slider_test2.py` on the UNDER-4 suit. (v1, `BODY_SHAPE_sliders.jpg` and `slider_test.py`, STACKED the scale down each chain: forearm .72/1.32, shin .77/1.32, upper chest .70/1.48, neck .72/1.36. Do not use it.)
+
+**Method v2**
+- Every child of a scaled bone, inside the set too, has `inherit_scale = NONE`. A slider number is each bone's FINAL size. Children still follow the parent's tail.
+- Chest: the Left/Right Shoulder heads are put back where they were after scaling. The chest grows round fixed shoulder joints. Measured: the joints do not move at .82 or 1.22.
+- In the T-pose renders the feet are kept on the ground.
 
 **Weak points first**
-- Arms at the high end: the forearm gets thicker, but the glove cuff does not (the hand bone is not in the set), so a step shows at the wrist above about 1.15.
-- Legs at the high end: the thigh grows past the hip, because the pelvis belongs to the Hips bone and stays. It looks swollen above about 1.15.
-- Chest at the high end reads as a balloon, not as muscle, because bone scale is a plain stretch.
-- Shoulders: the collar-bone length change is hard to see even at its ends. It is worth keeping only together with chest.
-- These were judged in renders of 420 × 640 px. I saw no hard pinch at the shoulder, elbow, hip or knee. Bone scale blends across a joint the same way the weights do, and our weights fade smoothly, so scale does too.
+- Chest reads mostly from the side. From the front the fixed shoulder joints hold the width, so the front change is small.
+- Arms above 1.18: the sleeve cuff (on the forearm bone) swells past the glove.
+- Legs above 1.18: the thighs bulge out past the hips. The pelvis belongs to Hips and stays.
+- Judged in Blender renders at 420 px. Not yet checked in Unity.
 
-**The sliders** (s = slider value)
+**The sliders** (s = slider value; each bone's final size)
 
 | Slider | Bones (mixamorig:) | Axis | Tested | Allow |
 |---|---|---|---|---|
-| height | Spine, Spine1, Spine2, Neck, Left/Right UpLeg, Leg | bone length (Y) | .92–1.08 | .92–1.08 |
-| shoulders | Left/Right Shoulder (collar bones) | length | .80–1.25 | .85–1.20 |
-| chest and waist | Spine1, Spine2 girth = s; Spine girth = 1 + (s−1)·0.8 | girth (X, Z) | .85–1.18 | .88–1.15 |
-| arms | Left/Right Arm, ForeArm | girth | .82–1.25 | .85–1.15 |
-| legs | Left/Right UpLeg, Leg | girth | .85–1.22 | .88–1.15 |
+| height | Spine, Spine1, Spine2, Neck, Left/Right UpLeg, Leg | bone length (Y) | .92–1.08 (top of head 1.69–1.90 m; base 1.79) | .92–1.08 for looks; Coder 5 starts at .95–1.05 (1.73–1.86 m) until the climbs pass |
+| shoulders | Left/Right Shoulder (collar bones) | length | .80–1.25 | .80–1.25 |
+| chest and waist | Spine1, Spine2 girth = s; Spine girth = 1 + (s−1)·0.8; shoulder joints fixed | girth (X, Z) | .82–1.22 | .82–1.22 |
+| arms | Left/Right Arm, ForeArm | girth | .80–1.28 | .80–1.18 |
+| legs | Left/Right UpLeg, Leg | girth | .82–1.28 | .82–1.18 |
 
 **Rule for the game** (Coder 5's side)
-- Only the bones in a set are scaled. The first child outside the set keeps its own size: Unity counter-scales it (in Blender, `inherit_scale = NONE`).
-- Without this, the girth of the arms would also fatten the hands, and the height set would fatten the feet.
-- Mixamo FBX clips can carry bone-scale keys. Any scale keys must be ignored (or stripped on import), or the clips overwrite the sliders. My test strips them; I did not check whether these clips have any.
-- Height changes leg length, so foot IK or the ground offset must read the legs slider.
+- The game bakes sizes into a mesh copy; joints must land where the Blender test puts them (shoulder joints fixed for chest).
+- Mixamo FBX clips can carry bone-scale keys. They must be ignored or stripped, or the clips overwrite the sliders. My test strips them.
+- Height changes leg length, so foot IK or the ground offset must read the height slider.
+
+**Female base on v03's joint places** (Coder 5's ask)
+- v03 joints: shoulder joints 37.1 cm apart, hip joints 17.3 cm apart, top of head 1.79 m.
+- A mesh can be WIDER than the joints without trouble: wider hips round the same hip joints, breasts on Spine2, a narrower waist all work.
+- A mesh cannot be much NARROWER than the joints: the shoulder must cover the arm joint, or the arm bends outside the body when raised. On v03's joints she keeps a man's shoulder width and arm length.
+- So on v03's joints exactly she reads as a tall (1.79 m), broad-shouldered, athletic woman. That can look right for a soldier, not for an average build.
+- My proposal: keep v03's skeleton and joints, and give her a default of height .95 and shoulders .85 through the same sliders. The climbs must pass at .95 anyway. That gives about 1.73 m with narrower shoulders, and no second rig.
 
 **What this asks of every garment** (my rules from now on)
 1. Skin only to the Mixamo bones. No helper bones. It is done this way already: the suit, head, gloves and feet are weighted to Mixamo bones only.
 2. Keep the weights soft across the joints (as now), so a scaled limb fades into its neighbour and does not step.
-3. Test each new garment with `slider_test.py` at the "allow" ends, T pose and run pose, before delivery.
+3. Test each new garment with `slider_test2.py` at the "allow" ends, T pose and run pose, before delivery.
 4. Hard pieces (shoulder caps, later armour plates) are weighted to one bone each, so they ride the scale and do not bend.
 
 **What the female base needs**
