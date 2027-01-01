@@ -134,3 +134,11 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - UNDER-6 neck + collar APPROVED by the director (do not soften the collar or change the shoulders): make/paint/fit_undersuit6.py, work us6, commit 7fbb2487d. Trapezius raised to v03's shoulder line, collar 8 mm under the jaw (ZT6 table), collar top half weighted up to .6 Head.
 - Six face shapes: faces6.py (a08faaf8b) = shape keys face_broad/long/round/lean/old/asian on PL_UnderHead in us6/UnderSuit_v06_faces.blend; CC0 targets in art-out/body-2k-1/src/makehuman_t; skins painted per dir us6/tex_<skin> (UNDER_SKIN + UNDER_TEXDIR, paint takes ~5 min each). Sheets UNDER6_c/_d (disk only). Sent to the Lead, awaiting verdict.
 - NEXT: hair three ways on one sheet with tris: (a) MakeHuman CC0 hair reduced (check licence lines, no AGPL), (b) solid sculpted PS2 hair (MGS2 ref) with baked strand texture + few fringe strips, (c) buzz/crop as scalp texture + thin shell. Then the female base on v03's skeleton.
+
+
+## 2027-01-01 late night (Art seat): UNDER-7..11
+- UNDER-7 verdict: PS2 smooth way picked, 128 px too low. UNDER-8 = face 5 at 256 px (paint_ps8.py, textures us6/tex_ps2h).
+- UNDER-9/10/11 = a private head of the director. STRICT privacy: all work in D:/Game Dev/art-out/director-face-work (scan_work/ for the scan one), never in git, no upload, no AI tool; pictures go to the Lead only.
+- UNDER-10 public part: uv7.py (8235ac664) re-lays PL_UnderHead UV for EVERY face: face island 207x235 px of 256, ~803 px/m (was ~475); old UV kept as UVMap_v06; blend art-out/body-own-1/us7/UnderSuit_v07_uv.blend. Faces 4/5/6 textures still need repainting on the new UV.
+- Head mesh facts: eye openings are holes (28 boundary verts each) with separate 34-vert eyeballs; neck ring z 1.5.
+- UNDER-11 (in progress): no eye hole (closed skin + painted eyes), lips painted exactly on the mouth loop (wire overlay), clean chin, clean hair (not a helmet, ~330 tris), ear seam speck. Also a short answer owed: how many faces can come from one base head.
