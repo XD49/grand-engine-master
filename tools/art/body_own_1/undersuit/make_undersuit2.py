@@ -139,6 +139,9 @@ def head():
     ez = [v.co for v in me.vertices if abs(v.co.z - E["zmin"]) < .008]; dy = E["ymin"] - min(c.y for c in ez); zt = max(v.co.z for v in me.vertices); kz = (top - 1.55) / (zt - 1.55)
     def f2(c): c.y += dy; c.z = 1.55 + (c.z - 1.55) * kz if c.z > 1.55 else c.z
     for c in [v.co for v in me.vertices] + [v.co for v in MV] + list(H.values()): f2(c)
+    for v in me.vertices:                                            # ears sit closer to the skull (head C's stood out like points)
+        c = v.co; xs = .071
+        if abs(c.x) > xs and 1.58 < c.z < 1.74 and c.y > -.03: c.x = math.copysign(xs + (abs(c.x) - xs) * .55, c.x); c.z = 1.655 + (c.z - 1.655) * (.85 if c.z > 1.655 else 1)
     print("HEADC moved forward", round(dy * 1000, 1), "mm, height x", round(kz, 4), "tris", sum(len(p.vertices) - 2 for p in me.polygons))
     save_guide(mh, "PL_UnderHead", lambda c: c.z > 1.50)
     head.eyes = {g: tuple(H[g]) for g in H}; bpy.data.objects.remove(mh)
