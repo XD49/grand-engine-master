@@ -83,7 +83,7 @@
 - [Foundation: terrain decisions](foundation-terrain-decisions.md) — 12-10 agreed: height-surface terrain
 - [Director has never seen snow](director-never-seen-snow.md) — supply real-world cold/snow facts and
 - [Realistic movement, grey-box body](realistic-movement-greybox-body.md) — 12-10: snow slows player/enemy/vehicle
-- [Character motion: heavy and loaded](character-motion-heavy-loaded.md) — 12-10: director picked body A; run too
+- [Player feel is his to judge](character-motion-heavy-loaded.md) — 2 Jan 2027: "no loaded feel anymore", from now on; Lead gives tunable rows, never argues heavy/loaded feel; existing moves untouched
 - [Fire: realistic, oil as weapon](fire-realistic-oil-weapon.md) — 12-10: fire in the foundation, realistic
 - [Modular character equipment](modular-character-equipment.md) — 12-10: swappable pack/tank/clothes/armour
 - [Snow drift: three layers](snow-drift-three-layers.md) — 12-10 agreed: born drifted, fine near player
@@ -282,3 +282,4 @@
 - [Real face is the truth](real-face-is-the-truth.md) — 1 Jan: on his scanned face never invent/repaint features or eyes; fit mesh to scan first, then bake; show beside the scan
 - [Joint-16 play report](joint-16-play-report.md) — 2 Jan: logs not counted for columns, no beam, calm night, bloom head light, old start; WISH: a fire always draws enemies
 - [Walled fire rule](walled-fire-rule.md) — 2 Jan DECIDED: any fire machines can walk to draws them, a walled fire does not; replaces "only thaw fires"; thaw rollers stay
+- [Coder 6: GROUND-PRESS-1](coder6-ground-press-1.md) — 2 Jan 2027: plan page for the foundation pressing the land is with the Lead; no code until the Lead says yes

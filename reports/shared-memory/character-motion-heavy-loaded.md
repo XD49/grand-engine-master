@@ -28,3 +28,6 @@ Director watched the ANIM-1 four-body video (Thu 10 Dec 2026) and said:
 **Sun 13 Dec 2026 ~01:05 real:** (1) He tried the shoulder damp (calm and calmer): still wrong. His words: "the graph of the movement makes it look comicky". The fault is the motion CURVE (hand-keyed, snappy easing), not twist amount; damping cannot fix it; needs motion recorded from real bodies (Mixamo with careful retarget, or Tripo if its curves hold). (2) Run too fast: approved 4.0 -> 3.0 m/s base (walk 1.5 stays); "we make speed somewhere else as an unlock" = faster movement is a later unlock (gear/vehicle), not base speed.
 
 **1 Jan 2027, DECIDED (director): 14 degree lean** for the unarmed walk hunch (clip A 8 / B 14); rifle held stays without it. Passed to Coder 5 for joint-17.
+
+**2 Jan 2027 UPDATE (director): "no loaded feel anymore. I will be the judge of that."** Said when the Lead proposed a long roll recovery to fit the heavy loaded feel. Do not push a loaded/heavy feel onto player moves any more; he judges player feel himself by playing. Lead reading (mine): this withdraws the heavy-loaded direction as a Lead argument; whether existing run/walk weight changes is his call when he plays, not asked yet.
+CONFIRMED by him 2 Jan: "From now on" = applies to new work only; existing run/walk are not to be changed for it.
