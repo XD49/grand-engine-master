@@ -130,7 +130,7 @@ namespace GE.Survival.Loop
             if (!CanAxe) { Refuse("the axe needs " + AxeNeeds); return false; }
             for (int i = 0; i < settings.axeSticks; i++) inv.TakeOne("stick");
             for (int i = 0; i < settings.axeStones; i++) inv.TakeOne("cobble");
-            int at = inv.Inv.Add("axe", NewAxe()); // the first free bar place (the bar fills first)
+            int at = inv.Inv.Add("axe", NewAxe()); // where Add lays it: with pack.pickups_to_pack on the first free PACK place, off the first free bar place (PackFirst.cs)
             if (at < 0) { Refuse("no place for the axe"); return false; }
             AxesMade++; LoopSound.Play(LoopSound.CraftAxe, Me); Note($"made an axe: place {(at < inv.Inv.BarSlots ? ((at + 1) % 10).ToString() : "in the pack")}"); Debug.Log($"LOOP-E axe made, place {at + 1}");
             return true;
