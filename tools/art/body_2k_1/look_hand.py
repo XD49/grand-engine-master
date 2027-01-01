@@ -2,9 +2,9 @@
 import bpy, bmesh, sys, os, math, importlib
 from mathutils import Vector
 a = sys.argv[sys.argv.index("--") + 1:]; OUT, HERE = a[0], a[1]
-curl = tuple(float(x) for x in a[2].split(",")) if len(a) > 2 else (0, 72, 100)
+sys.path.insert(0, HERE); hand_2k = importlib.import_module(os.environ.get('HANDMOD', 'hand_2k'))
+curl = tuple(float(x) for x in a[2].split(",")) if len(a) > 2 else tuple(hand_2k.grip.__defaults__[1])
 thumb = tuple(float(x) for x in a[3].split(",")) if len(a) > 3 else (70, 40, 40)
-sys.path.insert(0, HERE); import hand_2k
 sc = bpy.context.scene; arm = [o for o in sc.objects if o.type == "ARMATURE"][0]
 for o in sc.objects:
     if o.type == "MESH" and o.name in ("Body_Hand_L",): o.hide_render = True
