@@ -272,3 +272,4 @@
 - [Enemy armour answers](enemy-armour-answers.md) — 1 Jan 2027 DECIDED: swarm no plate, plates block fully, first armoured = big swarm then charger, patrol of 3 too easy; pistol-first OPEN
 - [Haul dead machine: forest first](haul-dead-machine-forest-first.md) — 1 Jan 2027: snowfield six decided (snow wall cut); hauling + processing a dead Shepherd is taught in the forest before the snowfield engine body
 - [Damage model direction](enemy-armour-answers.md) — 1 Jan: health + damage numbers not rounds; swarm 12 body / 4 weak-spot rounds, stagger + knockback, Shepherd x2 + armour, rifle 8-12 +4 magazine; PoE-style formula (damage-model)
+- [Art: base body state](art-base-body-state.md) — 1 Jan: MANNEQUIN-4 joints done 140768875; BASE-BODY-REF-1 boards in progress, A1 first
