@@ -109,7 +109,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                 // DAY-LOOK-1
                 case "sunpath": SunPath.Path = on; SunPath.NoonDeg = 12f; break; case "sunpath22": SunPath.Path = on; SunPath.NoonDeg = on ? 22f : 12f; break;
                 case "haze": SunPath.Haze = on; break; case "haze_v2": SunPath.Haze = on; if (on) SunPath.HazeVisibility = 2f; break; case "haze_v4": SunPath.Haze = on; if (on) SunPath.HazeVisibility = 4f; break; case "haze_v12": SunPath.Haze = on; if (on) SunPath.HazeVisibility = 12f; break;
-                case "hazebest": SunPath.Haze = on; if (on) SunPath.HazeVisibility = hazeVis; break; case "noshaft": if (on) SunPath.HazeShaftMode = 0; break; case "march": if (on) SunPath.HazeShaftMode = 1; break; case "softoff": if (on) SunPath.HazeSoft = 0f; break; case "soft2": if (on) SunPath.HazeSoft = 0.05f; break; case "softurp": SunPath.HazeSoftUrp = on; break;
+                case "hazebest": SunPath.Haze = on; if (on) SunPath.HazeVisibility = hazeVis; break; case "noshaft": if (on) SunPath.HazeShaftMode = 0; break; case "rays": if (on) SunPath.HazeShaftMode = 2; break; case "march": if (on) SunPath.HazeShaftMode = 1; break; case "softoff": if (on) SunPath.HazeSoft = 0f; break; case "soft2": if (on) SunPath.HazeSoft = 0.025f; break; case "softurp": SunPath.HazeSoftUrp = on; break;
                 case "colour2": SunPath.Colour = on; if (on) SunPath.ColourStep = 2; break; case "bump1": if (on) SnowLook.BumpAmt = 1f; break; case "noline": if (on) SnowLook.LineAmt = 0f; break; case "s3c": if (on) { SnowLook.BumpAmt = 1f; SnowLook.LineAmt = 0f; } break; case "bump3": if (on) SnowLook.BumpAmt = 3f; break; case "colour": SunPath.Colour = on; break;
                 case "twilight": SunPath.Twilight = on; break; case "moon": SunPath.Moon = on; break; case "overcast": SunPath.Overcast = on; break;
                 default: throw new System.Exception("no lever " + n);
@@ -118,7 +118,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         /// <summary>"today" = every switch off; "control" = the bench's shaders in, every lever 0; "best" = the combined set; else one lever alone</summary>
         static void Set(string set)
         {
-            ForestLook.AllOff(); SunPath.NoonDeg = 12f; SunPath.HazeVisibility = 1f; SunPath.HazeShaft = 0.85f; SunPath.HazeShaftMode = 2; SunPath.HazeSoft = 0.025f; SunPath.HazeSoftUrp = false; SunPath.ColourStep = 1; SnowLook.BumpAmt = 2f; SnowLook.LineAmt = 1f;
+            ForestLook.AllOff(); SunPath.NoonDeg = 12f; SunPath.HazeVisibility = 1f; SunPath.HazeShaft = 0.85f; SunPath.HazeShaftMode = 0; SunPath.HazeSoft = 0.0125f; SunPath.HazeSoftUrp = false; SunPath.ColourStep = 1; SnowLook.BumpAmt = 2f; SnowLook.LineAmt = 1f;
             if (set == "best") foreach (var b in best) Lever(b, true); else if (set == "snowbest") foreach (var b in snowBest) Lever(b, true); else if (!set.StartsWith("today")) foreach (var b in set.Split('+')) { if (b == "snowbest") foreach (var q in snowBest) Lever(q, true); else Lever(b, true); }
             ForestLook.Ensure();
         }
@@ -340,10 +340,12 @@ namespace GE.Survival.Look.Forest.EditorTools
                     (Turned(cams["wide2"], "gwsun", 180f, 8f), new[] { "today", "hazebest+snowbest+noshaft", "hazebest+snowbest+march", "hazebest+snowbest", "hazebest+snowbest+colour", "hazebest+snowbest+colour2" }),
                     (Turned(o, "gosun", 180f), new[] { "today", "hazebest+snowbest+noshaft", "hazebest+snowbest+march", "hazebest+snowbest", "hazebest+snowbest+colour", "hazebest+snowbest+colour2" }),
                     (Turned(o, "gosw", 215f, 10f), new[] { "today", "hazebest+snowbest+noshaft", "hazebest+snowbest+march", "hazebest+snowbest" }),
+                    (Turned(o, "gothl", 163f, 10f), new[] { "hazebest+snowbest+noshaft", "hazebest+snowbest", "hazebest+snowbest+colour2" }),
+                    (Turned(o, "gothr", 197f, 10f), new[] { "hazebest+snowbest+noshaft", "hazebest+snowbest", "hazebest+snowbest+colour2" }),
                     (Turned(o, "goside", 250f, 14f), new[] { "hazebest+snowbest+softoff", "hazebest+snowbest+softurp", "hazebest+snowbest", "hazebest+snowbest+soft2", "hazebest+snowbest+colour", "hazebest+snowbest+colour2", "hazebest+snowbest+s3c" }),
                     (Turned(f, "gfn", 0f), new[] { "today", "snowbest", "snowbest+colour", "snowbest+colour2" }),
                     (Turned(o, "gon", 20f, 14f), new[] { "today", "hazebest+snowbest", "hazebest+snowbest+softoff", "hazebest+snowbest+colour", "hazebest+snowbest+colour2", "hazebest+snowbest+s3c" }),
-                    (Turned(o, "gobump", 140f, 14f), new[] { "hazebest+snowbest", "hazebest+snowbest+s3c", "hazebest+snowbest+bump3" }),
+                    (Turned(o, "gobump", 140f, 14f), new[] { "hazebest+snowbest", "hazebest+snowbest+noline", "hazebest+snowbest+s3c", "hazebest+snowbest+bump3" }),
                 };
                 foreach (var g in groups)
                 {
@@ -360,14 +362,14 @@ namespace GE.Survival.Look.Forest.EditorTools
             }
             if (parts.Contains("clip") && Arg("-flClip") != null)
             {   // a walk toward the sun through the trunks, the pick on. Frames only; the film is made outside and stays out of git
-                yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(f, "gfsun", 180f); yield return Stand(c);
+                yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(o, "gosun", 180f); yield return Stand(c); // from open sunlit ground: the forest spot lies in the ridge's shadow at 12 degrees
                 string cd = Path.GetFullPath(Arg("-flClip")); Directory.CreateDirectory(cd); Set("hazebest+snowbest"); yield return Frames(8); int fr = 0;
-                yield return Filmed(Walk(180f, 16f), cd, () => fr++); yield return Filmed(Walk(150f, 8f), cd, () => fr++); Set("today"); Say($"  the clip: {fr} frames in {cd}");
+                yield return Filmed(Walk(180f, 12f), cd, () => fr++); yield return Filmed(Walk(250f, 8f), cd, () => fr++); yield return Filmed(Walk(20f, 6f), cd, () => fr++); Set("today"); Say($"  the clip: {fr} frames in {cd}");
             }
             if (parts.Contains("cost"))
             {
                 yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(f, "gfsun", 180f); yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
-                var sets = new List<string> { "today", "today2", "haze+noshaft+softoff", "haze+march+softoff", "haze+softoff", "haze+noshaft", "haze+noshaft+softurp", "haze", "colour", "haze+snowbest", "haze+snowbest+colour", "haze+snowbest+colour2" };
+                var sets = new List<string> { "today", "today2", "haze+softoff", "haze+march+softoff", "haze+rays+softoff", "haze+rays", "haze+noshaft+softurp", "haze", "colour", "haze+snowbest", "haze+snowbest+colour", "haze+snowbest+colour2" };
                 var got = new Dictionary<string, List<double>>(); foreach (var s in sets) got[s] = new List<double>();
                 var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
                 for (int round = 0; round < 7; round++)

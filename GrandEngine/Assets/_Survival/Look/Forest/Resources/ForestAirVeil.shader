@@ -157,9 +157,9 @@ Shader "GE/Survival/Look/ForestAirVeil"
                     half disc = smoothstep(0.99950, 0.99985, c) * 2.5 * _GEF_Haze2.x * far * seen;
                     if (_GEF_Haze3.y > 0)
                     {   // the smeared picture says how open the way from this pixel toward the sun is. A way even a fifth blocked is a dark streak; an open one is a ray
-                        half open = SAMPLE_TEXTURE2D_LOD(_GEF_ShaftTex, sampler_LinearClamp, uv, 0).r; half k = open * open; k *= k; k *= open;
+                        half k = SAMPLE_TEXTURE2D_LOD(_GEF_ShaftTex, sampler_LinearClamp, uv, 0).r;
                         half amt = saturate(_GEF_Haze3.y) * smoothstep(0.15, 0.6, toSun);
-                        wide = wide * lerp(1.0, 0.3 + 0.7 * k, amt) + k * (pow(toSun, 9.0) * 0.5 + pow(toSun, 40.0) * 0.5) * _GEF_Haze3.y;
+                        wide = wide * lerp(1.0, 0.6, amt) + k * 1.8 * _GEF_Haze3.y;
                     } // THE RAYS: light in the air, so (times `air` below) a near trunk stays dark in front of them                    // about 1.3 deg across: the real disc (0.5 deg) swollen by the fog
                     add += _GEF_HazeCol.rgb * ((wide * air * lerp(1.0, 0.45 + 0.85 * sh, _GEF_Haze2.y) * sh + disc * lerp(0.35, 1.0, sh)) * _GEF_Haze.w) * (1.0 - alpha);
                     half away = saturate(0.62 - c * 0.62); half a = _GEF_Haze2.w * away * air * _GEF_Haze.w;

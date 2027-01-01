@@ -28,3 +28,12 @@ Phone, one view each, 1920 wide:
 - Colour: `phone2_colour_1.png`, `phone2_colour_2.png`; away from the sun: `phone2_away_colour_1.png`, `phone2_away_colour_2.png`
 - Ridge: `phone2_ridge.png`
 Sheets for the Lead: `sheet2_rays_colour.png`, `sheet2_edge_away.png`, `sheet2_ridge_bumps.png` (last row: 3c bumps, 3d, x3 under the low sun). Clip: `walk2.webp` (in shadow, see above).
+
+## Third pass (same day, after the Lead's orders)
+Weak points first:
+- RAYS DO NOT FAN. Tried as ordered: source = the whole glow round the sun (not all the fog), reach 1.1 screen heights, centre checked at the sun's own screen point with the sun at the left third and near the edge. Result: a soft bloom round the sun and a general brightening that washes the picture, no streaks that lean away. Cause: the trunks are upright poles and the sun sits at the horizon, so every sideways line from the sun crosses many trunks and averages out; only near-upright lines stay clear. One leaning streak shows in the walking clip where a fallen trunk crosses the sun. Rays are now OFF by default (`HazeShaftMode` 0); the glow and the shadows carry the look. A true fan would need the shadow-map march along slanted light, which only pays when the sun is higher or the trees have crowns.
+- The three last small edits (rays off as the default, a bench lever `rays`, the cost list) were made after the run and are not compiled yet.
+- CLEAN COST STILL OWED: another team's editor ran back to back all afternoon; there was no moment alone.
+- Soft edge halved (`HazeSoft` 0.0125): across the light the thin trunk shadows now survive, fainter than the hard edge but there. Old value is the bench lever `soft2`.
+- Drift lines under the low sun are hard to find at all: the long trunk shadows dominate the ground.
+Pictures: `phone3_rays_1_off.png`, `phone3_rays_2_on.png` (sun at the left third); `phone3_lines_1_on.png`, `phone3_lines_2_off.png` (same sunlit view); `phone3_edge_1_hard.png`, `phone3_edge_2_soft_half.png` (across the light). Clip on sunlit ground: `walk3_sunlit.webp`.

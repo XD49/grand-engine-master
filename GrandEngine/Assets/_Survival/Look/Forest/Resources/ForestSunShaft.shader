@@ -25,6 +25,8 @@ Shader "GE/Survival/Look/ForestSunShaft"
                 float raw = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_PointClamp, i.texcoord, 0).r;
                 float ez = LinearEyeDepth(raw, _ZBufferParams);
                 half open = smoothstep(0.3, 0.8, ez * _GEF_RaySun.z);                         // far fog or sky: lit air shows here. A near thing: dark
+                float2 dv = (i.texcoord - _GEF_RaySun.xy) * float2(_GEF_RaySun.w, 1.0);        // THE SOURCE is the bright fog round the sun's place, not all the fog: so streaks run out from that one point and fade with distance from it
+                open *= exp(-dot(dv, dv) / max(1e-4, _GEF_RayPrm.z * _GEF_RayPrm.z));
                 return half4(open, 0, 0, 1);
             }
             ENDHLSL

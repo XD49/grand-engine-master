@@ -58,10 +58,10 @@ namespace GE.Survival.Look.Forest
         public static Color ColourWarm1 = new Color(1.10f, 1.02f, 0.86f), ColourWarm2 = new Color(1.19f, 1.04f, 0.72f); // what the sun's light does to snow it strikes: a faint cream (the shade is blue already)
         public static float ColourSaturation2 = 40f;
         // the hazy sun, second pass (the Lead, 1 Jan): rays, soft shadow edges, the ridge
-        public static int HazeShaftMode = 2;                     // 0 = no shafts, 1 = the 20 step march in the air layer, 2 = the smeared half-size picture (many thin rays fanning from the sun)
-        public static float HazeRay = 1.0f, HazeRayRound = 0.45f; // mode 2: how bright the rays, how far round the sun's place the fog is their source (screen heights)
+        public static int HazeShaftMode = 0;                     // 0 = no shafts, 1 = the 20 step march in the air layer, 2 = the smeared half-size picture (a soft bloom round the sun; it does not fan behind upright trunks, so 0 is the default)
+        public static float HazeRay = 1.0f, HazeRayRound = 1.1f, HazeRaySource = 0.4f; // mode 2: how bright the rays, how far round the sun's place the fog is their source (screen heights)
         public static int HazeRayDiv = 2;                        // mode 2: the rays' picture is the screen's size over this
-        public static float HazeSoft = 0.025f, HazeSoftMaxM = 0.5f; // the sun in fog is a wide lamp: a shadow's edge is this wide per metre from the thing that casts it (0 = the rig's own edge), and never wider than this
+        public static float HazeSoft = 0.0125f, HazeSoftMaxM = 0.5f; // the sun in fog is a wide lamp: a shadow's edge is this wide per metre from the thing that casts it (0 = the rig's own edge), and never wider than this
         public static bool HazeSoftUrp;                          // the bench: URP's own soft shadow at its widest instead (one fixed blur)
         public static float SunSeenNow { get; private set; } = 1f;
 
@@ -217,7 +217,7 @@ namespace GE.Survival.Look.Forest
                     if (rayMat && ad && ad.scriptableRenderer != null)
                     {
                         rays ??= new RayPass(); rays.mat = rayMat; rays.div = Mathf.Max(1, HazeRayDiv);
-                        rays.sun = new Vector4(vp.x, vp.y, 1f / Mathf.Max(20f, RenderSettings.fogEndDistance), cam.aspect); rays.round = HazeRayRound;
+                        rays.sun = new Vector4(vp.x, vp.y, 1f / Mathf.Max(20f, RenderSettings.fogEndDistance), cam.aspect); rays.round = HazeRayRound; rays.source = HazeRaySource;
                         ad.scriptableRenderer.EnqueuePass(rays);
                     }
                     else ray = 0f;
@@ -228,7 +228,7 @@ namespace GE.Survival.Look.Forest
 
         sealed class RayPass : ScriptableRenderPass
         {
-            public Material mat; public Vector4 sun; public float round; public int div = 2;
+            public Material mat; public Vector4 sun; public float round, source; public int div = 2;
             sealed class D { public Material mat; public TextureHandle src; public int pass; public Vector4 sun, prm; }
             public RayPass() { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents; ConfigureInput(ScriptableRenderPassInput.Depth); }
             public override void RecordRenderGraph(RenderGraph rg, ContextContainer frame)
@@ -242,7 +242,7 @@ namespace GE.Survival.Look.Forest
             void Step(RenderGraph rg, TextureHandle src, TextureHandle dst, int pass, float span, bool last)
             {
                 using var bld = rg.AddRasterRenderPass<D>("GEF sun rays " + pass, out var d);
-                d.mat = mat; d.src = src; d.pass = pass; d.sun = sun; d.prm = new Vector4(round, span, 0f, 0f);
+                d.mat = mat; d.src = src; d.pass = pass; d.sun = sun; d.prm = new Vector4(round, span, source, 0f);
                 bld.UseTexture(src); bld.SetRenderAttachment(dst, 0); bld.AllowGlobalStateModification(true); if (last) bld.SetGlobalTextureAfterPass(dst, idRayTex);
                 bld.SetRenderFunc((D x, RasterGraphContext c) =>
                 {
