@@ -51,6 +51,7 @@ Each kind is a thing with its own stack (`things.csv`) and no cap but the room. 
 | Push of a core hit (roller, patrol machine) | 0.5 m | Systems' page |
 | Shepherd halts when a plate breaks | 0.4 s | Systems' page |
 | A component takes | 1.5 times | Systems' page |
+| A bullet on a plate does | 0.35 of its damage | Systems' page |
 | Plate cracker on a plate, on a component | 1.5 times, 2 times | Systems' page |
 | Health of a head or leg motor | 30 | Systems' page |
 | Health of the Shepherd's parts | 40, walk drive 60 | Systems' page |
