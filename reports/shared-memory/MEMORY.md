@@ -278,3 +278,4 @@
 - [Wind affects bodies](wind-affects-bodies.md) — 1 Jan: gale look approved; wind should push player (lean, arm up, slower upwind) and enemies; Lead's plan awaits his yes
 - [Elements react (idea)](elements-react-idea.md) — 1 Jan 2027 discussion: fire/wind/earth/water reacting, pump + spray water that freezes; DECIDED in direction: one liquid system (water + oil = same system, different properties), sprayer + oil pump, after wind and fire; no fluid simulation
 - [Ambient occlusion pick](ambient-occlusion-pick.md) — 1 Jan DECIDED: world screen AO stays as today, do not change; baked AO on characters (PS2 way) stands
+- [No time in every message](no-time-in-every-message.md) — 1 Jan: stop opening replies with the clock; check the time only when a time is written down
