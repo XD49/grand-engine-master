@@ -79,6 +79,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (!inv) inv = UnityEngine.Object.FindAnyObjectByType<LoopInventory>();
             }
             var cs = CraftSlice.I; var fire = UnityEngine.Object.FindAnyObjectByType<WoodFireRig>(); var axe = UnityEngine.Object.FindAnyObjectByType<WoodAxe>(); var items = UnityEngine.Object.FindAnyObjectByType<ItemsRig>();
+            if (!WillAct.SwitchOn && Arg("-cwLookPlain")) yield return LookPlain(inv, fire); // JOINT-16 (the Lead 1 Jan): what he plays with the row off
             if (!WillAct.SwitchOn)
             {
                 Check22(!AimOutline.I && WillAct.Said.Count == 0, "off: no outline exists and nothing is told");
@@ -218,6 +219,29 @@ namespace GE.Survival.CrashWatch.EditorTools
             WillAct.OnDid = null; In5.End(); Time.captureFramerate = 0;
         }
         // the crosshair on it, F tapped (or held for so long): told once, drawn, and acted on
+        // JOINT-16 (the Lead 1 Jan, -cwLookPlain, look.aim_outline off): F on a lying stick takes it into the pack; F held on a frozen soldier
+        // searches him. With what he reads and how full the pack is
+        static IEnumerator LookPlain(LoopInventory inv, WoodFireRig fire)
+        {
+            var me = T.Player.transform; var home = me.position; float yaw = me.eulerAngles.y;
+            Vector3 At(float deg, float m) { var q = home + Quaternion.Euler(0f, yaw + deg, 0f) * Vector3.forward * m; q.y = T.Player.Ground.SurfaceHeight(q.x, q.z); return q; }
+            string Pack() { int free = 0; foreach (var s in inv.Inv.Slots) if (s.Empty) free++; return $"{free} of {inv.Inv.Slots.Length} places free, pack first {inv.Inv.PackFirst}"; }
+            for (int k = 0; k < 2; k++)
+            {
+                var q = At(k == 0 ? 0f : 30f, 1.4f); var p = fire.W.Make("stick", 0.1f, q, q + me.right * 0.5f); fire.W.Pieces.Add(p); fire.PlaceAt(p, q, me.right);
+                int n0 = inv.Inv.CountOf("stick"); string pk = Pack(); yield return ShovelGo(0.4f);
+                yield return ShovelLook(() => p.Mid); yield return Tap5(Key.F); yield return ShovelGo(0.8f);
+                bool gone = !fire.W.Pieces.Contains(p); int n1 = inv.Inv.CountOf("stick");
+                Check22(gone && n1 == n0 + 1, $"OFF: F on a lying stick ({k + 1}) takes it into the pack: gone from the ground {gone}, sticks {n0} -> {n1}; he reads '{inv.LastSay}'; before: {pk}");
+            }
+            var fd = GE.Survival.Camp.FrozenDead.I; GE.Survival.Camp.FrozenDead.Body body = null; if (fd) foreach (var b in fd.Bodies) if (!b.Searched && b.Root) { body = b; break; }
+            if (body == null) { Check22(false, "OFF: a frozen soldier: none unsearched"); yield break; }
+            var to = At(0f, 1.3f); if (body.Root) body.Root.position += to - body.At; body.At = to; yield return ShovelGo(0.6f);
+            float hold = fd.settings.frozen.searchHoldS; int s0 = fd.Searches;
+            yield return ShovelLook(() => body.At + Vector3.up * 0.3f); In5.Hold(Key.F, true); yield return ShovelGo(hold + 0.6f); In5.Hold(Key.F, false); yield return ShovelGo(0.4f);
+            Check22(body.Searched, $"OFF: F held {hold + 0.6f:0.0} s on a frozen soldier searches him: searched {body.Searched}, holds begun {body.Begun}, searches {s0} -> {fd.Searches}, shown {(body.Root && body.Root.gameObject.activeInHierarchy)}; he reads '{inv.LastSay}'");
+        }
+
         static IEnumerator PackPress(string name, object thing, Func<Vector3> at, Func<bool> done, float holdS = 0f, UnityEngine.Object by = null)
         {
             if (thing == null && !by) { Check22(false, name + ": not made"); yield break; }
@@ -228,7 +252,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return ShovelGo(0.5f); var acts = lookDid.FindAll(d => d.on == WillAct.Key.F);
             string Who(UnityEngine.Object o) => o ? o.GetType().Name : "nobody";
             Check22(f.Count == 1 && ReferenceEquals(f[0].What, what) && drawn && acts.Count > 0 && acts.TrueForAll(a => ReferenceEquals(a.what, what)) && done(),
-                $"{name}: outlined, and F acts on it (told by {(f.Count == 0 ? "nobody" : string.Join(" and ", f.ConvertAll(t => Who(t.By))))}; drawn {drawn}; acted: {(acts.Count == 0 ? "nobody" : string.Join(" and ", acts.ConvertAll(a => Who(a.by) + (ReferenceEquals(a.what, what) ? "" : " on ANOTHER thing"))))}; the world shows it {done()})");
+                $"{name}: outlined, and F acts on it (told by {(f.Count == 0 ? "nobody" : string.Join(" and ", f.ConvertAll(t => Who(t.By) + (t.What != null ? " (" + t.What.GetType().Name + ")" : ""))))}; drawn {drawn}; acted: {(acts.Count == 0 ? "nobody" : string.Join(" and ", acts.ConvertAll(a => Who(a.by) + (ReferenceEquals(a.what, what) ? "" : " on ANOTHER thing"))))}; the world shows it {done()})");
         }
 
         // the other owners' parts, one by one and then two at one press. FORCED: each is brought before him
@@ -258,7 +282,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             else Check22(false, "a place to search: none left");
             if (body != null)
             {
-                Bring(body.Root, ref body.At, At(0f, 1.3f)); yield return ShovelGo(0.3f); yield return PackPress("a frozen soldier, F held", body, () => body.At + Vector3.up * 0.3f, () => true, holdBody + 0.4f);
+                Bring(body.Root, ref body.At, At(0f, 1.3f)); yield return ShovelGo(0.3f);
+                Say($"  JOINT-16: the soldier before the hold: shown {(body.Root && body.Root.gameObject.activeInHierarchy)}, {Vector3.Distance(body.At, T.Player.transform.position):0.00} m from him (reach {fd.settings.frozen.reachM}), searched {body.Searched}");
+                yield return PackPress("a frozen soldier, F held", body, () => body.At + Vector3.up * 0.3f, () => true, holdBody + 0.4f);
                 // a tap: nobody but the soldier is told
                 body.Searched = false; var q = At(8f, 1.3f); var stick = fire.W.Make("stick", 0.1f, q, q + Vector3.right * 0.5f); fire.W.Pieces.Add(stick); fire.PlaceAt(stick, q, Vector3.right); yield return ShovelGo(0.3f);
                 yield return ShovelLook(() => stick.Mid); var f = Told().FindAll(t => t.On == WillAct.Key.F); lookDid.Clear(); yield return Tap5(Key.F); yield return ShovelGo(0.3f);
