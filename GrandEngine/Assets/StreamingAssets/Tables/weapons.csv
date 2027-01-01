@@ -1,0 +1,5 @@
+id,name,type,level,base_min,base_max,fire_rate,reload_s,takes,mod_slots
+rifle,Rifle,rifle,1,8,12,10,2,rifle,3
+shotgun,Shotgun,shotgun,1,81,87,1.2,2.5,shotgun,3
+sniper,Long rifle,sniper,1,100,120,0.9,3,sniper,3
+rifle_2,Rifle II,rifle,2,11,16,10,2,rifle,3

@@ -1,0 +1,7 @@
+id,name,family,rounds,gives
+magazine,Magazine,rifle,45,damage.added:4
+shotgun_shells,Shells,shotgun,8,damage.added:32
+sniper_clip,Long rifle clip,sniper,5,damage.added:44
+hard_magazine,Hard magazine,rifle,45,damage.added:8
+hard_shells,Hard shells,shotgun,8,damage.added:64
+hard_clip,Hard long rifle clip,sniper,5,damage.added:88

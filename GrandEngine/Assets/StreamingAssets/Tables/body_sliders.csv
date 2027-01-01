@@ -1,0 +1,6 @@
+id,name,least,most,along,bones
+height,Height,0.94,1.06,all,hips
+shoulders,Shoulders,0.9,1.12,length,left_shoulder;right_shoulder
+chest_waist,Chest and waist,0.9,1.15,width,spine;chest;upper_chest
+arms,Arms,0.9,1.15,width,left_upper_arm;right_upper_arm;left_lower_arm;right_lower_arm
+legs,Legs,0.9,1.15,width,left_upper_leg;right_upper_leg;left_lower_leg;right_lower_leg

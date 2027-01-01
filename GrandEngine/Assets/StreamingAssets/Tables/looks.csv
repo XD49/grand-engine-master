@@ -1,0 +1,12 @@
+id,part,name,r,g,b,shape
+suit_orange,suit,Orange,0.85,0.38,0.08,
+suit_red,suit,Red,0.55,0.08,0.07,
+suit_blue,suit,Blue,0.1,0.22,0.42,
+suit_black,suit,Black,0.06,0.06,0.07,
+body_male,body,Male,,,,body_male
+body_female,body,Female,,,,body_female
+hair_none,hair,None,,,,
+hair_1,hair,Hair 1,,,,hair_1
+hair_2,hair,Hair 2,,,,hair_2
+face_1,face,Face 1,,,,face_1
+face_2,face,Face 2,,,,face_2

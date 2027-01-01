@@ -1,0 +1,17 @@
+{
+    "name": "GE.Survival.Gear",
+    "rootNamespace": "GE.Survival.Gear",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Kept"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

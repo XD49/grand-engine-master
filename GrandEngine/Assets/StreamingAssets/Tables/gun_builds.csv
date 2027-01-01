@@ -1,0 +1,10 @@
+id,name,weapon,mods,shot,a_second,paper,one_magazine,harm
+rifle_automatic,Automatic,rifle,fast_feed;big_magazine;tight_barrel,14,13,1.3,630,bullet
+rifle_burst,Burst,rifle,burst_trigger;tight_barrel;heavy_rounds,26,7.2,1.35,1177,bullet
+rifle_heavy,Heavy,rifle,heavy_rounds;long_barrel;big_magazine,21,8,1.2,941,bullet
+shotgun_pump,Pump,shotgun,heavy_rounds;tight_barrel;big_magazine,189,1,1.3,1508,bullet
+shotgun_double,Double,shotgun,twin_trigger;heavy_rounds;tight_barrel,377,0.5,1.43,1508,bullet
+shotgun_auto,Auto,shotgun,fast_feed;big_magazine;tight_barrel,116,1.6,1.3,928,bullet
+sniper_bolt,Bolt,sniper,heavy_rounds;long_barrel;big_magazine,230,0.7,1.2,1151,bullet
+sniper_semi,Semi-auto,sniper,fast_feed;big_magazine;tight_barrel,154,1.2,1.3,770,bullet
+sniper_plate,Plate breaker,sniper,plate_cracker;long_barrel;fast_feed,120,1.2,1.02,602,blast
