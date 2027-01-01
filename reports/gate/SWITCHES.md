@@ -72,6 +72,14 @@
 - **To turn it on:** write `fire.roof,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.roof,0`
 
+### No falling flakes under a roof
+
+- **Its name in the file:** `snow.roof_flakes`
+- **What it does:** falling snow is not seen under a roof: in the open wreck, in a house he built, under a lean-to. A look only: the cold, the wind and the snow that settles stay as they are (for settled snow see `fire.roof`).
+- **Default: OFF.** Off means flakes are seen under roofs as today.
+- **To turn it on:** write `snow.roof_flakes,1`
+- **To turn it off again:** delete the row, or write `snow.roof_flakes,0`
+
 ### Fire words
 
 - **Its name in the file:** `fire.words`

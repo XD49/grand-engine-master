@@ -163,6 +163,21 @@ namespace GE.Survival.FireScene
             int n = Physics.RaycastNonAlloc(from, Vector3.up, hits, UpM, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) if (Still(hits[i].collider)) return true; return BuiltOver(builtNow, from);
         }
+        /// <summary>ROOF-FLAKES-1: how high the highest still or built thing over a place stands, m in the world, by the same rule; none = the answer for open sky. GatherBuilt first, once a frame</summary>
+        public float TopOver(Vector3 ground, float overM, float upM, float none)
+        {
+            float top = none; int n = Physics.RaycastNonAlloc(ground + Vector3.up * upM, Vector3.down, hits, upM - overM, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (hits[i].point.y > top && Still(hits[i].collider)) top = hits[i].point.y;
+            var o = new Vector2(ground.x, ground.z);
+            foreach (var p in builtNow)
+            {
+                float reach = p.R + SideM; for (int i = 0; i < p.S.Length; i++)
+                {
+                    if (p.S[i].S == SegState.Ash) continue; WoodFire.SegEnds(p, i, out var a, out var b); var a2 = new Vector2(a.x, a.z); var ab = new Vector2(b.x, b.z) - a2; float k = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(o - a2, ab) / ab.sqrMagnitude) : 0f;
+                    float y = Mathf.Lerp(a.y, b.y, k); if (y > top && y >= ground.y + overM && y <= ground.y + upM && (a2 + ab * k - o).sqrMagnitude <= reach * reach) top = y;
+                }
+            }
+            return top;
+        }
         bool Built(Vector3 from) => Wood != null && BuiltOver(Wood.Pieces, from);
         bool BuiltOver(System.Collections.Generic.List<WoodPiece> pieces, Vector3 from)
         {

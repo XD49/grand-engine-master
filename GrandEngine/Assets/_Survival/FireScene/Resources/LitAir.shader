@@ -66,9 +66,24 @@ Shader "GE/Survival/LitAir"
             struct A { float4 pos : POSITION; half4 col : COLOR; float2 uv : TEXCOORD0; };
             struct V { float4 cs : SV_POSITION; half4 col : COLOR; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; };
 
+            // ROOF-FLAKES-1 (the Lead's OK 1 Jan 2027): a flake lower than the top of what stands at its place is not drawn (RoofMap: xy = the map's corner in cells, z = cells to a metre, w = its side; w 0 = off, as before)
+            TEXTURE2D(_GE_RoofTex); float4 _GE_RoofM;
+            float RoofOpen(float3 p)
+            {
+                float2 g = p.xz * _GE_RoofM.z - 0.5, b = floor(g), f = g - b; float hid = 0, n = _GE_RoofM.w;
+                for (int k = 0; k < 4; k++)
+                {
+                    float2 o = float2(k & 1, k >> 1), c = b + o, r = c - _GE_RoofM.xy; if (any(r < 0) || any(r >= n)) continue;
+                    float2 w = lerp(1 - f, f, o); hid += w.x * w.y * (p.y < LOAD_TEXTURE2D_LOD(_GE_RoofTex, int2(c - floor(c / n) * n), 0).r ? 1 : 0);
+                }
+                return saturate(1 - hid);
+            }
+
             V vert(A a)
             {
-                V o; o.ws = TransformObjectToWorld(a.pos.xyz); o.cs = TransformWorldToHClip(o.ws); o.col = a.col; o.uv = a.uv; return o;
+                V o; o.ws = TransformObjectToWorld(a.pos.xyz); o.cs = TransformWorldToHClip(o.ws); o.col = a.col; o.uv = a.uv;
+                if (_GE_RoofM.w > 0.5 && _Mode < 0.5) o.col.a *= RoofOpen(o.ws);
+                return o;
             }
 
             half3 Lights(float3 pos, float4 cs)
