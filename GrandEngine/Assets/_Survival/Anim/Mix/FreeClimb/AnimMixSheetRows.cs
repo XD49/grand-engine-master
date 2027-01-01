@@ -21,7 +21,7 @@ namespace GE.Survival.AnimMix
             H<MixSettings>("anim.hunch_deg", s => s.hunchDeg, (s, v) => s.hunchDeg = v); // HUNCH-1, with anim.plain_walk
             H<MixSettings>("anim.hunch_rifle", s => s.hunchWithRifle, (s, v) => s.hunchWithRifle = v);
         }
-        static IEnumerable<MixSettings> MixSettingsLive() { var m = FindAnyObjectByType<MixBody>(FindObjectsInactive.Include); if (m && m.Settings) yield return m.Settings; yield break; }
+        static IEnumerable<MixSettings> MixSettingsLive() { var m = FindAnyObjectByType<MixBody>(FindObjectsInactive.Include); if (m && m.Settings) yield return m.Settings; else if (MixSettings.Source) yield return MixSettings.Source; }
         static IEnumerable<FreeClimbSettings> FreeClimbSettingsLive() { var f = FindAnyObjectByType<FreeClimber>(FindObjectsInactive.Include); if (f && f.S) yield return f.S; yield break; }
     }
 }

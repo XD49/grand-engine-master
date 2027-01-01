@@ -41,6 +41,10 @@ namespace GE.Survival.AnimMix
     [CreateAssetMenu(menuName = "Survival/Mix (ANIM-1) settings")]
     public sealed class MixSettings : ScriptableObject
     {
+        /// <summary>The set his body will copy, told by PlayerRig.Build: the balance sheet is read before he has a body, so its numbers go here</summary>
+        [System.NonSerialized] public static MixSettings Source;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetSource() => Source = null;
+
         [System.Serializable] public sealed class Clip { public string name; public float vx, vz, length; public float Speed => Mathf.Sqrt(vx * vx + vz * vz); }
 
         public GameObject body;                       // Mannequin_v03.prefab (Humanoid; only the 41 bones are read, so the mesh may change)

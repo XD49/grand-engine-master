@@ -63,6 +63,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Row("back", "no rifle, backward", new[] { Key.S }, 1f, 2f, 4f, 9f); yield return Row("backrun", "no rifle, backward with Shift", new[] { Key.S, Key.LeftShift }, 1f, 1.5f, 4f, 11f);
 
             // ---- the director's clip: standing, walking, running (Shift, his top speed), from behind by the game's camera and from his right side; once for each lean in -cwPlainLean (deg, HUNCH-1) ----
+            // the sheet's own lean reaches him: nothing here sets it (1 Jan: it did not, the sheet was read before he had a body)
+            {
+                float want = CrashWatchSheet.I != null && CrashWatchSheet.I.Data != null && CrashWatchSheet.I.Data.Numbers.TryGetValue("anim.hunch_deg", out var row) ? row.Value : float.NaN;
+                for (int i = 0; i < 90; i++) yield return null;
+                Check22(mix.Settings.hunchDeg == want && Mathf.Abs(mix.HunchNow - (MixBody.PlainWalkOn ? want : 0f)) < 0.5f, $"the sheet's lean is on him: the sheet {want:0.#} deg, his settings {mix.Settings.hunchDeg:0.#}, standing without the rifle he leans {mix.HunchNow:0.0} (the switch {(MixBody.PlainWalkOn ? "on" : "off")})");
+            }
             string clip = ArgAfter("-cwPlainClip"); float lean0 = mix.Settings.hunchDeg, share0 = mix.Settings.hunchWithRifle; var leans = new List<float>();
             foreach (var t in (ArgAfter("-cwPlainLean") ?? "").Split(';')) if (float.TryParse(t, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float d)) leans.Add(d);
             if (leans.Count == 0) leans.Add(lean0);

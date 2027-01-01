@@ -49,7 +49,7 @@ namespace GE.Survival.Rig
             LedgeFind.Skip.Clear();
             if (!on || !s) { Debug.LogError("PlayerRig: no object or no PlayerRigSettings"); return null; }
             if (on.GetComponent<PlayerRig>()) { Debug.LogError("PlayerRig: this scene has a player already"); return on.GetComponent<PlayerRig>(); }
-            var rig = on.AddComponent<PlayerRig>(); rig.Settings = s;
+            var rig = on.AddComponent<PlayerRig>(); rig.Settings = s; MixSettings.Source = s.mix;
             var camGo = new GameObject("Camera"); camGo.transform.SetParent(on.transform, false); camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<Camera>(); cam.farClipPlane = cameraFar;
             rig.Cam = camGo.AddComponent<FollowCamera>(); rig.Cam.Settings = s.camera; rig.Cam.Clip = s.camClip; rig.Cam.AimFromView = true;

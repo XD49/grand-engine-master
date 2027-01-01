@@ -74,5 +74,6 @@ Row `anim.hunch_deg` in numbers.csv, 14 (the director's pick of 1 January, by th
 | 14 | 6 | 14 | 27 | 112 cm |
 
 - With the rifle: `anim.hunch_rifle` is the share he keeps, 0. At full share and 14 deg the gun droops 20 deg standing and 21 walking, and his rifle walk is bent 9 deg already. Aimed, the gun moves 0.1 deg. So it does not fight the aim, but it does nothing good either.
+- The sheet is read before he has a body, so at first the number never reached him. Now it goes into the set his body is copied from (`MixSettings.Source`, one line in `Rig/PlayerRig.cs`), and the check fails if the lean on him is not the sheet's. Checked: switch on 14.0 deg, off 0.0.
 - Clip, not in git: `reports/anim/walk-unarmed-1/hunch_8_and_14_degrees.mp4`.
 - Not measured: the lean on a slope, and with a pack on his back.
