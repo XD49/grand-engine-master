@@ -44,7 +44,7 @@ namespace GE.Survival.Hud.EditorTools
             // JOINT-17 (the Lead 1 Jan): measured against the ghost he sees at Q (the last frame before it), not the one read 0.6 s earlier while the camera still eases after the tilt (LowBoom 0.25 s); the limits stay 1 cm and 0.5 deg
             var p = st.transform.position; float dxz = new Vector2(p.x - gQ.x, p.z - gQ.z).magnitude, dyaw = Mathf.Abs(Mathf.DeltaAngle(st.transform.eulerAngles.y, gYawQ)); gYaw = gYawQ;
             float ground = O.Valley.Ground.SurfaceHeight(p.x, p.z);
-            Say(dxz < 0.01f && dyaw < 0.5f && Mathf.Abs(Mathf.DeltaAngle(gYaw, face)) < 1f, $"{where}: it lies where the ghost showed ({dxz * 100f:0.0} cm off, turn {dyaw:0.0} deg off) and turned the way he faces ({gYaw:0.0} / {face:0.0})");
+            Say(dxz < 0.01f && dyaw < 0.5f && Mathf.Abs(Mathf.DeltaAngle(gYaw, face)) < 1f, $"{where}: it lies where the ghost showed at Q ({dxz * 100f:0.0} cm off, turn {dyaw:0.0} deg off) and turned the way he faces ({gYaw:0.0} / {face:0.0})");
             Say(p.y - ground > -0.15f && p.y - ground < 0.4f, $"{where}: it sits on the snow ({p.y - ground:0.00} m above the surface; the ghost was {gAt.y - ground:0.00})");
         }
 
