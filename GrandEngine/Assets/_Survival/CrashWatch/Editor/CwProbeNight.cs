@@ -17,6 +17,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         static bool Cw34 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw34") >= 0;
+        static int pile34 = -1; // JOINT-17: the pieces in the real pile at the start (crash.pile_pieces); 0 in his set (PLAY-FIX-6 removed the pile)
         static bool walk34Ok; static int walkHangs34; static int walkStuck34, locks34, founds34, lost34; static string gaze34Log = ""; static GazeRig gaze34; static float start34Hour = -1f; static string start34Face = "";
         static IEnumerator Walk34(CrashWatchRig r, Vector3 goal, float yawAtEnd)
         {
@@ -113,7 +114,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             Ck(walk34Ok, "2: he reaches his place in the hull from where he wakes, on his own feet");
             Ck(deadAt == null, $"3: he is alive in the morning (dead at {deadAt ?? "never"}; lowest warmth {minW:0}, lowest health {minHealth:0})");
             Ck(helped == 0 && moved == 0, $"4: the probe never had to put him at his place (helped {helped}, put back {moved})");
-            Ck(fed > 0 && missed == 0, $"5: he fed the fire from the pile by himself ({fed} pieces, {missed} missed)");
+            // JOINT-17 (the Lead 1 Jan): his set lays no pile (crash.pile_pieces 0), so there is nothing to feed from; with a pile the claim is as before. Line 3 (alive in the morning) stays the claim either way
+            if (pile34 == 0) Ck(missed == 0, $"5: his set lays no pile (crash.pile_pieces 0, none at the start): nothing to feed from, not asked ({fed} pieces, {missed} missed)");
+            else Ck(fed > 0 && missed == 0, $"5: he fed the fire from the pile by himself ({fed} pieces, {missed} missed)");
             { float hm = O.Clock.HourNow; Ck(hm >= 6.5f && hm < 12f, $"6: the night ran to the morning (the clock reads {O.Clock.Face} at the end; a night cut short by the run's time limit is red)"); }
             Ck(walkStuck34 == 0, $"7: he never sticks on the first walk into the hull (stuck {walkStuck34} times; the Lead, 12-27: this hid behind a PASS)");
             Say($"  not a check, for the reader: stuck on the trips {stuck} times");

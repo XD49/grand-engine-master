@@ -1543,7 +1543,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var realPile = new List<WoodPiece>(); int taken = 0;
             if (real)
             {
-                realPile.AddRange(r.PileWood); var pileAt = r.PileAt;
+                realPile.AddRange(r.PileWood); var pileAt = r.PileAt; pile34 = realPile.Count; // cw34 line 5: how many pieces his set lays in the pile
                 if (open)
                 {   // the same fire and the same pile, carried out into the open: the pile as far from him as it is from the hull spot
                     var side2 = new Vector3(lee.z, 0f, -lee.x); float pd = Flat(r.PileAt - r.HullBodyAt).magnitude; pileAt = bodyAt + side2 * pd; pileAt.y = T.Gen.Height(pileAt.x, pileAt.z);
