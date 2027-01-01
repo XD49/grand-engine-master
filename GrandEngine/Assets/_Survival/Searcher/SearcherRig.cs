@@ -102,6 +102,7 @@ namespace GE.Survival.Searcher
         public readonly Dictionary<Transform, float> SeenS = new Dictionary<Transform, float>(); // how long each has stood in the searching light
 
         public int Downs { get; private set; } public int Finds { get; private set; } public Vector3 Pool { get; private set; } public float TopM { get; private set; } public float HeightOverTops => transform.position.y - TopM;
+        public const string DropItem = "lens"; // the component it drops: the lamp's lens, a row of the item table
         public Vector3 DropAt { get; private set; } public Vector3 Velocity => vel;
         CrashWatchRig cw; OneRig one; GazeRig gaze; SearcherBody body; WoodFireRig fire; Transform him; float vy, yawV; Vector3 vel, goal, middle; float topT = -9f, topNow, yaw, spin; System.Random rng; bool set, beamWas, glowWas, held; float pale = 1f; Vector3? gazeLand;
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
@@ -129,7 +130,7 @@ namespace GE.Survival.Searcher
         public void Light(Vector3 land, float widthM, bool small, bool locked)
         {
             if (!WatchBeamRig.I) return; if (!Up) { WatchBeamRig.Release(); return; }
-            WatchBeamRig.Set(Eye, land, widthM, WatchBeamRig.I.S.white, pale * body.LampShare, true, locked);
+            WatchBeamRig.Near = true; WatchBeamRig.Set(Eye, land, widthM, WatchBeamRig.I.S.white, pale * body.LampShare, true, locked);
         }
 
         // ---- the players: the living ones' list; empty today, then the one the world has ----
@@ -243,9 +244,9 @@ namespace GE.Survival.Searcher
             vel.y -= 9.81f * dt; spin = Mathf.Min(spin + 120f * dt, 200f); var p = transform.position + vel * dt; transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 2f) * 18f, yaw += spin * dt, 20f); float g = cw.GroundY(p.x, p.z) + S.sizeM * 0.05f;
             if (p.y > g) { transform.position = p; return; }
             p.y = g; transform.position = p; transform.rotation = Quaternion.Euler(7f, yaw, 13f); Falling = false; vel = Vector3.zero; var to = Flat(Nearest(p).position - p); body.Crashed(to.magnitude > S.sizeM * 0.6f);
-            DropAt = Ground(p + (to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward) * (S.sizeM * 0.5f + 1.5f)); GroundDrops.Lay("component", R(S.dropN), DropAt, one.Valley, Vector3.zero); Debug.Log($"SEARCHER {Id} lies at ({p.x:0},{p.z:0})");
+            DropAt = Ground(p + (to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward) * (S.sizeM * 0.5f + 1.5f)); GroundDrops.Lay(DropItem, R(S.dropN), DropAt, one.Valley, Vector3.zero); Debug.Log($"SEARCHER {Id} lies at ({p.x:0},{p.z:0})");
         }
-        void OnDestroy() { OldEye(false); if (fire && fire.W != null && fire.W.WindHook == WindAt) fire.W.WindHook = null; WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
+        void OnDestroy() { OldEye(false); WatchBeamRig.Near = false; if (fire && fire.W != null && fire.W.WindHook == WindAt) fire.W.WindHook = null; WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
         public CrashWatchRig Crash => cw; public OneRig One => one;
     }
 }
