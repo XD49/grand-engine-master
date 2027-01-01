@@ -177,7 +177,7 @@ namespace GE.Survival.Shepherd
         public void Broke(string id, Vector3 from)
         {
             if (!at.TryGetValue(id, out int i) || !off.Add(id)) return; var p = squad.Life.Kind[id]; if (p.Kind != EnemyPart.Plate) return;
-            var away = rend[i].bounds.center - tr[Body].TransformPoint(boxMiddle); away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : Flat.Dir(transform.position, from); FightBits.Loose("plate " + id, mesh[i], rend[i].sharedMaterial, tr[i], away * 3.5f + Vector3.up * 2f, 80f, 120f).GetComponent<MeshRenderer>().sharedMaterials = rend[i].sharedMaterials; rend[i].enabled = false; cols[i].enabled = false;
+            var away = rend[i].bounds.center - tr[Body].TransformPoint(boxMiddle); away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : Flat.Dir(transform.position, from); var loose = FightBits.Loose("plate " + id, mesh[i], rend[i].sharedMaterial, tr[i], away * 3.5f + Vector3.up * 2f, 80f, 120f); loose.GetComponent<MeshRenderer>().sharedMaterials = rend[i].sharedMaterials; var fell = loose.GetComponent<Collider>(); foreach (var c in cols) if (c) Physics.IgnoreCollision(fell, c); /* it falls clear: caught on the hip and the staff it would hang there and take the rounds */ rend[i].enabled = false; cols[i].enabled = false;
         }
         /// <summary>The side a line comes in by, in the body's own axes: the opening turns with the machine</summary>
         public string SideOf(Vector3 from, Vector3 to) { var b = tr[Body]; return HitSide.Of(b.InverseTransformPoint(from), b.InverseTransformDirection((to - from).normalized), boxMiddle, boxHalf); }
