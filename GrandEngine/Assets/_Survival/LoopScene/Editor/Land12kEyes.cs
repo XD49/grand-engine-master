@@ -68,10 +68,10 @@ namespace GE.Survival.LoopScene.EditorTools
             var pl = t.Player; var f = t.Gen.Valley.Forest; var o = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); var sn = o.Snow; var wakeAt = pl.transform.position; float wakeYaw = t.Camera.Yaw; var wake = new Vector2(wakeAt.x, wakeAt.z); var dir = (f.Centre - wake).normalized;
             fw = GE.Survival.Camp.ForestWood.I; WoodNear(t, wake); ClockTo(false); eyesNight = Object.FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); if (eyesNight) eyesNight.enabled = false; Say("  FORCED through all of this: warmth and health full, the night scene off, the weather held");
             // the walk: his own body pushed at 2.5 m/s, no key: hulls, trunks and banks stop him. By a way over the land (WayOver) to the live forest and 60 m into it
-            sn.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm);
+            sn.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); var from = wake; for (var it = WayOut(t, wakeAt, wakeYaw); it.MoveNext();) yield return null; if (isOut) { var p0 = pl.transform.position; from = new Vector2(p0.x, p0.z); }
             {
                 float edge = 0f; for (float m = 10f; m < 400f; m += 1f) { var q = wake + dir * m; if (f.Alive(q.x, q.y) > 0.5f) { edge = m; break; } } Check(edge > 0f, $"the live forest begins {edge:0} m from where he wakes, toward its middle");
-                var goal = wake + dir * (edge + 60f); var last = wake; float t0w = Time.time, stuckT = Time.time, turn = 0f, turnT = 0f, gone = 0f, fell = 0f, y0 = wakeAt.y; int stuck = 0, leg = 0, edges = 0; var hit = new List<Vector2>(); var way = WayOver(t, wake, goal); { float l = 0f; if (way != null) for (int i = 1; i < way.Count; i++) l += (way[i] - way[i - 1]).magnitude; Check(way != null, $"there is a dry way no steeper than 40 degrees from his wake place into the live forest: {l:0} m, {(goal - wake).magnitude:0} m straight"); if (way == null) way = new List<Vector2> { goal }; } bool there = false, reachedEdge = false; Vector2 mark = wake;
+                var goal = wake + dir * (edge + 60f); var last = from; float t0w = Time.time, stuckT = Time.time, turn = 0f, turnT = 0f, gone = 0f, fell = 0f, y0 = pl.transform.position.y; int stuck = 0, leg = 0, edges = 0; var hit = new List<Vector2>(); var way = WayOver(t, from, goal); { float l = 0f; if (way != null) for (int i = 1; i < way.Count; i++) l += (way[i] - way[i - 1]).magnitude; Check(way != null, $"there is a dry way no steeper than 40 degrees from his wake place into the live forest: {l:0} m, {(goal - wake).magnitude:0} m straight"); if (way == null) way = new List<Vector2> { goal }; } bool there = false, reachedEdge = false; Vector2 mark = from;
                 Vector2 Next(Vector2 me) { int near = leg; for (int i = leg; i < Mathf.Min(way.Count, leg + 12); i++) if ((way[i] - me).sqrMagnitude < (way[near] - me).sqrMagnitude) near = i; leg = near; return (way[Mathf.Min(way.Count - 1, leg + 2)] - me).normalized; }
                 while (Time.time - t0w < 300f)
                 {
@@ -114,7 +114,7 @@ namespace GE.Survival.LoopScene.EditorTools
                     var fc = t.Camera; var cam = fc ? fc.Cam : Camera.main; Still(cam, $"seed{t.Seed}_{(clear ? "clear" : "fog")}_{s.name}"); var p = pl.transform.position; Say($"  still {(clear ? "clear" : "fog")} {s.name}: he stands at {p.x:0}, {p.z:0}, {(new Vector2(p.x, p.z) - wake).magnitude:0} m from where he wakes; fog {RenderSettings.fogStartDistance:0} to {RenderSettings.fogEndDistance:0} m; trees within 30 m {f.Near(p.x, p.z, 30f).Count}, fallen ones {f.Near(p.x, p.z, 30f).FindAll(q => q.Kind == ForestTreeKind.Fallen).Count}, of them {fw.LyingNear} his own wood; sticks and twigs under the forest's trees {fw.Litter?.Lying}, swept {fw.Litter?.Swept}"); if (!clear && s.name[0] > '1') Ends(t, $"at {s.name}");
                 }
             }
-            t.SetFogStep(fog0); if (eyesNight) eyesNight.enabled = true;
+            t.SetFogStep(fog0); for (var it = Summit(t, wakeAt); it.MoveNext();) yield return null; if (eyesNight) eyesNight.enabled = true;
         }
         const float RiverLookM = 420f;
         static void ClockQuiet() { var o = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); if (o && o.Clock != null) o.Clock.Set(0.4f * GE.Survival.One.DayClock.DayS(o.Clock.S)); }

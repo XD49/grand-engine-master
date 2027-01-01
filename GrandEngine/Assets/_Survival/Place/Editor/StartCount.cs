@@ -39,6 +39,23 @@ namespace GE.Survival.Place.EditorTools
             int all = 0, got = 0; shortest = -1f; for (int i = 0; i < cost.Length; i++) { if (far[i] > Round || !full[i]) continue; all++; if (cost[i] == float.MaxValue) continue; got++; if (far[i] >= 60f && (shortest < 0f || cost[i] < shortest)) shortest = cost[i]; }
             reached = all == 0 ? 0f : 100f * got / all;
         }
+        // today's start alone, every bit of the crash the search makes and of the ground it cuts: two commits' files must be the same. -executeMethod ...StartCount.OffAndQuit -scOut <file> -scList 1,2,4,7,19
+        public static void OffAndQuit()
+        {
+            int code = 0; var o = new List<string>(); bool on0 = LandGeo.On, low0 = LandGeo.StartLow; try
+            {
+                LandGeo.On = true; LandGeo.StartLow = false; foreach (int seed in Arg("-scList").Split(',').Select(int.Parse))
+                {
+                    CrashLayout.ReadSheet(); var t = CwLayerSheets.LandSet(true); t.shape.valley.deadForest = true; var g = t.GameLand(seed); var site = CwLayerSheets.At(t, seed); g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); if (l.Ok) CrashLayout.Dress(g, l);
+                    ulong h = 1469598103934665603UL; int n = 0; void Mix(float v) { h ^= (uint)System.BitConverter.SingleToInt32Bits(v); h *= 1099511628211UL; n++; } void Mix2(Vector2 v) { Mix(v.x); Mix(v.y); }
+                    Mix2(l.Stand); Mix2(l.OpenEdge); Mix2(l.Pile); Mix2(l.HullFire); Mix(l.SlideDeg); Mix(l.RoughM); foreach (var p in l.Puts) { Mix2(p.At); Mix(p.Sink); for (int e = 0; e < 4; e++) Mix2(p.Corner(e)); } foreach (var f in l.Fires) Mix2(f.At);
+                    for (float z = -200f; z <= 200f; z++) for (float x = -200f; x <= 200f; x++) Mix(g.Height(l.Stand.x + x, l.Stand.y + z)); if (g.Stamps.SShare != null) foreach (float v in g.Stamps.SShare) Mix(v);
+                    string s = $"OFF seed {seed}: placed {l.Ok}, {n} numbers {h:x16}; {l.Describe()}".Replace("\r", " ").Replace("\n", " "); o.Add(s); Debug.Log("STARTCOUNT " + s);
+                }
+            }
+            catch (System.Exception e) { code = 3; o.Add("exception " + e); Debug.Log("STARTCOUNT exception " + e); }
+            finally { LandGeo.On = on0; LandGeo.StartLow = low0; File.WriteAllLines(Arg("-scOut"), o); EditorApplication.Exit(code); }
+        }
         public static void RunAndQuit()
         {
             int code = 0; var o = new List<string>(); void Say(string s) { o.Add(s); Debug.Log("STARTCOUNT " + s); } bool on0 = LandGeo.On, low0 = LandGeo.StartLow; float share0 = CrashLayout.ForestShareLeast;
