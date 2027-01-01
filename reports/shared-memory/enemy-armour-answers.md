@@ -29,3 +29,8 @@ metadata:
 - "x2 health for sheperd + armor."
 - "Can we have rifle base attack is 8 - 12 and normal magazine add 4 damages to it" (Lead's sum: avg 14 a round, small swarm health ~168, weak spot x3, Shepherd ~336 + plates).
 - Asked for research: how other games calculate attack and mods, compared to Path of Exile. Ordered at enemy-talk as page DAMAGE-MODEL-1 (reports/lead/talk-pages-01-01/damage-model-1.html). Lead's caution given to him: raid of 84 would cost ~22 magazines on body shots against 9 found.
+
+**2 Jan 2027, DAMAGE MODEL verdict (director): "I like the damage model"**, with changes:
+- "health 2/3 of what i propose but have the model be that it x2 the weak spot .. so 4 times shooting critical spot. 8 times to kill a normal swarm.. and x3 that for sheperd" = small swarm health 112 (rifle avg 14), weak spot x2 (eye row 3 -> 2), Shepherd 336 + plates.
+- "This also mean before we go to raid. We must have guns upgrade already too. Or else we wont survive .. so gun progression and we balance it roughly when we should start first raid." = the first raid is NOT won with the starting rifle; gun progression comes BEFORE the first raid; raid size is not cut. OVERRULES first-raid-one-fun's "no mods before the first raid" (20 Dec).
+- Formula (base roll + added) x (1 + increased) x more x part hit, and the stop / push-back reactions: not objected to. DAMAGE-MODEL-2 ordered at enemy-talk (gun ladder to the first raid, when the raid starts, bites).

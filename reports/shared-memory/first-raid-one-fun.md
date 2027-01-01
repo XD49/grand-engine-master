@@ -19,3 +19,5 @@ Same message: plan APPROVED; the first craft from the wreck is a WEAPON ("so peo
 **12-20 first-raid play, note 2 (speeds):** his character's run speed goes up to the highest we have tried; the horde's walk speed becomes the same as the character's walk speed. Added to BOX-1 for Coder 4.
 
 **12-20 speeds DECIDED:** player speed multiplier x1.45 (walk 2.18, run 3.48 m/s), horde walks at his walk. He asked why the siege had another number: it did not; the shared MoveSettings had been at x1.2 since 12-17 midday (walk 1.8, run 2.9), after x1.45 on 12-17 night and x1 that morning. His rule restated: the siege uses everything the same as the one world (player, body, settings), never its own copy, so merges do not break again ([[playground-standard]]). Lead's call: change the shared value, not a siege-only override. Ordered as BOX-1b to Coder 4.
+
+**2 Jan 2027 OVERRULED in part:** gun upgrades now come BEFORE the first raid (director, damage model verdict, see [[enemy-armour-answers]]).
