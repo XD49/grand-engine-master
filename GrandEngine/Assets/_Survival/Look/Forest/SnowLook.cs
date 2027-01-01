@@ -20,7 +20,7 @@ namespace GE.Survival.Look.Forest
         public static void AllOff() { Form = Blue = Kinds = Contact = Tracks = Sparkle = Blown = Fire = Wells = Drifts = false; }
 
         // ---------------- the numbers ----------------
-        public static float FormAmt = 1f, BlueAmt = 1f, KindsAmt = 1f, ContactAmt = 1f, TracksAmt = 1f, SparkleAmt = 1f, BlownAmt = 1f, FireAmt = 1f, WellsAmt = 1f, DriftsAmt = 1f;
+        public static float FormAmt = 1f, BlueAmt = 1f, KindsAmt = 1f, ContactAmt = 1f, TracksAmt = 1f, SparkleAmt = 0.35f, BlownAmt = 1f, FireAmt = 1f, WellsAmt = 1f, DriftsAmt = 1f;
         public static float BlownFromMs = 4f, BlownFullMs = 13f;   // blown snow starts to stream at this wind and is full at this, m/s
         public static int RowsADraw = 64;                           // rows of a new window copied per draw of its camera (256 = at once; the bench sets it)
         const int N = 256, NF = 512;                                // the window: N points of the ground grid a side; the trees' feet at twice that

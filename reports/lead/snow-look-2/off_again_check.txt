@@ -1,0 +1,7 @@
+blizzard gs1: 14 of 2073600 pixels differ, largest step 3 of 255
+blizzard gs2: 490 of 2073600 pixels differ, largest step 4 of 255
+day gs1: identical, every pixel
+day gs2: identical, every pixel
+night e: identical, every pixel
+night g2: 26460 of 2073600 pixels differ, largest step 16 of 255
+trail gs2: identical, every pixel

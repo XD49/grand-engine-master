@@ -1,0 +1,14 @@
+  assets: land LoopTerrainSettings, valley settings there, main objects at the land's path 1
+=== FOREST-LOOK-1 bench, mode snow, seed 1, 11 cameras, NVIDIA GeForce RTX 5060 Ti, AMD Ryzen 5 7600 6-Core Processor  ===
+he wakes at 141.7, 152.8, -1072.0; land by its geography on; by the land: dead forest seed 1: middle -98,-931, 1193 m across, 230 m from the start; 89 % of it can carry trees
+PASS the dead forest is there
+PASS every look switch is off at the start and the look object is not made
+  the night rule (free day) is on in the game
+  cost day gs1: today 5.696 ms, snowbest 6.058 ms a draw (median of 6 rounds of 30)
+  the fire at (132.50, 152.28, -1122.00): Lit
+  night g2: 13 pictures; the window copy took 3.09 ms, the trees' feet 2.34 ms (processor)
+  night e: 13 pictures; the window copy took 3.85 ms, the trees' feet 4.08 ms (processor)
+  cost night g2: today 5.889 ms, snowbest 6.316 ms a draw (median of 6 rounds of 30)
+PASS switches off again: no look object, 0 materials left on a bench shader, 0 snow windows left
+PASS no error in the log (0)
+PASS

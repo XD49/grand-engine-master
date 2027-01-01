@@ -258,7 +258,7 @@ Shader "GE/Survival/Look/ForestGround"
                     Light a = GetAdditionalLight(lightIndex, i.positionWS);
                     // FOREST-LOOK: the fire's light is stopped by the trunks: their long shadows lie across the snow (the lamps that cast are FireLampShadows' nearest two)
                     half sh = 1; if (_GEF_Snow.w > 0.5) { Light b = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1)); sh = b.shadowAttenuation; }
-                    half3 ac = a.color * a.distanceAttenuation; half fw = 0.5 * _GES_B.w * (1 - bare); half nd = saturate((dot(n, a.direction) + fw) / (1 + fw)); // SNOW-LOOK-2, FIRE: snow scatters the fire's light inside itself, so it wraps round a drift instead of stopping at its edge
+                    half3 ac = a.color * a.distanceAttenuation; half fw = 0.12 * _GES_B.w * (1 - bare); half nd = saturate((dot(n, a.direction) + fw) / (1 + fw)); // SNOW-LOOK-2, FIRE: snow scatters the fire's light inside itself, so it wraps round a drift instead of stopping at its edge
                     lit += ac * (sh * nd); litOpen += ac * nd;
                     if (spk > 0) glint += ac * sh * pow(saturate(dot(facet, normalize(a.direction + toEye))), 260.0);
                 LIGHT_LOOP_END

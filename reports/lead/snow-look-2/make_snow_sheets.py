@@ -27,6 +27,7 @@ LEVERS = {  # switch look.snow_<name>: (title, what it is in nature)
     's_sparkle': ('Sparkle', 'Snow crystals are tiny mirrors. One flashes only when a small bright light, the crystal and the eye line up: by fire and lamp, almost never under cloud.'),
     's_blown': ('Blown snow', 'In wind the loose top layer streams over the surface ankle high in long thin veils and softens what lies under it. A STILL SHOWS LITTLE OF IT.'),
     's_fire': ('Fire on snow', 'Firelight soaks into snow and wraps round a drift. Right by the fire the snow melts and refreezes into a glazed ring that mirrors the flame.'),
+    's_drifts': ('Drift relief (drawn only)', 'Wind never leaves snow flat: it lays long low swells across its path, a few metres apart. Under flat light the troughs read a tone darker.'),
     's_wells': ('Wells and tails at the trunks (drawn only)', 'Wind digs a hollow in front of and round each trunk foot and lays a tail of snow behind it.'),
 }
 
