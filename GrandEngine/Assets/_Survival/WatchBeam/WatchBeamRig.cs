@@ -36,6 +36,8 @@ namespace GE.Survival.WatchBeam
         public WatchBeamSettings S;
         // ---- the one entry. Call it each frame before this LateUpdate (7100), or once: it holds until Release. found = the gaze is LOCKED on him:
         // only then is anything drawn or dimmed; false = the search, all left to its approved ribbon. widthM is the whole width (12 = the 6 m pool) ----
+        /// <summary>SEARCHER-1: the lamp is close by (the searcher): its light is a cone from the lamp, and the lamp's own carrier throws no shadow. False, as before: the far eye's even shaft</summary>
+        public static bool Near; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NearOff() => Near = false;
         public static void Set(Vector3 eye, Vector3 landing, float widthM, Color colour, float strength, bool found = false, bool dim = true) // dim (Coder 3, Lead's ruling 12-24): false = the pool is drawn but the view is not dimmed (the 5 s on the lost spot); the default is as before
         {
             if (!I) return; I.called = true; I.found = found; I.dims = dim; if (!found) return; I.eye = eye; I.land = landing; I.width = widthM; I.colour = colour; I.asked = strength; // not found: a light still fading out stays where it was
@@ -175,6 +177,7 @@ namespace GE.Survival.WatchBeam
             float more = Mathf.Max(0f, S.litInside - 1f), m3 = Mathf.Clamp01(more / 3f), rim = Mathf.Lerp(S.rim, Mathf.Max(S.rim, 0.6f), m3); var lit = new Vector4(more * Mathf.Lerp(S.litNight, S.litDay, Day), Mathf.Lerp(0.05f, 0.5f, Day), 0f, 0f);
             foreach (var m in new[] { mulMat, airMat, castMat })
             {
+                if (Near) { m.EnableKeyword("WB_NEAR"); m.SetFloat("_WbNear", Mathf.Max(1f, eye.y - land.y)); } else m.DisableKeyword("WB_NEAR");
                 m.SetVector(idFlat, flat); m.SetVector(idR, new Vector4(S.core, rim, S.relief, Mathf.Lerp(S.farNight, S.farDay, Day)));
                 m.SetVector("_WbHim", new Vector4(0f, 0f, 0f, foot)); m.SetVector("_WbLit", lit); m.SetVector("_WbShX", shX); m.SetVector("_WbShY", shY); m.SetVector("_WbShZ", shZ); m.SetVector("_WbShP", shP); Key(m); if (shD) { m.SetTexture("_WbSh", shD); } m.SetVector(idEye, eye); m.SetVector(idLand, land); m.SetVector(idDir, dir); m.SetTexture(idLut, lut);
                 m.SetVector(idCol, new Vector4(colour.r, colour.g, colour.b, Mathf.Clamp01(strength)));
@@ -193,6 +196,7 @@ namespace GE.Survival.WatchBeam
         void Key(Material m) { if (S.smooth) m.DisableKeyword("WB_AS_APPROVED"); else m.EnableKeyword("WB_AS_APPROVED"); if (PrintsOnly) m.EnableKeyword("WB_PRINTS_ONLY"); else m.DisableKeyword("WB_PRINTS_ONLY"); }
         void Aim(Vector3 dir, float R, bool draw)
         {
+            float ShUp = Near ? Mathf.Clamp((eye - land).magnitude - 4f, 1f, WatchBeamRig.ShUp) : WatchBeamRig.ShUp;
             float share = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(20f, 45f, R)); shOn = draw && share > 0f; shP = Vector4.zero; if (!shOn) return; Rays = dir; int ShN = Mathf.Clamp(S.shadowPx, 128, 4096); if (shD && shD.width != ShN) { shD.Release(); Destroy(shD); shD = null; }
             if (!shD)
             {

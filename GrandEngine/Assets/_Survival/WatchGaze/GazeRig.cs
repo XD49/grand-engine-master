@@ -24,7 +24,7 @@ namespace GE.Survival.WatchGaze
         public static GazeRig I { get; private set; }
         static bool hooked;
         public static bool SwitchedOn { get { var s = Resources.Load<WatchGazeSettings>("WatchGaze/WatchGazeSettings"); return ForceOn || (s && s.on) || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-watchGaze") >= 0; } }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { hooked = false; I = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { hooked = false; I = null; MakeHost = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void LightOn() { if (SwitchedOn) WatchBeamRig.ForceOn = true; } // the gaze needs the light
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install() { if (!hooked) { hooked = true; SceneManager.sceneLoaded += Loaded; } Attach(); }
@@ -39,6 +39,7 @@ namespace GE.Survival.WatchGaze
         public WatchGazeSettings S;
         public GazeCalls Calls { get; private set; } // step 2: a core's beat calls it
         public IGazeHost Host { get; private set; }
+        public static System.Func<OneRig, IGazeHost> MakeHost; // SEARCHER-1: another eye in the Watcher's place (watch.searcher); null, as before, or it answers null = the hosts below
         public bool Ready => Host != null && Host.Ready;
 
         // ---- read-outs ----
@@ -72,7 +73,7 @@ namespace GE.Survival.WatchGaze
         // a beat (or the test key) calls it to a place. Only while he is free and it is not already coming
         public bool Call(Vector3 at)
         {
-            if (!Ready || Found || State == GazeState.Turning || State == GazeState.Holding || State == GazeState.Blind) return false;
+            if (!Ready || Found || State == GazeState.Turning || State == GazeState.Holding || State == GazeState.Blind) return false; if (Host is IGazeMover mv && !mv.Takes) return false;
             if (State == GazeState.Wandering) LandAt = Host.WanderAt;
             target = OnGround(at); callT = Time.time; Go(GazeState.Turning); return true;
         }
@@ -98,14 +99,14 @@ namespace GE.Survival.WatchGaze
         bool L0(Vector3 feet, float h, Transform him) { int n = Physics.RaycastNonAlloc(feet + Vector3.up * 0.1f, Vector3.up, hits, h - 0.1f, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (hits[i].collider is MeshCollider && !hits[i].collider.transform.IsChildOf(him)) return false; return true; }
         public bool SightFree(Vector3 feet)
         {
-            var eye = Host.Eye; Transform him = Host.Him; bool low = IsCrouched;
+            var eye = Host.Eye; Transform him = Host.Him; bool low = IsCrouched, near = Host is IGazeMover; // a near eye: the line ends at it, what lies behind it hides nobody
             foreach (float h in low ? new[] { S.crouchHeadM, S.crouchBodyM } : new[] { 1.6f, 0.9f })
             {
                 // the line starts AT him, so a rock he is pressed against or under counts (ART-ROCK-1, con 11). In the first 0.4 m only a solid
                 // shape of the world (a mesh: rock, hull, ground) hides him: what he holds or wears does not
                 // rock between his feet and this point (a low overhang he is pressed under): that part of him is in the rock's shadow, not in the eye's view
                 if (!L0(feet, h, him)) continue;
-                var p = feet + Vector3.up * h; var dir = (eye - p).normalized; int n = Physics.RaycastNonAlloc(p, dir, hits, 400.4f, ~0, QueryTriggerInteraction.Ignore); bool blocked = false;
+                var p = feet + Vector3.up * h; var dir = (eye - p).normalized; int n = Physics.RaycastNonAlloc(p, dir, hits, near ? Mathf.Min(400.4f, (eye - p).magnitude - 0.5f) : 400.4f, ~0, QueryTriggerInteraction.Ignore); bool blocked = false;
                 for (int i = 0; i < n && !blocked; i++) if (!hits[i].collider.transform.IsChildOf(him) && (hits[i].distance > 0.4f || hits[i].collider is MeshCollider)) blocked = true;
                 // a point INSIDE a rock sees out through it (a mesh has no inner faces): a line back from 12 m out toward him finds the rock's outer face
                 if (!blocked) { int m = Physics.RaycastNonAlloc(p + dir * 12f, -dir, hits, 11.95f, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < m && !blocked; i++) if (hits[i].collider is MeshCollider && !hits[i].collider.name.StartsWith("Chunk") && !hits[i].collider.transform.IsChildOf(him)) blocked = true; }
@@ -119,7 +120,8 @@ namespace GE.Survival.WatchGaze
             if (Host == null)
             {
                 var one = FindAnyObjectByType<OneRig>(); if (!one) return;
-                if (CrashWatchRig.I) Host = new CrashGazeHost(CrashWatchRig.I, one); else if (SceneManager.GetActiveScene().name == FieldScene) Host = new FieldGazeHost(one, S); else return;
+                if (MakeHost != null) Host = MakeHost(one);
+                if (Host != null) { } else if (CrashWatchRig.I) Host = new CrashGazeHost(CrashWatchRig.I, one); else if (SceneManager.GetActiveScene().name == FieldScene) Host = new FieldGazeHost(one, S); else return;
             }
             if (!Host.Ready) return;
             float dt = Time.deltaTime; var feet = Host.Him.position; var eye = Host.Eye; float wide = SearchW;
@@ -160,7 +162,7 @@ namespace GE.Survival.WatchGaze
                 }
                 case GazeState.Blind:
                     LandAt = OnGround(LandAt + drift * S.blindDriftMs * dt);
-                    if (Time.time >= blindUntil) { if (!Found) Go(GazeState.Returning); else { LandAt = OnGround(LostAt); fromBlind = true; Go(GazeState.Lost); } } // then the 5 s on the lost spot, then the wide search: 10 + 5 + 3 = 18 s to a new lock
+                    if (Time.time >= blindUntil) { if (!Found) Go(GazeState.Returning); else { if (!(Host is IGazeMover)) LandAt = OnGround(LostAt); fromBlind = true; Go(GazeState.Lost); } } // then the 5 s on the lost spot, then the wide search: 10 + 5 + 3 = 18 s to a new lock
                     break;
                 case GazeState.Returning: if (Turn(eye, Host.WanderAt, dt)) Go(GazeState.Wandering); break;
             }
@@ -170,13 +172,14 @@ namespace GE.Survival.WatchGaze
             Sees = InLight && LineFree ? (poorly ? GazeSees.Poorly : GazeSees.Well) : GazeSees.Not;
             if (Found)
             {
-                Wanted = Mathf.Clamp(Wanted + (Sees == GazeSees.Well ? S.riseWell : Sees == GazeSees.Poorly ? -S.fallPoor : -S.fallNot) * dt, 0f, 100f);
+                Wanted = Mathf.Clamp(Wanted + (Sees == GazeSees.Well ? S.riseWell : Sees == GazeSees.Poorly ? -S.fallPoor : Host is IGazeMover fm ? -S.fallNot * fm.FallX : -S.fallNot) * dt, 0f, 100f);
                 if (Wanted <= 0f) { Found = false; OnFreed?.Invoke(); Go(GazeState.Returning); }
             }
 
             // drawn: the wide search light is the host's own where it has one; the pool (and all of it on a bare field) is Coder 2's
             Host.Wide(State == GazeState.Wandering ? (Vector3?)null : LandAt);
             pale = Mathf.MoveTowards(pale, State == GazeState.Blind ? S.blindPale : 1f, dt * 2f); Host.Pale(pale); // blind: the wide light goes pale and drifts
+            if (Host is IGazeMover lm) { lm.Light(LandAt, WidthM, small, State == GazeState.Locked); return; }
             // white only (the director 12-24). found = the lock: pool, shaft and dimming; without it the light fades and the search ribbon is alone
             if (e > 0f && WatchBeamRig.I) { WatchBeamRig.Set(eye, LandAt, WidthM, WatchBeamRig.I.S.white, e, small, State == GazeState.Locked /* dims only while on him, not on the lost spot */); released = false; }
             else if (!released) { WatchBeamRig.Release(); released = true; }
@@ -186,6 +189,7 @@ namespace GE.Survival.WatchGaze
         Vector3 dir0; float ang0, turned;
         bool Turn(Vector3 eye, Vector3 to, float dt)
         {
+            if (Host is IGazeMover mv) { var p = Vector3.MoveTowards(Flat(LandAt), Flat(to), mv.MoveMs * dt); LandAt = OnGround(p); return (p - Flat(to)).sqrMagnitude < 0.01f; }
             if (turnT != stateT) { turnT = stateT; dir = (LandAt - eye).normalized; dir0 = dir; ang0 = Vector3.Angle(dir, (to - eye).normalized); turned = 0f; Debug.Log($"WATCHGAZE the turn starts: {Vector3.Angle(dir, (to - eye).normalized):0.0} degrees to go at {S.turnDegS:0} a second; it lands at {LandAt}, the slow search at {Host.WanderAt}, called to {to}"); } // the way it looks is kept through the turn: the landing point on rough ground does not steer it
             // the degrees turned are counted, not measured each frame: at a high frame rate a small angle between two near lines
             // is below what Vector3.Angle can tell, and the turn crawled (the siege field at 250 frames a second: 1 degree took 9.6 s)
