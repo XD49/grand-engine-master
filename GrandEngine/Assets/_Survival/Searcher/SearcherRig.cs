@@ -8,6 +8,7 @@ using GE.Survival.Terrain;
 using GE.Survival.WatchBeam;
 using GE.Survival.WatchGaze;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using static GE.Survival.Core.SheetRows;
 
@@ -140,6 +141,7 @@ namespace GE.Survival.Searcher
         {
             if (!cw || !cw.Built || !one || !one.Ready || !one.Valley.Player) return; if (!gaze) { gaze = GazeRig.I; if (!gaze) return; }
             if (!set) { set = true; Tune(); OldEye(true); Come(); }
+            if (!OldHud.Tests && Keyboard.current != null && Keyboard.current.deleteKey.wasPressedThisFrame) gaze.Blind(); // the test flash for the director's play (no flashbang exists yet); with the test text up the gaze reads the key itself
             float dt = Time.deltaTime; if (dt <= 0f) return;
             if (!Up && !Falling) { if (NextAtS >= 0f && Time.time >= NextAtS) Come(); else return; }
             if (Falling) { Fall(dt); return; }

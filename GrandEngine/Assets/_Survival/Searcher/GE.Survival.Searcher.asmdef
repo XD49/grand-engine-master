@@ -1,6 +1,6 @@
 {
     "name": "GE.Survival.Searcher",
     "rootNamespace": "GE.Survival.Searcher",
-    "references": ["GE.Survival.Core", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Terrain", "GE.Survival.Swarm", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Move", "GE.Survival.WatchGaze", "GE.Survival.WatchBeam", "GE.Survival.CrashWatch"],
+    "references": ["GE.Survival.Core", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Terrain", "GE.Survival.Swarm", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Move", "GE.Survival.WatchGaze", "GE.Survival.WatchBeam", "GE.Survival.CrashWatch", "Unity.InputSystem"],
     "autoReferenced": false
 }
