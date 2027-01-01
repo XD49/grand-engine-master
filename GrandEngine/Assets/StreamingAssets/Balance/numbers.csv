@@ -491,6 +491,9 @@ searcher.back_s,300,s until a new one comes after one is shot down (stand-in),5,
 searcher.drop_n,1,components it drops when it comes down (stand-in),0,20
 searcher.sound_x,1,times its loudness; the sounds are stand-ins,0,3
 searcher.blown_snow_x,1,times the snow it blows about; only seen and the snow's depth does not change (stand-in),0,3
+searcher.snow_wind_ms,16,m/s it blows along the ground when it is low; 13 = a full layer of running snow; only the look of the snow reads it (stand-in),0,40
+searcher.snow_wind_m,6,m from under its middle to the ring where that wind is strongest; half its width (stand-in),1,30
+searcher.snow_full_m,22,m over the ground up to which that wind is at its full; higher it gets weaker with its height (stand-in),1,200
 searcher.hear_calls_at_shots,40,rifle shots close together that call the searcher; HIGHER = harder to call; one magazine held down calls it at round 42 (only with watch.searcher_hears; stand-in),1,1000
 searcher.hear_far_m,20000,m; it hears nothing farther from it than this; 20000 = everything in the world (stand-in),10,20000
 searcher.hear_fade_shots_s,0.4,shots the count loses each second; one shot each 2.5 s for ever never calls it (stand-in),0,20

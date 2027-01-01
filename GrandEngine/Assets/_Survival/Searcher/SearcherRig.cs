@@ -38,6 +38,7 @@ namespace GE.Survival.Searcher
         public float health = 1800f, backS = 300f;         // 4 magazines (4 x 45 rounds of 10); a new one comes after this long
         public float dropN = 1f;                           // components it drops
         public float loud = 1f, blow = 1f;                 // the sound's and the blown snow's strength
+        public float snowMs = 16f, snowM = 6f, snowFullM = 22f; // the wind it makes along the ground at the rim of its rotor, for the look of the snow there; that rim; up to this far over the ground it is at its full
         // watch.searcher_hears: heavy shooting calls it
         public float hearShot = 1f, hearBlast = 10f, hearBlastM = 2.5f; // what a shot and a blast add to the noise of their place; a smaller blast is a round's own burst and no noise of its own
         public float hearTrip = 40f, hearFade = 0.4f;      // at this it comes; what the noise loses each second. The noise is counted in rifle shots
@@ -78,6 +79,9 @@ namespace GE.Survival.Searcher
             H<SearcherSettings>("searcher.drop_n", s => s.dropN, (s, v) => s.dropN = v);
             H<SearcherSettings>("searcher.sound_x", s => s.loud, (s, v) => s.loud = v);
             H<SearcherSettings>("searcher.blown_snow_x", s => s.blow, (s, v) => s.blow = v);
+            H<SearcherSettings>("searcher.snow_wind_ms", s => s.snowMs, (s, v) => s.snowMs = v);
+            H<SearcherSettings>("searcher.snow_wind_m", s => s.snowM, (s, v) => s.snowM = v);
+            H<SearcherSettings>("searcher.snow_full_m", s => s.snowFullM, (s, v) => s.snowFullM = v);
             H<SearcherSettings>("searcher.hear_shot", s => s.hearShot, (s, v) => s.hearShot = v);
             H<SearcherSettings>("searcher.hear_blast", s => s.hearBlast, (s, v) => s.hearBlast = v);
             H<SearcherSettings>("searcher.hear_blast_m", s => s.hearBlastM, (s, v) => s.hearBlastM = v);
@@ -184,7 +188,7 @@ namespace GE.Survival.Searcher
             if (Falling) { Fall(dt); return; }
             gaze.S.followMs = MoveMs; gaze.S.searchMs = TopMs; bool free = gaze.State == GazeState.Wandering; if (free || !him) him = Nearest(Pool);
             if (free) { Search(dt); Look(dt); } else { Pool = middle = gaze.LandAt; goal = Pool; SeenS.Clear(); }
-            Fly(dt, gaze.Found);
+            Fly(dt, gaze.Found); BlowGround();
         }
 
         // the gaze's own numbers, in its Play copy: it follows and searches no faster than it flies, and finds at once where it already looks
@@ -261,6 +265,15 @@ namespace GE.Survival.Searcher
             var local = Quaternion.Euler(0f, -yaw, 0f) * vel; transform.SetPositionAndRotation(new Vector3(flat.x, y, flat.z), Quaternion.Euler(local.z * 1.2f, yaw, -local.x * 1.2f - yawV * 0.25f));
             if (fire && fire.W != null && fire.W.WindHook == null) fire.W.WindHook = WindAt;
         }
+        /// <summary>The wind it makes on the ground under it, told each frame to whoever draws the snow there; nobody listens = nothing happens. World state, no player in it:
+        /// which searcher (its Id), where it is (x and z count), the rotor's rim in m, m/s along the ground at that rim. 0 m/s = it has stopped</summary>
+        public static System.Action<string, Vector3, float, float> GroundWind;
+        public float GroundWindMs { get; private set; } // full up to snowFullM over the ground (found, it hangs low), then less with its height
+        void BlowGround()
+        {
+            float was = GroundWindMs, h = transform.position.y - cw.GroundY(transform.position.x, transform.position.z); GroundWindMs = Up && body ? S.snowMs * S.blow * Mathf.Min(1f, S.snowFullM / Mathf.Max(1f, h)) : 0f;
+            if (GroundWindMs > 0f || was > 0f) GroundWind?.Invoke(Id, transform.position, S.snowM, GroundWindMs);
+        }
         // the wind at a place for the burning wood: the world's, and under the machine its downwash along the ground, outward from under it
         public (Vector2 toward, float ms) WindAt(Vector3 q)
         {
@@ -281,7 +294,7 @@ namespace GE.Survival.Searcher
         public void Hit(float dmg, Vector3 point, bool weakPoint) { if (!Up || dmg <= 0f) return; Health -= dmg; body.Struck(Mathf.Clamp01(Health / Mathf.Max(1f, S.health))); if (Health <= 0f) Down(); }
         void Down()
         {
-            Called = null; RestUntil = -1f; Health = 0f; Up = false; Falling = true; Downs++; spin = 0f; vel = new Vector3(vel.x, 1f, vel.z); body.Dead(); WatchBeamRig.Release(); gaze.LetGo(); // no light to follow: the raid ends the way it ends when he gets free
+            Called = null; RestUntil = -1f; Health = 0f; Up = false; Falling = true; Downs++; spin = 0f; vel = new Vector3(vel.x, 1f, vel.z); body.Dead(); BlowGround(); WatchBeamRig.Release(); gaze.LetGo(); // no light to follow: the raid ends the way it ends when he gets free
             NextAtS = Time.time + S.backS; Debug.Log($"SEARCHER {Id} is shot down; the next in {S.backS:0} s");
         }
         void Fall(float dt)
@@ -291,7 +304,7 @@ namespace GE.Survival.Searcher
             p.y = g; transform.position = p; transform.rotation = Quaternion.Euler(7f, yaw, 13f); Falling = false; vel = Vector3.zero; var to = Flat(Nearest(p).position - p); body.Crashed(to.magnitude > S.sizeM * 0.6f);
             DropAt = Ground(p + (to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward) * (S.sizeM * 0.5f + 1.5f)); GroundDrops.Lay(DropItem, R(S.dropN), DropAt, one.Valley, Vector3.zero); Debug.Log($"SEARCHER {Id} lies at ({p.x:0},{p.z:0})");
         }
-        void OnDestroy() { Ears?.Close(); OldEye(false); WatchBeamRig.Near = false; if (fire && fire.W != null && fire.W.WindHook == WindAt) fire.W.WindHook = null; WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
+        void OnDestroy() { if (GroundWindMs > 0f) { GroundWindMs = 0f; GroundWind?.Invoke(Id, transform.position, S.snowM, 0f); } Ears?.Close(); OldEye(false); WatchBeamRig.Near = false; if (fire && fire.W != null && fire.W.WindHook == WindAt) fire.W.WindHook = null; WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
         public CrashWatchRig Crash => cw; public OneRig One => one;
     }
 }

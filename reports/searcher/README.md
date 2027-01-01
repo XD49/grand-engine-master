@@ -64,6 +64,16 @@ All are `searcher.*` at the end of `numbers.csv`. All are stand-ins except `spee
 - Once he is found, hiding alone never frees him (`hide_frees_x` 0). That is how I read "only the flashbang shakes it".
 - Checked on seed 1 only, by a bot. Whether it is fun is for the director.
 
+## It blows the ground snow (an opening, nobody listens yet)
+
+`SearcherRig.GroundWind` tells each frame which searcher it is, where, its rim (6 m) and the wind along the ground there: 16 m/s up to 22 m over the ground, less above, 0 when it is shot down or gone. Coder 7's `SnowLook.LocalWinds` (survival/forest-look-1) is to listen. When both are on the trunk, add `GE.Survival.Look.Forest` to `GE.Survival.Searcher.asmdef` and this line to `SearcherRig`:
+
+```
+[RuntimeInitializeOnLoadMethod] static void JoinSnow() { var w = new GE.Survival.Look.Forest.SnowLook.LocalWind(); GroundWind = (id, at, r, ms) => { w.At = at; w.RadiusM = r; w.Ms = ms; var l = GE.Survival.Look.Forest.SnowLook.LocalWinds; if (ms <= 0f) l.Remove(w); else if (!l.Contains(w)) l.Add(w); }; }
+```
+
+One searcher at a time; for more, one `LocalWind` for each Id.
+
 ## It hears heavy shooting (`watch.searcher_hears`, off; needs `watch.searcher`)
 
 - The noise of a place is counted in rifle shots: a shot 1, a blast 10. It loses 0.4 a second. At 40 (`hear_calls_at_shots`) the searcher is called: round 42 of one magazine held down.
