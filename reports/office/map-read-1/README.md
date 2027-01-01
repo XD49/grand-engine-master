@@ -1,6 +1,6 @@
 # MAP-READ-1: the machines' map moves to a sleeper and back without a stop
 
-State, 1 January 2027: run on seed 1, still RED with 4 lines (see "What the runs showed"). The mend for the cause is written and compiled outside Unity, NOT RUN. No switch: the map must come out cell for cell the same.
+State, 1 January 2027: GREEN on seeds 1 and 7 (70ec325cf). The claim on the longest reading was changed before that run, see "with the changed claim". No switch: the map must come out cell for cell the same.
 
 ## What stopped the game
 
@@ -70,14 +70,14 @@ One whole reading in one frame takes 336 and 211 ms there. The test's clock step
 - **Not shown:** a slower PC, graphics on, a storm.
 - Whole frames of 258 to 398 ms were seen during a reading. The reading had at most a few ms of them; their cause is open and goes to the frame measurement.
 
-## Touched land is looked at the cheap way first (1 January, compiled outside Unity, NOT RUN)
+## Touched land is looked at the cheap way first (1 January; green on seeds 1 and 7 since)
 The snow drift tells of every spot a step touched. In the runs on seed 1 about 16500 cells were asked again for that and none had changed; the closed question is 98 % of the cost (332 of 338 ms), height and snow price 6 ms. Now a cell the land touched is first compared with its height **when it was last asked** (so slow snow adds up), in the middle and at its four corners, and with the water's answer. Only past 1 cm it gets the closed question. Solids, trunks, walls, another piece of land and the sliding window ask everything as before.
 
 - **Known limit:** a change of more than 1 cm that lies between those five points and shows at none of them is missed until the next reading.
 - Seed 1: one single cell's question took 3.59 ms in one frame. Cause not known; one cell can't be split.
 - `enemy.map_read_ms` stays 1 (372 frames, 6.2 s at 60 frames a second). At 2: 179 frames, 3.0 s.
 
-## The long frame near a sleeper (1 January, by reading; timers are in, NOT RUN)
+## The long frame near a sleeper (1 January, by reading; the timers ran since)
 On the joint without this branch (276ea3144) a profiler showed one frame of 372 to 465 ms, 200 to 400 m from the wreck, 348 ms of it in `SwarmRig.Update`.
 
 - **By reading it is the whole map reading this branch takes apart.** There, coming within 90 m of a sleeper throws the map away, and the next `SwarmRig.Update` reads all 16384 cells. Nothing else in that method walks the whole map's ground. One whole reading took 336 to 349 ms near seed 1's sleeper.
