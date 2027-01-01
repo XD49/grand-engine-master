@@ -48,11 +48,21 @@ Shader "GE/Survival/Look/ForestGround"
             half4 _GEF_Snow; half4 _GEF_ShadeCol; // FOREST-LOOK: x = sparkle, y = shade tint, z = wind ridges, w = fire shadows on the snow; the shade's tint (linear)
             // SNOW-LOOK-2 (SnowLook sets them; all 0 = these lines do nothing). A: x form, y blue, z kinds, w contact. B: x tracks, y sparkle, z blown snow (by the wind), w fire.
             // C: x wells, w = a lever that reads the window is on. MapWin: uv = (xz - xy) * z, w = the window is ready. Map: R surface m, G loose snow m, B pressed by feet m, A born crust m.
-            half4 _GES_A; half4 _GES_B; half4 _GES_C; float4 _GES_Carve; float4 _GES_MapWin; float4 _GES_Fire0; float4 _GES_Fire1; half4 _GES_FireCol0; half4 _GES_FireCol1;
+            half4 _GES_A; half4 _GES_B; half4 _GES_C; half4 _GES_D; float4 _GES_Carve; float4 _GES_MapWin; float4 _GES_Fire0; float4 _GES_Fire1; half4 _GES_FireCol0; half4 _GES_FireCol1;
             TEXTURE2D(_GES_Map); SAMPLER(sampler_GES_Map); TEXTURE2D(_GES_Feet); SAMPLER(sampler_GES_Feet);
             float GesH(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv, 0).r; }
             float GesF(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_GES_Feet, sampler_GES_Feet, uv, 0).r; }
             half GesFoot(float m, float mu) { return saturate((m - mu) * 4.0) * smoothstep(0.2, 0.5, m); } // the steep upwind face of a lump, where it sees least sky. One side only: a band all round at one height draws closed loops
+            // pass 3c: the snow surface's height in metres at p (x across the carving wind, y along it, metres). Four sizes whose strengths w change from place to place, each
+            // on its own turned lattice, so no size, row or direction comes back. Smooth all through: no step, no threshold, so nothing can draw an edge
+            float GesRelief(float2 p, half4 w)
+            {
+                float2 a = float2(p.x / 2.6, p.y / 4.4); a = float2(a.x * 0.80 - a.y * 0.60, a.x * 0.60 + a.y * 0.80) + 8.8;
+                float2 b = float2(p.x / 1.15, p.y / 2.1); b = float2(b.x * 0.92 + b.y * 0.39, b.y * 0.92 - b.x * 0.39) + 3.1;
+                float2 c = float2(p.x / 0.52, p.y / 0.9); c = float2(c.x * 0.53 - c.y * 0.85, c.x * 0.85 + c.y * 0.53) + 5.7;
+                float2 d = float2(p.x / 0.21, p.y / 0.33); d = float2(d.x * 0.97 + d.y * 0.26, d.y * 0.97 - d.x * 0.26) + 1.9;
+                return GefNoise(a) * w.x + GefNoise(b) * w.y + GefNoise(c) * w.z + GefNoise(d) * w.w;
+            }
             float GefRidge(float2 q) { return GefNoise(q) * 0.65 + GefNoise(q * 2.3 + 7.7) * 0.35; }
 
             CBUFFER_START(UnityPerMaterial)
@@ -164,7 +174,7 @@ Shader "GE/Survival/Look/ForestGround"
                 // FOREST-LOOK
                 float camD = distance(i.positionWS, _WorldSpaceCameraPos); half snowOpen = (1 - bare) * (1 - pkShow);
                 // SNOW-LOOK-2: what the game's own snow says about this point
-                half sShade = 0, sLift = 0, crustK = 0, trailK = 0, sSheen = 0; float3 eye0 = normalize(_WorldSpaceCameraPos - i.positionWS);
+                half sShade = 0, sLift = 0, sGrain = 0, crustK = 0, trailK = 0, sSheen = 0; float3 eye0 = normalize(_WorldSpaceCameraPos - i.positionWS);
                 if (_GES_C.w > 0 && _GES_MapWin.w > 0)
                 {
                     float2 uv = (i.positionWS.xz - _GES_MapWin.xy) * _GES_MapWin.z;
@@ -191,8 +201,9 @@ Shader "GE/Survival/Look/ForestGround"
                         {   // DRIFT RELIEF (drawn only): wind never leaves snow flat. It lays it in long low swells across its path, a few metres apart and a few centimetres
                             // high. The game's snow grid (0.5 m) is too coarse to carry them, so here they are light and shade only: the trough a tone darker, the crest lighter
                             float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float2 q = float2(dot(i.positionWS.xz, wd) / 2.6, dot(i.positionWS.xz, ac) / 8.0); const float e = 0.12;
+                            if (_GES_C.z > 0) q.x += (GefNoise(i.positionWS.xz / 7.0 + 2.2) - 0.5) * 1.6; // pass 3c: the swells bend, so they do not lie in even rows
                             float h0 = GefNoise(q) * 0.62 + GefNoise(q * 2.3 + 4.4) * 0.38, hx = GefNoise(q + float2(e, 0)) * 0.62 + GefNoise((q + float2(e, 0)) * 2.3 + 4.4) * 0.38, hy = GefNoise(q + float2(0, e)) * 0.62 + GefNoise((q + float2(0, e)) * 2.3 + 4.4) * 0.38;
-                            half dk = _GES_C.y * sIn * (1 - trailK); float2 g2 = (wd * ((hx - h0) / (e * 2.6)) + ac * ((hy - h0) / (e * 8.0))) * 0.12;   // swells 12 cm high
+                            half dk = _GES_C.y * sIn * (1 - trailK) * (_GES_C.z > 0 ? 0.6 : 1.0); float2 g2 = (wd * ((hx - h0) / (e * 2.6)) + ac * ((hy - h0) / (e * 8.0))) * 0.12;   // swells 12 cm high
                             n = normalize(n - float3(g2.x, 0, g2.y) * dk);
                             sShade += dk * 0.18 * smoothstep(0.55, 0.2, h0); sLift += dk * 0.04 * smoothstep(0.5, 0.8, h0);
                             windward = saturate(windward + dk * saturate((hx - h0) * 6.0)); crest = saturate(crest + dk * smoothstep(0.55, 0.8, h0) * 0.7);
@@ -218,7 +229,7 @@ Shader "GE/Survival/Look/ForestGround"
                             half gNear = 1 - smoothstep(2.5, 13.0, camD), gK = _GES_A.z * sIn * (powder + crustK * 0.7 + trailK * 0.35);
                             half grain = ((gh - 0.5) * 0.14 + step(0.93, gh) * 0.13 - step(gh, 0.09) * 0.11 + (gh2 - 0.5) * 0.07) * gNear
                                        + (GefNoise(i.positionWS.xz * 6.0 + 3.3) - 0.5) * 0.035 * (1 - smoothstep(12.0, 34.0, camD)) + (GefNoise(i.positionWS.xz * 1.1 + 8.8) - 0.5) * 0.03;
-                            sLift += grain * gK;
+                            sGrain += grain * gK;
                             // (pass 2's wind ripples are REMOVED, pass 3: they drew curved lines at his feet that read as ski tracks, not as snow)
                             sShade += crustK * 0.03 + trailK * 0.075;
                             sSheen = (crustK * 0.10 + trailK * 0.04 + powder * 0.025) * pow(1.0 - saturate(dot(n, eye0)), 3.0); // crust glossier than powder; all snow a touch brighter seen at a grazing angle
@@ -247,43 +258,36 @@ Shader "GE/Survival/Look/ForestGround"
                     // wind, so it is nailed to the ground (no crawl as he walks); each size fades out before it gets smaller than a few pixels (no shimmer).
                     float2 wd = _GES_Carve.xy, ac = float2(-wd.y, wd.x); float along = dot(i.positionWS.xz, wd), across = dot(i.positionWS.xz, ac);
                     half rk = _GES_C.z * (1 - bare) * (1 - trailK);
-                    half f1 = 1 - smoothstep(70.0, 120.0, camD), f2 = 1 - smoothstep(32.0, 75.0, camD), f3 = 1 - smoothstep(5.0, 16.0, camD);
-                    // where the wind has worked hardest: patches some 10 m across, and every crest and face the wind climbs
-                    // where the wind has worked: three sizes of lump, EACH in its own patches, with bare smooth stretches between (a real field is not one even sea of waves)
-                    half patch = smoothstep(0.46, 0.6, GefNoise(float2(across / 7.0, along / 13.0) + 3.7));
-                    half pHuge = smoothstep(0.5, 0.64, GefNoise(float2(across / 15.0, along / 24.0) + 1.3)), pMid = smoothstep(0.44, 0.58, GefNoise(float2(across / 4.0, along / 6.5) + 4.4));
-                    half work = max(patch, max(pHuge, pMid * 0.6));
-                    // each lump: the upwind face is cut steep (what lies just upwind is taken away, 2.4 times), the tail runs out downwind; a flat floor between
-                    float2 q0 = float2(across / 1.7 + 8.8, along / 5.0 + 6.1); float m0 = GefNoise(q0), m0u = GefNoise(q0 - float2(0.0, 0.3));
-                    float huge = smoothstep(0.36, 0.7, saturate(m0 + 2.4 * (m0 - m0u))) * pHuge; half sh0 = GesFoot(m0, m0u) * pHuge;
-                    float2 q1 = float2(across / 0.8, along / 2.4); float m1 = GefNoise(q1), m1u = GefNoise(q1 - float2(0.0, 0.3));
-                    float big = smoothstep(0.36, 0.7, saturate(m1 + 2.4 * (m1 - m1u))) * patch; half sh1 = GesFoot(m1, m1u) * patch;
-                    float2 q2 = float2(across / 0.3 + 5.1, along / 0.85 + 2.3); float m2 = GefNoise(q2), m2u = GefNoise(q2 - float2(0.0, 0.3));
-                    float mid = smoothstep(0.34, 0.72, saturate(m2 + 2.4 * (m2 - m2u))) * pMid; half sh2 = GesFoot(m2, m2u) * pMid;
-                    // the fine bump: crust lumps 7 cm and 3 cm across
-                    float fine = GefNoise(i.positionWS.xz * 14.0) * 0.65 + GefNoise(i.positionWS.xz * 33.0 + 7.7) * 0.35;
-                    float H = (huge * 0.16 + big * 0.10) * f1 + mid * 0.035 * f2 + fine * 0.009 * f3 * lerp(1.0, 0.55, patch); // metres
-                    H *= rk;
-                    // the slope of that height, from its change across the screen (one reading of the height, not three)
-                    float3 dpx = ddx(i.positionWS), dpy = ddy(i.positionWS); float dhx = ddx(H), dhy = ddy(H);
-                    float3 r1 = cross(dpy, n), r2 = cross(n, dpx); float det = dot(dpx, r1);
-                    n = normalize(abs(det) * n - sign(det) * (dhx * r1 + dhy * r2));
-                    // THE WHITE DAY (the director: "faint blue shadow around"): no sun shows the shape, the sky does. Round the foot of every lump the snow sees less sky:
-                    // a faint, wide, pale BLUE ring (the light that reaches it has come through snow, and snow lets blue through). The open floor and the crests stay white.
-                    reliefH = saturate(max(huge, big) * f1 * 0.75 + mid * f2 * 0.25);
-                    half ring = (sh0 + sh1) * f1 + sh2 * 0.5 * f2; // NOT an outline round each lump (a first try drew closed blue loops, like contour lines): one soft side only
-                    sShade += rk * (0.17 * saturate(ring) + 0.03 * (1 - fine) * f3);
-                    sLift += rk * (0.09 * smoothstep(0.6, 0.95, max(huge, big)) * f1 + 0.02 * work + 0.035); // and an even lift, so the snow is as white on average as with relief off (measured on the stills)
+                    half f1 = 1 - smoothstep(70.0, 120.0, camD), f2 = 1 - smoothstep(32.0, 75.0, camD), f3 = 1 - smoothstep(9.0, 26.0, camD);
+                    // pass 3c (the director: "more organic and natural ... it shouldn't repeat"; no lines). Real wind-worked snow is soft swellings of every size from a hand
+                    // to a few metres, never two alike, with calm stretches between. So: ONE smooth height. How strong each size is changes from place to place (a continuous
+                    // spread of sizes, not three fixed ones), the whole field is bent by a slow second noise, and each size lies on its own turned lattice.
+                    float2 xz = i.positionWS.xz;
+                    float2 bend = float2(GefNoise(xz / 6.3 + 11.1), GefNoise(xz / 6.3 + 47.7)) - 0.5 + (float2(GefNoise(xz / 19.0 + 2.9), GefNoise(xz / 19.0 + 71.3)) - 0.5) * 2.0;
+                    float2 rp = float2(across, along) + bend * 2.2;
+                    half nA = GefNoise(xz / 23.0 + 1.3), nB = GefNoise(float2(xz.x * 0.8 + xz.y * 0.6, xz.y * 0.8 - xz.x * 0.6) / 11.0 + 3.7), nC = GefNoise(float2(xz.x * 0.6 - xz.y * 0.8, xz.x * 0.8 + xz.y * 0.6) / 5.3 + 4.4);
+                    half patch = smoothstep(0.25, 0.7, nB);
+                    half4 rw = half4(0.20 * smoothstep(0.3, 0.75, nA) * f1, 0.11 * patch * f1, 0.05 * smoothstep(0.3, 0.7, nC) * f2, 0.018 * (1.0 - 0.5 * patch) * f3) * rk;
+                    const float rd = 0.3;
+                    float H = GesRelief(rp, rw), Hu = GesRelief(rp - float2(0, rd), rw), Hc = GesRelief(rp + float2(rd, 0), rw);
+                    float sAl = (H - Hu) / rd, sAc = (Hc - H) / rd;                       // rise per metre going downwind, and across
+                    n = normalize(n - float3(wd.x * sAl + ac.x * sAc, 0, wd.y * sAl + ac.y * sAc));
+                    // THE WHITE DAY: no sun shows the shape, the sky does. A bump is shaded by a WIDE gradient across the whole bump: the side the wind climbs a tone darker and
+                    // bluer, the lee side a tone lighter, the low ground between a hair darker. Never a stroke along an edge (pass 3b drew pencil lines there).
+                    reliefH = saturate(H / max(1e-3, 0.2 * rk));
+                    sShade += min(0.17, 0.85 * max(sAl, 0)) + rk * 0.035 * (1 - reliefH) * f1;
+                    sLift += min(0.08, 0.4 * max(-sAl, 0)) + rk * (0.035 + _GES_D.x); // an even lift, so the snow is as white on average as with relief off; and the row for a whiter lit snow
                     // COARSE GRAIN (the director: "the snow should have grainy noise"): old snow is a bed of coarse grains and small clods 1 to 4 cm across. Each is a point a
                     // little lighter (a face turned to the sky) or a little darker and cooler (the pit beside it). It is in the COLOUR as well as the slope, so flat light
                     // cannot wash it out. Two sizes; each fades out just before its grains get smaller than a pixel (so it cannot shimmer), the big one holds past 20 m.
                     float2 gp = i.positionWS.xz * 64.0, gp2 = i.positionWS.xz * 28.0;
                     half gf = 1 - smoothstep(0.55, 1.3, length(fwidth(gp))), gf2 = 1 - smoothstep(0.55, 1.3, length(fwidth(gp2)));
-                    float c1 = GefHash(floor(gp)), c2 = GefHash(floor(gp2) + 19.0);
+                    float2 gt = floor(gp / 1024.0) * float2(37.0, 91.0), gt2 = floor(gp2 / 1024.0) * float2(53.0, 17.0); // the hash comes round every 1024 cells (16 m of grain): each such square gets its own deal, so the grain never repeats
+                    float c1 = GefHash(floor(gp) + gt), c2 = GefHash(floor(gp2) + 19.0 + gt2);
                     half speck = (step(0.8, c1) * 0.09 - step(c1, 0.22) * 0.10) * gf + (step(0.78, c2) * 0.07 - step(c2, 0.26) * 0.08) * gf2;
-                    half gk3 = rk * lerp(1.0, 0.6, scourK);
-                    sLift += max(speck, 0) * gk3; sShade += max(-speck, 0) * gk3;
-                    n = normalize(n + float3(c1 - 0.5, 0, GefHash(floor(gp) + 7.3) - 0.5) * (0.12 * gf * gk3) + float3(c2 - 0.5, 0, GefHash(floor(gp2) + 3.1) - 0.5) * (0.10 * gf2 * gk3));
+                    half gk3 = rk;
+                    sGrain += speck * gk3; // pass 3c: the grain is laid on at the end, by how shaded the point is
+                    n = normalize(n + float3(c1 - 0.5, 0, GefHash(floor(gp) + 7.3) - 0.5) * (0.12 * gf * gk3 * _GES_Carve.z) + float3(c2 - 0.5, 0, GefHash(floor(gp2) + 3.1) - 0.5) * (0.10 * gf2 * gk3 * _GES_Carve.z));
                     // SCOURED AND SOFT: inside the worked patches the tops of the lumps are old hard wind slab: a touch greyer, slightly glossy. The rest is soft matt powder
                     scourK = rk * patch * smoothstep(0.35, 0.7, reliefH) * f2;
                     sShade += scourK * 0.035; sSheen += scourK * 0.11 * pow(1.0 - saturate(dot(n, eye0)), 3.0);
@@ -388,6 +392,11 @@ Shader "GE/Survival/Look/ForestGround"
                 // BLUE: light goes into snow and comes out again having lost its red, so every shade on snow is blue-grey, never neutral grey and never black
                 col *= 1.0 - tot * lerp(half3(1, 1, 1), _GES_C.z > 0 ? half3(1.2, 1.0, 0.6) : half3(1.1, 1.0, 0.86), saturate(max(_GES_A.y, _GES_C.z)));
                 col *= 1.0 + sLift * snowK;
+                {   // GRAIN BY LIGHT (pass 3c, the director: "faint grain in the white snow, but in the shadow we see a bit more"). In full flat light every grain is lit from
+                    // all sides and the grains nearly vanish in the glare; in shade the light comes from one side of the sky only, so each grain shows its own dark side
+                    half shK = saturate(tot * 5.0 + (1 - lerp(l.shadowAttenuation, 1, _NoShadows)) * 2.0 + shade * shadeAmt);
+                    col *= 1.0 + sGrain * snowK * lerp(_GES_Carve.z, _GES_Carve.w, shK);
+                }
                 col += openCol * sSheen * snowK + fireSpec;
                 col = lerp(col, openCol, blown * 0.55);
                 col += glint * (spk * 7.0);

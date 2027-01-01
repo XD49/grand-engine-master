@@ -386,6 +386,15 @@ namespace GE.Survival.Look.Forest.EditorTools
                     yield return film(Walk(c.Yaw, 12f)); yield return film(Walk(c.Yaw + 70f, 10f)); Set("today"); Say($"  the clip: {f} frames in {cd}");
                 }
             }
+            if (parts.Contains("c3"))
+            {   // pass 3c: feet, forest midfield, open ground and a high wide look (no two places alike), each against today
+                foreach (var nm in new[] { "gs3", "gs1", "go", "wide", "wide2" })
+                {
+                    if (!cams.ContainsKey(nm)) continue; yield return Stand(cams[nm]); Time.timeScale = 0f; yield return Frames(3);
+                    foreach (var s in new[] { "today", "s_relief", "snowbest" }) { Set(s); yield return Frames(8); Shot(cams[nm], s, "c3"); }
+                    Set("today"); Time.timeScale = 1f;
+                }
+            }
             if (parts.Contains("feet"))
             {   // pass 2: the grain seen close at his feet (gs3 looks down), by day and by the fire's light at night is in the night part
                 if (cams.ContainsKey("gs3")) { yield return Stand(cams["gs3"]); Time.timeScale = 0f; yield return Frames(3); foreach (var s in new[] { "today", "s_kinds", "snowbest" }) { Set(s); yield return Frames(8); Shot(cams["gs3"], s, "feet"); } Set("today"); Time.timeScale = 1f; }
