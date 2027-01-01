@@ -13,7 +13,7 @@ namespace GE.Survival.Shepherd
     //   enemy_parts.csv     enemy: a row of enemies. kind: plate, component (a module), core, body or solid (iron: a round does nothing). health: the part's own (0 = none: core, body, solid).
     //                       part_x: a hit's number times this harms the part. body_x: times this harms the body. covers: the parts a plate lies over;
     //                       such a part is open when ONE plate over it is off. stops: each job that ends when it is lost (EnemyLife.Works): the
-    //                       Shepherd's are blows, rail (raising it), wall, walk, life. Move a word to another row and that part does the job.
+    //                       Shepherd's are blows, rail (planting its staff), wall, walk, life. Move a word to another row and that part does the job.
     //   shepherd_tiers.csv  health: the Shepherd's. walk_least, walk_most: rollers awake on patrol. wake_s: one blow each so many seconds.
     //                       cap: awake at once. wall: rollers in the guard wall.
     public static class EnemyTables

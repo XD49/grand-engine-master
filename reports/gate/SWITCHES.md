@@ -750,7 +750,7 @@
 ### The Shepherd's patrol (rules only so far)
 
 - **Its name in the file:** `patrol.make`
-- **What it does:** nothing yet, on or off. The rules are in (`_Survival/Shepherd`): enemy health and parts, the Shepherd that wanders slowly, fights only when one of its eyes sees a player (walls block it) and wakes a roller with each blow, the pile whose height comes from the number, and the guard wall. The patrol and the swarm do not read them yet; that comes after joint-17.
+- **What it does:** nothing yet, on or off. The rules are in (`_Survival/Shepherd`): enemy health and parts, the Shepherd that wanders slowly, fights only when one of its eyes sees a player (walls block it) plants its staff with one heavy swing and then hammers, and at each blow a roller comes up out of plain snow near it (the snow swells first), the pile whose height comes from the number, and the guard wall. The patrol and the swarm do not read them yet; that comes after joint-17.
 - **Default: OFF.**
 - **To turn it on:** write `patrol.make,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `patrol.make,0`

@@ -38,7 +38,7 @@ namespace GE.Survival.Shepherd
         bool Any(Vector3 at, Vector3 face, bool hood, List<Roller> rollers, in Seen p, bool known, out int by)
         {
             by = 0; if (hood && Sees(at, n.sightHoodM, face, p, known)) return true;
-            foreach (var r in rollers) if (r.State != RollerState.Rising && Sees(r.At, n.sightRollerM, r.Face, p, known)) { by = r.Id; return true; }
+            foreach (var r in rollers) if (!r.Under && Sees(r.At, n.sightRollerM, r.Face, p, known)) { by = r.Id; return true; }
             return false;
         }
         // known: one it fights already is not lost by standing beside the cone, only by distance or a blocked line (as today)

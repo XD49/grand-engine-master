@@ -18,7 +18,7 @@ namespace GE.Survival.Shepherd.Tests
         static EnemyKind Kind(string id) => EnemyKind.From(Read("enemies"), Read("enemy_parts"), id);
         static ShepherdTier Tier(int t = 1) => ShepherdTier.From(Read("shepherd_tiers"), t);
         static float SheetRow(string name) { foreach (var l in File.ReadAllLines(Path.Combine(Assets(), "Balance", "numbers.csv"))) if (l.StartsWith(name + ",")) return float.Parse(l.Split(',')[1], System.Globalization.CultureInfo.InvariantCulture); return float.NaN; }
-        static PatrolSquad Squad(ShepherdNumbers n, int seed = 1, int id = 3, int tier = 1, ShellField f = null) => new PatrolSquad(id, seed, Vector3.zero, Tier(tier), Kind("shepherd"), Kind("roller"), f ?? new ShellField(seed, n), n);
+        static PatrolSquad Squad(ShepherdNumbers n, int seed = 1, int id = 3, int tier = 1, RiseGround f = null) => new PatrolSquad(id, seed, Vector3.zero, Tier(tier), Kind("shepherd"), Kind("roller"), f ?? new RiseGround(seed, n), n);
         static List<Seen> See(params (int id, float x, float z, bool seen)[] p) => p.Select(q => new Seen { Player = q.id, At = new Vector3(q.x, 0f, q.z), There = q.seen, RangeM = 200f, TallM = 1.8f }).ToList();
         static int HitsToKill(EnemyLife l, string part) { int c = 0; while (!l.Dead) { l.Hit(0, part, Round); if (++c > 1000) Assert.Fail("never dies"); } return c; }
         static int HitsToBreak(EnemyLife l, string part) { int c = 0; while (!l.Lost(part)) { l.Hit(0, part, Round); if (++c > 1000) Assert.Fail("never breaks"); } return c; }
@@ -92,38 +92,33 @@ namespace GE.Survival.Shepherd.Tests
             int Woke(float dt) { var s = Squad(new ShepherdNumbers()); int w = 0; var p = See((0, 25f, 0f, true)); for (int i = 0; i < Mathf.RoundToInt(24f / dt); i++) { s.Step(dt, p); w += s.Events.Count(e => e.Kind == PatrolEventKind.Blow); } return w; }
             Assert.AreEqual(Woke(0.01f), Woke(0.1f)); Assert.AreEqual(Woke(0.01f), Woke(1f));
         }
-        [Test] public void AWokenOneRisesSixToTwelveFromItAndNeverByAPlayer()
+        [Test] public void AWokenOneComesUpWithinTenMetresAndNeverByAPlayer()
         {
             var n = new ShepherdNumbers(); int c = 0;
-            for (int seed = 0; seed < 30; seed++) { var s = Squad(n, seed); var p = See((0, 9f, 0f, true), (1, 0f, -9f, false)); Run(s, 30f, p, q => { foreach (var e in q.Events) if (e.Kind == PatrolEventKind.Woke) { c++; Assert.That(e.At.magnitude, Is.InRange(6f, 12f)); foreach (var w in p) Assert.GreaterOrEqual((e.At - w.At).magnitude, 6f); } }); }
+            for (int seed = 0; seed < 30; seed++) { var s = Squad(n, seed); var p = See((0, 9f, 0f, true), (1, 0f, -9f, false)); Run(s, 30f, p, q => { foreach (var e in q.Events) if (e.Kind == PatrolEventKind.Woke) { c++; Assert.That(e.At.magnitude, Is.InRange(3f, 10.001f)); foreach (var w in p) Assert.GreaterOrEqual((e.At - w.At).magnitude, 6f); } }); }
             Assert.Greater(c, 300);
         }
-        [Test] public void TheNearestShellWakesFirstAndEachOnlyOnceWhileItsRollerLives()
+        [Test] public void TheSupplyNeverEnds()
         {
-            var n = new ShepherdNumbers(); var s = Squad(n); var got = new List<float>(); var ids = new HashSet<int>();
-            Run(s, 24f, See((0, 40f, 0f, true)), q => { foreach (var e in q.Events) if (e.Kind == PatrolEventKind.Woke) { got.Add(e.At.magnitude); Assert.IsTrue(ids.Add(q.Rollers.Last().Shell)); } });
-            Assert.Greater(got.Count, 8); CollectionAssert.AreEqual(got.OrderBy(x => x), got);
-        }
-        [Test] public void TheSupplyNeverEndsAndWithTheRowOffItDoes()
-        {
-            int Woken(float endless) { var n = new ShepherdNumbers { shellEndless = endless }; var s = Squad(n); int w = 0; Run(s, 300f, See((0, 40f, 0f, true)), q => { w += q.Events.Count(e => e.Kind == PatrolEventKind.Woke); foreach (var r in q.Rollers.Where(r => r.Woken && r.State == RollerState.Free).ToList()) q.HitRoller(0, r.Id, "roller_core", 999f, out _, out _); }); return w; }
-            Assert.That(Woken(1f), Is.InRange(146, 149)); Assert.That(Woken(0f), Is.InRange(25, 55)); // about 2.5 a minute short of 30 for the rail; without it the ground is empty in a minute and a half
+            var s = Squad(new ShepherdNumbers()); int w = 0; Run(s, 300f, See((0, 40f, 0f, true)), q => { w += q.Events.Count(e => e.Kind == PatrolEventKind.Woke); foreach (var r in q.Rollers.Where(r => r.Woken && r.State == RollerState.Free).ToList()) q.HitRoller(0, r.Id, "roller_core", 999f, out _, out _); });
+            Assert.That(w, Is.InRange(146, 149));
         }
         [Test] public void ARisingOneIsSoftEveryHitIsACoreHit()
         {
-            var s = Squad(new ShepherdNumbers()); var p = See((0, 25f, 0f, true)); while (!s.Rollers.Any(r => r.State == RollerState.Rising)) s.Step(Dt, p);
+            var s = Squad(new ShepherdNumbers()); var p = See((0, 25f, 0f, true)); Until(s, p, () => !s.Rollers.Any(r => r.State == RollerState.Rising));
             int id = s.Rollers.First(r => r.State == RollerState.Rising).Id, c = 0; HitAnswer a; do { a = s.HitRoller(0, id, "roller_body", Round, out _, out _); c++; } while (!a.Died); Assert.AreEqual(4, c);
         }
+        static void Until(PatrolSquad s, List<Seen> p, Func<bool> notYet) { for (int i = 0; notYet(); i++) { if (i > 2000) Assert.Fail("never came"); s.Step(Dt, p); } }
         static void Smash(PatrolSquad s, params string[] parts) { foreach (var q in parts) while (!s.Life.Lost(q)) s.HitShepherd(0, East, q, Round); }
-        [Test] public void HoistBrokenInTheFightNoMoreWakingTheRailStaysUp()
+        [Test] public void HoistBrokenInTheFightNoMoreWakingTheStaffStaysUp()
         {
             var s = Squad(new ShepherdNumbers { guardHoldS = 0f }); var p = See((0, 25f, 0f, true)); Run(s, 8f, p); Smash(s, "shepherd_guard", "shepherd_hoist"); Assert.AreEqual(0f, s.WakeEvery); Run(s, 60f, p, q => Assert.IsFalse(q.Events.Any(e => e.Kind == PatrolEventKind.Blow || e.Kind == PatrolEventKind.Winch))); Assert.AreEqual(ShepherdState.Stands, s.State); Assert.IsFalse(s.Life.Dead);
         }
-        [Test] public void HoistBrokenBeforeTheRailStandsItStaysDownAndItsRollersFightOn()
+        [Test] public void HoistBrokenBeforeTheStaffStandsItStaysDownAndItsRollersFightOn()
         {
             foreach (float at in new[] { 0f, 1.5f })
             {
-                var s = Squad(new ShepherdNumbers()); var p = See((0, 25f, 0f, true)); if (at > 0f) { Run(s, at, p); Assert.AreEqual(ShepherdState.RaisesRail, s.State); } Smash(s, "shepherd_guard", "shepherd_hoist"); var was = s.At;
+                var s = Squad(new ShepherdNumbers()); var p = See((0, 25f, 0f, true)); if (at > 0f) { Run(s, at, p); Assert.AreEqual(ShepherdState.Plants, s.State); } Smash(s, "shepherd_guard", "shepherd_hoist"); var was = s.At;
                 Run(s, 30f, p, q => { Assert.AreEqual(ShepherdState.Looks, q.State); Assert.IsEmpty(q.Events); }); Assert.AreEqual(was, s.At); Assert.IsTrue(s.Fights); Assert.IsTrue(s.Rollers.All(r => r.Prey == 0));
                 float calm = -1f, t = 0f, walks = -1f; Run(s, 30f, See((0, 25f, 0f, false)), q => { t += Dt; if (calm < 0f && !q.Fights) calm = t; if (walks < 0f && q.State == ShepherdState.Walks) walks = t; }); Assert.AreEqual(8f, walks - calm, 0.2f);
             }
@@ -132,7 +127,7 @@ namespace GE.Survival.Shepherd.Tests
         {
             var s = Squad(new ShepherdNumbers()); Smash(s, "shepherd_hip_2", "shepherd_drive"); Run(s, 200f, See((0, 25f, 0f, false)), q => Assert.AreEqual(0f, q.WalkSpeed)); Assert.AreEqual(ShepherdState.Looks, s.State); int c = 0; Run(s, 20f, See((0, 25f, 0f, true)), q => c += q.Events.Count(e => e.Kind == PatrolEventKind.Blow)); Assert.Greater(c, 6);
         }
-        [Test] public void OutOfSightItStopsAfterFiveSecondsAndTheRailCostsItsTimeAgain()
+        [Test] public void OutOfSightItStopsAfterFiveSecondsAndTheSwingCostsItsTimeAgain()
         {
             var s = Squad(new ShepherdNumbers()); Run(s, 10f, See((0, 25f, 0f, true))); float t = 0f, last = 0f; Run(s, 20f, See((0, 25f, 0f, false)), q => { t += Dt; if (q.Events.Any(e => e.Kind == PatrolEventKind.Blow)) last = t; });
             Assert.LessOrEqual(last, 5.01f); Assert.Greater(last, 2.9f); Assert.IsTrue(s.State == ShepherdState.Walks || s.State == ShepherdState.Looks); t = 0f; float first = -1f; Run(s, 8f, See((0, 25f, 0f, true)), q => { t += Dt; if (first < 0f && q.Events.Any(e => e.Kind == PatrolEventKind.Blow)) first = t; }); Assert.AreEqual(4.2f, first, 0.11f);
@@ -141,27 +136,61 @@ namespace GE.Survival.Shepherd.Tests
         {
             var s = Squad(new ShepherdNumbers()); Run(s, 1f, See((0, 70f, 0f, true))); var at = s.At; Run(s, 60f, See((0, 70f, 0f, true)), q => Assert.AreEqual(0f, q.WalkSpeed)); Assert.AreEqual(ShepherdState.Stands, s.State); Assert.AreEqual(at, s.At);
         }
-        [Test] public void WhenItDiesTheRisingFallBackTheRestStandLost()
+        [Test] public void WhenItDiesThoseUnderTheSnowFallBackTheRestStandLost()
         {
-            var n = new ShepherdNumbers(); var f = new ShellField(1, n); var s = Squad(n, f: f); var p = See((0, 25f, 0f, true)); while (!s.Rollers.Any(r => r.State == RollerState.Rising)) s.Step(Dt, p); int spent = f.Spent.Count, all = s.Rollers.Count;
-            while (!s.Life.Dead) s.HitShepherd(0, p[0].At, "shepherd_body", Round); Assert.AreEqual(all - 1, s.Rollers.Count); Assert.AreEqual(spent - 1, f.Spent.Count); Assert.AreEqual(3f, s.LostLeft); Run(s, 3.1f, p, q => Assert.IsEmpty(q.Events)); Assert.AreEqual(0f, s.LostLeft); Assert.AreEqual(all - 1, s.Rollers.Count);
+            foreach (var st in new[] { RollerState.Bulging, RollerState.Rising })
+            {
+                var s = Squad(new ShepherdNumbers()); var p = See((0, 25f, 0f, true)); Until(s, p, () => !s.Rollers.Any(r => r.State == st)); int all = s.Rollers.Count, under = s.Rollers.Count(r => r.Under);
+                while (!s.Life.Dead) s.HitShepherd(0, p[0].At, "shepherd_body", Round); Assert.AreEqual(all - under, s.Rollers.Count); Assert.AreEqual(under, s.Events.Count(e => e.Kind == PatrolEventKind.FellBack)); Assert.AreEqual(3f, s.LostLeft); Run(s, 3.1f, p, q => Assert.IsEmpty(q.Events)); Assert.AreEqual(0f, s.LostLeft); Assert.AreEqual(all - under, s.Rollers.Count);
+            }
         }
-        [Test] public void ShellsAreTheSeedsSameOnEveryMachineOtherOnAnotherSeed()
+        // ---- they come up out of plain snow ----
+        static List<Vector3> Places(ShepherdNumbers n, int seed, RiseGround g, List<Seen> p, float s = 30f, Func<Vector3, Vector3, bool> way = null, int id = 3)
+        { var q = new PatrolSquad(id, seed, Vector3.zero, Tier(), Kind("shepherd"), Kind("roller"), g, n, null, way); var l = new List<Vector3>(); Run(q, s, p, x => l.AddRange(x.Events.Where(e => e.Kind == PatrolEventKind.Woke || e.Kind == PatrolEventKind.Moved).Select(e => e.At))); return l; }
+        [Test] public void FirstTheSnowSwellsThenItBurstsThenItStands()
         {
-            var n = new ShepherdNumbers(); ShellField a = new ShellField(5, n), b = new ShellField(5, n), c = new ShellField(6, n); int same = 0; var ids = new HashSet<int>();
-            for (int x = -40; x < 40; x++) for (int z = -40; z < 40; z++) { a.At(x, z, out var s); b.At(x, z, out var t); c.At(x, z, out var u); Assert.AreEqual(s.At, t.At); Assert.AreEqual(s.Id, t.Id); Assert.IsTrue(ids.Add(s.Id)); if ((s.At - u.At).magnitude < 0.05f) same++; }
-            Assert.Less(same, 30);
+            var s = Squad(new ShepherdNumbers()); var p = See((0, 25f, 0f, true)); float t = 0f; var at = new Dictionary<PatrolEventKind, float>(); int id = 0; var place = Vector3.zero;
+            Run(s, 8f, p, q => { t += Dt; foreach (var e in q.Events) { if (e.Kind == PatrolEventKind.Woke && id == 0) { id = e.Roller; place = e.At; } if (e.Roller == 0 || e.Roller == id) if (!at.ContainsKey(e.Kind)) at[e.Kind] = t - e.Late; if (e.Roller == id) Assert.AreEqual(place, e.At); } });
+            Assert.AreEqual(2f, at[PatrolEventKind.Planted] - at[PatrolEventKind.Swing], 0.01f); Assert.AreEqual(1f, at[PatrolEventKind.Winch] - at[PatrolEventKind.Planted], 0.01f); Assert.AreEqual(at[PatrolEventKind.Blow], at[PatrolEventKind.Woke], 0.01f);
+            Assert.AreEqual(1f, at[PatrolEventKind.Burst] - at[PatrolEventKind.Woke], 0.01f); Assert.AreEqual(0.5f, at[PatrolEventKind.Stood] - at[PatrolEventKind.Burst], 0.01f);
         }
-        [Test] public void NoShellWhereTheLandSaysNoAndASpentOneComesBackAfterItsDays()
+        [Test] public void UnderTheBulgeNothingHitsItAndItSeesNobody()
         {
-            var n = new ShepherdNumbers { shellEndless = 0f }; var none = new ShellField(1, n, _ => false); Assert.IsFalse(none.Nearest(Vector3.zero, null, 0f, out _));
-            var f = new ShellField(1, n); f.Nearest(Vector3.zero, null, 0f, out var s); f.Wake(s.Id, 0f); f.Died(s.Id); f.Nearest(Vector3.zero, null, 2.9f, out var t); Assert.AreNotEqual(s.Id, t.Id); f.Nearest(Vector3.zero, null, 3f, out t); Assert.AreEqual(s.Id, t.Id);
+            var s = Squad(new ShepherdNumbers()); var p = See((0, 25f, 0f, true)); Until(s, p, () => !s.Rollers.Any(r => r.State == RollerState.Bulging)); var b = s.Rollers.First(r => r.State == RollerState.Bulging);
+            Assert.IsTrue(s.HitRoller(0, b.Id, "roller_core", 999f, out _, out _).Blocked); Assert.IsTrue(s.Rollers.Contains(b)); Assert.AreEqual(-1, b.Prey);
+            var e = new SquadEyes(new ShepherdNumbers(), null); b.Face = Vector3.right; e.Step(1f, Vector3.zero, Vector3.right, false, new List<Roller> { b }, See((0, b.At.x + 3f, b.At.z, true))); Assert.IsEmpty(e.Players);
         }
+        [Test] public void NeverOnGroundTheGameRefuses()
+        {
+            var n = new ShepherdNumbers(); bool Out(Vector3 v) => v.x < 1f || v.z < 1f; int c = 0; // a house fills the corner x > 1, z > 1
+            for (int seed = 0; seed < 20; seed++) foreach (var at in Places(n, seed, new RiseGround(seed, n, Out), See((0, -25f, 0f, true)))) { c++; Assert.IsTrue(Out(at)); } Assert.Greater(c, 200);
+            Assert.IsEmpty(Places(n, 1, new RiseGround(1, n, _ => false), See((0, 25f, 0f, true))));
+        }
+        [Test] public void NeverBehindAWall()
+        {
+            var n = new ShepherdNumbers(); var wall = Walls((5f, -50f, 50f, 9f)); int c = 0; for (int seed = 0; seed < 20; seed++) foreach (var at in Places(n, seed, new RiseGround(seed, n), See((0, 25f, 0f, true)), 30f, wall)) { c++; Assert.Less(at.x, 5f); } Assert.Greater(c, 200);
+        }
+        [Test] public void StepOnTheBulgeAndItSwellsElsewhereOrFallsBack()
+        {
+            foreach (bool room in new[] { true, false })
+            {
+                var n = new ShepherdNumbers(); bool open = true; var s = Squad(n, f: new RiseGround(1, n, _ => open)); var p = See((0, 25f, 0f, true), (1, 30f, 0f, false)); Until(s, p, () => !s.Rollers.Any(r => r.State == RollerState.Bulging));
+                var b = s.Rollers.First(r => r.State == RollerState.Bulging); var was = b.At; var q = p[1]; q.At = was; p[1] = q; open = room; bool moved = false, fell = false; // the second player, whom nobody sees, stands on it
+                for (int i = 0; i < 24; i++) { s.Step(Dt, p); moved |= s.Events.Any(e => e.Kind == PatrolEventKind.Moved && e.Roller == b.Id); fell |= s.Events.Any(e => e.Kind == PatrolEventKind.FellBack && e.Roller == b.Id); Assert.IsFalse(s.Events.Any(e => e.Kind == PatrolEventKind.Burst)); }
+                Assert.AreEqual(room, moved); Assert.AreEqual(!room, fell); if (room) Assert.GreaterOrEqual((b.At - was).magnitude, 6f); else Assert.IsFalse(s.Rollers.Contains(b));
+            }
+        }
+        [Test] public void NoTwoOnOnePlaceAndTheSamePlacesOnEveryMachine()
+        {
+            var n = new ShepherdNumbers(); var p = See((0, 40f, 0f, true)); var a = Places(n, 5, new RiseGround(5, n), p); CollectionAssert.AreEqual(a, Places(n, 5, new RiseGround(5, n), p)); CollectionAssert.AreNotEqual(a, Places(n, 6, new RiseGround(6, n), p)); var g = new RiseGround(5, n); var none = new List<Roller>(); g.Pick(3, 1, Vector3.zero, null, none, null, null, out var u); g.Pick(4, 1, Vector3.zero, null, none, null, null, out var v); Assert.Greater(Vector3.Angle(u, v), 1f);
+            for (int i = 0; i < a.Count; i++) for (int k = 0; k < i; k++) Assert.GreaterOrEqual((a[i] - a[k]).magnitude, 1.2f);
+        }
+        [Test] public void ItStandsOnTheGroundsHeight() { var n = new ShepherdNumbers(); foreach (var at in Places(n, 1, new RiseGround(1, n, null, v => v.x * 0.5f), See((0, 25f, 0f, true)))) Assert.AreEqual(at.x * 0.5f, at.y, 1e-4f); }
         [Test] public void TwoPlayersItGoesForTheNearestItSeesAndHoldsWhileEitherIsSeen()
         {
             var s = Squad(new ShepherdNumbers()); s.Step(Dt, See((7, 30f, 0f, true), (9, 0f, 20f, true))); Assert.AreEqual(9, s.Target); Run(s, 8f, See((7, 30f, 0f, true), (9, 0f, 20f, false))); Assert.AreEqual(7, s.Target); Assert.AreEqual(ShepherdState.Stands, s.State);
         }
-        [Test] public void ASharedCapCountsTheOthers() { var s = Squad(new ShepherdNumbers()); var p = See((0, 25f, 0f, true)); for (int i = 0; i < 1200; i++) s.Step(Dt, p, 0f, 8); Assert.AreEqual(12, s.Rollers.Count); }
+        [Test] public void ASharedCapCountsTheOthers() { var s = Squad(new ShepherdNumbers()); var p = See((0, 25f, 0f, true)); for (int i = 0; i < 1200; i++) s.Step(Dt, p, 8); Assert.AreEqual(12, s.Rollers.Count); }
         [Test] public void EveryTierCanBeMade() { for (int t = 1; t <= 8; t++) { var s = Squad(new ShepherdNumbers(), tier: t); Run(s, 60f, See((0, 25f, 0f, true))); Assert.AreEqual(Tier(t).Cap, s.Rollers.Count, "tier " + t); } }
 
         // ---------------- 2b its eyes and its wander ----------------
@@ -171,7 +200,7 @@ namespace GE.Survival.Shepherd.Tests
             foreach (var q in w) { if ((a.x - q.x) * (b.x - q.x) >= 0f) continue; float t = (q.x - a.x) / (b.x - a.x), z = Mathf.Lerp(a.z, b.z, t), y = Mathf.Lerp(a.y, b.y, t); if (z >= q.z0 && z <= q.z1 && y <= q.top) return false; }
             return true;
         };
-        static PatrolSquad Eyed(ShepherdNumbers n, Func<Vector3, Vector3, bool> clear, Func<Vector3, Vector3, bool> way = null, int seed = 1, int id = 3) => new PatrolSquad(id, seed, Vector3.zero, Tier(), Kind("shepherd"), Kind("roller"), new ShellField(seed, n), n, clear, way);
+        static PatrolSquad Eyed(ShepherdNumbers n, Func<Vector3, Vector3, bool> clear, Func<Vector3, Vector3, bool> way = null, int seed = 1, int id = 3) => new PatrolSquad(id, seed, Vector3.zero, Tier(), Kind("shepherd"), Kind("roller"), new RiseGround(seed, n), n, clear, way);
         // everybody looks one way, and stays
         static void Stare(PatrolSquad s, Vector3 way) { foreach (var r in s.Rollers) { r.Face = way; } }
         static List<Seen> One(float x, float z, float range = 35f, float tall = 1.8f, int id = 0) => new List<Seen> { new Seen { Player = id, At = new Vector3(x, 0f, z), There = true, RangeM = range, TallM = tall } };
@@ -179,7 +208,7 @@ namespace GE.Survival.Shepherd.Tests
         [Test] public void AWalledManIsNotSeenAndWhenHeStepsOutHeIs()
         {
             var wall = Walls((10f, -20f, 20f, 3f)); var s = Eyed(new ShepherdNumbers(), wall); Run(s, 20f, One(14f, 0f), q => { foreach (var r in q.Rollers) { Assert.AreEqual(-1, r.Prey); Assert.Less(r.At.x, 10f); } Assert.IsFalse(q.Fights); q.At = Vector3.zero; });
-            Stare(s, Vector3.right); Run(s, 0.3f, One(9f, 0f)); Assert.IsTrue(s.Fights); Assert.AreEqual(ShepherdState.RaisesRail, s.State);
+            Stare(s, Vector3.right); Run(s, 0.3f, One(9f, 0f)); Assert.IsTrue(s.Fights); Assert.AreEqual(ShepherdState.Plants, s.State);
         }
         [Test] public void TheEyesAreTheHoodAndTheIrisesNotTheRail()
         {
@@ -308,7 +337,7 @@ namespace GE.Survival.Shepherd.Tests
         }
         [Test] public void Rule4TheRestKeepAttackingEvenWithFew()
         {
-            for (int id = 0; id < 12; id++) { var s = Squad(new ShepherdNumbers { shellFill = 0f }, 7, id); /* no shell lies there: nobody new */ int all = s.Rollers.Count; Run(s, 20f, See((0, 30f, 0f, true)), q => { Shoot(q, East); Assert.GreaterOrEqual(q.Rollers.Count(r => r.State == RollerState.Free), 2); }); Assert.AreEqual(all - 2, s.Wall.Count); }
+            for (int id = 0; id < 12; id++) { var s = Squad(new ShepherdNumbers(), 7, id, f: new RiseGround(7, new ShepherdNumbers(), _ => false)); /* no open ground: nobody new */ int all = s.Rollers.Count; Run(s, 20f, See((0, 30f, 0f, true)), q => { Shoot(q, East); Assert.GreaterOrEqual(q.Rollers.Count(r => r.State == RollerState.Free), 2); }); Assert.AreEqual(all - 2, s.Wall.Count); }
         }
         [Test] public void Rule5TheFireIsSeenAboveIt() { for (int t = 1; t <= 8; t++) Assert.Less(Pile.HeightOf(Tier(t).Wall, new ShepherdNumbers()), 5.3f, "tier " + t); /* Art: the cage fire is 5.3 m up when planted */ }
         [Test] public void Rule6ItHammersOnBehindIt() { int c = 0; var u = Squad(new ShepherdNumbers()); var w = Squad(new ShepherdNumbers()); int d = 0; var p = See((0, 30f, 0f, true)); Run(u, 24f, p, q => c += q.Events.Count(e => e.Kind == PatrolEventKind.Blow)); Run(w, 24f, p, q => { d += q.Events.Count(e => e.Kind == PatrolEventKind.Blow); Shoot(q, East); }); Assert.AreEqual(c, d); Assert.Greater(w.Wall.Count, 0); }
