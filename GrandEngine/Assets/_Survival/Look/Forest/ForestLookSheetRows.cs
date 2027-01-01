@@ -45,6 +45,8 @@ namespace GE.Survival.Look.Forest
             SwStatic("look.snow_gale_floor", () => SnowLook.GaleFloor, v => SnowLook.GaleFloor = v);   // in a gale the ground drift keeps a steady floor between gusts (off: as the slope gale was approved)
             SwStatic("look.snow_wall_ribbons", () => SnowLook.WallRibbons, v => SnowLook.WallRibbons = v);   // snow meeting a wall as travelling ribbons (needs the blocker rule)
             SwStatic("look.snow_wall_puffs", () => SnowLook.WallPuffs, v => SnowLook.WallPuffs = v);   // snow meeting a wall as soft puffs growing out of the ground drift (needs the blocker rule)
+            SwStatic("look.snow_aloft", () => SnowLook.Aloft, v => SnowLook.Aloft = v);   // blown snow as high as the wind is strong (one curve; 2.5 m at 14 m/s), more streamers aloft
+            SwStatic("look.snow_aloft_haze", () => SnowLook.AloftHaze, v => SnowLook.AloftHaze = v);   // a thin grainy haze of moving snow between the streamers, clear at the feet, thicker with distance
             SwStatic("look.snow_blown", () => SnowLook.Blown, v => { SnowLook.Blown = v; ForestLook.Ensure(); });        // a thin layer of snow streaming over the surface in wind
             SwStatic("look.snow_fire", () => SnowLook.Fire, v => { SnowLook.Fire = v; ForestLook.Ensure(); });           // the fire's light wraps into the snow; a glazed ring by the fire
             SwStatic("look.snow_relief", () => SnowLook.Relief, v => { SnowLook.Relief = v; ForestLook.Ensure(); });     // wind-carved lumps and ridges 0.3 to 2 m, fine bump on top, scoured and soft patches

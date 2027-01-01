@@ -736,3 +736,19 @@ My reading:
 - DEAR: the look itself in calm air (+1.5 to +1.9 ms: haze, rays, snow), more than all the wind. And the blocker map's remake: its heaviest draw is 5 to 20 times over its allowance. That is a hitch when a wall is placed or a door opens, and it grows with the number of pieces.
 - CUT FIRST, if a cut is needed: nothing of the wind per frame. Mend the spreading of the blocker map first (smaller slices a draw). If frame time must come down, look at the haze and rays, not at the wind.
 - Limits of this number: one strong card, batch mode, one camera, no game logic running beside it. On a weak card the sheets and puffs (area on screen) will weigh more than here.
+
+## Written after the cost run, NOT COMPILED OR RUN: blown snow as high as the wind is strong
+
+The director: "the stronger the wind the more it can lift up from the floor... wind this strong should see the gale like 2 m + high." Today the tallest drawn snow at 14 m/s is about 1.5 m and faint up there.
+
+- **Step A, `look.snow_aloft` (OFF).** One curve gives the top of the blown snow from the wind's speed: 6 m/s 0.2 m, 10 m/s 0.5 m, 14 m/s 2.5 m, 20 m/s 5 m (`SnowLook.AloftMs`, `AloftTopM`). A local wind lifts by its own speed on the same curve. Most streamers still start low, few high, none at one level; a second set of the same 1 024 lives in the upper half. Snow aloft passes over a wall instead of being cut behind it.
+- **Step B, `look.snow_aloft_haze` (OFF), on top of A.** Wide, very faint grainy patches drifting with the wind between the streamers: clear within 4 m of the eye, thickening to 20 m, gone by 45 m.
+- **The puff mend (only while `look.snow_wall_puffs` is on).** Puffs are smears 2.7 times longer along their travel than across, torn harder, on 0.5 m squares. The ordinary streamers before a face still rise (that is his "lift a bit before it hit the wall"), but 1.5 times instead of 3, and run short and straight there so nothing creases.
+- Bench: `_aloft` / `_ahaze` in a view's name; a name ending `_apair` takes approved, A, A + B at one instant; cost rows for A, for A + B and for the gale floor on.
+
+Weak points known before any run:
+- The curve's numbers are the director's to tune and sit in code fields, not in a sheet data row: my rows carry only on/off. NEEDS A HOOK for number rows.
+- Over a wall: the map knows a wall's height only within about 3 m behind it. Farther into the lee the snow aloft is still cut at every height.
+- At 2.5 m the streamers pass his camera. They fade over the last 3 m before the lens (as today); whether that flickers is not known until a clip.
+- The haze is the part most likely to read as a wash or to cost: its price is its area on screen.
+- A straight streamer before a face no longer follows the air sliding along the wall.

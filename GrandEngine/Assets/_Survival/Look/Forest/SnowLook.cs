@@ -101,6 +101,20 @@ namespace GE.Survival.Look.Forest
         static float runD, localRun; static Vector2 gustV; static readonly Dictionary<Camera, Vector4> pivs = new Dictionary<Camera, Vector4>(); static readonly Vector4[] lwArr = new Vector4[4]; static readonly float[] lwWall = new float[4];
         /// <summary>look.snow_gale_floor: in a gale the ground drift never drops to nothing between gusts (a steady floor with the gusts on top). OFF by default: the slope gale was approved without it.</summary>
         public static bool GaleFloor;
+        /// <summary>look.snow_aloft: the height of blown snow follows the wind's speed on ONE curve (AloftMs -> AloftTopM), and a second set of streamers lives in its upper half. OFF: the gale he approved stays as it is.
+        /// In life: drifting snow creeps within about 10 cm of the ground; as the wind grows the grains are carried up, and blowing snow is by definition raised above eye height, dense low and thinning upward. (The Lead's facts, not checked by me.)</summary>
+        public static bool Aloft;
+        /// <summary>look.snow_aloft_haze: a thin grainy haze of moving snow between the streamers, clear within 4 m of the eye and thickening to 20 m. OFF. The risky part for look and cost.</summary>
+        public static bool AloftHaze;
+        /// <summary>THE CURVE, the director's to tune: wind m/s -> the top of the blown snow, m. NEEDS A HOOK: these belong in a data row of the sheet; my switch rows carry only on/off.</summary>
+        public static float[] AloftMs = { 6f, 10f, 14f, 20f }, AloftTopM = { 0.2f, 0.5f, 2.5f, 5f };
+        public static float AloftTop(float ms)
+        {
+            var a = AloftMs; var b = AloftTopM; if (ms <= a[0]) return b[0] * Mathf.Clamp01(ms / Mathf.Max(a[0], 0.1f));
+            for (int k = 1; k < 4; k++) if (ms < a[k]) return Mathf.Lerp(b[k - 1], b[k], (ms - a[k - 1]) / Mathf.Max(a[k] - a[k - 1], 0.01f));
+            return b[3];
+        }
+        static MaterialPropertyBlock streamHi, streamHaze; static readonly int idAloftMs = Shader.PropertyToID("_GES_AloftMs"), idAloftTop = Shader.PropertyToID("_GES_AloftTop"), idAloftK = Shader.PropertyToID("_GES_AloftK");
         /// <summary>look.snow_wall_ribbons: snow meeting a wall drawn as travelling ribbons (batch 6; g24: reads as rags). ON so the picture stays as run g24 until the puffs are judged.</summary>
         public static bool WallRibbons = true;
         /// <summary>look.snow_wall_puffs: snow meeting a wall drawn as soft round puffs that start in the ground drift, climb the face, roll back or go over the top. OFF: not yet run.</summary>
@@ -196,7 +210,7 @@ namespace GE.Survival.Look.Forest
             if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
             if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); Shader.SetGlobalVector(idCoverOn, Vector4.zero); return; }
             Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet); Shader.SetGlobalTexture(idField, w.Field); Shader.SetGlobalVector(idHigh, new Vector4(HighAmt, 1f, 0f, 0f));
-            { bool cov = FieldOn && WindBlock.On && w.CoverAny && w.Cover; Shader.SetGlobalVector(idCoverOn, new Vector4(cov ? 1f : 0f, GaleFloor ? 1f : 0f, 0f, 0f)); Shader.SetGlobalTexture(idCover, cov ? w.Cover : Texture2D.blackTexture); Shader.SetGlobalTexture(idTurn, cov && w.Turn ? w.Turn : Texture2D.grayTexture); }
+            { bool cov = FieldOn && WindBlock.On && w.CoverAny && w.Cover; Shader.SetGlobalVector(idCoverOn, new Vector4(cov ? 1f : 0f, GaleFloor ? 1f : 0f, WallPuffs && WindBlock.Deflect ? 1f : 0f, 0f)); Shader.SetGlobalTexture(idCover, cov ? w.Cover : Texture2D.blackTexture); Shader.SetGlobalTexture(idTurn, cov && w.Turn ? w.Turn : Texture2D.grayTexture); }
             if (Blown && (windMs > BlownFromMs || nLocal > 0)) Sheets(cam, at, nLocal > 0);
             // uv = (xz - xy) * z: the centre of texel 0 is grid point I0
             Shader.SetGlobalVector(idWin, new Vector4(ground.Origin.x + (w.I0 - 0.5f) * ground.Cell, ground.Origin.y + (w.J0 - 0.5f) * ground.Cell, 1f / (N * ground.Cell), 1f));
@@ -249,8 +263,21 @@ namespace GE.Survival.Look.Forest
             if (FieldOn && Streamers && pk > 0.01f && (BenchSkip & 4) == 0)
             {   // THE STREAMERS: 32 x 32 ribbons, a 2 m square each, 64 m across, gone by 32 m. One draw, 8 192 triangles, thin.
                 if (!stream) stream = Ribbons(32, "snow streamers (bench)"); if (streamBlock == null) streamBlock = new MaterialPropertyBlock();
-                streamBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 1.5f)); streamBlock.SetVector(idPlumeB, new Vector4(2f, 18f, 24f, 1.5f)); // 1.5 m squares: 48 m across, gone by 24 m
+                float sTop = Aloft ? AloftTop(windMs) : StreamTopM; Shader.SetGlobalVector(idAloftMs, new Vector4(AloftMs[0], AloftMs[1], AloftMs[2], AloftMs[3])); Shader.SetGlobalVector(idAloftTop, new Vector4(AloftTopM[0], AloftTopM[1], AloftTopM[2], AloftTopM[3])); Shader.SetGlobalVector(idAloftK, new Vector4(BlownFullMs / Mathf.Max(BlownAmt, 0.01f), 0f, 0f, 0f));
+                streamBlock.SetVector(idPlumeC, new Vector4(0f, 0f, Aloft ? 1f : 0f, 0f)); streamBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, sTop, 1.5f)); streamBlock.SetVector(idPlumeB, new Vector4(2f, 18f, 24f, 1.5f)); // 1.5 m squares: 48 m across, gone by 24 m
                 Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, streamBlock, false, false, false);
+                if (Aloft && (BenchSkip & 256) == 0)
+                {   /* STEP A: the same 1 024 ribbons once more, shifted half a square, living only in the upper half of the height. One more draw of 8 192 thin triangles. */
+                    if (streamHi == null) streamHi = new MaterialPropertyBlock();
+                    streamHi.SetVector(idPlume, new Vector4(pk, StreamLenM, sTop, 1.5f)); streamHi.SetVector(idPlumeB, new Vector4(2f, 18f, 24f, 1.5f)); streamHi.SetVector(idPlumeC, new Vector4(0.5f, 0.5f, 2f, 0f));
+                    Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, streamHi, false, false, false);
+                }
+                if (AloftHaze && (BenchSkip & 512) == 0)
+                {   /* STEP B: the haze. The same mesh on 3 m squares (96 m across), each a patch 3.6 to 6.4 m across, gone by 45 m. One more draw; what it costs is its AREA on screen. */
+                    if (streamHaze == null) streamHaze = new MaterialPropertyBlock();
+                    streamHaze.SetVector(idPlume, new Vector4(pk, StreamLenM, AloftTop(windMs), 3f)); streamHaze.SetVector(idPlumeB, new Vector4(2f, 30f, 45f, 2f)); streamHaze.SetVector(idPlumeC, new Vector4(0.25f, 0.25f, 3f, 0f));
+                    Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, streamHaze, false, false, false);
+                }
                 if (WindBlock.On && WindBlock.Deflect && WindBlock.Boxes.Count > 0)
                 {   /* batch 6, SNOW MEETING A WALL (the director: "lift a bit before it hit the wall. And at the wall it curl up"): the same 1 024 ribbons once more on 0.5 m squares, 16 m across, fading from 6 m and gone by 8 m.
                        Only those born in the 3 m before a windward face are drawn. THE BUDGET: at most 144 on a 12 m wall (one per square of its 3 m strip), none at a wall farther than 8 m from the eye; one more draw of 8 192 thin triangles. */
@@ -263,7 +290,7 @@ namespace GE.Survival.Look.Forest
                     {   /* THE PUFFS (mode 4). Same mesh, each ribbon flattened to one round patch up to 0.7 m across. THE BUDGET: near pass 0.75 m squares (24 m across), fading 9 to 12 m: at most about 64 on a 12 m wall;
                            far pass 1.5 m squares, in from 8 m, fading 14 to 20 m: at most about 16. Two draws of 8 192 triangles, most thrown away in the vertex stage. What costs is their AREA (soft patches over each other), so the cost run must measure it. */
                         if (puffNear == null) { puffNear = new MaterialPropertyBlock(); puffFar = new MaterialPropertyBlock(); }
-                        puffNear.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 0.75f)); puffNear.SetVector(idPlumeB, new Vector4(4f, 9f, 12f, 1f)); Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, puffNear, false, false, false);
+                        puffNear.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 0.5f)); puffNear.SetVector(idPlumeB, new Vector4(4f, 9f, 12f, 1f)); Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, puffNear, false, false, false);
                         puffFar.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 1.5f)); puffFar.SetVector(idPlumeB, new Vector4(4f, 14f, 20f, 8f)); Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, puffFar, false, false, false);
                     }
                 }
