@@ -40,7 +40,7 @@ Shader "GE/Survival/Look/ForestAirVeil"
             float GlowAlong(float3 o, float3 dir, float T, float3 L)
             {
                 float3 q = o - L; float b = dot(q, dir); float c = sqrt(max(dot(q, q) - b * b, 0.02));
-                return (atan((b + T) / c) - atan(b / c)) / c * exp(-c * 0.13); // and the fog swallows the light again some metres out
+                return (atan((b + T) / c) - atan(b / c)) / c * exp(-c * _GEF_Air2.w); // and the fog swallows the light again some metres out: sooner in thick air (a blizzard), so the glow stays a ball round the fire and does not tint the whole picture
             }
             half3 LightAt(float3 p, float4 L, half4 C) { float3 d = p - L.xyz; float d2 = dot(d, d); float k = saturate(1.0 - d2 / max(L.w * L.w, 1e-3)); return C.rgb * (k * k / (d2 + 0.25)) * step(0.001, L.w); }
 
@@ -51,10 +51,10 @@ Shader "GE/Survival/Look/ForestAirVeil"
                 float3 ndc = ComputeNormalizedDeviceCoordinatesWithZ(L, UNITY_MATRIX_VP);
                 float lz = -mul(UNITY_MATRIX_V, float4(L, 1.0)).z; if (lz < 0.3) return 1.0;
                 float2 to = ndc.xy - uv; float len = length(to * float2(_ScaledScreenParams.x / _ScaledScreenParams.y, 1.0));
-                const int N = 32; float dark = 0.0; float reach = _GEF_Air2.z;
+                const int N = 32; float dark = 0.0; float reach = _GEF_Air2.z; float2 perp = normalize(float2(-to.y, to.x) + 1e-5) * float2(_ScaledScreenParams.y / _ScaledScreenParams.x, 1.0); float side = (frac(jitter * 7.31 + 0.37) - 0.5) * 0.03;
                 for (int k = 0; k < N; k++)
                 {
-                    float f = (k + jitter) / N; float2 s = uv + to * f; // f = 0 at the pixel, 1 at the fire
+                    float f = (k + jitter) / N; float2 s = uv + to * f + perp * ((1.0 - f) * side); // f = 0 at the pixel, 1 at the fire. A fire is not a point: the shadow's edge widens away from the trunk, so the ray is spread sideways, more the farther from the fire
                     if (any(s < 0.0) || any(s > 1.0)) continue;
                     float raw = SampleSceneDepth(s); float ez = LinearEyeDepth(raw, _ZBufferParams);
                     #if !UNITY_REVERSED_Z
@@ -62,8 +62,8 @@ Shader "GE/Survival/Look/ForestAirVeil"
                     #endif
                     float3 ws = ComputeWorldSpacePosition(s, raw, UNITY_MATRIX_I_VP);
                     float away = length(ws.xz - L.xz);
-                    bool trunk = abs(ez - lz) < reach && ws.y > L.y + 0.15 + 0.12 * away && away > 0.35 && f < 0.97;
-                    if (trunk) dark = max(dark, 0.55 + 0.45 * f); // one trunk on the way is enough: the ray behind it is dark, darkest behind a trunk close to the fire
+                    float trunk = smoothstep(reach, reach * 0.5, abs(ez - lz)) * smoothstep(0.0, 0.35, ws.y - (L.y + 0.15 + 0.12 * away)) * step(0.35, away) * step(f, 0.97); // soft at the trunk's foot and at the depth limit, no hard cut
+                    dark = max(dark, trunk * (0.55 + 0.45 * f)); // one trunk on the way is enough: the ray behind it is dark, darkest behind a trunk close to the fire
                 }
                 return lerp(1.0 - dark, 1.0, saturate(len * 0.3)); // far out on the screen the ray has widened into nothing
             }

@@ -123,7 +123,7 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
             if (!veil.activeSelf) veil.SetActive(true);
             float fogEnd = Mathf.Max(20f, RenderSettings.fogEndDistance);
             Shader.SetGlobalVector(idAir, new Vector4(AirMist ? MistAmt : 0f, AirGlow || AirShafts ? GlowAmt : 0f, AirShafts ? ShaftAmt * Mathf.Clamp(fogEnd / 60f, 0.35f, 1f) : 0f, AirSnow ? AirSnowAmt : 0f));
-            Shader.SetGlobalVector(idAir2, new Vector4(AirSky ? AirSkyAmt : 0f, GlowK * Mathf.Clamp(140f / fogEnd, 0.6f, 1.8f), ShaftDepthM, 0f));
+            Shader.SetGlobalVector(idAir2, new Vector4(AirSky ? AirSkyAmt : 0f, GlowK * Mathf.Clamp(140f / fogEnd, 0.6f, 1.3f), ShaftDepthM, 0.13f * Mathf.Clamp(70f / fogEnd, 1f, 2.6f)));
             Shader.SetGlobalVector(idAirSnow, (Vector4)(RenderSettings.fogColor.linear * 1.18f));
         }
         void OnEnable() { RenderPipelineManager.beginCameraRendering += PerCamera; }

@@ -264,6 +264,25 @@ namespace GE.Survival.Look.Forest.EditorTools
             var sw = System.Diagnostics.Stopwatch.StartNew(); for (int k = 0; k < n; k++) cam.Render(); RenderTexture.active = rt; one.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); sw.Stop(); RenderTexture.active = null;
             return sw.Elapsed.TotalMilliseconds / n;
         }
+        static IEnumerator NightCost(Cam c, int w, int h)
+        {
+            yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+            var sets = new List<string> { "today", "today2", "nodepth", "control", "airglow", "airshafts", "fireshadow", "airsnow", "airglow+airshafts+fireshadow", "airglow+airshafts+fireshadow+airsnow" };
+            var got = new Dictionary<string, List<double>>(); foreach (var s in sets) got[s] = new List<double>();
+            var rp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline; var dp = rp.GetType().GetProperty("supportsCameraDepthTexture"); bool depthWas = (bool)dp.GetValue(rp);
+            var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            for (int round = 0; round < 9; round++)
+                foreach (var s in sets)
+                {
+                    Set(s == "nodepth" ? "today" : s); dp.SetValue(rp, s == "nodepth" ? false : depthWas); yield return Frames(5); // nodepth: today's picture with the render asset's depth texture off (in memory, put back below)
+                    var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
+                    double ms = Draws(cam, rt, one, 30); cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
+                    if (round > 0) got[s].Add(ms);
+                }
+            dp.SetValue(rp, depthWas); RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); Set("today"); yield return Frames(4); Time.timeScale = 1f;
+            foreach (var s in sets) { var l = got[s]; l.Sort(); File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "night,{0},{1}x{2},{3},{4:0.000},{5:0.000},{6:0.000}\n", c.Name, w, h, s, l[l.Count / 2], l[0], l[l.Count - 1])); }
+            Say($"  night cost {w}x{h}: depth texture was {(depthWas ? "on" : "off")} in the render asset {rp.name}; today {got["today"][4]:0.000} ms, without depth {got["nodepth"][4]:0.000} ms");
+        }
         static IEnumerator Cost(Cam c, string state)
         {
             yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
@@ -324,6 +343,21 @@ namespace GE.Survival.Look.Forest.EditorTools
 
             if (mode == "scout") { yield return Scout(me, forest); yield break; }
             if (mode == "snow") { yield return Snow(); yield break; }
+            if (mode == "nightset")
+            {   // the night set for the hand-in: calm night and night blizzard, each lever and the set
+                string[] ns = { "today", "airglow", "airglow+airshafts", "fireshadow", "airglow+airshafts+fireshadow", "airglow+airshafts+fireshadow+airsnow", "today_again" };
+                Light(true, WeatherKind.Snowfall, false); yield return Stand(cams["e"]); yield return Secs(50f); yield return Fire(cams["e"]);
+                foreach (var n in new[] { "g2", "e" }) { yield return Stand(cams[n]); Time.timeScale = 0f; yield return Frames(3); foreach (var st in ns) { Set(st); yield return Frames(6); Shot(cams[n], st, "night"); } Set("today"); Time.timeScale = 1f; }
+                Light(true, WeatherKind.Blizzard, true); yield return Secs(60f);
+                foreach (var n in new[] { "g2", "e" }) { yield return Stand(cams[n]); Time.timeScale = 0f; yield return Frames(3); foreach (var st in ns) { Set(st); yield return Frames(6); Shot(cams[n], st, "nightblizzard"); } Set("today"); Time.timeScale = 1f; }
+                Rule(true); Set("today"); yield return Frames(5); yield break;
+            }
+            if (mode == "nightcost")
+            {   // the night set's cost split for the office: the depth texture alone, each lever, and the set, at two picture sizes (what grows with the pixels shows between them)
+                Light(true, WeatherKind.Snowfall, false); yield return Stand(cams["e"]); yield return Secs(50f); yield return Fire(cams["e"]);
+                foreach (var size in new[] { new Vector2Int(1920, 1080), new Vector2Int(1280, 720), new Vector2Int(2560, 1440) }) yield return NightCost(cams["g2"], size.x, size.y);
+                Rule(true); Set("today"); yield return Frames(5); yield break;
+            }
             if (mode == "air")
             {   // a short run for the air alone: day at a, b and behind him; night by the fire at e and behind him
                 string[] daySets = { "today", "airmist", "airsky", "airsnow", "best" }, nightSets = { "today", "airglow", "airshafts", "airsnow", "best" };

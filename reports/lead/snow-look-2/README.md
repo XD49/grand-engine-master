@@ -21,12 +21,12 @@ Every lever is its own switch, OFF by default. All use the game's own snow data 
 | Switch | In nature | Cost (card) | Pick |
 |---|---|---|---|
 | `look.snow_form` | Closed cloud lights from the whole sky: no shadow. A hollow sees less sky and is a tone darker. | +0.1 ms | yes |
-| `look.snow_blue` | Light goes into snow and comes out without its red: shade and dents are blue-grey, never grey or black. | about 0 | yes |
+| `look.snow_blue` | Shaded snow is lit only by the sky, so it takes the sky's colour: blue-grey, never neutral grey or black. Blue from inside the snow shows only in deep holes (corrected 1 Jan from the Lead's reference). | about 0 | yes |
 | `look.snow_kinds` | Powder is matt; wind crust is harder with a slight sheen and fine ridges; a trodden trail is denser, darker, bluer. | +0.1 ms | yes |
 | `look.snow_contact` | Snow beside a trunk or rock sees less sky: a soft dark line. Uses the renderer's own occlusion pass. | +0.2 ms | yes |
 | `look.snow_tracks` | A footprint is lit only through the snow: blue inside; crumbs at its edge. | about 0 | yes |
 | `look.snow_drifts` | Wind lays long low swells across its path. Drawn only. | +0.3 ms | yes |
-| `look.snow_wells` | Wind digs a well round each trunk foot and lays a tail behind it. Drawn only. | +0.2 ms | yes, by day |
+| `look.snow_wells` | Wind digs a well round each trunk foot and lays a tail behind it. Drawn only. UNVERIFIED: no source found for the shapes. | +0.2 ms | yes, by day |
 | `look.snow_fire` | Firelight soaks into snow and wraps a drift; a glazed melt ring by the fire mirrors the flame. | +0.3 ms | yes |
 | `look.snow_sparkle` | Crystals flash only when a small bright light, crystal and eye line up: by fire, almost never under cloud. | about 0 | leave out for now |
 | `look.snow_blown` | In wind the loose top streams ankle high and softens the surface. | about 0 | judge in motion first |
