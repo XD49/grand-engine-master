@@ -435,6 +435,17 @@ namespace GE.Survival.Look.Forest.EditorTools
                     SnowLook.LocalWind lw = null; if (q[7] == "1") { lw = new SnowLook.LocalWind { RadiusM = 6f, Ms = 16f, HeightM = 6f }; SnowLook.LocalWinds.Add(lw); var f2 = Quaternion.Euler(0f, c.Yaw, 0f) * Vector3.forward; lw.At = q.Length >= 13 ? new Vector3(F(11), 0f, F(12)) : T.Player.transform.position + f2 * 14f; yield return Secs(1f); }
                     var pp = T.Player.transform.position; var r = WindField.At(SnowLook.Ground, O.Snow.WindToward, pp.x, pp.z);
                     Say($"  wp {q[0]}: at x {pp.x:0} z {pp.z:0} height {pp.y:0}, looking {c.Yaw:0} deg, wind toward {O.Snow.WindDeg:0} deg at {SnowLook.BenchWindMs:0} m/s; the field here: factor {r.Factor:0.00}, lift {r.Lift:0.00}, spill {r.Spill:0.00}; the sun is seen {SunPath.SunSeenNow:0.00}");
+                    {   // the lip by numbers (the Lead): the place of most spill within 60 m along the wind through the player, and 5 m either side of it: wind factor, spill, loose snow
+                        var g = SnowLook.Ground; var wt = O.Snow.WindToward; float bs = -1f, bd = 0f;
+                        for (float d = -60f; d <= 60f; d += 1f) { var rr = WindField.At(g, wt, pp.x + wt.x * d, pp.z + wt.y * d); if (rr.Spill > bs) { bs = rr.Spill; bd = d; } }
+                        string row = ""; foreach (float o5 in new[] { -5f, 0f, 5f })
+                        {
+                            float lx = pp.x + wt.x * (bd + o5), lz = pp.z + wt.y * (bd + o5); var rr = WindField.At(g, wt, lx, lz);
+                            int li = Mathf.Clamp(Mathf.RoundToInt((lx - g.Origin.x) / g.Cell), 0, g.Nx - 1), lj = Mathf.Clamp(Mathf.RoundToInt((lz - g.Origin.y) / g.Cell), 0, g.Nz - 1);
+                            row += string.Format(Inv, " [{0:+0;-0;0} m: factor {1:0.00} spill {2:0.00} loose {3:0} cm]", o5, rr.Factor, rr.Spill, g.LooseAt(li, lj) * 100f);
+                        }
+                        Say(string.Format(Inv, "    most spill along the wind: {0:0} m {1} of the player, x {2:0} z {3:0}:{4}", Mathf.Abs(bd), bd >= 0f ? "downwind" : "upwind", pp.x + wt.x * bd, pp.z + wt.y * bd, row));
+                    }
                     DayShot(c, q[0], "wp");
                     if (q[8] == "1") { string d = Path.Combine(cd, "wp_" + q[0]); Directory.CreateDirectory(d); int nf = 0; filmFree = free; filmCam = c; yield return Filmed(lw != null && q.Length < 13 ? PassOver(lw, 9f) : Secs(6f), d, () => nf++); filmFree = false; }
                     if (lw != null) SnowLook.LocalWinds.Remove(lw); Set("today");

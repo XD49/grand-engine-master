@@ -296,3 +296,17 @@ Compiled first try, 0 errors, bench PASS, off = today max difference 0. Sheets o
 
 No phone pictures made: one good view of three questions is not an answer.
 Next: make the streamers carry (fewer gates, more of them high in a gale), a wind-facing slope, find why the lip gives so little, then the rim wall.
+
+## After g12, CODE ONLY, not compiled or run (the Lead's order: streamers carry, wind-facing slope, the lip by numbers, the rim wall)
+
+Target set by the Lead: the low-ridge gale view of g12 is the strength to reach at a crest; the flat floor in a gale about half of it, knee high with wisps
+to the waist, legs veiled from behind; a fresh wind clearly less; calm nothing.
+
+- **Streamers carry**: about three times wider (0.1 to 0.6 m, wider the higher), 1.7 times brighter, 7 m long, more of them up high (chance to the power 1.3,
+  was squared), each climbs as it runs, and they are denser (1.5 m squares, 48 m across, gone by 24 m).
+- **The rim wall is made of streamers**: under a local wind they stand up to four times higher. The one-surface ring (`SnowLook.RingWall`) is OFF.
+  Lost with it for now: `LocalWind.HeightM` no longer changes the rim (it only scaled the ring). To be put back on the streamers.
+- **The lip by numbers**: every proof view prints the place of most spill within 60 m along the wind through the player, and 5 m either side of it:
+  wind factor, spill, loose snow in cm. That separates "no spill in the field" from "spill, but drawn too faint".
+- **A wind-facing slope**: x 204 z -1180, rising about 1 in 3 toward the west, nothing higher upwind within 48 m. Picked from the land map with the field's
+  lee rule (the field itself cannot be asked 130 m from the player before a run); the run prints the field's value there.

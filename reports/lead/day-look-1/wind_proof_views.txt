@@ -1,9 +1,11 @@
 # name x z yaw pitch windTowardDeg ms local clip [over fov]     seed 1. The sun stands about south.
 # Second list (after run g11): the first list's slope and cliff lip stood in the crash site (hull pieces, fires). These stand 100 m and more from it.
-# 1. a slope (about 1 in 6, rising to the north-east) in a gale, from the side: the world wind (toward 260 = west) crosses the picture left to right
-slope_side 282 -1040 185 4 -1 14 0 1 1.2 55
-slope_man 282 -1046 190 8 -1 14 0 1
-slope_fresh 282 -1040 185 4 -1 7 0 0 1.2 55
+# Third list (after run g12): the slope at x 282 was in a lee (field 0.20). This one FACES the world wind: it rises about 1 in 3 toward the west, no higher ground
+# upwind within 48 m (picked from the land map by the lee rule; the run prints the field's own value there).
+# 1. a wind-facing slope in a gale, from the side: the world wind (toward 260 = west) crosses the picture left to right, uphill
+slope_side 204 -1174 185 4 -1 14 0 1 1.2 55
+slope_man 204 -1180 190 8 -1 14 0 1
+slope_fresh 204 -1174 185 4 -1 7 0 0 1.2 55
 # the flat forest floor at the bench spot, from the side, low: does height read, do you see through it
 flat_side 70 -1094 185 3 -1 14 0 1 0.9 55
 flat_side_t 70 -1094 185 3 -1 14 0 0 0.9 55
@@ -17,5 +19,5 @@ clifffoot_at 20 -996 250 -8 180 14 0 1 1.7 60
 clifftop_at 40 -1032 262 4 180 14 0 0 1.7 60
 # 3. the radial source passing (6 m wide, 6 m up, 16 m/s down), world wind fresh: flat ground, the slope, the cliff foot
 radial_flat 70 -1094 185 10 -1 7 1 1 1.6 60
-radial_slope 282 -1040 185 8 -1 7 1 1 1.6 60
+radial_slope 204 -1174 185 8 -1 7 1 1 1.6 60
 radial_cliff 20 -978 180 -4 -1 7 1 1 1.6 60

@@ -77,8 +77,10 @@ Shader "GE/Survival/Look/SnowPlume"
                 float base = 0.0;
                 if (mode > 1.5)
                 {   // a streamer: its own height (most low, few high), nearly level, fainter the higher it runs; a face or a lip throws it higher
-                    float top = _GES_Plume.z * (0.3 + 0.7 * big) * (1.0 + 2.0 * fb.b + 3.0 * fb.a * saturate(fb.r)); base = top * r3 * r3;
-                    Hh = 0.08 + 0.15 * top; S *= lerp(1.0, 0.4, r3 * r3);
+                    // run g12: they hardly showed (a hand-high pale band in a gale). Now wider, brighter, more of them up high, each climbing as it runs;
+                    // and under a local wind (a downwash) they stand up to four times higher: THE RIM WALL is made of them, not of a surface
+                    float top = _GES_Plume.z * (0.3 + 0.7 * big) * (1.0 + 2.0 * fb.b + 3.0 * fb.a * saturate(fb.r) + 3.0 * saturate(lS)); base = top * pow(r3, 1.3);
+                    Hh = 0.10 + 0.30 * top; S *= lerp(1.0, 0.55, r3 * r3);
                 }
                 float u = i.v.x; float rise = pow(max(u, 1e-3), 0.6);
                 float3 wdir = float3(wd.x, 0, wd.y), side = float3(ac.x, 0, ac.y);
@@ -86,9 +88,9 @@ Shader "GE/Survival/Look/SnowPlume"
                 if (mode > 1.5) { float2 uvc = (c.xz - _GES_MapWin.xy) * _GES_MapWin.z; if (all(uvc > 0.01) && all(uvc < 0.99)) c.y += SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uvc, 0).r - h; } // it follows the ground under it, it does not cut into a rise
                 float3 tan = normalize(wdir * L + float3(0, Hh * 0.6 * pow(max(u, 0.08), -0.4), 0));
                 float3 ev = normalize(_WorldSpaceCameraPos - c); float3 sv = cross(tan, ev); sv = sv / max(1e-3, length(sv));
-                float3 ws = c + sv * (i.v.y * (mode > 1.5 ? 0.05 + 0.10 * u + 0.12 * base : 0.10 + (0.25 + 0.45 * Hh) * u));
+                float3 ws = c + sv * (i.v.y * (mode > 1.5 ? 0.08 + (0.18 + 0.35 * base) * u + 0.10 * Hh : 0.10 + (0.25 + 0.45 * Hh) * u));
                 o.ws = ws; o.pos = S < 0.02 ? float4(0, 0, 0, 0) : TransformWorldToHClip(ws); o.sp = ComputeScreenPos(o.pos);
-                o.k = float4(S, seed, L, 0); o.uv = float2(u, i.v.y); return o;
+                o.k = float4(S, seed, L, mode > 1.5 ? 1.7 : 1.0); o.uv = float2(u, i.v.y); return o;
             }
             half4 frag(V i) : SV_Target
             {
@@ -107,7 +109,7 @@ Shader "GE/Survival/Look/SnowPlume"
                     sunK = lerp(half3(1, 1, 1), lerp(half3(0.62, 0.72, 0.90), half3(1.10, 1.02, 0.86) * (1.0 + 1.5 * fwd), lit), hz);
                     a *= lerp(1.0, lerp(0.7, 1.0 + 0.9 * fwd, lit), hz);
                 }
-                a *= 0.7; if (a < 0.003) discard;
+                a *= 0.7 * i.k.w; if (a < 0.003) discard;
                 half3 c = max(_GEF_AirSnowCol.rgb, _GE_Wx.rgb * _GE_Wx.a) * 1.06;
                 float3 d0 = i.ws - _GES_Fire0.xyz, d1 = i.ws - _GES_Fire1.xyz;
                 c += _GES_FireCol0.rgb * (_GES_Fire0.w * 2.2 / (dot(d0, d0) + 1.5)) + _GES_FireCol1.rgb * (_GES_Fire1.w * 2.2 / (dot(d1, d1) + 1.5));

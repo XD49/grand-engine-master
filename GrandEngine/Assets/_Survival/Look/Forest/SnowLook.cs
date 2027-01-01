@@ -34,7 +34,7 @@ namespace GE.Survival.Look.Forest
         /// ground, not a camera: any code may ask at any place, for any player. Ground is set by whoever owns the ground (today: the first camera draw; see HANDOVER).
         public static GroundData Ground; public static bool FieldOn = true;
         public static float HighAmt = 0f; // was 1.8: the raised sheet read as plastic film from the side (run g11). Kept as a row, at 0.
-        public static bool Streamers = true; public static float StreamLenM = 5f, StreamTopM = 1.1f; // step 2: height from separate ribbons. A full gale's ribbons run up to StreamTopM over the ground (waist), a fresh wind's to a third of it; at a face or a lip up to 4 times                          // step 2 first cut: in a gust a full wind lifts the running layers by this many times their own height (12 cm to knee, 40 cm to waist)
+        public static bool Streamers = true; public static float StreamLenM = 7f, StreamTopM = 1.1f; public static bool RingWall; /* the rim wall as one surface (SnowWindRing): OFF since g12, it read as glassy ribbon walls; the streamers make the rim now */ // step 2: height from separate ribbons. A full gale's ribbons run up to StreamTopM over the ground (waist), a fresh wind's to a third of it; at a face or a lip up to 4 times                          // step 2 first cut: in a gust a full wind lifts the running layers by this many times their own height (12 cm to knee, 40 cm to waist)
         public static float LastFieldMs { get; private set; }
         static readonly int idField = Shader.PropertyToID("_GES_Field"), idHigh = Shader.PropertyToID("_GES_High");
         /// <summary>The trunks take wind off the ground (WindField.Trunks). OFF until it has run once on the bench: the code is written, not yet seen.</summary>
@@ -198,7 +198,7 @@ namespace GE.Survival.Look.Forest
                         for (int j = 0, q = 0; j < up; j++) for (int i = 0; i < n; i++) { int a = j * (n + 1) + i; tri[q++] = a; tri[q++] = a + n + 1; tri[q++] = a + 1; tri[q++] = a + 1; tri[q++] = a + n + 1; tri[q++] = a + n + 2; }
                         ring = new Mesh { name = "snow ring (bench)", hideFlags = HideFlags.HideAndDontSave, vertices = v, triangles = tri, bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f) };
                     }
-                    for (int q = 0; q < 4; q++) if (lwArr[q].w > 0.02f) { var b = ringBlock[q] ?? (ringBlock[q] = new MaterialPropertyBlock()); { var rv = lwArr[q]; rv.w *= lwWall[q]; b.SetVector(idRing, rv); } Graphics.DrawMesh(ring, Matrix4x4.identity, ringMat, 0, cam, 0, b, false, false, false); }
+                    for (int q = 0; q < 4; q++) if (RingWall && lwArr[q].w > 0.02f) { var b = ringBlock[q] ?? (ringBlock[q] = new MaterialPropertyBlock()); { var rv = lwArr[q]; rv.w *= lwWall[q]; b.SetVector(idRing, rv); } Graphics.DrawMesh(ring, Matrix4x4.identity, ringMat, 0, cam, 0, b, false, false, false); }
                 }
             }
             float pk = Mathf.Clamp01((windMs - PlumeFromMs) / Mathf.Max(0.1f, PlumeFullMs - PlumeFromMs)) * BlownAmt; if (pk <= 0.01f && !local) return;
@@ -219,7 +219,7 @@ namespace GE.Survival.Look.Forest
             if (FieldOn && Streamers && pk > 0.01f)
             {   // THE STREAMERS: 32 x 32 ribbons, a 2 m square each, 64 m across, gone by 32 m. One draw, 8 192 triangles, thin.
                 if (!stream) stream = Ribbons(32, "snow streamers (bench)"); if (streamBlock == null) streamBlock = new MaterialPropertyBlock();
-                streamBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 2f)); streamBlock.SetVector(idPlumeB, new Vector4(2f, 24f, 32f, 1.5f));
+                streamBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 1.5f)); streamBlock.SetVector(idPlumeB, new Vector4(2f, 18f, 24f, 1.5f)); // 1.5 m squares: 48 m across, gone by 24 m
                 Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, streamBlock, false, false, false);
             }
             if (FieldOn && FarPlumes && pk > 0.01f)
