@@ -281,3 +281,4 @@
 - [No time in every message](no-time-in-every-message.md) — 1 Jan: stop opening replies with the clock; check the time only when a time is written down
 - [Real face is the truth](real-face-is-the-truth.md) — 1 Jan: on his scanned face never invent/repaint features or eyes; fit mesh to scan first, then bake; show beside the scan
 - [Joint-16 play report](joint-16-play-report.md) — 2 Jan: logs not counted for columns, no beam, calm night, bloom head light, old start; WISH: a fire always draws enemies
+- [Walled fire rule](walled-fire-rule.md) — 2 Jan DECIDED: any fire machines can walk to draws them, a walled fire does not; replaces "only thaw fires"; thaw rollers stay
