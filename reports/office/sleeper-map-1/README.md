@@ -25,11 +25,13 @@ The fire, the thaw and the Watcher's find and loss are given by hand, by the sam
 
 | one evening with two sleepers, seed 1 and seed 7 | switch off | switch on |
 |---|---|---|
-| whole readings in one frame (without the one after a load) | 12, 12 | 0, 0 |
+| whole readings in one frame (two kinds not counted, see below) | 12, 12 | 0, 0 |
 | frames after a loss in which map, way or lead was not the second one's | 90 of 90, each of 3 times | 0 of 90, each of 3 times |
 | longest frame of a find and loss | 406, 349 ms | 47, 31 ms |
 | the first half thawed and out, the second burns: frames with the wrong lead or map | 150 of 180 | 0 of 180 |
 
+- **Not counted, off or on:** the reading after a load, and the one when the check sets him down at the second sleeper (one on seed 1, none on seed 7). He does not walk there in this check.
+- **With `crash.trunks_block` on too (72018febe, seed 1): GREEN,** the same 32 claims; 12 whole readings off, 0 on; longest frame of a find and loss 35 ms.
 - The raid at the first kept the map and the lead there. The save from between the two, loaded, then a raid: the map was read once and stayed at the second.
 - The map that stayed beside one read at that moment: 0 of 16384 cells otherwise.
 - **Not shown:** that the game with the switch off is the same as the version before this branch (by reading it is; the old way in this check is this code with the switch off). Machines walking, the home laptop, a storm.
