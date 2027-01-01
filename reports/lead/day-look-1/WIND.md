@@ -704,3 +704,35 @@ Is the default picture equal to g24? It cannot be shown pixel by pixel: the drif
 - A finding: with the wall ribbons switched off, rags with hard corners are STILL on the wall. They are the ordinary streamers of the open pass: before a face they are raised up to three times higher and bent along it. So part of what g24 blamed on the batch 6 ribbons was these.
 
 Next for the puffs (not written yet): longer along their travel than across (a smear, not a disc), torn harder inside, more and fainter; and the ordinary streamers kept low and thinned before a face while the wall pass is on.
+
+## The alone cost run (1 Jan, 18:07:24 to 18:10:08), commit f44a6cd22
+
+ALONE: 0 other editors at the start, in every 15 s sample and at the end. 0 errors. 1920 x 1080, NVIDIA GeForce RTX 5060 Ti, Ryzen 5 7600, in the editor's batch mode (dx12). Each number is the median of 200 timed draws of one camera; "off" measured twice differs by 0.07 to 0.12 ms, so anything under about 0.2 ms is noise.
+Switches: `hazebest+snowbest+colour2` for "look"; gale floor OFF in every row (this commit has no cost row that turns it on: NOT MEASURED; it is one multiply in a pixel stage that runs anyway, no draw).
+
+| row | flat ground, ms | against today | slope, ms | against today |
+|---|---|---|---|---|
+| today (off) | 4.86 | | 3.81 | |
+| new look, calm 1 m/s | 6.32 | +1.45 | 5.70 | +1.89 |
+| new look, fresh 7 m/s | 6.72 | +1.86 | 6.26 | +2.45 |
+| new look, gale 14 m/s | 7.20 | +2.33 | 6.80 | +2.99 |
+| gale + one local wind | 7.59 | +2.72 | 7.02 | +3.21 |
+| gale, nothing of the wind drawn | 6.40 | +1.53 | 5.78 | +1.96 |
+| gale + blocker map, 100 pieces | 7.31 | +2.45 | 6.68 | +2.87 |
+| the same, without wall ribbons | 7.29 | +2.42 | 6.59 | +2.78 |
+| the same, puffs instead of ribbons | 7.49 | +2.63 | 6.79 | +2.97 |
+| the same, deflection off | 7.46 | +2.60 | 6.64 | +2.83 |
+
+The wind's parts in a gale (gale minus the gale without that part): the ground sheets 0.36 / 0.68 ms, the streamers 0.44 / 0.24, the near plumes 0.08 / 0.28, the far plumes 0.10 / 0.14. All of the drawn wind together: 0.80 / 1.03 ms.
+
+Not every frame, but when something changes:
+- The wind field made again for one camera's window (when he has walked 4 m or the wind turns): 7 to 10 ms of work, spread over 11 draws, the heaviest 1.2 to 1.7 ms.
+- The blocker map made again: 15 to 65 ms of work for 10 pieces, 107 to 292 ms for 100, 307 to 721 ms for 300. It is spread over 20 to 150 draws, but the heaviest single draw took 3 to 5 ms with 10 or 100 pieces and up to 12.5 ms with 300, against the 0.6 ms a draw it is allowed.
+- One question to the blocker rule from code: 2 to 5 microseconds with 10 pieces, 10 to 13 with 100, 20 to 30 with 300. To the field: 1.5 microseconds.
+
+My reading:
+- CHEAP: every part of the drawn wind. The whole wind in a gale is about 1 ms on this card at this size. Blockers, deflection, the wall ribbons cost nothing that can be measured per frame (all inside the noise). A local wind: 0.2 to 0.4 ms.
+- NOT SHOWN TO BE DEAR: the puffs, about 0.1 to 0.2 ms over no wall pass, at the edge of the noise. But the 100 test pieces are scattered boxes, not one long wall filling the view, so this row may flatter both ribbons and puffs.
+- DEAR: the look itself in calm air (+1.5 to +1.9 ms: haze, rays, snow), more than all the wind. And the blocker map's remake: its heaviest draw is 5 to 20 times over its allowance. That is a hitch when a wall is placed or a door opens, and it grows with the number of pieces.
+- CUT FIRST, if a cut is needed: nothing of the wind per frame. Mend the spreading of the blocker map first (smaller slices a draw). If frame time must come down, look at the haze and rays, not at the wind.
+- Limits of this number: one strong card, batch mode, one camera, no game logic running beside it. On a weak card the sheets and puffs (area on screen) will weigh more than here.
