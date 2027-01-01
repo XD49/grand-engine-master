@@ -315,6 +315,14 @@
 - **To turn it on:** write `anim.knee_reach,1` (read as Play starts). Works in every world with this body.
 - **To turn it off again:** delete the row, or write `anim.knee_reach,0`
 
+### The plain walk with no rifle in his hands
+
+- **Its name in the file:** `anim.plain_walk`
+- **What it does:** with no rifle in his hands he stands, walks, jogs, backs off and turns facing the way he goes, and his arms swing free. With the axe he also walks square; that arm hangs as before. With the rifle in his hands nothing changes. His speeds do not change.
+- **Default: OFF.** Off means his body stays turned about 40 degrees to the right when he walks without the rifle, as before.
+- **To turn it on:** write `anim.plain_walk,1`. With it, `anim.hunch_deg` leans him forward by that many degrees (14, the director's pick of 1 January; 0 = upright).
+- **To turn it off again:** delete the row, or write `anim.plain_walk,0`
+
 ### Machines drop parts
 
 - **Its name in the file:** `loot.parts`
@@ -771,3 +779,12 @@
 - **Default: OFF.** Off is today: the save file is today's file byte for byte.
 - **To turn it on:** write `save.carried,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `save.carried,0`
+
+### Nothing is worn by itself
+
+- **Its name in the file:** `gear.worn_by_hand`
+- **What it does:** coat, warm clothes, head light, snowshoes, heater and rifle go into the pack when he finds or makes them. He wears each one by a right click or a shift click on it in the pack window (`play.one_window`), or by dragging it onto its place; the same click takes it off. The bench takes a coat out of the pack, never off his back. What he wears falls with the rest when he dies. Worn things weigh nothing (`gear.worn_weighs`, 1 = they weigh as in the pack).
+- **Not in yet:** what lies on the ground is not kept by a save (as today); a rifle dropped there lies at the hull again after a load.
+- **Default: OFF.** Off is today: each thing is worn as it was before.
+- **To turn it on:** write `gear.worn_by_hand,1`, with `play.one_window` on. Its check passed in Unity on 1 Jan, on and off.
+- **To turn it off again:** delete the row, or write `gear.worn_by_hand,0`

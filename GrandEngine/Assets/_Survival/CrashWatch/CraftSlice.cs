@@ -516,9 +516,9 @@ namespace GE.Survival.CrashWatch
         int AmmoMags => Mathf.Max(1, Mathf.RoundToInt(S.craftAmmoRounds / (float)MagSize));
         public Recipe Clothes()
         {
-            var z = fd ? fd.settings.frozen : null; var k = new Recipe { Name = "Warm clothes", Gives = z != null ? $"the coat becomes warm clothes: +{z.clothesC:0} warmer, worn at once" : "warm clothes" };
-            k.Done = FrozenDead.ClothesOn; if (!fd || z == null) { k.Blocked = "not in this world"; return k; }
-            if (FrozenDead.CoatC > 0f) k.Costs.Add(new Cost { Id = "coat", Word = "coat, worn", Have = 1, Want = 1 });
+            var z = fd ? fd.settings.frozen : null; var k = new Recipe { Name = "Warm clothes", Gives = z != null ? $"the coat becomes warm clothes: +{z.clothesC:0} warmer, {(!WearRule.ByHand ? "worn at once" : FrozenDead.CoatC > 0f ? "to wear; take the coat off into the pack and it costs less" : "to wear")}" : "warm clothes" };
+            k.Done = FrozenDead.HasClothes; if (!fd || z == null) { k.Blocked = "not in this world"; return k; }
+            if (FrozenDead.CoatForBench) k.Costs.Add(new Cost { Id = "coat", Word = WearRule.ByHand ? "coat" : "coat, worn", Have = 1, Want = 1 });
             k.Costs.Add(C(Cloth, "cloth", fd.ClothPrice)); if (S.craftClothesMetal > 0) k.Costs.Add(C(Metal, "scrap metal", S.craftClothesMetal));
             return k;
         }
@@ -542,7 +542,7 @@ namespace GE.Survival.CrashWatch
         }
         public Recipe HeadLight()
         {
-            var z = GE.Survival.Rig.HeadLampSettings.Live; var k = new Recipe { Name = "Head light", Gives = "worn at once, empty: it takes a power cell (U)" }; var l = GE.Survival.Rig.HeadLamp.I; k.Done = l && l.Worn; if (!l) k.Blocked = "not in this world";
+            var z = GE.Survival.Rig.HeadLampSettings.Live; var k = new Recipe { Name = "Head light", Gives = WearRule.ByHand ? "to wear, empty: it takes a power cell (U)" : "worn at once, empty: it takes a power cell (U)" }; var l = GE.Survival.Rig.HeadLamp.I; k.Done = WearRule.ByHand ? WearRule.Has(GE.Survival.Rig.HeadLamp.ThingId) : l && l.Worn; if (!l) k.Blocked = "not in this world";
             foreach (var (id, word, n) in new[] { ("lens", "lens", z.costLens), ("wire", "wire", z.costWire), (Cloth, "cloth", z.costCloth) }) if (n >= 1f) k.Costs.Add(C(id, word, Mathf.RoundToInt(n)));
             return k;
         }
@@ -551,7 +551,7 @@ namespace GE.Survival.CrashWatch
         {
             foreach (var c in k.Costs)
             {
-                if (c.Id == "coat") continue; int left = c.Want, kind = System.Array.IndexOf(Ids, c.Id);
+                if (c.Id == "coat" && !WearRule.ByHand) continue; int left = c.Want, kind = System.Array.IndexOf(Ids, c.Id);
                 if (S.craftNearBenchM > 0f && kind >= 0) foreach (int i in new List<int>(Near(BenchAt, S.craftNearBenchM))) { if (left <= 0) break; if (Pieces[i].Kind == kind) { Remove(i); left--; } }
                 while (left > 0 && BenchMakes.TakeFromStore(c.Id, BenchAt)) left--; // then a storage box, then the pack
                 for (; left > 0; left--) inv.TakeOne(c.Id);
@@ -563,13 +563,13 @@ namespace GE.Survival.CrashWatch
             if (which == 0)
             {
                 var k = Clothes(); if (!k.Ready) { Refuse(k); return false; }
-                Spend(k); fd.SetClothes(true); ClothesMade++; Sfx.Play("pickup_rustle", me, 1f, 0.7f);
-                Say($"made the warm clothes: worn (+{fd.settings.frozen.clothesC:0} warmer)", 4f); PlayLog.Note("clothes made"); return true;
+                Spend(k); string made = WearRule.ByHand ? WearRule.Made(FrozenDead.ClothesId, "warm clothes") : null; if (made == null) fd.SetClothes(true); ClothesMade++; Sfx.Play("pickup_rustle", me, 1f, 0.7f);
+                Say(made ?? $"made the warm clothes: worn (+{fd.settings.frozen.clothesC:0} warmer)", 4f); PlayLog.Note("clothes made"); return true;
             }
             if (which == 2)
             {
                 if (Rows < 3) return false; var k = HeadLight(); if (!k.Ready) { Refuse(k); return false; }
-                Spend(k); GE.Survival.Rig.HeadLamp.I.Wear(); Sfx.Play("pickup_rustle", me, 1f, 0.9f); Say("made the head light: worn, and empty (U puts a power cell in)", 4f); PlayLog.Note("head light made"); return true;
+                Spend(k); string made = WearRule.ByHand ? WearRule.Made(GE.Survival.Rig.HeadLamp.ThingId, "head light") : null; if (made == null) GE.Survival.Rig.HeadLamp.I.Wear(); Sfx.Play("pickup_rustle", me, 1f, 0.9f); Say(made ?? "made the head light: worn, and empty (U puts a power cell in)", 4f); PlayLog.Note("head light made"); return true;
             }
             if (which >= 3)
             {
@@ -585,7 +585,7 @@ namespace GE.Survival.CrashWatch
         void Refuse(Recipe k)
         {
             Sfx.Play("cant_thud", one.Valley.Player.transform.position, 0.6f);
-            if (k.Done) { Say("already worn"); return; }
+            if (k.Done) { Say(WearRule.ByHand ? "you have one already" : "already worn"); return; }
             if (k.Blocked.Length > 0) { Say(k.Blocked); return; }
             var miss = new List<string>(); foreach (var c in k.Costs) if (!c.Met) miss.Add($"{c.Word} {c.Have} / {c.Want}"); Say($"{k.Name}: still needs {string.Join(", ", miss)}");
         }

@@ -196,7 +196,7 @@ namespace GE.Survival.CrashWatch
         }
         public bool TakeRifle()
         {
-            if (!RifleInReach()) return false; GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, rifleLie); tookFrame = Time.frameCount; HasRifle = true; RifleTakenAtS = Time.time - WokeAt; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null;
+            if (!RifleInReach()) return false; if (TakeRifleToPack()) return true; GE.Survival.Core.WillAct.Did(GE.Survival.Core.WillAct.Key.F, this, rifleLie); tookFrame = Time.frameCount; HasRifle = true; RifleTakenAtS = Time.time - WokeAt; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null;
             int spare = AddMags(S.startSpareMags); CrashWatchSheet.RifleGiven(Gun, spare); BodyRifle(true);
             if (LoopModes.Active ? LoopModes.WeaponOut : inv.Inv.Selected < 0 && !Carrying()) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
             Say($"took the rifle: {Gun.InMag} rounds in it{(spare > 0 ? $", {spare} magazine{(spare == 1 ? "" : "s")} into the pack" : S.startSpareMags > 0 ? "; no room in the pack for its spare magazine" : "")}");
@@ -208,6 +208,7 @@ namespace GE.Survival.CrashWatch
         SleeperBox BoxInReach() { SleeperBox box = null; foreach (var b in Boxes) if (b.In && b.Rifle > 0) box = b; return box; }
         void HoldFTick()
         {
+            WornRifleTick(); // WORN-BY-HAND-1
             if (GE.Survival.Core.FPick.Down(this)) fDownT = Time.time; if (!GE.Survival.Core.FPick.Held(this) || LoopInventory.CoreOwnsF) { fDownT = -1f; return; }
             if (!HoldFTakesMore || fDownT < 0f || Time.time - fDownT < HoldAfterS || Time.time - holdBeatT < HoldBeatS) return;
             bool pick = GE.Survival.Core.FPick.On; object won = pick ? Picked : null; // LOOK-AT-1: with the arbiter the case or the box is the one he pressed on

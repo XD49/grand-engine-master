@@ -43,7 +43,7 @@ namespace GE.Survival.Loop
         /// <summary>The rifle is his and in his hands (not on his back, not put away for the bar)</summary>
         public bool RifleOut { get; private set; }
         public int CrouchToggles { get; private set; }
-        int builds = -1; float gunLook; Renderer[] proxy;
+        int builds = -1; float gunLook, gripLook; LoopGrip grip; Renderer[] proxy;
 
         void Update()
         {
@@ -59,6 +59,8 @@ namespace GE.Survival.Loop
             RifleOut = owns && Gun.enabled && !mix.Dead;
             // no rifle in his hands: it stays on his back and his arms hang (the body's own rule, as after a climb); in his hands it comes round in one reach
             mix.RifleOn = true; if (!RifleOut) mix.StowKeepUntil = Mathf.Max(mix.StowKeepUntil, Time.time + 0.3f);
+            if (!grip && Time.time >= gripLook) { gripLook = Time.time + 0.5f; grip = FindAnyObjectByType<LoopGrip>(); }
+            mix.HandHolds = grip && (grip.HandW > 0.01f || !string.IsNullOrEmpty(grip.WoodPose)) || ShovelTool.InHand; // WALK-UNARMED-1: what he carries stays carried as before
 
             var kb = Keyboard.current; bool keys = kb != null && Rig.Input && Rig.Input.enabled;
             bool onFeet = Rig.Player.Grounded && !Rig.Player.Swimming && !mix.Climbing && !mix.ClimbExiting && !(Rig.Free && Rig.Free.OnWall) && !mix.Dead;

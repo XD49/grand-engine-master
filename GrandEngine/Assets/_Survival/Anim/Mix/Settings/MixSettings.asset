@@ -354,6 +354,50 @@ MonoBehaviour:
     vx: 1.8515927
     vz: -0.01396608
     length: 1
+  - name: idle plain
+    vx: -0.00023576982
+    vz: -0.00013143264
+    length: 8.233334
+  - name: run plain backward
+    vx: -0.08554396
+    vz: -1.8387398
+    length: 0.7666667
+  - name: run plain forward
+    vx: 0.029598309
+    vz: 3.6411254
+    length: 0.73333335
+  - name: run plain left
+    vx: -4.3135743
+    vz: -0.004171682
+    length: 0.6666667
+  - name: run plain right
+    vx: 4.318251
+    vz: -0.031970635
+    length: 0.6666667
+  - name: turn plain left
+    vx: -0.16894414
+    vz: -0.09048847
+    length: 0.90000004
+  - name: turn plain right
+    vx: 0.054363
+    vz: -0.008027023
+    length: 0.9333334
+  - name: walk plain backward
+    vx: -0.00009468
+    vz: -0.8747079
+    length: 1.3000001
+  - name: walk plain forward
+    vx: -0.014141515
+    vz: 1.6657513
+    length: 1.0333334
+  - name: walk plain left
+    vx: -1.709411
+    vz: 0.016889993
+    length: 1.0333334
+  - name: walk plain right
+    vx: 1.7069156
+    vz: 0.014615326
+    length: 1.0333334
   minRate: 0.55
   maxRate: 1.35
   walkStretch: 1.2
@@ -895,3 +939,5 @@ MonoBehaviour:
   jumpUpS: 0.22
   landFromM: 1
   landFadeS: 0.3
+  plainClips: 1
+  plainWalk: 1
