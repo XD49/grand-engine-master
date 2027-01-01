@@ -2,6 +2,16 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## RESUME NOTE, 1 Jan 2027: DECIDED on SHEPHERD-9, next work NOT started (wait for the Lead's order)
+
+The director: "I want to stay at 2 so maybe on the 2 hip for 2 legs. Only left leg has kinetic module. And right arm is the top kientic module ? And the 4 sides i think okay."
+
+- DECIDED: two kinetic modules only. WALK DRIVE at the LEFT hip alone (no flywheel on the right hip). ARM DRIVE at the RIGHT arm's shoulder. The four body plates round the core are APPROVED.
+- The token window is over; normal pace. Do nothing until the Lead orders it.
+- The next order will be one item: the Crane updated to this (right hip with a plain guard or none: propose), the two guards and two modules given their own shapes (gear ring and cable drum for the arm drive, spoked flywheel and crank for the walk drive), a faint seam glow for the core, then the heavy walk and heavier drop clip on that body.
+- In `tools/cc7.py` the machine faces +x, so its right is -y: the arm is already on its right. The left hip is +y (plate 7). Today a flywheel is built on both sides in `build_machine` (the `for s, nm in ((-1, '8'), (1, '7'))` loop); the right one (-y, plate 8) must go.
+- Clips are rendered with `anim_side` / `anim_tq` on variant B and encoded with `tools/clip8.py`; armour pictures with the `armour` set and `tools/shep9.py`.
+
 ## STATUS 1 Jan 2027, SHEPHERD-9: the core behind BODY PLATES; each weak point under its plate (newest)
 
 The director on the SHEPHERD-8 plates: "I think we have to have armor protect its core too. It should be like a body plate. And shooting it open a core location facing the player so we can start shooting it. Also can i see how the module weak point will situation under the armor. That hides it ?"
