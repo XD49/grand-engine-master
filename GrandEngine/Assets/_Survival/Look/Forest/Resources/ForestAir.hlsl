@@ -37,6 +37,12 @@ float GesRadial(float2 d, float r, float n, float k, float run, float seed)
     float a = GefNoise(float2(th * n + seed, (r - run) * k)), b = GefNoise(float2(th2 * n + seed + 57.0, (r - run) * k));
     return lerp(a, b, smoothstep(0.25, 0.45, abs(th)));
 }
+#ifdef GES_COVER
+// BUILDINGS BLOCK THE WIND: SnowLook's map of the blockers over the snow window (same uv as _GES_Map). r = the share of the wind left / 1.25, g = lift at a
+// windward face, b = under a roof, a = inside a wall. _GES_CoverOn.x = 0: no blocker near, nobody reads the map, the picture is as before in every pixel.
+TEXTURE2D(_GES_Cover); SAMPLER(sampler_GES_Cover); float4 _GES_CoverOn;
+float4 GesCover(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_GES_Cover, sampler_GES_Cover, uv, 0); }
+#endif
 #if defined(_GES_LIGHT) && defined(GES_WIND_TEX)
 // (Placed after the gusts and the ring's noise on purpose: those stay worked out, so the ground under the sheets keeps the very same gusts.)
 // THE CHEAPER WIND (the snow's "light" row): the blown snow's noise is READ from SnowLook's small stored texture instead of worked out. One reading gives the four

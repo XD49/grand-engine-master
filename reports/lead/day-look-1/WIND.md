@@ -403,3 +403,38 @@ Plan:
   them. (c) The blocker map above must exist on the processor.
 - **To leave the look branch:** `WindField.cs` is pure and can move to Core or Weather as it is; the weather owns wind direction, speed and the gust clock;
   the game owns the list of local winds (world state, with ids) and the blockers; the look only reads. Who owns it is the Lead's call.
+
+## Buildings block the wind, first build: CODE ONLY, not compiled or run (after g14)
+
+The Lead's yes to the plan above; walls first. What is written:
+- **`WindBlock` (in WindField.cs), the one rule.** `WindBlock.At(ground, wind, x, z)` gives the share of the wind the blockers leave at any place, for any
+  code, no camera. A blocker is an upright box (`WindBox`). Facts and levers: a solid wall's calm lee is 8 times its height (the land's own `LeeLongs`);
+  within 2 m of a windward face the air piles and climbs (lift, and 35% slower); beside a wall's end it runs up to 25% faster (`EndGain`); under a roof
+  (underside 1.2 m or more over the ground, `RoofFromM`) a wall stops the wind whatever its height and no snow lies loose.
+- **A gap is a jet.** Five lines are looked along upwind, fanned out. Behind a gap the middle ones pass and the outer ones meet the wall, so the jet thins
+  and is gone about 8 gap widths behind a lone wall; under a roof the fan is wider and it is gone in about 3.
+- **The source:** the cold's own wall list (`SnowRig.ExtraWalls`, read only, looked at twice a second) plus `WindBlock.Own` (the bench's stand-ins).
+- **The drawn map** (`_GES_Cover`): `WindBlock.At` at every point of the snow window (0.5 m). The sheet, the ground's blown snow, streamers and plumes read
+  it: nothing in a lee or a room, nothing born under a roof, streamers rise at a windward face, and every streamer is cut where it meets a wall.
+  No blocker near = no map = the shaders do not ask: the picture is unchanged.
+- **`SnowLook.WindAt`** now multiplies by the same rule (the world wind, and each local wind along its own direction).
+- **Bench stand-ins:** plain dark boxes at the real pieces' sizes (0.375 m thick, 3 m high): a 12 m wall across the wind, the same with a 1 m gap, and a
+  closed 6 x 6 m room with a roof and a 1 x 2 m doorway. Four views: `wall_side`, `gap_lee`, `room_in`, `room_out`.
+
+Weak points known before any run:
+1. A hull piece enters as the upright box round its mesh: a hollow hull counts as solid. Calm inside is right; the lee round it is too big.
+2. The flow does not yet BEND round a wall's ends (the streamers' sideways shift is not fed); only the speed-up is in.
+3. A local wind (the searcher) is blocked in `WindAt`, but the DRAWN map is made for the world wind only.
+4. The map costs a processor pass when a wall is built or broken or the wind turns 2 degrees: every point near a blocker asks every box in reach. With a
+   few hundred pieces that may be a long frame. It is timed in the run; spreading it over frames is the cure.
+5. Falling snow is Coder 4's and still falls indoors.
+
+Also in this pass: streamers stop on ground steeper than about 45 degrees; the rim's streamers are lower and dimmer, and one view hangs the source three
+radii up (`radial_flat_hi`) to show `HeightM`; the cliff gets THE COUNT (each cliff view is shot twice, the second with every standing far plume painted
+flat pink) and a camera out in the air, side on to the lip (`cliffair_off`).
+
+### Hand-over list: the wind as a game input (waits for the director's yes)
+1. A processor twin of the gust on a shared clock (gusts are in the shaders only).
+2. The weather owns wind direction and speed (today the look sets them each frame; a server with no camera has none).
+3. The blockers on the processor: DONE in code as `WindBlock.At` (this pass), to be proven by a run.
+Lean for owners (the Lead): Weather for the field and the gust clock; the game for local winds and blockers.

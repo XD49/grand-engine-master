@@ -46,6 +46,7 @@ Shader "GE/Survival/Look/ForestGround"
             #pragma multi_compile_fragment _ _GES_LIGHT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define GES_COVER
             #include "ForestAir.hlsl"
             half4 _GEF_Snow; half4 _GEF_ShadeCol; // FOREST-LOOK: x = sparkle, y = shade tint, z = wind ridges, w = fire shadows on the snow; the shade's tint (linear)
             // SNOW-LOOK-2 (SnowLook sets them; all 0 = these lines do nothing). A: x form, y blue, z kinds, w contact. B: x tracks, y sparkle, z blown snow (by the wind), w fire.
@@ -461,6 +462,7 @@ Shader "GE/Survival/Look/ForestGround"
                     float st = GefNoise(q) * 0.6 + GefNoise(q * float2(2.7, 1.9) + 5.5) * 0.4;
                     float gust = GesGustK(i.positionWS.xz, _GES_B.z); // the same gusts as the sheets over it (SnowWindSheet)
                     blown = smoothstep(0.42, 0.78, st) * _GES_B.z * gust * snowK * (1 - smoothstep(30.0, 55.0, camD)) * (1 - 0.75 * saturate(feetF / 0.04));
+                    if (_GES_CoverOn.x > 0 && _GES_MapWin.w > 0) blown *= GesCover((i.positionWS.xz - _GES_MapWin.xy) * _GES_MapWin.z).r * 1.25; // BUILDINGS: none behind a wall or in a room
                 }
                 for (int lw = 0; lw < 4; lw++)
                 {   // a LOCAL wind (a downwash): the ground under its ring is swept pale too

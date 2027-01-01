@@ -43,8 +43,10 @@ namespace GE.Survival.Look.Forest
         {
             var w2 = FieldOn && Ground != null ? WindField.Vector(Ground, wind, windMs, place.x, place.z) : wind * windMs;
             if (FieldOn && TreesIn) { var view = DeadForestView.I; if (view && view.Forest != null) { askTrees.Clear(); view.Near(place.x, place.z, WindField.TrunkLeeM + 2f, askTrees); w2 *= WindField.TrunkShade(askTrees, wind, place.x, place.z); } }
+            bool walls = FieldOn && WindBlock.On && WindBlock.Boxes.Count > 0 && Ground != null; // BUILDINGS BLOCK THE WIND: the same rule the drawn map is made of
+            if (walls) w2 *= WindBlock.At(Ground, wind, place.x, place.z).Share;
             var w = new Vector3(w2.x, 0f, w2.y);
-            foreach (var l in LocalWinds) { var d = new Vector3(place.x - l.At.x, 0f, place.z - l.At.z); float r = d.magnitude, rn = r / Mathf.Max(0.1f, l.RadiusM); if (rn < 3f && r > 0.01f) w += d / r * (l.Ms * Mathf.SmoothStep(0f, 1f, (rn - 0.2f) / 0.8f) * (1f - Mathf.SmoothStep(0f, 1f, (rn - 1f) / 2f))); }
+            foreach (var l in LocalWinds) { var d = new Vector3(place.x - l.At.x, 0f, place.z - l.At.z); float r = d.magnitude, rn = r / Mathf.Max(0.1f, l.RadiusM); if (rn < 3f && r > 0.01f) w += d / r * (l.Ms * Mathf.SmoothStep(0f, 1f, (rn - 0.2f) / 0.8f) * (1f - Mathf.SmoothStep(0f, 1f, (rn - 1f) / 2f)) * (walls ? WindBlock.At(Ground, new Vector2(d.x, d.z) / r, place.x, place.z).Share : 1f)); }
             return w;
         }
         // THE LIGHT SNOW (row look.snow_light, OFF): the ground's noise is read from a 256 x 256 picture of random numbers (made once from a fixed seed: the same on
@@ -93,6 +95,7 @@ namespace GE.Survival.Look.Forest
         /// Nothing here knows a player. The four nearest each camera are drawn.</summary>
         public static readonly List<LocalWind> LocalWinds = new List<LocalWind>();
         static float runD, localRun; static Vector2 gustV; static readonly Dictionary<Camera, Vector4> pivs = new Dictionary<Camera, Vector4>(); static readonly Vector4[] lwArr = new Vector4[4]; static readonly float[] lwWall = new float[4];
+        static GE.Survival.Snow.SnowRig coldRig; static float nextWalls; static readonly int idCover = Shader.PropertyToID("_GES_Cover"), idCoverOn = Shader.PropertyToID("_GES_CoverOn");
         static readonly int idRun = Shader.PropertyToID("_GES_Run"), idPiv = Shader.PropertyToID("_GES_Piv"), idLW = Shader.PropertyToID("_GES_LW"), idLWWall = Shader.PropertyToID("_GES_LWWall");
         public static float BenchWindMs = -1f; // the bench holds the ground wind's speed for a clip; -1 = the weather's own
         static float windMs; static Mesh sheet; static Material sheetMat; static MaterialPropertyBlock sheetLow, sheetHigh; static Mesh ring; static Material ringMat; static readonly MaterialPropertyBlock[] ringBlock = new MaterialPropertyBlock[4]; static readonly int idRing = Shader.PropertyToID("_GES_Ring"); const float SheetHalf = 24f;
@@ -109,7 +112,7 @@ namespace GE.Survival.Look.Forest
 
         sealed class Win
         {
-            public Texture2D Tex, Feet, Field; public float[] FieldPx, Cross; public Vector2 FieldWind; public bool FieldTrees; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
+            public Texture2D Tex, Feet, Field, Cover; public Color32[] CoverPx; public int CoverVer = -1; public bool CoverAny; public Vector2 CoverWind; public float[] FieldPx, Cross; public Vector2 FieldWind; public bool FieldTrees; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
             public int I0, J0, NI0, NJ0, Row = -1; public bool Ready, Dirty, FeetIn; public float NextApply, Ms; public Vector2 Wind;
         }
         static readonly Dictionary<Camera, Win> wins = new Dictionary<Camera, Win>(); static readonly List<Camera> dead = new List<Camera>();
@@ -119,6 +122,11 @@ namespace GE.Survival.Look.Forest
         public static void Frame(Vector2 windToward, float ms)
         {
             wind = windToward; if (BenchWindMs >= 0f) ms = BenchWindMs; windMs = ms; LightNow(Light && Any);
+            if (Any && FieldOn && WindBlock.On && Time.unscaledTime >= nextWalls)
+            {   // the walls the cold's shelter rays meet (SnowRig.ExtraWalls, Coder 4's; READ ONLY) are the wind's walls too, so cold and wind agree
+                if (!coldRig) coldRig = Object.FindAnyObjectByType<GE.Survival.Snow.SnowRig>(); nextWalls = Time.unscaledTime + (coldRig ? 0.5f : 3f);
+                if (coldRig) WindBlock.Walls(coldRig.ExtraWalls, coldRig.ExtraShare);
+            }
             float dt = Time.deltaTime; runD += Mathf.Max(3f, ms * 0.75f) * dt; gustV += wind * (ms * 0.8f * dt); localRun += 9f * dt; // the snow runs a little slower than the wind that carries it
             Shader.SetGlobalVector(idRun, new Vector4(runD, gustV.x, gustV.y, localRun));
             float blown = Blown ? BlownAmt * Mathf.Clamp01((ms - BlownFromMs) / Mathf.Max(0.1f, BlownFullMs - BlownFromMs)) : 0f;
@@ -157,16 +165,18 @@ namespace GE.Survival.Look.Forest
             if (Fire) foreach (var l in fires) { if (!l || !l.isActiveAndEnabled || l.intensity <= 0f) continue; float d = (l.transform.position - at).sqrMagnitude; if (d < da) { b = a; db = da; a = l; da = d; } else if (d < db) { b = l; db = d; } }
             SetFire(idF0, idFC0, a); SetFire(idF1, idFC1, b);
 
-            if (!MapAny || ground == null) { Shader.SetGlobalVector(idWin, Vector4.zero); return; }
+            if (!MapAny || ground == null) { Shader.SetGlobalVector(idWin, Vector4.zero); Shader.SetGlobalVector(idCoverOn, Vector4.zero); return; }
             Ground = ground; if (data != ground) { if (data != null) data.CellChanged -= Changed; data = ground; data.CellChanged += Changed; foreach (var w0 in wins.Values) { w0.Ready = false; w0.Row = -1; } }
             if (!wins.TryGetValue(cam, out var w)) { wins[cam] = w = new Win(); Windows++; }
             int ci = Mathf.RoundToInt((at.x - ground.Origin.x) / ground.Cell), cj = Mathf.RoundToInt((at.z - ground.Origin.y) / ground.Cell);
             int far = Mathf.Max(Mathf.Abs(ci - (w.I0 + N / 2)), Mathf.Abs(cj - (w.J0 + N / 2)));
             if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; }
             if (w.Row >= 0) Copy(w, ground); else if (w.Ready && FieldOn && (Vector2.Dot(w.FieldWind, wind) < 0.985f || w.FieldTrees != TreesIn)) FieldFill(w, ground); else if (w.Ready && w.FeetIn != Wells) Feet(w, ground); // the wells' switch was thrown: the trees' feet are drawn in or wiped
+            if (w.Ready && FieldOn && (w.CoverVer != WindBlock.Version || (w.CoverAny && Vector2.Dot(w.CoverWind, wind) < 0.9995f))) CoverFill(w, ground); // a wall was built or broken, or the wind turned 2 degrees
             if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
-            if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); return; }
+            if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); Shader.SetGlobalVector(idCoverOn, Vector4.zero); return; }
             Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet); Shader.SetGlobalTexture(idField, w.Field); Shader.SetGlobalVector(idHigh, new Vector4(HighAmt, 1f, 0f, 0f));
+            { bool cov = FieldOn && WindBlock.On && w.CoverAny && w.Cover; Shader.SetGlobalVector(idCoverOn, new Vector4(cov ? 1f : 0f, 0f, 0f, 0f)); Shader.SetGlobalTexture(idCover, cov ? w.Cover : Texture2D.blackTexture); }
             if (Blown && (windMs > BlownFromMs || nLocal > 0)) Sheets(cam, at, nLocal > 0);
             // uv = (xz - xy) * z: the centre of texel 0 is grid point I0
             Shader.SetGlobalVector(idWin, new Vector4(ground.Origin.x + (w.I0 - 0.5f) * ground.Cell, ground.Origin.y + (w.J0 - 0.5f) * ground.Cell, 1f / (N * ground.Cell), 1f));
@@ -277,6 +287,37 @@ namespace GE.Survival.Look.Forest
             }
             if (!FieldOn) for (int k = 0; k < w.FieldPx.Length; k += 4) { w.FieldPx[k] = 1f; w.FieldPx[k + 1] = w.FieldPx[k + 2] = w.FieldPx[k + 3] = 0f; }
             w.Field.SetPixelData(w.FieldPx, 0); w.Field.Apply(false, false); w.FieldWind = wind; w.FieldTrees = TreesIn; LastFieldMs = Since(t0);
+            CoverFill(w, g);
+        }
+        // THE DRAWN MAP OF THE BLOCKERS (WindBlock) over this camera's window: one point per point of the snow window (0.5 m), each the answer of WindBlock.At there.
+        // R = the share of the wind left / 1.25, G = lift at a windward face, B = under a roof, A = inside a wall. Made when the window is, when a wall is built or
+        // broken, and when the wind turns. No blockers near: no map, and the shaders do not ask (the picture is the same as before in every pixel).
+        public static float LastCoverMs { get; private set; } public static int LastCoverPoints { get; private set; }
+        const int BK = 16; static readonly List<WindBox>[] bucket = new List<WindBox>[(N / BK) * (N / BK)];
+        static void CoverFill(Win w, GroundData g)
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); w.CoverVer = WindBlock.Version; w.CoverAny = false; w.CoverWind = wind; LastCoverPoints = 0;
+            if (!FieldOn || !WindBlock.On || WindBlock.Boxes.Count == 0) return;
+            float c = g.Cell, ox = g.Origin.x + w.I0 * c, oz = g.Origin.y + w.J0 * c; int nb = N / BK; bool some = false; // point (u, v) of the window is grid point (I0 + u, J0 + v)
+            for (int bv = 0; bv < nb; bv++) for (int bu = 0; bu < nb; bu++)
+            {
+                var l = bucket[bv * nb + bu] ?? (bucket[bv * nb + bu] = new List<WindBox>()); l.Clear();
+                float mx = ox + (bu * BK + (BK - 1) * 0.5f) * c, mz = oz + (bv * BK + (BK - 1) * 0.5f) * c, half = BK * c * 0.71f;
+                foreach (var b in WindBlock.Boxes) { float dx = b.At.x - mx, dz = b.At.y - mz, r = WindBlock.ReachM + b.Rad + half; if (dx * dx + dz * dz < r * r) l.Add(b); }
+                some |= l.Count > 0;
+            }
+            if (!some) return;
+            if (w.CoverPx == null) w.CoverPx = new Color32[N * N];
+            var open = new Color32(204, 0, 0, 0); // 204 / 255 x 1.25 = all of the wind
+            for (int v = 0; v < N; v++) for (int u = 0; u < N; u++)
+            {
+                var l = bucket[(v / BK) * nb + u / BK]; if (l.Count == 0) { w.CoverPx[v * N + u] = open; continue; }
+                float h = g.SurfaceAt(Mathf.Clamp(w.I0 + u, 0, g.Nx - 1), Mathf.Clamp(w.J0 + v, 0, g.Nz - 1));
+                var r = WindBlock.At(l, h, wind, ox + u * c, oz + v * c); LastCoverPoints++;
+                w.CoverPx[v * N + u] = new Color32((byte)Mathf.RoundToInt(Mathf.Clamp01(r.Share / 1.25f) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(r.Lift) * 255f), (byte)(r.Roofed ? 255 : 0), (byte)(r.Inside ? 255 : 0));
+            }
+            if (!w.Cover) w.Cover = new Texture2D(N, N, TextureFormat.RGBA32, false, true) { name = "wind blockers (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+            w.Cover.SetPixelData(w.CoverPx, 0); w.Cover.Apply(false, false); w.CoverAny = true; LastCoverMs = Since(t0);
         }
         static float Since(long t0) => (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
 
@@ -328,7 +369,7 @@ namespace GE.Survival.Look.Forest
         {
             if (data != null) { data.CellChanged -= Changed; data = null; }
             LightNow(false); if (noise) Object.Destroy(noise); noise = null; pivs.Clear(); for (int k = 0; k < 4; k++) { lwArr[k] = Vector4.zero; lwWall[k] = 1f; } Shader.SetGlobalVectorArray(idLW, lwArr); Shader.SetGlobalFloatArray(idLWWall, lwWall);
-            foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); if (w.Field) Object.Destroy(w.Field); }
+            foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); if (w.Field) Object.Destroy(w.Field); if (w.Cover) Object.Destroy(w.Cover); } Shader.SetGlobalVector(idCoverOn, Vector4.zero);
             wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null; if (stream) Object.Destroy(stream); stream = null; if (ring) Object.Destroy(ring); if (ringMat) Object.Destroy(ringMat); ring = null; ringMat = null; if (plume) Object.Destroy(plume); if (plumeMat) Object.Destroy(plumeMat); plume = null; plumeMat = null;
             foreach (int id in new[] { idA, idB, idC, idWin, idF0, idF1, idFC0, idFC1 }) Shader.SetGlobalVector(id, Vector4.zero);
         }

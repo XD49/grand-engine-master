@@ -189,6 +189,35 @@ namespace GE.Survival.Look.Forest.EditorTools
             File.AppendAllText(Path.Combine(dir, "shots.csv"), string.Format(Inv, "{0},{1},{2},{3},{4},{5},{6:0},{7:0.0},{8:0.0},{9:0.00} {10:0.00} {11:0.00},{12:0.0},{13:0.0},{14},{15}\n", name, c.Name, set, state, w.Kind, O.Clock.Night ? "night" : "day", O.Clock.T, RenderSettings.fogStartDistance, RenderSettings.fogEndDistance, fc.r, fc.g, fc.b, w.WindMs, w.FallCmPerHour, ForestLook.Live ? ForestLook.Live.GroundMats : 0, forced));
             RenderSettings.fogEndDistance = end; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
         }
+        // STAND-INS for the building pieces (the bench's world has no building): plain dark boxes at the real pieces' sizes (walls 0.375 m thick, 1 m a level,
+        // 3 levels), seen by the camera and entered in WindBlock.Own. No colliders. kind by the view's name: wall = one 12 m wall across the wind;
+        // gap = the same with a 1 m gap in its middle; room = a closed 6 x 6 m room with a roof and one 1 x 2 m doorway in a wall that lies along the wind.
+        static readonly List<GameObject> standIns = new List<GameObject>(); static Material standMat;
+        static void StandBox(Vector3 mid, float yaw, Vector3 local, Vector3 size)
+        {
+            var rot = Quaternion.Euler(0f, yaw, 0f); var p = mid + rot * local; var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "wind stand-in (bench)";
+            var col = go.GetComponent<Collider>(); if (col) Object.DestroyImmediate(col);
+            go.transform.SetPositionAndRotation(p, rot); go.transform.localScale = size; go.GetComponent<Renderer>().sharedMaterial = standMat; standIns.Add(go);
+            WindBlock.Own.Add(WindBox.Make(p, size, yaw));
+        }
+        static bool StandIns(string name, float sx, float sz, float windDeg)
+        {
+            string kind = name.StartsWith("wall") ? "wall" : name.StartsWith("gap") ? "gap" : name.StartsWith("room") ? "room" : null; if (kind == null) return false;
+            if (!standMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); if (!sh) { Say("  NO lit shader found: no stand-ins"); return false; } standMat = new Material(sh) { name = "wind stand-in (bench)", hideFlags = HideFlags.HideAndDontSave, color = new Color(0.16f, 0.13f, 0.11f) }; standMat.SetFloat("_Smoothness", 0.1f); }
+            float yaw = windDeg + 90f; var mid = new Vector3(sx, Y(sx, sz), sz); const float th = 0.375f, hi = 3f, sink = 0.4f, s = 6f; float wy = (hi - sink) * 0.5f, wh = hi + sink; // its own z lies across the wind; +x is the windward side
+            if (kind == "wall") StandBox(mid, yaw, new Vector3(0f, wy, 0f), new Vector3(th, wh, 12f));
+            else if (kind == "gap") { StandBox(mid, yaw, new Vector3(0f, wy, -3.25f), new Vector3(th, wh, 5.5f)); StandBox(mid, yaw, new Vector3(0f, wy, 3.25f), new Vector3(th, wh, 5.5f)); }
+            else
+            {
+                float side = (s + th - 1f) * 0.5f;
+                StandBox(mid, yaw, new Vector3(s * 0.5f, wy, 0f), new Vector3(th, wh, s + th)); StandBox(mid, yaw, new Vector3(-s * 0.5f, wy, 0f), new Vector3(th, wh, s + th)); StandBox(mid, yaw, new Vector3(0f, wy, s * 0.5f), new Vector3(s + th, wh, th));
+                StandBox(mid, yaw, new Vector3(0.5f + side * 0.5f, wy, -s * 0.5f), new Vector3(side, wh, th)); StandBox(mid, yaw, new Vector3(-0.5f - side * 0.5f, wy, -s * 0.5f), new Vector3(side, wh, th));
+                StandBox(mid, yaw, new Vector3(0f, 2.5f, -s * 0.5f), new Vector3(1f, 1f, th));                       // the lintel over the doorway, 2 to 3 m
+                StandBox(mid, yaw, new Vector3(0f, hi + 0.04f, 0f), new Vector3(s + 2f * th, 0.08f, s + 2f * th));   // the roof
+            }
+            WindBlock.Touch(); return true;
+        }
+        static void ClearStandIns() { foreach (var go in standIns) if (go) Object.DestroyImmediate(go); standIns.Clear(); if (WindBlock.Own.Count > 0) { WindBlock.Own.Clear(); WindBlock.Touch(); } }
         static bool Game(Cam c) => c.Name.StartsWith("g");
         static IEnumerator Stand(Cam c)
         {
@@ -432,7 +461,8 @@ namespace GE.Survival.Look.Forest.EditorTools
                     float F(int k) => float.Parse(q[k], System.Globalization.CultureInfo.InvariantCulture);
                     bool free = q.Length >= 11; SnowLook.TreesIn = q[0].EndsWith("_t") /* a view whose name ends in _t: the trunks are in the field */; var c = new Cam { Name = (free ? "f" : "g") + q[0], X = F(1), Z = F(2), Yaw = F(3), Pitch = F(4), Over = free ? F(9) : 0f, Fov = free ? F(10) : 0f }; O.Snow.WindDeg = F(5) >= 0f ? F(5) : deg0; SnowLook.BenchWindMs = F(6);
                     yield return Stand(c); Set("hazebest+snowbest+colour2"); yield return Secs(3f);
-                    SnowLook.LocalWind lw = null; if (q[7] == "1") { lw = new SnowLook.LocalWind { RadiusM = 6f, Ms = 16f, HeightM = 6f }; SnowLook.LocalWinds.Add(lw); var f2 = Quaternion.Euler(0f, c.Yaw, 0f) * Vector3.forward; lw.At = q.Length >= 13 ? new Vector3(F(11), 0f, F(12)) : T.Player.transform.position + f2 * 14f; yield return Secs(1f); }
+                    bool built = free && q.Length >= 13 && q[7] != "1" && StandIns(q[0], F(11), F(12), O.Snow.WindDeg); if (built) yield return Secs(1.5f); // BUILDINGS BLOCK THE WIND: a view named wall.., gap.. or room.. gets stand-in boxes at its last two numbers (x z)
+                    SnowLook.LocalWind lw = null; if (q[7] == "1") { lw = new SnowLook.LocalWind { RadiusM = 6f, Ms = 16f, HeightM = q[0].EndsWith("_hi") ? 18f : 6f /* a name ending in _hi: the source hangs three radii up, the rim wall should stand much lower */ }; SnowLook.LocalWinds.Add(lw); var f2 = Quaternion.Euler(0f, c.Yaw, 0f) * Vector3.forward; lw.At = q.Length >= 13 ? new Vector3(F(11), 0f, F(12)) : T.Player.transform.position + f2 * 14f; yield return Secs(1f); }
                     var pp = T.Player.transform.position; var r = WindField.At(SnowLook.Ground, O.Snow.WindToward, pp.x, pp.z);
                     Say($"  wp {q[0]}: at x {pp.x:0} z {pp.z:0} height {pp.y:0}, looking {c.Yaw:0} deg, wind toward {O.Snow.WindDeg:0} deg at {SnowLook.BenchWindMs:0} m/s; the field here: factor {r.Factor:0.00}, lift {r.Lift:0.00}, spill {r.Spill:0.00}; the sun is seen {SunPath.SunSeenNow:0.00}");
                     {   // the lip by numbers (the Lead): the place of most spill within 60 m along the wind through the player, and 5 m either side of it: wind factor, spill, loose snow
@@ -446,9 +476,17 @@ namespace GE.Survival.Look.Forest.EditorTools
                         }
                         Say(string.Format(Inv, "    most spill along the wind: {0:0} m {1} of the player, x {2:0} z {3:0}:{4}", Mathf.Abs(bd), bd >= 0f ? "downwind" : "upwind", pp.x + wt.x * bd, pp.z + wt.y * bd, row));
                     }
+                    if (built)
+                    {   // the blockers by numbers: the share of the wind left along the wind through the stand-in's middle (minus = upwind of it)
+                        var wt = O.Snow.WindToward; string row = "";
+                        foreach (float d in new[] { -8f, -1f, 1.5f, 3f, 8f, 16f, 30f }) { var br = WindBlock.At(SnowLook.Ground, wt, F(11) + wt.x * d, F(12) + wt.y * d); row += string.Format(Inv, " [{0:+0.#;-0.#;0} m: {1:0.00}{2}{3}{4}]", d, br.Share, br.Lift > 0f ? " lift " + br.Lift.ToString("0.0", Inv) : "", br.Roofed ? " roofed" : "", br.Inside ? " in a wall" : ""); }
+                        Say(string.Format(Inv, "    blockers: {0} boxes (STAND-INS, plain boxes at the real pieces' sizes); the drawn map took {1:0.0} ms for {2} points; wind left along the wind:{3}", WindBlock.Boxes.Count, SnowLook.LastCoverMs, SnowLook.LastCoverPoints, row));
+                    }
+                    else if (WindBlock.Boxes.Count > 0) Say(string.Format(Inv, "    blockers in the world here: {0} (from the cold's wall list); the drawn map took {1:0.0} ms for {2} points", WindBlock.Boxes.Count, SnowLook.LastCoverMs, SnowLook.LastCoverPoints));
                     DayShot(c, q[0], "wp");
+                    if (q[0].StartsWith("cliff")) { Shader.SetGlobalVector("_GES_Count", new Vector4(1f, 0f, 0f, 0f)); DayShot(c, q[0] + "_count", "wp"); Shader.SetGlobalVector("_GES_Count", Vector4.zero); } // THE COUNT: the same view with every far plume that stands painted flat pink
                     if (q[8] == "1") { string d = Path.Combine(cd, "wp_" + q[0]); Directory.CreateDirectory(d); int nf = 0; filmFree = free; filmCam = c; yield return Filmed(lw != null && q.Length < 13 ? PassOver(lw, 9f) : Secs(6f), d, () => nf++); filmFree = false; }
-                    if (lw != null) SnowLook.LocalWinds.Remove(lw); Set("today");
+                    if (lw != null) SnowLook.LocalWinds.Remove(lw); ClearStandIns(); Set("today");
                 }
                 O.Snow.WindDeg = deg0; SnowLook.BenchWindMs = -1f; SnowLook.TreesIn = false;
             }

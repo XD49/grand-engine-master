@@ -38,7 +38,7 @@ namespace GE.Survival.Look.Forest
 
         static readonly float[] upM = { 2f, 4f, 8f, 16f, 32f };
 
-        static float H(GroundData g, float x, float z)
+        internal static float H(GroundData g, float x, float z)
         {
             float fi = (x - g.Origin.x) / g.Cell, fj = (z - g.Origin.y) / g.Cell;
             int i = Mathf.Clamp(Mathf.FloorToInt(fi), 0, g.Nx - 2), j = Mathf.Clamp(Mathf.FloorToInt(fj), 0, g.Nz - 2);
@@ -143,6 +143,124 @@ namespace GE.Survival.Look.Forest
                     shade[v * n + u] += Shade(t, windToward, x0 + (u + 0.5f) * cell, z0 + (v + 0.5f) * cell);
             }
             for (int i = 0; i < n * n; i++) px[i * 4] *= Mathf.Max(TrunkLeast, 1f - TrunkLoss * shade[i]);
+        }
+    }
+
+    // ---------------- BUILDINGS BLOCK THE WIND (the director, 1 Jan: "No snow or wind go through our building") ----------------
+    // The facts: a solid wall leaves a calm strip behind it about 8 times as long as the wall is high; the air it stops piles against the windward face and
+    // climbs it (snow rises and heaps there); round the wall's ends the air squeezes past faster. Through a gap in a lone wall a jet runs far (about 8 gap
+    // widths); into a room with no second opening the air cannot pass, so the jet dies in about 3 widths and the room is calm. Under a roof no snow lies loose.
+    // ONE RULE, two users: At(...) is the answer at any place for game code (cold, fire, bodies pushed by wind); SnowLook draws a map of the very same call
+    // round each camera for the shaders. World state, no camera, no "the player".
+    /// <summary>One thing that stops wind: an upright box. At = its middle (world x, z); Half = half its size along its own x and z; Lo, Hi = its underside and top (world height).</summary>
+    public struct WindBox
+    {
+        public Vector2 At, Half; public float Cos, Sin, Lo, Hi, Share, Rad;
+        /// <summary>centre and full size in metres, turned yawDeg about the upright axis; share = how much of the wind it stops (1 = solid)</summary>
+        public static WindBox Make(Vector3 centre, Vector3 size, float yawDeg, float share = 1f)
+        {
+            float a = yawDeg * Mathf.Deg2Rad; var h = new Vector2(Mathf.Abs(size.x) * 0.5f, Mathf.Abs(size.z) * 0.5f);
+            return new WindBox { At = new Vector2(centre.x, centre.z), Half = h, Cos = Mathf.Cos(a), Sin = Mathf.Sin(a), Lo = centre.y - Mathf.Abs(size.y) * 0.5f, Hi = centre.y + Mathf.Abs(size.y) * 0.5f, Share = Mathf.Clamp01(share), Rad = h.magnitude };
+        }
+    }
+    public static class WindBlock
+    {
+        public static bool On = true;
+        public const float ReachM = 26f;        // a blocker is not asked about beyond this (a 3 m wall's lee is 24 m)
+        public static float WallFromM = 0.3f;   // lower than this over the ground it is no wall (a floor slab on the snow)
+        public static float RoofFromM = 1.2f;   // with its underside this far over the ground it is a roof (or a lintel): the wind passes under it
+        public static float EndGain = 0.25f;    // the speed-up beside a wall's end, as a share of the open wind
+        /// <summary>Blockers nobody else lists (the bench's stand-in walls). Call Touch() after changing it.</summary>
+        public static readonly List<WindBox> Own = new List<WindBox>();
+        /// <summary>Every blocker in the world now.</summary>
+        public static readonly List<WindBox> Boxes = new List<WindBox>();
+        /// <summary>Goes up whenever Boxes changed: a drawn map made for an older number is stale.</summary>
+        public static int Version { get; private set; }
+        static readonly List<WindBox> fromWalls = new List<WindBox>(); static long wallsSum = -1;
+        public static void Touch() { Boxes.Clear(); Boxes.AddRange(fromWalls); Boxes.AddRange(Own); Version++; }
+        /// <summary>The cold's own list of walls (SnowRig.ExtraWalls and ExtraShare, read only): cheap to call often, it rebuilds only when the list changed.
+        /// An upright box collider enters as itself; anything else (a hull's mesh) as the upright box round it, which is too big for a hollow thing: a weak point.</summary>
+        public static void Walls(List<Collider> walls, Dictionary<Collider, float> share)
+        {
+            long sum = walls.Count;
+            for (int k = 0; k < walls.Count; k++) { var c = walls[k]; if (!c || !c.enabled || !c.gameObject.activeInHierarchy) continue; var b = c.bounds; sum = sum * 31 + (long)(b.center.x * 16f) + 7 * (long)(b.center.y * 16f) + 13 * (long)(b.center.z * 16f) + 17 * (long)(b.size.sqrMagnitude * 16f); }
+            if (sum == wallsSum) return; wallsSum = sum; fromWalls.Clear();
+            for (int k = 0; k < walls.Count; k++)
+            {
+                var c = walls[k]; if (!c || !c.enabled || !c.gameObject.activeInHierarchy) continue;
+                float s = 1f; if (share != null && share.TryGetValue(c, out float s0)) s = s0;
+                if (c is BoxCollider bc && bc.transform.up.y > 0.98f) { var t = bc.transform; fromWalls.Add(WindBox.Make(t.TransformPoint(bc.center), Vector3.Scale(bc.size, t.lossyScale), t.eulerAngles.y, s)); }
+                else { var b = c.bounds; fromWalls.Add(WindBox.Make(b.center, b.size, 0f, s)); }
+            }
+            Touch();
+        }
+        public struct Reading { public float Share, Lift; public bool Roofed, Inside; }
+        // where a ray from (px, pz) along (dx, dz) enters the box's ground plan: metres along the ray, 0 if it starts inside, -1 if it misses or is past maxT
+        static float Hit(in WindBox b, float px, float pz, float dx, float dz, float maxT)
+        {
+            float rx = px - b.At.x, rz = pz - b.At.y;
+            float ox = rx * b.Cos - rz * b.Sin, oz = rx * b.Sin + rz * b.Cos, ex = dx * b.Cos - dz * b.Sin, ez = dx * b.Sin + dz * b.Cos;
+            float t0 = 0f, t1 = maxT;
+            if (Mathf.Abs(ex) < 1e-6f) { if (Mathf.Abs(ox) > b.Half.x) return -1f; }
+            else { float a = (-b.Half.x - ox) / ex, c = (b.Half.x - ox) / ex; if (a > c) { float q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return -1f; }
+            if (Mathf.Abs(ez) < 1e-6f) { if (Mathf.Abs(oz) > b.Half.y) return -1f; }
+            else { float a = (-b.Half.y - oz) / ez, c = (b.Half.y - oz) / ez; if (a > c) { float q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return -1f; }
+            return t0;
+        }
+        static readonly float[] fanOpen = { 0f, 1f / 16f, -1f / 16f, 1f / 8f, -1f / 8f }, fanRoom = { 0f, 1f / 6f, -1f / 6f, 1f / 3f, -1f / 3f };
+        /// <summary>What the blockers leave of the wind at a place. Share: 0 = none, 1 = all, up to 1 + EndGain beside a wall's end. Lift: 0..1, the air climbing a
+        /// windward face. boxes = the blockers to ask (any list: those out of reach are skipped); ground = the ground's height at the place; windToward = unit.</summary>
+        public static Reading At(List<WindBox> boxes, float ground, Vector2 windToward, float x, float z)
+        {
+            var r = new Reading { Share = 1f }; bool any = false;
+            for (int k = 0; k < boxes.Count; k++)
+            {
+                var b = boxes[k]; float rx = x - b.At.x, rz = z - b.At.y, reach = ReachM + b.Rad; if (rx * rx + rz * rz > reach * reach) continue; any = true;
+                float ox = rx * b.Cos - rz * b.Sin, oz = rx * b.Sin + rz * b.Cos; if (Mathf.Abs(ox) > b.Half.x || Mathf.Abs(oz) > b.Half.y) continue;
+                if (b.Lo - ground >= RoofFromM) r.Roofed = true; else if (b.Hi - ground > WallFromM) r.Inside = true;
+            }
+            if (!any) return r;
+            if (r.Inside) { r.Share = 0f; return r; }
+            var wd = windToward; var ac = new Vector2(-wd.y, wd.x); float edge = 1f / Mathf.Max(1f, WindField.LeeLongs);
+            var fan = r.Roofed ? fanRoom : fanOpen; float open = 0f;
+            for (int f = 0; f < fan.Length; f++)
+            {   // upwind: five lines, fanned. Behind a gap the middle ones pass and the outer ones meet the wall: the jet thins with distance
+                float dx = -wd.x + ac.x * fan[f], dz = -wd.y + ac.y * fan[f], inv = 1f / Mathf.Sqrt(dx * dx + dz * dz), stop = 0f; dx *= inv; dz *= inv;
+                for (int k = 0; k < boxes.Count && stop < 1f; k++)
+                {
+                    var b = boxes[k]; if (b.Hi - ground <= WallFromM || b.Lo - ground >= RoofFromM) continue;
+                    float t = Hit(b, x, z, dx, dz, ReachM); if (t < 0f) continue;
+                    float lee = r.Roofed && t < 12f ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(edge * 0.5f, edge * 1.8f, (b.Hi - ground) / Mathf.Max(t, 0.25f))); // under a roof the air cannot come down over the wall
+                    stop = Mathf.Max(stop, lee * b.Share);
+                }
+                open += 1f - stop;
+            }
+            open /= fan.Length; r.Share = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.8f, open));
+            if (r.Share <= 0f) return r;
+            for (int k = 0; k < boxes.Count; k++)
+            {   // downwind: a wall close ahead. The air piles against it and climbs
+                var b = boxes[k]; if (b.Hi - ground <= 0.5f || b.Lo - ground >= RoofFromM) continue;
+                float t = Hit(b, x, z, wd.x, wd.y, 2f); if (t >= 0f) r.Lift = Mathf.Max(r.Lift, (1f - t / 2f) * b.Share);
+            }
+            r.Share *= 1f - 0.35f * r.Lift;
+            if (open >= 0.999f && r.Lift <= 0f)
+            {   // beside a wall's end: the air squeezes past faster
+                float near = 0f;
+                for (int k = 0; k < boxes.Count; k++)
+                {
+                    var b = boxes[k]; if (b.Hi - ground <= 0.5f || b.Lo - ground >= RoofFromM) continue;
+                    float t = Hit(b, x, z, ac.x, ac.y, 1.5f); if (t >= 0f) near = Mathf.Max(near, 1f - t / 1.5f);
+                    t = Hit(b, x, z, -ac.x, -ac.y, 1.5f); if (t >= 0f) near = Mathf.Max(near, 1f - t / 1.5f);
+                }
+                r.Share *= 1f + EndGain * near;
+            }
+            return r;
+        }
+        /// <summary>The same for any code that has only a place: the world's blockers and the land's own height there.</summary>
+        public static Reading At(GroundData g, Vector2 windToward, float x, float z)
+        {
+            if (!On || Boxes.Count == 0 || g == null) return new Reading { Share = 1f };
+            return At(Boxes, WindField.H(g, x, z), windToward, x, z);
         }
     }
 }
