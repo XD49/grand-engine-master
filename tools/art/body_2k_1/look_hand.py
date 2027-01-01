@@ -10,7 +10,7 @@ for o in sc.objects:
     if o.type == "MESH" and o.name in ("Body_Hand_L",): o.hide_render = True
 if "forearm" in hand_2k.build_hand.__code__.co_varnames:
     fa = sc.objects["Body_ForeArm_L"]; fa.hide_render = True
-    h, fr = hand_2k.build_hand(sc.collection, arm, "Left", forearm=fa)
+    h, fr = hand_2k.build_hand(sc.collection, arm, "Left", forearm=fa); h.visible_shadow = bool(os.environ.get("SELFSHADOW"))   # Eevee shadow acne on low poly, as for the head
 else:
     h, fr = hand_2k.build_hand(sc.collection, arm, "Left")
 import bmesh as _bm; _b = _bm.new(); _b.from_mesh(h.data)
@@ -20,7 +20,8 @@ for e in _b.edges:
 _b.free()
 print("HAND TRIS", sum(len(p.vertices) - 2 for p in h.data.polygons))
 bm = bmesh.new(); bm.from_mesh(h.data)
-for e in bm.edges: e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(42))
+SH = float(os.environ.get('SHARPDEG', '42'))
+for e in bm.edges: e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(SH))
 for f in bm.faces: f.smooth = True
 bm.to_mesh(h.data); bm.free()
 grey = bpy.data.materials.new("grey"); grey.use_nodes = True; grey.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.6, 0.6, 0.6, 1)
@@ -66,7 +67,12 @@ if "rings" in fr:                                        # bar centre = centre o
     ux_ = ((ax_**2 + ay_**2) * (by_ - cy_) + (bx_**2 + by_**2) * (cy_ - ay_) + (cx_**2 + cy_**2) * (ay_ - by_)) / dd
     uy_ = ((ax_**2 + ay_**2) * (cx_ - bx_) + (bx_**2 + by_**2) * (ax_ - cx_) + (cx_**2 + cy_**2) * (bx_ - ax_)) / dd
     c = Vector((ux_, uy_)); best = ((c - P2[1]).length, c)
-    c2 = best[1]; bar.location = fr["knuckle"] + fr["u"] * c2.x + fr["back"] * c2.y
+    c2 = best[1]
+    if not (0.008 < best[0] < 0.03):                     # loose curl: put the bar where it best touches the finger (bar r 16 mm + finger 8 mm)
+        cand = [Vector((x * 0.001, -y * 0.001)) for x in range(-10, 40) for y in range(10, 70)]
+        c2 = min(cand, key=lambda q: sum(((q - p).length - 0.024) ** 2 for p in P2[1:]) + 4 * max(0, 0.024 - (q - P2[0]).length) ** 2)
+        print("BAR fitted to the finger at r 24 mm")
+    bar.location = fr["knuckle"] + fr["u"] * c2.x + fr["back"] * c2.y
     print("BAR centre (u, back)", tuple(round(x, 4) for x in c2), "curl radius (ring centres)", round(best[0], 4), "rings", [tuple(round(x, 3) for x in p) for p in P2])
 shot("grip_side", (0.05, -1.0, 0.1), 0.55, fr["knuckle"] - fr["back"] * 0.02)
 sun.rotation_euler = (-Vector((0.85, -0.45, 0.35))).to_track_quat("-Z", "Y").to_euler()   # light the finger side

@@ -12,8 +12,8 @@ sheet("BODY-2K-1  NECK INTO CHEST (grey, v03)", ["Head + neck + upper torso = on
        [("head_tfront_smooth.png", "Front - smooth"), ("head_tside_smooth.png", "Side - smooth (arms hidden)")],
        [("head_tback_smooth.png", "Behind - smooth"), ("head_game.png", "Behind at game camera")]],
       os.path.join(O, "BODY_2K_1_neck_%s.jpg" % V))
-sheet("BODY-2K-1  HAND = ONE MESH (left, grey)", ["Hand %s tris  |  fingers grow out of the palm, shared knuckle row" % HA,
-      "Webbing between roots  |  thumb grows from its mound  |  wrist welded to the forearm"],
+sheet("BODY-2K-1  HAND = ONE MESH (left, grey)", ["Hand + forearm %s tris  |  fingers grow out of the palm, no hard edge at the roots" % HA,
+      "Webbing closes the roots  |  thumb grows from its mound  |  wrist runs loop into loop"],
       [[("hand_roots.png", "Finger roots, back - wire close-up"), ("hand_roots_palm.png", "Finger roots, palm - wire close-up")],
        [("hand_open_back.png", "Open back - wire"), ("hand_open_palm_smooth.png", "Open palm - smooth")],
        [("hand_grip_q_smooth.png", "Grip, finger side - smooth"), ("hand_grip_side_smooth.png", "Grip side - smooth")]],

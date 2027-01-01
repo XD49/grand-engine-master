@@ -73,7 +73,7 @@ def build_hand(col, arm, side="Left", name=None, forearm=None):
         uu = (uu * math.cos(math.radians(pre)) - back * math.sin(math.radians(pre))).normalized()
         k = sum((p.co for p in root), Vector()) / 6
         pip = k + uu * (ln * 0.50); dip = pip + uu * (ln * 0.29)
-        ud = (uu * math.cos(math.radians(40)) - back * math.sin(math.radians(40))).normalized()   # tip bend built in (3rd bend)
+        ud = (uu * math.cos(math.radians(15)) - back * math.sin(math.radians(15))).normalized()   # small tip bend built in; the pose adds the rest
         tip = dip + ud * (ln * 0.17); end = tip + ud * 0.0035
         fr = [root, ring(hexa(pip, v, back, w * .93, h * .93, 0.001), [("HandIndex2", .5), ("HandIndex3", .5)]),
               ring(hexa(dip, v, back, w * .86, h * .86, 0.0005), [("HandIndex3", 1)]),
@@ -89,7 +89,7 @@ def build_hand(col, arm, side="Left", name=None, forearm=None):
     for p_ in (wr[10], md[10], md[11]): p_.co += -backh * 0.004 + vh * 0.004     # the mound swells out of the palm
     bmesh.ops.delete(bm, geom=hole_q, context="FACES_ONLY")
     tu = (t4 - t2).normalized(); a1 = tu.cross(back).normalized(); a2 = a1.cross(tu).normalized() * -1
-    tr = [ring(hexa(t1 + tu * 0.010, a1, a2, 0.026, 0.021), [("Hand", .5), ("HandThumb1", .5)]),
+    tr = [ring(hexa(t1 + tu * 0.012, a1, a2, 0.028, 0.023), [("Hand", .5), ("HandThumb1", .5)]),
           ring(hexa(t2, a1, a2, 0.022, 0.019, 0.001), [("HandThumb1", .5), ("HandThumb2", .5)]),
           ring(hexa(t3, a1, a2, 0.020, 0.017), [("HandThumb2", .5), ("HandThumb3", .5)])]
     td = ((t4 - t3).normalized() * math.cos(math.radians(25)) - a2 * math.sin(math.radians(25))).normalized()   # bent tip segment
@@ -99,37 +99,33 @@ def build_hand(col, arm, side="Left", name=None, forearm=None):
     hole_e = [bm.edges.get((hv[k], hv[(k + 1) % 6])) for k in range(6)]
     wire = bm.edges.get((wr[10], md[10]))
     if wire is not None and not wire.link_faces: bm.edges.remove(wire)
-    r0e = [bm.edges.new((tr[0][j], tr[0][(j + 1) % 6])) for j in range(6)]
-    bmesh.ops.bridge_loops(bm, edges=hole_e + r0e)
+    best = None                                                         # join hole rim to thumb ring: pick the pairing with no twist
+    for dr in (1, -1):
+        for o in range(6):
+            tt = [tr[0][(o + dr * k) % 6] for k in range(6)]
+            cost = sum((hv[k].co - tt[k].co).length for k in range(6))
+            if best is None or cost < best[0]: best = (cost, tt)
+    tt = best[1]
+    for k in range(6):
+        try: bm.faces.new((hv[k], hv[(k + 1) % 6], tt[(k + 1) % 6], tt[k]))
+        except ValueError: bm.faces.new((tt[k], tt[(k + 1) % 6], hv[(k + 1) % 6], hv[k]))
     for a, b in zip(tr, tr[1:]): bridge(a, b)
     cap = mk(t3 + td * 0.026 - a2 * 0.001, [("HandThumb3", 1)])     # blunt pad
     for j in range(6): bm.faces.new((tr[-1][j], tr[-1][(j + 1) % 6], cap))
     bm.edges.ensure_lookup_table()
     for e in [e for e in bm.edges if not e.link_faces]: bm.edges.remove(e)   # the wire edge left inside the thumb hole
-    # wrist: copy the v03 forearm into this mesh, open its end, and stitch the 12-point wrist ring to its 4-point end
+    # wrist: our own forearm, 12-point rings matching the wrist ring loop for loop (no stitch, no step)
     if forearm is not None:
-        fme = forearm.data; fmw = forearm.matrix_world; gn = {vg.index: vg.name for vg in forearm.vertex_groups}
-        fvs = []
-        for fv in fme.vertices:
-            nv = bm.verts.new(fmw @ fv.co)
-            for ge in fv.groups:
-                if ge.weight > 0: nv[dl][g(gn[ge.group])] = ge.weight
-            fvs.append(nv)
-        for p in fme.polygons: bm.faces.new([fvs[k] for k in p.vertices])
-        bmesh.ops.remove_doubles(bm, verts=fvs, dist=1e-5); fvs = [x for x in fvs if x.is_valid]   # the v03 part has split verts
-        wx = lambda vv: (vv.co - wrist).dot(uh)
-        ring4 = sorted(fvs, key=wx)[-4:]                               # the v03 forearm is an open tube: its last ring of 4
-        ang = lambda vv: math.atan2((vv.co - wrist).dot(backh), (vv.co - wrist).dot(vh))
-        aw = [ang(x) for x in wr]; dirn = 1 if math.sin(aw[1] - aw[0]) > 0 else -1   # wrist ring's turning direction
-        rel = lambda a_: ((a_ - aw[0]) * dirn) % (2 * math.pi)
-        ring4.sort(key=lambda x: rel(ang(x)))
-        A = [rel(a_) for a_ in aw] + [2 * math.pi]; Bq = [rel(ang(x)) for x in ring4] + [rel(ang(ring4[0])) + 2 * math.pi]
-        i_, j_ = 0, 0
-        while i_ < 12 or j_ < 4:                                   # stitch the two rings in order of angle
-            if j_ >= 4 or (i_ < 12 and A[i_ + 1] <= Bq[j_ + 1]):
-                bm.faces.new((wr[i_], wr[(i_ + 1) % 12], ring4[j_ % 4])); i_ += 1
-            else:
-                bm.faces.new((wr[i_ % 12], ring4[(j_ + 1) % 4], ring4[j_])); j_ += 1
+        el = H("ForeArm"); fa = (wrist - el).normalized()
+        vf = (v0 - fa * v0.dot(fa)).normalized(); bf = (fa.cross(vf) * -1 * sx).normalized()
+        prev = wr
+        for t_, sc_, tp, bt, wts in ((0.10, 0.74, 0.020, 0.021, [("ForeArm", .8), ("Hand", .2)]),
+                                     (0.55, 0.98, 0.030, 0.031, [("ForeArm", 1)]),
+                                     (0.97, 1.02, 0.035, 0.036, [("ForeArm", .6), ("Arm", .4)])):
+            c_ = wrist + (el - wrist) * t_
+            r_ = ring(ring12(c_, vf, bf, sc_, tp, bt), wts)
+            for k_ in range(12): bm.faces.new((prev[k_], prev[(k_ + 1) % 12], r_[(k_ + 1) % 12], r_[k_]))
+            prev = r_
     else:
         bm.faces.new(list(reversed(wr)))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
