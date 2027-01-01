@@ -48,7 +48,7 @@ Shader "GE/Survival/Look/ForestGround"
             half4 _GEF_Snow; half4 _GEF_ShadeCol; // FOREST-LOOK: x = sparkle, y = shade tint, z = wind ridges, w = fire shadows on the snow; the shade's tint (linear)
             // SNOW-LOOK-2 (SnowLook sets them; all 0 = these lines do nothing). A: x form, y blue, z kinds, w contact. B: x tracks, y sparkle, z blown snow (by the wind), w fire.
             // C: x wells, w = a lever that reads the window is on. MapWin: uv = (xz - xy) * z, w = the window is ready. Map: R surface m, G loose snow m, B pressed by feet m, A born crust m.
-            half4 _GES_A; half4 _GES_B; half4 _GES_C; float4 _GES_MapWin; float4 _GES_Fire0; float4 _GES_Fire1; half4 _GES_FireCol0; half4 _GES_FireCol1;
+            half4 _GES_A; half4 _GES_B; half4 _GES_C; float4 _GES_Carve; float4 _GES_MapWin; float4 _GES_Fire0; float4 _GES_Fire1; half4 _GES_FireCol0; half4 _GES_FireCol1;
             TEXTURE2D(_GES_Map); SAMPLER(sampler_GES_Map); TEXTURE2D(_GES_Feet); SAMPLER(sampler_GES_Feet);
             float GesH(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv, 0).r; }
             float GesF(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_GES_Feet, sampler_GES_Feet, uv, 0).r; }
@@ -243,7 +243,7 @@ Shader "GE/Survival/Look/ForestGround"
                     // carves it into lumps and ridges 0.3 to 2 m long (sastrugi: the steep, sharp end faces INTO the wind, the long tail runs downwind), with finer
                     // ripples and crust lumps on top, in patches: scoured hard ground beside soft. Three sizes at once. Made by rule from the world position and the one
                     // wind, so it is nailed to the ground (no crawl as he walks); each size fades out before it gets smaller than a few pixels (no shimmer).
-                    float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float along = dot(i.positionWS.xz, wd), across = dot(i.positionWS.xz, ac);
+                    float2 wd = _GES_Carve.xy, ac = float2(-wd.y, wd.x); float along = dot(i.positionWS.xz, wd), across = dot(i.positionWS.xz, ac);
                     half rk = _GES_C.z * (1 - bare) * (1 - trailK);
                     half f1 = 1 - smoothstep(70.0, 120.0, camD), f2 = 1 - smoothstep(32.0, 75.0, camD), f3 = 1 - smoothstep(5.0, 16.0, camD);
                     // where the wind has worked hardest: patches some 10 m across, and every crest and face the wind climbs

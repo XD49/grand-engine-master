@@ -220,6 +220,16 @@ namespace GE.Survival.Look.Forest.EditorTools
                 WorldCompass.YawOf(cam.transform.forward), WorldCompass.YawOf(to), Mathf.Asin(Mathf.Clamp(to.y, -1f, 1f)) * Mathf.Rad2Deg, SunPath.SunYawNow, SunPath.SunDegNow, SunPath.MoonYawNow, SunPath.MoonDegNow,
                 O.Clock.Face, O.Clock.Light, sun ? sun.intensity : 0f, sun ? sun.shadowStrength : 0f, O.Snow.Weather.Kind));
         }
+        // The game has NO clear day today: by day the night rule sets its "mild" weather (snowfall) every frame, and without that rule the expedition turns Clear back
+        // to snowfall. To show a clear day the bench changes the mild weather's kind IN MEMORY (never saved) and puts it back after.
+        static object mildKind0; static bool mildKnown;
+        static void MildDay(bool clear)
+        {
+            if (nightSet == null) return; var mf = nightSet.GetType().GetField("mild"); if (mf == null) { Say("  NO mild weather row found: the clear day cannot be held"); return; }
+            object mild = mf.GetValue(nightSet); var kf = mild.GetType().GetField("kind"); if (kf == null) { Say("  NO kind in the mild weather"); return; }
+            if (!mildKnown) { mildKind0 = kf.GetValue(mild); mildKnown = true; }
+            kf.SetValue(mild, clear ? (object)WeatherKind.Clear : mildKind0); if (mild.GetType().IsValueType) mf.SetValue(nightSet, mild);
+        }
         static IEnumerator Day()
         {
             var parts = new HashSet<string>((Arg("-flParts") ?? "white").Split(',')); SnowLook.RowsADraw = 256;
@@ -228,9 +238,9 @@ namespace GE.Survival.Look.Forest.EditorTools
             // clock seconds: the sun is up from -turn/2 to day - turn/2 (as the CLEAR look's). sunrise and sunset = the sun 3 deg up on the 12 deg path; twilight = inside the blue hour's stretch
             var times = new (string name, float t, string[] sets)[]
             {
-                ("sunrise", dayS * 0.08f - turn * 0.5f, new[] { "today", "sunpath", "sunpath+overcast", "sunpath+overcast+snowbest" }),
-                ("noon", dayS * 0.5f - turn * 0.5f, new[] { "today", "sunpath", "sunpath22", "sunpath+overcast", "sunpath22+overcast", "sunpath+overcast+snowbest", "today_again" }),
-                ("sunset", dayS * 0.92f - turn * 0.5f, new[] { "today", "sunpath", "sunpath+overcast", "sunpath+overcast+snowbest" }),
+                ("sunrise", dayS * 0.08f - turn * 0.5f, new[] { "today", "sunpath", "sunpath+overcast", "sunpath+overcast+snowbest", "sunpath+snowbest", "sunpath+s_relief" }),
+                ("noon", dayS * 0.5f - turn * 0.5f, new[] { "today", "sunpath", "sunpath22", "sunpath+overcast", "sunpath22+overcast", "sunpath+overcast+snowbest", "sunpath+snowbest", "sunpath+s_relief", "today_again" }),
+                ("sunset", dayS * 0.92f - turn * 0.5f, new[] { "today", "sunpath", "sunpath+overcast", "sunpath+overcast+snowbest", "sunpath+snowbest" }),
                 ("twilight", dayS - turn * 0.5f - 45f, new[] { "today", "sunpath", "sunpath+twilight", "sunpath+twilight+snowbest" }),
                 ("midnight", dayS + nightS * 0.5f - turn * 0.5f, new[] { "today", "sunpath+moon", "today_again" }),
             };
@@ -241,7 +251,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                 foreach (var tm in times)
                 {
                     if (wx == "clear" && (tm.name == "twilight" || tm.name == "midnight")) continue;
-                    c0.Paused = true; c0.Set(tm.t); if (wx == "clear") { Rule(false); O.SetWeatherNow(WeatherKind.Clear); } else { Rule(true); O.SetWeatherNow(WeatherKind.Snowfall); }
+                    c0.Paused = true; c0.Set(tm.t); Rule(true); MildDay(wx == "clear"); O.SetWeatherNow(wx == "clear" ? WeatherKind.Clear : WeatherKind.Snowfall);
                     yield return Secs(wx == "clear" ? 45f : 12f); Say($"  {wx} {tm.name}: clock {c0.Face}, daylight {c0.Light:0.00}, weather {O.Snow.Weather.Kind}, clear share {O.Snow.Weather.ClearSky:0.00}");
                     foreach (var n in names)
                     {
@@ -250,7 +260,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                         Set("today"); yield return Frames(3); Time.timeScale = 1f;
                     }
                 }
-                Rule(true);
+                Rule(true); MildDay(false);
             }
             if (parts.Contains("cost"))
             {
