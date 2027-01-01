@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.Searcher.Editor",
     "rootNamespace": "GE.Survival.Searcher.EditorTools",
-    "references": ["GE.Survival.Searcher", "GE.Survival.Core", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Terrain", "GE.Survival.Swarm", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.WatchGaze", "GE.Survival.WatchBeam", "GE.Survival.Move", "GE.Survival.CrashWatch", "GE.Survival.Camp", "GE.Survival.Loop", "GE.Survival.Loop.Editor", "GE.Survival.LoopScene.Editor", "Unity.InputSystem"],
+    "references": ["GE.Survival.Searcher", "GE.Survival.Core", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Terrain", "GE.Survival.Swarm", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.WatchGaze", "GE.Survival.WatchBeam", "GE.Survival.Move", "GE.Survival.CrashWatch", "GE.Survival.Camp", "GE.Survival.Inventory", "GE.Survival.Loop", "GE.Survival.Loop.Editor", "GE.Survival.LoopScene.Editor", "Unity.InputSystem"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }
