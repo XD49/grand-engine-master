@@ -34,14 +34,15 @@ namespace GE.Survival.Hud.EditorTools
             int n0 = v.CountOf("cobble"), down0 = bag.StonesDown; var last0 = bag.LastStone;
             Log($"   --   {where}: aimed {Vector3.Distance(new Vector3(aim.x, 0f, aim.z), new Vector3(pl.position.x, 0f, pl.position.z)):0.00} m ahead; ghost {(shown ? $"at {gAt.x:0.00}, {gAt.z:0.00}, turned {gYaw:0.0}" : "none")}; he faces {face:0.0}");
             // JOINT-16 (the Lead 1 Jan, put-down 2 cm in 1 run of 5): the ghost frame by frame from the reading to Q (nobody moves the mouse), and the last one before Q
-            var heAt = pl.position; float heYaw = pl.eulerAngles.y; float gMost = 0f; int gFrames = 0; var gQ = gAt; for (int fr = 0; fr < 8 && shown; fr++) { yield return null; if (!bag.HauledGhostShown) break; gQ = bag.HauledGhostAt; gFrames++; gMost = Mathf.Max(gMost, new Vector2(gQ.x - gAt.x, gQ.z - gAt.z).magnitude); }
+            var heAt = pl.position; float heYaw = pl.eulerAngles.y; float gMost = 0f; int gFrames = 0; var gQ = gAt; float gYawQ = gYaw; for (int fr = 0; fr < 8 && shown; fr++) { yield return null; if (!bag.HauledGhostShown) break; gQ = bag.HauledGhostAt; gYawQ = bag.HauledGhostYaw; gFrames++; gMost = Mathf.Max(gMost, new Vector2(gQ.x - gAt.x, gQ.z - gAt.z).magnitude); }
             yield return GateInput.Tap(Key.Q); yield return Kept(1);
             var st = bag.LastStone;
             if (st && shown) { var sp = st.transform.position; Log($"   --   {where}: GHOST AT Q: the stone {new Vector2(sp.x - gQ.x, sp.z - gQ.z).magnitude * 100f:0.0} cm from the ghost of the last frame before Q, {new Vector2(sp.x - gAt.x, sp.z - gAt.z).magnitude * 100f:0.0} cm from the ghost read before; the ghost moved up to {gMost * 100f:0.0} cm over {gFrames} frames with the mouse still; he moved {new Vector2(pl.position.x - heAt.x, pl.position.z - heAt.z).magnitude * 100f:0.0} cm and turned {Mathf.DeltaAngle(heYaw, pl.eulerAngles.y):0.0} deg from the reading to after Q"); } bool laid = bag.StonesDown == down0 + 1 && st && st != last0 && v.CountOf("cobble") == n0 - 1;
             if (!wantLaid) { Say(!shown && !laid && v.CountOf("cobble") == n0 && bag.LastSay.StartsWith("too far"), $"{where}: no ghost, nothing laid, it says \"{bag.LastSay}\""); yield break; }
             Say(shown, $"{where}: the ghost shows before Q");
             if (!laid || !shown) { Say(false, $"{where}: Q laid the stone ({bag.LastSay})"); yield break; }
-            var p = st.transform.position; float dxz = new Vector2(p.x - gAt.x, p.z - gAt.z).magnitude, dyaw = Mathf.Abs(Mathf.DeltaAngle(st.transform.eulerAngles.y, gYaw));
+            // JOINT-17 (the Lead 1 Jan): measured against the ghost he sees at Q (the last frame before it), not the one read 0.6 s earlier while the camera still eases after the tilt (LowBoom 0.25 s); the limits stay 1 cm and 0.5 deg
+            var p = st.transform.position; float dxz = new Vector2(p.x - gQ.x, p.z - gQ.z).magnitude, dyaw = Mathf.Abs(Mathf.DeltaAngle(st.transform.eulerAngles.y, gYawQ)); gYaw = gYawQ;
             float ground = O.Valley.Ground.SurfaceHeight(p.x, p.z);
             Say(dxz < 0.01f && dyaw < 0.5f && Mathf.Abs(Mathf.DeltaAngle(gYaw, face)) < 1f, $"{where}: it lies where the ghost showed ({dxz * 100f:0.0} cm off, turn {dyaw:0.0} deg off) and turned the way he faces ({gYaw:0.0} / {face:0.0})");
             Say(p.y - ground > -0.15f && p.y - ground < 0.4f, $"{where}: it sits on the snow ({p.y - ground:0.00} m above the surface; the ghost was {gAt.y - ground:0.00})");

@@ -65,6 +65,7 @@ namespace GE.Survival.FireScene
         public int LastCounts { get; private set; }             // times counted (the gates)
         public WoodGroup LastFire { get; private set; }         // the fire he looks at
         public string LastWhy { get; private set; } = "";       // what made it count again
+        public string LastPendingWhy => lastSim != null ? "started: " + lastSim.Why : lastDirty ? "queued: " + lastDirtyWhy : ""; // the gates (Lead 1 Jan): the count under way, or the one waiting for it; reads only
 
         Text lastText; float lastCountAt = -1e9f, lastWindSum, lastWindSampleAt = -1e9f, lastSigKg, lastSigWind; int lastSigN; Vector3 lastSigAt;
         readonly Queue<float> lastWind = new Queue<float>();
