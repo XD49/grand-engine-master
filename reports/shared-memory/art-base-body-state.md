@@ -128,3 +128,9 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - Next in the Lead's queue: lips + eyelids on the head (mouth pinched from the front; more tris allowed), in the UNDER-5 scripts.
 
 - UNDER-5 lips + lids done (same scripts, us5): 'keep' vertex group on lips/lids, inverted, weight x.003 (anything stronger starves the ears), dissolve 0.3 mm, group cleared before skinning (it tore the face on a head turn); lid margin 2.2 mm towards the eyeball, full depth in the corners; chin smoothed. Head 1,648 tris. Sheet UNDER5_b_face.jpg (disk only). Lead's queue is empty after this.
+
+## 2027-01-01 night (Art seat)
+- Director: no body sliders; character creation = head shape + hair style + suit colour (orange/red/blue/black) + gender. Long tied hair / lock-and-card method REJECTED.
+- UNDER-6 neck + collar APPROVED by the director (do not soften the collar or change the shoulders): make/paint/fit_undersuit6.py, work us6, commit 7fbb2487d. Trapezius raised to v03's shoulder line, collar 8 mm under the jaw (ZT6 table), collar top half weighted up to .6 Head.
+- Six face shapes: faces6.py (a08faaf8b) = shape keys face_broad/long/round/lean/old/asian on PL_UnderHead in us6/UnderSuit_v06_faces.blend; CC0 targets in art-out/body-2k-1/src/makehuman_t; skins painted per dir us6/tex_<skin> (UNDER_SKIN + UNDER_TEXDIR, paint takes ~5 min each). Sheets UNDER6_c/_d (disk only). Sent to the Lead, awaiting verdict.
+- NEXT: hair three ways on one sheet with tris: (a) MakeHuman CC0 hair reduced (check licence lines, no AGPL), (b) solid sculpted PS2 hair (MGS2 ref) with baked strand texture + few fringe strips, (c) buzz/crop as scalp texture + thin shell. Then the female base on v03's skeleton.
