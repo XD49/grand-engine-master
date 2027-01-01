@@ -15,7 +15,7 @@ namespace GE.Survival.FireScene
     // R (OneRig's start over) lays the same scene again from the same seed.
     // Until Coder 3's tool bar lands, the kit is enforced here: a tool not in the kit falls back to the axe.
     [DefaultExecutionOrder(150)] // HARD-1: after the snow rig (100), so the night's short sight wins over the weather's fog
-    public sealed class NightScene : MonoBehaviour, ITonightWeather, GE.Survival.Core.ITonightClimb
+    public sealed class NightScene : MonoBehaviour, ITonightWeather, GE.Survival.Core.ITonightAtPlace
     {
         public NightSettings settings;
         public bool Done { get; private set; }
@@ -204,12 +204,18 @@ namespace GE.Survival.FireScene
             float gust = settings.mild.gustMs; if (gust > 0f) windMs += GustNow(gust, settings.mild.gustPeriodS, inS); return true;
         }
         // WIND BY PLACE: how far the night's wind has climbed inS from now, by the same rule (read from its wind, not a second copy of it)
-        public float ClimbAhead(float inS)
+        float ClimbAhead(float inS)
         {
             if (!settings || !one || one.Snow == null) return 0f; var c = one.Clock;
             RuleAt(settings, c?.S, c != null ? c.T : 0f, c == null || c.Paused ? 0f : one.Snow.TimeScale, wasNight, Time.time - nightFrom, inS, out var kind, out float ms, out _);
             return kind == settings.nightKind ? Mathf.Clamp01((ms - settings.duskWindMs) / Mathf.Max(0.01f, settings.nightWindMs - settings.duskWindMs)) : 0f;
         }
+        // the same weather ahead as Ahead, with the night wind of the place asked for
+        public bool AheadAt(Vector3 place, float inS, out float windMs, out float fallCmH)
+        {
+            if (!Ahead(inS, out windMs, out fallCmH)) return false; windMs = GE.Survival.Core.PlaceWind.At(place, windMs, ClimbAhead(inS), settings.nightWindMs); return true;
+        }
+        public float NightMsAt(Vector3 place) => !settings ? 0f : GE.Survival.Core.PlaceWind.On ? GE.Survival.Core.PlaceWind.NightAt(place, settings.nightWindMs) : settings.nightWindMs;
         // clockT: the clock now; scale: clock seconds a second (0 = paused); night, into: it is night now, and for how long, s; inS: this far ahead, s
         public static void RuleAt(NightSettings st, DayClockSettings cs, float clockT, float scale, bool night, float into, float inS, out WeatherKind kind, out float windMs, out float fallCmH)
         {

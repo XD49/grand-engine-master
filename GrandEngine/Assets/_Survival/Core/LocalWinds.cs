@@ -64,8 +64,14 @@ namespace GE.Survival.Core
         public float Share(Vector3 place) { float x = place.x - At.x, z = place.z - At.z; return 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Sqrt(x * x + z * z) - FullM) / Mathf.Max(1f, EdgeM))); }
     }
 
-    /// <summary>How far the night's wind will have climbed so many seconds from now, 0..1. Asked only with wind.by_place on</summary>
-    public interface ITonightClimb { float ClimbAhead(float inS); }
+    /// <summary>The night's weather ahead at a PLACE (no player in it). Asked only with wind.by_place on. It only reads: asked again in the same frame it answers the same</summary>
+    public interface ITonightAtPlace
+    {
+        /// <summary>The wind in the open at the place, m/s, and the snow, cm/h, so many seconds from now. False: not known ahead</summary>
+        bool AheadAt(Vector3 place, float inS, out float windMs, out float fallCmH);
+        /// <summary>The place's full night wind, m/s. WATCH THIS beside the wind now: by day it can change (a calm place comes, goes or gets another strength) while the wind now stays as it is</summary>
+        float NightMsAt(Vector3 place);
+    }
 
     public static class PlaceWind
     {
@@ -86,9 +92,9 @@ namespace GE.Survival.Core
         /// <summary>The night wind of a place, m/s, where the world's is worldNight</summary>
         public static float NightAt(Vector3 place, float worldNight) { float ms = worldNight; foreach (var c in all) ms = Mathf.Min(ms, Mathf.Lerp(worldNight, Mathf.Min(worldNight, c.NightMs), c.Share(place))); return ms; }
         /// <summary>The wind at a place in the open now, m/s, where the world's own wind now is worldMs</summary>
-        public static float At(Vector3 place, float worldMs) => At(place, worldMs, Climb);
-        /// <summary>The same with the night's wind climbed this far (0..1)</summary>
-        public static float At(Vector3 place, float worldMs, float climb01) => !On || climb01 <= 0f || all.Count == 0 ? worldMs : Mathf.Max(0f, worldMs + climb01 * (NightAt(place, worldNightMs) - worldNightMs));
+        public static float At(Vector3 place, float worldMs) => At(place, worldMs, Climb, worldNightMs);
+        /// <summary>The same with the night's wind climbed this far (0..1) to this world's night wind, m/s</summary>
+        public static float At(Vector3 place, float worldMs, float climb01, float worldNight) => !On || climb01 <= 0f || all.Count == 0 ? worldMs : Mathf.Max(0f, worldMs + climb01 * (NightAt(place, worldNight) - worldNight));
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() { On = false; all.Clear(); climb = worldNightMs = 0f; saidAt = -10; }
     }
 }

@@ -26,6 +26,12 @@ namespace GE.Survival.Core.Tests
             Assert.AreEqual(2f, PlaceWind.At(new Vector3(0f, 900f, 0f), 6f), 1e-4f, "the height does not count");
         }
         [Test] public void NeverOverTheWorlds() { PlaceWind.Night(1f, 1f); Assert.AreEqual(1f, PlaceWind.At(In, 1f), 1e-4f); }
+        // asked ahead by day: the night to come at two places, the same answer however often, and nothing of it in the wind now
+        [Test] public void AskedAheadAtAPlace()
+        {
+            PlaceWind.Night(0f, 6f); for (int i = 0; i < 100; i++) { Assert.AreEqual(2f, PlaceWind.At(In, 6f, 1f, 6f), 1e-4f); Assert.AreEqual(6f, PlaceWind.At(Out, 6f, 1f, 6f)); }
+            Assert.AreEqual(1.3f, PlaceWind.At(In, 1.3f));
+        }
         [Test] public void OneRecordForEachId() { PlaceWind.Add(new CalmPlace { Id = "start", NightMs = 3f }); PlaceWind.Night(1f, 6f); Assert.AreEqual(1, PlaceWind.All.Count); Assert.AreEqual(3f, PlaceWind.At(In, 6f), 1e-4f); }
     }
 }
