@@ -38,3 +38,6 @@ wall_lee_top 55.4 -1103.1 125 -8 -1 14 0 1 1.7 60 62 -1106
 slope_side_floor 204 -1174 185 4 -1 14 0 0 1.2 55
 # a name ending in _pair: two stills at the same instant (game time held), look.snow_gale_floor off then on
 slope_side_pair 204 -1174 185 4 -1 14 0 0 1.2 55
+# a name with _w45 in it: the stand-in wall is turned so the wind meets its face at 45 degrees (the director: "another angle of wind. 45 degree")
+wall_end_w45_floor 55.7 -1094.7 158 4 -1 14 0 1 1.7 60 62 -1106
+wall_defl_w45_floor 67.2 -1086.7 195 20 -1 14 0 1 8 55 62 -1106
