@@ -2,6 +2,25 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 1 Jan 2027, SHEPHERD-2: three looks with the decided roller (newest)
+
+| Picture | What it shows |
+|---|---|
+| `SHEPHERD2_looks.jpg` | A vested (the robe recut: straight coat, two legs, no bell), B pile driver (my pick), C lamp bearer. Each beside 5 awake rollers and dormant shells, its waking act in three steps (one shell every 2 s), and among 20 rollers at 30 m and 10 m in fog. Weak point first per look. My order: B, A, C. |
+| `SHEPHERD2_plates_boxes.jpg` | Per look: the boxes drawn on the side view, a table of 6 hit boxes in metres (core, head, 3 parts, frame), and the 14 plates with what is under them. |
+
+Frank:
+
+- At 30 m the high lamp finds the Shepherd, not its shape. If he shoots the lamp off, the Shepherd is harder to find.
+- One roller every 2 s is 30 a minute. That may be too hard; one every 3 s is the easy fix.
+- A is still the most human. C's horn cannot ring a wreck and a beast does not fit iron balls.
+- The 14 plate boxes are NOT written for these three. Only the 6 main boxes per look. I will write plate boxes for the picked look.
+- The "order coil" in the plate tables depends on an open question (magnets only on a Shepherd's order).
+- Widths to the side are estimates from flat outlines; no 3D blockout of these three exists.
+- `SHEPHERD_looks.jpg` (older) and `SWARM_D_roller_play_sheet.jpg` still show the 0.7 m smooth roller. Record only; not redrawn.
+
+Tools: `tools/shep_sheets.py [looks|boxes|all]`.
+
 ## STATUS 1 Jan 2027, ROLLER-2 additions: 0.9 m decided, they snap onto metal
 
 Decided by the director: size 0.9 m; magnets: "Yes they can snap onto metal things."

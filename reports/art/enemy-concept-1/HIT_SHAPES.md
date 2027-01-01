@@ -78,3 +78,29 @@ Metres from the feet, stopped on hard ground, eye aimed at him. Core and ram tur
 - Body could be the shell only (0.90) if shots between spikes should miss.
 - Clamped on a metal wall the same boxes apply, turned with the unit; its centre is 0.55 m out from the plate.
 - In fresh snow the unit sits up to 0.4 m lower.
+
+
+## SHEPHERD-2: main boxes for the three looks (1 Jan 2027)
+
+Metres from the feet; width, height, depth; front + / back -. Plate boxes follow for the picked look only. The older 20-box table at the top is for the first robed look (bell skirt, rejected shape).
+
+| Look | Box | Centre height | Width | Height | Depth | Front/back |
+|---|---|---|---|---|---|---|
+| A vested | Core | 1.45 | 0.34 | 0.34 | 0.34 | 0 |
+| A vested | Head | 2.40 | 0.30 | 0.56 | 0.30 | +0.03 |
+| A vested | Striker motor | 1.98 | 0.26 | 0.28 | 0.28 | +0.32 |
+| A vested | Lamp on staff | 2.82 | 0.30 | 0.30 | 0.30 | +1.15 |
+| A vested | Walk drive | 0.85 | 0.40 | 0.30 | 0.30 | 0 |
+| A vested | Frame | 1.05 | 0.50 | 2.10 | 0.50 | 0 |
+| B pile driver | Core | 1.62 | 0.34 | 0.34 | 0.34 | -0.05 |
+| B pile driver | Head | 2.32 | 0.32 | 0.36 | 0.32 | -0.05 |
+| B pile driver | Hoist motor | 2.78 | 0.34 | 0.26 | 0.34 | +0.62 |
+| B pile driver | Brazier | 3.12 | 0.34 | 0.32 | 0.34 | -0.20 |
+| B pile driver | Knee drives | 0.70 | 0.70 | 0.30 | 0.40 | -0.03 |
+| B pile driver | Frame, hammer, rail | 1.10 | 1.10 | 2.20 | 1.10 | 0 |
+| C lamp bearer | Core | 1.84 | 0.34 | 0.34 | 0.34 | 0 |
+| C lamp bearer | Head | 1.72 | 0.26 | 0.24 | 0.28 | +0.98 |
+| C lamp bearer | Bellows | 2.12 | 0.40 | 0.30 | 0.42 | -0.62 |
+| C lamp bearer | Lamp on neck | 2.95 | 0.36 | 0.34 | 0.36 | +1.50 |
+| C lamp bearer | Leg drive x4 | 1.55 | 0.30 | 0.30 | 0.30 | +-0.60 |
+| C lamp bearer | Frame and legs | 1.15 | 0.90 | 2.30 | 2.00 | 0 |
