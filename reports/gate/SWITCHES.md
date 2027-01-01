@@ -746,3 +746,11 @@
 - **Default: OFF.** Off is today: the save file is today's file byte for byte.
 - **To turn it on:** write `save.carried,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `save.carried,0`
+
+### Nothing is worn by itself
+
+- **Its name in the file:** `gear.worn_by_hand`
+- **What it does:** NOTHING YET: the rule is written, but no thing in the game follows it. When it is built, coat, clothes, head light, snowshoes, heater and rifle go into the pack when he finds or makes them, and he puts each one on himself in the pack window.
+- **Default: OFF.** Off is today: each thing is worn as it was before.
+- **To turn it on:** do not, until this entry says it is built.
+- **To turn it off again:** delete the row, or write `gear.worn_by_hand,0`
