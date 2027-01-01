@@ -51,6 +51,8 @@ namespace GE.Survival.Searcher.EditorTools
         static void Keep() { if (body && !body.Dying) { body.Warmth = 100f; body.Health = 100f; } ClipFrame(); }
         static IEnumerator Wait(float s) { float u = Time.time + s; while (Time.time < u) { Keep(); yield return null; } }
         static IEnumerator Until(System.Func<bool> f, float s) { float u = Time.time + s; while (!f() && Time.time < u) { Keep(); yield return null; } }
+        // the check moves him blind (no eyes, no feet): over a drop he would die of the bot, not of the game (j_play_set: 13 m, and the world began again)
+        static void NoFalls() { foreach (var d in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) d.enabled = false; int n = 0; foreach (var f in Object.FindObjectsByType<GE.Survival.Camp.FallHurt>(FindObjectsSortMode.None)) { Object.Destroy(f); n++; } Say($"  FORCED: falls do not hurt him ({n} part taken out); the check moves him blind"); }
         static void Clock(bool night) { var c = one.Clock; float day = DayClock.DayS(c.S); c.Set(night ? day + 0.5f * DayClock.NightS(c.S) : 0.4f * day); Say($"  FORCED: the clock set to {c.Face}"); }
         static void Put(Vector3 p, float yaw) { p.y = T.Player.SupportHeight(p.x, p.z) + 0.1f; T.Player.Teleport(p, yaw); }
         static float YawTo(Vector3 from, Vector3 to) { var d = to - from; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
@@ -69,7 +71,7 @@ namespace GE.Survival.Searcher.EditorTools
             Say($"  {sr.Id}: {Flat(sr.transform.position - Him.position).magnitude:0} m from him, {sr.HeightOverTops:0.0} m over the treetops, health {sr.Health:0}"); Speed(); Clock(false);
             if (clip) { yield return Clip(); yield break; }
             Check(SearcherEars.On == hear, $"watch.searcher_hears is {(SearcherEars.On ? "on" : "off")}"); if (hear) { yield return Hear(); yield break; }
-            Check(sr.Ears == null, "with it off nothing listens");
+            NoFalls(); Check(sr.Ears == null, "with it off nothing listens");
             float gw = -1f, gr = 0f; var ga = Vector3.zero; SearcherRig.GroundWind = (gwId, gwAt, gwR, gwMs) => { gw = gwMs; gr = gwR; ga = gwAt; }; yield return Wait(1f); float gSearch = gw; Check(gw > 0f && Flat(ga - sr.transform.position).magnitude < 1f, $"FORCED (the check listens): searching it tells the snow {gw:0.0} m/s at {gr:0} m round it");
             // put into the live forest, where trees stand
             var spot = ForestSpot(sr.Pool, 50f); Put(spot, YawTo(spot, sr.transform.position)); Say($"  FORCED: he is put into the live forest, {Flat(spot - sr.Pool).magnitude:0} m from its light"); yield return Wait(6f);
@@ -110,8 +112,9 @@ namespace GE.Survival.Searcher.EditorTools
         // FORCED: he is moved each frame at his fastest sprint on packed ground (the harness has no keys)
         static IEnumerator Run(float turn, float secs, string what)
         {
-            var d = Flat(Him.position - sr.transform.position).normalized; if (d.sqrMagnitude < 0.5f) d = Vector3.forward; d = Quaternion.Euler(0f, turn, 0f) * d; float t0 = Time.time, lit = 0f; var at = Flat(Him.position); var from = at; float off = 0f, fast = 0f; int lost = 0; var was = g.State;
-            while (Time.time - t0 < secs) { Keep(); at += d * sr.SprintMs * Time.deltaTime; Put(at, YawTo(Vector3.zero, d)); yield return null; if (g.InLight) lit += Time.deltaTime; off = Mathf.Max(off, Flat(Him.position - sr.transform.position).magnitude); fast = Mathf.Max(fast, Flat(sr.Velocity).magnitude); if (was == GazeState.Locked && g.State != was) lost++; was = g.State; }
+            var d = Flat(Him.position - sr.transform.position).normalized; if (d.sqrMagnitude < 0.5f) d = Vector3.forward; d = Quaternion.Euler(0f, turn, 0f) * d; float t0 = Time.time, lit = 0f; var at = Flat(Him.position); var from = at; float off = 0f, fast = 0f; int lost = 0; var was = g.State; var hid = new Dictionary<string, int>();
+            while (Time.time - t0 < secs) { Keep(); at += d * sr.SprintMs * Time.deltaTime; Put(at, YawTo(Vector3.zero, d)); yield return null; if (g.InLight) lit += Time.deltaTime; off = Mathf.Max(off, Flat(Him.position - sr.transform.position).magnitude); fast = Mathf.Max(fast, Flat(sr.Velocity).magnitude); if (was == GazeState.Locked && g.State != was) lost++; was = g.State; if (!g.LineFree && Physics.Linecast(sr.transform.position, Him.position + Vector3.up * 1.6f, out var hit, ~0, QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(Him)) { string by = hit.collider.name; hid.TryGetValue(by, out int k); hid[by] = k + 1; } }
+            { string l = ""; foreach (var k in hid) l += $" {k.Key} {k.Value}"; Say($"  between its body and his head while it could not see him, in frames:{(l == "" ? " nothing met" : l)}"); }
             Say($"FORCED (moved at his fastest, {sr.SprintMs:0.00} m/s, no key) {what} for {secs:0} s, {Flat(Him.position - from).magnitude:0} m: in its light {lit:0.0} s, lost {lost} times, at most {off:0} m off; it flew {fast:0.00} m/s at the most, its top is {sr.TopMs:0.00}");
         }
         // the flash's own call; runs: he goes straight away from the light at the pace of this snow
