@@ -15,3 +15,11 @@ metadata:
 
 **Why:** gives armour, weak points, salvage, hauling and weapon mods one shared reason; fits [[systemic-game]], [[scrap-and-raw-materials-talk]] (enemies = components), hauling the Shepherd home, [[sleeper-hints-next-zone]].
 **How to apply:** Lead's cautions given to him, his answers pending: (1) aiming well must not feel punished, Lead proposes kill spot (eye) costs a small part while function parts (motor, weapon) are the valuable loot; (2) in a raid nobody spares parts, so harvesting is a patrol activity; (3) 1-3 readable components per machine type at our resolution and fog; (4) part state on the body is world state, loot per player (co-op). See [[enemy-armour-answers]], [[weapon-slots-direction]].
+
+**1 Jan 2027, DECIDED by the director (answer to the Lead's "kill spot costs only a cheap part" proposal: NOT taken):**
+- Loot is "not always guaranteed".
+- Shooting the CORE kills fast and makes the enemy explode a bit: the core is lost and each other component has a CHANCE to be destroyed by the blast.
+- So cores stay very rare: to take a core from a live enemy you must kill it by shooting everywhere that is not the core, or cripple it first and leave the core.
+- To farm one part (e.g. the motor) you kill that enemy only through its OTHER weak points.
+- His words: "I don't think this idea contradict anything. It actually give the player strategy on what they want to do when killing the enemy."
+- Lead's own reading (not his words): fast core kill = least loot, slow careful kill = most loot; chance numbers and which part does what are for Systems; raid count in DAMAGE-MODEL-2 (half hits in the eye) still stands since a raid is survival, not farming.
