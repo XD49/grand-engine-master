@@ -662,7 +662,7 @@ namespace GE.Survival.CrashWatch
         void PatrolTick()
         {
             if (one == null || one.Clock == null || !LdOk) return;
-            { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy && Swarm.SiteReading) { quiet = true; Swarm.SiteFinish(); quiet = false; } SiteSaid(); if (busy) return; } // MAP-READ-1: a raid begins while the new map is being read: the rest of it in this frame, so none hunts on the map of another place
+            { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy && AnewGoing) { if (!MapAnew()) Swarm.SiteStay(); } /* PATROL-MAP-1: the same place read anew goes on a little each frame */ else if (busy && Swarm.SiteReading) { quiet = true; Swarm.SiteFinish(); quiet = false; } SiteSaid(); if (busy) return; } // MAP-READ-1: a raid begins while the new map is being read: the rest of it in this frame, so none hunts on the map of another place
             // a sleeper takes the swarm's map to itself when it is set up (Swarm/SwarmSleeper.Arm). No raid: the map is the crash's again
             // Coder 4 (WALLS-CW-1): the map follows him. Within 90 m of a sleeper it is round that sleeper (so a box built there is on the map before any raid); he leaves it past 110 m and it is the crash's again
             RocksTick(); WreckTick(); if (ProbeHold) return; // a probe steers the swarm itself
@@ -671,7 +671,7 @@ namespace GE.Survival.CrashWatch
                 Vector3 me = one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SiteAt; Vector3 want = r.SiteAt; SwarmSleeper near = null;
                 foreach (var sl in CrashWatchSleepers.Made) { if (!sl || sl.Taken) continue; bool mine = (Swarm.SiteWanted - sl.transform.position).sqrMagnitude < 1f; if (Flat(sl.transform.position - me).magnitude < (mine ? 110f : 90f)) { want = sl.transform.position; near = sl; break; } }
                 // MAP-READ-1: there is one map, so it moves (and is read anew) both when he comes near a sleeper and when he leaves it. It is read a little each frame beside the old one, and they walk on the old one until it is whole; quiet: these cells are not the wreck's count in the log
-                if ((Swarm.Site - want).sqrMagnitude <= 1f) Swarm.SiteStay();
+                if ((Swarm.Site - want).sqrMagnitude <= 1f) { if (!MapAnew()) Swarm.SiteStay(); }
                 else { Swarm.FollowPlayer = false; quiet = true; siteNear = near; Swarm.SiteSoon(want, near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt); quiet = false; SiteSaid(); }
             }
             float now = Time.time - WokeAt, hour = Evening(one.Clock.HourNow);

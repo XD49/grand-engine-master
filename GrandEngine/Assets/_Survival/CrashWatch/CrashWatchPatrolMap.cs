@@ -49,5 +49,18 @@ namespace GE.Survival.CrashWatch
             quiet = false; if (came + went == 0) return true; WreckOnMap = wreckHas.Count; SolidsReread += came + went; SolidsReadMs = w.Elapsed.TotalMilliseconds;
             Debug.Log($"CW patrol map: {went} solids of the wreck went and {came} came ({WreckOnMap} now): only their own boxes are read again, {opened} cells opened, {shut} closed, {SolidsReadMs:0.0} ms"); if (floors) WreckBoxAgain(wreckAll); return true;
         }
+
+        bool anewOn;
+        /// <summary>gates: the map read anew after the ground was back; begun and thrown away because the ground went again</summary>
+        public int MapAnews { get; private set; } public int MapAnewsDropped { get; private set; }
+        bool AnewGoing => anewOn && Swarm.SiteReading && (Swarm.SiteWanted - Swarm.Site).sqrMagnitude < 1e-4f;
+        /// <summary>He was far and is back, the ground lies under the whole map: it is read anew beside the old one, a little each frame (SwarmSiteRead), for the snow and all else that changed. They walk on the old one until it is whole. False: nothing to read, or the ground went again: what was read is thrown away by SiteStay and the old map stays</summary>
+        bool MapAnew()
+        {
+            bool going = AnewGoing; if (!MapStays || !Swarm.LandBack) { if (going) { MapAnewsDropped++; Debug.Log("CW patrol map: the ground went again while the map was read anew: the old map stays"); } anewOn = false; return false; }
+            anewOn = true; quiet = true; bool whole = Swarm.SiteSoon(Swarm.Site, Swarm.Target); quiet = false;
+            if (whole) { anewOn = false; siteMoves = Swarm.SiteMoves; MapAnews++; Debug.Log("CW patrol map: he is back and so is the ground: the same map read anew; " + Swarm.SiteNote); } // not a move: not counted as one
+            return true;
+        }
     }
 }

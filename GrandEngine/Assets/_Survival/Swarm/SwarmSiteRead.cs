@@ -65,6 +65,8 @@ namespace GE.Survival.Swarm
             if (why != "") { Debug.Log($"SWARM map: it is round that place already but is read again: {why}"); return false; }
             SiteStay(); return true;
         }
+        /// <summary>PATROL-MAP-1: the land under the map went or was changed since it was read (he was far away), and now it lies under all of it again: it can be read anew. Not after a load: the sleepers ask for that themselves (SiteStale)</summary>
+        public bool LandBack => hgt != null && main != null && keepOver != "" && keepOver != Loaded && Host != null && Host.Ready && Host.Ground != null && keepGround == Host.Ground && KeepOn(keepGround.Origin, keepGround);
         void KeepFrom() { keepOver = ""; keepPoint = point; keepRules = settings.groundRules; keepBlocked = Blocked; keepFc = settings.flowCellM; KeepHook(Host.Ground); }
         void KeepHook(GroundData g)
         {
