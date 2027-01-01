@@ -127,6 +127,12 @@ namespace GE.Survival.Hud.EditorTools
         // the wood over one square: under a height, and on or over it
         static List<WoodPiece> FlUnder(GridBuild.Slab s, Vector2Int k, float y) => FlWood(s, k).Where(p => Mathf.Max(p.A.y, p.B.y) < y).ToList();
         static List<WoodPiece> FlAtSq(Vector3 cell, float yaw, bool under, float y) => Wood.W.Pieces.Where(p => { if (p.Held) return false; var d = Quaternion.Euler(0f, -yaw, 0f) * ((p.A + p.B) * 0.5f - cell); return Mathf.Abs(d.x) <= 0.5f && Mathf.Abs(d.z) <= 0.5f && (Mathf.Max(p.A.y, p.B.y) < y) == under; }).ToList();
+        // the lowest drawn point of a piece OVER a square (a stick tipped over a block's edge hangs its low end outside: that end is in the open, not inside)
+        static float FlLowOver(GridBuild.Slab s, Vector2Int k, WoodPiece p)
+        {
+            float lo = float.MaxValue; for (int i = 0; i <= 10; i++) { var q = Vector3.Lerp(p.A, p.B, i / 10f); if (FlInSq(s, k, q)) lo = Mathf.Min(lo, q.y); }
+            return lo - WoodFireRig.VisR(p);
+        }
         static float FlNone(out float cm) { cm = 0f; return 0f; }
         // how deep a stone stands in a stick, as a share of the stone's height (a stone is set on the block's top, not on wood lying there)
         static float FlStoneDeep(IEnumerable<ItemThing> things, out float deepest)
@@ -224,7 +230,8 @@ namespace GE.Survival.Hud.EditorTools
             // WHAT MUST BE TRUE (the Lead 1 Jan; before, the check wanted every piece on the top): every piece is on the top or in the open
             // beside the block, none inside or under it, none missing, and at least half on the top. A loose round stick that settles
             // anew may roll off the block's edge: it lies in sight and still burns.
-            int onTop = 0, inside = 0; foreach (var p in was) { if (!Wood.W.Pieces.Contains(p) || p.AllAsh || !FlInSq(s, k, (p.A + p.B) * 0.5f)) continue; if (Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p) > top - 0.08f) onTop++; else inside++; }
+            int onTop = 0, inside = 0; foreach (var p in was) { if (!Wood.W.Pieces.Contains(p) || p.AllAsh || !FlInSq(s, k, (p.A + p.B) * 0.5f)) continue; if (FlLowOver(s, k, p) > top - 0.08f) onTop++; else { inside++; Log($"   INSIDE OR UNDER: piece {p.Id} ({p.Kind}, drawn radius {WoodFireRig.VisR(p) * 100f:0.0} cm): ends {(p.A.y - top) * 100f:0} and {(p.B.y - top) * 100f:0} cm from the top, its lowest point over the square {(FlLowOver(s, k, p) - top) * 100f:0} cm"); }
+                if (Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p) <= top - 0.08f && FlLowOver(s, k, p) > top - 0.08f) Log($"   piece {p.Id} is tipped over the block's edge: its low end hangs {(top - Mathf.Min(p.A.y, p.B.y)) * 100f:0} cm under the top, outside the square"); }
             Say(onTop + inside + ash + beside == was.Count && inside == 0 && onTop > 0 && onTop * 2 >= was.Count - ash && (after.Hot > 0) == (before.Hot > 0) && (after.Burn > 0) == (before.Burn > 0),
                 $"{what}, a block raised {lv * 0.5f:0.#} m set on its square (FORCED): after 3 s: of {was.Count} pieces {onTop} on the top, {beside} rolled off and lie in the open beside the block, {inside} inside or under it, {ash} burnt to ash, 0 missing; on the top: {after}; its lowest point {(after.Low - top) * 100f:0} cm from the block's top, it went up {(after.Low - before.Low):0.00} m (before: {before})");
             if (stones)
@@ -397,7 +404,9 @@ namespace GE.Survival.Hud.EditorTools
               // the count of middles over the pit's square was the wrong claim (run 10: 5 became 6): a stick that reaches over the next square is pushed
               // out of the block set there. What must be true: every piece is still there, no weight came from nothing, each lies in the pit or on a top.
               { float kg1 = pitAll.Where(p => Wood.W.Pieces.Contains(p)).Sum(p => p.Kg); int gone = pitAll.Count(p => !Wood.W.Pieces.Contains(p)), fresh = FlWood(s, kf).Count(p => !pitAll.Contains(p)), inBlock = 0; string ids = "";
-                foreach (var p in pitAll) { var m = (p.A + p.B) * 0.5f; bool pit = FlInSq(s, kf, m); float lo = Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p); if (!pit && (Flat3(m) - Flat3(at)).magnitude < 1.4f && lo < top - 0.08f) inBlock++; ids += $" {p.Id}:{(pitIn0.Contains(p.Id) ? "pit" : "out")}>{(pit ? "pit" : lo > top - 0.08f ? "top" : "INSIDE")}:{p.Kg:0.000}kg"; }
+                foreach (var p in pitAll) { var m = (p.A + p.B) * 0.5f; bool pit = FlInSq(s, kf, m), overBlock = false; float lo = Mathf.Min(p.A.y, p.B.y) - WoodFireRig.VisR(p);
+                  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if ((i != 0 || j != 0) && FlInSq(s, kf + new Vector2Int(i, j), m)) { overBlock = true; lo = FlLowOver(s, kf + new Vector2Int(i, j), p); }
+                  bool bad = overBlock && lo < top - 0.08f; if (bad) inBlock++; ids += $" {p.Id}:{(pitIn0.Contains(p.Id) ? "pit" : "out")}>{(pit ? "pit" : !overBlock ? "land beyond the blocks" : bad ? $"INSIDE a block ({(lo - top) * 100f:0} cm)" : "top")}:{p.Kg:0.000}kg"; }
                 Say(gone == 0 && fresh == 0 && inBlock == 0 && kg1 <= kg0 + 0.0005f, $"   the pit by ids and weight: {pitAll.Count} pieces within 2 m before, {gone} gone, {fresh} new ids in the pit, {inBlock} inside a block; weight {kg0:0.000} kg before, {kg1:0.000} kg after (burnt away {kg0 - kg1:0.000}); each id, where its middle was > is, weight now:{ids}"); }
               Say(Mathf.Abs(a.Low - b.Low) < 0.06f, $"a fire with blocks raised 1 m all round it (FORCED): it stays on the land, in a pit {top - a.Low:0.00} m deep: {a} (before: {b}). Whether he can still feed it from the blocks: NOT TRIED here");
               FlStill("B7_fire_in_a_pit_of_blocks", new Vector3(at.x, top, at.z)); }
@@ -506,7 +515,8 @@ namespace GE.Survival.Hud.EditorTools
                 for (int i = 0; i < caseK.Length; i++)
                 {
                     var ps = Wood.W.Pieces.Where(p => !p.Held && Mathf.Abs((Quaternion.Euler(0f, -sYaw, 0f) * ((p.A + p.B) * 0.5f - cellsAt[i])).x) <= 0.5f && Mathf.Abs((Quaternion.Euler(0f, -sYaw, 0f) * ((p.A + p.B) * 0.5f - cellsAt[i])).z) <= 0.5f).ToList(); var a = FlState(ps);
-                    Say(a.N == wb[i].N && (a.N == 0 || a.Low > tops[i] - 0.08f) && (a.Hot > 0) == (wb[i].Hot > 0), $"   case {i + 1} after the load: {a}{(a.N > 0 ? $"; its lowest point {(a.Low - tops[i]) * 100f:0} cm from the block's top" : "")} (before the save: {wb[i]})");
+                    float lowOver = float.MaxValue; foreach (var p in ps) for (int q = 0; q <= 10; q++) { var pt = Vector3.Lerp(p.A, p.B, q / 10f); var dl = Quaternion.Euler(0f, -sYaw, 0f) * (pt - cellsAt[i]); if (Mathf.Abs(dl.x) <= 0.5f && Mathf.Abs(dl.z) <= 0.5f) lowOver = Mathf.Min(lowOver, pt.y - WoodFireRig.VisR(p)); } /* over the square: a low end hanging outside the edge is in the open */
+                    Say(a.N == wb[i].N && (a.N == 0 || lowOver > tops[i] - 0.08f) && (a.Hot > 0) == (wb[i].Hot > 0), $"   case {i + 1} after the load: {a}{(a.N > 0 ? $"; its lowest point {(a.Low - tops[i]) * 100f:0} cm from the block's top" : "")} (before the save: {wb[i]})");
                 }
             { int stonesA = Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None).Where(t => (Flat3(t.transform.position) - Flat3(cellsAt[1])).magnitude < 0.7f && t.transform.position.y > tops[1] - 0.02f).Count();
               int inside = Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None).Where(t => { var d = Quaternion.Euler(0f, -sYaw, 0f) * (t.transform.position - cellsAt[1]); return Mathf.Abs(d.x) <= 0.5f && Mathf.Abs(d.z) <= 0.5f && t.transform.position.y <= tops[1] - 0.02f; }).Count();
