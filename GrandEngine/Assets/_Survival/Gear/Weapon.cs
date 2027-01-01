@@ -156,6 +156,8 @@ namespace GE.Survival.Gear
                 FireRate = GearStats.Of(Stat.fire_rate, k.FireRate, all),
                 ReloadS = GearStats.Of(Stat.reload, k.ReloadS, all),
                 FullM = GearStats.Of(Stat.reach, k.Type.FullM, all),
+                FarM = GearStats.Of(Stat.reach, k.Type.FarM, all),
+                FarX = k.Type.FarX,
                 SpreadDeg = GearStats.Of(Stat.spread, k.Type.SpreadDeg, all),
                 RaiseX = GearStats.Of(Stat.raise, 1f, all),
                 Pellets = k.Type.Pellets,

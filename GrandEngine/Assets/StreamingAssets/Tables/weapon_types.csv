@@ -1,4 +1,4 @@
-id,name,pellets,full_m,spread_deg,harm
-rifle,Rifle,1,30,0.5,bullet
-shotgun,Shotgun,8,8,4,bullet
-sniper,Long rifle,1,60,0.1,bullet
+id,name,pellets,full_m,far_m,far_x,spread_deg,harm
+rifle,Rifle,1,30,60,0.5,0.5,bullet
+shotgun,Shotgun,8,8,20,0.25,4,bullet
+sniper,Long rifle,1,60,120,0.5,0.1,bullet

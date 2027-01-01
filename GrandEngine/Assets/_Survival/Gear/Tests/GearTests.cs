@@ -225,7 +225,7 @@ namespace GE.Survival.Gear.Tests
         public void OneMoreWeaponMagazineOrModIsOnlyARow()
         {
             var b = BookWith(
-                ("weapon_types", "pistol,Pistol,1,15,1,bullet"),
+                ("weapon_types", "pistol,Pistol,1,15,40,0.5,1,bullet"),
                 ("weapons", "pistol_9,Pistol,pistol,2,10,10,4,1,pistol,2"),
                 ("magazines", "nine,Nine,pistol,12,damage.added:5"),
                 ("mods", "drum,Drum,well,pistol,rounds.more:1.5,,Many rounds."));

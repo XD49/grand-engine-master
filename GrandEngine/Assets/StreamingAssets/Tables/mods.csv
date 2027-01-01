@@ -5,6 +5,6 @@ heavy_rounds,Heavy rounds,round,,damage.more:0.3;fire_rate.more:-0.2,,Hits much 
 pierce,Piercing rounds,round,,pierces.added:1;pierced.more:-0.2;damage.more:-0.1,,Goes through the first body. Hits a little softer.
 plate_cracker,Plate cracker,round,sniper,damage.more:-0.15,blast,Breaks plates. A core takes no extra.
 fast_feed,Fast feed,action,,fire_rate.more:0.3;damage.more:-0.2,,Fires faster. Hits softer.
-burst_trigger,Burst trigger,action,rifle,shots_a_pull.added:2;damage.more:0.15;fire_rate.more:-0.1,,Three rounds a pull. Hits harder. Fires a little slower.
+burst_trigger,Burst trigger,action,rifle,shots_a_pull.added:2;damage.more:0.15;fire_rate.more:-0.1;spread.more:-0.3,,Three rounds a pull close together. Hits harder. Fires a little slower.
 twin_trigger,Twin trigger,action,shotgun,rounds_a_shot.added:1;damage.more:1;fire_rate.more:-0.45;reload.more:0.3,,Two shells at once. Slower to fire and to reload.
 big_magazine,Big magazine,well,,mags_a_load.added:1;reload.more:0.5,,Twice the rounds. Loads two magazines. Slower to reload.

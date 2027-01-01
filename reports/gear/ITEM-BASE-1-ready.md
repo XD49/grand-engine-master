@@ -1,16 +1,16 @@
 # ITEM-BASE-1: ready to land (prepared before the joint-17 tip)
 
-Coder 6, 1 Jan 2027. Local branch `survival/item-base-1`, from 34bb042aa (joint-16 final + co-op step 1, already taken). Two commits: landing 1, then the item base.
+Coder 6, 1 Jan 2027. Local branch `survival/item-base-1`, from 34bb042aa (joint-16 final + co-op step 1, already taken). Landing 1 is the first commit, alone. The item base is the two after it.
 **Not run in Unity.** Compiled with Unity's own compiler. The new tests ran outside the editor.
 
 ## Weak points first
 1. Nothing in play reads the new tables yet. The gun still fires the old numbers. That is the work after the tip.
 2. The item base adds 8 tables and 13 rows in `things.csv`. They load at every start, also with the switch off. Nothing gives or lays the new things.
-3. Stand-in numbers, mine: full damage to 30 / 8 / 60 m, spread 0.5 / 4 / 0.1 degrees, 30% tighter and 50% farther with the long barrel, the weights and stacks of the 13 new things, the four tint colours, every slider range and its bones.
+3. Stand-in numbers, mine: spread 0.5 / 4 / 0.1 degrees, the long rifle's full damage to 60 m, the burst 30% tighter and its rounds twice as close together, half damage at 60 m (rifle) and 120 m (long rifle), 30% tighter and 50% farther with the long barrel, the weights and stacks of the 13 new things, the four tint colours, every slider range and its bones.
 4. Hair 1 and 2 and face 1 and 2 are placeholders. Art's pick has not come. The model names in `looks.csv` point at nothing yet.
-5. What happens past the full-damage distance is not decided anywhere I read. The table has only the distance.
+5. **Corrected:** my first report asked how damage falls past the full distance. The first weapon page already says it for the shotgun: full to 8 m, a quarter at 20 m. The table follows that. Only the far ends of the rifle and the long rifle are mine.
 6. A slider names bones to scale. Whether the children of a bone must be scaled back is for the rig (Coder 5) and is not in the code.
-7. Three things a shot needs are numbers in the tables but have no firing code yet: three rounds a pull, two shells a pull, and going on through a body. Pellets and the long rifle's bolt need it too.
+7. The firing rules are written and tested as plain code (`Trigger.cs`), but the gun does not call them yet. Sounds, kick, bloom and the hand moves of pump and bolt are not in it.
 8. `LoopGun.Land` is private, so "the gun doubles only for a target that does not do its own sums" is not proved by a pure test. It needs the gun in Unity.
 
 ## What is in it
@@ -20,6 +20,10 @@ Coder 6, 1 Jan 2027. Local branch `survival/item-base-1`, from 34bb042aa (joint-
 - **Ids:** a weapon row keeps the id its thing has today (`rifle`, `shotgun`, `sniper`), as the magazine does. So the code and saves that say "rifle" stay true. The spec wrote `rifle_1`.
 - **`ThingId`:** the store's own number (`KeptId`: grown from the seed, or made by the world or by a player) and the world's number, as text.
 - **`Weapon`:** row, id, rarity, bonuses, mods by slot, loaded kind, rounds left, wanted kind, dropped for. Its save is one line of text. What this build does not know in it is kept.
+- **`Trigger` and `Shot`:** when a gun fires and what each pellet does. It knows no weapon type: burst, two shells, pellets, piercing and the fall over distance all come from the rows.
+  - Held, every gun goes on firing at its own rate. Pressing faster gains nothing. That is my pick for the shotgun and the long rifle.
+  - A burst once begun fires all three. A reload or a swap ends it.
+  - One seed from the world makes one shot, so every player's PC gets the same pellets and damage.
 - **`Looks`:** suit, body, hair, face, five sliders, one for each player (`Players.PartsOf(n).Of<Looks>()`). Looks only.
 
 | The world's | One player's |
@@ -29,8 +33,8 @@ Coder 6, 1 Jan 2027. Local branch `survival/item-base-1`, from 34bb042aa (joint-
 | the draw of each hit's damage | his looks |
 | a weapon on the ground or in a box | |
 
-## The tests (38 new for the item base, 2 for landing 1: all pass, outside the editor)
-Rows load and name only what is there. Ids are unique over all tables. Every mod is tried in every weapon. All nine builds reach the page's shot, shots a second, percent and damage in one magazine. The ladder gives 14, 18, 22.5, 26.9, 34.9 and 8 a second. A pack with three modded guns, magazines and a loose mod is saved and loaded place by place. Two wrong cells, put in on purpose, each turned tests red.
+## The tests (56 new for the item base, 2 for landing 1: all pass, outside the editor)
+Rows load and name only what is there. Ids are unique over all tables. Every mod is tried in every weapon. All nine builds reach the page's shot, shots a second, percent and damage in one magazine. The ladder gives 14, 18, 22.5, 26.9, 34.9 and 8 a second. A pack with three modded guns, magazines and a loose mod is saved and loaded place by place. Two wrong cells and three wrong lines in the firing code, put in on purpose, each turned tests red.
 
 "Damage in one magazine" on the page counts one magazine out of the pack. A gun with the big magazine loads two, so it holds twice that.
 
@@ -63,6 +67,3 @@ Rows load and name only what is there. Ids are unique over all tables. Every mod
 | `Core/Tests/player_debt.csv` | Coder 6 | counted again after the merge | none |
 
 `LoopInventory.cs` is not on the list: a weapon goes through the calls it has after WORN-BY-HAND-1. I check that on the tip.
-
-## For the Lead to settle
-- Past the full-damage distance: my pick is half damage at twice the distance, in a straight line, and never less than half.

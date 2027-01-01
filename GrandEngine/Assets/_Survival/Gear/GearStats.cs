@@ -118,6 +118,8 @@ namespace GE.Survival.Gear
         public float FireRate;
         public float ReloadS;
         public float FullM;
+        public float FarM;
+        public float FarX;
         public float SpreadDeg;
         public float RaiseX;
         public int Pellets;
@@ -137,6 +139,15 @@ namespace GE.Survival.Gear
         public float DamageInOne => Damage * RoundsInOne / RoundsAShot;
         /// <summary>One shot's damage. u from 0 to 1 is drawn by whoever owns the world, so every player sees the same hit</summary>
         public float Roll(float u) => DamageMin + (DamageMax - DamageMin) * Math.Min(1f, Math.Max(0f, u));
+        /// <summary>The share that is left at this distance</summary>
+        public float AtX(float metres)
+        {
+            if (metres <= FullM)
+                return 1f;
+            if (metres >= FarM)
+                return FarX;
+            return 1f + (FarX - 1f) * (metres - FullM) / (FarM - FullM);
+        }
         /// <summary>The share the nth body in the way takes, the first is 0</summary>
         public float ThroughX(int body) => body > Pierces ? 0f : (float)Math.Pow(PiercedX, body);
     }

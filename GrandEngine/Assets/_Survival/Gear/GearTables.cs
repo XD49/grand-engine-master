@@ -8,7 +8,8 @@ namespace GE.Survival.Gear
 {
     // ITEM-BASE-1 (the director, 1 January: every weapon, mod and magazine is a systematic item of its class, many more to come, in co-op too).
     // One more weapon, mod or magazine is one more row here and one in things.csv (its weight and stack). The id is the same in both.
-    //   weapon_types: what every weapon of a type shares. full_m: full damage up to there. harm: the kind of hit, a column of materials.csv.
+    //   weapon_types: what every weapon of a type shares. full_m: full damage up to there, then down in a straight line
+    //                 to far_x of it at far_m, and no lower. spread_deg: from the middle to the edge. harm: the kind of hit, a column of materials.csv.
     //   weapons:      base damage of one shot, least to most; shots a second; seconds to reload; the family of magazine it takes.
     //   magazines:    the family it belongs to, its rounds, and what it gives the gun it is loaded in.
     //   mods:         one pool for all weapons. kind: a gun takes one of each. fits: weapon types, empty for all. harm: replaces the type's.
@@ -27,6 +28,8 @@ namespace GE.Survival.Gear
                 .Text("name", 30)
                 .Whole("pellets", 1, 50)
                 .Number("full_m", 1f, 1000f)
+                .Number("far_m", 1f, 2000f)
+                .Number("far_x", 0f, 1f)
                 .Number("spread_deg", 0f, 45f)
                 .Text("harm", 20));
             TableReader.Define(new TableSpec("weapons")

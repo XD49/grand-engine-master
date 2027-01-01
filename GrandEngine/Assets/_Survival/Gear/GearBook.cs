@@ -11,6 +11,8 @@ namespace GE.Survival.Gear
         public string Name;
         public int Pellets;
         public float FullM;
+        public float FarM;
+        public float FarX;
         public float SpreadDeg;
         public string Harm;
     }
@@ -87,6 +89,8 @@ namespace GE.Survival.Gear
                     Name = r.Text("name"),
                     Pellets = r.Whole("pellets"),
                     FullM = r.Number("full_m"),
+                    FarM = r.Number("far_m"),
+                    FarX = r.Number("far_x"),
                     SpreadDeg = r.Number("spread_deg"),
                     Harm = r.Text("harm"),
                 };
