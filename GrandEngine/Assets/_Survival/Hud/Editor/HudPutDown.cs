@@ -41,9 +41,11 @@ namespace GE.Survival.Hud.EditorTools
             if (!wantLaid) { Say(!shown && !laid && v.CountOf("cobble") == n0 && bag.LastSay.StartsWith("too far"), $"{where}: no ghost, nothing laid, it says \"{bag.LastSay}\""); yield break; }
             Say(shown, $"{where}: the ghost shows before Q");
             if (!laid || !shown) { Say(false, $"{where}: Q laid the stone ({bag.LastSay})"); yield break; }
-            var p = st.transform.position; float dxz = new Vector2(p.x - gAt.x, p.z - gAt.z).magnitude, dyaw = Mathf.Abs(Mathf.DeltaAngle(st.transform.eulerAngles.y, gYaw));
+            // PUTDOWN-CHECK-17 (the Lead 1 Jan): measured against the ghost of the last frame before Q, the ghost he sees when he lays it; the one
+            // read 0.6 s before still rides with the camera easing after the tilt (the low boom, 0.25 s), up to 3 cm beside another stone. 1 cm as it was
+            var p = st.transform.position; float dxz = new Vector2(p.x - gQ.x, p.z - gQ.z).magnitude, dyaw = Mathf.Abs(Mathf.DeltaAngle(st.transform.eulerAngles.y, gYaw));
             float ground = O.Valley.Ground.SurfaceHeight(p.x, p.z);
-            Say(dxz < 0.01f && dyaw < 0.5f && Mathf.Abs(Mathf.DeltaAngle(gYaw, face)) < 1f, $"{where}: it lies where the ghost showed ({dxz * 100f:0.0} cm off, turn {dyaw:0.0} deg off) and turned the way he faces ({gYaw:0.0} / {face:0.0})");
+            Say(dxz < 0.01f && dyaw < 0.5f && Mathf.Abs(Mathf.DeltaAngle(gYaw, face)) < 1f, $"{where}: it lies where the ghost showed at Q ({dxz * 100f:0.0} cm off, turn {dyaw:0.0} deg off) and turned the way he faces ({gYaw:0.0} / {face:0.0})");
             Say(p.y - ground > -0.15f && p.y - ground < 0.4f, $"{where}: it sits on the snow ({p.y - ground:0.00} m above the surface; the ghost was {gAt.y - ground:0.00})");
         }
 
