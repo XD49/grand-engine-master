@@ -88,11 +88,11 @@ namespace GE.Survival.Swarm
         // two or more in one scene (Lead 12-19, SiegePlay): every sleeper closes its own block; the swarm's site, flow target and chase go to the one that leads:
         // the carried core first, else the most thawed (only a lit fire thaws), else the first one armed. Waves come only from a thawing or carried one.
         public static readonly List<SwarmSleeper> All = new List<SwarmSleeper>();
-        static SwarmSleeper claimant; static System.Func<float, float, bool> baseBlocked; static SwarmRig blockRig;
+        static SwarmSleeper claimant; static System.Func<float, float, bool> baseBlocked, ourBlocked; static SwarmRig blockRig;
         // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play:
         // the last wave's cueUntil held the next Play's first cues back
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; tookHeld = false; }
+        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = ourBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; ClaimsKept = ClaimsRead = 0; Beat = null; Blasted = null; tookHeld = false; }
         void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); GE.Survival.Loop.LoopInventory.CoreClaim = OwnsF; }
         // CORE-F-1: F is the core's while one is aimed at within reach, and after the take until he lets go of the key
         static bool tookHeld; int aimFrame = -9; bool needUp; GE.Survival.Loop.LoopInventory bag;
@@ -119,16 +119,24 @@ namespace GE.Survival.Swarm
         // CORE-DROP: they sit on the dropped core and leave him be unless he comes this near it (no death loop at a wake spot near it)
         public static bool Guarding(Vector3 me) { var l = Leader(); if (!l || !l.Dropped || l.Escaped) return false; if (WatcherRaid) return false; var d = me - l.DropAt; d.y = 0f; return d.magnitude > l.settings.dropGuardM; }
         public static Vector3? LitSite() { var l = Leader(); return l ? (l.Dropped && !WatcherRaid ? l.DropAt : l.FireSpot) : (Vector3?)null; }
+        /// <summary>SLEEPER-MAP-1 (enemy.sleeper_map_stays), off = as before. On: a sleeper whose core is out leads no more while another one's fire burns, and a claim keeps the swarm's map when it is round that place already</summary>
+        public static bool MapStays; /// <summary>gates: claims that kept the map, and that had it read whole</summary>
+        public static int ClaimsKept, ClaimsRead;
         static SwarmSleeper Leader()
         {
             if (WatcherRaid && RaidClock.I && RaidClock.I.Running && RaidClock.I.Source && RaidClock.I.Source.setUp) return RaidClock.I.Source; // the raid's own place leads while it runs
             SwarmSleeper best = null; float bt = 0f;
             foreach (var s in All) { if (!s.setUp) continue; if (s.CorePulls) return s; if (s.Thaw > bt) { bt = s.Thaw; best = s; } }
+            if (MapStays && best && (best.Taken || best.Dropped))
+            {   // its core is out: its full thaw must not draw the swarm back from the one he is at. First the most thawed one that burns, then the one that leads already, else as before
+                SwarmSleeper lit = null; float lt = 0f; foreach (var s in All) if (s.setUp && s.FireLit && !s.Taken && !s.Dropped && s.Thaw > lt) { lt = s.Thaw; lit = s; }
+                if (lit) return lit; if (claimant && claimant.setUp && claimant.Thaw > 0f) return claimant;
+            }
             return best;
         }
         void Claim()
         {
-            claimant = this; claimedSwitch = WatcherRaid; bool dropped = Dropped && !WatcherRaid; rig.SetSite(dropped ? DropAt : transform.position); rig.FollowPlayer = Taken && !Escaped && !WatcherRaid; rig.Target = dropped ? DropAt : FireSpot;
+            claimant = this; claimedSwitch = WatcherRaid; bool dropped = Dropped && !WatcherRaid; var site = dropped ? DropAt : transform.position; if (MapStays && rig.SiteKeep(site)) ClaimsKept++; else { ClaimsRead++; rig.SetSite(site); } rig.FollowPlayer = Taken && !Escaped && !WatcherRaid; rig.Target = dropped ? DropAt : FireSpot;
         }
         public bool Blocks(Vector3 p) => Inside(p.x, p.z); // MOVE-1: the breaker crashes into it
         bool Inside(float x, float z)
@@ -211,7 +219,7 @@ namespace GE.Survival.Swarm
             UsedHold(); Find(); if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
             var S = settings; float now = Time.time, dt = Time.deltaTime; var pl = rig.Host.Player.transform;
             if (!setUp) Arm();
-            { var ld = Leader(); if (ld == this && (claimant != this || claimedSwitch != WatcherRaid)) Claim(); }
+            { var ld = Leader(); if (ld == this && (claimant != this || claimedSwitch != WatcherRaid || (MapStays && rig.SiteStale(transform.position, true)) /* a save was loaded under its map */)) Claim(); }
             // lay it once; again if the wood fire was set up anew (a new piece pool loses the laid fire: seen in the gate 12-19)
             if (layFire && fire && fire.Ready && (!laid || laidW != fire.W)) { laid = true; laidW = fire.W; laidSet.Clear(); LayFire(); }
             if (Taken && !Escaped && cbody && cbody.Dying) Drop(pl.position); // he fell with it
@@ -232,9 +240,9 @@ namespace GE.Survival.Swarm
         {
             var S = settings;
             {
-                setUp = true; blockedSet = true; RaidClock.Ensure();
+                bool again = setUp; setUp = true; blockedSet = true; RaidClock.Ensure();
                 if (blockRig != rig) { blockRig = rig; var prev = rig.Blocked; baseBlocked = prev; } // what blocked the flow before any sleeper (kept once)
-                var b0 = baseBlocked; rig.Blocked = (x, z) => { foreach (var s in All) if (s.setUp && s.Inside(x, z)) return true; return b0 != null && b0(x, z); };
+                var b0 = baseBlocked; if (!(MapStays && again && ourBlocked != null && rig.Blocked == ourBlocked)) /* the same rule once more: a new one of it would have the map read again */ rig.Blocked = ourBlocked = (x, z) => { foreach (var s in All) if (s.setUp && s.Inside(x, z)) return true; return b0 != null && b0(x, z); };
                 if (claimant == null || claimant == this || !claimant.isActiveAndEnabled) Claim();
             }
         }

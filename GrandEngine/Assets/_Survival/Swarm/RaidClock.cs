@@ -63,6 +63,7 @@ namespace GE.Survival.Swarm
             }
             Source = source; CalledAt = calledAt; Running = true;
             if (source && SwarmRig.I) SwarmRig.I.SiteFinish(); // MAP-READ-1: a map still being read is needed now: no wave on the map of another place
+            if (source && SwarmRig.I && SwarmSleeper.MapStays && SwarmRig.I.SiteStale(source.transform.position, false)) SwarmRig.I.SetSite(source.transform.position); // SLEEPER-MAP-1: the land slid under the map that stayed: read it again, as each find did before
             if (!source) { var rig = SwarmRig.I; if (rig) { rig.SetSite(calledAt); rig.FollowPlayer = true; } } // no fire to run at: they come for him
             Debug.Log($"RAIDCLOCK begins at {(source ? source.name : calledAt.ToString())}, wave {Wave + 1} next in {NextWaveS:0.0} s");
         }
