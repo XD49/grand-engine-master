@@ -16,7 +16,7 @@ def sheet(title, sub, rows, out):
             im.paste(Image.open(os.path.join(R, fn)).convert("RGB").resize((tile, tile)), (x, y + lab))
         y += tile + lab
     im.save(out, quality=90); print(out, im.size)
-sheet("BODY-2K-1  HEAD (grey, on v03 body)", "Head 670 tris  |  whole-body plan about 2,000",
+sheet("BODY-2K-1  HEAD (grey, on v03 body)", "Head 674 tris  |  level cap line + neck ring for helmet, mask, wrap",
       [[("head_q34.png", "Front 3/4 - wire"), ("head_q34_smooth.png", "Front 3/4 - smooth")],
        [("head_front.png", "Front - wire"), ("head_side_smooth.png", "Side - smooth")],
        [("head_back.png", "Behind - wire"), ("head_back_smooth.png", "Behind - smooth")]],

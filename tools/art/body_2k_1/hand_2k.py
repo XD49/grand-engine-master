@@ -54,11 +54,11 @@ def build_hand(col, arm, side="Left", name=None):
         sp = {"index": 2, "middle": 0, "ring": -2, "pinky": -5}[nm]     # slight spread, degrees
         uu = (u + v * math.tan(math.radians(sp))).normalized()
         k = k_mid + v * off - u * pull
-        pip = k + uu * (ln * 0.50); dip = pip + uu * (ln * 0.30); tip = k + uu * (ln * 0.93); end = k + uu * (ln * 0.99)
+        pip = k + uu * (ln * 0.50); dip = pip + uu * (ln * 0.30); tip = k + uu * (ln * 0.92); end = k + uu * (ln * 0.97)
         fr = [ring(hexa(k - uu * 0.006, v, back, w, h, 0.002), [("HandIndex2", 1)]),
               ring(hexa(pip, v, back, w * .95, h * .95, 0.001), [("HandIndex2", .5), ("HandIndex3", .5)]),
               ring(hexa(dip, v, back, w * .88, h * .88), [("HandIndex3", 1)]),
-              ring(hexa(tip, v, back, w * .80, h * .76), [("HandIndex3", 1)])]
+              ring(hexa(tip, v, back, w * .86, h * .80), [("HandIndex3", 1)])]   # blunt pad, not a point
         for a, b in zip(fr, fr[1:]): bridge(a, b)
         cap = bm.verts.new(end - back * (h * .12)); cap[dl][g("mixamorig:%sHandIndex3" % side)] = 1
         for j in range(6): bm.faces.new((fr[-1][j], fr[-1][(j + 1) % 6], cap))

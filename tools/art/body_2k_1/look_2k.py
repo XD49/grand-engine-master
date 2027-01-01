@@ -14,7 +14,7 @@ def sharpen(me, deg=42):
         e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(deg))
     for f in bm.faces: f.smooth = True
     bm.to_mesh(me); bm.free()
-sharpen(h.data)
+sharpen(h.data, 80)
 tris = sum(len(p.vertices) - 2 for p in h.data.polygons); print("HEAD TRIS", tris, "(quads shown, counted as tris)")
 grey = bpy.data.materials.new("grey"); grey.use_nodes = True; grey.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.6, 0.6, 0.6, 1)
 ink = bpy.data.materials.new("ink"); ink.use_nodes = True; ink.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.02, 0.03, 1)

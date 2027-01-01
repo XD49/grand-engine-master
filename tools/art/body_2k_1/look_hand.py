@@ -31,7 +31,9 @@ def shot(tag, d, dist=0.58, tgt=None):
     sc.render.filepath = OUT + "_" + tag + ".png"; w.hide_render = False; bpy.ops.render.render(write_still=True)
     if os.environ.get("FINAL"):
         w.hide_render = True; sc.render.filepath = OUT + "_" + tag + "_smooth.png"; bpy.ops.render.render(write_still=True)
-shot("open_back", (0.15, -0.35, 0.9)); shot("open_palm", (0.2, -0.5, -0.8))
+shot("open_back", (0.15, -0.35, 0.9))
+sun.rotation_euler = (math.radians(150), 0, math.radians(30)); shot("open_palm", (0.2, -0.5, -0.8))   # light from below for the palm
+sun.rotation_euler = (math.radians(40), 0, math.radians(30))
 hand_2k.grip(arm, "Left", curl, thumb)
 # rifle-sized bar (32 mm) across the palm, under the curled fingers
 bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.016, depth=0.16)
