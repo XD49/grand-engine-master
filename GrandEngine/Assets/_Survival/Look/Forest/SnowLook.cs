@@ -36,9 +36,13 @@ namespace GE.Survival.Look.Forest
         public static float HighAmt = 1.8f;                          // step 2 first cut: in a gust a full wind lifts the running layers by this many times their own height (12 cm to knee, 40 cm to waist)
         public static float LastFieldMs { get; private set; }
         static readonly int idField = Shader.PropertyToID("_GES_Field"), idHigh = Shader.PropertyToID("_GES_High");
+        /// <summary>The trunks take wind off the ground (WindField.Trunks). OFF until it has run once on the bench: the code is written, not yet seen.</summary>
+        public static bool TreesIn; static readonly List<ForestTree> askTrees = new List<ForestTree>(); static float[] shadePx;
         public static Vector3 WindAt(Vector3 place)
         {
-            var w2 = FieldOn && Ground != null ? WindField.Vector(Ground, wind, windMs, place.x, place.z) : wind * windMs; var w = new Vector3(w2.x, 0f, w2.y);
+            var w2 = FieldOn && Ground != null ? WindField.Vector(Ground, wind, windMs, place.x, place.z) : wind * windMs;
+            if (FieldOn && TreesIn) { var view = DeadForestView.I; if (view && view.Forest != null) { askTrees.Clear(); view.Near(place.x, place.z, WindField.TrunkLeeM + 2f, askTrees); w2 *= WindField.TrunkShade(askTrees, wind, place.x, place.z); } }
+            var w = new Vector3(w2.x, 0f, w2.y);
             foreach (var l in LocalWinds) { var d = new Vector3(place.x - l.At.x, 0f, place.z - l.At.z); float r = d.magnitude, rn = r / Mathf.Max(0.1f, l.RadiusM); if (rn < 3f && r > 0.01f) w += d / r * (l.Ms * Mathf.SmoothStep(0f, 1f, (rn - 0.2f) / 0.8f) * (1f - Mathf.SmoothStep(0f, 1f, (rn - 1f) / 2f))); }
             return w;
         }
@@ -62,7 +66,8 @@ namespace GE.Survival.Look.Forest
         }
         public static float PlumeFromMs = 6f, PlumeFullMs = 13f;   // wind second pass: plumes torn up off lips start at this wind and are full at this, m/s
         public static float PlumeLenM = 4.5f, PlumeHighM = 1.3f;   // a full plume's length downwind and its height (each plume 0.6 to 1.4 of it)
-        static Mesh plume; static Material plumeMat; static MaterialPropertyBlock plumeBlock; static readonly int idPlume = Shader.PropertyToID("_GES_Plume");
+        static Mesh plume; static Material plumeMat; static MaterialPropertyBlock plumeBlock, plumeFar; static readonly int idPlume = Shader.PropertyToID("_GES_Plume"), idPlumeB = Shader.PropertyToID("_GES_PlumeB");
+        public static bool FarPlumes = true; public static float FarLenM = 12f, FarHighM = 2f; // a far plume's base length and height; at a full lip 2.5 and 4 times that
         // ---------------- LOCAL WINDS (the Lead, 1 Jan: the searcher's downwash) ----------------
         /// <summary>The shape of a local wind. Outward = a downwash: it blows out from under the source along the ground, strongest at the rim. (A blast is not built yet.)</summary>
         public enum WindShape { Outward }
@@ -91,7 +96,7 @@ namespace GE.Survival.Look.Forest
 
         sealed class Win
         {
-            public Texture2D Tex, Feet, Field; public float[] FieldPx, Cross; public Vector2 FieldWind; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
+            public Texture2D Tex, Feet, Field; public float[] FieldPx, Cross; public Vector2 FieldWind; public bool FieldTrees; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
             public int I0, J0, NI0, NJ0, Row = -1; public bool Ready, Dirty, FeetIn; public float NextApply, Ms; public Vector2 Wind;
         }
         static readonly Dictionary<Camera, Win> wins = new Dictionary<Camera, Win>(); static readonly List<Camera> dead = new List<Camera>();
@@ -145,7 +150,7 @@ namespace GE.Survival.Look.Forest
             int ci = Mathf.RoundToInt((at.x - ground.Origin.x) / ground.Cell), cj = Mathf.RoundToInt((at.z - ground.Origin.y) / ground.Cell);
             int far = Mathf.Max(Mathf.Abs(ci - (w.I0 + N / 2)), Mathf.Abs(cj - (w.J0 + N / 2)));
             if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; }
-            if (w.Row >= 0) Copy(w, ground); else if (w.Ready && FieldOn && Vector2.Dot(w.FieldWind, wind) < 0.985f) FieldFill(w, ground); else if (w.Ready && w.FeetIn != Wells) Feet(w, ground); // the wells' switch was thrown: the trees' feet are drawn in or wiped
+            if (w.Row >= 0) Copy(w, ground); else if (w.Ready && FieldOn && (Vector2.Dot(w.FieldWind, wind) < 0.985f || w.FieldTrees != TreesIn)) FieldFill(w, ground); else if (w.Ready && w.FeetIn != Wells) Feet(w, ground); // the wells' switch was thrown: the trees' feet are drawn in or wiped
             if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
             if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); return; }
             Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet); Shader.SetGlobalTexture(idField, w.Field); Shader.SetGlobalVector(idHigh, new Vector4(HighAmt, 1f, 0f, 0f));
@@ -196,8 +201,15 @@ namespace GE.Survival.Look.Forest
                 }
                 plume = new Mesh { name = "snow plumes (bench)", hideFlags = HideFlags.HideAndDontSave }; plume.SetVertices(v); plume.SetUVs(0, id); plume.SetTriangles(tri, 0); plume.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f);
             }
-            plumeBlock.SetVector(idPlume, new Vector4(pk, PlumeLenM, PlumeHighM, 3f));
+            plumeBlock.SetVector(idPlume, new Vector4(pk, PlumeLenM, PlumeHighM, 3f)); plumeBlock.SetVector(idPlumeB, new Vector4(0f, 15f, 22f, 2.5f));
             Graphics.DrawMesh(plume, Matrix4x4.identity, plumeMat, 0, cam, 0, plumeBlock, false, false, false);
+            if (FieldOn && FarPlumes && pk > 0.01f)
+            {   // SPINDRIFT SEEN FROM AFAR (wind system step 3): the same ribbons once more, 8 m squares over the whole 128 m window, only at lips where the ground falls
+                // away downwind (a ridge crest, a cliff top), each up to 8 m high and 30 m long. One more draw; few pixels. Without it nothing blew beyond 22 m.
+                if (plumeFar == null) plumeFar = new MaterialPropertyBlock();
+                plumeFar.SetVector(idPlume, new Vector4(pk, FarLenM, FarHighM, 8f)); plumeFar.SetVector(idPlumeB, new Vector4(1f, 55f, 64f, 14f));
+                Graphics.DrawMesh(plume, Matrix4x4.identity, plumeMat, 0, cam, 0, plumeFar, false, false, false);
+            }
         }
         static void SetFire(int idP, int idCol, Light l)
         {
@@ -235,8 +247,17 @@ namespace GE.Survival.Look.Forest
             if (w.FieldPx == null) { w.FieldPx = new float[NW * NW * 4]; w.Cross = new float[NW * NW]; }
             if (!w.Field) w.Field = new Texture2D(NW, NW, TextureFormat.RGBAFloat, false, true) { name = "wind field (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
             if (FieldOn) WindField.Fill(w.FieldPx, w.Cross, NW, g, wind, g.Origin.x + (w.I0 - 0.5f) * g.Cell, g.Origin.y + (w.J0 - 0.5f) * g.Cell, N * g.Cell / NW);
-            else for (int k = 0; k < w.FieldPx.Length; k += 4) { w.FieldPx[k] = 1f; w.FieldPx[k + 1] = w.FieldPx[k + 2] = w.FieldPx[k + 3] = 0f; }
-            w.Field.SetPixelData(w.FieldPx, 0); w.Field.Apply(false, false); w.FieldWind = wind; LastFieldMs = Since(t0);
+            if (FieldOn && TreesIn)
+            {
+                var view = DeadForestView.I;
+                if (view && view.Forest != null)
+                {
+                    float c = N * g.Cell / NW, ox = g.Origin.x + (w.I0 - 0.5f) * g.Cell, oz = g.Origin.y + (w.J0 - 0.5f) * g.Cell, half = N * g.Cell * 0.5f; if (shadePx == null) shadePx = new float[NW * NW];
+                    askTrees.Clear(); view.Near(ox + half, oz + half, half * 1.42f + WindField.TrunkLeeM, askTrees); WindField.Trunks(w.FieldPx, shadePx, NW, askTrees, wind, ox, oz, c);
+                }
+            }
+            if (!FieldOn) for (int k = 0; k < w.FieldPx.Length; k += 4) { w.FieldPx[k] = 1f; w.FieldPx[k + 1] = w.FieldPx[k + 2] = w.FieldPx[k + 3] = 0f; }
+            w.Field.SetPixelData(w.FieldPx, 0); w.Field.Apply(false, false); w.FieldWind = wind; w.FieldTrees = TreesIn; LastFieldMs = Since(t0);
         }
         static float Since(long t0) => (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
 

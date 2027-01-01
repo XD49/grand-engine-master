@@ -41,7 +41,7 @@ Shader "GE/Survival/Look/SnowWind"
                 // LOOSE SNOW FEEDS IT: deep loose snow gives much, a packed trail or a scoured crust little (g = loose m, b = what feet pressed m)
                 float feed = lerp(0.35, 1.0, smoothstep(0.0, 0.08, mp.g)) * (1.0 - 0.7 * saturate(mp.b / 0.05));
                 // HEIGHT, first cut: in a gust the layer LIFTS (creep to knee, the upper one to waist), more where the air climbs a face or leaves a lip
-                float up = 1.0 + _GES_High.x * GesGust(ws.xz) * _GES_B.z * saturate(fd.r) + 2.0 * fd.b + 1.5 * fd.a * saturate(fd.r);
+                float up = 1.0 + _GES_High.x * GesGustK(ws.xz, _GES_B.z) * _GES_B.z * saturate(fd.r) + 2.0 * fd.b + 1.5 * fd.a * saturate(fd.r);
                 o.fld = float4(fd.r, fd.g, feed, up);
                 float t = _GEF_Wind.w; // the sheet heaves a little as it runs
                 ws.y = h + _GES_Sheet.x * up * (0.75 + 0.5 * GefNoise((ws.xz - _GES_Run.yz * 1.5) * 0.21 + _GES_Sheet.w));
@@ -51,7 +51,7 @@ Shader "GE/Survival/Look/SnowWind"
             half4 frag(V i) : SV_Target
             {
                 float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z;
-                float gust = GesGust(i.ws.xz); // gusts: patches some 20 m across that travel with the wind; between them the layer all but dies
+                float gust = GesGustK(i.ws.xz, _GES_B.z); // gusts: patches some 20 m across that travel with the wind; between them the layer all but dies
                 if (gust <= 0.001 && _GES_LW[0].w <= 0) discard; // between gusts there is nothing to draw: the pixel stops here (same picture, less work)
                 float2 wf = GesWindFrame(i.ws.xz); float along = wf.y, across = wf.x + i.fld.y; float run = _GES_Run.x; // the streamers follow the bent wind round what bends it; // the snow runs a little slower than the wind that carries it; summed, so a change of wind never jumps
                 // streamers: long along the wind, thin across it, two sizes, the finer one running faster

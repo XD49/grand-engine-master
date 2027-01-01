@@ -203,3 +203,41 @@ PROOF PLACES on the real land (seed 1, found by the bench's new part "places", w
 - ridge: x 62 z -1012, stands 9.5 m over the ground 20 m to each side; 100 m from the start.
 - bumpy slope: x 162 z -1072, 14 degrees, lumps 1.2 m; 20 m from the start.
 The world wind runs ALONG that cliff, not across it. For "wind across it" the bench turns the wind (toward north: off the top; toward south: at the face).
+
+## WIND SYSTEM: runs g9 and g10 (1 Jan 14:18 and 14:24, each beside one other editor: NO cost numbers), and code written after them that has NOT run
+
+Weak points first.
+
+1. **Nothing here is a proof picture yet.** The scouting views of g9 were mostly useless: the game's own camera stands behind the player, so at the cliff it ended
+   against the face. The proof views are now free side cameras (list: `wind_proof_views.txt`, twelve views, all looking between south-east and south-west so the
+   accepted hazy-sun look holds). They have not been filmed: the Lead's HOLD (Coder 3's front-window check) came first.
+2. **g9: the bent lines were fat curling worms.** Where the field's sideways shift changed fast across the wind, the drawn lines were pulled wide. Fixed in g10
+   (the shift is smoothed over 6 m, halved, and a point's share capped at 0.6): the fresh-wind lines are thin again. Some still close into a loop; not chased yet.
+3. **g10: the gale showed for about 1 second in 6.** Measured on the clips (mean grey of the lower half, every 10th frame): at 14 m/s the layer was there for
+   frames 0..30 and gone for 40..170. Cause: the gust gate lets a patch through on a third of the ground, and a gale's patches pass in a second.
+   The fact: a fresh wind comes in separate gusts with clear ground between; a gale hardly lets up. Written (NOT run): `GesGustK` in ForestAir.hlsl, the gate widens
+   with the square of the wind's strength (a third of the ground at a fresh wind, about two thirds in a full gale). The ground, the sheets and the plumes all use it.
+   `GesGust` (the old gate) is the same as before at strength 0, and every caller passes the wind's strength, so with the wind rows off nothing changes.
+4. **The gale's height reads, but as one milky body.** Toward the sun the layer now rises round the figure's legs and veils them (the first time height reads),
+   with light shafts through it. It is still a lifted sheet, not streamers you look between. That is the full step 2, not built.
+5. **Under the downwash the lifted plumes show as round pale blobs** beside the spokes. Not fixed.
+
+What ran clean: g9 and g10 both 0 errors, bench PASS; off = today max difference 0 on both views (g9; the 1 of g8 did not come back).
+
+The land, read from a map the bench now draws (`land_map.png`, part `places`: 600 m, 1 m a point): the "cliff" is one escarpment, its lip along z -1030 from
+x -118 to x 290, the plateau at 150 m, the foot at 95 m by z -1000: 55 m down in 30 m, about 60 degrees, steep snow and not a rock wall. What the place list
+called a ridge at x 62 z -1012 is that same face. A true low ridge across the world wind lies at the start itself: x 130 z -1072, 3 m over 10 m on each side.
+
+Written after g10, NOT compiled, NOT run (no Unity run allowed):
+
+- **Far plumes (step 3, first part).** The same plume ribbons drawn once more over the whole 128 m window in 8 m squares, only at lips where the ground falls away
+  downwind (the field's spill), from 14 m out to 55 m, each up to 8 m high and 30 m long at a full lip. One more draw of 2 560 triangles with few pixels.
+  Without it nothing blew beyond 22 m, so a cliff top seen from its foot could show nothing. Rows `SnowLook.FarPlumes`, `FarLenM 12`, `FarHighM 2`.
+- **Trees in the field** (`WindField.Trunks`, `TrunkShade`; switch `SnowLook.TreesIn`, OFF until seen). The fact: behind a standing trunk the wind is slack
+  for some ten trunk widths and the snow it carried drops there; a stand of trunks takes the wind off the ground. Each standing trunk shades a strip 8 m
+  downwind and 1.5 m to each side by its thickness over 40 cm; shades add; the wind keeps 1 - 0.35 x shade, never under a quarter. `WindAt` answers with it too.
+  Weak: the strip is wider than one trunk's real wake (the field's points are 2 m apart), so this is the stand's shelter, not a single drift tail; fallen logs
+  are not counted. A bench view whose name ends in `_t` turns it on.
+- Bench: free side cameras for the `wp` part (`over fov` on a line), clips from a free camera, the land map.
+
+Owed on the next slot, in this order: compile; the twelve proof views; judge the gust change and the far plumes; then the phone pictures and 30 fps clips.

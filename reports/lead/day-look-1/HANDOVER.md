@@ -56,3 +56,21 @@ Cost on the laptop; the rest of DAY-LOOK-1 (sky gradient and clouds, ice in the 
 | Hull edges for plumes | CrashWatch (the wreck) | Plumes lift off bump crests and tree feet only: the snow look does not know the wreck. Needed: the wreck's top edges as a short list of line pieces (two world points each), or the hull written into the snow map window (`_GES_Map`) as height. The plume shader then treats an edge as a lip. |
 | Falling snow reacts to local winds | `Weather/Look/SnowIntensity.cs` | The flakes read the world wind only. Under the searcher they should be driven outward too. Needed: that file asks `SnowLook.WindAt(place)` (world wind plus every local wind, m/s, world xz) in place of the plain world wind near the camera. |
 | The searcher's downwash | `survival/searcher-1`, Coder 4 | The call is in `WIND.md` ("Local winds: the call for Coder 4"): add a `SnowLook.LocalWind` to `SnowLook.LocalWinds`, move its `At` each frame, remove it when it stops. |
+
+## Hooks the wind SYSTEM needs (named, NOT built; other teams' files)
+
+The one wind is `GE.Survival.Look.Forest.SnowLook.WindAt(Vector3 place)`: metres a second, world space, at any place, no camera in it. It is the open wind
+shaped by the land (`WindField.At`: lee, crest, face, spill), by the trunks when `SnowLook.TreesIn` is on, plus every local wind in `SnowLook.LocalWinds`.
+
+- **Who gives it the ground.** Today `SnowLook.Camera` sets `SnowLook.Ground` from the drawing camera's ground each frame. For play that asks without a camera
+  (a server, a second player far away) the owner of the GroundData should set it, or `WindAt` should take the GroundData of the asked place. One line in the world rig.
+- **The cold's shelter** (`SnowRig.ShelterAt`, `FireShelterAt`): NOT rewired. They cast their own rays at walls and ask `StandShelter` for trees. The land's lee
+  is not in them. The hook: multiply the felt wind by `WindAt(place).magnitude / open wind` before the rays' share, or take the smaller of the two.
+  Five places compared on the bench (g8): they agree in the open (0.00 / 0.00) and in the deep lee (0.80 / 0.65); they differ where trees shelter
+  (my field knew no trunks then: 0.00 against 0.21 and 0.28). With `TreesIn` that gap should close; not measured yet.
+- **Fire** (flame lean, spark drift, spread direction): asks the rig's one wind direction today. The hook: `WindAt(fire place)`.
+- **Falling snow**: the flakes' slant asks the world wind. The hook: `WindAt(camera place)` for the near layer, so flakes stand still in a lee and rise at a face.
+- **The searcher and a blast**: `SnowLook.LocalWinds.Add(new SnowLook.LocalWind { RadiusM, Ms, HeightM, Shape })`, move `At` each frame, `Remove` when gone.
+  `HeightM` low = a tall hard rim wall, high = a wide soft one.
+- **Hull and wreck pieces** are not in the GroundData, so the field does not see them: no lee behind the hull, no plume off its edge. Needs the hull's
+  outline as boxes from the crash site's owner.

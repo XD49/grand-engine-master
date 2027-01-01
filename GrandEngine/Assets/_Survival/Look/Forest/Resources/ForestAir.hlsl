@@ -24,7 +24,10 @@ float4 _GES_Run;   // x = how far the blown snow has run so far, m; yz = how far
 float4 _GES_Piv;   // xy = this camera's place (world xz); zw = the wind frame's (across, along) at that place
 float4 _GES_LW[4]; // LOCAL WINDS near this camera (a downwash): xy = the ground under the source (world xz), z = its radius m, w = its strength 0..1 (0 = none)
 float2 GesWindFrame(float2 xz) { float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x), r = xz - _GES_Piv.xy; return float2(dot(r, ac), dot(r, wd)) + _GES_Piv.zw; } // x across the wind, y along it
-float GesGust(float2 xz) { return smoothstep(0.40, 0.68, GefNoise((xz - _GES_Run.yz) / 19.0 + 7.7)); } // gusts: patches some 20 m across that travel with the wind; between them the ground is clear
+// k = how strong the wind is, 0..1. A fresh wind comes in separate gusts with clear ground between (about a third of the ground at a time); a gale hardly lets up
+// (about two thirds). First field run: at 14 m/s the layer showed for 1 s and was gone for 4: a gale does not pause like that.
+float GesGustK(float2 xz, float k) { float k2 = k * k; return smoothstep(lerp(0.40, 0.20, k2), lerp(0.68, 0.52, k2), GefNoise((xz - _GES_Run.yz) / 19.0 + 7.7)); }
+float GesGust(float2 xz) { return GesGustK(xz, 0.0); } // gusts: patches some 20 m across that travel with the wind; between them the ground is clear
 // A DOWNWASH (a rotor's wind hits the ground and spreads): almost still right under the source, strongest at the rim of the disc, fading to nothing at three radii
 float GesLocalProf(float rn) { return smoothstep(0.45, 1.0, rn) * (1.0 - smoothstep(1.0, 3.0, rn)); } // the middle is hollow: under the hub the air only presses down
 // noise laid round a point and running outward. n = cells round the circle, k = cells per metre outward. Two charts whose seams lie opposite each other, blended: no seam

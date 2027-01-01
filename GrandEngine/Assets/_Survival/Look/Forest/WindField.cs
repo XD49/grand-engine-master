@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using GE.Survival.Core;
+using GE.Survival.Terrain;
 using UnityEngine;
 
 namespace GE.Survival.Look.Forest
@@ -73,7 +75,7 @@ namespace GE.Survival.Look.Forest
             // THE SPILL: the ground falls away downwind
             float drop = h0 - H(g, x + wd.x * 3f, z + wd.y * 3f);
             r.Spill = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SpillFromM, SpillFullM, drop)) * (1f - lee);
-            float al = Vector2.Dot(r.Dir, wd); r.Cross = Vector2.Dot(r.Dir, ac) / Mathf.Max(0.3f, al);
+            float al = Vector2.Dot(r.Dir, wd); r.Cross = Mathf.Clamp(Vector2.Dot(r.Dir, ac) / Mathf.Max(0.3f, al), -0.6f, 0.6f);
             return r;
         }
 
@@ -91,6 +93,11 @@ namespace GE.Survival.Look.Forest
                 var r = At(g, windToward, x0 + (u + 0.5f) * cell, z0 + (v + 0.5f) * cell); int at = (v * n + u) * 4;
                 px[at] = r.Factor; px[at + 2] = r.Lift; px[at + 3] = r.Spill; cross[v * n + u] = r.Cross;
             }
+            // first run: the raw shift drew fat worms (where it changes fast across the wind the drawn lines are pulled wide). So it is smoothed over 6 m and halved:
+            // the lines lean round a face, they do not knot
+            var sm = new float[n * n];
+            for (int v = 0; v < n; v++) for (int u = 0; u < n; u++) { float a = 0f; int c = 0; for (int dv = -1; dv <= 1; dv++) for (int du = -1; du <= 1; du++) { int iu = u + du, iv = v + dv; if (iu < 0 || iv < 0 || iu >= n || iv >= n) continue; a += cross[iv * n + iu]; c++; } sm[v * n + u] = 0.5f * a / c; }
+            System.Array.Copy(sm, cross, n * n);
             const int steps = 16; var wd = windToward;
             for (int v = 0; v < n; v++) for (int u = 0; u < n; u++)
             {
@@ -103,6 +110,39 @@ namespace GE.Survival.Look.Forest
                 }
                 px[(v * n + u) * 4 + 1] = -sum;
             }
+        }
+
+        // TREES IN THE FIELD (wind system, the step after the proofs; CODE ONLY, not yet run).
+        // The fact: behind a standing trunk the wind is slack for some ten trunk widths and the snow it carried drops there: a thin drift tail points downwind from
+        // every trunk. One trunk is a small thing; a stand of them takes the wind off the ground for good, which is why a forest floor is calm when the open is not.
+        // The rule, the same for one place (TrunkShade) and for the whole window (Trunks): each standing trunk shades a strip downwind of it, TrunkLeeM long and
+        // TrunkWideM to each side, by its thickness over 40 cm; the shades add, and the wind keeps 1 - TrunkLoss x shade, never less than TrunkLeast.
+        // Weak point, said plainly: the strip is wider than a real trunk's wake (the field has 2 m points), so this is the stand's shelter, not one trunk's tail;
+        // a fallen log (a low wall the snow drifts behind) is not counted yet.
+        public static float TrunkLeeM = 8f, TrunkWideM = 1.5f, TrunkLoss = 0.35f, TrunkLeast = 0.25f;
+        static float Shade(in ForestTree t, Vector2 windToward, float x, float z)
+        {
+            if (t.Kind == ForestTreeKind.Fallen) return 0f;
+            float dx = x - t.Pos.x, dz = z - t.Pos.y, along = dx * windToward.x + dz * windToward.y; if (along <= 0f || along >= TrunkLeeM) return 0f;
+            float side = Mathf.Abs(dx * windToward.y - dz * windToward.x); if (side >= TrunkWideM) return 0f;
+            return t.ButtCm / 40f * (1f - side / TrunkWideM) * (1f - along / TrunkLeeM);
+        }
+        /// <summary>The share of the wind the trunks near one place leave it, 1 = all of it. near = the trees within TrunkLeeM + 2 m of the place.</summary>
+        public static float TrunkShade(List<ForestTree> near, Vector2 windToward, float x, float z)
+        {
+            float s = 0f; for (int k = 0; k < near.Count; k++) s += Shade(near[k], windToward, x, z); return Mathf.Max(TrunkLeast, 1f - TrunkLoss * s);
+        }
+        /// <summary>The same for a whole window: multiplies the speed factor (px, every 4th number) of each point the window's trees shade.</summary>
+        public static void Trunks(float[] px, float[] shade, int n, List<ForestTree> trees, Vector2 windToward, float x0, float z0, float cell)
+        {
+            System.Array.Clear(shade, 0, n * n); int reach = Mathf.CeilToInt(TrunkLeeM / cell) + 1;
+            for (int k = 0; k < trees.Count; k++)
+            {
+                var t = trees[k]; if (t.Kind == ForestTreeKind.Fallen) continue; int cu = Mathf.FloorToInt((t.Pos.x - x0) / cell), cv = Mathf.FloorToInt((t.Pos.y - z0) / cell);
+                for (int v = Mathf.Max(0, cv - reach); v <= Mathf.Min(n - 1, cv + reach); v++) for (int u = Mathf.Max(0, cu - reach); u <= Mathf.Min(n - 1, cu + reach); u++)
+                    shade[v * n + u] += Shade(t, windToward, x0 + (u + 0.5f) * cell, z0 + (v + 0.5f) * cell);
+            }
+            for (int i = 0; i < n * n; i++) px[i * 4] *= Mathf.Max(TrunkLeast, 1f - TrunkLoss * shade[i]);
         }
     }
 }

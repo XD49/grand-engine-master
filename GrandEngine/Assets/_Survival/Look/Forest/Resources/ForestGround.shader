@@ -459,7 +459,7 @@ Shader "GE/Survival/Look/ForestGround"
                     float2 wf = GesWindFrame(i.positionWS.xz);
                     float2 q = float2(wf.x * 0.9, (wf.y - _GES_Run.x * 0.8) * 0.11);
                     float st = GefNoise(q) * 0.6 + GefNoise(q * float2(2.7, 1.9) + 5.5) * 0.4;
-                    float gust = GesGust(i.positionWS.xz); // the same gusts as the sheets over it (SnowWindSheet)
+                    float gust = GesGustK(i.positionWS.xz, _GES_B.z); // the same gusts as the sheets over it (SnowWindSheet)
                     blown = smoothstep(0.42, 0.78, st) * _GES_B.z * gust * snowK * (1 - smoothstep(30.0, 55.0, camD)) * (1 - 0.75 * saturate(feetF / 0.04));
                 }
                 for (int lw = 0; lw < 4; lw++)

@@ -122,6 +122,18 @@ namespace GE.Survival.Look.Forest.EditorTools
             Say($"  PLACES for the wind proofs (seed {LoopSceneTools.Land().seed}, within 2 km of x {me.x:0} z {me.z:0}, the world wind blows toward {O.Snow.WindDeg:0} deg): {cl.Count} cliff points, {rd.Count} ridge points, {sl.Count} bumpy slope points");
             void Three(string name, List<(float d, string s)> l) { l.Sort((p, q) => p.d.CompareTo(q.d)); float last = -1e9f; int n = 0; foreach (var e in l) { if (e.d - last < 120f) continue; Say($"    {name}: {e.s}"); last = e.d; if (++n >= 4) break; } }
             Three("cliff", cl); Three("ridge", rd); Three("bumpy slope", sl);
+            {   // a map of the land 300 m round the start, 1 m a point: grey = height (black the lowest), red = steeper than 45 degrees; north is up, the start is the middle
+                const int n = 600; var tex = new Texture2D(n, n, TextureFormat.RGB24, false); var hs = new float[n * n]; float lo = 1e9f, hi = -1e9f;
+                for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float h = g.Height(me.x + i - n / 2, me.z + j - n / 2); hs[j * n + i] = h; lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
+                for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
+                {
+                    float h = hs[j * n + i], v = (h - lo) / Mathf.Max(1f, hi - lo); int i1 = Mathf.Min(n - 1, i + 1), j1 = Mathf.Min(n - 1, j + 1); float sx = hs[j * n + i1] - h, sz = hs[j1 * n + i] - h; bool steep = sx * sx + sz * sz > 1f;
+                    bool line = Mathf.FloorToInt(h / 5f) != Mathf.FloorToInt(hs[j * n + i1] / 5f) || Mathf.FloorToInt(h / 5f) != Mathf.FloorToInt(hs[j1 * n + i] / 5f);
+                    tex.SetPixel(i, j, steep ? new Color(0.9f, 0.2f + 0.5f * v, 0.2f) : line ? new Color(0.1f, 0.3f, 0.9f) : new Color(v, v, v));
+                }
+                tex.Apply(); File.WriteAllBytes(Path.Combine(dir, "land_map.png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+                Say($"  land_map.png: 600 m square, 1 m a point, middle = x {me.x:0} z {me.z:0}, heights {lo:0} to {hi:0} m, blue lines every 5 m, red = steeper than 45 degrees");
+            }
         }
         static float Y(float x, float z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z);
 
@@ -409,6 +421,26 @@ namespace GE.Survival.Look.Forest.EditorTools
                     int nl = 0; yield return Filmed(Walk(180f, 8f), cd, () => nl++); yield return Filmed(Walk(250f, 8f), cd, () => nl++); Set("today"); Say($"  lt clip: {nl} frames in {cd}");
                 }
             }
+            if (parts.Contains("wp") && Arg("-flClip") != null && Arg("-flWp") != null)
+            {   // WIND PROOFS on the real land (the director, 1 Jan: uneven land, cliffs, the radial source). -flWp <file>, a line a view:
+                //   name x z yaw pitch windTowardDeg(-1 = the world's own) ms local(0|1) clip(0|1) [over fov [lx lz]]   The player stands at x z; the game's own camera looks along yaw.
+                //   With over and fov: a FREE camera stands at x z, over metres above the ground (a side view); the player 2.5 m behind it. lx lz: where the local source hangs.
+                yield return at("noon", dayS * 0.5f - turn * 0.5f); string cd = Path.GetFullPath(Arg("-flClip")); float deg0 = O.Snow.WindDeg;
+                foreach (var line in File.ReadAllLines(Arg("-flWp")))
+                {
+                    var q = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (q.Length < 9 || q[0].StartsWith("#")) continue;
+                    float F(int k) => float.Parse(q[k], System.Globalization.CultureInfo.InvariantCulture);
+                    bool free = q.Length >= 11; SnowLook.TreesIn = q[0].EndsWith("_t") /* a view whose name ends in _t: the trunks are in the field */; var c = new Cam { Name = (free ? "f" : "g") + q[0], X = F(1), Z = F(2), Yaw = F(3), Pitch = F(4), Over = free ? F(9) : 0f, Fov = free ? F(10) : 0f }; O.Snow.WindDeg = F(5) >= 0f ? F(5) : deg0; SnowLook.BenchWindMs = F(6);
+                    yield return Stand(c); Set("hazebest+snowbest+colour2"); yield return Secs(3f);
+                    SnowLook.LocalWind lw = null; if (q[7] == "1") { lw = new SnowLook.LocalWind { RadiusM = 6f, Ms = 16f, HeightM = 6f }; SnowLook.LocalWinds.Add(lw); var f2 = Quaternion.Euler(0f, c.Yaw, 0f) * Vector3.forward; lw.At = q.Length >= 13 ? new Vector3(F(11), 0f, F(12)) : T.Player.transform.position + f2 * 14f; yield return Secs(1f); }
+                    var pp = T.Player.transform.position; var r = WindField.At(SnowLook.Ground, O.Snow.WindToward, pp.x, pp.z);
+                    Say($"  wp {q[0]}: at x {pp.x:0} z {pp.z:0} height {pp.y:0}, looking {c.Yaw:0} deg, wind toward {O.Snow.WindDeg:0} deg at {SnowLook.BenchWindMs:0} m/s; the field here: factor {r.Factor:0.00}, lift {r.Lift:0.00}, spill {r.Spill:0.00}; the sun is seen {SunPath.SunSeenNow:0.00}");
+                    DayShot(c, q[0], "wp");
+                    if (q[8] == "1") { string d = Path.Combine(cd, "wp_" + q[0]); Directory.CreateDirectory(d); int nf = 0; filmFree = free; filmCam = c; yield return Filmed(lw != null && q.Length < 13 ? PassOver(lw, 9f) : Secs(6f), d, () => nf++); filmFree = false; }
+                    if (lw != null) SnowLook.LocalWinds.Remove(lw); Set("today");
+                }
+                O.Snow.WindDeg = deg0; SnowLook.BenchWindMs = -1f; SnowLook.TreesIn = false;
+            }
             if (parts.Contains("gw") && Arg("-flClip") != null)
             {   // GROUND WIND under the low hazy sun, judged in motion: the camera stands, the snow runs. The bench holds the wind: calm, a fresh wind, a gale
                 yield return at("noon", dayS * 0.5f - turn * 0.5f); string cd = Path.GetFullPath(Arg("-flClip"));
@@ -563,6 +595,7 @@ namespace GE.Survival.Look.Forest.EditorTools
             var p = T.Player.transform.position; var cam = T.Camera.Cam.transform; var fwd = cam.forward; fwd.y = 0f; fwd.Normalize(); var right = cam.right; right.y = 0f; right.Normalize();
             float t0 = Time.time; while (Time.time - t0 < secs) { float k = (Time.time - t0) / secs; lw.At = p + fwd * 14f + right * Mathf.Lerp(-18f, 18f, k) + Vector3.up * 20f; yield return null; }
         }
+        static bool filmFree; static Cam filmCam; // a clip from a free camera (a side view): held at its place for each filmed frame, then given back to the game
         static IEnumerator Filmed(IEnumerator inner, string folder, System.Func<int> next)
         {
             var st = new Stack<IEnumerator>(); st.Push(inner);
@@ -570,7 +603,9 @@ namespace GE.Survival.Look.Forest.EditorTools
             {
                 var e = st.Peek(); if (!e.MoveNext()) { st.Pop(); continue; } if (e.Current is IEnumerator deeper) { st.Push(deeper); continue; }
                 var cam = T.Camera.Cam; var hdr = RenderTexture.GetTemporary(1280, 720, 24, RenderTextureFormat.RGB111110Float); var plain = RenderTexture.GetTemporary(1280, 720, 0);
+                Vector3 fp = default; Quaternion fr = default; float ff = 0f; if (filmFree) Aim(filmCam, out fp, out fr, out ff);
                 var target = cam.targetTexture; cam.targetTexture = hdr; cam.Render(); cam.targetTexture = target; Graphics.Blit(hdr, plain);
+                if (filmFree) { cam.transform.SetPositionAndRotation(fp, fr); cam.fieldOfView = ff; }
                 RenderTexture.active = plain; var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); RenderTexture.active = null;
                 RenderTexture.ReleaseTemporary(hdr); RenderTexture.ReleaseTemporary(plain); File.WriteAllBytes(Path.Combine(folder, $"f{next():0000}.jpg"), tex.EncodeToJPG(92)); Object.DestroyImmediate(tex);
                 yield return null;

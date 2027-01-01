@@ -1,0 +1,18 @@
+# name x z yaw pitch windTowardDeg ms local clip [over fov]     seed 1. Sun stands about south; every view looks between south-east and south-west (the accepted look)
+# 1. slope and bump field in a gale, from the side (the world wind, toward 260 = west, crosses the picture left to right)
+slope_side 162 -1058 185 4 -1 14 0 1 1.2 55
+slope_man 162 -1066 190 8 -1 14 0 0
+slope_fresh 162 -1058 185 4 -1 7 0 0 1.2 55
+# the low ridge at the start (3 m over 10 m each side, across the world wind): crest in the middle, the lee to the right
+ridge_side 130 -1058 180 6 -1 14 0 1 1.5 55
+ridge_side_t 130 -1058 180 6 -1 14 0 0 1.5 55
+# 2. the cliff (lip at z -1030, plateau 150 m, foot 95 m at z -1000, about 60 degrees). Bench wind turned: toward 0 = off the top
+clifftop_off 110 -1034 110 6 0 14 0 1 1.7 60
+cliffup_off 142 -992 180 -28 0 14 0 1 1.7 65
+# bench wind turned the other way: toward 180 = at the face
+clifffoot_at 120 -996 120 -8 180 14 0 1 1.7 60
+clifftop_at 110 -1036 110 6 180 14 0 0 1.7 60
+# 3. the radial source passing (6 m wide, 6 m up, 16 m/s down), world wind fresh: flat ground, the slope, the cliff foot
+radial_flat 70 -1094 185 10 -1 7 1 1 1.6 60
+radial_slope 162 -1058 185 8 -1 7 1 1 1.6 60
+radial_cliff 130 -980 180 -4 -1 7 1 1 1.6 60
