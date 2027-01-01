@@ -206,3 +206,59 @@ def shep_bearer_front(c):
     c.ell(0, 1.72, 0.14, 0.11)
     c.limb([(0, 2.1), (0, 3.3)], 0.1); c.poly([(-0.17, 3.1), (0.17, 3.1), (0.11, 2.8), (-0.11, 2.8)]); c.core(0, 2.95, 0.075, LAMP); c.ring(0, 3.32, 0.36, teeth=20)
     c.poly([(-0.14, 2.2), (0.14, 2.2), (0.34, 2.75), (-0.34, 2.75)])
+
+# ================================================================ ROLLER (body 4): a cast-iron unit 0.7 m that rolls and leaps
+RR = 0.35
+def _port(c, y, lit, half=25):
+    pts = [(0.13 * math.cos(math.radians(a)), y + 0.13 * math.sin(math.radians(a))) for a in (-half, 0, half)]
+    pts += [(0.38 * math.cos(math.radians(a)), y + 0.38 * math.sin(math.radians(a))) for a in (half, half / 2, 0, -half / 2, -half)]
+    c.poly(pts, c.bg); c.core(0.215, y, 0.095, None if lit else DEADCORE)
+    for a in (-11, 11):
+        r = math.radians(a); c.limb([(0.12 * math.cos(r), y + 0.12 * math.sin(r)), (0.355 * math.cos(r), y + 0.355 * math.sin(r))], 0.022)
+def roller(c, v=1, ang=0, lit=True, y=RR, kick=0.0):
+    """side view, rolling to the right. The port (eye) sits on the rolling rim and comes round. ang = where the eye points."""
+    o = (c.rot, c.piv); c.rot, c.piv = ang, (0, y)
+    if kick: c.limb([(-0.2, y), (-0.36 - kick, y)], 0.12)
+    if v == 1:      # MINE: cast shot with lugs
+        for k in range(1, 8):
+            a = 2 * math.pi * k / 8; c.limb([(0.32 * math.cos(a), y + 0.32 * math.sin(a)), (0.42 * math.cos(a), y + 0.42 * math.sin(a))], 0.1)
+        c.ell(0, y, RR, RR); c.cut([(-0.1, y - 0.33), (-0.1, y + 0.33)], 0.014); c.cut([(-0.34, y + 0.12), (0.1, y + 0.12)], 0.014)
+    elif v == 2:    # CENSER: two pierced halves on a flange
+        c.ell(0, y, RR + 0.045, RR + 0.045); c.ell(0, y, RR, RR, c.bg); c.ell(0, y, RR - 0.02, RR - 0.02)
+        for k in range(1, 8):
+            a = 2 * math.pi * k / 8
+            for rr in (0.15, 0.25): c.ell(rr * math.cos(a + rr), y + rr * math.sin(a + rr), 0.028, 0.028, c.corec if lit else DEADCORE)
+    else:           # DRUM: a thick cleated wheel, fire in the hub
+        for k in range(12):
+            a = 2 * math.pi * k / 12; c.limb([(0.33 * math.cos(a), y + 0.33 * math.sin(a)), (0.4 * math.cos(a), y + 0.4 * math.sin(a))], 0.07)
+        c.ell(0, y, RR, RR); c.ell(0, y, 0.15, 0.15, c.bg); c.core(0, y, 0.1, None if lit else DEADCORE)
+        for k in range(3):
+            a = 2 * math.pi * k / 3; c.limb([(0.09 * math.cos(a), y + 0.09 * math.sin(a)), (0.16 * math.cos(a), y + 0.16 * math.sin(a))], 0.025)
+    if v != 3: _port(c, y, lit)
+    c.rot, c.piv = o
+def roller_front(c, v=1, look=True, lit=True, y=RR):
+    """front view. Poles left and right: a hook on one, a ring on the other. look = the eye has come round to face him."""
+    if v == 3:
+        c.poly([(-0.23, y - RR), (0.23, y - RR), (0.23, y + RR), (-0.23, y + RR)])
+        for k in range(-3, 4): c.cut([(-0.23, y + k * 0.1), (0.23, y + k * 0.1)], 0.012)
+        c.limb([(-0.3, y), (0.3, y)], 0.1); return
+    c.limb([(-0.33, y), (-0.47, y), (-0.47, y + 0.1)], 0.07); c.limb([(0.33, y), (0.42, y)], 0.07); c.ring(0.47, y, 0.07, 0.03)
+    if v == 1:
+        for a in (60, 120, 240, 300):
+            r = math.radians(a); c.limb([(0.32 * math.cos(r), y + 0.32 * math.sin(r)), (0.42 * math.cos(r), y + 0.42 * math.sin(r))], 0.1)
+    c.ell(0, y, RR + (0.045 if v == 2 else 0), RR)
+    col = c.corec if lit else DEADCORE
+    if look:
+        c.poly([(-0.14, y - 0.14), (0.14, y - 0.14), (0.14, y + 0.14), (-0.14, y + 0.14)], c.bg); c.core(0, y, 0.105, col)
+        for x in (-0.05, 0.05): c.limb([(x, y - 0.14), (x, y + 0.14)], 0.022)
+    else:
+        c.poly([(-0.14, y + 0.2), (0.14, y + 0.2), (0.12, y + 0.3), (-0.12, y + 0.3)], c.bg); c.ell(0, y + 0.25, 0.09, 0.035, col)
+    if v == 2:
+        for sx in (-1, 1):
+            for yy in (-0.18, 0.0, 0.18): c.ell(0.24 * sx, y + yy, 0.025, 0.025, col)
+def roller_dead(c):
+    c.put(rot=-35, piv=(0, RR), dx=c.dx, dy=c.dy - 0.06)
+    c.poly([(RR * math.cos(math.radians(a)), RR + RR * math.sin(math.radians(a))) for a in range(170, 371, 10)])
+    c.reset(); c.put(dx=0.75, dy=-0.05, rot=140, piv=(0, RR))
+    c.poly([(RR * math.cos(math.radians(a)), RR + RR * math.sin(math.radians(a))) for a in range(150, 331, 10)])
+    c.reset(); c.core(0.25, 0.1, 0.095, DEADCORE)

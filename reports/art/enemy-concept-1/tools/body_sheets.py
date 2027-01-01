@@ -265,9 +265,13 @@ def scene(side_fns, front_fn, mode):
 
 def group():
     p = Page(9000)
-    p.title('12 IN THE FOG: WHICH BODY READS?', 'His eye height. Dead trunks, 30 cm of them sunk in snow. The robed Shepherd behind.')
-    p.text('Same places, same fog, same trunks in every row. Only the body changes. 30 m = the line passing. 10 m = they have turned to him.', sz=34, col=GREY)
-    rows = [('1  HAULER', [lambda c: B.hauler(c, 'reach'), lambda c: B.hauler(c, 'pull'), lambda c: B.hauler(c, 'lift')], B.hauler_front),
+    p.title('12 ROLLERS IN THE FOG', 'His eye height. Dead trunks, 30 cm of them sunk in snow. The robed Shepherd behind.')
+    p.text('Row 4 is the ROLLER, now the swarm body. Rows 1 to 3 are the dropped bodies, kept to compare. Same places, fog and trunks in every row.', sz=34, col=GREY)
+    _n = [0]
+    def rf(c):
+        _n[0] += 1; B.roller_front(c, 1, look=(_n[0] % 3 == 0))
+    rows = [('4  ROLLER (new)', [lambda c: B.roller(c, 1, 100), lambda c: B.roller(c, 1, 250), lambda c: B.roller(c, 1, 8)], rf),
+            ('1  HAULER', [lambda c: B.hauler(c, 'reach'), lambda c: B.hauler(c, 'pull'), lambda c: B.hauler(c, 'lift')], B.hauler_front),
             ('2  HOUND', [lambda c: B.hound(c, 'gather'), lambda c: B.hound(c, 'stretch'), lambda c: B.hound(c, 'land')], B.hound_front),
             ('3  STRIDER', [lambda c: B.strider(c, 'stepa'), lambda c: B.strider(c, 'stepb'), lambda c: B.strider(c, 'stand')], B.strider_front)]
     for name, sides, front in rows:
@@ -282,18 +286,20 @@ def group():
     p.save('SWARM_GROUP_fog_test.jpg')
 
 VERDICT = {
+    '4  ROLLER (new)': [('At 30 m', 'Almost nothing. Grey bumps lower than a drift. He sees the Shepherd and its light, not the swarm. A blink of fire is the only sign.'),
+                        ('At 10 m', 'Low dark domes with lugs, one in three looking at him with a full fire. A field of mines: a threat, not cute. But half buried they can also read as helmets or crabs.')],
     '1  HAULER': [('At 30 m', 'A low line of hooks and rings. He reads "things with arms", not bodies. The fires are small but there.'),
                   ('At 10 m', 'The strongest of the three. Two raised arms, a ring, a slit of fire. Wide and angry. But the core is only a slit.')],
     '2  HOUND': [('At 30 m', 'The weakest. Low lumps that melt into each other. Only the bounding ones stand out.'),
                  ('At 10 m', 'Head-on a hound is a narrow post with a ring. Twelve of them read as a row of stakes, not a pack.')],
     '3  STRIDER': [('At 30 m', 'The clearest. Each one is a separate upright box with its own fire. He can count them.'),
                    ('At 10 m', 'The clearest target: a big round fire at chest height on every one. But it is a little friendly, a lamp on legs.')]}
-SUMMARY = [('Reads best in fog', 'Strider, then hauler, then hound. The hound loses this test clearly.'),
-           ('Most threat at 10 m', 'Hauler. The raised arms do what a face would do.'),
-           ('Easiest to shoot', 'Strider: the core faces him. Hauler and hound show only a slit head-on.'),
-           ('My pick is still the hauler', 'It is the only one that piles and climbs for real. But the test says: make it taller (ring at 1.5 m) and open the nose so the fire shows from the front.'),
-           ('A fourth way', 'Hauler arms on the strider box: an upright box with two hook arms. It would read, climb and show its core. But two legs and two arms is a small person again. Say if you want it drawn.'),
-           ('Limits of this test', 'Flat outlines, no motion, no real fog or light. Motion will help the hound most and the strider least.')]
+SUMMARY = [('The roller is the hardest of the four to see', 'Honest result. It is knee high and sinks. At 30 m the outline alone does not carry it.'),
+           ('So it must be read by its signs', 'The blink of fire as it rolls. A steam plume off each hot shell. Snow thrown from the bow. The groove. And the Shepherd\'s light over them. None of these are in this picture.'),
+           ('Make it bigger?', 'My advice: 0.9 m, not 0.7. Then half of it stands above 40 cm of snow. Still simple, still stacks. Say yes or no.'),
+           ('At 10 m it works', 'The eye that has come round is a clear target and a clear threat. The ones not looking are dark, so he knows which will leap.'),
+           ('The dropped bodies', 'Strider read best, hauler had the most threat, hound lost. None of them can join into forms, and that is the point of the roller.'),
+           ('Limits of this test', 'Flat outlines, no motion, no real fog or light. Motion and glow will help the roller most.')]
 
 # ================================================================ SHEPHERD LOOKS
 def shep_row(fn, front, label_fn, h_m, swarm_x=0.0):
@@ -319,7 +325,7 @@ def shep_row(fn, front, label_fn, h_m, swarm_x=0.0):
     sp = s.im.crop((0, 0, s.w, s.h - int(0.3 * pp))); ins.paste(sp, (int(iw / 2 - 3.0 * pp), gy - sp.height), sp)
     for k, xx in enumerate((-1.5, 1.2)):
         pq = 2 * 1663 / 34.0; tq = fogt(34)
-        s2 = S(4.0, 2.4, pq, ink=lerp(INK, FOG, tq) + (255,), ground=0.0, ss=1, core=lerp(CORE, FOG, tq * 0.5) + (255,)); s2.ox = 2.0; B.hauler(s2, ('reach', 'pull', 'lift')[k])
+        s2 = S(4.0, 2.4, pq, ink=lerp(INK, FOG, tq) + (255,), ground=0.0, ss=1, core=lerp(CORE, FOG, tq * 0.5) + (255,)); s2.ox = 2.0; B.roller(s2, 1, (100, 8)[k])
         sp2 = s2.im.crop((0, 0, s2.w, s2.h - int(0.3 * pq))); ins.paste(sp2, (int(iw / 2 + xx * pq - 2.0 * pq), gy + 24 - sp2.height), sp2)
     idr.rectangle((0, 0, iw - 1, ih - 1), outline=(120, 124, 130), width=3)
     im.paste(ins, (W - iw - 24, 70)); d.text((W - iw - 24, 22), 'AT 40 m IN FOG, 2 x', font=F(30, True), fill=(70, 74, 82))
@@ -335,7 +341,7 @@ def shep():
     def lab_bearer(c):
         c.label(0.5, 3.5, 'LAMP', OR); c.label(-1.75, 3.1, 'HORN', OR); c.label(-1.78, 2.2, 'BELLOWS', OR)
     p = Page(12000)
-    p.title('SHEPHERD: 3 LOOKS', 'The robed one is not confirmed. Two without a robe that still read as the one who wakes the others.')
+    p.title('SHEPHERD: 3 LOOKS', 'The one who wakes the rollers and commands them. The robed one is not confirmed. Two without a robe.')
     p.text('All three: 3 x the swarm health, 14 plates with parts under them, core mid-body, head elsewhere. Orange names = parts he can shoot off.', sz=34, col=GREY)
     p.bar('A  ROBED  (the one drawn so far)')
     p.paste(shep_row(B.shep_robed, B.shep_robed_front, lab_robed, 3.3))
@@ -357,22 +363,173 @@ def shep():
                ('How it wakes them', 'The bellows fill 1.2 s (the drum swells, a rising wheeze), then the horn sounds. No strike: a call. Shells rise.'),
                ('Parts to shoot', 'Bellows (no more waking), lamp (flock loses its lead), a leg drive (it sinks at one corner), core in the flank.'),
                ('The 14 plates', '2 chest, 2 flank, 2 rump, 8 leg slabs.'),
-               ('Why leader', 'A herd animal with a light on a pole: the lead animal. With the hound body it is one family. From the side it is the clearest of the three at 40 m.'),
-               ('Risk', 'Four more legs to animate. With the hauler or the strider as swarm it is a different kind of animal. A horn is sound only: the waking act is weaker to SEE.')], sz=38)
+               ('Why leader', 'A herd animal with a light on a pole: the lead animal. From the side it is the clearest of the three at 40 m.'),
+               ('Risk', 'Four more legs to animate. An animal leading iron balls is two different worlds. A horn is sound only: the waking act is weaker to SEE.')], sz=38)
     p.bar('MY ORDER: B, C, A')
-    p.bullets([('B with any swarm body', 'The hammer keeps the act he already liked in the Shepherd (raise, strike, they rise) and drops the robe.'),
-               ('C only with the hound', 'Then swarm and Shepherd are one herd.'),
+    p.bullets([('B fits the rollers best', 'A hammer on the ground is how you would wake buried iron: the thump runs through the snow. And blows can be orders: one blow wakes, two calls a form.'),
+               ('C second', 'The horn can also give orders, but he cannot see a sound.'),
                ('A only if he likes the priest', 'It is the most "faith", but it is the robe and the bell shape again.')], sz=38)
+    p.bar('A STRONGER SHEPHERD PER FORM (first idea, on look B)')
+    def t1(c): B.shep_driver(c, 1.0)
+    def t2(c):
+        B.shep_driver(c, 0.6); c.limb([(-0.5, 2.3), (-1.5, 3.0), (-2.1, 2.2)], 0.1); c.ring(-2.1, 1.98, 0.2, 0.06)
+        for i in range(4):
+            c.put(dx=-2.1 - 0.0 * i, dy=1.05 - i * 0.0); 
+        c.reset(); c.put(dx=-2.1, dy=1.05); B.roller(c, 1, 90); c.reset(); c.put(dx=-2.1, dy=0.35); B.roller(c, 1, 200); c.reset(); c.put(dx=-2.8, dy=0.0); B.roller(c, 1, 300); c.reset()
+    def t3(c):
+        B.shep_driver(c, 1.0); c.poly([(0.95, 0.2), (1.25, 0.2), (1.25, 2.5), (1.1, 2.7), (0.95, 2.5)]); c.cut([(0.95, 1.35), (1.25, 1.35)], 0.03)
+        c.limb([(0.5, 1.6), (0.95, 1.6)], 0.12); c.limb([(-0.55, 1.6), (-1.0, 1.6)], 0.12)
+        c.poly([(-1.3, 0.2), (-1.0, 0.2), (-1.0, 2.5), (-1.15, 2.7), (-1.3, 2.5)])
+    def t4(c):
+        B.shep_driver(c, 1.0); c.limb([(-0.2, 2.4), (-0.2, 4.9)], 0.14); c.limb([(-0.2, 4.9), (1.6, 4.5)], 0.1); c.limb([(-0.2, 4.9), (-1.0, 4.4)], 0.1)
+        c.limb([(1.6, 4.5), (1.6, 3.75)], 0.03); c.put(dx=1.6, dy=3.05); B.roller(c, 1, 270); c.reset(); c.ring(-0.2, 5.15, 0.32, 0.05)
+    p.paste(strip([(4.2, 2.6, t1, '1  WAKER: the plain one'), (5.2, 3.4, t2, '2  CHAIN MASTER: a crane hook'), (4.6, 2.3, t3, '3  WALL MASTER: two shields'), (5.0, 2.3, t4, '4  MAKER: a tall crane'), (1.6, 0.8, man, '1.8 m')], 5.6, snow=False))
+    p.bullets([('1  Waker', 'Wakes loose rollers. One hammer blow. This is the Shepherd of the first zone.'),
+               ('2  Chain master', 'A jib with a hook at the back. It lifts the first unit and the others hook on: the CHAIN. Shoot the jib winch: no more chains.'),
+               ('3  Wall master', 'Two tall shield slabs, and it walks behind the WALL or sends the RAM. Two blows = wall, three = ram. Shoot the hammer motor: no more orders.'),
+               ('4  Maker', 'A crane mast 5 m high that stacks units into the TALL ONE. The biggest and slowest. Shoot the crane winch: the figure cannot be rebuilt.'),
+               ('One machine that grows', 'Each step is the step before plus one tool. Less art, and he reads the new danger from the new tool before it is used.'),
+               ('Frank', 'These four are quick outlines to show the idea, not finished looks. The add-on tools are my proposals.')], sz=38)
     p.save('SHEPHERD_looks.jpg')
 
 def contact():
     cells = [(2.6, 1.1, lambda c, k=k: B.hauler(c, k), k) for k in B.H_ARMS]
     strip(cells[:4], 2.0).save(os.path.join(sheets.WORK, '_t_hauler1.jpg')); strip(cells[4:], 2.0).save(os.path.join(sheets.WORK, '_t_hauler2.jpg'))
 
+# ================================================================ ROLLER (body 4)
+def snow_block(c, pts): c.poly(pts, SNOW + (255,))
+
+def roller_sheet():
+    Rl = B.roller
+    def v(n): return lambda c: Rl(c, n, 20)
+    def trench(c):
+        snow_block(c, [(-1.5, 0), (-1.5, 0.08), (-0.3, 0.08), (-0.3, 0), ])
+        snow_block(c, [(0.2, 0), (0.2, 0.5), (0.45, 0.6), (0.75, 0.42), (1.6, 0.4), (1.6, 0)])
+        Rl(c, 1, 70)
+        c.d.line([c.P(-1.5, 0.40), c.P(-0.42, 0.40)], fill=(150, 160, 175), width=5)
+    def packed(c):
+        snow_block(c, [(-1.5, 0), (-1.5, 0.14), (1.6, 0.14), (1.6, 0)]); Rl(c, 1, 200, y=0.14 + B.RR)
+    def groove(c):
+        snow_block(c, [(-1.2, 0), (-1.2, 0.4), (-0.42, 0.4), (-0.36, 0.2), (-0.2, 0.06), (0.2, 0.06), (0.36, 0.2), (0.42, 0.4), (1.2, 0.4), (1.2, 0)])
+        B.roller_front(c, 1, look=False, y=0.06 + B.RR)
+    def leap(c):
+        Rl(c, 1, -10, y=1.15); c.ox += 1.3; man(c)
+    def pyramid(c):
+        for row, n in enumerate((3, 2, 1)):
+            for i in range(n):
+                c.put(dx=(i - (n - 1) / 2) * 0.76, dy=row * 0.62); Rl(c, 1, 40 + 95 * i + 60 * row)
+        c.reset(); wall(c, 1.75); c.put(dx=1.55, dy=2.12); Rl(c, 1, -30); c.reset()
+    def drag(c):
+        B.roller_dead(c); c.reset(); c.put(dx=1.75); Rl(c, 1, 160); c.reset()
+        c.limb([(0.95, 0.12), (1.35, 0.3)], 0.03)
+    bx = {'core': (0.24, 0.35, 0.26, 0.26, 0.16), 'ram': (-0.27, 0.35, 0.14, 0.14, 0.18), 'body': (0.0, 0.35, 0.70, 0.70, 0.70)}
+    p = Page(16000)
+    p.title('SWARM BODY 4: ROLLER', 'The swarm body. A cast-iron unit 0.7 m that rolls and leaps. Units join into bigger things.')
+    p.bar('3 SHELLS, NOT A CARTOON BALL')
+    p.paste(strip([(2.0, 1.0, v(1), 'A  MINE: cast shot with lugs'), (2.0, 1.0, v(2), 'B  CENSER: two pierced halves'), (2.0, 1.0, v(3), 'C  DRUM: a cleated wheel'), (1.6, 0.8, man, '1.8 m')], 2.1, snow=False))
+    p.paste(strip([(2.0, 1.0, lambda c: B.roller_front(c, 1), 'A from the front: hook and ring on the poles'), (2.0, 1.0, lambda c: B.roller_front(c, 2), 'B from the front'),
+                   (2.0, 1.0, lambda c: B.roller_front(c, 3), 'C from the front: 0.45 m wide'), (1.6, 0.8, lambda c: None, '')], 1.2, snow=False))
+    p.bullets([('A  MINE (my pick)', 'One cast ball in two halves with a seam. Thick lugs round the rim grip the snow and mesh with other units. Reads as a sea mine: he knows at once not to let it touch him.'),
+               ('B  CENSER', 'A pierced ball on a flange, fire seen through the holes all round. The most "faith" and the most beautiful. Risk: pretty, like a lantern, and the glow everywhere hides where the weak point is.'),
+               ('C  DRUM', 'Not a ball: a thick wheel with the fire in the hub. It tracks straight and stacks like logs. Risk: the core is open from both sides all the time, and never from the front. It is a tyre.'),
+               ('All three', 'Cast iron, mould seam, soot in the hollows, frost on the top that breaks off as it rolls. No face. No limbs.')], sz=38)
+    p.bar('THE EYE IS THE SHOOTING WINDOW')
+    p.paste(strip([(2.2, 1.1, lambda c: Rl(c, 1, 250), '1  ROLLING: eye to the ground. Nothing to shoot.'), (2.2, 1.1, lambda c: Rl(c, 1, 100), '2  It comes round: a flash of fire each turn'),
+                   (2.2, 1.1, lambda c: Rl(c, 1, 8), '3  It STOPS and the eye turns to him. 0.6 s. SHOOT NOW.'), (3.4, 0.9, leap, '4  LEAP, eye first')], 2.3, snow=False))
+    p.bullets([('One eye on the rim', 'A barred port 26 cm wide with the core ball behind it. It is not on the front: it goes round with the ball.'),
+               ('Rolling', 'The eye flashes once per turn (every 2.2 m). Fast roll = fast blink. He can hit it, but it is luck.'),
+               ('The stop', 'To leap it must stop, settle, and aim the eye at him. That is the tell and the window: 0.6 s, eye fully open, 24 cm target.'),
+               ('The leap', 'A kick ram fires out of the back. It flies 4 to 5 m at chest height, eye first. A miss buries it in the snow for a moment.'),
+               ('No head', 'A ball has no head. The third box is the KICK RAM, opposite the eye. Shoot it from behind and that unit cannot leap any more: it can only roll.')], sz=38)
+    p.table([['Box', 'Centre height', 'Width', 'Height', 'Depth', 'Front + / back -']] +
+            [[k.upper()] + ['%.2f' % x for x in (bx[k][1], bx[k][2], bx[k][3], bx[k][4])] + [('%+.2f' % bx[k][0]) if bx[k][0] else '0'] for k in ('core', 'ram', 'body')], [300, 330, 260, 260, 260, 430], sz=34)
+    p.text('Metres from the feet, when it has stopped and looks at him. The core box is fixed to the shell and turns with it.', sz=30, col=GREY)
+    p.bar('IN 40 CM OF SNOW: IT PLOUGHS')
+    p.paste(strip([(3.2, 1.55, trench, 'FRESH SNOW: it sinks to the ground and ploughs. Only a 30 cm cap shows.'), (3.2, 1.55, packed, 'PACKED SNOW (its own trench, HIS trail): on top, fast'),
+                   (2.5, 1.25, groove, 'THE TRACK: a round groove 0.7 m wide')], 1.5, snow=False))
+    p.bullets([('Honest', 'A heavy iron ball does not ride on soft snow. It sinks and pushes a bow of snow. In fresh snow it is slow, slower than him.'),
+               ('The procession for free', 'The first one cuts the groove. The rest roll in it, fast, nose to tail. A flock leaves one deep groove he can follow home.'),
+               ('His own trail is their road', 'His trail packs with each pass (already in the game). On it they are fast. Walking the same path every day becomes dangerous.'),
+               ('Downhill', 'Fast and hard to stop. Uphill in fresh snow, nearly stuck. Height protects him; that fits "going up is the objective".')], sz=38)
+    p.bar('HOW IT HURTS HIM, AND THE WALL')
+    p.paste(strip([(4.4, 1.2, lambda c: (Rl(c, 1, 8, kick=0.12), setattr(c, 'ox', c.ox + 1.9), man(c)), 'STOP, LOOK, KICK: the ram fires'), (5.6, 1.7, pyramid, '2 m WALL: six pile up like shot, the next leaps from the top')], 2.9, snow=False))
+    p.bullets([('Leap', 'One heavy hit that knocks him down. Then it must roll back round: a real pause.'),
+               ('Fast roll', 'On packed snow it can simply run him over. No tell but the sound.'),
+               ('Kill by crowding', 'Real: balls pile. Knocked down among them he is buried.'),
+               ('Pile and climb', 'Honest and cheap. Balls stack by themselves, 3-2-1 is 1.9 m high. No climbing animation at all. It cannot pass an overhang.')], sz=38)
+    p.bar('WAKING, AND DEAD')
+    p.paste(strip([(2.2, 1.1, lambda c: Rl(c, 1, 90, lit=False), 'ASLEEP: a round hump, two lugs out'), (2.2, 1.1, lambda c: (Rl(c, 1, 90), glow(c, 0.0, 0.66)), 'WOKEN: glow and steam, 2 s'),
+                   (2.2, 1.1, lambda c: Rl(c, 1, 30), 'It rocks free and rolls'), (2.0, 0.6, B.roller_dead, 'DEAD: two half shells'), (3.2, 0.7, drag, 'CARRIED HOME: hooked and dragged')], 1.5, drifts=[(0.15, 2.05, 0.62), (2.35, 4.25, 0.62)]))
+    p.bullets([('Asleep', 'The weakest of the four to SEE. A buried ball is a bump in the snow. Only two lugs and a little frost-free iron show.'),
+               ('Dead', 'The shell splits on its seam into two bowls. To salvage: 2 half shells, the kick ram, and the core if it was not shot.'),
+               ('Carried home', 'Another unit hooks a half shell and drags it in its groove.')], sz=38)
+    p.bar('NUMBERS FOR 96 AT ONCE')
+    p.table([['What', 'Number', 'Note'],
+             ['Size', '0.7 m ball (0.85 with lugs)', 'Knee-high. In fresh snow only 30 cm shows.'],
+             ['Moving parts', '2', 'The shell and the kick ram. The fewest by far.'],
+             ['Triangles', 'about 220 near, 80 far', '20 near + 76 far = about 10,500 for 96. Half of the other bodies.'],
+             ['Hit boxes', '3', 'Core (the eye), ram (the back), body.']], [430, 560, 850])
+    p.bar('WHERE IT IS WEAK', RED)
+    p.bullets([('Too small to see', 'The biggest fault. 30 cm of iron above fresh snow, at 30 m in fog, is nothing. He will see grooves, steam and a blink of fire, not an enemy. See the fog test.'),
+               ('Comic, and cute when alone', 'A ball with one eye that hops is a cartoon. What keeps it serious: weight (it sinks, it ploughs, it thuds), no bounce, no blink, no looking around. The eye is a barred furnace port, not a pupil. One alone should sit still and dark like a mine until it turns.'),
+               ('Familiar', 'Rolling ball enemies that stop and open are in several well-known games and films. The joining and the faith look must make it ours.'),
+               ('Honest snow makes it slow', 'In fresh deep snow a true ball is the slowest body. It is only a threat on packed snow, downhill, or in number.'),
+               ('Little to animate = little life', 'One shape that turns. Alone it has no character. All the fear must come from number, sound and the joined forms.')], sz=38)
+    p.save('SWARM_D_roller_play_sheet.jpg')
+
+def join_sheet():
+    Rl = B.roller
+    def unit(c, x, y, ang, lit=True): c.put(dx=x, dy=y); Rl(c, 1, ang, lit=lit); c.reset()
+    def snake(c):
+        pts = [(i * 0.7, 0.0) for i in range(8)] + [(5.45, 0.42), (5.75, 1.05), (6.25, 1.55), (6.95, 1.62)]
+        for i, (x, y) in enumerate(pts): unit(c, x, y, 0 if i == 11 else 60 + i * 47)
+        c.ox += 8.6; man(c)
+    def wallram(c):
+        for row, n in enumerate((4, 3, 2)):
+            for i in range(n): unit(c, (i - (n - 1) / 2) * 0.76, row * 0.62, 30 + 70 * i + 50 * row)
+        c.ox += 3.2
+        for i in range(4):
+            c.put(dx=i * 0.95); B.roller_front(c, 1, look=(i % 2 == 0)); c.reset()
+        c.ox += 4.2; man(c)
+    def figure(c):
+        u = [(-0.4, 0.0), (0.4, 0.0), (-0.4, 0.68), (0.4, 0.68), (-0.4, 1.36), (0.4, 1.36), (-0.36, 2.04), (0.36, 2.04), (-0.36, 2.72), (0.36, 2.72),
+             (-1.06, 2.72), (1.06, 2.72), (-1.2, 2.05), (1.2, 2.05), (0.0, 3.38)]
+        for i, (x, y) in enumerate(u): unit(c, x, y, 0 if i == 14 else (-90 if i in (12, 13) else 35 + i * 53))
+        c.ox += 2.6; man(c)
+    p = Page(12000)
+    p.title('ROLLER: HOW THE UNITS JOIN', 'The point of the simple shape. A stronger Shepherd calls a form. Each form is made of the same swarm.')
+    p.bar('THE LOCK: HOOK, RING AND LUGS')
+    p.paste(strip([(2.4, 1.2, lambda c: B.roller_front(c, 1), 'ONE UNIT, front: hook on one pole, ring on the other'),
+                   (3.6, 1.0, lambda c: (B.roller_front(c, 1), c.put(dx=0.94), B.roller_front(c, 1, look=False), c.reset()), 'HOOK INTO RING: a chain link'),
+                   (3.2, 1.2, lambda c: (unit(c, 0, 0, 40), unit(c, 0.76, 0, 170), unit(c, 0.38, 0.62, 290)), 'LUGS MESH like gear teeth: side by side, stacked')], 1.6, snow=False))
+    p.bullets([('No magnets, no magic', 'He can see the hooks and the lugs, so he understands how a form holds and where it will break.'),
+               ('One rule for the whole fight', 'Every unit in a form still has its own eye. Kill a unit and that link drops out. The form splits or falls. The boss fight uses the skill he learned on the swarm.')], sz=38)
+    p.bar('1  THE CHAIN  (12 units, 8 m long)')
+    p.paste(strip([(10.4, 0.8, snake, '')], 2.5, snow=False))
+    p.bullets([('What it does', 'Hooked pole to pole it moves as one snake in one groove. The head unit rears up 1.6 m and strikes. It can reach over a 2 m wall and pull the rest after it.'),
+               ('How to kill it', 'The head keeps its eye on him: that is the core to shoot. Or cut it: kill a middle link and it is two short chains, then loose units.')], sz=38)
+    p.bar('2  THE WALL (9) AND THE RAM (4 abreast)')
+    p.paste(strip([(10.6, 1.9, wallram, '')], 2.5, snow=False))
+    p.bullets([('Wall', 'Nine units stacked 4-3-2, 1.9 m high and 3 m wide, in front of the Shepherd. It blocks his bullets. The eyes turn outward one at a time.'),
+               ('Ram', 'Four hooked pole to pole roll as one log 3.3 m wide. It flattens what is in its way: him, a fence, a fire.'),
+               ('How to kill it', 'Wall: shoot a bottom unit and the stack falls. Ram: shoot any unit and the log breaks in two and veers.')], sz=38)
+    p.bar('3  THE TALL ONE  (15 units, 3.7 m)')
+    p.paste(strip([(6.4, 2.0, figure, '')], 4.3, snow=False))
+    p.bullets([('What it does', 'Two legs of three, a trunk of four, two arms of two, one head. It walks over the swarm and swings an arm like a flail. When it falls it is 15 loose units again.'),
+               ('How to kill it', 'The head unit holds the eye. Or shoot a knee unit: it drops to one side. Each lost unit makes it smaller, not weaker all at once.'),
+               ('Frank', 'This is the hardest to make look right. Balls stacked into a man can look like a toy or a snowman. It needs the motion to sell it. I would build the chain first.')], sz=38)
+    p.bar('WHAT THIS GIVES THE GAME')
+    p.bullets([('A ladder of Shepherds', 'Plain Shepherd: loose swarm. Next: a chain. Next: wall and ram. Last: the tall one. Same units, so no new enemy art per step.'),
+               ('Cheap', 'About 220 triangles and 2 moving parts a unit. A 15-unit figure costs less than one of my drawn Shepherds.'),
+               ('My proposals, not decided', 'Unit counts, form sizes, the hook-and-ring lock, which Shepherd calls which form.')], sz=38)
+    p.save('SWARM_D_roller_joining.jpg')
+
 if __name__ == '__main__':
     a = sys.argv[1] if len(sys.argv) > 1 else 'all'
     if a in ('hauler', 'all'): hauler_sheet()
     if a in ('hound', 'all'): hound_sheet()
     if a in ('strider', 'all'): strider_sheet()
+    if a in ('roller', 'all'): roller_sheet(); join_sheet()
     if a in ('group', 'all'): group()
     if a in ('shep', 'all'): shep()
+

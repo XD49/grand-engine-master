@@ -47,3 +47,19 @@ Whatever body is picked, a swarm machine is 3 boxes: core, head, body.
 - Plus one Shepherd at about 3,000. A whole raid is about 22,000 triangles.
 - 96 swarm x 3 boxes + 20 Shepherd boxes = about 308 hit boxes at the worst.
 - These are estimates. Nothing was measured in the engine.
+
+
+## SWARM = ROLLER (1 Jan 2027, replaces the on-hold bell rows above)
+
+Metres from the feet, when it has stopped and looks at him. One set of boxes per kind. The core and ram boxes are fixed to the shell and turn with it.
+
+| Box | Centre height | Width | Height | Depth | Front + / back - |
+|---|---|---|---|---|---|
+| CORE (the eye) | 0.35 | 0.26 | 0.26 | 0.16 | +0.24 |
+| RAM (kick ram, my proposal in place of a head) | 0.35 | 0.14 | 0.14 | 0.18 | -0.27 |
+| BODY | 0.35 | 0.70 | 0.70 | 0.70 | 0 |
+
+- A ball has no head. If a head box is wanted, say so and I will draw a unit with one.
+- If the unit grows to 0.9 m (my advice), multiply every number by 1.29.
+- 96 at once: 3 boxes each = 288 boxes. About 220 triangles near and 80 far, 20 near + 76 far = about 10,500. Estimates.
+- In a joined form every unit keeps its own boxes.

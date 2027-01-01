@@ -2,6 +2,29 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 1 Jan 2027, latest: the ROLLER is the swarm body (director: "Yes", if the drawings hold up)
+
+Hauler, hound and strider are dropped. Their pictures stay as a record. All pictures are my own outline drawings (Pillow). No AI, nothing downloaded.
+
+| Picture | What it shows |
+|---|---|
+| `SWARM_D_roller_play_sheet.jpg` | **Show first.** 3 shells (A mine, B censer, C drum; my pick A). The eye on the rim as the shooting window. 3 hit boxes. Ploughing in 40 cm snow, the groove. Leap. Stacking over a 2 m wall. Asleep, waking, dead, carried home. Numbers for 96. Weak points. |
+| `SWARM_D_roller_joining.jpg` | **Show second.** The lock (hook, ring, lugs). Chain of 12, wall of 9 and ram of 4, tall one of 15, each beside the man, with how to kill it. |
+| `SWARM_GROUP_fog_test.jpg` | **Show third.** Row 4 = 12 rollers at 30 m and 10 m with the Shepherd. Rows 1 to 3 = the dropped bodies to compare. |
+| `SHEPHERD_looks.jpg` | A robed, B pile driver (my pick), C lamp bearer, now with rollers at 40 m, plus a first idea of 4 stronger Shepherds, one per form. |
+
+Frank, on the roller:
+
+- **Hardest of the four to see.** Knee high and it sinks. At 30 m in fog the outline is almost nothing. It must be read by its signs: blink of fire, steam, thrown snow, the groove, the Shepherd's light. None of those are drawn.
+- **My advice: 0.9 m, not 0.7.** Not decided.
+- **Honest snow makes it slow** in fresh deep snow. Fast only in its own groove, on his packed trail, or downhill.
+- **No head.** The decided "head elsewhere" box does not fit a ball. I made the third box the kick ram at the back (shoot it: no more leaping). My proposal.
+- **Comic and familiar** are real risks. Weight, soot, a barred furnace port instead of a pupil, and stillness are what I lean on.
+- **The tall figure** is the joined form most likely to look like a toy. Build the chain first.
+- Numbers (estimates): about 220 triangles near, 80 far, 2 moving parts; about 10,500 triangles for 96.
+
+Tools: `tools/bodies.py`, `tools/body_sheets.py [roller|group|shep|all]`.
+
 ## STATUS 1 Jan 2027, later: three bodies worked out, Shepherd looks, fog test
 
 The director has not picked a swarm body yet. All pictures below are my own outline drawings (Pillow). No AI, nothing downloaded.

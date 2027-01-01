@@ -12,6 +12,7 @@ No downloaded picture, no third-party model and no reference photograph was used
 | `SWARM_1_concept.jpg`, `SHEPHERD_1_concept.jpg` | Pillow, `tools/sheets.py` | The concept pictures and renders above | As above |
 | `SWARM_BODY_alternatives.jpg` | Pillow, `tools/alt_bodies.py` (uses the drawing helpers of `enemy-ref-1/tools/silhouettes.py`) | Shapes written by Art 2 | Own work, no AI |
 | `SWARM_A_hauler_play_sheet.jpg`, `SWARM_B_hound_play_sheet.jpg`, `SWARM_C_strider_play_sheet.jpg`, `SWARM_GROUP_fog_test.jpg`, `SHEPHERD_looks.jpg` | Pillow, `tools/bodies.py` + `tools/body_sheets.py` (the man and the robed Shepherd outline come from `enemy-ref-1/tools/silhouettes.py`, also own work) | Shapes written by Art 2 | Own work, no AI |
+| `SWARM_D_roller_play_sheet.jpg`, `SWARM_D_roller_joining.jpg` | Pillow, `tools/bodies.py` + `tools/body_sheets.py` | Shapes written by Art 2 | Own work, no AI |
 
 Codex ran in an empty scratch folder with web search not used; it was given only the one input picture and the prompt text.
 No game, film or artist picture was used. Works named on the ENEMY-REF-1 boards stay named in words only.
