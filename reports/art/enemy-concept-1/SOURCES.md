@@ -18,6 +18,7 @@ No downloaded picture, no third-party model and no reference photograph was used
 | `SHEPHERD2_looks.jpg`, `SHEPHERD2_plates_boxes.jpg` | Pillow, `tools/shep_sheets.py` (+ `bodies.py`, `mine.py`) | Shapes written by Art 2 | Own work, no AI |
 | `ROLLER2_iris_closeup.jpg` | Pillow, `tools/mine_sheets.py iris` (+ `mine.py`) | Shapes written by Art 2 | Own work, no AI |
 | `SHEPHERD3_reference_board.jpg`, `SHEPHERD3_silhouettes.jpg`, `SHEPHERD3_top_two_tone.jpg` | Pillow, `tools/shep3.py` | Shapes written by Art 2; works and machines named in words only (`SHEPHERD3_REFERENCES.md`) | Own work, no AI, nothing downloaded |
+| `SHEPHERD3_guard_wall.jpg` | Pillow, `tools/shep3.py wall` | Shapes written by Art 2 | Own work, no AI |
 
 Codex ran in an empty scratch folder with web search not used; it was given only the one input picture and the prompt text.
 No game, film or artist picture was used. Works named on the ENEMY-REF-1 boards stay named in words only.

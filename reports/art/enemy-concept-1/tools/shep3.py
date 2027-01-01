@@ -92,13 +92,13 @@ def cross(c, pose='w0'):
     if not blow:
         ru, rn = un(40); d = top[1] / ru[1]; base = add(top, ru, -d)
         tip, hp = lattice(c, base, 40, 4.8, ham=0.9)
-        c.limb([Sh, add(base, ru, d - 0.9), add(add(base, ru, d - 1.0), rn, 0.05)], 0.11)
+        c.limb([Sh, add(base, ru, d - 0.9), add(add(base, ru, d - 1.0), rn, 0.05)], 0.11); ct = add(tip, ru, 0.45); cage(c, ct[0], ct[1], 0.17)
         if tone(c): frost(c, [add(add(base, ru, 0.6), rn, 0.1), add(add(base, ru, d - 1.2), rn, 0.1), add(add(base, ru, d - 1.2), rn, 0.17), add(add(base, ru, 0.8), rn, 0.2)])
         for k in (0.5, 1.5): chain(c, base[0] + ru[0] * (d - 1.6 - k), (d - 1.6 - k) * ru[1] - 0.1, (d - 1.6 - k) * ru[1] - 0.8 - k * 0.2)
     else:
         base = (1.75, 0.0); tip, hp = lattice(c, base, 90, 4.8, ham={'b0': 0.18, 'b1': 0.95, 'b2': 0.0}[pose])
         c.limb([Sh, (1.45, Sh[1] - 0.15), (1.72, Sh[1] + 0.1)], 0.11)
-        chain(c, 1.5, 4.8, 3.9, -0.1)
+        chain(c, 1.5, 4.8, 3.9, -0.1); cage(c, 1.75, 5.25, 0.17)
         if pose == 'b2': shock(c, 1.75)
     ch = add(add(H, u, 1.15), n, -0.3); censer(c, ch[0], ch[1], 0.95, {'w0': -0.1, 'w2': 0.1, 'b2': 0.18}.get(pose, 0.0))
     b = add(add(H, u, 0.5), n, -0.28); rags(c, b[0] - 0.25, b[0] + 0.35, b[1], (0.5, 0.8, 0.45))
@@ -129,23 +129,23 @@ def compass(c, pose='w0'):
         d = (A[0] - Fp[0], A[1] - Fp[1]); return lattice(c, Fp, math.degrees(math.atan2(d[1], d[0])), math.hypot(*d), ham=ham, drum=False)
     rl(Fr, None); tip, hp = rl(Ff, {'b0': 0.2, 'b1': 0.93, 'b2': 0.0}.get(pose, 0.88))
     c.ell(A[0], A[1], 0.26, 0.24); pl(c, [add(A, (-0.42, 0.1)), add(A, (0.42, 0.1)), add(A, (0.3, 0.38)), add(A, (-0.3, 0.38))]); frost(c, [add(A, (-0.3, 0.38)), add(A, (0.3, 0.38)), add(A, (0.15, 0.47)), add(A, (-0.2, 0.46))])
-    sw = {'w0': -0.12, 'w1': 0.1, 'w2': 0.22, 'b2': 0.08}.get(pose, 0.0); B = (A[0] + sw, A[1] - 2.0)
+    sw = {'w0': -0.12, 'w1': 0.1, 'w2': 0.22, 'b2': 0.08}.get(pose, 0.0); B = (A[0] + sw, A[1] - 1.55)
     for s in (-0.22, 0.22): chain(c, A[0] + s * 0.4, A[1] - 0.2, B[1] + 0.75, sw + s * 0.6)
     c.poly([add(B, (-0.3, 0.75)), add(B, (0.3, 0.75)), add(B, (0.4, 0.0)), add(B, (0.3, -0.8)), add(B, (-0.25, -0.8)), add(B, (-0.36, 0.0))])
     for k in (0.55, 0.38, 0.21): c.limb([add(B, (-0.02, k)), add(B, (0.3, k))], 0.07, c.corec)
     if tone(c):
         pl(c, [add(B, (-0.4, 0.72)), add(B, (-0.04, 0.78)), add(B, (-0.04, 0.02)), add(B, (-0.44, -0.02))]); pl(c, [add(B, (-0.4, -0.06)), add(B, (0.0, -0.04)), add(B, (0.0, -0.84)), add(B, (-0.3, -0.84))])
         pl(c, [add(B, (0.04, -0.12)), add(B, (0.44, -0.04)), add(B, (0.34, -0.84)), add(B, (0.04, -0.84))])
-    cp = add(B, (0.02, -0.08)); c.core(cp[0], cp[1], 0.1)
+    cp = add(B, (0.02, -0.45)); c.core(cp[0], cp[1], 0.1)
     rags(c, B[0] - 0.25, B[0] + 0.3, B[1] - 0.8, (0.7, 1.0, 0.5, 0.8), dx=-sw * 0.5); chain(c, B[0] + 0.05, B[1] - 0.8, B[1] - 1.75, -sw)
     if pose == 'b2': shock(c, 0.6)
     return dict(core=cp, tip=A, ham=hp, B=B)
 
-SIX = [('1  STANDARD', s1_standard, '4.8 m. Carries the rail upright. Cage fire on top.'), ('2  CROSS CARRIER', lambda c: cross(c, 'w0'), '3.3 m stooped. Drags the rail on its back. Censer under the chest.'),
+SIX = [('1  STANDARD', s1_standard, '4.8 m. Carries the rail upright. Cage fire on top.'), ('2  CROSS CARRIER', lambda c: cross(c, 'w0'), '3.6 m stooped, 5.4 m planted. Drags the rail on its back. Censer under the chest, cage fire on the rail end.'),
        ('3  HUNCHBACK', s3_hunch, '4.5 m. Three legs. Rail grows out of the back. Furnace belly.'), ('4  GALLOWS', s4_gallows, '5 m. Four stilts. Hammer hangs free from a jib.'),
        ('5  ONE ARM', s5_onearm, '3.3 m. The rail is its only arm, dragged ahead. Furnace ribs.'), ('6  COMPASS', lambda c: compass(c, 'w0'), '4.7 m. No legs: it walks on its two rails. The body hangs between.')]
 
-def fog_row(items, dist, H, label, n=20, seed=3):
+def fog_row(items, dist, H, label, n=20, seed=3, notes=()):
     SC = 2; Wp, Hp = W * SC, H * SC; ppm = 1663 * SC / dist; gy0 = Hp - int(0.09 * Hp); hz = gy0 - 1.6 * ppm
     im = Image.new('RGB', (Wp, Hp), FOG); d = ImageDraw.Draw(im)
     for y in range(int(max(hz, 0)), Hp): d.line((0, y, Wp, y), fill=lerp(FOG, (240, 242, 245), max(0.0, (y - hz) / (Hp - hz)) ** 0.6))
@@ -153,7 +153,7 @@ def fog_row(items, dist, H, label, n=20, seed=3):
     for i in range(7): objs.append((rng.uniform(dist * 1.25, dist * 2.6), rng.uniform(-1, 1), 'trunk', rng.random()))
     half = Wp / 2 / ppm
     for i in range(n): objs.append((dist + rng.uniform(-0.25, 0.3) * dist * 0.5, rng.uniform(-half * 0.95, half * 0.95), 'roller', i))
-    for x, fn in items: objs.append((dist, x, 'fn', fn))
+    for it in items: objs.append((it[2] if len(it) > 2 else dist, it[0], 'fn', it[1]))
     for dd, x, kind, k in sorted(objs, key=lambda o: -o[0]):
         pm = 1663 * SC / dd; gy = hz + 1.6 * pm; t = fogt(dd); ink = lerp(INK, FOG, t)
         if kind == 'trunk':
@@ -164,6 +164,7 @@ def fog_row(items, dist, H, label, n=20, seed=3):
         else: k(c)
         sp = c.im.crop((0, 0, c.w, c.h - int(0.25 * pm))); im.paste(sp, (int(Wp / 2 + x * pm - 4.5 * pm), int(gy - sp.height)), sp)
     im = im.resize((W, H), Image.LANCZOS); dd = ImageDraw.Draw(im)
+    for xm, t in notes: dd.text((W / 2 + xm * 1663 / dist - len(t) * 9, 84), t, font=F(34, True), fill=(40, 70, 120))
     dd.rectangle((0, 0, 30 + len(label) * 21, 64), fill=(236, 238, 241)); dd.text((20, 10), label, font=F(38, True), fill=(50, 54, 62))
     return im
 
@@ -229,7 +230,7 @@ def tone_sheet():
     def big2(c):
         c.tone = True; c.ink = TINK; r = cross(c, 'w0'); c.tone = False; c.ink = INK + (255,)
         c.limb([(r['base'][0] - 2.6, 0.03), (r['base'][0] - 0.2, 0.03)], 0.07, (110, 145, 185, 255))
-        c.label(1.35, 3.75, 'HOIST MOTOR', OR); c.label(1.75, 2.95, 'DROP HAMMER', OR); c.label(1.7, 1.0, 'CENSER: the fire', OR)
+        c.label(2.1, 3.45, 'HOIST MOTOR', OR); c.label(1.9, 4.1, 'CAGE FIRE: 5.3 m when planted', OR); c.label(2.1, 2.98, 'DROP HAMMER', OR); c.label(1.7, 1.0, 'CENSER: the fire', OR)
         c.label(1.7, 1.9, 'CORE, mid-body', RD); c.limb([(1.68, 1.8), add(r['core'], (0.12, 0))], 0.02, RD + (255,))
         c.label(-3.9, 3.3, 'PLATES: grey', BL); c.label(1.6, 2.4, 'hood: no face', BL); c.label(-5.0, 1.6, 'frost on the rail', BL); c.label(-5.0, 0.6, 'the groove it leaves', BL)
         c.ox += 4.6; man(c); c.ox += 1.1; M.mine_side(c, 'spike', 100, eye=0.0)
@@ -312,7 +313,48 @@ def ref():
                ('Always', 'Core mid-body, head elsewhere or missing. 14 plates with parts under them. One drop hammer. A high fire.')], sz=36)
     p.save('SHEPHERD3_reference_board.jpg')
 
+ROWS = [(0.585, (-1.0, 0.0, 1.0)), (1.455, (-0.5, 0.5)), (2.325, (0.0,))]
+def wall_front(c, n=6):
+    k = 0
+    for y, xs in ROWS:
+        for x in xs:
+            if k < n: c.ox += x; M.mine_front(c, 'iris', (1.0, 0.33, 0.67, 1.0, 0.33, 1.0)[k], y=y); c.ox -= x
+            k += 1
+def wall_side(c, n=3):
+    for i in range(n): M.mine_side(c, 'spike', 180, y=0.585 + 0.87 * i, eye=1.0)
+def wall():
+    TOP = [('6  COMPASS', lambda c: compass(c, 'b1'), 0.0), ('2  CROSS CARRIER', lambda c: cross(c, 'b1'), -0.9)]
+    p = Page(16000)
+    p.title('SHEPHERD-3: THE GUARD WALL', 'When he shoots the Shepherd, 6 rollers pile into a wall on the side the shots come from. Drawn by hand (no AI).')
+    p.bar('WEAK POINTS FIRST', RED)
+    p.bullets([('6 rollers make 2.9 m, not 2.5 m', 'Stacked 3, 2, 1 at 0.9 m each the wall is 2.9 m high to the spike tips, and only 3 m wide at the foot. 5 rollers (3, 2) give 2.0 m. I drew 6.'),
+               ('I moved the fire up on both machines', 'Before this, the compass fire sat at 3 m and the cross carrier\'s only fire hung at 1 m, behind the wall. Now: compass furnace at 3.3 to 3.7 m, with its core kept lower at 2.6 m so the wall covers it; cross carrier has a cage fire on the rail end, 5.3 m when planted. The earlier two sheets are redrawn to match.'),
+               ('The wall is narrow', '3 m wide at the foot, 1 m at the top. Two steps to the side and he sees the Shepherd again. That may be the right amount of trouble, or too little.'),
+               ('The Shepherd is always drawn side-on', 'I have no front view of either machine yet. In the "front" pictures the WALL faces him; the Shepherd behind it is shown side-on.')], sz=38)
+    p.bar('HOW THE WALL BUILDS: one roller at a time, eyes out')
+    def st(n):
+        return lambda c: wall_front(c, n)
+    def sidev(c):
+        c.ox -= 6.5; man(c); c.ox += 6.5; wall_side(c); c.ox += 2.4; compass(c, 'b1'); c.ox -= 2.4
+        for y, t in ((2.9, 'wall top 2.9 m'), (3.5, 'fire 3.3 to 3.7 m'), (4.64, 'hoist motor 4.6 m')): c.limb([(-5.6, y), (4.0, y)], 0.012, BL + (255,)); c.label(-5.6, y + 0.42, t, BL)
+        c.limb([(-5.6, 1.5), (-0.7, 1.5)], 0.02, RD + (255,)); c.label(-4.6, 1.48, 'his shots', RD)
+    p.paste(strip([(3.4, 1.7, st(1), '1 roller: 0.9 m'), (3.4, 1.7, st(3), '3: the foot, 3 m wide'), (3.4, 1.7, st(6), '6: 2.9 m. About 1 s each, 6 s in all'), (11.5, 7.0, sidev, 'FROM THE SIDE: what stays above the wall')], 5.4, snow=False))
+    p.bullets([('Eyes turned out', 'Every roller in the wall faces him with its iris. Some are open: he can shoot the wall down, one core at a time.'),
+               ('One side only', 'The wall stands between him and the Shepherd. If he runs round, the wall must be rebuilt: the rollers let go and pile again on the new side.'),
+               ('The rest keep coming', 'Only 6 leave the attack. The Shepherd keeps hammering behind the wall, one new roller every 2 s.')], sz=38)
+    for name, fn, sx in TOP:
+        p.bar(name + ': the wall in fog')
+        p.paste(fog_row([(-8.5 + sx, fn), (-8.5, wall_front, 28.0), (8.0 + sx, fn), (8.0 - 2.6, wall_side)], 30, 560, 'AT 30 m', n=14, notes=((-8.5, 'FRONT: he shoots from here'), (8.0, 'FLANK: shots come from the left'))))
+        p.paste(fog_row([(-2.9 + sx * 0.6, fn), (-2.9, wall_front, 8.4), (3.6 + sx * 0.6, fn), (3.6 - 2.3, wall_side)], 10, 1180, 'AT 10 m', n=4, seed=11, notes=((-2.9, 'FRONT'), (3.2, 'FLANK'))))
+    p.bar('WHAT THE PICTURES SAY')
+    p.bullets([('Compass', 'Front: the wall hides its body plates and the core. The furnace, the hammer at the top and the hoist motor all stay above it. The two rails stick out past the wall at the foot.'),
+               ('Cross carrier', 'Front: the wall hides most of the bent body and the censer; the tip of the hood shows. Above it only the rail, the hammer, the hoist motor and the cage fire show above. It reads as a post with a light, not as a creature, while the wall stands.'),
+               ('Flank', 'From the side the wall is one roller wide and hides nothing. So the wall rewards moving: the answer to it is to run, not to shoot harder.'),
+               ('Core behind the wall', 'On both machines the core sits below 2.9 m. While the wall stands he can only hit the hoist motor (stops the waking) or the fire. To kill it he must break or pass the wall.')], sz=38)
+    p.save('SHEPHERD3_guard_wall.jpg')
+
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] in ('wall', 'all') or len(sys.argv) == 1: wall()
     a = sys.argv[1] if len(sys.argv) > 1 else 'all'
     if a in ('ref', 'all'): ref()
     a = sys.argv[1] if len(sys.argv) > 1 else 'all'

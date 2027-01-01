@@ -2,7 +2,30 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-3: the pile driver as a lonely dreadful machine (newest)
+## STATUS 1 Jan 2027, SHEPHERD-3 addition: the GUARD WALL (newest)
+
+DECIDED by the director: when he shoots the Shepherd, about 6 rollers pile beside it into a wall about 2.5 m high, only on the side the shots come from, one at a time, eyes turned out. The rest keep attacking; the Shepherd keeps hammering. Its fire must stay visible above the wall.
+
+| Picture | What it shows |
+|---|---|
+| `SHEPHERD3_guard_wall.jpg` | The wall building (1, 3, 6 rollers), a side view with heights, and for 6 COMPASS and 2 CROSS CARRIER the wall at 30 m and 10 m in fog, front and flank. |
+
+Changed because of the wall (the two earlier SHEPHERD-3 sheets are redrawn to match):
+
+- COMPASS: the hanging body is 0.45 m higher. Furnace fire at 3.3 to 3.7 m; core at 2.6 m.
+- CROSS CARRIER: a cage fire on the rail end, 5.3 m when planted. The censer under the chest stays, but the wall hides it.
+
+Frank:
+
+- 6 rollers stacked 3, 2, 1 are 2.9 m high, not 2.5 m, and 3 m wide at the foot.
+- The wall is narrow: two steps to the side and he sees the Shepherd again.
+- The Shepherd is drawn side-on in every view; there is still no front view.
+- Behind the wall the cross carrier reads as a post with a light, not a creature.
+- "About 1 s per roller, 6 s to build" is my estimate.
+
+Tools: `tools/shep3.py [ref|sil|tone|wall|all]`.
+
+## STATUS 1 Jan 2027, SHEPHERD-3: the pile driver as a lonely dreadful machine
 
 Director: "I like B idea. However please make it look cool and lonely dreadful robot.. elden ring but machine. Looks." The IDEA is B (drop hammer wakes one shell per blow). The LOOK is this round.
 
