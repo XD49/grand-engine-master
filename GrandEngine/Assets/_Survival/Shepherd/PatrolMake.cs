@@ -37,7 +37,7 @@ namespace GE.Survival.Shepherd
         public float pileOn = 1f, pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
         public float rollerMs = 2.4f, rollerSnowShare = 0.4f, rollerSlopeShare = 0.5f, rollerWindShare = 0.6f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 6f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
         /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
-        public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPlateX = 1f, fightPieceHealth = 300f;
+        public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPlateX = 1f, fightPieceHealth = 300f, coreNearM = 0.05f;
         /// <summary>Its close attack (StaffCombo): how near a player must be; harm of one hit; how many swings; the wind-ups (first, next, the slam) and the rest after the last, at the clip's own speed; the strike, in real seconds; how fast it turns while it winds up; half the bar's thickness; how high a sweep goes; how high a rolling body still stands; the shake</summary>
         public float swingRangeM = 7f, swingHarm = 40f, swingWindupS = 1f, swingNextS = 0.7f, swingSlamS = 0.9f, swingRecoverS = 1.25f, swingStrikeS = 0.35f, swingTurnDegS = 60f, swingThickM = 0.25f, swingHighM = 1.1f, swingRollM = 0.6f, swingRollS = 0.1f, shakeStrike = 0.9f; public int swingCombo = 3;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
@@ -68,6 +68,7 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("swing.turn_deg_s", n => n.swingTurnDegS, (n, v) => n.swingTurnDegS = v);
             H<ShepherdNumbers>("swing.thick_m", n => n.swingThickM, (n, v) => n.swingThickM = v);
             H<ShepherdNumbers>("swing.high_m", n => n.swingHighM, (n, v) => n.swingHighM = v);
+            H<ShepherdNumbers>("shepherd.core_near_m", n => n.coreNearM, (n, v) => n.coreNearM = v);
             H<ShepherdNumbers>("swing.roll_s", n => n.swingRollS, (n, v) => n.swingRollS = v);
             H<ShepherdNumbers>("swing.roll_m", n => n.swingRollM, (n, v) => n.swingRollM = v);
             H<ShepherdNumbers>("shepherd.shake_strike", n => n.shakeStrike, (n, v) => n.shakeStrike = v);

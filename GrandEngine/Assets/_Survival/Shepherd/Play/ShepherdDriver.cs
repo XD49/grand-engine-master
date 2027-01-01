@@ -100,6 +100,7 @@ namespace GE.Survival.Shepherd
         {
             var (player, from) = Shooter != null ? Shooter() : (0, point - Vector3.forward); var back = (from - point).normalized; if (Squad.Life.Dead) { Sfx.Play("bullet_hit_metal", point, 0.4f, 0.8f); return; }
             string side = Crane.SideOf(from, point), takes = HitSide.Part(Squad.Life, part.Id, side);
+            if (takes == "shepherd_body" && part.Id == takes && !Squad.Life.Lost("shepherd_core") && Squad.Life.Open("shepherd_core", side) && Crane.LineMeetsCore(from, point, n.coreNearM)) takes = "shepherd_core"; // the cage is thin bars: on an open side a round aimed at the core goes between them
             if (takes == null) { Squad.Struck(player, from, "shepherd_iron", dmg); Sfx.Play("bullet_hit_metal", point, 0.3f, 0.75f); FightBits.Burst(FightBits.Puff.Spark, point, back, 2, 2f, 0.025f); return; } // iron: a dull knock, a spark or two
             float left = Squad.Life.Left(takes); var a = Squad.HitShepherd(player, from, takes, dmg, side); Crane.Flash(takes); var kind = Squad.Life.Kind[takes].Kind;
             if (kind == EnemyPart.Plate) { Sfx.Play("bullet_hit_metal", point, 0.75f, 1f); FightBits.Burst(FightBits.Puff.Spark, point, back, 7, 4f, 0.04f); float half = Squad.Life.Kind[takes].Health * 0.5f; if (left > half && Squad.Life.Left(takes) <= half && a.Broke == null) Sfx.Play("ice_crack_big", point, 0.9f, 0.8f); }

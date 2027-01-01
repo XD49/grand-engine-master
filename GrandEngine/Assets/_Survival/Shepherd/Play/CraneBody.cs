@@ -38,6 +38,12 @@ namespace GE.Survival.Shepherd
             bool on = squad.State == ShepherdState.Swings; if (!on && through) for (int i = Arm; i <= Weight; i++) if (cols[i]) foreach (var p in players) if (p && p.enabled && p.bounds.Intersects(cols[i].bounds)) on = true;
             if (on == through) return; through = on; for (int i = Arm; i <= Weight; i++) if (cols[i]) foreach (var p in players) if (p) Physics.IgnoreCollision(cols[i], p, on);
         }
+        /// <summary>The straight line from here through there goes through the core, or past it by less than near</summary>
+        public bool LineMeetsCore(Vector3 from, Vector3 there, float near)
+        {
+            var c = cols[Core]; if (!c) return false; var dir = (there - from).normalized; var b = c.bounds; if (c.Raycast(new Ray(from, dir), out _, 200f)) return true;
+            float along = Vector3.Dot(b.center - from, dir); return along > 0f && Vector3.Distance(from + dir * along, c.ClosestPoint(from + dir * along)) <= near;
+        }
         bool through; const int Arm = 13, Weight = 18;
         Transform[] tr; Renderer[] rend; Collider[] cols; Mesh[] mesh; string[] ids; readonly Dictionary<string, int> at = new Dictionary<string, int>();
         Vector3[] pNow, pWas; Quaternion[] qNow, qWas; float blend = 1f, walked, clock, yaw, tip, tipMs, still; int clip = -1; bool down; Vector3 tipAxis; float[] flash; Light coreLight, fireLight; MaterialPropertyBlock mpb;
