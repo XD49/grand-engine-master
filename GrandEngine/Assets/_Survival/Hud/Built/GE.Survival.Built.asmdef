@@ -1,0 +1,8 @@
+{
+    "name": "GE.Survival.Built",
+    "rootNamespace": "GE.Survival.Built",
+    "references": [
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

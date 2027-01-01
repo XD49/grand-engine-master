@@ -44,6 +44,8 @@ namespace GE.Survival.Loop
             if (!haul) haul = GetComponent<LoopHaul>(); // LoopRig adds it at run time where a scene has none
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
+            if (WornGear.ByHand) (worn ??= new WornLife(this, GE.Survival.Core.SaveParts.Me)).Tick(); // WORN-BY-HAND-1
+            else if (worn != null) { worn.End(); worn = null; }
             PackSave.Hook(this); // PACK-SAVE-1: the pack's block of the save (save.carried off: nothing)
             Inv.PackFirst = PackFirst.On; // PACK-FIRST-1: this player's pack follows the switch, also when the sheet is read again
             if (!startGiven) { startGiven = true; GiveMatches(settings.startMatches); } // CAMP-ANYWHERE-1: the start kit's matches, in the pack
@@ -473,7 +475,7 @@ namespace GE.Survival.Loop
         }
         // PACK-SAVE-1: the bar's piece that is in the hand, or laid for the hand to take; a load puts both back into the pack first
         public WoodPiece HandPiece => upNext ?? (FromBar != null && rig.Live == FromBar ? FromBar : null);
-        public void HandBackForLoad() { if (upNext != null) { var p = upNext; upNext = null; Inv.PutBack(IdOf(p), p); rig.W.Pieces.Remove(p); } StowHand(); }
+        public void HandBackForLoad() { if (upNext != null) { var p = upNext; upNext = null; Inv.PutBack(IdOf(p), p); rig.W.Pieces.Remove(p); } StowHand(); worn?.Gear?.Forget(); }
         // the bar's piece back into its place (cold, still in the hand)
         int barPlace = -1; // PACK-FIRST-1: the place the piece in his hand came from; with the switch on it goes back there, not to the pack
         void StowHand()
@@ -589,7 +591,7 @@ namespace GE.Survival.Loop
             int n = 0; FromBar = null; upNext = null;
             if (rig.Dragged != null) { typeof(WoodFireRig).GetMethod("LetGoDragged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(rig, null); n++; }
             foreach (var p in rig.Hands.ToArray()) { if (p == rig.Live) rig.PutAway(p); p.Held = false; rig.W.Pieces.Remove(p); n++; }
-            n += Inv.Clear().Count; Inv.Selected = -1; rig.DipStop();
+            n += Inv.Clear().Count; if (worn?.Gear != null) n += worn.Gear.TakeAll().Count; Inv.Selected = -1; rig.DipStop();
             GiveMatches(settings.matchesOnRespawn); rig.Matches = Inv.CountOf(Match); Deaths++;
             Debug.Log($"LOOP death: lost {n} things from the pack, bar and hands; {Inv.CountOf(Match)} matches given");
             Say($"you lost what you carried; {settings.matchesOnRespawn} match{(settings.matchesOnRespawn == 1 ? "" : "es")} left"); return n;
@@ -610,7 +612,7 @@ namespace GE.Survival.Loop
             if (ns)
             {
                 if (restarts0 < 0) restarts0 = ns.Restarts;
-                if (ns.Restarts != restarts0) { restarts0 = ns.Restarts; Inv.Clear(); ClearBundles(); FromBar = null; upNext = null; Inv.Selected = -1; GiveMatches(settings.startMatches); Say($"a new run: the inventory is empty but {settings.startMatches} matches"); }
+                if (ns.Restarts != restarts0) { restarts0 = ns.Restarts; Inv.Clear(); worn?.Gear?.TakeAll(); ClearBundles(); FromBar = null; upNext = null; Inv.Selected = -1; GiveMatches(settings.startMatches); Say($"a new run: the inventory is empty but {settings.startMatches} matches"); }
             }
         }
         // everything carried lies where he fell (wood as itself; land things as grey nothing: they are counts)
@@ -626,6 +628,7 @@ namespace GE.Survival.Loop
                 var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = DropY(pos); // FOUNDATION-1: as in DropOut
                 p.Held = false; rig.W.Pieces.Add(p); rig.PlaceAt(p, pos, side); n++;
             }
+            if (worn?.Gear != null) rest.AddRange(worn.Gear.TakeAll()); // WORN-BY-HAND-1: what he wore lies there too
             Inv.Selected = -1; upNext = null;
             if (rest.Count > 0) { var bp = at + fwd * 0.35f - side * 0.5f; bp.y = DropY(bp); MakeBundle(bp, rest); }
             if (n > 0 || rest.Count > 0) Debug.Log($"LOOP-D dropped the inventory where he fell: {n} pieces, a bundle of {rest.Count} ({string.Join(", ", rest)})");
@@ -701,9 +704,28 @@ namespace GE.Survival.Loop
             if (FromBar != null && FromBar.AnyHot) return; // a burning piece stays in the hand, never into the pack
             if (a == Inv.Selected || b == Inv.Selected) StowHand();
         }
+        // ---------------- WORN-BY-HAND-1 (gear.worn_by_hand; off: worn is null) ----------------
+        WornLife worn;
+        /// <summary>What he wears; null: the switch is off</summary>
+        public WornLife Worn => worn;
+        internal void WearSaid(string said)
+        {
+            Say(said);
+            GE.Survival.Core.Sfx.Play("pickup_rustle", one.Valley.Player.transform.position, 1f, 0.9f);
+        }
+        void DropWorn(int place)
+        {
+            var things = GE.Survival.Inventory.Moves.Take(Inv, place, 1, out string id);
+            if (things.Count == 0) return;
+            worn.Gear.Look(); // the device stops now and writes into the thing what it holds
+            DropThings(things);
+            Say($"dropped {ShownName(id)}");
+        }
+
         /// <summary>n things of a place onto the ground before him: wood as itself, the rest as a bundle</summary>
         public void DropOut(int place, int n)
         {
+            if (worn?.Gear != null && GE.Survival.Inventory.Moves.IsGear(Inv, place)) { DropWorn(place); return; }
             if (place < 0 || place >= Inv.Size || Inv.Slots[place].Empty) return;
             string name = ShownName(Inv.Slots[place].Id);
             var pl = one.Valley.Player.transform;

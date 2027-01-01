@@ -39,7 +39,7 @@ namespace GE.Survival.AnimMix
             if (reachT >= 0f && tookIt) relaxW = 1f - Mathf.SmoothStep(0f, 1f, (reachT - 0.5f) / 0.5f);
             else if (reachT >= 0f) relaxW = Mathf.Lerp(relaxFrom, 1f, Mathf.SmoothStep(0f, 1f, reachT / 0.5f));
             else relaxW = Mathf.MoveTowards(relaxW, kept ? 1f : 0f, dt / (kept ? Mathf.Max(0.05f, s.restArmS) : 0.15f));
-            if (relaxW > 0f) Hang((reachT >= 0f ? relaxW : Mathf.SmoothStep(0f, 1f, relaxW)) * (1f - Mathf.SmoothStep(0f, 1f, actClipW)) * (1f - ChopW)); // AXE-MIX: a chop clip has his arms (the hanging arms lay over it whole: the clip's arms were never on him)
+            if (relaxW > 0f) Hang((reachT >= 0f ? relaxW : Mathf.SmoothStep(0f, 1f, relaxW)) * (1f - Mathf.SmoothStep(0f, 1f, actClipW)) * (1f - ChopW) * (1f - PlainW * Mathf.SmoothStep(0f, 1f, emptyW)) /* WALK-UNARMED-1: empty hands: the plain clips swing his arms */); // AXE-MIX: a chop clip has his arms (the hanging arms lay over it whole: the clip's arms were never on him)
             if (reachT < 0f) return;
             var rp = chestB.TransformPoint(backP); var rq = chestB.rotation * backQ;
             if (!tookIt)

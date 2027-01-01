@@ -94,6 +94,10 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("search.notice_drain_s", s => s.noticeDrainS, (s, v) => s.noticeDrainS = v);
             H<CrashWatchSettings>("search.route_far_m", s => s.routeFarM, (s, v) => s.routeFarM = v);
             H<CrashWatchSettings>("search.route_along_m", s => s.routeAlongM, (s, v) => s.routeAlongM = v);
+            H<CrashWatchSettings>("patrol.player_strength", s => s.playerStrength, (s, v) => s.playerStrength = v); // PATROL-PLAYER-1
+            H<CrashWatchSettings>("patrol.draw_reach_m", s => s.drawReachM, (s, v) => s.drawReachM = v);
+            H<CrashWatchSettings>("patrol.building_reach_m", s => s.buildingReachM, (s, v) => s.buildingReachM = v);
+            H<CrashWatchSettings>("patrol.cue_at_m", s => s.cueAtM, (s, v) => s.cueAtM = v);
             H<CrashWatchSettings>("search.crash_strength", s => s.crashStrength, (s, v) => s.crashStrength = v);
             H<CrashWatchSettings>("drop.beam_grow_cap_m", s => s.dropBeamGrowCapM, (s, v) => s.dropBeamGrowCapM = v);
             H<CrashWatchSettings>("crash.injectors", s => s.wreckInjectors, (s, v) => s.wreckInjectors = R(v));
@@ -272,8 +276,12 @@ namespace GE.Survival.CrashWatch
             SwStatic("crash.clear_ground", () => CrashLayout.ClearGroundOn, v => CrashLayout.ClearGroundOn = v); // CLEAR-GROUND-1, off: the wreck's open end may face a rising slope; read as Play starts, before the land is cut
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
             SwStatic("crash.patrol_search", () => CrashWatchPatrol.SearchOn, v => CrashWatchPatrol.SearchOn = v); // PATROL-SEARCH-1, off: OWN-JOB-1 as it is
+            SwStatic("patrol.by_player", () => CrashWatchPatrol.ByPlayer, v => CrashWatchPatrol.ByPlayer = v); SwStatic("enemy.start_has_way", () => CrashWatchPatrol.StartHasWay, v => CrashWatchPatrol.StartHasWay = v); /* START-HAS-WAY, off: a patrol may be made under a cliff it cannot climb */ // PATROL-PLAYER-1, off: the patrol is counted from the wreck, as PATROL-SEARCH-1 is
             SwStatic("patrol.forest_sight", () => CrashWatchPatrol.ForestSight, v => CrashWatchPatrol.ForestSight = v); // FOREST-SIGHT-1, off: the same sight in the forest as outside
             SwStatic("crash.hull_open", () => CrashWatchPatrol.HullOpenOn, v => CrashWatchPatrol.HullOpenOn = v); // HULL-OPEN-1, off: the hull's floor counts as steel on the machines' map, so they cannot come in
+            SwStatic("crash.trunks_block", () => CrashWatchPatrol.TrunksBlock, v => CrashWatchPatrol.TrunksBlock = v); // TRUNKS-BLOCK-1, off: a trunk of the wreck stops the machines only while it is a still shape
+            SwStatic("enemy.sleeper_map_stays", () => GE.Survival.Swarm.SwarmSleeper.MapStays, v => GE.Survival.Swarm.SwarmSleeper.MapStays = v); // SLEEPER-MAP-1, off: a sleeper whose core is taken draws the machines' map back to itself, and each claim reads the map whole
+            SwStatic("enemy.patrol_map_stays", () => CrashWatchPatrol.MapStays, v => CrashWatchPatrol.MapStays = v); // PATROL-MAP-1, off: when he walks far from the wreck and when he comes home the machines' map is read whole in one frame, without the ground that is gone or not back yet
             SwStatic("crash.wall_solid", () => CrashWatchRig.WallSolidOn, v => CrashWatchRig.WallSolidOn = v); // WALL-SOLID-1, off: nothing between the two skins of a hull's wall
             SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
             SwStatic("thaw.sites", () => CrashWatchThaw.On, v => CrashWatchThaw.On = v); // THAW-1, off: no thaw sites (soldier, crate, small machine in ice)

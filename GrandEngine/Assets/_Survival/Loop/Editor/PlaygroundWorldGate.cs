@@ -28,13 +28,15 @@ namespace GE.Survival.Loop.EditorTools
             float t = Time.time; PlaygroundWorld pw = null; PlaygroundHost host = null;
             while ((W == null || !W.Ready || K == null || I == null || I.Inv == null || L == null || (pw = Object.FindAnyObjectByType<PlaygroundWorld>()) == null || !pw.Started || pw.Relaid < 3
                 || (host = Object.FindAnyObjectByType<PlaygroundHost>()) == null || !host.Ready) && Time.time - t < 120f) yield return null;
-            if (pw == null || !pw.Started || host == null) { Check(false, "the playground with the world's rigs did not come up"); Done(); yield break; }
+            if (pw == null || !pw.Started || host == null) { Check(false, "the playground with the world's rigs did not come up"); PgDone(); yield break; }
             var rig = W; var k = K; var inv = I; var o = O; var ls = L.settings; var pl = o.Valley.Player.transform; var g = o.Valley.Ground;
             var h = rig.GetComponent<LoopHaul>(); var pr = host.Rig; var mix = host.Mix; var grid = Object.FindAnyObjectByType<GridBuild>();
             Time.captureFramerate = 30;
             yield return Seconds(2f);
             HwPumpOn();
             GateInput.Begin(); yield return null; yield return null;
+            CursorGate.Driven = Application.isBatchMode; // JOINT-17 (the Lead 1 Jan), as fire-status 978ab270e: no window in batch, the mouse and keys count as his; without it W and the turns never reach him
+            void PgDone() { CursorGate.Driven = false; Done(); }
             yield return GateInput.Click(); yield return null;
             Vector3 On(Vector3 p) => new Vector3(p.x, g.SurfaceHeight(p.x, p.z), p.z);
             var camp = rig.CampAt;
@@ -47,15 +49,17 @@ namespace GE.Survival.Loop.EditorTools
             Check(Flat(pl.position - host.Course.At(host.Course.Lanes[host.LaneAt], -3f)).magnitude < 1.5f && Mathf.Abs(Mathf.DeltaAngle(pr.Cam.Yaw, 0f)) < 5f,
                 $"0: Play begins at the lane foot facing the slope (he is {Flat(pl.position - host.Course.At(host.Course.Lanes[host.LaneAt], -3f)).magnitude:0.0} m off it, view {pr.Cam.Yaw:0} deg); the camp lies {Flat(camp - pl.position).magnitude:0} m behind him on the yard's floor");
 
+            string Where(string when, Vector3 to) { var cc = pl.GetComponent<CharacterController>(); var d = to - pl.position; d.y = 0f; string hit = Physics.Raycast(pl.position + Vector3.up * 0.9f, d.normalized, out var hh, Mathf.Max(0.1f, d.magnitude)) ? $"{hh.collider.name} at {hh.distance:0.0} m" : "nothing"; return $"LOOPC PLAYGROUND WHERE {when} (the Lead 1 Jan, check only): he at {pl.position}, ground there {g.SurfaceHeight(pl.position.x, pl.position.z):0.00}, parent {(pl.parent ? pl.parent.name : "none")}, active {pl.gameObject.activeInHierarchy}; the camp {camp}; the log pile {pw.LogPile}; the goal {to}, {d.magnitude:0.0} m from him; controller {(cc ? $"on {cc.enabled}, grounded {cc.isGrounded}, velocity {cc.velocity}" : "none")}; cursor {Cursor.lockState}, Driven {CursorGate.Driven}, Locked {CursorGate.Locked}; time x{Time.timeScale}, frame {Time.frameCount}, paused {UnityEditor.EditorApplication.isPaused}; between him and the goal: {hit}"; }
+            Debug.Log(Where("at the start", pw.LogPile));
             // ===== 1. a log taken and hauled; the rifle on his back =====
             WoodPiece lg = null; foreach (var p in rig.W.Pieces) if (p.Kind == "trunk" && !p.Held && Flat(p.Mid - pw.LogPile).magnitude < 2.2f) { lg = p; break; }
             Check(lg != null, $"1: a log lies on the log pile ({(lg != null ? $"{lg.Len:0.0} m, {lg.Cm:0} cm, {lg.Kg:0} kg" : "none")})");
-            if (lg == null) { Done(); yield break; }
+            if (lg == null) { PgDone(); yield break; }
             // the pile is thrown at random: the first log of the list may lie under another, which the crosshair then meets from every side. The top one first, then the rest
             foreach (var p in rig.W.Pieces.Where(p => p.Kind == "trunk" && !p.Held && Flat(p.Mid - pw.LogPile).magnitude < 2.2f).OrderByDescending(p => p.Mid.y).ToList())
             {
                 lg = p;
-                yield return Walk(Beside(lg, 1.6f), 0.4f, 90f);
+                Debug.Log(Where("before the walk to the log", Beside(lg, 1.6f))); yield return Walk(Beside(lg, 1.6f), 0.4f, 90f); Debug.Log(Where("after the walk to the log", Beside(lg, 1.6f)));
                 yield return TakeLog(lg);
                 if (tookLog) break;
                 Debug.Log($"LOOPC the log #{p.Id} was not taken {takeNote}");
@@ -129,15 +133,20 @@ namespace GE.Survival.Loop.EditorTools
             yield return Walk(benchAt + new Vector3(1.7f, 0f, 0f), 0.35f, 60f);
             yield return Aim(benchAt + Vector3.up * 0.4f);
             yield return GateInput.Tap(Key.F); yield return Frames(4);
-            Check(k.ListShown && k.BenchList().Contains("READY") && !CursorGate.Locked, $"3: F on the bench: the list, the cursor free: {k.BenchList().Replace("\n", " | ")}");
+            // JOINT-17 (the Lead 1 Jan): the cursor lines read the real lock (Cursor.lockState), not CursorGate.Locked, which Driven holds true in batch; in batch no real lock can be had, so those parts read NOT PROVEN IN BATCH
+            bool RealLocked() => Cursor.lockState == CursorLockMode.Locked;
+            void LockLine(bool ok, string what) { if (Application.isBatchMode) { Debug.Log($"LOOPC NOT PROVEN IN BATCH (the real cursor lock): {what} (it read {(ok ? "true" : "false")})"); if (!unproven.Contains("cursor lock")) unproven += (unproven == "" ? "" : "; ") + "the real cursor lock cannot be proven in batch"; } else Check(ok, what); }
+            Check(k.ListShown && k.BenchList().Contains("READY"), $"3: F on the bench: the list: {k.BenchList().Replace("\n", " | ")}");
+            LockLine(k.ListShown && !RealLocked(), $"3: F on the bench: the cursor free with the list open (lock {Cursor.lockState})");
             var list = inv.ListRect; var hud = list ? list.GetComponentInParent<Canvas>() : null;
             if (list) yield return GateInput.ClickOn(list, hud && hud.renderMode != RenderMode.ScreenSpaceOverlay ? hud.worldCamera : null);
             yield return Frames(4);
             var sl = h.TheSledge;
             Check(k.SledgeMade && sl != null, $"3: a left click on the list's SLEDGE line: the sledge made {(sl != null ? Flat(sl.At - benchAt).magnitude : -1f):0.0} m off the bench; reeds left {inv.Inv.CountOf("reeds")}");
             if (k.ListShown) { yield return GateInput.Tap(Key.F); yield return Frames(4); } // F closes the list (making the sledge may have closed it)
-            if (!CursorGate.Locked) { yield return GateInput.Click(); yield return Frames(3); }   // a click locks the cursor again
-            Check(!k.ListShown && CursorGate.Locked, $"3: the list closed {!k.ListShown}, a click locks the cursor again {CursorGate.Locked}");
+            if (!RealLocked()) { yield return GateInput.Click(); yield return Frames(3); }   // a click locks the cursor again
+            Check(!k.ListShown, $"3: the list closed {!k.ListShown}");
+            LockLine(RealLocked(), $"3: a click locks the cursor again (lock {Cursor.lockState})");
             if (sl != null)
             {
                 Vector3 SF() => Quaternion.Euler(0f, sl.Yaw, 0f) * Vector3.forward;
@@ -155,7 +164,7 @@ namespace GE.Survival.Loop.EditorTools
                 // a log from the bench laid on it
                 WoodPiece one = null; foreach (var p in byBench) if (rig.W.Pieces.Contains(p) && !p.Held) one = p; // the one the sledge did not use up
                 Debug.Log($"LOOPC the log left by the bench: {(one != null ? $"#{one.Id} at {one.Mid}" : "none")}; he stands {pl.position}, the sledge {sl.At}");
-                if (one == null) { Check(false, "3: no log is left by the bench"); Done(); yield break; }
+                if (one == null) { Check(false, "3: no log is left by the bench"); PgDone(); yield break; }
                 yield return Walk(Beside(one, 1.2f), 0.35f, 90f); yield return TakeLog(one);
                 if (tookLog)
                 {
@@ -220,7 +229,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return GateInput.LookAt(pr.Cam, site, 1.5f); yield return Frames(4);
                 yield return GateInput.Click(); yield return Frames(6);
                 var slab = grid.Slabs.FirstOrDefault();
-                Check(slab != null && inv.Inv.CountOf("cobble") == stones0 - grid.slabStones, $"5: left mouse sets the slab: {slab?.Cells.Count} cells ({slab?.ValidN} flat), stones {stones0} -> {inv.Inv.CountOf("cobble")}; '{grid.LastLine}'");
+                mouseLines = true; Check(slab != null && inv.Inv.CountOf("cobble") == stones0 - grid.slabStones, $"5: left mouse sets the slab: {slab?.Cells.Count} cells ({slab?.ValidN} flat), stones {stones0} -> {inv.Inv.CountOf("cobble")}; '{grid.LastLine}'"); mouseLines = false; // JOINT-17 (the Lead 1 Jan): the mouse claim, NOT PROVEN IN BATCH (LoopTools.Check)
                 if (slab != null)
                 {
                     // hands empty first: a chosen bar place of sticks puts one of them in his hand, and the wall counts only what is in the pack
@@ -233,13 +242,13 @@ namespace GE.Survival.Loop.EditorTools
                     yield return GateInput.LookAt(pr.Cam, cell, 1f); yield return Frames(4);
                     int st0 = inv.Inv.CountOf("stick"), w0 = slab.Walls.Count;
                     yield return GateInput.Click(); yield return Frames(6);
-                    Check(slab.Walls.Count == w0 + 1 && inv.Inv.CountOf("stick") == st0 - grid.wallSticks, $"5: left mouse sets a wood wall piece: walls {w0} -> {slab.Walls.Count}, sticks {st0} -> {inv.Inv.CountOf("stick")}; '{grid.LastLine}'");
+                    mouseLines = true; Check(slab.Walls.Count == w0 + 1 && inv.Inv.CountOf("stick") == st0 - grid.wallSticks, $"5: left mouse sets a wood wall piece: walls {w0} -> {slab.Walls.Count}, sticks {st0} -> {inv.Inv.CountOf("stick")}; '{grid.LastLine}'"); mouseLines = false; // JOINT-17 (the Lead 1 Jan): the mouse claim, NOT PROVEN IN BATCH (LoopTools.Check)
                     Shot("pgw_5_wall_piece", pl.position - pl.forward * 2.5f + Vector3.up * 2.2f + pl.right * 1.5f, cell + Vector3.up * 0.6f, "ONE-1 sha 3: a slab and a wall piece set by the one player");
                     if (slab.Walls.Count > 0) {
                     var wl = slab.Walls[slab.Walls.Count - 1]; yield return GateInput.LookAt(pr.Cam, wl.transform.position + Vector3.up * 0.5f, 0.8f); yield return Frames(3);
                     int w1 = slab.Walls.Count, st1 = inv.Inv.CountOf("stick");
                     GridBuild.GateRight = true; yield return Frames(6);
-                    Check(slab.Walls.Count == w1 - 1 && inv.Inv.CountOf("stick") == st1 + grid.wallSticks, $"5: right mouse takes it back: walls {w1} -> {slab.Walls.Count}, sticks {st1} -> {inv.Inv.CountOf("stick")}; '{grid.LastLine}'");
+                    mouseLines = true; Check(slab.Walls.Count == w1 - 1 && inv.Inv.CountOf("stick") == st1 + grid.wallSticks, $"5: right mouse takes it back: walls {w1} -> {slab.Walls.Count}, sticks {st1} -> {inv.Inv.CountOf("stick")}; '{grid.LastLine}'"); mouseLines = false; // JOINT-17 (the Lead 1 Jan): the mouse claim, NOT PROVEN IN BATCH (LoopTools.Check)
                     }
                 }
                 grid.Hold(GridBuild.Piece.None); yield return Frames(3);
@@ -252,7 +261,7 @@ namespace GE.Survival.Loop.EditorTools
             var count1 = PlayerCount.Take("after the haul, the sledge, the fire and the building");
             Check(count1.Players == 1 && count1.Rigs == 1 && count1.Cameras == 1 && count1.Inputs == 1 && count1.Bodies == 1 && count1.OldBodies == 0 && count1.Listeners == 1, $"6: still one player: {count1.Summary}");
             Debug.Log("LOOPC drawers on the screen (they wait for the one HUD, sha 5): " + string.Join("; ", count1.Drawers));
-            Done();
+            PgDone();
         }
     }
 }

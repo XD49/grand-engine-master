@@ -128,6 +128,18 @@
 - **To turn it on:** write `land.biomes_by_land,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `land.biomes_by_land,0`
 
+### He starts low, not on a shelf in the cliffs
+
+- **Its name in the file:** `land.start_low`
+- **What it does:** he starts in the forest at most 15 m over the low ground (the land's home point by the lake or river), at least 81 m inside the forest's border, and the whole land has one wind, from the north-west (315 degrees). The numbers are the row `land12k_low` of `StreamingAssets/Tables/land_facts.csv` (`start_up_hi_m`, `start_deep_m`, `wind_from_deg`); an empty `start_up_hi_m` means no limit.
+- **The wreck with it:** the crash asks for full forest where he wakes and where the nose lies: a share of `crash.forest_share_first` (0.99), and only when no place has it `crash.forest_share_next` (0.8), then `crash.forest_share_last` (0.5). With the switch off these three numbers do nothing.
+- **Default: OFF.** Off, today's start, by the row `land12k`.
+- **It needs:** the forest (`land.biomes_by_land,1`). Without it, it does nothing.
+- **What moves with it:** the start, the wreck and everything placed from them, the wind, and where the forest stands. The ground's own height does not change.
+- **Start a new world after changing it.** A saved world would not fit it.
+- **To turn it on:** write `land.start_low,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `land.start_low,0`
+
 ### The forest's map is kept on the disk
 
 - **Its name in the file:** `land.biomes_kept`
@@ -191,6 +203,30 @@
 - **To turn it on:** write `crash.hull_open,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.hull_open,0`
 
+### The wreck's trunks stop the machines
+
+- **Its name in the file:** `crash.trunks_block`
+- **What it does:** the machines walk round every trunk of the wreck he has not touched, also near him, where the trunks are real logs. A thick one also stops a bite. Once he cuts or moves a trunk, they can walk there again.
+- **Default: OFF.** Off, a machine can walk through a wreck trunk near him. It does nothing without `crash.real_logs`.
+- **To turn it on:** write `crash.trunks_block,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.trunks_block,0`
+
+### The machines' map stays at the sleeper he is at
+
+- **Its name in the file:** `enemy.sleeper_map_stays`
+- **What it does:** at his second or third sleeper the machines keep their map there when the Watcher loses him. And the map is not read again when it is round that sleeper already, which was a stop of about a third of a second.
+- **Default: OFF.** Off, a sleeper whose core he has taken, or a half thawed one whose fire is out, draws the map back to itself whenever no raid runs.
+- **To turn it on:** write `enemy.sleeper_map_stays,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `enemy.sleeper_map_stays,0`
+
+### The machines' map at the wreck stays good while he is away
+
+- **Its name in the file:** `enemy.patrol_map_stays`
+- **What it does:** when he walks more than about 300 m from the wreck, the machines there keep their map. When he is back, the map is read again a little each frame, so there is no stop. A burnt tree of the wreck he fells opens only its own spot on the map.
+- **Default: OFF.** Off, the whole map is read in one frame when he leaves and again when he comes home (a stop of about a tenth and a quarter of a second), and at that moment part of the ground is not there yet.
+- **To turn it on:** write `enemy.patrol_map_stays,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `enemy.patrol_map_stays,0`
+
 ### The hull's walls are solid
 
 - **Its name in the file:** `crash.wall_solid`
@@ -207,6 +243,17 @@
 - **Its numbers:** the rows that begin with `search.` in the numbers table. All are first guesses.
 - **To turn it on:** write `crash.patrol_search,1`
 - **To turn it off again:** delete the row, or write `crash.patrol_search,0`
+
+### The patrol comes for the players, not for the wreck
+
+- **Its name in the file:** `patrol.by_player`
+- **What it does:** everything that gives off heat, light or noise draws a patrol, wherever it is: a fire, a light, a shot, and a player himself as the weakest. The patrol is made out of sight, 77 to 126 m from the player nearest to that thing, and walks to it. It is heard from where a machine is, once, when one first comes within 30 m of a player. After a search that found nothing they search the building nearest to a player, then walk off. A sleeper no longer holds a patrol back; a raid still does.
+- **It works only with** `crash.patrol_search,1`.
+- **A fire left burning is a decoy:** it is stronger than a player, so they go to the fire. It draws only with a player within 150 m of it.
+- **Its numbers:** `patrol.player_strength`, `patrol.draw_reach_m`, `patrol.building_reach_m`, `patrol.cue_at_m`. All are first guesses.
+- **Default: OFF.** Off, a fire, a light or a shot counts only near the wreck, the patrol goes to the wreck, and it is held while a player is at a sleeper.
+- **To turn it on:** write `patrol.by_player,1`
+- **To turn it off again:** delete the row, or write `patrol.by_player,0`
 
 ### Logs keep their side
 
@@ -315,6 +362,14 @@
 - **To turn it on:** write `anim.knee_reach,1` (read as Play starts). Works in every world with this body.
 - **To turn it off again:** delete the row, or write `anim.knee_reach,0`
 
+### The plain walk with no rifle in his hands
+
+- **Its name in the file:** `anim.plain_walk`
+- **What it does:** with no rifle in his hands he stands, walks, jogs, backs off and turns facing the way he goes, and his arms swing free. With the axe he also walks square; that arm hangs as before. With the rifle in his hands nothing changes. His speeds do not change.
+- **Default: OFF.** Off means his body stays turned about 40 degrees to the right when he walks without the rifle, as before.
+- **To turn it on:** write `anim.plain_walk,1`. With it, `anim.hunch_deg` leans him forward by that many degrees (14, the director's pick of 1 January; 0 = upright).
+- **To turn it off again:** delete the row, or write `anim.plain_walk,0`
+
 ### Machines drop parts
 
 - **Its name in the file:** `loot.parts`
@@ -362,6 +417,16 @@
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.steady_way,1`
 - **To turn it off again:** delete the row, or write `enemy.steady_way,0`
+
+### Machines: a patrol starts where it has a way
+
+- **Its name in the file:** `enemy.start_has_way`
+- **What it does:** a patrol is made only at a place from which the machines can walk to what draws them. Today it can be made at the foot of a cliff it cannot climb, and it stands there. With this on, such a place is passed over and the next one is asked. If no place has a way, the visit waits and asks again every 2 seconds; the log says so, with the number of places asked. Coming down a cliff is allowed.
+- **It asks the land and deep water only,** not walls or the wreck's steel.
+- **Works with and without** `patrol.by_player`.
+- **Default: OFF.** Off is how patrols start today.
+- **To turn it on:** write `enemy.start_has_way,1`
+- **To turn it off again:** delete the row, or write `enemy.start_has_way,0`
 
 ### Machines: deep water is closed
 
@@ -484,6 +549,23 @@
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
+### The searcher: a flying machine in place of the eye on the summit (a test)
+
+- **Its name in the file:** `watch.searcher`
+- **What it does:** one big flying machine searches the dead forest with a light. The eye on the summit stops looking, and its beam and glow are not drawn. In its light and in its line of sight he is found: it comes lower, holds the light on him, and the raid comes as it does for the Watcher. He can hide from it before it finds him, but on foot he cannot outrun it. Once it has found him only a flash shakes it, or 4 magazines shoot it down; then it drops one component and a new one comes after 5 minutes. Its numbers are the rows `searcher.*`. Its body, its sounds and all its numbers are stand-ins.
+- **Default: OFF.** Off is the Watcher on the summit exactly as before.
+- **To turn it on:** write three rows: `watch.searcher,1`, `land.biomes_by_land,1` and `land.start_low,1`. The last two give seed 1 its dead forest. Crash world only.
+- **To try the flash:** the Delete key flashes it without using up a flashbang.
+- **To turn it off again:** delete the row, or write `watch.searcher,0`
+
+### Heavy shooting calls the searcher
+
+- **Its name in the file:** `watch.searcher_hears`
+- **What it does:** about 40 rifle shots close together call the flying searcher to the place of the sound. It does not know where he is: it flies to that place, searches round it for 90 s within 80 m. If it finds nobody, its rounds stay away from the players for 3 minutes, unless new shooting calls it. If he has run he got away; if its light finds him, all goes on as before. More shooting while it is on its way or searching moves it to the newer place. Blasts count as 10 shots. A shot now and then, the axe, a falling tree and running never call it. He can tell it is coming by its sound growing from that side. Its numbers are the rows `searcher.hear_*`, all stand-ins. `searcher.hear_calls_at_shots` is how many shots it takes: one full magazine held down is enough at 40. `searcher.hear_far_m` is how far it hears.
+- **Default: OFF.** Off is the searcher as it was: it hears nothing.
+- **To turn it on:** write `watch.searcher_hears,1` beside the three rows of the searcher above. Without `watch.searcher` it does nothing.
+- **To turn it off again:** delete the row, or write `watch.searcher_hears,0`
+
 ### He sees and hears that he is burning
 
 - **Its name in the file:** `fire.burn_signs`
@@ -517,6 +599,22 @@
 - **To turn it on:** write `signals.list,1`
 - **To turn it off again:** delete the row, or write `signals.list,0`
 
+### The fire's words hold until something real changes
+
+- **Its name in the file:** `fire.words_hold`
+- **What it does:** the words that tell how long the fire will last are counted again only when something real changes (wood put on or taken off, a wall, the wind, the fire burning well below the count's own curve). A change drops a count that is under way; a finished count holds. In a quiet camp that is 0 or 1 count a minute instead of one every few seconds. The words and the minutes they say stay the same.
+- **Default: OFF.** Off is today: the words are counted as before.
+- **To turn it on:** write `fire.words_hold,1`
+- **To turn it off again:** delete the row, or write `fire.words_hold,0`
+
+### The fire's count takes coarser steps far from anything that decides
+
+- **Its name in the file:** `fire.words_coarse`
+- **What it does:** far into the count, away from anything that decides the words, the count of how long the fire lasts takes longer steps (`coarseStepS`, from `coarseAfterS`, 600 game s, on the fire's tuning); it never steps past a whole minute. The check shows it is never longer, says the same word, and keeps the kW within 5 % at each whole minute. Best with `fire.words_hold`.
+- **Default: OFF.** Off is today: the count steps as before.
+- **To turn it on:** write `fire.words_coarse,1`
+- **To turn it off again:** delete the row, or write `fire.words_coarse,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
@@ -542,6 +640,31 @@
 - **Default: OFF.** Off is today: what he took does not come back until the game starts anew, and nothing of it is saved.
 - **To turn it on:** write `forest.litter_back,1`
 - **To turn it off again:** delete the row, or write `forest.litter_back,0`
+
+### One health for each tree
+
+- **Its name in the file:** `tree.harm`
+- **What it does:** a tree has one health. The axe and the fists both take from it. It falls to the same number of strokes and blows as today. What he may notice: a tree he first punched falls sooner to the axe, and the other way round. It cracks once when it is about to fall (stand-in sound). A harmed forest tree keeps its harm in a save. Bullets and blasts harm it too: a rifle round very little, a blast much (row `wood_standing`, columns `bullet` and `blast` in Tables/materials.csv, stand-ins). Only trees within about 18 m of him have a body to hit; one farther off is only drawn, as today.
+- **Its number:** `tree.stroke_harm` in numbers.csv (30, a stand-in): what one stroke takes from wood. It changes no stroke count by itself. `tree.near_fall` (0.8): from this share gone it cracks. Three more are the stump's: `tree.stump_high_m`, `tree.stump_share`, `tree.stump_digs`.
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `tree.harm,1`
+- **To turn it off again:** delete the row, or write `tree.harm,0`
+
+### A felled tree leaves a stump
+
+- **Its name in the file:** `tree.stump`
+- **What it does:** a felled tree leaves a stump 30 cm high. It takes half the tree's strokes to take out, with the axe; a shovel takes it out in 8 digs. Bare fists do not. It gives a few short pieces of firewood. The burnt stumps at the wreck become real too. A stump, its harm and that it is out are kept in a save.
+- **It needs** `tree.harm` on.
+- **Default: OFF.** Off is today: a felled tree leaves nothing. Turn it on before the game starts: the wreck's burnt stumps are laid at the start.
+- **To turn it on:** write `tree.stump,1`
+
+### A health bar on a harmed tree
+
+- **Its name in the file:** `look.health_bar`
+- **What it does:** a tree that has taken harm shows a thin bar when he looks at it: health left of full health. A whole tree shows none. It takes the place of the fists' "3 / 12".
+- **It needs** `tree.harm` on: without it no tree has a health to show.
+- **Default: OFF.**
+- **To turn it on:** write `look.health_bar,1`
 
 ### The wood of the wreck's trees lies spread out
 
@@ -762,3 +885,332 @@
 - **Default: OFF.**
 - **To turn it on:** write `patrol.make,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `patrol.make,0`
+### Nothing is worn by itself
+
+- **Its name in the file:** `gear.worn_by_hand`
+- **What it does:** coat, warm clothes, head light, snowshoes, heater and rifle go into the pack when he finds or makes them. He wears each one by a right click or a shift click on it in the pack window (`play.one_window`), or by dragging it onto its place; the same click takes it off. The bench takes a coat out of the pack, never off his back. What he wears falls with the rest when he dies. Worn things weigh nothing (`gear.worn_weighs`, 1 = they weigh as in the pack).
+- **Not in yet:** what lies on the ground is not kept by a save (as today); a rifle dropped there lies at the hull again after a load.
+- **Default: OFF.** Off is today: each thing is worn as it was before.
+- **To turn it on:** write `gear.worn_by_hand,1`, with `play.one_window` on. Its check passed in Unity on 1 Jan, on and off.
+- **To turn it off again:** delete the row, or write `gear.worn_by_hand,0`
+
+## The look switches of joint-17 (survival/joint17-look-1, Coder 7)
+
+Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and, for the 18 rows that page does not name, home's own texts (Coder 7, 1 Jan) (the Lead, 1 Jan; Coder 7 could not push). Every one is OFF by default: off, nothing of the `Look` folder is loaded and the game draws as today (proven pixel for pixel, see the hand-in). While one is on, the ground and bark are drawn with the look's own copies of their shaders (about +0.3 ms, fixed). The air rows (`look.forest_air*`) need the depth texture: keep them off on the mobile render asset. Only the rows marked accepted were accepted by the director; every other row stays OFF.
+
+### look.forest_airmist
+
+- **Its name in the file:** `look.forest_airmist`
+- **What it does:** ground mist by depth and height over everything, drifting in patches.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airmist,1`
+- **To turn it off again:** delete the row, or write `look.forest_airmist,0`
+
+### look.forest_airglow
+
+- **Its name in the file:** `look.forest_airglow`
+- **What it does:** a fire lights the fog around it.
+- **Accepted:** accepted (night set).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airglow,1`
+- **To turn it off again:** delete the row, or write `look.forest_airglow,0`
+
+### look.forest_airshafts
+
+- **Its name in the file:** `look.forest_airshafts`
+- **What it does:** trunks cut dark rays out of the fire's glow (turns the glow on).
+- **Accepted:** accepted (night set); it turns `look.forest_airglow` on with it.
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airshafts,1`
+- **To turn it off again:** delete the row, or write `look.forest_airshafts,0`
+
+### look.forest_airsnow
+
+- **Its name in the file:** `look.forest_airsnow`
+- **What it does:** falling snow at three depths that takes the fire's light.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Mind:** left out of the night set: not proven in motion.
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airsnow,1`
+- **To turn it off again:** delete the row, or write `look.forest_airsnow,0`
+
+### look.forest_airsky
+
+- **Its name in the file:** `look.forest_airsky`
+- **What it does:** overcast sky: light low haze, a tone greyer overhead.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_airsky,1`
+- **To turn it off again:** delete the row, or write `look.forest_airsky,0`
+
+### look.forest_snowcap
+
+- **Its name in the file:** `look.forest_snowcap`
+- **What it does:** snow on branch tops, on the windward side of trunks, up the foot.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_snowcap,1`
+- **To turn it off again:** delete the row, or write `look.forest_snowcap,0`
+
+### look.forest_hoar
+
+- **Its name in the file:** `look.forest_hoar`
+- **What it does:** hoar frost on thin parts and outlines.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_hoar,1`
+- **To turn it off again:** delete the row, or write `look.forest_hoar,0`
+
+### look.forest_wood
+
+- **Its name in the file:** `look.forest_wood`
+- **What it does:** wet near-black to dry silver-grey wood, never pure black.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_wood,1`
+- **To turn it off again:** delete the row, or write `look.forest_wood,0`
+
+### look.forest_sway
+
+- **Its name in the file:** `look.forest_sway`
+- **What it does:** poles swing a little in the wind, thin parts tremble.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_sway,1`
+- **To turn it off again:** delete the row, or write `look.forest_sway,0`
+
+### look.forest_lowfog
+
+- **Its name in the file:** `look.forest_lowfog`
+- **What it does:** the fog thins with height (forest bark and ground only).
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_lowfog,1`
+- **To turn it off again:** delete the row, or write `look.forest_lowfog,0`
+
+### look.forest_tonesteps
+
+- **Its name in the file:** `look.forest_tonesteps`
+- **What it does:** the poles step back in four grey tones.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_tonesteps,1`
+- **To turn it off again:** delete the row, or write `look.forest_tonesteps,0`
+
+### look.forest_veil
+
+- **Its name in the file:** `look.forest_veil`
+- **What it does:** a knee-high veil of blown snow drifting with the wind.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_veil,1`
+- **To turn it off again:** delete the row, or write `look.forest_veil,0`
+
+### look.forest_sparkle
+
+- **Its name in the file:** `look.forest_sparkle`
+- **What it does:** crystal glints on near snow.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_sparkle,1`
+- **To turn it off again:** delete the row, or write `look.forest_sparkle,0`
+
+### look.forest_shade
+
+- **Its name in the file:** `look.forest_shade`
+- **What it does:** blue-grey shade on snow.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_shade,1`
+- **To turn it off again:** delete the row, or write `look.forest_shade,0`
+
+### look.forest_ridges
+
+- **Its name in the file:** `look.forest_ridges`
+- **What it does:** wind ridges on open snow.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_ridges,1`
+- **To turn it off again:** delete the row, or write `look.forest_ridges,0`
+
+### look.forest_fireshadow
+
+- **Its name in the file:** `look.forest_fireshadow`
+- **What it does:** the fire's shadows lie on the snow.
+- **Accepted:** accepted (night set).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_fireshadow,1`
+- **To turn it off again:** delete the row, or write `look.forest_fireshadow,0`
+
+### look.forest_skylight
+
+- **Its name in the file:** `look.forest_skylight`
+- **What it does:** overcast light from above: tops lighter, undersides darker.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_skylight,1`
+- **To turn it off again:** delete the row, or write `look.forest_skylight,0`
+
+### look.forest_grade
+
+- **Its name in the file:** `look.forest_grade`
+- **What it does:** cool shadows, a touch of warmth in the lights, lifted blacks.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.forest_grade,1`
+- **To turn it off again:** delete the row, or write `look.forest_grade,0`
+
+### look.sun_path
+
+- **Its name in the file:** `look.sun_path`
+- **What it does:** one sun path true to a far-north winter, every day and weather (noon sun 12 degrees up, rises south-east, sets south-west).
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today's sun.
+- **To turn it on:** write `look.sun_path,1`
+- **To turn it off again:** delete the row, or write `look.sun_path,0`
+
+### look.twilight
+
+- **Its name in the file:** `look.twilight`
+- **What it does:** a blue hour at each end of the day, look only (the clock is not touched).
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.twilight,1`
+- **To turn it off again:** delete the row, or write `look.twilight,0`
+
+### look.moon_path
+
+- **Its name in the file:** `look.moon_path`
+- **What it does:** the night's light comes from a moon on its own path.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.moon_path,1`
+- **To turn it off again:** delete the row, or write `look.moon_path,0`
+
+### look.day_overcast
+
+- **Its name in the file:** `look.day_overcast`
+- **What it does:** bright overcast: a pale patch where the sun stands, soft long shadows.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.day_overcast,1`
+- **To turn it off again:** delete the row, or write `look.day_overcast,0`
+
+### look.day_haze
+
+- **Its name in the file:** `look.day_haze`
+- **What it does:** the hazy sun: the foggy day with a low sun seen in the fog, shafts from the trunks, soft blue shadows.
+- **Accepted:** accepted (hazy sun day; rays on, soft edge halved).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.day_haze,1`
+- **To turn it off again:** delete the row, or write `look.day_haze,0`
+
+### look.day_colour
+
+- **Its name in the file:** `look.day_colour`
+- **What it does:** the wash toned down: air and shade a touch blue, sunlight a touch warm, more saturation.
+- **Accepted:** accepted (colour step 2).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.day_colour,1`
+- **To turn it off again:** delete the row, or write `look.day_colour,0`
+
+### look.snow_form
+
+- **Its name in the file:** `look.snow_form`
+- **What it does:** flat light: hollows a tone darker, crests a touch lighter.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_form,1`
+- **To turn it off again:** delete the row, or write `look.snow_form,0`
+
+### look.snow_blue
+
+- **Its name in the file:** `look.snow_blue`
+- **What it does:** every shade on snow is blue-grey, never neutral grey.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_blue,1`
+- **To turn it off again:** delete the row, or write `look.snow_blue,0`
+
+### look.snow_kinds
+
+- **Its name in the file:** `look.snow_kinds`
+- **What it does:** powder, wind crust with ridges and sheen, packed trail.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_kinds,1`
+- **To turn it off again:** delete the row, or write `look.snow_kinds,0`
+
+### look.snow_contact
+
+- **Its name in the file:** `look.snow_contact`
+- **What it does:** a soft dark line where things meet the snow.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_contact,1`
+- **To turn it off again:** delete the row, or write `look.snow_contact,0`
+
+### look.snow_tracks
+
+- **Its name in the file:** `look.snow_tracks`
+- **What it does:** a dent is blue inside by its depth, crumbs at its lip.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_tracks,1`
+- **To turn it off again:** delete the row, or write `look.snow_tracks,0`
+
+### look.snow_sparkle
+
+- **Its name in the file:** `look.snow_sparkle`
+- **What it does:** crystal glints by fire and lamp, almost none by day.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_sparkle,1`
+- **To turn it off again:** delete the row, or write `look.snow_sparkle,0`
+
+### look.snow_blown
+
+- **Its name in the file:** `look.snow_blown`
+- **What it does:** a thin layer of snow streaming over the surface in wind.
+- **Accepted:** no; stays OFF (a bench proposal).
+- **Mind:** NOT for the game in joint-17: it brings the whole wind system (ground wind, streamers, far plumes, blockers), which is not game-ready (agreed with the Lead, 1 Jan). Keep it OFF.
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_blown,1`
+- **To turn it off again:** delete the row, or write `look.snow_blown,0`
+
+### look.snow_fire
+
+- **Its name in the file:** `look.snow_fire`
+- **What it does:** the fire's light wraps into the snow; a glazed ring by the fire.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_fire,1`
+- **To turn it off again:** delete the row, or write `look.snow_fire,0`
+
+### look.snow_relief
+
+- **Its name in the file:** `look.snow_relief`
+- **What it does:** wind-carved lumps and ridges 0.3 to 2 m, fine bump on top, scoured and soft patches.
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_relief,1`
+- **To turn it off again:** delete the row, or write `look.snow_relief,0`
+
+### look.snow_drifts
+
+- **Its name in the file:** `look.snow_drifts`
+- **What it does:** long low swells the wind lays across its path (drawn only).
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_drifts,1`
+- **To turn it off again:** delete the row, or write `look.snow_drifts,0`
+
+### look.snow_wells
+
+- **Its name in the file:** `look.snow_wells`
+- **What it does:** a hollow round each trunk foot and a tail of snow behind it (drawn only).
+- **Accepted:** accepted (snow look pass 3d).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `look.snow_wells,1`
+- **To turn it off again:** delete the row, or write `look.snow_wells,0`

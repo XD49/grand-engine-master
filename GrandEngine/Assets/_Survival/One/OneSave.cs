@@ -21,6 +21,16 @@ namespace GE.Survival.One
 
         public static string Path => System.IO.Path.Combine(Application.persistentDataPath, "survival_one_debug.sav");
 
+        // SAVE-SAFE-1 (the Lead 1 Jan): the save is written whole to <file>.tmp beside it and closed; only then does it take the old one's place
+        // (File.Replace keeps the old one as <file>.bak; a Move when there is none). A write or a swap that throws leaves the old save as it was
+        // and goes on to the caller, which says it was not saved. The bytes are the same as before. A .tmp left by a crash is never read.
+        public static void WriteSafe(string path, System.Action<Stream> write)
+        {
+            string tmp = path + ".tmp";
+            using (var f = File.Create(tmp)) { write(f); f.Flush(true); } // on the disk before the swap: 3.4 ms more for 2.4 MB (10.9 against 7.5, most 13.4)
+            if (File.Exists(path)) File.Replace(tmp, path, path + ".bak", true); else File.Move(tmp, path);
+        }
+
         // a fingerprint of the generated valley: a save only loads onto the same one
         public static int Stamp(GroundData g)
         {

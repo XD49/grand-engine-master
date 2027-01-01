@@ -1,0 +1,12 @@
+{
+    "name": "GE.Survival.Built.Editor",
+    "rootNamespace": "GE.Survival.Built.EditorTools",
+    "references": [
+        "GE.Survival.Built",
+        "GE.Survival.Loop.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

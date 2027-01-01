@@ -145,10 +145,13 @@ namespace GE.Survival.CrashWatch
         public void OwnHear(Vector3 at) => Raise(Shot, at);
 
         // where a visit may appear: out of his sight, spawnMinM to spawnMaxM from him, on the fine ground. The plan's routes' far ends (and on outward from them) first, then a ring round him
+        /// <summary>what a patrol made there goes to without patrol.by_player: the strongest thing it sees or hears from there, else the crash (as SearchTick asks once it is made)</summary>
+        public Vector3 OldGoal(Vector3 c) { var at = Wreck(); float bs = -1f, bd = 0f; foreach (var x in points) { var i = x.kind.N(S); float d = Flat(x.at - c).magnitude; if (Time.time > x.until || d > i.carryM || i.strength < bs || (i.strength == bs && d >= bd)) continue; at = x.at; bs = i.strength; bd = d; } return at; }
         bool OwnSpawnPlace(int route, Vector3 me, out Vector3 at, out Vector3 toward)
         {
+            waysAsked = 0;
             var g = r.T.Ground; float lo = SearchOn ? S.routeFarM * 0.7f : Mathf.Min(S.spawnMinM, S.spawnMaxM), hi = SearchOn ? S.routeFarM * 1.15f : Mathf.Max(S.spawnMinM, S.spawnMaxM); /* PATROL-SEARCH-1: on its far route */
-            bool Ok(Vector3 c) { float d = Flat(c - me).magnitude; if (d < lo || d > hi) return false; if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) return false; c.y = G(c.x, c.z); return !SeesAt(c) && !UnderRock(c.x, c.z); }
+            bool Ok(Vector3 c) { float d = Flat(c - me).magnitude; if (d < lo || d > hi) return false; if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) return false; c.y = G(c.x, c.z); return !SeesAt(c) && !UnderRock(c.x, c.z) && (!StartHasWay || HasWays(c, OldGoal(c), r.SiteAt)); }
             for (int i = 0; i < Routes.Length; i++)
             {
                 var e = Ld(Routes[(route + i) % Routes.Length][0]); var o = Flat(e - r.SiteAt); o = o.sqrMagnitude > 1f ? o.normalized : Vector3.forward;
@@ -164,12 +167,13 @@ namespace GE.Survival.CrashWatch
         }
         int OwnSpawn(int n, int route)
         {
+            if (Rule) return RuleSpawn(n); // PATROL-PLAYER-1
             var me = Me(); int alive = PatrolAlive, room = PatrolCap - alive, want = Mathf.Min(n, room);
             if (want <= 0) { Debug.Log($"CW own job: a visit is due at {one.Clock.Face}, none made: {alive} patrol machines are alive, the most is {PatrolCap}"); ownPendN = 0; return 0; }
             if (!OwnSpawnPlace(route, me, out var at, out var toward))
             {
                 ownPendN = n; ownPendRoute = route; ownPendT = Time.time + 2f;
-                if (!ownPendSaid) { ownPendSaid = true; OwnHeld++; Debug.Log($"CW own job: a visit is due at {one.Clock.Face}, HELD: no place {S.spawnMinM:0} to {S.spawnMaxM:0} m from him that is out of his sight and on the fine ground; asked again every 2 s"); }
+                if (!ownPendSaid) { ownPendSaid = true; OwnHeld++; Debug.Log($"CW own job: a visit is due at {one.Clock.Face}, HELD: no place {S.spawnMinM:0} to {S.spawnMaxM:0} m from him that is out of his sight and on the fine ground{NoWaySay()}; asked again every 2 s"); }
                 return 0;
             }
             ownPendN = 0; ownPendSaid = false; LastSpawnAt = at;

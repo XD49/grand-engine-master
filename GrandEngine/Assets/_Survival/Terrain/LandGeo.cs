@@ -18,6 +18,10 @@ namespace GE.Survival.Terrain
     {
         /// <summary>The switch land.biomes_by_land, off: the forest is land-forest-1's circle round home. Works only with the 12 km land and its forest on</summary>
         public static bool On;
+        /// <summary>The switch land.start_low, off: the row land12k of land_facts.csv, today's start. On: the row land12k_low, with a limit on how high over home the start may lie; that row's wind is then the land's own wind too (ValleyMap.WindTowardOf)</summary>
+        public static bool StartLow; public static string FactsRow => StartLow ? "land12k_low" : "land12k";
+        /// <summary>The bearing the whole land's wind blows toward by the row, deg; -1 = the seed's own, as with land.start_low off</summary>
+        public static float RowWindToward() { if (!On || !StartLow) return -1f; var f = TableReader.Get("land_facts")[FactsRow]; float from = f == null ? -1f : f.Number("wind_from_deg"); return from < 0f ? -1f : Mathf.Repeat(from + 180f, 360f); }
 
         sealed class Rule { public string Id; public float UpLo, UpHi, ShelLo, ShelHi, OverLo, OverHi, SteepLo, SteepHi, Ice, Edge; }
         public readonly ValleyNet Net; public readonly int N; public readonly string[] Ids; readonly byte[] biome; // 0 = off the land, else the row's number from 1
@@ -26,14 +30,15 @@ namespace GE.Survival.Terrain
         public float[] Up, Over, Steep, Shelter, Ice, Edge; public static bool KeepFacts;
         public LandTiers Tiers { get; } public double BuildMs { get; private set; } public string Fault { get; private set; } = "";
         /// <summary>The start's cell, -1 = none found; its place in the game's metres (home is 0, 0); its patch: ha, middle; m from the start to the patch's border</summary>
-        public int StartCell { get; private set; } = -1; public Vector2 Start { get; private set; } public float PatchHa { get; private set; } public Vector2 PatchMiddle { get; private set; } public float StartDeepM { get; private set; } /// <summary>The most height inside the start's circle, m; the pass that found it, from 1</summary>
+        public int StartCell { get; private set; } = -1; public Vector2 Start { get; private set; } public float PatchHa { get; private set; } public Vector2 PatchMiddle { get; private set; } public float StartDeepM { get; private set; } /// <summary>How high over home the start lies, m</summary>
+        public float StartUpM { get; private set; } /// <summary>The most height inside the start's circle, m; the pass that found it, from 1</summary>
         public float StartRoughM { get; private set; } public int StartPass { get; private set; }
 
         // the last lands' starts: StartPlaceM is asked before and after the land is made
-        static readonly Dictionary<int, Vector2> starts = new Dictionary<int, Vector2>(); static readonly object gate = new object(); static Table rulesOf, factsOf, passesOf;
-        public static string KeyNow() { if (!On) return ""; var sb = new System.Text.StringBuilder("geo"); foreach (var name in new[] { "biome_rules", "land_facts", "start_passes" }) { var spec = TableReader.Spec(name); foreach (var r in TableReader.Get(name).Rows) { sb.Append('|').Append(r.Id); foreach (var c in spec.Columns) if (c.Name != "id") sb.Append(',').Append(!r.Has(c.Name) ? "" : c.Kind == CellKind.Text ? r.Text(c.Name) : r.Number(c.Name).ToString("R", System.Globalization.CultureInfo.InvariantCulture)); } } return sb.ToString(); }
+        static readonly Dictionary<int, Vector2> starts = new Dictionary<int, Vector2>(); static readonly object gate = new object(); static Table rulesOf, factsOf, passesOf; static string rowOf;
+        public static string KeyNow() { if (!On) return ""; var sb = new System.Text.StringBuilder("geo ").Append(FactsRow); foreach (var name in new[] { "biome_rules", "land_facts", "start_passes" }) { var spec = TableReader.Spec(name); foreach (var r in TableReader.Get(name).Rows) { sb.Append('|').Append(r.Id); foreach (var c in spec.Columns) if (c.Name != "id") sb.Append(',').Append(!r.Has(c.Name) ? "" : c.Kind == CellKind.Text ? r.Text(c.Name) : r.Number(c.Name).ToString("R", System.Globalization.CultureInfo.InvariantCulture)); } } return sb.ToString(); }
         // the tables were read again: an old start may be wrong. Every land notes the tables it was made with, or the next question would throw its start away and cut the rivers again
-        static void Fresh() { lock (gate) { var a = TableReader.Get("biome_rules"); var b = TableReader.Get("land_facts"); var c = TableReader.Get("start_passes"); if (a != rulesOf || b != factsOf || c != passesOf) { starts.Clear(); rulesOf = a; factsOf = b; passesOf = c; } } }
+        static void Fresh() { lock (gate) { var a = TableReader.Get("biome_rules"); var b = TableReader.Get("land_facts"); var c = TableReader.Get("start_passes"); if (a != rulesOf || b != factsOf || c != passesOf || rowOf != FactsRow) { starts.Clear(); rowOf = FactsRow; rulesOf = a; factsOf = b; passesOf = c; } } }
         /// <summary>How many lands' biomes were worked out this Play: one a start, for the gate</summary>
         public static int Made { get; private set; } [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetMade() => Made = 0;
         /// <summary>The start of a seed's 12 km land; makes the net when this seed's land was not made yet (about as long as the land itself)</summary>
@@ -49,8 +54,8 @@ namespace GE.Survival.Terrain
         /// <summary>From a net as it was made: before the valley map lifts the ground under its lakes to their ice. seedWindToward: the seed's regional wind, the bearing it blows toward</summary>
         public LandGeo(int seed, ValleyNet net, float seedWindToward)
         {
-            Fresh(); Made++; var sw = System.Diagnostics.Stopwatch.StartNew(); Net = net; N = net.N; var F = TableReader.Get("land_facts")["land12k"]; var rows = TableReader.Get("biome_rules").Rows; biome = new byte[N * N]; Ids = new string[rows.Count + 1]; Ids[0] = "";
-            if (F == null || rows.Count == 0) { Fault = "land_facts.csv or biome_rules.csv has no rows"; Debug.LogError("LAND GEO: " + Fault); Tiers = new LandTiers(net); Keep(seed); return; }
+            Fresh(); Made++; var sw = System.Diagnostics.Stopwatch.StartNew(); Net = net; N = net.N; var F = TableReader.Get("land_facts")[FactsRow]; var rows = TableReader.Get("biome_rules").Rows; biome = new byte[N * N]; Ids = new string[rows.Count + 1]; Ids[0] = "";
+            if (F == null || rows.Count == 0) { Fault = $"land_facts.csv has no row {FactsRow} or biome_rules.csv has no rows"; Debug.LogError("LAND GEO: " + Fault); Tiers = new LandTiers(net); Keep(seed); return; }
             WindFromDeg = F.Number("wind_from_deg"); if (WindFromDeg < 0f) WindFromDeg = Mathf.Repeat(seedWindToward + 180f, 360f);
             var rules = new Rule[rows.Count];
             for (int k = 0; k < rows.Count; k++)
@@ -77,7 +82,7 @@ namespace GE.Survival.Terrain
                 }
             });
             Tidy(land, F.Number("smooth_m") / c1, F.Number("crumb_ha") / ha, F.Whole("crumb_rounds"));
-            Tiers = walks.Result; Begin(land, h, F, ha); Keep(seed); if (!KeepFacts) Up = Over = Steep = Shelter = Ice = Edge = null; BuildMs = sw.Elapsed.TotalMilliseconds;
+            Tiers = walks.Result; Begin(land, h, h0, F, ha); Keep(seed); if (!KeepFacts) Up = Over = Steep = Shelter = Ice = Edge = null; BuildMs = sw.Elapsed.TotalMilliseconds;
         }
         void Keep(int seed) { lock (gate) starts[seed] = Start; }
 
@@ -146,17 +151,17 @@ namespace GE.Survival.Terrain
                 var near = Nearest(good); var was = (byte[])biome.Clone(); for (int i = 0; i < n2; i++) if (land[i] && !good[i] && near[i] >= 0) biome[i] = was[near[i]];
             }
         }
-        // the start: a gentle, sheltered, dry spot inside its biome that he can walk to. The passes are tried in order; in the first that has any, the largest patch wins, and in it the most even spot
-        void Begin(bool[] land, float[] h, TableRow F, float ha)
+        // the start: a gentle, sheltered, dry spot inside its biome, not higher over home than the row allows (an empty cell: no limit), that he can walk to. The passes are tried in order; in the first that has any, the largest patch wins, and in it the most even spot
+        void Begin(bool[] land, float[] h, float h0, TableRow F, float ha)
         {
             string id = F.Text("start_biome"); var on = Is(id); if (on == null) { Fault = $"no biome {id}"; Debug.LogError("LAND GEO: " + Fault); return; }
             var part = Parts(on, out var size); double mx = 0, mz = 0; int m = 0; for (int i = 0; i < land.Length; i++) if (land[i]) { mx += i % N; mz += i / N; m++; } mx /= m; mz /= m;
             var off = new bool[on.Length]; for (int i = 0; i < off.Length; i++) off[i] = !on[i]; var d = Away(off); for (int i = 0; i < off.Length; i++) off[i] = Net.Water[i] > 0f; var lake = Away(off); float drain = F.Number("start_river_ha") * 10000f; for (int i = 0; i < off.Length; i++) off[i] = Net.Area[i] >= drain; var river = Away(off);
-            float least = F.Number("start_deep_m"), steep = F.Number("start_steep_deg"), lee = F.Number("start_shelter_deg"), dry = F.Number("start_dry_m"), bank = F.Number("start_river_m"); int reach = (int)(F.Number("start_even_round_m") / Net.Cell);
+            float least = F.Number("start_deep_m"), steep = F.Number("start_steep_deg"), lee = F.Number("start_shelter_deg"), dry = F.Number("start_dry_m"), bank = F.Number("start_river_m"), upHi = F.Has("start_up_hi_m") ? F.Number("start_up_hi_m") : float.PositiveInfinity; int reach = (int)(F.Number("start_even_round_m") / Net.Cell);
             var may = new List<(int i, float rough, double off)>();
             for (int i = 0; i < on.Length; i++)
             {
-                if (part[i] == 0 || d[i] < least || Steep[i] > steep || Shelter[i] < lee || lake[i] <= dry || river[i] < bank || Tiers.WayOf(i) != 1) continue;
+                if (part[i] == 0 || d[i] < least || Steep[i] > steep || Shelter[i] < lee || lake[i] <= dry || river[i] < bank || h[i] - h0 > upHi || Tiers.WayOf(i) != 1) continue;
                 int cx = i % N, cz = i / N; float lo = float.MaxValue, hi = float.MinValue; for (int z = -reach; z <= reach; z++) for (int x = -reach; x <= reach; x++) { if (x * x + z * z > reach * reach || cx + x < 0 || cz + z < 0 || cx + x >= N || cz + z >= N) continue; float v = h[(cz + z) * N + cx + x]; if (v < lo) lo = v; if (v > hi) hi = v; }
                 double ox = cx - mx, oz = cz - mz; may.Add((i, hi - lo, Math.Sqrt(ox * ox + oz * oz) * Net.Cell));
             }
@@ -167,7 +172,7 @@ namespace GE.Survival.Terrain
                 for (int k = 1; k < best.Length; k++) if (best[k] >= 0 && (take == 0 || size[k] > size[take])) take = k; if (take != 0) break;
             }
             if (take == 0) { Fault = $"no pass finds a start in {id} ({may.Count} spots passed the rest): the start stays home"; Debug.LogError("LAND GEO: " + Fault); return; }
-            StartRoughM = bestRough[take];
+            StartRoughM = bestRough[take]; StartUpM = h[best[take]] - h0;
             StartCell = best[take]; Start = Place(StartCell); StartDeepM = d[StartCell]; PatchHa = size[take] * ha; double sx = 0, sz = 0; for (int i = 0; i < part.Length; i++) if (part[i] == take) { sx += i % N; sz += i / N; } sx /= size[take]; sz /= size[take];
             // the patch's middle: its mean place may lie in a hole of it, so the nearest cell to it as deep inside as the start must be
             int mid = StartCell; double md = double.MaxValue; for (int i = 0; i < part.Length; i++) if (part[i] == take && d[i] >= least) { double x = i % N - sx, z = i / N - sz, q = x * x + z * z; if (q < md) { md = q; mid = i; } } PatchMiddle = Place(mid);
@@ -187,7 +192,7 @@ namespace GE.Survival.Terrain
             int k = j * N + i; float a = f[k], b = f[k + 1], c = f[k + N], d = f[k + N + 1]; if (a + b + c + d <= 0f) return 0f; u -= i; v -= j; return (a + (b - a) * u) * (1f - v) + (c + (d - c) * u) * v;
         }
         public ulong Fingerprint() { ulong f = 1469598103934665603UL; foreach (byte b in biome) { f ^= b; f *= 1099511628211UL; } return f; }
-        public string Summary() => $"LAND GEO: start {(StartCell < 0 ? "NONE (" + Fault + ")" : $"cell {StartCell / N},{StartCell % N} at {Start.x:0},{Start.y:0}, {StartDeepM:0} m inside a patch of {PatchHa:0} ha, {StartRoughM:0.0} m uneven, pass {StartPass}")}, wind from {WindFromDeg:0}, map {Fingerprint():x16}, {(Kept ? "unpacked" : "made")} in {BuildMs:0} ms{(LandGeoKeep.On ? "; " + LandGeoKeep.LastSaid : "")}";
+        public string Summary() => $"LAND GEO: start {(StartCell < 0 ? "NONE (" + Fault + ")" : $"cell {StartCell / N},{StartCell % N} at {Start.x:0},{Start.y:0}, {StartDeepM:0} m inside a patch of {PatchHa:0} ha, {StartRoughM:0.0} m uneven, {StartUpM:0} m over home, row {FactsRow}, pass {StartPass}")}, wind from {WindFromDeg:0}, map {Fingerprint():x16}, {(Kept ? "unpacked" : "made")} in {BuildMs:0} ms{(LandGeoKeep.On ? "; " + LandGeoKeep.LastSaid : "")}";
     }
 
     static class LandGeoTables
@@ -198,7 +203,7 @@ namespace GE.Survival.Terrain
                 .Optional("steep_lo_deg", 0f, 90f).Optional("steep_hi_deg", 0f, 90f).Optional("ice_within_m", 0f, 20000f).Optional("edge_within_m", 0f, 20000f));
             TableReader.Define(new TableSpec("land_facts").Number("wind_from_deg", -1f, 360f).Number("wind_fan_deg", 0f, 90f).Number("shelter_reach_m", 50f, 3000f).Whole("shelter_step_cells", 1, 50).Number("shelter_eye_m", 0f, 50f).Number("shelter_look_mean_m", 1f, 1000f).Number("shelter_mean_m", 1f, 1000f)
                 .Number("steep_mean_m", 1f, 1000f).Number("up_mean_m", 1f, 2000f).Number("over_mean_m", 1f, 2000f).Number("over_round_m", 10f, 5000f).Number("ice_least_ha", 0f, 100f).Number("smooth_m", 1f, 500f).Number("crumb_ha", 0f, 500f).Whole("crumb_rounds", 0, 10)
-                .Text("start_biome", 60).Number("start_deep_m", 0f, 2000f).Number("start_steep_deg", 1f, 60f).Number("start_shelter_deg", -90f, 90f).Number("start_dry_m", 0f, 2000f).Number("start_river_m", 0f, 2000f).Number("start_river_ha", 0.1f, 100000f).Number("start_even_round_m", 10f, 300f));
+                .Text("start_biome", 60).Number("start_deep_m", 0f, 2000f).Number("start_steep_deg", 1f, 60f).Number("start_shelter_deg", -90f, 90f).Number("start_dry_m", 0f, 2000f).Number("start_river_m", 0f, 2000f).Number("start_river_ha", 0.1f, 100000f).Number("start_even_round_m", 10f, 300f).Optional("start_up_hi_m", -500f, 2000f));
             TableReader.Define(new TableSpec("start_passes").Optional("even_hi_m", 0f, 1000f).Optional("near_m", 0f, 9000f).Optional("patch_least_ha", 0f, 100000f));
         }
     }

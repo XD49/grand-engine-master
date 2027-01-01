@@ -28,6 +28,8 @@ namespace GE.Survival.Inventory
         public Func<string, string> AboutOf = _ => "";
         /// <summary>A gear slot worn by the game's own flag today (warm clothes, the head light, the rifle), not a thing in a place: its id, or null</summary>
         public Func<int, string> WornByFlag = _ => null;
+        /// <summary>WORN-BY-HAND-1: this place holds a thing he wears by his own click: a shift click does what its right click does. Null: a shift click moves every thing, as before</summary>
+        public Func<int, bool> WearClick;
         /// <summary>A gear slot's charge, 0 to 1, or below 0: none drawn</summary>
         public Func<int, float> ChargeOf = _ => -1f;
         /// <summary>A thing's size in squares; 1 x 1 for every thing today (shaped gear: its own step)</summary>
@@ -42,6 +44,7 @@ namespace GE.Survival.Inventory
         public event Action<string> Refused;
         // a no is said in the help line for a few seconds, and told to the caller
         string said = ""; float saidUntil; const string HelpLine = "click: pick up, click a place: put down (or drag)    right click: split / wear    shift click: to the bar and back\nctrl click, or click or drag out of the window: drop    click a recipe: make    I or Esc: close";
+        const string WearHelp = "click: pick up, click a place: put down (or drag)    right click: split / wear    shift click: wear / bar\nctrl click, or click or drag out of the window: drop    click a recipe: make    I or Esc: close"; // WORN-BY-HAND-1
         void No(string why) { said = why; saidUntil = Time.unscaledTime + 3f; Refused?.Invoke(why); }
         public string Said => Time.unscaledTime < saidUntil ? said : "";
         /// <summary>The bar's places on the screen (InventoryView.PlaceRect), so a drag can end on the bar</summary>
@@ -146,6 +149,7 @@ namespace GE.Survival.Inventory
             if (m.LeftDown && at >= 0 && !Moves.At(Inv, at).Empty)
             {
                 if (m.Ctrl) { Drop(at, Moves.At(Inv, at).Count); return; }
+                if (m.Shift && WearClick != null && WearClick(at)) { Right(at); return; } // WORN-BY-HAND-1
                 if (m.Shift) { Quick(at); return; }
                 grab = Moves.Hold(Inv, at, Moves.At(Inv, at).Count); downAt = p; return;
             }
@@ -290,7 +294,7 @@ namespace GE.Survival.Inventory
         {
             if (Inv == null || !root || !Open) return;
             Flashing();
-            string no = Said; help.text = no.Length > 0 ? no : HelpLine; help.color = no.Length > 0 ? moving : dimInk;
+            string no = Said; help.text = no.Length > 0 ? no : WearClick != null ? WearHelp : HelpLine; help.color = no.Length > 0 ? moving : dimInk;
             weight.text = Weight; weight.color = WeightLoud ? moving : ink; feels.text = FeelsLike; gearLine.text = GearLine;
             if (grab.Held)
             {

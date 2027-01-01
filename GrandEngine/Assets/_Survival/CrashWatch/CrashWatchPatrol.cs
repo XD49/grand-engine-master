@@ -383,7 +383,8 @@ namespace GE.Survival.CrashWatch
         {
             if (!WreckBlocks || WreckOnMap <= 0 || !r.CrashRoot || x < wreckAll.min.x || x > wreckAll.max.x || z < wreckAll.min.z || z > wreckAll.max.z) return false;
             bool one1 = OneBand; float gy = one1 ? Mathf.Max(G(x, z), r.FloorTop(x, z)) : G(x, z), lo = one1 ? BodyLoM : 0.35f, hi = one1 ? BodyHiM : 0.95f; int n = Physics.OverlapBoxNonAlloc(new Vector3(x, gy + (lo + hi) * 0.5f, z), new Vector3(0.45f, (hi - lo) * 0.5f, 0.45f), wreckHits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) { var c = wreckHits[i]; if (!c || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill") continue; if (quiet) return true; WreckCellsClosed++; wreckBy[c.name] = wreckBy.TryGetValue(c.name, out int k) ? k + 1 : 1; return true; }
+            for (int i = 0; i < n; i++) { var c = wreckHits[i]; if (!c || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill" || IsTrunk(c)) continue; if (quiet) return true; WreckCellsClosed++; wreckBy[c.name] = wreckBy.TryGetValue(c.name, out int k) ? k + 1 : 1; return true; }
+            if (trunks.Count > 0 && TrunkInBox(new Vector3(x, gy + (lo + hi) * 0.5f, z), new Vector3(0.45f, (hi - lo) * 0.5f, 0.45f))) { if (!quiet) { WreckCellsClosed++; const string e = "(a trunk, still or real)"; wreckBy[e] = wreckBy.TryGetValue(e, out int k) ? k + 1 : 1; } return true; } // TRUNKS-BLOCK-1
             if (one1 && BodyShutInCell(x, z)) { if (!quiet) { WreckCellsClosed++; const string e = "(an edge the body cannot stand at)"; wreckBy[e] = wreckBy.TryGetValue(e, out int k) ? k + 1 : 1; } return true; }
             return false;
         }
@@ -393,7 +394,7 @@ namespace GE.Survival.CrashWatch
         bool BodyShutInCell(float x, float z)
         {
             float half = Swarm ? Swarm.settings.flowCellM * 0.5f : 0.5f, w = half + BodyRoundM; int n = Physics.OverlapBoxNonAlloc(new Vector3(x, Mathf.Max(G(x, z), r.FloorTop(x, z)) + 0.7f, z), new Vector3(w, 1.4f, w), wreckHits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore); bool near = n >= wreckHits.Length;
-            for (int i = 0; i < n && !near; i++) near = BodyWall(wreckHits[i]); if (!near) return false;
+            for (int i = 0; i < n && !near; i++) near = BodyWall(wreckHits[i]); if (!near && trunks.Count > 0) near = TrunkInBox(new Vector3(x, Mathf.Max(G(x, z), r.FloorTop(x, z)) + 0.7f, z), new Vector3(w, 1.4f, w)); if (!near) return false;
             for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) if (BodyIn(x + i * half * 0.5f, z + j * half * 0.5f)) return true; // a quarter cell apart, so no thin rib fits between two places
             return false;
         }
@@ -410,18 +411,19 @@ namespace GE.Survival.CrashWatch
         // STEEL-PROTECTS (the director 12-28: "No, steel protects"): a bite needs a clear line from the machine to him; a wreck solid or a closed bank between them stops it
         public bool SteelBetween(Vector3 from, Vector3 to)
         {
-            if (!r || !r.CrashRoot || (!r.InCrashBox(from) && !r.InCrashBox(to))) return false;
+            if (!r || !r.CrashRoot) return false; if (trunks.Count > 0 && TrunkNear(from + Vector3.up * 0.6f, to + Vector3.up * 1.0f, 0f)) return true; if (!r.InCrashBox(from) && !r.InCrashBox(to)) return false;
             Vector3 a = from + Vector3.up * 0.6f, b = to + Vector3.up * 1.0f; float len = (b - a).magnitude; if (len < 0.05f) return false;
             foreach (var (f, t) in new[] { (a, b), (b, a) }) foreach (var h in Physics.RaycastAll(f, (t - f) / len, len, ~0, QueryTriggerInteraction.Ignore)) if (BodyWall(h.collider)) return true;
             return false;
         }
         bool steelSaid; float openMid; int bitesAll, blockedAll, bitesSeen, blockedSeen; readonly HashSet<int> bitersIn = new HashSet<int>(); public int BitersN => bitersIn.Count; int blockedSaid;
         int BitersAdd(int k) { if (k >= 0) bitersIn.Add(k); return bitersIn.Count; }
-        bool BodyWall(Collider c) => c && !c.isTrigger && (r.BenchSolids.Contains(c) || (!c.attachedRigidbody && c.transform.IsChildOf(r.CrashRoot) && !CrashWatchRig.WalkBank(c) && c.name != "HULL_floor_fill")); // a built bench (BENCH-SPOT) is a wall too
+        bool BodyWall(Collider c) => c && !c.isTrigger && (r.BenchSolids.Contains(c) || (!c.attachedRigidbody && c.transform.IsChildOf(r.CrashRoot) && !CrashWatchRig.WalkBank(c) && c.name != "HULL_floor_fill" && !IsTrunk(c))); // a built bench (BENCH-SPOT) is a wall too
         public Vector3 LastHeldAt { get; private set; } public float LastHeldT { get; private set; } = -99f;
         bool BodyIn(float x, float z, float round = BodyRoundM)
         {
             float y = Mathf.Max(G(x, z), r.FloorTop(x, z));
+            if (trunks.Count > 0) { Vector3 b0 = new Vector3(x, y + BodyLoM + BodyRoundM, z), b1 = new Vector3(x, y + BodyHiM - BodyRoundM, z); if (OneBand ? TrunkNear(b0, b1, round) : TrunkNear(b0, b0, BodyRoundM) || TrunkNear(b1, b1, BodyRoundM)) return true; } // TRUNKS-BLOCK-1
             if (OneBand) { int m = Physics.OverlapCapsuleNonAlloc(new Vector3(x, y + BodyLoM + BodyRoundM, z), new Vector3(x, y + BodyHiM - BodyRoundM, z), round, bodyHits, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < m; i++) if (BodyWall(bodyHits[i])) return true; return false; } // one whole body: a thin tip of steel fitted between the two balls
             foreach (float up in new[] { BodyLoM + BodyRoundM, BodyHiM - BodyRoundM }) { int n = Physics.OverlapSphereNonAlloc(new Vector3(x, y + up, z), BodyRoundM, bodyHits, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (BodyWall(bodyHits[i])) return true; }
             return false;
@@ -440,7 +442,7 @@ namespace GE.Survival.CrashWatch
         }
         Vector3 BodyOut(Vector3 from, Vector3 to)
         {
-            if (!r || !r.CrashRoot || !r.InCrashBox(to) || !BodyIn(to.x, to.z)) return to;
+            if (!r || !r.CrashRoot || (!r.InCrashBox(to) && !(trunks.Count > 0 && TrunkNear(to, to + Vector3.up * BodyHiM, BodyRoundM))) || !BodyIn(to.x, to.z)) return to;
             if ((from - to).sqrMagnitude < 1e-8f || (BodyIn(from.x, from.z) && (!OneBand || BodyIn(from.x, from.z, BodyCoreM) || !BodyIn(to.x, to.z, BodyCoreM)))) return to;
             if (OneBand) return BodyRound(from, to);
             if (!BodyIn(to.x, from.z)) { BodyPushes++; return new Vector3(to.x, to.y, from.z); }
@@ -486,7 +488,7 @@ namespace GE.Survival.CrashWatch
         SphereCollider probeBallC; SphereCollider probeBall { get { if (!probeBallC) { var go = new GameObject("CW through probe ball"); go.hideFlags = HideFlags.HideAndDontSave; go.SetActive(false); probeBallC = go.AddComponent<SphereCollider>(); probeBallC.radius = 0.15f; } return probeBallC; } }
         void WreckTick()
         {
-            ThroughTick();
+            ThroughTick(); TrunksTick();
             if (Swarm) { var me0 = Me(); for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) nearHim = Mathf.Min(nearHim, Flat(Swarm.Pos[k] - me0).magnitude); }
             if (Life) { int b = Life.Bites, s = Life.BitesBlocked; bitesAll += b >= bitesSeen ? b - bitesSeen : b; blockedAll += s >= blockedSeen ? s - blockedSeen : s; bitesSeen = b; blockedSeen = s; } // the patrol keeps its own tally: the swarm's counters are gone when the night total is said
             if (Swarm && Life && Life.Bites != bitesSaid)
@@ -527,11 +529,13 @@ namespace GE.Survival.CrashWatch
             }
             bool floors = FloorsLate; if (Swarm && Swarm.WayShut != null != HullOpenOn) { Swarm.WayShut = HullOpenOn ? SteelBetween : null; Swarm.PlaceShut = HullOpenOn ? BodyStuckAt : null; } if (!Swarm || !WreckBlocks || !r.CrashRoot || (Time.time < wreckT && !floors)) return; wreckT = Time.time + 5f;
             if (Swarm.settings.groundRules && Time.time > groundSaidT) { int m = 0; float s0 = 9f, s1 = 0f, k0 = 9f, k1 = 0f; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) { m++; float s = Swarm.SnowShareOf(k), d = Swarm.SinkOf(k); s0 = Mathf.Min(s0, s); s1 = Mathf.Max(s1, s); k0 = Mathf.Min(k0, d); k1 = Mathf.Max(k1, d); }
-              if (m > 0) { groundSaidT = Time.time + 30f; Debug.Log($"CW ground (clock {(one && one.Clock != null ? one.Clock.Face : "-")}): {m} machines; the snow leaves them {s0 * 100f:0} to {s1 * 100f:0} % of their speed; drawn {k0 * 100f:0} to {k1 * 100f:0} cm deep in the snow; {Swarm.SnowCostCells} cells of their map cost more for deep snow; drift banks are {(BanksBlock ? "closed" : "open")} to them; the nearest any came to him since the last line {nearHim:0.0} m"); nearHim = 999f; } } int n = 0; var all = new Bounds(r.CrashRoot.position, Vector3.zero);
-            foreach (var c in r.CrashRoot.GetComponentsInChildren<Collider>()) { if (c.isTrigger || BankOpen(c) || c.name == "HULL_floor_fill") continue; n++; all.Encapsulate(c.bounds); }
+              if (m > 0) { groundSaidT = Time.time + 30f; Debug.Log($"CW ground (clock {(one && one.Clock != null ? one.Clock.Face : "-")}): {m} machines; the snow leaves them {s0 * 100f:0} to {s1 * 100f:0} % of their speed; drawn {k0 * 100f:0} to {k1 * 100f:0} cm deep in the snow; {Swarm.SnowCostCells} cells of their map cost more for deep snow; drift banks are {(BanksBlock ? "closed" : "open")} to them; the nearest any came to him since the last line {nearHim:0.0} m"); nearHim = 999f; } } int n = 0; var all = new Bounds(r.CrashRoot.position, Vector3.zero); if (MapStays) wreckNow.Clear();
+            foreach (var c in r.CrashRoot.GetComponentsInChildren<Collider>()) { if (c.isTrigger || BankOpen(c) || c.name == "HULL_floor_fill" || IsTrunk(c)) continue; n++; all.Encapsulate(c.bounds); if (MapStays) wreckNow[c] = c.bounds; }
+            foreach (var t in trunks) { n++; all.Encapsulate(t.Box); if (MapStays) wreckNow[t.C] = t.Box; } // TRUNKS-BLOCK-1: always counted, still or real, so the change between the two is no reason to read the whole map
+            if (MapStays) { n += OnlyHidden(ref all); if (WreckChanged(all, floors)) return; } // PATROL-MAP-1
             if (n == WreckOnMap && floors) { WreckBoxAgain(all); return; }
             if (n == WreckOnMap) { if (wreckBy.Count > 0 && Swarm.FlowReady) { string s = ""; foreach (var kv in wreckBy) s += $" '{kv.Key}' {kv.Value};"; bool his = r.HullNightLaid && WreckAt(r.HullBodyAt.x, r.HullBodyAt.z), fir = r.HullNightLaid && WreckAt(r.HullFireAt.x, r.HullFireAt.z); Debug.Log($"CW-17 patrol: the wreck's steel closes {WreckCellsClosed} cells of the swarm's map, by part:{s} his place by the hull fire is {(his ? "CLOSED to them" : "open to them")}, the hull fire's own spot is {(fir ? "CLOSED" : "open")}"); wreckBy.Clear(); ReachSay(); } return; }
-            floorsOnMap = r.FloorsRead; WreckOnMap = n; all.Expand(1f); wreckAll = all; WreckCellsClosed = 0; wreckBy.Clear(); Physics.SyncTransforms(); Swarm.SetSite(Swarm.Site); Debug.Log($"CW-17 patrol: {n} solids of the wreck are read as closed ground on the swarm's map");
+            floorsOnMap = r.FloorsRead; WreckOnMap = n; all.Expand(1f); wreckAll = all; WreckCellsClosed = 0; wreckBy.Clear(); Physics.SyncTransforms(); if (MapStays) WreckKnown(); Swarm.SetSite(Swarm.Site); Debug.Log($"CW-17 patrol: {n} solids of the wreck are read as closed ground on the swarm's map");
         }
         // ENEMY-GROUND-1 (the Lead 12-28: 'say every place where a closed bank cuts off a spot he can stand on'): a flood over the closed-ground test (rocks, the wreck's solids, closed banks;
         // 1 m cells, 70 m round the hull fire, from the box's rim inward) says how near to each crash fire's middle a machine's way can come. Their step-height rule is not in this count
@@ -586,7 +590,7 @@ namespace GE.Survival.CrashWatch
         void MakeSwarm()
         {
             var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>(); CrashWatchSheet.Made(Swarm); CrashWatchSheet.Made(Life);
-            Swarm.Host = r.T; Swarm.Blocked = RockAt; Swarm.FloorOver = r.FloorTop; Swarm.BodyRule = BodyOut; Life.SolidBetween = SteelBetween; RocksOnMap = -1; Swarm.FollowPlayer = false; Swarm.SetSite(r.SiteAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
+            Swarm.Host = r.T; Swarm.Blocked = RockAt; Swarm.FloorOver = r.FloorTop; Swarm.BodyRule = BodyOut; Life.SolidBetween = SteelBetween; RocksOnMap = -1; siteMoves = 0; Swarm.FollowPlayer = false; Swarm.SetSite(r.SiteAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
             hpWas = Swarm.settings.hp; biteHurtWas = Life.settings.biteHurt; biteEveryWas = Life.settings.biteEveryS; reachWas = Life.settings.reachM; bedFullWas = Life.settings.bedFullAt; farFullWas = Life.settings.farFullAt; bedNearWas = Life.settings.bedNearM; huntWas = Life.settings.huntTickets; biteTicketsWas = Life.settings.biteTickets;
         }
         void Live()
@@ -653,24 +657,29 @@ namespace GE.Survival.CrashWatch
             if (r.HullNightLaid) { float kw = 0f; foreach (var p in r.HullFireWood) foreach (var g in p.S) kw += g.Kw; float d = Flat(r.HullFireAt - me).magnitude; if (kw > 0.5f && d < bd) { bd = d; best = r.HullFireAt; } }
             return best;
         }
+        bool siteNear; int siteMoves; // MAP-READ-1: the map has moved (by its reading, or finished at once for a raid): counted and said once
+        void SiteSaid() { if (!Swarm || Swarm.SiteMoves == siteMoves) return; siteMoves = Swarm.SiteMoves; if (siteNear) SiteOuts++; else SiteBacks++; Debug.Log((siteWhere != null ? $"CW patrol rule: the swarm's map is round {siteWhere}" : siteNear ? "CW-17 patrol: he is at a sleeper, the swarm's map is round it" : "CW-17 patrol: the swarm's map is round the crash again") + "; " + Swarm.SiteNote); }
         void PatrolTick()
         {
             if (one == null || one.Clock == null || !LdOk) return;
-            { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy) return; }
+            { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy && AnewGoing) { if (!MapAnew()) Swarm.SiteStay(); } /* PATROL-MAP-1: the same place read anew goes on a little each frame */ else if (busy && Swarm.SiteReading) { quiet = true; Swarm.SiteFinish(); quiet = false; } SiteSaid(); if (busy) return; } // MAP-READ-1: a raid begins while the new map is being read: the rest of it in this frame, so none hunts on the map of another place
             // a sleeper takes the swarm's map to itself when it is set up (Swarm/SwarmSleeper.Arm). No raid: the map is the crash's again
             // Coder 4 (WALLS-CW-1): the map follows him. Within 90 m of a sleeper it is round that sleeper (so a box built there is on the map before any raid); he leaves it past 110 m and it is the crash's again
             RocksTick(); WreckTick(); if (ProbeHold) return; // a probe steers the swarm itself
-            if (Swarm)
+            if (Swarm && Rule) RuleMap(); // PATROL-PLAYER-1: the map lies round the signal they go to
+            else if (Swarm)
             {
                 Vector3 me = one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SiteAt; Vector3 want = r.SiteAt; SwarmSleeper near = null;
-                foreach (var sl in CrashWatchSleepers.Made) { if (!sl || sl.Taken) continue; bool mine = (Swarm.Site - sl.transform.position).sqrMagnitude < 1f; if (Flat(sl.transform.position - me).magnitude < (mine ? 110f : 90f)) { want = sl.transform.position; near = sl; break; } }
-                if ((Swarm.Site - want).sqrMagnitude > 1f) { Swarm.SetSite(want); Swarm.FollowPlayer = false; Swarm.Target = near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; if (near) SiteOuts++; else SiteBacks++; Debug.Log(near ? "CW-17 patrol: he is at a sleeper, the swarm's map is round it" : "CW-17 patrol: the swarm's map is round the crash again"); }
+                foreach (var sl in CrashWatchSleepers.Made) { if (!sl || sl.Taken) continue; bool mine = (Swarm.SiteWanted - sl.transform.position).sqrMagnitude < 1f; if (Flat(sl.transform.position - me).magnitude < (mine ? 110f : 90f)) { want = sl.transform.position; near = sl; break; } }
+                // MAP-READ-1: there is one map, so it moves (and is read anew) both when he comes near a sleeper and when he leaves it. It is read a little each frame beside the old one, and they walk on the old one until it is whole; quiet: these cells are not the wreck's count in the log
+                if ((Swarm.Site - want).sqrMagnitude <= 1f) { if (!MapAnew()) Swarm.SiteStay(); }
+                else { Swarm.FollowPlayer = false; quiet = true; siteNear = near; siteWhere = null; Swarm.SiteSoon(want, near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt); quiet = false; SiteSaid(); }
             }
             float now = Time.time - WokeAt, hour = Evening(one.Clock.HourNow);
             if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
             bool late = hour >= Evening(S.noSpawnAfterHour);
             // SLEEPER-FIX-1 (Coder 4 12-24): a patrol that comes due while the swarm's map is round a sleeper found its crash route off the map: 0 of 3 were made and it never came again. It is HELD until the map is the crash's again (he is past 110 m from the sleeper), then made
-            bool held = (Swarm && (Swarm.Site - r.SiteAt).sqrMagnitude > 1f) || (!S.ownJobOn && !RouteOnGround(0)); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
+            bool held = !Rule && (Swarm && (Swarm.Site - r.SiteAt).sqrMagnitude > 1f) || (!S.ownJobOn && !RouteOnGround(0)); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
             if (SearchOn && S.ownJobOn) { SearchDue(held); if (Swarm) { Live(); SearchTick(); } return; } // PATROL-SEARCH-1: drawn by a signal, one behaviour every night
             if (Patrol1AtS < 0f && !held && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { Patrol1AtS = now; SpawnPatrol(S.patrolN, 0); visitFirstH = hour; Visits = 1; }
             // PLAY-FIX-6 (4; the director 12-28: "More enemy through out the night"): the night from the first visit to its end (12 h after the start hour) is cut into nightVisits equal parts, one visit at the start of each;
