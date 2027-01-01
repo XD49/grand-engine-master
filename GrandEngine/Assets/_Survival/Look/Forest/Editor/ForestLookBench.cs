@@ -108,6 +108,8 @@ namespace GE.Survival.Look.Forest.EditorTools
                 case "s_sparkle": SnowLook.Sparkle = on; break; case "s_blown": SnowLook.Blown = on; break; case "s_fire": SnowLook.Fire = on; break; case "s_wells": SnowLook.Wells = on; break; case "s_drifts": SnowLook.Drifts = on; break; case "s_relief": SnowLook.Relief = on; break;
                 // DAY-LOOK-1
                 case "sunpath": SunPath.Path = on; SunPath.NoonDeg = 12f; break; case "sunpath22": SunPath.Path = on; SunPath.NoonDeg = on ? 22f : 12f; break;
+                case "haze": SunPath.Haze = on; break; case "haze_v2": SunPath.Haze = on; if (on) SunPath.HazeVisibility = 2f; break; case "haze_v4": SunPath.Haze = on; if (on) SunPath.HazeVisibility = 4f; break; case "haze_v12": SunPath.Haze = on; if (on) SunPath.HazeVisibility = 12f; break;
+                case "hazebest": SunPath.Haze = on; if (on) SunPath.HazeVisibility = hazeVis; break; case "noshaft": if (on) SunPath.HazeShaft = 0f; break; case "colour": SunPath.Colour = on; break;
                 case "twilight": SunPath.Twilight = on; break; case "moon": SunPath.Moon = on; break; case "overcast": SunPath.Overcast = on; break;
                 default: throw new System.Exception("no lever " + n);
             }
@@ -115,7 +117,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         /// <summary>"today" = every switch off; "control" = the bench's shaders in, every lever 0; "best" = the combined set; else one lever alone</summary>
         static void Set(string set)
         {
-            ForestLook.AllOff(); SunPath.NoonDeg = 12f;
+            ForestLook.AllOff(); SunPath.NoonDeg = 12f; SunPath.HazeVisibility = 1f; SunPath.HazeShaft = 0.85f;
             if (set == "best") foreach (var b in best) Lever(b, true); else if (set == "snowbest") foreach (var b in snowBest) Lever(b, true); else if (!set.StartsWith("today")) foreach (var b in set.Split('+')) { if (b == "snowbest") foreach (var q in snowBest) Lever(q, true); else Lever(b, true); }
             ForestLook.Ensure();
         }
@@ -284,6 +286,83 @@ namespace GE.Survival.Look.Forest.EditorTools
             int left = 0; foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) foreach (var m in r.sharedMaterials) if (m && m.shader && m.shader.name.StartsWith("GE/Survival/Look/")) left++;
             Check(!ForestLook.Live && left == 0, $"switches off again: no look object, {left} materials left on a bench shader");
         }
+        // look.day_haze: the hazy sun. parts: vis = "how much can we combine" (noon, toward the sun, four visibilities, forest and open ground); times = the pick (-flHazeVis)
+        // at sunrise, sunset and looking away from the sun; wash = the wash as today against look.day_colour; clip = a walk toward the sun (-flClip); cost
+        static float hazeVis = 2f;
+        static Cam Turned(Cam c, string name, float yaw, float pitch = 5f) => new Cam { Name = name, X = c.X, Z = c.Z, Over = c.Over, Yaw = yaw, Pitch = pitch, Fov = c.Fov };
+        static IEnumerator HazeRun()
+        {
+            var parts = new HashSet<string>((Arg("-flParts") ?? "vis").Split(',')); SnowLook.RowsADraw = 256; if (Arg("-flHazeVis") != null) hazeVis = F(Arg("-flHazeVis"));
+            File.WriteAllText(Path.Combine(dir, "day_shots.csv"), "file,camera looks toward (compass),light comes from (compass),light height deg,path sun yaw,path sun deg,path moon yaw,path moon deg,clock,daylight,sun strength,shadow strength,weather\n");
+            foreach (var n in new[] { "gs2", "go" }) if (!cams.ContainsKey(n)) { Check(false, "no camera " + n); yield break; }
+            var c0 = O.Clock; float dayS = DayClock.DayS(c0.S), turn = DayClock.TurnS(c0.S); Cam f = cams["gs2"], o = cams["go"]; // gs4 stands in the shadow of a ridge to the south at 12 deg: no sun reaches it
+            System.Func<string, float, IEnumerator> at = null;
+            at = (name, t) => AtTime(c0, name, t);
+            if (parts.Contains("vis"))
+            {
+                yield return at("noon", dayS * 0.5f - turn * 0.5f);
+                foreach (var c in new[] { Turned(f, "gfsun", 180f), Turned(o, "gosun", 180f) })
+                {
+                    yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+                    foreach (var s in new[] { "today", "haze", "haze_v2", "haze_v4", "haze_v12", "haze+snowbest", "haze_v2+snowbest", "haze_v4+snowbest", "haze_v12+snowbest", "haze_v2+noshaft", "sunpath22+haze_v2", "sunpath22+haze_v4", "today_again" }) { Set(s); yield return Frames(8); DayShot(c, s, "vis_noon"); }
+                    Set("today"); yield return Frames(3); Time.timeScale = 1f;
+                }
+            }
+            if (parts.Contains("times"))
+            {
+                foreach (var tm in new (string name, float t, float yaw)[] { ("sunrise", dayS * 0.15f - turn * 0.5f, 148f), ("sunset", dayS * 0.92f - turn * 0.5f, 218f), ("noonaway", dayS * 0.5f - turn * 0.5f, 0f), ("noonside", dayS * 0.5f - turn * 0.5f, 110f) })
+                {
+                    yield return at(tm.name, tm.t);
+                    foreach (var c in new[] { Turned(f, "gft", tm.yaw), Turned(o, "got", tm.yaw) })
+                    {
+                        yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+                        foreach (var s in new[] { "today", "hazebest", "hazebest+snowbest", "hazebest+snowbest+colour" }) { Set(s); yield return Frames(8); DayShot(c, s, "time_" + tm.name); }
+                        Set("today"); yield return Frames(3); Time.timeScale = 1f;
+                    }
+                }
+            }
+            if (parts.Contains("wash"))
+            {
+                yield return at("noon", dayS * 0.5f - turn * 0.5f);
+                foreach (var c in new[] { Turned(f, "gfsun", 180f), Turned(o, "gosun", 180f), Turned(f, "gfn", 0f) })
+                {
+                    yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+                    foreach (var s in new[] { "today", "colour", "snowbest", "snowbest+colour", "hazebest+snowbest", "hazebest+snowbest+colour" }) { Set(s); yield return Frames(8); DayShot(c, s, "wash_noon"); }
+                    Set("today"); yield return Frames(3); Time.timeScale = 1f;
+                }
+            }
+            if (parts.Contains("clip") && Arg("-flClip") != null)
+            {   // a walk toward the sun through the trunks, the pick on. Frames only; the film is made outside and stays out of git
+                yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(f, "gfsun", 180f); yield return Stand(c);
+                string cd = Path.GetFullPath(Arg("-flClip")); Directory.CreateDirectory(cd); Set("hazebest+snowbest"); yield return Frames(8); int fr = 0;
+                yield return Filmed(Walk(180f, 16f), cd, () => fr++); yield return Filmed(Walk(150f, 8f), cd, () => fr++); Set("today"); Say($"  the clip: {fr} frames in {cd}");
+            }
+            if (parts.Contains("cost"))
+            {
+                yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(f, "gfsun", 180f); yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+                var sets = new List<string> { "today", "today2", "sunpath", "haze", "haze+noshaft", "haze_v2", "colour", "haze_v2+snowbest", "haze_v2+snowbest+colour" };
+                var got = new Dictionary<string, List<double>>(); foreach (var s in sets) got[s] = new List<double>();
+                var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
+                for (int round = 0; round < 7; round++)
+                    foreach (var s in sets)
+                    {
+                        Set(s); yield return Frames(6);
+                        var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
+                        double ms = Draws(cam, rt, one, 30); cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
+                        if (round > 0) got[s].Add(ms);
+                    }
+                RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); Set("today"); yield return Frames(4); Time.timeScale = 1f;
+                foreach (var s in sets) { var l = got[s]; l.Sort(); File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "haze_noon,{0},{1},{2:0.000},{3:0.000},{4:0.000}\n", c.Name, s, l[l.Count / 2], l[0], l[l.Count - 1])); Say($"  cost {s}: {l[l.Count / 2]:0.000} ms a draw (least {l[0]:0.000}, most {l[l.Count - 1]:0.000})"); }
+            }
+            c0.Paused = true; Rule(true); Set("today"); yield return Frames(5);
+            int left = 0; foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) foreach (var m in r.sharedMaterials) if (m && m.shader && m.shader.name.StartsWith("GE/Survival/Look/")) left++;
+            Check(!ForestLook.Live && left == 0, $"switches off again: no look object, {left} materials left on a bench shader");
+        }
+        static IEnumerator AtTime(DayClock c0, string name, float t)
+        {
+            c0.Paused = true; c0.Set(t); Rule(true); MildDay(false); O.SetWeatherNow(WeatherKind.Snowfall); yield return Secs(12f);
+            Say($"  {name}: clock {c0.Face}, daylight {c0.Light:0.00}, weather {O.Snow.Weather.Kind}, fog {RenderSettings.fogStartDistance:0} to {RenderSettings.fogEndDistance:0} m");
+        }
         // parts (-flParts, comma): day = white day at gs1 (in the forest) and gs2 (open ground); trail = he walks a line four times, then once more half way; bliz = the day
         // blizzard, held; night = by one fire; cost = the timing (only when alone); clip = frames of a walk (-flClip folder)
         static IEnumerator Snow()
@@ -436,6 +515,7 @@ namespace GE.Survival.Look.Forest.EditorTools
             if (mode == "scout") { yield return Scout(me, forest); yield break; }
             if (mode == "snow") { yield return Snow(); yield break; }
             if (mode == "day") { yield return Day(); yield break; }
+            if (mode == "haze") { yield return HazeRun(); yield break; }
             if (mode == "nightset")
             {   // the night set for the hand-in: calm night and night blizzard, each lever and the set
                 string[] ns = { "today", "airglow", "airglow+airshafts", "fireshadow", "airglow+airshafts+fireshadow", "airglow+airshafts+fireshadow+airsnow", "today_again" };

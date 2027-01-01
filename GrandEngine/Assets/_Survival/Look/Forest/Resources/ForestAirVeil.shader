@@ -32,6 +32,7 @@ Shader "GE/Survival/Look/ForestAirVeil"
             float4 _GEF_AirL0, _GEF_AirL1, _GEF_AirL2, _GEF_AirL3;     // fire lights: xyz place, w = reach m (0 = none)
             half4 _GEF_AirC0, _GEF_AirC1, _GEF_AirC2, _GEF_AirC3;      // their colour times strength (linear)
             float4 _GEF_SunGlow, _GEF_SunGlow2; half4 _GEF_SunGlowCol, _GEF_SunBandCol; // DAY-LOOK-1 (SunPath writes them; all 0 = nothing)
+            float4 _GEF_Haze, _GEF_Haze2; half4 _GEF_HazeCol, _GEF_HazeCool; // look.day_haze (SunPath writes them; all 0 = nothing)
             half4 _GEF_AirSnowCol;           // what a flake sends back under the sky's light alone
 
             struct V { float4 pos : SV_POSITION; };
@@ -67,6 +68,27 @@ Shader "GE/Survival/Look/ForestAirVeil"
                     dark = max(dark, trunk * (0.55 + 0.45 * f)); // one trunk on the way is enough: the ray behind it is dark, darkest behind a trunk close to the fire
                 }
                 return lerp(1.0 - dark, 1.0, saturate(len * 0.3)); // far out on the screen the ray has widened into nothing
+            }
+
+            // THE SUN'S SHAFTS (look.day_haze): how much of the sun's light in the air reaches this pixel's line of sight past the trunks. Steps on the screen from the
+            // pixel toward the sun's place; a thing standing NEAR (little fog in front of it) is a trunk in the light, and the air behind it, seen from here, is in its shadow.
+            // Screen-space: only what is on the screen casts, and it fades by itself as he turns away (the steps leave the screen). 20 depth readings a pixel.
+            half SunShaft(float2 uv, float3 sunDir, float jitter, float invFog)
+            {
+                float3 far = _WorldSpaceCameraPos + sunDir * 2000.0;
+                float vz = -mul(UNITY_MATRIX_V, float4(far, 1.0)).z; if (vz < 1.0) return 1.0;      // the sun is behind him
+                float3 ndc = ComputeNormalizedDeviceCoordinatesWithZ(far, UNITY_MATRIX_VP);
+                float2 to = ndc.xy - uv; float2 asp = float2(_ScaledScreenParams.x / _ScaledScreenParams.y, 1.0); float len = length(to * asp);
+                float2 stepTo = to * min(1.0, 0.55 / max(len, 1e-4));                                  // never more than about half the picture's height: a shaft fades out
+                const int N = 20; float dark = 0.0, wsum = 0.0;
+                for (int k = 0; k < N; k++)
+                {
+                    float f = (k + jitter) / N; float2 s = uv + stepTo * f; float w = 1.0 - f * 0.75; wsum += w;
+                    if (any(s < 0.0) || any(s > 1.0)) continue;
+                    float ez = LinearEyeDepth(SampleSceneDepth(s), _ZBufferParams);
+                    dark += w * (1.0 - smoothstep(0.25, 0.7, ez * invFog));
+                }
+                return 1.0 - saturate(dark / wsum * 2.2);
             }
 
             // One depth of falling snow: a shell r metres from the eye, flakes in cells that fall and drift with the wind
@@ -118,6 +140,23 @@ Shader "GE/Survival/Look/ForestAirVeil"
                     half2 flat = normalize(dir.xz + 1e-5), sunFlat = normalize(_GEF_SunGlow.xz + 1e-5);
                     half band = exp(-abs(dir.y - 0.015) * 26.0) * pow(saturate(dot(flat, sunFlat) * 0.5 + 0.5), 6.0) * _GEF_SunGlow2.z;
                     add += (_GEF_SunGlowCol.rgb * patch + _GEF_SunBandCol.rgb * band) * air * (1.0 - alpha);
+                }
+
+                // look.day_haze, THE SUN IN THE FOG: fog lit by a low sun is brightest toward the sun (water drops and ice crystals throw light mostly onward, a little
+                // to the sides, least back) and a tone cooler on the far side. The sun itself shows as a pale disc with no edge. All of it is light IN the air: it grows
+                // with the depth of fog looked through, so a near trunk stays dark against it, and the trunks cut shafts out of it.
+                if (_GEF_Haze.w > 0)
+                {
+                    float3 sd = normalize(_GEF_Haze.xyz); float c = dot(dir, sd); half toSun = saturate(c);
+                    half air = sky ? 1.0 : saturate(depth * _GEF_Haze2.z);
+                    half wide = pow(toSun, 2.5) * 0.22 + pow(toSun, 7.0) * 0.55 + pow(toSun, 70.0) * 1.1;
+                    half sh = 1.0;
+                    if (_GEF_Haze2.y > 0 && toSun > 0.2) sh = lerp(1.0, SunShaft(uv, sd, InterleavedGradientNoise(i.pos.xy, 0), _GEF_Haze2.z), _GEF_Haze2.y * smoothstep(0.2, 0.6, toSun));
+                    half far = sky ? 1.0 : saturate((depth * _GEF_Haze2.z - 0.75) * 4.0);
+                    half disc = smoothstep(0.99950, 0.99985, c) * 2.5 * _GEF_Haze2.x * far;                    // about 1.3 deg across: the real disc (0.5 deg) swollen by the fog
+                    add += _GEF_HazeCol.rgb * ((wide * air * lerp(1.0, 0.45 + 0.85 * sh, _GEF_Haze2.y) * sh + disc * lerp(0.35, 1.0, sh)) * _GEF_Haze.w) * (1.0 - alpha);
+                    half away = saturate(0.62 - c * 0.62); half a = _GEF_Haze2.w * away * air * _GEF_Haze.w;
+                    add = add * (1.0 - a) + _GEF_HazeCool.rgb * a; alpha = alpha * (1.0 - a) + a;
                 }
 
                 // GROUND MIST: thickness falls off with height over the ground; the sum along the ray is closed form. Patches drift with the wind.

@@ -33,6 +33,8 @@ namespace GE.Survival.Look.Forest
             SwStatic("look.twilight", () => SunPath.Twilight, v => { SunPath.Twilight = v; ForestLook.Ensure(); });    // a blue hour at each end of the day, as a look only (the clock is not touched)
             SwStatic("look.moon_path", () => SunPath.Moon, v => { SunPath.Moon = v; ForestLook.Ensure(); });           // the night's light comes from a moon on its own path
             SwStatic("look.day_overcast", () => SunPath.Overcast, v => { SunPath.Overcast = v; ForestLook.Ensure(); }); // bright overcast: a pale patch where the sun stands, soft long shadows
+            SwStatic("look.day_haze", () => SunPath.Haze, v => { SunPath.Haze = v; ForestLook.Ensure(); });            // the hazy sun: the foggy day with a low sun seen in the fog, shafts from the trunks, soft blue shadows
+            SwStatic("look.day_colour", () => SunPath.Colour, v => { SunPath.Colour = v; ForestLook.Ensure(); });      // the wash toned down: air and shade a touch blue, sunlight a touch warm, more saturation
             // SNOW-LOOK-2: the snow itself (SnowLook). What each is: reports/lead/snow-look-2/README.md
             SwStatic("look.snow_form", () => SnowLook.Form, v => { SnowLook.Form = v; ForestLook.Ensure(); });           // flat light: hollows a tone darker, crests a touch lighter
             SwStatic("look.snow_blue", () => SnowLook.Blue, v => { SnowLook.Blue = v; ForestLook.Ensure(); });           // every shade on snow is blue-grey, never neutral grey

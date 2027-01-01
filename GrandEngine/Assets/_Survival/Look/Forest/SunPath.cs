@@ -26,10 +26,12 @@ namespace GE.Survival.Look.Forest
     // NOT a second clock and not a change to the clock: day length, daylight for play (cold, enemies) stay exactly the clock's.
     public static class SunPath
     {
-        public static bool Path, Twilight, Moon, Overcast;
-        public static bool Any => Path || Twilight || Moon || Overcast;
-        public static bool AirNeeded => Twilight || Overcast;   // the glow in the sky is drawn by the air layer
-        public static void AllOff() { Path = Twilight = Moon = Overcast = false; }
+        public static bool Path, Twilight, Moon, Overcast, Haze, Colour;
+        public static bool Any => Path || Twilight || Moon || Overcast || Haze || Colour;
+        public static bool AirNeeded => Twilight || Overcast || Haze;
+        /// <summary>A soft cast shadow falls by day (the ground's blue shade is needed)</summary>
+        public static bool SoftShadow => Overcast || Haze;   // the glow in the sky is drawn by the air layer
+        public static void AllOff() { Path = Twilight = Moon = Overcast = Haze = Colour = false; }
 
         // ---------------- the rows (one place) ----------------
         public static float NoonDeg = 12f;                       // the sun's height at noon (a far-north midwinter sun; the CLEAR look's own 22 is not touched)
@@ -38,6 +40,16 @@ namespace GE.Survival.Look.Forest
         public static float MoonPeakDeg = 50f, MoonRiseYaw = 45f, MoonSetYaw = 315f; // the winter full moon rides high: up in the north-east as the sun sets south-west, through south, down in the north-west
         public static float OvercastShadow = 0.4f;               // look.day_overcast: how much of a cast shadow a thin overcast lets through (0 = the white day's none)
         public static Color OvercastSun = new Color(1f, 0.965f, 0.90f), BlueHour = new Color(0.74f, 0.82f, 1f), Band = new Color(1f, 0.62f, 0.38f);
+
+        // look.day_haze (the director, 1 Jan: "the day is not clear but we can see the sun ... God ray effect ... combine the low visibility with this"): the approved foggy
+        // day with a low sun standing IN the fog: a pale disc and a wide glow, shafts from the trunks, long soft blue shadows. It brings the sun's path with it.
+        public static float HazeShadow = 0.5f;                   // the strength of a cast shadow by day under the hazy sun (the white day's own row is 0)
+        public static float HazeVisibility = 1f;                 // 1 = the approved fog distances untouched. The bench's "how much can we combine" sheet sets 2, 4, 12
+        public static float HazeGlow = 1f, HazeDisc = 1f, HazeShaft = 0.85f, HazeCool = 0.30f; // the glow round the sun, the disc, how dark a shaft, how much cooler the air away from the sun
+        public static Color HazeSunHigh = new Color(1f, 0.95f, 0.84f), HazeSunLow = new Color(1f, 0.78f, 0.55f), HazeAway = new Color(0.80f, 0.88f, 1.0f); // the sun's light through fog at noon, on the horizon; the air on the far side
+        // look.day_colour (the director, 1 Jan: "the wash out is too prominent. It need to tone down ... more color now. But not too much"): see ForestLook.Coloured for the grade's share
+        public static Color ColourAir = new Color(0.93f, 0.975f, 1.05f), ColourSun = new Color(1f, 0.94f, 0.82f); // the air and the shade a touch blue, the sun's light a touch warm
+        public static float ColourSaturation = 22f, ColourContrast = 8f;   // the grade: URP colour adjustments, -100..100
 
         /// <summary>What the path says now (the bench writes it on every still)</summary>
         public static float SunYawNow { get; private set; }
@@ -49,7 +61,10 @@ namespace GE.Survival.Look.Forest
         public static Vector3 TowardLight { get; private set; } = Vector3.up;
 
         static readonly int idSunTo = Shader.PropertyToID("_GE_SunTo"), idGlow = Shader.PropertyToID("_GEF_SunGlow"), idGlow2 = Shader.PropertyToID("_GEF_SunGlow2"), idGlowCol = Shader.PropertyToID("_GEF_SunGlowCol"),
-            idBandCol = Shader.PropertyToID("_GEF_SunBandCol"), idWx = Shader.PropertyToID("_GE_Wx");
+            idBandCol = Shader.PropertyToID("_GEF_SunBandCol"), idWx = Shader.PropertyToID("_GE_Wx"),
+            idHaze = Shader.PropertyToID("_GEF_Haze"), idHaze2 = Shader.PropertyToID("_GEF_Haze2"), idHazeCol = Shader.PropertyToID("_GEF_HazeCol"), idHazeCool = Shader.PropertyToID("_GEF_HazeCool");
+        /// <summary>How strongly the hazy sun shows now, 0..1 (0 at night and with the switch off)</summary>
+        public static float HazeNow { get; private set; }
 
         /// <summary>The sun at clock time t: compass yaw and height, deg. Up from the middle of the dawn turn to the middle of the evening turn (as the CLEAR look's sun);
         /// with `twilightS` it comes up that much later and goes down that much earlier, and sinks at most 18 deg under the horizon in the night.</summary>
@@ -80,23 +95,24 @@ namespace GE.Survival.Look.Forest
             SunYawNow = sy; SunDegNow = sd; MoonYawNow = my; MoonDegNow = md;
             var sun = rig.Sun; var toSun = WorldCompass.Toward(sy, sd);
             Vector3 toward = sun ? -sun.transform.forward : Vector3.up;   // the game's own (one fixed direction in every weather but CLEAR)
-            if (sun && (Path || Moon))
+            bool path = Path || Haze; // the hazy sun brings the path with it (one switch for the director)
+            if (sun && (path || Moon))
             {
                 Quaternion own = sun.transform.rotation, rot = own; float k = 1f;
-                if (Path && sd > 0f)
+                if (path && sd > 0f)
                 {   // the sun is up: it stands where the path says. Never flatter than 1.5 deg (a light lying in the ground plane lights nothing and its shadows run for ever)
                     rot = Quaternion.LookRotation(-WorldCompass.Toward(sy, Mathf.Max(sd, 1.5f)));
                     if (!Moon) rot = Quaternion.Slerp(own, rot, d);            // without the moon's own path the night keeps the game's direction: the light swings over in the turn
                     k = Mathf.SmoothStep(0.25f, 1f, Mathf.InverseLerp(0f, 5f, sd)); // a sun on the horizon shines through far more air: weaker
                 }
-                else if (Path && Twilight && d > 0.5f) k = 0f;                  // blue hour: the sun is down while the clock still says day: no direct light, the sky alone lights
+                else if (path && Twilight && d > 0.5f) k = 0f;                  // blue hour: the sun is down while the clock still says day: no direct light, the sky alone lights
                 if (Moon && md > 0f && sd <= 0f)
                 {
                     rot = Quaternion.LookRotation(-WorldCompass.Toward(my, Mathf.Max(md, 3f)));
                     k = Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 12f, md)));
                 }
                 sun.transform.rotation = rot; sun.intensity *= k; toward = -sun.transform.forward;
-                if (Path && sd > 0f && RenderSettings.skybox && RenderSettings.skybox.HasProperty("_SunDir")) RenderSettings.skybox.SetVector("_SunDir", toSun); // the CLEAR look's sky disc follows
+                if (path && sd > 0f && RenderSettings.skybox && RenderSettings.skybox.HasProperty("_SunDir")) RenderSettings.skybox.SetVector("_SunDir", toSun); // the CLEAR look's sky disc follows
             }
             TowardLight = toward;
             Shader.SetGlobalVector(idSunTo, new Vector4(toward.x, toward.y, toward.z, sd));
@@ -104,6 +120,18 @@ namespace GE.Survival.Look.Forest
             // BRIGHT OVERCAST: the cloud is thin enough to show where the sun stands: a pale bright patch there, a soft long shadow from every trunk, the lit side a touch warm
             float over = Overcast ? d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1f, 4f, sd)) : 0f;
             if (over > 0f && sun) { sun.shadowStrength = Mathf.Max(sun.shadowStrength, OvercastShadow * over); sun.color = Color.Lerp(sun.color, sun.color * OvercastSun, over); }
+
+            // THE HAZY SUN: shadows at part strength, the sun's light warm (warmer the lower it stands: more air on the way takes the blue out)
+            float hz = Haze ? d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1f, 3f, sd)) : 0f; HazeNow = hz;
+            var hazeSun = Color.Lerp(HazeSunLow, HazeSunHigh, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, 11f, sd)));
+            if (hz > 0f && sun) { sun.shadowStrength = Mathf.Max(sun.shadowStrength, HazeShadow * hz); sun.color = Color.Lerp(sun.color, sun.color * hazeSun, hz); }
+            // MORE COLOUR: the air and the shade a touch blue, the sun's light a touch warm (the grade's share is ForestLook.Coloured)
+            if (Colour)
+            {
+                var fog = RenderSettings.fogColor * ColourAir; fog.a = 1f; RenderSettings.fogColor = fog; RenderSettings.ambientLight *= ColourAir; if (sun) sun.color *= ColourSun;
+                foreach (var cam in Camera.allCameras) if (cam.cameraType == CameraType.Game && cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = fog;
+                var wx = Shader.GetGlobalVector(idWx); var lin = ColourAir.linear; Shader.SetGlobalVector(idWx, new Vector4(wx.x * lin.r, wx.y * lin.g, wx.z * lin.b, wx.w));
+            }
 
             // TWILIGHT, the blue hour: the sun is under the horizon, the whole sky is the lamp and it is blue; a warm band lies on the horizon where the sun went
             float tw = Twilight ? d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, -3f, sd)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-7f, -12f, sd))) : 0f;
@@ -121,11 +149,33 @@ namespace GE.Survival.Look.Forest
             Shader.SetGlobalVector(idGlow2, new Vector4(5f, 1f / fogEnd, tw * 0.32f, 0f));
             Shader.SetGlobalVector(idGlowCol, (Vector4)(RenderSettings.fogColor.linear * ((Color)OvercastSun).linear));
             Shader.SetGlobalVector(idBandCol, (Vector4)(Band.linear * RenderSettings.fogColor.linear.maxColorComponent * 1.6f));
+            // the hazy sun in the air layer: xyz toward the sun, w how strongly; 2: x the disc, y the shafts, z 1 / fog end (written per camera), w the cool far side
+            float top = RenderSettings.fogColor.linear.maxColorComponent;
+            Shader.SetGlobalVector(idHaze, new Vector4(toSun.x, toSun.y, toSun.z, hz * HazeGlow));
+            Shader.SetGlobalVector(idHaze2, new Vector4(HazeDisc, HazeShaft, 1f / fogEnd, HazeCool));
+            Shader.SetGlobalVector(idHazeCol, (Vector4)(hazeSun.linear * top));
+            Shader.SetGlobalVector(idHazeCool, (Vector4)(RenderSettings.fogColor.linear * HazeAway.linear));
+        }
+
+        // VISIBILITY (only the bench's sheet moves it from 1): the fog's distances are stretched for ONE camera's draw and put back right after it, so the game's own
+        // fog rows, the weather's day look and anything that reads the fog between frames never see the stretched numbers.
+        static float start0, end0, far0; static bool stretched;
+        public static void CameraBegin(Camera cam)
+        {
+            if (!Haze || HazeVisibility == 1f || stretched || cam.cameraType != CameraType.Game) return;
+            start0 = RenderSettings.fogStartDistance; end0 = RenderSettings.fogEndDistance; far0 = cam.farClipPlane; stretched = true;
+            RenderSettings.fogStartDistance = start0 * HazeVisibility; RenderSettings.fogEndDistance = end0 * HazeVisibility; cam.farClipPlane = Mathf.Max(far0, end0 * HazeVisibility + 5f);
+            Shader.SetGlobalVector(idHaze2, new Vector4(HazeDisc, HazeShaft, 1f / Mathf.Max(20f, end0 * HazeVisibility), HazeCool));
+        }
+        public static void CameraEnd(Camera cam)
+        {
+            if (!stretched) return; stretched = false;
+            RenderSettings.fogStartDistance = start0; RenderSettings.fogEndDistance = end0; if (cam) cam.farClipPlane = far0;
         }
 
         public static void Release()
         {
-            foreach (int id in new[] { idGlow, idGlow2, idGlowCol, idBandCol }) Shader.SetGlobalVector(id, Vector4.zero);
+            foreach (int id in new[] { idGlow, idGlow2, idGlowCol, idBandCol, idHaze, idHaze2, idHazeCol, idHazeCool }) Shader.SetGlobalVector(id, Vector4.zero); HazeNow = 0f;
             Shader.SetGlobalVector(idSunTo, new Vector4(0f, 1f, 0f, 0f)); TwilightNow = 0f;
         }
     }

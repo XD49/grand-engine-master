@@ -24,7 +24,7 @@ namespace GE.Survival.Look.Forest
         // ---------------- the switches (my-switches rows look.forest_*, ForestLookSheetRows) ----------------
         public static bool SnowCap, Hoar, Wood, Sway, LowFog, ToneSteps, Veil, Sparkle, Shade, Ridges, FireShadow, SkyLight, Grade;
         public static bool BarkAny => SnowCap || Hoar || Wood || Sway || LowFog || ToneSteps || Veil || Control;
-        public static bool GroundAny => Sparkle || Shade || Ridges || FireShadow || LowFog || Veil || Control || SnowLook.Any || SunPath.Overcast;
+        public static bool GroundAny => Sparkle || Shade || Ridges || FireShadow || LowFog || Veil || Control || SnowLook.Any || SunPath.SoftShadow;
         // THE AIR (the full-screen layer of ForestAirVeil.shader): ground mist, the fire's glow in the air, the shafts trunks cut from it, falling snow in depth, the sky's haze
         public static bool AirMist, AirGlow, AirShafts, AirSnow, AirSky;
         public static bool AirAny => AirMist || AirGlow || AirShafts || AirSnow || AirSky || SunPath.AirNeeded;
@@ -93,7 +93,7 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
             Shader.SetGlobalVector(idSway, Sway ? new Vector4(SwayM, TrembleM, SwaySpeed, 1f) : Vector4.zero);
             Shader.SetGlobalVector(idFog, new Vector4(LowFog ? 1f : 0f, FogFallM, FogDownMax, ToneSteps ? Steps : 0f));
             Shader.SetGlobalVector(idMist, new Vector4(Veil ? VeilAmt : 0f, VeilHighM, VeilPatchM, 0f));
-            Shader.SetGlobalVector(idSnow, new Vector4(Sparkle ? SparkleAmt : 0f, Shade || SunPath.Overcast ? ShadeAmt : 0f, Ridges ? RidgeAmt : 0f, FireShadow ? 1f : 0f));
+            Shader.SetGlobalVector(idSnow, new Vector4(Sparkle ? SparkleAmt : 0f, Shade || SunPath.SoftShadow ? ShadeAmt : 0f, Ridges ? RidgeAmt : 0f, FireShadow ? 1f : 0f));
             Shader.SetGlobalVector(idShade, new Vector4(ShadeTint.r, ShadeTint.g, ShadeTint.b, 1f));
 
             if ((AirAny || SnowLook.Fire) && Time.unscaledTime >= nextFires)
@@ -102,7 +102,7 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
                 foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Point && l.isActiveAndEnabled) fires.Add(l);
             }
             SunPath.Frame(rig); // DAY-LOOK-1: the sun's path, the blue hour, the moon, the bright overcast (after the rig's own light; before the air reads the fog)
-            Sky(SkyLight); Graded(Grade); Air(AirAny); SnowLook.Frame(toward, ms);
+            Sky(SkyLight); Graded(Grade); Coloured(SunPath.Colour); Air(AirAny); SnowLook.Frame(toward, ms);
         }
 
         // THE AIR: one full-screen triangle, drawn for whichever camera draws (nothing here knows a player). What depends on the camera (the ground under it, the fires
@@ -127,10 +127,12 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
             Shader.SetGlobalVector(idAir2, new Vector4(AirSky ? AirSkyAmt : 0f, GlowK * Mathf.Clamp(140f / fogEnd, 0.6f, 1.3f), ShaftDepthM, 0.13f * Mathf.Clamp(70f / fogEnd, 1f, 2.6f)));
             Shader.SetGlobalVector(idAirSnow, (Vector4)(RenderSettings.fogColor.linear * 1.18f));
         }
-        void OnEnable() { RenderPipelineManager.beginCameraRendering += PerCamera; }
-        void OnDisable() { RenderPipelineManager.beginCameraRendering -= PerCamera; }
+        void OnEnable() { RenderPipelineManager.beginCameraRendering += PerCamera; RenderPipelineManager.endCameraRendering += AfterCamera; }
+        void OnDisable() { RenderPipelineManager.beginCameraRendering -= PerCamera; RenderPipelineManager.endCameraRendering -= AfterCamera; SunPath.CameraEnd(null); }
+        void AfterCamera(ScriptableRenderContext ctx, Camera cam) { SunPath.CameraEnd(cam); }
         void PerCamera(ScriptableRenderContext ctx, Camera cam)
         {
+            SunPath.CameraBegin(cam);
             bool air = AirAny && veil; if (!air && !SnowLook.Any) return;
             var at = cam.transform.position; float ground = at.y - 1.7f;
             if (!land) land = FindAnyObjectByType<TerrainOne>();
@@ -208,8 +210,22 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
             volume.weight = Mathf.Clamp01(GradeAmt);
         }
 
+        // MORE COLOUR (look.day_colour): the wash toned down. The grade's share: saturation and a little contrast, one global volume over the game's own.
+        Volume colVolume; VolumeProfile colProfile; ColorAdjustments colAdj;
+        void Coloured(bool on)
+        {
+            if (!on) { if (colVolume) colVolume.weight = 0f; return; }
+            if (!colVolume)
+            {
+                var go = new GameObject("colour"); go.transform.SetParent(transform, false); colVolume = go.AddComponent<Volume>(); colVolume.isGlobal = true; colVolume.priority = 21f;
+                colProfile = ScriptableObject.CreateInstance<VolumeProfile>(); colAdj = colProfile.Add<ColorAdjustments>(true); colVolume.sharedProfile = colProfile;
+            }
+            colAdj.saturation.Override(SunPath.ColourSaturation); colAdj.contrast.Override(SunPath.ColourContrast); colVolume.weight = 1f;
+        }
+
         void OnDestroy()
         {
+            if (colProfile) Destroy(colProfile);
             Bark(false); GroundBack(); Sky(false); Air(false); SnowLook.Release(); if (profile) Destroy(profile); if (veilMat) Destroy(veilMat); if (veilMesh) Destroy(veilMesh);
             foreach (int id in new[] { idCap, idWood, idSway, idFog, idMist, idSnow }) Shader.SetGlobalVector(id, Vector4.zero);
             if (live == this) live = null;
