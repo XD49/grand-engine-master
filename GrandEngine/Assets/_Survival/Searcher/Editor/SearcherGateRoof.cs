@@ -16,7 +16,7 @@ namespace GE.Survival.Searcher.EditorTools
         static readonly bool roofRun = Has("-seaRoof");
         static IEnumerator RoofRun()
         {
-            var rf = Object.FindAnyObjectByType<RoofFlakes>(); Check(RoofFlakes.On && rf, "ON: the switch is read"); yield return Until(() => rf && rf.Map != null && rf.Map.Looked > 3 * RoofMap.N * RoofMap.N, 30f); if (!rf || rf.Map == null) { Check(false, "the roof map is made"); yield break; }
+            NoFalls(); var rf = Object.FindAnyObjectByType<RoofFlakes>(); Check(RoofFlakes.On && rf, "ON: the switch is read"); yield return Until(() => rf && rf.Map != null && rf.Map.Looked > 3 * RoofMap.N * RoofMap.N, 30f); if (!rf || rf.Map == null) { Check(false, "the roof map is made"); yield break; }
             var me = Him.position; float best = 1e9f; var spot = Vector3.zero; for (float x = -18f; x <= 18f; x += 0.5f) for (float z = -18f; z <= 18f; z += 0.5f) { int ok = 0; for (int k = 0; k < 9; k++) { float a = me.x + x + (k % 3 - 1), b = me.z + z + (k / 3 - 1), t = rf.Map.TopAt(a, b); if (t > cw.GroundY(a, b) + 2.2f) ok++; } float d = x * x + z * z; if (ok == 9 && d < best) { best = d; spot = new Vector3(me.x + x, 0f, me.z + z); } }
             Check(best < 1e9f, $"a roof within 18 m of where he wakes: {Mathf.Sqrt(best):0.0} m off, its top {rf.Map.TopAt(spot.x, spot.z) - cw.GroundY(spot.x, spot.z):0.0} m over the ground; {rf.Map.Under} of {RoofMap.N * RoofMap.N} places have something over them"); if (best >= 1e9f) yield break;
             SnowIntensity.ForceFallCmH = 6f; Say("  FORCED: 6 cm of snow an hour; the place, the hour and the camera");
