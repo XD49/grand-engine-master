@@ -191,6 +191,7 @@ namespace GE.Survival.CrashWatch
         public static bool FastSearch = true; [System.ThreadStatic] static Dictionary<(float up, float right, float turn), float> tried; const float Dead = float.MaxValue; float tooRough; bool full;
         public static CrashLayout Make(TerrainGen g, Vector3 site, float windToward, float searchM = SearchM)
         {
+            var full = CrashFullForest.Make(g, site, windToward, searchM); if (full != null) return full; // FULL-FOREST-1: with land.start_low only; off = null, nothing else runs
             var sw = System.Diagnostics.Stopwatch.StartNew(); var l = MakeAt(g, site, windToward, searchM, EvenEnoughM, out _);
             if (l.Ok) return l;
             try
