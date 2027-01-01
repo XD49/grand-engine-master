@@ -7,7 +7,7 @@ src = open(os.path.join(HERE, "compose_2k.py"), encoding="utf8").read().split("H
 exec(src)
 HT, HA, V = os.environ["HEAD_TRIS"], os.environ["HAND_TRIS"], os.environ.get("VER_D", "d")
 sheet("BODY-2K-1  NECK INTO CHEST (grey, v03)", ["Head + neck + upper torso = one welded mesh, %s tris" % HT,
-      "Trapezius, collarbones, throat pit  |  neck ring kept as a loop  |  arms, belly still v03"],
+      "Flat chest, shoulder + back planes (under-suit panels)  |  smooth only at the neck"],
       [[("head_tq34.png", "Front 3/4 - wire"), ("head_tq34_smooth.png", "Front 3/4 - smooth")],
        [("head_tfront_smooth.png", "Front - smooth"), ("head_tside_smooth.png", "Side - smooth (arms hidden)")],
        [("head_tback_smooth.png", "Behind - smooth"), ("head_game.png", "Behind at game camera")]],

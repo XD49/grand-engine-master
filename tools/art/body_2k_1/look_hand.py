@@ -55,8 +55,8 @@ hand_2k.grip(arm, "Left", curl, thumb)
 bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.016, depth=0.16)
 bar = bpy.context.active_object; bar.data.materials.append(dark)
 bar.rotation_euler = fr["v"].to_track_quat("Z", "Y").to_euler()
-bar.location = fr["knuckle"] + fr["u"] * float(os.environ.get("BARU", "0.020")) - fr["back"] * float(os.environ.get("BARB", "0.024"))   # under the first finger segment
-if "rings" in fr:                                        # bar centre = centre of the circle the curled middle finger wraps
+bar.location = fr["knuckle"] + fr["u"] * float(os.environ.get("BARU", "0.020")) - fr["back"] * float(os.environ.get("BARB", "0.024"))   # BARPALM=1: this fixed spot, pressed into the palm   # under the first finger segment
+if "rings" in fr and not os.environ.get("BARPALM"):     # bar centre = centre of the circle the curled middle finger wraps
     dg = bpy.context.evaluated_depsgraph_get(); ev = h.evaluated_get(dg); em = ev.to_mesh()
     cs = [h.matrix_world @ (sum((em.vertices[i].co for i in r), Vector()) / len(r)) for r in fr["rings"]["middle"]]
     ev.to_mesh_clear()

@@ -69,11 +69,11 @@ def build_hand(col, arm, side="Left", name=None, forearm=None):
         root = [left, T[fi], T[fi + 1], right, Bt[fi + 1], Bt[fi]]           # hexa order: +side, +top, -top, -side, -bottom, +bottom
         sp = {"index": 2, "middle": 0, "ring": -2, "pinky": -5}[nm]
         uu = (u + v * math.tan(math.radians(sp))).normalized()
-        pre = {"index": 0, "middle": 0, "ring": 8, "pinky": 18}[nm]          # relaxed cascade
+        pre = {"index": 0, "middle": 0, "ring": 4, "pinky": 9}[nm]          # relaxed cascade
         uu = (uu * math.cos(math.radians(pre)) - back * math.sin(math.radians(pre))).normalized()
         k = sum((p.co for p in root), Vector()) / 6
         pip = k + uu * (ln * 0.50); dip = pip + uu * (ln * 0.29)
-        ud = (uu * math.cos(math.radians(15)) - back * math.sin(math.radians(15))).normalized()   # small tip bend built in; the pose adds the rest
+        ud = (uu * math.cos(math.radians(5)) - back * math.sin(math.radians(5))).normalized()   # small tip bend built in; the pose adds the rest
         tip = dip + ud * (ln * 0.17); end = tip + ud * 0.0035
         fr = [root, ring(hexa(pip, v, back, w * .93, h * .93, 0.001), [("HandIndex2", .5), ("HandIndex3", .5)]),
               ring(hexa(dip, v, back, w * .86, h * .86, 0.0005), [("HandIndex3", 1)]),
@@ -137,7 +137,7 @@ def build_hand(col, arm, side="Left", name=None, forearm=None):
     m = ob.modifiers.new("arm", "ARMATURE"); m.object = arm
     return ob, dict(u=u, v=v, back=back, knuckle=k_mid, rings=RIDX)
 
-def grip(arm, side="Left", curl=(0, 40, 80), thumb=(70, 40, 40)):
+def grip(arm, side="Left", curl=(0, 95, 85), thumb=(70, 40, 40)):   # bar pressed into the palm: render with BARPALM=1 BARU=-0.020 BARB=0.027
     """Curl the Index chain (all fingers); the thumb drops onto the bar's near side and lies along it."""
     mw = arm.matrix_world; inv = mw.inverted().to_3x3()
     from mathutils import Matrix

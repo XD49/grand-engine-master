@@ -11,9 +11,9 @@ R1 = [(0, -0.060, 1.474), (0.030, -0.064, 1.480), (0.068, -0.056, 1.489), (0.098
       (0.098, 0.034, 1.500), (0.068, 0.052, 1.500), (0.034, 0.062, 1.502), (0, 0.064, 1.505)]                              # trapezius over the top, back of neck
 R2 = [(0, -0.088, 1.432), (0.042, -0.094, 1.452), (0.092, -0.086, 1.462), (0.170, -0.054, 1.474), (0.188, -0.004, 1.492),  # sternum top, collarbone ridge,
       (0.172, 0.050, 1.474), (0.104, 0.078, 1.458), (0.052, 0.088, 1.462), (0, 0.084, 1.466)]                              # shoulder top, scapula, spine
-R2B = [(0, -0.114, 1.405), (0.050, -0.124, 1.410), (0.108, -0.116, 1.418), (0.176, -0.062, 1.434), (0.188, -0.004, 1.440), # upper chest: flat pec plane
+R2B = [(0, -0.122, 1.408), (0.050, -0.123, 1.410), (0.108, -0.116, 1.418), (0.176, -0.062, 1.434), (0.188, -0.004, 1.440), # upper chest: flat pec plane
        (0.178, 0.056, 1.434), (0.120, 0.094, 1.425), (0.058, 0.104, 1.425), (0, 0.098, 1.428)]                             # shoulder blades
-R3 = [(0, -0.138, 1.368), (0.052, -0.148, 1.366), (0.118, -0.134, 1.362), (0.178, -0.062, 1.390), (0.184, -0.004, 1.386),  # chest, pec, front armpit fold,
+R3 = [(0, -0.146, 1.366), (0.052, -0.147, 1.366), (0.118, -0.134, 1.362), (0.178, -0.062, 1.390), (0.184, -0.004, 1.386),  # chest, pec, front armpit fold,
       (0.178, 0.056, 1.392), (0.126, 0.106, 1.382), (0.062, 0.116, 1.382), (0, 0.110, 1.382)]                              # armpit, back fold, lat, spine
 SOCKET = [(2, 3), (2, 4), (2, 5), (3, 5), (4, 5), (4, 4), (4, 3), (3, 3)]   # (ring, index) round the capped arm socket, in order
 SHARP = [((2, 1), (2, 2)), ((2, 2), (2, 3))]                    # collarbone ridge only
@@ -73,6 +73,10 @@ def attach(head_ob, torso_v03):
             if e: e.smooth = False
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces: f.smooth = True
+    neck = set(rings[0]) | set(rings[1])                                # skin shows only at the neck: smooth there
+    for f in bm.faces:                                                  # chest, shoulders, back: flat planes like the v03 body (under-suit panels)
+        if any(v in rings[2] or v in rings[3] or v in rings[4] or v in rings[5] for v in f.verts) and not all(v in neck for v in f.verts):
+            if not any(v in rings[0] for v in f.verts): f.smooth = False
     bm.to_mesh(head_ob.data); bm.free()
     return head_ob
 
