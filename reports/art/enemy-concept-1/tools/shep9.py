@@ -15,7 +15,7 @@ def pic(n, keys=(), crop=(0, 120, 1300, 1000), names=None):
 def ghost(a, b, crop, keys, names):
     on = R_(a).convert('RGB'); off = R_(b).convert('RGB'); im = Image.blend(off, on, 0.30); d = ImageDraw.Draw(im); L = json.load(open(os.path.join(WORK, b + '.json')))
     for k in keys:
-        x0, y0 = L[k]; t = names[k]; f = F(40, True); tw = d.textlength(t, font=f); x = x0 - 330; y = y0 + dict(C=0, M1=-60, M2=60)[k]; d.line((x, y, x0, y0), fill=COL[k], width=6); d.ellipse((x0 - 10, y0 - 10, x0 + 10, y0 + 10), fill=COL[k]); d.rectangle((x - tw / 2 - 12, y - 28, x + tw / 2 + 12, y + 28), fill=COL[k]); d.text((x - tw / 2, y - 25), t, font=f, fill=(255, 255, 255))
+        x0, y0 = L[k]; t = names[k]; f = F(40, True); tw = d.textlength(t, font=f); x = max(x0 - 330, 150 + tw / 2 + 30); y = y0 + dict(C=0, M1=-60, M2=60)[k]; d.line((x, y, x0, y0), fill=COL[k], width=6); d.ellipse((x0 - 10, y0 - 10, x0 + 10, y0 + 10), fill=COL[k]); d.rectangle((x - tw / 2 - 12, y - 28, x + tw / 2 + 12, y + 28), fill=COL[k]); d.text((x - tw / 2, y - 25), t, font=f, fill=(255, 255, 255))
     return fit(im.crop(crop), W)
 def sight(n):
     im = R_(n).convert('RGB').crop((320, 180, 960, 540)).resize((1920, 1080), Image.LANCZOS); d = ImageDraw.Draw(im); cx, cy = 960, 540
