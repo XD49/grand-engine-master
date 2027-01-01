@@ -1169,10 +1169,19 @@ namespace GE.Survival.CrashWatch.EditorTools
             // the hands: a number key puts the rifle away, the same key brings it back
             {
                 for (int k = 0; k < 3; k++) { In5.Tick(); yield return null; }
+                if (GE.Survival.Loop.LoopModes.Active) // play.two_modes: he wakes in work mode, the rifle on his back; the mode key alone draws it and puts it away. It counts only while the mouse is the game's: FORCED for the three presses
+                {
+                    bool gate = CursorGate.Driven, back = !gun.enabled, drawn = false, put = false; CursorGate.Driven = true; for (int k = 0; k < 3; k++) { In5.Tick(); yield return null; }
+                    for (int t = 0; t < 3; t++) { yield return Tap5(GE.Survival.Loop.LoopModes.SwitchKey); float tw = Time.time; while (Time.time - tw < GE.Survival.Loop.LoopModes.S.drawS + 0.3f) { In5.Tick(); yield return null; } if (t == 0) drawn = gun.enabled; else if (t == 1) put = !gun.enabled; }
+                    CursorGate.Driven = gate; Check(back && drawn && put && gun.enabled && inv.Inv.Selected < 0, $"work mode, the rifle on his back ({back}); {GE.Survival.Loop.LoopModes.SwitchKey} draws it ({drawn}), puts it away ({put}) and draws it again (rifle out {gun.enabled}, slot {inv.Inv.Selected}, presses refused {GE.Survival.Loop.LoopModes.Refusals} {GE.Survival.Loop.LoopModes.RefusedWhy})");
+                }
+                else
+                {
                 In5.Hold(Key.Digit1, true); for (int k = 0; k < 3; k++) { In5.Tick(); yield return null; } In5.Hold(Key.Digit1, false); for (int k = 0; k < 4; k++) { In5.Tick(); yield return null; }
                 bool away = !gun.enabled && inv.Inv.Selected == 0; bool modelOff = !(gun.Held && gun.Held.gameObject.activeInHierarchy) || !gun.enabled;
                 In5.Hold(Key.Digit1, true); for (int k = 0; k < 3; k++) { In5.Tick(); yield return null; } In5.Hold(Key.Digit1, false); for (int k = 0; k < 6; k++) { In5.Tick(); yield return null; }
                 Check(away && gun.enabled && inv.Inv.Selected < 0, $"key 1: the rifle goes away and bar slot 1 is picked ({away}); key 1 again: hands empty, the rifle is out (rifle out {gun.enabled}, slot {inv.Inv.Selected})");
+                }
             }
             // the axe, the Loop's own way
             if (takeAxe && r.AxeLaid)
