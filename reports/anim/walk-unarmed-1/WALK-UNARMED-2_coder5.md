@@ -58,3 +58,21 @@ A full rebuild of the animation used to lose the axe chop layers. The rebuild no
 ## Run it again
 
 `-cw31 -cw38 -cwPlain -cwSeed 1`, film with `-cwPlainFilm <folder>`, each frame's numbers with `-cwPlainTrace` (`CrashWatch/Editor/CwProbeWalkPlain.cs`). Limits are my own: 10 deg square (15 backing off), knee 25 cm a frame, legs' pace within 20%.
+
+## HUNCH-1: he leans forward a little (1 January)
+
+Row `anim.hunch_deg` in numbers.csv, 0 (= the clips as they are) to 25; needs `anim.plain_walk,1`. Code: `Anim/Mix/MixBodyHunch.cs`.
+
+- It works only standing, walking and running with no rifle in his hands. It fades out in an aim, in a chop and on all fours.
+- Only bones above the hips turn: low back most, then the upper back; the head bows a little, the shoulders come forward, the arms still hang. Running gets half, because that clip leans 19 deg by itself.
+- Unity, 1 January, seed 1, passed. Line from hips to neck, deg forward:
+
+| lean | standing | walking | running | toe fore and aft, walking |
+|---|---|---|---|---|
+| 0 | -7 | 1 | 19 | 112 cm |
+| 8 | 0 | 8 | 24 | 112 cm |
+| 14 | 6 | 14 | 27 | 112 cm |
+
+- With the rifle: `anim.hunch_rifle` is the share he keeps, 0. At full share and 14 deg the gun droops 20 deg standing and 21 walking, and his rifle walk is bent 9 deg already. Aimed, the gun moves 0.1 deg. So it does not fight the aim, but it does nothing good either.
+- Clip, not in git: `reports/anim/walk-unarmed-1/hunch_8_and_14_degrees.mp4`.
+- Not measured: the lean on a slope, and with a pack on his back.
