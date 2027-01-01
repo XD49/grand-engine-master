@@ -107,7 +107,7 @@ namespace GE.Survival.Loop.EditorTools
                 { var qq = pr.Climber.Query(); var cp = pl.position + Vector3.up * 1.2f; // the body's gates cast from 1 m before him toward the face: what does that ray meet first here?
                   Debug.Log("LOOPC the walker gate's own ray at the block (1 m before his chest, toward the face): " + (GE.Survival.AnimMix.LedgeFind.Ray(qq, cp - Vector3.forward, Vector3.forward, 1f, out var lh) ? $"meets '{PgwPath(lh.collider.transform)}' ({lh.collider.GetType().Name}, trigger {lh.collider.isTrigger}, layer {LayerMask.LayerToName(lh.collider.gameObject.layer)}) after {lh.distance:0.000} m" : "meets nothing")); }
                 float yb = pl.position.y; int sb = pr.Climber.Starts; GateInput.Hold(Key.W, true); float tb = Time.time; float topY = yb;
-                while (Time.time - tb < 6f) { GateInput.Hold(Key.Space, Time.time - tb > 0.8f && Time.time - tb < 0.9f); topY = Mathf.Max(topY, pl.position.y); if (Time.time - tb > 3.5f) GateInput.Hold(Key.W, false); yield return null; }
+                while (Time.time - tb < 6f) { GateInput.Hold(Key.Space, Time.time - tb > 0.8f && Time.time - tb < 0.9f); topY = Mathf.Max(topY, pl.position.y); if (Time.time - tb > 3.5f || pl.position.y - yb > bk.H - 0.35f) GateInput.Hold(Key.W, false); /* the Lead 1 Jan (fw-pg-b): W let go once he is up; held 3.5 s he walked off the 3 m block's far side */ yield return null; }
                 GateInput.Hold(Key.Space, false); GateInput.Hold(Key.W, false); yield return Seconds(0.5f);
                 Check(pl.position.y - yb > bk.H - 0.35f && pr.Climber.Starts > sb, $"2: W and Space at the yard's {bk.H:0.0} m block ('{bk.Name}'): he stands on it (he is {pl.position.y - yb:+0.00;-0.00} m up, highest {topY - yb:0.00}; climbs begun {sb} -> {pr.Climber.Starts}); he stood at {stand}, ends {pl.position}");
                 Debug.Log(St("after the block", stand)); // WHERE 1
@@ -141,16 +141,25 @@ namespace GE.Survival.Loop.EditorTools
             // JOINT-17 (the Lead 1 Jan): the cursor lines read the real lock (Cursor.lockState), not CursorGate.Locked, which Driven holds true in batch; in batch no real lock can be had, so those parts read NOT PROVEN IN BATCH
             bool RealLocked() => Cursor.lockState == CursorLockMode.Locked;
             void LockLine(bool ok, string what) { if (Application.isBatchMode) { Debug.Log($"LOOPC NOT PROVEN IN BATCH (the real cursor lock): {what} (it read {(ok ? "true" : "false")})"); if (!unproven.Contains("cursor lock")) unproven += (unproven == "" ? "" : "; ") + "the real cursor lock cannot be proven in batch"; } else Check(ok, what); }
-            Check(k.ListShown && k.BenchList().Contains("READY"), $"3: F on the bench: the list: {k.BenchList().Replace("\n", " | ")}");
+            bool oneWin = GE.Survival.Inventory.OneWindow.On && inv.PackShown; // the Lead 1 Jan (fw-pg-b): with play.one_window on, F on the built bench opens the one window (WINDOW-ROWS-1), his sledge is made from its SLEDGE row; off: the old list, as before
+            Check(oneWin || (k.ListShown && k.BenchList().Contains("READY")), oneWin ? "3: F on the bench: the one window opens (play.one_window)" : $"3: F on the bench: the list: {k.BenchList().Replace("\n", " | ")}");
             LockLine(k.ListShown && !RealLocked(), $"3: F on the bench: the cursor free with the list open (lock {Cursor.lockState})");
             var list = inv.ListRect; var hud = list ? list.GetComponentInParent<Canvas>() : null;
-            if (list) yield return GateInput.ClickOn(list, hud && hud.renderMode != RenderMode.ScreenSpaceOverlay ? hud.worldCamera : null);
+            if (oneWin) // a batch run does not click inside the window's drawn tiles: StartMake is called here, which is what the tile's click calls (OneWindowView.MakeClick)
+            {
+                var gh = Object.FindAnyObjectByType<GE.Survival.Hud.GameHud>(); var win = gh ? typeof(GE.Survival.Hud.GameHud).GetProperty("Window")?.GetValue(gh) : null; var bk2 = win?.GetType().GetProperty("Book")?.GetValue(win); // by reflection: this assembly does not reference the window's (Inventory.View, .Make)
+                object rk = null; if (bk2?.GetType().GetMethod("Listed")?.Invoke(bk2, null) is System.Collections.IEnumerable rs) foreach (var r in rs) if ((string)r.GetType().GetField("Maker")?.GetValue(r) == "loop_sledge") rk = r; bool asked = rk != null && (bool)win.GetType().GetMethod("StartMake").Invoke(win, new[] { rk });
+                float tq = Time.time; while (asked && h.TheSledge == null && Time.time - tq < 60f) yield return null;
+                Debug.Log($"LOOPC the one window: the SLEDGE row '{(rk != null ? (string)rk.GetType().GetField("Name")?.GetValue(rk) : "none")}' asked {asked} (StartMake, as the tile's click calls it; not clicked in batch), the sledge after {Time.time - tq:0.0} s: {h.TheSledge != null}");
+                yield return GateInput.Tap(LoopModes.PackKey); yield return Frames(4); // the pack key shuts the window; his keys come back a frame later
+            }
+            else if (list) yield return GateInput.ClickOn(list, hud && hud.renderMode != RenderMode.ScreenSpaceOverlay ? hud.worldCamera : null);
             yield return Frames(4);
             var sl = h.TheSledge;
             Check(k.SledgeMade && sl != null, $"3: a left click on the list's SLEDGE line: the sledge made {(sl != null ? Flat(sl.At - benchAt).magnitude : -1f):0.0} m off the bench; reeds left {inv.Inv.CountOf("reeds")}");
             if (k.ListShown) { yield return GateInput.Tap(Key.F); yield return Frames(4); } // F closes the list (making the sledge may have closed it)
             if (!RealLocked()) { yield return GateInput.Click(); yield return Frames(3); }   // a click locks the cursor again
-            Check(!k.ListShown, $"3: the list closed {!k.ListShown}");
+            Check(!k.ListShown && !inv.PackShown, $"3: the list closed {!k.ListShown}, the window shut {!inv.PackShown}");
             LockLine(RealLocked(), $"3: a click locks the cursor again (lock {Cursor.lockState})");
             if (sl != null)
             {
