@@ -1,0 +1,76 @@
+# ENEMY-CONCEPT-1: the Swarm Bell and the Shepherd
+
+Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
+
+## Weak points first
+
+1. **The bell reads as a lantern, not yet as a threat.** I avoided the monk and the child. What I got instead is an object: standing still and clean it is a garden lamp. The dread has to come from weight, soot, number and the rocking walk. The concept picture shows the design; it does not prove the fear.
+2. **Climbing is a cheat.** A 1.2 m rigid bell with 52 cm blades cannot truly grip a flat wall. In game the body will slide up while the blades scrabble. This needs a motion test before anyone models it.
+3. **The Shepherd still reads as a priest at 30 m.** Robe, staff, halo, lamp. What says machine is the size (2.7 m), no face, one arm only, and fire behind slots. That may not be enough in fog.
+4. **Breaking the striker motor may be too good.** It ends the waking without killing the Shepherd. That softens "fail to kill the Shepherd = dead". It follows the component rule, but the director should decide if it stays.
+5. **The swarm core is big and open from every side.** Easy core shots mean fast kills and little loot. If it plays too easy, let the cage bars block part of the shots.
+6. **In 40 cm of snow most of the bell's blade motion is hidden.** Only cage, shoulder and halo show. The rocking body must carry the walk.
+7. **The Shepherd has four parts and a head.** At 20 to 40 m he may only read plate, glow and lamp. The walk drive is the first one I would cut.
+8. **The concept pictures are AI pictures over my block drawing.** Details in them (bolt rows, the pattern in the glow, the man's clothes) are not design. Only the play sheets are measured.
+9. **The bell's shoulder differs between the two pictures.** The concept has a rounded bell shoulder (better). My block drawing still has a flat-sided one. The concept leads; sizes and part positions are the same.
+10. **Triangle and on-screen numbers are estimates.** Nothing was measured in the engine.
+
+## The four pictures (1920 wide)
+
+| Picture | What it shows |
+|---|---|
+| `SWARM_1_concept.jpg` | Three-quarter concept in fog with the man, then the plain front / side / back views. |
+| `SWARM_2_play_sheet.jpg` | Core, hit shapes, how it moves, asleep / waking / dead, numbers. |
+| `SHEPHERD_1_concept.jpg` | Three-quarter concept in fog with the man, then the plain front / side / back views. |
+| `SHEPHERD_2_play_sheet.jpg` | Plates, the parts under them, the waking act, how it moves and dies, numbers. |
+
+## The design in short
+
+**Swarm Bell (worker caste).** A hollow cast-iron bell, 1.2 m, built as a lantern.
+- Core: a 24 cm ball in an open cage in the middle of the body, 64 cm up. Seen and hit from every side. Hit shape 28 cm, x2.
+- No plates. Nothing breaks off.
+- Head: a slotted drum on top that sniffs heat. No face. Not a weak point.
+- Under the robe there is nothing. The six robe blades are the legs, one hinge each.
+- It opens wide to attack, and that is when the core is easiest to hit.
+
+**Shepherd (soldier caste).** A 2.7 m walking frame in a robe of 13 iron plates.
+- Core: 30 cm ball, mid-body, behind the breast plate or the back plate. Three slots leak the glow.
+- Striker motor (shoulder plate): lifts and drives the staff. This wakes the shells.
+- Heat lamp (own cage): the heat the bells follow. It swings to him to send them.
+- Walk drive (two rear skirt plates): the two piston legs.
+- Head: slot drum, not a weak point.
+- It wakes shells in three readable beats: raise 1.2 s, strike and toll, shells rise 2 s. He can stop it in three ways.
+
+**The hive in the look.** Two castes from one mould. Every one carries fire in its middle. The Shepherd's lamp is a small copy of a bell. No eyes anywhere: they hunt heat.
+
+## What is decided and what is my proposal
+
+Decided facts used: swarm has no plates; Shepherd plates break off and block fully; weak points are components; core mid-body, head separate; the Shepherd wakes buried shells; the swarm loses its way when it dies; hive rules; dead Shepherd hauled home whole.
+
+My proposals, not decided: the bell walks on its robe; the Shepherd has two piston legs and one arm; the Shepherd does not fight and keeps 15 to 25 m back; breaking the striker motor stops waking for good; the lamp sends the swarm; bells drag their dead by the crown loop; all sizes, times and counts.
+
+## Numbers
+
+| | Swarm Bell | Shepherd |
+|---|---|---|
+| Height | 1.2 m | 2.7 m |
+| Core hit shape | ball 28 cm at 0.64 m | ball 34 cm at 1.38 m |
+| Hit shapes | 1 capsule + core | 1 capsule + 5 plate boxes + 4 part balls |
+| Moving parts | 6 blades + body | about 14, all rigid |
+| Triangles (estimate) | about 400 near, 150 far | 2,500 to 3,000 |
+| On screen (estimate) | 80 to 100 | 1, a few at night |
+
+## How the pictures were made
+
+- **Front / side / back views and every pose:** my own block drawing, built from primitives in Blender (`tools/blockout.py`, Workbench, headless). It is a drawing instrument, not a game model. Labels and hit shapes are drawn with Pillow (`tools/sheets.py`) from the same numbers.
+- **The two three-quarter concepts:** Codex (`codex exec -i`, built-in image tool). Input = my own block render of the scene + the text prompt in `prompts/`. Nothing downloaded went in. The Lead was told before the first run.
+- The bell concept is the second try (`prompts/bell_concept_v02.txt`): the first read as a garden lantern. Both tries are kept in `concept/`. The Shepherd is the first try.
+- See `SOURCES.md`.
+
+## Rebuild
+
+From `tools/`: `bash render_all.sh`, then `python sheets.py`.
+
+## Not in git
+
+The repo ignores picture files, so the jpg pictures, `concept/` and `work/` are on disk only. Git holds this README, SOURCES, the prompts and the tools.
