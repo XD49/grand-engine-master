@@ -21,3 +21,11 @@ metadata:
 **1 Jan 2027 DECIDED (director):** "Sheperd always and more only at night and further out" (name Shepherd used by him). "small machine needs it own health system as well as sheperd. Every enemy needs it stats and health. Not just 2 shots from everything. Enemy need to move into harm rules" = one enemy stat sheet per kind, and hits go through the game's harm rows (material x kind of harm), as trees do. Drops: "drops rate can be lower for weapons drop. And other drops can be machine parts we can use." Difficulty: "Currently we have strong guns and magazine that.. this is what felt too much like a calm day" (Lead's reading: rifle too strong + too many magazines in the first hours; options to be shown, not yet chosen). Also asked: check why attention never rises on loud noise (ATTENTION-CHECK-1 at Coder 3).
 
 **1 Jan 2027 late, Q23 DECIDED (director):** "I think rifle is too strong. I have magazine of 45 but can shoot 3 swarm die with like 6 ammo" = the rifle's harm is too high (he hits nearly every shot, 2 rounds a small one); magazine COUNT is not the complaint. Systems updates the page as 3b with three candidate harm values on his real hit rate; Lead lean 4-5 rounds per small one.
+
+**1 Jan 2027 night, DAMAGE MODEL direction (director), replaces the rifle-harm candidates:**
+- "Can we stop with the how many round? Per enemy? It should be health number and damage we do to them. Since new gun can shoot better and it kill better." = present and define everything as HEALTH and DAMAGE numbers, never as rounds per enemy.
+- Tougher enemies: "Swarm can take like 12 rounds to shoot one... and 4 at the weak spot to kill it."
+- Hit reactions: body hit makes it stop moving a bit ("So player can suppress them"); weak-spot hit moves it back a bit.
+- "x2 health for sheperd + armor."
+- "Can we have rifle base attack is 8 - 12 and normal magazine add 4 damages to it" (Lead's sum: avg 14 a round, small swarm health ~168, weak spot x3, Shepherd ~336 + plates).
+- Asked for research: how other games calculate attack and mods, compared to Path of Exile. Ordered at enemy-talk as page DAMAGE-MODEL-1 (reports/lead/talk-pages-01-01/damage-model-1.html). Lead's caution given to him: raid of 84 would cost ~22 magazines on body shots against 9 found.

@@ -271,3 +271,4 @@
 - [Real sun path + day look](real-sun-path-day-look.md) — 1 Jan 2027: propose a more beautiful realistic day; one sun path true to real directions; DAY-LOOK-1 at Coder 7
 - [Enemy armour answers](enemy-armour-answers.md) — 1 Jan 2027 DECIDED: swarm no plate, plates block fully, first armoured = big swarm then charger, patrol of 3 too easy; pistol-first OPEN
 - [Haul dead machine: forest first](haul-dead-machine-forest-first.md) — 1 Jan 2027: snowfield six decided (snow wall cut); hauling + processing a dead Shepherd is taught in the forest before the snowfield engine body
+- [Damage model direction](enemy-armour-answers.md) — 1 Jan: health + damage numbers not rounds; swarm 12 body / 4 weak-spot rounds, stagger + knockback, Shepherd x2 + armour, rifle 8-12 +4 magazine; PoE-style formula (damage-model)
