@@ -33,8 +33,11 @@ namespace GE.Survival.Hud.EditorTools
             var pl = O.Valley.Player.transform; var f = pl.forward; f.y = 0f; float face = Quaternion.LookRotation(f.normalized, Vector3.up).eulerAngles.y;
             int n0 = v.CountOf("cobble"), down0 = bag.StonesDown; var last0 = bag.LastStone;
             Log($"   --   {where}: aimed {Vector3.Distance(new Vector3(aim.x, 0f, aim.z), new Vector3(pl.position.x, 0f, pl.position.z)):0.00} m ahead; ghost {(shown ? $"at {gAt.x:0.00}, {gAt.z:0.00}, turned {gYaw:0.0}" : "none")}; he faces {face:0.0}");
+            // JOINT-16 (the Lead 1 Jan, put-down 2 cm in 1 run of 5): the ghost frame by frame from the reading to Q (nobody moves the mouse), and the last one before Q
+            var heAt = pl.position; float heYaw = pl.eulerAngles.y; float gMost = 0f; int gFrames = 0; var gQ = gAt; for (int fr = 0; fr < 8 && shown; fr++) { yield return null; if (!bag.HauledGhostShown) break; gQ = bag.HauledGhostAt; gFrames++; gMost = Mathf.Max(gMost, new Vector2(gQ.x - gAt.x, gQ.z - gAt.z).magnitude); }
             yield return GateInput.Tap(Key.Q); yield return Kept(1);
-            var st = bag.LastStone; bool laid = bag.StonesDown == down0 + 1 && st && st != last0 && v.CountOf("cobble") == n0 - 1;
+            var st = bag.LastStone;
+            if (st && shown) { var sp = st.transform.position; Log($"   --   {where}: GHOST AT Q: the stone {new Vector2(sp.x - gQ.x, sp.z - gQ.z).magnitude * 100f:0.0} cm from the ghost of the last frame before Q, {new Vector2(sp.x - gAt.x, sp.z - gAt.z).magnitude * 100f:0.0} cm from the ghost read before; the ghost moved up to {gMost * 100f:0.0} cm over {gFrames} frames with the mouse still; he moved {new Vector2(pl.position.x - heAt.x, pl.position.z - heAt.z).magnitude * 100f:0.0} cm and turned {Mathf.DeltaAngle(heYaw, pl.eulerAngles.y):0.0} deg from the reading to after Q"); } bool laid = bag.StonesDown == down0 + 1 && st && st != last0 && v.CountOf("cobble") == n0 - 1;
             if (!wantLaid) { Say(!shown && !laid && v.CountOf("cobble") == n0 && bag.LastSay.StartsWith("too far"), $"{where}: no ghost, nothing laid, it says \"{bag.LastSay}\""); yield break; }
             Say(shown, $"{where}: the ghost shows before Q");
             if (!laid || !shown) { Say(false, $"{where}: Q laid the stone ({bag.LastSay})"); yield break; }

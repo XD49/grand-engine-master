@@ -67,3 +67,59 @@ So up to 25 degrees nothing is refused; over 25 degrees it is refused only where
 ## Not yet seen by him
 
 All of it. To turn it on: write `grid.foundation,1` in his switch file (with `grid.frame,1`). To try: hammer in the hand, set a block on a slope, a second beside it, a wall on the block and one on the lower ground next to it, then a row of blocks well past 4 m; ALT+F5 and ALT+F9. Only he can say whether the block, the mark and the reaching walls look right.
+
+## The lift and the column (1 January)
+
+All behind `grid.foundation` (with `grid.frame`). Off, nothing changes.
+
+What is in:
+
+- A column stands on a block: the 1 m and the 2 m column, on a block level with the ground and on a raised block; a wall piece and a floor go on its top.
+- Wood rests on floors and on blocks. Every stone block and every standing floor is a fixed box in the wood's own physics world (`FireScene/WoodBodies.SetSolids`, told by `Loop/Grid/GridWoodRest.cs`). The fire's own code is untouched but for that one call.
+- What a block fills goes to its top, once (`Loop/Grid/GridFoundLift.cs`): wood whose middle is over the square and which lies more than 10 cm under the top, and lying stones, each with its underside on the top.
+- What lies under a raised floor stays under it. What is dropped on it stays on it.
+- Three refusals with words: the wreck's own fire; a standing tree ("a tree stands here: cut the tree first, and its stump"); a block where a piece stands ("a piece stands there: take it down first"). A charred stump does not refuse.
+- The right mouse on a block that carries a column: the block stays, the column stands; he reads "a piece stands on the block: take it down first".
+
+Last run: `HudGate.FoundationLift` on 53df368cf, the 57 rows he plays: 52 green, 0 red. Pictures (not in git): `office-stills/foundation-lift/run14`.
+
+### Claims that changed, and why
+
+- OLD: after a block is set under a pile, every piece lies on the top. NEW: every piece is on the top or in the open beside the block, none inside or under it, none missing, none lifted twice, at least half on the top. WHY: a loose round stick that settles anew can roll off the edge. It lies in sight and still burns. The Lead's call: good enough, the wood is not held still.
+- OLD: a fire keeps its number of pieces. NEW: each piece by its id: burnt up is fine, a middle that crossed the square's line is fine and named, vanished or new from nothing is a fault, and no weight comes from nothing. WHY: the count was of middles over one square; a stick that shifts 5 cm changed it.
+- OLD: a lifted stone is "not under the top". NEW: its underside within 3 cm of the top, both ways. WHY: the old claim passed stones hanging 30 cm in the air, a fault the check's own log showed. The lesson for the next checks: ask both sides, not too low AND not too high.
+- OLD: "inside a block" read at a piece's lowest end, in the check and in the lift. NEW: its lowest point over the square. WHY: a stick tipped over the edge hangs its low end outside, in the open; by that end the lift pushed it up 2 to 3 times.
+
+### For the closed list
+
+- A stick may roll off the block's edge.
+- A stick let go with Q from a narrow raised floor mostly lands on the land: Q throws it 1.5 to 3 m. Of 20 throws on a floor 4 m by 1 m, 2 stayed, 18 flew over the edge, 0 went through. Wood dropped out of the window stays on the floor.
+- A ring stone can stand inside a log that lies on the top (9 cm, the whole stone; on the land before the lift it was 5.8 cm, 65 %). After 2 January: a stone in wood is moved out to the wood's edge.
+- The game has no stacking: a second block on a square is refused ("a stone block is there").
+- The game has no beam: a floor between two columns is refused.
+
+### Weak points
+
+- The stand-in stones of a hearth ring on a raised floor or block are not felt by the wood.
+- A stick dropped on a block is proven only on a block level with the snow.
+- The warm stone came off the lifted ring with the second press of F (the first took a ring cobble before it); proven by the game's count of warm stones taken, not by a reading of its heat in his hands.
+- Blocks in the check are FORCED onto fires; the hammer's own way onto a burning fire was not walked.
+
+### Not tested
+
+- On 53df368cf only the lift check ran. Walk, foundation, the box check, switch-off against the trunk and the Loop tests last ran on 6c8aa0dc1 (green but the box check, which needs the full rows and is the Office Coder's).
+- A boulder under a block: no rule.
+- A fire in a pit of blocks: whether he can feed it from the blocks.
+- A second player.
+
+### Not yet seen by him
+
+All of it. Turn on: `grid.foundation,1` and `grid.frame,1` in his switch file. To try:
+
+- Build a fire with a ring of stones, let it burn, set a raised block on it: does the pile look right on the top, do the stones sit, does a stick that rolls off look natural or broken?
+- Lay a floor on wall pieces over a burning fire: does the fire look right under it, is the warmth there?
+- Drop wood on a floor and on a block, from the window and with Q.
+- A column on a block, a wall piece and a floor on the column.
+- ALT+F5, ALT+F9, and look again.
+
+Only he can say whether a burning pile 1 m up on a stone block looks like his fire.

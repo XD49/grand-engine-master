@@ -209,13 +209,18 @@ namespace GE.Survival.Hud.EditorTools
             while (true) { int at = EmptyPack(v); if (at < 0) break; Lay(v, "stick", 1, at); laid.Add(at); }
             int bar = -1; for (int i = 0; i < v.BarSlots; i++) if (v.Slots[i].Empty) { bar = i; break; }
             string lone = "lens"; foreach (var id in new[] { "lens", "wire", "scrap", "rope" }) if (Count(v, id) == 0) { lone = id; break; } // a kind the pack holds none of: nothing to stack on
-            if (bar >= 0) { Lay(v, lone, 1, bar); laid.Add(bar); }
+            // JOINT-16 (the Lead 1 Jan): laid by his hand, as AddToBar does: with pack.pickups_to_pack on a full pack refuses a new thing though the bar
+            // has room (PACK-FIRST-1, the director's rule), so the setup's Add laid nothing and the shift click fell on an empty place
+            if (bar >= 0) { bool pf = v.PackFirst; v.PackFirst = false; Lay(v, lone, 1, bar); v.PackFirst = pf; laid.Add(bar); Say(v.Slots[bar].Id == lone && v.Slots[bar].Count == 1, $"the {lone} lies in bar place {bar + 1} for the shift click"); }
             yield return Kept(0.3);
             Say(Win.CountWritten.StartsWith("30"), $"the count reads \"{Win.CountWritten}\"");
             if (bar >= 0)
             {
+                int freeBefore = 0; for (int i = v.BarSlots; i < v.Size; i++) if (v.Slots[i].Empty) freeBefore++; int sel0 = v.Selected;
                 yield return ClickWith(bar, Key.LeftShift);
-                Say(v.Slots[bar].Count == 1 && Win.Said.Contains("full"), $"a full pack: shift click on the bar is a no, \"{Win.Said}\"");
+                int freeAfter = 0; for (int i = v.BarSlots; i < v.Size; i++) if (v.Slots[i].Empty) freeAfter++;
+                // JOINT-16 (the Lead 1 Jan, a red with pack.pickups_to_pack on): the line says what the click did, so a silent refusal and a move are told apart
+                Say(v.Slots[bar].Count == 1 && Win.Said.Contains("full"), $"a full pack: shift click on the bar is a no, \"{Win.Said}\" (bar place {bar}: {v.Slots[bar].Count} {v.Slots[bar].Id} of {lone}; pack places free {freeBefore} -> {freeAfter}; {Count(v, lone)} {lone} in all; selected {sel0} -> {v.Selected}; window open {Win.Open}, pointed {Win.Pointed})");
             }
             yield return WindowStill("window_full_pack");
             Clear(v, laid); yield return Kept(0.3);

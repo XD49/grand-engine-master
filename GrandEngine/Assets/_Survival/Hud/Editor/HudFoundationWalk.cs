@@ -101,8 +101,10 @@ namespace GE.Survival.Hud.EditorTools
             yield return ForestCalm();
             var he = forestHe;
             FdStock();
-            if (inv.CountOf(GridBuild.HammerId) == 0) inv.Add(GridBuild.HammerId, GridBuild.HammerId);
+            // JOINT-16 (the Lead 1 Jan): AddToBar, as what he wakes with: with pack.pickups_to_pack on, Add lays a new thing in the pack (PACK-FIRST-1) and the number key never reached it
+            if (inv.CountOf(GridBuild.HammerId) == 0) inv.AddToBar(GridBuild.HammerId, GridBuild.HammerId);
             int hs = System.Array.FindIndex(inv.Slots, x => !x.Empty && x.Id == GridBuild.HammerId);
+            Say(hs >= 0 && hs < inv.BarSlots, $"the hammer lies in the bar before it is taken: place {hs + 1}");
 
             // the flattest place near him
             Vector3 best = he; float bestE = float.MaxValue;
