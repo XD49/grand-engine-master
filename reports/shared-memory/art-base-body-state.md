@@ -167,3 +167,5 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - One 256 set per option (A, T, R, M), procedural paint on baked pos/normal/id + Cycles AO. No normal map yet.
 - Files: art-out/body-own-1/mask1 (Mask1_options.blend, tex/, r/, MASK1_gate_phone.jpg). Scripts tools/art/mask_1 (749c68244).
 - Gate sent to the Lead; my pick C (only one not reading as a bald head from behind). Waiting for the verdict.
+- MASK-1 CHANGED (Lead, 2 Jan): A/B/C dropped. Director's three ref shapes (art-out/mask-ref-1, other people's pictures: shape + coverage only, never in git) made ours: 1 full fabric cover + insect goggles + breathing panel (668 tris, pale and suit tint), 2 forged steel dome to the nose bridge, eyes in shadow, NO fins (director: "Remove the tall fin") (360), 3 black brow+eye shell + knit cap (540). Bare skin = face 5 (face_old key, us6/tex_ps2h on UVMap_v06); face 5 eyes z 1.671-1.696 after x0.92.
+- Scripts make/render/phone_mask1b.py; work art-out/body-own-1/mask1b; gate MASK1b_gate_phone.jpg sent to the Lead; my pick 2 (steel dome). Waiting.
