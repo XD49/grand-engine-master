@@ -35,7 +35,7 @@ namespace GE.Survival.Searcher
         }
         void Hear(Vector3 at, float loud)
         {
-            if (!On || loud <= 0f || !rig.Up) return; Noise n = null; float bd = S.hearPlaceM;
+            if (!On || loud <= 0f || !rig.Up) return; float fx = at.x - rig.transform.position.x, fz = at.z - rig.transform.position.z; if (fx * fx + fz * fz > S.hearFarM * S.hearFarM) return; Noise n = null; float bd = S.hearPlaceM;
             foreach (var p in Places) { float x = p.At.x - at.x, z = p.At.z - at.z, d = Mathf.Sqrt(x * x + z * z); if (d <= bd) { bd = d; n = p; } }
             if (n == null) Places.Add(n = new Noise()); n.At = at; n.Loud = Mathf.Min(n.Loud + loud, S.hearTrip); n.Fresh += loud; bool under = rig.Called.HasValue;
             if (under ? n.Fresh < S.hearAgain : n.Loud < S.hearTrip) return;

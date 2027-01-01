@@ -39,11 +39,13 @@ namespace GE.Survival.Searcher
         public float dropN = 1f;                           // components it drops
         public float loud = 1f, blow = 1f;                 // the sound's and the blown snow's strength
         // watch.searcher_hears: heavy shooting calls it
-        public float hearShot = 0.5f, hearBlast = 5f, hearBlastM = 2.5f; // what a shot and a blast add to the noise of their place; a smaller blast is a round's own burst and no noise of its own
-        public float hearTrip = 20f, hearFade = 0.2f;      // at this it comes; what the noise loses each second
-        public float hearAgain = 5f;                       // new noise that moves it to a newer place while it is on its way or searching
+        public float hearShot = 1f, hearBlast = 10f, hearBlastM = 2.5f; // what a shot and a blast add to the noise of their place; a smaller blast is a round's own burst and no noise of its own
+        public float hearTrip = 40f, hearFade = 0.4f;      // at this it comes; what the noise loses each second. The noise is counted in rifle shots
+        public float hearFarM = 20000f;                    // it hears nothing farther from it than this
+        public float hearAgain = 10f;                      // new noise that moves it to a newer place while it is on its way or searching
         public float hearPlaceM = 60f;                     // shots within this of each other are one place
         public float hearSearchS = 90f, hearSearchM = 80f; // it searches round the place this long, this far out
+        public float hearRestS = 180f;                     // nobody found there: its rounds stay away from the players this long
     }
 
     static class SearcherRows
@@ -79,12 +81,14 @@ namespace GE.Survival.Searcher
             H<SearcherSettings>("searcher.hear_shot", s => s.hearShot, (s, v) => s.hearShot = v);
             H<SearcherSettings>("searcher.hear_blast", s => s.hearBlast, (s, v) => s.hearBlast = v);
             H<SearcherSettings>("searcher.hear_blast_m", s => s.hearBlastM, (s, v) => s.hearBlastM = v);
-            H<SearcherSettings>("searcher.hear_trip", s => s.hearTrip, (s, v) => s.hearTrip = v);
-            H<SearcherSettings>("searcher.hear_fade_s", s => s.hearFade, (s, v) => s.hearFade = v);
-            H<SearcherSettings>("searcher.hear_again", s => s.hearAgain, (s, v) => s.hearAgain = v);
+            H<SearcherSettings>("searcher.hear_calls_at_shots", s => s.hearTrip, (s, v) => s.hearTrip = v);
+            H<SearcherSettings>("searcher.hear_fade_shots_s", s => s.hearFade, (s, v) => s.hearFade = v);
+            H<SearcherSettings>("searcher.hear_moves_at_shots", s => s.hearAgain, (s, v) => s.hearAgain = v);
             H<SearcherSettings>("searcher.hear_place_m", s => s.hearPlaceM, (s, v) => s.hearPlaceM = v);
             H<SearcherSettings>("searcher.hear_search_s", s => s.hearSearchS, (s, v) => s.hearSearchS = v);
             H<SearcherSettings>("searcher.hear_search_m", s => s.hearSearchM, (s, v) => s.hearSearchM = v);
+            H<SearcherSettings>("searcher.hear_rest_s", s => s.hearRestS, (s, v) => s.hearRestS = v);
+            H<SearcherSettings>("searcher.hear_far_m", s => s.hearFarM, (s, v) => s.hearFarM = v);
             SwStatic("watch.searcher_hears", () => SearcherEars.On, v => SearcherEars.On = v);
             SwStatic("watch.searcher", () => SearcherRig.On, v => SearcherRig.On = v);
         }
@@ -116,7 +120,16 @@ namespace GE.Survival.Searcher
         public float NextAtS { get; private set; } = -1f;   // when the next one comes, in Time.time
         // watch.searcher_hears: the place it is called to (null: its rounds), and since when it searches there (-1: on its way). It is told the place of the sound, never where he is
         public Vector3? Called { get; private set; } public float ThereT { get; private set; } = -1f; public SearcherEars Ears { get; private set; }
-        public void CallTo(Vector3 at) { if (!Up) return; bool moved = Called.HasValue; Called = Ground(at); ThereT = -1f; goal = Ground(at); Debug.Log($"SEARCHER {Id} {(moved ? "turns to the newer noise" : "is called by the noise")} at ({at.x:0},{at.z:0}), {Flat(at - Pool).magnitude:0} m from its light"); }
+        // after a search that found nobody: until RestUntil its rounds are round RestAt and not near a player, so that an escape is one
+        public float RestUntil { get; private set; } = -1f; public Vector3 RestAt { get; private set; } public bool Rests => Time.time < RestUntil;
+        void Rest(Vector3 place)
+        {
+            // it turns away once, from where the nearest player stands now; after that it is told nothing of him
+            RestUntil = Time.time + S.hearRestS; var n = Nearest(place).position; var d = Flat(place - n); float gap = 2f * S.reachM; RestAt = Ground(place);
+            if (d.magnitude < gap) { var away = d.sqrMagnitude > 1f ? d.normalized : Dir(yaw); var best = n + away * gap; for (int k = 0; k < 13; k++) { var p = n + Quaternion.Euler(0f, (k + 1) / 2 * 15f * (k % 2 == 0 ? 1f : -1f), 0f) * away * gap; if (InForest(p)) { best = p; break; } } RestAt = Ground(best); }
+            Debug.Log($"SEARCHER {Id} found nobody: for {S.hearRestS:0} s its rounds are round ({RestAt.x:0},{RestAt.z:0}), {Flat(RestAt - n).magnitude:0} m from the nearest player");
+        }
+        public void CallTo(Vector3 at) { if (!Up) return; bool moved = Called.HasValue; Called = Ground(at); RestUntil = -1f; ThereT = -1f; goal = Ground(at); Debug.Log($"SEARCHER {Id} {(moved ? "turns to the newer noise" : "is called by the noise")} at ({at.x:0},{at.z:0}), {Flat(at - Pool).magnitude:0} m from its light"); }
         // ---- each player ----
         public readonly Dictionary<Transform, float> SeenS = new Dictionary<Transform, float>(); // how long each has stood in the searching light
 
@@ -165,8 +178,8 @@ namespace GE.Survival.Searcher
             if (!set) { set = true; Tune(); OldEye(true); Come(); }
             if (!OldHud.Tests && Keyboard.current != null && Keyboard.current.deleteKey.wasPressedThisFrame) gaze.Blind(); // the test flash for the director's play (no flashbang exists yet); with the test text up the gaze reads the key itself
             float dt = Time.deltaTime; if (dt <= 0f) return;
-            if (SearcherEars.On) { Ears ??= new SearcherEars(this); Ears.Step(dt, gaze.Found); } else if (Ears != null) { Ears.Close(); Ears = null; Called = null; }
-            if (gaze.Found) Called = null; // it has somebody: the call is over
+            if (SearcherEars.On) { Ears ??= new SearcherEars(this); Ears.Step(dt, gaze.Found); } else if (Ears != null) { Ears.Close(); Ears = null; Called = null; RestUntil = -1f; }
+            if (gaze.Found) { Called = null; RestUntil = -1f; } // it has somebody: the call is over
             if (!Up && !Falling) { if (NextAtS >= 0f && Time.time >= NextAtS) Come(); else return; }
             if (Falling) { Fall(dt); return; }
             gaze.S.followMs = MoveMs; gaze.S.searchMs = TopMs; bool free = gaze.State == GazeState.Wandering; if (free || !him) him = Nearest(Pool);
@@ -205,18 +218,18 @@ namespace GE.Survival.Searcher
             if (Called.HasValue)
             {
                 if (ThereT < 0f && there) { ThereT = Time.time; Debug.Log($"SEARCHER {Id} is at the place of the noise and searches round it"); }
-                if (ThereT >= 0f && Time.time - ThereT > S.hearSearchS) { Called = null; Debug.Log($"SEARCHER {Id} goes back to its rounds"); there = true; }
+                if (ThereT >= 0f && Time.time - ThereT > S.hearSearchS) { var place = Called.Value; Called = null; Rest(place); there = true; }
             }
-            if (there || (!Called.HasValue && Flat(goal - him.position).magnitude > S.reachM * 1.5f)) Next();
+            if (there || (!Called.HasValue && !Rests && Flat(goal - him.position).magnitude > S.reachM * 1.5f)) Next();
             if (Flat(middle - transform.position).magnitude < Reach * 0.8f || Vector3.Dot(Flat(goal - middle), Flat(transform.position - middle)) > 0f) middle = Vector3.MoveTowards(Flat(middle), Flat(goal), TopMs * dt); // the light waits for the heavy body
             var along = Flat(goal - middle); if (along.sqrMagnitude < 0.01f) along = Dir(yaw); along.Normalize();
             Pool = Ground(middle + Vector3.Cross(Vector3.up, along) * (S.swayM * Mathf.Sin(Time.time * 2f * Mathf.PI / Mathf.Max(1f, S.swayS))));
         }
         void Next()
         {
-            var c = Called ?? him.position; float far = Called.HasValue ? S.hearSearchM : S.reachM; bool any = Called.HasValue && !InForest(c); // round a noise outside the forest it searches the open
+            var c = Called ?? (Rests ? RestAt : him.position); float far = Called.HasValue ? S.hearSearchM : S.reachM; bool any = (Called.HasValue || Rests) && !InForest(c); // round a noise outside the forest it searches the open
             for (int k = 0; k < 24; k++) { var p = c + Dir((float)rng.NextDouble() * 360f) * (far * Mathf.Sqrt((float)rng.NextDouble())); if ((any || InForest(p)) && Flat(p - middle).magnitude > 15f) { goal = Ground(p); return; } }
-            if (Called.HasValue) { goal = Ground(c); return; }
+            if (Called.HasValue || Rests) { goal = Ground(c); return; }
             goal = Ground(middle + Dir((float)rng.NextDouble() * 360f) * 30f); if (!InForest(goal)) goal = Ground(him.position); // he has left the forest: it goes to its edge
             if (!InForest(goal)) goal = middle;
         }
@@ -268,7 +281,7 @@ namespace GE.Survival.Searcher
         public void Hit(float dmg, Vector3 point, bool weakPoint) { if (!Up || dmg <= 0f) return; Health -= dmg; body.Struck(Mathf.Clamp01(Health / Mathf.Max(1f, S.health))); if (Health <= 0f) Down(); }
         void Down()
         {
-            Called = null; Health = 0f; Up = false; Falling = true; Downs++; spin = 0f; vel = new Vector3(vel.x, 1f, vel.z); body.Dead(); WatchBeamRig.Release(); gaze.LetGo(); // no light to follow: the raid ends the way it ends when he gets free
+            Called = null; RestUntil = -1f; Health = 0f; Up = false; Falling = true; Downs++; spin = 0f; vel = new Vector3(vel.x, 1f, vel.z); body.Dead(); WatchBeamRig.Release(); gaze.LetGo(); // no light to follow: the raid ends the way it ends when he gets free
             NextAtS = Time.time + S.backS; Debug.Log($"SEARCHER {Id} is shot down; the next in {S.backS:0} s");
         }
         void Fall(float dt)
