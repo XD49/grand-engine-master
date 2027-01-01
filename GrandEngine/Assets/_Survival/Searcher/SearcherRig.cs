@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
+using GE.Survival.FireScene;
 using GE.Survival.One;
 using GE.Survival.Swarm;
 using GE.Survival.Terrain;
@@ -22,12 +23,18 @@ namespace GE.Survival.Searcher
     public sealed class SearcherSettings
     {
         public float highM = 20f, lowM = 8f, sizeM = 12f;  // over the treetops searching / when it has found him; across (the Lead's stand-ins)
-        public float flyMs = 2.7f, climbMs = 3f;           // along the ground, a little under his run in the forest's snow; up and down
+        public float speedX = 1.3f, gatherS = 6f;          // its top speed, times HIS fastest sprint (on foot he cannot outrun it); how long it takes to reach it
+        public float climbMs = 2f;                         // up and down at the most
+        public float turnDegS = 15f, lampDegS = 40f;       // the body turns, the lamp turns: the lamp faster, so doubling back under it does not break the light
+        public float lampReach = 1.6f;                     // the lamp reaches this far to the side, times its height
+        public float flashS = 10f, flashStayS = 5f;        // a flash: blind this long; then its light stays this long where it stood before it searches
+        public float hideFreesX = 0f;                      // once found: how much hiding alone frees him, 0 = only the flash does, 1 = as with the Watcher
+        public float washMs = 11f;                         // the wind it blows along the ground when it is low, m/s (the fire reads it)
         public float lightM = 24f, slant = 0.65f;          // the searching light's width; how far it hangs back, a share of its height (the light is slanted by it)
         public float swayM = 8f, swayS = 9f;               // the searching light swings this far to each side, there and back in this long
         public float seenS = 1f;                           // in the light and in its sight for this long = found
         public float reachM = 90f, startM = 200f;          // it looks at places within this of the nearest player; a new one comes from this far off
-        public float health = 675f, backS = 300f;          // 1.5 magazines (45 rounds of 10); a new one comes after this long
+        public float health = 1800f, backS = 300f;         // 4 magazines (4 x 45 rounds of 10); a new one comes after this long
         public float dropN = 1f;                           // components it drops
         public float loud = 1f, blow = 1f;                 // the sound's and the blown snow's strength
     }
@@ -40,7 +47,15 @@ namespace GE.Survival.Searcher
             H<SearcherSettings>("searcher.high_m", s => s.highM, (s, v) => s.highM = v);
             H<SearcherSettings>("searcher.low_m", s => s.lowM, (s, v) => s.lowM = v);
             H<SearcherSettings>("searcher.size_m", s => s.sizeM, (s, v) => s.sizeM = v);
-            H<SearcherSettings>("searcher.fly_ms", s => s.flyMs, (s, v) => s.flyMs = v);
+            H<SearcherSettings>("searcher.speed_x", s => s.speedX, (s, v) => s.speedX = v);
+            H<SearcherSettings>("searcher.gather_s", s => s.gatherS, (s, v) => s.gatherS = v);
+            H<SearcherSettings>("searcher.turn_deg_s", s => s.turnDegS, (s, v) => s.turnDegS = v);
+            H<SearcherSettings>("searcher.lamp_deg_s", s => s.lampDegS, (s, v) => s.lampDegS = v);
+            H<SearcherSettings>("searcher.lamp_reach", s => s.lampReach, (s, v) => s.lampReach = v);
+            H<SearcherSettings>("searcher.flash_s", s => s.flashS, (s, v) => s.flashS = v);
+            H<SearcherSettings>("searcher.flash_stay_s", s => s.flashStayS, (s, v) => s.flashStayS = v);
+            H<SearcherSettings>("searcher.hide_frees_x", s => s.hideFreesX, (s, v) => s.hideFreesX = v);
+            H<SearcherSettings>("searcher.wash_ms", s => s.washMs, (s, v) => s.washMs = v);
             H<SearcherSettings>("searcher.climb_ms", s => s.climbMs, (s, v) => s.climbMs = v);
             H<SearcherSettings>("searcher.light_m", s => s.lightM, (s, v) => s.lightM = v);
             H<SearcherSettings>("searcher.light_slant", s => s.slant, (s, v) => s.slant = v);
@@ -87,7 +102,7 @@ namespace GE.Survival.Searcher
 
         public int Downs { get; private set; } public int Finds { get; private set; } public Vector3 Pool { get; private set; } public float TopM { get; private set; } public float HeightOverTops => transform.position.y - TopM;
         public Vector3 DropAt { get; private set; } public Vector3 Velocity => vel;
-        CrashWatchRig cw; OneRig one; GazeRig gaze; SearcherBody body; Transform him; Vector3 vel, goal, middle; float topT = -9f, topNow, yaw, spin; System.Random rng; bool set, beamWas, glowWas, held; float pale = 1f; Vector3? gazeLand;
+        CrashWatchRig cw; OneRig one; GazeRig gaze; SearcherBody body; WoodFireRig fire; Transform him; float vy, yawV; Vector3 vel, goal, middle; float topT = -9f, topNow, yaw, spin; System.Random rng; bool set, beamWas, glowWas, held; float pale = 1f; Vector3? gazeLand;
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         IGazeHost Bind(CrashWatchRig c, OneRig o) { cw = c; one = o; return this; }
@@ -104,7 +119,12 @@ namespace GE.Survival.Searcher
         public void Pale(float share) => pale = share;
         public bool FarBlocked(Vector3 eye, Vector3 at) => !cw.Sight(eye, at, out _);
         public bool Takes => Up;
-        public float MoveMs => S.flyMs;
+        // its light is moved by the lamp; past the lamp's reach it goes no faster than the body carries it
+        public float MoveMs { get { var at = gaze ? gaze.LandAt : Pool; var q = at - Eye; return Flat(q).magnitude > Reach ? Mathf.Max(0.5f, Flat(vel).magnitude) : S.lampDegS * Mathf.Deg2Rad * q.magnitude; } }
+        float Reach => Mathf.Max(4f, (transform.position.y - Pool.y) * S.lampReach);
+        bool flashed; public float FallX => flashed ? 1f : S.hideFreesX; // once it has found him only a flash shakes it (the director 1 Jan); from the flash until it has him again he can get free
+        public float SprintMs { get { var m = one.Move.Settings; return m.player.sprintSpeed * m.climb.walkSpeedMul; } } // his fastest, on packed ground
+        public float TopMs => S.speedX * SprintMs;
         public void Light(Vector3 land, float widthM, bool small, bool locked)
         {
             if (!WatchBeamRig.I) return; if (!Up) { WatchBeamRig.Release(); return; }
@@ -123,7 +143,7 @@ namespace GE.Survival.Searcher
             float dt = Time.deltaTime; if (dt <= 0f) return;
             if (!Up && !Falling) { if (NextAtS >= 0f && Time.time >= NextAtS) Come(); else return; }
             if (Falling) { Fall(dt); return; }
-            bool free = gaze.State == GazeState.Wandering; if (free || !him) him = Nearest(Pool);
+            gaze.S.followMs = MoveMs; gaze.S.searchMs = TopMs; bool free = gaze.State == GazeState.Wandering; if (free || !him) him = Nearest(Pool);
             if (free) { Search(dt); Look(dt); } else { Pool = middle = gaze.LandAt; goal = Pool; SeenS.Clear(); }
             Fly(dt, gaze.Found);
         }
@@ -131,7 +151,8 @@ namespace GE.Survival.Searcher
         // the gaze's own numbers, in its Play copy: it follows and searches no faster than it flies, and finds at once where it already looks
         void Tune()
         {
-            var g = gaze.S; g.raidInCrash = true; g.settleS = g.foundAfterS = 0.4f; g.followMs = g.searchMs = S.flyMs; g.searchReachM = 35f; g.relockS = S.seenS; g.blindDriftMs = S.flyMs;
+            var g = gaze.S; g.raidInCrash = true; g.settleS = g.foundAfterS = 0.4f; g.searchReachM = 35f; g.relockS = S.seenS; g.blindDriftMs = 2f; g.blindS = S.flashS; g.lostStayS = S.flashStayS; gaze.OnBlinded += () => flashed = true; gaze.OnLocked += () => flashed = false; gaze.OnFreed += () => flashed = false;
+            fire = FindAnyObjectByType<WoodFireRig>();
             if (WatchBeamRig.I) WatchBeamRig.I.S.blocker = false; // from near, a trunk throws its shadow on him; the whole light does not go out
         }
         // the far eye on the summit: its beam and its glow are not drawn while the searcher is there. Nothing of it is taken away
@@ -142,7 +163,7 @@ namespace GE.Survival.Searcher
         {
             Serial++; Id = $"searcher/{cw.T.Seed}/{Serial}"; rng = new System.Random(cw.T.Seed * 7919 + Serial * 104729); var near = Nearest(transform.position).position; float a = (float)rng.NextDouble() * 360f; var best = near + Dir(a) * S.startM;
             for (int k = 0; k < 24; k++) { var p = near + Dir(a + k * 15f) * S.startM; if (InForest(p)) { best = p; break; } }
-            Pool = middle = goal = Ground(best); var back = Flat(best - near).normalized; topNow = Top(best); transform.position = new Vector3(best.x, topNow + S.highM, best.z) + back * S.highM * S.slant; yaw = Mathf.Atan2(-back.x, -back.z) * Mathf.Rad2Deg; vel = Vector3.zero;
+            Pool = middle = goal = Ground(best); var back = Flat(best - near).normalized; topNow = Top(best); transform.position = new Vector3(best.x, topNow + S.highM, best.z) + back * S.highM * S.slant; yaw = Mathf.Atan2(-back.x, -back.z) * Mathf.Rad2Deg; vel = Vector3.zero; vy = yawV = 0f; flashed = false;
             if (body) Destroy(body.gameObject); body = SearcherBody.Make(this, S); Health = S.health; Up = true; Falling = false; NextAtS = -1f; SeenS.Clear(); Debug.Log($"SEARCHER {Id} comes, {S.startM:0} m from the nearest player");
         }
         static Vector3 Dir(float deg) => Quaternion.Euler(0f, deg, 0f) * Vector3.forward;
@@ -154,7 +175,8 @@ namespace GE.Survival.Searcher
         void Search(float dt)
         {
             if (Flat(goal - middle).magnitude < 1f || Flat(goal - him.position).magnitude > S.reachM * 1.5f) Next();
-            middle = Vector3.MoveTowards(Flat(middle), Flat(goal), S.flyMs * dt); var along = Flat(goal - middle); if (along.sqrMagnitude < 0.01f) along = Dir(yaw); along.Normalize();
+            if (Flat(middle - transform.position).magnitude < Reach * 0.8f || Vector3.Dot(Flat(goal - middle), Flat(transform.position - middle)) > 0f) middle = Vector3.MoveTowards(Flat(middle), Flat(goal), TopMs * dt); // the light waits for the heavy body
+            var along = Flat(goal - middle); if (along.sqrMagnitude < 0.01f) along = Dir(yaw); along.Normalize();
             Pool = Ground(middle + Vector3.Cross(Vector3.up, along) * (S.swayM * Mathf.Sin(Time.time * 2f * Mathf.PI / Mathf.Max(1f, S.swayS))));
         }
         void Next()
@@ -177,14 +199,25 @@ namespace GE.Survival.Searcher
         }
 
         // ---- flying: behind its light, over the treetops ----
+        // heavy: it gathers speed, turns, rises and sinks slowly, goes best the way it faces, and stands still when it is near enough
         void Fly(float dt, bool low)
         {
-            if (Time.time - topT > 0.5f) { topT = Time.time; var p0 = transform.position; var ahead = vel.sqrMagnitude > 0.1f ? Flat(vel).normalized * 12f : Vector3.zero; TopM = Mathf.Max(Top(p0), Top(p0 + ahead)); }
+            var p = transform.position; var fwd = Dir(yaw);
+            if (Time.time - topT > 0.5f) { topT = Time.time; var way = vel.sqrMagnitude > 0.1f ? Flat(vel).normalized : fwd; TopM = Mathf.Max(Top(p), Mathf.Max(Top(p + way * 12f), Top(p + way * 24f))); }
             topNow = Mathf.MoveTowards(topNow, TopM, S.climbMs * dt);
-            var p = transform.position; var away = Flat(p - Pool); if (away.sqrMagnitude < 0.25f) away = -Dir(yaw); var want = Flat(Pool) + away.normalized * (Mathf.Max(0f, p.y - Pool.y) * S.slant);
-            var flat = Vector3.SmoothDamp(Flat(p), want, ref vel, 1.2f, S.flyMs, dt); float y = Mathf.MoveTowards(p.y, topNow + (low ? S.lowM : S.highM), S.climbMs * dt); y = Mathf.Max(y, topNow + Mathf.Min(S.lowM, S.highM) * 0.5f);
-            var to = Flat(Pool - p); if (to.sqrMagnitude > 1f) yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 40f * dt);
-            var local = Quaternion.Euler(0f, -yaw, 0f) * vel; transform.SetPositionAndRotation(new Vector3(flat.x, y, flat.z), Quaternion.Euler(local.z * 2f + Mathf.Sin(Time.time * 0.7f), yaw, -local.x * 3f + Mathf.Sin(Time.time * 0.9f) * 1.2f));
+            var to = Flat(Pool - p); float dist = to.magnitude, gather = TopMs / Mathf.Max(0.2f, S.gatherS), over = dist - Mathf.Max(0f, p.y - Pool.y) * S.slant; var want = Vector3.zero;
+            if (over > 0f) { var d = to / dist; want = d * Mathf.Min(TopMs * Mathf.Lerp(0.35f, 1f, Vector3.Dot(fwd, d)), Mathf.Sqrt(2f * gather * over)); }
+            vel = Vector3.MoveTowards(vel, want, gather * dt); var flat = Flat(p) + vel * dt;
+            float turn = dist > 4f ? Mathf.Clamp(Mathf.DeltaAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg) * 0.8f, -S.turnDegS, S.turnDegS) : 0f; yawV = Mathf.MoveTowards(yawV, turn, S.turnDegS * 0.7f * dt); yaw += yawV * dt;
+            float gap = topNow + (low ? S.lowM : S.highM) - p.y; vy = Mathf.MoveTowards(vy, Mathf.Clamp(gap * 0.5f, -S.climbMs, S.climbMs), S.climbMs * 0.5f * dt); float y = Mathf.Max(p.y + vy * dt, topNow + Mathf.Min(S.lowM, S.highM) * 0.5f);
+            var local = Quaternion.Euler(0f, -yaw, 0f) * vel; transform.SetPositionAndRotation(new Vector3(flat.x, y, flat.z), Quaternion.Euler(local.z * 1.2f, yaw, -local.x * 1.2f - yawV * 0.25f));
+            if (fire && fire.W != null && fire.W.WindHook == null) fire.W.WindHook = WindAt;
+        }
+        // the wind at a place for the burning wood: the world's, and under the machine its downwash along the ground, outward from under it
+        public (Vector2 toward, float ms) WindAt(Vector3 q)
+        {
+            var w = fire.WindToward.normalized * fire.WindMs; if (!Up || !body) return (w, w.magnitude); var o = new Vector2(q.x - transform.position.x, q.z - transform.position.z); float r = o.magnitude;
+            w += (r > 0.5f ? o / r : Vector2.right) * (S.washMs * body.BlowNow * (1f - Mathf.SmoothStep(0f, 1f, (r - S.sizeM) / (S.sizeM * 1.5f)))); return (w, w.magnitude);
         }
         // the highest thing under it: the ground and the standing trees as they are drawn
         readonly List<ForestTree> trees = new List<ForestTree>();
@@ -209,7 +242,7 @@ namespace GE.Survival.Searcher
             p.y = g; transform.position = p; transform.rotation = Quaternion.Euler(7f, yaw, 13f); Falling = false; vel = Vector3.zero; var to = Flat(Nearest(p).position - p); body.Crashed(to.magnitude > S.sizeM * 0.6f);
             DropAt = Ground(p + (to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward) * (S.sizeM * 0.5f + 1.5f)); GroundDrops.Lay("component", R(S.dropN), DropAt, one.Valley, Vector3.zero); Debug.Log($"SEARCHER {Id} lies at ({p.x:0},{p.z:0})");
         }
-        void OnDestroy() { OldEye(false); WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
+        void OnDestroy() { OldEye(false); if (fire && fire.W != null && fire.W.WindHook == WindAt) fire.W.WindHook = null; WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
         public CrashWatchRig Crash => cw; public OneRig One => one;
     }
 }

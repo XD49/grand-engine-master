@@ -26,6 +26,7 @@ namespace GE.Survival.WatchGaze
     {
         bool Takes { get; }                       // false: no call is taken
         float MoveMs { get; }                     // its light goes to a called place at this speed, m a second
+        float FallX { get; }                      // wanted falls at this share of the gaze's own pace while he is not seen (0 = hiding alone does not free him)
         void Light(Vector3 land, float widthM, bool small, bool locked); // drawn by the host, every frame
     }
 

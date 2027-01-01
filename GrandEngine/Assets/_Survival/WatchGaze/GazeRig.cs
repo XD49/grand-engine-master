@@ -162,7 +162,7 @@ namespace GE.Survival.WatchGaze
                 }
                 case GazeState.Blind:
                     LandAt = OnGround(LandAt + drift * S.blindDriftMs * dt);
-                    if (Time.time >= blindUntil) { if (!Found) Go(GazeState.Returning); else { LandAt = OnGround(LostAt); fromBlind = true; Go(GazeState.Lost); } } // then the 5 s on the lost spot, then the wide search: 10 + 5 + 3 = 18 s to a new lock
+                    if (Time.time >= blindUntil) { if (!Found) Go(GazeState.Returning); else { if (!(Host is IGazeMover)) LandAt = OnGround(LostAt); fromBlind = true; Go(GazeState.Lost); } } // then the 5 s on the lost spot, then the wide search: 10 + 5 + 3 = 18 s to a new lock
                     break;
                 case GazeState.Returning: if (Turn(eye, Host.WanderAt, dt)) Go(GazeState.Wandering); break;
             }
@@ -172,7 +172,7 @@ namespace GE.Survival.WatchGaze
             Sees = InLight && LineFree ? (poorly ? GazeSees.Poorly : GazeSees.Well) : GazeSees.Not;
             if (Found)
             {
-                Wanted = Mathf.Clamp(Wanted + (Sees == GazeSees.Well ? S.riseWell : Sees == GazeSees.Poorly ? -S.fallPoor : -S.fallNot) * dt, 0f, 100f);
+                Wanted = Mathf.Clamp(Wanted + (Sees == GazeSees.Well ? S.riseWell : Sees == GazeSees.Poorly ? -S.fallPoor : Host is IGazeMover fm ? -S.fallNot * fm.FallX : -S.fallNot) * dt, 0f, 100f);
                 if (Wanted <= 0f) { Found = false; OnFreed?.Invoke(); Go(GazeState.Returning); }
             }
 

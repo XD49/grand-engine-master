@@ -24,20 +24,21 @@ namespace GE.Survival.Searcher
             float k = S.sizeM / 12f; transform.localScale = Vector3.one * k; var parts = new List<CombineInstance>();
             void Part(PrimitiveType t, Vector3 at, Vector3 size, Quaternion q) { parts.Add(new CombineInstance { mesh = Prim(t), transform = Matrix4x4.TRS(at, q, size) }); }
             var id = Quaternion.identity;
-            // the middle: a flat drum, a humped back, a keel, a tail; four arms, a ring at the end of each (4 m out, 4 m across: 12 m in all)
-            Part(PrimitiveType.Cylinder, Vector3.zero, new Vector3(4.2f, 0.55f, 4.2f), id); Part(PrimitiveType.Sphere, new Vector3(0f, 0.55f, -0.3f), new Vector3(3.2f, 1.7f, 3.8f), id); Part(PrimitiveType.Sphere, new Vector3(0f, -0.5f, 0.2f), new Vector3(2.8f, 1.3f, 3.4f), id);
-            Part(PrimitiveType.Cube, new Vector3(0f, 0.5f, -3.4f), new Vector3(0.5f, 0.7f, 4f), id); Part(PrimitiveType.Cube, new Vector3(0f, 1.3f, -5f), new Vector3(0.14f, 1.9f, 1.3f), Quaternion.Euler(-20f, 0f, 0f)); Part(PrimitiveType.Cube, new Vector3(0f, -0.9f, 2f), new Vector3(0.5f, 0.9f, 0.5f), id);
+            // a flying tank: a long thick hull with sloped plates, a deck and a belly block, four square rotor housings of thick walls at the corners (12 m in all)
+            void Box(float x, float y, float z, float w, float h, float l, float rx = 0f, float ry = 0f, float rz = 0f) => Part(PrimitiveType.Cube, new Vector3(x, y, z), new Vector3(w, h, l), Quaternion.Euler(rx, ry, rz));
+            Box(0f, 0f, 0f, 4.4f, 2f, 9f); Box(0f, 1.25f, -0.8f, 3.2f, 0.9f, 5.2f); Box(0f, -1.25f, 0.2f, 3.2f, 0.8f, 6.2f); Box(0f, 0.25f, 4.6f, 4.2f, 2.1f, 1.1f, 32f); Box(0f, -0.5f, 4.5f, 4f, 1.4f, 1f, -28f); Box(0f, 0.5f, -5f, 3.6f, 2.2f, 1.6f); Box(0f, 1.9f, -2.6f, 1.6f, 0.8f, 1.6f); Box(-1.1f, 1.9f, 0.9f, 0.5f, 0.7f, 1.8f); Box(1.1f, 1.9f, 0.9f, 0.5f, 0.7f, 1.8f);
+            foreach (int q in new[] { -1, 1 }) { Box(q * 2.35f, 0.2f, 0f, 0.35f, 1.5f, 7.6f, 0f, 0f, q * 9f); for (int j = -1; j <= 1; j++) Box(q * 2.6f, 0.1f, j * 2.1f, 0.25f, 1.1f, 1.7f, 0f, 0f, q * 9f); }
+            Part(PrimitiveType.Cylinder, new Vector3(0f, -1.8f, 2.6f), new Vector3(2.2f, 0.3f, 2.2f), id); // the lamp's turning ring
             for (int i = 0; i < 4; i++)
             {
-                var d = Quaternion.Euler(0f, 45f + i * 90f, 0f); var c = d * Vector3.forward * 4f; c.y = 0.35f; Part(PrimitiveType.Cube, d * Vector3.forward * 2.6f + Vector3.up * 0.2f, new Vector3(0.45f, 0.35f, 3f), d); Part(PrimitiveType.Cylinder, c, new Vector3(0.6f, 0.35f, 0.6f), id);
-                for (int j = 0; j < 14; j++) { var e = Quaternion.Euler(0f, j * 360f / 14f, 0f); Part(PrimitiveType.Cube, c + e * Vector3.forward * 1.95f, new Vector3(0.95f, 0.5f, 0.12f), e); }
-                var rt = new GameObject("rotor").transform; rt.SetParent(transform, false); rt.localPosition = c + Vector3.up * 0.15f; rotors.Add(rt); for (int j = 0; j < 2; j++) Piece(PrimitiveType.Cube, rt, Vector3.zero, new Vector3(0.28f, 0.05f, 3.6f), Quaternion.Euler(0f, j * 90f, 8f), dark);
-                var sc = gameObject.AddComponent<SphereCollider>(); sc.center = c; sc.radius = 1.7f; shells.Add(sc);
+                float x = i % 2 == 0 ? -4.2f : 4.2f, z = i < 2 ? 3.3f : -3.3f; var c = new Vector3(x, 0.3f, z); Box(x, 0.3f, z + 1.6f, 3.6f, 1.5f, 0.45f); Box(x, 0.3f, z - 1.6f, 3.6f, 1.5f, 0.45f); Box(x + 1.6f, 0.3f, z, 0.45f, 1.5f, 3.6f); Box(x - 1.6f, 0.3f, z, 0.45f, 1.5f, 3.6f); Box(x, 0.1f, z, 3.2f, 0.3f, 0.4f); Box(x, 0.1f, z, 0.9f, 0.8f, 0.9f);
+                var rt = new GameObject("rotor").transform; rt.SetParent(transform, false); rt.localPosition = c + Vector3.up * 0.35f; rotors.Add(rt); for (int j = 0; j < 2; j++) Piece(PrimitiveType.Cube, rt, Vector3.zero, new Vector3(0.34f, 0.06f, 2.6f), Quaternion.Euler(0f, j * 90f, 8f), dark);
+                var bc = gameObject.AddComponent<BoxCollider>(); bc.center = c; bc.size = new Vector3(3.6f, 1.5f, 3.6f); shells.Add(bc);
             }
             hullMesh = new Mesh { name = "searcher stand-in", indexFormat = IndexFormat.UInt32 }; hullMesh.CombineMeshes(parts.ToArray(), true, true); var h = new GameObject("hull"); h.transform.SetParent(transform, false); h.AddComponent<MeshFilter>().sharedMesh = hullMesh; h.AddComponent<MeshRenderer>().sharedMaterial = steel;
-            var mid = gameObject.AddComponent<SphereCollider>(); mid.radius = 2.2f; shells.Add(mid); var tail = gameObject.AddComponent<BoxCollider>(); tail.center = new Vector3(0f, 0.7f, -4f); tail.size = new Vector3(0.6f, 1.6f, 3.4f); shells.Add(tail);
+            var mid = gameObject.AddComponent<BoxCollider>(); mid.center = new Vector3(0f, 0.1f, -0.3f); mid.size = new Vector3(4.6f, 2.8f, 10.8f); shells.Add(mid);
             // the lamp hangs under the front, clear of the shells so that its own line of sight starts free
-            lamp = Piece(PrimitiveType.Sphere, transform, new Vector3(0f, -1.7f, 2.2f), new Vector3(1.1f, 1.1f, 1.1f), id, glass); lamp.name = "lamp";
+            lamp = Piece(PrimitiveType.Sphere, transform, new Vector3(0f, -2.3f, 2.6f), new Vector3(1.5f, 1.5f, 1.5f), id, glass); lamp.name = "lamp";
             var rb = gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;
             Blown(); Sounds();
         }
