@@ -2,7 +2,31 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-8: the CRANE is chosen; armour on it, heavy walk, heavier drop (newest)
+## STATUS 1 Jan 2027, SHEPHERD-9: the core behind BODY PLATES; each weak point under its plate (newest)
+
+The director on the SHEPHERD-8 plates: "I think we have to have armor protect its core too. It should be like a body plate. And shooting it open a core location facing the player so we can start shooting it. Also can i see how the module weak point will situation under the armor. That hides it ?"
+
+- `SHEPHERD9_core_body_plates.jpg`: the whole body with plates ghosted (core, arm drive, walk drive inside), the core in three steps (plate on, plate cracking and falling, window open), the core from 15 m, and the count.
+- `SHEPHERD9_modules_under_plates.jpg`: the arm drive under the shoulder guard and the walk drive under a hip guard, three steps each, and each from 15 m.
+
+What changed in the body (my proposal):
+- The torso is a CAGE: two blocks, a spine, four posts, two ribs. The core, a ball 0.54 m across, hangs in the middle.
+- The fire slot that was always open is gone. Four BODY PLATES close the cage: front (breastplate), back, and one on each flank. Breaking one opens a window about 1.1 by 0.75 m on that side only.
+- The count stays 8: hood, body front, body back, two flanks, shoulder guard, two hip guards. The SHEPHERD-8 table below (chest and back pairs) is replaced by this.
+
+Weak points:
+- On the arm side the flank plate is almost hidden behind the shoulder guard and the hip guard; the core window there is a narrow gap.
+- From the front the planted staff and weight stand in front of the breastplate.
+- The core is a small target. The 15 m pictures are zoomed in 3 times; without zoom it is a dot.
+- No glow at the plate seams is drawn, so with all plates on nothing shows where the core is.
+- Shoulder guard and hip guard are the same round disc; both machines are plain drums. They need their own shapes.
+- I assume breaking either flywheel stops the walk. Systems must say.
+- The plate falls in two clean halves, a stand-in for a real break.
+- The SHEPHERD-8 clips were rendered before this change and still show the old body; in black they look almost the same.
+
+Made with `tools/cc7.py` (set `armour`, variant B) and `tools/shep9.py`. No AI.
+
+## STATUS 1 Jan 2027, SHEPHERD-8: the CRANE is chosen; armour on it, heavy walk, heavier drop
 
 DECIDED by the director on SHEPHERD-7: "I like the crane. b where it stand up." Body B CRANE and swing B. Then on the clips: "I like this direction... i think the leg is okay now. But please see where you can add armor. Also i want the walk to feel heavy too. But the staffs dropping need to be mor heavy. So please balance that." So the legs stay as in the clip (0.42 m) and no proportion variants are wanted. A, C, D and the head-beats-ground swing are dropped.
 

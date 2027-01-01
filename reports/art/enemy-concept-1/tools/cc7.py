@@ -11,7 +11,7 @@ VAR = argv[2] if len(argv) > 2 else 'A'
 STEP = int(argv[3]) if len(argv) > 3 else 1
 os.makedirs(OUT, exist_ok=True)
 R = math.radians
-FPS, FOGLEN = 24, (1e5 if sys.argv[sys.argv.index('--') + 1] == 'plates' else 60.0)          # fog thinned from our 19 m to 60 m on the near things so the black shape reads
+FPS, FOGLEN = 24, (1e5 if sys.argv[sys.argv.index('--') + 1] in ('plates', 'armour') else 60.0)          # fog thinned from our 19 m to 60 m on the near things so the black shape reads
 FOG = tuple(((c / 255) ** 2.2) for c in (203, 207, 214))
 TI = 4.72                       # the staff hits the ground
 TBS = dict(plant=[5.8, 7.8, 9.8], pound=[6.72, 8.72, 10.72])     # blows, 2.0 s apart
@@ -28,7 +28,7 @@ _B = V_ALL['B']          # SHEPHERD-8: the director chose B. Three variants of i
 V_ALL.update(B1=dict(_B, name='B1 THICK CRANE', lt=0.58, ext=1.5, Ls=6.8),
              B2=dict(_B, name='B2 CENTRE ARM', lt=0.60, ext=1.5, Ls=6.8, ctr=True, Wt=0.8, sw=0.75),
              B3=dict(_B, name='B3 HEAVY CRANE', lt=0.66, ext=1.6, Ls=7.2, phc=40.0, Wt=1.1, Dt=1.0, shr=0.62, at=0.42, sw=0.78))
-IDS = MODE == 'plates'; OFF = set(); LAB = {}
+IDS = MODE in ('plates', 'armour'); OFF = set(); FALL = set(); LAB = {}
 EXTRA = os.environ.get('EXTRA') == '1'
 def PK(k): return k if IDS else dict(plate='dark', plate2='dark', module='dark', core='fire')[k]
 
@@ -169,31 +169,49 @@ def build_machine(V, p):
     X, hz, sd = p['X'], p['hz'], p['sd']; nd = (-sd[1], sd[0]); Lt, Wt, Dt, lt, sw = V['Lt'], V['Wt'], V['Dt'], V['lt'], V['sw']; ctr = V.get('ctr', False)
     def B(u, n, y=0.0): return Vector((X + u * sd[0] + n * nd[0], y, hz + u * sd[1] + n * nd[1]))
     rotY = Matrix.Rotation(-R(p['sp']), 3, 'Y')
-    pts = []                                                                 # torso: one heavy hull
-    for u, wd, n0, n1 in ((-0.25, Wt * 0.70, -Dt * 0.30, Dt * 0.35), (Lt * 0.55, Wt, -Dt * 0.45, Dt * 0.62), (Lt, Wt * 0.95, -Dt * 0.40, Dt * 0.55), (Lt + 0.25, Wt * 0.6, -Dt * 0.2, Dt * 0.3)):
-        pts += [B(u, n, y) for n in (n0, n1) for y in (-wd / 2, wd / 2)]
-    hull('dark', pts)
-    def slab(nm, u0, u1, n, wd, th=0.12):                                    # an armour plate: one cast slab, standing off the body
-        LAB[nm] = B((u0 + u1) / 2, n, 0)
-        if nm not in OFF: hull(PK('plate'), [B(u, n + dn, y) for u in (u0, u1) for dn in (-th / 2, th / 2) for y in (-wd / 2, wd / 2)])
-    slab('3', 0.00 * Lt, 0.46 * Lt, -Dt * 0.50, Wt * 0.80); slab('2', 0.56 * Lt, 0.98 * Lt, -Dt * 0.60, Wt * 0.94)
-    slab('5', -0.08 * Lt, 0.44 * Lt, Dt * 0.58, Wt * 0.86); slab('4', 0.54 * Lt, 1.02 * Lt, Dt * 0.72, Wt * 1.0)
+    # torso: a CAGE (pelvis block, shoulder block, a spine, four posts, two ribs) with the core hung inside; body plates close it all round
+    def box(k, u0, u1, n0, n1, y0, y1, off=None):
+        o = off or Vector((0, 0, 0)); hull(k, [B(u, n, y) + o for u in (u0, u1) for n in (n0, n1) for y in (y0, y1)])
+    box('dark', -0.25, 0.17 * Lt, -Dt * 0.34, Dt * 0.40, -Wt * 0.40, Wt * 0.40); box('dark', 0.74 * Lt, Lt + 0.25, -Dt * 0.42, Dt * 0.55, -Wt * 0.47, Wt * 0.47)
+    cyl('dark', B(0.0, Dt * 0.30), B(Lt, Dt * 0.30), 0.15, segs=8)
+    for n in (-Dt * 0.40, Dt * 0.52):
+        for y in (-Wt * 0.44, Wt * 0.44): cyl('steel', B(0.1 * Lt, n, y), B(0.8 * Lt, n, y), 0.055, segs=6)
+    for u in (0.31 * Lt, 0.60 * Lt):
+        q = [B(u, -Dt * 0.40, -Wt * 0.44), B(u, -Dt * 0.40, Wt * 0.44), B(u, Dt * 0.52, Wt * 0.44), B(u, Dt * 0.52, -Wt * 0.44)]
+        for i in range(4): cyl('steel', q[i], q[(i + 1) % 4], 0.045, segs=6)
+    c = B(Lt * 0.455, Dt * 0.04); LAB['C'] = c; ball(PK('core'), c, 0.27)      # the core: a 0.54 m ball of fire in a cradle
+    cyl('steel', c + Vector((0, -Wt * 0.44, 0)), c + Vector((0, Wt * 0.44, 0)), 0.05, segs=6); cyl('steel', B(Lt * 0.455, Dt * 0.30), c, 0.06, segs=6)
+    outF = B(0, -1) - B(0, 0); outB = -outF
+    def pbox(nm, u0, u1, n0, n1, y0, y1, out):                               # an armour plate: one cast slab. Falling = cracked in two and dropping away
+        LAB[nm] = B((u0 + u1) / 2, (n0 + n1) / 2, (y0 + y1) / 2)
+        if nm in OFF: return
+        if nm in FALL:
+            um = u0 + (u1 - u0) * 0.55
+            box(PK('plate'), u0, um - 0.03, n0, n1, y0, y1, out * 0.55 + Vector((0.10, 0, -0.75))); box(PK('plate'), um + 0.03, u1, n0, n1, y0, y1, out * 0.28 + Vector((-0.06, 0, -0.22)))
+        else: box(PK('plate'), u0, u1, n0, n1, y0, y1)
+    def disc(nm, c0, c1, r, out):
+        LAB[nm] = Vector(c1)
+        if nm in OFF: return
+        o = (out * 0.40 + Vector((0.12, 0, -0.55))) if nm in FALL else Vector((0, 0, 0)); tl = Vector((0, 0, -0.10)) if nm in FALL else Vector((0, 0, 0))
+        cyl(PK('plate'), Vector(c0) + o, Vector(c1) + o + tl, r, segs=8)
+        if nm in FALL: cube(PK('plate'), Vector(c1) + out * 0.7 + Vector((0.5, 0, -r * 1.2)), (0.28, 0.10, 0.22))
+    pbox('2', 0.10 * Lt, 0.80 * Lt, -Dt * 0.60, -Dt * 0.48, -Wt * 0.50, Wt * 0.50, outF)              # body front: the breastplate
+    pbox('3', 0.06 * Lt, 0.84 * Lt, Dt * 0.58, Dt * 0.70, -Wt * 0.52, Wt * 0.52, outB)               # body back
+    pbox('4', 0.12 * Lt, 0.78 * Lt, -Dt * 0.46, Dt * 0.56, -Wt * 0.50 - 0.12, -Wt * 0.50, Vector((0, -1, 0)))   # flank, arm side
+    pbox('5', 0.12 * Lt, 0.78 * Lt, -Dt * 0.46, Dt * 0.56, Wt * 0.50, Wt * 0.50 + 0.12, Vector((0, 1, 0)))     # flank, far side
     LAB['1'] = B(Lt + 0.45, -Dt * 0.5)
-    if '1' not in OFF: hull(PK('plate'), [B(u, n, y) for u, n, wd in ((Lt * 0.72, -Dt * 0.40, Wt * 0.7), (Lt + 0.55, -Dt * 0.62, Wt * 0.45), (Lt + 0.75, -Dt * 0.1, Wt * 0.4), (Lt + 0.2, Dt * 0.1, Wt * 0.7), (Lt + 0.25, -Dt * 0.95, Wt * 0.3)) for y in (-wd / 2, wd / 2)])
-    for i in range(5):                                                       # rags and chains under the belly and the hood
-        u = Lt * (0.15 + 0.2 * i); top = B(u, -Dt * 0.56, (i % 3 - 1) * Wt * 0.3); ln = 0.5 + 0.22 * ((i * 7) % 4)
-        bar('dark', top, top + Vector((-0.25 * p['swing'] * ln, 0, -ln)), 0.16, 0.03)
-    c = B(Lt * 0.5, 0.0); LAB['C'] = c                                       # the core: fire seen through a slot on each flank
-    for s in (-1, 1): cube(PK('core'), c + Vector((0, s * (Wt / 2 + 0.01), 0)), (0.46, 0.05, 0.18), rotY)
+    if '1' not in OFF: hull(PK('plate'), [B(u, n, y) for u, n, wd in ((Lt * 0.82, -Dt * 0.50, Wt * 0.8), (Lt + 0.55, -Dt * 0.62, Wt * 0.45), (Lt + 0.75, -Dt * 0.1, Wt * 0.4), (Lt + 0.3, Dt * 0.2, Wt * 0.8), (Lt + 0.25, -Dt * 0.95, Wt * 0.3)) for y in (-wd / 2, wd / 2)])
+    for i in range(5):                                                       # rags and chains under the belly
+        u = Lt * (0.15 + 0.2 * i); top = B(u, -Dt * 0.62, (i % 3 - 1) * Wt * 0.3); ln = 0.5 + 0.22 * ((i * 7) % 4)
+        if '2' not in OFF and '2' not in FALL: bar('dark', top, top + Vector((-0.25 * p['swing'] * ln, 0, -ln)), 0.16, 0.03)
     if V['cw'] and not ctr: cube('dark', B(Lt * 0.8, Dt * 0.2, Wt / 2 + 0.3), (0.7, 0.6, 0.8), rotY)
     # hips: one shaft with a flywheel on each side = the WALK DRIVE; a round guard plate outside each flywheel
     yo = sw + lt / 2
-    cyl(PK('module'), (X, -yo, hz), (X, yo, hz), 0.16); LAB['M2'] = Vector((X, -yo - 0.05, hz - 0.25))
+    cyl(PK('module'), (X, -yo, hz), (X, yo, hz), 0.16); LAB['M2'] = Vector((X, -yo - 0.12, hz))
     for s, nm in ((-1, '8'), (1, '7')):
         cyl(PK('module'), (X, s * yo, hz), (X, s * (yo + 0.12), hz), 0.46 + lt * 0.2, segs=12)
         for i in range(4): a_ = i * math.pi / 2 + p['Xf'] / 0.3; cyl('steel', (X + 0.3 * math.cos(a_), s * (yo + 0.12), hz + 0.3 * math.sin(a_)), (X + 0.3 * math.cos(a_), s * (yo + 0.16), hz + 0.3 * math.sin(a_)), 0.08, segs=6)
-        LAB[nm] = Vector((X, s * (yo + 0.3), hz + 0.3))
-        if nm not in OFF: cyl(PK('plate'), (X, s * (yo + 0.20), hz), (X, s * (yo + 0.30), hz), 0.58 + lt * 0.3, segs=8)
+        disc(nm, (X, s * (yo + 0.20), hz), (X, s * (yo + 0.30), hz), 0.58 + lt * 0.3, Vector((0, s, 0)))
     # legs: thick, knees backward, wide feet
     for s in (-1, 1):
         fx, lift = p['feet'][s]; y = s * sw; ank = (fx - 0.05, 0.22 + lift)
@@ -213,9 +231,8 @@ def build_machine(V, p):
         cyl('steel', (H[0], -ys * 0.8, H[1]), (H[0], ys - 0.25, H[1]), 0.20, segs=10); cyl('dark', (H[0], -ys * 0.55, H[1]), (H[0], -ys * 0.95, H[1]), 0.46, segs=10)
     else:
         ya = -(max(Wt / 2, yo) + at / 2 + 0.06); ys = ya - at / 2 - 0.30
-        cyl(PK('module'), (S[0], -Wt / 2, S[1]), (S[0], ya - at / 2 - 0.05, S[1]), shr, segs=12); LAB['M1'] = Vector((S[0], -Wt / 2 - 0.1, S[1] - shr))
-        LAB['6'] = Vector((S[0], ya - at / 2 - 0.2, S[1] + shr * 0.6))
-        if '6' not in OFF: cyl(PK('plate'), (S[0], ya - at / 2 - 0.06, S[1]), (S[0], ya - at / 2 - 0.20, S[1]), shr * 1.35, segs=8)
+        cyl(PK('module'), (S[0], -Wt / 2, S[1]), (S[0], ya - at / 2 - 0.05, S[1]), shr, segs=12); LAB['M1'] = Vector((S[0], ya - at / 2 - 0.05, S[1]))
+        disc('6', (S[0], ya - at / 2 - 0.06, S[1]), (S[0], ya - at / 2 - 0.20, S[1]), shr * 1.35, Vector((0, -1, 0)))
         cyl('steel', (H[0], ya + at * 0.4, H[1]), (H[0], ys - 0.25, H[1]), 0.30, segs=10)                   # the rotary wrist
     bar('dark', (S[0], ya, S[1]), (E[0], ya, E[1]), at, at * 1.5); bar('dark', (E[0], ya, E[1]), (H[0], ya, H[1]), at * 0.8, at * 1.1)
     cyl('dark', (E[0], ya - at * 0.6, E[1]), (E[0], ya + at * 0.6, E[1]), at * 0.85, segs=10)
@@ -320,6 +337,23 @@ elif MODE == 'plates':
                 bpy.context.view_layer.update(); lab = {}
                 for k, v in LAB.items(): q = world_to_camera_view(scene, cam, Vector(v)); lab[k] = (q.x * 1300, (1 - q.y) * 1300)
                 json.dump(lab, open(os.path.join(OUT, '%s_%s_%s_%s.json' % (PRE, tag, nm, vn)), 'w'))
+elif MODE == 'armour':
+    import json
+    from bpy_extras.object_utils import world_to_camera_view
+    V = V_ALL[VAR]; bgn.inputs[0].default_value = (0.78, 0.80, 0.83, 1); ALLP = set('12345678')
+    def shot(name, off, fall, an, key, d_, lens=50, res=(1300, 1000), h=None, t=6.6):
+        OFF.clear(); OFF.update(off); FALL.clear(); FALL.update(fall)
+        p, info = build(V, t, lambda p: man(p['X'] - 2.6, 0.0)); a_ = Vector(LAB[key]) if key in LAB else Vector((p['X'] + 0.7, 0, 3.0))
+        if key == 'ALL': a_ = Vector((p['X'] + 0.7, 0, 3.1))
+        shoot(os.path.join(OUT, name + '.png'), (a_.x + d_ * math.cos(R(an)), a_.y + d_ * math.sin(R(an)), a_.z if h is None else h), tuple(a_), res, lens)
+        bpy.context.view_layer.update(); lab = {}
+        for k, v in LAB.items(): q = world_to_camera_view(scene, cam, Vector(v)); lab[k] = (q.x * res[0], (1 - q.y) * res[1])
+        json.dump(lab, open(os.path.join(OUT, name + '.json'), 'w'))
+    for nm, pid, key, an in (('arm', '6', 'M1', -90), ('hip', '8', 'M2', -90), ('coreF', '2', 'C', -38), ('coreS', '5', 'C', 90)):
+        for i, (off, fall) in enumerate(((set(), set()), (set(), {pid}), ({pid}, set()))): shot('a10_%s_%d' % (nm, i), off, fall, an, key, 6.5, h=1.3 if nm == 'coreF' else None)
+        shot('a10_%s_sight' % nm, {pid}, set(), an, key, 15.0, lens=45, res=(1280, 720), h=1.6)
+    for nm, an in (('side', -90), ('tq', -50), ('far', 90)):
+        shot('a10_all_%s_on' % nm, set(), set(), an, 'ALL', 11.5); shot('a10_all_%s_off' % nm, ALLP, set(), an, 'ALL', 11.5)
 else:
     V = V_ALL[VAR]; TB = TBS[V['mo']]
     # real time -> pose time: a slow walk of three steps, a long wind-up, the swing at full speed, a short hit stop on the stab and on every blow
