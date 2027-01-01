@@ -1,0 +1,7 @@
+{
+  "name": "GE.Survival.Look.Forest.Editor",
+  "rootNamespace": "GE.Survival.Look.Forest.EditorTools",
+  "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.Snow", "GE.Survival.One", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.CrashWatch", "GE.Survival.Loop", "GE.Survival.Loop.Editor", "GE.Survival.LoopScene.Editor", "GE.Survival.Look.Forest"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}
