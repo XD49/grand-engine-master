@@ -492,8 +492,8 @@ namespace GE.Survival.Core
             i = Mathf.Clamp(Mathf.RoundToInt((x - Origin.x) / Cell), 0, Nx - 1);
             j = Mathf.Clamp(Mathf.RoundToInt((z - Origin.y) / Cell), 0, Nz - 1);
         }
-        public float GroundHeight(float x, float z) => Bilinear(x, z, GroundAt);
-        public float SurfaceHeight(float x, float z) => Bilinear(x, z, SurfaceAt);
+        public float GroundHeight(float x, float z) { Quad(x, z, out int i, out int j, out float u, out float v); return Mix(GroundAt(i, j), GroundAt(i + 1, j), GroundAt(i, j + 1), GroundAt(i + 1, j + 1), u, v); }
+        public float SurfaceHeight(float x, float z) { Quad(x, z, out int i, out int j, out float u, out float v); return Mix(SurfaceAt(i, j), SurfaceAt(i + 1, j), SurfaceAt(i, j + 1), SurfaceAt(i + 1, j + 1), u, v); }
         // ICE-CRACK-1: the surface as the chunk mesh really has it: two flat triangles a cell, split as GroundChunks.TrianglesInto splits them
         // (SurfaceHeight is smooth over the cell: beside open water the two differ by up to half the drop)
         public float DrawnHeight(float x, float z)
@@ -505,11 +505,11 @@ namespace GE.Survival.Core
                 return tz >= tx ? h00 + (h01 - h00) * tz + (h11 - h01) * tx : h00 + (h10 - h00) * tx + (h11 - h10) * tz;
             return tx + tz <= 1f ? h00 + (h10 - h00) * tx + (h01 - h00) * tz : h11 + (h01 - h11) * (1f - tx) + (h10 - h11) * (1f - tz);
         }
-        public float SnowDepth(float x, float z) => Bilinear(x, z, SnowAt);
-        public float IceThickness(float x, float z) => Bilinear(x, z, IceAt);
-        public float FirmHeight(float x, float z) => Bilinear(x, z, FirmAt);
-        public float LooseDepth(float x, float z) => Bilinear(x, z, LooseAt);
-        public float WaterDepth(float x, float z) => Bilinear(x, z, WaterDepthAt);
+        public float SnowDepth(float x, float z) { Quad(x, z, out int i, out int j, out float u, out float v); return Mix(SnowAt(i, j), SnowAt(i + 1, j), SnowAt(i, j + 1), SnowAt(i + 1, j + 1), u, v); }
+        public float IceThickness(float x, float z) { Quad(x, z, out int i, out int j, out float u, out float v); return Mix(IceAt(i, j), IceAt(i + 1, j), IceAt(i, j + 1), IceAt(i + 1, j + 1), u, v); }
+        public float FirmHeight(float x, float z) { Quad(x, z, out int i, out int j, out float u, out float v); return Mix(FirmAt(i, j), FirmAt(i + 1, j), FirmAt(i, j + 1), FirmAt(i + 1, j + 1), u, v); }
+        public float LooseDepth(float x, float z) { Quad(x, z, out int i, out int j, out float u, out float v); return Mix(LooseAt(i, j), LooseAt(i + 1, j), LooseAt(i, j + 1), LooseAt(i + 1, j + 1), u, v); }
+        public float WaterDepth(float x, float z) { Quad(x, z, out int i, out int j, out float u, out float v); return Mix(WaterDepthAt(i, j), WaterDepthAt(i + 1, j), WaterDepthAt(i, j + 1), WaterDepthAt(i + 1, j + 1), u, v); }
         // WATER-1: the level of the open points round here, by nearness (a dry or iced point has no say: a river's level falls along it)
         public bool WaterLevel(float x, float z, out float level)
         {
@@ -522,8 +522,8 @@ namespace GE.Survival.Core
             }
             level = w > 0f ? sum / w : NoWater; return w > 0f;
         }
-        public float PackedDepth(float x, float z) => Bilinear(x, z, PackedAt);
-        public float PressedDepth(float x, float z) => Bilinear(x, z, PressedAt);
+        public float PackedDepth(float x, float z) { Quad(x, z, out int i, out int j, out float u, out float v); return Mix(PackedAt(i, j), PackedAt(i + 1, j), PackedAt(i, j + 1), PackedAt(i + 1, j + 1), u, v); }
+        public float PressedDepth(float x, float z) { Quad(x, z, out int i, out int j, out float u, out float v); return Mix(PressedAt(i, j), PressedAt(i + 1, j), PressedAt(i, j + 1), PressedAt(i + 1, j + 1), u, v); }
         // IPointGround: the grid's own indices
         float IPointGround.PointCell => Cell;
         bool IPointGround.NearestPoint(float x, float z, out int gx, out int gz) { Nearest(x, z, out gx, out gz); return Contains(x, z); }
@@ -546,11 +546,15 @@ namespace GE.Survival.Core
             return new Vector3(SurfaceHeight(x - d, z) - SurfaceHeight(x + d, z), 2f * d, SurfaceHeight(x, z - d) - SurfaceHeight(x, z + d)).normalized;
         }
 
-        float Bilinear(float x, float z, Func<int, int, float> at)
+        // GROUND-GARBAGE-1: the nine readers between the points. They went through one shared method that was handed the point's
+        // reader, and that handing over made a new small object at every call (about 6,600 a frame, 750 KB, in the crash scene).
+        // Now each reader takes its own four points: the same cell, the same shares, the same four numbers mixed in the same order.
+        // Nothing is kept between calls, so there is nothing to make again after a load, a new world or a shift.
+        void Quad(float x, float z, out int i, out int j, out float u, out float v)
         {
             float fx = Mathf.Clamp((x - Origin.x) / Cell, 0f, Nx - 1.0001f), fz = Mathf.Clamp((z - Origin.y) / Cell, 0f, Nz - 1.0001f);
-            int i = (int)fx, j = (int)fz; float u = fx - i, v = fz - j;
-            return Mathf.Lerp(Mathf.Lerp(at(i, j), at(i + 1, j), u), Mathf.Lerp(at(i, j + 1), at(i + 1, j + 1), u), v);
+            i = (int)fx; j = (int)fz; u = fx - i; v = fz - j;
         }
+        static float Mix(float a, float b, float c, float d, float u, float v) => Mathf.Lerp(Mathf.Lerp(a, b, u), Mathf.Lerp(c, d, u), v);
     }
 }
