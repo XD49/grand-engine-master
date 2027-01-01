@@ -281,6 +281,7 @@ namespace GE.Survival.CrashWatch
             SwStatic("crash.hull_open", () => CrashWatchPatrol.HullOpenOn, v => CrashWatchPatrol.HullOpenOn = v); // HULL-OPEN-1, off: the hull's floor counts as steel on the machines' map, so they cannot come in
             SwStatic("crash.trunks_block", () => CrashWatchPatrol.TrunksBlock, v => CrashWatchPatrol.TrunksBlock = v); // TRUNKS-BLOCK-1, off: a trunk of the wreck stops the machines only while it is a still shape
             SwStatic("enemy.sleeper_map_stays", () => GE.Survival.Swarm.SwarmSleeper.MapStays, v => GE.Survival.Swarm.SwarmSleeper.MapStays = v); // SLEEPER-MAP-1, off: a sleeper whose core is taken draws the machines' map back to itself, and each claim reads the map whole
+            SwStatic("enemy.patrol_map_stays", () => CrashWatchPatrol.MapStays, v => CrashWatchPatrol.MapStays = v); // PATROL-MAP-1, off: when he walks far from the wreck and when he comes home the machines' map is read whole in one frame, without the ground that is gone or not back yet
             SwStatic("crash.wall_solid", () => CrashWatchRig.WallSolidOn, v => CrashWatchRig.WallSolidOn = v); // WALL-SOLID-1, off: nothing between the two skins of a hull's wall
             SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
             SwStatic("thaw.sites", () => CrashWatchThaw.On, v => CrashWatchThaw.On = v); // THAW-1, off: no thaw sites (soldier, crate, small machine in ice)

@@ -225,6 +225,7 @@ namespace GE.Survival.Hud.EditorTools
             if (mapProof) { yield return MapAsked(patrol); yield break; } // MAP-READ-1's check
             if (enemyPart != null) { yield return EnemyAsked(patrol); yield break; } // PATROL-PLAYER-1's check
             if (trunkProof) { yield return TrunksAsked(patrol); yield break; } // TRUNKS-BLOCK-1's check
+            if (awayProof) { yield return PatrolMapAsked(patrol); yield break; } // PATROL-MAP-1's check
             if (twoProof) { yield return TwoSleepers(patrol); yield break; } // SLEEPER-MAP-1's check
             foreach (var l in Object.FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
             var bag = Object.FindAnyObjectByType<LoopInventory>(); var v = bag.Inv; var cs = CraftSlice.I;
