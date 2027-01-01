@@ -1,0 +1,28 @@
+# BODY-2K-1 step 1: compose the two phone pictures (1920 wide, big labels, tri counts). args: render_dir out_dir
+import sys, os
+from PIL import Image, ImageDraw, ImageFont
+R, O = sys.argv[1], sys.argv[2]; os.makedirs(O, exist_ok=True)
+F = lambda n: ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", n)
+def sheet(title, sub, rows, out):
+    W, tile, pad, head, lab = 1920, 940, 13, 250, 70
+    H = head + len(rows) * (tile + lab) + pad
+    im = Image.new("RGB", (W, H), (24, 26, 30)); d = ImageDraw.Draw(im)
+    d.text((40, 30), title, font=F(74), fill=(240, 240, 240)); d.text((40, 130), sub, font=F(44), fill=(255, 200, 90))
+    y = head
+    for row in rows:
+        for i, (fn, label) in enumerate(row):
+            x = pad + i * (tile + pad)
+            d.text((x + 10, y + 8), label, font=F(48), fill=(230, 230, 230))
+            im.paste(Image.open(os.path.join(R, fn)).convert("RGB").resize((tile, tile)), (x, y + lab))
+        y += tile + lab
+    im.save(out, quality=90); print(out, im.size)
+sheet("BODY-2K-1  HEAD (grey, on v03 body)", "Head 670 tris  |  whole-body plan about 2,000",
+      [[("head_q34.png", "Front 3/4 - wire"), ("head_q34_smooth.png", "Front 3/4 - smooth")],
+       [("head_front.png", "Front - wire"), ("head_side_smooth.png", "Side - smooth")],
+       [("head_back.png", "Behind - wire"), ("head_back_smooth.png", "Behind - smooth")]],
+      os.path.join(O, "BODY_2K_1_head.jpg"))
+sheet("BODY-2K-1  HAND (left, grey)", "Hand 254 tris each  |  rifle bar 32 mm",
+      [[("hand_open_back.png", "Open - wire"), ("hand_open_palm_smooth.png", "Open palm - smooth")],
+       [("hand_grip_q.png", "Grip - wire"), ("hand_grip_q_smooth.png", "Grip - smooth")],
+       [("hand_grip_side.png", "Grip side - wire"), ("hand_grip_side_smooth.png", "Grip side - smooth")]],
+      os.path.join(O, "BODY_2K_1_hand.jpg"))
