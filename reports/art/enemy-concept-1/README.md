@@ -2,6 +2,16 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 1 Jan 2027: the swarm's bell body is REJECTED
+
+The director: "No i dont like body shape like a bell." So `SWARM_1_concept.jpg` and `SWARM_2_play_sheet.jpg` are kept only as a record. Do not build from them.
+What still stands: the hive rules, the Shepherd as the patrol that wakes the swarm, core mid-body with the head elsewhere, swarm without plates, shells asleep in the snow.
+
+- **`SWARM_BODY_alternatives.jpg`**: three quick outlines that are not a bell and not the spider pod, each awake and asleep in the snow, with the man. 1 HAULER (my pick: a sledge that drags itself with two hook arms), 2 HOUND (four thick legs), 3 STRIDER (upright, two legs, no arms). Made by `tools/alt_bodies.py`, own drawing, no AI.
+- **`HIT_SHAPES.md`**: hit boxes in metres from the feet for the enemy coder. The Shepherd's table is also on its play sheet. The swarm table is on hold with the body.
+- The Shepherd waits for the director's answer on whether the robed figure with staff and lamp stays.
+- Correction: the Shepherd has 14 plates, not 13 (breast, back, 2 flank, 2 shoulder, 8 skirt).
+
 ## Weak points first
 
 1. **The bell reads as a lantern, not yet as a threat.** I avoided the monk and the child. What I got instead is an object: standing still and clean it is a garden lamp. The dread has to come from weight, soot, number and the rocking walk. The concept picture shows the design; it does not prove the fear.
@@ -33,7 +43,7 @@ Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no ga
 - Under the robe there is nothing. The six robe blades are the legs, one hinge each.
 - It opens wide to attack, and that is when the core is easiest to hit.
 
-**Shepherd (soldier caste).** A 2.7 m walking frame in a robe of 13 iron plates.
+**Shepherd (soldier caste).** A 2.7 m walking frame in a robe of 14 iron plates.
 - Core: 30 cm ball, mid-body, behind the breast plate or the back plate. Three slots leak the glow.
 - Striker motor (shoulder plate): lifts and drives the staff. This wakes the shells.
 - Heat lamp (own cage): the heat the bells follow. It swings to him to send them.

@@ -377,11 +377,14 @@ def shep_play():
         ['What', 'Number', 'Note'],
         ['Height', '2.7 m (halo 2.75, staff 3.1)', '1.5 x the man. Seen over the bells.'],
         ['Core', 'ball 30 cm at 1.38 m', 'Hit shape ball 34 cm. Only after breast or back plate is off.'],
-        ['Hit shapes', '1 capsule + 5 plate boxes + 4 part balls', 'Body capsule 0.9 m wide, 2.7 m tall.'],
-        ['Plates that break off', '13', 'Breast, back, 2 flank, 2 shoulder, 8 skirt (2 rear cover the walk drive).'],
+        ['Hit shapes', '1 body box + 14 plate boxes + 5 part boxes', 'With the robe on it is 0.9 m wide at the hip, 1.3 m at the hem.'],
+        ['Plates that break off', '14', 'Breast, back, 2 flank, 2 shoulder, 8 skirt (2 rear cover the walk drive).'],
         ['Moving parts', 'about 14', 'Rigid: 2 legs x 2, arm x 2, staff, lamp, head, body. No skin.'],
         ['Triangles', '2,500 to 3,000', 'One per patrol, a few at night.'],
     ], [430, 620, 790])
+    p.bar('HIT BOXES, METRES FROM THE FEET')
+    p.text('One box per row. Taken from the block drawing. Side + = the staff side.', sz=32, col=GREY)
+    p.table([BOX_HEAD[:8]] + [r[:8] for r in SHEP_BOXES], [150, 330, 250, 190, 190, 190, 300, 240], sz=32)
     p.bar('WHERE IT IS WEAK', RED)
     p.bullets([
         ('It reads as a priest', 'Robe, staff, halo, lamp: from 30 m it is a man in a robe. What says machine: 2.7 m, no face, one arm only, the slots of fire in the chest. It may not be enough.'),
@@ -391,6 +394,25 @@ def shep_play():
         ('Four parts and a head is a lot', 'At 20 to 40 m in fog he may read only plate, glow and lamp. The walk drive could be cut.'),
     ])
     p.save('SHEPHERD_2_play_sheet.jpg')
+
+
+# Hit boxes, metres from the feet. kind, name, centre height, width, height, depth, front(+)/back(-) offset, side offset, note
+SHEP_BOXES = [
+    ['Part', 'Core', '1.38', '0.34', '0.34', '0.34', '0', '0', 'x2. Open only after breast or back plate is off.'],
+    ['Part', 'Head', '2.40', '0.30', '0.56', '0.30', '0', '0', 'Not a weak point.'],
+    ['Part', 'Striker motor', '1.95', '0.24', '0.28', '0.28', '0', '+0.48', 'Staff side. Under that shoulder plate.'],
+    ['Part', 'Heat lamp', '1.66', '0.28', '0.30', '0.28', '+0.62', '-0.50', 'No plate. Hangs in front.'],
+    ['Part', 'Walk drive', '1.08', '0.40', '0.28', '0.28', '-0.24', '0', 'Under the 2 rear skirt plates.'],
+    ['Plate', 'Breast', '1.50', '0.58', '0.72', '0.12', '+0.33', '0', 'Covers the core from the front.'],
+    ['Plate', 'Back', '1.50', '0.58', '0.72', '0.12', '-0.33', '0', 'Covers the core from behind.'],
+    ['Plate', 'Flank x2', '1.47', '0.12', '0.66', '0.45', '0', '+-0.33', 'Cover the core from the sides.'],
+    ['Plate', 'Shoulder x2', '1.91', '0.40', '0.50', '0.60', '0', '+-0.45', 'Staff side one covers the striker motor.'],
+    ['Plate', 'Skirt front x2', '0.69', '0.40', '0.98', '0.12', '+0.49', '+-0.20', 'Leans out 15 degrees at the foot.'],
+    ['Plate', 'Skirt side x4', '0.69', '0.12', '0.98', '0.40', '+-0.20', '+-0.49', 'Leans out 15 degrees at the foot.'],
+    ['Plate', 'Skirt rear x2', '0.69', '0.40', '0.98', '0.12', '-0.49', '+-0.20', 'Cover the walk drive.'],
+    ['Body', 'Frame', '1.03', '0.50', '2.05', '0.40', '0', '0', 'What is hit when a plate is gone.'],
+]
+BOX_HEAD = ['Kind', 'Name', 'Centre height', 'Width', 'Height', 'Depth', 'Front + / back -', 'Side', 'Note']
 
 # ================================================================ CONCEPT PAGES
 def concept_page(name, title, sub, pic, ortho, lines, caste):
