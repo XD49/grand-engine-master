@@ -1,6 +1,6 @@
 ---
 name: art-base-body-state
-description: "1 Jan 2027 Art seat state - v04 rejected (v03 stays); boards A/C done; PS2-STUDY-1 + D1 sent; waiting for verdicts, then under-suit concept"
+description: "1 Jan 2027 Art seat state - NOW BODY-2K-1 step 1 (hand-built 2,000-tri body: head + hands first, stop for his eyes); v04 rejected, v03 stays"
 metadata:
   node_type: memory
   type: project
@@ -9,6 +9,14 @@ metadata:
 ---
 
 The Art seat session (local_860ddac3-c761-41b2-adf9-da21dcd38c18) reports to the Lead (local_02a763ff-6e6d-45ad-a30e-983ccab19d7e).
+
+**NOW (1 Jan, after compaction): BODY-2K-1, final polygon word "About 2,000, built by hand, head and hands first."**
+- Order: a new body of our own, about 2,000 tris (ceiling 2,200), PS2 MGS style, edges follow forms, smooth shaded with planes kept (he rejected v04's soft joints), real face, separate fingers. Not Rocketbox, not tool-reduced. Skinned to the frozen Mixamo "2 Chain Fingers"; same height/proportions as v03; keep the 15 zones.
+- STEP 1 = head + hands only, on the v03 body, grey. Two 1920-wide phone pictures with big labels + tri counts: (1) head wire + smooth, front 3/4 and behind; (2) hand wire + smooth, open and gripping a rifle-sized bar. Send to the Lead, then STOP for his eyes.
+- Scripts (uncommitted until delivery): tools/art/body_2k_1/head_2k.py (loop head, 670 tris, iteration 4), look_2k.py (head renders), hand_2k.py (254 tris, fingers all on the Index chain), look_hand.py (open + grip renders). Also uncommitted: tools/art/ps2_study_1/ps2_headonly.py (superseded).
+- Report must say: the 2-chain skeleton makes all four fingers curl together.
+- Budget plan: head ~670 + hands 2 x ~250 + body ~850 = ~2,000.
+- After his yes: the rest of the body, then the A1 under-suit texture over A2 wool.
 
 **1 Jan verdict: v04 REJECTED.** The director said "I like the old version of base model more." v03 stays the game body. v04 files are kept on disk with no more work on them, and there are no more joint fixes unless he asks.
 

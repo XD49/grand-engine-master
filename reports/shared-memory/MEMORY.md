@@ -272,5 +272,5 @@
 - [Enemy armour answers](enemy-armour-answers.md) — 1 Jan 2027 DECIDED: swarm no plate, plates block fully, first armoured = big swarm then charger, patrol of 3 too easy; pistol-first OPEN
 - [Haul dead machine: forest first](haul-dead-machine-forest-first.md) — 1 Jan 2027: snowfield six decided (snow wall cut); hauling + processing a dead Shepherd is taught in the forest before the snowfield engine body
 - [Damage model direction](enemy-armour-answers.md) — 1 Jan: health + damage numbers not rounds; swarm 12 body / 4 weak-spot rounds, stagger + knockback, Shepherd x2 + armour, rifle 8-12 +4 magazine; PoE-style formula (damage-model)
-- [Art: base body state](art-base-body-state.md) — 1 Jan: v04 rejected, v03 stays; PS2-STUDY-1 + D1 sent, waiting for verdicts; 1,800 = first PS2 read
+- [Art: base body state](art-base-body-state.md) — 1 Jan NOW BODY-2K-1: hand-built ~2,000-tri body, head + hands first then stop for his eyes; v04 rejected, v03 stays
 - [Enemy parts are components](enemy-parts-are-components.md) — 1 Jan IDEA: weak point under armour = working component; shoot it = kill/disable but lose it, spare it = salvage; weapons steal enemy attacks
