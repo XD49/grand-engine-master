@@ -2,6 +2,8 @@
 
 Branch `survival/joint17-look-1` = joint-16 final `276ea3144` + one commit: the folder `GrandEngine/Assets/_Survival/Look` and nothing else. No shared file is edited. Every switch is OFF by default.
 
+**`look.snow_blown` stays OFF in the game for joint-17** (agreed with the Lead, 1 Jan): it brings the whole wind system, which is not game-ready.
+
 ## Weak points first
 
 1. **One of four "off = today" night checks is not proven.** At the game camera on the calm night the two "today" pictures differ: the fire was still catching when the first was taken (a bench fault, the fire is lit just before that view). The other three night checks and all four day checks are equal pixel for pixel (max difference 0).
