@@ -60,19 +60,72 @@ namespace GE.Survival.Hud.EditorTools
         }
         static int TakeOut(CrashWatchPatrol pat) { var sw = pat.Swarm; int n = 0; if (sw) for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) { sw.Remove(k); n++; } return n; }
 
+        static float FireKw(Vector3 at) { float kw = 0f; foreach (var g in Wood.W.Groups) if (FlatM(g.At, at) < 2f) kw += g.Kw; return kw; }
+        /// <summary>He is put down far away: held at the land's own height until the fine ground there stands still and is solid, as CrashWatchRig's own jump does it. Without this he fell 79 m</summary>
+        static IEnumerator PutDown(Vector3 at, string nm)
+        {
+            var w = O.Valley.Player; var r = CrashWatchRig.I; w.enabled = false; float t0 = Time.time, last = float.NaN; int steady = 0, n = 0;
+            while (Time.time - t0 < 30f || n < 90)
+            {
+                w.Teleport(new Vector3(at.x, r.GroundY(at.x, at.z) + 0.3f, at.z), 0f); Keep(); yield return null; n++; float h = w.SupportHeight(at.x, at.z); steady = !float.IsNaN(last) && Mathf.Abs(h - last) < 0.005f ? steady + 1 : 0; last = h;
+                if (n >= 30 && steady >= 30 && O.Valley.Ground.Contains(at.x, at.z) && Physics.Raycast(new Vector3(at.x, h + 6f, at.z), Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore)) break;
+            }
+            w.enabled = true; O.Move.Place(new Vector3(at.x, last, at.z), 0f); yield return Kept(2); var p = w.transform.position;
+            Log($"   --   {nm}: the land lay there after {Time.time - t0:0} s; he stands {Mathf.Abs(p.y - r.GroundY(p.x, p.z)) * 100f:0} cm from the ground");
+        }
+
+        // ---- a machine that stands still on its way: its cell, whether a way reaches it, and how far the way reaches. Read only ----
+        static readonly System.Collections.Generic.Dictionary<int, (Vector3 at, float t, bool said)> stood = new(); static bool stoodMap;
+        static object Inside(object o, string name) => o?.GetType().GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)?.GetValue(o);
+        static void Standing(CrashWatchPatrol pat, string nm)
+        {
+            var sw = pat.Swarm; if (!sw || sw.SiteReading) return;
+            for (int k = 0; k < sw.Count; k++)
+            {
+                if (!sw.IsAlive(k) || sw.FromRaid[k]) { stood.Remove(k); continue; }
+                var p = sw.Pos[k]; if (!stood.TryGetValue(k, out var e) || FlatM(e.at, p) > 1f) { stood[k] = (p, Time.time, false); continue; }
+                if (e.said || Time.time - e.t < 20f || FlatM(p, pat.RingAt) < 25f || FlatM(p, O.Valley.Player.transform.position) < 3f) continue; stood[k] = (e.at, e.t, true);
+                var flow = sw.FlowAt(p); var g = pat.RingAt;
+                Log($"   !!   {nm}: machine {k} STANDS STILL over 20 s at ({p.x:0.0}, {p.z:0.0}), {FlatM(p, g):0} m from its goal ({g.x:0.0}, {g.z:0.0}), {pat.HuntNow}; {sw.FlowNote(k)}; the way there points ({flow.x:0.00}, {flow.y:0.00}); own goal {sw.HasRunTo[k]} ({sw.RunTo[k].x:0.0}, {sw.RunTo[k].z:0.0}), turned away {sw.Leaving[k]}; the swarm's goal ({sw.Target.x:0.0}, {sw.Target.z:0.0}); cut off from the map's edge {sw.CutOff(p)}, without a way now {sw.StuckNow}");
+                if (stoodMap) continue; stoodMap = true;
+                var main = Inside(sw, "main"); var cost = Inside(main, "Cost") as int[]; var open = Inside(sw, "open") as byte[]; var hgt = Inside(sw, "hgt") as float[]; if (cost == null || open == null || hgt == null) { Log("   !!   the map could not be read"); continue; }
+                int nx = (int)Inside(sw, "fnx"), nz = (int)Inside(sw, "fnz"); var o = (Vector2)Inside(sw, "fo"); float c = (float)Inside(sw, "fc"); var built = (Vector2Int)Inside(main, "Built");
+                int Cell(Vector3 q) { int x = Mathf.FloorToInt((q.x - o.x) / c), z = Mathf.FloorToInt((q.z - o.y) / c); return x < 0 || z < 0 || x >= nx || z >= nz ? -1 : z * nx + x; }
+                int opens = 0, reached = 0, edgeOpen = 0, edgeReached = 0; for (int i = 0; i < open.Length; i++) { bool op = open[i] != 0, re = cost[i] != int.MaxValue, ed = i % nx == 0 || i % nx == nx - 1 || i / nx == 0 || i / nx == nz - 1; if (op) opens++; if (re) reached++; if (ed && op) edgeOpen++; if (ed && re) edgeReached++; }
+                int gc = Cell(g), bc = built.y * nx + built.x; bool bIn = built.x >= 0 && built.y >= 0 && built.x < nx && built.y < nz; var me = O.Valley.Player.transform.position;
+                Log($"   !!   {nm}: THE MAP round ({sw.Site.x:0.0}, {sw.Site.z:0.0}), {nx} x {nz} cells: {opens} open; the way reaches {reached} of them, and {edgeReached} of {edgeOpen} open cells at the edge. The goal's own cell is {(gc < 0 ? "OFF THE MAP" : open[gc] != 0 ? "open" : "CLOSED")}; the way begins in cell {built}{(bIn ? $", {(open[bc] != 0 ? "open" : "CLOSED")}, {FlatM(new Vector3(o.x + (built.x + 0.5f) * c, 0f, o.y + (built.y + 0.5f) * c), g):0.0} m from the goal" : ", off the map")}. He stands at ({me.x:0.0}, {me.z:0.0})");
+                Log("   !!   2 m a letter, north on top: . the way reaches it, o open but NO way, # closed, G goal, H he, M a machine");
+                for (int z = nz - 2; z >= 0; z -= 2)
+                {
+                    var sb = new System.Text.StringBuilder("        ");
+                    for (int x = 0; x < nx - 1; x += 2)
+                    {
+                        int re = 0, op = 0; char ch = ' '; for (int b = 0; b < 2; b++) for (int a = 0; a < 2; a++) { int i = (z + b) * nx + x + a; if (open[i] != 0) op++; if (cost[i] != int.MaxValue) re++; if (i == gc) ch = 'G'; else if (ch == ' ' && i == Cell(me)) ch = 'H'; for (int m = 0; m < sw.Count; m++) if (ch == ' ' && sw.IsAlive(m) && Cell(sw.Pos[m]) == i) ch = 'M'; }
+                        sb.Append(ch != ' ' ? ch : re > 0 ? '.' : op > 0 ? 'o' : '#');
+                    }
+                    Log(sb.ToString());
+                }
+            }
+        }
+
         // what one place asks: Him, Fire = they must come, drawn by that; Wreck, None = the old way (the switch off); Raid; Print = written down only
         enum Ask { Him, Fire, Wreck, None, Raid, Print }
-        static IEnumerator Place(string name, Vector3 at, Vector3? fireAt, float seconds, Ask ask, SwarmSleeper sl)
+        static IEnumerator Place(string name, Vector3 at, Vector3? fireAt, float seconds, Ask ask, SwarmSleeper sl, int part = -1)
         {
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var S = r.S; at.y = r.GroundY(at.x, at.z); string nm = name.Split(',')[0];
-            O.Move.Place(at + Vector3.up * 0.3f, 0f); yield return Kept(3); at = O.Valley.Player.transform.position; at.y = r.GroundY(at.x, at.z); O.Move.Place(at + Vector3.up * 0.2f, 0f);
-            WoodPiece[] logs = null; var fire = at; if (fireAt != null) { fire = fireAt.Value; fire.y = r.GroundY(fire.x, fire.z); logs = SootFire(fire); }
+            yield return PutDown(at, nm); at = O.Valley.Player.transform.position; stood.Clear(); stoodMap = false;
+            WoodPiece[] logs = null; var fire = at; bool last = ask == Ask.Raid; if (last && part >= 0) yield return PartTo(part); // the sleeper's raid is asked as before: the night first, then the fire
+            if (fireAt != null) { fire = fireAt.Value; fire.y = r.GroundY(fire.x, fire.z); logs = SootFire(fire); }
+            // his fire burns BEFORE the part of the night begins: what draws a patrol is chosen in that moment, and of two equal fires the first choice stays
+            if (!last && logs != null) { float fw = Time.time; while (Time.time - fw < 60f && FireKw(fire) <= 1f) { Keep(); Feed(logs); yield return null; } Log($"   --   {nm}: his fire burns with {FireKw(fire):0.0} kW after {Time.time - fw:0} s"); }
+            if (!last && part >= 0) { yield return PartTo(part); if (logs != null) { Feed(logs); Log($"   --   {nm}: the part of the night begins, his fire {FireKw(fire):0.0} kW"); } }
+            bool died = false;
             int cues0 = pat.Cues, made0 = pat.Spawned, saw0 = pat.OwnSaw, found0 = pat.SearchFound, gone0 = pat.OwnRemoved, moves0 = pat.Swarm.SiteMoves, most = 0, raid = 0;
             float nearHim = 999f, nearGoal = 999f, t0 = Time.time, next = 0f, madeT = -1f, ringT = -1f, doneT = -1f, startM = 0f, ringOffMapS = 0f; bool seenStart = false, mapThere = false; string by = ""; var to = Vector3.zero;
             Log($"   --   {name}: he stands {FlatM(at, r.SiteAt):0} m from the wreck{(sl ? $", {FlatM(at, sl.transform.position):0} m from the sleeper" : "")}, in the forest {pat.InWoods(at)}, clock {O.Clock.Face}");
             while (Time.time - t0 < seconds && !(doneT >= 0f && Time.time - doneT > 20f))
             {
-                Keep(); if (logs != null) Feed(logs); yield return null; var me = O.Valley.Player.transform.position; var sw = pat.Swarm; int alive = 0, ofRaid = 0; float him = 999f; string doing = "";
+                Keep(); if (logs != null) Feed(logs); yield return null; var me = O.Valley.Player.transform.position; died |= Cold && Cold.Dying; Standing(pat, nm); var sw = pat.Swarm; int alive = 0, ofRaid = 0; float him = 999f; string doing = "";
                 if (madeT < 0f && pat.Spawned > made0) { madeT = Time.time; startM = FlatM(pat.LastSpawnAt, me); by = pat.DrawnBy; to = pat.DrawnTo; }
                 for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) { alive++; if (sw.FromRaid[k]) ofRaid++; var p = sw.Pos[k]; float d = FlatM(p, me); if (d < him) { him = d; doing = $"{sw.Doing[k]}{(sw.InWindowPub(p) ? "" : ", off the map")}"; } if (madeT >= 0f && !sw.FromRaid[k]) nearGoal = Mathf.Min(nearGoal, FlatM(p, pat.RingAt)); }
                 most = Mathf.Max(most, alive); raid = Mathf.Max(raid, ofRaid); nearHim = Mathf.Min(nearHim, him); bool ring = madeT >= 0f && alive > 0 && pat.HuntNow == "Ring"; if (ring && ringT < 0f) ringT = Time.time;
@@ -82,6 +135,7 @@ namespace GE.Survival.Hud.EditorTools
                 Log($"          {nm} {Time.time - t0:0} s, {O.Clock.Face}: {alive} alive ({ofRaid} of a raid), {pat.HuntNow}, aside {pat.Aside}, the map {FlatM(sw.Site, r.SiteAt):0} m from the wreck{(sl ? $" and {FlatM(sw.Site, sl.transform.position):0} m from the sleeper" : "")}{(sw.SiteReading ? ", a new one is being read" : "")}{(alive > 0 ? $"; they search at a place {FlatM(pat.RingAt, me):0} m from him, {FlatM(pat.RingAt, r.SiteAt):0} m from the wreck; nearest {him:0} m from him, {doing}" : "")}");
             }
             Log($"   ==   {name}: made {pat.Spawned - made0}{(madeT >= 0f ? $" after {madeT - t0:0} s, {startM:0} m from him, drawn by '{by}'" : "")}; they circle after {(ringT >= 0f ? $"{ringT - t0:0} s" : "-")}; most alive {most}, of a raid {raid}; nearest to him {nearHim:0} m; heard {pat.Cues - cues0} time(s){(CrashWatchPatrol.ByPlayer && pat.Cues > cues0 ? $", {pat.CueHisM:0} m from him, {pat.CueGapM:0} m from the machine" : "")}; began to notice him {pat.OwnSaw - saw0}, found him {pat.SearchFound - found0}, taken away unseen {pat.OwnRemoved - gone0}; the map moved {pat.Swarm.SiteMoves - moves0} time(s), {ringOffMapS:0.0} s of circling without it");
+            if (ask != Ask.Raid) Say(!died, $"{nm}: he lived");
             if (ask == Ask.Him || ask == Ask.Fire)
             {
                 var goal = ask == Ask.Him ? at : fire; Say(madeT >= 0f, $"{nm}: a patrol is made"); Say(madeT >= 0f && startM >= S.routeFarM * 0.7f - 3f && startM <= S.routeFarM * 1.15f + 3f, $"{nm}: it starts {S.routeFarM * 0.7f:0} to {S.routeFarM * 1.15f:0} m from him ({startM:0} m)");
@@ -99,27 +153,40 @@ namespace GE.Survival.Hud.EditorTools
             var r = CrashWatchRig.I; yield return Until(() => CrashWatchSleepers.Made.Count > 0, 60);
             SwarmSleeper sl = null; foreach (var s in CrashWatchSleepers.Made) if (s && !s.Taken && (!sl || FlatM(s.transform.position, r.SiteAt) < FlatM(sl.transform.position, r.SiteAt))) sl = s;
             Say(sl, "a sleeper stands in this world"); if (!sl) yield break; var sp = sl.transform.position; var f = sl.transform.forward; var off = sp - r.SiteAt; off.y = 0f; var from = sp + off.normalized * 125f; bool rule = CrashWatchPatrol.ByPlayer; const float Most = 185f; // a part of the night is 200 s
-            IEnumerator Next(int part) { int n = TakeOut(pat); if (n > 0) Log($"   --   the check takes {n} machine(s) away before the next place"); yield return PartTo(part); }
-            yield return Next(1); yield return Place("A1, 125 m from the sleeper, no fire", from, null, Most, rule ? Ask.Him : Ask.Wreck, sl);
+            IEnumerator Next() { int n = TakeOut(pat); if (n > 0) Log($"   --   the check takes {n} machine(s) away before the next place"); yield return null; }
+            yield return Next(); yield return Place("A1, 125 m from the sleeper, no fire", from, null, Most, rule ? Ask.Him : Ask.Wreck, sl, 1);
             yield return Place("A2, he goes to the sleeper while they are about, no fire", sp + f * 7f, null, 45f, Ask.Print, sl);
-            yield return Next(2); yield return Place("B1, at the sleeper as the part of the night begins, no fire", sp + f * 7f, null, Most, rule ? Ask.Him : Ask.None, sl);
+            yield return Next(); yield return Place("B1, at the sleeper as the part of the night begins, no fire", sp + f * 7f, null, Most, rule ? Ask.Him : Ask.None, sl, 2);
             yield return Place("B2, he goes 125 m from the sleeper", from, null, 45f, Ask.Print, sl); if (!rule) yield break;
-            yield return Next(0); yield return Place("C, a fire 15 m from the sleeper", sp + f * 17f, sp + f * 15f, Most, Ask.Fire, sl);
-            int i = 1; foreach (float m in new[] { 200f, 100f, 25f }) { var p = PlaceOff(m); yield return Next(i % 3); yield return Place($"{"DEFG"[i++]}, a fire {m:0} m from the wreck", p, p + Vector3.forward * 1.8f, Most, Ask.Fire, null); }
-            yield return Next(1); yield return Place("D, a fire on the sleeper's own fire place", sl.FireSpot + f * 2f, sl.FireSpot, 260f, Ask.Raid, sl); // last: a raid runs on
+            yield return Next(); yield return Place("C, a fire 15 m from the sleeper", sp + f * 17f, sp + f * 15f, Most, Ask.Fire, sl, 0);
+            int i = 1; foreach (float m in new[] { 200f, 100f, 25f }) { var p = PlaceOff(m); int part = i % 3; yield return Next(); yield return Place($"{"DEFG"[i++]}, a fire {m:0} m from the wreck", p, p + Vector3.forward * 1.8f, Most, Ask.Fire, null, part); }
+            yield return Next(); yield return Place("D, a fire on the sleeper's own fire place", sl.FireSpot + f * 2f, sl.FireSpot, 260f, Ask.Raid, sl, 1); // last: a raid runs on
         }
 
         // ---- he walks like a person, one whole night ----
+        static string Before(Transform he)
+        {
+            var g = O.Valley.Ground; var p = he.position; var f = O.Valley.Camera.transform.forward; f.y = 0f; f.Normalize(); string s = $"the ground 1 m ahead {(g.SurfaceHeight(p.x + f.x, p.z + f.z) - g.SurfaceHeight(p.x, p.z)) * 100f:0} cm higher, 2 m ahead {(g.SurfaceHeight(p.x + 2f * f.x, p.z + 2f * f.z) - g.SurfaceHeight(p.x, p.z)) * 100f:0} cm";
+            foreach (var c in Physics.OverlapCapsule(p + Vector3.up * 0.4f + f * 0.5f, p + Vector3.up * 1.6f + f * 0.5f, 0.45f, ~0, QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(he) && !(c is CharacterController)) s += $"; '{c.name}' of '{(c.transform.parent ? c.transform.parent.name : "-")}', its top {c.bounds.max.y - p.y:0.0} m over his feet";
+            return s;
+        }
         static IEnumerator NightWalk(CrashWatchPatrol pat)
         {
             var r = CrashWatchRig.I; var S = r.S; var sw = pat.Swarm; var g = O.Valley.Ground; var he = O.Valley.Player.transform; var rnd = new System.Random(r.T.Seed * 131 + 7);
             bool Good(Vector3 a, Vector3 p) { if (!g.Contains(p.x, p.z)) return false; for (int i = 1; i <= 6; i++) { var q = Vector3.Lerp(a, p, i / 6f); var b = Vector3.Lerp(a, p, (i - 1) / 6f); if (!g.Contains(q.x, q.z) || g.WaterDepth(q.x, q.z) > 0.05f || Mathf.Abs(r.GroundY(q.x, q.z) - r.GroundY(b.x, b.z)) > FlatM(q, b) * 0.5f) return false; } return true; }
-            var s0 = PlaceOff(60f); O.Move.Place(s0 + Vector3.up * 0.3f, 0f); yield return Kept(4); TakeOut(pat); yield return PartTo(0); float head = Mathf.Atan2(s0.x - r.SiteAt.x, s0.z - r.SiteAt.z) * Mathf.Rad2Deg;
-            int made = pat.Spawned, cues0 = pat.Cues, saw0 = pat.OwnSaw, found0 = pat.SearchFound, lost0 = pat.SearchLost, b0 = pat.BuildingSearches, moves0 = sw.SiteMoves, overs0 = sw.SoonOvers, forced0 = sw.SoonForced, rush0 = sw.SoonRushes, made0 = made, visits = 0, met = 0, legs = 0, moves = moves0, readFrames = 0; float near = 999f, nearAll = 999f, t0 = Time.time, walked = 0f, worstRead = 0f, worst = 0f, readMs = 0f; var last = he.position; bool open = false, moving = false; IEnumerator leg = null; float rest = 0f;
+            var s0 = PlaceOff(60f); yield return PutDown(s0, "the walk"); stood.Clear(); stoodMap = false; TakeOut(pat); yield return PartTo(0); float head = Mathf.Atan2(s0.x - r.SiteAt.x, s0.z - r.SiteAt.z) * Mathf.Rad2Deg;
+            int made = pat.Spawned, cues0 = pat.Cues, saw0 = pat.OwnSaw, found0 = pat.SearchFound, lost0 = pat.SearchLost, b0 = pat.BuildingSearches, moves0 = sw.SiteMoves, overs0 = sw.SoonOvers, forced0 = sw.SoonForced, rush0 = sw.SoonRushes, made0 = made, visits = 0, met = 0, legs = 0, moves = moves0, readFrames = 0; float near = 999f, nearAll = 999f, t0 = Time.time, walked = 0f, worstRead = 0f, worst = 0f, readMs = 0f; var last = he.position; bool open = false, moving = false; IEnumerator leg = null; float rest = 0f; var legAt = he.position; float legT = Time.time; int turned = 0; bool died = false;
             void Close() { if (!open) return; open = false; if (near <= S.cueAtM) met++; Log($"   ==   visit {visits}: the nearest any came to him {near:0} m"); }
             while (Time.time - t0 < 600f)
             {
-                Keep();
+                Keep(); died |= Cold && Cold.Dying; Standing(pat, "the walk");
+                // he goes round things: 3 s at one spot with the key held, and no machine at him = something stands in his way. It is named, and he takes another direction
+                if (leg == null || FlatM(he.position, legAt) > 0.6f) { legAt = he.position; legT = Time.time; }
+                else if (Time.time - legT > 3f)
+                {
+                    float nearM = 999f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) nearM = Mathf.Min(nearM, FlatM(sw.Pos[k], he.position)); legT = Time.time;
+                    if (nearM > 2.5f) { Log($"   --   {Time.time - t0:0} s: he stands before something at ({he.position.x:0.0}, {he.position.z:0.0}) and turns away: {Before(he)}"); turned++; GateInput.Hold(UnityEngine.InputSystem.Key.W, false); leg = null; head += turned % 2 == 0 ? 110f : -110f; }
+                }
                 if (leg == null && Time.time >= rest)
                 {
                     var me = he.position; Vector3 to = me; for (int i = 0; i < 24 && to == me; i++) { float a = head + ((float)rnd.NextDouble() - 0.5f) * (70f + i * 12f); var p = me + Quaternion.Euler(0f, a, 0f) * Vector3.forward * (45f + (float)rnd.NextDouble() * 30f); if (Good(me, p)) { to = p; head = a; } }
@@ -135,6 +202,7 @@ namespace GE.Survival.Hud.EditorTools
             GateInput.Hold(UnityEngine.InputSystem.Key.W, false); Close();
             Log($"   ==   the walk: {walked:0} m in {legs} legs and 600 s, he ends {FlatM(he.position, r.SiteAt):0} m from the wreck; visits {visits}, machines {made - made0}; heard {pat.Cues - cues0} time(s); began to notice him {pat.OwnSaw - saw0}, found him {pat.SearchFound - found0}, lost him {pat.SearchLost - lost0}; buildings searched {pat.BuildingSearches - b0}");
             Log($"   ==   THE MAP in 600 s: moved {sw.SiteMoves - moves0} times, {readMs:0} ms of reading in {readFrames} frames; started over {sw.SoonOvers - overs0}, finished for a raid {sw.SoonRushes - rush0}, for too many changes {sw.SoonForced - forced0}; the longest frame while it read {worstRead:0} ms, otherwise {worst:0} ms");
+            Log($"   --   he turned away from something {turned} time(s)"); Say(!died, "he lived");
             Say(walked > 400f, $"he walked ({walked:0} m)"); Say(visits >= 2, $"patrols came in this night ({visits} of {S.nightVisits})"); Say(met > 0, $"they met him: {met} of {visits} visits came within {S.cueAtM:0} m (nearest {nearAll:0} m)"); Say(pat.Cues > cues0, "he heard them"); Say(sw.SoonForced == forced0, "no reading was finished in one frame for too many changes");
         }
     }
