@@ -99,6 +99,8 @@ namespace GE.Survival.Look.Forest
         /// Nothing here knows a player. The four nearest each camera are drawn.</summary>
         public static readonly List<LocalWind> LocalWinds = new List<LocalWind>();
         static float runD, localRun; static Vector2 gustV; static readonly Dictionary<Camera, Vector4> pivs = new Dictionary<Camera, Vector4>(); static readonly Vector4[] lwArr = new Vector4[4]; static readonly float[] lwWall = new float[4];
+        /// <summary>look.snow_gale_floor: in a gale the ground drift never drops to nothing between gusts (a steady floor with the gusts on top). OFF by default: the slope gale was approved without it.</summary>
+        public static bool GaleFloor;
         static GE.Survival.Snow.SnowRig coldRig; static float nextWalls; static readonly int idCover = Shader.PropertyToID("_GES_Cover"), idTurn = Shader.PropertyToID("_GES_Turn"), idCoverOn = Shader.PropertyToID("_GES_CoverOn");
         static readonly int idRun = Shader.PropertyToID("_GES_Run"), idPiv = Shader.PropertyToID("_GES_Piv"), idLW = Shader.PropertyToID("_GES_LW"), idLWWall = Shader.PropertyToID("_GES_LWWall");
         public static float BenchWindMs = -1f; // the bench holds the ground wind's speed for a clip; -1 = the weather's own
@@ -189,7 +191,7 @@ namespace GE.Survival.Look.Forest
             if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
             if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); Shader.SetGlobalVector(idCoverOn, Vector4.zero); return; }
             Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet); Shader.SetGlobalTexture(idField, w.Field); Shader.SetGlobalVector(idHigh, new Vector4(HighAmt, 1f, 0f, 0f));
-            { bool cov = FieldOn && WindBlock.On && w.CoverAny && w.Cover; Shader.SetGlobalVector(idCoverOn, new Vector4(cov ? 1f : 0f, 0f, 0f, 0f)); Shader.SetGlobalTexture(idCover, cov ? w.Cover : Texture2D.blackTexture); Shader.SetGlobalTexture(idTurn, cov && w.Turn ? w.Turn : Texture2D.grayTexture); }
+            { bool cov = FieldOn && WindBlock.On && w.CoverAny && w.Cover; Shader.SetGlobalVector(idCoverOn, new Vector4(cov ? 1f : 0f, GaleFloor ? 1f : 0f, 0f, 0f)); Shader.SetGlobalTexture(idCover, cov ? w.Cover : Texture2D.blackTexture); Shader.SetGlobalTexture(idTurn, cov && w.Turn ? w.Turn : Texture2D.grayTexture); }
             if (Blown && (windMs > BlownFromMs || nLocal > 0)) Sheets(cam, at, nLocal > 0);
             // uv = (xz - xy) * z: the centre of texel 0 is grid point I0
             Shader.SetGlobalVector(idWin, new Vector4(ground.Origin.x + (w.I0 - 0.5f) * ground.Cell, ground.Origin.y + (w.J0 - 0.5f) * ground.Cell, 1f / (N * ground.Cell), 1f));

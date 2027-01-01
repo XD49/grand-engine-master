@@ -34,3 +34,5 @@ wall_one_fill 57.8 -1082.4 188 29 -1 14 0 1 14 65 62 -1106
 wall_defl 67.2 -1086.7 195 20 -1 14 0 1 8 55 62 -1106
 wall_end 61.1 -1095.0 170 4 -1 14 0 1 1.7 60 62 -1106
 wall_lee_top 55.4 -1103.1 125 -8 -1 14 0 1 1.7 60 62 -1106
+# a name with _floor in it turns look.snow_gale_floor on (off by default)
+slope_side_floor 204 -1174 185 4 -1 14 0 0 1.2 55

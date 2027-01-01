@@ -54,7 +54,7 @@ Shader "GE/Survival/Look/SnowWind"
                 float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z;
                 float gust = GesGustK(i.ws.xz, _GES_B.z); // gusts: patches some 20 m across that travel with the wind; between them the layer all but dies
                 /* DEFLECTION, batch 3. (a) IN A GALE THE LAYER NEVER DROPS TO NOTHING: a steady floor with the gusts on top (real: above about 12 m/s the ground drift is unbroken, gusts only thicken it). */
-                gust = max(gust, 0.3 * smoothstep(0.7, 1.0, _GES_B.z));
+                gust = max(gust, 0.3 * smoothstep(0.7, 1.0, _GES_B.z) * _GES_CoverOn.y); /* look.snow_gale_floor */
                 /* (b) MORE SNOW IN FASTER AIR: beside a wall's end the air speeds up and its lines crowd together; the same snow passes through a narrower band, so the band is denser and steady. Density only, no light of its own. */
                 float2 uv0 = (i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z; float csh = 1.0, clf = 0.0, shf = 0.0;
                 if (_GES_CoverOn.x > 0) { float4 c0 = GesCover(uv0); csh = c0.r * 1.5; clf = c0.g * (1.0 - c0.a); shf = GesShift(uv0); }
