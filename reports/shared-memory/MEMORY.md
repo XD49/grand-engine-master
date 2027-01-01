@@ -277,3 +277,4 @@
 - [Enemy parts are components](enemy-parts-are-components.md) — 1 Jan IDEA: weak point under armour = working component; shoot it = kill/disable but lose it, spare it = salvage; weapons steal enemy attacks
 - [Wind affects bodies](wind-affects-bodies.md) — 1 Jan: gale look approved; wind should push player (lean, arm up, slower upwind) and enemies; Lead's plan awaits his yes
 - [Elements react (idea)](elements-react-idea.md) — 1 Jan 2027 discussion: fire/wind/earth/water reacting, pump + spray water that freezes; DECIDED in direction: one liquid system (water + oil = same system, different properties), sprayer + oil pump, after wind and fire; no fluid simulation
+- [Ambient occlusion pick](ambient-occlusion-pick.md) — 1 Jan: baked on characters (PS2 way); world screen AO raised modestly only after his yes on a before/after picture
