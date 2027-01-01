@@ -127,10 +127,12 @@ namespace GE.Survival.Searcher
         bool flashed; public float FallX => flashed ? 1f : S.hideFreesX; // once it has found him only a flash shakes it (the director 1 Jan); from the flash until it has him again he can get free
         public float SprintMs { get { var m = one.Move.Settings; return m.player.sprintSpeed * m.climb.walkSpeedMul; } } // his fastest, on packed ground
         public float TopMs => S.speedX * SprintMs;
+        float lockT = -99f;
         public void Light(Vector3 land, float widthM, bool small, bool locked)
         {
             if (!WatchBeamRig.I) return; if (!Up) { WatchBeamRig.Release(); return; }
-            WatchBeamRig.Near = true; WatchBeamRig.Set(Eye, land, widthM, WatchBeamRig.I.S.white, pale * body.LampShare, true, locked);
+            if (locked) lockT = Time.time; // the view stays dimmed while a trunk or two goes between: it does not blink
+            WatchBeamRig.Near = true; WatchBeamRig.Set(Eye, land, widthM, WatchBeamRig.I.S.white, pale * body.LampShare, true, Time.time - lockT < 4f);
         }
 
         // ---- the players: the living ones' list; empty today, then the one the world has ----
