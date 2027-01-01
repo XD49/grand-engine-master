@@ -131,7 +131,10 @@ namespace GE.Survival.Loop.EditorTools
             var lay = pw.KindlingPile; lay.y = g.SurfaceHeight(lay.x, lay.z);
             var tinder = rig.W.Pieces.Where(p => p.Kind == "twig" && !p.Held && Flat(p.Mid - lay).magnitude < 1.5f).OrderBy(p => Flat(p.Mid - lay).magnitude).ToList();
             var stand = On(lay - up * 0.2f + across * 2.4f);
+            string Where(string when) { var cc = pl.GetComponent<CharacterController>(); var rb = pl.GetComponent<Rigidbody>(); var to = stand - pl.position; to.y = 0f; string hit = Physics.Raycast(pl.position + Vector3.up * 0.9f, to.normalized, out var hh, Mathf.Max(0.1f, to.magnitude)) ? $"{hh.collider.name} at {hh.distance:0.0} m" : "nothing"; return $"LOOPC FIRE-STATUS WHERE {when} (the Lead 1 Jan, check only): he at {pl.position}, ground there {g.SurfaceHeight(pl.position.x, pl.position.z):0.00}, parent {(pl.parent ? pl.parent.name : "none")}, active {pl.gameObject.activeInHierarchy}; the camp {rig.CampAt}; the kindling {lay}; the stand {stand}, {to.magnitude:0.0} m from him; controller {(cc ? $"on {cc.enabled}, grounded {cc.isGrounded}, velocity {cc.velocity}" : "none")}; body {(rb ? $"kinematic {rb.isKinematic}, velocity {rb.linearVelocity}" : "none")}; time x{Time.timeScale}, frame {Time.frameCount}, paused {UnityEditor.EditorApplication.isPaused}; between him and the stand: {hit}"; }
+            Debug.Log(Where("at the start"));
             yield return Walk(stand, 0.35f, 90f);
+            Debug.Log(Where("after the first walk"));
             bool lit = false; int tries = 0;
             for (; tries < 6 && !lit && tinder.Count > 0; tries++)
             {
