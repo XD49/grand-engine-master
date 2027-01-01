@@ -359,8 +359,8 @@ namespace GE.Survival.Look.Forest
         // No blockers near: no map, and the shaders do not ask (the picture is the same as before in every pixel).
         public static float LastCoverMs { get; private set; } public static int LastCoverPoints { get; private set; }
         const int BK = 16, NB = N / BK; static readonly Color32 coverOpen = new Color32(170, 0, 0, 0); /* 170 / 255 x 1.5 = all of the wind */
-        // THE TURN MAP (deflection): beside the blocker map, the way the air goes at each point (r, g), the spill over a wall's top (b) and that wall's height / 8 m (a)
-        static Color32 TurnOf(Vector2 d, float spill, float top) => new Color32((byte)Mathf.RoundToInt((d.x * 0.5f + 0.5f) * 255f), (byte)Mathf.RoundToInt((d.y * 0.5f + 0.5f) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(spill) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(top / 8f) * 255f)); static readonly List<WindBox> changedBoxes = new List<WindBox>();
+        // THE TURN MAP (deflection): beside the blocker map, the way the air goes at each point (r, g), the height / 8 m of a wall whose top spills snow here (b, 0 = no spill), and the sideways shift of the air's lines (a: 128 = none, 8 steps a metre)
+        static Color32 TurnOf(Vector2 d, float spill, float top, float shift = 0f) => new Color32((byte)Mathf.RoundToInt((d.x * 0.5f + 0.5f) * 255f), (byte)Mathf.RoundToInt((d.y * 0.5f + 0.5f) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(top / 8f * Mathf.Clamp01(spill)) * 255f), (byte)Mathf.Clamp(Mathf.RoundToInt(128f + shift * 8f), 0, 255)); static readonly List<WindBox> changedBoxes = new List<WindBox>();
         static void Bucket(List<WindBox> l, int bu, int bv, Win w, GroundData g)
         {
             l.Clear(); float c = g.Cell; // point (u, v) of the window is grid point (I0 + u, J0 + v)
@@ -378,7 +378,7 @@ namespace GE.Survival.Look.Forest
             float c = g.Cell, h = g.SurfaceAt(Mathf.Clamp(w.I0 + u, 0, g.Nx - 1), Mathf.Clamp(w.J0 + v, 0, g.Nz - 1));
             var r = WindBlock.At(l, h, w.CoverWind, g.Origin.x + (w.I0 + u) * c, g.Origin.y + (w.J0 + v) * c); LastCoverPoints++;
             w.CoverPx[v * N + u] = new Color32((byte)Mathf.RoundToInt(Mathf.Clamp01(r.Share / 1.5f) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(r.Lift) * 255f), (byte)(r.Roofed ? 255 : 0), (byte)(r.Inside ? 255 : 0));
-            w.TurnPx[v * N + u] = TurnOf(r.Dir, r.Spill, r.Top);
+            w.TurnPx[v * N + u] = TurnOf(r.Dir, r.Spill, r.Top, r.Shift);
         }
         static void CoverUp(Win w)
         {

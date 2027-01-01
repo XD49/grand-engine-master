@@ -261,8 +261,9 @@ namespace GE.Survival.Look.Forest
             Touch();
         }
         /// <summary>Share = the speed left (0 none, 1 all, more beside an end). Dir = the way the air goes HERE (unit; the wind's own way where nothing turns it). Lift = climbing a windward face.
-        /// Spill = 0..1 just behind a wall's top edge, where snow comes over it; Top = that wall's height over the ground there (m).</summary>
-        public struct Reading { public float Share, Lift, Spill, Top; public Vector2 Dir; public bool Roofed, Inside; }
+        /// Spill = 0..1 just behind a wall's top edge, where snow comes over it; Top = that wall's height over the ground there (m).
+        /// Shift = how far (m, across the wind, + to the left of it) the air that passes here has been pushed aside since it was far upwind: the drawn lines use it to run round a wall.</summary>
+        public struct Reading { public float Share, Lift, Spill, Top, Shift; public Vector2 Dir; public bool Roofed, Inside; }
         // how much the blockers stop along one line upwind (0 free .. 1 stopped)
         static float Stop(List<WindBox> boxes, float ground, float x, float z, Vector2 wd, Vector2 ac, float slope, float edge)
         {
@@ -323,17 +324,35 @@ namespace GE.Survival.Look.Forest
             }
             open /= fan.Length; r.Share = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.8f, open));
             bool defl = Deflect && !r.Roofed;
-            if (defl && tC < 1.5f) { r.Spill = 1f - tC / 1.5f; r.Top = hC; } // just behind the wall: snow comes over its top edge as a thin sheet
-            if (defl && r.Share < 0.99f && tC < 1e8f)
+            if (defl && tC < 3f) { r.Spill = Mathf.Clamp01((3f - tC) / 1f); r.Top = hC; } /* batch 2: the strip is 3 m deep (1.5 m gave a few dots, not a sheet) */ // just behind the wall: snow comes over its top edge as a thin sheet
+            if (defl && r.Share < 0.99f)
             {   // THE LEE IS A WEDGE: the gale closes in again from the wall's two ends
                 float oL = SideOpen(boxes, ground, x, z, wd, ac, 1f, edge), oR = SideOpen(boxes, ground, x, z, wd, ac, -1f, edge), o = Mathf.Max(oL, oR);
-                if (o > 0f)
+                if (o > 0f && tC < 1e8f)
                 {
                     r.Share = Mathf.Max(r.Share, o >= 1f ? 0.8f : 0.45f);
                     if (oL > oR) r.Dir = (wd - ac * WedgeSlope).normalized; else if (oR > oL) r.Dir = (wd + ac * WedgeSlope).normalized; // the air comes in from the open side
                 }
-                else if (r.Share < CurlShare && tC < 2f * hC && (Stop(boxes, ground, x, z, wd, ac, 2f, edge) < 0.5f || Stop(boxes, ground, x, z, wd, ac, -2f, edge) < 0.5f))
-                { r.Share = CurlShare; r.Dir = -wd; } // calm but not dead: close behind a lone wall a weak curl runs back toward it. Not in a yard closed on both sides
+                else if (o >= 1f) r.Share = Mathf.Max(r.Share, 0.92f); // g17: just outside a wall's end the old half shade read 0.74, less than inside the wedge. Beside an END it is all but the full wind (a gap in a longer wall fails the side test and keeps its thinning jet)
+                else if (tC < 1e8f && r.Share < CurlShare && tC < 2f * hC)
+                {   // calm but not dead: close behind a lone wall a weak curl runs back toward it. Not in a yard closed on both sides (g17: the test by steep lines left a hole on the middle line; now a line straight out to each side, 12 m)
+                    bool freeL = true, freeR = true;
+                    for (int k = 0; k < boxes.Count; k++) { var b2 = boxes[k]; if (b2.Hi - ground <= 0.5f || b2.Lo - ground >= RoofFromM) continue; if (Hit(b2, x, z, ac.x, ac.y, 12f) >= 0f) freeL = false; if (Hit(b2, x, z, -ac.x, -ac.y, 12f) >= 0f) freeR = false; }
+                    if (freeL || freeR) { r.Share = CurlShare; r.Dir = -wd; }
+                }
+            }
+            if (defl && !r.Inside)
+            {   // THE LINES RUN ROUND IT: the air that would have met the wall is pushed out past its ends; before the face a dead wedge opens, behind it the two sides close in again at the wedge's slope
+                for (int k = 0; k < boxes.Count; k++)
+                {
+                    var b2 = boxes[k]; float hb = b2.Hi - ground; if (hb <= 0.5f || b2.Lo - ground >= RoofFromM) continue;
+                    float rx2 = x - b2.At.x, rz2 = z - b2.At.y, sAc = rx2 * ac.x + rz2 * ac.y, uW = rx2 * wd.x + rz2 * wd.y;
+                    float aW = Mathf.Abs(ac.x * b2.Cos - ac.y * b2.Sin) * b2.Half.x + Mathf.Abs(ac.x * b2.Sin + ac.y * b2.Cos) * b2.Half.y, bD = Mathf.Abs(wd.x * b2.Cos - wd.y * b2.Sin) * b2.Half.x + Mathf.Abs(wd.x * b2.Sin + wd.y * b2.Cos) * b2.Half.y;
+                    float hh = Mathf.Max(1.5f, hb), asb = Mathf.Abs(sAc); if (aW < 0.25f || asb >= aW + hh) continue;
+                    float kq = uW < -bD ? 1f - (-uW - bD) / Mathf.Clamp(1.5f * hb, 1.5f, 6f) : uW <= bD ? 1f : 1f - (uW - bD) * WedgeSlope / aW; kq *= b2.Share; if (kq <= 0f) continue;
+                    float ka = kq * aW, s0 = asb <= ka ? 0f : (asb - ka) / (1f - ka / (aW + hh));
+                    r.Shift += (sAc < 0f ? -s0 : s0) - sAc;
+                }
             }
             if (r.Share <= 0f) return r;
             float turnK = 0f;

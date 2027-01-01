@@ -54,7 +54,8 @@ Shader "GE/Survival/Look/SnowWind"
                 float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z;
                 float gust = GesGustK(i.ws.xz, _GES_B.z); // gusts: patches some 20 m across that travel with the wind; between them the layer all but dies
                 if (gust <= 0.001 && _GES_LW[0].w <= 0) discard; // between gusts there is nothing to draw: the pixel stops here (same picture, less work)
-                float2 wf = GesWindFrame(i.ws.xz); float along = wf.y, across = wf.x + i.fld.y; float run = _GES_Run.x; // the streamers follow the bent wind round what bends it; // the snow runs a little slower than the wind that carries it; summed, so a change of wind never jumps
+                float2 wf = GesWindFrame(i.ws.xz); float along = wf.y, across = wf.x + i.fld.y; float run = _GES_Run.x;
+                if (_GES_CoverOn.x > 0) across += GesShift((i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z); /* DEFLECTION, batch 2: the snakes run round a wall (this layer carries most of what is seen) */ // the streamers follow the bent wind round what bends it; // the snow runs a little slower than the wind that carries it; summed, so a change of wind never jumps
                 // streamers: long along the wind, thin across it, two sizes, the finer one running faster
                 float s1 = GefNoise(float2(across * 0.55 + _GES_Sheet.w, (along - run) * 0.07));
                 float s2 = GefNoise(float2(across * 1.9 + 3.1 + _GES_Sheet.w * 2.0, (along - run * 1.35) * 0.16));

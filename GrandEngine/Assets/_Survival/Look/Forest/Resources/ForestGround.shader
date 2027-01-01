@@ -457,7 +457,7 @@ Shader "GE/Survival/Look/ForestGround"
                 half blown = 0;
                 if (_GES_B.z > 0)
                 {   // BLOWN SNOW: in wind the loose top layer streams over the surface in long thin veils, ankle high. It hides what lies under it: tracks and shade go soft and pale
-                    float2 wf = GesWindFrame(i.positionWS.xz);
+                    float2 wf = GesWindFrame(i.positionWS.xz); if (_GES_CoverOn.x > 0 && _GES_MapWin.w > 0) wf.x += GesShift((i.positionWS.xz - _GES_MapWin.xy) * _GES_MapWin.z); /* DEFLECTION: the veils run round a wall */
                     float2 q = float2(wf.x * 0.9, (wf.y - _GES_Run.x * 0.8) * 0.11);
                     float st = GefNoise(q) * 0.6 + GefNoise(q * float2(2.7, 1.9) + 5.5) * 0.4;
                     float gust = GesGustK(i.positionWS.xz, _GES_B.z); // the same gusts as the sheets over it (SnowWindSheet)
