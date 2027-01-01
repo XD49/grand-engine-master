@@ -52,10 +52,10 @@ namespace GE.Survival.CrashWatch
             if (want <= 0) { Debug.Log($"CW patrol rule: a visit is due at {one.Clock.Face}, none made: {alive} patrol machines are alive, the most is {PatrolCap}"); ownPendN = 0; drawKind = null; return 0; }
             // on the way here a stronger thing may have come, or the players may have left the one that drew them. A player's own place is taken now, once
             if (Signal(partFirst, out var nk, out var na) && (drawKind == null || drawKind == Himself || nk.N(S).strength > drawKind.N(S).strength || !NearestOf(drawAt, out _, out float left) || left > S.drawReachM)) { drawKind = nk; drawAt = na; }
-            if (drawKind == null || !NearestOf(drawAt, out var who, out _) || !RingPlace(who.position, out var at))
+            if (drawKind == null || !NearestOf(drawAt, out var who, out _) || !RingPlace(who.position, drawAt, out var at))
             {
                 ownPendN = n; ownPendT = Time.time + 2f;
-                if (!ownPendSaid) { ownPendSaid = true; OwnHeld++; Debug.Log($"CW patrol rule: a visit is due at {one.Clock.Face}, HELD: no place {S.routeFarM * 0.7f:0} to {S.routeFarM * 1.15f:0} m from the player that no player sees and that is on the fine ground; asked again every 2 s"); }
+                if (!ownPendSaid) { ownPendSaid = true; OwnHeld++; Debug.Log($"CW patrol rule: a visit is due at {one.Clock.Face}, HELD: no place {S.routeFarM * 0.7f:0} to {S.routeFarM * 1.15f:0} m from the player that no player sees and that is on the fine ground{NoWaySay()}; asked again every 2 s"); }
                 return 0;
             }
             ownPendN = 0; ownPendSaid = false; LastSpawnAt = at; var toward = Flat(drawAt - at); toward = toward.sqrMagnitude > 0.01f ? toward.normalized : Vector3.forward;
@@ -63,15 +63,44 @@ namespace GE.Survival.CrashWatch
             Debug.Log($"CW patrol rule: {made} of {n} appear at ({at.x:0}, {at.z:0}), {Flat(at - who.position).magnitude:0} m from the player nearest to {drawKind.Place} ({drawAt.x:0}, {drawAt.z:0}), {Flat(at - drawAt).magnitude:0} m to walk; drawn by {drawKind.Name}; {alive + made} patrol machines alive (clock {one.Clock.Face})");
             return made;
         }
-        bool RingPlace(Vector3 him, out Vector3 at)
+        bool RingPlace(Vector3 him, Vector3 goal, out Vector3 at)
         {
-            var g = r.T.Ground; float lo = S.routeFarM * 0.7f, hi = S.routeFarM * 1.15f, a0 = (r.T.Seed * 53 + Spawned * 97) % 360;
+            waysAsked = 0; var g = r.T.Ground; float lo = S.routeFarM * 0.7f, hi = S.routeFarM * 1.15f, a0 = (r.T.Seed * 53 + Spawned * 97) % 360;
             for (int ring = 0; ring < 3; ring++) for (int a = 0; a < 16; a++)
             {
                 var c = him + Quaternion.Euler(0f, a0 + a * 22.5f, 0f) * Vector3.forward * Mathf.Lerp(lo, hi, 0.25f + ring * 0.25f); if (!NearestOf(c, out _, out float d) || d < lo) continue;
-                if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) continue; c.y = G(c.x, c.z); if (SeenByAny(c) || UnderRock(c.x, c.z)) continue; at = c; return true;
+                if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) continue; c.y = G(c.x, c.z); if (SeenByAny(c) || UnderRock(c.x, c.z) || (StartHasWay && !HasWay(c, goal, goal))) continue; at = c; return true;
             }
             at = him; return false;
+        }
+
+        // START-HAS-WAY (enemy.start_has_way; the Office Lead 1 Jan), off: a start is not asked. On: a patrol is made only where a way leads from to what draws it: not under a cliff it
+        // cannot climb. One spread over the land from the goal answers every place: backwards, by the machines' own step (up maxStepM, down dropM) and their deep water. Walls and wreck steel are not asked: the map does that.
+        // It is as large as their map and lies where that will lie. Outside it they walk straight at the goal, so the spot where that line comes onto it is what counts.
+        public static bool StartHasWay; public int StartsNoWay { get; private set; } public double StartSpreadMs { get; private set; } public int StartSpreads { get; private set; } int waysAsked;
+        float[] wayH; int[] wayQ; readonly List<(Vector3 goal, Vector3 mid, float t, bool[] on)> ways = new List<(Vector3, Vector3, float, bool[])>(); // one spread a goal, kept 30 s (a held visit asks every 2 s)
+        string NoWaySay() { if (waysAsked == 0) return ""; StartsNoWay++; return $"; {waysAsked} places were asked for a way and none has one (the spread from the goal {StartSpreadMs:0.0} ms)"; }
+        /// <summary>does a way lead from here to the goal, on a map round mid? Also for the checks</summary>
+        public bool HasWay(Vector3 from, Vector3 goal, Vector3 mid)
+        {
+            waysAsked++; float fc = Swarm.settings.flowCellM; int n = Mathf.Max(8, Mathf.RoundToInt(Swarm.settings.windowM / fc)); var o = new Vector2(mid.x - n * fc * 0.5f, mid.z - n * fc * 0.5f);
+            ways.RemoveAll(w => Time.time - w.t > 30f || w.on.Length != n * n); int had = ways.FindIndex(w => Flat(goal - w.goal).sqrMagnitude <= 1f && Flat(mid - w.mid).sqrMagnitude <= 1f); if (had < 0) { had = ways.Count; ways.Add((goal, mid, Time.time, WaySpread(goal, o, n, fc))); } var wayOn = ways[had].on;
+            var d = Flat(goal - from); int steps = Mathf.CeilToInt(d.magnitude / (fc * 0.5f));
+            for (int i = 0; i <= steps; i++) { var p = from + d * (i / (float)Mathf.Max(1, steps)); int x = Mathf.FloorToInt((p.x - o.x) / fc), z = Mathf.FloorToInt((p.z - o.y) / fc); if (x >= 0 && z >= 0 && x < n && z < n) return wayOn[z * n + x]; }
+            return true; // it never comes onto the map: nothing there stops it
+        }
+        bool[] WaySpread(Vector3 goal, Vector2 o, int n, float fc)
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); int all = n * n; var wayOn = new bool[all]; if (wayH == null || wayH.Length != all) { wayH = new float[all]; wayQ = new int[all]; } for (int i = 0; i < all; i++) wayH[i] = float.NaN;
+            var g = r.T.Ground; var gc = Swarm.GroundCall; var feet = Swarm.Feet; float up = Swarm.settings.maxStepM * fc, down = Swarm.settings.dropM; if (g == null) { for (int i = 0; i < all; i++) wayOn[i] = true; return wayOn; }
+            float H(int c) { if (!float.IsNaN(wayH[c])) return wayH[c]; float x = o.x + (c % n + 0.5f) * fc, z = o.y + (c / n + 0.5f) * fc; return wayH[c] = g.Contains(x, z) && !gc.WaterCloses(x, z, feet) ? g.SurfaceHeight(x, z) : float.NegativeInfinity; }
+            int first = Mathf.Clamp(Mathf.FloorToInt((goal.z - o.y) / fc), 0, n - 1) * n + Mathf.Clamp(Mathf.FloorToInt((goal.x - o.x) / fc), 0, n - 1), head = 0, tail = 0; wayOn[first] = true; wayQ[tail++] = first;
+            while (head < tail)
+            {
+                int c = wayQ[head++], cx = c % n, cz = c / n; float h = H(c); // from its neighbour INTO this cell, as the map's own ways ask
+                for (int k = 0; k < 4; k++) { int x = cx + (k == 0 ? 1 : k == 1 ? -1 : 0), z = cz + (k == 2 ? 1 : k == 3 ? -1 : 0); if (x < 0 || z < 0 || x >= n || z >= n) continue; int b = z * n + x; if (wayOn[b]) continue; float q = H(b); if (float.IsNegativeInfinity(q) || h - q > up || q - h > down) continue; wayOn[b] = true; wayQ[tail++] = b; }
+            }
+            StartSpreads++; StartSpreadMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; return wayOn;
         }
 
         // the swarm's one way-finding map: round what they search. Near a sleeper round the sleeper, as without the rule, unless the search would fall off that map

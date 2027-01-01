@@ -390,6 +390,16 @@
 - **To turn it on:** write `enemy.steady_way,1`
 - **To turn it off again:** delete the row, or write `enemy.steady_way,0`
 
+### Machines: a patrol starts where it has a way
+
+- **Its name in the file:** `enemy.start_has_way`
+- **What it does:** a patrol is made only at a place from which the machines can walk to what draws them. Today it can be made at the foot of a cliff it cannot climb, and it stands there. With this on, such a place is passed over and the next one is asked. If no place has a way, the visit waits and asks again every 2 seconds; the log says so, with the number of places asked. Coming down a cliff is allowed.
+- **It asks the land and deep water only,** not walls or the wreck's steel.
+- **Works with and without** `patrol.by_player`.
+- **Default: OFF.** Off is how patrols start today.
+- **To turn it on:** write `enemy.start_has_way,1`
+- **To turn it off again:** delete the row, or write `enemy.start_has_way,0`
+
 ### Machines: deep water is closed
 
 - **Its name in the file:** `enemy.water_closes`
