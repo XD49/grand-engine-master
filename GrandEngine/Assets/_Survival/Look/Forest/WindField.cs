@@ -277,6 +277,22 @@ namespace GE.Survival.Look.Forest
             return stop;
         }
         // is the lee open to one side: the lines at 1, 1/2 and the wedge's slope must all pass (a gap in a longer wall fails the steep ones). 0 no, 0.5 yes, 1 close to the edge
+        /// <summary>How far (m, across the wind) the air passing a place has been pushed aside by the walls near it. Also answered INSIDE a wall, so the drawn lines have no jump at its foot.</summary>
+        static float ShiftOf(List<WindBox> boxes, float ground, float x, float z, Vector2 wd, Vector2 ac)
+        {
+            float sh = 0f;
+            for (int k = 0; k < boxes.Count; k++)
+            {
+                var b2 = boxes[k]; float hb = b2.Hi - ground; if (hb <= 0.5f || b2.Lo - ground >= RoofFromM) continue;
+                float rx2 = x - b2.At.x, rz2 = z - b2.At.y, sAc = rx2 * ac.x + rz2 * ac.y, uW = rx2 * wd.x + rz2 * wd.y;
+                float aW = Mathf.Abs(ac.x * b2.Cos - ac.y * b2.Sin) * b2.Half.x + Mathf.Abs(ac.x * b2.Sin + ac.y * b2.Cos) * b2.Half.y, bD = Mathf.Abs(wd.x * b2.Cos - wd.y * b2.Sin) * b2.Half.x + Mathf.Abs(wd.x * b2.Sin + wd.y * b2.Cos) * b2.Half.y;
+                float hh = Mathf.Max(1.5f, hb), asb = Mathf.Abs(sAc); if (aW < 0.25f || asb >= aW + hh) continue;
+                float kq = uW < -bD ? 1f - (-uW - bD) / Mathf.Clamp(1.5f * hb, 1.5f, 6f) : uW <= bD ? 1f : 1f - (uW - bD) * WedgeSlope / aW; if (kq <= 0f) continue; kq = kq * kq * (3f - 2f * kq) * b2.Share; /* batch 4: eased in and out, so a line CURVES round the wall (g19: a straight line out and a straight line back made a V kink at the wall) */ if (kq <= 0f) continue;
+                float ka = kq * aW, s0 = asb <= ka ? 0f : (asb - ka) / (1f - ka / (aW + hh));
+                sh += (sAc < 0f ? -s0 : s0) - sAc;
+            }
+            return sh;
+        }
         static float SideOpen(List<WindBox> boxes, float ground, float x, float z, Vector2 wd, Vector2 ac, float sgn, float edge)
         {
             if (Stop(boxes, ground, x, z, wd, ac, sgn * WedgeSlope, edge) > 0.5f || Stop(boxes, ground, x, z, wd, ac, sgn * 0.5f, edge) > 0.5f || Stop(boxes, ground, x, z, wd, ac, sgn, edge) > 0.5f) return 0f;
@@ -307,7 +323,7 @@ namespace GE.Survival.Look.Forest
                 if (b.Lo - ground >= RoofFromM) r.Roofed = true; else if (b.Hi - ground > WallFromM) r.Inside = true;
             }
             if (!any) return r;
-            if (r.Inside) { r.Share = 0f; return r; }
+            if (r.Inside) { r.Share = 0f; if (Deflect && !r.Roofed) r.Shift = ShiftOf(boxes, ground, x, z, windToward, new Vector2(-windToward.y, windToward.x)); return r; }
             var wd = windToward; var ac = new Vector2(-wd.y, wd.x); float edge = 1f / Mathf.Max(1f, WindField.LeeLongs);
             var fan = r.Roofed ? fanRoom : fanOpen; float open = 0f, tC = 1e9f, hC = 0f;
             for (int f = 0; f < fan.Length; f++)
@@ -343,16 +359,7 @@ namespace GE.Survival.Look.Forest
             }
             if (defl && !r.Inside)
             {   // THE LINES RUN ROUND IT: the air that would have met the wall is pushed out past its ends; before the face a dead wedge opens, behind it the two sides close in again at the wedge's slope
-                for (int k = 0; k < boxes.Count; k++)
-                {
-                    var b2 = boxes[k]; float hb = b2.Hi - ground; if (hb <= 0.5f || b2.Lo - ground >= RoofFromM) continue;
-                    float rx2 = x - b2.At.x, rz2 = z - b2.At.y, sAc = rx2 * ac.x + rz2 * ac.y, uW = rx2 * wd.x + rz2 * wd.y;
-                    float aW = Mathf.Abs(ac.x * b2.Cos - ac.y * b2.Sin) * b2.Half.x + Mathf.Abs(ac.x * b2.Sin + ac.y * b2.Cos) * b2.Half.y, bD = Mathf.Abs(wd.x * b2.Cos - wd.y * b2.Sin) * b2.Half.x + Mathf.Abs(wd.x * b2.Sin + wd.y * b2.Cos) * b2.Half.y;
-                    float hh = Mathf.Max(1.5f, hb), asb = Mathf.Abs(sAc); if (aW < 0.25f || asb >= aW + hh) continue;
-                    float kq = uW < -bD ? 1f - (-uW - bD) / Mathf.Clamp(1.5f * hb, 1.5f, 6f) : uW <= bD ? 1f : 1f - (uW - bD) * WedgeSlope / aW; kq *= b2.Share; if (kq <= 0f) continue;
-                    float ka = kq * aW, s0 = asb <= ka ? 0f : (asb - ka) / (1f - ka / (aW + hh));
-                    r.Shift += (sAc < 0f ? -s0 : s0) - sAc;
-                }
+                r.Shift = ShiftOf(boxes, ground, x, z, wd, ac);
             }
             if (r.Share <= 0f) return r;
             float turnK = 0f;

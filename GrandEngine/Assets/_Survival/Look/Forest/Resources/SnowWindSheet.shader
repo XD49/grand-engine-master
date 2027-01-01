@@ -54,13 +54,20 @@ Shader "GE/Survival/Look/SnowWind"
                 float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z;
                 float gust = GesGustK(i.ws.xz, _GES_B.z); // gusts: patches some 20 m across that travel with the wind; between them the layer all but dies
                 /* DEFLECTION, batch 3. (a) IN A GALE THE LAYER NEVER DROPS TO NOTHING: a steady floor with the gusts on top (real: above about 12 m/s the ground drift is unbroken, gusts only thicken it). */
-                gust = max(gust, 0.3 * smoothstep(0.7, 1.0, _GES_B.z) * _GES_CoverOn.y); /* look.snow_gale_floor */
+                gust = max(gust, 0.12 * smoothstep(0.7, 1.0, _GES_B.z) * _GES_CoverOn.y); /* look.snow_gale_floor */
                 /* (b) MORE SNOW IN FASTER AIR: beside a wall's end the air speeds up and its lines crowd together; the same snow passes through a narrower band, so the band is denser and steady. Density only, no light of its own. */
                 float2 uv0 = (i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z; float csh = 1.0, clf = 0.0, shf = 0.0;
-                if (_GES_CoverOn.x > 0) { float4 c0 = GesCover(uv0); csh = c0.r * 1.5; clf = c0.g * (1.0 - c0.a); shf = GesShift(uv0); }
+                float nearW = 0.0;
+                if (_GES_CoverOn.x > 0)
+                {   /* batch 4: the shift is read smoothed over about 1 m (a rounder turn), and the same four points tell whether a wall stands within half a metre */
+                    float4 c0 = GesCover(uv0); csh = c0.r * 1.5; clf = c0.g * (1.0 - c0.a); float e5 = 0.5 * _GES_MapWin.z; shf = GesShift(uv0) * 0.34; nearW = c0.a;
+                    float2 o4[4] = { float2(e5, 0), float2(-e5, 0), float2(0, e5), float2(0, -e5) };
+                    for (int w4 = 0; w4 < 4; w4++) { shf += GesShift(uv0 + o4[w4]) * 0.165; nearW = max(nearW, GesCover(uv0 + o4[w4]).a); }
+                    nearW = saturate(nearW * 2.0); clf *= 1.0 - nearW;
+                }
                 if (gust <= 0.001 && _GES_LW[0].w <= 0) discard; // between gusts there is nothing to draw: the pixel stops here (same picture, less work)
                 float2 wf = GesWindFrame(i.ws.xz); float along = wf.y, across = wf.x + i.fld.y; float run = _GES_Run.x;
-                float crowd = fwidth(across + shf) / max(fwidth(across), 1e-4); float fast = max(saturate((csh - 1.0) / 0.35), saturate((crowd - 1.25) / 1.25)) * step(0.5, _GES_CoverOn.x); gust = max(gust, fast);
+                float crowd = fwidth(across + shf) / max(fwidth(across), 1e-4); float fast = max(saturate((csh - 1.0) / 0.35), saturate((crowd - 1.25) / 1.25) * (1.0 - nearW)) * step(0.5, _GES_CoverOn.x); /* no crowding boost within half a metre of a wall (g19: a hard line along its foot) */ gust = max(gust, fast);
                 across += shf; /* DEFLECTION, batch 2: the snakes run round a wall (this layer carries most of what is seen) */ // the streamers follow the bent wind round what bends it; // the snow runs a little slower than the wind that carries it; summed, so a change of wind never jumps
                 // streamers: long along the wind, thin across it, two sizes, the finer one running faster
                 float s1 = GefNoise(float2(across * 0.55 + _GES_Sheet.w, (along - run) * 0.07));

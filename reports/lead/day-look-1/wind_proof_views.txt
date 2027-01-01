@@ -36,3 +36,5 @@ wall_end 61.1 -1095.0 170 4 -1 14 0 1 1.7 60 62 -1106
 wall_lee_top 55.4 -1103.1 125 -8 -1 14 0 1 1.7 60 62 -1106
 # a name with _floor in it turns look.snow_gale_floor on (off by default)
 slope_side_floor 204 -1174 185 4 -1 14 0 0 1.2 55
+# a name ending in _pair: two stills at the same instant (game time held), look.snow_gale_floor off then on
+slope_side_pair 204 -1174 185 4 -1 14 0 0 1.2 55

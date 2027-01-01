@@ -488,7 +488,8 @@ namespace GE.Survival.Look.Forest.EditorTools
                         Say(string.Format(Inv, "    blockers: {0} boxes (STAND-INS, plain boxes at the real pieces' sizes); the drawn map took {1:0.0} ms for {2} points; wind left along the wind:{3}", WindBlock.Boxes.Count, SnowLook.LastCoverMs, SnowLook.LastCoverPoints, row));
                     }
                     else if (WindBlock.Boxes.Count > 0) Say(string.Format(Inv, "    blockers in the world here: {0} (from the cold's wall list); the drawn map took {1:0.0} ms for {2} points", WindBlock.Boxes.Count, SnowLook.LastCoverMs, SnowLook.LastCoverPoints));
-                    DayShot(c, q[0], "wp");
+                    if (q[0].EndsWith("_pair")) { /* a name ending in _pair: the same instant twice (game time held), look.snow_gale_floor off then on */ Time.timeScale = 0f; yield return Frames(3); DayShot(c, q[0], "wp"); SnowLook.GaleFloor = true; yield return Frames(3); DayShot(c, q[0] + "_floor", "wp"); SnowLook.GaleFloor = false; Time.timeScale = 1f; }
+                    else DayShot(c, q[0], "wp");
                     if (q[0].StartsWith("cliff")) { Shader.SetGlobalVector("_GES_Count", new Vector4(1f, 0f, 0f, 0f)); DayShot(c, q[0] + "_count", "wp"); Shader.SetGlobalVector("_GES_Count", Vector4.zero); } // THE COUNT: the same view with every far plume that stands painted flat pink
                     if (q[8] == "1") { string d = Path.Combine(cd, "wp_" + q[0]); Directory.CreateDirectory(d); int nf = 0; filmFree = free; filmCam = c; if (fill) { SnowLook.BenchSpread = true; StandIns(q[0], F(11), F(12), O.Snow.WindDeg); } yield return Filmed(lw != null && q.Length < 13 ? PassOver(lw, 9f) : Secs(6f), d, () => nf++); filmFree = false; SnowLook.BenchSpread = false; }
                     if (lw != null) SnowLook.LocalWinds.Remove(lw); ClearStandIns(); SnowLook.GaleFloor = false; Set("today");
