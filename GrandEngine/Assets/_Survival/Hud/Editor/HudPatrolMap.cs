@@ -77,7 +77,7 @@ namespace GE.Survival.Hud.EditorTools
             var good = new MapCopy[1]; yield return Trip("ON", patrol, true, good);
             { MapsDiffer(good[0], Whole(sw), out string say); var w2 = Wrong(good[0], CopyMap(sw)); Say(w2.shut == 0 && w2.open == 0, $"ON, he is home: {w2.shut} cells wrongly closed, {w2.open} wrongly open. Beside a whole reading now, after his walk over the snow: {say}"); }
             if (at >= 0) { var got = new float[2]; yield return Sent("ON", patrol, at, from, got); Say(got[0] < 2f || (got[1] < 2f), $"ON: at the same place a machine comes to him: nearest {got[0]:0.0} m, the one that stood at the wreck {got[1]:0.0} m"); }
-            yield return FellOne(patrol); SwarmRig.GateParts = false;
+            yield return FellOne(patrol); yield return FromSleeper(patrol); yield return ToSleeper(patrol); SwarmRig.GateParts = false;
         }
 
         /// <summary>out until the burnt trees are hidden, and home. got: the map as it is then</summary>
@@ -100,6 +100,23 @@ namespace GE.Survival.Hud.EditorTools
             got[0] = CopyMap(sw); int all = sw.WholeReads + sw.SoonRushes - reads; string s2 = $"{name}: home again, {SnagsHiddenNow()} burnt trees hidden, {patrol.WreckOnMap} solids counted; on the whole trip the map was read whole in one frame {all} time(s); coming home the longest frame was {awayFrame:0} ms, the swarm's most {awaySwarm:0.0} ms ({awayParts}); going out {wf:0} and {ws:0.0} ms";
             if (must) { Say(all == 0 && patrol.MapAnews > made && awaySwarm < 30f, s2 + $"; read anew a little each frame {patrol.MapAnews - made} time(s): {sw.SiteNote}"); } else { Log("   --   " + s2); var w = System.Diagnostics.Stopwatch.StartNew(); Whole(sw); whole = w.Elapsed.TotalMilliseconds; PutMap(sw, got[0]); Log($"   --   one whole reading takes {whole:0} ms here"); }
             Log($"   --   {name}: the machine that stood at the wreck all the while is there {Guard()} (the patrol's own job took {patrol.OwnRemoved} away in this play){(Guard() ? $", {FlatM(sw.Pos[guardK], r.SiteAt):0} m from the middle" : "")}");
+        }
+
+        /// <summary>the second way in: the map was round a sleeper and goes back to the wreck while the wreck's ground is not there. By hand only the map's place; the patrol moves it back itself. He then walks home</summary>
+        static IEnumerator FromSleeper(CrashWatchPatrol patrol)
+        {
+            var sw = patrol.Swarm; var r = CrashWatchRig.I; SwarmSleeper sl = null; foreach (var s in CrashWatchSleepers.Made) if (s && !s.Taken) { sl = s; break; } if (!sl) { Log("   --   ON: no sleeper in this world: the second way is not shown"); yield break; }
+            awayFrom = r.SiteAt; awayM = 12f; O.Move.Place(OnLand(awayFrom + awayDir * awayM) + Vector3.up * 0.2f, 0f); yield return Kept(7); var start = CopyMap(sw); yield return Goes(sw, 1, 8f, () => awayM > 330f); sw.SetSite(sl.transform.position); yield return Waits(sw, 2); yield return Waits(sw, 90, () => FlatM(sw.Site, r.SiteAt) < 1f && !sw.SiteReading);
+            bool back = FlatM(sw.Site, r.SiteAt) < 1f && !sw.SiteReading; var f = Wrong(CopyMap(sw), start); Log($"   --   ON, from a sleeper: with him {awayM:0} m from the wreck the map is round the wreck again ({back}) and {f.shut} cells that were open before are closed on it (0: this way shows nothing)");
+            int made = patrol.MapAnews; yield return Goes(sw, -1, 4f, () => patrol.MapAnews > made || awayM <= 12f); yield return Waits(sw, 90, () => patrol.MapAnews > made && !sw.SiteReading); var got = CopyMap(sw); var w = Wrong(got, Whole(sw));
+            Say(back && patrol.MapAnews > made && w.shut == 0 && w.open == 0, $"ON, from a sleeper: read anew {patrol.MapAnews - made} time(s), whole with him {awayM:0} m from the wreck: {w.shut} cells wrongly closed, {w.open} wrongly open");
+        }
+        /// <summary>he comes to a sleeper at 8 m/s from 300 m: the map that moves there</summary>
+        static IEnumerator ToSleeper(CrashWatchPatrol patrol)
+        {
+            var sw = patrol.Swarm; var r = CrashWatchRig.I; SwarmSleeper sl = null; foreach (var s in CrashWatchSleepers.Made) if (s && !s.Taken && (!sl || FlatM(s.transform.position, r.SiteAt) < FlatM(sl.transform.position, r.SiteAt))) sl = s; if (!sl) yield break;
+            awayFrom = sl.transform.position; awayDir = r.SiteAt - awayFrom; awayDir.y = 0f; awayDir.Normalize(); awayM = 300f; O.Move.Place(OnLand(awayFrom + awayDir * awayM) + Vector3.up * 0.2f, 0f); yield return Kept(7); yield return Goes(sw, -1, 8f, () => awayM <= 75f); float t0 = Time.time; int made = patrol.MapAnews;
+            yield return Waits(sw, 90, () => FlatM(sw.Site, awayFrom) < 1f && !sw.SiteReading); bool there = FlatM(sw.Site, awayFrom) < 1f; var w = Wrong(CopyMap(sw), Whole(sw)); Say(there && w.shut == 0 && w.open == 0, $"ON, to the nearest sleeper ({FlatM(awayFrom, r.SiteAt):0} m from the wreck) at 8 m/s: the map is round it ({there}) {Time.time - t0:0.0} s after he stood 75 m from it: {w.shut} cells wrongly closed, {w.open} wrongly open, read anew {patrol.MapAnews - made} time(s)");
         }
 
         /// <summary>he stands on one cell, a machine is set on another and called, with the one that stood at the wreck. got: how near each came in 45 s</summary>
