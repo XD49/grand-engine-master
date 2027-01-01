@@ -1,0 +1,117 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using GE.Survival.AnimMix;
+using GE.Survival.Core;
+using GE.Survival.Loop;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.CrashWatch.EditorTools
+{
+    // WALK-UNARMED-1 (Coder 5): with no rifle in his hands, how far his shoulders and hips are turned from the way he goes, and how far a limb goes in one frame.
+    // -cw31 -cw38 -cwPlain -cwSeed 1, with anim.plain_walk,1 or 0 in the -mySwitches file (the same lines for both). -cwPlainFilm <folder> = the film's frames too.
+    // FORCED and said in the lines: noon, calm, no machines, the flat place, the axe and the rifle given by the gate. The keys are real keys.
+    public static partial class CwProbe
+    {
+        static bool CwPlain => Arg("-cwPlain");
+        sealed class PlainRow { public float Slide, GaitSum, Sh, Hp, ShLo = 999f, ShHi = -999f, Limb, Speed, Plain; public int N; public string Limbs = ""; public bool Back; public readonly List<float[]> Moves = new List<float[]>(); public int Worst, Limb0; public float Knee => Mathf.Max(Most(4), Most(5)); float Most(int i) { float m = 0f; foreach (var v in Moves) m = Mathf.Max(m, v[i]); return m; } }
+        static readonly Dictionary<string, PlainRow> plainRows = new Dictionary<string, PlainRow>();
+        static string plainFilm; static int plainFrame;
+
+        static IEnumerator PlainRun()
+        {
+            bool on = MixBody.PlainWalkOn; Say($"=== WALK-UNARMED, seed {T.Seed}, anim.plain_walk {(on ? "ON" : "OFF")} ===");
+            { float tw = Time.realtimeSinceStartup; while (CrashWatchRestart.KeysDead && Time.realtimeSinceStartup - tw < 180f) yield return null; }
+            { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-cwPlainFilm"); plainFilm = i >= 0 && i + 1 < a.Length ? a[i + 1] : null; if (plainFilm != null) Directory.CreateDirectory(plainFilm); plainFrame = 0; }
+            CrashWatchPatrol.ProbeHold = true; O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); O.Clock.Paused = true; O.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); Time.captureFramerate = 30; In5.Begin(); yield return SnowGo(2f);
+            var mix = UnityEngine.Object.FindAnyObjectByType<MixBody>(); var pat = CrashWatchPatrol.I; var inv = UnityEngine.Object.FindAnyObjectByType<LoopInventory>(); var wp = WorldPlayer.I; var fc = T.Camera; var r = CrashWatchRig.I;
+            var room = new TightRoom { Name = "the walking place", File = "plain", Nx = 9, Nz = 14 }; bool ok = mix && mix.Anim && pat && inv && wp && TightFind(room, r.WakeAt, r.HullFireAt, new List<Vector3>());
+            Check22(ok, "his body, the pack and a flat free place"); if (!ok) { In5.End(); yield break; }
+            Say($"  FORCED: noon, calm, no machines; set down on a flat place (the ground's spread there {room.Spread * 100f:0} cm); 30 frames a second. clips in the set: {mix.Settings.plainClips}, crouch speed {mix.Settings.crouchSpeed:0.000} m/s");
+            Transform B(HumanBodyBones b) => mix.Anim.GetBoneTransform(b); var sl = B(HumanBodyBones.LeftUpperArm); var sr = B(HumanBodyBones.RightUpperArm); var hl = B(HumanBodyBones.LeftUpperLeg); var hr = B(HumanBodyBones.RightUpperLeg);
+            var limbs = new[] { B(HumanBodyBones.LeftToes), B(HumanBodyBones.RightToes), B(HumanBodyBones.LeftHand), B(HumanBodyBones.RightHand), B(HumanBodyBones.LeftLowerLeg), B(HumanBodyBones.RightLowerLeg), B(HumanBodyBones.Head) }; var names = new[] { "left toe", "right toe", "left hand", "right hand", "left knee", "right knee", "head" }; var was = new Vector3[limbs.Length]; bool have = false;
+            Vector3 Loc(Transform t) => mix.transform.InverseTransformPoint(t.position);
+            void See(PlainRow w, bool moving)
+            {
+                var mv = new float[limbs.Length + 1]; mv[limbs.Length] = mix.HipDrop; for (int i = 0; i < limbs.Length; i++) { var p = Loc(limbs[i]); if (have) { float d = mv[i] = (p - was[i]).magnitude; if (d > w.Limb) { w.Limb = d; w.Limbs = names[i]; w.Worst = w.Moves.Count; w.Limb0 = i; } } was[i] = p; } w.Moves.Add(mv); have = true;
+                if (Arg("-cwPlainTrace") && moving) { var rf = B(HumanBodyBones.RightFoot); var ru = B(HumanBodyBones.RightUpperLeg); Say($"TR {w.Moves.Count} ph {mix.Anim.GetCurrentAnimatorStateInfo(0).normalizedTime:0.000} hipj {Loc(ru):F3} knee {Loc(limbs[5]):F3} foot {Loc(rf):F3} toe {Loc(limbs[1]):F3} rel {mix.Releases} lift {mix.RelLift} fast {mix.RelFast} pull {mix.PullReleases} bodyY {mix.transform.position.y:0.000} v {T.Player.FlatVelocity.magnitude:0.00} drop {mix.HipDrop:0.000} dt {Time.deltaTime:0.0000} len {mix.Anim.GetCurrentAnimatorStateInfo(0).length:0.000} rate {mix.Rate:0.000} gait {mix.Gait:0.00} nat {mix.Natural:0.00} spd {mix.Anim.speed:0.00} sm {mix.Anim.GetCurrentAnimatorStateInfo(0).speedMultiplier:0.000} dir {mix.DirDeg:0.0000} tr {mix.Anim.IsInTransition(0)} clips {string.Join(",", System.Linq.Enumerable.Select(mix.Anim.GetCurrentAnimatorClipInfo(0), c => $"{c.clip.name}:{c.weight:0.000}"))}"); }
+                var v = T.Player.FlatVelocity; v.y = 0f; var go = moving && v.sqrMagnitude > 0.16f ? v.normalized : Flat(mix.transform.forward).normalized; if (w.Back) go = -go; /* walking backward: against the way he should face, so the mean is not taken across 180 */ var right = Vector3.Cross(Vector3.up, go);
+                float a = Vector3.SignedAngle(right, Flat(sr.position - sl.position), Vector3.up), b = Vector3.SignedAngle(right, Flat(hr.position - hl.position), Vector3.up); w.N++; w.Sh += a; w.Hp += b; w.ShLo = Mathf.Min(w.ShLo, a); w.ShHi = Mathf.Max(w.ShHi, a); w.Speed += v.magnitude; w.Plain += mix.PlainW; w.GaitSum += mix.Gait; if (moving && v.magnitude > 0.5f) w.Slide = Mathf.Max(w.Slide, Mathf.Abs(mix.Natural * mix.Rate / v.magnitude - 1f));
+            }
+            void Film() { if (plainFilm != null) LookShot(960, 540, Path.Combine(plainFilm, $"f{plainFrame++:0000}.png")); }
+            IEnumerator Row(string tag, string what, Key[] keys, float lead, float s, float x, float z, float turn = 0f, bool film = false)
+            {
+                if (x > -5f) { T.Player.Teleport(room.At(x, z) + Vector3.up * 0.3f, room.Yaw + turn); fc.Yaw = room.Yaw + turn; fc.Pitch = 10f; fc.ResetClip(); yield return SnowGo(1.6f); }
+                foreach (var k in keys) In5.Hold(k, true); yield return SnowGo(lead); var w = new PlainRow { Back = Array.IndexOf(keys, Key.S) >= 0 }; have = false; float until = Time.time + s; while (Time.time < until) { TightKeep(); In5.Tick(); yield return null; See(w, keys.Length > 0); if (film) Film(); }
+                foreach (var k in keys) In5.Hold(k, false); plainRows[tag] = w; if (mix.Dead) Check22(false, $"{what}: he is alive");
+                Say($"  {what,-46} {w.Speed / w.N:0.00} m/s  shoulders {w.Sh / w.N:+0;-0;0} deg off {(w.Back ? "his straight back" : "the way he goes")} ({w.ShLo:+0;-0;0} to {w.ShHi:+0;-0;0})  hips {w.Hp / w.N:+0;-0;0}  plain {w.Plain / w.N:0.00}  a limb moved at most {w.Limb * 100f:0} cm in a frame against his body ({w.Limbs}), a knee {w.Knee * 100f:0}; gait {w.GaitSum / w.N:0.00} (0 walk, 1 run), his legs' pace at most {w.Slide * 100f:0}% off his speed  state {mix.State}");
+                if (w.Limb > 0.2f) { string near = ""; for (int i = Mathf.Max(0, w.Worst - 3); i <= Mathf.Min(w.Moves.Count - 1, w.Worst + 3); i++) near += $" {(i == w.Worst ? "[" : "")}{w.Moves[i][w.Limb0] * 100f:0}{(i == w.Worst ? "]" : "")} (hips {w.Moves[i][limbs.Length] * 100f:0.0})"; Say($"    the {w.Limbs} in the frames round it, cm, and how far his hips are let down:{near}; frame {w.Worst} of {w.Moves.Count}"); }
+                yield return SnowGo(0.5f);
+            }
+            void Bar(string id) { int at = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (id == null ? inv.Inv.Slots[i].Count == 0 : inv.Inv.Slots[i].Id == id) { at = i; break; } inv.Inv.Selected = at; }
+            var W = new[] { Key.W }; var None = new Key[0];
+
+            // ---- no rifle at all: as the game begins ----
+            Check22(!pat.HasRifle && !wp.RifleOut, "the game begins with no rifle on him"); inv.Inv.Selected = -1; yield return SnowGo(1.5f);
+            yield return Row("idle", "no rifle, standing", None, 0f, 2f, 4f, 2f); LookShot(1280, 720, PlainPic("stand", on));
+            yield return Row("walk", "no rifle, walking", W, 1f, 2f, 4f, 1f); yield return PlainStill(W, room, "walk", on, 4f, 1f);
+            yield return Row("jog", "no rifle, running (Shift)", new[] { Key.W, Key.LeftShift }, 1f, 2f, 4f, 0.5f); yield return PlainStill(new[] { Key.W, Key.LeftShift }, room, "run", on, 4f, 0.5f);
+            yield return Row("right", "no rifle, side step right", new[] { Key.D }, 1f, 1.5f, 1f, 6f); yield return Row("left", "no rifle, side step left", new[] { Key.A }, 1f, 1.5f, 7f, 6f);
+            yield return Row("fr", "no rifle, forward and right", new[] { Key.W, Key.D }, 1f, 1.5f, 1f, 2f); yield return Row("fl", "no rifle, forward and left", new[] { Key.W, Key.A }, 1f, 1.5f, 7f, 2f);
+            yield return Row("back", "no rifle, backward", new[] { Key.S }, 1f, 2f, 4f, 9f); yield return Row("backrun", "no rifle, backward with Shift", new[] { Key.S, Key.LeftShift }, 1f, 1.5f, 4f, 11f);
+
+            // ---- turning on the spot ----
+            foreach (int sign in new[] { 1, -1 })
+            {
+                T.Player.Teleport(room.At(4f, 6f) + Vector3.up * 0.3f, room.Yaw); fc.Yaw = room.Yaw; fc.ResetClip(); yield return SnowGo(2f); var w = new PlainRow(); have = false; string st = ""; float y0 = mix.transform.eulerAngles.y;
+                for (int i = 0; i < 75; i++) { if (i < 20) fc.Yaw += sign * 5f; TightKeep(); In5.Tick(); yield return null; See(w, false); if (!st.Contains(mix.State)) st += mix.State + " "; }
+                float got = Mathf.DeltaAngle(y0, mix.transform.eulerAngles.y); plainRows[sign > 0 ? "turnR" : "turnL"] = w; Say($"  no rifle, the view turned 100 deg {(sign > 0 ? "right" : "left")} on the spot: his body came {got:0} deg; a limb moved at most {w.Limb * 100f:0} cm in a frame ({w.Limbs}); states {st}"); Check22(Mathf.Abs(got - sign * 100f) < 35f && st.Contains("Turn"), $"he turns on the spot after his view ({got:0} deg of {sign * 100})");
+            }
+
+            // ---- the film: walking, then running, then turning, as he is seen in the game ----
+            if (plainFilm != null)
+            {
+                T.Player.Teleport(room.At(1f, 0f) + Vector3.up * 0.3f, room.Yaw); fc.Yaw = room.Yaw; fc.Pitch = 10f; fc.ResetClip(); yield return SnowGo(2f);
+                IEnumerator Go(int frames, float yawRate) { for (int i = 0; i < frames; i++) { fc.Yaw += yawRate; TightKeep(); In5.Tick(); yield return null; Film(); } }
+                yield return Go(20, 0f); In5.Hold(Key.W, true); yield return Go(110, 0f); In5.Hold(Key.LeftShift, true); yield return Go(45, 0f); yield return Go(60, 3f); yield return Go(75, 0f); In5.Hold(Key.LeftShift, false); yield return Go(45, 0f);
+                In5.Hold(Key.W, false); yield return Go(30, 0f); yield return Go(30, 3f); yield return Go(35, 0f); yield return Go(30, -3f); yield return Go(35, 0f); Say($"  film: {plainFrame} frames in {plainFilm}");
+            }
+
+            // ---- the axe in his hand ----
+            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", LoopCraft.NewAxe()); var lc = UnityEngine.Object.FindAnyObjectByType<LoopCraft>(); Bar("axe"); yield return SnowGo(1.5f); Check22(lc && lc.AxeInHand, "the axe is in his hand");
+            yield return Row("axeidle", "the axe in his hand, standing", None, 0f, 1.5f, 4f, 2f); yield return Row("axewalk", "the axe in his hand, walking", W, 1f, 2f, 4f, 1f); yield return PlainStill(W, room, "axe", on, 4f, 1f);
+            yield return Row("axejog", "the axe in his hand, running", new[] { Key.W, Key.LeftShift }, 1f, 2f, 4f, 0.5f);
+
+            // ---- the rifle: in his hands, put away while he walks, taken again while he walks ----
+            inv.Inv.Selected = -1; T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, 0f); yield return SnowGo(0.6f); bool took = pat.TakeRifle(); Check22(took, "FORCED: set down at the lying rifle, the game's own TakeRifle"); yield return SnowGo(2f);
+            yield return Row("gunidle", "the rifle in his hands, standing", None, 0f, 1.5f, 4f, 2f); bool outNow = wp.RifleOut; Check22(outNow && !mix.RifleStowed, $"the rifle is in his hands (out {outNow}, on his back {mix.RifleStowed})");
+            yield return Row("gunwalk", "the rifle in his hands, walking", W, 1f, 2f, 4f, 1f); Check22(plainRows["gunwalk"].Plain < 0.01f, "with the rifle in his hands the rifle set plays, as before");
+            foreach (bool away in new[] { true, false })
+            {
+                if (away) { T.Player.Teleport(room.At(4f, 0f) + Vector3.up * 0.3f, room.Yaw); fc.Yaw = room.Yaw; fc.ResetClip(); yield return SnowGo(1.6f); In5.Hold(Key.W, true); yield return SnowGo(1f); }
+                if (away) Bar("axe"); else inv.Inv.Selected = -1; var w = new PlainRow(); have = false; for (int i = 0; i < 66; i++) { TightKeep(); In5.Tick(); yield return null; See(w, true); }
+                plainRows[away ? "away" : "taken"] = w; Say($"  walking, the rifle {(away ? "put on his back" : "taken again")}: a limb moved at most {w.Limb * 100f:0} cm in a frame ({w.Limbs}); at the end plain {mix.PlainW:0.00}, on his back {mix.RifleStowed}");
+            }
+            In5.Hold(Key.W, false); yield return SnowGo(0.5f);
+
+            if (on)
+            {
+                foreach (var (tag, what, lim) in new[] { ("idle", "standing", 10f), ("walk", "walking", 10f), ("jog", "running", 10f), ("back", "backing off", 15f), ("axewalk", "walking with the axe", 10f), ("axejog", "running with the axe", 10f) })
+                { var w = plainRows[tag]; float s = w.Sh / w.N, h = w.Hp / w.N; Check22(Mathf.Abs(s) < lim && Mathf.Abs(h) < lim, $"{what} he is square to the way he goes (shoulders {s:+0;-0;0}, hips {h:+0;-0;0} deg; limit {lim:0}, my own)"); }
+                { string off = ""; foreach (var kv in plainRows) if (kv.Value.Slide > 0.2f) off += $" {kv.Key} {kv.Value.Slide * 100f:0}%"; Check22(off == "", $"his legs go at the pace he moves in every row (at most 20% off, my own limit){off}"); Check22(plainRows["walk"].GaitSum / plainRows["walk"].N < 0.5f && plainRows["jog"].GaitSum / plainRows["jog"].N > 0.5f, $"he walks when he walks and runs when he runs (gait {plainRows["walk"].GaitSum / plainRows["walk"].N:0.00} and {plainRows["jog"].GaitSum / plainRows["jog"].N:0.00})"); }
+                { string bad = ""; foreach (var kv in plainRows) if (kv.Value.Knee > 0.25f) bad += $" {kv.Key} {kv.Value.Knee * 100f:0} cm"; Check22(bad == "", $"no knee flicks aside: 25 cm in a frame at most in every row (my own limit; today's set stays under 20){bad}"); }
+                float walking = Mathf.Max(plainRows["walk"].Limb, plainRows["gunwalk"].Limb); foreach (var tag in new[] { "away", "taken", "turnR", "turnL" }) Check22(plainRows[tag].Limb <= Mathf.Max(0.30f, walking * 1.5f), $"no jump at '{tag}': {plainRows[tag].Limb * 100f:0} cm in a frame at most ({plainRows[tag].Limbs}); plain walking moves one {walking * 100f:0} (limit 30 or half as much again, my own)");
+            }
+            else Check22(plainRows["walk"].Plain < 0.01f && plainRows["idle"].Plain < 0.01f && plainRows["axewalk"].Plain < 0.01f, "off: the rifle set plays, as before");
+            In5.End(); Time.captureFramerate = 0;
+        }
+        static string PlainPic(string tag, bool on) { const string dir = "../reports/anim/walk-unarmed-1/"; Directory.CreateDirectory(dir); return Path.GetFullPath(dir + $"{(on ? "new" : "today")}_{tag}.png"); }
+        static IEnumerator PlainStill(Key[] keys, TightRoom room, string tag, bool on, float x, float z)
+        {
+            T.Player.Teleport(room.At(x, z) + Vector3.up * 0.3f, room.Yaw); T.Camera.Yaw = room.Yaw; T.Camera.Pitch = 10f; T.Camera.ResetClip(); yield return SnowGo(1.8f);
+            foreach (var k in keys) In5.Hold(k, true); yield return SnowGo(1.2f); for (int i = 0; i < 4; i++) { LookShot(1280, 720, PlainPic($"{tag}_{i}", on)); yield return SnowGo(0.13f); } foreach (var k in keys) In5.Hold(k, false); yield return SnowGo(0.5f);
+        }
+    }
+}
