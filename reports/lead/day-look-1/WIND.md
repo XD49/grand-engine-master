@@ -599,3 +599,20 @@ Why it still does not read:
 3. Spill ribbons start at the top edge but are seen against the wall's own face from this view.
 
 Third batch, proposed: the ground layer brighter and denser where the field is faster than 1 (the two corner streams become two bright bands leaving the ends); a thin bright band before the face where the lines part; spill ribbons start 0.3 m behind the lee edge and run level for a metre before sinking.
+
+## Run g19 (1 Jan, 17:12:25 to 17:15:01, one other editor): deflection, third batch, commit 4017e1cc5
+
+0 compile or shader errors, 5 PASS 0 FAIL, switches off = today at both day views (0 difference). New switch `look.snow_gale_floor`, OFF by default (needs a row in SWITCHES.md: a hook for the Lead).
+
+In it: a steady floor under the gusts in a gale (the new switch); the ground layer denser where the air is faster or its lines crowd; thicker before a face; spill ribbons keep the open wind's way, start at the top edge, run level a metre; two views at 1.7 m.
+
+**Does the turn read at a glance at player height? YES for "spreads around", with faults. NO, not cleanly, for "goes over".**
+- `wind8_wall_end_eye_30fps.webp` (5 m off the wall's end, looking along the face): the ground lines swing round the end and a denser stream leaves it downwind. It reads at once. Faults: the swing is a sharp V-shaped kink at the wall's foot, not a curve; in some frames a hard straight line runs along the wall's foot (the crowding measure at the wall's own edge: the line I warned of, and it IS visible here, not at the lee's edge).
+- `wind8_wall_lee_top_eye_30fps.webp` (6 m behind, looking up at the top edge): wisps do stand over the top edge against the sky. But the ribbons that sink into the lee are seen against the dark wall as a few big pale rags. Too few, too big, too opaque.
+- `wind8_wall_raised_30fps.webp` (the raised view): the curve round the near end is now in every frame, still faint. Not at a glance. By the Lead's rule this is an acceptable result if the player-height views read.
+
+The closed room: calm inside as before.
+
+**The slope gale pair** (`phone11_gale_1_as_approved.png`, `phone11_gale_2_steady_ground_drift.png`): the floor changes the approved look MUCH more than "a little". With it the whole foreground is under a white haze and the snow's grain is gone; without it the foreground between gusts is clear ground. The two are not the same instant (the gusts moved between them), so part of the difference is the gust. My view: 0.3 is too much; 0.1 to 0.15 would keep the grain. It stays OFF.
+
+Fourth batch, proposed: round the kink (blur the shift across 1 m); no crowding boost within 0.5 m of a wall; spill ribbons three times as many, a third as wide, half as opaque; the floor at 0.12.
