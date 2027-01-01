@@ -310,3 +310,28 @@ to the waist, legs veiled from behind; a fresh wind clearly less; calm nothing.
   wind factor, spill, loose snow in cm. That separates "no spill in the field" from "spill, but drawn too faint".
 - **A wind-facing slope**: x 204 z -1180, rising about 1 in 3 toward the west, nothing higher upwind within 48 m. Picked from the land map with the field's
   lee rule (the field itself cannot be asked 130 m from the player before a run); the run prints the field's value there.
+
+## Run g13 (1 Jan 15:27 to 15:33, beside one other editor: NO cost numbers). The slope question has an honest picture; the cliff does not
+
+Compiled first try, 0 errors, bench PASS, off = today max difference 0. Sheets on disk: `haze/wind_g13_proofs_1.jpg`, `_2.jpg`, `_3.jpg`.
+
+Still wrong, worst first:
+1. **The cliff fails again, and now by a number.** At the lip seen from the foot (x 20 z -1035) the field gives full spill: factor 1.50, spill 1.00,
+   loose snow 28 cm. So the field is right and the drawing is too faint or absent 70 m off in today's fog. On the lip itself the thrown streamers are thin
+   straight rays, like scratches. Wind at the face: nothing reads at the foot (the camera stood 15 m out from where the face starts; lift there is 0).
+2. **A fresh wind from behind the player is thin white wires** on the ground (the old sheet's snakes). They look drawn.
+3. **The radial source** has no glass any more; the rim is torn puffs among the trunks and spokes on the ground. The puffs read as small clouds, not yet as
+   one ring, and beside the cliff it is a muddle.
+4. **The slope views are grey-blue**, not the warm hazy look: there the sun is hidden by the land to the south.
+5. The "wind-facing slope" is a hump: 11 m past the camera the ground falls into a lee (0.20). It works as a crest; it is not a long open face.
+
+What works:
+- **Gale over a slope and its crest** (game camera, x 204 z -1180): snow streams up the slope in separate torn bands, thickens over the crest and drifts
+  round the figure's legs; the ground shows between the bands. No film, no fold.
+- **The flat floor in a gale, from the side**: a torn band about knee high with wisps above, trunks and far ground seen through it. About half the ridge view,
+  as asked.
+- **From behind the player in a gale toward the sun**: his legs are veiled, the layer has depth.
+- **The low ridge**: as g12, a little whiter. Close to washing out; not to be pushed further.
+
+Made for the phone, the slope question only: `haze/phone7_wind_1_slope.png`, `haze/phone7_wind_2_ridge.png`, clip `haze/wind4_slope_gale_30fps.webp`
+(180 frames, every frame). Nothing for the cliff or the radial source: they do not answer yet.
