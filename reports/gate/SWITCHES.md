@@ -836,7 +836,7 @@
 
 ## The look switches of joint-17 (survival/joint17-look-1, Coder 7)
 
-Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and the rows' own notes in `Look/Forest/ForestLookSheetRows.cs` (the Lead, 1 Jan; Coder 7 could not push). Every one is OFF by default: off, nothing of the `Look` folder is loaded and the game draws as today (proven pixel for pixel, see the hand-in). While one is on, the ground and bark are drawn with the look's own copies of their shaders (about +0.3 ms, fixed). The air rows (`look.forest_air*`) need the depth texture: keep them off on the mobile render asset. Only the rows marked accepted were accepted by the director; every other row stays OFF.
+Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and, for the 18 rows that page does not name, home's own texts (Coder 7, 1 Jan) (the Lead, 1 Jan; Coder 7 could not push). Every one is OFF by default: off, nothing of the `Look` folder is loaded and the game draws as today (proven pixel for pixel, see the hand-in). While one is on, the ground and bark are drawn with the look's own copies of their shaders (about +0.3 ms, fixed). The air rows (`look.forest_air*`) need the depth texture: keep them off on the mobile render asset. Only the rows marked accepted were accepted by the director; every other row stays OFF.
 
 ### look.forest_airmist
 
@@ -932,7 +932,7 @@ Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and the rows' 
 ### look.forest_tonesteps
 
 - **Its name in the file:** `look.forest_tonesteps`
-- **What it does:** the poles step back in four grey tones (not nature).
+- **What it does:** the poles step back in four grey tones.
 - **Accepted:** no; stays OFF (a bench proposal).
 - **Default: OFF.** Off is today.
 - **To turn it on:** write `look.forest_tonesteps,1`
@@ -1004,16 +1004,16 @@ Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and the rows' 
 ### look.sun_path
 
 - **Its name in the file:** `look.sun_path`
-- **What it does:** GAP: home sends this switch's text (the Lead, 1 Jan). Its row's note says: one sun path true to a far-north winter, every day, every weather.
+- **What it does:** one sun path true to a far-north winter, every day and weather (noon sun 12 degrees up, rises south-east, sets south-west).
 - **Accepted:** no; stays OFF (a bench proposal).
-- **Default: OFF.** Off is today.
+- **Default: OFF.** Off is today's sun.
 - **To turn it on:** write `look.sun_path,1`
 - **To turn it off again:** delete the row, or write `look.sun_path,0`
 
 ### look.twilight
 
 - **Its name in the file:** `look.twilight`
-- **What it does:** a blue hour at each end of the day, as a look only (the clock is not touched).
+- **What it does:** a blue hour at each end of the day, look only (the clock is not touched).
 - **Accepted:** no; stays OFF (a bench proposal).
 - **Default: OFF.** Off is today.
 - **To turn it on:** write `look.twilight,1`
