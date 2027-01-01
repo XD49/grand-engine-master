@@ -500,17 +500,13 @@ shepherd.shake_strike,0.9,the same when a swing of its staff lands on somebody o
 shepherd.shake_reach_m,45,m from it where no shake is felt any more,1,300
 shepherd.shake_s,0.7,seconds a shake lasts,0.05,5
 shepherd.shake_deg,2.5,degrees the view turns at a shake of 1,0,15
-swing.range_m,7,m: a player it sees within this is swung at; beyond it stops and hammers again (the staff reaches about 7.7; the director 2 Jan: until we move away),1,12
+swing.range_m,5,m: a player it sees within this is swung at; beyond it stops and hammers again (the director 2 Jan: 5; the staff itself reaches further),1,12
 swing.harm,40,harm of one hit of the staff (Lead stand-in),0,500
-swing.combo,3,swings in one combo; the last is the slam over the top (the director 2 Jan: 3),1,9
-swing.windup_s,1,seconds it winds up for the first swing at Art's speed: with shepherd.clip_speed 0.5 he sees 2 s,0.1,10
-swing.next_s,0.7,the same before a further sweep: he sees 1.4 s,0.1,10
-swing.slam_s,0.9,the same before the slam: he sees 1.8 s,0.1,10
-swing.strike_s,0.35,seconds of the strike itself as he sees it: very fast,0.05,3
-swing.recover_s,1.25,seconds it rests after the last swing at Art's speed: he sees 2.5 s,0,20
-swing.turn_deg_s,60,degrees a second it turns to him as it winds up; in the last quarter it holds still,0,360
+swing.turn_deg_s,60,degrees a second it turns to him as it winds up; in the last moment (hold_s in shepherd_swings.csv) it holds still,0,360
 swing.thick_m,0.25,m: half the thickness of the staff as it hits,0.05,1
-swing.high_m,1.1,m over the ground he stands on: how high a sweep goes; a body that rolls goes under it,0.3,2
+swing.weight_m,0.5,m: half the size of the weight on the staff: it hits too,0.05,2
+swing.hand_down_m,0,m: how much lower than in Art's clip its hand goes as the staff comes down: 0 = Art's; higher = the staff lies flatter and reaches him nearer,0,3
+swing.set,9,which set of swings plays: the rows with this number in Tables/shepherd_swings.csv (9 = Art v09; each swing has its own seconds there),0,999
 shepherd.core_near_m,0.05,m: a round that passes the open core this near still hits it; the cage bars do not stop it,0,0.5
 swing.roll_s,0.1,s after he presses his roll until he counts as low: a last-moment roll is a good roll,0,1
 swing.roll_m,0.6,m: how high a rolling body still stands,0.6,1.8

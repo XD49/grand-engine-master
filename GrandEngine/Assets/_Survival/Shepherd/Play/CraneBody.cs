@@ -110,16 +110,16 @@ namespace GE.Survival.Shepherd
             float look = Mathf.Clamp(Mathf.DeltaAngle(yaw, Flat.Yaw(squad.Face)), -100f, 100f); if (Mathf.Abs(look) > 0.5f) tr[Hood].RotateAround(tr[Body].TransformPoint(new Vector3(0f, 1.3f, 0.9f)), Vector3.up, look);
             Glow(dt);
         }
-        // THE CLOSE ATTACK, blocked out until Art's three clips come: the rules say where the staff is (StaffCombo, the bar that hits), the two parts of the arm reach for it, the body winds and unwinds
-        float swingW; Vector3 swHand, swDir; static readonly Vector3 longWay = new Vector3(0f, -3f, -5.2f).normalized; public Vector3 StaffTip => tr[StaffPart].TransformPoint(endLocal);
+        // THE CLOSE ATTACK on this block model: the staff and its weight go where Art's clip has them (StaffCombo: what hits), the two parts of the arm reach for it, the body winds and unwinds
+        float swingW; StaffAt sw; static readonly Vector3 longWay = new Vector3(0f, -3f, -5.2f).normalized; public Vector3 StaffTip => tr[StaffPart].TransformPoint(endLocal);
         void Strike(float dt)
         {
-            bool on = squad.State == ShepherdState.Swings; swingW = Mathf.MoveTowards(swingW, on ? 1f : 0f, dt / 0.5f); if (swingW <= 0f) return; if (on) squad.Combo.Now(out swHand, out swDir); float w = swingW * swingW * (3f - 2f * swingW);
+            bool on = squad.State == ShepherdState.Swings; swingW = Mathf.MoveTowards(swingW, on ? 1f : 0f, dt / (on ? 0.5f : 1.2f)); if (swingW <= 0f) return; if (on) sw = squad.Combo.Now(); var swDir = sw.Dir; float w = swingW * swingW * (3f - 2f * swingW);
             tr[Body].Rotate(Vector3.up, Mathf.Clamp(Mathf.Atan2(swDir.x, Mathf.Max(0.2f, swDir.z)) * Mathf.Rad2Deg, -90f, 90f) * 0.25f * w, Space.World);
-            Transform a = tr[ArmFirst], b = tr[16], s = tr[StaffPart]; Quaternion qa = a.localRotation, qb = b.localRotation; Vector3 s0 = s.position; var q0 = s.rotation; var hand = Vector3.Lerp(s0, squad.Combo.World(new Vector3(squad.At.x, squad.At.y, squad.At.z), swHand), w);
+            Transform a = tr[ArmFirst], b = tr[16], s = tr[StaffPart]; Quaternion qa = a.localRotation, qb = b.localRotation; Vector3 s0 = s.position; var q0 = s.rotation; var hand = Vector3.Lerp(s0, squad.Combo.World(new Vector3(squad.At.x, squad.At.y, squad.At.z), sw.Hand), w); var hung = tr[Weight].position;
             Vector3 S = a.position, E = b.position; float l1 = (E - S).magnitude, l2 = (s0 - E).magnitude; var to = hand - S; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(l1 - l2) + 0.05f, l1 + l2 - 0.01f); var dir = to.normalized; var pole = Vector3.ProjectOnPlane(Vector3.up + transform.forward * 0.3f, dir).normalized; float x = (l1 * l1 - l2 * l2 + d * d) / (2f * d), h = Mathf.Sqrt(Mathf.Max(0f, l1 * l1 - x * x)); var elbow = S + dir * x + pole * h;
             a.rotation = Quaternion.FromToRotation(E - S, elbow - S) * a.rotation; a.localRotation = Quaternion.Slerp(qa, a.localRotation, w); b.rotation = Quaternion.FromToRotation(s.position - b.position, hand - b.position) * b.rotation;
-            var way = squad.Combo.World(Vector3.zero, swDir); var up = Mathf.Abs(way.y) > 0.95f ? transform.forward : Vector3.up; var want = Quaternion.LookRotation(way, up) * Quaternion.Inverse(Quaternion.LookRotation(longWay, Vector3.up)); s.SetPositionAndRotation(hand, Quaternion.Slerp(q0, want, w));
+            var way = squad.Combo.World(Vector3.zero, swDir); var up = Mathf.Abs(way.y) > 0.95f ? transform.forward : Vector3.up; var want = Quaternion.LookRotation(way, up) * Quaternion.Inverse(Quaternion.LookRotation(longWay, Vector3.up)); s.SetPositionAndRotation(hand, Quaternion.Slerp(q0, want, w)); tr[Weight].position = Vector3.Lerp(hung, squad.Combo.World(squad.At, sw.Weight), w);
         }
         const int LegL = 22, LegR = 25, StaffPart = 17;
         // the staff and the land. Planted, it slides down or up through the hand until it stands in the ground there. Else it drags: its end lies on the land behind (StaffDrag), in the furrow it cuts

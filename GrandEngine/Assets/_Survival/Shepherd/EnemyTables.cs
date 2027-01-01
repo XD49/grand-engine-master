@@ -17,6 +17,10 @@ namespace GE.Survival.Shepherd
     //                       Shepherd's are blows, rail (planting its staff), wall, walk, life. Move a word to another row and that part does the job.
     //   shepherd_tiers.csv  health: the Shepherd's. walk_least, walk_most: rollers awake on patrol. wake_s: one blow each so many seconds.
     //                       cap: awake at once. wall: rollers in the guard wall.
+    //   shepherd_swings.csv set, order: which swing of which set (numbers.csv swing.set picks the set). windup_s, strike_s, follow_s, rest_s: as the player sees
+    //                       them. hold_s: the last part of the wind-up, in which it turns no more. harm_s: s from the strike's start in which the staff harms.
+    //                       aim_x_m: how far beside its middle the staff comes down (it turns by that). thud_s: s from the strike's start to the thud, 0 = none.
+    //   shepherd_swing_path.csv  where the staff is in Art's clip, in shares of each part. Made by Tools~/swings_from_clip.py, not by hand.
     public static class EnemyTables
     {
         static void Tables() { foreach (var s in Specs()) TableReader.Define(s); }
@@ -25,6 +29,8 @@ namespace GE.Survival.Shepherd
             new TableSpec("enemies").Number("health", 1f, 100000f).Number("core_share", 0f, 5f).Number("core_kill_part_chance", 0f, 1f).Number("core_blast", 0f, 1000f).Number("core_blast_m", 0f, 50f).Text("source", 400, true),
             new TableSpec("enemy_parts").Text("enemy", 40).OptionalWord("kind", EnemyPart.Plate, EnemyPart.Component, EnemyPart.Core, EnemyPart.Body, EnemyPart.Solid).Number("health", 0f, 100000f).Number("part_x", 0f, 20f).Number("body_x", 0f, 20f).List("covers", 8).OptionalWord("side", EnemyPart.Front, EnemyPart.Back, EnemyPart.Left, EnemyPart.Right).List("stops", 8).Text("source", 400, true),
             new TableSpec("shepherd_tiers").Number("health", 1f, 100000f).Whole("walk_least", 0, 60).Whole("walk_most", 0, 60).Number("wake_s", 0.1f, 120f).Whole("cap", 0, 200).Whole("wall", 0, 60).Text("source", 400, true),
+            new TableSpec("shepherd_swings").Whole("set", 0, 999).Whole("order", 1, 20).Text("name", 120).Number("windup_s", 0.05f, 20f).Number("hold_s", 0f, 20f).Number("strike_s", 0.05f, 10f).Number("harm_s", 0f, 10f).Number("follow_s", 0.05f, 20f).Number("rest_s", 0f, 30f).Number("aim_x_m", -5f, 5f).Number("thud_s", 0f, 10f).Text("source", 400, true),
+            new TableSpec("shepherd_swing_path").Whole("set", 0, 999).Whole("order", 1, 20).Text("part", 12).Number("at", 0f, 1f).Whole("frame", 0, 100000).Number("hand_x", -15f, 15f).Number("hand_y", -15f, 15f).Number("hand_z", -15f, 15f).Number("end_x", -15f, 15f).Number("end_y", -15f, 15f).Number("end_z", -15f, 15f).Number("weight_x", -15f, 15f).Number("weight_y", -15f, 15f).Number("weight_z", -15f, 15f),
         };
     }
 

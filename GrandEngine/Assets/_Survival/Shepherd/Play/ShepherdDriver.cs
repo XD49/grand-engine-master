@@ -37,7 +37,7 @@ namespace GE.Survival.Shepherd
         void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.1f); if (dt <= 0f || Players == null) return; var players = Players(); bool fought = Squad.Fights; var state = Squad.State;
-            Walk.Begin(); Squad.Step(dt, players); Read(); if (Lean != null) Crane.Lean = Lean(Squad.At);
+            Walk.Begin(); bool held = Squad.Combo.Holds; Squad.Step(dt, players); Read(); if (Squad.Combo.Holds && !held) Sfx.Play("cant_thud", Crane.StaffHand, 0.7f, 0.45f); /* it stands cocked */ if (Lean != null) Crane.Lean = Lean(Squad.At);
             if (Squad.Fights && !fought) { Saw = true; Say($"sees player {Squad.Target} at {Flat.Dist(Squad.At, Squad.LastSeen):0.0} m"); Sfx.Play("core_whine_rise_02", Squad.At + Vector3.up * 3f, 0.9f); } else if (fought && !Squad.Fights && Squad.State != ShepherdState.Dead) Say("lost him: it stands and looks round");
             if (Squad.State == ShepherdState.Walks && Squad.WalkSpeed > 0f)
             {

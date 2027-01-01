@@ -156,31 +156,47 @@ namespace GE.Survival.Shepherd.Tests
         // ---- its close attack (the director 2 Jan): slow wind-up, very fast strike, three swings, on while somebody is in reach
         static PatrolSquad Near(ShepherdNumbers n, List<Seen> p, Func<Vector3, Vector3, bool> clear = null) { var s = new PatrolSquad(3, 1, Vector3.zero, Tier(1), Kind("shepherd"), Kind("roller"), new RiseGround(1, n), n, clear); s.BodyFace = Vector3.forward; s.Eyes.ConeDeg = 360f; return s; }
         static List<(float t, PatrolEvent e)> Swung(PatrolSquad s, List<Seen> p, float secs, Action<PatrolSquad> each = null, float dt = Dt) { var l = new List<(float, PatrolEvent)>(); for (int i = 1; i <= Mathf.RoundToInt(secs / dt); i++) { s.Step(dt, p); foreach (var e in s.Events) l.Add((i * dt - e.Late, e)); each?.Invoke(s); } return l; }
-        [Test] public void InReachItSwingsThreeTimesAndBeginsAgainAndDoesNotHammer()
+        static ShepherdTests() => SwingSet.Use(Swings()); // the project's own rows
+        static SwingSet Swings() => SwingSet.From(Read("shepherd_swings"), Read("shepherd_swing_path"), new ShepherdNumbers().swingSet);
+        static SwingMove[] Moves => SwingSet.Of(new ShepherdNumbers().swingSet).Moves; static float Round1 => Moves.Sum(m => m.WindupS + m.StrikeS + m.FollowS + m.RestS);
+        [Test] public void InReachItSwingsThreeTimesEachInItsOwnTimeAndBeginsAgainAndDoesNotHammer()
         {
-            var n = new ShepherdNumbers(); var p = See((0, 0f, 5f, true)); var s = Near(n, p); var l = Swung(s, p, 20f); var w = l.Where(x => x.e.Kind == PatrolEventKind.SwingWinds).ToList(); var k = l.Where(x => x.e.Kind == PatrolEventKind.SwingStrikes).ToList(); var h = l.Where(x => x.e.Kind == PatrolEventKind.SwingHits).ToList();
-            Assert.AreEqual(2f, k[0].t - w[0].t, 0.11f); Assert.AreEqual(0.35f + 1.4f, k[1].t - k[0].t, 0.02f); Assert.AreEqual(0.35f + 1.8f, k[2].t - k[1].t, 0.02f); Assert.AreEqual(0.35f + 2.5f + 2f, k[3].t - k[2].t, 0.02f);
-            Assert.AreEqual(1, l.Count(x => x.e.Kind == PatrolEventKind.SwingSlams && x.t < k[3].t)); Assert.AreEqual(k.Count, h.Count); Assert.IsFalse(l.Any(x => x.e.Kind == PatrolEventKind.Blow)); Assert.AreEqual(ShepherdState.Swings, s.State);
+            var n = new ShepherdNumbers(); var p = See((0, 0f, 4.5f, true)); var s = Near(n, p); var l = Swung(s, p, Round1 * 2f + 0.5f); var w = l.Where(x => x.e.Kind == PatrolEventKind.SwingWinds).ToList(); var k = l.Where(x => x.e.Kind == PatrolEventKind.SwingStrikes).ToList(); var h = l.Where(x => x.e.Kind == PatrolEventKind.SwingHits).ToList(); var m = Moves;
+            Assert.AreEqual(3, m.Length); Assert.AreEqual(6, k.Count); for (int i = 0; i < 6; i++) { Assert.AreEqual(m[i % 3].WindupS, k[i].t - w[i].t, 0.06f); Assert.AreEqual(m[i % 3].StrikeS + m[i % 3].FollowS + m[i % 3].RestS, w[i + 1].t - k[i].t, 0.06f); }
+            Assert.AreEqual(2, l.Count(x => x.e.Kind == PatrolEventKind.SwingSlams)); Assert.AreEqual(6, h.Count); Assert.IsFalse(l.Any(x => x.e.Kind == PatrolEventKind.Blow)); Assert.AreEqual(ShepherdState.Swings, s.State);
+            Assert.Greater(Mathf.Abs(m[0].WindupS - m[1].WindupS), 0.5f); Assert.Greater(Mathf.Abs(m[2].WindupS - m[1].WindupS), 0.5f); Assert.Greater(Mathf.Abs(m[2].WindupS - m[0].WindupS), 0.5f); // three rhythms
         }
-        [Test] public void ItStopsWhenHeMovesAwayAndHammersThen() { var n = new ShepherdNumbers(); var p = See((0, 0f, 5f, true)); var s = Near(n, p); Swung(s, p, 1f); p = See((0, 0f, 12f, true)); var l = Swung(s, p, 20f); Assert.AreEqual(1, l.Count(x => x.e.Kind == PatrolEventKind.SwingStrikes)); Assert.AreEqual(0, l.Count(x => x.e.Kind == PatrolEventKind.SwingHits)); Assert.Greater(l.Count(x => x.e.Kind == PatrolEventKind.Blow), 1); }
-        [Test] public void EachSwingCanBeDodgedARollUnderTheSweepsAStepAsideOfTheSlam()
+        [Test] public void TheSecondsAreAsHeSeesThemWhateverTheClipSpeed() { foreach (float c in new[] { 0.5f, 1f }) { var n = new ShepherdNumbers { clipSpeed = c }; var p = See((0, 0f, 4.5f, true)); var l = Swung(Near(n, p), p, 6f); Assert.AreEqual(Moves[0].WindupS, l.First(x => x.e.Kind == PatrolEventKind.SwingStrikes).t - l.First(x => x.e.Kind == PatrolEventKind.SwingWinds).t, 0.06f); } }
+        [Test] public void OtherRowsAreOtherSwingsAndNoCodeChanges()
         {
-            for (float z = 1.8f; z < 7f; z += 0.4f)
-            {
-                var n = new ShepherdNumbers(); var up = See((0, 0f, z, true)); var s = Near(n, up); var low = new List<Seen>(up); var q = low[0]; q.TallM = n.swingRollM; low[0] = q; int hits = 0, strikes = 0;
-                for (float t = 0f; t < 7.6f; t += Dt) { var c = s.Combo; var p = up; if (c.Phase == SwingPhase.Strikes || c.Phase == SwingPhase.Winds && c.Share > 0.9f) p = c.Slam ? See((0, 2f, z, true)) : low; s.Step(Dt, p); hits += s.Events.Count(e => e.Kind == PatrolEventKind.SwingHits); strikes += s.Events.Count(e => e.Kind == PatrolEventKind.SwingStrikes); }
-                Assert.AreEqual(3, strikes); Assert.AreEqual(0, hits, $"at {z:0.0} m");
-            }
+            string csv = "id,set,order,name,windup_s,hold_s,strike_s,harm_s,follow_s,rest_s,aim_x_m,thud_s,source\na,77,1,one,1,0.2,0.3,0.3,0.2,0,0,0,x\nb,77,2,two,0.5,0.1,0.3,0.3,0.2,2,0,0,x\n", path = "id,set,order,part,at,frame,hand_x,hand_y,hand_z,end_x,end_y,end_z,weight_x,weight_y,weight_z\n"; int c = 0;
+            foreach (int o in new[] { 1, 2 }) foreach (string part in new[] { "windup", "strike", "follow" }) foreach (int u in new[] { 0, 1 }) { bool left = part == "follow" || part == "strike" && u == 1; path += $"k{c++},77,{o},{part},{u},{c},0,1,0,{(left ? -6 : 6)},1,0.01,0,1,0\n"; }
+            var set = SwingSet.From(TableReader.Parse(EnemyTables.Specs().First(q => q.Name == "shepherd_swings"), csv, "t"), TableReader.Parse(EnemyTables.Specs().First(q => q.Name == "shepherd_swing_path"), path, "t"), 77); SwingSet.Use(set);
+            var n = new ShepherdNumbers { swingSet = 77 }; var p = See((0, 0f, 4f, true)); var l = Swung(Near(n, p), p, 6f); var k = l.Where(x => x.e.Kind == PatrolEventKind.SwingStrikes).Select(x => x.t).ToArray(); Assert.AreEqual(3, k.Length); Assert.AreEqual(1f, k[0], 0.06f); Assert.AreEqual(2f, k[1], 0.06f); Assert.AreEqual(5.5f, k[2], 0.06f);
         }
-        [Test] public void StandingAnywhereInReachBeforeItEverySwingHits() { for (float z = 1.4f; z < 7f; z += 0.4f) { var n = new ShepherdNumbers(); var p = See((0, 0f, z, true)); var s = Near(n, p); var l = Swung(s, p, 7f); Assert.AreEqual(3, l.Count(x => x.e.Kind == PatrolEventKind.SwingHits), $"at {z:0.0} m"); } }
-        [Test] public void ATrunkOrAWallBetweenTakesTheSwing() { var n = new ShepherdNumbers(); var p = See((0, 0f, 5f, true)); var s = new PatrolSquad(3, 1, Vector3.zero, Tier(1), Kind("shepherd"), Kind("roller"), new RiseGround(1, n), n, (a, b) => a.y > 1.7f || b.y > 1.7f || a.z > 1f); s.BodyFace = Vector3.forward; s.Eyes.ConeDeg = 360f; var l = Swung(s, p, 7f); Assert.AreEqual(0, l.Count(x => x.e.Kind == PatrolEventKind.SwingHits)); Assert.AreEqual(3, l.Count(x => x.e.Kind == PatrolEventKind.SwingStopped)); }
+        [Test] public void ItStopsWhenHeMovesAwayAndHammersThen() { var n = new ShepherdNumbers(); var p = See((0, 0f, 4.5f, true)); var s = Near(n, p); Swung(s, p, 1f); p = See((0, 0f, 12f, true)); var l = Swung(s, p, 25f); Assert.AreEqual(1, l.Count(x => x.e.Kind == PatrolEventKind.SwingStrikes)); Assert.AreEqual(0, l.Count(x => x.e.Kind == PatrolEventKind.SwingHits)); Assert.Greater(l.Count(x => x.e.Kind == PatrolEventKind.Blow), 1); }
+        // one swing alone at a man who stands still before it: where it meets him
+        static bool Meets(int swing, float x, float z, float tall, float feet = 0f, float down = 0f)
+        {
+            var n = new ShepherdNumbers { swingRangeM = 12f, swingHandDownM = down }; var up = See((0, x, z, true)); var s = Near(n, up); var q = up[0]; q.TallM = tall; q.At.y = feet; var low = new List<Seen> { q }; bool met = false;
+            for (float t = 0f; t < Round1; t += Dt) { var c = s.Combo; bool now = c.Swing == swing && (c.Phase == SwingPhase.Strikes || c.Phase == SwingPhase.Follows); s.Step(Dt, now ? low : up); met |= c.Swing == swing && s.Events.Any(e => e.Kind == PatrolEventKind.SwingHits) && c.Phase != SwingPhase.Winds; } return met;
+        }
+        [Test] public void WhereEachSwingMeetsHim()
+        {
+            string row = ""; foreach (var (who, tall, feet) in new[] { ("stands", 1.8f, 0f), ("rolls", 0.6f, 0f), ("jumps 1 m", 1.8f, 1f) }) for (int i = 0; i < 3; i++) { row += $"\n{who}, swing {i + 1}: "; for (float z = 1.2f; z < 7.6f; z += 0.4f) row += Meets(i, 0f, z, tall, feet) ? $"{z:0.0} " : " -  "; }
+            Console.WriteLine("SWINGS meet him at, m from its middle:" + row);
+            for (int i = 0; i < 3; i++) { Assert.IsTrue(Meets(i, 0f, 4.6f, 1.8f), $"swing {i + 1} at 4.6 m"); Assert.IsTrue(Meets(i, 0f, 5f, 1.8f), $"swing {i + 1} at 5 m"); Assert.IsFalse(Meets(i, 0f, 8.4f, 1.8f), $"swing {i + 1} at 8.4 m"); }
+            row = ""; foreach (float d in new[] { 1.5f, 2.2f, 2.6f }) foreach (var (who, tall) in new[] { ("stands", 1.8f), ("rolls", 0.6f) }) for (int i = 0; i < 3; i++) { row += $"\nhand {d} m lower, {who}, swing {i + 1}: "; for (float z = 1.2f; z < 7.6f; z += 0.4f) row += Meets(i, 0f, z, tall, 0f, d) ? $"{z:0.0} " : " -  "; } Console.WriteLine(row);
+        }
+        [Test] public void AStepAsideAfterItHoldsClearsTheSlam() { var n = new ShepherdNumbers(); var p = See((0, 0f, 4.6f, true)); var s = Near(n, p); var l = Swung(s, p, Round1 - 3.9f); Assert.AreEqual(2, s.Combo.Swing); Assert.AreEqual(SwingPhase.Winds, s.Combo.Phase); Assert.IsTrue(s.Combo.Holds); Assert.AreEqual(2, l.Count(x => x.e.Kind == PatrolEventKind.SwingHits)); l = Swung(s, See((0, 1.2f, 4.5f, true)), 2f); Assert.AreEqual(1, l.Count(x => x.e.Kind == PatrolEventKind.SwingSlams)); Assert.AreEqual(0, l.Count(x => x.e.Kind == PatrolEventKind.SwingHits)); }
+        [Test] public void ATrunkOrAWallBetweenTakesTheSwing() { var n = new ShepherdNumbers(); var p = See((0, 0f, 4.6f, true)); var s = new PatrolSquad(3, 1, Vector3.zero, Tier(1), Kind("shepherd"), Kind("roller"), new RiseGround(1, n), n, (a, b) => a.y > 1.7f || b.y > 1.7f || a.z > 1f); s.BodyFace = Vector3.forward; s.Eyes.ConeDeg = 360f; var l = Swung(s, p, Round1 - 1f); Assert.AreEqual(0, l.Count(x => x.e.Kind == PatrolEventKind.SwingHits)); Assert.AreEqual(3, l.Count(x => x.e.Kind == PatrolEventKind.SwingStopped)); }
         [Test] public void ItTakesTheNearestForEachSwingAndHitsEveryoneTheStaffMeets()
         {
-            var n = new ShepherdNumbers(); var p = See((0, 0f, 5f, true), (7, 2f, 4f, true)); var s = Near(n, p); var l = Swung(s, p, 2.5f); Assert.AreEqual(7, l.First(x => x.e.Kind == PatrolEventKind.SwingWinds).e.Player); CollectionAssert.AreEquivalent(new[] { 0, 7 }, l.Where(x => x.e.Kind == PatrolEventKind.SwingHits).Select(x => x.e.Player).ToArray());
+            var n = new ShepherdNumbers(); var p = See((0, 0f, 4.9f, true), (7, 2f, 4f, true)); var s = Near(n, p); var l = Swung(s, p, 4.5f); Assert.AreEqual(7, l.First(x => x.e.Kind == PatrolEventKind.SwingWinds).e.Player); CollectionAssert.AreEquivalent(new[] { 0, 7 }, l.Where(x => x.e.Kind == PatrolEventKind.SwingHits).Select(x => x.e.Player).ToArray());
             p = See((0, 0f, 3f, true), (7, 2f, 6f, true)); l = Swung(s, p, 2f); Assert.AreEqual(0, l.First(x => x.e.Kind == PatrolEventKind.SwingWinds).e.Player);
         }
         [Test] public void WithItsArmBrokenItDoesNotSwing() { var n = new ShepherdNumbers(); var p = See((0, 0f, 5f, true)); var s = Near(n, p); for (int i = 0; i < 400 && !s.ArmDriveBroken; i++) { s.HitShepherd(0, Vector3.forward * 5f, "shepherd_shoulder", 10f); s.HitShepherd(0, Vector3.forward * 5f, "shepherd_arm_drive", 10f); } Assert.IsTrue(s.ArmDriveBroken); var l = Swung(s, p, 10f); Assert.IsFalse(l.Any(x => x.e.Kind == PatrolEventKind.SwingStrikes)); }
-        [Test] public void TheSwingsAreTheSameWhateverTheFrameTime() { int Hits(float dt) { var n = new ShepherdNumbers(); var p = See((0, 1f, 5f, true)); var s = Near(n, p); return Swung(s, p, 30f, null, dt).Count(x => x.e.Kind == PatrolEventKind.SwingHits); } int a = Hits(0.02f); Assert.Greater(a, 5); Assert.AreEqual(a, Hits(0.1f), 1); Assert.AreEqual(a, Hits(0.5f), 1); }
+        [Test] public void TheSwingsAreTheSameWhateverTheFrameTime() { int Hits(float dt) { var n = new ShepherdNumbers(); var p = See((0, 1f, 4.5f, true)); var s = Near(n, p); return Swung(s, p, 60f, null, dt).Count(x => x.e.Kind == PatrolEventKind.SwingHits); } int a = Hits(0.02f); Assert.Greater(a, 5); Assert.AreEqual(a, Hits(0.1f), 1); Assert.AreEqual(a, Hits(0.5f), 1); }
         [Test] public void ItHasEightPlatesAndTheRightHipHidesNothing() { var k = Kind("shepherd"); Assert.AreEqual(8, k.Parts.Count(p => p.Kind == EnemyPart.Plate)); Assert.AreEqual(0, k["shepherd_hip_right"].Covers.Length); Assert.AreEqual(40f, k["shepherd_hip_right"].Health); }
         [Test] public void TheShakeFadesWithTheDistance() { Assert.AreEqual(1f, ShakeRule.At(1f, 0f, 45f)); Assert.AreEqual(0.5f, ShakeRule.At(1f, 22.5f, 45f), 1e-4f); Assert.AreEqual(0f, ShakeRule.At(1f, 46f, 45f)); }
         [Test] public void OthersReadWhereItStandsItsHitsTheHammerAndTheArm()
@@ -531,7 +547,7 @@ namespace GE.Survival.Shepherd.Tests
         // ---------------- the rows ----------------
         [Test] public void ALateRollCountsAsLow()
         {
-            var n = new ShepherdNumbers(); Assert.AreEqual(1.8f, Seen.Tall(1.8f, -1f, 0f, n), 1e-4f); Assert.AreEqual(1.8f, Seen.Tall(1.8f, n.swingRollS * 0.5f, 0f, n), 1e-4f); Assert.AreEqual(n.swingRollM, Seen.Tall(1.8f, n.swingRollS + 0.01f, 0.05f, n), 1e-4f); Assert.Greater(Seen.Tall(1.8f, -1f, 0.5f, n), n.swingHighM);
+            var n = new ShepherdNumbers(); Assert.AreEqual(1.8f, Seen.Tall(1.8f, -1f, 0f, n), 1e-4f); Assert.AreEqual(1.8f, Seen.Tall(1.8f, n.swingRollS * 0.5f, 0f, n), 1e-4f); Assert.AreEqual(n.swingRollM, Seen.Tall(1.8f, n.swingRollS + 0.01f, 0.05f, n), 1e-4f); Assert.Greater(Seen.Tall(1.8f, -1f, 0.5f, n), 1.1f);
         }
         [Test] public void TheSheetSaysWhatTheCodeSaysAndTheSwitchIsOff()
         {
