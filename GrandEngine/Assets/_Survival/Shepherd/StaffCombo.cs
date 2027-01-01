@@ -10,8 +10,8 @@ namespace GE.Survival.Shepherd
     // it so it but still in the range it keep attacking unless we move away"; "shouldnt be too rigid same rhythm"; "if need to be slow then slow"). Every swing
     // is a row with its own rhythm, and its staff goes where Art's clip has it (SwingSet). Each winds up, turning to the nearest player in reach, holds still
     // for its last moment, strikes, and follows through. Then it looks who is in reach: nobody = it stops; after the last it rests, and begins again.
-    // THE HIT SHAPE IS THE STAFF and the weight on it, along the whole way they go while they are fast (harm_s): what is drawn is what hits, and nothing
-    // else makes him safe or unsafe. All of it is the world's state; players are ids; one strike hits each of them once.
+    // THE HIT SHAPE IS THE STAFF and the weight on it, along the whole way they go while they are fast (harm_s): what is drawn is what hits. What
+    // saves him: to be out of its way, or the safe window of his roll (Core's Dodge). All of it is the world's state; players are ids; one strike hits each of them once.
     public sealed class StaffCombo
     {
         /// <summary>m from the hand to the staff's far end, and to its short end (Art's crane)</summary>
@@ -53,7 +53,7 @@ namespace GE.Survival.Shepherd
                         float turn = Mathf.Min(part, Mathf.Max(0f, Long - m.HoldS - was)); if (turn > 0f && eyes.Players.TryGetValue(Target, out var k) && k.Now) { Way = Flat.Toward(Way, Aim(at, k.At, m.AimXM), n.swingTurnDegS * turn); Lift = Mathf.Clamp(k.At.y - at.y, -1.5f, 1.5f); }
                         if (!done) return true; Phase = SwingPhase.Strikes; t = 0f; hit.Clear(); thud = m.ThudS > 0f; say(PatrolEventKind.SwingStrikes, at, Target, dt); continue;
                     case SwingPhase.Strikes: case SwingPhase.Follows:
-                        float gone = Phase == SwingPhase.Follows ? m.StrikeS : 0f; Reap(m, at, gone + was, gone + t, players, clear, say);
+                        float gone = Phase == SwingPhase.Follows ? m.StrikeS : 0f; Reap(m, at, gone + was, gone + t, dt, players, clear, say);
                         if (thud && gone + t >= m.ThudS - 1e-4f) { thud = false; var p = PoseAt(m, m.ThudS, out _); say(PatrolEventKind.SwingSlams, World(at, p.Hand + p.Dir * LongM), Target, dt + gone + t - m.ThudS); }
                         if (!done) return true; t = 0f; if (Phase == SwingPhase.Strikes) { Phase = SwingPhase.Follows; continue; } from = m.At(SwingMove.Follow, 1f, out _); if (Last && m.RestS > 0f) { Phase = SwingPhase.Rests; continue; } break;
                     default: if (!done) return true; break;
@@ -79,7 +79,7 @@ namespace GE.Survival.Shepherd
         StaffAt Low(StaffAt p) { float down = n.swingHandDownM; if (Lift == 0f && down == 0f) return p; float y = p.Hand.y + p.Dir.y * LongM, w = Mathf.Clamp01((4f - y) / 3f); if (w == 0f) return p; float along = Mathf.Clamp01(Vector3.Dot(p.Weight - p.Hand, p.Dir) / LongM); p.Hand.y -= w * down; p.Dir = (p.Dir * LongM + Vector3.up * (w * (Lift + down))).normalized; p.Weight.y += w * (Lift * along - down * (1f - along)); return p; }
         public Vector3 World(Vector3 at, Vector3 p) => at + new Vector3(Way.z, 0f, -Way.x) * p.x + Vector3.up * p.y + Way * p.z;
 
-        void Reap(SwingMove m, Vector3 at, float s0, float s1, IReadOnlyList<Seen> players, Func<Vector3, Vector3, bool> clear, Action<PatrolEventKind, Vector3, int, float> say)
+        void Reap(SwingMove m, Vector3 at, float s0, float s1, float after, IReadOnlyList<Seen> players, Func<Vector3, Vector3, bool> clear, Action<PatrolEventKind, Vector3, int, float> say)
         {
             if (s0 >= m.HarmS) return; int k0 = Mathf.CeilToInt(s0 * ReapsAS - 1e-3f), k1 = Mathf.CeilToInt(Mathf.Min(s1, m.HarmS) * ReapsAS - 1e-3f); // fixed moments: the same whatever the frame time
             for (int k = k0; k < k1 || s1 >= m.HarmS && k == k1; k++)
@@ -90,7 +90,7 @@ namespace GE.Survival.Shepherd
                     if (!p.There || hit.Contains(p.Player)) continue; float tall = Mathf.Max(2f * BodyR, p.TallM); Vector3 low = p.At + Vector3.up * BodyR, high = p.At + Vector3.up * (tall - BodyR);
                     if (Gap(a, b, low, high, out var on, out var him) > n.swingThickM + BodyR && Gap(w, w, low, high, out on, out him) > n.swingWeightM + BodyR) continue;
                     hit.Add(p.Player); var chest = at + Vector3.up * (Lift + ChestM); if (clear != null && !clear(chest, him)) { say(PatrolEventKind.SwingStopped, on, p.Player, 0f); continue; } // a trunk, a rock or a wall takes it
-                    say(PatrolEventKind.SwingHits, on, p.Player, 0f);
+                    float late = after + Mathf.Max(0f, s1 - k / (float)ReapsAS); say(Core.Dodge.Covers(p.RolledS - late) ? PatrolEventKind.SwingDodged : PatrolEventKind.SwingHits, on, p.Player, late); // judged once, when it first meets him: in his roll's safe window it goes through him
                 }
             }
         }

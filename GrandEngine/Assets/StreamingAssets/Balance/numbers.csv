@@ -508,8 +508,8 @@ swing.weight_m,0.5,m: half the size of the weight on the staff: it hits too,0.05
 swing.hand_down_m,0,m: how much lower than in Art's clip its hand goes as the staff comes down: 0 = Art's; higher = the staff lies flatter and reaches him nearer,0,3
 swing.set,9,which set of swings plays: the rows with this number in Tables/shepherd_swings.csv (9 = Art v09; each swing has its own seconds there),0,999
 shepherd.core_near_m,0.05,m: a round that passes the open core this near still hits it; the cage bars do not stop it,0,0.5
-swing.roll_s,0.1,s after he presses his roll until he counts as low: a last-moment roll is a good roll,0,1
-swing.roll_m,0.6,m: how high a rolling body still stands,0.6,1.8
+roll.safe_from_s,0.05,s after he presses his roll until no attack can hurt him (Lead stand-in),0,0.5
+roll.safe_s,0.2,s his roll keeps him safe from every attack even if it goes through him (the director 2 Jan: 0.2); 0 = never,0,1
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60
 shepherd.lost_stand_s,8,seconds it stands and looks round after it lost everyone; then it wanders on (Lead stand-in; number Coder 3),0,300
 shepherd.turn_deg_s,90,degrees a second its hood turns,5,1000

@@ -545,9 +545,20 @@ namespace GE.Survival.Shepherd.Tests
         static EnemyKind kind0; static EnemyKind Kind0 => kind0 ?? (kind0 = Kind("shepherd"));
 
         // ---------------- the rows ----------------
-        [Test] public void ALateRollCountsAsLow()
+        [Test] public void TheRollsWindowIsShortAndEachPlayerHasHisOwn()
         {
-            var n = new ShepherdNumbers(); Assert.AreEqual(1.8f, Seen.Tall(1.8f, -1f, 0f, n), 1e-4f); Assert.AreEqual(1.8f, Seen.Tall(1.8f, n.swingRollS * 0.5f, 0f, n), 1e-4f); Assert.AreEqual(n.swingRollM, Seen.Tall(1.8f, n.swingRollS + 0.01f, 0.05f, n), 1e-4f); Assert.Greater(Seen.Tall(1.8f, -1f, 0.5f, n), 1.1f);
+            var d = new Dodge.Numbers(); Assert.AreEqual(0.05f, d.safeFromS); Assert.AreEqual(0.2f, d.safeS); foreach (var (s, yes) in new[] { (0f, false), (0.04f, false), (0.05f, true), (0.15f, true), (0.24f, true), (0.25f, false), (0.6f, false), (Dodge.Never, false) }) Assert.AreEqual(yes, Dodge.Covers(s, d), s + " s");
+            Assert.IsFalse(Dodge.Covers(0.1f, new Dodge.Numbers { safeS = 0f })); Dodge.Rolled(41, 10f); Assert.AreEqual(0.1f, Dodge.Since(41, 10.1f), 1e-4f); Assert.AreEqual(Dodge.Never, Dodge.Since(42, 10.1f)); Assert.AreEqual(Dodge.Numbers.Now.safeS, SheetRow("roll.safe_s")); Assert.AreEqual(Dodge.Numbers.Now.safeFromS, SheetRow("roll.safe_from_s"));
+        }
+        // he stands in the staff's way and presses his roll so long before it meets him (he is not moved: the window alone is the test)
+        static (int hits, int dodged) Pressed(int swing, float before, float dt)
+        {
+            var n = new ShepherdNumbers(); float meets; { var p0 = See((0, 0f, 4.6f, true)); meets = Swung(Near(n, p0), p0, Round1 + 0.5f, null, dt).Where(x => x.e.Kind == PatrolEventKind.SwingHits).ElementAt(swing).t; }
+            var p = See((0, 0f, 4.6f, true)); var s = Near(n, p); int hits = 0, dodged = 0; for (int i = 1; i <= Mathf.CeilToInt(Round1 / dt); i++) { float t = i * dt; var q = p[0]; q.RolledS = t >= meets - before ? t - (meets - before) : Dodge.Never; p[0] = q; s.Step(dt, p); foreach (var e in s.Events) { if (Mathf.Abs(t - e.Late - meets) > 0.1f) continue; if (e.Kind == PatrolEventKind.SwingHits) hits++; if (e.Kind == PatrolEventKind.SwingDodged) dodged++; } } return (hits, dodged);
+        }
+        [Test] public void ARollOnTheMomentGoesThroughTheStaffEarlyOrLateIsHit()
+        {
+            foreach (float dt in new[] { 1f / 120f, 1f / 30f, 0.1f }) for (int i = 0; i < 3; i++) { Assert.AreEqual((0, 1), Pressed(i, 0.15f, dt), $"swing {i + 1} on it, {dt}"); Assert.AreEqual((1, 0), Pressed(i, 0.32f, dt), $"swing {i + 1} early, {dt}"); Assert.AreEqual((1, 0), Pressed(i, 0.01f, dt), $"swing {i + 1} late, {dt}"); Assert.AreEqual((1, 0), Pressed(i, -0.1f, dt), $"swing {i + 1} after it, {dt}"); }
         }
         [Test] public void TheSheetSaysWhatTheCodeSaysAndTheSwitchIsOff()
         {

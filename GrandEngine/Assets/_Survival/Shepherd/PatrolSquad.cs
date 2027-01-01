@@ -22,7 +22,7 @@ namespace GE.Survival.Shepherd
     }
 
     public enum ShepherdState { Walks, Looks, Plants, Stands, Dead, Swings } // Looks: it stands without a fight and looks round. Plants: one heavy swing drives the staff into the ground. Swings: somebody is in reach, it strikes at them with the staff (StaffCombo) and does not hammer
-    public enum PatrolEventKind { WindUp, Swing, Planted, Winch, Blow, Woke, Moved, Burst, Stood, FellBack, ShepherdDied, Heeds, GaveUp, SwingWinds, SwingStrikes, SwingHits, SwingStopped, SwingSlams } // Woke: the snow begins to swell; Moved: somebody stood on it, it swells elsewhere; Heeds: it has been shot enough and begins to look for who did it; GaveUp: it found nobody
+    public enum PatrolEventKind { WindUp, Swing, Planted, Winch, Blow, Woke, Moved, Burst, Stood, FellBack, ShepherdDied, Heeds, GaveUp, SwingWinds, SwingStrikes, SwingHits, SwingStopped, SwingSlams, SwingDodged } // Woke: the snow begins to swell; Moved: somebody stood on it, it swells elsewhere; Heeds: it has been shot enough and begins to look for who did it; GaveUp: it found nobody
     public struct PatrolEvent { public PatrolEventKind Kind; public Vector3 At; public int Roller, Player; public float Late; } // Late: how long before the end of this step it happened
 
     // ONE SHEPHERD AND ITS SWARM (the director 1 Jan): it patrols with 5 to 7 awake; in a fight one heavy swing plants its staff upright,

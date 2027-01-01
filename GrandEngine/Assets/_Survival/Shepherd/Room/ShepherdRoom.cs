@@ -110,7 +110,7 @@ namespace GE.Survival.Shepherd.Room
             if (place) { Body.Warmth = Body.Health = 100f; One.Move.Place(new Vector3(StartAt.x, T.Ground.SurfaceHeight(StartAt.x, StartAt.z), StartAt.z), StartYaw); if (T.Camera) T.Camera.Yaw = StartYaw; }
             Gun.GateFill(); Gun.TopUpRifle(Gun.rifleSpareMax, Gun.rifleSpareMax); People(); Physics.SyncTransforms();
             var f = Fight = OnLand.Make(1, T.Seed * 31 + Rounds, Spot(d, 0f), 1, T, feel, coneDeg, plateX, out var land); Land = land; land.Built = c => c.GetComponent<FightPiece>(); ShepherdNumbers.Now.wanderHomeM = ShepherdNumbers.Now.fightHomeM; if (wakeS > 0f) f.Tier.WakeS = wakeS; else wakeS = f.Tier.WakeS; if (cap > 0f) f.Tier.Cap = Mathf.RoundToInt(cap); else cap = f.Tier.Cap; if (coreX > 0f) f.Squad.Life.CoreIs(coreX); else coreX = f.Squad.Life.CoreShare;
-            f.Players = () => seen; f.PlayerBodies = () => bodies; f.Shooter = () => (0, Camera.main ? Camera.main.transform.position : Me); f.Harm = Harm; Say(say, 5f); Debug.Log($"ROOM round {Rounds}: the Shepherd {d:0} m ahead, wake {wakeS:0.0} s, cap {cap:0}, plates x{plateX:0.00}");
+            f.Players = () => { for (int i = 0; i < seen.Count; i++) { var s = seen[i]; s.RolledS = GE.Survival.Core.Dodge.Since(s.Player, Time.time); seen[i] = s; } return seen; }; f.PlayerBodies = () => bodies; f.Shooter = () => (0, Camera.main ? Camera.main.transform.position : Me); f.Harm = Harm; Say(say, 5f); Debug.Log($"ROOM round {Rounds}: the Shepherd {d:0} m ahead, wake {wakeS:0.0} s, cap {cap:0}, plates x{plateX:0.00}");
         }
 
         void Harm(int player, float x, Vector3 at)
@@ -118,12 +118,12 @@ namespace GE.Survival.Shepherd.Room
             if (player != 0 || !Body || Body.Dying) return; BitesOnHim++; if (Fight.HarmBy != "staff") Sfx.Play("bite", Me + Vector3.up, 0.9f); Gun.Jolt(Fight.HarmBy == "staff" ? 1f : 0.55f); if (GateSafe || Body.Hold || !Body.Cold.healthOn) return;
             Body.Health = Mathf.Max(0f, Body.Health - x); if (Body.Health <= 0f) { Debug.Log($"ROOM he died after {BitesOnHim} hits, the last by a {Fight.HarmBy}"); Body.Kill(Fight.HarmBy == "staff" ? "the Shepherd struck you down" : "the rollers got you"); }
         }
-        float rollT = -1f; // when he pressed his roll
+        RollWatch rolls;
         void People()
         {
-            if (!Rig || !Rig.Act || Rig.Act.Now != GE.Survival.Move.MoveAct.Act.Dive) rollT = -1f; else if (rollT < 0f) rollT = Time.time;
+            if (!rolls && Rig && Rig.Act) { rolls = gameObject.AddComponent<RollWatch>(); rolls.Act = Rig.Act; }
             if (Rig && bodies.Count == 0) foreach (var c in Rig.Player.GetComponentsInChildren<Collider>(true)) bodies.Add(c); seen.Clear();
-            seen.Add(new Seen { Player = 0, At = Me, There = !Body.Dying, RangeM = air.Range(One.Clock != null && One.Clock.Night, T.Gen != null && T.Gen.InForest(Me.x, Me.z)), TallM = Seen.Tall(Rig.Mix && Rig.Mix.Crouched ? 1.15f : 1.8f, rollT < 0f ? -1f : Time.time - rollT, Rig.Act ? Rig.Act.Tip : 0f, ShepherdNumbers.Now) });
+            seen.Add(new Seen { Player = 0, At = Me, There = !Body.Dying, RangeM = air.Range(One.Clock != null && One.Clock.Night, T.Gen != null && T.Gen.InForest(Me.x, Me.z)), TallM = Rig.Mix && Rig.Mix.Crouched ? 1.15f : 1.8f });
         }
         void Hold()
         {
@@ -156,7 +156,7 @@ namespace GE.Survival.Shepherd.Room
             GUILayout.Label("The Shepherd's fight. These change it at once.", small); n.clipSpeed = Slide("its speed (1 = as Art made it): wind-up, swing, plant, haul", n.clipSpeed, 0.1f, 2f, "0.00"); n.walkMs = Slide("its walk, m/s", n.walkMs, 0.05f, 2f, "0.00"); wakeS = t.WakeS = Slide("seconds from blow to blow", t.WakeS, 0.5f, 8f, "0.0"); n.wakesABlow = Mathf.RoundToInt(Slide("rollers one blow wakes", n.wakesABlow, 0f, 5f, "0")); n.shakeDeg = Slide("camera shake, degrees", n.shakeDeg, 0f, 10f, "0.0"); n.searchHit = Slide("harm before it comes to look (a round is about 14)", n.searchHit, 0f, 1000f, "0"); cap = Slide("most rollers awake", t.Cap, 1f, 60f, "0"); t.Cap = Mathf.RoundToInt(cap);
             float x = Slide("health of its plates, times", plateX, 0.1f, 5f, "0.00"); if (Mathf.Abs(x - plateX) > 1e-4f) { Fight.Squad.Life.PlatesTimes(x / plateX); plateX = x; }
             float cs = Slide("the core's own health, as a part of the body's", coreX, 0.05f, 2f, "0.00"); if (Mathf.Abs(cs - coreX) > 1e-4f) Fight.Squad.Life.CoreIs(coreX = cs);
-            n.swingHarm = Slide("harm of one swing of its staff", n.swingHarm, 0f, 150f, "0"); n.swingHandDownM = Slide("m: its hand comes lower in the swing than in Art's clip (0 = Art's)", n.swingHandDownM, 0f, 3f, "0.0"); n.swingRangeM = Slide("m: it begins to swing when he is this near", n.swingRangeM, 2f, 9f, "0.0"); { int k = 0; foreach (var m in SwingSet.Of(n.swingSet).Moves) { k++; m.WindupS = Slide($"swing {k}: wind-up, seconds", m.WindupS, 0.3f, 8f, "0.00"); m.StrikeS = Slide($"swing {k}: strike, seconds", m.StrikeS, 0.1f, 2f, "0.00"); m.FollowS = Slide($"swing {k}: after the strike, seconds", m.FollowS, 0.1f, 4f, "0.00"); } }
+            n.swingHarm = Slide("harm of one swing of its staff", n.swingHarm, 0f, 150f, "0"); { var dn = GE.Survival.Core.Dodge.Numbers.Now; dn.safeFromS = Slide("his roll: safe from, seconds after the press", dn.safeFromS, 0f, 0.5f, "0.00"); dn.safeS = Slide("his roll: safe for, seconds (0 = never)", dn.safeS, 0f, 0.8f, "0.00"); } n.swingHandDownM = Slide("m: its hand comes lower in the swing than in Art's clip (0 = Art's)", n.swingHandDownM, 0f, 3f, "0.0"); n.swingRangeM = Slide("m: it begins to swing when he is this near", n.swingRangeM, 2f, 9f, "0.0"); { int k = 0; foreach (var m in SwingSet.Of(n.swingSet).Moves) { k++; m.WindupS = Slide($"swing {k}: wind-up, seconds", m.WindupS, 0.3f, 8f, "0.00"); m.StrikeS = Slide($"swing {k}: strike, seconds", m.StrikeS, 0.1f, 2f, "0.00"); m.FollowS = Slide($"swing {k}: after the strike, seconds", m.FollowS, 0.1f, 4f, "0.00"); } }
             n.rollerBite = Slide("harm of one roller's leap", n.rollerBite, 0f, 50f, "0"); n.rollerMs = Slide("rollers' speed, m/s", n.rollerMs, 0.5f, 8f, "0.0"); n.fightMagazineAdd = Slide("harm the magazine adds to a round", n.fightMagazineAdd, 0f, 40f, "0");
             GUILayout.Space(u); if (GUILayout.Button("start the fight again  (Alt+R)", GUILayout.Height(3.4f * u))) { Panel(false); Restart("again"); } GUILayout.Label("` closes this. What you set here is gone when the game closes; the lasting numbers are in Balance/numbers.csv, Tables/enemy_parts.csv and Tables/shepherd_tiers.csv.", small); GUILayout.EndArea();
         }

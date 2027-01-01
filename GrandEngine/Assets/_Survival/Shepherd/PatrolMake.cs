@@ -39,7 +39,7 @@ namespace GE.Survival.Shepherd
         /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
         public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPlateX = 1f, fightPieceHealth = 300f, coreNearM = 0.05f;
         /// <summary>Its close attack (StaffCombo): how near a player must be for it to begin; harm of one hit; how fast it turns while it winds up; half the staff's thickness and half the weight's; how much lower than in Art's clip its hand goes as the staff comes down (the staff lies flatter and reaches him nearer); how high a rolling body still stands, and when it counts; the shake; which set of swings (Tables/shepherd_swings.csv: each swing's own seconds)</summary>
-        public float swingRangeM = 5f, swingHarm = 40f, swingTurnDegS = 60f, swingThickM = 0.25f, swingWeightM = 0.5f, swingHandDownM = 0f, swingRollM = 0.6f, swingRollS = 0.1f, shakeStrike = 0.9f; public int swingSet = 9;
+        public float swingRangeM = 5f, swingHarm = 40f, swingTurnDegS = 60f, swingThickM = 0.25f, swingWeightM = 0.5f, swingHandDownM = 0f, shakeStrike = 0.9f; public int swingSet = 9;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
     }
 
@@ -65,8 +65,9 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("swing.hand_down_m", n => n.swingHandDownM, (n, v) => n.swingHandDownM = v);
             H<ShepherdNumbers>("swing.set", n => n.swingSet, (n, v) => n.swingSet = UnityEngine.Mathf.RoundToInt(v));
             H<ShepherdNumbers>("shepherd.core_near_m", n => n.coreNearM, (n, v) => n.coreNearM = v);
-            H<ShepherdNumbers>("swing.roll_s", n => n.swingRollS, (n, v) => n.swingRollS = v);
-            H<ShepherdNumbers>("swing.roll_m", n => n.swingRollM, (n, v) => n.swingRollM = v);
+            Where<GE.Survival.Core.Dodge.Numbers>(() => new[] { GE.Survival.Core.Dodge.Numbers.Now });
+            H<GE.Survival.Core.Dodge.Numbers>("roll.safe_from_s", n => n.safeFromS, (n, v) => n.safeFromS = v);
+            H<GE.Survival.Core.Dodge.Numbers>("roll.safe_s", n => n.safeS, (n, v) => n.safeS = v);
             H<ShepherdNumbers>("shepherd.shake_strike", n => n.shakeStrike, (n, v) => n.shakeStrike = v);
             H<ShepherdNumbers>("shepherd.winch_s", n => n.winchS, (n, v) => n.winchS = v);
             H<ShepherdNumbers>("shepherd.windup_s", n => n.windupS, (n, v) => n.windupS = v);

@@ -39,6 +39,13 @@ namespace GE.Survival.Shepherd.Tests
             var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, new World()); var r = new List<Roller> { R(1, 0f, -5f) }; var p = Him(0f, 0f, 0f); int b = 0, l = 0;
             Run(m, r, p, 3f, t => { foreach (var e in m.Events) { if (e.Kind == SwarmEventKind.Leap) { l++; var s = p[0]; s.At += Vector3.right * 2f; p[0] = s; } if (e.Kind == SwarmEventKind.Bite) b++; } }); Assert.AreEqual(1, l); Assert.AreEqual(0, b);
         }
+        [Test] public void ARollOnTheMomentSavesHimFromABite()
+        {
+            foreach (var (since, bites, dodged) in new[] { (0.15f, 0, 1), (0.01f, 1, 0), (0.4f, 1, 0) })
+            {
+                var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, new World()); var r = new List<Roller> { R(1, 0f, -5f) }; var p = Him(0f, 0f, 0f); var q = p[0]; q.RolledS = since; p[0] = q; int b = 0, d = 0; Run(m, r, p, 3f, t => { b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); d += m.Events.Count(e => e.Kind == SwarmEventKind.Dodged); }); Assert.AreEqual(bites, b, since + " s"); Assert.AreEqual(dodged, d, since + " s");
+            }
+        }
         [Test] public void NeverMoreThanFiveLeapAtOnce()
         {
             var m = new SwarmMoves(new ShepherdNumbers { clipSpeed = 1f, walkMs = 1.2f }, new World()); var r = Many(16); int most = 0; Run(m, r, Him(0f, 0f, 0f), 20f, t => most = Mathf.Max(most, r.Count(q => m.ActOf(q.Id) == RollerAct.WindsUp || m.ActOf(q.Id) == RollerAct.Leaps))); Assert.AreEqual(5, most);

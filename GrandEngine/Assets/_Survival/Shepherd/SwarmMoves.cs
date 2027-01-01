@@ -19,7 +19,7 @@ namespace GE.Survival.Shepherd
     }
 
     public enum RollerAct { Rolls, WindsUp, Leaps, Recovers, Climbs, ToPile, InPile, Over, Falls }
-    public enum SwarmEventKind { WindUp, Leap, Bite, Landed, Snapped, Pile, Joined, Over, Gnaw, Broke, PileFell } // Snapped: it snaps onto metal
+    public enum SwarmEventKind { WindUp, Leap, Bite, Landed, Snapped, Pile, Joined, Over, Gnaw, Broke, PileFell, Dodged } // Snapped: it snaps onto metal
     public struct SwarmEvent { public SwarmEventKind Kind; public int Roller, Player, Piece; public Vector3 At; public float Harm; }
 
     // HOW THE ROLLERS MOVE AND ATTACK. PatrolSquad says who goes where (Goal) and at whom (Prey); this moves them there and is the only one that writes At.
@@ -89,7 +89,7 @@ namespace GE.Survival.Shepherd
                     var step = Flat.Dir(r.At, to); float d = Flat.Dist(r.At, to); bool hitWall = d > 1e-4f && w.Ahead(r.At, step, d + n.rollerRadiusM, 0.2f, out _);
                     if (hitWall) { to.x = r.At.x; to.z = r.At.z; }
                     r.At = to;
-                    if (!m.Bit) foreach (var p in players) if (p.There && Flat.Dist(r.At, p.At) < n.rollerBiteM && r.At.y + n.rollerRadiusM > p.At.y - 0.3f && r.At.y < p.At.y + p.TallM) { m.Bit = true; Say(SwarmEventKind.Bite, r, p.Player, n.rollerBite); break; }
+                    if (!m.Bit) foreach (var p in players) if (p.There && Flat.Dist(r.At, p.At) < n.rollerBiteM && r.At.y + n.rollerRadiusM > p.At.y - 0.3f && r.At.y < p.At.y + p.TallM) { m.Bit = true; if (Core.Dodge.Covers(p.RolledS)) Say(SwarmEventKind.Dodged, r, p.Player); else Say(SwarmEventKind.Bite, r, p.Player, n.rollerBite); break; }
                     if (k < 1f && !hitWall) return; m.Act = RollerAct.Falls; m.Up = 0f; return;
                 }
                 case RollerAct.Falls:
