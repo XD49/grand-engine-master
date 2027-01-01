@@ -2,7 +2,42 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-4: the CROSS CARRIER, real look, wall, plates, low-poly plan (newest)
+## STATUS 1 Jan 2027, SHEPHERD-5: MOTION CLIPS, how it raises the rail with no hands (newest)
+
+The director could not judge the Shepherd from stills. Three clips, 13 s each, 24 fps, written OUTSIDE git (no video in git):
+
+| Clip | What |
+|---|---|
+| `D:/Game Dev/wind-clips/enemy/cross_carrier_side.mp4` | Side view, our fog, 11 m, player 1.8 m and rollers for scale |
+| `D:/Game Dev/wind-clips/enemy/cross_carrier_threequarter.mp4` | Three-quarter view, same |
+| `D:/Game Dev/wind-clips/enemy/cross_carrier_mechanism_flat.mp4` | Flat side view, no fog; orange = the parts that raise the rail |
+
+Key-frame strips (6 frames each): `SHEPHERD5_side_keyframes.jpg`, `SHEPHERD5_threequarter_keyframes.jpg`, `SHEPHERD5_mechanism_flat_keyframes.jpg` (copies beside the clips).
+
+Timeline: 0 walk, two steps of 0.9 m in 1.5 s each | 3.0 stop and brace | 3.7 the rail slides up through the sleeve | 4.6 the piston pulls the crank and the rail swings upright, 2 s | 6.6 the rail drops and the spike bites | 7.1 hoist 1.2 s | 8.3 drop 0.4 s | 8.7 BLOW 1, a shell lights and rolls out | 10.7 BLOW 2.
+
+The mechanism (my design, new in this round):
+- A SLEEVE swings on a pin on the back. The rail slides through the sleeve. Nothing holds the rail; there are no hands.
+- A CRANK ARM on the sleeve and one PISTON from the frame. The piston pulls the crank down and the sleeve turns from 48 degrees to upright.
+- COUNTERWEIGHT: the heavy cast foot of the rail, below the sleeve. The hammer rides low, just above the sleeve, over the legs.
+- The rail is a fork 0.9 m wide that straddles the narrow body. The foot swings forward between the wide legs. This is why the legs are wide.
+- FEET BRACE: the rear sled steps back 0.35 m and the knees settle 12 cm before the rail moves.
+- The hammer lands on a collar on the rail. The rail is free in the sleeve, so the blow goes into the ground, not into the body.
+
+Weak points:
+- To make the mechanism work the design changed from SHEPHERD-4: the rail is now 6.4 m (was 5.1) and 0.9 m wide (was 0.34). Top is 4.8 m walking, 6.9 m at the peak of the swing, 6.1 m planted. The SHEPHERD-4 plate boxes and wall pictures are out of date for the rail parts.
+- Hammer travel is only 1.3 m, so the drop is short. It may read as a small blow for so big a machine.
+- Our fog at 11 m washes the machine to grey. The mechanism reads in the flat clip, only partly in the fog clips.
+- Block animation: legs stretch, no weight shift, rags and chains do not swing, the censer barely sways.
+- In the three-quarter clip the player block is close to the camera and large.
+- The thump is a ring on the snow, a few snow clods and a small camera shake. No sound.
+- Raise time (3.7 s from stop to planted) and all speeds are my guesses.
+
+Made with `tools/carrier_anim.py` (Blender 5.1 headless, Eevee; rebuilds the block model each frame from a pose) and `tools/clip5.py` (captions, ffmpeg, strips). No AI.
+
+ON HOLD by the Lead: the plates sheet and the low-poly sheet, until Systems writes the Cross Carrier requirement (cores, modules, armour).
+
+## STATUS 1 Jan 2027, SHEPHERD-4: the CROSS CARRIER, real look, wall, plates, low-poly plan
 
 The director chose the cross carrier. Four sheets, all 1920 wide:
 
