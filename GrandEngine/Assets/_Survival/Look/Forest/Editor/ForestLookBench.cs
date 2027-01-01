@@ -716,6 +716,8 @@ namespace GE.Survival.Look.Forest.EditorTools
                 ("gale without the sheet", look, 14f, false, 1, 0), ("gale without the near plumes", look, 14f, false, 2, 0), ("gale without the streamers", look, 14f, false, 4, 0), ("gale without the far plumes", look, 14f, false, 8, 0),
                 ("gale, nothing of the wind drawn", look, 14f, false, 15, 0), ("fresh without the sheet", look, 7f, false, 1, 0), ("fresh without the streamers", look, 7f, false, 4, 0),
                 ("gale with a blocker map (100 pieces)", look, 14f, false, 0, 100), ("blocker map, no wall ribbons", look, 14f, false, 16, 100), ("blocker map, puffs instead of wall ribbons", look, 14f, false, 16 | 64, 100), ("blocker map, deflection off", look, 14f, false, 128, 100), ("gale, snow aloft (A)", look, 14f, false, 1024, 0), ("gale, snow aloft + haze (A + B)", look, 14f, false, 1024 | 2048, 0), ("gale, the gale floor on", look, 14f, false, 4096, 0),
+                // THE HONEST WALL VIEW (the Lead: the scattered boxes flatter both): ONE wall 24 m long and 3 m high, square to the wind, seen from 3 m upwind so its windward face fills the view. boxes -1. No mesh stands there: what is timed is the wall pass over open ground.
+                ("one long wall at 3 m, no wall pass", look, 14f, false, 16, -1), ("one long wall at 3 m, wall ribbons", look, 14f, false, 0, -1), ("one long wall at 3 m, puffs", look, 14f, false, 16 | 64, -1),
             };
             var places = new[] { new Cam { Name = "gwcflat", X = 70f, Z = -1094f, Yaw = 185f, Pitch = 3f }, new Cam { Name = "gwcslope", X = 204f, Z = -1180f, Yaw = 190f, Pitch = 8f } };
             var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
@@ -731,9 +733,9 @@ namespace GE.Survival.Look.Forest.EditorTools
                     {
                         var r = rows[k]; SnowLook.BenchWindMs = r.ms; SnowLook.BenchSkip = r.skip; Set(r.set);
                         if (r.local) SnowLook.LocalWinds.Add(lw);
-                        SnowLook.Aloft = (r.skip & 1024) != 0; SnowLook.AloftHaze = (r.skip & 2048) != 0; SnowLook.GaleFloor = (r.skip & 4096) != 0; { bool df = (r.skip & 128) == 0; if (WindBlock.Deflect != df) { WindBlock.Deflect = df; WindBlock.Touch(); } } bool on = r.boxes > 0; if (on) Pieces(r.boxes, pp, O.Snow.WindDeg); else if (WindBlock.Own.Count > 0) { WindBlock.Own.Clear(); WindBlock.Touch(); } if (WindBlock.On != on) { WindBlock.On = on; WindBlock.Touch(); }
+                        SnowLook.Aloft = (r.skip & 1024) != 0; SnowLook.AloftHaze = (r.skip & 2048) != 0; SnowLook.GaleFloor = (r.skip & 4096) != 0; { bool df = (r.skip & 128) == 0; if (WindBlock.Deflect != df) { WindBlock.Deflect = df; WindBlock.Touch(); } } bool on = r.boxes != 0; float wYaw = Mathf.Atan2(O.Snow.WindToward.x, O.Snow.WindToward.y) * Mathf.Rad2Deg; if (r.boxes > 0) Pieces(r.boxes, pp, O.Snow.WindDeg); else if (r.boxes < 0) { WindBlock.Own.Clear(); var wp = pp + Quaternion.Euler(0f, wYaw, 0f) * Vector3.forward * 3f; wp.y = Y(wp.x, wp.z) + 1.5f; WindBlock.Own.Add(WindBox.Make(wp, new Vector3(24f, 3f, 0.375f), wYaw)); WindBlock.Touch(); } else if (WindBlock.Own.Count > 0) { WindBlock.Own.Clear(); WindBlock.Touch(); } if (WindBlock.On != on) { WindBlock.On = on; WindBlock.Touch(); }
                         yield return Frames(6);
-                        var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
+                        var cam = Aim(r.boxes < 0 ? new Cam { Name = c.Name, X = c.X, Z = c.Z, Yaw = wYaw, Pitch = 0f } : c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
                         if (round == 0) { var warm = new List<double>(); Timed(cam, rt, one, 10, warm); } else Timed(cam, rt, one, 40, got[k]);
                         cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
                         if (round == 1) { yield return null; stats[k] = string.Format(Inv, "editor's own counter after a frame: {0} draw calls, {1} set-pass, {2} k triangles", UnityStats.drawCalls, UnityStats.setPassCalls, UnityStats.triangles / 1000); }
@@ -778,7 +780,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                             else if (act == 1) { WindBlock.Own.RemoveAt(WindBlock.Own.Count - 1); WindBlock.Touch(); touch = WindBlock.LastTouchMs; }
                             else if (act == 2) SnowLook.BenchMapAgain(); else SnowLook.BenchFieldAgain();
                             int draws = 0; do { cam2.Render(); draws++; } while (SnowLook.PendingFor(cam2) && draws < 4000);
-                            line += string.Format(Inv, " [{0}: list {1:0.000} ms, then {2} draws with work, the heaviest {3:0.00} ms{4}]", act == 0 ? "one wall placed" : act == 1 ? "it is removed" : act == 2 ? "whole map again" : "field again", touch, SnowLook.LastSteps, SnowLook.LastStepMs, draws >= 4000 ? ", NOT DONE in 4000 draws" : "");
+                            line += string.Format(Inv, " [{0}: list {1:0.000} ms, then {2} draws with work ({5:0.0} s at 60 draws a second until it counts), the heaviest {3:0.00} ms{4}]", act == 0 ? "one wall placed" : act == 1 ? "it is removed" : act == 2 ? "whole map again" : "field again", touch, SnowLook.LastSteps, SnowLook.LastStepMs, draws >= 4000 ? ", NOT DONE in 4000 draws" : "", draws / 60f);
                         }
                         SnowLook.BenchSpread = false; cam2.targetTexture = tg2;
                         Say(string.Format(Inv, "  wcost {0} | spread over draws ({1:0.0} ms a draw allowed), {2} pieces:{3}", c.Name, SnowLook.StepMs, n, line));

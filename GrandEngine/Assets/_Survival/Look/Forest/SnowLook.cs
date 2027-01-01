@@ -137,7 +137,7 @@ namespace GE.Survival.Look.Forest
 
         sealed class Win
         {
-            public Texture2D Tex, Feet, Field, Cover, Turn; public Color32[] CoverPx, CoverTmp, TurnPx, TurnTmp; public List<WindBox>[] Buck; public int CoverVer = -1, CovDRow; public bool CoverAny, CoverOff = true, FDone; public Vector2 CoverWind; public float CovMs, FMs; public readonly List<RectInt> CovDirty = new List<RectInt>();
+            public Texture2D Tex, Feet, Field, Cover, Turn; public Color32[] CoverPx, CoverTmp, TurnPx, TurnTmp; public List<WindBox>[] Buck; public bool[] BuckStale; public bool CovProv, CovUpOwed; public int CovUpN; public int CoverVer = -1, CovDRow; /* CovDRow: how many POINTS of the first square on the list are made (it was rows) */ public bool CoverAny, CoverOff = true, FDone; public Vector2 CoverWind; public float CovMs, FMs; public readonly List<RectInt> CovDirty = new List<RectInt>();
             public float[] FieldPx, Cross, FieldNext, CrossNext; public int FRow = -1, FI0, FJ0; public Vector2 FWind; public bool FTrees; public Vector2 FieldWind; public bool FieldTrees; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
             public int I0, J0, NI0, NJ0, Row = -1; public bool Ready, Dirty, FeetIn; public float NextApply, Ms; public Vector2 Wind;
         }
@@ -358,7 +358,7 @@ namespace GE.Survival.Look.Forest
         public static bool Pending { get { foreach (var w in wins.Values) if (Busy(w)) return true; return false; } }
         /// <summary>The same for one camera's window.</summary>
         public static bool PendingFor(Camera cam) => cam && wins.TryGetValue(cam, out var w) && Busy(w);
-        static bool Busy(Win w) => w.Row >= 0 || w.FRow >= 0 || w.CovDirty.Count > 0 || (w.Ready && FieldOn && (Vector2.Dot(w.FieldWind, wind) < 0.985f || (WindBlock.On && WindBlock.Boxes.Count > 0 && (w.CoverOff || w.CoverVer != WindBlock.Version || Vector2.Dot(w.CoverWind, wind) < 0.9962f))));
+        static bool Busy(Win w) => w.Row >= 0 || w.FRow >= 0 || w.CovDirty.Count > 0 || w.CovUpOwed || (w.Ready && FieldOn && (Vector2.Dot(w.FieldWind, wind) < 0.985f || (WindBlock.On && WindBlock.Boxes.Count > 0 && (w.CoverOff || w.CoverVer != WindBlock.Version || Vector2.Dot(w.CoverWind, wind) < 0.9962f))));
         static void FieldStart(Win w, int i0, int j0)
         {
             if (w.FieldNext == null) { w.FieldNext = new float[NW * NW * 4]; w.CrossNext = new float[NW * NW]; }
@@ -416,15 +416,17 @@ namespace GE.Survival.Look.Forest
             l.Clear(); float c = g.Cell; // point (u, v) of the window is grid point (I0 + u, J0 + v)
             WindBlock.Gather(g.Origin.x + (w.I0 + bu * BK + (BK - 1) * 0.5f) * c, g.Origin.y + (w.J0 + bv * BK + (BK - 1) * 0.5f) * c, w.CoverWind, BK * c * 0.71f, l);
         }
+        static void BuckAlloc(Win w) { if (w.Buck == null) { w.Buck = new List<WindBox>[NB * NB]; for (int k = 0; k < w.Buck.Length; k++) w.Buck[k] = new List<WindBox>(); } if (w.BuckStale == null) w.BuckStale = new bool[NB * NB]; }
         static void BucketsAll(Win w, GroundData g)
         {
-            if (w.Buck == null) { w.Buck = new List<WindBox>[NB * NB]; for (int k = 0; k < w.Buck.Length; k++) w.Buck[k] = new List<WindBox>(); }
+            BuckAlloc(w); System.Array.Clear(w.BuckStale, 0, w.BuckStale.Length); w.CovProv = false;
             bool any = false; for (int bv = 0; bv < NB; bv++) for (int bu = 0; bu < NB; bu++) { var l = w.Buck[bv * NB + bu]; Bucket(l, bu, bv, w, g); any |= l.Count > 0; }
             w.CoverAny = any;
         }
         static void CoverPoint(Win w, int u, int v, GroundData g)
         {
-            var l = w.Buck[(v / BK) * NB + u / BK]; if (l.Count == 0) { w.CoverPx[v * N + u] = coverOpen; w.TurnPx[v * N + u] = TurnOf(w.CoverWind, 0f, 0f); return; }
+            int bk = (v / BK) * NB + u / BK; var l = w.Buck[bk]; if (w.BuckStale[bk]) { Bucket(l, u / BK, v / BK, w, g); w.BuckStale[bk] = false; } /* a square's short list is made when its first point is asked, not all 256 lists in one draw */
+            if (l.Count == 0) { w.CoverPx[v * N + u] = coverOpen; w.TurnPx[v * N + u] = TurnOf(w.CoverWind, 0f, 0f); return; }
             float c = g.Cell, h = g.SurfaceAt(Mathf.Clamp(w.I0 + u, 0, g.Nx - 1), Mathf.Clamp(w.J0 + v, 0, g.Nz - 1));
             var r = WindBlock.At(l, h, w.CoverWind, g.Origin.x + (w.I0 + u) * c, g.Origin.y + (w.J0 + v) * c); LastCoverPoints++;
             w.CoverPx[v * N + u] = new Color32((byte)Mathf.RoundToInt(Mathf.Clamp01(r.Share / 1.5f) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(r.Lift) * 255f), (byte)(r.Roofed ? 255 : 0), (byte)(r.Inside ? 255 : 0));
@@ -440,7 +442,7 @@ namespace GE.Survival.Look.Forest
         // the square being made is cut down to what is left of it, so another can go in front
         static void CoverSplit(Win w)
         {
-            if (w.CovDirty.Count > 0 && w.CovDRow > 0) { var r = w.CovDirty[0]; w.CovDirty[0] = new RectInt(r.xMin, r.yMin + w.CovDRow, r.width, r.height - w.CovDRow); }
+            if (w.CovDirty.Count > 0 && w.CovDRow > 0) { var r = w.CovDirty[0]; int rows = r.width > 0 ? w.CovDRow / r.width : 0; /* whole rows made; a row half made is made again */ w.CovDirty[0] = new RectInt(r.xMin, r.yMin + rows, r.width, r.height - rows); }
             w.CovDRow = 0;
         }
         // the whole window over again, in place (first time, or the wind turned)
@@ -448,8 +450,8 @@ namespace GE.Survival.Look.Forest
         {
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             bool fresh = w.CoverOff || w.CoverPx == null; if (w.CoverPx == null) w.CoverPx = new Color32[N * N]; if (w.TurnPx == null) w.TurnPx = new Color32[N * N];
-            w.CoverWind = wind; BucketsAll(w, g); w.CovDirty.Clear(); w.CovDRow = 0; LastCoverPoints = 0;
-            if (fresh || !w.CoverAny) { var to = TurnOf(wind, 0f, 0f); for (int k = 0; k < w.CoverPx.Length; k++) { w.CoverPx[k] = coverOpen; w.TurnPx[k] = to; } }
+            w.CoverWind = wind; BuckAlloc(w); for (int k = 0; k < w.BuckStale.Length; k++) w.BuckStale[k] = true; w.CoverAny = true; w.CovProv = true; /* until the pass is through, the map is taken to hold something */ w.CovDirty.Clear(); w.CovDRow = 0; LastCoverPoints = 0;
+            if (fresh) { var to = TurnOf(wind, 0f, 0f); for (int k = 0; k < w.CoverPx.Length; k++) { w.CoverPx[k] = coverOpen; w.TurnPx[k] = to; } }
             if (w.CoverAny) w.CovDirty.Add(new RectInt(0, 0, N, N));
             w.CoverVer = WindBlock.Version; w.CoverOff = false; w.CovMs = Since(t0); frameWork += w.CovMs;
         }
@@ -498,7 +500,7 @@ namespace GE.Survival.Look.Forest
         // once a draw for a window that stands: keeps its blocker map true, within the draw's budget
         static void CoverTick(Win w, GroundData g, float budget)
         {
-            if (!(WindBlock.On && WindBlock.Boxes.Count > 0)) { w.CoverAny = false; w.CoverOff = true; w.CovDirty.Clear(); w.CovDRow = 0; w.CoverVer = WindBlock.Version; return; }
+            if (!(WindBlock.On && WindBlock.Boxes.Count > 0)) { w.CoverAny = false; w.CoverOff = true; w.CovUpOwed = false; w.CovProv = false; w.CovDirty.Clear(); w.CovDRow = 0; w.CoverVer = WindBlock.Version; return; }
             bool whole = w.CoverOff || w.CoverPx == null || w.Buck == null || Vector2.Dot(w.CoverWind, wind) < 0.9962f;
             if (!whole && w.CoverVer != WindBlock.Version)
             {
@@ -512,26 +514,38 @@ namespace GE.Survival.Look.Forest
                         var r = CoverReach(b, w, g); if (r.width <= 0 || r.height <= 0) continue; CoverSplit(w); w.CovDirty.Insert(0, r);
                         for (int bv = r.yMin / BK; bv <= (r.yMax - 1) / BK; bv++) for (int bu = r.xMin / BK; bu <= (r.xMax - 1) / BK; bu++) Bucket(w.Buck[bv * NB + bu], bu, bv, w, g);
                     }
-                    w.CoverVer = WindBlock.Version; bool any = false; foreach (var l in w.Buck) if (l.Count > 0) { any = true; break; }
+                    w.CoverVer = WindBlock.Version; bool any = w.CovProv; foreach (var l in w.Buck) if (l.Count > 0) { any = true; break; }
                     w.CoverAny = any; { float ms = Since(t1); w.CovMs += ms; frameWork += ms; }
                 }
             }
             if (whole) CoverWhole(w, g);
-            if (w.CovDirty.Count == 0) return;
-            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); bool full = false;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (w.CovDirty.Count == 0)
+            {   // nothing left to make: only the copy to the card may still be owed, and it gets a draw to itself
+                if (w.CovUpOwed) { CoverUp(w); w.CovUpOwed = false; coverUpMs = Since(t0); w.CovMs += coverUpMs; frameWork += coverUpMs; LastCoverMs = w.CovMs; }
+                return;
+            }
+            // THE SLICES (the alone cost run of 1 Jan: the heaviest draw took 3 to 12.5 ms against the 0.6 allowed). Three causes, three mends:
+            //  - the time was looked at once a ROW (up to 256 points, 30 microseconds each with 300 pieces): now after every point;
+            //  - all 256 short lists of pieces were made in the first draw: now each when its first point is asked (CoverPoint);
+            //  - both maps (2 x 256 x 256) went to the card every draw: now every 8th draw, and that draw makes fewer points.
+            // What it costs: a placed wall counts a little later (it blocks the wind once its squares have reached the card, at most 8 draws after they are made).
+            bool up = budget > 1e8f || (++w.CovUpN & 7) == 0; float pb = budget > 1e8f ? budget : Mathf.Max(0.05f, budget - frameWork - 0.05f - (up ? coverUpMs : 0f)); bool full = false;
             while (w.CovDirty.Count > 0 && !full)
             {
-                var r = w.CovDirty[0];
-                while (w.CovDRow < r.height)
+                var r = w.CovDirty[0]; int n = r.width * r.height;
+                while (w.CovDRow < n)
                 {
-                    int v = r.yMin + w.CovDRow; for (int u = r.xMin; u < r.xMax; u++) CoverPoint(w, u, v, g); w.CovDRow++;
-                    if (Since(t0) > budget) { full = true; break; }
+                    CoverPoint(w, r.xMin + w.CovDRow % r.width, r.yMin + w.CovDRow / r.width, g); w.CovDRow++;
+                    if (Since(t0) > pb) { full = true; break; }
                 }
-                if (w.CovDRow >= r.height) { w.CovDirty.RemoveAt(0); w.CovDRow = 0; }
+                if (w.CovDRow >= n) { w.CovDirty.RemoveAt(0); w.CovDRow = 0; }
             }
-            CoverUp(w);
-            { float ms = Since(t0); w.CovMs += ms; frameWork += ms; } if (w.CovDirty.Count == 0) LastCoverMs = w.CovMs;
+            if (w.CovDirty.Count == 0 && w.CovProv) { bool any = false; for (int k = 0; k < w.Buck.Length && !any; k++) any = !w.BuckStale[k] && w.Buck[k].Count > 0; w.CoverAny = any; w.CovProv = false; } /* the pass is through: is anything near at all? */
+            w.CovUpOwed = true; if (up) { long t1 = System.Diagnostics.Stopwatch.GetTimestamp(); CoverUp(w); w.CovUpOwed = false; if (budget < 1e8f) coverUpMs = Since(t1); }
+            { float ms = Since(t0); w.CovMs += ms; frameWork += ms; } if (w.CovDirty.Count == 0 && !w.CovUpOwed) LastCoverMs = w.CovMs;
         }
+        static float coverUpMs = 0.15f; /* what the last copy of both maps to the card took */
         static float Since(long t0) => (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
 
         // a point of the snow changed (a foot, the drift, the shovel, the fire): the same point of every window that holds it
