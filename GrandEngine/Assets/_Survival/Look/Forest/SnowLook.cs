@@ -23,6 +23,8 @@ namespace GE.Survival.Look.Forest
         public static float FormAmt = 1f, BlueAmt = 1f, KindsAmt = 1f, ContactAmt = 1f, TracksAmt = 1f, SparkleAmt = 0.35f, BlownAmt = 1f, FireAmt = 1f, WellsAmt = 1f, DriftsAmt = 1f;
         public static float ReliefWindTowardDeg = 90f;               // the PREVAILING wind that carved the relief blows toward this compass yaw (the born snow's own 90: a west wind). Fixed: a passing front's veer must not turn the lumps
         public static float GrainLit = 0.4f, GrainShade = 1.5f;     // pass 3c: the grain's strength in lit white snow, and in shade (1 = pass 3b's, the same everywhere)
+        public static float BumpAmt = 2f;                            // the bumps' strength alone (1 = pass 3c, 2 = pass 3d: "I want the bump higher"; the grain and the whiter step do not follow it)
+        public static float LineAmt = 1f;                            // pass 3d: the fine drift lines on the bumps' upwind flanks (0 = none, as pass 3c)
         public static float ReliefWhiter = 0.07f;                    // pass 3c: the lit snow a step brighter (share of its own light)
         public static float ReliefAmt = 1f;                          // pass 3: the surface relief (lumps, ridges, fine bump)
         public static float BlownFromMs = 4f, BlownFullMs = 13f;   // blown snow starts to creep at this wind and is a full running layer at this, m/s
@@ -57,7 +59,7 @@ namespace GE.Survival.Look.Forest
             float blown = Blown ? BlownAmt * Mathf.Clamp01((ms - BlownFromMs) / Mathf.Max(0.1f, BlownFullMs - BlownFromMs)) : 0f;
             Shader.SetGlobalVector(idA, new Vector4(Form ? FormAmt : 0f, Blue ? BlueAmt : 0f, Kinds ? KindsAmt : 0f, Contact ? ContactAmt : 0f));
             Shader.SetGlobalVector(idB, new Vector4(Tracks ? TracksAmt : 0f, Sparkle ? SparkleAmt : 0f, blown, Fire ? FireAmt : 0f));
-            { var cv = WorldCompass.Toward(ReliefWindTowardDeg, 0f); Shader.SetGlobalVector(idCarve, new Vector4(cv.x, cv.z, Relief ? GrainLit : 1f, Relief ? GrainShade : 1f)); Shader.SetGlobalVector(idD, new Vector4(Relief ? ReliefWhiter : 0f, 0f, 0f, 0f)); }
+            { var cv = WorldCompass.Toward(ReliefWindTowardDeg, 0f); Shader.SetGlobalVector(idCarve, new Vector4(cv.x, cv.z, Relief ? GrainLit : 1f, Relief ? GrainShade : 1f)); Shader.SetGlobalVector(idD, new Vector4(Relief ? ReliefWhiter : 0f, BumpAmt, Relief ? LineAmt : 0f, 0f)); }
             Shader.SetGlobalVector(idC, new Vector4(Wells ? WellsAmt : 0f, Drifts ? DriftsAmt : 0f, Relief ? ReliefAmt : 0f, MapAny ? 1f : 0f));
             if (!Any) Release();
         }

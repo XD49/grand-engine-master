@@ -1,5 +1,9 @@
 using GE.Survival.One;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.RenderGraphModule;
+using UnityEngine.Rendering.Universal;
 
 namespace GE.Survival.Look.Forest
 {
@@ -49,7 +53,17 @@ namespace GE.Survival.Look.Forest
         public static Color HazeSunHigh = new Color(1f, 0.95f, 0.84f), HazeSunLow = new Color(1f, 0.78f, 0.55f), HazeAway = new Color(0.80f, 0.88f, 1.0f); // the sun's light through fog at noon, on the horizon; the air on the far side
         // look.day_colour (the director, 1 Jan: "the wash out is too prominent. It need to tone down ... more color now. But not too much"): see ForestLook.Coloured for the grade's share
         public static Color ColourAir = new Color(0.93f, 0.975f, 1.05f), ColourSun = new Color(1f, 0.94f, 0.82f); // the air and the shade a touch blue, the sun's light a touch warm
-        public static float ColourSaturation = 22f, ColourContrast = 8f;   // the grade: URP colour adjustments, -100..100
+        public static float ColourSaturation = 22f, ColourContrast = 8f;   // the grade: URP colour adjustments, -100..100 (step 1)
+        public static int ColourStep = 1;                        // 1 = a first step, 2 = about double (the director picks)
+        public static Color ColourWarm1 = new Color(1.07f, 1.0f, 0.86f), ColourWarm2 = new Color(1.14f, 1.0f, 0.74f); // what the sun's light does to snow it strikes: a faint cream (the shade is blue already)
+        public static float ColourSaturation2 = 40f;
+        // the hazy sun, second pass (the Lead, 1 Jan): rays, soft shadow edges, the ridge
+        public static int HazeShaftMode = 2;                     // 0 = no shafts, 1 = the 20 step march in the air layer, 2 = the smeared half-size picture (many thin rays fanning from the sun)
+        public static float HazeRay = 1.0f, HazeRayRound = 0.7f; // mode 2: how bright the rays, how far round the sun's place the fog is their source (screen heights)
+        public static int HazeRayDiv = 2;                        // mode 2: the rays' picture is the screen's size over this
+        public static float HazeSoft = 0.025f, HazeSoftMaxM = 0.5f; // the sun in fog is a wide lamp: a shadow's edge is this wide per metre from the thing that casts it (0 = the rig's own edge), and never wider than this
+        public static bool HazeSoftUrp;                          // the bench: URP's own soft shadow at its widest instead (one fixed blur)
+        public static float SunSeenNow { get; private set; } = 1f;
 
         /// <summary>What the path says now (the bench writes it on every still)</summary>
         public static float SunYawNow { get; private set; }
@@ -124,15 +138,28 @@ namespace GE.Survival.Look.Forest
             // THE HAZY SUN: shadows at part strength, the sun's light warm (warmer the lower it stands: more air on the way takes the blue out)
             float hz = Haze ? d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1f, 3f, sd)) : 0f; HazeNow = hz;
             var hazeSun = Color.Lerp(HazeSunLow, HazeSunHigh, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, 11f, sd)));
-            if (hz > 0f && sun) { sun.shadowStrength = Mathf.Max(sun.shadowStrength, HazeShadow * hz); sun.color = Color.Lerp(sun.color, sun.color * hazeSun, hz); }
+            // (the light itself takes only a third of that warmth: the Lead saw his grey body turn beige with his back to the sun. The cream is laid on the snow the sun strikes, in the ground's shader)
+            if (hz > 0f && sun)
+            {
+                sun.shadowStrength = Mathf.Max(sun.shadowStrength, HazeShadow * hz); sun.color = Color.Lerp(sun.color, sun.color * Color.Lerp(Color.white, hazeSun, 0.3f), hz);
+                if (HazeSoftUrp) { if (!urpSoft) shadows0 = sun.shadows; softSun = sun; sun.shadows = LightShadows.Soft; var ad = sun.GetUniversalAdditionalLightData(); if (ad) ad.softShadowQuality = SoftShadowQuality.High; urpSoft = true; }
+            }
+            if (urpSoft && !(HazeSoftUrp && hz > 0f)) SoftBack();
             // MORE COLOUR: the air and the shade a touch blue, the sun's light a touch warm (the grade's share is ForestLook.Coloured)
             if (Colour)
             {
-                var fog = RenderSettings.fogColor * ColourAir; fog.a = 1f; RenderSettings.fogColor = fog; RenderSettings.ambientLight *= ColourAir; if (sun) sun.color *= ColourSun;
+                var fog = RenderSettings.fogColor * ColourAir; fog.a = 1f; RenderSettings.fogColor = fog; RenderSettings.ambientLight *= ColourAir;
                 foreach (var cam in Camera.allCameras) if (cam.cameraType == CameraType.Game && cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = fog;
                 var wx = Shader.GetGlobalVector(idWx); var lin = ColourAir.linear; Shader.SetGlobalVector(idWx, new Vector4(wx.x * lin.r, wx.y * lin.g, wx.z * lin.b, wx.w));
             }
 
+            var warm = ColourStep >= 2 ? ColourWarm2 : ColourWarm1;
+            {   // the cream on sunlit snow: full with a sun that casts (the hazy sun, a clear day), a third on the white day (its sun is only a tone in the cloud)
+                float wa = Colour ? d * Mathf.Lerp(0.35f, 1f, sun ? Mathf.Clamp01(sun.shadowStrength * 2f) : 0f) : 0f;
+                Shader.SetGlobalVector(idWarm, new Vector4(warm.r, warm.g, warm.b, wa));
+                Shader.SetGlobalVector(idSoft, new Vector4(HazeSoftUrp ? 0f : HazeSoft * hz, HazeSoftMaxM, 0f, 0f));
+                if (Colour) hazeSun *= Color.Lerp(Color.white, warm, 0.6f);   // and the glow in the fog carries the same cream
+            }
             // TWILIGHT, the blue hour: the sun is under the horizon, the whole sky is the lamp and it is blue; a warm band lies on the horizon where the sun went
             float tw = Twilight ? d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, -3f, sd)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-7f, -12f, sd))) : 0f;
             TwilightNow = tw;
@@ -152,20 +179,84 @@ namespace GE.Survival.Look.Forest
             // the hazy sun in the air layer: xyz toward the sun, w how strongly; 2: x the disc, y the shafts, z 1 / fog end (written per camera), w the cool far side
             float top = RenderSettings.fogColor.linear.maxColorComponent;
             Shader.SetGlobalVector(idHaze, new Vector4(toSun.x, toSun.y, toSun.z, hz * HazeGlow));
-            Shader.SetGlobalVector(idHaze2, new Vector4(HazeDisc, HazeShaft, 1f / fogEnd, HazeCool));
+            Shader.SetGlobalVector(idHaze2, new Vector4(HazeDisc, HazeShaftMode == 1 ? HazeShaft : 0f, 1f / fogEnd, HazeCool));
             Shader.SetGlobalVector(idHazeCol, (Vector4)(hazeSun.linear * top));
             Shader.SetGlobalVector(idHazeCool, (Vector4)(RenderSettings.fogColor.linear * HazeAway.linear));
         }
 
         // VISIBILITY (only the bench's sheet moves it from 1): the fog's distances are stretched for ONE camera's draw and put back right after it, so the game's own
         // fog rows, the weather's day look and anything that reads the fog between frames never see the stretched numbers.
-        static float start0, end0, far0; static bool stretched;
+        static float start0, end0, far0; static bool stretched, urpSoft; static LightShadows shadows0; static Light softSun;
+        static void SoftBack() { if (urpSoft && softSun) { var ad = softSun.GetUniversalAdditionalLightData(); if (ad) ad.softShadowQuality = SoftShadowQuality.UsePipelineSettings; softSun.shadows = shadows0; } urpSoft = false; }
+        static readonly int idWarm = Shader.PropertyToID("_GEF_Warm"), idSoft = Shader.PropertyToID("_GEF_Soft"), idHaze3 = Shader.PropertyToID("_GEF_Haze3"), idRaySun = Shader.PropertyToID("_GEF_RaySun"), idRayPrm = Shader.PropertyToID("_GEF_RayPrm"), idRayTex = Shader.PropertyToID("_GEF_ShaftTex");
+        static RayPass rays; static Material rayMat; static float seen = 1f; static int seenFrame = -1; static Vector3 seenAt;
+        static readonly float[] ridgeM = { 15f, 30f, 50f, 80f, 120f, 180f, 260f, 380f, 550f, 800f };
+
+        /// <summary>Per camera, from ForestLook: is the sun hidden by the land from here (then no disc, no rays, a weaker glow), and the rays' own small pass</summary>
+        public static void CameraHaze(Camera cam, System.Func<float, float, float> landHeight)
+        {
+            if (HazeNow <= 0f) { Shader.SetGlobalVector(idHaze3, Vector4.zero); return; }
+            var at = cam.transform.position; var toSun = WorldCompass.Toward(SunYawNow, SunDegNow);
+            if (cam.cameraType == CameraType.Game && seenFrame != Time.frameCount)
+            {   // THE RIDGE: the land's skyline toward the sun, read at ten distances. A sun 12 deg up is hidden by any hill taller than a fifth of its distance
+                seenFrame = Time.frameCount; float sky = -90f; var flat = new Vector2(toSun.x, toSun.z).normalized;
+                if (landHeight != null) foreach (float r in ridgeM) sky = Mathf.Max(sky, Mathf.Atan2(landHeight(at.x + flat.x * r, at.z + flat.y * r) - at.y, r) * Mathf.Rad2Deg);
+                float want = landHeight == null ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(sky - 0.5f, sky + 2f, SunDegNow));
+                bool jump = (at - seenAt).sqrMagnitude > 9f; seenAt = at;   // a cut (the bench, a respawn): no fade
+                seen = !jump && Application.isPlaying && Time.deltaTime > 0f ? Mathf.MoveTowards(seen, want, Time.deltaTime * 1.2f) : want; SunSeenNow = seen;
+            }
+            float ray = 0f;
+            if (HazeShaftMode == 2 && seen > 0.01f && Vector3.Dot(cam.transform.forward, toSun) > 0.05f)
+            {
+                var vp = cam.WorldToViewportPoint(at + toSun * 1000f); float off = Mathf.Max(Mathf.Abs(vp.x - 0.5f), Mathf.Abs(vp.y - 0.5f)) - 0.5f;
+                ray = HazeRay * seen * HazeNow * Mathf.Clamp01(1f - off / 0.45f);       // the rays fade as the sun's place leaves the screen
+                if (ray > 0f)
+                {
+                    if (!rayMat) { var sh = Resources.Load<Shader>("ForestSunShaft"); if (sh) rayMat = new Material(sh) { hideFlags = HideFlags.HideAndDontSave }; }
+                    var ad = cam.GetUniversalAdditionalCameraData();
+                    if (rayMat && ad && ad.scriptableRenderer != null)
+                    {
+                        rays ??= new RayPass(); rays.mat = rayMat; rays.div = Mathf.Max(1, HazeRayDiv);
+                        rays.sun = new Vector4(vp.x, vp.y, 1f / Mathf.Max(20f, RenderSettings.fogEndDistance), cam.aspect); rays.round = HazeRayRound;
+                        ad.scriptableRenderer.EnqueuePass(rays);
+                    }
+                    else ray = 0f;
+                }
+            }
+            Shader.SetGlobalVector(idHaze3, new Vector4(seen, ray, 0f, 0f));
+        }
+
+        sealed class RayPass : ScriptableRenderPass
+        {
+            public Material mat; public Vector4 sun; public float round; public int div = 2;
+            sealed class D { public Material mat; public TextureHandle src; public int pass; public Vector4 sun, prm; }
+            public RayPass() { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents; ConfigureInput(ScriptableRenderPassInput.Depth); }
+            public override void RecordRenderGraph(RenderGraph rg, ContextContainer frame)
+            {
+                var res = frame.Get<UniversalResourceData>(); var cd = frame.Get<UniversalCameraData>(); if (!mat || !res.cameraDepthTexture.IsValid()) return;
+                var desc = new TextureDesc(Mathf.Max(8, cd.cameraTargetDescriptor.width / div), Mathf.Max(8, cd.cameraTargetDescriptor.height / div))
+                    { format = GraphicsFormat.R8_UNorm, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, clearBuffer = false, name = "GEF sun rays" };
+                TextureHandle a = rg.CreateTexture(desc), b = rg.CreateTexture(desc);
+                Step(rg, res.cameraDepthTexture, a, 0, 0f, false); Step(rg, a, b, 1, 1f, false); Step(rg, b, a, 1, 1f / 8f, false); Step(rg, a, b, 1, 1f / 64f, true);
+            }
+            void Step(RenderGraph rg, TextureHandle src, TextureHandle dst, int pass, float span, bool last)
+            {
+                using var bld = rg.AddRasterRenderPass<D>("GEF sun rays " + pass, out var d);
+                d.mat = mat; d.src = src; d.pass = pass; d.sun = sun; d.prm = new Vector4(round, span, 0f, 0f);
+                bld.UseTexture(src); bld.SetRenderAttachment(dst, 0); bld.AllowGlobalStateModification(true); if (last) bld.SetGlobalTextureAfterPass(dst, idRayTex);
+                bld.SetRenderFunc((D x, RasterGraphContext c) =>
+                {
+                    c.cmd.SetGlobalVector(idRaySun, x.sun); c.cmd.SetGlobalVector(idRayPrm, x.prm);
+                    Blitter.BlitTexture(c.cmd, x.src, new Vector4(1f, 1f, 0f, 0f), x.mat, x.pass);
+                });
+            }
+        }
         public static void CameraBegin(Camera cam)
         {
             if (!Haze || HazeVisibility == 1f || stretched || cam.cameraType != CameraType.Game) return;
             start0 = RenderSettings.fogStartDistance; end0 = RenderSettings.fogEndDistance; far0 = cam.farClipPlane; stretched = true;
             RenderSettings.fogStartDistance = start0 * HazeVisibility; RenderSettings.fogEndDistance = end0 * HazeVisibility; cam.farClipPlane = Mathf.Max(far0, end0 * HazeVisibility + 5f);
-            Shader.SetGlobalVector(idHaze2, new Vector4(HazeDisc, HazeShaft, 1f / Mathf.Max(20f, end0 * HazeVisibility), HazeCool));
+            Shader.SetGlobalVector(idHaze2, new Vector4(HazeDisc, HazeShaftMode == 1 ? HazeShaft : 0f, 1f / Mathf.Max(20f, end0 * HazeVisibility), HazeCool));
         }
         public static void CameraEnd(Camera cam)
         {
@@ -175,7 +266,8 @@ namespace GE.Survival.Look.Forest
 
         public static void Release()
         {
-            foreach (int id in new[] { idGlow, idGlow2, idGlowCol, idBandCol, idHaze, idHaze2, idHazeCol, idHazeCool }) Shader.SetGlobalVector(id, Vector4.zero); HazeNow = 0f;
+            SoftBack();
+            foreach (int id in new[] { idGlow, idGlow2, idGlowCol, idBandCol, idHaze, idHaze2, idHazeCol, idHazeCool, idWarm, idSoft, idHaze3 }) Shader.SetGlobalVector(id, Vector4.zero); HazeNow = 0f;
             Shader.SetGlobalVector(idSunTo, new Vector4(0f, 1f, 0f, 0f)); TwilightNow = 0f;
         }
     }

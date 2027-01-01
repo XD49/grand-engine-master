@@ -63,6 +63,43 @@ Shader "GE/Survival/Look/ForestGround"
                 float2 d = float2(p.x / 0.21, p.y / 0.33); d = float2(d.x * 0.97 + d.y * 0.26, d.y * 0.97 - d.x * 0.26) + 1.9;
                 return GefNoise(a) * w.x + GefNoise(b) * w.y + GefNoise(c) * w.z + GefNoise(d) * w.w;
             }
+            half4 _GEF_Soft, _GEF_Warm; // look.day_haze: x = a shadow edge's width per metre from its caster, y = the widest, m. look.day_colour: rgb = the sun's tint on snow it strikes, a = how much
+        #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
+            // THE SUN IN FOG IS A WIDE LAMP (the director: "because it diffuses in the fog, the shadow needs to be softer at the edge"). A shadow is sharp at the foot of the
+            // trunk and widens with the distance from it. Eight readings of the shadow picture find how far off the thing that casts is; twelve more blur by that width.
+            half GesSoftSun(float3 p, float3 n, float3 L, float2 pix, half hard)
+            {
+                float4 sc = TransformWorldToShadowCoord(p); if (sc.z <= 0.0 || sc.z >= 1.0) return hard;
+                float dz = TransformWorldToShadowCoord(p + L).z - sc.z; if (abs(dz) < 1e-6) return hard;               // the shadow picture's depth per metre toward the sun
+                float3 t = normalize(cross(n, L) + 1e-4), g = normalize(cross(t, n)) * min(3.0, 1.0 / max(0.2, dot(n, L))); // across the shadow and along it, both ON the ground
+                float a = InterleavedGradientNoise(pix, 0) * 6.2832; float2 rx = float2(cos(a), sin(a));
+                static const float2 ring[12] = { float2(0.0, 0.25), float2(-0.45, -0.1), float2(0.4, -0.35), float2(0.75, 0.2), float2(-0.2, 0.7), float2(-0.8, 0.35), float2(-0.55, -0.65), float2(0.1, -0.9), float2(0.8, -0.55), float2(0.45, 0.8), float2(-0.95, -0.15), float2(0.98, 0.1) };
+                float sum = 0.0, cnt = 0.0;
+                for (int k = 0; k < 8; k++)
+                {
+                    float2 o = float2(ring[k].x * rx.x - ring[k].y * rx.y, ring[k].x * rx.y + ring[k].y * rx.x) * _GEF_Soft.y;
+                    float4 c = TransformWorldToShadowCoord(p + t * o.x + g * o.y);
+                    float m = (SAMPLE_TEXTURE2D_LOD(_MainLightShadowmapTexture, sampler_PointClamp, c.xy, 0).r - c.z) / dz;   // metres toward the sun to what stands there
+                    if (m > 0.2 && c.z > 0.0 && c.z < 1.0) { sum += m; cnt += 1.0; }
+                }
+                if (cnt < 0.5) return 1.0;
+                float w = clamp(sum / cnt * _GEF_Soft.x, 0.03, _GEF_Soft.y); float lit = 0.0;
+                for (int j = 0; j < 12; j++)
+                {
+                    float2 o = float2(ring[j].x * rx.x - ring[j].y * rx.y, ring[j].x * rx.y + ring[j].y * rx.x) * w;
+                    float4 c = TransformWorldToShadowCoord(p + t * o.x + g * o.y);
+                    lit += (c.z <= 0.0 || c.z >= 1.0) ? 1.0 : SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, c.xyz);
+                }
+                return lerp(lerp(1.0, lit / 12.0, GetMainLightShadowParams().x), 1.0, GetMainLightShadowFade(p));
+            }
+        #endif
+            // pass 3d: the two big sizes of GesRelief alone, at full strength everywhere (0..1): the field the drift lines are cut from, so a line lies on a bump's flank
+            float GesLump(float2 p)
+            {
+                float2 a = float2(p.x / 2.6, p.y / 4.4); a = float2(a.x * 0.80 + a.y * 0.60, a.y * 0.80 - a.x * 0.60) + 8.8;
+                float2 b = float2(p.x / 1.15, p.y / 2.1); b = float2(b.x * 0.92 - b.y * 0.39, b.y * 0.92 + b.x * 0.39) + 3.1;
+                return GefNoise(a) * 0.6 + GefNoise(b) * 0.4;
+            }
             float GefRidge(float2 q) { return GefNoise(q) * 0.65 + GefNoise(q * 2.3 + 7.7) * 0.35; }
 
             CBUFFER_START(UnityPerMaterial)
@@ -267,6 +304,7 @@ Shader "GE/Survival/Look/ForestGround"
                     float2 rp = float2(across, along) + bend * 2.2;
                     half nA = GefNoise(xz / 23.0 + 1.3), nB = GefNoise(float2(xz.x * 0.8 + xz.y * 0.6, xz.y * 0.8 - xz.x * 0.6) / 11.0 + 3.7), nC = GefNoise(float2(xz.x * 0.6 - xz.y * 0.8, xz.x * 0.8 + xz.y * 0.6) / 5.3 + 4.4);
                     half patch = smoothstep(0.25, 0.7, nB);
+                    half rk1 = rk; rk *= _GES_D.y; // the bumps' strength (row; 1 = pass 3c). The grain and the whiter step keep rk1
                     half4 rw = half4(0.20 * smoothstep(0.3, 0.75, nA) * f1, 0.11 * patch * f1, 0.05 * smoothstep(0.3, 0.7, nC) * f2, 0.018 * (1.0 - 0.5 * patch) * f3) * rk;
                     const float rd = 0.3;
                     float H = GesRelief(rp, rw), Hu = GesRelief(rp - float2(0, rd), rw), Hc = GesRelief(rp + float2(rd, 0), rw);
@@ -275,8 +313,26 @@ Shader "GE/Survival/Look/ForestGround"
                     // THE WHITE DAY: no sun shows the shape, the sky does. A bump is shaded by a WIDE gradient across the whole bump: the side the wind climbs a tone darker and
                     // bluer, the lee side a tone lighter, the low ground between a hair darker. Never a stroke along an edge (pass 3b drew pencil lines there).
                     reliefH = saturate(H / max(1e-3, 0.2 * rk));
-                    sShade += min(0.17, 0.85 * max(sAl, 0)) + rk * 0.035 * (1 - reliefH) * f1;
-                    sLift += min(0.08, 0.4 * max(-sAl, 0)) + rk * (0.035 + _GES_D.x); // an even lift, so the snow is as white on average as with relief off; and the row for a whiter lit snow
+                    sShade += min(0.17 * _GES_D.y, 0.85 * max(sAl, 0)) + rk * 0.035 * (1 - reliefH) * f1;
+                    sLift += min(0.08 * _GES_D.y, 0.4 * max(-sAl, 0)) + rk1 * (0.035 + _GES_D.x); // an even lift, so the snow is as white on average as with relief off; and the row for a whiter lit snow
+                    if (_GES_D.z > 0)
+                    {   // pass 3d, THE DRIFT LINES back (the director: "squeaky line is not that bad, it's just that it repeat ... combine that layer"). Where the wind has cut a
+                        // drift, its upwind side ends in a small sharp lipK a few cm high (the hard slab breaks off there); under the lipK lies a thin shadow. So: a fine dark cutK
+                        // with a pale lipK above it, along the upwind flank of the bumps only, fading out where the flank turns away from the wind (soft ends, never a closed loop).
+                        // Cut from the SAME bent, turned field as the bumps, at a height that drifts from place to place: no two alike, no steps.
+                        float L = GesLump(rp), Lu = GesLump(rp - float2(0, rd)), Lc = GesLump(rp + float2(rd, 0));
+                        float gA = (L - Lu) / rd, gC = (Lc - L) / rd, gl = max(1e-3, sqrt(gA * gA + gC * gC));
+                        half face = smoothstep(0.0, 0.6, gA / gl);                                  // this flank looks into the wind
+                        half there = saturate((rw.x + rw.y) / max(1e-3, 0.05 * rk)) * f2;             // only where the bumps are, and not so far off that the line is thinner than a pixel
+                        float t0 = 0.33 + (nC - 0.5) * 0.14, cutK = 0, lipK = 0;
+                        for (int q = 0; q < 3; q++)
+                        {
+                            float dm = (L - (t0 + q * 0.13)) / gl;                                    // metres to the cut: under it negative, over it positive
+                            cutK += (0.35 * smoothstep(-0.30, -0.02, dm) + 0.65 * smoothstep(-0.07, -0.01, dm)) * (1 - smoothstep(-0.01, 0.03, dm)); lipK += smoothstep(-0.01, 0.03, dm) * (1 - smoothstep(0.03, 0.32, dm));
+                        }
+                        half lk = _GES_D.z * rk1 * face * there * smoothstep(0.02, 0.09, gl);          // and not on flat places, where a cut would wander
+                        sShade += 0.19 * lk * saturate(cutK); sLift += 0.05 * lk * saturate(lipK);
+                    }
                     // COARSE GRAIN (the director: "the snow should have grainy noise"): old snow is a bed of coarse grains and small clods 1 to 4 cm across. Each is a point a
                     // little lighter (a face turned to the sky) or a little darker and cooler (the pit beside it). It is in the COLOUR as well as the slope, so flat light
                     // cannot wash it out. Two sizes; each fades out just before its grains get smaller than a pixel (so it cannot shimmer), the big one holds past 20 m.
@@ -285,7 +341,7 @@ Shader "GE/Survival/Look/ForestGround"
                     float2 gt = floor(gp / 1024.0) * float2(37.0, 91.0), gt2 = floor(gp2 / 1024.0) * float2(53.0, 17.0); // the hash comes round every 1024 cells (16 m of grain): each such square gets its own deal, so the grain never repeats
                     float c1 = GefHash(floor(gp) + gt), c2 = GefHash(floor(gp2) + 19.0 + gt2);
                     half speck = (step(0.8, c1) * 0.09 - step(c1, 0.22) * 0.10) * gf + (step(0.78, c2) * 0.07 - step(c2, 0.26) * 0.08) * gf2;
-                    half gk3 = rk;
+                    half gk3 = rk1;
                     sGrain += speck * gk3; // pass 3c: the grain is laid on at the end, by how shaded the point is
                     n = normalize(n + float3(c1 - 0.5, 0, GefHash(floor(gp) + 7.3) - 0.5) * (0.12 * gf * gk3 * _GES_Carve.z) + float3(c2 - 0.5, 0, GefHash(floor(gp2) + 3.1) - 0.5) * (0.10 * gf2 * gk3 * _GES_Carve.z));
                     // SCOURED AND SOFT: inside the worked patches the tops of the lumps are old hard wind slab: a touch greyer, slightly glossy. The rest is soft matt powder
@@ -311,6 +367,9 @@ Shader "GE/Survival/Look/ForestGround"
                 // with the world position URP fades the sun's shadow out at the shadow distance (as Lit does); without it, ground past
                 // the distance sampled a junk cascade: thin dark lines up far walls (TERRAIN-1)
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, half4(1, 1, 1, 1));
+            #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
+                if (_GEF_Soft.x > 0) l.shadowAttenuation = GesSoftSun(i.positionWS, n0, l.direction, i.positionCS.xy, l.shadowAttenuation);
+            #endif
                 // SNOW-EDGE: snow (not bare ground) wraps the sun a little, so a dug wall turned from it shades as a gradient, not flat grey
                 half snowK = 1 - bare; half wrap = _WallWrap * snowK;
                 half ndl = saturate((dot(n, l.direction) + wrap) / (1 + wrap));
@@ -392,6 +451,7 @@ Shader "GE/Survival/Look/ForestGround"
                 // BLUE: light goes into snow and comes out again having lost its red, so every shade on snow is blue-grey, never neutral grey and never black
                 col *= 1.0 - tot * lerp(half3(1, 1, 1), _GES_C.z > 0 ? half3(1.2, 1.0, 0.6) : half3(1.1, 1.0, 0.86), saturate(max(_GES_A.y, _GES_C.z)));
                 col *= 1.0 + sLift * snowK;
+                if (_GEF_Warm.a > 0) col *= lerp(half3(1, 1, 1), _GEF_Warm.rgb, _GEF_Warm.a * snowK * lerp(l.shadowAttenuation, 1, _NoShadows) * saturate(dot(n, l.direction) * 5.0) * (1 - saturate(tot * 4.0))); // MORE COLOUR: where the low sun strikes, snow is a faint cream against the blue shade
                 {   // GRAIN BY LIGHT (pass 3c, the director: "faint grain in the white snow, but in the shadow we see a bit more"). In full flat light every grain is lit from
                     // all sides and the grains nearly vanish in the glare; in shade the light comes from one side of the sky only, so each grain shows its own dark side
                     half shK = saturate(tot * 5.0 + (1 - lerp(l.shadowAttenuation, 1, _NoShadows)) * 2.0 + shade * shadeAmt);

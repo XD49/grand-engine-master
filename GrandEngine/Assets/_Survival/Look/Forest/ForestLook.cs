@@ -133,6 +133,8 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
         void PerCamera(ScriptableRenderContext ctx, Camera cam)
         {
             SunPath.CameraBegin(cam);
+            if (!land) land = FindAnyObjectByType<TerrainOne>();
+            SunPath.CameraHaze(cam, land && land.Ground != null ? (x, z) => land.Ground.Contains(x, z) ? land.Ground.SurfaceHeight(x, z) : land.Gen != null ? land.Gen.Height(x, z) : -1e4f : (System.Func<float, float, float>)null);
             bool air = AirAny && veil; if (!air && !SnowLook.Any) return;
             var at = cam.transform.position; float ground = at.y - 1.7f;
             if (!land) land = FindAnyObjectByType<TerrainOne>();
@@ -220,7 +222,7 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
                 var go = new GameObject("colour"); go.transform.SetParent(transform, false); colVolume = go.AddComponent<Volume>(); colVolume.isGlobal = true; colVolume.priority = 21f;
                 colProfile = ScriptableObject.CreateInstance<VolumeProfile>(); colAdj = colProfile.Add<ColorAdjustments>(true); colVolume.sharedProfile = colProfile;
             }
-            colAdj.saturation.Override(SunPath.ColourSaturation); colAdj.contrast.Override(SunPath.ColourContrast); colVolume.weight = 1f;
+            colAdj.saturation.Override(SunPath.ColourStep >= 2 ? SunPath.ColourSaturation2 : SunPath.ColourSaturation); colAdj.contrast.Override(SunPath.ColourContrast); colVolume.weight = 1f;
         }
 
         void OnDestroy()

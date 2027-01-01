@@ -32,7 +32,7 @@ Shader "GE/Survival/Look/ForestAirVeil"
             float4 _GEF_AirL0, _GEF_AirL1, _GEF_AirL2, _GEF_AirL3;     // fire lights: xyz place, w = reach m (0 = none)
             half4 _GEF_AirC0, _GEF_AirC1, _GEF_AirC2, _GEF_AirC3;      // their colour times strength (linear)
             float4 _GEF_SunGlow, _GEF_SunGlow2; half4 _GEF_SunGlowCol, _GEF_SunBandCol; // DAY-LOOK-1 (SunPath writes them; all 0 = nothing)
-            float4 _GEF_Haze, _GEF_Haze2; half4 _GEF_HazeCol, _GEF_HazeCool; // look.day_haze (SunPath writes them; all 0 = nothing)
+            float4 _GEF_Haze, _GEF_Haze2, _GEF_Haze3; half4 _GEF_HazeCol, _GEF_HazeCool; TEXTURE2D(_GEF_ShaftTex); // Haze3: x = the sun is seen from here (the land does not hide it), y = the smeared rays' strength // look.day_haze (SunPath writes them; all 0 = nothing)
             half4 _GEF_AirSnowCol;           // what a flake sends back under the sky's light alone
 
             struct V { float4 pos : SV_POSITION; };
@@ -149,11 +149,18 @@ Shader "GE/Survival/Look/ForestAirVeil"
                 {
                     float3 sd = normalize(_GEF_Haze.xyz); float c = dot(dir, sd); half toSun = saturate(c);
                     half air = sky ? 1.0 : saturate(depth * _GEF_Haze2.z);
-                    half wide = pow(toSun, 2.5) * 0.22 + pow(toSun, 7.0) * 0.55 + pow(toSun, 70.0) * 1.1;
+                    half seen = _GEF_Haze3.x;   // behind a ridge: the sky over it still glows, but the air on this side is in the ridge's shadow: no disc, no rays, a weaker glow
+                    half wide = pow(toSun, 2.5) * 0.22 * lerp(0.6, 1.0, seen) + (pow(toSun, 7.0) * 0.55 + pow(toSun, 70.0) * 1.1) * lerp(sky ? 0.5 : 0.1, 1.0, seen);
                     half sh = 1.0;
                     if (_GEF_Haze2.y > 0 && toSun > 0.2) sh = lerp(1.0, SunShaft(uv, sd, InterleavedGradientNoise(i.pos.xy, 0), _GEF_Haze2.z), _GEF_Haze2.y * smoothstep(0.2, 0.6, toSun));
                     half far = sky ? 1.0 : saturate((depth * _GEF_Haze2.z - 0.75) * 4.0);
-                    half disc = smoothstep(0.99950, 0.99985, c) * 2.5 * _GEF_Haze2.x * far;                    // about 1.3 deg across: the real disc (0.5 deg) swollen by the fog
+                    half disc = smoothstep(0.99950, 0.99985, c) * 2.5 * _GEF_Haze2.x * far * seen;
+                    if (_GEF_Haze3.y > 0)
+                    {   // the smeared picture says how open the way from this pixel toward the sun is. A way even a fifth blocked is a dark streak; an open one is a ray
+                        half open = SAMPLE_TEXTURE2D_LOD(_GEF_ShaftTex, sampler_LinearClamp, uv, 0).r; half k = open * open; k *= k; k *= open;
+                        half amt = saturate(_GEF_Haze3.y) * smoothstep(0.15, 0.6, toSun);
+                        wide = wide * lerp(1.0, 0.3 + 0.7 * k, amt) + k * (pow(toSun, 9.0) * 0.5 + pow(toSun, 40.0) * 0.5) * _GEF_Haze3.y;
+                    } // THE RAYS: light in the air, so (times `air` below) a near trunk stays dark in front of them                    // about 1.3 deg across: the real disc (0.5 deg) swollen by the fog
                     add += _GEF_HazeCol.rgb * ((wide * air * lerp(1.0, 0.45 + 0.85 * sh, _GEF_Haze2.y) * sh + disc * lerp(0.35, 1.0, sh)) * _GEF_Haze.w) * (1.0 - alpha);
                     half away = saturate(0.62 - c * 0.62); half a = _GEF_Haze2.w * away * air * _GEF_Haze.w;
                     add = add * (1.0 - a) + _GEF_HazeCool.rgb * a; alpha = alpha * (1.0 - a) + a;
