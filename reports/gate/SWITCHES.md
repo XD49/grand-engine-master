@@ -207,6 +207,14 @@
 - **To turn it on:** write `enemy.sleeper_map_stays,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `enemy.sleeper_map_stays,0`
 
+### The machines' map at the wreck stays good while he is away
+
+- **Its name in the file:** `enemy.patrol_map_stays`
+- **What it does:** when he walks more than about 300 m from the wreck, the machines there keep their map. When he is back, the map is read again a little each frame, so there is no stop. A burnt tree of the wreck he fells opens only its own spot on the map.
+- **Default: OFF.** Off, the whole map is read in one frame when he leaves and again when he comes home (a stop of about a tenth and a quarter of a second), and at that moment part of the ground is not there yet.
+- **To turn it on:** write `enemy.patrol_map_stays,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `enemy.patrol_map_stays,0`
+
 ### The hull's walls are solid
 
 - **Its name in the file:** `crash.wall_solid`
