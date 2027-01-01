@@ -1,0 +1,54 @@
+  26.4  EDITOR WINDOW, batch False, 2048x960, NVIDIA GeForce RTX 5060 Ti, quality PC, seed 1; up after 26 s; Windows' mouse free to use
+  26.5     rows file D:\Game Dev\Dopamine Factory\.claude\worktrees\coder3-crash-watcher-460f05\GrandEngine\my-switches.csv, there True; refused 0
+  26.5     he wakes 0.0 m from his place in the hull; the pack: 1: 3 matches; warmth 100
+  27.2  PASS  a click takes the mouse for the camera: cursor Locked (Windows' own left click)
+  29.4     walked to the rifle: 3.1 m in 2 s, 0.7 m from it, stuck 0
+  29.4  PASS  he walks to the rifle on W, 2.8 m
+  31.0  PASS  F takes the rifle; the pack: 1: 3 matches, 11: 3 magazine
+  33.4  PASS  Tab, then 1: the rifle is in his hands (weapon out True, gun on True, changing False, 45 rounds)
+  34.6  PASS  ONE left click = one shot: shots 0 to 1, rounds 45 to 44, cursor Locked, gun says '' (Windows' own left click)
+  34.6  PASS  that click was Windows' own
+  35.7  PASS  Tab: back to work mode
+  36.4  PASS  E opens the pack, the cursor is free (None)
+  36.6     FORCED: a stick and a stone for the axe; the pack: 1: 3 matches, 11: 3 magazine, 12: 1 stick, 13: 1 cobble
+  41.1  PASS  the axe made by a click on its tile (Windows' own left click); the pack: 1: 3 matches, 11: 3 magazine, 12: 1 axe
+  41.1     the axe lies in place 12 (1 to 10 is the bar)
+  41.9  PASS  axe dragged in the window from pack place 2 to bar place 2 (Windows' own left click); now 1: 3 matches, 2: 1 axe, 11: 3 magazine
+  42.6  PASS  E shuts the pack, the camera has the mouse (Locked)
+  43.8  PASS  its number 2: the axe is in his hand
+  43.8     the nearest tree, 12 m from him: dead tree, 9 cm, 4 blows
+  53.3     walked to the tree: 13.6 m in 10 s, 0.2 m from it, stuck 0
+  53.3  PASS  he walks out of the hull on W: 13.7 m from where he woke
+  55.7     1.07 m from the tree, label 'pole', axe in hand True, cursor Locked
+  62.1  PASS  the left button held fells the tree: 4 of 4 blows, falling True, pressed again 0 times (Windows' own left click)
+  62.1  PASS  that button was Windows' own
+  66.1     the nearest dry kindling on the land lies 1 m off
+  66.9     walked to the kindling: 0.2 m in 1 s, 0.2 m from it, stuck 0
+  72.4  PASS  F picks kindling up from the ground: 4 (lying near: True); the pack: 1: 3 matches, 2: 1 axe, 11: 3 magazine, 12: 4 twig, 13: 1 stick
+  73.6  PASS  twig dragged in the window from pack place 2 to bar place 3 (Windows' own left click); now 1: 3 matches, 2: 1 axe, 3: 4 twig, 11: 3 magazine, 13: 1 stick
+  78.3  PASS  Q lays it on the snow: 3 pieces; 'set the kindling down'
+  81.6     try 1: the match would light kindling, in hand True, it said 'the kindling caught (2 matches left)' (Windows' own left click)
+  81.6  PASS  matches in hand, the left button held a second: the wood burns; matches 3 to 2 (Windows' own left click)
+ 118.5  PASS  it still burns after 35 s: 3 of 3 pieces; 'the kindling caught'; warmth 98
+ 120.0     FORCED: put back where the crash lies open
+ 140.3     walked to place 1 of the round: 33.8 m in 17 s, 1.2 m from it, stuck 0
+ 154.1     walked to place 2 of the round: 28.3 m in 14 s, 1.2 m from it, stuck 0
+ 154.2  the view was turned 141 times by Windows' mouse, 0 times set by the check
+ 154.2     frames, start: 285, middle 15.7 ms (64 a second), slowest twentieth 128.1 ms, longest 14523 ms
+ 154.2     frames, first click: 31, middle 15.9 ms (63 a second), slowest twentieth 28.9 ms, longest 39 ms
+ 154.2     frames, walk out of the hull: 136, middle 14.4 ms (69 a second), slowest twentieth 39.7 ms, longest 115 ms
+ 154.2     frames, rifle: 374, middle 14.2 ms (70 a second), slowest twentieth 24.4 ms, longest 91 ms
+ 154.2     frames, pack: 411, middle 15.6 ms (64 a second), slowest twentieth 24.5 ms, longest 86 ms
+ 154.2     frames, tree: 978, middle 12.6 ms (80 a second), slowest twentieth 21.5 ms, longest 97 ms
+ 154.2     frames, walk to the tree: 651, middle 14.1 ms (71 a second), slowest twentieth 23.4 ms, longest 108 ms
+ 154.2     frames, fire: 4359, middle 11.4 ms (88 a second), slowest twentieth 19.4 ms, longest 101 ms
+ 154.2     frames, walk: 2288, middle 13.7 ms (73 a second), slowest twentieth 23.3 ms, longest 194 ms
+ 154.2     stops over 100 ms: 5
+ 154.2        115 ms at 27.3 s, walk out of the hull
+ 154.2        108 ms at 43.9 s, walk to the tree
+ 154.2        101 ms at 98.4 s, fire
+ 154.2        110 ms at 123.1 s, walk
+ 154.2        194 ms at 140.5 s, walk
+ 154.2     errors and refused rows: 0
+ 154.2  20 passed, 0 failed
+ 154.2  HOMEWALK DONE

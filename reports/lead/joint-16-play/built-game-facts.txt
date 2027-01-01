@@ -1,0 +1,70 @@
+  13.0  BUILT GAME, batch False, 1920x1080, NVIDIA GeForce RTX 5060 Ti, quality PC, seed 1; up after 13 s; Windows' mouse free to use
+  13.0     rows file C:\Users\User\AppData\Local\Temp\claude\s\582174590984\scratchpad\build16\my-switches.csv, there True; refused 0
+  13.0     he wakes 0.0 m from his place in the hull; the pack: 1: 3 matches; warmth 100
+  13.6  PASS  a click takes the mouse for the camera: cursor Locked (Windows' own left click)
+  15.6     walked to the rifle: 3.2 m in 2 s, 0.7 m from it, stuck 0
+  15.6  PASS  he walks to the rifle on W, 2.8 m
+  17.0  PASS  F takes the rifle; the pack: 1: 3 matches, 11: 3 magazine
+  19.2  PASS  Tab, then 1: the rifle is in his hands (weapon out True, gun on True, changing False, 45 rounds)
+  20.2  PASS  ONE left click = one shot: shots 0 to 1, rounds 45 to 44, cursor Locked, gun says '' (Windows' own left click)
+  20.2  PASS  that click was Windows' own
+  21.3  PASS  Tab: back to work mode
+  21.9  PASS  E opens the pack, the cursor is free (None)
+  21.9     FORCED: a stick and a stone for the axe; the pack: 1: 3 matches, 11: 3 magazine, 12: 1 stick, 13: 1 cobble
+  24.3     the cursor is 591.9 px from where it should be: pressed with the virtual mouse
+  27.4  PASS  the axe made by a click on its tile (NOT WINDOWS (a virtual mouse; the cursor did not arrive)); the pack: 1: 3 matches, 11: 3 magazine, 12: 1 axe
+  27.4     the axe lies in place 12 (1 to 10 is the bar)
+  29.1     the cursor is 520.6 px from where it should be: pressed with the virtual mouse
+  29.3  PASS  axe dragged in the window from pack place 2 to bar place 2 (NOT WINDOWS (a virtual mouse; the cursor did not arrive)); now 1: 3 matches, 2: 1 axe, 11: 3 magazine
+  30.0  PASS  E shuts the pack, the camera has the mouse (Locked)
+  31.0  PASS  its number 2: the axe is in his hand
+  31.0     the nearest tree, 12 m from him: dead tree, 9 cm, 4 blows
+  40.5     walked to the tree: 13.6 m in 9 s, 0.2 m from it, stuck 0
+  40.5  PASS  he walks out of the hull on W: 13.7 m from where he woke
+  42.3     1.09 m from the tree, label 'pole', axe in hand True, cursor Locked
+  48.5  PASS  the left button held fells the tree: 4 of 4 blows, falling True, pressed again 0 times (Windows' own left click)
+  48.5  PASS  that button was Windows' own
+  52.5     the nearest dry kindling on the land lies 0 m off
+  53.3     walked to the kindling: 0.2 m in 1 s, 0.2 m from it, stuck 0
+  58.2  PASS  F picks kindling up from the ground: 4 (lying near: True); the pack: 1: 3 matches, 2: 1 axe, 11: 3 magazine, 12: 4 twig, 13: 1 stick
+  59.2  PASS  twig dragged in the window from pack place 2 to bar place 3 (Windows' own left click); now 1: 3 matches, 2: 1 axe, 3: 4 twig, 11: 3 magazine, 13: 1 stick
+  63.8  PASS  Q lays it on the snow: 2 pieces; 'set the kindling down'
+  66.9     try 1: the match would light kindling, in hand True, it said 'the kindling caught (2 matches left)' (Windows' own left click)
+  66.9  PASS  matches in hand, the left button held a second: the wood burns; matches 3 to 2 (Windows' own left click)
+ 103.5  PASS  it still burns after 35 s: 2 of 2 pieces; 'the kindling caught'; warmth 98
+ 104.8     FORCED: put back where the crash lies open
+ 125.1     walked to place 1 of the round: 33.9 m in 17 s, 1.3 m from it, stuck 0
+ 139.0     walked to place 2 of the round: 28.6 m in 14 s, 1.2 m from it, stuck 0
+ 156.5     walked to place 3 of the round: 27.3 m in 17 s, 1.3 m from it, stuck 0
+ 170.3     walked to place 4 of the round: 22.3 m in 14 s, 1.0 m from it, stuck 0
+ 188.9     walked to place 5 of the round: 34.8 m in 19 s, 1.3 m from it, stuck 0
+ 205.4     walked to place 6 of the round: 27.0 m in 17 s, 1.3 m from it, stuck 0
+ 222.2     walked to place 7 of the round: 30.2 m in 17 s, 1.3 m from it, stuck 0
+ 239.6     walked to place 8 of the round: 27.1 m in 17 s, 1.3 m from it, stuck 0
+ 253.0     walked to place 9 of the round: 21.8 m in 13 s, 1.2 m from it, stuck 0
+ 271.4     walked to place 10 of the round: 31.2 m in 18 s, 1.2 m from it, stuck 0
+ 291.2     walked to place 11 of the round: 35.3 m in 20 s, 1.3 m from it, stuck 0
+ 291.3  the view was turned 142 times by Windows' mouse, 0 times set by the check
+ 291.3     frames, start: 317, middle 14.0 ms (71 a second), slowest twentieth 58.9 ms, longest 15039 ms
+ 291.3     frames, first click: 37, middle 11.8 ms (85 a second), slowest twentieth 21.2 ms, longest 30 ms
+ 291.3     frames, walk out of the hull: 148, middle 11.9 ms (84 a second), slowest twentieth 35.8 ms, longest 75 ms
+ 291.3     frames, rifle: 515, middle 9.9 ms (101 a second), slowest twentieth 16.4 ms, longest 25 ms
+ 291.3     frames, pack: 819, middle 9.9 ms (101 a second), slowest twentieth 16.1 ms, longest 28 ms
+ 291.3     frames, tree: 1614, middle 7.3 ms (136 a second), slowest twentieth 12.4 ms, longest 26 ms
+ 291.3     frames, walk to the tree: 1097, middle 8.1 ms (124 a second), slowest twentieth 14.2 ms, longest 84 ms
+ 291.3     frames, fire: 5618, middle 8.6 ms (116 a second), slowest twentieth 14.9 ms, longest 49 ms
+ 291.3     frames, walk: 15402, middle 11.2 ms (89 a second), slowest twentieth 20.2 ms, longest 162 ms
+ 291.3     stops over 100 ms: 10
+ 291.3        147 ms at 125.2 s, walk
+ 291.3        121 ms at 139.1 s, walk
+ 291.3        120 ms at 156.6 s, walk
+ 291.3        123 ms at 170.4 s, walk
+ 291.3        150 ms at 189.0 s, walk
+ 291.3        113 ms at 205.5 s, walk
+ 291.3        144 ms at 222.4 s, walk
+ 291.3        108 ms at 239.7 s, walk
+ 291.3        162 ms at 253.2 s, walk
+ 291.3        149 ms at 271.5 s, walk
+ 291.3     errors and refused rows: 0
+ 291.3  20 passed, 0 failed
+ 291.3  HOMEWALK DONE
