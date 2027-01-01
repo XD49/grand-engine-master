@@ -8,6 +8,9 @@ sc = bpy.context.scene
 for o in sc.objects:
     if o.type == "MESH" and o.name in ("Body_Head",): o.hide_render = True
 h = head_2k.build_head(sc.collection)
+if os.environ.get("TORSO"):
+    torso_2k = importlib.import_module("torso_2k"); tv = sc.objects["Body_Torso"]
+    torso_2k.attach(h, tv); torso_2k.cut_v03_torso(tv)
 h.visible_shadow = os.environ.get("SELFSHADOW") == "1"   # off: Eevee shadow-map acne draws false lines across low-poly smooth faces (they cross faces; Unity uses its own bias)
 def sharpen(me, deg=42):
     bm = bmesh.new(); bm.from_mesh(me)
@@ -36,6 +39,16 @@ for tag, d, sz in (("front", (0, -1, 0.05), 0), ("q34", (0.75, -0.75, 0.1), 35),
     sc.render.filepath = OUT + "_" + tag + ".png"; w.hide_render = False; bpy.ops.render.render(write_still=True)
     if len(a) > 2 and a[2] == "final":
         w.hide_render = True; sc.render.filepath = OUT + "_" + tag + "_smooth.png"; bpy.ops.render.render(write_still=True)
+if os.environ.get("TORSO"):                              # neck-to-chest views
+    T2 = Vector((0, -0.01, 1.45))
+    for tag, d, sz in (("tq34", (0.75, -0.75, 0.15), 35), ("tside", (1, 0, 0.05), 90), ("tfront", (0, -1, 0.1), 0), ("tback", (-0.5, 0.8, 0.35), 215)):
+        sun.rotation_euler = (math.radians(55), 0, math.radians(sz + 20))
+        for o in sc.objects:
+            if o.name.startswith(("Body_UpperArm", "Body_ForeArm", "Body_Hand")): o.hide_render = (tag == "tside")
+        cam.location = T2 + Vector(d).normalized() * 1.9; cam.rotation_euler = (T2 - cam.location).to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = OUT + "_" + tag + ".png"; w.hide_render = False; bpy.ops.render.render(write_still=True)
+        w.hide_render = True; sc.render.filepath = OUT + "_" + tag + "_smooth.png"; bpy.ops.render.render(write_still=True)
+    cam.data.lens = 85
 if len(a) > 2 and a[2] == "final":                       # game camera: third person, behind and above the shoulder
     sun.rotation_euler = (math.radians(55), 0, math.radians(200)); w.hide_render = True
     for o in sc.objects:

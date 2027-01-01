@@ -8,7 +8,16 @@ thumb = tuple(float(x) for x in a[3].split(",")) if len(a) > 3 else tuple(hand_2
 sc = bpy.context.scene; arm = [o for o in sc.objects if o.type == "ARMATURE"][0]
 for o in sc.objects:
     if o.type == "MESH" and o.name in ("Body_Hand_L",): o.hide_render = True
-h, fr = hand_2k.build_hand(sc.collection, arm, "Left")
+if "forearm" in hand_2k.build_hand.__code__.co_varnames:
+    fa = sc.objects["Body_ForeArm_L"]; fa.hide_render = True
+    h, fr = hand_2k.build_hand(sc.collection, arm, "Left", forearm=fa)
+else:
+    h, fr = hand_2k.build_hand(sc.collection, arm, "Left")
+import bmesh as _bm; _b = _bm.new(); _b.from_mesh(h.data)
+print("CLOSED", all(len(e.link_faces) == 2 for e in _b.edges), "nonmanifold", sum(1 for e in _b.edges if len(e.link_faces) != 2), "verts", len(_b.verts))
+for e in _b.edges:
+    if len(e.link_faces) != 2: print("  NM", len(e.link_faces), [tuple(round(c, 3) for c in v.co) for v in e.verts])
+_b.free()
 print("HAND TRIS", sum(len(p.vertices) - 2 for p in h.data.polygons))
 bm = bmesh.new(); bm.from_mesh(h.data)
 for e in bm.edges: e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(42))
@@ -34,6 +43,12 @@ def shot(tag, d, dist=0.58, tgt=None):
 shot("open_back", (0.15, -0.35, 0.9))
 sun.rotation_euler = (math.radians(150), 0, math.radians(30)); shot("open_palm", (0.2, -0.5, -0.8))   # light from below for the palm
 sun.rotation_euler = (math.radians(40), 0, math.radians(30))
+if os.environ.get("ROOTS"):                               # close-up of the finger roots + webbing, wire on, from the fingertips
+    rd = fr["u"] * 0.8 + fr["back"] * 0.55 - fr["v"] * 0.15
+    sun.rotation_euler = (-rd).to_track_quat("-Z", "Y").to_euler(); shot("roots", tuple(rd), 0.32, fr["knuckle"] + fr["u"] * 0.012)
+    rd = fr["u"] * 0.8 - fr["back"] * 0.55 - fr["v"] * 0.15
+    sun.rotation_euler = (-rd).to_track_quat("-Z", "Y").to_euler(); shot("roots_palm", tuple(rd), 0.32, fr["knuckle"] + fr["u"] * 0.012)
+    sun.rotation_euler = (math.radians(40), 0, math.radians(30))
 hand_2k.grip(arm, "Left", curl, thumb)
 # rifle-sized bar (32 mm) across the palm, under the curled fingers
 bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.016, depth=0.16)

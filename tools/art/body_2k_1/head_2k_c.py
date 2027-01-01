@@ -50,6 +50,39 @@ def retopo_crown():
           ("D2", "Cs4", "Cs5", "Cs6"), ("Cb", "D2", "Cs6", "Cc"), ("Cc", "Cs6", "Cs7", "Cs8"),
           ("T", "C3", "C2"), ("C2", "C3", "L1")]
 
+CHEEK_F = [("E2_7", "T", "C2", "E2_6"), ("E2_5", "E2_6", "C2", "M3_2"), ("T", "C3", "C2"), ("C2", "C3", "L1"), ("C2", "L1", "M3_3", "M3_2")]
+NOSE_F = [("N1", "E2_5", "M3_1", "M3_0"), ("E2_5", "M3_2", "M3_1"), ("M2_0", "M2_1", "M3_1", "M3_0"), ("M2_1", "M2_2", "M3_2", "M3_1")]
+
+def add_loops(bm, NAME):
+    """Grid-subdivide the cheekbone and nose-wing faces (both sides). Returns {frozenset(end names, side): mid vert}."""
+    bm.verts.ensure_lookup_table()
+    nm_of = {bm.verts[i]: n for i, n in NAME.items() if i < len(bm.verts)}
+    want = set()
+    for sd in (1, -1):
+        for f_ in CHEEK_F + NOSE_F: want.add(frozenset((n, sd if n not in ("N1", "M3_0", "M2_0") else 1) for n in f_))
+    def key(f):
+        ks = set()
+        for v in f.verts:
+            n, s_ = nm_of.get(v, ("?", 0)); ks.add((n, s_ if abs(v.co.x) > 1e-6 else 1))
+        return frozenset(ks)
+    faces = [f for f in bm.faces if key(f) in want]
+    edges = list({e for f in faces for e in f.edges})
+    ends = {e: tuple(nm_of.get(v, ("?", 0)) for v in e.verts) for e in edges}
+    sharp = {e: (not e.smooth) for e in edges}
+    res = bmesh.ops.subdivide_edges(bm, edges=edges, cuts=1, use_grid_fill=True)
+    MIDS = {}
+    for v in [g for g in res["geom_inner"] if isinstance(g, bmesh.types.BMVert)]:
+        nb = [nm_of.get(e.other_vert(v)) for e in v.link_edges]
+        nb = [n for n in nb if n]
+        if len(nb) >= 2: MIDS[frozenset(x[0] for x in nb[:2])] = v
+    for e, ab in ends.items():                                  # split sharp edges stay sharp
+        if sharp[e]:
+            for ee in bm.edges:
+                if ee.is_valid and not ee.smooth: pass
+    for f in bm.faces: f.smooth = True
+    bm.verts.index_update(); bm.verts.ensure_lookup_table()
+    return MIDS
+
 def build_head(col, name="Head2kC", report=None):
     # 1. MakeHuman guide
     mh = mh_base.load(col, "MHguide")
@@ -97,6 +130,7 @@ def build_head(col, name="Head2kC", report=None):
     pairs = [(NECKZ, NECKZ), (B["chinb"], L["chinb"].z), (B["lip"], L["lip"].z), (B["nose"], L["nose"].z), (B["eye"], L["eye"].z), (CAPZ, CAPZ), (1.811, 1.811)]
     ex = L["eye"].x - 0.034
     bmh = bmesh.new(); bmh.from_mesh(me); bmh.normal_update()
+    MIDS = add_loops(bmh, NAME)                                  # cheekbone + nose-wing loops: extra points that snap onto MH's real forms
     wid = max(h.x for h in (bvh.ray_cast(Vector((0, y_, 1.762)), Vector((1, 0, 0)), 0.2)[0] for y_ in (-0.06, -0.04, -0.02, 0.0)) if h is not None) / 0.985   # widest skull above the ears
     ay = (back - L["nose"].y) / (0.084 - (-0.145)); by = L["nose"].y - ay * (-0.145); ax = wid / 0.079
     for v in bmh.verts:                                          # our layout takes MH's depth and width
@@ -123,16 +157,38 @@ def build_head(col, name="Head2kC", report=None):
         v.co = best
     # PS2 accents: what a 128 px texture cannot carry, the silhouette must (lips, nose wings)
     bmh.normal_update(); bmh.verts.ensure_lookup_table()
+    CHEEKMID = {v for k_, v in MIDS.items() if k_ in (frozenset(("C2", "C3")), frozenset(("E2_6", "C2")))}
     for v in bmh.verts:
         nm, sd = NAME.get(v.index, ("", 1))
         if nm in ("M1_0", "M1_1", "M1_2"): v.co += v.normal * 0.0030 + Vector((0, -0.0025, -0.0008))   # upper lip overhangs
         elif nm.startswith("M1_"): v.co += v.normal * 0.0015                   # lower lip volume, tucked under
         elif nm.startswith("M0_"): v.co -= v.normal * 0.0015                   # lip line cut in
-        elif nm in ("C2", "C3", "E2_6"): v.co += Vector((sd * 0.0045, -0.0015, 0))   # cheekbone stands out
+        elif nm in ("C2", "C3", "E2_6") or v in CHEEKMID: v.co += Vector((math.copysign(0.0045, v.co.x), -0.0015, 0))   # cheekbone stands out
+        elif nm in ("E0_1", "E0_2", "E0_3"): v.co.z += 0.0014                        # open the lid shelf: room for a painted eye
+        elif nm in ("E0_5", "E0_6", "E0_7"): v.co.z -= 0.0008
         elif nm == "T": v.co -= Vector((sd * 0.004, 0, 0))                      # temple hollow: the front view is not an egg
         elif nm == "L1": v.co -= Vector((sd * 0.002, 0, 0))                     # hollow under the cheekbone
         elif nm == "M3_1": v.co += Vector((sd * 0.004, -0.002, 0))             # nose wing flares
         elif nm == "M3_0": v.co += Vector((0, -0.003, 0))                      # nose tip
+    for v in bmh.verts:                                          # neck: narrower than the jaw where it leaves the head, widening to the collar
+        nm, sd = NAME.get(v.index, ("", 1))
+        if nm.startswith("NK"): v.co.x *= 0.84
+        elif nm in ("U2", "U3"): v.co.x *= 0.93
+    # sharp: brow, cheekbone (through its new mid point), jaw
+    for e in bmh.edges: e.smooth = True
+    byname = {}
+    for i, (nm, sd) in NAME.items():
+        if i < len(bmh.verts): byname[(nm, sd if abs(bmh.verts[i].co.x) > 1e-6 else 1)] = bmh.verts[i]
+    def mark(a, b):
+        if a is None or b is None: return
+        e = bmh.edges.get((a, b))
+        if e: e.smooth = False; return
+        for m in set(x.other_vert(a) for x in a.link_edges) & set(x.other_vert(b) for x in b.link_edges):
+            for x in (bmh.edges.get((a, m)), bmh.edges.get((m, b))):
+                if x: x.smooth = False
+    for a, b in HB.SHARP:
+        for sd in (1, -1):
+            mark(byname.get((a, sd)) or byname.get((a, 1)), byname.get((b, sd)) or byname.get((b, 1)))
     bmh.to_mesh(me); bmh.free()
     # 4. ears: B's bowl + rim, moved and scaled onto MH's ear
     bme = bmesh.new(); bme.from_mesh(me)
