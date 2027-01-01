@@ -20,6 +20,15 @@ namespace GE.Survival.WatchGaze
         bool FarBlocked(Vector3 eye, Vector3 at); // land too far for colliders stands between
     }
 
+    // SEARCHER-1: a host whose eye flies (the searcher). Its light goes along the ground at a speed instead of by the eye's turn, it draws its own light in every state,
+    // and it may take no call (it is shot down). The hosts below are not one, so for them nothing in the gaze is changed.
+    public interface IGazeMover
+    {
+        bool Takes { get; }                       // false: no call is taken
+        float MoveMs { get; }                     // its light goes to a called place at this speed, m a second
+        void Light(Vector3 land, float widthM, bool small, bool locked); // drawn by the host, every frame
+    }
+
     // The crash world: the Watcher's body and eye are CrashWatchRig's; it hands the eye over and its ribbon runs where the gaze looks
     public sealed class CrashGazeHost : IGazeHost
     {
