@@ -119,7 +119,7 @@ namespace GE.Survival.Swarm
         // CORE-DROP: they sit on the dropped core and leave him be unless he comes this near it (no death loop at a wake spot near it)
         public static bool Guarding(Vector3 me) { var l = Leader(); if (!l || !l.Dropped || l.Escaped) return false; if (WatcherRaid) return false; var d = me - l.DropAt; d.y = 0f; return d.magnitude > l.settings.dropGuardM; }
         public static Vector3? LitSite() { var l = Leader(); return l ? (l.Dropped && !WatcherRaid ? l.DropAt : l.FireSpot) : (Vector3?)null; }
-        /// <summary>SLEEPER-MAP-1 (enemy.sleeper_map_stays), off = as before. On: a sleeper whose core is out leads no more while another one's fire burns, and a claim keeps the swarm's map when it is round that place already</summary>
+        /// <summary>SLEEPER-MAP-1 (enemy.sleeper_map_stays), off = as before. On: a sleeper whose core or fire is out leads no more while another one's fire burns, and a claim keeps the swarm's map when it is round that place already</summary>
         public static bool MapStays; /// <summary>gates: claims that kept the map, and that had it read whole</summary>
         public static int ClaimsKept, ClaimsRead;
         static SwarmSleeper Leader()
@@ -127,8 +127,8 @@ namespace GE.Survival.Swarm
             if (WatcherRaid && RaidClock.I && RaidClock.I.Running && RaidClock.I.Source && RaidClock.I.Source.setUp) return RaidClock.I.Source; // the raid's own place leads while it runs
             SwarmSleeper best = null; float bt = 0f;
             foreach (var s in All) { if (!s.setUp) continue; if (s.CorePulls) return s; if (s.Thaw > bt) { bt = s.Thaw; best = s; } }
-            if (MapStays && best && (best.Taken || best.Dropped))
-            {   // its core is out: its full thaw must not draw the swarm back from the one he is at. First the most thawed one that burns, then the one that leads already, else as before
+            if (MapStays && best && (best.Taken || best.Dropped || !best.FireLit))
+            {   // its core is out, or its fire is: the thaw it has must not draw the swarm back from the one he is at. First the most thawed one that burns, then the one that leads already, else as before
                 SwarmSleeper lit = null; float lt = 0f; foreach (var s in All) if (s.setUp && s.FireLit && !s.Taken && !s.Dropped && s.Thaw > lt) { lt = s.Thaw; lit = s; }
                 if (lit) return lit; if (claimant && claimant.setUp && claimant.Thaw > 0f) return claimant;
             }

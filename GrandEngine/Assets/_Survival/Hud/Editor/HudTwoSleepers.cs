@@ -52,6 +52,10 @@ namespace GE.Survival.Hud.EditorTools
             void Fresh(SwarmSleeper s) { if (s.Taken) s.LoseCore?.Invoke(); s.GateLit = 0; s.Refreeze(); }
             Fresh(A); Fresh(B); yield return Kept(1);
 
+            // the first half thawed and its fire out, its core still in; he is at the second, which burns with less thaw: found, lost, then its fire goes out too
+            yield return Stand(B); seen = Reads(); A.GateSetThaw(0.5f); B.GateSetThaw(0.05f); B.GateLit = 1; int away = 0, all = 0; void Look() { all++; if (FlatM(sw.Site, b) > 1f || !B.Leads) away++; } yield return Watch(1); yield return Watch(1, Look); clock.Begin(B, b); yield return Watch(1, Look); clock.End(); yield return Watch(2, Look); B.GateLit = 0; yield return Watch(2, Look);
+            Step("the first half thawed and out, the second burns"); Must(away == 0, $"in {away} of {all} frames the map or the lead was not the second one's, its own fire's end included"); Fresh(A); Fresh(B); yield return Kept(1);
+
             // the first sleeper: lit, found, lost, its core taken
             yield return Stand(A); seen = Reads(); A.GateSetThaw(0.05f); A.GateLit = 1; yield return Watch(1); Step("the first one's fire burns"); Must(A.Leads && Where() == "the first", "the first leads and the map is round it");
             clock.Begin(A, a); yield return Watch(1); clock.End(); yield return Watch(1); Step("the Watcher found and lost him at the first");

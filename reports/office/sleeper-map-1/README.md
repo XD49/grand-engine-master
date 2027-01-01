@@ -7,7 +7,7 @@
 - Each time a sleeper claims the map, it is thrown away and read whole in one frame (about 340 ms here), also when it is round that sleeper already.
 
 ## What the switch does
-1. **Who leads.** A sleeper whose core is out gives way to the most thawed one that burns; if none burns, the one that leads already keeps the lead. A raid that runs at a sleeper still holds the lead there.
+1. **Who leads.** A sleeper whose core is out, or whose fire is out, gives way to the most thawed one that burns; if none burns, the one that leads already keeps the lead. A raid that runs at a sleeper still holds the lead there.
 2. **The map stays** when it is round that place already. It is still read again when the land was loaded anew, when the land's window slid off it, or when a ground rule changed. The log line then says why (`SWARM map: it is round that place already but is read again`).
 
 Off: who leads, when the map is read and what is on it are as before.
@@ -22,7 +22,7 @@ The fire, the thaw and the Watcher's find and loss are given by hand, by the sam
 
 ## What to know
 - The save does not hold the sleepers (found by reading: they are not in it). Loaded in the same play they stay as they are; this branch does not change that.
-- **Left as it is:** a sleeper that is half thawed, its fire out and its core still in, leads before another one that burns with less thaw. The same jump of the map can come from that. Not in this order.
+- A half thawed sleeper whose fire is out (core still in) led before one that burned with less thaw: the same jump. In the same switch (Lead, 1 January), with its own case in the check.
 
 ## For him to look at
 Nothing yet.
