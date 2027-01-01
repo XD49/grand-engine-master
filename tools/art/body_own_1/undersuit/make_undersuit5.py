@@ -132,6 +132,27 @@ def suit():
     ex = bare(keep(s, "suitextra", False, 60))
     return adopt(join([body, ex, caps(body)], "PL_UnderSuit"), 88)
 
+def dec_keep(src, target, name, fac=1.):
+    """body_mh.decimate with the 'keep' vertex group weighting the collapse (lips, lids); with a group the ratio is not the result, so search it"""
+    base = src.copy(); base.data = src.data.copy(); sc.collection.objects.link(base)
+    bm = bmesh.new(); bm.from_mesh(base.data); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(base.data); bm.free()
+    n0 = len(base.data.polygons); r = target / n0; ob = None
+    for k in range(8):
+        if ob: bpy.data.objects.remove(ob)
+        ob = base.copy(); ob.data = base.data.copy(); ob.name = name; sc.collection.objects.link(ob)
+        d = ob.modifiers.new("dec", "DECIMATE"); d.decimate_type = "COLLAPSE"; d.ratio = min(1., r)
+        d.use_symmetry = True; d.symmetry_axis = "X"; d.use_collapse_triangulate = True; d.vertex_group = "keep"; d.vertex_group_factor = fac; d.invert_vertex_group = KEEP_INV
+        with bpy.context.temp_override(object=ob, active_object=ob): bpy.ops.object.modifier_apply(modifier=d.name)
+        n = len(ob.data.polygons); print("DEC_KEEP try", k, round(r, 4), n)
+        if abs(n - target) < target * .02: break
+        r *= target / max(n, 1)
+    bpy.data.objects.remove(base); ob.vertex_groups.clear()                # the 'keep' group must not reach the skinning (it took a share of the Head weight: the face tore on a head turn)
+    bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.dissolve_degenerate(bm, dist=3e-4, edges=bm.edges[:])   # kept lip/lid loops are fine: only true slivers go
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS"); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    for f in bm.faces: f.smooth = False
+    bm.to_mesh(ob.data); bm.free(); return ob
+KEEP_W = float(os.environ.get("KEEP_W", ".003")); KEEP_INV = True                                                        # weight 1 = kept (the modifier's own sense is the reverse)
+
 def unfold(ob, lim=100., rounds=12):
     """folded triangles (two faces back to back, a thin fin left by the reduction): collapse the fold edge, then relax its ring; until none is left"""
     bm = bmesh.new(); bm.from_mesh(ob.data)
@@ -212,6 +233,7 @@ def head():
         if len(comp) > len(best): best = comp
     bs = set(best); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in bs], context="FACES"); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     mouth = [e for e in bm.edges if e.is_boundary and all(v.co.z < eyez - .035 and v.co.z > 1.56 and v.co.y < -.05 for v in e.verts)]
+    mv_ = {v.co.copy().freeze() for e in mouth for v in e.verts}; MC = sum(mv_, V()) / len(mv_); MW = max(abs(c.x - MC.x) for c in mv_)   # UNDER-5: mouth centre + half width
     nf = bmesh.ops.holes_fill(bm, edges=mouth, sides=0)["faces"]; bmesh.ops.triangulate(bm, faces=nf, quad_method="BEAUTY", ngon_method="BEAUTY")
     for f in nf: f.material_index = 0
     print("HEAD4 mouth seal faces", len(nf), "eye holes", len([e for e in bm.edges if e.is_boundary and abs(e.verts[0].co.z - eyez) < .02]))
@@ -225,8 +247,28 @@ def head():
     hm.materials.append(bpy.data.materials.new("hs")); hm.materials.append(bpy.data.materials.new("he"))
     ref = ho.copy(); ref.data = hm.copy(); ref.name = "MHref"; sc.collection.objects.link(ref)             # full hm08 head, for the comparison renders
     bpy.data.libraries.write(WORK + "/head_ref.blend", {ref}, fake_user=True); bpy.data.objects.remove(ref)
-    hr = body_mh.decimate(sc.collection, ho, HEAD_T, "PL_UnderHead"); bpy.data.objects.remove(ho); me = hr.data
+    vg = ho.vertex_groups.new(name="keep")                             # UNDER-5: lips and lids keep their loops through the reduction
+    for v in hm.vertices:
+        c = v.co; wl = 1 - ((c.x - MC.x) / (MW + .012)) ** 2 - ((c.z - MC.z) / .015) ** 2
+        we = max(1 - ((c.x - H[g].x) / .024) ** 2 - ((c.z - H[g].z) / .016) ** 2 for g in ("joint-l-eye", "joint-r-eye"))
+        w = max(wl, we) if c.y < MC.y + .03 else 0
+        if w > 0: vg.add([v.index], KEEP_W * min(1., w * 1.6), "REPLACE")   # the modifier reads (inverted) weight as how much a vertex may be reduced
+    hr = dec_keep(ho, HEAD_T, "PL_UnderHead"); bpy.data.objects.remove(ho); me = hr.data
     bm = bmesh.new(); bm.from_mesh(me); bm.normal_update()
+    for g in ("joint-l-eye", "joint-r-eye"):                          # UNDER-5: lid margin: the eye opening's rim runs back onto the eyeball (no black cavity)
+        ec = H[g]; rim = [e for e in bm.edges if e.is_boundary and all((v.co - ec).length < .03 for v in e.verts)]
+        rv = {v for e in rim for v in e.verts}; nv = {}
+        xm_ = max(abs(v.co.x - ec.x) for v in rv)
+        for v in rv:                                                     # towards its spot on the eyeball: 2.2 mm along the lids (no shelf), all the way in the corners (no dark gap)
+            t_ = ec + (v.co - ec).normalized() * (.0118 + .0004); d_ = t_ - v.co; lim_ = .0022 + .008 * (abs(v.co.x - ec.x) / xm_) ** 4
+            nv[v] = bm.verts.new(v.co + d_ * min(1., lim_ / max(d_.length, 1e-6)))
+        for e in rim:
+            a_, b_ = e.verts; f = e.link_faces[0]; lp = [l for l in f.loops if l.vert == a_][0]
+            bm.faces.new((b_, a_, nv[a_], nv[b_]) if lp.link_loop_next.vert == b_ else (a_, b_, nv[b_], nv[a_]))
+        print("LID", g, len(rim))
+    chin = [v for v in bm.verts if abs(v.co.x - MC.x) < MW + .008 and MC.z - .036 < v.co.z < MC.z - .009 and v.co.y < MC.y + .02 and not v.is_boundary]
+    for _ in range(3): bmesh.ops.smooth_vert(bm, verts=chin, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)   # the keep zone's edge left a V facet under the lip
+    bm.normal_update()
     ecen = {sd: sum((MV[i].co for i in ears[sd]), V()) / len(ears[sd]) for sd in (1, -1)}
     bvE = BVHTree.FromPolygons([v.co.copy() for v in MV], [list(mh.data.polygons[i].vertices) for i in EF])
     isear = {f: (bvE.find_nearest(f.calc_center_median())[3] or 1) < .002 for f in bm.faces}
@@ -299,7 +341,7 @@ def hands():
     obs.append(bare(keep(s, "cuffs", False, 70)))
     return adopt(join(obs, "PL_UnderHands"), 75)
 
-SUIT_T, FEET_T, HAND_T, HEAD_T = 1500, 480, 320, 1400
+SUIT_T, FEET_T, HAND_T, HEAD_T = 1500, 480, 320, 1400   # UNDER-5: the lid margins add ~120
 hd = head()
 FAM = {"PL_UnderSuit": ([suit()], 256), "PL_UnderHead": ([hd], 512), "PL_UnderHands": ([hands()], 128), "PL_BareFeet": ([feet()], 128)}; HD = {}
 lift = {n: 0. for n in FAM}
