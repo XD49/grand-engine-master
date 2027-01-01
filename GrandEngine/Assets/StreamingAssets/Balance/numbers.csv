@@ -595,6 +595,8 @@ shepherd.lean_deg,5,degrees it leans into a wind of 20 m/s,0,20
 shepherd.staff_furrow_m,0.18,m: how deep the dragged staff cuts into loose snow,0,0.5
 shepherd.staff_furrow_half_m,0.13,m: half the width of that furrow,0.05,0.5
 shepherd.damaged_share,0.5,a module with less than this part of its health left shows itself damaged (smoke; sparks; a faster heart),0,1
+shepherd.core_flicker_share,0.25,the core flickers under this part of its own health (the director 2 Jan: under a quarter),0,1
+shepherd.core_dim,0.3,how bright the core still is just before it goes; 1 = as bright as whole (Coder 3 stand-in),0,1
 roller.snow_share,0.4,how much deep snow slows a roller; 1 = as much as the player,0,1
 roller.slope_share,0.5,how much an uphill slows a roller; the same,0,1
 roller.wind_share,0.6,how much a headwind slows a roller; the same,0,1

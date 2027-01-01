@@ -9,7 +9,8 @@ namespace GE.Survival.Shepherd
     {
         static readonly Color Red = new Color(1f, 0.1f, 0.05f);
         readonly CraneBody body; readonly EnemyLife life; readonly ShepherdNumbers n; readonly Transform arm, walk; readonly Light core, flame; readonly Vector3 stack; readonly ParticleSystem smoke; float smokeT, sparkT, clock, burst;
-        public Vital Core { get; private set; } public Vital Arm { get; private set; } public Vital Walk { get; private set; } public float Beat { get; private set; } public int Puffs, Sparks; // read-outs
+        public Vital Core { get; private set; } public Vital Arm { get; private set; } public Vital Walk { get; private set; } public float Beat { get; private set; } /// <summary>How much of its light the core still has</summary>
+        public float Glow { get; private set; } = 1f; public int Puffs, Sparks; // read-outs
 
         public CraneVitals(CraneBody b, EnemyLife l, ShepherdNumbers numbers, Transform armDrive, Transform walkDrive, Vector3 stackTop, Light coreLight)
         {
@@ -21,7 +22,7 @@ namespace GE.Survival.Shepherd
         {
             clock += dt; Core = VitalRule.Of(life, "shepherd_core", n.damagedShare); Arm = VitalRule.Of(life, "shepherd_arm_drive", n.damagedShare); Walk = VitalRule.Of(life, "shepherd_walk_drive", n.damagedShare);
             if (Core == Vital.Dead) burst += dt; float flare = Core == Vital.Dead ? Mathf.Exp(-burst * 3.5f) : 0f; // the core bursts: one great light, then dark for ever
-            Beat = Core == Vital.Dead ? 0f : Core == Vital.Kept ? 0.4f + 0.06f * Mathf.Sin(clock * 1.2f) : VitalRule.Heart(clock, Core == Vital.Damaged); core.enabled = Core != Vital.Dead || flare > 0.01f; core.range = 6f + 12f * flare; core.intensity = Core == Vital.Dead ? 90f * flare : (1f + 11f * Beat) * (Core == Vital.Damaged ? 1.6f : 1f) * (open ? 1.5f : 1f);
+            Beat = Core == Vital.Dead ? 0f : Core == Vital.Kept ? 0.4f + 0.06f * Mathf.Sin(clock * 1.2f) : VitalRule.Heart(clock, Core == Vital.Damaged); if (Core != Vital.Dead) Beat *= Glow = VitalRule.CoreLight(Core == Vital.Kept ? 0f : clock, life.Left("shepherd_core") / life.Most("shepherd_core"), Core == Vital.Kept ? 0f : n.coreFlickerShare, n.coreDim); core.enabled = Core != Vital.Dead || flare > 0.01f; core.range = 6f + 12f * flare; core.intensity = Core == Vital.Dead ? 90f * flare : (Glow + 11f * Beat) * (open ? 1.5f : 1f);
             float rate = Walk == Vital.Alive ? 5f : Walk == Vital.Damaged ? 22f : 0f; flame.enabled = Walk == Vital.Damaged; if (flame.enabled) flame.intensity = 3f + 2f * Mathf.PerlinNoise(clock * 9f, 0.3f);
             for (smokeT += dt * rate; smokeT >= 1f; smokeT -= 1f) Puff(1, Walk == Vital.Damaged ? 0.55f : 0.25f, Walk == Vital.Damaged ? 1.6f : 1f);
             if (Walk == Vital.Damaged && Random.value < dt * 12f) FightBits.Burst(FightBits.Puff.Spark, Top, Vector3.up, 2, 1.6f, 0.05f, 0.3f, 0.5f);
