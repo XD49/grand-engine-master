@@ -10,18 +10,18 @@ The director, 2 Jan: "So make it 2 options. And make the inner structure have al
 |---|---|
 | `SHEPHERD14_two_options.jpg` | A mecha + poured gold against B knight + knight steel, 1.8 m figure, the other paints as a small strip under each |
 | `SHEPHERD14_body_details.jpg` | The body details close up, what was added and its size, the triangle budget |
-| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v06_mecha.fbx`, `_v06_knight.fbx`, `PH_ShepherdCrane_s0_v06_NOTE.md` | The two models. v04's pivots, names and clip frames |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v06_mecha_8plates.fbx`, `_v06_knight_8plates.fbx`, `PH_ShepherdCrane_s0_v06_NOTE.md` | The two models, EIGHT plates (director, 2 Jan: a hip guard on both hips; the seven-plate variant is dropped). v04's pivots, names and clip frames, plus `Plate_8_HipGuardRight` |
 
 Weak points:
 1. From 12 m the two options still look alike; the small details are a texture of light lines at that range and work from about 8 m.
 2. A first layer (about 55 parts), not yet "a lot". Shins and forearm got little: details there blocked the knee (step height fell from 1.2 m to 0.5 m) and hit the lamp chain, so they came off again.
 3. The staff shaft stays bare (the weight sweeps it). The core's feed pipes to the drives are still the thin glowing lines.
 4. Rivets and seams are texture only and read as grain.
-5. Triangles: A 9,816, B 10,430 (v05: 7,780 and 8,394). No far version built; v04 (6,368) would serve.
+5. Triangles with eight plates: A 10,134, B 10,884 (v05, seven plates: 7,780 and 8,394). With both hip guards on, the thigh ladders and pipes show only from behind and below. No far version built; v04 (6,368) would serve.
 6. Old fault stays on A: forearm through the shoulder guard on 47 frames. Blender only, not Unity.
 7. The paint strips are the SHEPHERD-13 renders (armour paint only, before the body details).
 
-Tools: `tools/crane_rig6.py` (v05 + body details), `tools/tex14.py` (steel tile with seams and rivets), `tools/look10.py` (mode `body`), `tools/shep14.py` (sheets).
+Tools: `tools/crane_rig6.py` (v05 + body details; run with env `EIGHT=1`), `tools/tex14.py` (steel tile with seams and rivets), `tools/look10.py` (mode `body`), `tools/shep14.py` (sheets).
 
 ## STATUS 2 Jan 2027, SHEPHERD-13: the armour MODELLED, A mecha hard surface against B knight trial. Superseded by SHEPHERD-14 (two options, detailed body)
 
