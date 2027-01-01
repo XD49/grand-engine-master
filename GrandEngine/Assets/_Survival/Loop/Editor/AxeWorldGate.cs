@@ -117,7 +117,20 @@ namespace GE.Survival.Loop.EditorTools
             if (!sw || !axe || !wood || I == null) { GateInput.End(); SleeperStart.Set(false); Done(); yield break; }
             Directory.CreateDirectory(Path.GetFullPath("../reports/anim/axe-mix-1"));
             if (I.Inv.CountOf("axe") == 0) { I.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", 999)); yield return Frames(3); }
-            int at = AxePlace(); if (at >= 0 && !K.AxeInHand) yield return GateInput.Tap(GateInput.Digit(at)); yield return Seconds(0.8f);
+            int at = AxePlace();
+            { var sb = new System.Text.StringBuilder(); for (int i = 0; i < I.Inv.BarSlots && i < I.Inv.Size; i++) sb.Append($" {(i + 1) % 10}:{(I.Inv.Slots[i].Empty ? "-" : I.Inv.Slots[i].Id + "x" + I.Inv.Slots[i].Count)}"); Debug.Log($"LOOPC     his bar at the start (the ten number keys):{sb}; the axe at place {at + 1}; pack first {I.Inv.PackFirst}, two_modes {LoopModes.Active}"); }
+            // JOINT-17 FORM (the Lead 1 Jan, joint-17): an axe in the pack (past the ten keys) he moves in the window to a bar place by the window's own move, closes it, presses that number
+            if (at >= I.Inv.BarSlots)
+            {
+                GE.Survival.Core.CursorGate.Driven = Application.isBatchMode; // as HudModes (PLAY-FIX-1)
+                int to = -1; for (int i = 0; i < I.Inv.BarSlots; i++) if (I.Inv.Slots[i].Empty) { to = i; break; } if (to < 0) to = I.Inv.BarSlots - 1;
+                yield return GateInput.Tap(LoopModes.PackKey); yield return Seconds(0.5f); bool shown = I.PackShown;
+                var mv = GE.Survival.Inventory.Moves.Move(I.Inv, at, to, I.Inv.Slots[at].Count); yield return Frames(3);
+                yield return GateInput.Tap(LoopModes.PackKey); yield return Seconds(0.5f);
+                Debug.Log($"LOOPC     the window opened with {LoopModes.PackKeyName} (shown {shown}); the window's own move, place {at + 1} to bar place {to + 1}: {mv}; closed (shown {I.PackShown})");
+                at = AxePlace();
+            }
+            if (at >= 0 && !K.AxeInHand) yield return GateInput.Tap(GateInput.Digit(at)); yield return Seconds(0.8f);
             Check(at >= 0 && K.AxeInHand, $"0: the axe in his hand (given by the test, bar place {at + 1}); rifle in his hands {wp.RifleOut}");
             float swingS = loop.AxeSwingS; Debug.Log($"LOOPC AXE-MIX in the crash world. One swing {swingS:0.00} s (the rig's own). The clips, s: sideways start {sw.sideClip.x:0.00}, wound back {sw.sideClip.y:0.00}, hit {sw.sideClip.z:0.00}, end {sw.sideClip.w:0.00}; overhead start {sw.overClip.x:0.00}, top {sw.overClip.y:0.00}, hit {sw.overClip.z:0.00}, end {sw.overClip.w:0.00}");
 
@@ -165,6 +178,7 @@ namespace GE.Survival.Loop.EditorTools
             if (tree != null)
             {
                 var to = Flat(pl.position - tree.At).normalized; float atM = float.TryParse(System.Environment.GetEnvironmentVariable("AXE_AT_M"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float am) ? am : -1f; var stand = tree.At + to * (atM > 0f ? atM : 1.2f + tree.ButtCm * 0.005f); stand.y = g.SurfaceHeight(stand.x, stand.z);
+                mouseLines = true; // JOINT-17 (the Lead 1 Jan): from here every claim rides on the left mouse held: NOT PROVEN IN BATCH (LoopTools.Check)
                 { // AXE-MIX-1 (Lead 12-25): from just outside the reach there is no prompt and the cut does nothing
                     var so = tree.At + to * (axe.treeReach + 0.2f); so.y = g.SurfaceHeight(so.x, so.z); yield return GateInput.WalkTo(cam, pl, so, 0.12f, 60f); yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.4f, 0.6f, 240); yield return Seconds(1.2f);
                     float dOut = Flat(pl.position - tree.At).magnitude; string lab = axe.Label; int f0 = axe.SwingsFell; bool swung = false; var dgo = Object.FindFirstObjectByType<GE.Survival.Dig2.Dig2Rig>(); int sw0 = dgo ? dgo.Swings : 0, held0 = dgo ? dgo.AxeTooFarHolds : 0, ref0 = LoopSound.Count(LoopSound.Refused); string say0 = wood.SayNow, saidNew = ""; GateInput.Mouse(true); for (float t1 = Time.time; Time.time - t1 < 3f;) { yield return null; swung |= sw.SwingT >= 0f; var sn = wood.SayNow; if (sn != "" && sn != say0 && !saidNew.Contains(sn)) saidNew += "[" + sn + "]"; } GateInput.Mouse(false); yield return Seconds(1.5f); int swN = dgo ? dgo.Swings - sw0 : -1, refN = LoopSound.Count(LoopSound.Refused) - ref0, heldN = dgo ? dgo.AxeTooFarHolds - held0 : 0; bool quiet = !swung && swN == 0 && refN == 0 && saidNew == "" && heldN > 0; string quietS = $"; and the game stays quiet: no swing ({swN} started, seen on him {swung}), no new line on the screen ({(saidNew == "" ? "none" : saidNew)}), no refusal sound ({refN}); the dig rig held the press back in {heldN} frames";
