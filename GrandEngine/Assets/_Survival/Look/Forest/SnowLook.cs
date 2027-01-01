@@ -36,6 +36,10 @@ namespace GE.Survival.Look.Forest
         public static float HighAmt = 0f; // was 1.8: the raised sheet read as plastic film from the side (run g11). Kept as a row, at 0.
         public static bool Streamers = true; public static float StreamLenM = 7f, StreamTopM = 1.1f; public static bool RingWall; /* the rim wall as one surface (SnowWindRing): OFF since g12, it read as glassy ribbon walls; the streamers make the rim now */ // step 2: height from separate ribbons. A full gale's ribbons run up to StreamTopM over the ground (waist), a fresh wind's to a third of it; at a face or a lip up to 4 times                          // step 2 first cut: in a gust a full wind lifts the running layers by this many times their own height (12 cm to knee, 40 cm to waist)
         public static float LastFieldMs { get; private set; }
+        /// <summary>THE COST RUN only: parts of the drawn wind left out (1 the sheet, 2 the near plumes, 4 the streamers, 8 the far plumes), so each can be timed by its absence. 0 in the game.</summary>
+        public static int BenchSkip;
+        /// <summary>THE COST RUN only: make every camera's wind field (and blocker map) again now; the time is in LastFieldMs and LastCoverMs.</summary>
+        public static void BenchRefill() { if (Ground == null) return; foreach (var w in wins.Values) if (w.Ready) FieldFill(w, Ground); }
         static readonly int idField = Shader.PropertyToID("_GES_Field"), idHigh = Shader.PropertyToID("_GES_High");
         /// <summary>The trunks take wind off the ground (WindField.Trunks). OFF until it has run once on the bench: the code is written, not yet seen.</summary>
         public static bool TreesIn; static readonly List<ForestTree> askTrees = new List<ForestTree>(); static float[] shadePx;
@@ -194,8 +198,8 @@ namespace GE.Survival.Look.Forest
             }
             var m = Matrix4x4.Translate(new Vector3(Mathf.Round(at.x), at.y, Mathf.Round(at.z))); // snapped to its own cell so the sheet's points do not swim as he walks
             float lift = Mathf.Clamp01((windMs - LiftFromMs) / Mathf.Max(0.1f, LiftFullMs - LiftFromMs));
-            sheetLow.SetVector(idSheet, new Vector4(0.12f, 1f, SheetHalf, 0f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetLow, false, false, false);
-            if ((lift > (Light ? 0.3f : 0.01f)) || local) { sheetHigh.SetVector(idSheet, new Vector4(0.40f, lift, SheetHalf, 17.3f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetHigh, false, false, false); }
+            if ((BenchSkip & 1) == 0) { sheetLow.SetVector(idSheet, new Vector4(0.12f, 1f, SheetHalf, 0f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetLow, false, false, false); }
+            if ((BenchSkip & 1) == 0 && (lift > (Light ? 0.3f : 0.01f)) || local) { sheetHigh.SetVector(idSheet, new Vector4(0.40f, lift, SheetHalf, 17.3f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetHigh, false, false, false); }
             if (local)
             {   // THE RIM WALL of each local wind near this camera: one draw each
                 if (!ringMat) { var sh = Resources.Load<Shader>("SnowWindRing"); if (sh) ringMat = new Material(sh) { name = "snow ring (bench)", hideFlags = HideFlags.HideAndDontSave }; }
@@ -225,14 +229,14 @@ namespace GE.Survival.Look.Forest
                 plume = new Mesh { name = "snow plumes (bench)", hideFlags = HideFlags.HideAndDontSave }; plume.SetVertices(v); plume.SetUVs(0, id); plume.SetTriangles(tri, 0); plume.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f);
             }
             plumeBlock.SetVector(idPlume, new Vector4(pk, PlumeLenM, PlumeHighM, 3f)); plumeBlock.SetVector(idPlumeB, new Vector4(0f, 15f, 22f, 2.5f));
-            Graphics.DrawMesh(plume, Matrix4x4.identity, plumeMat, 0, cam, 0, plumeBlock, false, false, false);
-            if (FieldOn && Streamers && pk > 0.01f)
+            if ((BenchSkip & 2) == 0) Graphics.DrawMesh(plume, Matrix4x4.identity, plumeMat, 0, cam, 0, plumeBlock, false, false, false);
+            if (FieldOn && Streamers && pk > 0.01f && (BenchSkip & 4) == 0)
             {   // THE STREAMERS: 32 x 32 ribbons, a 2 m square each, 64 m across, gone by 32 m. One draw, 8 192 triangles, thin.
                 if (!stream) stream = Ribbons(32, "snow streamers (bench)"); if (streamBlock == null) streamBlock = new MaterialPropertyBlock();
                 streamBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 1.5f)); streamBlock.SetVector(idPlumeB, new Vector4(2f, 18f, 24f, 1.5f)); // 1.5 m squares: 48 m across, gone by 24 m
                 Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, streamBlock, false, false, false);
             }
-            if (FieldOn && FarPlumes && pk > 0.01f)
+            if (FieldOn && FarPlumes && pk > 0.01f && (BenchSkip & 8) == 0)
             {   // SPINDRIFT SEEN FROM AFAR (wind system step 3): the same ribbons once more, 8 m squares over the whole 128 m window, only at lips where the ground falls
                 // away downwind (a ridge crest, a cliff top), each up to 8 m high and 30 m long. One more draw; few pixels. Without it nothing blew beyond 22 m.
                 if (plumeFar == null) plumeFar = new MaterialPropertyBlock();

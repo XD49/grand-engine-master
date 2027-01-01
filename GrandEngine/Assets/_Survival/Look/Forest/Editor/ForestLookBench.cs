@@ -450,6 +450,7 @@ namespace GE.Survival.Look.Forest.EditorTools
                     int nl = 0; yield return Filmed(Walk(180f, 8f), cd, () => nl++); yield return Filmed(Walk(250f, 8f), cd, () => nl++); Set("today"); Say($"  lt clip: {nl} frames in {cd}");
                 }
             }
+            if (parts.Contains("wcost")) yield return WindCost(at, dayS * 0.5f - turn * 0.5f);
             if (parts.Contains("wp") && Arg("-flClip") != null && Arg("-flWp") != null)
             {   // WIND PROOFS on the real land (the director, 1 Jan: uneven land, cliffs, the radial source). -flWp <file>, a line a view:
                 //   name x z yaw pitch windTowardDeg(-1 = the world's own) ms local(0|1) clip(0|1) [over fov [lx lz]]   The player stands at x z; the game's own camera looks along yaw.
@@ -663,6 +664,99 @@ namespace GE.Survival.Look.Forest.EditorTools
 
         // ---------------- the cost ----------------
         // One camera's whole draw (culling, shadows, the opaque pass, post) into a 1920x1080 HDR target, n times, the GPU made to finish by reading one pixel back. Not the game's whole frame.
+        // ---------------- THE WIND'S COST (the director, 1 Jan: "check wind cost before we move to next step") ----------------
+        // Against off = today, 1920 x 1080, in the EDITOR (batch mode, not a built game), on this PC. Each draw is timed alone and made to FINISH (one pixel read back),
+        // so a number is processor + graphics card + the wait between them. 5 rounds of 40 draws a row, rows taken in turn so a drift of the PC falls on all alike:
+        // the median and the slowest twentieth (the 95th of 100) of the 200. A part's cost = the full gale row minus the row without that part.
+        static void Timed(Camera cam, RenderTexture rt, Texture2D one, int n, List<double> into)
+        {
+            for (int k = 0; k < 3; k++) cam.Render(); RenderTexture.active = rt; one.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);
+            for (int k = 0; k < n; k++) { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); cam.Render(); RenderTexture.active = rt; one.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); into.Add((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency); }
+            RenderTexture.active = null;
+        }
+        static void Pieces(int n, Vector3 mid, float windDeg)
+        {   // n stand-in wall pieces (1 m long, 3 m high, 0.375 m thick: the real piece's size) laid as the walls of rooms 5 m apart round a place, half across the wind and half along it
+            WindBlock.Own.Clear(); int side = Mathf.CeilToInt(Mathf.Sqrt(n / 8f)); int made = 0;
+            for (int r = 0; r < side * side && made < n; r++)
+            {
+                float rx = mid.x + ((r % side) - (side - 1) * 0.5f) * 5f, rz = mid.z + ((r / side) - (side - 1) * 0.5f) * 5f;
+                for (int k = 0; k < 8 && made < n; k++, made++)
+                {   // a 2 x 2 m room: two pieces a side
+                    int sd = k / 2; float o = (k % 2) - 0.5f; var p = sd == 0 ? new Vector3(rx + o, 0f, rz - 1f) : sd == 1 ? new Vector3(rx + o, 0f, rz + 1f) : sd == 2 ? new Vector3(rx - 1f, 0f, rz + o) : new Vector3(rx + 1f, 0f, rz + o);
+                    p.y = Y(p.x, p.z) + 1.3f; WindBlock.Own.Add(WindBox.Make(p, sd < 2 ? new Vector3(1f, 3.4f, 0.375f) : new Vector3(0.375f, 3.4f, 1f), 0f));
+                }
+            }
+            WindBlock.Touch();
+        }
+        static IEnumerator WindCost(System.Func<string, float, IEnumerator> at, float noonT)
+        {
+            yield return at("noon", noonT); float deg0 = O.Snow.WindDeg; const string look = "hazebest+snowbest+colour2";
+            Say("THE WIND'S COST: editor in batch mode (NOT a built game), 1920 x 1080, this PC only. ms a draw, each draw finished before the next. 'off' = today, every switch off.");
+            // rows: name, set, wind m/s (-1 = the weather's own), local wind, parts left out, blockers (0 = the blocker rule off)
+            var rows = new List<(string n, string set, float ms, bool local, int skip, int boxes)>
+            {
+                ("off", "today", -1f, false, 0, 0), ("off again", "today2", -1f, false, 0, 0),
+                ("look, calm (1 m/s)", look, 1f, false, 0, 0), ("look, fresh wind (7 m/s)", look, 7f, false, 0, 0), ("look, gale (14 m/s)", look, 14f, false, 0, 0),
+                ("calm + one local wind", look, 1f, true, 0, 0), ("fresh + one local wind", look, 7f, true, 0, 0), ("gale + one local wind", look, 14f, true, 0, 0),
+                ("gale without the sheet", look, 14f, false, 1, 0), ("gale without the near plumes", look, 14f, false, 2, 0), ("gale without the streamers", look, 14f, false, 4, 0), ("gale without the far plumes", look, 14f, false, 8, 0),
+                ("gale, nothing of the wind drawn", look, 14f, false, 15, 0), ("fresh without the sheet", look, 7f, false, 1, 0), ("fresh without the streamers", look, 7f, false, 4, 0),
+                ("gale with a blocker map (100 pieces)", look, 14f, false, 0, 100),
+            };
+            var places = new[] { new Cam { Name = "gwcflat", X = 70f, Z = -1094f, Yaw = 185f, Pitch = 3f }, new Cam { Name = "gwcslope", X = 204f, Z = -1180f, Yaw = 190f, Pitch = 8f } };
+            var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            foreach (var c in places)
+            {
+                yield return Stand(c); Set(look); SnowLook.BenchWindMs = 14f; yield return Secs(3f); Time.timeScale = 0f; yield return Frames(3);
+                var pp = T.Player.transform.position; var lw = new SnowLook.LocalWind { RadiusM = 6f, Ms = 16f, HeightM = 6f, At = pp + Quaternion.Euler(0f, c.Yaw, 0f) * Vector3.forward * 14f };
+                Say($" PLACE {c.Name}: x {pp.x:0} z {pp.z:0}, looking {c.Yaw:0} deg");
+                var got = new List<double>[rows.Count]; for (int k = 0; k < rows.Count; k++) got[k] = new List<double>();
+                var stats = new string[rows.Count];
+                for (int round = 0; round < 6; round++)
+                    for (int k = 0; k < rows.Count; k++)
+                    {
+                        var r = rows[k]; SnowLook.BenchWindMs = r.ms; SnowLook.BenchSkip = r.skip; Set(r.set);
+                        if (r.local) SnowLook.LocalWinds.Add(lw);
+                        bool on = r.boxes > 0; if (on) Pieces(r.boxes, pp, O.Snow.WindDeg); else if (WindBlock.Own.Count > 0) { WindBlock.Own.Clear(); WindBlock.Touch(); } if (WindBlock.On != on) { WindBlock.On = on; WindBlock.Touch(); }
+                        yield return Frames(6);
+                        var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
+                        if (round == 0) { var warm = new List<double>(); Timed(cam, rt, one, 10, warm); } else Timed(cam, rt, one, 40, got[k]);
+                        cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
+                        if (round == 1) { yield return null; stats[k] = string.Format(Inv, "editor's own counter after a frame: {0} batches, {1} draw calls, {2} set-pass, {3} k triangles", UnityStats.batches, UnityStats.drawCalls, UnityStats.setPassCalls, UnityStats.triangles / 1000); }
+                        if (r.local) SnowLook.LocalWinds.Remove(lw);
+                    }
+                double off = 0;
+                for (int k = 0; k < rows.Count; k++)
+                {
+                    var l = got[k]; l.Sort(); double med = l[l.Count / 2], p95 = l[Mathf.Min(l.Count - 1, (int)(l.Count * 0.95f))]; if (k == 0) off = med;
+                    File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "wind,{0},{1},{2:0.000},{3:0.000},{4:0.000},{5}\n", c.Name, rows[k].n, med, l[0], p95, l.Count));
+                    Say(string.Format(Inv, "  wcost {0} | {1}: median {2:0.000} ms, slowest twentieth {3:0.000} ms, least {4:0.000} ms ({5:+0.000;-0.000} against off) | {6}", c.Name, rows[k].n, med, p95, l[0], med - off, stats[k]));
+                }
+                // THE PROCESSOR'S SHARE, each timed alone at this place
+                Set(look); SnowLook.BenchWindMs = 14f; SnowLook.BenchSkip = 0; WindBlock.On = false; WindBlock.Own.Clear(); WindBlock.Touch(); yield return Frames(6);
+                var fm = new List<float>(); for (int k = 0; k < 9; k++) { SnowLook.BenchRefill(); fm.Add(SnowLook.LastFieldMs); } fm.Sort();
+                Say(string.Format(Inv, "  wcost {0} | the field made again for one camera's window (64 x 64 points): median {1:0.00} ms, most {2:0.00} ms of 9. It is made when the window moves 4 m or the wind turns, not every frame. Last window copy {3:0.00} ms, last tracks pass {4:0.00} ms.", c.Name, fm[4], fm[8], SnowLook.LastWindowMs, SnowLook.LastFeetMs));
+                {
+                    var g = SnowLook.Ground; var wt = O.Snow.WindToward; const int N = 20000; float sum = 0f;
+                    long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); for (int k = 0; k < N; k++) sum += WindField.At(g, wt, pp.x + ((k * 37) % 101 - 50) * 0.6f, pp.z + ((k * 53) % 103 - 51) * 0.6f).Factor;
+                    double q1 = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1e6 / System.Diagnostics.Stopwatch.Frequency / N;
+                    t0 = System.Diagnostics.Stopwatch.GetTimestamp(); for (int k = 0; k < N; k++) sum += SnowLook.WindAt(new Vector3(pp.x + ((k * 37) % 101 - 50) * 0.6f, pp.y, pp.z + ((k * 53) % 103 - 51) * 0.6f)).x;
+                    double q2 = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1e6 / System.Diagnostics.Stopwatch.Frequency / N;
+                    Say(string.Format(Inv, "  wcost {0} | one WindField.At query: {1:0.00} microseconds; one SnowLook.WindAt (the field + trunks + local winds, no blockers): {2:0.00} microseconds (mean of {3}; check sum {4:0})", c.Name, q1, q2, N, sum));
+                }
+                foreach (int n in new[] { 10, 100, 300 })
+                {   // THE BLOCKERS, on only for these lines: the map's processor pass, and one query, with n pieces near
+                    WindBlock.On = true; Pieces(n, pp, O.Snow.WindDeg); yield return Frames(3);
+                    var cm = new List<float>(); for (int k = 0; k < 5; k++) { SnowLook.BenchRefill(); cm.Add(SnowLook.LastCoverMs); } cm.Sort();
+                    var g = SnowLook.Ground; var wt = O.Snow.WindToward; const int N = 4000; float sum = 0f;
+                    long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); for (int k = 0; k < N; k++) sum += WindBlock.At(g, wt, pp.x + ((k * 37) % 101 - 50) * 0.4f, pp.z + ((k * 53) % 103 - 51) * 0.4f).Share;
+                    double q1 = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1e6 / System.Diagnostics.Stopwatch.Frequency / N;
+                    Say(string.Format(Inv, "  wcost {0} | blockers, {1} pieces ({2} in the world's list): the drawn map's pass median {3:0.0} ms, most {4:0.0} ms of 5, for {5} points asked; one WindBlock.At query {6:0.00} microseconds (check sum {7:0})", c.Name, n, WindBlock.Boxes.Count, cm[2], cm[4], SnowLook.LastCoverPoints, q1, sum));
+                }
+                WindBlock.Own.Clear(); WindBlock.On = true; WindBlock.Touch(); SnowLook.BenchWindMs = -1f; Set("today"); yield return Frames(4); Time.timeScale = 1f;
+            }
+            RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); O.Snow.WindDeg = deg0;
+            Say(string.Format(Inv, " graphics card: {0} ({1} MB); processor: {2} ({3} threads)", SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize, SystemInfo.processorType, SystemInfo.processorCount));
+        }
         static double Draws(Camera cam, RenderTexture rt, Texture2D one, int n)
         {
             for (int k = 0; k < 3; k++) cam.Render(); RenderTexture.active = rt; one.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);
