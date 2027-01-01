@@ -98,6 +98,11 @@ elif MODE == 'step':                                           # what the game w
     mp = tuple(man.location); man.location = (30, 30, 0); view(82, 7.5, (0.6, -0.3, 1.5), 1.7); shot(PRE + '_step_leg', 0, (1000, 1000)); man.location = mp
     view(-75, 5.0, (G.x, y1 - 0.2, 1.1), 1.5); shot(PRE + '_step_shoe', 0, (1000, 1000))
     y2, d2 = staff(-1.0); print('STAFF DOWN 1 m: turn', round(d2, 1))
+elif MODE == 'close':                                          # v03: close looks at the armour with its markings, and at each drive with its cover on and off
+    man.location = (30, 30, 0)
+    for nm, az, d, aim, h, f, off in (('armourF', 28, 4.6, (0.1, -0.75, 2.45), 2.5, 0, ()), ('armourB', 150, 5.2, (0.1, 0.0, 2.7), 3.3, 0, ()), ('walk', 75, 4.4, (0.9, 0.0, 1.75), 1.9, 0, ()), ('walk_off', 75, 4.4, (0.9, 0.0, 1.75), 1.9, 0, ('Plate_7',)),
+                                      ('arm', -72, 4.6, (-0.9, -1.0, 3.1), 3.0, 0, ()), ('arm_off', -72, 4.6, (-0.9, -1.0, 3.1), 3.0, 0, ('Plate_6',)), ('armF', -28, 5.4, (-0.6, -0.9, 2.9), 2.9, 0, ())):
+        view(az, d, aim, h); shot('%s_close_%s' % (PRE, nm), f, (1000, 1000), off=off)
 elif MODE == 'stills':
     man.location = (3.3, 0.8, 0); man.rotation_euler = (0, 0, R(20))
     view(38, 12.0, (0.5, 0.1, 2.55), 2.2); shot(PRE + '_look_tq', 0, (1100, 1100))

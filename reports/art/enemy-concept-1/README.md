@@ -2,7 +2,32 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-10 item 2, two more adds on the Crane v02 (newest): terrain + 1 m step, staff drags on any ground, heavier walk. Shown to the Lead; STOPPED, waiting for the verdict
+## STATUS 2 Jan 2027, SHEPHERD-11: the Crane v03 (newest). Kit-style armour made old, wordless markings, drives that read as vital. Shown to the Lead; STOPPED, waiting for the verdict
+
+The director on v02: armour shape and detail in a kit-mecha language with its decals, but old and worn; the drives must show they are important.
+
+| See | What |
+|---|---|
+| `SHEPHERD11_crane_v03_front_right.jpg` | v02 left, v03 right: three-quarter front and right side, day look, player for scale; colour scheme A (pick) and B |
+| `SHEPHERD11_crane_v03_armour_drives.jpg` | Armour close with markings; each drive with its plate on and off; drive ideas table; budget |
+| `D:/Game Dev/wind-clips/enemy/crane_v03_walk_swing_plant_hammer.mp4` (outside git) | v01 walk above the heavy walk on v03, then heavy walk, wind-up, swing, plant, hammer; the staff drags |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v03.fbx` (+ `_8plates`, `_schemeB`, `.blend`, `_NOTE.md`) | The model. v02 and v01 are untouched |
+
+- Built by `tools/armour3.py` (the plates as data), `tools/tex11.py` (the painted atlas), `tools/crane_rig3.py` (the model), `tools/look10.py` modes `close`, `stills`, `cmp`, `clip`, `tools/shep11.py` (sheets + note).
+- 6368 triangles (v02 5928); 6472 with the eighth plate. 32 objects, none added, renamed or moved. All clips, pivots and the frame table are v02's; FBX read-back differs from v02 by 0.
+- Range test (`work/range11.json`): same as v02 or 2 to 4 degrees more; 1 m step and free staff hold; no new graze in any clip.
+- Own design: general kit style only. Words and numbers (allowed by the director 2 Jan) are invented: unit 07 / CR-07 of FOUNDRY 3, and short crew stencils. No AI. No photo in the armour atlas.
+
+Weak points, frank:
+1. A first step to the kit look. Plates are still simple shapes at this budget; more cut edges and small parts would cost triangles.
+2. Only the big 07 reads at play distance. Small words read at about 5 m. At 30 m in fog: colour blocks, hazard bands, red triangles, the 07.
+3. The hood only got paint.
+4. The walk drive is still half hidden by plate 7; only its yellow rim and smoke show until the plate is off.
+5. Olive green is new in our world; scheme B (bone white) is the safer one.
+6. Wear is painted, not modelled. Housings were not made bigger (that would change the approved outline); no cages.
+7. Fog in stills and clip is 42 m, not 19 m. Emits are hand-drawn. Not opened in Unity.
+
+## STATUS 2 Jan 2027, SHEPHERD-10 item 2, two more adds on the Crane v02: terrain + 1 m step, staff drags on any ground, heavier walk. Carried into v03 above
 
 The director: "Make sure the shepherd can walk on terrain and walk up 1 meter step". "The staffs need to drag on every ground terrain". "Make the walk animation heavier too".
 
