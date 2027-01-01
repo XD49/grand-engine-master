@@ -85,6 +85,35 @@ On the joint without this branch (276ea3144) a profiler showed one frame of 372 
 - The map check now names the parts of its longest frame and looks up callers only in two of its cases. The parts carry names in Unity's profiler ("Swarm: ...").
 - The log line `SWARM-SPIKE` never counted the map's set-up, so it says 0.04 ms for such a frame.
 
+## Seeds 1 and 7 with the timers (1 January, a910dea9f): RED, 3 and 5 lines
+Every map was the right one: 0 of 16384 cells differ in open or closed. No exceptions, no refused sheet.
+
+| seed 1, seed 7 | one whole reading (today in one frame) | most reading in one frame now |
+|---|---|---|
+| coming near a sleeper | 413, 395 ms | 1.1, 4.0 ms |
+| leaving it | 271, 242 ms | 3.7, 4.2 ms |
+
+- **7 red lines:** 3.3 to 4.2 ms in one frame, the limit is 2 (3 with the row at 2). On seed 7 one single question took 3.15 of 4.04 ms, no C# clean-up in it; the old way has the same (3.17 ms, another cell). For the other 6 lines the slowest question was not written down. Cause not known.
+- **1 red line, seed 7:** the check claimed the map for the sleeper's place as noted at its start; the game set that sleeper down on the snow after that. By reading, not proven.
+- **The claim was CHANGED after these runs, with the Office Lead's yes.** It was: the most reading in one frame is under the limit. It is: (a) a frame WITHOUT its one slowest question is under the same limit, and every frame was timed; (b) the slowest question is under 6 ms, and at most 3 frames of a reading are over the limit. Each such frame is in the log with cell, place and ms.
+- Every whole frame over 100 ms while the map is read now has its own line.
+- A raid that begins in the middle takes the rest in one frame: 297 and 281 ms. Known, not mended.
+
+## Seeds 1 and 7 with the changed claim (1 January, 70ec325cf): GREEN, both
+Nothing else ran on the PC at the start. No exceptions, 58 switches taken, 0 refused, no refused sheet.
+
+| seed 1, seed 7 | one whole reading (without this branch in one frame) | most reading in one frame now | longest whole frame now |
+|---|---|---|---|
+| coming near a sleeper | 383, 375 ms | 1.3, 1.1 ms | 39, 43 ms (row at 2; at 1 the check's own asking spoils it) |
+| leaving it | 226, 206 ms | 4.1, 3.5 ms | 40, 66 ms |
+
+- The new map is whole after 6.4 and 6.1 s near, 4.3 and 4.2 s leaving, at 60 frames a second.
+- **The slow question:** 0 to 2 frames of a reading needed the new rule (3 allowed). It takes 3.10 to 3.19 ms each time, at other cells, open and closed, and the old way has it too (3.36 and 3.16 ms). So it is not the busy PC alone. Cause not known.
+- The seven reds of the run before would have passed the changed claim only if each came from one question; that run did not write it down.
+- A raid that begins in the middle: 244 and 226 ms in one frame. Known, not mended.
+- The whole frames over 100 ms were the check's own (asking who marked, the solids it hands over), but for one: seed 1, near, 187 ms in the part that asks who marked: 81 ms were that asking, 1 ms the reading, 105 ms no timer knows. The 248 ms frame of the run before (seed 1, walking in) did not come again: 69 ms.
+- **Not shown:** the home laptop, graphics on screen, a storm.
+
 ## How often a raid still reads the whole map in one frame (1 January, from the rules in the code; not measured in play)
 One such read took 336 to 349 ms near seed 1's sleeper on the office PC. A world has 3 sleepers. Walking in and out costs none of them any more.
 

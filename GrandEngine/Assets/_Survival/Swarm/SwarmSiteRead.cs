@@ -92,6 +92,8 @@ namespace GE.Survival.Swarm
             if (GateParts) PartFrame(); partAt = part; if (partShown) UnityEngine.Profiling.Profiler.BeginSample(PartNames[part]); partT = System.Diagnostics.Stopwatch.GetTimestamp();
         }
         void PartAdd(int part, double ms) { PartFrame(); partNow[part] += ms; }
+        /// <summary>gates: ms of the frame before this one that were the check's own asking who marked</summary>
+        public double CheckBefore { get { PartFrame(); return partWas[11]; } }
         /// <summary>gates: the parts of the frame before this one, those of 1 ms and more; sum = all of them</summary>
         public string PartsBefore(out double sum) { PartFrame(); sum = 0; string s = ""; for (int i = 0; i < partWas.Length; i++) { sum += partWas[i]; if (partWas[i] >= 1) s += $"{(s == "" ? "" : ", ")}{PartNames[i].Substring(7)} {partWas[i]:0.0} ms"; } return s == "" ? "no part of 1 ms" : s; }
 
@@ -99,7 +101,7 @@ namespace GE.Survival.Swarm
         int SoonLeft => soonOpen.Length - soonNext + soonQueue.Count;
         void SoonStart(Vector3 p, string over)
         {
-            if (over != null) { SoonOvers++; Debug.Log($"SWARM map: the reading of the new map is started over after {soonNext} cells: {over}"); } else { soonBegan = Time.time; Who.Clear(); SoonMostWas = ""; SoonMs = SoonMost = 0; SoonFrames = SoonAgain = SoonCheap = 0; }
+            if (over != null) { SoonOvers++; Debug.Log($"SWARM map: the reading of the new map is started over after {soonNext} cells: {over}"); } else { soonBegan = Time.time; Who.Clear(); SoonMostWas = ""; SoonMs = SoonMost = SoonRestMost = SoonSlowMost = 0; SoonTimed = 0; SoonLong.Clear(); SoonFrames = SoonAgain = SoonCheap = 0; }
             SoonHook(null); soonQueue.Clear(); soonOn = true; soonRush = false; soonOver = null; soonSite = p; soonNext = 0; soonFrame = Time.frameCount;
             soonSolids = SwarmSolids.Version; soonPoint = point; soonRules = settings.groundRules; soonBlocked = Blocked; soonFc = settings.flowCellM; soonNx = SoonCells;
             soonO = new Vector2(p.x - soonNx * soonFc * 0.5f, p.z - soonNx * soonFc * 0.5f); // as GridSetup lays it
@@ -119,7 +121,7 @@ namespace GE.Survival.Swarm
         double SoonRead(double ms)
         {
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); var g = Host.Ground; var gc = GroundCall; var feet = Feet; int all = soonOpen.Length;
-            int gcs = GateWho ? System.GC.CollectionCount(0) : 0, fresh = 0, again = 0, worstC = -1; double worstMs = 0, at0 = 0;
+            bool timed = GateWho || GateParts; int gcs = timed ? System.GC.CollectionCount(0) : 0, fresh = 0, again = 0, worstC = -1; double worstMs = 0, at0 = 0;
             while (SoonLeft > 0)
             {
                 bool re = soonNext >= all; byte o0 = 0, s0 = 0; float h0 = 0f;
@@ -127,15 +129,24 @@ namespace GE.Survival.Swarm
                 float wx = soonO.x + (c % soonNx + 0.5f) * soonFc, wz = soonO.y + (c / soonNx + 0.5f) * soonFc; bool ask = !re || soonDear[c] || LandMoved(g, gc, feet, c, wx, wz); soonDear[c] = false;
                 if (ask) { if (re) SoonAgain++; CellRead(g, gc, feet, wx, wz, out soonOpen[c], out soonHgt[c], out soonSnow[c]); LandKeep(g, gc, feet, c, wx, wz); }
                 else { SoonCheap++; if (soonOpen[c] != 0) { soonHgt[c] = g.SurfaceHeight(wx, wz); if (soonRules) soonSnow[c] = SnowPrice(SnowLeaves(gc, wx, wz, feet)); } }
-                if (GateWho)
+                if (timed)
                 {
-                    double t = MsSince(t0); if (t - at0 > worstMs) { worstMs = t - at0; worstC = c; } at0 = t; if (!re) fresh++;
+                    double t = MsSince(t0); if (t - at0 > worstMs) { worstMs = t - at0; worstC = c; } at0 = t; if (!re) fresh++; else if (!GateWho) again++;
                     else { again++; var w = WhoRow(whoOf?[c] ?? "?"); w[2]++; if (ask) w[5]++; bool same = o0 == soonOpen[c] && s0 == soonSnow[c]; if (same && Mathf.Abs(h0 - soonHgt[c]) <= 0.01f) w[3]++; else if (same) w[4]++; }
                 }
                 if (MsSince(t0) >= ms) break;
             }
-            double took = MsSince(t0); if (GateWho && ms < double.MaxValue && took > SoonMost) SoonMostWas = $"{fresh} cells for the first time and {again} again; the slowest one took {worstMs:0.00} ms (cell {worstC}, open {(worstC >= 0 ? soonOpen[worstC] : 0)}); C#'s memory clean-ups in it {System.GC.CollectionCount(0) - gcs}";
+            double took = MsSince(t0); if (timed && ms < double.MaxValue) SoonTell(took, worstMs, worstC); if (timed && ms < double.MaxValue && took > SoonMost) SoonMostWas = $"{fresh} cells for the first time and {again} again; the slowest one took {worstMs:0.00} ms (cell {worstC}, open {(worstC >= 0 ? soonOpen[worstC] : 0)}); C#'s memory clean-ups in it {System.GC.CollectionCount(0) - gcs}";
             return took;
+        }
+        /// <summary>gates only (GateParts or GateWho), one reading long: the frames timed; the most one frame read WITHOUT its one slowest question; the slowest question; every frame over GateLongMs with its slowest question's cell and place</summary>
+        public int SoonTimed { get; private set; } public double SoonRestMost { get; private set; } public double SoonSlowMost { get; private set; } public static double GateLongMs = 2.0;
+        public struct LongRead { public double Ms, SlowMs; public int Cell; public Vector2 At; public bool Open; }
+        public readonly List<LongRead> SoonLong = new List<LongRead>();
+        void SoonTell(double took, double slow, int c)
+        {
+            SoonTimed++; SoonRestMost = System.Math.Max(SoonRestMost, took - slow); SoonSlowMost = System.Math.Max(SoonSlowMost, slow);
+            if (took >= GateLongMs && c >= 0) SoonLong.Add(new LongRead { Ms = took, SlowMs = slow, Cell = c, At = new Vector2(soonO.x + (c % soonNx + 0.5f) * soonFc, soonO.y + (c / soonNx + 0.5f) * soonFc), Open = soonOpen[c] != 0 });
         }
         void SoonSwap(string more)
         {
