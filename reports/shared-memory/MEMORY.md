@@ -241,7 +241,7 @@
 - [Charcoal from dead fires](charcoal-from-dead-fires.md) — 30 Dec DECIDED: fire that dies with wood left gives charcoal = better fuel; ash is never a material
 - [Coder 6 LAG-1 + built player](coder6-lag-1.md) — 1 Jan DONE: build works, a third faster; waits for the word on mends; branch survival/lag-build-1
 - [Coder 6 BUILD-READY-1](coder6-build-ready-1.md) — 1 Jan DONE: 56bd3e8af taken for joint-17
-- [Coder 6 CO-OP-BASE-1](coder6-coop-base-1.md) — 1 Jan: step 1 pushed f75d7d914, Unity checks running; due 20:00 2 Jan
+- [Coder 6 CO-OP-BASE-1](coder6-coop-base-1.md) — 1 Jan: step 1 DONE, 34bb042aa handed in for joint-17; step 3 inside the item base
 - [Coder 6 ITEM-BASE-1](coder6-item-base-1.md) — 1 Jan: item plan accepted with rulings; no code before the joint-17 tip
 - [Coder 6 state 30 Dec](coder6-state-30-dec.md) — PARKED 31 Dec: heater-2 46b741974 green; park note in the shared notes folder, Coder6-PARK-2026-12-31.md
 - [Patrol: one behaviour, no script](patrol-one-behaviour-no-script.md) — 30 Dec DECIDED: signal draws, they search ~2 min, seeing him starts the fight, fire light reveals him, back next night; burn warning yes
