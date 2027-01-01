@@ -21,7 +21,13 @@ namespace GE.Survival.Hud
 
         // today's rule (FrozenDead.ClothPrice): without the coat worn the warm clothes take the no-coat price; the sheet holds both
         static bool NoCoat { get { var fd = FrozenDead.I; return fd && fd.settings && fd.settings.frozen != null && fd.ClothPrice != fd.settings.frozen.scrapsForClothes; } }
-        static System.Collections.Generic.List<Part> PartsNow(Recipe k) => k.PartsNoCoat.Count > 0 && NoCoat ? k.PartsNoCoat : k.Parts;
+        static System.Collections.Generic.List<Part> PartsNow(Recipe k) => k.PartsNoCoat.Count > 0 && NoCoat ? k.PartsNoCoat : WithCoat(k);
+        // WORN-BY-HAND-1: the lower price is for a coat in the pack, and that coat is a part like the others
+        static System.Collections.Generic.List<Part> WithCoat(Recipe k)
+        {
+            if (!GE.Survival.Core.WearRule.ByHand || k.Maker != "crash_clothes" || !FrozenDead.CoatForBench || k.Parts.Exists(p => p.Id == FrozenDead.CoatId)) return k.Parts;
+            return new System.Collections.Generic.List<Part>(k.Parts) { new Part { Id = FrozenDead.CoatId, N = 1 } };
+        }
 
         // the crash site's three loose kinds, by the row's id
         static int KindOf(string id) => id == CraftSlice.Metal ? 0 : id == CraftSlice.Cloth ? 1 : id == "powder_tin" || id == CraftSlice.Powder ? 2 : -1;
@@ -76,6 +82,7 @@ namespace GE.Survival.Hud
         /// <summary>Why the game holds a recipe back though its parts are there, or ""</summary>
         public string HeldBack(Recipe k)
         {
+            if (bag.Worn != null && (k.Maker == "crash_head_light" && GE.Survival.Rig.HeadLamp.SwitchOn && GE.Survival.Rig.HeadLamp.I || k.Maker == "crash_clothes" && FrozenDead.I)) return bag.Worn.Has(k.Gives) ? "made already" : ""; // WORN-BY-HAND-1
             switch (k.Maker)
             {
                 case "loop_axe": return "";
@@ -93,7 +100,9 @@ namespace GE.Survival.Hud
         public bool Give(MakeQueue.Job j)
         {
             var k = j.Recipe; bool ok = false; var me = Me;
-            switch (k.Maker)
+            bool toPack = bag.Worn != null && (k.Maker == "crash_head_light" || k.Maker == "crash_clothes"); // WORN-BY-HAND-1: into the pack; no room: handed back, as the other makes
+            if (toPack) ok = !bag.Worn.Has(k.Gives) && bag.Worn.Gear.IntoPack(k.Gives, k.Gives) >= 0;
+            else switch (k.Maker)
             {
                 case "loop_axe":
                     for (int n = 0; n < Mathf.Max(1, k.GivesN); n++) ok = bag.Inv.Add("axe", LoopCraft.NewAxe()) >= 0 || ok;

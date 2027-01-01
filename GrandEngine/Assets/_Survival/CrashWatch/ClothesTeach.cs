@@ -40,13 +40,13 @@ namespace GE.Survival.CrashWatch
             if (CraftSlice.On) { Marks(); return; } // CRAFT-SLICE-1: the bench stands at the wake hull and its list makes the clothes; the cloth on the dead stays marked
             int have = fd.ClothHave, price = fd.ClothPrice; var b = craft.TheBench; bool set = b != null && !craft.PlacingBench;
             Marks();
-            bool enough = !FrozenDead.ClothesOn && have >= price;
+            bool enough = !FrozenDead.HasClothes && have >= price;
             if (enough && b == null && !craft.PlacingBench && Time.time - offerT > 1f) { offerT = Time.time; Offer(); b = craft.TheBench; set = b != null; }
             // the cloth over the ghost: grey glass on white snow is not seen
-            bool drape = set && !b.Built && !FrozenDead.ClothesOn && b.Filled == 0 && Offered;
+            bool drape = set && !b.Built && !FrozenDead.HasClothes && b.Filled == 0 && Offered;
             if (!drape && benchCloth) { Destroy(benchCloth.gameObject); benchCloth = null; }
             else if (drape && !benchCloth) { benchCloth = new GameObject("cloth on the ghost (CLOTHES-CRAFT-1)").transform; benchCloth.SetPositionAndRotation(b.At, Quaternion.Euler(0f, b.Yaw, 0f)); var q = benchCloth.rotation; Box(benchCloth, b.At + q * new Vector3(0.35f, 0.52f, 0f), q, new Vector3(0.6f, 0.03f, 0.6f)); Box(benchCloth, b.At + q * new Vector3(0.35f, 0.34f, 0.3f), q, new Vector3(0.6f, 0.36f, 0.03f)); Box(benchCloth, b.At + q * new Vector3(0.35f, 0.34f, -0.3f), q, new Vector3(0.6f, 0.36f, 0.03f)); }
-            TreeMark(!FrozenDead.ClothesOn && enough && set && !b.Built && !craft.SticksBench, b);
+            TreeMark(!FrozenDead.HasClothes && enough && set && !b.Built && !craft.SticksBench, b);
             Fill(fd, have, price, b, set, enough);
         }
 
@@ -61,7 +61,7 @@ namespace GE.Survival.CrashWatch
         {
             foreach (var s in se.Spots)
             {
-                bool want = s.Root && Cloth(s) && !FrozenDead.ClothesOn; strips.TryGetValue(s, out var t);
+                bool want = s.Root && Cloth(s) && !FrozenDead.HasClothes; strips.TryGetValue(s, out var t);
                 if (want && !t) strips[s] = Strip(s); else if (!want && strips.ContainsKey(s)) { if (t) Destroy(t.gameObject); strips.Remove(s); }
             }
         }
@@ -157,13 +157,13 @@ namespace GE.Survival.CrashWatch
         void Say(string s, float sec) { if (fire) { mine = s; fire.Say(s, sec); } }
         void Fill(FrozenDead fd, int have, int price, LoopCraft.Bench b, bool set, bool enough)
         {
-            var N = CraftAsk.Needs; N.Clear(); int coat = FrozenDead.CoatC > 0f ? 1 : 0; CraftAsk.Makes = "clothes"; CraftAsk.Done = FrozenDead.ClothesOn;
-            CraftAsk.Open = !FrozenDead.ClothesOn && have > 0;
+            var N = CraftAsk.Needs; N.Clear(); int coat = FrozenDead.CoatForBench ? 1 : 0; CraftAsk.Makes = "clothes"; CraftAsk.Done = FrozenDead.HasClothes;
+            CraftAsk.Open = !FrozenDead.HasClothes && have > 0;
             if (coat > 0 || have < price) N.Add(new CraftAsk.Need { Id = "coat", Have = coat, Want = 1 }); // six cloth do without it: then it is not asked
             N.Add(new CraftAsk.Need { Id = "scrap", Have = have, Want = coat > 0 || have < price ? fd.settings.frozen.scrapsForClothes : price });
             CraftAsk.Bench = set; CraftAsk.BenchBuilt = set && b.Built; CraftAsk.BenchAt = set ? b.At : Vector3.zero;
             CraftAsk.Wood = new CraftAsk.Need { Id = craft.SticksBench ? "stick" : "deadwood", Have = set ? b.Filled : 0, Want = craft.BenchNeed };
-            int sum = have + coat * 100 + (set ? b.Filled * 1000 + (b.Built ? 100000 : 0) + 200000 : 0) + (FrozenDead.ClothesOn ? 1000000 : 0); if (sum != last) { last = sum; CraftAsk.ChangedAt = Time.time; }
+            int sum = have + coat * 100 + (set ? b.Filled * 1000 + (b.Built ? 100000 : 0) + 200000 : 0) + (FrozenDead.HasClothes ? 1000000 : 0); if (sum != last) { last = sum; CraftAsk.ChangedAt = Time.time; }
             // the next step: the nearest dead man with cloth, the tree (or the ghost once wood is about), the built bench
             CraftAsk.Next = false;
             if (CraftAsk.Open)
@@ -178,18 +178,18 @@ namespace GE.Survival.CrashWatch
             void V(string word, Vector3 at, float hold = 0f) { CraftAsk.Verb = true; CraftAsk.Key = "F"; CraftAsk.Word = word; CraftAsk.VerbAt = at; CraftAsk.Hold = hold; }
             if (se.Aimed != null) { V("search", se.Aimed.At, Mathf.Clamp01(se.HoldT / Mathf.Max(0.01f, r.S.searchHoldS))); if (Cloth(se.Aimed)) CraftAsk.LookedAt = Time.time; }
             else if (fd.Aimed != null) { V("search", fd.Aimed.At + Vector3.up * 0.3f, Mathf.Clamp01(fd.SearchT / Mathf.Max(0.01f, fd.settings.frozen.searchHoldS))); CraftAsk.LookedAt = Time.time; }
-            else if (set && !FrozenDead.ClothesOn && !craft.ListShown && craft.BenchAimed())
+            else if (set && !FrozenDead.HasClothes && !craft.ListShown && craft.BenchAimed())
             {
                 CraftAsk.LookedAt = Time.time; var at = b.At + Vector3.up * 0.5f; bool wood = fire.Live != null || fire.Hands.Count > 0;
                 if (b.Built) { if (enough) { V("make the warm clothes", at); line = "F: make the warm clothes"; } }
                 else { if (wood) V("lay the wood", at); line = $"the bench: {(craft.SticksBench ? "sticks" : "thin dead wood")} {b.Filled} / {craft.BenchNeed}{(wood ? ", F lays it" : "")}"; }
             }
             // the felled tree is too long to carry and heavy in pieces: one drag brings the whole of it, and it is cut by the bench
-            if (line.Length == 0 && set && !b.Built && Lying != null && Lying != fire.Dragged && fire.Hands.Count == 0 && !FrozenDead.ClothesOn)
+            if (line.Length == 0 && set && !b.Built && Lying != null && Lying != fire.Dragged && fire.Hands.Count == 0 && !FrozenDead.HasClothes)
             {
                 var me = one.Valley.Player.transform.position; var L = Lying; var ab = L.B - L.A; if (Flat(L.A + ab * Mathf.Clamp01(Vector3.Dot(me - L.A, ab) / Mathf.Max(0.01f, ab.sqrMagnitude)) - me).magnitude < 2.5f) line = "this dead tree fits the bench: cut it to length with the axe";
             }
-            if (line.Length == 0 && set && !b.Built && hadTree && !FrozenDead.ClothesOn)
+            if (line.Length == 0 && set && !b.Built && hadTree && !FrozenDead.HasClothes)
             {
                 if (fire.Dragged != null) { if (Flat(fire.Dragged.Mid - b.At).magnitude < 5f) line = "Q lets it go: then the axe cuts it to length for the bench"; }
                 else if (fire.Hands.Count == 0)

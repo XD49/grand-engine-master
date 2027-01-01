@@ -485,3 +485,6 @@ tree.stump_high_m,0.3,m of trunk a felled tree leaves standing (stand-in),0.1,1
 tree.stump_share,0.5,share of its tree's axe strokes that takes a stump out; rounded up (stand-in),0.1,2
 tree.stump_digs,8,digs of the shovel that take a stump out; thick or thin (stand-in),1,60
 tree.near_fall,0.8,share of its health gone from which a tree creaks and is about to fall (stand-in),0.5,1
+gear.worn_weighs,0,share of its kg a worn thing weighs on him; 0 = nothing as before; 1 = all of it (WORN-BY-HAND-1; the director 1 Jan: nothing),0,1
+anim.hunch_deg,14,deg his upper body leans forward standing and walking and running with no rifle in his hands; needs anim.plain_walk (HUNCH-1; the director picks; 0 = upright),0,25
+anim.hunch_rifle,0,share of that lean he keeps with the rifle in his hands and not aimed (HUNCH-1; 0 = none),0,1

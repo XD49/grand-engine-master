@@ -119,6 +119,8 @@ namespace GE.Survival.Loop
         public HotThing(HotKind kind, float c, float firstC, double nowS, float behindS) : this(kind, c, nowS - behindS) { FirstC = firstC; }
 
         public bool Out => C <= Kind.OutC;
+        // a thing tells its kind, as Worn and GearThing do: a dropped bundle asks it what it is when he takes it back
+        public override string ToString() => Kind.Id;
 
         // any length of time in one step, so a night asleep costs the same as a night awake
         public void Cool(float airC, double nowS)

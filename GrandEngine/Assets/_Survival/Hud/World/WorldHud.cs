@@ -182,8 +182,8 @@ namespace GE.Survival.Hud
                 win = hud.ShowWindow(bag.Inv);
                 win.NameOf = bag.ShownName; win.Moving = bag.HandBack; win.DropOut = bag.DropOut;
                 win.AboutOf = id => carry ? $"{carry.KgOf(id):0.##} kg each; {bag.Inv.StackOf(id)} to a place" : "";
-                win.WornByFlag = g => { var h = win.HoldsToday(g); return h == "clothes" && GE.Survival.Camp.FrozenDead.ClothesOn ? "clothes" : h == "head_lamp" && GE.Survival.Rig.HeadLamp.I && GE.Survival.Rig.HeadLamp.I.Worn ? "head_lamp" : h == "rifle" && patrol && patrol.HasRifle ? "rifle" : null; };
-                win.ChargeOf = g => win.Charged(g) && win.WornByFlag(g) == "head_lamp" ? GE.Survival.Rig.HeadLamp.I.Share : -1f; // the worn lamp's own cell (ShareOf is a pack thing's: 0 for any device)
+                win.WornByFlag = g => { if (bag.Worn != null) return null; /* WORN-BY-HAND-1: what he wears lies in its place as a thing */ var h = win.HoldsToday(g); return h == "clothes" && GE.Survival.Camp.FrozenDead.ClothesOn ? "clothes" : h == "head_lamp" && GE.Survival.Rig.HeadLamp.I && GE.Survival.Rig.HeadLamp.I.Worn ? "head_lamp" : h == "rifle" && patrol && patrol.HasRifle ? "rifle" : null; };
+                win.ChargeOf = g => win.Charged(g) && (win.WornByFlag(g) == "head_lamp" || bag.Worn != null && bag.Worn.InPlace(g) == "head_lamp") && GE.Survival.Rig.HeadLamp.I ? GE.Survival.Rig.HeadLamp.I.Share : -1f; // the worn lamp's own cell (ShareOf is a pack thing's: 0 for any device)
                 win.Refused += why => Debug.Log("PACK-WINDOW-1: " + why);
                 make = new WindowMake(bag, () => Him ? Him.transform : null); win.World = make; win.HeldBack = make.HeldBack; win.ReachNow = () => make.Ask(win.Book);
                 win.Queue.Done = j => make.Give(j);
@@ -194,12 +194,14 @@ namespace GE.Survival.Hud
             if (win.Open != bag.PackShown) win.Show(bag.PackShown);
             int bites = MachineBites(); if (win.Open && bitesSeen >= 0 && bites > bitesSeen) win.Flash(); bitesSeen = bites; // PACK-FLASH-1: a machine bit him, the window stays open and flashes
             if (!win.Open) return;
+            win.WearClick = bag.Worn != null ? bag.Worn.CanWear : (System.Func<int, bool>)null; // WORN-BY-HAND-1
             win.Weight = carry ? $"weight {kg:0.0} / {carry.limitKg:0} kg" : ""; // pack and bar; worn gear has no weight today (a note for us, not for him)
             win.WeightLoud = carry && kg > carry.limitKg + 0.001f;
             var snow = one != null ? one.Snow : null; if (snow && !float.IsNaN(snow.ShownFeltC)) feltC = snow.ShownFeltC;
             win.FeelsLike = float.IsNaN(feltC) ? "" : $"feels like {feltC:0} \u00b0C";
             int cells = bag.Inv.CountOf("power_cell");
             win.GearLine = $"warmth from gear: {(GE.Survival.Camp.FrozenDead.ClothesOn ? "warm clothes on" : "none")}    spare cells: {cells}";
+            if (bag.Worn != null) win.GearLine = $"warmth from gear: {bag.Worn.Warm(bag.ShownName)}    spare cells: {cells}"; // WORN-BY-HAND-1
             var m = Mouse.current; if (m == null) return;
             win.Tick(new OneWindowView.Pointer { At = m.position.ReadValue(), LeftDown = m.leftButton.wasPressedThisFrame, LeftUp = m.leftButton.wasReleasedThisFrame, RightDown = m.rightButton.wasPressedThisFrame,
                 Shift = kb != null && kb.shiftKey.isPressed, Ctrl = kb != null && kb.ctrlKey.isPressed });

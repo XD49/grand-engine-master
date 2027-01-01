@@ -12,6 +12,7 @@ namespace GE.Survival.Rig
         {
             SwStatic("gear.head_lamp", () => HeadLamp.SwitchOn, v => HeadLamp.SwitchOn = v); // off: no head light is made
             SwStatic("anim.knee_reach", () => PlayerRig.KneeReach, v => PlayerRig.KneeReach = v); // KNEES-1, off: his feet on the loose snow's top, as before
+            SwStatic("anim.plain_walk", () => AnimMix.MixBody.PlainWalkOn, v => AnimMix.MixBody.PlainWalkOn = v); // WALK-UNARMED-1, off: with no rifle in his hands he still goes in the rifle set, turned about 40 deg
             SwStatic("gear.snowshoes", () => Snowshoes.SwitchOn, v => Snowshoes.SwitchOn = v); // off: no snowshoes are made
             Where<SnowshoesSettings>(() => new[] { SnowshoesSettings.Live });
             H<SnowshoesSettings>("shoes.cost_stick", s => s.costStick, (s, v) => s.costStick = v);
