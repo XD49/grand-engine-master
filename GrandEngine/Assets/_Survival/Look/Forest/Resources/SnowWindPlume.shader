@@ -28,7 +28,7 @@ Shader "GE/Survival/Look/SnowPlume"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             #include "ForestAir.hlsl"
-            float4 _GES_Count; half4 _GE_Wx; float4 _GES_MapWin; float4 _GES_Fire0; float4 _GES_Fire1; half4 _GES_FireCol0; half4 _GES_FireCol1; half4 _GEF_AirSnowCol;
+            float4 _GES_Count; float4 _GES_PlumeC; /* xy = the squares shifted by this share of a square (the far plumes' second set) */ half4 _GE_Wx; float4 _GES_MapWin; float4 _GES_Fire0; float4 _GES_Fire1; half4 _GES_FireCol0; half4 _GES_FireCol1; half4 _GEF_AirSnowCol;
             float4 _GEF_Haze;  // look.day_haze: xyz toward the sun, w its strength (0 = off)
             float4 _GES_Plume; // x = strength 0..1 by the world wind, y = a FULL plume's length m, z = its height m, w = the side of a square m
             TEXTURE2D(_GES_Map); SAMPLER(sampler_GES_Map); TEXTURE2D(_GES_Feet); SAMPLER(sampler_GES_Feet);
@@ -40,11 +40,11 @@ Shader "GE/Survival/Look/SnowPlume"
             // (the field) is strong and loose snow lies. Between them you see the ground behind.
             // // WIND SYSTEM: the world wind field (r speed factor, b lift, a spill)
             struct A { float4 v : POSITION; float2 id : TEXCOORD0; }; // v.x = along the ribbon 0..1, v.y = its side -1..1; id = the square, counted from the camera's
-            struct V { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; float4 sp : TEXCOORD1; float4 k : TEXCOORD2; float2 uv : TEXCOORD3; }; // k: x strength, y seed, z length m, w unused
+            struct V { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; float4 sp : TEXCOORD1; float4 k : TEXCOORD2; float3 uv : TEXCOORD3; }; // k: x strength, y seed, z length m, w unused
             V vert(A i)
             {
                 V o; float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z; float cell = _GES_Plume.w;
-                float2 ci = floor(_WorldSpaceCameraPos.xz / cell) + i.id;
+                float2 ci = floor(_WorldSpaceCameraPos.xz / cell - _GES_PlumeC.xy) + i.id + _GES_PlumeC.xy;
                 float best = 0.0, h = 0.0; float2 src = 0.0; float4 fb = float4(1, 0, 0, 0); float e = 1.5 * _GES_MapWin.z;
                 float mode = _GES_PlumeB.x; int tries = mode > 1.5 ? 2 : mode > 0.5 ? 8 : 3;
                 for (int q = 0; q < tries; q++)
@@ -87,7 +87,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 float S = lerp(mode > 1.5 ? smoothstep(0.25, 0.6, best) : mode > 0.5 ? smoothstep(0.15, 0.5, best) : smoothstep(0.42, 0.9, best), 1.0, mode > 0.5 && mode < 1.5 ? 0.0 : saturate(lS * 2.0)) * saturate(wS + lS) * (best > 0.0 ? 1.0 : 0.0) * steepK; // under a downwash the snow lifts everywhere, not only at a lip
                 float big = saturate(max(_GES_Plume.x, lS));
                 float L = _GES_Plume.y * (0.45 + 0.55 * big) * (0.6 + 0.8 * r2), Hh = _GES_Plume.z * (0.35 + 0.65 * big) * (0.55 + 0.9 * r3);
-                { float sp = fb.a * saturate(fb.r); L *= 1.0 + 1.5 * sp; Hh *= 1.0 + 3.0 * sp; } // off a lip the air leaves the ground: the plume is thrown several metres up and far out
+                { float sp = fb.a * saturate(fb.r); L *= 1.0 + (mode > 0.5 && mode < 1.5 ? 0.7 : 1.5) * sp; Hh *= 1.0 + 3.0 * sp; } /* g15: a far plume was one sheet 30 m long and 16 m wide; now shorter and a third as wide */ // off a lip the air leaves the ground: the plume is thrown several metres up and far out
                 float base = 0.0;
                 if (mode > 1.5)
                 {   // a streamer: its own height (most low, few high), nearly level, fainter the higher it runs; a face or a lip throws it higher
@@ -103,9 +103,9 @@ Shader "GE/Survival/Look/SnowPlume"
                 if (mode > 1.5) { float2 uvc = (c.xz - _GES_MapWin.xy) * _GES_MapWin.z; if (all(uvc > 0.01) && all(uvc < 0.99)) c.y += SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uvc, 0).r - h; } // it follows the ground under it, it does not cut into a rise
                 float3 tan = normalize(wdir * L + float3(0, Hh * 0.6 * pow(max(u, 0.08), -0.4), 0));
                 float3 ev = normalize(_WorldSpaceCameraPos - c); float3 sv = cross(tan, ev); sv = sv / max(1e-3, length(sv));
-                float3 ws = c + sv * (i.v.y * (mode > 0.5 && mode < 1.5 ? 0.4 + (1.0 + 0.6 * Hh) * u : mode > 1.5 ? 0.08 + (0.18 + 0.35 * base) * u + 0.10 * Hh : 0.10 + (0.25 + 0.45 * Hh) * u));
+                float3 ws = c + sv * (i.v.y * (mode > 0.5 && mode < 1.5 ? 0.25 + (0.45 + 0.22 * Hh) * u : mode > 1.5 ? 0.08 + (0.18 + 0.35 * base) * u + 0.10 * Hh : 0.10 + (0.25 + 0.45 * Hh) * u));
                 o.ws = ws; o.pos = S < 0.02 ? float4(0, 0, 0, 0) : TransformWorldToHClip(ws); o.sp = ComputeScreenPos(o.pos);
-                o.k = float4(S, seed, L, mode > 1.5 ? 1.7 * lerp(1.0, 0.6, saturate(lH * 2.0)) : mode > 0.5 ? 2.4 : 1.0); /* run g14: the rim wall was white smoke; its streamers are dimmer and lower now */ o.uv = float2(u, i.v.y); return o;
+                o.k = float4(S, seed, L, mode > 1.5 ? 1.7 * lerp(1.0, 0.6, saturate(lH * 2.0)) : mode > 0.5 ? 3.0 : 1.0); /* run g14: the rim wall was white smoke; its streamers are dimmer and lower now */ o.uv = float3(u, i.v.y, sv.y); return o;
             }
             half4 frag(V i) : SV_Target
             {
@@ -113,7 +113,8 @@ Shader "GE/Survival/Look/SnowPlume"
                 // torn wisps that run out along the plume with the wind
                 float n1 = GefNoise(float2(u * L * 0.8 - run * 0.8 + seed * 40.0, s * 1.2 + seed * 9.0));
                 float n2 = GefNoise(float2(u * L * 2.4 - run * 1.9 + seed * 11.0, s * 2.8 + seed * 23.0));
-                float a = i.k.x * smoothstep(0.28, 0.78, n1 * 0.6 + n2 * 0.4) * smoothstep(0.0, 0.12, u) * pow(1.0 - u, 1.3) * saturate(1.0 - s * s);
+                bool farP = _GES_PlumeB.x > 0.5 && _GES_PlumeB.x < 1.5;
+                float a = i.k.x * smoothstep(farP ? 0.15 : 0.28, farP ? 0.6 : 0.78, n1 * 0.6 + n2 * 0.4) * smoothstep(0.0, 0.12, u) * pow(1.0 - u, 1.3) * saturate(1.0 - s * s);
                 float2 suv = i.sp.xy / i.sp.w; float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams); float me = i.sp.w;
                 a *= saturate((scene - me) / 0.35) * saturate((me - _GES_PlumeB.w) / 3.0) * (1.0 - smoothstep(_GES_PlumeB.y, _GES_PlumeB.z, me)); // gone within 2.5 m of the lens: a ribbon that close smeared half the sky
                 float3 ev = normalize(_WorldSpaceCameraPos - i.ws); half3 sunK = 1;
@@ -130,8 +131,8 @@ Shader "GE/Survival/Look/SnowPlume"
                 half3 c = max(_GEF_AirSnowCol.rgb, _GE_Wx.rgb * _GE_Wx.a) * 1.06;
                 float3 d0 = i.ws - _GES_Fire0.xyz, d1 = i.ws - _GES_Fire1.xyz;
                 c += _GES_FireCol0.rgb * (_GES_Fire0.w * 2.2 / (dot(d0, d0) + 1.5)) + _GES_FireCol1.rgb * (_GES_Fire1.w * 2.2 / (dot(d1, d1) + 1.5));
-                c *= sunK; { half3 cf = MixFog(c, ComputeFogFactor(i.pos.z)); c = lerp(cf, c, _GES_PlumeB.x > 0.5 && _GES_PlumeB.x < 1.5 ? 0.5 : 0.0); } // a far plume keeps half its own light through the fog: spindrift off a crest is lit snow, brighter than the air before it (g13: at 70 m it had the fog's own colour and could not be seen)
-                return half4(c * a, a * 0.55);
+                c *= sunK; if (farP) c *= lerp(half3(0.50, 0.58, 0.74), half3(1, 1, 1), smoothstep(-0.5, 0.35, s * i.uv.z)); /* a plume has an under side the sky does not light: grey-blue below, lit on top. White on white fog it could not be seen (g15) */ { half3 cf = MixFog(c, ComputeFogFactor(i.pos.z)); c = lerp(cf, c, _GES_PlumeB.x > 0.5 && _GES_PlumeB.x < 1.5 ? 0.5 : 0.0); } // a far plume keeps half its own light through the fog: spindrift off a crest is lit snow, brighter than the air before it (g13: at 70 m it had the fog's own colour and could not be seen)
+                return half4(c * a, a * (farP ? 0.85 : 0.55));
             }
             ENDHLSL
         }

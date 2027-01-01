@@ -271,7 +271,7 @@ namespace GE.Survival.Look.Forest
             else { float a = (-b.Half.y - oz) / ez, c = (b.Half.y - oz) / ez; if (a > c) { float q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return -1f; }
             return t0;
         }
-        static readonly float[] fanOpen = { 0f, 1f / 16f, -1f / 16f, 1f / 8f, -1f / 8f }, fanRoom = { 0f, 1f / 6f, -1f / 6f, 1f / 3f, -1f / 3f };
+        static readonly float[] fanOpen = { 0f, 1f / 20f, -1f / 20f, 1f / 10f, -1f / 10f } /* g15: behind a 1 m gap the jet was whole to 4 m, 3/4 to 8 m, gone after; now whole to 5 m, 3/4 to 10 m: about 8 widths */, fanRoom = { 0f, 1f / 6f, -1f / 6f, 1f / 3f, -1f / 3f };
         /// <summary>What the blockers leave of the wind at a place. Share: 0 = none, 1 = all, up to 1 + EndGain beside a wall's end. Lift: 0..1, the air climbing a
         /// windward face. boxes = the blockers to ask (any list: those out of reach are skipped); ground = the ground's height at the place; windToward = unit.</summary>
         public static Reading At(List<WindBox> boxes, float ground, Vector2 windToward, float x, float z)

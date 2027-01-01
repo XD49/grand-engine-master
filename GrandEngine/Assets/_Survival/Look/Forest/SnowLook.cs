@@ -85,7 +85,7 @@ namespace GE.Survival.Look.Forest
             var m = new Mesh { name = name, hideFlags = HideFlags.HideAndDontSave }; m.SetVertices(v); m.SetUVs(0, id); m.SetTriangles(tri, 0); m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f); return m;
         }
         static Mesh stream; static MaterialPropertyBlock streamBlock;
-        static Mesh plume; static Material plumeMat; static MaterialPropertyBlock plumeBlock, plumeFar; static readonly int idPlume = Shader.PropertyToID("_GES_Plume"), idPlumeB = Shader.PropertyToID("_GES_PlumeB");
+        static Mesh plume; static Material plumeMat; static MaterialPropertyBlock plumeBlock, plumeFar, plumeFar2; static readonly int idPlumeC = Shader.PropertyToID("_GES_PlumeC"); static readonly int idPlume = Shader.PropertyToID("_GES_Plume"), idPlumeB = Shader.PropertyToID("_GES_PlumeB");
         public static bool FarPlumes = true; public static float FarLenM = 12f, FarHighM = 2f; // a far plume's base length and height; at a full lip 2.5 and 4 times that
         // ---------------- LOCAL WINDS (the Lead, 1 Jan: the searcher's downwash) ----------------
         /// <summary>The shape of a local wind. Outward = a downwash: it blows out from under the source along the ground, strongest at the rim. (A blast is not built yet.)</summary>
@@ -251,6 +251,10 @@ namespace GE.Survival.Look.Forest
                 if (plumeFar == null) plumeFar = new MaterialPropertyBlock();
                 plumeFar.SetVector(idPlume, new Vector4(pk, FarLenM, FarHighM, 8f)); plumeFar.SetVector(idPlumeB, new Vector4(1f, 95f, 115f, 14f)); // was 55..64 m: a lip 55 m above the eye and 40 m off is 68 m away, so the cliff seen from its foot was OUT OF RANGE (worked out, run g11 showed nothing there)
                 Graphics.DrawMesh(plume, Matrix4x4.identity, plumeMat, 0, cam, 0, plumeFar, false, false, false);
+                // g15's count: the far plumes stood but could not be seen (few, huge, white on white). They are smaller now (shader), so a second set in squares shifted by half fills the lip
+                if (plumeFar2 == null) plumeFar2 = new MaterialPropertyBlock();
+                plumeFar2.SetVector(idPlume, new Vector4(pk, FarLenM, FarHighM, 8f)); plumeFar2.SetVector(idPlumeB, new Vector4(1f, 95f, 115f, 14f)); plumeFar2.SetVector(idPlumeC, new Vector4(0.5f, 0.5f, 0f, 0f));
+                Graphics.DrawMesh(plume, Matrix4x4.identity, plumeMat, 0, cam, 0, plumeFar2, false, false, false);
             }
         }
         static void SetFire(int idP, int idCol, Light l)
