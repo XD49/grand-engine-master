@@ -35,6 +35,8 @@ Off, no trunk is under the rule and every new test is skipped. One run with it o
 - **Off equals today:** the stored map on seed 7 has the same 568 closed cells and the same mark as the joint-16 run, and no trunk came under the rule. That is the map on one seed, not every other part of the game.
 - The two red lines on seed 7: 25 closed cells round the trunk after the fight and after the load, 22 before. They did not come back in the repeat. Likely cause, not proven: pressed snow, so the trunk stood out more. The check now accepts a changed cell only where the trunk passed 20 cm over the measured ground, and prints the heights.
 
+- **Seed 1 again with map-read-1 merged in (d9343437b): GREEN.** 36 trunks under the rule; 3 machines sent, none in the trunk, all 3 came round it to him; with the rule off by hand 8 times in the trunk. Cut, save and load held. No exceptions, 60 switches taken, 0 refused.
+
 ## Not shown
 - **That the rule itself holds a body or stops a bite.** The map led the machines round. Once a body was turned or held; by what is not known.
 
