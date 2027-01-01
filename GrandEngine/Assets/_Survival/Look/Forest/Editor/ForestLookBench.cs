@@ -369,7 +369,7 @@ namespace GE.Survival.Look.Forest.EditorTools
             if (parts.Contains("cost"))
             {
                 yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(f, "gfsun", 180f); yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
-                var sets = new List<string> { "today", "today2", "haze+noshaft+softoff", "haze+march+softoff", "haze+softoff", "haze+noshaft", "haze+noshaft+softurp", "haze", "colour", "haze+snowbest", "haze+snowbest+colour", "haze+snowbest+colour2" };
+                var sets = new List<string> { "today", "today2", "haze+noshaft+softoff", "haze+march+softoff", "haze+softoff", "haze+noshaft", "haze+noshaft+softurp", "haze", "colour", "snowbest", "haze+snowbest", "haze+snowbest+colour", "haze+snowbest+colour2" };
                 var got = new Dictionary<string, List<double>>(); foreach (var s in sets) got[s] = new List<double>();
                 var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
                 for (int round = 0; round < 7; round++)

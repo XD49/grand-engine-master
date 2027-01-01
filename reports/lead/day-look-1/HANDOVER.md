@@ -27,8 +27,19 @@ Fog distance is not touched: today's fog (his pick A).
 - Drift lines read as thin drawn lines under flat light.
 - Loose logs and sticks get no snow (another team's material: needs a hook in the wood pieces' material). Tracks have no raised rim (needs a hook in SnowPrints).
 
-## Cost
-NOT measured clean for the final set. Disturbed readings (another editor beside): haze all on about +0.7 ms a draw, all snow about +1.0 to +1.5, colour about +0.1. A clean run alone is owed; do not quote totals until then.
+## Cost (clean: run alone from start to end, 1 Jan 2027, home PC, ms a draw, noise about 0.1)
+| Set | ms | Over today |
+|---|---|---|
+| today | 3.49 | |
+| FINAL SET (snow 3d + haze + rays + soft edge + colour step 2) | 5.27 | +1.78 |
+| all snow 3d alone | 5.06 | +1.57 |
+| haze all on, alone | 4.09 | +0.60 |
+| haze without rays and soft edge | 3.76 | +0.27 |
+| rays (the bloom) | | +0.01 to +0.11 |
+| soft edge by distance | | +0.22 |
+| colour, either step | 3.44 | 0 (inside the noise) |
+| for comparison: old march | | +0.23 |
+On top of the snow the haze adds only +0.20. The snow is 88% of the cost. The laptop is the limit and is NOT measured: this is the home PC.
 
 ## How to re-make the pictures
 Bench: `-executeMethod GE.Survival.Look.Forest.EditorTools.ForestLookBench.RunAndQuit -flMode haze -flParts fu,clip,cost -flHazeVis 1 -flCams <cams.txt> -flClip <dir> -flOut <dir> -mySwitches <csv>`; snow: `-flMode snow -flParts c3,cost`. `bench.txt` ends in `PASS`. Unity changes `Assets/_Survival/Settings/SurvivalGround.mat` during a run: restore it, never commit it.
@@ -37,4 +48,4 @@ Bench: `-executeMethod GE.Survival.Look.Forest.EditorTools.ForestLookBench.RunAn
 `reports/lead/day-look-1/README.md`, `HAZE.md`, `HAZE2.md`; `reports/lead/snow-look-2/README.md`, `PASS3D.md`; `reports/lead/forest-look-1/README.md`, `NIGHT-SET.md`. Pictures and clips are on the home PC only (not in git).
 
 ## Still open
-Clean cost; the rest of DAY-LOOK-1 (sky gradient and clouds, ice in the air, morning twilight still, ground wind under the low sun); the night set for joint-17 (`airglow`, `airshafts`, `fireshadow`) on the final joint-16 commit.
+Cost on the laptop; the rest of DAY-LOOK-1 (sky gradient and clouds, ice in the air, morning twilight still, ground wind under the low sun); the night set for joint-17 (`airglow`, `airshafts`, `fireshadow`) on the final joint-16 commit.
