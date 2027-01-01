@@ -2,7 +2,42 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-6: CROSS CARRIER on 8 plates, 1 core, 2 kinetic modules (newest)
+## STATUS 1 Jan 2027, SHEPHERD-7: the ONE-ARMED Cross Carrier and its staff swing (newest)
+
+Director's verdict on the SHEPHERD-5 clips: the sleeve and piston mechanism is REJECTED. He wants one arm that swings a staff with a weight on top, a heavy swing that brings the tower from the back down to the ground, then the weight starts hitting; a stronger impact; rollers that come up out of plain ground (none lying in sight); thicker legs and a better silhouette. SHEPHERD-5 and SHEPHERD-6 below are out of date for the body and the mechanism.
+
+- `REF_ONE_ARM_SWING.md`: the reference note (how a heavy staff is swung one-handed; games named as method; machines with one great arm). Words only, nothing downloaded.
+- `SHEPHERD7_silhouettes.jpg`: four proportions, black on fog at 10 m, side and front, carrying and at the hit, beside the player and a roller.
+- Clips of my best two, 24 fps, OUTSIDE git in `D:/Game Dev/wind-clips/enemy/`:
+
+| Clip | What |
+|---|---|
+| `cross_carrier_onearm_A_side.mp4`, `..._A_threequarter.mp4` | A OX. The tower leans on the back, is thrown over the top, its heavy head beats the ground, then lifts and beats again every 2 s. |
+| `cross_carrier_onearm_B_side.mp4`, `..._B_threequarter.mp4` | B CRANE. The staff drags behind, the wrist twirls it over the top, its foot stabs the ground, it stands upright and a weight drops down it every 2 s. |
+
+Key-frame strips: `SHEPHERD7_A_side_keyframes.jpg`, `SHEPHERD7_A_threequarter_keyframes.jpg`, `SHEPHERD7_B_side_keyframes.jpg`, `SHEPHERD7_B_threequarter_keyframes.jpg` (copies beside the clips).
+
+The design, all my proposal:
+- ONE arm on one side: a drum shoulder, a high elbow, a ROTARY WRIST with a clamp. No hand, no fingers.
+- Legs as thick as the arm, knees backward, wide feet. Leg lengths are now fixed (real two-bone solve), they no longer stretch.
+- Wind-up is a crouch. The rear foot steps back to brace and the front foot steps out and lands with the hit.
+- At every hit: camera shake, a ring of snow thrown out, clods in the air, the body sinks, the censer and chains swing.
+- Each blow: one roller bursts up through flat snow, lights its eye and rolls at the player. No shells or mounds lie in sight.
+- 1 core mid-body. Module 1 = the ARM DRIVE at the shoulder (swings the staff and lifts the weight; it replaces the hoist motor). Module 2 = the walk drive at the hip. 8 plates: hood 1, chest 2, back 2, shoulder guard 1, hip guards 2.
+
+Weak points:
+- I show TWO readings of his words because I could not tell which he means: the head beats the ground (A), or the foot stabs and a weight drops (B).
+- The fog is thinned from our 19 m to 60 m on the near things so the black shape reads. In our real fog black turns mid grey at 10 m.
+- From the front all four are a cluttered block; only the side view is strong.
+- A and C may read as a crouching beast.
+- In A the head lands about 5 m ahead of the body: it is also a weapon against the player. That is not designed or asked for.
+- In B the staff tip passes about 10 m above the ground in the twirl and leaves the frame.
+- Block animation: no twist of the body into the swing, the staff passes beside the body on one side, snow is cubes, no sound.
+- The plates and modules are in words only; the SHEPHERD-6 plate sheet is not redone on this body.
+
+Made with `tools/cc7.py` (Blender 5.1 headless, Eevee), `tools/shep7.py`, `tools/clip7.py`. No AI.
+
+## STATUS 1 Jan 2027, SHEPHERD-6: CROSS CARRIER on 8 plates, 1 core, 2 kinetic modules
 
 Director's decision: ONE core mid-body, TWO kinetic modules (hoist motor at the rail top, walk drive at the hip), EIGHT large plates. Which plate covers what and the plate health come from the Systems page `reports/lead/talk-pages-01-01/cross-carrier-req-1.html`. Shapes, sizes and places are my proposal.
 
