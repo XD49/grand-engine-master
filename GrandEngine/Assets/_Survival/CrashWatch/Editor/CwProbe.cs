@@ -1183,9 +1183,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             // ---- waiting for the patrol: he stands where he wakes, facing the nose ----
             float lastCold = Time.time; int restarts0 = N.Restarts;
-            while (p.Patrol1AtS < 0f && Time.time - woke < r.S.patrolAfterWakeS + 20f) { In5.Tick(); if (Time.time - lastCold >= 10f) { lastCold = Time.time; Say("  " + Cold()); } yield return null; }
+            // with crash.patrol_search on, the night's parts decide (CrashWatchPatrolSearch.SearchDue): the crash draws the first patrol as he wakes, and it
+            // comes from a point of its route that the seed picks, at 2.3 m/s (no swarm is made yet). Its own draw again here, for visit 0
+            bool byParts = CrashWatchPatrol.SearchOn && r.S.ownJobOn; float alongM = (float)new System.Random(r.T.Seed * 811 + 3).NextDouble() * r.S.routeAlongM, partsS = alongM / 2.3f;
+            while (p.Patrol1AtS < 0f && Time.time - woke < (byParts ? partsS : r.S.patrolAfterWakeS) + 20f) { In5.Tick(); if (Time.time - lastCold >= 10f) { lastCold = Time.time; Say("  " + Cold()); } yield return null; }
             float want = takeAxe && p.AxeAtS >= 0f ? Mathf.Min(r.S.patrolAfterWakeS, p.AxeAtS + r.S.patrolAfterAxeS) : r.S.patrolAfterWakeS;
-            Check(p.Patrol1AtS >= 0f && Mathf.Abs(p.Patrol1AtS - want) < 1.5f, $"the first patrol appears {p.Patrol1AtS:0.0} s after waking (wanted {want:0.0}: {r.S.patrolAfterAxeS:0} s after the axe at {p.AxeAtS:0.0}, or {r.S.patrolAfterWakeS:0} s after waking), the clock {O.Clock.Face}");
+            if (byParts) Check(p.Patrol1AtS >= 0f && Mathf.Abs(p.Patrol1AtS - partsS) < 1.5f, $"the first patrol appears {p.Patrol1AtS:0.0} s after waking (wanted {partsS:0.0}: the night's part draws it at once, {alongM:0} m along its route at 2.3 m/s), the clock {O.Clock.Face}");
+            else Check(p.Patrol1AtS >= 0f && Mathf.Abs(p.Patrol1AtS - want) < 1.5f, $"the first patrol appears {p.Patrol1AtS:0.0} s after waking (wanted {want:0.0}: {r.S.patrolAfterAxeS:0} s after the axe at {p.AxeAtS:0.0}, or {r.S.patrolAfterWakeS:0} s after waking), the clock {O.Clock.Face}");
             var sw = p.Swarm; var life = p.Life;
             if (!sw) { Say("RESULT cw19: no swarm"); In5.End(); Done(1); yield break; }
             Check(sw.Alive == r.S.patrolN, $"{sw.Alive} of {r.S.patrolN} came, {Flat(p.LastSpawnAt - sp).magnitude:0} m from him, {r.ZoneDist(p.LastSpawnAt):0} m from the nearest crash fire; health {sw.settings.hp:0}; speed (his walk x {sw.settings.walkShare.x:0.00}-{sw.settings.walkShare.y:0.00} ; snow slows them as it slows him); bite {life.settings.biteHurt:0} per {life.settings.biteEveryS:0.0} s within {life.settings.meleeM:0.00} m; fire role {(life.settings.dragsMax > 0 ? "ON" : "off")}");
