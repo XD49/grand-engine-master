@@ -28,7 +28,7 @@ for v in o.data.vertices:
 F = {"object": "PL_UnderSuit", "armature": ARM.name, "rig": "mixamorig", "units": "metres, FBX_SCALE_ALL, -Z forward, Y up",
      "tris": sum(len(p.vertices) - 2 for p in o.data.polygons), "verts": len(o.data.vertices), "bones_used (verts)": used,
      "textures": {"recommended": "tex_256", "spare": "tex_512", "maps": maps["256"]},
-     "detail_normal": {"file": "PL_SuitWeave_DN.png", "tiling": 24.6, "strength": .5, "note": "URP Lit detail normal, UV0; plain weave, no direction"},
+     "detail_normal": {"file": "PL_SuitWeave_DN.png", "tiling": 49.2, "strength": .25, "note": "URP Lit detail normal, UV0; plain weave, no direction"},
      "tint": "albedo x (suit colour x 2) where the T mask is white (MULTIPLY); dirt and frost already lower T, so they stay in any colour",
      "per_player": True}
 json.dump(F, open(OUT + "/HANDOVER_facts.json", "w"), indent=1)
