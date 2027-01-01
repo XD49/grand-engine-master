@@ -539,3 +539,18 @@ the field again; each with the list's own cost, the number of draws that did wor
 **For the cheaper-snow list (not chased, by order):** the snow's tracks pass printed 114 to 138 ms in run wc1. It is the snow's own, not the wind's.
 
 **New wall views for proof (a):** `wall_q` (from 8 m up, off the wall's end on the windward side) and `wall_leeq` (the same from the lee side).
+
+## Run g16 (1 Jan, 16:21:28 to 16:28:30, beside one other editor): the remade passes compile and give g15's answers
+
+0 errors, PASS, off = today max difference 0. The rewritten blocker map gives the same numbers as g15 for the wall and the room (wall: 0.79 with lift
+0.6 at 1 m before the face, 0 behind to 16 m, 1.00 at 30 m; room 0, roofed). So the rewrite did not change the answers. Its cost is NOT measured here.
+
+- **Gap jet:** whole to 3 m, 0.74 at 5 and 8 m, gone at 11 m: about 8 to 10 gap widths. Done by numbers; by eye it is still only a wisp at the gap.
+- **Wall, one frame (`wall_one`): FAILS, my camera again.** From 14 m up and 25 m off, the wall is not in the picture at all (haze and trunks; I did not
+  find it). `wall_q` (8 m up, 20 m off the end) does show it: streaming snow on the windward side, the wall, bare calm snow in the lee, in one frame. It
+  does NOT show the gale returning beyond the lee, and there is no windward pile: no pile exists, the snow's heights are not mine; only the air's lift is drawn.
+- **The lee filling in as a moving line: NOT JUDGED.** The clip was filmed from `wall_one`, where the wall cannot be seen.
+- **Cliff plumes: FAIL, a fourth time.** Smaller, doubled and shaded, they still cannot be seen: from the air five ribbons stand (pink 4.5%) and show as
+  faint grey smudges; from the top one ribbon fills 18% of the frame and shows as a few thin lines. Size was not the fault. What is left is strength: the
+  plume's own opacity is far too low at these distances, and white snow on white fog has no contrast except its shaded side. Next try should raise opacity
+  alone, with nothing else changed, and stop if that fails too.
