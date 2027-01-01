@@ -39,7 +39,7 @@ namespace GE.Survival.AnimMix
             if (reachT >= 0f && tookIt) relaxW = 1f - Mathf.SmoothStep(0f, 1f, (reachT - 0.5f) / 0.5f);
             else if (reachT >= 0f) relaxW = Mathf.Lerp(relaxFrom, 1f, Mathf.SmoothStep(0f, 1f, reachT / 0.5f));
             else relaxW = Mathf.MoveTowards(relaxW, kept ? 1f : 0f, dt / (kept ? Mathf.Max(0.05f, s.restArmS) : 0.15f));
-            if (relaxW > 0f) Hang((reachT >= 0f ? relaxW : Mathf.SmoothStep(0f, 1f, relaxW)) * (1f - Mathf.SmoothStep(0f, 1f, actClipW)) * (1f - ChopW) * (1f - PlainW * Mathf.SmoothStep(0f, 1f, emptyW)) /* WALK-UNARMED-1: empty hands: the plain clips swing his arms */); // AXE-MIX: a chop clip has his arms (the hanging arms lay over it whole: the clip's arms were never on him)
+            if (relaxW > 0f) Hang((reachT >= 0f ? relaxW : Mathf.SmoothStep(0f, 1f, relaxW)) * (1f - Mathf.SmoothStep(0f, 1f, actClipW)) * (1f - ChopW) * SwingMath.HangShare(PlainW * Mathf.SmoothStep(0f, 1f, emptyW), Settings.swingLess) /* WALK-UNARMED-1: empty hands: the plain clips swing his arms; WALK-HEAVY-1: all but this share of it */, SwingMath.OwnSwing(PlainW * Mathf.SmoothStep(0f, 1f, emptyW), Settings.swingLess)); // AXE-MIX: a chop clip has his arms (the hanging arms lay over it whole: the clip's arms were never on him)
             if (reachT < 0f) return;
             var rp = chestB.TransformPoint(backP); var rq = chestB.rotation * backQ;
             if (!tookIt)
@@ -59,12 +59,12 @@ namespace GE.Survival.AnimMix
         }
 
         /// <summary>His arms hang by his sides and swing against his legs; faster, the elbows bend; in the air they are out</summary>
-        void Hang(float w)
+        void Hang(float w, float own = 1f)
         {
             var s = Settings; bool air = State == "Fall" || State == "JumpUp"; runArm = Mathf.MoveTowards(runArm, Mathf.InverseLerp(2.5f, 6f, Speed), Time.deltaTime / 0.25f); airArm = Mathf.MoveTowards(airArm, air ? 1f : 0f, Time.deltaTime / 0.25f);
             var c = chestB.rotation * chestBind; var f = Vector3.ProjectOnPlane(c * Vector3.forward, Vector3.up); if (f.sqrMagnitude < 0.05f) f = transform.forward; var root = Quaternion.Slerp(c, Quaternion.LookRotation(f, Vector3.up), 0.6f);
             float Leg(Transform a, Transform b) { var d = Quaternion.Inverse(transform.rotation) * (b.position - a.position); return Mathf.Atan2(d.z, -d.y) * Mathf.Rad2Deg; }
-            float mid = upL && upR ? (Leg(upL, loL) - Leg(upR, loR)) * 0.5f : 0f, swing = Mathf.Clamp(mid * s.restArmSwing, -35f, 35f) * (1f - airArm);
+            float mid = upL && upR ? (Leg(upL, loL) - Leg(upR, loR)) * 0.5f : 0f, swing = Mathf.Clamp(mid * s.restArmSwing, -35f, 35f) * (1f - airArm) * own;
             void Arm(Transform a, Transform b, Transform h, Quaternion qa, Quaternion qb, Quaternion qh, Vector3 da, Vector3 db, float sideX, float sw)
             {
                 float outA = Mathf.Lerp(s.restArmOut, 40f, airArm), bend = Mathf.Lerp(Mathf.Lerp(s.restElbow, 75f, runArm), 45f, airArm); // swung forward from straight down, out to its side

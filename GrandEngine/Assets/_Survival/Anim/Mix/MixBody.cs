@@ -804,6 +804,7 @@ namespace GE.Survival.AnimMix
                 Bends(yaw, pitch, right); bentYaw = yaw; bentPitch = pitch; bentRight = right; bendOut = 1f;
                 AimKeep(aimYaw);
             }
+            Steady(off);
             Hunch(off);
             RifleArms(); OffFace(armR, foreR, handR);
             if (Rifle)

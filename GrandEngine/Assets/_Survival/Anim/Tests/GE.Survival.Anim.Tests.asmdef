@@ -4,6 +4,7 @@
     "references": [
         "GE.Survival.Core",
         "GE.Survival.Anim",
+        "GE.Survival.AnimMix",
         "GE.Survival.Move",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

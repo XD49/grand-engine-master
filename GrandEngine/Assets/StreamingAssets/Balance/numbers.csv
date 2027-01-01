@@ -483,3 +483,4 @@ grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth
 gear.worn_weighs,0,share of its kg a worn thing weighs on him; 0 = nothing as before; 1 = all of it (WORN-BY-HAND-1; the director 1 Jan: nothing),0,1
 anim.hunch_deg,14,deg his upper body leans forward standing and walking and running with no rifle in his hands; needs anim.plain_walk (HUNCH-1; the director picks; 0 = upright),0,25
 anim.hunch_rifle,0,share of that lean he keeps with the rifle in his hands and not aimed (HUNCH-1; 0 = none),0,1
+anim.swing_less,0.4,share of the swing of his shoulders and empty arms taken away with no rifle in his hands so he looks loaded; needs anim.plain_walk (WALK-HEAVY-1; a stand-in; 0 = as the clips are),0,1

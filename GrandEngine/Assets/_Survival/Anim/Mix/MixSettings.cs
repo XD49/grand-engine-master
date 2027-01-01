@@ -125,6 +125,7 @@ namespace GE.Survival.AnimMix
         [Tooltip("WALK-UNARMED-1. 1 = with the rifle on his back he walks, runs and stands in the plain set; 0 = the rifle set always, as before")] [Range(0f, 1f)] public float plainWalk = 1f;
         [Tooltip("HUNCH-1. In the plain set (standing, walking, running) his upper body leans forward by this, deg: from the hips and the upper back, shoulders rounded, head a little down. 0 = upright as the clips are. Feet and stride are not touched")] [Range(0f, 25f)] public float hunchDeg;
         [Tooltip("HUNCH-1. The share of that lean he keeps with the rifle in his hands and not aimed. 0 = none")] [Range(0f, 1f)] public float hunchWithRifle;
+        [Tooltip("WALK-HEAVY-1. In the plain set: this share of the swing of his shoulders and of his empty arms is taken away (a loaded man swings less). 0 = as the clips are, 1 = none left")] [Range(0f, 1f)] public float swingLess;
         [Tooltip("The clips' own speeds, m/s (read by the import): the loop's rate follows the walker's speed over these")] public float handsRunSpeed = 1.5f, handsCrawlSpeed = 0.6f, handsBackSpeed = 0.5f;
         [Tooltip("The forward loop: on = 'crawl run' (hands and feet, knees off the ground), off = 'crawl' (hands and knees)")] public bool handsRun = true;
         [Tooltip("Share of the ground's slope along his facing the body is tilted by on his hands (1 = hands and feet lie on the slope)")] [Range(0f, 1f)] public float handsPitch = 1f;

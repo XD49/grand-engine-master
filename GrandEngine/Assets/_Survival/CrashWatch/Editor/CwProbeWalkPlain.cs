@@ -16,7 +16,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         static bool CwPlain => Arg("-cwPlain");
-        sealed class PlainRow { public float Slide, GaitSum, Sh, Hp, ShLo = 999f, ShHi = -999f, Limb, Speed, Plain; public int N; public string Limbs = ""; public bool Back; public readonly List<float[]> Moves = new List<float[]>(); public int Worst, Limb0; public float Knee => Mathf.Max(Most(4), Most(5)); float Most(int i) { float m = 0f; foreach (var v in Moves) m = Mathf.Max(m, v[i]); return m; } }
+        sealed class PlainRow { public float Slide, GaitSum, Sh, Hp, ShLo = 999f, ShHi = -999f, HandLo = 9f, HandHi = -9f, Limb, Speed, Plain; public int N; public string Limbs = ""; public bool Back; public readonly List<float[]> Moves = new List<float[]>(); public int Worst, Limb0; public float Knee => Mathf.Max(Most(4), Most(5)); float Most(int i) { float m = 0f; foreach (var v in Moves) m = Mathf.Max(m, v[i]); return m; } }
         static readonly Dictionary<string, PlainRow> plainRows = new Dictionary<string, PlainRow>();
         static string plainFilm; static int plainFrame;
 
@@ -38,7 +38,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var mv = new float[limbs.Length + 1]; mv[limbs.Length] = mix.HipDrop; for (int i = 0; i < limbs.Length; i++) { var p = Loc(limbs[i]); if (have) { float d = mv[i] = (p - was[i]).magnitude; if (d > w.Limb) { w.Limb = d; w.Limbs = names[i]; w.Worst = w.Moves.Count; w.Limb0 = i; } } was[i] = p; } w.Moves.Add(mv); have = true;
                 if (Arg("-cwPlainTrace") && moving) { var rf = B(HumanBodyBones.RightFoot); var ru = B(HumanBodyBones.RightUpperLeg); Say($"TR {w.Moves.Count} ph {mix.Anim.GetCurrentAnimatorStateInfo(0).normalizedTime:0.000} hipj {Loc(ru):F3} knee {Loc(limbs[5]):F3} foot {Loc(rf):F3} toe {Loc(limbs[1]):F3} rel {mix.Releases} lift {mix.RelLift} fast {mix.RelFast} pull {mix.PullReleases} bodyY {mix.transform.position.y:0.000} v {T.Player.FlatVelocity.magnitude:0.00} drop {mix.HipDrop:0.000} dt {Time.deltaTime:0.0000} len {mix.Anim.GetCurrentAnimatorStateInfo(0).length:0.000} rate {mix.Rate:0.000} gait {mix.Gait:0.00} nat {mix.Natural:0.00} spd {mix.Anim.speed:0.00} sm {mix.Anim.GetCurrentAnimatorStateInfo(0).speedMultiplier:0.000} dir {mix.DirDeg:0.0000} tr {mix.Anim.IsInTransition(0)} clips {string.Join(",", System.Linq.Enumerable.Select(mix.Anim.GetCurrentAnimatorClipInfo(0), c => $"{c.clip.name}:{c.weight:0.000}"))}"); }
                 var v = T.Player.FlatVelocity; v.y = 0f; var go = moving && v.sqrMagnitude > 0.16f ? v.normalized : Flat(mix.transform.forward).normalized; if (w.Back) go = -go; /* walking backward: against the way he should face, so the mean is not taken across 180 */ var right = Vector3.Cross(Vector3.up, go);
-                float a = Vector3.SignedAngle(right, Flat(sr.position - sl.position), Vector3.up), b = Vector3.SignedAngle(right, Flat(hr.position - hl.position), Vector3.up); w.N++; w.Sh += a; w.Hp += b; w.ShLo = Mathf.Min(w.ShLo, a); w.ShHi = Mathf.Max(w.ShHi, a); w.Speed += v.magnitude; w.Plain += mix.PlainW; w.GaitSum += mix.Gait; if (moving && v.magnitude > 0.5f) w.Slide = Mathf.Max(w.Slide, Mathf.Abs(mix.Natural * mix.Rate / v.magnitude - 1f));
+                float a = Vector3.SignedAngle(right, Flat(sr.position - sl.position), Vector3.up), b = Vector3.SignedAngle(right, Flat(hr.position - hl.position), Vector3.up); w.N++; { float hz = Loc(limbs[2]).z; w.HandLo = Mathf.Min(w.HandLo, hz); w.HandHi = Mathf.Max(w.HandHi, hz); } w.Sh += a; w.Hp += b; w.ShLo = Mathf.Min(w.ShLo, a); w.ShHi = Mathf.Max(w.ShHi, a); w.Speed += v.magnitude; w.Plain += mix.PlainW; w.GaitSum += mix.Gait; if (moving && v.magnitude > 0.5f) w.Slide = Mathf.Max(w.Slide, Mathf.Abs(mix.Natural * mix.Rate / v.magnitude - 1f));
             }
             void Film() { if (plainFilm != null) LookShot(960, 540, Path.Combine(plainFilm, $"f{plainFrame++:0000}.png")); }
             IEnumerator Row(string tag, string what, Key[] keys, float lead, float s, float x, float z, float turn = 0f, bool film = false)
@@ -46,7 +46,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (x > -5f) { T.Player.Teleport(room.At(x, z) + Vector3.up * 0.3f, room.Yaw + turn); fc.Yaw = room.Yaw + turn; fc.Pitch = 10f; fc.ResetClip(); yield return SnowGo(1.6f); }
                 foreach (var k in keys) In5.Hold(k, true); yield return SnowGo(lead); var w = new PlainRow { Back = Array.IndexOf(keys, Key.S) >= 0 }; have = false; float until = Time.time + s; while (Time.time < until) { TightKeep(); In5.Tick(); yield return null; See(w, keys.Length > 0); if (film) Film(); }
                 foreach (var k in keys) In5.Hold(k, false); plainRows[tag] = w; if (mix.Dead) Check22(false, $"{what}: he is alive");
-                Say($"  {what,-46} {w.Speed / w.N:0.00} m/s  shoulders {w.Sh / w.N:+0;-0;0} deg off {(w.Back ? "his straight back" : "the way he goes")} ({w.ShLo:+0;-0;0} to {w.ShHi:+0;-0;0})  hips {w.Hp / w.N:+0;-0;0}  plain {w.Plain / w.N:0.00}  a limb moved at most {w.Limb * 100f:0} cm in a frame against his body ({w.Limbs}), a knee {w.Knee * 100f:0}; gait {w.GaitSum / w.N:0.00} (0 walk, 1 run), his legs' pace at most {w.Slide * 100f:0}% off his speed  state {mix.State}");
+                Say($"  {what,-46} {w.Speed / w.N:0.00} m/s  shoulders {w.Sh / w.N:+0;-0;0} deg off {(w.Back ? "his straight back" : "the way he goes")} ({w.ShLo:+0;-0;0} to {w.ShHi:+0;-0;0})  hips {w.Hp / w.N:+0;-0;0}  plain {w.Plain / w.N:0.00}  a limb moved at most {w.Limb * 100f:0} cm in a frame against his body ({w.Limbs}), a knee {w.Knee * 100f:0}; gait {w.GaitSum / w.N:0.00} (0 walk, 1 run), his legs' pace at most {w.Slide * 100f:0}% off his speed, his left hand goes {(w.HandHi - w.HandLo) * 100f:0} cm fore and aft  state {mix.State}");
                 if (w.Limb > 0.2f) { string near = ""; for (int i = Mathf.Max(0, w.Worst - 3); i <= Mathf.Min(w.Moves.Count - 1, w.Worst + 3); i++) near += $" {(i == w.Worst ? "[" : "")}{w.Moves[i][w.Limb0] * 100f:0}{(i == w.Worst ? "]" : "")} (hips {w.Moves[i][limbs.Length] * 100f:0.0})"; Say($"    the {w.Limbs} in the frames round it, cm, and how far his hips are let down:{near}; frame {w.Worst} of {w.Moves.Count}"); }
                 yield return SnowGo(0.5f);
             }
@@ -61,6 +61,41 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Row("right", "no rifle, side step right", new[] { Key.D }, 1f, 1.5f, 1f, 6f); yield return Row("left", "no rifle, side step left", new[] { Key.A }, 1f, 1.5f, 7f, 6f);
             yield return Row("fr", "no rifle, forward and right", new[] { Key.W, Key.D }, 1f, 1.5f, 1f, 2f); yield return Row("fl", "no rifle, forward and left", new[] { Key.W, Key.A }, 1f, 1.5f, 7f, 2f);
             yield return Row("back", "no rifle, backward", new[] { Key.S }, 1f, 2f, 4f, 9f); yield return Row("backrun", "no rifle, backward with Shift", new[] { Key.S, Key.LeftShift }, 1f, 1.5f, 4f, 11f);
+
+            // ---- WALK-HEAVY-1: the same walk and run with the clips' whole swing, then the sheet's share taken away ----
+            {
+                float less = mix.Settings.swingLess; Say($"  swing taken away by the sheet: {less:0.00}"); mix.Settings.swingLess = 0f;
+                yield return Row("walkfull", "no rifle, walking, the clip's whole swing", W, 1f, 2f, 4f, 1f); yield return Row("jogfull", "no rifle, running, the clip's whole swing", new[] { Key.W, Key.LeftShift }, 1f, 2f, 4f, 0.5f); mix.Settings.swingLess = less;
+                if (on && less > 0.05f) foreach (var (a, b) in new[] { ("walk", "walkfull"), ("jog", "jogfull") })
+                {
+                    var p = plainRows[a]; var q = plainRows[b]; float h0 = q.HandHi - q.HandLo, h1 = p.HandHi - p.HandLo, s0 = q.ShHi - q.ShLo, s1 = p.ShHi - p.ShLo;
+                    Check22(h1 < h0 * (1f - 0.5f * less) && s1 < s0 * (1f - 0.5f * less), $"{a}: he swings less (hand {h0 * 100f:0} to {h1 * 100f:0} cm, shoulders {s0:0} to {s1:0} deg; at least half of the share asked, my own limit)");
+                }
+            }
+
+            // ---- up and down a slope, as steep as the land near here has it between 10 and 20 deg ----
+            {
+                bool got = false; Vector3 low = default; float up = 0f, deg = 0f;
+                for (float rad = 20f; rad <= 200f && !got; rad += 8f) for (float a = 0f; a < 360f && !got; a += 15f)
+                {
+                    var c = r.WakeAt + Quaternion.Euler(0f, a, 0f) * Vector3.forward * rad; if (Flat(c - r.HullFireAt).magnitude < 30f) continue;
+                    for (float y = 0f; y < 360f && !got; y += 45f)
+                    {
+                        var d = Quaternion.Euler(0f, y, 0f) * Vector3.forward; float y0 = TightY(c.x, c.z), y1 = TightY(c.x + d.x * 10f, c.z + d.z * 10f), g = Mathf.Atan2(y1 - y0, 10f) * Mathf.Rad2Deg; if (g < 10f || g > 20f) continue;
+                        bool even = true; for (float m = 1f; m < 10f && even; m += 1f) even = Mathf.Abs(TightY(c.x + d.x * m, c.z + d.z * m) - Mathf.Lerp(y0, y1, m / 10f)) < 0.2f; if (!even) continue;
+                        var n = new Vector3(-d.x * Mathf.Sin(g * Mathf.Deg2Rad), Mathf.Cos(g * Mathf.Deg2Rad), -d.z * Mathf.Sin(g * Mathf.Deg2Rad)); var lo = new Vector3(c.x, y0, c.z); var hi = new Vector3(c.x + d.x * 10f, y1, c.z + d.z * 10f);
+                        if (CamLine(lo + n * 1f, hi + n * 1f, T.Player, out _, 0f)) continue; got = true; low = lo; up = y; deg = g;
+                    }
+                }
+                Say($"  a slope to walk: {(got ? $"{deg:0} deg, 10 m long" : "NOT found near here, no slope rows")}");
+                if (got) foreach (bool climb in new[] { true, false })
+                {
+                    var at = low + Quaternion.Euler(0f, up, 0f) * Vector3.forward * (climb ? 1f : 9f); at.y = TightY(at.x, at.z); float yaw = climb ? up : up + 180f; string tag = climb ? "uphill" : "downhill";
+                    T.Player.Teleport(at + Vector3.up * 0.3f, yaw); fc.Yaw = yaw; fc.Pitch = 10f; fc.ResetClip(); yield return SnowGo(1.6f);
+                    yield return Row(tag, $"no rifle, walking {tag}, {deg:0} deg", W, 1f, 2f, -9f, 0f); var w = plainRows[tag]; if (on) Check22(Mathf.Abs(w.Sh / w.N) < 15f && Mathf.Abs(w.Hp / w.N) < 15f, $"{tag} he is square to the way he goes (shoulders {w.Sh / w.N:+0;-0;0}, hips {w.Hp / w.N:+0;-0;0} deg; limit 15, my own)");
+                    LookShot(1280, 720, PlainPic(tag, on));
+                }
+            }
 
             // ---- the director's clip: standing, walking, running (Shift, his top speed), from behind by the game's camera and from his right side; once for each lean in -cwPlainLean (deg, HUNCH-1) ----
             // the sheet's own lean reaches him: nothing here sets it (1 Jan: it did not, the sheet was read before he had a body)

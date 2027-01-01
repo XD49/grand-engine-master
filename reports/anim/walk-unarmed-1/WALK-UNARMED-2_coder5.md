@@ -77,3 +77,10 @@ Row `anim.hunch_deg` in numbers.csv, 14 (the director's pick of 1 January, by th
 - The sheet is read before he has a body, so at first the number never reached him. Now it goes into the set his body is copied from (`MixSettings.Source`, one line in `Rig/PlayerRig.cs`), and the check fails if the lean on him is not the sheet's. Checked: switch on 14.0 deg, off 0.0.
 - Clip, not in git: `reports/anim/walk-unarmed-1/hunch_8_and_14_degrees.mp4`.
 - Not measured: the lean on a slope, and with a pack on his back.
+## WALK-HEAVY-1: his arms and shoulders swing less (1 January)
+Row `anim.swing_less` in numbers.csv, 0.4, a stand-in; needs `anim.plain_walk,1`; 0 = the clips as they are. Code: `Anim/Mix/MixBodySteady.cs`, one line in `MixBodyRifle.cs`. Branch `survival/walk-heavy-1`.
+- **Not run in Unity yet.** Compiled and its arithmetic tested without the editor (6 tests, `Anim/Tests/SwingMathTests.cs`). How it looks is unknown.
+- Empty arms: the still, hanging arms are laid over the clip's by this share. With a thing in the hand nothing changes.
+- Shoulders: only the swing about their middle is calmed, so a side step keeps its turn. His head keeps looking where it looked. Hips, legs and stride are the clips' own.
+- The Unity check has new rows: the walk and run with and without it, and walking up and down a slope of 10 to 20 deg.
+- His speed, step length and the bob of his hips are not touched.
