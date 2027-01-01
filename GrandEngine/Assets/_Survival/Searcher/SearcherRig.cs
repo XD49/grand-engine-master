@@ -30,7 +30,7 @@ namespace GE.Survival.Searcher
         public float lampReach = 1.6f;                     // the lamp reaches this far to the side, times its height
         public float flashS = 10f, flashStayS = 5f;        // a flash: blind this long; then its light stays this long where it stood before it searches
         public float hideFreesX = 0f;                      // once found: how much hiding alone frees him, 0 = only the flash does, 1 = as with the Watcher
-        public float lostM = 40f, lostS = 15f, lostAfterS = 0.6f, noticeM = 40f;           // watch.searcher_last_seen: it has lost him: this long along the way he was moving, then turns this wide round the place it has reached
+        public float lostM = 40f, lostS = 15f, lostAfterS = 0.6f, noticeM = 40f;           // watch.searcher_last_seen: it has lost him: this long along the way he was moving, then turns this wide round where it last saw him
         public float washMs = 11f;                         // the wind it blows along the ground when it is low, m/s (the fire reads it)
         public float lightM = 24f, slant = 0.65f;          // the searching light's width; how far it hangs back, a share of its height (the light is slanted by it)
         public float swayM = 8f, swayS = 9f;               // the searching light swings this far to each side, there and back in this long
@@ -217,11 +217,11 @@ namespace GE.Survival.Searcher
         }
         bool InPlainSight(Transform p)
         {
-            float far = Flat(p.position - gaze.LandAt).magnitude; if (far > NoticeM || cw.FogShare((p.position - Eye).magnitude) >= cw.S.sightFogShare || (gaze.Poorly != null && gaze.Poorly(p.position))) return false;
+            float far = Flat(p.position - gaze.LandAt).magnitude; if (far > NoticeM || (gaze.Poorly != null && gaze.Poorly(p.position))) return false;
             him = p; return gaze.SightFree(p.position); // him: the sight check leaves out the body it looks at; the caller puts it back
         }
-        /// <summary>How far from its light it notices him now: the row, and in the dark no farther than a patrol machine sees (patrol.sight_night_m). Fog hides him as from a patrol (patrol.sight_fog_share)</summary>
-        public float NoticeM => one.Clock != null && one.Clock.Night ? Mathf.Min(S.noticeM, cw.S.sightNightM) : S.noticeM;
+        /// <summary>How far from its light it notices him now: the row; at night or in fog, by the patrol machines' own rule (OwnDark), no farther than one of them sees then (patrol.sight_day_m, sight_fog_share, sight_night_m)</summary>
+        public float NoticeM => (one.Clock != null && one.Clock.Night) || cw.FogShare(cw.S.sightDayM) >= cw.S.sightFogShare ? Mathf.Min(S.noticeM, cw.S.sightNightM) : S.noticeM;
         // the gaze's own numbers, in its Play copy: it follows and searches no faster than it flies, and finds at once where it already looks
         void Tune()
         {

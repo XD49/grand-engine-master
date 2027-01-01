@@ -495,8 +495,8 @@ searcher.flash_s,10,s it is blind after a flash (as the Watcher),2,30
 searcher.flash_stay_s,5,s its light then stays where it stood before it searches (as the Watcher),0,15
 searcher.hide_frees_x,0,once he is found: how much hiding alone frees him; 0 = only the flash does; 1 = as with the Watcher (stand-in),0,1
 searcher.lost_after_s,0.6,s out of its sight before it has lost him and goes searching; so that one trunk between does not shake it off (only with watch.searcher_last_seen; the director tunes it),0,5
-searcher.lost_notice_m,40,m from its light it notices a player in plain sight while it searches and flies to that place; at night no farther than patrol.sight_night_m; 0 = only in the light (only with watch.searcher_last_seen; the director tunes it),0,200
-searcher.lost_search_m,40,m; when it has lost him behind trees and his way led nowhere: how wide it searches round the place it has reached (only with watch.searcher_last_seen; the director tunes it),10,200
+searcher.lost_notice_m,40,m from its light it notices a player in plain sight while it searches and flies to that place; at night or in fog no farther than patrol.sight_night_m; 0 = only in the light (only with watch.searcher_last_seen; the director tunes it),0,200
+searcher.lost_search_m,40,m; when it has lost him behind trees and his way led nowhere: how wide it searches round where it last saw him (only with watch.searcher_last_seen; the director tunes it),10,200
 searcher.lost_search_s,15,s it follows the way he was moving after it has lost him; longer = harder to shake off (only with watch.searcher_last_seen; the director tunes it),0,120
 searcher.wash_ms,11,m/s of wind along the ground under it when it is low; only the fire reads it (stand-in),0,30
 searcher.climb_ms,2,m/s up and down at the most (stand-in),0.5,15
