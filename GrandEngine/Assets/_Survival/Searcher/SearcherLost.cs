@@ -1,0 +1,50 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GE.Survival.Searcher
+{
+    // SEARCHER-LOST (the director 1 Jan: dead trees may hide him, but on foot he never outruns it), behind watch.searcher_last_seen, OFF = it waits on the lost spot and searches round it.
+    // ON: no wait. At full speed to where it last saw him, then on along the way he was moving, as far as he can have come, for lostS; then widening turns round the place it has reached, lostM wide.
+    // It is never told where he is after it lost him: only the last place, the way and the pace it SAW. Each player has his own record. A flash goes as before.
+    public sealed class SearcherLost
+    {
+        public static bool On;
+        /// <summary>What it saw last of one player: the place, the way he moved (flat, length 1, zero = he stood), his pace, when</summary>
+        public sealed class Seen { public Vector3 At, Way; public float Ms, T; }
+        public readonly Dictionary<Transform, Seen> Last = new Dictionary<Transform, Seen>();
+        readonly Dictionary<Transform, (Vector3 at, Vector3 vel)> moves = new Dictionary<Transform, (Vector3, Vector3)>();
+        readonly List<Transform> gone = new List<Transform>();
+        readonly SearcherSettings s; enum Leg { There, Along, Round } Leg leg; Seen now; Vector3 middle; int turns; bool searching;
+        public SearcherLost(SearcherSettings settings) { s = settings; }
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        /// <summary>Each frame, every living player: how he moves (over about half a second)</summary>
+        public void Track(List<Transform> players, float dt, float fastest)
+        {
+            foreach (var p in players)
+            {
+                var at = Flat(p.position); var v = Vector3.zero;
+                if (moves.TryGetValue(p, out var m) && dt > 0f) { v = (at - m.at) / dt; v = v.magnitude > 4f * fastest ? Vector3.zero : Vector3.Lerp(m.vel, v, 1f - Mathf.Exp(-dt / 0.4f)); } // put elsewhere at once: not a pace
+                moves[p] = (at, v);
+            }
+            gone.Clear(); foreach (var p in moves.Keys) if (!p || !players.Contains(p)) gone.Add(p); foreach (var p in gone) { moves.Remove(p); Last.Remove(p); }
+        }
+        /// <summary>It sees this player now</summary>
+        public void See(Transform p, float time)
+        {
+            if (!Last.TryGetValue(p, out var l)) Last[p] = l = new Seen(); moves.TryGetValue(p, out var m); l.At = Flat(p.position); l.Ms = m.vel.magnitude; l.Way = l.Ms > 0.5f ? m.vel / l.Ms : Vector3.zero; l.T = time;
+        }
+        /// <summary>The gaze asks for the next place to search. first = it has lost him just now. null = the gaze's own search</summary>
+        public Vector3? Next(Transform him, bool first, Vector3 light, float time)
+        {
+            if (first) { searching = false; if (!Last.TryGetValue(him, out var l)) return null; now = new Seen { At = l.At, Way = l.Way, Ms = l.Ms, T = l.T }; searching = true; leg = Leg.There; turns = 0; return now.At; }
+            if (!searching) return null;
+            if (leg == Leg.There && now.Way != Vector3.zero) { leg = Leg.Along; return now.At + now.Way * (now.Ms * s.lostS); }
+            if (leg != Leg.Round) { leg = Leg.Round; middle = Flat(light); }
+            float r = s.lostM * Mathf.Sqrt((turns % 8 + 1) / 8f), a = (now.Way == Vector3.zero ? 0f : Mathf.Atan2(now.Way.x, now.Way.z)) + turns * 137.5f * Mathf.Deg2Rad; turns++; // the first one ahead of it
+            return middle + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r;
+        }
+        /// <summary>How fast the light goes: full speed, but along his way not past where he can have come by now</summary>
+        public float Ms(Vector3 light, float top, float time) => searching && leg == Leg.Along && Vector3.Dot(Flat(light) - now.At, now.Way) >= now.Ms * (time - now.T) ? Mathf.Min(top, now.Ms) : top;
+    }
+}

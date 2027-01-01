@@ -30,6 +30,7 @@ namespace GE.Survival.Searcher
         public float lampReach = 1.6f;                     // the lamp reaches this far to the side, times its height
         public float flashS = 10f, flashStayS = 5f;        // a flash: blind this long; then its light stays this long where it stood before it searches
         public float hideFreesX = 0f;                      // once found: how much hiding alone frees him, 0 = only the flash does, 1 = as with the Watcher
+        public float lostM = 40f, lostS = 15f;             // watch.searcher_last_seen: it has lost him: this long along the way he was moving, then turns this wide round the place it has reached
         public float washMs = 11f;                         // the wind it blows along the ground when it is low, m/s (the fire reads it)
         public float lightM = 24f, slant = 0.65f;          // the searching light's width; how far it hangs back, a share of its height (the light is slanted by it)
         public float swayM = 8f, swayS = 9f;               // the searching light swings this far to each side, there and back in this long
@@ -65,6 +66,8 @@ namespace GE.Survival.Searcher
             H<SearcherSettings>("searcher.flash_s", s => s.flashS, (s, v) => s.flashS = v);
             H<SearcherSettings>("searcher.flash_stay_s", s => s.flashStayS, (s, v) => s.flashStayS = v);
             H<SearcherSettings>("searcher.hide_frees_x", s => s.hideFreesX, (s, v) => s.hideFreesX = v);
+            H<SearcherSettings>("searcher.lost_search_m", s => s.lostM, (s, v) => s.lostM = v);
+            H<SearcherSettings>("searcher.lost_search_s", s => s.lostS, (s, v) => s.lostS = v);
             H<SearcherSettings>("searcher.wash_ms", s => s.washMs, (s, v) => s.washMs = v);
             H<SearcherSettings>("searcher.climb_ms", s => s.climbMs, (s, v) => s.climbMs = v);
             H<SearcherSettings>("searcher.light_m", s => s.lightM, (s, v) => s.lightM = v);
@@ -93,6 +96,7 @@ namespace GE.Survival.Searcher
             H<SearcherSettings>("searcher.hear_search_m", s => s.hearSearchM, (s, v) => s.hearSearchM = v);
             H<SearcherSettings>("searcher.hear_rest_s", s => s.hearRestS, (s, v) => s.hearRestS = v);
             H<SearcherSettings>("searcher.hear_far_m", s => s.hearFarM, (s, v) => s.hearFarM = v);
+            SwStatic("watch.searcher_last_seen", () => SearcherLost.On, v => SearcherLost.On = v);
             SwStatic("watch.searcher_hears", () => SearcherEars.On, v => SearcherEars.On = v);
             SwStatic("watch.searcher", () => SearcherRig.On, v => SearcherRig.On = v);
         }
@@ -186,11 +190,20 @@ namespace GE.Survival.Searcher
             if (gaze.Found) { Called = null; RestUntil = -1f; } // it has somebody: the call is over
             if (!Up && !Falling) { if (NextAtS >= 0f && Time.time >= NextAtS) Come(); else return; }
             if (Falling) { Fall(dt); return; }
-            gaze.S.followMs = MoveMs; gaze.S.searchMs = TopMs; bool free = gaze.State == GazeState.Wandering; if (free || !him) him = Nearest(Pool);
+            gaze.S.followMs = MoveMs; gaze.S.searchMs = TopMs; LostStep(dt); bool free = gaze.State == GazeState.Wandering; if (free || !him) him = Nearest(Pool);
             if (free) { Search(dt); Look(dt); } else { Pool = middle = gaze.LandAt; goal = Pool; SeenS.Clear(); }
             Fly(dt, gaze.Found); BlowGround();
         }
 
+        // watch.searcher_last_seen: what it saw last of each player, and where it looks when it has lost him
+        public SearcherLost Lost { get; private set; }
+        void LostStep(float dt)
+        {
+            if (!SearcherLost.On) { if (Lost != null) { Lost = null; gaze.SearchNext = null; gaze.S.lostStayS = S.flashStayS; } return; }
+            if (Lost == null) { Lost = new SearcherLost(S); gaze.SearchNext = first => flashed || !him ? (Vector3?)null : Lost.Next(him, first, gaze.LandAt, Time.time); }
+            Lost.Track(Players(), dt, SprintMs); if (him && gaze.State == GazeState.Locked && gaze.LineFree) Lost.See(him, Time.time);
+            gaze.S.lostStayS = flashed ? S.flashStayS : 0f; if (!flashed && gaze.State == GazeState.Searching) gaze.S.searchMs = Lost.Ms(gaze.LandAt, TopMs, Time.time);
+        }
         // the gaze's own numbers, in its Play copy: it follows and searches no faster than it flies, and finds at once where it already looks
         void Tune()
         {
@@ -244,7 +257,7 @@ namespace GE.Survival.Searcher
             foreach (var p in Players())
             {
                 bool lit = Flat(p.position - Pool).magnitude <= S.lightM * 0.5f; if (lit) { him = p; lit = gaze.SightFree(p.position); }
-                SeenS.TryGetValue(p, out float s); SeenS[p] = s = lit ? s + dt : 0f; if (lit && s >= S.seenS && !found) found = p;
+                SeenS.TryGetValue(p, out float s); SeenS[p] = s = lit ? s + dt : 0f; if (lit) Lost?.See(p, Time.time); if (lit && s >= S.seenS && !found) found = p;
             }
             him = was; if (!found) return; him = found; var at = found.position; if (!gaze.Calls || !gaze.Calls.Beat(at)) { him = was; return; }
             Finds++; SeenS.Clear(); Debug.Log($"SEARCHER {Id} has seen a player at ({at.x:0},{at.z:0})");

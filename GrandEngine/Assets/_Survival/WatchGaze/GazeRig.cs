@@ -59,6 +59,8 @@ namespace GE.Survival.WatchGaze
         // ---- what it says ----
         public event System.Action<Vector3> OnFound;  // the gaze has settled: where it looks
         public event System.Action OnLocked, OnLostHim, OnFreed, OnBlinded;
+        // another eye may name the next place to search (true = the search begins now); null, or it answers null = the widening turn below (watch.searcher_last_seen)
+        public System.Func<bool, Vector3?> SearchNext;
         // seen only poorly where he stands (a blizzard, trees): the scene tells; null = never (step 3)
         public System.Func<Vector3, bool> Poorly;
 
@@ -210,7 +212,7 @@ namespace GE.Survival.WatchGaze
         void Lock(bool again) { if (again) Wanted = Mathf.Min(100f, Wanted + S.lockAdds); lockFrom = LandAt; lockT = Time.time; Locks++; Go(GazeState.Locked); OnLocked?.Invoke(); }
         void StartSearch() { searchN = 0; openT = 0f; NextSearch(); Go(GazeState.Searching); }
         // round the lost spot, never knowing where he is: a widening turn of points, out to the reach
-        void NextSearch() { searchN++; float r = S.searchReachM * Mathf.Sqrt(((searchN - 1) % 8 + 1) / 8f), a = searchN * 137.5f * Mathf.Deg2Rad; searchTo = LostAt + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r; }
+        void NextSearch() { searchN++; var own = SearchNext?.Invoke(searchN == 1); if (own.HasValue) { searchTo = own.Value; return; } float r = S.searchReachM * Mathf.Sqrt(((searchN - 1) % 8 + 1) / 8f), a = searchN * 137.5f * Mathf.Deg2Rad; searchTo = LostAt + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r; }
 
         void OnDestroy() { if (Host != null) { Host.Wide(null); Host.Pale(1f); } if (!released) WatchBeamRig.Release(); if (I == this) I = null; }
         void OnGUI()
