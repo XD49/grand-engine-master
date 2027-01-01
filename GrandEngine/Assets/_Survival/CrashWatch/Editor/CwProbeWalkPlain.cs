@@ -62,18 +62,34 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Row("fr", "no rifle, forward and right", new[] { Key.W, Key.D }, 1f, 1.5f, 1f, 2f); yield return Row("fl", "no rifle, forward and left", new[] { Key.W, Key.A }, 1f, 1.5f, 7f, 2f);
             yield return Row("back", "no rifle, backward", new[] { Key.S }, 1f, 2f, 4f, 9f); yield return Row("backrun", "no rifle, backward with Shift", new[] { Key.S, Key.LeftShift }, 1f, 1.5f, 4f, 11f);
 
-            // ---- the director's clip: standing, walking, running (Shift, his top speed), from behind by the game's camera, then the same from his right side ----
-            string clip = ArgAfter("-cwPlainClip");
+            // ---- the director's clip: standing, walking, running (Shift, his top speed), from behind by the game's camera and from his right side; once for each lean in -cwPlainLean (deg, HUNCH-1) ----
+            string clip = ArgAfter("-cwPlainClip"); float lean0 = mix.Settings.hunchDeg, share0 = mix.Settings.hunchWithRifle; var leans = new List<float>();
+            foreach (var t in (ArgAfter("-cwPlainLean") ?? "").Split(';')) if (float.TryParse(t, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float d)) leans.Add(d);
+            if (leans.Count == 0) leans.Add(lean0);
+            var hipsB = B(HumanBodyBones.Hips); var neckB = B(HumanBodyBones.Neck); var headT = B(HumanBodyBones.Head);
+            float Torso() { var v = mix.transform.InverseTransformDirection(neckB.position - hipsB.position); return Mathf.Atan2(v.z, v.y) * Mathf.Rad2Deg; }
             if (clip != null)
             {
-                Directory.CreateDirectory(clip); int shot = 0;
-                foreach (bool side in new[] { false, true })
+                var standLean = new List<float>(); var walkStride = new List<float>(); var walkLean = new List<float>();
+                foreach (float lean in leans)
                 {
-                    T.Player.Teleport(room.At(4f, 0f) + Vector3.up * 0.3f, room.Yaw); fc.Yaw = room.Yaw; fc.Pitch = 10f; fc.ResetClip(); yield return SnowGo(2f);
-                    IEnumerator Go(int frames) { for (int i = 0; i < frames; i++) { TightKeep(); In5.Tick(); yield return null; PlainClipShot(side, Path.Combine(clip, $"c{shot++:0000}.png")); } }
-                    yield return Go(15); In5.Hold(Key.W, true); yield return Go(75); float walkMs = Flat(T.Player.FlatVelocity).magnitude;
-                    In5.Hold(Key.LeftShift, true); yield return Go(75); float runMs = Flat(T.Player.FlatVelocity).magnitude; In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false); yield return Go(20);
-                    Say($"  clip {(side ? "from his right side" : "from behind, the game's camera")}: walking {walkMs:0.00} m/s, running {runMs:0.00} m/s, {shot} frames so far"); Check22(runMs > walkMs * 1.5f, "he runs in the clip");
+                    mix.Settings.hunchDeg = lean; string dir = Path.Combine(clip, $"lean{lean:0}"); Directory.CreateDirectory(dir); int shot = 0;
+                    foreach (bool side in new[] { false, true })
+                    {
+                        T.Player.Teleport(room.At(4f, 0f) + Vector3.up * 0.3f, room.Yaw); fc.Yaw = room.Yaw; fc.Pitch = 10f; fc.ResetClip(); yield return SnowGo(2f);
+                        float sum = 0f, lo = 0f, hi = 0f; int n = 0;
+                        IEnumerator Go(int frames) { sum = 0f; n = 0; lo = 9f; hi = -9f; for (int i = 0; i < frames; i++) { TightKeep(); In5.Tick(); yield return null; PlainClipShot(side, Path.Combine(dir, $"c{shot++:0000}.png")); if (i >= frames - 45) { sum += Torso(); n++; float z = Loc(limbs[0]).z; lo = Mathf.Min(lo, z); hi = Mathf.Max(hi, z); } } }
+                        yield return Go(20); float st = sum / n; In5.Hold(Key.W, true); yield return Go(75); float walkMs = Flat(T.Player.FlatVelocity).magnitude, wl = sum / n, ws = hi - lo;
+                        In5.Hold(Key.LeftShift, true); yield return Go(75); float runMs = Flat(T.Player.FlatVelocity).magnitude, rl = sum / n, rs = hi - lo; In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false); yield return Go(20);
+                        Say($"  clip, lean {lean:0} deg, {(side ? "from his right side" : "from behind, the game's camera")}: hips to neck stands {st:0.0} deg forward, walking {wl:0.0} ({walkMs:0.00} m/s, a toe goes {ws * 100f:0} cm fore and aft), running {rl:0.0} ({runMs:0.00} m/s, {rs * 100f:0} cm); {shot} frames so far"); Check22(runMs > walkMs * 1.5f, "he runs in the clip");
+                        if (side) { standLean.Add(st); walkLean.Add(wl); walkStride.Add(ws); }
+                    }
+                }
+                mix.Settings.hunchDeg = lean0;
+                if (leans.Count > 1)
+                {
+                    int z = leans.Count - 1; Check22(standLean[z] - standLean[0] > 0.3f * (leans[z] - leans[0]) && walkLean[z] - walkLean[0] > 0.3f * (leans[z] - leans[0]), $"the number leans him: {leans[0]:0} to {leans[z]:0} deg tips hips to neck by {standLean[z] - standLean[0]:0.0} deg standing and {walkLean[z] - walkLean[0]:0.0} walking");
+                    Check22(Mathf.Abs(walkStride[z] - walkStride[0]) < 0.03f, $"his stride stays: a toe goes {walkStride[0] * 100f:0} and {walkStride[z] * 100f:0} cm (3 cm allowed, my own)");
                 }
             }
 
@@ -110,6 +126,22 @@ namespace GE.Survival.CrashWatch.EditorTools
             inv.Inv.Selected = -1; T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, 0f); yield return SnowGo(0.6f); bool took = pat.TakeRifle(); Check22(took, "FORCED: set down at the lying rifle, the game's own TakeRifle"); yield return SnowGo(2f);
             yield return Row("gunidle", "the rifle in his hands, standing", None, 0f, 1.5f, 4f, 2f); bool outNow = wp.RifleOut; Check22(outNow && !mix.RifleStowed, $"the rifle is in his hands (out {outNow}, on his back {mix.RifleStowed})");
             yield return Row("gunwalk", "the rifle in his hands, walking", W, 1f, 2f, 4f, 1f); Check22(plainRows["gunwalk"].Plain < 0.01f, "with the rifle in his hands the rifle set plays, as before");
+            // HUNCH-1: the same lean with the rifle in his hands: standing, walking, then aimed. Does the gun still point where he looks?
+            if (clip != null && leans.Count > 1)
+            {
+                var gunErr = new List<float>(); mix.Settings.hunchWithRifle = 1f;
+                foreach (float lean in new[] { 0f, leans[leans.Count - 1] })
+                {
+                    mix.Settings.hunchDeg = lean; string dir = Path.Combine(clip, $"rifle{lean:0}"); Directory.CreateDirectory(dir); int shot = 0;
+                    T.Player.Teleport(room.At(4f, 0f) + Vector3.up * 0.3f, room.Yaw); fc.Yaw = room.Yaw; fc.Pitch = 10f; fc.ResetClip(); yield return SnowGo(2f);
+                    float Gun() { var g = mix.Rifle.forward; return Mathf.Asin(Mathf.Clamp(g.y, -1f, 1f)) * Mathf.Rad2Deg; }
+                    IEnumerator Go(int frames) { for (int i = 0; i < frames; i++) { TightKeep(); In5.Tick(); yield return null; PlainClipShot(true, Path.Combine(dir, $"c{shot++:0000}.png")); } }
+                    yield return Go(20); float gs = Gun(), ts = Torso(); In5.Hold(Key.W, true); yield return Go(60); float gw = Gun(), tw = Torso(); In5.Hold(Key.W, false); yield return Go(20);
+                    GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return Go(45); float ga = Gun(), ta = Torso(), hn = mix.HunchNow; GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; yield return Go(25); gunErr.Add(ga);
+                    Say($"  the rifle in his hands, lean {lean:0} deg: gun {gs:+0;-0;0} deg up standing (hips to neck {ts:0} forward), {gw:+0;-0;0} walking ({tw:0}), {ga:+0.0;-0.0;0} aimed ({ta:0}, the lean then {hn:0.0})");
+                }
+                Check22(Mathf.Abs(gunErr[1] - gunErr[0]) < 1f, $"aimed, the lean moves the gun by {Mathf.Abs(gunErr[1] - gunErr[0]):0.0} deg (1 allowed, my own)"); mix.Settings.hunchDeg = lean0; mix.Settings.hunchWithRifle = share0;
+            }
             foreach (bool away in new[] { true, false })
             {
                 if (away) { T.Player.Teleport(room.At(4f, 0f) + Vector3.up * 0.3f, room.Yaw); fc.Yaw = room.Yaw; fc.ResetClip(); yield return SnowGo(1.6f); In5.Hold(Key.W, true); yield return SnowGo(1f); }
@@ -130,13 +162,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             In5.End(); Time.captureFramerate = 0;
         }
         static string ArgAfter(string name) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
-        // a frame of the clip: as the game's camera stands, or from 3.4 m to his right, going along with him
+        // a frame of the clip: as the game's camera stands, or from 1.7 m to his right, going along with him
         static void PlainClipShot(bool side, string file)
         {
             var cam = Cam(); var p0 = cam.transform.position; var r0 = cam.transform.rotation;
             if (side)
             {
-                var me = T.Player.transform; var right = Quaternion.Euler(0f, T.Camera.Yaw, 0f) * Vector3.right; var at = me.position + right * 3.4f + Vector3.up * 1.2f;
+                var me = T.Player.transform; var right = Quaternion.Euler(0f, T.Camera.Yaw, 0f) * Vector3.right; var at = me.position + right * 1.7f + Vector3.up * 1.05f;
                 cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(me.position + Vector3.up * 0.95f - at));
             }
             LookShot(1280, 720, file); cam.transform.SetPositionAndRotation(p0, r0);
