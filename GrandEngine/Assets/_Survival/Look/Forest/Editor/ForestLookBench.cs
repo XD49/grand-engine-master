@@ -32,6 +32,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         const int W = 1920, H = 1080;
         static readonly string[] Levers = { "airmist", "airglow", "airshafts", "airsnow", "airsky", "snowcap", "hoar", "wood", "sway", "lowfog", "tonesteps", "veil", "sparkle", "shade", "ridges", "fireshadow", "skylight", "grade" };
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        static readonly string[] SnowLevers = { "s_form", "s_blue", "s_kinds", "s_contact", "s_tracks", "s_sparkle", "s_blown", "s_fire", "s_wells", "s_drifts" }; static string[] snowBest; static bool walking; static float walkYaw;
 
         static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
         static void Say(string s) { Debug.Log("FLB " + s); File.AppendAllText(Path.Combine(dir, "bench.txt"), s + "\n"); }
@@ -53,6 +54,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         {
             dir = Path.GetFullPath(Arg("-flOut")); Directory.CreateDirectory(dir); File.Delete(Path.Combine(dir, "bench.txt")); File.Delete(Path.Combine(dir, "shots.csv")); File.Delete(Path.Combine(dir, "cost.csv"));
             mode = Arg("-flMode") ?? "scout"; best = (Arg("-flBest") ?? "airmist,airglow,airshafts,airsnow,airsky,lowfog,fireshadow,skylight,snowcap,wood,sway,shade").Split(',');
+            snowBest = (Arg("-flSnowBest") ?? "s_form,s_blue,s_kinds,s_contact,s_tracks,s_sparkle,s_blown,s_fire,s_wells,s_drifts").Split(',');
             string cf = Arg("-flCams"); if (cf != null) foreach (var line in File.ReadAllLines(cf)) { var q = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (q.Length < 7 || q[0].StartsWith("#")) continue; cams[q[0]] = new Cam { Name = q[0], X = F(q[1]), Z = F(q[2]), Over = F(q[3]), Yaw = F(q[4]), Pitch = F(q[5]), Fov = F(q[6]) }; }
             string nf = Arg("-flNums"); if (nf != null) foreach (var line in File.ReadAllLines(nf)) { var q = line.Split('='); if (q.Length != 2 || line.StartsWith("#")) continue; var f = typeof(ForestLook).GetField(q[0].Trim(), BindingFlags.Static | BindingFlags.Public); if (f == null) { Debug.LogError("FLB no number " + q[0]); continue; } if (f.FieldType == typeof(Color)) { var c = q[1].Split(','); f.SetValue(null, new Color(F(c[0]), F(c[1]), F(c[2]))); } else f.SetValue(null, F(q[1])); }
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = int.TryParse(Arg("-flSeed"), out int sd) ? sd : 1; land.shape.valley.land12k = land.shape.valley.deadForest = true;
@@ -71,6 +73,7 @@ namespace GE.Survival.Look.Forest.EditorTools
             if (EditorApplication.timeSinceStartup - t0 > 3000) { Check(false, "timeout"); Done(); return; }
             if (!EditorApplication.isPlaying || Time.frameCount == lastF) return; lastF = Time.frameCount;
             if (cold) { cold.Health = 100f; cold.Hold = true; }
+            if (walking && T) { T.Player.Move = new Vector2(0f, 1f); T.Player.Yaw = walkYaw; T.Player.Sprint = false; }
             try { if (run.Count == 0) { Done(); return; } var e = run.Peek(); if (!e.MoveNext()) run.Pop(); else if (e.Current is IEnumerator inner) run.Push(inner); } catch (System.Exception x) { Check(false, "exception " + x); Done(); }
         }
         // The game's own night rule (NightScene, "free day") turns Clear and Blizzard back into the day's snowfall every frame. While the bench holds a weather it
@@ -99,14 +102,18 @@ namespace GE.Survival.Look.Forest.EditorTools
                 case "snowcap": ForestLook.SnowCap = on; break; case "hoar": ForestLook.Hoar = on; break; case "wood": ForestLook.Wood = on; break; case "sway": ForestLook.Sway = on; break;
                 case "lowfog": ForestLook.LowFog = on; break; case "tonesteps": ForestLook.ToneSteps = on; break; case "veil": ForestLook.Veil = on; break; case "sparkle": ForestLook.Sparkle = on; break;
                 case "shade": ForestLook.Shade = on; break; case "ridges": ForestLook.Ridges = on; break; case "fireshadow": ForestLook.FireShadow = on; break; case "skylight": ForestLook.SkyLight = on; break;
-                case "grade": ForestLook.Grade = on; break; case "control": ForestLook.Control = on; break; default: throw new System.Exception("no lever " + n);
+                case "grade": ForestLook.Grade = on; break; case "control": ForestLook.Control = on; break;
+                // SNOW-LOOK-2
+                case "s_form": SnowLook.Form = on; break; case "s_blue": SnowLook.Blue = on; break; case "s_kinds": SnowLook.Kinds = on; break; case "s_contact": SnowLook.Contact = on; break; case "s_tracks": SnowLook.Tracks = on; break;
+                case "s_sparkle": SnowLook.Sparkle = on; break; case "s_blown": SnowLook.Blown = on; break; case "s_fire": SnowLook.Fire = on; break; case "s_wells": SnowLook.Wells = on; break; case "s_drifts": SnowLook.Drifts = on; break;
+                default: throw new System.Exception("no lever " + n);
             }
         }
         /// <summary>"today" = every switch off; "control" = the bench's shaders in, every lever 0; "best" = the combined set; else one lever alone</summary>
         static void Set(string set)
         {
             ForestLook.AllOff();
-            if (set == "best") foreach (var b in best) Lever(b, true); else if (!set.StartsWith("today")) Lever(set, true);
+            if (set == "best") foreach (var b in best) Lever(b, true); else if (set == "snowbest") foreach (var b in snowBest) Lever(b, true); else if (!set.StartsWith("today")) foreach (var b in set.Split('+')) Lever(b, true);
             ForestLook.Ensure();
         }
 
@@ -163,6 +170,90 @@ namespace GE.Survival.Look.Forest.EditorTools
             sets.Add("best"); sets.Add("today_again");
             foreach (var s in sets) { Set(s); yield return Frames(6); Shot(c, s, state); }
             Time.timeScale = 1f; Say($"  {state} {c.Name}: {sets.Count} pictures");
+        }
+
+        // ---------------- SNOW-LOOK-2 ----------------
+        // He walks by the game's own walker (the keys' component off meanwhile), so tracks and the packed trail are the game's, not the bench's.
+        static IEnumerator Walk(float yaw, float metres)
+        {
+            foreach (var wi in Object.FindObjectsByType<WalkerInput>(FindObjectsSortMode.None)) wi.enabled = false;
+            var from = T.Player.transform.position; walkYaw = yaw; walking = true; T.Camera.ResetView(yaw); float t = Time.time;
+            while (Time.time < t + 90f && Vector2.Distance(new Vector2(from.x, from.z), new Vector2(T.Player.transform.position.x, T.Player.transform.position.z)) < metres) yield return null;
+            walking = false; T.Player.Move = Vector2.zero; float went = Vector3.Distance(from, T.Player.transform.position); yield return Secs(0.6f);
+            if (went < metres * 0.8f) Say($"  WALK SHORT: {went:0.0} of {metres:0.0} m at yaw {yaw:0}");
+        }
+        static IEnumerator Pairs(Cam c, string state, bool stand = true)
+        {
+            if (stand) yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+            var sets = new List<string> { "today" }; sets.AddRange(SnowLevers); sets.Add("snowbest"); sets.Add("today_again");
+            foreach (var s in sets) { Set(s); yield return Frames(8); Shot(c, s, state); }
+            Set("today"); yield return Frames(3); Time.timeScale = 1f;
+            Say($"  {state} {c.Name}: {sets.Count} pictures; the window copy took {SnowLook.LastWindowMs:0.00} ms, the trees' feet {SnowLook.LastFeetMs:0.00} ms (processor)");
+        }
+        static IEnumerator SnowCost(Cam c, string state)
+        {
+            yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
+            var sets = new List<string> { "today", "today2", "control" }; sets.AddRange(SnowLevers); sets.Add("snowbest");
+            var got = new Dictionary<string, List<double>>(); foreach (var s in sets) got[s] = new List<double>();
+            var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            for (int round = 0; round < 7; round++)
+                foreach (var s in sets)
+                {
+                    Set(s); yield return Frames(6);
+                    var cam = Aim(c, out var pos, out var rot, out float fov); var target = cam.targetTexture; cam.targetTexture = rt;
+                    double ms = Draws(cam, rt, one, 30); cam.targetTexture = target; cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
+                    if (round > 0) got[s].Add(ms);
+                }
+            RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); Set("today"); yield return Frames(4); Time.timeScale = 1f;
+            foreach (var s in sets) { var l = got[s]; l.Sort(); File.AppendAllText(Path.Combine(dir, "cost.csv"), string.Format(Inv, "{0},{1},{2},{3:0.000},{4:0.000},{5:0.000}\n", state, c.Name, s, l[l.Count / 2], l[0], l[l.Count - 1])); }
+            Say($"  cost {state} {c.Name}: today {got["today"][3]:0.000} ms, snowbest {got["snowbest"][3]:0.000} ms a draw (median of 6 rounds of 30)");
+        }
+        // parts (-flParts, comma): day = white day at gs1 (in the forest) and gs2 (open ground); trail = he walks a line four times, then once more half way; bliz = the day
+        // blizzard, held; night = by one fire; cost = the timing (only when alone); clip = frames of a walk (-flClip folder)
+        static IEnumerator Snow()
+        {
+            var parts = new HashSet<string>((Arg("-flParts") ?? "day").Split(',')); SnowLook.RowsADraw = 256;
+            foreach (var n in new[] { "gs1", "gs2" }) if (!cams.ContainsKey(n)) { Check(false, "no camera " + n); yield break; }
+            if (parts.Contains("day")) { yield return Pairs(cams["gs1"], "day"); yield return Pairs(cams["gs2"], "day"); }
+            if (parts.Contains("cost")) yield return SnowCost(cams["gs1"], "day");
+            if (parts.Contains("trail"))
+            {
+                var c = cams["gs2"]; yield return Stand(c);
+                for (int k = 0; k < 2; k++) { yield return Walk(c.Yaw, 14f); yield return Walk(c.Yaw + 180f, 14f); }
+                yield return Walk(c.Yaw + 180f, 5f); yield return Walk(c.Yaw, 1.5f); T.Camera.ResetView(c.Yaw); T.Camera.Pitch = c.Pitch; yield return Secs(3f);
+                var at = T.Player.transform.position; Say($"  the trail: he stands at {at.x:0.0}, {at.z:0.0}");
+                yield return Pairs(cams["gs2"], "trail", false);
+                if (parts.Contains("clip") && Arg("-flClip") != null)
+                {   // the clip: along the packed trail, then off it through fresh snow; the levers of the pick on. Frames only; the film is made outside and stays out of git
+                    string cd = Path.GetFullPath(Arg("-flClip")); Directory.CreateDirectory(cd); bool on = Arg("-flClipSet") != "today"; Set(on ? "snowbest" : "today"); yield return Frames(8);
+                    int f = 0; System.Func<IEnumerator, IEnumerator> film = null;
+                    film = inner => Filmed(inner, cd, () => f++);
+                    yield return film(Walk(c.Yaw, 12f)); yield return film(Walk(c.Yaw + 70f, 10f)); Set("today"); Say($"  the clip: {f} frames in {cd}");
+                }
+            }
+            if (parts.Contains("bliz")) { Light(false, WeatherKind.Blizzard, true); yield return Secs(60f); yield return Pairs(cams["gs2"], "blizzard"); yield return Pairs(cams["gs1"], "blizzard"); Rule(true); }
+            if (parts.Contains("night"))
+            {
+                Light(true, WeatherKind.Snowfall, false); yield return Stand(cams["e"]); yield return Secs(50f); yield return Fire(cams["e"]); yield return Pairs(cams["g2"], "night"); yield return Pairs(cams["e"], "night");
+                if (parts.Contains("cost")) yield return SnowCost(cams["g2"], "night");
+            }
+            Rule(true); Set("today"); yield return Frames(5);
+            int left = 0; foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) foreach (var m in r.sharedMaterials) if (m && m.shader && m.shader.name.StartsWith("GE/Survival/Look/")) left++;
+            Check(!ForestLook.Live && left == 0 && SnowLook.Windows == 0, $"switches off again: no look object, {left} materials left on a bench shader, {SnowLook.Windows} snow windows left");
+        }
+        // runs a routine and takes a picture of the game's camera every frame of it (30 a second of game time)
+        static IEnumerator Filmed(IEnumerator inner, string folder, System.Func<int> next)
+        {
+            var st = new Stack<IEnumerator>(); st.Push(inner);
+            while (st.Count > 0)
+            {
+                var e = st.Peek(); if (!e.MoveNext()) { st.Pop(); continue; } if (e.Current is IEnumerator deeper) { st.Push(deeper); continue; }
+                var cam = T.Camera.Cam; var hdr = RenderTexture.GetTemporary(1280, 720, 24, RenderTextureFormat.RGB111110Float); var plain = RenderTexture.GetTemporary(1280, 720, 0);
+                var target = cam.targetTexture; cam.targetTexture = hdr; cam.Render(); cam.targetTexture = target; Graphics.Blit(hdr, plain);
+                RenderTexture.active = plain; var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(hdr); RenderTexture.ReleaseTemporary(plain); File.WriteAllBytes(Path.Combine(folder, $"f{next():0000}.jpg"), tex.EncodeToJPG(92)); Object.DestroyImmediate(tex);
+                yield return null;
+            }
         }
 
         // ---------------- the cost ----------------
@@ -232,6 +323,7 @@ namespace GE.Survival.Look.Forest.EditorTools
             Light(false, WeatherKind.Snowfall); yield return Secs(60f);
 
             if (mode == "scout") { yield return Scout(me, forest); yield break; }
+            if (mode == "snow") { yield return Snow(); yield break; }
             if (mode == "air")
             {   // a short run for the air alone: day at a, b and behind him; night by the fire at e and behind him
                 string[] daySets = { "today", "airmist", "airsky", "airsnow", "best" }, nightSets = { "today", "airglow", "airshafts", "airsnow", "best" };

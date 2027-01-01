@@ -24,14 +24,14 @@ namespace GE.Survival.Look.Forest
         // ---------------- the switches (my-switches rows look.forest_*, ForestLookSheetRows) ----------------
         public static bool SnowCap, Hoar, Wood, Sway, LowFog, ToneSteps, Veil, Sparkle, Shade, Ridges, FireShadow, SkyLight, Grade;
         public static bool BarkAny => SnowCap || Hoar || Wood || Sway || LowFog || ToneSteps || Veil || Control;
-        public static bool GroundAny => Sparkle || Shade || Ridges || FireShadow || LowFog || Veil || Control;
+        public static bool GroundAny => Sparkle || Shade || Ridges || FireShadow || LowFog || Veil || Control || SnowLook.Any;
         // THE AIR (the full-screen layer of ForestAirVeil.shader): ground mist, the fire's glow in the air, the shafts trunks cut from it, falling snow in depth, the sky's haze
         public static bool AirMist, AirGlow, AirShafts, AirSnow, AirSky;
         public static bool AirAny => AirMist || AirGlow || AirShafts || AirSnow || AirSky;
         public static bool Any => BarkAny || GroundAny || SkyLight || Grade || AirAny;
         /// <summary>The bench's control picture: both look shaders in, every lever at 0 (how far the bare shaders are from the game's own)</summary>
         public static bool Control;
-        public static void AllOff() { SnowCap = Hoar = Wood = Sway = LowFog = ToneSteps = Veil = Sparkle = Shade = Ridges = FireShadow = SkyLight = Grade = Control = AirMist = AirGlow = AirShafts = AirSnow = AirSky = false; }
+        public static void AllOff() { SnowCap = Hoar = Wood = Sway = LowFog = ToneSteps = Veil = Sparkle = Shade = Ridges = FireShadow = SkyLight = Grade = Control = AirMist = AirGlow = AirShafts = AirSnow = AirSky = false; SnowLook.AllOff(); }
 
         // ---------------- the numbers (one place; the bench may write them) ----------------
         public static float CapUp = 0.55f, CapSide = 0.75f;                       // a face counts as up from this normal y; the windward stripe's share
@@ -96,7 +96,12 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
             Shader.SetGlobalVector(idSnow, new Vector4(Sparkle ? SparkleAmt : 0f, Shade ? ShadeAmt : 0f, Ridges ? RidgeAmt : 0f, FireShadow ? 1f : 0f));
             Shader.SetGlobalVector(idShade, new Vector4(ShadeTint.r, ShadeTint.g, ShadeTint.b, 1f));
 
-            Sky(SkyLight); Graded(Grade); Air(AirAny);
+            if ((AirAny || SnowLook.Fire) && Time.unscaledTime >= nextFires)
+            {   // the point lights that burn: a fire, a flare, a lamp. Looked for twice a second.
+                nextFires = Time.unscaledTime + 0.5f; fires.Clear();
+                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Point && l.isActiveAndEnabled) fires.Add(l);
+            }
+            Sky(SkyLight); Graded(Grade); Air(AirAny); SnowLook.Frame(toward, ms);
         }
 
         // THE AIR: one full-screen triangle, drawn for whichever camera draws (nothing here knows a player). What depends on the camera (the ground under it, the fires
@@ -116,11 +121,6 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
                 var r = veil.AddComponent<MeshRenderer>(); r.sharedMaterial = veilMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.allowOcclusionWhenDynamic = false;
             }
             if (!veil.activeSelf) veil.SetActive(true);
-            if (Time.unscaledTime >= nextFires)
-            {   // the point lights that burn: a fire, a flare, a lamp. Looked for twice a second.
-                nextFires = Time.unscaledTime + 0.5f; fires.Clear();
-                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Point && l.isActiveAndEnabled) fires.Add(l);
-            }
             float fogEnd = Mathf.Max(20f, RenderSettings.fogEndDistance);
             Shader.SetGlobalVector(idAir, new Vector4(AirMist ? MistAmt : 0f, AirGlow || AirShafts ? GlowAmt : 0f, AirShafts ? ShaftAmt * Mathf.Clamp(fogEnd / 60f, 0.35f, 1f) : 0f, AirSnow ? AirSnowAmt : 0f));
             Shader.SetGlobalVector(idAir2, new Vector4(AirSky ? AirSkyAmt : 0f, GlowK * Mathf.Clamp(140f / fogEnd, 0.6f, 1.8f), ShaftDepthM, 0f));
@@ -130,9 +130,11 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
         void OnDisable() { RenderPipelineManager.beginCameraRendering -= PerCamera; }
         void PerCamera(ScriptableRenderContext ctx, Camera cam)
         {
-            if (!AirAny || !veil) return;
+            bool air = AirAny && veil; if (!air && !SnowLook.Any) return;
             var at = cam.transform.position; float ground = at.y - 1.7f;
             if (!land) land = FindAnyObjectByType<TerrainOne>();
+            if (SnowLook.Any) SnowLook.Camera(cam, land ? land.Ground : null, fires);
+            if (!air) return;
             if (land && land.Ground != null) ground = land.Ground.Contains(at.x, at.z) ? land.Ground.SurfaceHeight(at.x, at.z) : land.Gen != null ? land.Gen.Height(at.x, at.z) : ground;
             Vector2 slope = Vector2.zero;
             if (land && land.Ground != null && land.Ground.Contains(at.x + 6f, at.z + 6f) && land.Ground.Contains(at.x - 6f, at.z - 6f))
@@ -207,7 +209,7 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
 
         void OnDestroy()
         {
-            Bark(false); GroundBack(); Sky(false); Air(false); if (profile) Destroy(profile); if (veilMat) Destroy(veilMat); if (veilMesh) Destroy(veilMesh);
+            Bark(false); GroundBack(); Sky(false); Air(false); SnowLook.Release(); if (profile) Destroy(profile); if (veilMat) Destroy(veilMat); if (veilMesh) Destroy(veilMesh);
             foreach (int id in new[] { idCap, idWood, idSway, idFog, idMist, idSnow }) Shader.SetGlobalVector(id, Vector4.zero);
             if (live == this) live = null;
         }

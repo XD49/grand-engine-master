@@ -1,0 +1,158 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.Terrain;
+using UnityEngine;
+
+namespace GE.Survival.Look.Forest
+{
+    // SNOW-LOOK-2 (Coder 7, 1 Jan 2027, the director: "Snow is really big part of the screen during the day. We should have it beautiful snow").
+    // The snow levers of the look bench, each a switch that is OFF (my-switches rows look.snow_*). With all off nothing here runs.
+    // NO SECOND SNOW SYSTEM: everything drawn comes from the game's own snow (GroundData: the surface, the loose snow, the born crust, what feet pressed) and the
+    // forest's own trees. This class only COPIES a 128 m window of that data round each camera into one small texture the ground shader reads, and keeps it current
+    // through GroundData.CellChanged. It draws through the bench's ground shader (Resources/ForestGround.shader), which ForestLook puts in and takes out.
+    // Co-op: one window per camera that draws; nothing knows a player.
+    public static class SnowLook
+    {
+        // ---------------- the switches ----------------
+        public static bool Form, Blue, Kinds, Contact, Tracks, Sparkle, Blown, Fire, Wells, Drifts;
+        public static bool Any => Form || Blue || Kinds || Contact || Tracks || Sparkle || Blown || Fire || Wells || Drifts;
+        static bool MapAny => Form || Kinds || Tracks || Wells || Drifts;
+        public static void AllOff() { Form = Blue = Kinds = Contact = Tracks = Sparkle = Blown = Fire = Wells = Drifts = false; }
+
+        // ---------------- the numbers ----------------
+        public static float FormAmt = 1f, BlueAmt = 1f, KindsAmt = 1f, ContactAmt = 1f, TracksAmt = 1f, SparkleAmt = 1f, BlownAmt = 1f, FireAmt = 1f, WellsAmt = 1f, DriftsAmt = 1f;
+        public static float BlownFromMs = 4f, BlownFullMs = 13f;   // blown snow starts to stream at this wind and is full at this, m/s
+        public static int RowsADraw = 64;                           // rows of a new window copied per draw of its camera (256 = at once; the bench sets it)
+        const int N = 256, NF = 512;                                // the window: N points of the ground grid a side; the trees' feet at twice that
+        /// <summary>What the copying cost on the processor: the last whole window, ms (summed over its draws), and how many were made</summary>
+        public static float LastWindowMs { get; private set; }
+        public static float LastFeetMs { get; private set; }
+        public static int Windows { get; private set; }
+
+        static readonly int idA = Shader.PropertyToID("_GES_A"), idB = Shader.PropertyToID("_GES_B"), idC = Shader.PropertyToID("_GES_C"), idMap = Shader.PropertyToID("_GES_Map"), idFeet = Shader.PropertyToID("_GES_Feet"),
+            idWin = Shader.PropertyToID("_GES_MapWin"), idF0 = Shader.PropertyToID("_GES_Fire0"), idF1 = Shader.PropertyToID("_GES_Fire1"), idFC0 = Shader.PropertyToID("_GES_FireCol0"), idFC1 = Shader.PropertyToID("_GES_FireCol1");
+
+        sealed class Win
+        {
+            public Texture2D Tex, Feet; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
+            public int I0, J0, NI0, NJ0, Row = -1; public bool Ready, Dirty, FeetIn; public float NextApply, Ms; public Vector2 Wind;
+        }
+        static readonly Dictionary<Camera, Win> wins = new Dictionary<Camera, Win>(); static readonly List<Camera> dead = new List<Camera>();
+        static GroundData data; static Vector2 wind = Vector2.right; static readonly List<ForestTree> trees = new List<ForestTree>();
+
+        /// <summary>Once a frame, from ForestLook (which lives while any lever of the bench is on)</summary>
+        public static void Frame(Vector2 windToward, float ms)
+        {
+            wind = windToward;
+            float blown = Blown ? BlownAmt * Mathf.Clamp01((ms - BlownFromMs) / Mathf.Max(0.1f, BlownFullMs - BlownFromMs)) : 0f;
+            Shader.SetGlobalVector(idA, new Vector4(Form ? FormAmt : 0f, Blue ? BlueAmt : 0f, Kinds ? KindsAmt : 0f, Contact ? ContactAmt : 0f));
+            Shader.SetGlobalVector(idB, new Vector4(Tracks ? TracksAmt : 0f, Sparkle ? SparkleAmt : 0f, blown, Fire ? FireAmt : 0f));
+            Shader.SetGlobalVector(idC, new Vector4(Wells ? WellsAmt : 0f, Drifts ? DriftsAmt : 0f, 0f, MapAny ? 1f : 0f));
+            if (!Any) Release();
+        }
+
+        /// <summary>Just before a camera draws: its window of the snow, and the two fires nearest it</summary>
+        public static void Camera(Camera cam, GroundData ground, List<Light> fires)
+        {
+            if (cam.cameraType != CameraType.Game) return;
+            var at = cam.transform.position;
+            // the two fires nearest this camera (the glazed ring by the fire)
+            Light a = null, b = null; float da = 60f * 60f, db = da;
+            if (Fire) foreach (var l in fires) { if (!l || !l.isActiveAndEnabled || l.intensity <= 0f) continue; float d = (l.transform.position - at).sqrMagnitude; if (d < da) { b = a; db = da; a = l; da = d; } else if (d < db) { b = l; db = d; } }
+            SetFire(idF0, idFC0, a); SetFire(idF1, idFC1, b);
+
+            if (!MapAny || ground == null) { Shader.SetGlobalVector(idWin, Vector4.zero); return; }
+            if (data != ground) { if (data != null) data.CellChanged -= Changed; data = ground; data.CellChanged += Changed; foreach (var w0 in wins.Values) { w0.Ready = false; w0.Row = -1; } }
+            if (!wins.TryGetValue(cam, out var w)) { wins[cam] = w = new Win(); Windows++; }
+            int ci = Mathf.RoundToInt((at.x - ground.Origin.x) / ground.Cell), cj = Mathf.RoundToInt((at.z - ground.Origin.y) / ground.Cell);
+            int far = Mathf.Max(Mathf.Abs(ci - (w.I0 + N / 2)), Mathf.Abs(cj - (w.J0 + N / 2)));
+            if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; }
+            if (w.Row >= 0) Copy(w, ground); else if (w.Ready && w.FeetIn != Wells) Feet(w, ground); // the wells' switch was thrown: the trees' feet are drawn in or wiped
+            if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
+            if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); return; }
+            Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet);
+            // uv = (xz - xy) * z: the centre of texel 0 is grid point I0
+            Shader.SetGlobalVector(idWin, new Vector4(ground.Origin.x + (w.I0 - 0.5f) * ground.Cell, ground.Origin.y + (w.J0 - 0.5f) * ground.Cell, 1f / (N * ground.Cell), 1f));
+        }
+        static void SetFire(int idP, int idCol, Light l)
+        {
+            if (!l) { Shader.SetGlobalVector(idP, Vector4.zero); Shader.SetGlobalVector(idCol, Vector4.zero); return; }
+            var p = l.transform.position; var c = l.color.linear; float top = Mathf.Max(c.r, Mathf.Max(c.g, c.b), 1e-3f);
+            Shader.SetGlobalVector(idP, new Vector4(p.x, p.y, p.z, 1f)); Shader.SetGlobalVector(idCol, (Vector4)(c / top));
+        }
+
+        // one point of the ground grid into four numbers: R the surface's height m, G loose snow m, B what feet pressed m, A the born wind crust m
+        static void Put(float[] px, int at, GroundData g, int i, int j)
+        {
+            i = Mathf.Clamp(i, 0, g.Nx - 1); j = Mathf.Clamp(j, 0, g.Nz - 1);
+            px[at] = g.SurfaceAt(i, j); px[at + 1] = g.LooseAt(i, j); px[at + 2] = g.PressedAt(i, j); px[at + 3] = g.BasePackedAt(i, j);
+        }
+        static void Copy(Win w, GroundData g)
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            int to = Mathf.Min(N, w.Row + Mathf.Max(1, RowsADraw));
+            for (int v = w.Row; v < to; v++) for (int u = 0; u < N; u++) Put(w.Next, (v * N + u) * 4, g, w.NI0 + u, w.NJ0 + v);
+            w.Row = to; w.Ms += Since(t0);
+            if (to < N) return;
+            if (!w.Tex) { w.Tex = new Texture2D(N, N, TextureFormat.RGBAFloat, false, true) { name = "snow window (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave }; }
+            t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            (w.Cur, w.Next) = (w.Next, w.Cur); w.I0 = w.NI0; w.J0 = w.NJ0; w.Row = -1;
+            w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.Ms += Since(t0); LastWindowMs = w.Ms;
+            t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Feet(w, g); LastFeetMs = Since(t0);
+            w.Ready = true;
+        }
+        static float Since(long t0) => (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
+
+        // a point of the snow changed (a foot, the drift, the shovel, the fire): the same point of every window that holds it
+        static void Changed(int i, int j)
+        {
+            foreach (var w in wins.Values)
+            {
+                if (!w.Ready) continue; int u = i - w.I0, v = j - w.J0; if (u < 0 || v < 0 || u >= N || v >= N) continue;
+                Put(w.Cur, (v * N + u) * 4, data, i, j); w.Dirty = true;
+            }
+        }
+
+        // THE TREES' FEET: round a standing pole the wind scours a hollow on the side it hits and lays a tail of snow behind. The game's snow does not carry this
+        // (its grid is 0.5 m, a pole is 0.2 m), so here it is only DRAWN: a small height in metres (+ up, - down) per 0.25 m, which the shader shades as form.
+        // The real thing belongs in the born drift (needs a hook: BornDrift and the forest's placement).
+        static void Feet(Win w, GroundData g)
+        {
+            if (!w.Feet) { w.Feet = new Texture2D(NF, NF, TextureFormat.RFloat, false, true) { name = "snow feet (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave }; w.FeetPx = new float[NF * NF]; }
+            System.Array.Clear(w.FeetPx, 0, w.FeetPx.Length); w.Wind = wind; w.FeetIn = Wells;
+            var view = DeadForestView.I;
+            if (Wells && view && view.Forest != null)
+            {
+                float cell = g.Cell * 0.5f, ox = g.Origin.x + (w.I0 - 0.5f) * g.Cell, oz = g.Origin.y + (w.J0 - 0.5f) * g.Cell, half = N * g.Cell * 0.5f;
+                trees.Clear(); view.Near(ox + half, oz + half, half * 1.42f, trees);
+                foreach (var t in trees)
+                {
+                    if (t.Kind == ForestTreeKind.Fallen) continue;
+                    float r0 = Mathf.Max(0.06f, t.ButtCm * 0.005f); // the foot's radius, m
+                    int u0 = Mathf.FloorToInt((t.Pos.x - 1.6f - ox) / cell), u1 = Mathf.CeilToInt((t.Pos.x + 4.2f - ox) / cell), v0 = Mathf.FloorToInt((t.Pos.y - 4.2f - oz) / cell), v1 = Mathf.CeilToInt((t.Pos.y + 4.2f - oz) / cell);
+                    u0 = Mathf.FloorToInt((t.Pos.x - 4.2f - ox) / cell);
+                    for (int v = Mathf.Max(0, v0); v <= Mathf.Min(NF - 1, v1); v++) for (int u = Mathf.Max(0, u0); u <= Mathf.Min(NF - 1, u1); u++)
+                    {
+                        var d = new Vector2(ox + (u + 0.5f) * cell - t.Pos.x, oz + (v + 0.5f) * cell - t.Pos.y);
+                        float s = Vector2.Dot(d, wind), c = d.x * wind.y - d.y * wind.x, r = d.magnitude;
+                        float well = -0.14f * Mathf.Exp(-Sq(r / (0.32f + r0 * 2f)));                                                   // the well round the foot
+                        float scour = -0.10f * Mathf.Exp(-Sq((d + wind * (0.45f + r0)).magnitude / 0.55f));                         // the crescent the wind digs in front
+                        float tail = s > 0.2f ? 0.13f * Mathf.SmoothStep(0.2f, 0.9f, s) * Mathf.Exp(-s / 1.5f) * Mathf.Exp(-Sq(c / (0.22f + 0.11f * s))) : 0f; // the tail behind, widening and dying
+                        w.FeetPx[v * NF + u] += well + scour + tail;
+                    }
+                }
+            }
+            w.Feet.SetPixelData(w.FeetPx, 0); w.Feet.Apply(false, false);
+        }
+        static float Sq(float x) => x * x;
+
+        /// <summary>Everything this class made goes; the globals are zero (the shader's lines do nothing)</summary>
+        public static void Release()
+        {
+            if (data != null) { data.CellChanged -= Changed; data = null; }
+            foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); }
+            wins.Clear(); Windows = 0;
+            foreach (int id in new[] { idA, idB, idC, idWin, idF0, idF1, idFC0, idFC1 }) Shader.SetGlobalVector(id, Vector4.zero);
+        }
+    }
+}

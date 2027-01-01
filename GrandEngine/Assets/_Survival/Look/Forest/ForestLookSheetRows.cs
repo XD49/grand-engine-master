@@ -28,6 +28,17 @@ namespace GE.Survival.Look.Forest
             SwStatic("look.forest_fireshadow", () => ForestLook.FireShadow, v => { ForestLook.FireShadow = v; ForestLook.Ensure(); }); // the fire's shadows lie on the snow
             SwStatic("look.forest_skylight", () => ForestLook.SkyLight, v => { ForestLook.SkyLight = v; ForestLook.Ensure(); });      // overcast light from above: tops lighter, undersides darker
             SwStatic("look.forest_grade", () => ForestLook.Grade, v => { ForestLook.Grade = v; ForestLook.Ensure(); });               // cool shadows, a touch of warmth in the lights, lifted blacks
+            // SNOW-LOOK-2: the snow itself (SnowLook). What each is: reports/lead/snow-look-2/README.md
+            SwStatic("look.snow_form", () => SnowLook.Form, v => { SnowLook.Form = v; ForestLook.Ensure(); });           // flat light: hollows a tone darker, crests a touch lighter
+            SwStatic("look.snow_blue", () => SnowLook.Blue, v => { SnowLook.Blue = v; ForestLook.Ensure(); });           // every shade on snow is blue-grey, never neutral grey
+            SwStatic("look.snow_kinds", () => SnowLook.Kinds, v => { SnowLook.Kinds = v; ForestLook.Ensure(); });        // powder, wind crust with ridges and sheen, packed trail
+            SwStatic("look.snow_contact", () => SnowLook.Contact, v => { SnowLook.Contact = v; ForestLook.Ensure(); });  // a soft dark line where things meet the snow
+            SwStatic("look.snow_tracks", () => SnowLook.Tracks, v => { SnowLook.Tracks = v; ForestLook.Ensure(); });     // a dent is blue inside by its depth, crumbs at its lip
+            SwStatic("look.snow_sparkle", () => SnowLook.Sparkle, v => { SnowLook.Sparkle = v; ForestLook.Ensure(); });  // crystal glints by fire and lamp, almost none by day
+            SwStatic("look.snow_blown", () => SnowLook.Blown, v => { SnowLook.Blown = v; ForestLook.Ensure(); });        // a thin layer of snow streaming over the surface in wind
+            SwStatic("look.snow_fire", () => SnowLook.Fire, v => { SnowLook.Fire = v; ForestLook.Ensure(); });           // the fire's light wraps into the snow; a glazed ring by the fire
+            SwStatic("look.snow_drifts", () => SnowLook.Drifts, v => { SnowLook.Drifts = v; ForestLook.Ensure(); });     // long low swells the wind lays across its path (drawn only)
+            SwStatic("look.snow_wells", () => SnowLook.Wells, v => { SnowLook.Wells = v; ForestLook.Ensure(); });        // a hollow round each trunk foot and a tail of snow behind it (drawn only)
         }
     }
 }
