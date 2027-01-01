@@ -41,3 +41,5 @@ slope_side_pair 204 -1174 185 4 -1 14 0 0 1.2 55
 # a name with _w45 in it: the stand-in wall is turned so the wind meets its face at 45 degrees (the director: "another angle of wind. 45 degree")
 wall_end_w45_floor 55.7 -1094.7 158 4 -1 14 0 1 1.7 60 62 -1106
 wall_defl_w45_floor 67.2 -1086.7 195 20 -1 14 0 1 8 55 62 -1106
+# batch 5 (lift before the face, curl up it): standing 6 m upwind of the face, looking at it
+wall_up_floor 68.1 -1104.9 260 -4 -1 14 0 1 1.7 60 62 -1106

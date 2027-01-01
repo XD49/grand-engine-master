@@ -380,7 +380,7 @@ namespace GE.Survival.Look.Forest
             float c = g.Cell, h = g.SurfaceAt(Mathf.Clamp(w.I0 + u, 0, g.Nx - 1), Mathf.Clamp(w.J0 + v, 0, g.Nz - 1));
             var r = WindBlock.At(l, h, w.CoverWind, g.Origin.x + (w.I0 + u) * c, g.Origin.y + (w.J0 + v) * c); LastCoverPoints++;
             w.CoverPx[v * N + u] = new Color32((byte)Mathf.RoundToInt(Mathf.Clamp01(r.Share / 1.5f) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(r.Lift) * 255f), (byte)(r.Roofed ? 255 : 0), (byte)(r.Inside ? 255 : 0));
-            w.TurnPx[v * N + u] = TurnOf(r.Dir, r.Spill, r.Top, r.Shift);
+            w.TurnPx[v * N + u] = TurnOf(r.Dir, Mathf.Max(r.Spill, r.Lift > 0.02f ? 1f : 0f) /* batch 5: the wall's height is also written before its windward face, for the snow that climbs it */, r.Top, r.Shift);
         }
         static void CoverUp(Win w)
         {

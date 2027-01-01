@@ -366,7 +366,17 @@ namespace GE.Survival.Look.Forest
             for (int k = 0; k < boxes.Count; k++)
             {   // downwind: a wall close ahead. The air piles against it and climbs; what runs INTO the face dies, what runs ALONG it stays and is sent to the nearer end
                 var b = boxes[k]; if (b.Hi - ground <= 0.5f || b.Lo - ground >= RoofFromM) continue;
-                float t = Hit(b, x, z, wd.x, wd.y, 2f); if (t >= 0f) r.Lift = Mathf.Max(r.Lift, (1f - t / 2f) * b.Share);
+                float t = Hit(b, x, z, wd.x, wd.y, defl ? 4.5f : 2f);
+                if (t >= 0f && !defl) r.Lift = Mathf.Max(r.Lift, (1f - t / 2f) * b.Share);
+                else if (t >= 0f)
+                {   /* batch 5, the director: "the wind need to lift a bit before it hit the wall. And at the wall it curl up". REAL: air meeting a wall slows, rises up the windward face and rolls in a standing curl at its foot.
+                       The lift starts 3 m before the face (measured square to it), is strongest at the face's middle (near the ends the air goes round instead) and falls with how square the wind meets the face: at 45 degrees half of it, the rest slides along. */
+                    float hx = x + wd.x * t - b.At.x, hz = z + wd.y * t - b.At.y, fx = hx * b.Cos - hz * b.Sin, fz = hx * b.Sin + hz * b.Cos, ewx = wd.x * b.Cos - wd.y * b.Sin, ewz = wd.x * b.Sin + wd.y * b.Cos;
+                    bool zFace = Mathf.Abs(Mathf.Abs(fz) - b.Half.y) < Mathf.Abs(Mathf.Abs(fx) - b.Half.x);
+                    float sq = Mathf.Abs(zFace ? ewz : ewx), al = zFace ? Mathf.Abs(fx) / Mathf.Max(b.Half.x, 0.01f) : Mathf.Abs(fz) / Mathf.Max(b.Half.y, 0.01f), e1 = Mathf.Clamp01((al - 0.5f) / 0.5f), midK = 1f - 0.6f * e1 * e1 * (3f - 2f * e1);
+                    float lf = Mathf.Clamp01(1f - t * sq / 3f) * b.Share * sq * sq * midK;
+                    if (lf > r.Lift) { r.Lift = lf; r.Top = Mathf.Max(r.Top, b.Hi - ground); }
+                }
                 if (!defl) continue;
                 float rx = x - b.At.x, rz = z - b.At.y, ox = rx * b.Cos - rz * b.Sin, oz = rx * b.Sin + rz * b.Cos;
                 float cx = Mathf.Clamp(ox, -b.Half.x, b.Half.x), cz = Mathf.Clamp(oz, -b.Half.y, b.Half.y), ddx = ox - cx, ddz = oz - cz, dist = Mathf.Sqrt(ddx * ddx + ddz * ddz);
