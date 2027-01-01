@@ -644,3 +644,13 @@ The pictures:
 - **Raised: NO.** `wind10_wall_45deg_raised_30fps.webp`. A calm patch lies behind the wall, but its lean to one side cannot be read, and the wall is too far off.
 
 Plain answer: at 45 degrees the field is half right (one-way slide) and half wrong (no end stream, wedge nearly even). Not polished, as ordered.
+
+## Run g22 (1 Jan, 17:42:24 to 17:44:11, one other editor): lift before the face and curl up it, batch 5, commit 0530d4410
+
+The director on the wall-end clip: "I feel like the wind need to lift a bit before it hit the wall. And at the wall it curl up some how." 0 compile or shader errors, 5 PASS 0 FAIL, switches off = today (0 difference). Switches as wind9 (`hazebest+snowbest+colour2`, 14 m/s, `look.snow_gale_floor` ON at 0.12); stand-in wall, square to the wind. The closed room is still calm inside.
+
+- **From 6 m upwind, looking at the face: NO.** `wind11_wall_from_upwind_lift_curl_30fps.webp`. The lifted ground layer IS a film: a pale ramp against the wall with straight folds and hard corners (the layer's mesh is coarse, and raised it shows its flat pieces). The same fault as g11. The climbers do run up the wall, white on dark, but there are only five or six at a time, thin, some bent in sharp corners; they read as separate wisps of smoke, not as a curl of snow. None is seen going over the top.
+- **Wall end at eye height: NO gain.** `wind11_wall_end_lift_curl_30fps.webp`. The curve round the end is as in wind9. The lift cannot be read from here; a few white strands show on the face near the end. Not worse than wind9, not better.
+- Climbers cutting into the wall or hanging off it: not seen cutting in; they stand close to the face. Too few to judge well.
+
+So neither of his two wishes is answered yet. What I take from it: the lift must not be a raised sheet; it has to be carried by many small streamers that leave the ground, and the climb by many more and softer ones that overlap into one rolling band.
