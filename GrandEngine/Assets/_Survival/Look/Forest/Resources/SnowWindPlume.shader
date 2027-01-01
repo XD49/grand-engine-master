@@ -129,7 +129,7 @@ Shader "GE/Survival/Look/SnowPlume"
                     float top = _GES_Plume.z * (0.3 + 0.7 * big) * (1.0 + 2.0 * fb.b + 1.0 * fb.a * saturate(fb.r) + 2.2 * saturate(lH)); base = top * pow(r3, 1.3); // at a lip only a little higher (g13: four times higher there drew thin straight rays); the lip's height is the plumes' work
                     L *= 0.35 + 1.3 * GefHash(ci + 91.7); // and of very unequal length
                     Hh = 0.10 + 0.30 * top; S *= lerp(lerp(1.0, 0.55, r3 * r3), 1.0, saturate(lH * 2.0));
-                    if (alo) { top = max(_GES_Plume.z, GesAloftTop(lS * _GES_AloftK.x)) * (1.0 + 0.5 * fb.b); aTop = top; base = top * (upr ? lerp(0.45, 1.0, r3 * r3) : r3 * r3); Hh = 0.10 + 0.30 * min(top, 1.5); if (upr) S *= 0.6 * (1.0 - 0.5 * r3); } /* most start low, few high, none at one level: dense at the ground, thinning upward, no flat top. A local wind lifts by its own speed on the same curve */
+                    if (alo) { top = max(_GES_Plume.z, GesAloftTop(lS * _GES_AloftK.x)) * (1.0 + 0.5 * fb.b); aTop = top; base = top * (upr ? lerp(0.45, 1.0, r3 * r3) : r3 * r3); Hh = 0.10 + 0.30 * min(top, 1.5); if (upr) S *= 0.6 * (1.0 - 0.5 * r3); S *= lerp(1.0, 0.55, saturate(base / 2.5)); } /* g26 mend (c): the higher, the thinner */ /* most start low, few high, none at one level: dense at the ground, thinning upward, no flat top. A local wind lifts by its own speed on the same curve */
                     if (clm) { base = 0.0; Hh = 0.0; S = saturate(_GES_Plume.x * 1.2) * (0.55 + 0.45 * gust) * saturate(lfB * 3.0) * 0.8 * steepK; } /* by the wind and by the lift there: none in calm air, fewer near a face's ends and where the wind meets it aslant */
                     else if (bt.b > 0.03) { base = bt.b * 8.0 + 0.15 * r3; Hh = 0.15; L = 3.0 + 2.0 * r2; S = max(S, saturate(wS) * 0.9); } /* a spill streamer starts at the wall's top edge; batch 2: longer and always there in wind, so together they read as one sheet */ // the rim's streamers do not thin with height: together they are ONE ring (g13: scattered puffs like small clouds)
                 }
@@ -165,6 +165,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 }
                 if (mode > 1.5) { float2 uvc = (c.xz - _GES_MapWin.xy) * _GES_MapWin.z; if (all(uvc > 0.01) && all(uvc < 0.99)) c.y += SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uvc, 0).r - h; } // it follows the ground under it, it does not cut into a rise
                 float3 tan = normalize(wdir * L + float3(0, Hh * 0.6 * pow(max(u, 0.08), -0.4), 0));
+                if (alo && !hzy) c.y += (sin(u * 5.0 + seed * 31.0 - t * 2.3) * 0.10 + sin(u * 11.0 + seed * 17.0 + t * 3.7) * 0.05) * (0.5 + 0.5 * min(aTop, 4.0)) * u; /* g26 mend (b): the wisps across the trunks were flat bars; each now rides up and down along its length */
                 if (clm) tan = ctan;
                 float3 ev = normalize(_WorldSpaceCameraPos - c); float3 sv = cross(tan, ev); sv = sv / max(1e-3, length(sv));
                 float3 ws = c + sv * (i.v.y * (mode > 0.5 && mode < 1.5 ? 0.25 + (0.45 + 0.22 * Hh) * u : mode > 1.5 ? (clm ? 0.14 + 0.10 * sin(u * 3.14159) /* batch 6: 0.3 to 0.5 m wide and soft (g22: thin lines) */ : bt.b > 0.03 ? 0.08 + 0.75 * u : 0.08 + (0.18 + 0.35 * (alo ? min(base, 0.8) : base)) * u + 0.10 * Hh) : 0.10 + (0.25 + 0.45 * Hh) * u));
@@ -178,7 +179,7 @@ Shader "GE/Survival/Look/SnowPlume"
                     ws = hc + hrt * ((u * 2.0 - 1.0) * hr) + hup * (i.v.y * hr); S *= smoothstep(0.0, 0.15, tv) * (1.0 - smoothstep(0.85, 1.0, tv));
                 }
                 o.ws = ws; o.pos = S < 0.02 ? float4(0, 0, 0, 0) : TransformWorldToHClip(ws); o.sp = ComputeScreenPos(o.pos);
-                o.k = float4(S, seed, L, mode > 1.5 ? 1.7 * lerp(1.0, 0.6, saturate(lH * 2.0)) : mode > 0.5 ? 3.0 : 1.0); /* run g14: the rim wall was white smoke; its streamers are dimmer and lower now */ o.uv = float3(u, i.v.y, sv.y); o.spill = spl ? saturate(bt.b * 16.0) : 0.0; o.k.w *= lerp(1.0, 0.5, o.spill); /* batch 4: spill ribbons half as opaque */ if (o.spill > 0.01) o.k.x *= 1.0 - smoothstep(0.75, 0.95, abs(dot(tan, ev))); /* a spill strand seen nearly end-on is hidden (g20: thin white lines hanging in the air by the wall's far end) */ if (puff) { o.uv.z = 2.0; o.k.w = 0.5; } if (alo) o.uv.z = hzy ? 4.0 : 3.0; if (hzy) o.k.w = 0.5; /* uv.z = 2 tells the pixel stage it is a puff; each one thin, many overlapping */ return o;
+                o.k = float4(S, seed, L, mode > 1.5 ? 1.7 * lerp(1.0, 0.6, saturate(lH * 2.0)) : mode > 0.5 ? 3.0 : 1.0); /* run g14: the rim wall was white smoke; its streamers are dimmer and lower now */ o.uv = float3(u, i.v.y, sv.y); o.spill = spl ? saturate(bt.b * 16.0) : 0.0; o.k.w *= lerp(1.0, 0.5, o.spill); /* batch 4: spill ribbons half as opaque */ if (o.spill > 0.01) o.k.x *= 1.0 - smoothstep(0.75, 0.95, abs(dot(tan, ev))); /* a spill strand seen nearly end-on is hidden (g20: thin white lines hanging in the air by the wall's far end) */ if (puff) { o.uv.z = 2.0; o.k.w = 0.5; } if (alo) o.uv.z = hzy ? 4.0 : 3.0 + 0.9 * saturate(base / 2.5); /* 3 to 3.9: snow aloft, the part after the 3 = how high it starts (0 = the ground, 0.9 = 2.5 m and over) */ if (hzy) o.k.w = 0.5; /* uv.z = 2 tells the pixel stage it is a puff; each one thin, many overlapping */ return o;
             }
             half4 frag(V i) : SV_Target
             {
@@ -188,11 +189,18 @@ Shader "GE/Survival/Look/SnowPlume"
                 float n2 = GefNoise(float2(u * L * 2.4 - run * 1.9 + seed * 11.0, s * 2.8 + seed * 23.0));
                 bool farP = _GES_PlumeB.x > 0.5 && _GES_PlumeB.x < 1.5;
                 float a = i.k.x * smoothstep(farP ? 0.15 : 0.28, farP ? 0.6 : 0.78, n1 * 0.6 + n2 * 0.4) * smoothstep(0.0, 0.12, u) * pow(1.0 - u, 1.3) * saturate(1.0 - s * s);
-                bool puffP = i.uv.z > 1.5 && i.uv.z < 2.5, aloP = i.uv.z > 2.5, hzP = i.uv.z > 3.5; if (hzP) { float r2h = saturate((u * 2.0 - 1.0) * (u * 2.0 - 1.0) + s * s); float g1 = GefNoise(i.ws.xy * 9.0 + float2(seed * 13.0 - run * 2.0, seed * 7.0)), g2 = GefNoise(i.ws.zy * 23.0 + float2(run * 3.1, seed * 3.0)); a = i.k.x * (1.0 - r2h) * (1.0 - r2h) * smoothstep(0.35, 0.8, g1 * 0.5 + g2 * 0.5) * 0.5; } /* grain, not a wash: only where the two noises agree is there snow */
+                bool puffP = i.uv.z > 1.5 && i.uv.z < 2.5, aloP = i.uv.z > 2.5, hzP = i.uv.z > 3.95; float hkP = saturate((i.uv.z - 3.0) / 0.9); if (hzP) { float r2h = saturate((u * 2.0 - 1.0) * (u * 2.0 - 1.0) + s * s); float g1 = GefNoise(i.ws.xy * 9.0 + float2(seed * 13.0 - run * 2.0, seed * 7.0)), g2 = GefNoise(i.ws.zy * 23.0 + float2(run * 3.1, seed * 3.0)); a = i.k.x * (1.0 - r2h) * (1.0 - r2h) * smoothstep(0.35, 0.8, g1 * 0.5 + g2 * 0.5) * 0.5; } /* grain, not a wash: only where the two noises agree is there snow */
                 if (puffP) { float rr = saturate((u * 2.0 - 1.0) * (u * 2.0 - 1.0) + s * s); float nn = GefNoise(i.ws.xy * 2.3 + float2(seed * 17.0, -run * 0.6)) * 0.6 + GefNoise(i.ws.zy * 4.1 + seed * 5.0) * 0.4; a = i.k.x * (1.0 - rr) * (1.0 - rr) * smoothstep(0.25, 0.75, nn); } /* torn harder inside (g25: each was one even disc) */ /* round, soft to nothing at its rim, a little torn inside */
                 if (i.spill > 0.01) { float st3 = abs(cos((s + 0.12 * sin(u * 9.0 + seed * 20.0)) * 4.712)); st3 *= st3; a *= lerp(1.0, st3 * st3, i.spill); } /* batch 4: each spill ribbon is THREE thin strands, not one wide rag (g19) */
                 float2 suv = i.sp.xy / i.sp.w; float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams); float me = i.sp.w;
                 if (hzP) a *= saturate((scene - me) / 1.5) * smoothstep(4.0, 20.0, me); /* the haze: clear at his boots, thickening to 20 m (in life one sees the ground at one's feet and loses it 20 m out); a wide soft meeting with the ground */
+                if (aloP && !hzP)
+                {   /* THE FOUR MENDS after g26 (the Lead's list): */
+                    float tr = GefNoise(float2(u * L * 1.1 - run * 1.3 + seed * 17.0, s * 2.2 + seed * 5.0)) * 0.6 + GefNoise(float2(u * L * 3.7 - run * 2.6 + seed * 29.0, s * 5.0 + seed * 3.0)) * 0.4;
+                    a *= smoothstep(0.36, 0.62, tr) * 1.25;                                   /* (b) torn into uneven shreds, holes right through, not one even bar */
+                    a *= lerp(lerp(0.35, 1.0, smoothstep(2.0, 12.0, me)), 1.0, hkP);          /* (a) the LOW layer is see-through near the eye, so the blue shadow and the snow's grain survive at his feet (in life one sees the ground at one's boots through drifting snow and loses it some metres out) */
+                    a *= smoothstep(1.5, 6.0, me);                                            /* (4) the lens blot: nothing of it is drawn within 1.5 m of the eye, full only from 6 m */
+                }
                 a *= saturate((scene - me) / 0.35) * saturate((me - _GES_PlumeB.w) / 3.0) * (1.0 - smoothstep(_GES_PlumeB.y, _GES_PlumeB.z, me)); // gone within 2.5 m of the lens: a ribbon that close smeared half the sky
                 float3 ev = normalize(_WorldSpaceCameraPos - i.ws); half3 sunK = 1;
                 if (_GEF_Haze.w > 0)
@@ -209,8 +217,9 @@ Shader "GE/Survival/Look/SnowPlume"
                 half3 c = max(_GEF_AirSnowCol.rgb, _GE_Wx.rgb * _GE_Wx.a) * 1.06;
                 float3 d0 = i.ws - _GES_Fire0.xyz, d1 = i.ws - _GES_Fire1.xyz;
                 c += _GES_FireCol0.rgb * (_GES_Fire0.w * 2.2 / (dot(d0, d0) + 1.5)) + _GES_FireCol1.rgb * (_GES_Fire1.w * 2.2 / (dot(d1, d1) + 1.5));
-                c *= sunK; if (farP) c *= lerp(half3(0.50, 0.58, 0.74), half3(1, 1, 1), smoothstep(-0.5, 0.35, s * i.uv.z)); /* a plume has an under side the sky does not light: grey-blue below, lit on top. White on white fog it could not be seen (g15) */ { half3 cf = MixFog(c, ComputeFogFactor(i.pos.z)); c = lerp(cf, c, _GES_PlumeB.x > 0.5 && _GES_PlumeB.x < 1.5 ? 0.5 : 0.0); } // a far plume keeps half its own light through the fog: spindrift off a crest is lit snow, brighter than the air before it (g13: at 70 m it had the fog's own colour and could not be seen)
-                return half4(c * a, a * (farP ? 0.85 : 0.55));
+                c *= sunK; if (aloP) c *= lerp(1.0, 0.7, hkP); /* (c) above head height it is a veil that DIMS what is behind it: greyer, and it takes more of the far trees away than it adds white */
+                if (farP) c *= lerp(half3(0.50, 0.58, 0.74), half3(1, 1, 1), smoothstep(-0.5, 0.35, s * i.uv.z)); /* a plume has an under side the sky does not light: grey-blue below, lit on top. White on white fog it could not be seen (g15) */ { half3 cf = MixFog(c, ComputeFogFactor(i.pos.z)); c = lerp(cf, c, _GES_PlumeB.x > 0.5 && _GES_PlumeB.x < 1.5 ? 0.5 : 0.0); } // a far plume keeps half its own light through the fog: spindrift off a crest is lit snow, brighter than the air before it (g13: at 70 m it had the fog's own colour and could not be seen)
+                return half4(c * a, a * (farP ? 0.85 : aloP ? lerp(0.55, 0.85, hkP) : 0.55));
             }
             ENDHLSL
         }

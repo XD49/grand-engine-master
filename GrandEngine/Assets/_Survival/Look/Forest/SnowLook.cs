@@ -108,9 +108,11 @@ namespace GE.Survival.Look.Forest
         public static bool AloftHaze;
         /// <summary>THE CURVE, the director's to tune: wind m/s -> the top of the blown snow, m. NEEDS A HOOK: these belong in a data row of the sheet; my switch rows carry only on/off.</summary>
         public static float[] AloftMs = { 6f, 10f, 14f, 20f }, AloftTopM = { 0.2f, 0.5f, 2.5f, 5f };
+        /// <summary>look.snow_aloft_high: the SECOND set of heights for the same four speeds (the director, 1 Jan, on the first set: "I think wind this strong can even be higher"). The Lead's starting numbers, his to tune. OFF = the first set.</summary>
+        public static bool AloftHigh; public static float[] AloftTopHighM = { 0.2f, 1f, 4f, 8f };
         public static float AloftTop(float ms)
         {
-            var a = AloftMs; var b = AloftTopM; if (ms <= a[0]) return b[0] * Mathf.Clamp01(ms / Mathf.Max(a[0], 0.1f));
+            var a = AloftMs; var b = AloftHigh ? AloftTopHighM : AloftTopM; if (ms <= a[0]) return b[0] * Mathf.Clamp01(ms / Mathf.Max(a[0], 0.1f));
             for (int k = 1; k < 4; k++) if (ms < a[k]) return Mathf.Lerp(b[k - 1], b[k], (ms - a[k - 1]) / Mathf.Max(a[k] - a[k - 1], 0.01f));
             return b[3];
         }
@@ -263,7 +265,7 @@ namespace GE.Survival.Look.Forest
             if (FieldOn && Streamers && pk > 0.01f && (BenchSkip & 4) == 0)
             {   // THE STREAMERS: 32 x 32 ribbons, a 2 m square each, 64 m across, gone by 32 m. One draw, 8 192 triangles, thin.
                 if (!stream) stream = Ribbons(32, "snow streamers (bench)"); if (streamBlock == null) streamBlock = new MaterialPropertyBlock();
-                float sTop = Aloft ? AloftTop(windMs) : StreamTopM; Shader.SetGlobalVector(idAloftMs, new Vector4(AloftMs[0], AloftMs[1], AloftMs[2], AloftMs[3])); Shader.SetGlobalVector(idAloftTop, new Vector4(AloftTopM[0], AloftTopM[1], AloftTopM[2], AloftTopM[3])); Shader.SetGlobalVector(idAloftK, new Vector4(BlownFullMs / Mathf.Max(BlownAmt, 0.01f), 0f, 0f, 0f));
+                float sTop = Aloft ? AloftTop(windMs) : StreamTopM; Shader.SetGlobalVector(idAloftMs, new Vector4(AloftMs[0], AloftMs[1], AloftMs[2], AloftMs[3])); { var atp = AloftHigh ? AloftTopHighM : AloftTopM; Shader.SetGlobalVector(idAloftTop, new Vector4(atp[0], atp[1], atp[2], atp[3])); } Shader.SetGlobalVector(idAloftK, new Vector4(BlownFullMs / Mathf.Max(BlownAmt, 0.01f), 0f, 0f, 0f));
                 streamBlock.SetVector(idPlumeC, new Vector4(0f, 0f, Aloft ? 1f : 0f, 0f)); streamBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, sTop, 1.5f)); streamBlock.SetVector(idPlumeB, new Vector4(2f, 18f, 24f, 1.5f)); // 1.5 m squares: 48 m across, gone by 24 m
                 Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, streamBlock, false, false, false);
                 if (Aloft && (BenchSkip & 256) == 0)
