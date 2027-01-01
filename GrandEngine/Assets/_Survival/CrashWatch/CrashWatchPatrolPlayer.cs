@@ -113,7 +113,7 @@ namespace GE.Survival.CrashWatch
                 if (outNow && (Mathf.Abs(ringAt.x - sp.x) > room || Mathf.Abs(ringAt.z - sp.z) > room)) continue; near = sl; break;
             }
             if (outNow && (!mapOut || Flat(ringAt - mapAt).magnitude > 20f)) mapAt = ringAt; mapOut = outNow;
-            var want = near ? near.transform.position : outNow ? mapAt : r.SiteAt; if ((Swarm.Site - want).sqrMagnitude <= 1f) { Swarm.SiteStay(); return; }
+            var want = near ? near.transform.position : outNow ? mapAt : r.SiteAt; if ((Swarm.Site - want).sqrMagnitude <= 1f) { if (!MapAnew()) Swarm.SiteStay(); return; } // PATROL-MAP-1, as PatrolTick does without the rule
             // MAP-READ-1: read beside the old one, a little each frame; they walk on the old one until it is whole. Said and counted when it has moved (SiteSaid)
             Swarm.FollowPlayer = false; siteNear = near; siteWhere = !near && outNow ? ringKind.Place : null; quiet = true; Swarm.SiteSoon(want, near ? near.FireSpot : outNow ? ringAt : r.SiteAt); quiet = false; SiteSaid();
         }
