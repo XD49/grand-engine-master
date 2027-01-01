@@ -84,7 +84,7 @@ namespace GE.Survival.Look.Forest
             }
             var m = new Mesh { name = name, hideFlags = HideFlags.HideAndDontSave }; m.SetVertices(v); m.SetUVs(0, id); m.SetTriangles(tri, 0); m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f); return m;
         }
-        static Mesh stream; static MaterialPropertyBlock streamBlock, wallBlock;
+        static Mesh stream; static MaterialPropertyBlock streamBlock, wallBlock, wallFar;
         static Mesh plume; static Material plumeMat; static MaterialPropertyBlock plumeBlock, plumeFar, plumeFar2; static readonly int idPlumeC = Shader.PropertyToID("_GES_PlumeC"); static readonly int idPlume = Shader.PropertyToID("_GES_Plume"), idPlumeB = Shader.PropertyToID("_GES_PlumeB");
         public static bool FarPlumes = true; public static float FarLenM = 12f, FarHighM = 2f; // a far plume's base length and height; at a full lip 2.5 and 4 times that
         // ---------------- LOCAL WINDS (the Lead, 1 Jan: the searcher's downwash) ----------------
@@ -251,7 +251,7 @@ namespace GE.Survival.Look.Forest
                        Only those born in the 3 m before a windward face are drawn. THE BUDGET: at most 144 on a 12 m wall (one per square of its 3 m strip), none at a wall farther than 8 m from the eye; one more draw of 8 192 thin triangles. */
                     if (wallBlock == null) wallBlock = new MaterialPropertyBlock();
                     wallBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 0.5f)); wallBlock.SetVector(idPlumeB, new Vector4(3f, 6f, 8f, 1f));
-                    Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, wallBlock, false, false, false);
+                    Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, wallBlock, false, false, false); /* the Lead: 8 m is too near, he walks up to his buildings from far. The same ribbons a third time on 1.25 m squares (40 m across): they come in between 5 and 8 m, fade from 14 m and are gone by 20 m. So the count FALLS with distance: up to 144 on a 12 m wall within 8 m, at most 23 beyond. One more draw. */ if (wallFar == null) wallFar = new MaterialPropertyBlock(); wallFar.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 1.25f)); wallFar.SetVector(idPlumeB, new Vector4(3f, 14f, 20f, 5f)); Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, wallFar, false, false, false);
                 }
             }
             if (FieldOn && FarPlumes && pk > 0.01f && (BenchSkip & 8) == 0)
