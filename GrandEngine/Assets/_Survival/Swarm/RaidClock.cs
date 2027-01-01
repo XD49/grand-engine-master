@@ -62,6 +62,7 @@ namespace GE.Survival.Swarm
                 Zero(); if (source && been.TryGetValue(source, out var at)) (t, Wave) = at;
             }
             Source = source; CalledAt = calledAt; Running = true;
+            if (source && SwarmRig.I) SwarmRig.I.SiteFinish(); // MAP-READ-1: a map still being read is needed now: no wave on the map of another place
             if (!source) { var rig = SwarmRig.I; if (rig) { rig.SetSite(calledAt); rig.FollowPlayer = true; } } // no fire to run at: they come for him
             Debug.Log($"RAIDCLOCK begins at {(source ? source.name : calledAt.ToString())}, wave {Wave + 1} next in {NextWaveS:0.0} s");
         }

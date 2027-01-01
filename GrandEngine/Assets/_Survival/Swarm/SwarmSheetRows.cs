@@ -40,6 +40,7 @@ namespace GE.Survival.Swarm
             H<SwarmRig>("enemy.climb_down_speed_ms", r => r.settings.climbDownMs, (r, v) => r.settings.climbDownMs = v);
             H<SwarmRig>("enemy.climb_lip_m", r => r.settings.climbLipM, (r, v) => r.settings.climbLipM = v);
             H<SwarmRig>("enemy.climb_max_m", r => r.settings.climbMaxM, (r, v) => r.settings.climbMaxM = v);
+            H<SwarmRig>("enemy.map_read_ms", r => r.settings.siteReadMs, (r, v) => r.settings.siteReadMs = v); // MAP-READ-1
             Sw<SwarmRig>("enemy.trail_reread", r => r.settings.trailReread, (r, v) => r.settings.trailReread = v);
             Sw<SwarmRig>("enemy.water_closes", r => r.settings.waterCloses, (r, v) => { if (r.settings.waterCloses == v) return; r.settings.waterCloses = v; r.ReadGround(); }); // the map is read again
             SwStatic("enemy.ice_blue_glow", () => SwarmGlow.IceBlue, v => SwarmGlow.IceBlue = v); // ICE-BLUE, off: the orange glows as before

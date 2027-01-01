@@ -586,7 +586,7 @@ namespace GE.Survival.CrashWatch
         void MakeSwarm()
         {
             var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>(); CrashWatchSheet.Made(Swarm); CrashWatchSheet.Made(Life);
-            Swarm.Host = r.T; Swarm.Blocked = RockAt; Swarm.FloorOver = r.FloorTop; Swarm.BodyRule = BodyOut; Life.SolidBetween = SteelBetween; RocksOnMap = -1; Swarm.FollowPlayer = false; Swarm.SetSite(r.SiteAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
+            Swarm.Host = r.T; Swarm.Blocked = RockAt; Swarm.FloorOver = r.FloorTop; Swarm.BodyRule = BodyOut; Life.SolidBetween = SteelBetween; RocksOnMap = -1; siteMoves = 0; Swarm.FollowPlayer = false; Swarm.SetSite(r.SiteAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
             hpWas = Swarm.settings.hp; biteHurtWas = Life.settings.biteHurt; biteEveryWas = Life.settings.biteEveryS; reachWas = Life.settings.reachM; bedFullWas = Life.settings.bedFullAt; farFullWas = Life.settings.farFullAt; bedNearWas = Life.settings.bedNearM; huntWas = Life.settings.huntTickets; biteTicketsWas = Life.settings.biteTickets;
         }
         void Live()
@@ -653,10 +653,12 @@ namespace GE.Survival.CrashWatch
             if (r.HullNightLaid) { float kw = 0f; foreach (var p in r.HullFireWood) foreach (var g in p.S) kw += g.Kw; float d = Flat(r.HullFireAt - me).magnitude; if (kw > 0.5f && d < bd) { bd = d; best = r.HullFireAt; } }
             return best;
         }
+        bool siteNear; int siteMoves; // MAP-READ-1: the map has moved (by its reading, or finished at once for a raid): counted and said once
+        void SiteSaid() { if (!Swarm || Swarm.SiteMoves == siteMoves) return; siteMoves = Swarm.SiteMoves; if (siteNear) SiteOuts++; else SiteBacks++; Debug.Log((siteNear ? "CW-17 patrol: he is at a sleeper, the swarm's map is round it" : "CW-17 patrol: the swarm's map is round the crash again") + "; " + Swarm.SiteNote); }
         void PatrolTick()
         {
             if (one == null || one.Clock == null || !LdOk) return;
-            { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy) return; }
+            { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy && Swarm.SiteReading) { quiet = true; Swarm.SiteFinish(); quiet = false; } SiteSaid(); if (busy) return; } // MAP-READ-1: a raid begins while the new map is being read: the rest of it in this frame, so none hunts on the map of another place
             // a sleeper takes the swarm's map to itself when it is set up (Swarm/SwarmSleeper.Arm). No raid: the map is the crash's again
             // Coder 4 (WALLS-CW-1): the map follows him. Within 90 m of a sleeper it is round that sleeper (so a box built there is on the map before any raid); he leaves it past 110 m and it is the crash's again
             RocksTick(); WreckTick(); if (ProbeHold) return; // a probe steers the swarm itself
@@ -666,7 +668,7 @@ namespace GE.Survival.CrashWatch
                 foreach (var sl in CrashWatchSleepers.Made) { if (!sl || sl.Taken) continue; bool mine = (Swarm.SiteWanted - sl.transform.position).sqrMagnitude < 1f; if (Flat(sl.transform.position - me).magnitude < (mine ? 110f : 90f)) { want = sl.transform.position; near = sl; break; } }
                 // MAP-READ-1: there is one map, so it moves (and is read anew) both when he comes near a sleeper and when he leaves it. It is read a little each frame beside the old one, and they walk on the old one until it is whole; quiet: these cells are not the wreck's count in the log
                 if ((Swarm.Site - want).sqrMagnitude <= 1f) Swarm.SiteStay();
-                else { Swarm.FollowPlayer = false; quiet = true; bool there = Swarm.SiteSoon(want); quiet = false; if (there) { Swarm.Target = near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; if (near) SiteOuts++; else SiteBacks++; Debug.Log(near ? "CW-17 patrol: he is at a sleeper, the swarm's map is round it" : "CW-17 patrol: the swarm's map is round the crash again"); } }
+                else { Swarm.FollowPlayer = false; quiet = true; siteNear = near; Swarm.SiteSoon(want, near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt); quiet = false; SiteSaid(); }
             }
             float now = Time.time - WokeAt, hour = Evening(one.Clock.HourNow);
             if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
