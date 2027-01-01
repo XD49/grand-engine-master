@@ -241,3 +241,22 @@ Written after g10, NOT compiled, NOT run (no Unity run allowed):
 - Bench: free side cameras for the `wp` part (`over fov` on a line), clips from a free camera, the land map.
 
 Owed on the next slot, in this order: compile; the twelve proof views; judge the gust change and the far plumes; then the phone pictures and 30 fps clips.
+
+## WIND SYSTEM: run g11 (1 Jan 15:09 to 15:15, beside Coder 3's editor: NO cost numbers). The proof views FAILED as proofs
+
+Compiled first try, 0 errors, bench PASS, off = today max difference 0. Sheets (on disk, not in git): `haze/wind_g11_proofs_1.jpg`, `haze/wind_g11_proofs_2.jpg`.
+
+What is better: **the gale no longer pulses.** Mean grey of the lower half every 10th frame at 14 m/s: 183 to 206 through the whole clip (clear ground is 163;
+g10 had 1 second up, 5 seconds gone). The far plumes and the trees' shade compiled and ran; neither can be judged from these views.
+
+What is wrong, worst first:
+1. **Lifted sheets look like plastic film.** Seen from the side in a gale the raised layer is a glassy skin with hard fold lines; over a sharp bump it makes
+   a pointed tent. From behind the player, looking down, that was hidden. Raising one continuous sheet is the wrong way to give height. Height needs many
+   separate thin things with gaps between (the full step 2), and the first cut should be turned down (HighAmt) until then.
+2. **Three of my places are the crash site.** The slope at x 162 z -1058 and the cliff-lip camera at x 108 z -1034 stand among hull pieces and fires;
+   two cliff-top views are inside or against a hull wall. The map shows height only, not the wreck. Those views are useless.
+3. **The cliff from its foot shows nothing.** The face is a pale wall in the haze 50 m off; no plume reads at the lip. Either the far plumes are too faint at
+   that distance in today's fog or the lip is beyond their 55 m. Not known which.
+4. **The radial source's rim is a set of glassy ribbon walls** (same fault as 1). The spokes on the ground read well; beside the cliff only thin white wires show.
+
+Not sent to the director: there is no picture here that answers his question honestly in favour of the system. Next: step 2 proper before more filming.
