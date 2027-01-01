@@ -17,3 +17,5 @@ metadata:
 
 **Why:** he wanted "every time we stand by the fire... it always means enemy is coming" and a base that can still be made safe; physical and systemic ([[systemic-game]]), gives walls a job.
 **How to apply:** check on the machines' walk map (office has way checks); never add a rule that draws machines to a fire they cannot reach. Related: [[enemy-redo]], [[joint-16-play-report]], [[attention-follows-progress]] (tower attention is a different thing from patrol draw).
+
+**2 Jan ~06:05, OFFICE SIZED IT (191635) + Lead answers:** ~90 lines + 110 checks, switch patrol.walled_calm. FACT FOR HIM: one machine climbs 1.5 m, so a wall 1 m high protects NOTHING, 2 m does, measured from the snow (0.5 m of drift against a 2 m wall opens it). No door exists in the game yet. Way check at a visit start + when a wall changes; nothing drawing = the visit waits. Lead picks: stone blocks protect too; lamp inside walls draws none; SHOTS inside walls still draw (stand-in, HIS to decide); thaw pace follows the thaw, numbers 1/3/6 hold. Risks: a 1 m gap in an angled house may look closed; a player on an unclimbable rock draws none.
