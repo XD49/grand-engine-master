@@ -49,7 +49,7 @@ namespace GE.Survival.FireScene
             var s = W.Set; float life = W.LifeS(lifeCm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) / Mathf.Max(1f, lasts));
             if (eat != 1f) bs *= eat; // fire.away_wind: the wind's eat, as near him (eat 1: as before, to the last bit) // WOOD-PLENTY-1: as the near fire; FIRE-ROCKS-1: lasts
             float k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0, rate = Mathf.Max(1e-3f, g.Rate), was = g.Kg;
-            float need = W.KeepNeed(cm) * (1f + s.windKeep * W.WindNow);
+            float need = W.KeepNeed(cm) * (1f + s.windKeep * awayWindMs);
             if (g.S == SegState.Burning)
             {
                 float r = Mathf.Sqrt(g.Kg) - Mathf.Sqrt(k0) / life * bs * rate * h;
@@ -64,7 +64,7 @@ namespace GE.Survival.FireScene
             else g.Kg *= Mathf.Exp(-h / tau);
             if (was > 0f) g.Water *= g.Kg / was;
             float cap = s.catchKjPerCm * Mathf.Min(cm, s.catchCapCm) * (1f + s.wetSlow * Mathf.Max(0f, g.Wet));
-            float cool = s.coolKw * (1f + s.windCool * Mathf.Min(W.WindNow, s.windCoolMaxMs)) * Mathf.Pow(Mathf.Min(cm, s.catchCapCm), 0.6f);
+            float cool = s.coolKw * (1f + s.windCool * Mathf.Min(awayWindMs, s.windCoolMaxMs)) * Mathf.Pow(Mathf.Min(cm, s.catchCapCm), 0.6f);
             // self = selfShare x kW, and an ember's kW is linear in its heat (up to 1): dH/dt = F + kk H, solved exactly over h
             double a = s.selfShare * s.kjPerKg * Mathf.Min(g.Kg, eKg) / eLife * rate * heat / Math.Max(1e-4, cap), kk = a - cool / Math.Max(1e-4, cap), F = q / Math.Max(1e-4, cap);
             double e = Math.Exp(kk * h), H = Math.Abs(kk) < 1e-9 ? g.Heat + F * h : g.Heat * e + F / kk * (e - 1.0);
@@ -96,8 +96,10 @@ namespace GE.Survival.FireScene
             return pl;
         }
         // moves the pile on by dt; returns, per fire, whether it still has hot wood
+        float awayWindMs; // the open wind at the page being moved on: the world's one wind, or with wind.by_place the wind of that place
         bool[] Run(FrozenPage f, Pile pl, double dt, double[] lastHot = null)
         {
+            awayWindMs = AwayWindOf(f);
             int nf = f.Fires.Count, n = Math.Max(1, (int)Math.Ceiling(dt / AwayStepS)); float h = (float)(dt / n);
             var fireN = new float[nf]; var pieceN = new float[pl.Segs.Length]; var alive = new bool[nf];
             var lasts = FireRocks.Away(f.Pieces); // FIRE-ROCKS-1: null with its switch off
@@ -126,11 +128,12 @@ namespace GE.Survival.FireScene
         }
 
         // fire.away_wind: each piece's eat from the wind it had at the freeze (an older page or save without it: the open wind of the freeze)
+        float AwayWindOf(FrozenPage f) => Core.PlaceWind.On && f.Pieces.Count > 0 ? WindMsAt(f.Pieces[0].Mid) : W.WindNow;
         float[] AwayEat(FrozenPage f)
         {
             if (!AwayWind || W.Set.windEatPerMs <= 0f) return null;
             var e = new float[f.Pieces.Count]; bool kept = f.WindMs != null && f.WindMs.Count == f.Pieces.Count;
-            for (int k = 0; k < e.Length; k++) e[k] = W.WindEat(kept ? f.WindMs[k] : W.WindNow);
+            for (int k = 0; k < e.Length; k++) e[k] = W.WindEat(kept ? f.WindMs[k] : awayWindMs);
             return e;
         }
 

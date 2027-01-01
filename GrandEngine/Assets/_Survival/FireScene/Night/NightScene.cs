@@ -15,7 +15,7 @@ namespace GE.Survival.FireScene
     // R (OneRig's start over) lays the same scene again from the same seed.
     // Until Coder 3's tool bar lands, the kit is enforced here: a tool not in the kit falls back to the axe.
     [DefaultExecutionOrder(150)] // HARD-1: after the snow rig (100), so the night's short sight wins over the weather's fog
-    public sealed class NightScene : MonoBehaviour, ITonightWeather
+    public sealed class NightScene : MonoBehaviour, ITonightWeather, GE.Survival.Core.ITonightClimb
     {
         public NightSettings settings;
         public bool Done { get; private set; }
@@ -175,6 +175,7 @@ namespace GE.Survival.FireScene
             }
             // a debug weather key (Alt) or a gate changed the kind: that weather's own snowfall, its wind as set, the area's air kept
             if (snow.Weather.Kind != kindNow) { snow.Weather.FallSet = -1f; return; }
+            GE.Survival.Core.PlaceWind.Night(settings.freeDay && Phase == "night" ? Mathf.Clamp01((Time.time - nightFrom - settings.duskCalmMin * 60f) / Mathf.Max(1f, settings.windRiseS)) : 0f, settings.nightWindMs); // WIND BY PLACE: how far the night's wind has climbed, for the places with a night wind of their own; changes nothing here
             var p = snow.Settings.weather.Get(kindNow);
             snow.Weather.WindAdd = windAddLast = windNow - (snow.Weather.WindMs - windAddLast) + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f); /* WARMTH-SWING-1 (Lead's grant 12-28): the weather's wind BEFORE its add is its wind less the add this scene wrote last (the one its last step used). The add read back from the weather was wrong: the snow rig sets it to 0 after each step (StarterMild), so the wind stood one frame on the wanted wind and the next on the kind's own (blizzard 15 m/s) */ // PLAY-FIX-1 (3), the Lead's grant: on the weather's wind as it is blended this frame (was p.windMs, the kind's own: through the 6 s blend from dusk's clear to the night's blizzard the open wind stood near -14 m/s)
             snow.Weather.FallSet = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
@@ -201,6 +202,13 @@ namespace GE.Survival.FireScene
             RuleAt(settings, c?.S, T, scale, wasNight, into, 0f, out var now, out _, out _); if (one.Snow.Weather.Kind != now) return false;
             RuleAt(settings, c?.S, T, scale, wasNight, into, inS, out _, out windMs, out fallCmH);
             float gust = settings.mild.gustMs; if (gust > 0f) windMs += GustNow(gust, settings.mild.gustPeriodS, inS); return true;
+        }
+        // WIND BY PLACE: how far the night's wind has climbed inS from now, by the same rule (read from its wind, not a second copy of it)
+        public float ClimbAhead(float inS)
+        {
+            if (!settings || !one || one.Snow == null) return 0f; var c = one.Clock;
+            RuleAt(settings, c?.S, c != null ? c.T : 0f, c == null || c.Paused ? 0f : one.Snow.TimeScale, wasNight, Time.time - nightFrom, inS, out var kind, out float ms, out _);
+            return kind == settings.nightKind ? Mathf.Clamp01((ms - settings.duskWindMs) / Mathf.Max(0.01f, settings.nightWindMs - settings.duskWindMs)) : 0f;
         }
         // clockT: the clock now; scale: clock seconds a second (0 = paused); night, into: it is night now, and for how long, s; inS: this far ahead, s
         public static void RuleAt(NightSettings st, DayClockSettings cs, float clockT, float scale, bool night, float into, float inS, out WeatherKind kind, out float windMs, out float fallCmH)

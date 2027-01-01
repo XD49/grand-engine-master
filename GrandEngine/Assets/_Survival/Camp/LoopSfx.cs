@@ -77,7 +77,7 @@ namespace GE.Survival.Camp
             Sfx.SetLoop(fireS, kw > 0.3f ? Mathf.Clamp01(kw / 3f) * (1f - 0.6f * Mathf.InverseLerp(6f, 20f, kw)) * 0.6f : 0f, fat);
             Sfx.SetLoop(fireB, Mathf.InverseLerp(6f, 20f, kw) * 0.6f, fat);
             var dg = rig.Dragged; Sfx.SetLoop(drag, dg != null && flat > 0.01f ? 0.45f : 0f, dg != null ? (dg.A + dg.B) * 0.5f : me);
-            var w = one.Snow != null ? one.Snow.Weather : null; bool bliz = w != null && w.Kind == GE.Survival.Snow.WeatherKind.Blizzard; float wms = rig.WindMs;
+            var w = one.Snow != null ? one.Snow.Weather : null; bool bliz = w != null && w.Kind == GE.Survival.Snow.WeatherKind.Blizzard; float wms = rig.WindMsAt(me);
             // FREE-DAY-1: the night's wind comes in with the recorded rise (32 s, it builds), the blizzard loop fading in under its end
             if (bliz && !wasBliz) { blizFrom = Time.time; Sfx.Play2D("wind_rise_night", 0.8f); } wasBliz = bliz;
             float blizIn = bliz ? Mathf.Clamp01((Time.time - blizFrom - 22f) / 10f) : 0f;

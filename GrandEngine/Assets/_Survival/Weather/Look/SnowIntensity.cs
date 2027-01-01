@@ -75,7 +75,7 @@ namespace GE.Survival.WeatherLook
             var s = Settings; if (!s || !rig || !rig.Snow || rig.Snow.Weather == null || rig.Valley == null || !rig.Valley.Ready) return;
             var cam = rig.Valley.Camera ? rig.Valley.Camera.Cam : null; if (!cam) return;
             var w = rig.Snow.Weather; float dt = Time.deltaTime, t = Time.time;
-            float fall = ForceFallCmH >= 0f ? ForceFallCmH : w.FallCmPerHour, wind = w.WindMs;
+            float fall = ForceFallCmH >= 0f ? ForceFallCmH : w.FallCmPerHour, wind = rig.Snow.WindMsAt(rig.Valley.Player ? rig.Valley.Player.transform.position : cam.transform.position);
             Raw = IntensityOf(s, fall, wind);
             Value = !started ? Raw : Mathf.Lerp(Value, Raw, s.easeS > 0f ? 1f - Mathf.Exp(-dt / s.easeS) : 1f); started = true;
             float v = Value;

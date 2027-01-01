@@ -141,6 +141,21 @@ namespace GE.Survival.FireScene
         public double CostMs, CostWorstMs; public int CostFrames, CostSteps, CostSlow, CostSlowGc, CostGc; public string CostWorstParts = ""; // slow: steps over 1 ms (and of them, with a GC in them)
         public float WindMs => one && one.Snow && one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f;
         public Vector2 WindToward => one && one.Snow ? one.Snow.WindToward : Vector2.right;
+        // WIND BY PLACE (the Lead 1 Jan, switch wind.by_place; off = the one wind above, and the hook is left to whoever takes it, as before): the wind at a place in the open, where he stands, and the fire's own hook pointed once at it.
+        // Something that blows on fires by itself (the searcher) adds its wind to WindAdds: the calm of a place and that wind then work together
+        public float WindMsAt(Vector3 place) => one && one.Snow ? one.Snow.WindMsAt(place) : 0f;
+        public float WindMsHim => one && one.Valley != null && one.Valley.Player ? WindMsAt(one.Valley.Player.transform.position) : WindMs;
+        [NonSerialized] public readonly List<Func<Vector3, Vector2>> WindAdds = new List<Func<Vector3, Vector2>>();
+        Func<Vector3, (Vector2 toward, float ms)> placeHook;
+        (Vector2 toward, float ms) WindOne(Vector3 q)
+        {
+            float ms = WindMsAt(q); var to = WindToward; if (WindAdds.Count == 0) return (to, ms);
+            var w = to.normalized * ms; foreach (var add in WindAdds) w += add(q); return (w, w.magnitude);
+        }
+        void PointWind()
+        {
+            placeHook ??= WindOne; if (PlaceWind.On) { if (W.WindHook != placeHook) W.WindHook = placeHook; } else if (W.WindHook == placeHook) W.WindHook = null;
+        }
         public float FallCmH => one && one.Snow && one.Snow.Weather != null ? one.Snow.Weather.FallCmPerHour : 0f;
         // when each piece first burned (s since it was put where it lies), for the readout and the gate
         public readonly Dictionary<int, float> PlacedAt = new Dictionary<int, float>(), CaughtAfter = new Dictionary<int, float>();
@@ -168,7 +183,7 @@ namespace GE.Survival.FireScene
         {
             if (!one || !view) { Debug.LogError("WoodFireRig: needs the OneRig and the fire view settings"); enabled = false; return; }
             one.OwnFireKey = false;
-            FireWind.World = _ => (WindToward, WindMs); // WIND-1: the world's one wind, until a living wind sets FireWind.Source
+            FireWind.World = at => (WindToward, WindMsAt(at)); // WIND-1: the world's one wind, until a living wind sets FireWind.Source
             if (one.Snow) { one.Snow.OwnFire = false; one.Snow.ExtraHeat = HeatAtChest; }
             root = new GameObject("Wood fire").transform; root.SetParent(transform, false);
             woodMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); woodMat.EnableKeyword("_EMISSION"); woodMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
@@ -322,7 +337,7 @@ namespace GE.Survival.FireScene
             DragFeel();
             // the model steps at a fixed 0.1 s (what its tests are tuned on), at most maxStepsPerFrame steps a frame (the rest of a slow frame is dropped)
             stepAcc = Mathf.Min(stepAcc + dt, Mathf.Max(1, maxStepsPerFrame) * StepS + 1e-4f); CostFrames++;
-            while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
+            PointWind(); while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
             if (GE.Survival.Signals.Signals.On) FireSignals.Tell(this, W.Groups, Time.time); // SIGNALS-1, off: nobody is told
             foreach (var p in W.Pieces) if (!p.Resting && !CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Name} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
             ShowWood(); ShowFires(dt); Hud(); LastTick(); // FIRE-STATUS-1: the fire's words
@@ -541,7 +556,7 @@ namespace GE.Survival.FireScene
         float WindKeep(Vector3 chest)
         {
             if (FireWindStripPerMs <= 0f || !one || !one.Snow || one.Snow.Weather == null) return WindKeepNow = 1f;
-            float sh = one.Snow.ShelterAt(chest - Vector3.up * 1.2f, 1f), wind = one.Snow.Weather.WindMs * (1f - one.Snow.Settings.felt.shelterCut * sh);
+            float sh = one.Snow.ShelterAt(chest - Vector3.up * 1.2f, 1f), wind = WindMsAt(chest) * (1f - one.Snow.Settings.felt.shelterCut * sh);
             return WindKeepNow = Mathf.Clamp(1f - FireWindStripPerMs * wind, Mathf.Clamp01(FireWindKeepMin), 1f);
         }
 
@@ -660,7 +675,7 @@ namespace GE.Survival.FireScene
                     if (i == 0 || i == p.S.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em, sl);
                 }
             }
-            dry?.Show(W, Time.deltaTime, WindToward, WindMs, inst ? draw : null); // DRY-1: snow caps and drying steam
+            dry?.Show(W, Time.deltaTime, WindToward, WindMsHim, inst ? draw : null); // DRY-1: snow caps and drying steam
             if (inst) draw.End();
         }
         // WOOD-DRAW: switched to the instanced path: the per-segment objects go
@@ -684,7 +699,7 @@ namespace GE.Survival.FireScene
                 v.Held = g.Held;
                 WoodFlames.FeetOf(W, g, v);   // FIRE-VIEW-W (Coder 4): the flames on its burning segments
                 CharcoalLook.Low(W, g, v, ref look);
-                v.Show(look, g.Kw * vis, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
+                v.Show(look, g.Kw * vis, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMsAt(g.At), dt, g.Burning, Fading.None, g.WaterKg);
             }
             for (int k = W.Groups.Count; k < views.Count; k++) if (views[k].gameObject.activeSelf) views[k].gameObject.SetActive(false);
             if (Fed != kickedFed) // AUDIT 12-17: wood laid on a fire answers at once: sparks and a jump of light on the nearest burning fire

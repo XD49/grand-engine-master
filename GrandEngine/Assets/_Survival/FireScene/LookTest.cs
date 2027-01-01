@@ -370,7 +370,7 @@ namespace GE.Survival.FireScene
             if (profile.TryGet<ShadowsMidtonesHighlights>(out var smh)) { smh.shadows.Override(s.shadowsTint); smh.midtones.Override(s.midtonesTint); }
             if (profile.TryGet<Bloom>(out var bl)) bl.intensity.Override(s.bloom);
             // 2: wind streaks, from the scene's wind
-            float windMs = snow && snow.Weather != null ? snow.Weather.WindMs : 0f; Vector2 tw = snow ? snow.WindToward : Vector2.right;
+            float windMs = !snow ? 0f : one && one.Valley != null && one.Valley.Player ? snow.WindMsAt(one.Valley.Player.transform.position) : cam ? snow.WindMsAt(cam.transform.position) : snow.Weather != null ? snow.Weather.WindMs : 0f; Vector2 tw = snow ? snow.WindToward : Vector2.right;
             var wind3 = new Vector3(tw.x, 0f, tw.y) * windMs;
             if (streaks && cam)
             {

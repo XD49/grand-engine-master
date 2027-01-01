@@ -49,9 +49,9 @@ namespace GE.Survival.Camp
             Scale = Mathf.Lerp(s.worstScale, 1f, w); TailShare = w;
 
             // the drift: a slow noise field the wind moves over the player, plus its own slow change
-            var wind = one && one.Snow ? one.Snow.WindToward * (one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f) : Vector2.zero;
-            windOff += wind * dt;
             var p = one && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : Vector3.zero;
+            var wind = one && one.Snow ? one.Snow.WindAt(p) : Vector2.zero;
+            windOff += wind * dt;
             float L = Mathf.Max(10f, s.tailDriftM), tt = Time.time / Mathf.Max(1f, s.tailDriftS);
             float n = Mathf.PerlinNoise((p.x - windOff.x) / L + 17.3f + tt * 0.37f, (p.z - windOff.y) / L + 5.1f + tt * 0.21f);
             n = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.7f, n)); // Perlin sits round 0.5: spread it over the range

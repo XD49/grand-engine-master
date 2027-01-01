@@ -16,6 +16,7 @@ namespace GE.Survival.Snow
         {
             Where<FeltSettings>(FeltSettingsLive);
             H<FeltSettings>("cold.wall_stops", s => s.shelterCut, (s, v) => s.shelterCut = v);
+            SwStatic("wind.by_place", () => PlaceWind.On, v => PlaceWind.On = v); // WIND BY PLACE, off: the world's one wind everywhere, as before
         }
         static IEnumerable<FeltSettings> FeltSettingsLive() { var s = FindAnyObjectByType<SnowRig>(); if (s && s.Settings) yield return s.Settings.felt; yield break; }
     }

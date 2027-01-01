@@ -382,7 +382,7 @@ namespace GE.Survival.FireScene
             }
             if (Time.time < nextLook) return;
             nextLook = Time.time + LookEveryS;
-            count.Wind = rig.WindToward * Mathf.Clamp01(rig.WindMs / FullLeanMs);
+            count.Wind = rig.WindToward * Mathf.Clamp01(rig.WindMsHim / FullLeanMs);
             count.Look(fire);
         }
 

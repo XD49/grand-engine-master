@@ -111,7 +111,7 @@ namespace GE.Survival.Camp
         void Tick(Body b)
         {
             bool open = b.OpenAt >= 0f; if (open == b.Steam.isEmitting) { if (open) b.Steam.Stop(true, ParticleSystemStopBehavior.StopEmitting); else b.Steam.Play(); }
-            var w = one.Snow ? one.Snow.WindToward * (one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f) : Vector2.zero; BoxParts.Lean(b.Steam, w * ex.settings.steamWindShare); b.Slit.intensity = open ? 0f : ex.settings.slitNightLight * (one.Clock != null ? 1f - one.Clock.Light : 0f);
+            var w = one.Snow ? one.Snow.WindAt(b.Steam.transform.position) : Vector2.zero; BoxParts.Lean(b.Steam, w * ex.settings.steamWindShare); b.Slit.intensity = open ? 0f : ex.settings.slitNightLight * (one.Clock != null ? 1f - one.Clock.Light : 0f);
             if (!open || !b.Lid) return; float t = Time.time - b.OpenAt; b.Lid.parent.localRotation = Quaternion.Euler(0f, 0f, 110f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.4f)));
             if (b.Inner) { b.Inner.intensity = 3f * Mathf.Clamp01(1f - (t - 0.3f) / 2.5f); if (b.Inner.intensity <= 0f) { Destroy(b.Inner.gameObject); b.Inner = null; } }
         }

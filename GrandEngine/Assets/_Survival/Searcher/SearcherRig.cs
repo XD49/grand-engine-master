@@ -264,7 +264,7 @@ namespace GE.Survival.Searcher
             float turn = dist > 4f ? Mathf.Clamp(Mathf.DeltaAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg) * 0.8f, -S.turnDegS, S.turnDegS) : 0f; yawV = Mathf.MoveTowards(yawV, turn, S.turnDegS * 0.7f * dt); yaw += yawV * dt;
             float gap = topNow + (low ? S.lowM : S.highM) - p.y; vy = Mathf.MoveTowards(vy, Mathf.Clamp(gap * 0.5f, -S.climbMs, S.climbMs), S.climbMs * 0.5f * dt); float y = Mathf.Max(p.y + vy * dt, topNow + Mathf.Min(S.lowM, S.highM) * 0.5f);
             var local = Quaternion.Euler(0f, -yaw, 0f) * vel; transform.SetPositionAndRotation(new Vector3(flat.x, y, flat.z), Quaternion.Euler(local.z * 1.2f, yaw, -local.x * 1.2f - yawV * 0.25f));
-            if (fire && fire.W != null && fire.W.WindHook == null) fire.W.WindHook = WindAt;
+            if (fire && fire.W != null) { if (PlaceWind.On) { if (fire.W.WindHook == WindAt) fire.W.WindHook = null; if (!fire.WindAdds.Contains(Wash)) fire.WindAdds.Add(Wash); } else { fire.WindAdds.Remove(Wash); if (fire.W.WindHook == null) fire.W.WindHook = WindAt; } } // wind.by_place: the fire's hook is the one wind's, and this adds its own to it
         }
         /// <summary>The wind it makes along the ground, as the world's own record of it (LocalWinds): there while it blows, gone when it is down or taken away. Nobody reads it = nothing happens</summary>
         public LocalWind GroundWind { get; private set; }
@@ -278,8 +278,13 @@ namespace GE.Survival.Searcher
         // the wind at a place for the burning wood: the world's, and under the machine its downwash along the ground, outward from under it
         public (Vector2 toward, float ms) WindAt(Vector3 q)
         {
-            var w = fire.WindToward.normalized * fire.WindMs; if (!Up || !body) return (w, w.magnitude); var o = new Vector2(q.x - transform.position.x, q.z - transform.position.z); float r = o.magnitude;
-            w += (r > 0.5f ? o / r : Vector2.right) * (S.washMs * body.BlowNow * (1f - Mathf.SmoothStep(0f, 1f, (r - S.sizeM) / (S.sizeM * 1.5f)))); return (w, w.magnitude);
+            var w = fire.WindToward.normalized * fire.WindMsAt(q) + Wash(q); return (w, w.magnitude);
+        }
+        /// <summary>Its own downwash at a place for the burning wood, m/s (searcher.wash_ms: the fire's strength)</summary>
+        public Vector2 Wash(Vector3 q)
+        {
+            if (!Up || !body) return Vector2.zero; var o = new Vector2(q.x - transform.position.x, q.z - transform.position.z); float r = o.magnitude;
+            return (r > 0.5f ? o / r : Vector2.right) * (S.washMs * body.BlowNow * (1f - Mathf.SmoothStep(0f, 1f, (r - S.sizeM) / (S.sizeM * 1.5f))));
         }
         // the highest thing under it: the ground and the standing trees as they are drawn
         readonly List<ForestTree> trees = new List<ForestTree>(); readonly List<TerrainTrees.TreeSpot> spots = new List<TerrainTrees.TreeSpot>();
@@ -305,7 +310,7 @@ namespace GE.Survival.Searcher
             p.y = g; transform.position = p; transform.rotation = Quaternion.Euler(7f, yaw, 13f); Falling = false; vel = Vector3.zero; var to = Flat(Nearest(p).position - p); body.Crashed(to.magnitude > S.sizeM * 0.6f);
             DropAt = Ground(p + (to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward) * (S.sizeM * 0.5f + 1.5f)); GroundDrops.Lay(DropItem, R(S.dropN), DropAt, one.Valley, Vector3.zero); Debug.Log($"SEARCHER {Id} lies at ({p.x:0},{p.z:0})");
         }
-        void OnDestroy() { CalmGround(); Ears?.Close(); OldEye(false); WatchBeamRig.Near = false; if (fire && fire.W != null && fire.W.WindHook == WindAt) fire.W.WindHook = null; WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
+        void OnDestroy() { CalmGround(); Ears?.Close(); OldEye(false); WatchBeamRig.Near = false; if (fire && fire.W != null && fire.W.WindHook == WindAt) fire.W.WindHook = null; if (fire) fire.WindAdds.Remove(Wash); WatchBeamRig.Release(); if (I == this) { I = null; GazeRig.MakeHost = null; } }
         public CrashWatchRig Crash => cw; public OneRig One => one;
     }
 }

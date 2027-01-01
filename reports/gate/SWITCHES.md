@@ -513,6 +513,16 @@
 - **To turn it on:** write `watch.searcher_hears,1` beside the three rows of the searcher above. Without `watch.searcher` it does nothing.
 - **To turn it off again:** delete the row, or write `watch.searcher_hears,0`
 
+### The wind by place: the start zone keeps its calm
+
+- **Its name in the file:** `wind.by_place`
+- **What it does:** a calm place, such as the zone round the crash, has its own night wind. Everything there feels, hears and shows that wind, whoever stands where: the cold, the fires, the smoke, the snow, the sound. Today the whole world gets the wind of the place where the player stands.
+- **Default: OFF.** Off is how it is today, to the digit.
+- **What changes with it on:** when he walks out of the zone at night, his fire at the crash keeps the zone's wind.
+- **It does nothing yet by itself:** the crash must first put its calm place in the list (the CrashWatch folder's part).
+- **To turn it on:** write `wind.by_place,1`
+- **To turn it off again:** delete the row, or write `wind.by_place,0`
+
 ### He sees and hears that he is burning
 
 - **Its name in the file:** `fire.burn_signs`

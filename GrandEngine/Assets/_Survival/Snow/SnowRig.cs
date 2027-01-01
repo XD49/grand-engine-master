@@ -58,6 +58,10 @@ namespace GE.Survival.Snow
         // FIRE2-GATE (opt-in): false = the top-right box shows only ExtraInfo (the clock), the weather/snow/load rows are debug; true = as before
         public bool InfoRowsShown = true;
         public float AirC => Weather.AirC + AirOffsetC;
+        // WIND BY PLACE: the wind at a place in the open (wind.by_place off: the weather's one wind, to the digit). The drift takes the wind at the middle of its window: one window, one wind, also over a calm place's edge
+        public float WindMsAt(Vector3 place) => Weather == null ? 0f : PlaceWind.At(place, Weather.WindMs);
+        public Vector2 WindAt(Vector3 place) => WindToward * WindMsAt(place);
+        float WindMsHim => Host != null && Host.Player ? WindMsAt(Host.Player.transform.position) : Weather.WindMs;
         // the keys change these copies, not the asset; an Inspector edit of the asset still comes through
         public float TimeScale, WindDeg; float seenTime = float.NaN, seenWind = float.NaN;
 
@@ -157,7 +161,7 @@ namespace GE.Survival.Snow
             if (!Field.WholeGrid)
             {
                 sw.Restart(); Field.CatchUpSome(settings.drift.catchUpCellsPerFrame, settings.drift.writeStep);
-                if (Coarse != null) Coarse.Tick(ValleyDrift.Params(settings.drift, settings.valley), gdt, GateRun.Deterministic ? float.MaxValue : settings.valley.budgetMs, settings.valley.maxPassGameS, WindToward, Weather.WindMs, settings.valley.minPassGameS);
+                if (Coarse != null) Coarse.Tick(ValleyDrift.Params(settings.drift, settings.valley), gdt, GateRun.Deterministic ? float.MaxValue : settings.valley.budgetMs, settings.valley.maxPassGameS, WindToward, WindMsHim, settings.valley.minPassGameS);
                 FrameDriftMs += (float)sw.Elapsed.TotalMilliseconds; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, FrameDriftMs);
             }
 
@@ -178,7 +182,7 @@ namespace GE.Survival.Snow
         {
             if (gameDt <= 0f || Field == null) return;
             float t0 = Time.realtimeSinceStartup;
-            Field.Step(settings.drift, settings.tracks, gameDt, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
+            Field.Step(settings.drift, settings.tracks, gameDt, WindToward, WindMsHim, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
             if (FireLit)
             {
                 BurnSeconds += gameDt; float r = Felt.MeltRadius(settings.fire, BurnSeconds);
@@ -198,7 +202,7 @@ namespace GE.Survival.Snow
             if (!Field.Stepping && stepAcc >= interval)
             {
                 float g = gameAcc + Field.TakeAbortedDt(); gameAcc = 0f; stepAcc = 0f; stepMsAcc = 0f;
-                if (g > 0f) Field.BeginStep(settings.drift, g, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
+                if (g > 0f) Field.BeginStep(settings.drift, g, WindToward, WindMsHim, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
             }
             if (!Field.Stepping) return;
             sw.Restart(); double budget = GateRun.Deterministic ? double.MaxValue : settings.drift.sliceBudgetMs; bool done = false;
@@ -288,7 +292,7 @@ namespace GE.Survival.Snow
         // ---- the cold ----
         public Felt.Reading ReadingAt(Vector3 feet) => ReadingAt(feet, 1f);
         // `tall` = the body's height / 1.8 m: a short body's shelter rays and chest sit lower (its own wind profile, same rule)
-        public Felt.Reading ReadingAt(Vector3 feet, float tall) => Felt.At(settings.felt, AirC, Weather.WindMs, feet.y, ShelterAt(feet, tall), HeatAt(feet + Vector3.up * (1.2f * tall)), ColdFloorY);
+        public Felt.Reading ReadingAt(Vector3 feet, float tall) => Felt.At(settings.felt, AirC, WindMsAt(feet), feet.y, ShelterAt(feet, tall), HeatAt(feet + Vector3.up * (1.2f * tall)), ColdFloorY);
         // CAP-A: the host's cold floor (the river net's start ground), else NaN = the settings' floorY
         public float ColdFloorY => Host is IColdFloor c ? c.ColdFloorY : float.NaN;
 
@@ -427,7 +431,7 @@ namespace GE.Survival.Snow
             if (flakes)
             {
                 var p = cam ? cam.transform.position : Host.Player.transform.position;
-                var wind = WindToward * Weather.WindMs * 0.8f;
+                var wind = WindAt(p) * 0.8f;
                 flakes.transform.position = p + Vector3.up * 8f - new Vector3(wind.x, 0f, wind.y) * 2.5f;
                 flakeEm.rateOverTime = Weather.Flakes * GE.Survival.Core.ViewOptions.FlakeMul; // SCALE-1: F9 off / light / the weather's
                 flakeVel.x = new ParticleSystem.MinMaxCurve(wind.x - 0.4f, wind.x + 0.4f); flakeVel.z = new ParticleSystem.MinMaxCurve(wind.y - 0.4f, wind.y + 0.4f);
@@ -503,7 +507,7 @@ namespace GE.Survival.Snow
                 if (r.WetC >= 0.5f) s.Append("wet −").Append(Mathf.RoundToInt(r.WetC)).Append("°   "); // ICE-WET-1: a plain hint
                 signs.text = s.ToString();
             }
-            var pl = Host.Player; float wms = Weather.WindMs;
+            var pl = Host.Player; float wms = WindMsHim;
             var ik = ((int)Weather.Kind, Mathf.Abs(Weather.WindAdd) < 0.05f, K2(wms) * 4 + (wms >= 8f ? 3 : wms >= 4f ? 2 : wms >= 1.5f ? 1 : 0), K2(r.AirC), ExtraInfo,
                       TimeScale, K2(pl.SnowHere * 100f), pl.CrustHere >= 0.01f ? K2(pl.CrustHere * 100f) : int.MinValue, pl.MoveNote, InfoRowsShown);
             if (!hudBuilt || !ik.Equals(infoKey))
@@ -523,7 +527,7 @@ namespace GE.Survival.Snow
         {
             var k = Weather.Kind; string name = k.ToString().ToLower();
             if (Mathf.Abs(Weather.WindAdd) < 0.05f) return name;
-            float w = Weather.WindMs;
+            float w = WindMsHim;
             if (k == WeatherKind.Calm || k == WeatherKind.Clear) name = w >= 8f ? "strong wind" : w >= 4f ? "windy" : w >= 1.5f ? "light wind" : name;
             return $"{name}, wind {w:0} m/s";
         }

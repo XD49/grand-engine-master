@@ -88,6 +88,7 @@ namespace GE.Survival.FireScene
         // gameDt: clock seconds; minuteS: clock seconds in a game minute; dayS: a full cycle; windMs and windToward (xz, unit) at the stand
         public void Tick(float gameDt, float dayS, float windMs, Vector2 windToward, Vector3 player, Camera cam)
         {
+            windMs = GE.Survival.Core.PlaceWind.At(player, windMs); // WIND BY PLACE: the stand round him has the wind of its place (the switch off: the wind given)
             Waiting = 0; var there = rig.W.Set.quickLookup ? rig.W.PieceSet() : null; // LAG-1 C: a tree only asks after wood it laid before this tick
             Dictionary<int, WoodPiece> byId = null;
             foreach (var t in Trees)
