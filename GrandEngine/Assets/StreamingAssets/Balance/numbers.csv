@@ -542,6 +542,24 @@ roller.gnaw_most,2,rollers that eat one piece at the same time,0,50
 pile.far_m,6,m round him in which they pile up when he stands high,1,50
 pile.wait_m,2.5,m from the foot that counts as waiting to join,0.5,20
 pile.over_s,0.8,seconds from one going over the top to the next,0,20
+shepherd.step_up_m,1.1,m: the highest step or ledge it walks up (its legs reach about 1.2),0.2,1.2
+shepherd.step_down_m,1.1,m: the same down,0.2,1.2
+shepherd.slope_deg,35,degrees: the steepest slope over 3 m it walks; steeper it goes round,5,45
+shepherd.body_half_m,0.95,m: half the width it needs between trunks and walls,0.5,2
+shepherd.step_slow,0.6,share of its speed while it climbs a high step,0.1,1
+shepherd.snow_share,0.4,how much deep snow slows it; 1 = as much as the player; 0 = not,0,1
+shepherd.slope_share,0.5,how much an uphill slows it; the same,0,1
+shepherd.wind_share,0.3,how much a headwind slows it; the same,0,1
+shepherd.water_m,0.8,m of open water it still wades; deeper it goes round,0,3
+shepherd.ice_least_m,0.3,m of ice over deep water that bears it; thinner it goes round,0,2
+shepherd.press_share,0.8,share of the loose snow one of its steps packs,0,1
+shepherd.foot_half_m,0.4,m: half the width of its print,0.1,1
+shepherd.lean_deg,5,degrees it leans into a wind of 20 m/s,0,20
+shepherd.staff_furrow_m,0.18,m: how deep the dragged staff cuts into loose snow,0,0.5
+shepherd.staff_furrow_half_m,0.13,m: half the width of that furrow,0.05,0.5
+roller.snow_share,0.4,how much deep snow slows a roller; 1 = as much as the player,0,1
+roller.slope_share,0.5,how much an uphill slows a roller; the same,0,1
+roller.wind_share,0.6,how much a headwind slows a roller; the same,0,1
 shepherd.planted_turn_deg_s,0,degrees a second its body turns while the staff stands in the ground (0: only its hood turns so going round it pays),0,360
 fight.rifle_least,8,health: the least a round does in the fight's room (Systems stand-in 1 Jan),0,1000
 fight.rifle_most,12,health: the most a round does in the fight's room before the magazine,0,1000

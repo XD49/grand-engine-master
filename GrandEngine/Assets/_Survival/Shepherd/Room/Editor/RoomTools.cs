@@ -38,7 +38,7 @@ namespace GE.Survival.Shepherd.Room.EditorTools
         }
     }
 
-    static class RoomGate
+    static partial class RoomGate
     {
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool hooked; static int errors, fails; static bool flood; static string outDir; static ShepherdRoom R => ShepherdRoom.I; static ShepherdDriver F => R.Fight; static PatrolSquad Q => F.Squad; static Camera shot; static double began;
         public static void Hook() { if (hooked) return; hooked = true; EditorApplication.update += Step; Application.logMessageReceived += Log; began = EditorApplication.timeSinceStartup; }
@@ -79,7 +79,7 @@ namespace GE.Survival.Shepherd.Room.EditorTools
         static IEnumerator All()
         {
             Time.captureFramerate = 30; yield return Until(() => R && R.Ready, 240f); if (!R || !R.Ready) { Check(false, "the room came up"); yield break; } Check(true, $"the room came up at {Time.time:0} s"); GateInput.Begin(); yield return null; yield return GateInput.Click(); if (LoopModes.Active) { yield return GateInput.Tap(LoopModes.SwitchKey); yield return Secs(1.2f); } Check(R.Gun.enabled, $"the rifle is in his hands (mode key refused: '{LoopModes.RefusedWhy}', bar place {R.Bag.Inv.Selected}, has a weapon {LoopModes.HasWeapon})"); var st = Environment.GetEnvironmentVariable("ROOM_STAGES"); if (string.IsNullOrEmpty(st)) st = "1234";
-            if (st.Contains('1')) yield return One(); if (st.Contains('2')) yield return Two(); if (st.Contains('3')) yield return Three(); if (st.Contains('4')) yield return Four(); GateInput.End();
+            if (st.Contains('1')) yield return One(); if (st.Contains('2')) yield return Two(); if (st.Contains('3')) yield return Three(); if (st.Contains('4')) yield return Four(); if (st.Contains('5')) yield return Five(); GateInput.End();
         }
         static IEnumerator One()
         {   // it wanders, sees, plants, hammers; he walks up to it

@@ -72,7 +72,7 @@ namespace GE.Survival.Shepherd
     }
 
     // THE WORLD AS THE MACHINES FEEL IT: casts against everything but machines (their layer) and players. Nothing in it knows the room: the crash world can use it as it is.
-    public sealed class WorldFeel : IRollerWorld
+    public sealed class WorldFeel : IRollerWorld, IWalkLand
     {
         readonly System.Func<float, float, float> surface; readonly System.Func<Collider, bool> notWorld; readonly RaycastHit[] hits = new RaycastHit[48]; readonly Collider[] near = new Collider[32];
         readonly Dictionary<IBreakCell, int> ids = new Dictionary<IBreakCell, int>(); readonly List<IBreakCell> cells = new List<IBreakCell> { null }; public int Casts { get; private set; }
@@ -110,6 +110,21 @@ namespace GE.Survival.Shepherd
             for (int i = 0; i < n; i++) if (!Skip(hits[i].collider)) return false; return true;
         }
         public bool Way(Vector3 a, Vector3 b) { a.y = surface(a.x, a.z) + 1f; b.y = surface(b.x, b.z) + 1f; return Clear(a, b); }
+        /// <summary>Room for a big body: nothing within r m of its upright, from low to high over the feet, but the land itself</summary>
+        public bool Room(Vector3 feet, float r, float low, float high)
+        {
+            Casts++; int k = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * (low + r), feet + Vector3.up * Mathf.Max(low + r, high - r), r, near, FightBits.World, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < k; i++) if (!Skip(near[i]) && !(Land(near[i]) && Shape(near[i]))) return false; return true;
+        }
+        public float Bare(Vector3 at) => surface(at.x, at.z);
+        bool IWalkLand.Closed(Vector3 at) => false; float IWalkLand.Share(Vector3 at, Vector3 dir) => 1f;
+        readonly Dictionary<Collider, bool> shape = new Dictionary<Collider, bool>();
+        // the ground's own pieces: asked once of each, by whether its top lies where the land says the surface is
+        bool Shape(Collider c)
+        {
+            if (shape.TryGetValue(c, out bool s)) return s; var b = c.bounds; int good = 0, all = 0; for (int i = 0; i < 5; i++) { float x = b.center.x + (i == 1 ? 0.3f : i == 2 ? -0.3f : 0f) * b.size.x, z = b.center.z + (i == 3 ? 0.3f : i == 4 ? -0.3f : 0f) * b.size.z; if (c.Raycast(new Ray(new Vector3(x, b.max.y + 1f, z), Vector3.down), out var h, b.size.y + 2f)) { all++; if (Mathf.Abs(h.point.y - surface(x, z)) < 0.5f) good++; } }
+            return shape[c] = all > 0 && good * 2 > all;
+        }
         /// <summary>Plain snow under the sky: nothing on it, nothing over it, not steep</summary>
         public bool Open(Vector3 at)
         {

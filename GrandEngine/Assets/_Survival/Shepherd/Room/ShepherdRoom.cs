@@ -39,12 +39,24 @@ namespace GE.Survival.Shepherd.Room
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void WorldOff() { if (!Here()) return; CrashWatchRig.PlayOn = false; WatchBeamRig.ForceOn = false; GazeRig.ForceOn = false; WorldPlayer.PlayOn = true; } // the world's big rigs stay out
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { if (!Here()) return; WorldOff(); if (!LandStamps.Makers.Contains(flat)) { LandStamps.Makers.Add(flat); LandStamps.Keys.Add(flatKey); } }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Begin() { if (Here() && !I) new GameObject("Shepherd room (SHEPHERD-FIGHT-1)").AddComponent<ShepherdRoom>(); }
-        static void Level(TerrainGen g, Vector3 start) { var c = new Vector2(start.x, start.z); float h = g.Height(c.x, c.y); g.Stamps.Add(new LandStamp { Name = "shepherd room", Mode = LandStampMode.Level, A = c, B = c, HalfWidth = FlatM, Rim = RimM, LevelA = h, LevelB = h }); }
+        static void Level(TerrainGen g, Vector3 start) { var c = new Vector2(start.x, start.z); float h = g.Height(c.x, c.y); g.Stamps.Add(new LandStamp { Name = "shepherd room", Mode = LandStampMode.Level, A = c, B = c, HalfWidth = FlatM, Rim = RimM, LevelA = h, LevelB = h }); Rough(g, start, h); }
+        // A ROUGH STRIP 60 m east of the start, 52 m long south to north: humps and hollows, then a rock step of 1 m (and one of 1.6 m beside it), then a ridge of 30 degrees. The Shepherd can be sent over it (a check does)
+        public static Vector3 RoughAt { get; private set; }
+        static void Rough(TerrainGen g, Vector3 start, float h)
+        {
+            RoughAt = new Vector3(start.x + 60f, h, start.z); void Hump(float x, float z, float half, float rim, float up) { var c = new Vector2(RoughAt.x + x, RoughAt.z + z); g.Stamps.Add(new LandStamp { Name = "rough", Mode = LandStampMode.Add, A = c, B = c, HalfWidth = half, Rim = rim, Depth = up, DepthB = up }); }
+            Hump(-2f, -22f, 0.8f, 3f, 0.7f); Hump(1.5f, -19f, 0.8f, 2.6f, -0.6f); Hump(-0.5f, -15.5f, 1f, 3f, 0.9f); Hump(-4f, -17f, 0.8f, 2.5f, 0.5f); Hump(3.5f, -14f, 0.8f, 3f, -0.5f); Hump(3f, -23f, 0.8f, 3f, 0.6f); Hump(-3f, -12f, 0.6f, 2.5f, -0.4f);
+            g.Stamps.Add(new LandStamp { Name = "rough ridge", Mode = LandStampMode.Add, A = new Vector2(RoughAt.x - 12f, RoughAt.z + 15f), B = new Vector2(RoughAt.x + 12f, RoughAt.z + 15f), HalfWidth = 1.5f, Rim = 8f, Depth = 3.1f, DepthB = 3.1f });
+        }
+        void Rock(string name, Vector3 off, Vector3 size)
+        {
+            var at = RoughAt + off; at.y = T.Ground.SurfaceHeight(at.x, at.z); var r = new GameObject(name); r.transform.SetParent(things.transform, false); r.transform.position = at + Vector3.up * (size.y - 1f); r.transform.localScale = new Vector3(size.x, 2f, size.z); r.AddComponent<MeshFilter>().sharedMesh = FightBits.Cube; r.AddComponent<MeshRenderer>().sharedMaterial = FightBits.Mat("rock", new Color(0.3f, 0.3f, 0.31f), 0.1f); r.AddComponent<BoxCollider>();
+        }
 
-        public ShepherdDriver Fight { get; private set; } public LoopGun Gun { get; private set; } public LoopInventory Bag { get; private set; } public ColdBody Body { get; private set; } public OneRig One { get; private set; } public TerrainOne T { get; private set; } public PlayerRig Rig { get; private set; }
+        public ShepherdDriver Fight { get; private set; } public LandFeel Land { get; private set; } public LoopGun Gun { get; private set; } public LoopInventory Bag { get; private set; } public ColdBody Body { get; private set; } public OneRig One { get; private set; } public TerrainOne T { get; private set; } public PlayerRig Rig { get; private set; }
         public Vector3 StartAt { get; private set; } public float StartYaw { get; private set; } public Vector3 Forward { get; private set; } public bool Ready { get; private set; } public int Rounds { get; private set; } public int BitesOnHim { get; private set; } public Vector3 AmmoAt { get; private set; }
         public readonly List<FightPiece> Pieces = new List<FightPiece>(); public bool GateSafe; /* a check only: he takes no harm */ public string Line { get; private set; } = "";
-        NightScene night; WoodFireRig wood; WorldFeel feel; GameObject things; readonly List<Seen> seen = new List<Seen>(); readonly List<Collider> bodies = new List<Collider>(); float readyT = -1f, rangeM = 35f, coneDeg = 110f, lineT, ammoT, plateX = 1f, wakeS = -1f, cap = -1f; bool seeHooked, panel, armed, ended; GUIStyle big, small;
+        NightScene night; WoodFireRig wood; WorldFeel feel; GameObject things; readonly List<Seen> seen = new List<Seen>(); readonly List<Collider> bodies = new List<Collider>(); readonly SightAir air = new SightAir(); float readyT = -1f, coneDeg = 110f, lineT, ammoT, plateX = 1f, wakeS = -1f, cap = -1f; bool seeHooked, panel, armed, ended; GUIStyle big, small;
 
         void Awake() { I = this; Sheet(); plateX = ShepherdNumbers.Now.fightPlateX; OneRig.RestartHook = () => { if (!Ready) return false; Restart("again"); return true; }; }
         void OnDestroy() { if (I == this) { I = null; OneRig.RestartHook = null; } }
@@ -56,7 +68,7 @@ namespace GE.Survival.Shepherd.Room
             {
                 var sh = SheetRows.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Balance/numbers.csv"))); if (sh.Refused) { Debug.LogError("ROOM numbers.csv is refused: " + string.Join("; ", sh.Faults)); return; }
                 int k = 0; foreach (var h in SheetRows.homes) if (h.On == typeof(ShepherdNumbers) && h.Set != null && sh.Numbers.TryGetValue(h.Name, out var r)) { h.Set(ShepherdNumbers.Now, r.Value); k++; }
-                if (sh.Numbers.TryGetValue("patrol.sight_day_m", out var a)) rangeM = a.Value; if (sh.Numbers.TryGetValue("patrol.sight_cone_deg", out var b)) coneDeg = b.Value; Debug.Log($"ROOM numbers.csv: {k} rows of the Shepherd read; he is seen from {rangeM:0} m in {coneDeg:0} degrees");
+                float Row(string name, float or) => sh.Numbers.TryGetValue(name, out var v) ? v.Value : or; air.Rows = new SightRows { DayM = Row("patrol.sight_day_m", 35f), NightM = Row("patrol.sight_night_m", 18f), ForestDayM = Row("patrol.sight_forest_day_m", 20f), ForestNightM = Row("patrol.sight_forest_night_m", 10f), FogShare = Row("patrol.sight_fog_share", 0.6f) }; if (sh.Numbers.TryGetValue("patrol.sight_cone_deg", out var b)) coneDeg = b.Value; Debug.Log($"ROOM numbers.csv: {k} rows of the Shepherd read; he is seen from {air.Rows.DayM:0} m by day, {air.Rows.NightM:0} m at night or in thick snowfall, in {coneDeg:0} degrees");
             }
             catch (Exception e) { Debug.LogException(e); }
         }
@@ -77,7 +89,7 @@ namespace GE.Survival.Shepherd.Room
         string First => "it is ahead of you" + (LoopModes.Active && !LoopModes.WeaponOut ? $"   ({LoopModes.SwitchKey}: the rifle in your hands)" : "");
         void Lay()
         {
-            StartAt = night ? night.StartAt : Me; StartYaw = night ? night.StartYaw : Rig.Player.transform.eulerAngles.y; Forward = Quaternion.Euler(0f, StartYaw, 0f) * Vector3.forward; StartAt = Spot(16f, 0f); // past the night scene's own camp and its boulders
+            StartAt = night ? night.StartAt : Me; StartYaw = night ? night.StartYaw : Rig.Player.transform.eulerAngles.y; Forward = Quaternion.Euler(0f, StartYaw, 0f) * Vector3.forward; StartAt = Spot(16f, 0f); StartYaw = Mathf.Round(StartYaw / 90f) * 90f; if (Mathf.Abs(Mathf.DeltaAngle(StartYaw, 90f)) < 1f) StartYaw = 0f; Forward = Quaternion.Euler(0f, StartYaw, 0f) * Vector3.forward; /* the fight never lies on the rough strip in the east */ // past the night scene's own camp and its boulders
             Body.WakeAt = () => (StartAt, StartYaw); Body.Woke = () => { Body.Warmth = Body.Health = 100f; Restart("again", false); };
             feel = new WorldFeel((x, z) => T.Ground.SurfaceHeight(x, z), c => bodies.Contains(c) || c.transform.IsChildOf(Rig.Player.transform) || c == (wood.Hold != null ? wood.Hold.KeepOut : null)); Ready = true; Restart(First);
         }
@@ -92,10 +104,12 @@ namespace GE.Survival.Shepherd.Room
             Rounds++; ended = false; if (Fight) Destroy(Fight.gameObject); if (things) Destroy(things); Pieces.Clear(); things = new GameObject("the room's things"); float d = ShepherdNumbers.Now.fightAwayM;
             for (int i = 0; i < 3; i++) Put("hide wall " + (i + 1), Spot(d * 0.5f, -5f + (i - 1) * 2.05f), new Vector3(2f, 2.3f, 0.2f), 0f, BarrierKind.Wood); // a small wall to hide behind, off the straight line
             Put("wooden block", Spot(d * 0.45f, 9f), new Vector3(3f, 2.3f, 3f), 0f, BarrierKind.Wood); Put("iron block", Spot(d * 0.45f, 17f), new Vector3(3f, 2.3f, 3f), 0f, BarrierKind.Metal);
+            { var fl = RoughAt + new Vector3(0f, 0f, -8f); fl.y = T.Ground.SurfaceHeight(fl.x, fl.z); Put("wooden floor", fl, new Vector3(9f, 0.35f, 4f), -StartYaw, BarrierKind.Wood); }
+            Rock("rock step 1 m", new Vector3(0f, 0f, -1f), new Vector3(16f, 1f, 7f)); Rock("rock 1.6 m", new Vector3(14f, 0f, -1f), new Vector3(8f, 1.6f, 7f));
             AmmoAt = Spot(d * 0.5f - 3f, -5f); var box = new GameObject("ammo box"); box.transform.SetParent(things.transform, false); box.transform.SetPositionAndRotation(AmmoAt + Vector3.up * 0.15f, Quaternion.Euler(0f, StartYaw + 12f, 0f)); box.transform.localScale = new Vector3(0.7f, 0.35f, 0.4f); box.AddComponent<MeshFilter>().sharedMesh = FightBits.Cube; box.AddComponent<MeshRenderer>().sharedMaterial = FightBits.Mat("ammo", new Color(0.3f, 0.34f, 0.2f), 0.2f); box.AddComponent<BoxCollider>();
             if (place) { Body.Warmth = Body.Health = 100f; One.Move.Place(new Vector3(StartAt.x, T.Ground.SurfaceHeight(StartAt.x, StartAt.z), StartAt.z), StartYaw); if (T.Camera) T.Camera.Yaw = StartYaw; }
             Gun.GateFill(); Gun.TopUpRifle(Gun.rifleSpareMax, Gun.rifleSpareMax); People(); Physics.SyncTransforms();
-            var f = Fight = ShepherdDriver.Make(1, T.Seed * 31 + Rounds, Spot(d, 0f), 1, feel, coneDeg, plateX); ShepherdNumbers.Now.wanderHomeM = ShepherdNumbers.Now.fightHomeM; if (wakeS > 0f) f.Tier.WakeS = wakeS; else wakeS = f.Tier.WakeS; if (cap > 0f) f.Tier.Cap = Mathf.RoundToInt(cap); else cap = f.Tier.Cap;
+            var f = Fight = OnLand.Make(1, T.Seed * 31 + Rounds, Spot(d, 0f), 1, T, feel, coneDeg, plateX, out var land); Land = land; land.Built = c => c.GetComponent<FightPiece>(); ShepherdNumbers.Now.wanderHomeM = ShepherdNumbers.Now.fightHomeM; if (wakeS > 0f) f.Tier.WakeS = wakeS; else wakeS = f.Tier.WakeS; if (cap > 0f) f.Tier.Cap = Mathf.RoundToInt(cap); else cap = f.Tier.Cap;
             f.Players = () => seen; f.PlayerBodies = () => bodies; f.Shooter = () => (0, Camera.main ? Camera.main.transform.position : Me); f.Jolt = (p, k) => { float m = (p - Me).magnitude; if (m < 45f) Gun.Jolt(k * (1f - m / 45f)); }; f.Harm = Harm; Say(say, 5f); Debug.Log($"ROOM round {Rounds}: the Shepherd {d:0} m ahead, wake {wakeS:0.0} s, cap {cap:0}, plates x{plateX:0.00}");
         }
 
@@ -107,7 +121,7 @@ namespace GE.Survival.Shepherd.Room
         void People()
         {
             if (Rig && bodies.Count == 0) foreach (var c in Rig.Player.GetComponentsInChildren<Collider>(true)) bodies.Add(c); seen.Clear();
-            seen.Add(new Seen { Player = 0, At = Me, There = !Body.Dying, RangeM = rangeM, TallM = Rig.Mix && Rig.Mix.Crouched ? 1.15f : 1.8f });
+            seen.Add(new Seen { Player = 0, At = Me, There = !Body.Dying, RangeM = air.Range(One.Clock != null && One.Clock.Night, T.Gen != null && T.Gen.InForest(Me.x, Me.z)), TallM = Rig.Mix && Rig.Mix.Crouched ? 1.15f : 1.8f });
         }
         void Hold()
         {

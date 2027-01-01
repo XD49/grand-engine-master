@@ -18,23 +18,32 @@ namespace GE.Survival.Shepherd
         // read-outs for a check
         public int Blows, Woke, Burst, Bites, Killed, MostAwake, MostInWall, Heaps, WentOver, PiecesBroken, Snaps; public float HighestPile; public bool Saw; public readonly List<string> Broken = new List<string>(); public readonly List<string> Log = new List<string>();
 
-        public static ShepherdDriver Make(int id, int seed, Vector3 at, int tier, WorldFeel feel, float coneDeg, float plateX = 1f)
+        public static ShepherdDriver Make(int id, int seed, Vector3 at, int tier, WorldFeel feel, float coneDeg, float plateX = 1f, IWalkLand land = null, Func<Vector3, bool> opens = null)
         {
             var g = new GameObject("Shepherd fight " + id); var d = g.AddComponent<ShepherdDriver>(); d.n = ShepherdNumbers.Now; d.Feel = feel; var n = d.n;
             var enemies = TableReader.Get("enemies"); var parts = TableReader.Get("enemy_parts"); var kind = d.Kind = EnemyKind.From(enemies, parts, "shepherd"); foreach (var p in kind.Parts) if (p.Kind == EnemyPart.Plate) p.Health *= plateX;
-            at.y = feel.Ground(at + Vector3.up * 5f, 1f); d.Moves = new SwarmMoves(n, feel); d.Squad = new PatrolSquad(id, seed, at, ShepherdTier.From(TableReader.Get("shepherd_tiers"), tier), kind, EnemyKind.From(enemies, parts, "roller"), new RiseGround(seed, n, feel.Open, p => feel.Ground(p + Vector3.up * 3f, 1f)), n, feel.Clear, feel.Way);
-            d.Squad.Eyes.ConeDeg = coneDeg; foreach (var r in d.Squad.Rollers) { r.At.y = feel.Ground(r.At + Vector3.up * 3f, 1f); r.Goal = r.At; } d.Crane = CraneBody.Make(g.transform, d.Squad, n, d.HitCrane);
+            at.y = feel.Ground(at + Vector3.up * 5f, 1f); d.Moves = new SwarmMoves(n, feel); d.Walk = new ShepherdWalk(n, land ?? feel); d.Squad = new PatrolSquad(id, seed, at, ShepherdTier.From(TableReader.Get("shepherd_tiers"), tier), kind, EnemyKind.From(enemies, parts, "roller"), new RiseGround(seed, n, opens ?? feel.Open, p => feel.Ground(p + Vector3.up * 3f, 1f)), n, feel.Clear, feel.Way, d.Walk.Plan); d.Squad.Path.WayM = () => d.Walk.LengthM;
+            d.Squad.Eyes.ConeDeg = coneDeg; foreach (var r in d.Squad.Rollers) { r.At.y = feel.Ground(r.At + Vector3.up * 3f, 1f); r.Goal = r.At; } d.Crane = CraneBody.Make(g.transform, d.Squad, n, d.HitCrane, feel.Ground);
+            d.Crane.Trod += (a, b) => { d.Steps++; d.Trod?.Invoke(a, b); };
             d.Crane.Stepped += p => { Sfx.Play("breaker_step", p, 0.5f, 0.85f); FightBits.Burst(FightBits.Puff.Snow, p, Vector3.up, 10, 1.6f, 0.09f, 1f); d.Jolt?.Invoke(p, 0.12f); };
             d.Crane.Fell += p => { Sfx.Play("breaker_crash", p, 1f, 0.7f); FightBits.Ring(new Vector3(p.x, d.Squad.At.y, p.z), 1.2f, 24, 5f); d.Jolt?.Invoke(p, 0.8f); }; d.Say($"made: tier {tier}, health {d.Squad.Life.Health:0}, {d.Squad.Rollers.Count} rollers walk with it"); return d;
         }
+        public ShepherdWalk Walk { get; private set; }
+        /// <summary>The scene's land answers: a foot came down (heel, toe); how the body leans into the wind (degrees about the world's axes)</summary>
+        public Action<Vector3, Vector3> Trod; public Func<Vector3, Vector3> Lean; public int HeldUp, Steps; public float Walked;
         void Say(string s) { Log.Add($"{Time.time:0.0} {s}"); Debug.Log("SHEPHERD " + s); }
 
         void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.1f); if (dt <= 0f || Players == null) return; var players = Players(); bool fought = Squad.Fights; var state = Squad.State;
-            Squad.Step(dt, players); Read();
+            Walk.Begin(); Squad.Step(dt, players); Read(); if (Lean != null) Crane.Lean = Lean(Squad.At);
             if (Squad.Fights && !fought) { Saw = true; Say($"sees player {Squad.Target} at {Flat.Dist(Squad.At, Squad.LastSeen):0.0} m"); Sfx.Play("core_whine_rise_02", Squad.At + Vector3.up * 3f, 0.9f); } else if (fought && !Squad.Fights && Squad.State != ShepherdState.Dead) Say("lost him: it stands and looks round");
-            if (Squad.State == ShepherdState.Walks && Squad.WalkSpeed > 0f) Squad.At = Moves.Walk(dt, Squad.At, Squad.Path.To, Squad.WalkSpeed, 2f, 0.6f);
+            if (Squad.State == ShepherdState.Walks && Squad.WalkSpeed > 0f)
+            {
+                var was = Squad.At; Squad.At = Walk.Step(dt, was, Squad.WalkSpeed, Crane.Yaw); Squad.Heading = Walk.Heading; Walked += Flat.Dist(was, Squad.At);
+                if (Walk.Held) { HeldUp++; Say($"held up at {Squad.At}: no way on, it stands and picks another"); Squad.Path.Stand(n.wanderStandLeastS); }
+            }
+            else Squad.Heading = Vector3.zero;
             Moves.Step(dt, Squad.Rollers, players); ReadMoves(); var who = PlayerBodies?.Invoke() ?? Array.Empty<Collider>();
             gone.Clear(); foreach (var k in bodies.Keys) if (!Squad.Rollers.Exists(r => r.Id == k)) gone.Add(k); foreach (int k in gone) { bodies[k].Gone(false); bodies.Remove(k); }
             foreach (var r in Squad.Rollers) { if (!bodies.TryGetValue(r.Id, out var b)) bodies[r.Id] = b = new RollerBody(transform, r, HitRoller); b.Pose(dt, Moves, n, who); }

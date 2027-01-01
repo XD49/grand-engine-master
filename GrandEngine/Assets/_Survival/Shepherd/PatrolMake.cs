@@ -24,10 +24,12 @@ namespace GE.Survival.Shepherd
 
         public float plantedTurnDegS = 0f, winchS = 1.1f, windupS = 1.5f, swingPlantS = 1.2f, loseS = 5f, lostStandS = 8f, turnDegS = 90f, hitLookS = 4f, walkMs = 1.2f, swarmLostS = 3f;
         public float riseNearM = 3f, riseFarM = 10f, riseFromPlayerM = 6f, riseUnderM = 1.5f, riseApartM = 1.2f, riseBulgeS = 1f, riseRiseS = 0.5f, riseTries = 24f;
+        /// <summary>The Shepherd on the land: the highest step up and down, the steepest long slope, its half width, its speed over a high step; what snow, slope and wind take of it (1 = as much as of a man); water and ice; how hard a foot packs the snow</summary>
+        public float stepUpM = 1.1f, stepDownM = 1.1f, slopeDeg = 35f, bodyHalfM = 0.95f, stepSlow = 0.6f, snowShare = 0.4f, slopeShare = 0.5f, windShare = 0.3f, waterM = 0.8f, iceLeastM = 0.3f, pressShare = 0.8f, footHalfM = 0.4f, leanDeg = 5f, staffFurrowM = 0.18f, staffFurrowHalfM = 0.13f;
         public float sightHoodM = 2f, sightRollerM = 0.9f, sightEveryS = 0.2f, sightChestShare = 0.62f, sightHeadShare = 0.92f;
         public float wanderHomeM = 80f, wanderLegLeastM = 15f, wanderLegMostM = 40f, wanderStandLeastS = 4f, wanderStandMostS = 12f, wanderLookDeg = 60f, wanderArriveM = 2f, wanderGiveUpS = 20f;
         public float pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
-        public float rollerMs = 2.4f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 25f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
+        public float rollerMs = 2.4f, rollerSnowShare = 0.4f, rollerSlopeShare = 0.5f, rollerWindShare = 0.6f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 25f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
         /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
         public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPlateX = 1f, fightPieceHealth = 300f;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
@@ -56,6 +58,24 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("fight.plate_x", n => n.fightPlateX, (n, v) => n.fightPlateX = v);
             H<ShepherdNumbers>("fight.piece_health", n => n.fightPieceHealth, (n, v) => n.fightPieceHealth = v);
             H<ShepherdNumbers>("shepherd.hit_look_s", n => n.hitLookS, (n, v) => n.hitLookS = v);
+            H<ShepherdNumbers>("shepherd.step_up_m", n => n.stepUpM, (n, v) => n.stepUpM = v);
+            H<ShepherdNumbers>("shepherd.step_down_m", n => n.stepDownM, (n, v) => n.stepDownM = v);
+            H<ShepherdNumbers>("shepherd.slope_deg", n => n.slopeDeg, (n, v) => n.slopeDeg = v);
+            H<ShepherdNumbers>("shepherd.body_half_m", n => n.bodyHalfM, (n, v) => n.bodyHalfM = v);
+            H<ShepherdNumbers>("shepherd.step_slow", n => n.stepSlow, (n, v) => n.stepSlow = v);
+            H<ShepherdNumbers>("shepherd.snow_share", n => n.snowShare, (n, v) => n.snowShare = v);
+            H<ShepherdNumbers>("shepherd.slope_share", n => n.slopeShare, (n, v) => n.slopeShare = v);
+            H<ShepherdNumbers>("shepherd.wind_share", n => n.windShare, (n, v) => n.windShare = v);
+            H<ShepherdNumbers>("shepherd.water_m", n => n.waterM, (n, v) => n.waterM = v);
+            H<ShepherdNumbers>("shepherd.ice_least_m", n => n.iceLeastM, (n, v) => n.iceLeastM = v);
+            H<ShepherdNumbers>("shepherd.press_share", n => n.pressShare, (n, v) => n.pressShare = v);
+            H<ShepherdNumbers>("shepherd.foot_half_m", n => n.footHalfM, (n, v) => n.footHalfM = v);
+            H<ShepherdNumbers>("shepherd.lean_deg", n => n.leanDeg, (n, v) => n.leanDeg = v);
+            H<ShepherdNumbers>("shepherd.staff_furrow_m", n => n.staffFurrowM, (n, v) => n.staffFurrowM = v);
+            H<ShepherdNumbers>("shepherd.staff_furrow_half_m", n => n.staffFurrowHalfM, (n, v) => n.staffFurrowHalfM = v);
+            H<ShepherdNumbers>("roller.snow_share", n => n.rollerSnowShare, (n, v) => n.rollerSnowShare = v);
+            H<ShepherdNumbers>("roller.slope_share", n => n.rollerSlopeShare, (n, v) => n.rollerSlopeShare = v);
+            H<ShepherdNumbers>("roller.wind_share", n => n.rollerWindShare, (n, v) => n.rollerWindShare = v);
             H<ShepherdNumbers>("sight.hood_m", n => n.sightHoodM, (n, v) => n.sightHoodM = v);
             H<ShepherdNumbers>("sight.roller_m", n => n.sightRollerM, (n, v) => n.sightRollerM = v);
             H<ShepherdNumbers>("sight.every_s", n => n.sightEveryS, (n, v) => n.sightEveryS = v);

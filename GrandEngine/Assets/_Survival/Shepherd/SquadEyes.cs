@@ -65,12 +65,15 @@ namespace GE.Survival.Shepherd
     public sealed class Wander
     {
         readonly int seed, id; readonly ShepherdNumbers n; readonly Func<Vector3, Vector3, bool> way; float left;
-        public Vector3 Home; public int Leg; public Vector3 To { get; private set; } public bool Walks { get; private set; }
+        public Vector3 Home; public int Leg; /// <summary>How long the way found really is, m (round things); null = straight</summary>
+        public Func<float> WayM; public Vector3 To { get; private set; } public bool Walks { get; private set; }
         /// <summary>way: can it walk straight from here to there (the land's answer: no water, no cliff, nothing built in between); null = always</summary>
         public Wander(int worldSeed, int squad, Vector3 home, ShepherdNumbers numbers, Func<Vector3, Vector3, bool> wayFree) { seed = worldSeed; id = squad; Home = home; n = numbers; way = wayFree; left = 0f; }
 
         /// <summary>Stand here for so long, then go on</summary>
         public void Stand(float s) { Walks = false; left = s; }
+        /// <summary>Straight to a place, if there is a way (a check's order)</summary>
+        public bool Go(Vector3 at, Vector3 to, float seconds) { if (way != null && !way(at, to)) return false; To = to; Walks = true; left = seconds; return true; }
         float StandS => Mathf.Lerp(n.wanderStandLeastS, n.wanderStandMostS, Roll.Share(seed, id, Leg, 23));
         public void Step(float dt, Vector3 at, float speed)
         {
@@ -83,7 +86,7 @@ namespace GE.Survival.Shepherd
                 var to = at + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * m;
                 if (Flat.Dist(to, Home) > n.wanderHomeM && Flat.Dist(to, Home) >= Flat.Dist(at, Home)) continue; // carried out past its ground: only legs that lead back
                 if (way != null && !way(at, to)) continue;
-                To = to; Walks = true; left = m / speed + n.wanderGiveUpS; return;
+                To = to; Walks = true; left = (WayM != null ? WayM() * 2.5f : m) / speed + n.wanderGiveUpS; return; // snow, slope and wind slow it
             }
             Stand(Mathf.Max(StandS, 1f)); // no way from here now: it stands and tries again
         }

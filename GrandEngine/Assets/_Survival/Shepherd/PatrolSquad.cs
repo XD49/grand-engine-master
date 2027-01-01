@@ -46,13 +46,15 @@ namespace GE.Survival.Shepherd
         /// <summary>Whom it goes for, -1 = nobody; and where it last saw them</summary>
         public int Target { get; private set; } = -1; public Vector3 LastSeen { get; private set; }
         public bool Fights => Target >= 0;
+        /// <summary>The way it walks just now (round things); zero = straight at its stop</summary>
+        public Vector3 Heading;
         /// <summary>After its death the swarm stands lost this long, then attacks</summary>
         public float LostLeft { get; private set; }
 
         public PatrolSquad(int id, int worldSeed, Vector3 at, ShepherdTier tier, EnemyKind shepherd, EnemyKind roller, RiseGround riseGround, ShepherdNumbers numbers,
-            System.Func<Vector3, Vector3, bool> lineClear = null, System.Func<Vector3, Vector3, bool> wayFree = null)
+            System.Func<Vector3, Vector3, bool> lineClear = null, System.Func<Vector3, Vector3, bool> wayFree = null, System.Func<Vector3, Vector3, bool> walkFree = null)
         {
-            Id = id; seed = worldSeed; At = at; Tier = tier; n = numbers; rollerKind = roller; rise = riseGround; way = wayFree; Wall = new GuardWall(numbers); Eyes = new SquadEyes(numbers, lineClear); Path = new Wander(worldSeed, id, at, numbers, wayFree);
+            Id = id; seed = worldSeed; At = at; Tier = tier; n = numbers; rollerKind = roller; rise = riseGround; way = wayFree; Wall = new GuardWall(numbers); Eyes = new SquadEyes(numbers, lineClear); Path = new Wander(worldSeed, id, at, numbers, walkFree ?? wayFree);
             float look = Roll.Share(worldSeed, id, 12) * Mathf.PI * 2f; Face = sweepMid = new Vector3(Mathf.Sin(look), 0f, Mathf.Cos(look));
             Life = new EnemyLife(shepherd, id * 4096, worldSeed, tier.Health);
             int walk = tier.WalkLeast + (int)(Roll.Of(worldSeed, id, 11) % (uint)(tier.WalkMost - tier.WalkLeast + 1));
@@ -121,7 +123,7 @@ namespace GE.Survival.Shepherd
         void Turn(float dt)
         {
             hitLook = Mathf.Max(0f, hitLook - dt); Vector3 want;
-            if (Fights) want = Flat.Dir(At, LastSeen); else if (hitLook > 0f) want = hitWay; else if (State == ShepherdState.Walks) want = Flat.Dir(At, Path.To);
+            if (Fights) want = Flat.Dir(At, LastSeen); else if (hitLook > 0f) want = hitWay; else if (State == ShepherdState.Walks) want = Heading.sqrMagnitude > 0.1f ? Heading : Flat.Dir(At, Path.To);
             else { sweepT += dt; want = Flat.Turned(sweepMid, n.wanderLookDeg * Mathf.Sin(sweepT * 0.9f)); }
             if (Fights || hitLook > 0f || State == ShepherdState.Walks) { sweepMid = want; sweepT = 0f; }
             Face = Flat.Toward(Face, want, n.turnDegS * dt);

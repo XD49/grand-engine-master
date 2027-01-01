@@ -41,6 +41,8 @@ namespace GE.Survival.Shepherd
             internal Vector3 Along => new Vector3(Out.z, 0f, -Out.x);
         }
         readonly ShepherdNumbers n; readonly IRollerWorld w; readonly Dictionary<int, Mind> minds = new Dictionary<int, Mind>(); readonly List<int> gone = new List<int>();
+        /// <summary>The part of its speed the snow, a slope and the wind leave a roller here, going that way; null = all of it</summary>
+        public Func<Vector3, Vector3, float> Ease;
         public readonly List<Heap> Heaps = new List<Heap>(); public readonly List<SwarmEvent> Events = new List<SwarmEvent>();
         readonly Dictionary<int, int> gnawers = new Dictionary<int, int>(); int leaping;
         public SwarmMoves(ShepherdNumbers numbers, IRollerWorld world) { n = numbers; w = world; }
@@ -143,7 +145,7 @@ namespace GE.Survival.Shepherd
         {
             var want = Flat.Dir(r.At, goal); float left = Flat.Dist(r.At, goal), reach = Mathf.Min(1.2f, left + 0.1f); var dir = Steer(r.At, want, reach, n.rollerOverM, m, dt, w); m.SideT -= dt;
             if (dir == Vector3.zero) { Settle(r, dt); return; }
-            r.Face = Flat.Toward(r.Face, dir, 360f * dt); var to = r.At + dir * Mathf.Min(left, ms * dt); r.At = new Vector3(to.x, r.At.y, to.z); Settle(r, dt);
+            if (Ease != null) ms *= Ease(r.At, dir); r.Face = Flat.Toward(r.Face, dir, 360f * dt); var to = r.At + dir * Mathf.Min(left, ms * dt); r.At = new Vector3(to.x, r.At.y, to.z); Settle(r, dt);
         }
         static readonly float[] turns = { 0f, 30f, 60f, 90f, 120f, 150f };
         static Vector3 Steer(Vector3 at, Vector3 want, float reach, float over, Mind m, float dt, IRollerWorld w)
@@ -157,13 +159,6 @@ namespace GE.Survival.Shepherd
                 }
             m.Side = -m.Side; m.SideT = side != 0f ? 1.5f : 0f; return Vector3.zero; // that side is closed: the other one
         }
-        // a walker of another size (the Shepherd) goes round things by the same rule
-        readonly Mind walker = new Mind();
-        public Vector3 Walk(float dt, Vector3 at, Vector3 goal, float ms, float reach, float over)
-        {
-            var d = Steer(at, Flat.Dir(at, goal), reach, over, walker, dt, w); walker.SideT -= dt; var to = at + d * Mathf.Min(ms * dt, Flat.Dist(at, goal)); float g = w.Ground(to, over + 0.5f); to.y = Mathf.MoveTowards(at.y, g, 2f * dt); return to;
-        }
-
         void Eat(float dt, Roller r, int piece)
         {
             if (piece == 0) return; gnawers.TryGetValue(piece, out int c); if (c >= n.rollerGnawMost) return; gnawers[piece] = c + 1; Say(SwarmEventKind.Gnaw, r, -1, n.rollerGnawS * dt, piece);
