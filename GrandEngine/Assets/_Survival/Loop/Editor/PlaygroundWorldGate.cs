@@ -51,6 +51,7 @@ namespace GE.Survival.Loop.EditorTools
 
             string Where(string when, Vector3 to) { var cc = pl.GetComponent<CharacterController>(); var d = to - pl.position; d.y = 0f; string hit = Physics.Raycast(pl.position + Vector3.up * 0.9f, d.normalized, out var hh, Mathf.Max(0.1f, d.magnitude)) ? $"{hh.collider.name} at {hh.distance:0.0} m" : "nothing"; return $"LOOPC PLAYGROUND WHERE {when} (the Lead 1 Jan, check only): he at {pl.position}, ground there {g.SurfaceHeight(pl.position.x, pl.position.z):0.00}, parent {(pl.parent ? pl.parent.name : "none")}, active {pl.gameObject.activeInHierarchy}; the camp {camp}; the log pile {pw.LogPile}; the goal {to}, {d.magnitude:0.0} m from him; controller {(cc ? $"on {cc.enabled}, grounded {cc.isGrounded}, velocity {cc.velocity}" : "none")}; cursor {Cursor.lockState}, Driven {CursorGate.Driven}, Locked {CursorGate.Locked}; time x{Time.timeScale}, frame {Time.frameCount}, paused {UnityEditor.EditorApplication.isPaused}; between him and the goal: {hit}"; }
             Debug.Log(Where("at the start", pw.LogPile));
+            string St(string when, Vector3 to) => Where(when, to) + $" | STATE climbing {mix.Climbing} (exiting {mix.ClimbExiting}), on the wall {(pr.Free && pr.Free.OnWall)}, climbs begun {pr.Climber.Starts}, dead {mix.Dead}, input on {(host.Input && host.Input.enabled)}, the climber's input {(pr.Climber.Input && pr.Climber.Input.enabled)}, cursor gate {CursorGate.Locked} (driven {CursorGate.Driven}), view yaw {pr.Cam.Yaw:0.0} pitch {pr.Cam.Pitch:0.0}, move {pr.Player.Move}, the bench list {k.ListShown}"; // the Lead 1 Jan (fw-pg-a): from the block on his walks and aims did not arrive; which state holds him
             // ===== 1. a log taken and hauled; the rifle on his back =====
             WoodPiece lg = null; foreach (var p in rig.W.Pieces) if (p.Kind == "trunk" && !p.Held && Flat(p.Mid - pw.LogPile).magnitude < 2.2f) { lg = p; break; }
             Check(lg != null, $"1: a log lies on the log pile ({(lg != null ? $"{lg.Len:0.0} m, {lg.Cm:0} cm, {lg.Kg:0} kg" : "none")})");
@@ -109,8 +110,10 @@ namespace GE.Survival.Loop.EditorTools
                 while (Time.time - tb < 6f) { GateInput.Hold(Key.Space, Time.time - tb > 0.8f && Time.time - tb < 0.9f); topY = Mathf.Max(topY, pl.position.y); if (Time.time - tb > 3.5f) GateInput.Hold(Key.W, false); yield return null; }
                 GateInput.Hold(Key.Space, false); GateInput.Hold(Key.W, false); yield return Seconds(0.5f);
                 Check(pl.position.y - yb > bk.H - 0.35f && pr.Climber.Starts > sb, $"2: W and Space at the yard's {bk.H:0.0} m block ('{bk.Name}'): he stands on it (he is {pl.position.y - yb:+0.00;-0.00} m up, highest {topY - yb:0.00}; climbs begun {sb} -> {pr.Climber.Starts}); he stood at {stand}, ends {pl.position}");
+                Debug.Log(St("after the block", stand)); // WHERE 1
             }
             host.GoTo(On(camp + new Vector3(-3f, 0f, 3f)), 180f); yield return Seconds(0.8f);
+            Debug.Log(St("put at the camp", camp)); // WHERE 2
 
             // ===== 3. the sledge: made at the bench, pulled on its rope, a log laid on it =====
             // set by the gate: the bench built 4 m off the camp, the reeds, the logs by the bench (the wood gate builds the bench by keys)
@@ -132,7 +135,9 @@ namespace GE.Survival.Loop.EditorTools
                 $"3: set by the gate: the bench built, {inv.Inv.CountOf("reeds")} reeds, {byBench.Count} logs by the bench (each a log: {byBench.All(p => h.IsLog(p))}); the sledge is ready {k.SledgeReady}");
             yield return Walk(benchAt + new Vector3(1.7f, 0f, 0f), 0.35f, 60f);
             yield return Aim(benchAt + Vector3.up * 0.4f);
+            Debug.Log(St("aimed at the bench", benchAt) + $", aimed '{(rig.Aimed != null ? rig.Aimed.Name : "none")}', camera facing {pr.Cam.transform.forward}"); // WHERE 3
             yield return GateInput.Tap(Key.F); yield return Frames(4);
+            Debug.Log(St("F on the bench", benchAt)); // WHERE 4
             // JOINT-17 (the Lead 1 Jan): the cursor lines read the real lock (Cursor.lockState), not CursorGate.Locked, which Driven holds true in batch; in batch no real lock can be had, so those parts read NOT PROVEN IN BATCH
             bool RealLocked() => Cursor.lockState == CursorLockMode.Locked;
             void LockLine(bool ok, string what) { if (Application.isBatchMode) { Debug.Log($"LOOPC NOT PROVEN IN BATCH (the real cursor lock): {what} (it read {(ok ? "true" : "false")})"); if (!unproven.Contains("cursor lock")) unproven += (unproven == "" ? "" : "; ") + "the real cursor lock cannot be proven in batch"; } else Check(ok, what); }
@@ -185,7 +190,9 @@ namespace GE.Survival.Loop.EditorTools
             var lay = pw.KindlingPile; lay.y = g.SurfaceHeight(lay.x, lay.z);
             var tinder = rig.W.Pieces.Where(p => p.Kind == "twig" && !p.Held && Flat(p.Mid - lay).magnitude < 1.5f).OrderBy(p => Flat(p.Mid - lay).magnitude).ToList();
             var fireStand = On(lay + new Vector3(-1.4f, 0f, 0f));
+            Debug.Log(St("before the walk to the kindling", fireStand)); // WHERE 5
             yield return Walk(fireStand, 0.35f, 90f);
+            Debug.Log(St("after the walk to the kindling", fireStand)); // WHERE 6
             Debug.Log($"LOOPC at the kindling: he stands {pl.position}, the pile {lay}, {tinder.Count} kindling pieces on it");
             int m0 = inv.Inv.CountOf(LoopInventory.Match), struck0 = inv.MatchesStruck; bool lit = false; float tl = Time.time; int tries = 0;
             for (; tries < 6 && !lit && tinder.Count > 0; tries++)
