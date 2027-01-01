@@ -42,6 +42,7 @@ namespace GE.Survival.FireScene
             H<WoodFireSettings>("fire.wind_eats", s => s.windEatPerMs, null); // read back only: WindShelter writes it each frame from the line above
             H<WoodFireSettings>("fire.warm_edge_m", s => s.warmEdgeM.x, (s, v) => s.warmEdgeM.x = v);
             H<WoodFireSettings>("fire.warm_edge_per_kw", s => s.warmEdgeM.y, (s, v) => s.warmEdgeM.y = v);
+            SwStatic("body.wake_on_ground", () => ColdBody.WakeOnGround, v => ColdBody.WakeOnGround = v); // WAKE-GROUND-1, off: after a death he is put at the wake place at once, the land there made or not
             SwStatic("fire.roof", () => WoodFireRig.RoofOn, v => WoodFireRig.RoofOn = v); // ROOF-1, off: snow falls under roofs as before
             SwStatic("fire.words", () => WoodFireRig.FireWordsOn, v => WoodFireRig.FireWordsOn = v); // FIRE-WORDS-1, off: no fire words; on: they show when he looks at a fire
             SwStatic("fire.log_turn", () => WoodBodies.LogTurnOn, v => WoodBodies.LogTurnOn = v); // LOG-SIDE-1, off: a log's body laid from straight up, as before

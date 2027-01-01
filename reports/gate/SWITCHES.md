@@ -763,3 +763,11 @@
 - **Default: OFF.** Off is today: each thing is worn as it was before.
 - **To turn it on:** write `gear.worn_by_hand,1`, with `play.one_window` on. Its check passed in Unity on 1 Jan, on and off.
 - **To turn it off again:** delete the row, or write `gear.worn_by_hand,0`
+
+### He wakes on ground that is there
+
+- **Its name in the file:** `body.wake_on_ground`
+- **What it does:** when he wakes after a death, he is held in the black until the land at the wake place is made, then stands on it. In the crash world a death loads a fresh start, so this waking is not used there today; it is for the death body. Its check passed in Unity on 1 Jan: four deaths 380 to 780 m off; off, he fell 169 m and 150 m at two of them and died again.
+- **Default: OFF.** Off is today: he is put there at once.
+- **To turn it on:** write `body.wake_on_ground,1`
+- **To turn it off again:** delete the row, or write `body.wake_on_ground,0`

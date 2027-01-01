@@ -207,6 +207,7 @@ namespace GE.Survival.FireScene
         // PLACEHOLDER death: 2.5 s down and fading, the carried wood drops where you fell, then the camp fire, warmth 30, fade back
         void DieStep(float dt)
         {
+            if (waking) { if (WakeReady()) Stand(); return; }
             float before = dieT; dieT += dt;
             if (before < 2.5f && dieT >= 2.5f)
             {
@@ -214,16 +215,51 @@ namespace GE.Survival.FireScene
                 if (rig.Dragged != null) rig.QAll();
                 if (LoseCarried) foreach (var p in rig.Hands.ToArray()) { p.Held = false; rig.Hands.Remove(p); rig.W.Pieces.Remove(p); } // FREE-DAY-1: lost
                 foreach (var p in rig.Hands.ToArray()) { p.Held = false; rig.Hands.Remove(p); var at = fellAt + fwd * 0.6f + Vector3.Cross(Vector3.up, fwd) * ((i++ % 3) - 1) * 0.25f; rig.PlaceAt(p, at, Vector3.Cross(Vector3.up, fwd)); }
-                if (WakeAt != null) { var (wa, wy) = WakeAt(); wa.y = one.Valley.Ground.SurfaceHeight(wa.x, wa.z); one.Move.Place(wa, wy); }
+                if (WakeAt != null) { var (wa, wy) = WakeAt(); if (WakeOnGround) { WaitThere(wa, wy); return; } wa.y = one.Valley.Ground.SurfaceHeight(wa.x, wa.z); one.Move.Place(wa, wy); }
                 else
                 {
                     var camp = WakeCamp != null ? WakeCamp() : rig.CampAt; var away = (fellAt - camp); away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : -fwd;
-                    var stand = camp + away * 1.4f; stand.y = one.Valley.Ground.SurfaceHeight(stand.x, stand.z);
+                    var stand = camp + away * 1.4f; if (WakeOnGround) { WaitThere(stand, Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg); return; } stand.y = one.Valley.Ground.SurfaceHeight(stand.x, stand.z);
                     one.Move.Place(stand, Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg);
                 }
-                Warmth = FrostShown = Cold.wakeWarmth; LegsShown = Cold.wakeWarmth; Health = Cold.wakeHealth; Deaths++; Woke?.Invoke();
+                WakeUp();
             }
             if (dieT >= 4.5f) { dieT = -1f; if (Woke == null) rig.Say("you wake by the fire, cold (placeholder death)"); }
+        }
+
+        void WakeUp() { Warmth = FrostShown = Cold.wakeWarmth; LegsShown = Cold.wakeWarmth; Health = Cold.wakeHealth; Deaths++; Woke?.Invoke(); }
+
+        // WAKE-GROUND-1 (the office, 1 Jan): a wake place far from where he fell has no land yet in the frame he is put there (the window follows him a frame later),
+        // and its height was read off the window's edge: he could fall a long way. On: he is held there in the black, not walked and not pulled down, until the land is made
+        // and its collider lies under him; then he stands on it. Off: put there at once, as before
+        /// <summary>body.wake_on_ground</summary>
+        public static bool WakeOnGround;
+        public const float WakeWaitMaxS = 20f; // real seconds: then he is put there as with the switch off, and it is said in the log
+        bool waking, walkerWas; Vector3 wakePlace; float wakeYaw, wakeT0, wakeLast; int wakeFrames, wakeSteady; string wakeNot = "";
+        /// <summary>How the last wake waited, for the log and the gate; empty: it did not</summary>
+        public string WakeNote { get; private set; } = "";
+        void WaitThere(Vector3 at, float yaw)
+        {
+            waking = true; dieT = 2.5f; wakePlace = at; wakeYaw = yaw; wakeT0 = Time.realtimeSinceStartup; wakeLast = float.NaN; wakeFrames = wakeSteady = 0;
+            walkerWas = walker.enabled; walker.enabled = false; walker.Teleport(at, yaw);
+        }
+        bool WakeReady()
+        {
+            walker.transform.position = wakePlace; wakeFrames++; // nothing carries him off while he waits
+            var g = one.Valley.Ground; float h = walker.SupportHeight(wakePlace.x, wakePlace.z); wakeSteady = Mathf.Abs(h - wakeLast) < 0.005f ? wakeSteady + 1 : 0; wakeLast = h;
+            bool land = g != null && g.Contains(wakePlace.x, wakePlace.z), solid = false;
+            if (land) foreach (var hit in Physics.RaycastAll(new Vector3(wakePlace.x, h + 6f, wakePlace.z), Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore)) // the land's own collider: a ray also meets his own body, trees and the hull
+                if (one.Valley.Chunks && hit.collider.transform.IsChildOf(one.Valley.Chunks.transform) && Mathf.Abs(hit.point.y - h) < 1f) { solid = true; break; }
+            wakeNot = !land ? "the land is not made there" : !solid ? "no ground to stand on there" : "its height still moves";
+            return land && solid && wakeSteady >= 3 || Time.realtimeSinceStartup - wakeT0 > WakeWaitMaxS && wakeFrames >= 90; // (both: one long frame is not a wait)
+        }
+        void Stand()
+        {
+            bool late = Time.realtimeSinceStartup - wakeT0 > WakeWaitMaxS && wakeFrames >= 90;
+            waking = false; walker.enabled = walkerWas; one.Move.Place(wakePlace, wakeYaw);
+            WakeNote = $"held {wakeFrames} frames ({Time.realtimeSinceStartup - wakeT0:0.00} s) until the ground was there, {Vector2.Distance(new Vector2(fellAt.x, fellAt.z), new Vector2(wakePlace.x, wakePlace.z)):0} m from where he fell" + (late ? $"; GAVE UP WAITING: {wakeNot}" : "");
+            if (late) Debug.LogWarning("WAKE-GROUND " + WakeNote); else Debug.Log("WAKE-GROUND " + WakeNote);
+            WakeUp();
         }
 
         // NIGHT-1 hurt read (Lead 12-13: dark, no red; a placeholder): a dark vignette that thumps on a heartbeat, the beat faster and
