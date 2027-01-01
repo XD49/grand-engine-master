@@ -822,3 +822,21 @@ Camera: the wind15 one (x 70, z -1094, looking 185, pitch 3, eye 1.7 m, field of
 - Near the eye the low layer is 35 % at 2 m, full from 12 m: in life one sees one's own boots through drifting snow and loses the ground some metres out.
 - Above head height the snow is greyer and thinner: in life high blown snow is a veil that dims what is behind it; it is not bright like the dense layer at the ground.
 - Nothing of it is drawn within 1.5 m of the eye.
+
+## Runs g32 and g33 (1 Jan, 21:05 to 21:11, one other editor running): the wall as a RAMP (`look.snow_wall_ramp`, OFF)
+
+Both runs: 0 compile or shader errors, 5 PASS 0 FAIL, switches off = today (0 difference in both views). No cost numbers (not alone).
+
+**What it is.** No separate wall pass any more (no ribbons, no puffs, no smears). The ordinary streamers themselves take a height from where each of their points stands: nothing in the open, rising over the 3 m before a windward face, the wall's height plus a hand over its top and for 2 m behind, then down into the lee. Where the lift is strong (a face's middle) they keep the wind's way and go over; near the ends they turn and go round, and the stream off each end is stronger and longer. REAL: air cannot pass a wall; it slows, rises before the face, goes over the top as a sheet and drops into the still air behind, where its snow falls out (that is why a drift grows behind a wall); the air squeezed round the ends runs faster than the open wind.
+
+**Weak points first (g33, the mended one).**
+- The stains on the face are gone: the wall's face is nearly clean, a few thin pale wisps cross it. That part of the order is met.
+- "Lift before the wall": weak. The ground snow brightens and piles toward the foot; a rise of separate streamers is not read at a glance.
+- "Curl up at it, over the top": weak. A few small white marks stand over the top edge, some still with hard corners. It is not a sheet coming over.
+- "Spread round the ends" (45 degrees): a soft pale stream passes the near end; no stronger than in g24.
+- g32 (first try) drew long straight steep bars across the face: the rise sat in the last metre and a streamer has only four pieces. g33 spreads the rise over the 3 m and makes every streamer near a wall a short piece (1.3 to 1.8 m).
+- The wall is a stand-in box.
+
+**Switches per picture.** Bench set `hazebest+snowbest+colour2`, wind 14 m/s, `look.snow_aloft` on, `look.snow_wall_ramp` on (wall ribbons then not drawn), gale floor off. `wind17_wall_45deg_ramp_30fps.webp`, `wind17_wall_along_face_ramp_30fps.webp`, `wind17_B_wall_ramp.jpg`: as said. `wind17_A_wall_today.jpg`: the same without the ramp (ribbons on).
+
+**Levers.** The rise's start (3 m, from the blocker rule's lift zone), its shape (`GesRamp` in the plume shader), the hand over the top (0.25 m), the short piece length near a wall, the end stream's gain (0.8 more, 0.5 longer).

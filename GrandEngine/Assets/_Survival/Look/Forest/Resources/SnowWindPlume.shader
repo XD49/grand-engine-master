@@ -66,6 +66,17 @@ Shader "GE/Survival/Look/SnowPlume"
                 if (v < a.z) return lerp(b.y, b.z, (v - a.y) / max(a.z - a.y, 0.01));
                 return lerp(b.z, b.w, saturate((v - a.z) / max(a.w - a.z, 0.01)));
             }
+            /* THE RAMP (look.snow_wall_ramp). REAL: air that meets a wall cannot go through it. It slows, rises before the face (the rise starts about one wall height out), goes over the top edge as a sheet
+               and drops into the still air behind, where its snow falls out (that is why a drift grows in a wall's lee). Metres to add to a streamer's height at a place:
+               nothing in the open, more and more over the 3 m before a windward face (slow first, steep at the face: the curl up), the wall's height plus a hand over its top and for 2 m behind, then down. */
+            float GesRamp(float2 p, float2 w0)
+            {
+                float2 uv = (p - _GES_MapWin.xy) * _GES_MapWin.z, du = w0 * _GES_MapWin.z; if (any(uv < 0.01) || any(uv > 0.99)) return 0.0;
+                float4 cv = GesCover(uv); float hb = max(GesTurn(uv).b, max(GesTurn(uv + du * 0.6).b, GesTurn(uv - du * 0.6).b)) * 8.0;
+                float beh = cv.a; for (int j = 1; j <= 4; j++) beh = max(beh, GesCover(uv - du * (j * 0.7)).a);
+                float k = smoothstep(0.0, 0.85, cv.g); k = k * (0.4 + 0.6 * k); /* g32: the rise sat in the last metre and the streamers crossed the face as straight steep bars; it is spread over the whole 3 m now */
+                return (hb + 0.25 * saturate(hb * 2.0)) * max(k, saturate(beh * 2.0));
+            }
             V vert(A i)
             {
                 V o; float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z; float cell = _GES_Plume.w;
@@ -91,7 +102,7 @@ Shader "GE/Survival/Look/SnowPlume"
                     if (any(uv < 0.03) || any(uv > 0.97) || _GES_MapWin.w <= 0) sc = 0.0;
                     if (sc > best) { best = sc; src = p; h = h0; fb = fd; }
                 }
-                float faceK = 0.0; if (mode < 2.5 && lfB > 0.02) { bt.b = 0.0; if (_GES_CoverOn.z > 0.5) { faceK = saturate(lfB * 3.0); fb.b *= 0.25; } } /* g25: with the wall ribbons off, rags with hard corners were still on the wall: the open pass's streamers, raised three times higher before a face and bent along it. The Lead: their rising IS his lift before the wall; the fault is the corners. While the puffs are on they rise gentler there (1.5 times, not 3), run short and straight (no bend to crease); the smears do the roll at the face and the throw over the top */ /* batch 6: in the open pass a streamer before a face is an ordinary one again; the climbers have their own pass */
+                bool rmp = mode > 1.5 && mode < 2.5 && _GES_PlumeC.z < 2.5 && _GES_CoverOn.x > 0 && _GES_CoverOn.w > 0.5; /* the ramp: the ordinary streamers themselves rise before a face and go over it */ float faceK = 0.0; if (mode < 2.5 && lfB > 0.02) { bt.b = 0.0; if (_GES_CoverOn.z > 0.5 || rmp) { faceK = saturate(lfB * 3.0); fb.b *= rmp ? 0.0 : 0.25; } } /* g25: with the wall ribbons off, rags with hard corners were still on the wall: the open pass's streamers, raised three times higher before a face and bent along it. The Lead: their rising IS his lift before the wall; the fault is the corners. While the puffs are on they rise gentler there (1.5 times, not 3), run short and straight (no bend to crease); the smears do the roll at the face and the throw over the top */ /* batch 6: in the open pass a streamer before a face is an ordinary one again; the climbers have their own pass */
                 bool clm = mode > 2.5 && _GES_CoverOn.x > 0 && bt.b > 0.03 && lfB > 0.02, spl = mode > 1.5 && bt.b > 0.03 && !clm; /* clm: it climbs a windward face. spl: the old ribbon behind a top edge, no longer drawn */
                 float seed = GefHash(ci + 41.3), r2 = GefHash(ci + 77.7), r3 = GefHash(ci + 13.9); bool puff = mode > 3.5; float pr = 0.0; float az = _GES_PlumeC.z; bool alo = mode > 1.5 && mode < 2.5 && az > 0.5, upr = alo && az > 1.5 && az < 2.5, hzy = alo && az > 2.5; float aTop = 0.0; /* ALOFT (the director: "wind this strong should see the gale like 2 m + high"): az 1 = the streamers on the height curve, 2 = a second set living in the upper half, 3 = the grainy haze */ /* mode 4, PUFFS (g24: a ribbon creases at a turn and separate strips never merge): the wall pass as soft round patches facing the eye, travelling the same path */
                 float steepK = 1.0;
@@ -113,7 +124,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 if (mode > 1.5 && _GES_CoverOn.x > 0)
                 {   /* DEFLECTION: the streamer runs the way the air goes where it is born: along a windward face to its end, inward behind a wall's end, back toward the wall in the curl */
                     float2 td = bt.rg * 2.0 - 1.0; float tl = length(td);
-                    if (tl > 0.3 && bt.b <= 0.03) { /* batch 3: a SPILL streamer keeps the open wind's way (g18: born in the return curl it ran BACK onto the wall and read as smears on its face) */ td /= tl; td0 = td; float cs0 = dot(wd0, td), sn0 = wd0.x * td.y - wd0.y * td.x; Wv = float2(Wv.x * cs0 - Wv.y * sn0, Wv.x * sn0 + Wv.y * cs0); }
+                    if (tl > 0.3 && bt.b <= 0.03) { /* batch 3: a SPILL streamer keeps the open wind's way (g18: born in the return curl it ran BACK onto the wall and read as smears on its face) */ td /= tl; if (rmp) td = normalize(lerp(td, wd0, smoothstep(0.15, 0.5, lfB)) + wd0 * 1e-3); /* where the lift is strong (a face's middle) the snow keeps the wind's way and goes OVER; near the ends it turns and goes ROUND */ td0 = td; float cs0 = dot(wd0, td), sn0 = wd0.x * td.y - wd0.y * td.x; Wv = float2(Wv.x * cs0 - Wv.y * sn0, Wv.x * sn0 + Wv.y * cs0); }
                 }
                 if (mode > 1.5) { float an = (GefHash(ci + 55.1) - 0.5) * 0.5; float sn, cs; sincos(an, sn, cs); Wv = float2(Wv.x * cs - Wv.y * sn, Wv.x * sn + Wv.y * cs); } // the Lead on g13: the bands ran parallel like combed hair. Each streamer now runs up to 14 degrees off the wind, so no two neighbours stay side by side for long
                 if (dot(Wv, Wv) > 1e-6) { wd = normalize(Wv); ac = float2(-wd.y, wd.x); }
@@ -121,6 +132,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 float big = saturate(max(_GES_Plume.x, lS));
                 float L = _GES_Plume.y * (0.45 + 0.55 * big) * (0.6 + 0.8 * r2), Hh = _GES_Plume.z * (0.35 + 0.65 * big) * (0.55 + 0.9 * r3);
                 { float sp = fb.a * saturate(fb.r); L *= 1.0 + (mode > 0.5 && mode < 1.5 ? 0.7 : 1.5) * sp; Hh *= 1.0 + 3.0 * sp; } /* g15: a far plume was one sheet 30 m long and 16 m wide; now shorter and a third as wide */ // off a lip the air leaves the ground: the plume is thrown several metres up and far out
+                if (rmp) { float eK = saturate((GesCover((src - _GES_MapWin.xy) * _GES_MapWin.z).r * 1.5 - 1.05) / 0.3); S *= 1.0 + 0.8 * eK; L *= 1.0 + 0.5 * eK; } /* REAL: the air squeezed round a wall's end runs faster than the open wind, so it carries more snow there: a stronger, longer stream off each end */
                 float base = 0.0;
                 if (mode > 1.5)
                 {   // a streamer: its own height (most low, few high), nearly level, fainter the higher it runs; a face or a lip throws it higher
@@ -144,6 +156,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 {   /* batch 2: a streamer at a face is short and BENDS: it is aimed by the air where it is born and by the air a little farther on */
                     L *= lerp(1.0, 0.55, saturate(fb.b)); float4 t1 = GesTurn((src + wd * (L * 0.6) - _GES_MapWin.xy) * _GES_MapWin.z); float2 d1 = t1.rg * 2.0 - 1.0; float l1 = length(d1); if (l1 > 0.3) bend = d1 / l1 - td0;
                 }
+                if (rmp) { float2 um = (src + wd * (L * 0.5) - _GES_MapWin.xy) * _GES_MapWin.z, ue = (src + wd * L - _GES_MapWin.xy) * _GES_MapWin.z; float nearW = max(bt.b, max(GesTurn(um).b, GesTurn(ue).b)); if (nearW > 0.03 || lfB > 0.02) L = min(L, 1.3 + 0.5 * r2); } /* g32: a streamer has four pieces; a long one crossed the ramp as one straight bar. Any that reaches a wall is a short piece (1.3 to 1.8 m), so many short ones follow the curve */
                 if (faceK > 0.0) { bend = 0.0; L *= lerp(1.0, 0.5, faceK); } /* short and straight before a face */
                 float u = i.v.x; float rise = pow(max(u, 1e-3), 0.6);
                 float3 wdir = float3(wd.x, 0, wd.y), side = float3(ac.x, 0, ac.y);
@@ -166,6 +179,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 if (mode > 1.5) { float2 uvc = (c.xz - _GES_MapWin.xy) * _GES_MapWin.z; if (all(uvc > 0.01) && all(uvc < 0.99)) c.y += SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uvc, 0).r - h; } // it follows the ground under it, it does not cut into a rise
                 float3 tan = normalize(wdir * L + float3(0, Hh * 0.6 * pow(max(u, 0.08), -0.4), 0));
                 if (alo && !hzy) c.y += (sin(u * 5.0 + seed * 31.0 - t * 2.3) * 0.10 + sin(u * 11.0 + seed * 17.0 + t * 3.7) * 0.05) * (0.5 + 0.5 * min(aTop, 4.0)) * u; /* g26 mend (b): the wisps across the trunks were flat bars; each now rides up and down along its length */
+                if (rmp) { float r0 = GesRamp(c.xz, wd0), r1 = GesRamp(c.xz + wd * 0.3, wd0); c.y += r0; tan = normalize(tan + float3(0, (r1 - r0) / 0.3, 0)); } /* every point of a streamer takes the ramp's height where IT is, so one streamer bends up before the face, over the edge and down behind; its face follows the slope, so it does not shear into a rag */
                 if (clm) tan = ctan;
                 float3 ev = normalize(_WorldSpaceCameraPos - c); float3 sv = cross(tan, ev); sv = sv / max(1e-3, length(sv));
                 float3 ws = c + sv * (i.v.y * (mode > 0.5 && mode < 1.5 ? 0.25 + (0.45 + 0.22 * Hh) * u : mode > 1.5 ? (clm ? 0.14 + 0.10 * sin(u * 3.14159) /* batch 6: 0.3 to 0.5 m wide and soft (g22: thin lines) */ : bt.b > 0.03 ? 0.08 + 0.75 * u : 0.08 + (0.18 + 0.35 * (alo ? min(base, 0.8) : base)) * u + 0.10 * Hh) : 0.10 + (0.25 + 0.45 * Hh) * u));
@@ -210,7 +224,7 @@ Shader "GE/Survival/Look/SnowPlume"
                     sunK = lerp(half3(1, 1, 1), lerp(half3(0.62, 0.72, 0.90), half3(1.10, 1.02, 0.86) * (1.0 + 1.5 * fwd), lit), hz);
                     a *= lerp(1.0, lerp(0.7, 1.0 + 0.9 * fwd, lit), hz);
                 }
-                float overK = 0.0; if (aloP && _GES_CoverOn.x > 0) { float2 uvo = (i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z; float hwl = GesTurn(uvo).b * 8.0; float hag = i.ws.y - SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uvo, 0).r; overK = hwl > 0.25 ? smoothstep(hwl, hwl + 0.4, hag) : 0.0; } /* snow aloft passes OVER a wall: it is cut only below the wall's height. The map knows that height only within about 3 m behind the wall; farther into the lee it is still cut at every height */
+                bool rmpP = _GES_CoverOn.w > 0.5 && _GES_PlumeB.x > 1.5 && _GES_PlumeB.x < 2.5 && !hzP; float overK = 0.0; if ((aloP || rmpP) && _GES_CoverOn.x > 0) { float2 uvo = (i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z; float hwl = GesTurn(uvo).b * 8.0; if (rmpP) { float2 duo = _GEF_Wind.xy * _GES_MapWin.z * 0.6; hwl = max(hwl, max(GesTurn(uvo + duo).b, GesTurn(uvo - duo).b) * 8.0); } /* the ramp: no gap over the wall's own thickness */ float hag = i.ws.y - SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uvo, 0).r; overK = hwl > 0.25 ? smoothstep(hwl, hwl + 0.4, hag) : 0.0; } /* snow aloft passes OVER a wall: it is cut only below the wall's height. The map knows that height only within about 3 m behind the wall; farther into the lee it is still cut at every height */
                 if (_GES_CoverOn.x > 0) { float4 cv2 = GesCover((i.ws.xz - _GES_MapWin.xy) * _GES_MapWin.z); a *= lerp(smoothstep(0.05, 0.4, cv2.r * 1.5), (1.0 - cv2.b) * (1.0 - cv2.a * (puffP || overK > 0.5 ? 0.0 : 1.0)), max(i.spill, max(puffP ? 1.0 : 0.0, overK))); } /* a puff is not cut by the lee or the wall's footprint (it must pass over the top edge; the wall itself hides what is behind it), only by a roof */ /* the spill over a wall is the one thing seen in its lee */ // BUILDINGS: a streamer is cut where it meets a wall; none over a room or a lee
                 if (_GES_Count.x > 0.5) { if (_GES_PlumeB.x > 0.5 && _GES_PlumeB.x < 1.5) return half4(1, 0, 1, 1); discard; } // the bench's COUNT: every far plume that stands is painted flat pink, everything else of the wind hidden
                 a *= 0.7 * i.k.w; if (a < 0.003) discard;

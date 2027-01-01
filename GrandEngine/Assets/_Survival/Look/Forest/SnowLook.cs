@@ -121,6 +121,8 @@ namespace GE.Survival.Look.Forest
         public static bool WallRibbons = true;
         /// <summary>look.snow_wall_puffs: snow meeting a wall drawn as soft round puffs that start in the ground drift, climb the face, roll back or go over the top. OFF: not yet run.</summary>
         public static bool WallPuffs;
+        /// <summary>look.snow_wall_ramp: the ordinary streamers rise before a windward face, go over its top edge and drop behind it; a stronger stream off each end. No separate wall pass is drawn. OFF = today.</summary>
+        public static bool WallRamp;
         static MaterialPropertyBlock puffNear, puffFar;
         static GE.Survival.Snow.SnowRig coldRig; static float nextWalls; static readonly int idCover = Shader.PropertyToID("_GES_Cover"), idTurn = Shader.PropertyToID("_GES_Turn"), idCoverOn = Shader.PropertyToID("_GES_CoverOn");
         static readonly int idRun = Shader.PropertyToID("_GES_Run"), idPiv = Shader.PropertyToID("_GES_Piv"), idLW = Shader.PropertyToID("_GES_LW"), idLWWall = Shader.PropertyToID("_GES_LWWall");
@@ -212,7 +214,7 @@ namespace GE.Survival.Look.Forest
             if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
             if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); Shader.SetGlobalVector(idCoverOn, Vector4.zero); return; }
             Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet); Shader.SetGlobalTexture(idField, w.Field); Shader.SetGlobalVector(idHigh, new Vector4(HighAmt, 1f, 0f, 0f));
-            { bool cov = FieldOn && WindBlock.On && w.CoverAny && w.Cover; Shader.SetGlobalVector(idCoverOn, new Vector4(cov ? 1f : 0f, GaleFloor ? 1f : 0f, WallPuffs && WindBlock.Deflect ? 1f : 0f, 0f)); Shader.SetGlobalTexture(idCover, cov ? w.Cover : Texture2D.blackTexture); Shader.SetGlobalTexture(idTurn, cov && w.Turn ? w.Turn : Texture2D.grayTexture); }
+            { bool cov = FieldOn && WindBlock.On && w.CoverAny && w.Cover; Shader.SetGlobalVector(idCoverOn, new Vector4(cov ? 1f : 0f, GaleFloor ? 1f : 0f, WallPuffs && WindBlock.Deflect ? 1f : 0f, WallRamp && WindBlock.Deflect ? 1f : 0f)); Shader.SetGlobalTexture(idCover, cov ? w.Cover : Texture2D.blackTexture); Shader.SetGlobalTexture(idTurn, cov && w.Turn ? w.Turn : Texture2D.grayTexture); }
             if (Blown && (windMs > BlownFromMs || nLocal > 0)) Sheets(cam, at, nLocal > 0);
             // uv = (xz - xy) * z: the centre of texel 0 is grid point I0
             Shader.SetGlobalVector(idWin, new Vector4(ground.Origin.x + (w.I0 - 0.5f) * ground.Cell, ground.Origin.y + (w.J0 - 0.5f) * ground.Cell, 1f / (N * ground.Cell), 1f));
@@ -283,7 +285,7 @@ namespace GE.Survival.Look.Forest
                 if (WindBlock.On && WindBlock.Deflect && WindBlock.Boxes.Count > 0)
                 {   /* batch 6, SNOW MEETING A WALL (the director: "lift a bit before it hit the wall. And at the wall it curl up"): the same 1 024 ribbons once more on 0.5 m squares, 16 m across, fading from 6 m and gone by 8 m.
                        Only those born in the 3 m before a windward face are drawn. THE BUDGET: at most 144 on a 12 m wall (one per square of its 3 m strip), none at a wall farther than 8 m from the eye; one more draw of 8 192 thin triangles. */
-                    if (WallRibbons && (BenchSkip & 16) == 0) {
+                    if (WallRibbons && !WallRamp && (BenchSkip & 16) == 0) {
                     if (wallBlock == null) wallBlock = new MaterialPropertyBlock();
                     wallBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 0.5f)); wallBlock.SetVector(idPlumeB, new Vector4(3f, 6f, 8f, 1f));
                     Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, wallBlock, false, false, false); /* the Lead: 8 m is too near, he walks up to his buildings from far. The same ribbons a third time on 1.25 m squares (40 m across): they come in between 5 and 8 m, fade from 14 m and are gone by 20 m. So the count FALLS with distance: up to 144 on a 12 m wall within 8 m, at most 23 beyond. One more draw. */ if (wallFar == null) wallFar = new MaterialPropertyBlock(); wallFar.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 1.25f)); wallFar.SetVector(idPlumeB, new Vector4(3f, 14f, 20f, 5f)); Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, wallFar, false, false, false);

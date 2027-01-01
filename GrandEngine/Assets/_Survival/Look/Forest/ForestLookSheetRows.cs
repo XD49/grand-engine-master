@@ -45,6 +45,7 @@ namespace GE.Survival.Look.Forest
             SwStatic("look.snow_gale_floor", () => SnowLook.GaleFloor, v => SnowLook.GaleFloor = v);   // in a gale the ground drift keeps a steady floor between gusts (off: as the slope gale was approved)
             SwStatic("look.snow_wall_ribbons", () => SnowLook.WallRibbons, v => SnowLook.WallRibbons = v);   // snow meeting a wall as travelling ribbons (needs the blocker rule)
             SwStatic("look.snow_wall_puffs", () => SnowLook.WallPuffs, v => SnowLook.WallPuffs = v);   // snow meeting a wall as soft puffs growing out of the ground drift (needs the blocker rule)
+            SwStatic("look.snow_wall_ramp", () => SnowLook.WallRamp, v => SnowLook.WallRamp = v);   // snow meeting a wall rises before it, goes over the top and drops behind; a stronger stream off each end (needs the blocker rule)
             SwStatic("look.snow_aloft", () => SnowLook.Aloft, v => SnowLook.Aloft = v);   // blown snow as high as the wind is strong (one curve; 2.5 m at 14 m/s), more streamers aloft
             SwStatic("look.snow_aloft_high", () => SnowLook.AloftHigh, v => SnowLook.AloftHigh = v);   // the higher set of the height curve (4 m at 14 m/s, 8 m at 20 m/s); needs look.snow_aloft
             SwStatic("look.snow_aloft_haze", () => SnowLook.AloftHaze, v => SnowLook.AloftHaze = v);   // a thin grainy haze of moving snow between the streamers, clear at the feet, thicker with distance
