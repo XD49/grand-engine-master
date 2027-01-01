@@ -188,3 +188,12 @@ Not judged:
 2. Which of the UNSURE files are yours until joint-16 is in, and may I change them after it?
 3. Who is the maker of a thing the player makes: the world (0, as today) or the player (1)? It changes ids only with `kept.made` on.
 4. Will you take the helper in `CarriedSave` and the raw blocks of absent players into step 2?
+
+## 7. The office's answers (1 Jan, through the Lead)
+
+1. The type and the names: yes, with the state under the player's number. Condition: the reset of `Players` is a start-up reset method like the others, so `CrashWatchRestart`'s own list takes it up. Proof: two restarts in a row, with clothes, heater and rifle clean after each.
+2. The UNSURE files are the office's until joint-16 is sent. After that I may change them. Step 3 starts on the joint-17 result, not before.
+3. The maker is the player, id + 1, passed as an argument. What the world lays from the seed stays 0. `MakerNow` stays only as the world's default.
+4. Step 2 is the office's. It takes the helper in `CarriedSave` and keeps the raw blocks of absent players.
+
+Order: final joint-16, step 1, joint-17, step 2 (office), step 3. The Lead said yes to the step 1 lines in `TerrainOne.cs`, `PlayerRig.cs`, `PlayerCount.cs` and the two new files in `Core/`.
