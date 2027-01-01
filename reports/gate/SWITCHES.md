@@ -570,6 +570,22 @@
 - **To turn it on:** write `signals.list,1`
 - **To turn it off again:** delete the row, or write `signals.list,0`
 
+### The fire's words hold until something real changes
+
+- **Its name in the file:** `fire.words_hold`
+- **What it does:** the words that tell how long the fire will last are counted again only when something real changes (wood put on or taken off, a wall, the wind, the fire burning well below the count's own curve). A change drops a count that is under way; a finished count holds. In a quiet camp that is 0 or 1 count a minute instead of one every few seconds. The words and the minutes they say stay the same.
+- **Default: OFF.** Off is today: the words are counted as before.
+- **To turn it on:** write `fire.words_hold,1`
+- **To turn it off again:** delete the row, or write `fire.words_hold,0`
+
+### The fire's count takes coarser steps far from anything that decides
+
+- **Its name in the file:** `fire.words_coarse`
+- **What it does:** far into the count, away from anything that decides the words, the count of how long the fire lasts takes longer steps (`coarseStepS`, from `coarseAfterS`, 600 game s, on the fire's tuning); it never steps past a whole minute. The check shows it is never longer, says the same word, and keeps the kW within 5 % at each whole minute. Best with `fire.words_hold`.
+- **Default: OFF.** Off is today: the count steps as before.
+- **To turn it on:** write `fire.words_coarse,1`
+- **To turn it off again:** delete the row, or write `fire.words_coarse,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
