@@ -277,3 +277,22 @@ The Lead's order after g11: never one continuous raised surface. Built:
 - **Cameras off the wreck**: `wind_proof_views.txt` rewritten (13 views): slope at x 282 z -1040, cliff at x 20 to 40, a low side view of the flat forest floor.
 
 Not touched: the radial source's rim wall (glassy ribbons, same fault) and the blobs under it. Cost: unknown; two more draws (streamers, far plumes).
+
+## WIND SYSTEM step 2: run g12 (1 Jan 15:18 to 15:25, no other editor at the start; no cost part in it). The plastic is gone; height still does not read
+
+Compiled first try, 0 errors, bench PASS, off = today max difference 0. Sheets on disk: `haze/wind_g12_proofs_1.jpg`, `_2.jpg`, `_3.jpg`.
+
+1. **The plastic film is gone** in every view: no fold, no tent, no skin. That part of the order is met.
+2. **But the streamers hardly show.** In the low side view of the flat floor in a gale there is a soft pale band a hand high and almost nothing above it.
+   From behind the player the gale is a soft low wash; his legs are not veiled. The layer is now honest and too weak: it does not answer "too flat".
+   Most likely cause (not proven): each ribbon is gated three times (its square's score, its breath, its wisp noise) and then drawn at 0.7.
+3. **The slope place is in a lee** (the field reads 0.20 there): the picture shows a calm slope. Correct behaviour, useless as a proof of height. A slope that
+   faces the wind is needed; I picked by height alone.
+4. **The cliff still shows next to nothing.** Off the top: one small faint puff at the lip. From the foot: nothing, again, with the range now 115 m. So it is
+   not only range: the plumes are too faint, or the field's spill at that lip is small (0.17 read at the camera on the lip). Not separated yet.
+5. **The radial source's rim is still glassy ribbon walls** (untouched, as said). Its spokes read well.
+6. One view is good: **the low ridge in a gale** (row 2, right of sheet 1): a white rush over the crest and a torn plume off it, soft, no film. A hull piece is
+   in the left of that frame.
+
+No phone pictures made: one good view of three questions is not an answer.
+Next: make the streamers carry (fewer gates, more of them high in a gale), a wind-facing slope, find why the lip gives so little, then the rim wall.
