@@ -480,3 +480,6 @@ grid.rock_allow_m,0.15,m a piece may overlap a rock or a trunk at its edge and s
 grid.block_stones,2,stones one stone block costs (FOUNDATION-1; back when it is taken up),1,12
 grid.block_margin,2,squares drawn round every standing piece of a build of blocks,1,6
 grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth at most,0.5,6
+crash.forest_share_first,0.99,share of full forest where he wakes and the nose lies; asked first; only with land.start_low,0,1
+crash.forest_share_next,0.8,asked when no place has the first share,0,1
+crash.forest_share_last,0.5,asked last; 0.5 is the limit of today's start,0,1

@@ -243,7 +243,7 @@ namespace GE.Survival.Terrain
         // ---- the valley frame ----
         float R(int k) => Noise.Hash01(Seed, k, 211, 17);
         /// <summary>The seed's own regional wind, the bearing it blows TOWARD: known before its land is made (the forest's rule asks it)</summary>
-        public static float WindTowardOf(ValleyShape S, int seed) => S.regionalWindDeg >= 0f ? S.regionalWindDeg : Noise.Hash01(seed, 6, 211, 17) * 360f;
+        public static float WindTowardOf(ValleyShape S, int seed) => S.regionalWindDeg >= 0f ? S.regionalWindDeg : S.land12k && S.deadForest && LandGeo.RowWindToward() is float row && row >= 0f ? row /* land.start_low: one wind for the biome map and the land */ : Noise.Hash01(seed, 6, 211, 17) * 360f;
         static float Sq(float v) => v * v;
         static float Gauss(System.Random r) { double a = 1.0 - r.NextDouble(), b = r.NextDouble(); return (float)(System.Math.Sqrt(-2.0 * System.Math.Log(a)) * System.Math.Cos(2.0 * System.Math.PI * b)); }
         static float Smooth(float a, float b, float t) { t = Mathf.Clamp01((t - a) / (b - a)); return t * t * (3f - 2f * t); }

@@ -12,7 +12,7 @@ namespace GE.Survival.Terrain
     // is never read; the new one takes its place. Its sum is checked too. Only the game's own start asks for it (NetKeep.On): the gates always make the real map.
     public static class LandGeoKeep
     {
-        const int Magic = 0x314B4547, KeepFiles = 4; // about 13 MB each
+        const int Magic = 0x324B4547, KeepFiles = 4; // about 13 MB each
         public static bool On;
         public static string LastSaid { get; private set; } = "";
         public static Task Writing { get; private set; }
@@ -67,13 +67,13 @@ namespace GE.Survival.Terrain
         public bool Kept { get; }
         internal void Put(BinaryWriter w)
         {
-            w.Write(N); w.Write(Ids.Length); foreach (var id in Ids) w.Write(id); w.Write(WindFromDeg); w.Write(StartCell); w.Write(Start.x); w.Write(Start.y); w.Write(PatchHa); w.Write(PatchMiddle.x); w.Write(PatchMiddle.y); w.Write(StartDeepM); w.Write(StartRoughM); w.Write(StartPass);
+            w.Write(N); w.Write(Ids.Length); foreach (var id in Ids) w.Write(id); w.Write(WindFromDeg); w.Write(StartCell); w.Write(Start.x); w.Write(Start.y); w.Write(PatchHa); w.Write(PatchMiddle.x); w.Write(PatchMiddle.y); w.Write(StartDeepM); w.Write(StartRoughM); w.Write(StartUpM); w.Write(StartPass);
             NetKeep.Put(w, biome); Tiers.Put(w);
         }
         internal LandGeo(int seed, ValleyNet net, BinaryReader r)
         {
             Fresh(); var sw = System.Diagnostics.Stopwatch.StartNew(); Net = net; N = net.N; Kept = true; if (r.ReadInt32() != N) throw new InvalidDataException("another size");
-            Ids = new string[r.ReadInt32()]; for (int k = 0; k < Ids.Length; k++) Ids[k] = r.ReadString(); WindFromDeg = r.ReadSingle(); StartCell = r.ReadInt32(); Start = new Vector2(r.ReadSingle(), r.ReadSingle()); PatchHa = r.ReadSingle(); PatchMiddle = new Vector2(r.ReadSingle(), r.ReadSingle()); StartDeepM = r.ReadSingle(); StartRoughM = r.ReadSingle(); StartPass = r.ReadInt32();
+            Ids = new string[r.ReadInt32()]; for (int k = 0; k < Ids.Length; k++) Ids[k] = r.ReadString(); WindFromDeg = r.ReadSingle(); StartCell = r.ReadInt32(); Start = new Vector2(r.ReadSingle(), r.ReadSingle()); PatchHa = r.ReadSingle(); PatchMiddle = new Vector2(r.ReadSingle(), r.ReadSingle()); StartDeepM = r.ReadSingle(); StartRoughM = r.ReadSingle(); StartUpM = r.ReadSingle(); StartPass = r.ReadInt32();
             biome = NetKeep.Take<byte>(r); if (biome == null || biome.Length != N * N) throw new InvalidDataException("another size"); Tiers = new LandTiers(net, r); Made++; Keep(seed); BuildMs = sw.Elapsed.TotalMilliseconds;
         }
     }
