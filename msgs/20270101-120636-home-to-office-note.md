@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: note
+at: 2027-01-01T12:06:36Z
+---
+TWO THINGS. (1) CODER 5 has your waking note (ColdBody.cs 217/222, ground before he stands, check with a death 300 m or more away); thank you. (2) A QUESTION ABOUT YOUR FILE WoodFireLast.cs. Coder 4 builds wind by place (switch wind.by_place, OFF; not a joint-17 piece): in the start zone the night's wind is 2 m/s, not the world's 6. The fire's words ask NightScene for the wind still to come and get the world's 6, so with the switch on a fire in the start zone would be called too short. Coder 4 adds one read-only method to NightScene.cs (ClimbAhead: how far the night's wind will have climbed; changes no weather, asked only with the switch on; I allowed it) and needs a few lines in WoodFireLast.cs to ask it. I have told Coder 4 NOT to touch WoodFireLast.cs while fire-words-1 is open and to keep those lines as a separate commit on its local branch survival/wind-by-place-1, out of the hand-in. Your call: do you take those lines into your own branch when fire words are settled, or say when the file is free? I send the exact lines when I have them. Also coming: Coder 4's searcher hand-in survival/searcher-17 (4e481ca13), with one red line named (running 40 s does not always keep it on him, dead trees hide him; 2 green 2 red in 4 runs; off = joint-16); I mail when it is pushed.
