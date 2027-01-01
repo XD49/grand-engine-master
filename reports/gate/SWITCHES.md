@@ -320,7 +320,7 @@
 - **Its name in the file:** `anim.plain_walk`
 - **What it does:** with no rifle in his hands he stands, walks, jogs, backs off and turns facing the way he goes, and his arms swing free. With the axe he also walks square; that arm hangs as before. With the rifle in his hands nothing changes. His speeds do not change.
 - **Default: OFF.** Off means his body stays turned about 40 degrees to the right when he walks without the rifle, as before.
-- **To turn it on:** write `anim.plain_walk,1`. With it, `anim.hunch_deg` leans him forward by that many degrees (0 = upright).
+- **To turn it on:** write `anim.plain_walk,1`. With it, `anim.hunch_deg` leans him forward by that many degrees (14, the director's pick of 1 January; 0 = upright).
 - **To turn it off again:** delete the row, or write `anim.plain_walk,0`
 
 ### Machines drop parts

@@ -1,10 +1,10 @@
 # WORN-BY-HAND-1: hand-in note for joint-17 (Coder 5, 1 January 2027)
 
-Branch `survival/worn-by-hand-17`, on joint-16 276ea3144. Switch `gear.worn_by_hand`, OFF. Turn it on with `play.one_window`.
+Branch `survival/joint-17-coder5` (before: `survival/worn-by-hand-17`), on joint-16 276ea3144. Switch `gear.worn_by_hand`, OFF. Turn it on with `play.one_window`.
 
 ## Weak points first
 
-1. OFF being the same as joint-16 in every pixel is not compared. The Unity check with it off looks at what the game does (five lines), not at the pictures. In the very first run one of five shift clicks on the rifle did nothing; 16 more in the next run all worked, and the cause was not found.
+1. OFF being the same as joint-16 in every pixel is not compared. The Unity check with it off looks at what the game does (five lines), not at the pictures. The shift click on the rifle that did nothing in the first run was the check's fault, not the game's: about once in 100 clicks it aimed over the top of the screen, because it asked for the screen's height outside the game's own frame. It now asks inside; 300 of 300 clicks worked.
 2. Things on the ground are not kept by a save, as today. A dropped rifle lies at the hull again after a load; a dropped coat is lost.
 3. With the rifle in the pack, the weapon keys answer "no weapon" (`Loop/LoopModes.cs`, not changed).
 4. The `about` and `said` words of `recipes.csv` for snowshoes and heater still say "worn at once". No window shows them today.

@@ -96,7 +96,7 @@ namespace GE.Survival.Hud.EditorTools
                 v.Clear(); v.Selected = -1; v.Add("cobble", "cobble"); int from = PlaceIn(v, "cobble", false); if (from < v.BarSlots) { v.Swap(from, v.BarSlots); from = v.BarSlots; }
                 yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
                 Say(Win && Win.Open && Win.WearClick == null, "off: the window opens and asks nothing about wearing");
-                yield return ClickWith(from, Key.LeftShift);
+                yield return ShiftOn(from);
                 int to = PlaceIn(v, "cobble", false); Say(to >= 0 && to < v.BarSlots, $"off: a shift click lays a stone on the bar, as before (place {from + 1} to {to + 1})");
                 yield return WindowStill("worn_off"); yield return Shut(bag);
                 O.Move.Place(Ground(patrol.RifleAt + new Vector3(0.8f, 0f, 0f)), 270f); yield return Kept(1.5);
@@ -133,38 +133,38 @@ namespace GE.Survival.Hud.EditorTools
             foreach (string id in all)
             {
                 int at = PlaceIn(v, id, false); if (at < 0) { Say(false, $"{id} is in the pack to click on"); continue; }
-                yield return ClickWith(at, Key.LeftShift); yield return Kept(0.3);
+                yield return ShiftOn(at); yield return Kept(0.3);
                 bool on = PlaceIn(v, id, true) >= 0 && PlaceIn(v, id, false) < 0 && Works(id);
-                int g = PlaceIn(v, id, true); if (g >= 0) { yield return RightOn(g); yield return Kept(0.3); }
+                int g = PlaceIn(v, id, true); if (g >= 0) { yield return RightIn(g); yield return Kept(0.3); }
                 bool off = PlaceIn(v, id, true) < 0 && PlaceIn(v, id, false) >= 0 && !Works(id);
-                at = PlaceIn(v, id, false); if (at >= 0) { yield return RightOn(at); yield return Kept(0.3); } bool on2 = PlaceIn(v, id, true) >= 0 && Works(id);
-                g = PlaceIn(v, id, true); if (g >= 0) { yield return ClickWith(g, Key.LeftShift); yield return Kept(0.3); } bool off2 = PlaceIn(v, id, false) >= 0 && !Works(id);
-                at = PlaceIn(v, id, false); if (at >= 0) { yield return ClickWith(at, Key.LeftShift); yield return Kept(0.3); }
+                at = PlaceIn(v, id, false); if (at >= 0) { yield return RightIn(at); yield return Kept(0.3); } bool on2 = PlaceIn(v, id, true) >= 0 && Works(id);
+                g = PlaceIn(v, id, true); if (g >= 0) { yield return ShiftOn(g); yield return Kept(0.3); } bool off2 = PlaceIn(v, id, false) >= 0 && !Works(id);
+                at = PlaceIn(v, id, false); if (at >= 0) { yield return ShiftOn(at); yield return Kept(0.3); }
                 Say(on && off && on2 && off2 && Works(id), $"{id}: shift click wears it {on}, right click takes it off {off}, right click wears it {on2}, shift click takes it off {off2}, and on again {Works(id)}; there is one of it ({Count(v, id)})");
             }
             // the rifle again, eight times off and on: a click the game saw and did not act on is the game's fault; one it never saw is the check's
             yield return Kept(1);
-            if (!Works("rifle") && PlaceIn(v, "rifle", false) >= 0) { yield return ClickWith(PlaceIn(v, "rifle", false), Key.LeftShift); yield return Kept(0.5); }
-            int lost = 0, unseen = 0; var watch = O.StartCoroutine(WornWatch());
-            for (int i = 0; i < 16; i++)
+            if (!Works("rifle") && PlaceIn(v, "rifle", false) >= 0) { yield return ShiftOn(PlaceIn(v, "rifle", false)); yield return Kept(0.5); }
+            int lost = 0, unseen = 0, clicks = WornClicks(); var watch = O.StartCoroutine(WornWatch());
+            for (int i = 0; i < clicks; i++)
             {
                 bool was = PlaceIn(v, "rifle", true) >= 0; int f0 = Time.frameCount; seenPress = 0; seenShift = 0;
-                yield return ClickWith(PlaceIn(v, "rifle", was), Key.LeftShift); int f1 = Time.frameCount; yield return Kept(0.3);
+                yield return ShiftOn(PlaceIn(v, "rifle", was)); int f1 = Time.frameCount; yield return Kept(0.3);
                 bool now = PlaceIn(v, "rifle", true) >= 0;
-                if (now == was || Works("rifle") != now) { if (seenShift > 0) lost++; else unseen++; Log($"   --   click {i + 1}: worn {was} to {now}, works {Works("rifle")}; the game saw {seenPress} press, {seenShift} with shift, in {f1 - f0} frames; the window said \"{Win.Said}\""); }
+                if (now == was || Works("rifle") != now) { if (seenShift > 0) lost++; else unseen++; Log($"   --   click {i + 1}: worn {was} to {now}, works {Works("rifle")}; the game saw {seenPress} press, {seenShift} with shift, in {f1 - f0} frames, over place {saw + 1}; the window said \"{Win.Said}\""); }
             }
-            O.StopCoroutine(watch); if (!Works("rifle") && PlaceIn(v, "rifle", false) >= 0) { yield return ClickWith(PlaceIn(v, "rifle", false), Key.LeftShift); yield return Kept(0.5); }
-            Say(lost == 0 && Works("rifle"), $"the rifle off and on, 16 shift clicks: {lost} seen by the game and not done, {unseen} never reached the game; worn at the end {Works("rifle")}");
+            O.StopCoroutine(watch); if (!Works("rifle") && PlaceIn(v, "rifle", false) >= 0) { yield return ShiftOn(PlaceIn(v, "rifle", false)); yield return Kept(0.5); }
+            Say(lost == 0 && Works("rifle"), $"the rifle off and on, {clicks} shift clicks: {lost} seen by the game and not done, {unseen} never reached the game; worn at the end {Works("rifle")}");
             yield return WindowStill("worn_all_on");
-            { int c = Count(v, "scrap"); v.Add("scrap", "scrap"); int s0 = PlaceIn(v, "scrap", false); bool inPack = s0 >= v.BarSlots; yield return ClickWith(s0, Key.LeftShift); int s1 = PlaceIn(v, "scrap", false); Say(s1 >= 0 && (s1 < v.BarSlots) == inPack && Count(v, "scrap") == c + 1, $"a shift click on cloth still moves it between pack and bar (place {s0 + 1} to {s1 + 1})"); }
+            { int c = Count(v, "scrap"); v.Add("scrap", "scrap"); int s0 = PlaceIn(v, "scrap", false); bool inPack = s0 >= v.BarSlots; yield return ShiftOn(s0); int s1 = PlaceIn(v, "scrap", false); Say(s1 >= 0 && (s1 < v.BarSlots) == inPack && Count(v, "scrap") == c + 1, $"a shift click on cloth still moves it between pack and bar (place {s0 + 1} to {s1 + 1})"); }
 
             // ---- worn things weigh nothing, in the pack they weigh their kg ----
             var carry = Resources.Load<CarrySettings>("CarrySettings"); var haul = Object.FindAnyObjectByType<LoopHaul>();
             if (carry)
             {
                 float Load() => haul && HaulRules.Live.byWeight ? haul.PackKg : carry.Weigh(v);
-                yield return Kept(0.3); float kg1 = Load(); yield return RightOn(PlaceIn(v, "rifle", true)); yield return Kept(0.3); float kg2 = Load(), own = carry.KgOf("rifle");
-                yield return ClickWith(PlaceIn(v, "rifle", false), Key.LeftShift); yield return Kept(0.3);
+                yield return Kept(0.3); float kg1 = Load(); yield return RightIn(PlaceIn(v, "rifle", true)); yield return Kept(0.3); float kg2 = Load(), own = carry.KgOf("rifle");
+                yield return ShiftOn(PlaceIn(v, "rifle", false)); yield return Kept(0.3);
                 Say(own > 0f && Mathf.Abs(kg2 - kg1 - own) < 0.05f && Mathf.Abs(Load() - kg1) < 0.05f, $"the rifle ({own:0.0} kg) weighs nothing worn and its kg in the pack: the pack is {kg1:0.0} kg with it worn, {kg2:0.0} kg with it inside, {Load():0.0} kg with it worn again (haul.by_weight {HaulRules.Live.byWeight})");
             }
             else Say(false, "the carry settings are there");
@@ -174,17 +174,17 @@ namespace GE.Survival.Hud.EditorTools
             if (stone != null && Works(Heater.ThingId))
             {
                 HotCarry.PutIn(new HotThing(stone, stone.StartC - 60f, O.Valley.Ground.PlayTime)); yield return Frames(3); int in0 = HotCarry.InHeater.Count;
-                yield return RightOn(PlaceIn(v, Heater.ThingId, true)); yield return Kept(0.3); int inOff = HotCarry.InHeater.Count; var ht = Moves.At(v, Mathf.Max(0, PlaceIn(v, Heater.ThingId, false))).Things[0] as GearThing; int kept = ht != null ? ht.Hot.Count : -1;
-                yield return ClickWith(PlaceIn(v, Heater.ThingId, false), Key.LeftShift); yield return Kept(0.3);
+                yield return RightIn(PlaceIn(v, Heater.ThingId, true)); yield return Kept(0.3); int inOff = HotCarry.InHeater.Count; var ht = Moves.At(v, Mathf.Max(0, PlaceIn(v, Heater.ThingId, false))).Things[0] as GearThing; int kept = ht != null ? ht.Hot.Count : -1;
+                yield return ShiftOn(PlaceIn(v, Heater.ThingId, false)); yield return Kept(0.3);
                 Say(in0 == 1 && inOff == 0 && kept == 1 && HotCarry.InHeater.Count == 1, $"the heater taken off keeps its hot stone: {in0} in it, {inOff} on him without it, {kept} in the heater in the pack, {HotCarry.InHeater.Count} when he wears it again");
             }
             else Say(false, "a hot stone and a worn heater for the check");
             int size = patrol.Gun.Frames[3].MagSize, left = Mathf.Max(1, size / 2 - 1); patrol.Gun.Frames[3].Mag = left;
-            yield return RightOn(PlaceIn(v, "rifle", true)); yield return Kept(0.3); yield return ClickWith(PlaceIn(v, "rifle", false), Key.LeftShift); yield return Kept(0.3);
+            yield return RightIn(PlaceIn(v, "rifle", true)); yield return Kept(0.3); yield return ShiftOn(PlaceIn(v, "rifle", false)); yield return Kept(0.3);
             Say(patrol.Gun.Frames[3].Mag == left, $"FORCED {left} of {size} rounds in the rifle: off and on again it has {patrol.Gun.Frames[3].Mag}");
 
             // ---- save with the snowshoes in the pack and the rest on him, then load in the same game ----
-            yield return RightOn(PlaceIn(v, Snowshoes.ThingId, true)); yield return Kept(0.3); yield return Shut(bag);
+            yield return RightIn(PlaceIn(v, Snowshoes.ThingId, true)); yield return Kept(0.3); yield return Shut(bag);
             if (!SaveParts.On) { Say(false, "save.carried is on"); yield return WornEnd(); yield break; }
             string said = O.SaveDebug(sav); var lines = WornLines(bag); File.WriteAllLines(want, lines); foreach (var s in lines) Log("   --   " + s);
             Say(said.StartsWith("saved") && SaveParts.Failed == 0, $"saved: \"{said}\", {SaveParts.Failed} blocks failed '{SaveParts.LastWhy}'");
@@ -238,6 +238,13 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5); yield return WindowStill(how.Contains("new start") ? "worn_loaded_new_start" : "worn_loaded"); yield return Shut(bag);
         }
         static int seenPress, seenShift;
+        // the place to click is asked inside the game's own frame (GameSide): outside it Screen.height can be another view's, and the check then
+        // aimed over the top of the screen, about once in 100 clicks (1 Jan)
+        static IEnumerator Aim(int place) { if (!gameSide) gameSide = new GameObject("worn check").AddComponent<GameSide>(); yield return Where(place); GateInput.At(gameSide.At); yield return Frames(3); }
+        static IEnumerator ShiftOn(int place) { yield return Aim(place); GateInput.Hold(Key.LeftShift, true); yield return Frames(2); saw = Win.Pointed; yield return GateInput.Click(); GateInput.Hold(Key.LeftShift, false); yield return Frames(3); }
+        static IEnumerator RightIn(int place) { yield return Aim(place); GateInput.Right(true); yield return Frames(3); GateInput.Right(false); yield return Frames(3); }
+        static int saw; // the place the window had under the mouse at the last shift click
+        static int WornClicks() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-wornClicks"); return i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out int n) ? n : 16; }
         static IEnumerator WornWatch() { while (true) { if (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame) { seenPress++; if (Keyboard.current != null && Keyboard.current.shiftKey.isPressed) seenShift++; } yield return null; } }
         static IEnumerator WornEnd()
         {

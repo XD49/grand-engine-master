@@ -481,5 +481,5 @@ grid.block_stones,2,stones one stone block costs (FOUNDATION-1; back when it is 
 grid.block_margin,2,squares drawn round every standing piece of a build of blocks,1,6
 grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth at most,0.5,6
 gear.worn_weighs,0,share of its kg a worn thing weighs on him; 0 = nothing as before; 1 = all of it (WORN-BY-HAND-1; the director 1 Jan: nothing),0,1
-anim.hunch_deg,0,deg his upper body leans forward standing and walking and running with no rifle in his hands; needs anim.plain_walk (HUNCH-1; the director picks; 0 = upright),0,25
+anim.hunch_deg,14,deg his upper body leans forward standing and walking and running with no rifle in his hands; needs anim.plain_walk (HUNCH-1; the director picks; 0 = upright),0,25
 anim.hunch_rifle,0,share of that lean he keeps with the rifle in his hands and not aimed (HUNCH-1; 0 = none),0,1

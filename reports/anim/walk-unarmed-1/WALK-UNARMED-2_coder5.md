@@ -61,7 +61,7 @@ A full rebuild of the animation used to lose the axe chop layers. The rebuild no
 
 ## HUNCH-1: he leans forward a little (1 January)
 
-Row `anim.hunch_deg` in numbers.csv, 0 (= the clips as they are) to 25; needs `anim.plain_walk,1`. Code: `Anim/Mix/MixBodyHunch.cs`.
+Row `anim.hunch_deg` in numbers.csv, 14 (the director's pick of 1 January, by the Lead; 0 = the clips as they are, most 25); needs `anim.plain_walk,1`. Code: `Anim/Mix/MixBodyHunch.cs`.
 
 - It works only standing, walking and running with no rifle in his hands. It fades out in an aim, in a chop and on all fours.
 - Only bones above the hips turn: low back most, then the upper back; the head bows a little, the shoulders come forward, the arms still hang. Running gets half, because that clip leans 19 deg by itself.
