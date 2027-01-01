@@ -139,11 +139,14 @@ namespace GE.Survival.Swarm
         }
         public enum Shape { Clump, Line }
         // a wave group: a tight clump (a disc packed at the keep-apart distance) or a line abreast, all at one speed
+        const float LaneMost = 1.3f; // the widest fan share a group can draw
+        /// <summary>the most a member of a group turns off the straight line to its target while it runs (the fan-out), deg</summary>
+        public float FanMostDeg => Mathf.Clamp01(settings.fanShare * LaneMost) * settings.fanDeg;
         public int SpawnGroup(Vector3 at, Vector3 toward, int n, Shape shape)
         {
             toward.y = 0f; toward = toward.sqrMagnitude > 1e-4f ? toward.normalized : Vector3.forward; var side = Vector3.Cross(Vector3.up, toward);
             float sp = Random.Range(settings.speedMs.x, settings.speedMs.y), yw = Mathf.Atan2(toward.x, toward.z) * Mathf.Rad2Deg, a = ApartM; int made = 0;
-            float gm = Random.Range(0.6f, 1.3f), rMax = a * 0.62f * Mathf.Sqrt(Mathf.Max(1, n - 1)); // this group's own fan share; the clump's radius
+            float gm = Random.Range(0.6f, LaneMost), rMax = a * 0.62f * Mathf.Sqrt(Mathf.Max(1, n - 1)); // this group's own fan share; the clump's radius
             for (int i = 0; i < n; i++)
             {
                 Vector3 p;

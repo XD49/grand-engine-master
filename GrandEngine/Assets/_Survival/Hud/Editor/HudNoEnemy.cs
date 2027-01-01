@@ -104,24 +104,27 @@ namespace GE.Survival.Hud.EditorTools
             int mapOpen = 0, mapWay = 0, wrongYes = 0, wrongNo = 0; // the spread against the real map's own ways, a look every 2 m
             for (float z = -62f; z <= 62f; z += 2f) for (float x = -62f; x <= 62f; x += 2f) { var p = sw.Site + new Vector3(x, 0f, z); if ((bool)closed.Invoke(pat, new object[] { p })) continue; mapOpen++; bool real = sw.Reachable(p), mine = pat.HasWay(p, sw.Target, r.SiteAt); if (real) mapWay++; if (mine && !real) wrongYes++; if (!mine && real) wrongNo++; }
             Log($"   ==   the spread against the real map ({mapOpen} open places 2 m apart, {mapWay} with a way): says way where the map has none {wrongYes}, says none where the map has one {wrongNo}; the spread took {pat.StartSpreadMs:0.0} ms"); Say(wrongNo <= mapOpen / 100 && wrongYes <= mapOpen / 20, "the spread says what the real map says (1 % and 5 % allowed: walls and steel are not asked)"); yield return null;
-            int allN = 0, allCut = 0;
+            int allN = 0, allMid = 0, allCut = 0, allHeld = 0, allHn = 0, allHmid = 0, allHcut = 0, allHheld = 0;
             foreach (float m in new[] { 0f, 25f, 50f, 75f, 100f, 125f })
             {
-                int n = 0, cut = 0, none = 0, held = 0, hn = 0, hcut = 0, hnone = 0, hheld = 0;
+                int n = 0, mid = 0, cut = 0, none = 0, held = 0, hn = 0, hmid = 0, hcut = 0, hnone = 0, hheld = 0;
                 for (int a = 0; a < (m == 0f ? 1 : 16); a++)
                 {
                     var me = r.SiteAt + Quaternion.Euler(0f, a * 22.5f, 0f) * Vector3.forward * m; me.y = r.GroundY(me.x, me.z); if (O.Valley.Ground.WaterDepth(me.x, me.z) > 0.3f) continue; Keep();
                     for (int q = 0; q < routes; q++)
                     {
                         object[] A() => new object[] { q, me, null, null }; var x = A(); CrashWatchPatrol.StartHasWay = false; bool ok = (bool)old.Invoke(pat, x); n++; if (!ok) { none++; continue; }
-                        var at = (Vector3)x[2]; if (pat.HasWay(at, pat.OldGoal(at), r.SiteAt)) continue; cut++; x = A(); CrashWatchPatrol.StartHasWay = true; if (!(bool)old.Invoke(pat, x)) held++;
+                        var at = (Vector3)x[2]; if (!pat.HasWay(at, pat.OldGoal(at), r.SiteAt)) mid++; if (pat.HasWays(at, pat.OldGoal(at), r.SiteAt)) continue; cut++; x = A(); CrashWatchPatrol.StartHasWay = true; if (!(bool)old.Invoke(pat, x)) held++;
                     }
-                    { object[] x = { me, me, null }; CrashWatchPatrol.StartHasWay = false; bool ok = (bool)ring.Invoke(pat, x); hn++; if (!ok) hnone++; else if (!pat.HasWay((Vector3)x[2], me, me)) { hcut++; x = new object[] { me, me, null }; CrashWatchPatrol.StartHasWay = true; if (!(bool)ring.Invoke(pat, x)) hheld++; } }
+                    { object[] x = { me, me, null }; CrashWatchPatrol.StartHasWay = false; bool ok = (bool)ring.Invoke(pat, x); hn++; if (!ok) hnone++; else if (!pat.HasWays((Vector3)x[2], me, me)) { if (!pat.HasWay((Vector3)x[2], me, me)) hmid++; hcut++; x = new object[] { me, me, null }; CrashWatchPatrol.StartHasWay = true; if (!(bool)ring.Invoke(pat, x)) hheld++; } }
                     yield return null;
                 }
-                allN += n - none; allCut += cut; Log($"   ==   he is {m:0} m from the wreck: TODAY {cut} of {n - none} starts are cut off from what draws them (with start_has_way {held} of these visits would wait); patrol.by_player, drawn by him: {hcut} of {hn - hnone} cut off ({hheld} would wait); no start at all {none} and {hnone}");
+                allN += n - none; allMid += mid; allCut += cut; allHeld += held; allHn += hn - hnone; allHmid += hmid; allHcut += hcut; allHheld += hheld;
+                Log($"   ==   he is {m:0} m from the wreck: TODAY, of {n - none} starts cut off from what draws them: the middle alone {mid}, with the sides {cut}; with start_has_way {held} of these visits are held. patrol.by_player, drawn by him, of {hn - hnone}: the middle alone {hmid}, with the sides {hcut}, held {hheld}. No start at all {none} and {hnone}");
             }
-            CrashWatchPatrol.StartHasWay = was; Log($"   ==   TODAY, seed {r.T.Seed}, all places within 125 m of the wreck: {allCut} of {allN} starts are cut off ({100f * allCut / Mathf.Max(1, allN):0} %)"); Say(allN > 0, "starts were counted"); yield return null; HisWays(r);
+            CrashWatchPatrol.StartHasWay = was; float P(int a, int of) => 100f * a / Mathf.Max(1, of);
+            Log($"   ==   ALL places within 125 m of the wreck, seed {r.T.Seed}, the fan-out at most {sw.FanMostDeg:0} degrees: TODAY {allN} starts, cut off the middle alone {allMid} ({P(allMid, allN):0} %), with the sides {allCut} ({P(allCut, allN):0} %), held {allHeld} ({P(allHeld, allN):0} %); patrol.by_player {allHn} starts, the middle alone {allHmid} ({P(allHmid, allHn):0} %), with the sides {allHcut} ({P(allHcut, allHn):0} %), held {allHheld} ({P(allHheld, allHn):0} %)");
+            Say(allHeld * 3 <= allN, "not more than a third of today's visits are held by start_has_way"); Say(allHheld * 3 <= allHn, "not more than a third of the visits of patrol.by_player are held by it"); Say(allN > 0, "starts were counted"); yield return null; HisWays(r);
         }
         // ---- can he walk from the crash to a sleeper: the land alone (no wreck, no rocks, no snow), squares of 2 m, 8 ways on; no step up or down steeper than the limit. The gentlest way is the one
         // with the lowest limit that gets there; its length is the shortest under that limit. Without lake ice if there is one, else over it. His own top: walking, and on his hands (MoveSettings.climb)

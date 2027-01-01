@@ -69,7 +69,7 @@ namespace GE.Survival.CrashWatch
             for (int ring = 0; ring < 3; ring++) for (int a = 0; a < 16; a++)
             {
                 var c = him + Quaternion.Euler(0f, a0 + a * 22.5f, 0f) * Vector3.forward * Mathf.Lerp(lo, hi, 0.25f + ring * 0.25f); if (!NearestOf(c, out _, out float d) || d < lo) continue;
-                if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) continue; c.y = G(c.x, c.z); if (SeenByAny(c) || UnderRock(c.x, c.z) || (StartHasWay && !HasWay(c, goal, goal))) continue; at = c; return true;
+                if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) continue; c.y = G(c.x, c.z); if (SeenByAny(c) || UnderRock(c.x, c.z) || (StartHasWay && !HasWays(c, goal, goal))) continue; at = c; return true;
             }
             at = him; return false;
         }
@@ -81,12 +81,20 @@ namespace GE.Survival.CrashWatch
         float[] wayH; int[] wayQ; readonly List<(Vector3 goal, Vector3 mid, float t, bool[] on)> ways = new List<(Vector3, Vector3, float, bool[])>(); // one spread a goal, kept 30 s (a held visit asks every 2 s)
         string NoWaySay() { if (waysAsked == 0) return ""; StartsNoWay++; return $"; {waysAsked} places were asked for a way and none has one (the spread from the goal {StartSpreadMs:0.0} ms)"; }
         /// <summary>does a way lead from here to the goal, on a map round mid? Also for the checks</summary>
-        public bool HasWay(Vector3 from, Vector3 goal, Vector3 mid)
+        public bool HasWay(Vector3 from, Vector3 goal, Vector3 mid) => HasWay(from, goal, mid, 0f);
+        /// <summary>the same for a whole group: its middle, and its two end machines, each turned to its side as far as the swarm's fan-out turns one at the most</summary>
+        public bool HasWays(Vector3 from, Vector3 goal, Vector3 mid)
         {
-            waysAsked++; float fc = Swarm.settings.flowCellM; int n = Mathf.Max(8, Mathf.RoundToInt(Swarm.settings.windowM / fc)); var o = new Vector2(mid.x - n * fc * 0.5f, mid.z - n * fc * 0.5f);
+            if (!HasWay(from, goal, mid, 0f)) return false;
+            var d = Flat(goal - from).normalized; var end = new Vector3(d.z, 0f, -d.x) * ((S.patrolN - 1) * 0.5f * Swarm.ApartM * 1.15f); float fan = Swarm.FanMostDeg; // the line as SpawnGroup stands it
+            return HasWay(from + end, goal, mid, fan) && HasWay(from - end, goal, mid, -fan);
+        }
+        bool HasWay(Vector3 from, Vector3 goal, Vector3 mid, float turnDeg)
+        {
+            if (turnDeg == 0f) waysAsked++; float fc = Swarm.settings.flowCellM; int n = Mathf.Max(8, Mathf.RoundToInt(Swarm.settings.windowM / fc)); var o = new Vector2(mid.x - n * fc * 0.5f, mid.z - n * fc * 0.5f);
             ways.RemoveAll(w => Time.time - w.t > 30f || w.on.Length != n * n); int had = ways.FindIndex(w => Flat(goal - w.goal).sqrMagnitude <= 1f && Flat(mid - w.mid).sqrMagnitude <= 1f); if (had < 0) { had = ways.Count; ways.Add((goal, mid, Time.time, WaySpread(goal, o, n, fc))); } var wayOn = ways[had].on;
-            var d = Flat(goal - from); int steps = Mathf.CeilToInt(d.magnitude / (fc * 0.5f));
-            for (int i = 0; i <= steps; i++) { var p = from + d * (i / (float)Mathf.Max(1, steps)); int x = Mathf.FloorToInt((p.x - o.x) / fc), z = Mathf.FloorToInt((p.z - o.y) / fc); if (x >= 0 && z >= 0 && x < n && z < n) return wayOn[z * n + x]; }
+            var d = Flat(goal - from); int steps = Mathf.CeilToInt(d.magnitude / (fc * 0.5f) / Mathf.Cos(turnDeg * Mathf.Deg2Rad)); var bow = from; var turn = Quaternion.Euler(0f, turnDeg, 0f);
+            for (int i = 0; i <= steps; i++) { var p = turnDeg == 0f ? from + d * (i / (float)Mathf.Max(1, steps)) : bow; bow += turn * Flat(goal - bow).normalized * (fc * 0.5f); /* a fanned one runs turned off the line to the goal: a bow */ int x = Mathf.FloorToInt((p.x - o.x) / fc), z = Mathf.FloorToInt((p.z - o.y) / fc); if (x >= 0 && z >= 0 && x < n && z < n) return wayOn[z * n + x]; }
             return true; // it never comes onto the map: nothing there stops it
         }
         bool[] WaySpread(Vector3 goal, Vector2 o, int n, float fc)
