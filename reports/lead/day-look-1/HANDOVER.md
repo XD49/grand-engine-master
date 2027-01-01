@@ -49,3 +49,10 @@ Bench: `-executeMethod GE.Survival.Look.Forest.EditorTools.ForestLookBench.RunAn
 
 ## Still open
 Cost on the laptop; the rest of DAY-LOOK-1 (sky gradient and clouds, ice in the air, morning twilight still, ground wind under the low sun); the night set for joint-17 (`airglow`, `airshafts`, `fireshadow`) on the final joint-16 commit.
+
+## Hooks the ground wind needs (named, NOT built; other teams' files)
+| hook | where | what it gives |
+|---|---|---|
+| Hull edges for plumes | CrashWatch (the wreck) | Plumes lift off bump crests and tree feet only: the snow look does not know the wreck. Needed: the wreck's top edges as a short list of line pieces (two world points each), or the hull written into the snow map window (`_GES_Map`) as height. The plume shader then treats an edge as a lip. |
+| Falling snow reacts to local winds | `Weather/Look/SnowIntensity.cs` | The flakes read the world wind only. Under the searcher they should be driven outward too. Needed: that file asks `SnowLook.WindAt(place)` (world wind plus every local wind, m/s, world xz) in place of the plain world wind near the camera. |
+| The searcher's downwash | `survival/searcher-1`, Coder 4 | The call is in `WIND.md` ("Local winds: the call for Coder 4"): add a `SnowLook.LocalWind` to `SnowLook.LocalWinds`, move its `At` each frame, remove it when it stops. |

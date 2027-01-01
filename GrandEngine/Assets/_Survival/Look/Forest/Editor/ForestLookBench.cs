@@ -379,7 +379,7 @@ namespace GE.Survival.Look.Forest.EditorTools
             if (parts.Contains("gw") && Arg("-flClip") != null)
             {   // GROUND WIND under the low hazy sun, judged in motion: the camera stands, the snow runs. The bench holds the wind: calm, a fresh wind, a gale
                 yield return at("noon", dayS * 0.5f - turn * 0.5f); string cd = Path.GetFullPath(Arg("-flClip"));
-                foreach (var c in new[] { Turned(o, "gosun", 180f), Turned(o, "gon", 20f) })
+                foreach (var c in new[] { Turned(o, "gosun", 180f), Turned(o, "gothr", 197f, 10f) }) // both in the accepted look: toward the sun, and the sun at the left third
                     foreach (var w in new[] { 0f, 7f, 14f })
                     {
                         SnowLook.BenchWindMs = w; yield return Stand(c); Set("hazebest+snowbest+colour2"); yield return Secs(2f); DayShot(c, "wind" + w.ToString("0"), "gw");
@@ -391,17 +391,17 @@ namespace GE.Survival.Look.Forest.EditorTools
                 {   // THE WIND TURNS AND RISES (the director: "Is it dynamic too?"). Nothing of the look is held here: the bench asks the GAME for its own change of weather
                     // (the mild day to a blizzard, the game's own 6 s blend) and turns the world's wind 90 degrees in the same 10 s. The blown snow, the plumes and the
                     // game's falling snow all read that one wind. (A wind written straight into the weather does not stay: the night scene writes it every frame.)
-                    var c = Turned(o, "gon", 20f); yield return Stand(c); Set("hazebest+snowbest+colour2"); float d0 = O.Snow.WindDeg; var k0 = O.Snow.Weather.Kind; float m0 = O.Snow.Weather.WindMs;
+                    var c = Turned(o, "gothr", 197f, 10f); yield return Stand(c); Set("hazebest+snowbest+colour2"); float d0 = O.Snow.WindDeg; var k0 = O.Snow.Weather.Kind; float m0 = O.Snow.Weather.WindMs;
                     yield return Secs(2f); string d = Path.Combine(cd, "turn"); Directory.CreateDirectory(d); int nf = 0;
                     Rule(false); O.Snow.Weather.Set(O.Snow.Settings.weather, GE.Survival.Snow.WeatherKind.Blizzard);
                     yield return Filmed(TurnWind(d0, 10f), d, () => nf++); Say($"  gw turn: the world's wind from {d0:0} to {O.Snow.WindDeg:0} deg and from {m0:0.0} to {O.Snow.Weather.WindMs:0.0} m/s ({k0} to {O.Snow.Weather.Kind}); the look read {SnowLook.WindAt(new Vector3(0f, 0f, 1e6f)).magnitude:0.0} m/s; {nf} frames");
                     DayShot(c, "turned", "gw"); O.Snow.WindDeg = d0; O.Snow.Weather.Force(O.Snow.Settings.weather, k0); Rule(true); Set("today");
                 }
                 {   // A LOCAL WIND passes overhead (a stand-in for the searcher: 12 m across): the air is almost still, the source crosses 9 m in front of him in 9 s
-                    var c = Turned(o, "gon", 20f); SnowLook.BenchWindMs = 2f; yield return Stand(c); Set("hazebest+snowbest+colour2"); yield return Secs(2f);
+                    var c = Turned(o, "gothr", 197f, 10f); SnowLook.BenchWindMs = 2f; yield return Stand(c); Set("hazebest+snowbest+colour2"); yield return Secs(2f);
                     var lw = new SnowLook.LocalWind { RadiusM = 6f, Ms = 16f }; SnowLook.LocalWinds.Add(lw);
                     string d = Path.Combine(cd, "local"); Directory.CreateDirectory(d); int nf = 0; yield return Filmed(PassOver(lw, 9f), d, () => nf++);
-                    { var f2 = T.Camera.Cam.transform.forward; f2.y = 0f; lw.At = T.Player.transform.position + f2.normalized * 11f; } yield return Secs(1f); Time.timeScale = 0f; yield return Frames(3); DayShot(c, "local", "gw"); Time.timeScale = 1f;
+                    { var f2 = T.Camera.Cam.transform.forward; f2.y = 0f; lw.At = T.Player.transform.position + f2.normalized * 14f; } yield return Secs(1f); Time.timeScale = 0f; yield return Frames(3); DayShot(c, "local", "gw"); Time.timeScale = 1f;
                     SnowLook.LocalWinds.Remove(lw); SnowLook.BenchWindMs = -1f; Set("today"); Say($"  gw local: a 6 m source at 16 m/s passed; {nf} frames; {SnowLook.LocalWinds.Count} local winds left");
                 }
             }
@@ -504,7 +504,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         static IEnumerator PassOver(SnowLook.LocalWind lw, float secs)
         {
             var p = T.Player.transform.position; var cam = T.Camera.Cam.transform; var fwd = cam.forward; fwd.y = 0f; fwd.Normalize(); var right = cam.right; right.y = 0f; right.Normalize();
-            float t0 = Time.time; while (Time.time - t0 < secs) { float k = (Time.time - t0) / secs; lw.At = p + fwd * 11f + right * Mathf.Lerp(-16f, 16f, k) + Vector3.up * 20f; yield return null; }
+            float t0 = Time.time; while (Time.time - t0 < secs) { float k = (Time.time - t0) / secs; lw.At = p + fwd * 14f + right * Mathf.Lerp(-18f, 18f, k) + Vector3.up * 20f; yield return null; }
         }
         static IEnumerator Filmed(IEnumerator inner, string folder, System.Func<int> next)
         {

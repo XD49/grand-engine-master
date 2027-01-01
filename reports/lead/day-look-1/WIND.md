@@ -101,3 +101,53 @@ Checks: bench PASS, 0 errors in the log; switches off = today, max difference 0 
 ## Files for the phone (on disk, not in git)
 
 `reports/lead/day-look-1/haze/`: `phone5_wind_1_gale.png`, `phone5_wind_2_turning.png`, `phone5_wind_3_local.png`; clips `wind2_fresh_toward_sun.webp`, `wind2_gale_toward_sun.webp`, `wind2_turns_and_rises.webp`, `wind2_local_source_passes.webp`.
+
+---
+
+# Ground wind, third pass (1 Jan, afternoon): WRITTEN, NOT YET COMPILED OR RUN
+
+No Unity slot was free (the Lead's order). Everything below is code only. Nothing here is seen or measured. The first run may show shader errors.
+
+## 1. The black bar and the flat grey sky in phone5_wind_3_local.png
+
+- **Black bar:** a dead trunk standing about a metre from the bench camera at the view "gon". Not a fault of the wind; a bad view.
+- **Flat grey sky:** "gon" looks AWAY from the sun (the sun is behind the camera), so the hazy sun and its glow are out of the picture. That is the accepted look seen from its dull side.
+- **Fix:** the local-source proof, the turning-wind proof and the second set of wind stills now use the view "gothr": the sun at the left third, the one the director picked. The turning clip will still end grey: it ends in the game's own blizzard.
+
+## 2. The downwash (local wind)
+
+- **Hollow middle:** nothing blown inside 0.45 of the radius (was 0.2).
+- **Spokes:** many thin lines pointing away from the middle (34 round the circle, long outward), with puffs racing out along them at 9 m/s. The pale even wash under them is cut to a third.
+- **Rim wall (new, SnowWindRing):** a billowing band standing at the rim, 2 to 5 m high for a 6 m disc at full strength, curling outward at its top, climbing, lit like the layer. It hides 85% of what is behind it. One draw of 768 triangles for each local wind near the camera, four at most.
+- Real fact: a rotor's air hits the ground and runs outward; where it meets still air it rolls up into a ring of snow. Low over loose snow this blinds the pilot (a white-out).
+- Not done: the wall does not yet grow as the source comes lower. The caller sets that through `Ms` (the wind at the ground).
+
+## 3. Fresh wind: thin sharp snakes
+
+- At 7 m/s the snakes are now few, thin and sharp (ridge threshold 0.84 to 0.95; was 0.69 to 0.93) and brighter. They widen and join as the wind rises; the gale is as before.
+- The puffs along a snake are stronger (0.1 to 1; was 0.3 to 1), so a standing eye sees them run.
+- **Contrast white on white:** under the hazy sun each snake throws a thin shadow beside it, on the side away from the sun (22 cm off, lower sheet only, not inside a trunk's shadow). Risk: it may read as a drawn outline. To be judged in the first run.
+
+## 4. Where the gale's cost goes, and the cheaper form
+
+First reading (not clean): gale +2.0 ms a draw over the final set, fresh wind +0.5.
+
+Where it goes, from the code:
+- **Two sheets over most of the ground's pixels.** Each pixel of each sheet works out 7 noises (each about 40 sums), reads the shadow map four times and the depth once. In a gale the upper sheet is on, so the ground is paid for twice more.
+- **The local-wind loop** costs almost nothing when no local wind is near.
+- **The plumes** are small on screen: little.
+
+The cheaper form, in two parts:
+- **For everyone (same picture):** a sheet pixel between gusts now stops at once, before any noise. Gusts cover roughly half the ground, so roughly half the sheets' work goes.
+- **On the "light" row (with the light snow):** the noise is read from the stored texture (one reading in place of 40 sums); two shadow readings in place of four; the upper sheet comes only above 9.5 m/s (was 8). Expect the gale near +0.8 to +1.0 in place of +2.0. That is my estimate, not a measure.
+- Still dearer if needed: drop the upper sheet altogether on the laptop and let the plumes carry the height.
+
+## 5. Hooks
+
+Written in `HANDOVER.md` ("Hooks the ground wind needs"): hull edges for plumes, falling snow reacting to local winds, the searcher's call. Not built.
+
+## Owed on the first free Unity slot
+
+1. Compile and run (`-flParts vis,gw,lt`): errors, switches off = today, the stills and four clips, the motion measure.
+2. `SnowWindRing.shader.meta` (Unity makes it on that run) into the commit.
+3. The clean cost run, alone: final set, light, wind at 7 and 14, full and light.

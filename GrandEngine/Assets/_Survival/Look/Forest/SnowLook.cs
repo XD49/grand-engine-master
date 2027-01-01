@@ -69,7 +69,7 @@ namespace GE.Survival.Look.Forest
         static float runD, localRun; static Vector2 gustV; static readonly Dictionary<Camera, Vector4> pivs = new Dictionary<Camera, Vector4>(); static readonly Vector4[] lwArr = new Vector4[4];
         static readonly int idRun = Shader.PropertyToID("_GES_Run"), idPiv = Shader.PropertyToID("_GES_Piv"), idLW = Shader.PropertyToID("_GES_LW");
         public static float BenchWindMs = -1f; // the bench holds the ground wind's speed for a clip; -1 = the weather's own
-        static float windMs; static Mesh sheet; static Material sheetMat; static MaterialPropertyBlock sheetLow, sheetHigh; const float SheetHalf = 24f;
+        static float windMs; static Mesh sheet; static Material sheetMat; static MaterialPropertyBlock sheetLow, sheetHigh; static Mesh ring; static Material ringMat; static readonly MaterialPropertyBlock[] ringBlock = new MaterialPropertyBlock[4]; static readonly int idRing = Shader.PropertyToID("_GES_Ring"); const float SheetHalf = 24f;
         static readonly int idSheet = Shader.PropertyToID("_GES_Sheet");
         public static int RowsADraw = 64;                           // rows of a new window copied per draw of its camera (256 = at once; the bench sets it)
         const int N = 256, NF = 512;                                // the window: N points of the ground grid a side; the trees' feet at twice that
@@ -159,7 +159,22 @@ namespace GE.Survival.Look.Forest
             var m = Matrix4x4.Translate(new Vector3(Mathf.Round(at.x), at.y, Mathf.Round(at.z))); // snapped to its own cell so the sheet's points do not swim as he walks
             float lift = Mathf.Clamp01((windMs - LiftFromMs) / Mathf.Max(0.1f, LiftFullMs - LiftFromMs));
             sheetLow.SetVector(idSheet, new Vector4(0.12f, 1f, SheetHalf, 0f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetLow, false, false, false);
-            if (lift > 0.01f || local) { sheetHigh.SetVector(idSheet, new Vector4(0.40f, lift, SheetHalf, 17.3f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetHigh, false, false, false); }
+            if ((lift > (Light ? 0.3f : 0.01f)) || local) { sheetHigh.SetVector(idSheet, new Vector4(0.40f, lift, SheetHalf, 17.3f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetHigh, false, false, false); }
+            if (local)
+            {   // THE RIM WALL of each local wind near this camera: one draw each
+                if (!ringMat) { var sh = Resources.Load<Shader>("SnowWindRing"); if (sh) ringMat = new Material(sh) { name = "snow ring (bench)", hideFlags = HideFlags.HideAndDontSave }; }
+                if (ringMat)
+                {
+                    if (!ring)
+                    {
+                        const int n = 64, up = 6; var v = new Vector3[(n + 1) * (up + 1)]; var tri = new int[n * up * 6];
+                        for (int j = 0; j <= up; j++) for (int i = 0; i <= n; i++) v[j * (n + 1) + i] = new Vector3(i / (float)n, j / (float)up, 0f);
+                        for (int j = 0, q = 0; j < up; j++) for (int i = 0; i < n; i++) { int a = j * (n + 1) + i; tri[q++] = a; tri[q++] = a + n + 1; tri[q++] = a + 1; tri[q++] = a + 1; tri[q++] = a + n + 1; tri[q++] = a + n + 2; }
+                        ring = new Mesh { name = "snow ring (bench)", hideFlags = HideFlags.HideAndDontSave, vertices = v, triangles = tri, bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f) };
+                    }
+                    for (int q = 0; q < 4; q++) if (lwArr[q].w > 0.02f) { var b = ringBlock[q] ?? (ringBlock[q] = new MaterialPropertyBlock()); b.SetVector(idRing, lwArr[q]); Graphics.DrawMesh(ring, Matrix4x4.identity, ringMat, 0, cam, 0, b, false, false, false); }
+                }
+            }
             float pk = Mathf.Clamp01((windMs - PlumeFromMs) / Mathf.Max(0.1f, PlumeFullMs - PlumeFromMs)) * BlownAmt; if (pk <= 0.01f && !local) return;
             if (!plumeMat) { var sh = Resources.Load<Shader>("SnowWindPlume"); if (!sh) return; plumeMat = new Material(sh) { name = "snow plume (bench)", hideFlags = HideFlags.HideAndDontSave }; plumeBlock = new MaterialPropertyBlock(); }
             if (!plume)
@@ -254,7 +269,7 @@ namespace GE.Survival.Look.Forest
             if (data != null) { data.CellChanged -= Changed; data = null; }
             LightNow(false); if (noise) Object.Destroy(noise); noise = null; pivs.Clear(); for (int k = 0; k < 4; k++) lwArr[k] = Vector4.zero; Shader.SetGlobalVectorArray(idLW, lwArr);
             foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); }
-            wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null; if (plume) Object.Destroy(plume); if (plumeMat) Object.Destroy(plumeMat); plume = null; plumeMat = null;
+            wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null; if (ring) Object.Destroy(ring); if (ringMat) Object.Destroy(ringMat); ring = null; ringMat = null; if (plume) Object.Destroy(plume); if (plumeMat) Object.Destroy(plumeMat); plume = null; plumeMat = null;
             foreach (int id in new[] { idA, idB, idC, idWin, idF0, idF1, idFC0, idFC1 }) Shader.SetGlobalVector(id, Vector4.zero);
         }
     }

@@ -26,7 +26,7 @@ float4 _GES_LW[4]; // LOCAL WINDS near this camera (a downwash): xy = the ground
 float2 GesWindFrame(float2 xz) { float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x), r = xz - _GES_Piv.xy; return float2(dot(r, ac), dot(r, wd)) + _GES_Piv.zw; } // x across the wind, y along it
 float GesGust(float2 xz) { return smoothstep(0.40, 0.68, GefNoise((xz - _GES_Run.yz) / 19.0 + 7.7)); } // gusts: patches some 20 m across that travel with the wind; between them the ground is clear
 // A DOWNWASH (a rotor's wind hits the ground and spreads): almost still right under the source, strongest at the rim of the disc, fading to nothing at three radii
-float GesLocalProf(float rn) { return smoothstep(0.2, 1.0, rn) * (1.0 - smoothstep(1.0, 3.0, rn)); }
+float GesLocalProf(float rn) { return smoothstep(0.45, 1.0, rn) * (1.0 - smoothstep(1.0, 3.0, rn)); } // the middle is hollow: under the hub the air only presses down
 // noise laid round a point and running outward. n = cells round the circle, k = cells per metre outward. Two charts whose seams lie opposite each other, blended: no seam
 float GesRadial(float2 d, float r, float n, float k, float run, float seed)
 {
@@ -34,6 +34,19 @@ float GesRadial(float2 d, float r, float n, float k, float run, float seed)
     float a = GefNoise(float2(th * n + seed, (r - run) * k)), b = GefNoise(float2(th2 * n + seed + 57.0, (r - run) * k));
     return lerp(a, b, smoothstep(0.25, 0.45, abs(th)));
 }
+#if defined(_GES_LIGHT) && defined(GES_WIND_TEX)
+// (Placed after the gusts and the ring's noise on purpose: those stay worked out, so the ground under the sheets keeps the very same gusts.)
+// THE CHEAPER WIND (the snow's "light" row): the blown snow's noise is READ from SnowLook's small stored texture instead of worked out. One reading gives the four
+// corners (worked out, each corner costs about ten sums). Only the pixel stage of the wind shaders asks for it (they set GES_WIND_TEX).
+TEXTURE2D(_GES_Noise);
+float GesWindNoiseTex(float2 p)
+{
+    float2 c = floor(p), f = p - c, u = f * f * (3.0 - 2.0 * f);
+    float4 g = GATHER_TEXTURE2D(_GES_Noise, sampler_PointRepeat, (c + 1.0) / 256.0); // x = (0,1), y = (1,1), z = (1,0), w = (0,0)
+    return lerp(lerp(g.w, g.z, u.x), lerp(g.x, g.y, u.x), u.y);
+}
+#define GefNoise GesWindNoiseTex
+#endif
 
 // how much of the fog's colour lies over this point, 0..1. fogFactor: Unity's own (ComputeFogFactor). overSnowM: the point's height over the snow under it
 // (the ground itself: 0). steps: 1 on the bark (the poles step back in tones), 0 on the ground (steps would draw bands across the snow).
