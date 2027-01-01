@@ -67,6 +67,31 @@ My proposals, not decided: the bell walks on its robe; the Shepherd has two pist
 - The bell concept is the second try (`prompts/bell_concept_v02.txt`): the first read as a garden lantern. Both tries are kept in `concept/`. The Shepherd is the first try.
 - See `SOURCES.md`.
 
+## Does the concept agree with the play sheet?
+
+Checked by eye on the final pictures. Where they differ, the play sheet wins.
+
+| Part | Swarm Bell concept | Shepherd concept |
+|---|---|---|
+| Core | Agrees: mid-body, open cage, seen all round. | Agrees: mid-chest behind the breast plate, three glowing slots. |
+| Plates | Agrees: none. | Agrees: breast plate, shoulder plates, skirt plates on a waist band, frame seen in the gaps. Back plate and rear skirt are not in view. |
+| Components | None to show. | Agrees: striker motor at the staff shoulder, lamp on the fixed boom on the other side, one arm only. Walk drive is at the back, not in view. |
+| Head and halo | Agrees: slot drum, loop, toothed ring behind. | Agrees: slot drum with a point, large toothed ring behind. |
+| Differences | Blades are drawn wider and fewer than six; shoulder is rounded (kept, see weak point 9). | The staff carries a small hanging bell instead of a bell-shaped head; the staff top is cut by the frame. |
+
+No difference moves the core, a plate or a component, so neither concept was redone for that reason.
+
+## Prompt log
+
+| Run | Prompt file | Input picture | Result | Used |
+|---|---|---|---|---|
+| 1 | `prompts/bell_concept_v01.txt` | `work/scene_bell_walk_tq.png` | `concept/bell_concept_v01.jpg` | No: read as a garden lantern |
+| 2 | `prompts/shepherd_concept_v01.txt` | `work/scene_shep_raise_tq.png` | `concept/shepherd_concept_v01.jpg` | Yes |
+| 3 | `prompts/bell_concept_v02.txt` | `work/scene_bell_walk_tq.png` | `concept/bell_concept_v02.jpg` | Yes |
+
+The full prompt text is in those files, unchanged. Tool: Codex CLI, `codex exec -i <input> -`, prompt on stdin, run in an empty scratch folder.
+The input pictures are three-quarter block renders of the same block drawing the front / side / back views come from (my notice to the Lead said "orthographic drawings"; it was the three-quarter view of the same drawing).
+
 ## Rebuild
 
 From `tools/`: `bash render_all.sh`, then `python sheets.py`.
