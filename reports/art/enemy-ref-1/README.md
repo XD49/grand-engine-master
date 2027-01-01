@@ -66,3 +66,7 @@ Each board has: the silhouette pair (swarm, Shepherd, 1.8 m man, orange dot = co
 
 `tools/` holds the scripts (Python + Pillow). From `tools/`: `python boards.py all`.
 Text for the boards is in `tools/boards_data.py`, picture picks in `tools/picks_src.py`.
+
+## Not in git
+
+The repo ignores pictures outside GrandEngine/ (`.gitignore`), so the nine board pictures and `refs/` are on the home PC disk in this folder only. Git holds the README, SOURCES and the tools.
