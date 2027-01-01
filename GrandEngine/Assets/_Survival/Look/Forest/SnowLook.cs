@@ -84,7 +84,7 @@ namespace GE.Survival.Look.Forest
             }
             var m = new Mesh { name = name, hideFlags = HideFlags.HideAndDontSave }; m.SetVertices(v); m.SetUVs(0, id); m.SetTriangles(tri, 0); m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f); return m;
         }
-        static Mesh stream; static MaterialPropertyBlock streamBlock;
+        static Mesh stream; static MaterialPropertyBlock streamBlock, wallBlock;
         static Mesh plume; static Material plumeMat; static MaterialPropertyBlock plumeBlock, plumeFar, plumeFar2; static readonly int idPlumeC = Shader.PropertyToID("_GES_PlumeC"); static readonly int idPlume = Shader.PropertyToID("_GES_Plume"), idPlumeB = Shader.PropertyToID("_GES_PlumeB");
         public static bool FarPlumes = true; public static float FarLenM = 12f, FarHighM = 2f; // a far plume's base length and height; at a full lip 2.5 and 4 times that
         // ---------------- LOCAL WINDS (the Lead, 1 Jan: the searcher's downwash) ----------------
@@ -246,6 +246,13 @@ namespace GE.Survival.Look.Forest
                 if (!stream) stream = Ribbons(32, "snow streamers (bench)"); if (streamBlock == null) streamBlock = new MaterialPropertyBlock();
                 streamBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 1.5f)); streamBlock.SetVector(idPlumeB, new Vector4(2f, 18f, 24f, 1.5f)); // 1.5 m squares: 48 m across, gone by 24 m
                 Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, streamBlock, false, false, false);
+                if (WindBlock.On && WindBlock.Deflect && WindBlock.Boxes.Count > 0)
+                {   /* batch 6, SNOW MEETING A WALL (the director: "lift a bit before it hit the wall. And at the wall it curl up"): the same 1 024 ribbons once more on 0.5 m squares, 16 m across, fading from 6 m and gone by 8 m.
+                       Only those born in the 3 m before a windward face are drawn. THE BUDGET: at most 144 on a 12 m wall (one per square of its 3 m strip), none at a wall farther than 8 m from the eye; one more draw of 8 192 thin triangles. */
+                    if (wallBlock == null) wallBlock = new MaterialPropertyBlock();
+                    wallBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 0.5f)); wallBlock.SetVector(idPlumeB, new Vector4(3f, 6f, 8f, 1f));
+                    Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, wallBlock, false, false, false);
+                }
             }
             if (FieldOn && FarPlumes && pk > 0.01f && (BenchSkip & 8) == 0)
             {   // SPINDRIFT SEEN FROM AFAR (wind system step 3): the same ribbons once more, 8 m squares over the whole 128 m window, only at lips where the ground falls

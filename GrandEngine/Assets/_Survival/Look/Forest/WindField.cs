@@ -350,7 +350,7 @@ namespace GE.Survival.Look.Forest
                     Ends(b, wd, ac, out var eDn, out var eUp, out float eSl); if (eSl < 0.1f) continue;
                     float qx = x - b.At.x, qz = z - b.At.y, uW = qx * wd.x + qz * wd.y, sA = qx * ac.x + qz * ac.y, aW = 0.5f * Mathf.Abs(Vector2.Dot(eDn - eUp, ac));
                     if (uW <= 0f || uW > ReachM || Mathf.Abs(sA) > aW + 0.3f * uW + 2f) continue;
-                    float lean = Mathf.Sign(Vector2.Dot(eDn - b.At, ac)) * LeanSlope * eSl * uW * b.Share; xs = x - ac.x * lean; zs = z - ac.y * lean;
+                    float lean = Mathf.Sign(Vector2.Dot(eDn - b.At, ac)) * LeanSlope * eSl * Mathf.Max(0f, (x - eDn.x) * wd.x + (z - eDn.y) * wd.y) /* g23: counted from the wall's MIDDLE the calm had already moved 1.3 m at the downwind end and swallowed the stream that leaves it. The lean starts at that end */ * b.Share; xs = x - ac.x * lean; zs = z - ac.y * lean;
                 }
             }
             var fan = r.Roofed ? fanRoom : fanOpen; float open = 0f, tC = 1e9f, hC = 0f;
@@ -413,7 +413,7 @@ namespace GE.Survival.Look.Forest
                 float tx = -nz, tz = nx, half = Mathf.Max(0.5f, Mathf.Abs(tx) * b.Half.x + Mathf.Abs(tz) * b.Half.y), along = Mathf.Clamp((cx * tx + cz * tz) / half, -1f, 1f), k1 = (1f - dist / range) * b.Share;
                 float kk = k1 * into * Mathf.Clamp01(half - 0.5f); /* 45 DEGREES: a wall's thin END is no face (g21: beyond the upwind end the air was slowed to 0.62 and turned 39 degrees the wrong way: it had "met" the 0.4 m wide end) */ if (kk <= turnK) continue; turnK = kk;
                 /* 45 DEGREES: on a slanted face all the air slides ONE way, to the downwind end, and gathers speed as it goes (square on it parts to both ends, as before) */
-                float wt = wlx * tx + wlz * tz, slT = Mathf.Clamp01(Mathf.Abs(wt) * 1.6f - 0.15f), sgT = wt < 0f ? -1f : 1f; faceGain = 0.7f * slT * k1 * (along * sgT + 1f) * 0.5f; along = Mathf.Lerp(along, sgT, slT);
+                float wt = wlx * tx + wlz * tz, slT = (Mathf.Abs(ddx) < 1e-4f || Mathf.Abs(ddz) < 1e-4f) ? Mathf.Clamp01(Mathf.Abs(wt) * 1.6f - 0.15f) : 0f /* g23: only on a face. At a corner the nearest point's direction is slanted by itself, and the square wall gained speed beside its ends */, sgT = wt < 0f ? -1f : 1f; faceGain = 0.7f * slT * k1 * (along * sgT + 1f) * 0.5f; along = Mathf.Lerp(along, sgT, slT);
                 float vx = wlx + nx * into * k1 + tx * (k1 * into * 0.8f * along), vz = wlz + nz * into * k1 + tz * (k1 * into * 0.8f * along), vl = Mathf.Sqrt(vx * vx + vz * vz);
                 if (vl > 1e-3f) r.Dir = new Vector2((vx * b.Cos + vz * b.Sin) / vl, (-vx * b.Sin + vz * b.Cos) / vl);
             }
@@ -430,7 +430,7 @@ namespace GE.Survival.Look.Forest
                         Ends(b, wd, ac, out var eDn, out var eUp, out float eSl);
                         if (eSl > 0.1f)
                         {
-                            float qx = x - eDn.x, qz = z - eDn.y, s = qx * wd.x + qz * wd.y, dp = Mathf.Abs(qx * ac.x + qz * ac.y);
+                            float qx = x - eDn.x, qz = z - eDn.y, s = qx * wd.x + qz * wd.y, dp = Mathf.Abs((qx * ac.x + qz * ac.y) * Mathf.Sign(Vector2.Dot(eDn - b.At, ac)) - LeanSlope * eSl * Mathf.Max(s, 0f) - 1.2f); /* g23: the stream runs along the calm's leaned edge, its middle 1.2 m outside it */
                             if (s > -1f && s < 8f && dp < 2.5f) stream = Mathf.Max(stream, 1.5f * eSl * b.Share * (1f - dp / 2.5f) * (1f - Mathf.Max(s, 0f) / 8f) * Mathf.Clamp01(s + 1f));
                             float ux = x - eUp.x, uz = z - eUp.y; upCut = Mathf.Max(upCut, eSl * Mathf.Clamp01(1f - Mathf.Sqrt(ux * ux + uz * uz) / 4f));
                         }

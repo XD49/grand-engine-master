@@ -43,4 +43,6 @@ slope_side_pair 204 -1174 185 4 -1 14 0 0 1.2 55
 wall_end_w45_floor 54.6 -1098.4 136 6 -1 14 0 1 1.7 70 62 -1106
 wall_defl_w45_floor 50.2 -1108.1 80 28 -1 14 0 1 6 60 62 -1106
 # batch 5 (lift before the face, curl up it): standing 6 m upwind of the face, looking at it
-wall_up_floor 68.1 -1104.9 260 -4 -1 14 0 1 1.7 60 62 -1106
+# batch 6: the climbers are drawn within 8 m of the eye only, so the upwind view stands 4.5 m off; wall_near stands 4 m off the near end, windward side, looking along the face
+wall_up_floor 66.6 -1104.9 260 -6 -1 14 0 1 1.7 70 62 -1106
+wall_near_floor 64.6 -1096.5 185 0 -1 14 0 1 1.7 70 62 -1106
