@@ -93,6 +93,44 @@ namespace GE.Survival.Gear.Tests
             }
         }
 
+        // WEAPON-CLASSES-2: the first raid is meant for a finished build with hard magazines
+        [Test]
+        public void AtFirstRaidStrengthTheGunsAreLevelAgain()
+        {
+            var b = Book();
+            var hard = new Dictionary<string, string> { ["rifle"] = "hard_magazine", ["shotgun"] = "hard_shells", ["sniper"] = "hard_clip" };
+            foreach (var (gun, magazine) in hard.Select(h => (h.Key, h.Value)))
+            {
+                Assert.AreEqual(180f, Gun(b, gun, magazine).Numbers.DamageASecond, 3f, gun);
+                // the better guns, for when they come: level too
+                Assert.AreEqual(215f, Gun(b, gun + "_2", magazine).Numbers.DamageASecond, 3f, gun + "_2");
+            }
+            // these two are uneven on purpose: one is for the Shepherd, one for plates
+            var uneven = new[] { "shotgun_double", "sniper_plate" };
+            foreach (var r in Load("gun_builds").Rows)
+            {
+                float a = Gun(b, r.Text("weapon"), hard[r.Text("weapon")], r.List("mods").ToArray()).Numbers.DamageASecond;
+                if (!uneven.Contains(r.Id))
+                    Assert.That(a, Is.InRange(212f, 245f), r.Id);
+                else
+                    Assert.That(a, Is.InRange(178f, 260f), r.Id);
+            }
+        }
+
+        // the goal: two or three mods, from one pool that says itself what it fits
+        [Test]
+        public void EveryBuildTakesTwoOrThreeModsAndOneOfAKind()
+        {
+            var b = Book();
+            foreach (var r in Load("gun_builds").Rows)
+            {
+                var mods = r.List("mods").Select(m => b.Mods[m]).ToList();
+                Assert.That(mods.Count, Is.InRange(2, 3), r.Id);
+                Assert.AreEqual(mods.Count, mods.Select(m => m.Kind).Distinct().Count(), r.Id);
+            }
+            Assert.AreEqual(3, b.Mods.Values.Count(m => m.Fits.Count > 0), "each gun has one of its own");
+        }
+
         [Test]
         public void EveryGunHasThreeBuilds()
         {
@@ -439,7 +477,7 @@ namespace GE.Survival.Gear.Tests
             Assert.IsNull(two.Mods[0]);
         }
 
-        static Inventory.Inventory NewPack(Table things) => new Inventory.Inventory { StackOf = id => things[id].Whole("stack") };
+        internal static Inventory.Inventory NewPack(Table things) => new Inventory.Inventory { StackOf = id => things[id].Whole("stack") };
 
         static List<string> Out(Inventory.Inventory pack)
         {

@@ -1,0 +1,35 @@
+id,machine,kind,health,material,covers,gives,works,about
+roller_core,roller,core,0,machine_core,,power_cell,0.1,Its life
+roller_head,roller,part,30,machine_part,,lens,0.083,Lost: blind; it goes for noise
+roller_leg_motor,roller,part,30,machine_part,,moving_part,0.333,Lost: half speed
+patrol_core,patrol_machine,core,0,machine_core,,power_cell,0.1,Its life
+patrol_head,patrol_machine,part,30,machine_part,,lens,0.083,Lost: blind; it goes for noise
+patrol_leg_motor,patrol_machine,part,30,machine_part,,moving_part,0.333,Lost: half speed
+shepherd_core,shepherd,core,0,machine_core,,power_cell,0.25,Its life
+shepherd_order_coil,shepherd,part,40,machine_part,,chip,0.333,Lost: the swarm has no orders and no wall
+shepherd_hoist,shepherd,part,40,machine_part,,moving_part,0.6,Lost: a blow every 6 s and not every 2 s
+shepherd_catch,shepherd,part,40,machine_part,,,0,Lost: no more blows
+shepherd_walk_drive,shepherd,part,60,machine_part,,moving_part,0.6,Lost: it stays where it is
+shepherd_knee_left,shepherd,part,40,machine_part,,,0,Lost: half speed; both: on its knees
+shepherd_knee_right,shepherd,part,40,machine_part,,,0,Lost: half speed; both: on its knees
+shepherd_grip_left,shepherd,part,40,machine_part,,,0,Lost: the rail is slow to rise; both: it falls
+shepherd_grip_right,shepherd,part,40,machine_part,,,0,Lost: the rail is slow to rise; both: it falls
+shepherd_chest_left,shepherd,plate,100,machine_plate,shepherd_core,metal,1,Chest
+shepherd_chest_right,shepherd,plate,100,machine_plate,shepherd_core,metal,1,Chest
+shepherd_back_left,shepherd,plate,50,machine_plate,shepherd_core,metal,1,Back
+shepherd_back_right,shepherd,plate,50,machine_plate,shepherd_core,metal,1,Back
+shepherd_back_low,shepherd,plate,50,machine_plate,shepherd_order_coil,metal,1,Back
+shepherd_guard_motor,shepherd,plate,60,machine_plate,shepherd_hoist,metal,1,Hammer guard
+shepherd_guard_catch,shepherd,plate,60,machine_plate,shepherd_catch,metal,1,Hammer guard
+shepherd_hip_left,shepherd,plate,60,machine_plate,shepherd_walk_drive,metal,1,Hip
+shepherd_hip_right,shepherd,plate,60,machine_plate,shepherd_walk_drive,metal,1,Hip
+shepherd_knee_plate_left,shepherd,plate,40,machine_plate,shepherd_knee_left,metal,1,Knee
+shepherd_knee_plate_right,shepherd,plate,40,machine_plate,shepherd_knee_right,metal,1,Knee
+shepherd_arm_plate_left,shepherd,plate,40,machine_plate,shepherd_grip_left,metal,1,Arm
+shepherd_arm_plate_right,shepherd,plate,40,machine_plate,shepherd_grip_right,metal,1,Arm
+shepherd_hood,shepherd,plate,60,machine_plate,,metal,1,A false face with nothing under it
+charger_core,charger,core,0,machine_core,,,0,Its life; its open vent shows it too
+charger_front,charger,plate,150,machine_plate,charger_core,,0,Shell
+charger_left,charger,plate,150,machine_plate,charger_core,,0,Shell
+charger_right,charger,plate,150,machine_plate,charger_core,,0,Shell
+charger_rear,charger,plate,150,machine_plate,charger_core,,0,Shell

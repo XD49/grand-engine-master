@@ -3,3 +3,5 @@ rifle,Rifle,rifle,1,8,12,10,2,rifle,3
 shotgun,Shotgun,shotgun,1,81,87,1.2,2.5,shotgun,3
 sniper,Long rifle,sniper,1,100,120,0.9,3,sniper,3
 rifle_2,Rifle II,rifle,2,11,16,10,2,rifle,3
+shotgun_2,Shotgun II,shotgun,2,109,117,1.2,2.5,shotgun,3
+sniper_2,Long rifle II,sniper,2,135,162,0.9,3,sniper,3

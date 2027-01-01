@@ -1,0 +1,29 @@
+{
+    "name": "GE.Survival.Machines.Tests",
+    "rootNamespace": "GE.Survival.Machines.Tests",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Kept",
+        "GE.Survival.Gear",
+        "GE.Survival.Machines",
+        "GE.Survival.Items",
+        "GE.Survival.Inventory",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -3,6 +3,7 @@
     "rootNamespace": "GE.Survival.Gear",
     "references": [
         "GE.Survival.Core",
+        "GE.Survival.Inventory",
         "GE.Survival.Kept"
     ],
     "includePlatforms": [],

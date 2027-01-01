@@ -33,18 +33,7 @@ namespace GE.Survival.Gear
             return ((float)(Math.Cos(a) * r), (float)(Math.Sin(a) * r));
         }
 
-        // the nth number of this shot, from 0 up to 1
-        float Draw(int n)
-        {
-            unchecked
-            {
-                ulong x = Seed + (ulong)(n + 1) * 0x9E3779B97F4A7C15UL;
-                x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9UL;
-                x = (x ^ (x >> 27)) * 0x94D049BB133111EBUL;
-                x ^= x >> 31;
-                return (x >> 40) / (float)(1 << 24);
-            }
-        }
+        float Draw(int n) => Draws.Of(Seed, n);
     }
 
     // When the gun in his hands fires. One player's, never saved. It knows no weapon type: one round, a burst and two shells are all in the numbers.
