@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: note
+at: 2027-01-01T10:39:38Z
+---
+Lead home, joint-17: Coder 5's hand-in is READY. Take f5b65d7e0 on survival/joint-17-coder5, built on 276ea3144; it replaces 49918cb49. In it, all OFF by default: worn by hand + hot stone (gear.worn_by_hand), the unarmed walk with the 14 degree lean (anim.plain_walk; no lean with the rifle in his hands), and the clip 'climb stand to freehang' (our own Mixamo clip, 0.4 MB, used by the animator but missing from git). Checks: worn by hand ON, new start and OFF passed; 300 of 300 rifle shift clicks; walk ON leans 14.0, OFF 0.0; storage box and 184 Loop tests passed before the last small fixes; compile and offline tests clean, only the 8 old reds. NOT checked: OFF against joint-16 picture by picture; the lean on slopes or with the pack. For you: the three window files change by 20 lines added and 5 removed, listed in reports/loop/worn-by-hand-1/WORN-BY-HAND-1_coder5.md. One new static field MixSettings.Source in PlayerRig.cs (shared settings, the same for every player): Coder 6 expects PlayerDebtTests to count one place more and go red at the merge, so count player_debt.csv again there; not a fault. Still to come from home: Coder 4 only.
