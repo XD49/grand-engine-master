@@ -1,6 +1,6 @@
 ---
 name: art-base-body-state
-description: "1 Jan 2027 Art seat state - v04 rejected (v03 stays); boards A/C done; queue PS2-STUDY-1 (870/1800/3500), then D1 pilot-helmet board, then under-suit concept"
+description: "1 Jan 2027 Art seat state - v04 rejected (v03 stays); boards A/C done; PS2-STUDY-1 + D1 sent; waiting for verdicts, then under-suit concept"
 metadata:
   node_type: memory
   type: project
@@ -18,7 +18,14 @@ The Art seat session (local_860ddac3-c761-41b2-adf9-da21dcd38c18) reports to the
   - Helmet = "The pilot hard helmet in the bottom left photo" on A3 (1950s X-1E pilot: hard shell, visor, oxygen mask, laced partial-pressure suit). NOT mesh hoods.
 - No game screenshots or model rips, ever (not ours to reproduce). The B1 screenshot board and its src/b1 were DELETED from disk and were never in git.
 - Polygon rule, final word: the director said "maybe can be higher poly a little bit ... look at the Metal Gear Solid in PlayStation 2 ... low poly but still enough that it's trying to be high poly". This replaced an earlier "no more polygons" rule.
-- QUEUE:
+- DONE 1 Jan (sent to the Lead and the director):
+  - PS2-STUDY-1: reports/art/ps2-study-1/PS2_study_1_close.jpg and _behind.jpg. Scripts in tools/art/ps2_study_1/ (db815b48e). The blend is at ArtSource/Characters/BaseMesh/ps2_study_1/ps2_study_1b.blend (disk only).
+    - Findings: 1,800 is the first budget that reads as PS2. From behind at game distance, 1,800 and 3,500 look the same.
+    - Art's pick: about 2,000-2,500 tris, hand-built, with most of the added triangles in the head and hands.
+  - D1: reports/art/base-body-ref-1/D1_geared_pilot_helmet.jpg (PD helmet photos in art-out/.../src/d1).
+  - The v03 hand IS a mitten (four fingers fused). An earlier note called it 'fingers'; that note was wrong.
+- NOW: waiting for the director's verdict on PS2-STUDY-1 and D1. Then comes the first under-suit concept.
+- QUEUE (as given):
   1. PS2-STUDY-1 (first): our own study from the v03 body at 3 whole-body budgets (870 / about 1,800 / about 3,500), frozen Mixamo skeleton. For each budget: a grey wireframe and a smooth-shaded view. Two phone pictures, 1920 wide with big labels: (1) the three close on head + shoulders + collar + one hand, (2) the three from behind at game camera distance. Whole-body count printed big. Say frankly which budget first reads as PS2 and what each step buys. Era budgets from memory are fine, marked as such.
      - Plan: decimate the Rocketbox Male_Adult_04 (MIT) mesh to each budget. It was downloaded to D:/Game Dev/art-out/ps2-study-1/src/.
      - Rocketbox head textures are in art-out/base-body-1/src/rocketbox (m004). A photo face may use only CC0 or public-domain sources, or a licence that allows it; Rocketbox is MIT and stays a stand-in.
@@ -38,7 +45,7 @@ The Art seat session (local_860ddac3-c761-41b2-adf9-da21dcd38c18) reports to the
 
 **BASE-BODY-REF-1: all 7 boards were sent to the Lead on 1 Jan; waiting for the director's picks.**
 - Boards: reports/art/base-body-ref-1/*.jpg. Scripts: 7a4a841e1.
-- Art's picks (superseded by the orders above): A1 with A4 wraps as found gear; B at 3,500-4,500 tris with a real head of about 1,000-1,200 tris (the head is 136 tris now; the hands already have 150 tris each with fingers); seams placed on clothing seams (raglan or yoke); cold shown as frost-bead and red-skin decals.
+- Art's picks (superseded by the orders above): A1 with A4 wraps as found gear; B at 3,500-4,500 tris with a real head of about 1,000-1,200 tris (the head is 136 tris now; the hands are 150-tri mittens); seams placed on clothing seams (raglan or yoke); cold shown as frost-bead and red-skin decals.
 
 **Earlier brief: BASE-BODY-REF-1, reference boards for the director's phone**
 - Format: 1920 wide, a big title, 4-6 large pictures, and one line on what we take from it. Free sources only. Open each board before sending it, and send each one to the Lead as soon as it is ready.
