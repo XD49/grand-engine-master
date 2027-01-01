@@ -119,6 +119,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 Say($"  0: every 10 cm within 45 m: {all} points nearest to ice; no ice is drawn at {old} of them; of those the rule carries him at {rule} (before this mend: all {old}), the collider at {col}"); Check22(rule == 0 && col <= old / 100, "0: nowhere does ice carry him where none is drawn");
             }
+            // JOINT-17 (the Lead 1 Jan): no place at all is NOT TESTED alone; places found but fewer than five stays red
+            if (ps.Count == 0) { watchSw = false; GateInput.End(); Pump32(false); Say($"RESULT cwIce seed {T.Seed}: NOT TESTED: no way of thin ice into deep water, at the fixed point or around his start"); Done(1); yield break; }
             Check22(ps.Count >= 5, "five places of their own"); if (ps.Count < 5) { watchSw = false; GateInput.End(); Pump32(false); Say($"RESULT cwIce seed {T.Seed}: {fails22} RED, NOT TESTED: fewer than five ways of thin ice into deep water, at the fixed point or around his start"); Done(1); yield break; }
 
             // ===== 1. he walks out and stops at the crack =====

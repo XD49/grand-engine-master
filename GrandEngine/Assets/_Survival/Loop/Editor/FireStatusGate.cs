@@ -24,7 +24,7 @@ namespace GE.Survival.Loop.EditorTools
         //   -executeMethod GE.Survival.Loop.EditorTools.LoopTools.FireFlickerGate   (WINDOWED)
         static bool flickOnly;
         public static void FireFlickerGate() { flickOnly = true; FireStatusGate(); }
-        public static void FireStatusGate() { GE.Survival.FireScene.WoodFireRig.RoofOn = GE.Survival.FireScene.WoodFireRig.FireWordsOn = true; GateGo(Switched(FireStatusRun()), PlaygroundTools.ScenePath, () => { GateInput.StopToTurn = true; PlaygroundTools.MakeScene(); }); } // TRUNK-MERGE-1: this gate measures ROOF-1 and the fire words, so it turns both switches on for its run
+        public static void FireStatusGate() { GE.Survival.FireScene.WoodFireRig.RoofOn = GE.Survival.FireScene.WoodFireRig.FireWordsOn = true; GateGo(Switched(FireStatusRun()), PlaygroundTools.ScenePath, () => { GateInput.StopToTurn = true; var keep = System.IO.File.ReadAllBytes(PlaygroundTools.ScenePath); afterGate = () => System.IO.File.WriteAllBytes(PlaygroundTools.ScenePath, keep); PlaygroundTools.MakeScene(); }); } // TRUNK-MERGE-1: this gate measures ROOF-1 and the fire words, so it turns both switches on for its run
         static IEnumerator Switched(IEnumerator run) { try { while (run.MoveNext()) yield return run.Current; } finally { GE.Survival.FireScene.WoodFireRig.RoofOn = GE.Survival.FireScene.WoodFireRig.FireWordsOn = false; } }
 
         // a "Lasts the night" is right only if the real flames went on at least to dawn (a "Will not last" is the safe side and never fails here)

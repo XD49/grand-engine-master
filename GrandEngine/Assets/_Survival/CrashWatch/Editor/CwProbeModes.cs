@@ -62,7 +62,29 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (CraftSlice.On && cs)
             {
                 for (int i = 0; i < CraftSlice.BenchCosts; i++) inv.Inv.Add(CraftSlice.BenchPays, CraftSlice.BenchPays);
-                for (int a = 0; a < 12 && !cs.BenchBuilt; a++) { var by = cs.BenchAt + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 2.2f; by.y = CrashWatchRig.I.GroundY(by.x, by.z); O.Move.Place(by, a * 30f + 180f); yield return Go(0.4f); inv.ByHand(1); yield return Go(0.4f); }
+                if (CraftSlice.BenchByHammer)
+                {   // grid.frame on: the bench is a hammer piece and the by-hand row refuses it by design (PLAY-FIX-4), so it is built the hammer's way, as HudBenchPiece does
+                    var g = Object.FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>(); const string Hm = GE.Survival.Loop.Grid.GridBuild.HammerId;
+                    if (g && g.Hammers == 0) inv.Inv.Add(Hm, Hm);
+                    int hs = -1; for (int i = 0; i < inv.Inv.Slots.Length; i++) if (!inv.Inv.Slots[i].Empty && inv.Inv.Slots[i].Id == Hm) { hs = i; break; }
+                    if (hs >= inv.Inv.BarSlots) { for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Empty) { GE.Survival.Inventory.Moves.Move(inv.Inv, hs, i, 1); hs = i; break; } }
+                    var piece = g ? g.MenuExtras("camp").Find(x => x.Id == GE.Survival.Loop.Grid.GridBuild.BenchId) : null; var cam = T.Camera;
+                    if (g && cam && piece != null && hs >= 0 && hs < inv.Inv.BarSlots)
+                    {
+                        inv.Select(hs); yield return Go(0.3f); g.OpenMenu(); g.MenuPick(piece); yield return Go(0.2f);
+                        for (int a = 0; a < 8 && !g.AimOk; a++)
+                        {
+                            float yaw = a * 45f; var spot = cs.BenchAt + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 1.5f; spot.y = CrashWatchRig.I.GroundY(spot.x, spot.z);
+                            var by = spot - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 3f; by.y = CrashWatchRig.I.GroundY(by.x, by.z); O.Move.Place(by, yaw); cam.ResetView(yaw); yield return Go(0.2f);
+                            var d = spot - cam.transform.position; cam.Yaw = yaw; cam.Pitch = Mathf.Atan2(-d.y, Mathf.Max(0.05f, new Vector3(d.x, 0f, d.z).magnitude)) * Mathf.Rad2Deg; yield return Go(0.3f);
+                        }
+                        Say($"  FORCED: the hammer's way (grid.frame on): the bench in the hammer ({g.HeldExtra == piece}), the place takes it {g.AimOk} (\"{g.AimWhy}\")");
+                        if (g.AimOk) { GE.Survival.Loop.Grid.GridBuild.GateLeft = true; yield return Go(0.6f); }
+                    }
+                    else Say($"  FORCED: the hammer's way (grid.frame on) cannot start: builder {(bool)g}, camera {(bool)cam}, bench in the camp menu {piece != null}, hammer on the bar {hs >= 0 && hs < inv.Inv.BarSlots}");
+                    inv.Inv.Selected = -1; yield return Go(0.3f);
+                }
+                for (int a = 0; a < 12 && !cs.BenchBuilt && !CraftSlice.BenchByHammer; a++) { var by = cs.BenchAt + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 2.2f; by.y = CrashWatchRig.I.GroundY(by.x, by.z); O.Move.Place(by, a * 30f + 180f); yield return Go(0.4f); inv.ByHand(1); yield return Go(0.4f); }
                 Check22(cs.BenchBuilt, $"FORCED: the bench stands (can he build it: {cs.CanBuildBench}; {cs.BenchNeeds})"); yield return Go(0.4f); cs.OpenList(); yield return Go(0.3f);
                 Check22(cs.ListOpen, $"FORCED: its list is opened by the gate's own call, he stands {Flat(T.Player.transform.position - cs.BenchAt).magnitude:0.0} m from it");
             }

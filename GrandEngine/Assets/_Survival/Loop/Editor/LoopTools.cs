@@ -195,6 +195,7 @@ namespace GE.Survival.Loop.EditorTools
         static void Done()
         {
             if (mouseUnproven > 0) Debug.Log($"LOOPC NOT PROVEN IN BATCH: {mouseUnproven} left mouse lines"); mouseLines = false; mouseUnproven = 0;
+            afterGate?.Invoke(); afterGate = null; // JOINT-17 (the Lead 1 Jan): a gate that rewrites a scene to run in puts the file back: a check leaves no asset changed
             running = false; EditorApplication.update -= Step; GateInput.End(); LoopInventory.OldBarSpawn = false; Application.logMessageReceived -= OnLog;
             Debug.Log($"LOOPC errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             foreach (var f in fails) Debug.Log("LOOPC FAIL " + f);
@@ -216,10 +217,10 @@ namespace GE.Survival.Loop.EditorTools
         {
             // JOINT-17 (the Lead 1 Jan): a claim only the real left mouse proves. In batch the cursor never locks, so the game does not take the button:
             // such a line reads NOT PROVEN IN BATCH, neither red nor green (the gate then ends UNPROVEN, not PASSED)
-            if (mouseLines && Application.isBatchMode && !GE.Survival.Core.CursorGate.Locked) { mouseUnproven++; Debug.Log($"LOOPC NOT PROVEN IN BATCH (left mouse): {what} (it read {(ok ? "true" : "false")})"); if (!unproven.Contains("left mouse")) unproven += (unproven == "" ? "" : "; ") + "the left mouse lines cannot be proven in batch"; return; }
+            if (mouseLines && Application.isBatchMode && Cursor.lockState != CursorLockMode.Locked) // the real lock: CursorGate.Locked also counts Driven, which the gate's own input sets while the game still ignores the button { mouseUnproven++; Debug.Log($"LOOPC NOT PROVEN IN BATCH (left mouse): {what} (it read {(ok ? "true" : "false")})"); if (!unproven.Contains("left mouse")) unproven += (unproven == "" ? "" : "; ") + "the left mouse lines cannot be proven in batch"; return; }
             Debug.Log($"LOOPC {(ok ? "ok" : "NOT")}: {what}"); if (!ok) fails.Add(what);
         }
-        static bool mouseLines; static int mouseUnproven;
+        static bool mouseLines; static int mouseUnproven; static System.Action afterGate;
 
         static LoopRig L => Object.FindAnyObjectByType<LoopRig>();
         static LoopInventory I => Object.FindAnyObjectByType<LoopInventory>();
