@@ -2,6 +2,29 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 1 Jan 2027, SHEPHERD-3: the pile driver as a lonely dreadful machine (newest)
+
+Director: "I like B idea. However please make it look cool and lonely dreadful robot.. elden ring but machine. Looks." The IDEA is B (drop hammer wakes one shell per blow). The LOOK is this round.
+
+All three pictures are hand drawn by Art 2 (Pillow). No Codex, no AI, nothing downloaded.
+
+| Picture | What it shows |
+|---|---|
+| `SHEPHERD3_reference_board.jpg` | Six method points (height and thinness, stoop, one oversized tool, no face, hanging things, one vertical in fog) as my own weak/strong thumbnails, and six real machines as my own sketches. Works named in words. |
+| `SHEPHERD3_silhouettes.jpg` | Six silhouettes: 1 standard, 2 cross carrier, 3 hunchback, 4 gallows, 5 one arm, 6 compass. Clear view with the player and a roller, all six at 30 m in fog among 20 rollers, and at 10 m in two rows. How each one fails. My top two: 6, then 2. |
+| `SHEPHERD3_top_two_tone.jpg` | 6 COMPASS and 2 CROSS CARRIER in flat tone with plates, core, hoist motor, hammer, fire; walk in 3 key poses, blow in 3 key poses; 14 plates each. |
+| `SHEPHERD3_REFERENCES.md` | Named works and machines with links. |
+
+Frank:
+
+- These are outlines and flat tone. "Cool" is not proven yet; that needs a painted or 3D pass.
+- Every view is from the side. No front views.
+- 2 cross carrier is the most human of my two picks: a bent porter with a beam. 6 compass is the least human but its walk is untested and carries the most animation risk.
+- The links in the references file were written from memory and not opened.
+- No hit boxes this round. They follow for the picked look.
+
+Tools: `tools/shep3.py [ref|sil|tone|all]`.
+
 ## STATUS 1 Jan 2027, IRIS: the eye hole is decided (newest)
 
 The director chose eye option 1, the IRIS OF CAST LEAVES (not the furnace door). Spike kind is DECIDED too: C, the short thick spikes (about 40 cast pyramids on the ball).
