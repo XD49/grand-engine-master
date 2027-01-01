@@ -94,6 +94,7 @@ namespace GE.Survival.Hud.EditorTools
                 int opens = 0, reached = 0, edgeOpen = 0, edgeReached = 0; for (int i = 0; i < open.Length; i++) { bool op = open[i] != 0, re = cost[i] != int.MaxValue, ed = i % nx == 0 || i % nx == nx - 1 || i / nx == 0 || i / nx == nz - 1; if (op) opens++; if (re) reached++; if (ed && op) edgeOpen++; if (ed && re) edgeReached++; }
                 int gc = Cell(g), bc = built.y * nx + built.x; bool bIn = built.x >= 0 && built.y >= 0 && built.x < nx && built.y < nz; var me = O.Valley.Player.transform.position;
                 Log($"   !!   {nm}: THE MAP round ({sw.Site.x:0.0}, {sw.Site.z:0.0}), {nx} x {nz} cells: {opens} open; the way reaches {reached} of them, and {edgeReached} of {edgeOpen} open cells at the edge. The goal's own cell is {(gc < 0 ? "OFF THE MAP" : open[gc] != 0 ? "open" : "CLOSED")}; the way begins in cell {built}{(bIn ? $", {(open[bc] != 0 ? "open" : "CLOSED")}, {FlatM(new Vector3(o.x + (built.x + 0.5f) * c, 0f, o.y + (built.y + 0.5f) * c), g):0.0} m from the goal" : ", off the map")}. He stands at ({me.x:0.0}, {me.z:0.0})");
+                Across(sw, nm, cost, open, hgt, nx, nz, o, c, gc);
                 Log("   !!   2 m a letter, north on top: . the way reaches it, o open but NO way, # closed, G goal, H he, M a machine");
                 for (int z = nz - 2; z >= 0; z -= 2)
                 {
@@ -105,6 +106,23 @@ namespace GE.Survival.Hud.EditorTools
                     }
                     Log(sb.ToString());
                 }
+            }
+        }
+
+        // the line where the way ends: in the goal's column and three more, each cell there as the map has it and as the land is now, and who closes it
+        static void Across(SwarmRig sw, string nm, int[] cost, byte[] open, float[] hgt, int nx, int nz, Vector2 o, float c, int goal)
+        {
+            var g = O.Valley.Ground; var wall = Inside(sw, "wall") as byte[]; var snow = Inside(sw, "snowC") as byte[];
+            string Who(float x, float z) => $"{(g.Contains(x, z) ? "" : " off the land,")}{(sw.Blocked != null && sw.Blocked(x, z) ? " the wreck's rule," : "")}{(SwarmSolids.Count > 0 && SwarmSolids.At(x, z, g) ? " a solid," : "")}{(g.WaterDepth(x, z) > 0.01f ? $" water {g.WaterDepth(x, z):0.0} m," : "")}";
+            int off = 0, offOpen = 0; float most = 0f; int mostAt = 0; for (int i = 0; i < open.Length; i++) { float x = o.x + (i % nx + 0.5f) * c, z = o.y + (i / nx + 0.5f) * c; bool shut = Who(x, z) != "" && !(g.Contains(x, z) && g.WaterDepth(x, z) > 0.01f && Who(x, z).StartsWith(" water")); if (shut == (open[i] != 0)) offOpen++; if (open[i] == 0) continue; float d = Mathf.Abs(hgt[i] - g.SurfaceHeight(x, z)); if (d > 0.25f) off++; if (d > most) { most = d; mostAt = i; } }
+            Log($"   !!   {nm}: map against the land now: {off} open cells differ by over 25 cm in height, the most {most:0.00} m at ({o.x + (mostAt % nx + 0.5f) * c:0.0}, {o.y + (mostAt / nx + 0.5f) * c:0.0}); {offOpen} cells are open on one and closed on the other; {SwarmSolids.Count} solids; the land from ({g.Origin.x:0.0}, {g.Origin.y:0.0}), {g.SizeX:0.0} x {g.SizeZ:0.0} m");
+            int whole = 0; for (int z = 0; z < nz; z++) { int shut = 0; for (int x = 0; x < nx; x++) if (open[z * nx + x] == 0) shut++; if (shut > nx / 2) { whole++; Log($"   !!   {nm}: in the row z {o.y + (z + 0.5f) * c:0.0} {shut} of {nx} cells are closed"); } } if (whole == 0) Log($"   !!   {nm}: no row is closed over half its width");
+            int gx = Mathf.Max(0, goal) % nx, gz = Mathf.Max(0, goal) / nx;
+            foreach (int x in new[] { gx, 8, nx / 4, nx - 8 }) foreach (int dir in new[] { 1, -1 })
+            {
+                int z = gz; while (z >= 0 && z < nz && !(cost[z * nx + x] == int.MaxValue && (z + dir * 3 < 0 || z + dir * 3 >= nz || cost[(z + dir * 3) * nx + x] == int.MaxValue))) z += dir; if (z < 0 || z >= nz) continue;
+                float X = o.x + (x + 0.5f) * c; string s = ""; for (int q = z - dir * 3; q != z + dir * 5; q += dir) { if (q < 0 || q >= nz) continue; int i = q * nx + x; float Z = o.y + (q + 0.5f) * c; s += $"{System.Environment.NewLine}          z {Z:0.0}: {(open[i] != 0 ? "open" : "CLOSED")}, {(cost[i] == int.MaxValue ? "no way" : "cost " + cost[i])}, map {hgt[i]:0.00} m, land {g.SurfaceHeight(X, Z):0.00} m, wall {(wall != null ? wall[i] : 0)}, snow price {(snow != null && snow.Length > i ? snow[i] : 0)};{Who(X, Z)}"; }
+                Log($"   !!   {nm}: column x {X:0.0}, the way ends going {(dir > 0 ? "north" : "south")}:{s}");
             }
         }
 
@@ -154,6 +172,7 @@ namespace GE.Survival.Hud.EditorTools
             SwarmSleeper sl = null; foreach (var s in CrashWatchSleepers.Made) if (s && !s.Taken && (!sl || FlatM(s.transform.position, r.SiteAt) < FlatM(sl.transform.position, r.SiteAt))) sl = s;
             Say(sl, "a sleeper stands in this world"); if (!sl) yield break; var sp = sl.transform.position; var f = sl.transform.forward; var off = sp - r.SiteAt; off.y = 0f; var from = sp + off.normalized * 125f; bool rule = CrashWatchPatrol.ByPlayer; const float Most = 185f; // a part of the night is 200 s
             IEnumerator Next() { int n = TakeOut(pat); if (n > 0) Log($"   --   the check takes {n} machine(s) away before the next place"); yield return null; }
+            if (enemyPart == "edge") { foreach (float m in new[] { 100f, 25f }) { var p = PlaceOff(m); yield return Next(); yield return Place($"{(m == 100f ? "F" : "G")}, a fire {m:0} m from the wreck", p, p + Vector3.forward * 1.8f, Most, Ask.Fire, null, m == 100f ? 2 : 0); } yield break; } // the two places where they stood still, alone
             yield return Next(); yield return Place("A1, 125 m from the sleeper, no fire", from, null, Most, rule ? Ask.Him : Ask.Wreck, sl, 1);
             yield return Place("A2, he goes to the sleeper while they are about, no fire", sp + f * 7f, null, 45f, Ask.Print, sl);
             yield return Next(); yield return Place("B1, at the sleeper as the part of the night begins, no fire", sp + f * 7f, null, Most, rule ? Ask.Him : Ask.None, sl, 2);
