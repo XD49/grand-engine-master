@@ -765,3 +765,60 @@ Compiled at the first try: 0 errors, 5 PASS 0 FAIL, switches off = today (0 diff
 - **The slope gale, same instant, approved / A / A + B:** the three differ little from this camera; A adds some height on the far left. This view does not show the change.
 - **The smears on the wall: better, still NO.** `wind15_wall_along_face_smears_30fps.webp`. Not cotton balls any more: soft grey blots smeared along the face, joined. Most of the hard-cornered rags are gone (one is still there in one frame of four). "Lift a bit before it hit the wall": not clearly. "At the wall it curl up": no, it reads as smoke stains on the wall, not a roll.
 - The map slices: compiled and the wall views still show the wall blocking; their timing waits for the alone run.
+
+## Runs g27 to g31 (wind16): a higher curve, the four mends, falling snow in the view
+
+Order wind16 (the director on the first height curve: "I think wind this strong can even be higher .. can we see it with snow too ?").
+Code: `f15305b7d` plus the bench's falling-snow lines of this commit. Pictures only, no cost numbers.
+
+| run | time | others | what | result |
+|---|---|---|---|---|
+| g27 | 19:16:11 to 19:19:00 | 1 | the whole picture set | compiled first try, 5 PASS 0 FAIL, off = today 0. NO FALLING SNOW in any frame |
+| g28 | 19:20:49 to 19:22:02 | 0 | one view, counting particles | the old flakes: 8 000 alive, drawing switched OFF; the newer falling snow: 0 alive |
+| g29 | 19:22:52 to 19:22:56 | 0 | a log line | DID NOT COMPILE (my line named another team's part; the bench may not) |
+| g30 | 19:23 to 19:24:36 | 0 | the same, read by name | the falling snow's driver: "share given away 1", near flakes off |
+| g31 | 19:25:16 to 19:27:38 | 0 | the whole picture set again | 0 errors, 5 PASS 0 FAIL, off = today 0 (both views). Falling snow alive and seen |
+
+### What is weak, first
+
+1. **The ground still goes nearly white** in about half the frames once the falling snow's fog is on. Without it (still 1 of the sheet) the blue shadow and the grain survive at his feet, so mend (a) works on my part; the whitening that is left is my low sheets farther out plus the weather's fog.
+2. **20 m/s (8 m) is hard to tell from 14 m/s (4 m).** The veil above head height is too faint to read as height; what reads is the low layer, and that is the same in both.
+3. **The far forest is still a pale wall in the snow views.** That is the fog of the weather row (6 to 45 m), not my veil. See "what the bench does" below: I had to pick a fog.
+4. **Bars:** fewer and broken, but level bright bands still cross the left trunks in some frames.
+5. **The falling snow is thin and reads as a few white dashes** on the dark trunks, almost unseen against the pale air. It is the game's, not mine.
+6. The lens blot: none in the eight clip frames opened (two clips, frames 15, 65, 115, 165).
+
+### The game's falling snow: what I found
+
+- It is NOT the particle rain in `Snow/SnowRig.cs` ("Falling snow"). That one runs (8 000 alive) but `Weather/Look/SnowIntensity.cs` hides its drawing and draws the falling snow itself: "Wind streaks", "Near streaks", "Near soft flakes".
+- **It reads the world's one wind** (`Weather.WindMs`, `SnowRig.WindToward`), not the wind field. In the open its direction and speed agree with my blown snow. At a wall or in a lee it will not bend or stop. Nothing was faked: no second wind.
+- **The game has no gale row and no 20 m/s row.** Rows: snowfall (5 m/s, held at 2 m/s by the mild day), blizzard (15 m/s, 3 500 flakes a second, 8 cm an hour, fog 1 to 14 m).
+- **In the bench's day nothing fell**, even with the blizzard held: the driver's `YieldShare` (the night look test's hand-over number) stood at 1, which multiplies the count to 0, and `NearOn` was off (the mild day's rule). NOT CHECKED whether the share also stays at 1 in the real game by day; if it does, that is a fault for the falling snow's owner.
+- The game also has its own "Ground-blown snow (snow ladder)" particles (4 000 to 9 700 alive). Their object stood 1 100 m from the camera, so they are not in these pictures. Two ground-blown snows exist; one force should mean one.
+
+### What the bench does in a `_snow` view (all in memory, put back after the view)
+
+- holds the blizzard row, with its wind set to the view's m/s (14, 20), so the weather, the falling snow and my look have ONE speed;
+- uses the snowfall row's fog (6 to 45 m) instead of the blizzard's own 1 to 14 m, or nothing of the height could be seen; `_wout` keeps the row's own fog (the true white-out, extra sheet, still 4);
+- sets the driver's share back to 0 and its near flakes on, as the night rule does for hard weather.
+
+### Switches of each picture (base set `hazebest+snowbest+colour2`, all else off)
+
+| file (reports/lead/day-look-1/haze/) | m/s | switches / name flags |
+|---|---|---|
+| wind16_gale_14ms_higher_curve_falling_snow_30fps.webp | 14 | look.snow_aloft, look.snow_aloft_high, falling snow (`_c2_aloft_snow`) |
+| wind16_blizzard_20ms_higher_curve_falling_snow_30fps.webp | 20 | the same |
+| wind16_sheet_four_stills.jpg, still 1 | 14 | look.snow_aloft |
+| still 2 | 14 | look.snow_aloft, falling snow |
+| still 3 | 14 | look.snow_aloft, look.snow_aloft_high, falling snow |
+| still 4 | 20 | look.snow_aloft, look.snow_aloft_high, falling snow |
+| wind16_sheet_extra_stills.jpg (for the Lead) | 14 / 14 / 10 / 15 | none (the approved gale) / aloft + high / aloft + high / aloft + high with the blizzard row's own fog |
+
+Camera: the wind15 one (x 70, z -1094, looking 185, pitch 3, eye 1.7 m, field of view 60).
+
+### The levers, with the real fact beside each
+
+- `look.snow_aloft_high` (off): heights 0.2 / 1 / 4 / 8 m at 6 / 10 / 14 / 20 m/s. In life blown snow stays under knee height in a fresh wind, passes head height in a gale, and in a blizzard fills the air tens of metres up, so that ground and sky cannot be told apart.
+- Near the eye the low layer is 35 % at 2 m, full from 12 m: in life one sees one's own boots through drifting snow and loses the ground some metres out.
+- Above head height the snow is greyer and thinner: in life high blown snow is a veil that dims what is behind it; it is not bright like the dense layer at the ground.
+- Nothing of it is drawn within 1.5 m of the eye.
