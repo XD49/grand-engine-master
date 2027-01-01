@@ -104,3 +104,68 @@ Metres from the feet; width, height, depth; front + / back -. Plate boxes follow
 | C lamp bearer | Lamp on neck | 2.95 | 0.36 | 0.34 | 0.36 | +1.50 |
 | C lamp bearer | Leg drive x4 | 1.55 | 0.30 | 0.30 | 0.30 | +-0.60 |
 | C lamp bearer | Frame and legs | 1.15 | 0.90 | 2.30 | 2.00 | 0 |
+
+
+## SHEPHERD-4: the CROSS CARRIER, 14 plates and components (1 Jan 2027)
+
+This is the decided Shepherd look. It replaces every Shepherd table above. Measured from the block model `tools/carrier.py` (output `work/c4_boxes_walk.json`, `c4_boxes_plant.json`). Picture: `SHEPHERD4_plates_boxes.jpg`.
+
+Metres. Centre height from the feet; width is left-right, depth is front-back. Front/back = box centre in front (+) or behind (-) of the axle. Left/right = left (+), right (-). The machine faces forward.
+
+Weak points: boxes are upright boxes around tilted plates, so back and chest boxes (2 to 6) are bigger than the plates; two sets are given because the frame tips from 42 to 64 degrees and the rail goes upright; boxes that follow the bones would need only one set. The leg boxes are for one leg position only. The component list and what each does when broken is a plan, not a decision.
+
+### Walking
+
+| # | Box | Under it | Centre height | Width | Height | Depth | Front/back | Left/right |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Hood | nothing (empty cover) | 2.65 | 0.66 | 1.32 | 0.67 | +1.31 | +0.00 |
+| 2 | Back plate, upper | pump | 2.97 | 0.54 | 0.52 | 0.48 | +0.72 | +0.00 |
+| 3 | Back plate, middle | CORE (from behind) | 2.58 | 0.60 | 0.50 | 0.47 | +0.36 | +0.00 |
+| 4 | Back plate, lower | coil | 2.20 | 0.66 | 0.49 | 0.45 | +0.01 | +0.00 |
+| 5 | Chest plate, upper | pump | 2.32 | 0.44 | 0.43 | 0.48 | +1.10 | +0.00 |
+| 6 | Chest plate, lower | coil | 1.85 | 0.50 | 0.46 | 0.51 | +0.58 | +0.00 |
+| 7 | Flank plate, left | CORE (from the left) | 2.27 | 0.05 | 0.87 | 0.91 | +0.54 | +0.29 |
+| 8 | Flank plate, right | CORE (from the right) | 2.27 | 0.05 | 0.87 | 0.91 | +0.54 | -0.29 |
+| 9 | Hip plate, left | walk drive | 1.62 | 0.05 | 0.58 | 0.53 | -0.04 | +0.76 |
+| 10 | Hip plate, right | walk drive | 1.62 | 0.05 | 0.58 | 0.53 | -0.04 | -0.76 |
+| 11 | Shin plate, left | leg piston | 0.74 | 0.05 | 0.49 | 0.64 | +0.30 | +0.74 |
+| 12 | Shin plate, right | leg piston | 0.74 | 0.05 | 0.62 | 0.52 | -0.43 | -0.74 |
+| 13 | Winch guard, left | hoist motor, hammer catch | 3.75 | 0.05 | 0.84 | 0.84 | +1.26 | +0.27 |
+| 14 | Winch guard, right | hoist motor, hammer catch | 3.75 | 0.05 | 0.84 | 0.84 | +1.26 | -0.27 |
+| A | CORE | component | 2.29 | 0.30 | 0.30 | 0.30 | +0.59 | +0.00 |
+| B | Coil | component | 1.95 | 0.24 | 0.24 | 0.26 | +0.15 | +0.00 |
+| C | Pump | component | 2.71 | 0.24 | 0.24 | 0.30 | +0.95 | +0.00 |
+| D | Walk drive | component | 1.62 | 1.10 | 0.30 | 0.34 | +0.00 | +0.00 |
+| E | Hoist motor | component | 3.56 | 0.34 | 0.34 | 0.34 | +1.39 | +0.00 |
+| F | Hammer catch | component | 3.52 | 0.30 | 0.24 | 0.24 | +0.91 | +0.00 |
+| G | Hammer block | component | 2.86 | 0.50 | 0.76 | 0.74 | +0.33 | +0.00 |
+| H | Censer fire | component | 2.12 | 0.24 | 0.24 | 0.23 | +1.84 | +0.00 |
+| - | WHOLE MACHINE (rough) | | 2.08 | 1.62 | 4.17 | 4.61 | -0.28 | 0 |
+
+### Planted
+
+| # | Box | Under it | Centre height | Width | Height | Depth | Front/back | Left/right |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Hood | nothing (empty cover) | 3.06 | 0.66 | 1.26 | 0.66 | +0.73 | +0.00 |
+| 2 | Back plate, upper | pump | 3.15 | 0.54 | 0.64 | 0.28 | +0.21 | +0.00 |
+| 3 | Back plate, middle | CORE (from behind) | 2.65 | 0.60 | 0.62 | 0.27 | +0.02 | +0.00 |
+| 4 | Back plate, lower | coil | 2.17 | 0.66 | 0.60 | 0.26 | -0.16 | +0.00 |
+| 5 | Chest plate, upper | pump | 2.69 | 0.44 | 0.56 | 0.30 | +0.80 | +0.00 |
+| 6 | Chest plate, lower | coil | 2.06 | 0.50 | 0.59 | 0.32 | +0.50 | +0.00 |
+| 7 | Flank plate, left | CORE (from the left) | 2.44 | 0.05 | 0.95 | 0.74 | +0.30 | +0.29 |
+| 8 | Flank plate, right | CORE (from the right) | 2.44 | 0.05 | 0.95 | 0.74 | +0.30 | -0.29 |
+| 9 | Hip plate, left | walk drive | 1.62 | 0.05 | 0.58 | 0.53 | -0.04 | +0.76 |
+| 10 | Hip plate, right | walk drive | 1.62 | 0.05 | 0.58 | 0.53 | -0.04 | -0.76 |
+| 11 | Shin plate, left | leg piston | 0.74 | 0.05 | 0.51 | 0.63 | +0.19 | +0.74 |
+| 12 | Shin plate, right | leg piston | 0.74 | 0.05 | 0.63 | 0.49 | -0.50 | -0.74 |
+| 13 | Winch guard, left | hoist motor, hammer catch | 5.05 | 0.05 | 0.79 | 0.79 | +2.05 | +0.27 |
+| 14 | Winch guard, right | hoist motor, hammer catch | 5.05 | 0.05 | 0.79 | 0.79 | +2.05 | -0.27 |
+| A | CORE | component | 2.47 | 0.30 | 0.30 | 0.30 | +0.35 | +0.00 |
+| B | Coil | component | 2.00 | 0.24 | 0.24 | 0.26 | +0.06 | +0.00 |
+| C | Pump | component | 3.00 | 0.24 | 0.24 | 0.30 | +0.52 | +0.00 |
+| D | Walk drive | component | 1.62 | 1.10 | 0.30 | 0.34 | +0.00 | +0.00 |
+| E | Hoist motor | component | 5.00 | 0.34 | 0.34 | 0.34 | +2.27 | +0.00 |
+| F | Hammer catch | component | 4.65 | 0.30 | 0.24 | 0.24 | +1.95 | +0.00 |
+| G | Hammer block | component | 4.05 | 0.50 | 0.66 | 0.40 | +1.95 | +0.00 |
+| H | Censer fire | component | 4.17 | 0.24 | 0.24 | 0.23 | +2.57 | +0.00 |
+| - | WHOLE MACHINE (rough) | | 2.73 | 1.62 | 5.45 | 3.66 | +0.93 | 0 |

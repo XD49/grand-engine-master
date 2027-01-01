@@ -19,6 +19,8 @@ No downloaded picture, no third-party model and no reference photograph was used
 | `ROLLER2_iris_closeup.jpg` | Pillow, `tools/mine_sheets.py iris` (+ `mine.py`) | Shapes written by Art 2 | Own work, no AI |
 | `SHEPHERD3_reference_board.jpg`, `SHEPHERD3_silhouettes.jpg`, `SHEPHERD3_top_two_tone.jpg` | Pillow, `tools/shep3.py` | Shapes written by Art 2; works and machines named in words only (`SHEPHERD3_REFERENCES.md`) | Own work, no AI, nothing downloaded |
 | `SHEPHERD3_guard_wall.jpg` | Pillow, `tools/shep3.py wall` | Shapes written by Art 2 | Own work, no AI |
+| `SHEPHERD4_look.jpg` (block model parts), `SHEPHERD4_guard_wall.jpg`, `SHEPHERD4_plates_boxes.jpg`, `SHEPHERD4_lowpoly_plan.jpg`, `work/c4_*.png` | Blender 5.1 headless `tools/carrier.py` (Eevee), Pillow `tools/shep4.py` | Primitives and materials written by Art 2 | Own work, no AI |
+| `concept/carrier_tq_v01.jpg`, `concept/carrier_front_v01.jpg` (shown in `SHEPHERD4_look.jpg`, labelled there) | Codex CLI built-in image tool | Input: my own renders `work/c4_look_walk_tq.png`, `work/c4_look_walk_front.png` + my prompt text in `prompts/carrier_*_v01.txt`. Nothing downloaded | AI generated from own work |
 
 Codex ran in an empty scratch folder with web search not used; it was given only the one input picture and the prompt text.
 No game, film or artist picture was used. Works named on the ENEMY-REF-1 boards stay named in words only.

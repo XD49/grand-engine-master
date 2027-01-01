@@ -2,7 +2,38 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-3 addition: the GUARD WALL (newest)
+## STATUS 1 Jan 2027, SHEPHERD-4: the CROSS CARRIER, real look, wall, plates, low-poly plan (newest)
+
+The director chose the cross carrier. Four sheets, all 1920 wide:
+
+| Picture | What it shows | Made by |
+|---|---|---|
+| `SHEPHERD4_look.jpg` | Walking look in three-quarter; what keeps it a machine (legs, hood, no arms, proportions); side, front and three-quarter in fog at 10 m and 30 m; two target-surface paint-overs | My 3D block model (no AI) + 2 Codex paint-overs, each labelled on the picture |
+| `SHEPHERD4_guard_wall.jpg` | Planted pose; wall of 6 rollers seen from the shooter and from the flank, 10 m and 30 m | My 3D block model (no AI) |
+| `SHEPHERD4_plates_boxes.jpg` | 14 plates, hit boxes, components, walking and planted | My block model, flat render + Pillow (no AI) |
+| `SHEPHERD4_lowpoly_plan.jpg` | Bones (22), triangle budget (about 5,950 near / 2,200 / 600), textures, order of work | Pillow (no AI) |
+
+Weak points, most important first:
+- From the front it is a thin post on a wide trestle with one light. Not a man, but the cross and the stoop are lost head on.
+- The painted three-quarter view reads more "cool robot" than "dreadful": too tidy, too new. It needs age (bent and missing plates, heavier snow, longer rags).
+- Codex made the man too big and dropped most rags. The block model is the truth for size and shape.
+- Planted, the upright rail hides the stoop; it reads more like a gallows post.
+- The wall is 2.6 m high, 3 m wide at the foot, a triangle, 2.3 m from the machine (placed by eye).
+- Hit boxes are upright boxes around tilted plates; two sets (walking, planted). Tables in `HIT_SHAPES.md`.
+- Bones, triangles, texture sizes are estimates. The walk is two key poses only, not animated.
+
+How it was made: `tools/carrier.py` builds the machine from boxes and rods in Blender 5.1, run headless as its own process (`blender -b -P carrier.py -- <set> <outdir>`; sets: look_walk, look_plant, fog_walk, wall_plant, ids_walk, ids_plant). Eevee. Fog is put in the materials with the same curve as the hand sheets (1 - exp(-d/19)). Snow load and frost come from the material on upward faces. `tools/shep4.py` builds the sheets.
+
+Codex prompt log (Codex CLI `codex exec -i input.png -`, run in an empty scratch folder; input = my own render only, plus the prompt text; nothing downloaded went in):
+
+| Result | Input picture | Prompt |
+|---|---|---|
+| `concept/carrier_tq_v01.jpg` | `work/c4_look_walk_tq.png` (first version, with the man block in front of the rail) | `prompts/carrier_tq_v01.txt` |
+| `concept/carrier_front_v01.jpg` | `work/c4_look_walk_front.png` | `prompts/carrier_front_v01.txt` |
+
+One run each, no picking between tries.
+
+## STATUS 1 Jan 2027, SHEPHERD-3 addition: the GUARD WALL
 
 DECIDED by the director: when he shoots the Shepherd, about 6 rollers pile beside it into a wall about 2.5 m high, only on the side the shots come from, one at a time, eyes turned out. The rest keep attacking; the Shepherd keeps hammering. Its fire must stay visible above the wall.
 
