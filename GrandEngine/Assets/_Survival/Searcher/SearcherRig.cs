@@ -222,10 +222,11 @@ namespace GE.Survival.Searcher
             w += (r > 0.5f ? o / r : Vector2.right) * (S.washMs * body.BlowNow * (1f - Mathf.SmoothStep(0f, 1f, (r - S.sizeM) / (S.sizeM * 1.5f)))); return (w, w.magnitude);
         }
         // the highest thing under it: the ground and the standing trees as they are drawn
-        readonly List<ForestTree> trees = new List<ForestTree>();
+        readonly List<ForestTree> trees = new List<ForestTree>(); readonly List<TerrainTrees.TreeSpot> spots = new List<TerrainTrees.TreeSpot>();
         float Top(Vector3 p)
         {
             float r = S.sizeM * 0.5f + 4f, top = cw.GroundY(p.x, p.z); for (int a = 0; a < 8; a++) { var q = p + Dir(a * 45f) * r; top = Mathf.Max(top, cw.GroundY(q.x, q.z)); }
+            spots.Clear(); foreach (var t in TerrainTrees.TreesNear(cw.T.Gen, p.x, p.z, r, spots)) top = Mathf.Max(top, cw.GroundY(t.Pos.x, t.Pos.y) + t.HeightM * SizeLook.Tall); // the land's scattered trees
             var f = Forest; if (f == null) return top; trees.Clear(); f.Near(p.x, p.z, r, trees);
             foreach (var t in trees) if (t.Kind == ForestTreeKind.Pole || t.Kind == ForestTreeKind.Snag) top = Mathf.Max(top, cw.GroundY(t.Pos.x, t.Pos.y) + t.HeightM * SizeLook.Tall); return top;
         }
