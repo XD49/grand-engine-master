@@ -61,12 +61,14 @@ def fit_body(col, arm, name="MH_body"):
             b = BN[b]["parent"]
         return "head"
     W = json.load(open(SRC + "mh_rigs/default_weights.mhw", encoding="utf8"))["weights"]
-    acc = {}
+    acc = {}; toe = {}
     for bn, lst in W.items():
         if bn not in BN: continue
         k = seg_for(bn)
         for i, w in lst:
-            if i in remap: acc.setdefault(remap[i], {}); acc[remap[i]][k] = acc[remap[i]].get(k, 0) + w
+            if i in remap:
+                acc.setdefault(remap[i], {}); acc[remap[i]][k] = acc[remap[i]].get(k, 0) + w
+                if bn.startswith("toe"): toe[remap[i]] = toe.get(remap[i], 0) + w
     for v in ob.data.vertices:
         ws = acc.get(v.index, {"spine": 1.0}); t = sum(ws.values()); p = Vector()
         for k, w in ws.items():
@@ -74,11 +76,25 @@ def fit_body(col, arm, name="MH_body"):
         v.co = p
     ob.data.update()
     fit_body.seg_for, fit_body.M = seg_for, M
+    fit_body.dom = {i: max(ws, key=ws.get) for i, ws in acc.items()}
+    fit_body.toe_w = {i: min(1.0, w / sum(acc[i].values())) for i, w in toe.items()}
     return ob
 
-def cut_above(ob, z):
-    bm = bmesh.new(); bm.from_mesh(ob.data)
-    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1), clear_outer=True)
+def cut_above(ob, z, r=0.10, cy=-0.01, dom=None, toe_w=None):
+    """Open the neck: cut at z and remove only what is above it inside the neck (radius r round the neck axis), so the
+    tops of the shoulders and trapezius stay whole; everything higher than z + 0.06 goes (head)."""
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
+    tl = bm.verts.layers.float.new("toe")
+    for i, w in (toe_w or {}).items(): bm.verts[i][tl] = w
+    if dom: bmesh.ops.delete(bm, geom=[bm.verts[i] for i, k in dom.items() if k == "head" and i < len(bm.verts)], context="VERTS")
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    kill = [v for v in bm.verts if v.co.z > z + 1e-5 and (math.hypot(v.co.x, v.co.y - cy) < r or v.co.z > z + 0.035)]
+    bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    bnd = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - z) < 1e-4 for v in e.verts)]
+    cap = bmesh.ops.holes_fill(bm, edges=bnd, sides=0)["faces"]          # temporary lid: keeps the neck edge a clean loop through decimation
+    for f in cap: f.material_index = 1
+    print("neck lid faces", len(cap), "boundary edges", len(bnd))
+    bm.verts.index_update(); cut_above.toe_w = {v.index: v[tl] for v in bm.verts if v[tl] > 0}
     bm.to_mesh(ob.data); bm.free()
 
 def tris(ob): return sum(len(p.vertices) - 2 for p in ob.data.polygons)
@@ -90,9 +106,64 @@ def decimate(col, src, target, name):
     d.use_symmetry = True; d.symmetry_axis = "X"; d.use_collapse_triangulate = True
     with bpy.context.temp_override(object=ob, active_object=ob): bpy.ops.object.modifier_apply(modifier=d.name)
     bm = bmesh.new(); bm.from_mesh(ob.data)                           # clean: degenerate slivers, loose bits, normals
-    bmesh.ops.dissolve_degenerate(bm, dist=2e-4, edges=bm.edges[:])
+    bmesh.ops.dissolve_degenerate(bm, dist=1.5e-3, edges=bm.edges[:])
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     for f in bm.faces: f.smooth = False
     bm.to_mesh(ob.data); bm.free()
     return ob
+
+def toes_to_boot(ob, feet, toe_w, reach=1.6):
+    """Toes -> the v03 boot toe: each toe vertex moves onto the nearest point of the v03 foot by its toe weight
+    (x reach, capped at 1), so the split toes close into one sock/boot front; the ball of the foot fades in."""
+    from mathutils.bvhtree import BVHTree
+    bm = bmesh.new()
+    for f in feet:
+        t = bmesh.new(); t.from_mesh(f.data); t.transform(f.matrix_world); me = bpy.data.meshes.new("t"); t.to_mesh(me); t.free(); bm.from_mesh(me)
+    bvh = BVHTree.FromBMesh(bm); bm.free()
+    for i, w in toe_w.items():
+        v = ob.data.vertices[i]; hit = bvh.find_nearest(v.co)
+        if hit[0] is not None: v.co = v.co.lerp(hit[0], min(1.0, w * reach))
+    ob.data.update()
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()          # split toes off, close the front as one boot toe
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in toe_w if toe_w[i] > 0.75], context="VERTS")
+    bnd = [e for e in bm.edges if e.is_boundary and all(v.co.z < 0.12 for v in e.verts)]
+    bmesh.ops.holes_fill(bm, edges=bnd, sides=0)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(ob.data); bm.free()
+    print("toes moved", len(toe_w), "foot bvh bounds", [tuple(round(c, 2) for c in f.matrix_world @ Vector(f.bound_box[0])) for f in feet],
+          "body min z", round(min(v.co.z for v in ob.data.vertices), 3), "max |y|", round(max(abs(v.co.y) for v in ob.data.vertices), 3))
+
+def weld_neck(head, body, zcut):
+    """Join the decimated body to the route C head: remove the head's neck cap (8-gon), keep its base level at 1.515,
+    bridge it down to the body's cut edge at zcut. Head + bridge stay smooth shaded, the body flat."""
+    bm = bmesh.new(); bm.from_mesh(head.data)
+    capf = min((f for f in bm.faces if len(f.verts) == 8), key=lambda f: f.calc_center_median().z)
+    for v in capf.verts: v.co.z = 1.515
+    bmesh.ops.delete(bm, geom=[capf], context="FACES_ONLY")
+    nh = len(bm.verts); nf = len(bm.faces); bm.from_mesh(body.data); bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces[nf:] if f.material_index == 1], context="FACES_ONLY")
+    bm.verts.ensure_lookup_table(); bm.edges.ensure_lookup_table()
+    hb = [e for e in bm.edges if e.is_boundary and all(v.index < nh and abs(v.co.z - 1.515) < 1e-3 for v in e.verts)]
+    be = [e for e in bm.edges if e.is_boundary and e.verts[0].index >= nh]; loops = []; left = set(be)
+    while left:                                                         # body boundary -> connected loops
+        st = [left.pop()]; grp = set(st)
+        while st:
+            e = st.pop()
+            for v in e.verts:
+                for e2 in v.link_edges:
+                    if e2 in left: left.discard(e2); grp.add(e2); st.append(e2)
+        loops.append(grp)
+    def cen(g):
+        vs = {v for e in g for v in e.verts}; return sum((v.co for v in vs), Vector()) / len(vs)
+    for g in loops: print("body boundary loop", len(g), tuple(round(c, 3) for c in cen(g)))
+    bb = list(min(loops, key=lambda g: (cen(g) - Vector((0, -0.01, zcut))).length))
+    print("weld loops: head", len(hb), "body", len(bb))
+    r = bmesh.ops.bridge_loops(bm, edges=hb + bb)
+    for f in r["faces"]: f.smooth = True
+    rest = [e for e in bm.edges if e.is_boundary and all(v.co.z < 0.2 for v in e.verts)]   # any toe cap the decimation reopened
+    if rest: bmesh.ops.holes_fill(bm, edges=rest, sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(head.data); bm.free()
+    bpy.data.objects.remove(body)
+    return head, len(r["faces"])
