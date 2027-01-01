@@ -840,3 +840,21 @@ Both runs: 0 compile or shader errors, 5 PASS 0 FAIL, switches off = today (0 di
 **Switches per picture.** Bench set `hazebest+snowbest+colour2`, wind 14 m/s, `look.snow_aloft` on, `look.snow_wall_ramp` on (wall ribbons then not drawn), gale floor off. `wind17_wall_45deg_ramp_30fps.webp`, `wind17_wall_along_face_ramp_30fps.webp`, `wind17_B_wall_ramp.jpg`: as said. `wind17_A_wall_today.jpg`: the same without the ramp (ribbons on).
 
 **Levers.** The rise's start (3 m, from the blocker rule's lift zone), its shape (`GesRamp` in the plume shader), the hand over the top (0.25 m), the short piece length near a wall, the end stream's gain (0.8 more, 0.5 longer).
+
+## Run g34 (1 Jan, 23:25:39 to 23:27:47, one other editor running): contact shade (`look.ao_more`, `look.ao_strong`, both OFF)
+
+0 compile or shader errors, 5 PASS 0 FAIL, switches off = today (0 difference in both views). New file `AoLook.cs`: it changes the renderer's ambient occlusion numbers in memory only while a switch is on and puts today's back when off; `PC_Renderer.asset` is not edited.
+
+**The renderer.** The bench's play run found `PC_RPAsset: PC_Renderer` as the pipeline in use, with today's 0.4 / 0.3 / 0.25 (intensity / radius / direct light). The project's current quality level is "PC", which names `PC_RPAsset`, whose only renderer is `PC_Renderer`. Not checked in a built game; no script in `_Survival` picks another renderer.
+
+**Settings.** MODEST 0.7 / 0.4 / 0.25. STRONG 1.0 / 0.6 / 0.5. Not tuned further than the order's numbers.
+
+**Weak points first.**
+- The change is small in both views. On the snow (trunk feet, the box's foot, the boots) MODEST and STRONG are hard to tell from today at phone size.
+- STRONG puts dark grain on the body (arm and side mottled). The feature runs at its lowest sample setting (1) with the lowest blur; a stronger shade shows that noise. MODEST shows a little of it on the arm.
+- No halo on the snow and no change in the fog in these stills. Flicker in motion is NOT checked (stills only).
+- The hull is a stand-in box and the body is the grey-box body; neither has the small corners that contact shade shows best.
+
+**Cost (not alone, so only a bound).** 150 draws at 1920 x 1080, today / modest / strong / today again. Box view: 6.76 / 6.47 / 6.58 / 6.49 ms. Forest view: 8.48 / 8.70 / 8.45 / 8.35 ms. No difference outside the noise (about 0.3 ms): the numbers change strength and reach, not the amount of work.
+
+Pictures: `haze/ao_hull_three.jpg`, `haze/ao_forest_three.jpg` (bench set `hazebest+snowbest+colour2`, wind 2 m/s).
