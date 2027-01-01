@@ -117,7 +117,20 @@ namespace GE.Survival.Loop.EditorTools
             if (!sw || !axe || !wood || I == null) { GateInput.End(); SleeperStart.Set(false); Done(); yield break; }
             Directory.CreateDirectory(Path.GetFullPath("../reports/anim/axe-mix-1"));
             if (I.Inv.CountOf("axe") == 0) { I.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", 999)); yield return Frames(3); }
-            int at = AxePlace(); if (at >= 0 && !K.AxeInHand) yield return GateInput.Tap(GateInput.Digit(at)); yield return Seconds(0.8f);
+            int at = AxePlace();
+            { var sb = new System.Text.StringBuilder(); for (int i = 0; i < I.Inv.BarSlots && i < I.Inv.Size; i++) sb.Append($" {(i + 1) % 10}:{(I.Inv.Slots[i].Empty ? "-" : I.Inv.Slots[i].Id + "x" + I.Inv.Slots[i].Count)}"); Debug.Log($"LOOPC     his bar at the start (the ten number keys):{sb}; the axe at place {at + 1}; pack first {I.Inv.PackFirst}, two_modes {LoopModes.Active}"); }
+            // JOINT-17 FORM (the Lead 1 Jan, joint-17): an axe in the pack (past the ten keys) he moves in the window to a bar place by the window's own move, closes it, presses that number
+            if (at >= I.Inv.BarSlots)
+            {
+                GE.Survival.Core.CursorGate.Driven = Application.isBatchMode; // as HudModes (PLAY-FIX-1)
+                int to = -1; for (int i = 0; i < I.Inv.BarSlots; i++) if (I.Inv.Slots[i].Empty) { to = i; break; } if (to < 0) to = I.Inv.BarSlots - 1;
+                yield return GateInput.Tap(LoopModes.PackKey); yield return Seconds(0.5f); bool shown = I.PackShown;
+                var mv = GE.Survival.Inventory.Moves.Move(I.Inv, at, to, I.Inv.Slots[at].Count); yield return Frames(3);
+                yield return GateInput.Tap(LoopModes.PackKey); yield return Seconds(0.5f);
+                Debug.Log($"LOOPC     the window opened with {LoopModes.PackKeyName} (shown {shown}); the window's own move, place {at + 1} to bar place {to + 1}: {mv}; closed (shown {I.PackShown})");
+                at = AxePlace();
+            }
+            if (at >= 0 && !K.AxeInHand) yield return GateInput.Tap(GateInput.Digit(at)); yield return Seconds(0.8f);
             Check(at >= 0 && K.AxeInHand, $"0: the axe in his hand (given by the test, bar place {at + 1}); rifle in his hands {wp.RifleOut}");
             float swingS = loop.AxeSwingS; Debug.Log($"LOOPC AXE-MIX in the crash world. One swing {swingS:0.00} s (the rig's own). The clips, s: sideways start {sw.sideClip.x:0.00}, wound back {sw.sideClip.y:0.00}, hit {sw.sideClip.z:0.00}, end {sw.sideClip.w:0.00}; overhead start {sw.overClip.x:0.00}, top {sw.overClip.y:0.00}, hit {sw.overClip.z:0.00}, end {sw.overClip.w:0.00}");
 

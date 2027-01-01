@@ -33,6 +33,15 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(pat.BodyRifleDrawn() > 0, "and it is drawn on him");
 
             int at = inv.Inv.Add("axe", "axe"); if (at < 0 || at >= inv.Inv.BarSlots) for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") at = i;
+            if (at >= inv.Inv.BarSlots)
+            {   // JOINT-17 (the Lead 1 Jan): with pack.pickups_to_pack on the axe lands in the pack; he opens the window with the pack's key, the window's own move takes it to the first free bar place, the same key closes it. The bar claim below is as before
+                int to = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Empty) { to = i; break; } if (to < 0) to = inv.Inv.BarSlots - 1;
+                yield return Tap(LoopModes.PackKey); yield return Go(0.4f); bool shown = inv.PackShown;
+                var mv = GE.Survival.Inventory.Moves.Move(inv.Inv, at, to, inv.Inv.Slots[at].Count); yield return Go(0.1f);
+                yield return Tap(LoopModes.PackKey); yield return Go(0.4f);
+                Say($"  the axe came to pack place {at + 1} (pack first {inv.Inv.PackFirst}); the window opened with {LoopModes.PackKeyName} (shown {shown}); the window's own move to bar place {to + 1}: {mv}; closed (shown {inv.PackShown})");
+                at = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") { at = i; break; }
+            }
             Check22(at >= 0 && at < inv.Inv.BarSlots, $"an axe lies in his bar (place {at})"); if (at < 0 || at >= inv.Inv.BarSlots) { Core.CursorGate.Driven = oldGate; In5.End(); yield break; }
             var key = at == 9 ? Key.Digit0 : Key.Digit1 + at;
             yield return Tap(key); yield return Go(0.4f); Check22(inv.Inv.Selected == at && !pat.Gun.enabled, $"the axe's key: the axe in hand, no gun ({Is()})");

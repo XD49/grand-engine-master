@@ -98,6 +98,16 @@ namespace GE.Survival.CrashWatch.EditorTools
             Time.captureFramerate = 30; yield return Seconds(1f); Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             var cam = T.Camera; var pl = T.Player.transform; var mid = T.Seed == 2 ? new Vector3(-106f, 0f, 12f) : new Vector3(23f, 0f, 52f);
             yield return PutSw(cam, mid, Vector3.forward); yield return Seconds(2f); watchSw = false; var ps = PlacesIc(mid, 45f, 6);
+            if (ps.Count < 5)
+            {   // JOINT-17 (the Lead 1 Jan): the fixed point holds too few ways (his rows lay the land elsewhere): the thin ice of this world, searched in the ground around his start, nearest first; every claim below is as before
+                var fixedAt = mid; int fixedN = ps.Count, bestN = -1; var bestAt = mid;
+                yield return PutSw(cam, r.SpawnAt, Vector3.forward); yield return Seconds(2f); watchSw = false; var wsI = WaterSettings.Live;
+                var tries = WaterNearSw(r.SpawnAt, (i, j) => { float c = GSw.HasWater(i, j) ? GSw.IceAt(i, j) * 100f : -1f; return c >= 5f && c < wsI.iceBreakCm; }, 60f);
+                foreach (var c in tries) { int n = PlacesIc(c, 45f, 6).Count; if (n > bestN) { bestN = n; bestAt = c; } if (n >= 5) break; }
+                Say($"  the fixed point ({fixedAt.x:0}, {fixedAt.z:0}) has {fixedN} ways; searched the thin ice around his start: {tries.Count} spots, the best ({bestAt.x:0.0}, {bestAt.z:0.0}) with {Mathf.Max(0, bestN)} (FOUND by search, not a fixed place)");
+                if (bestN > fixedN) { mid = bestAt; yield return PutSw(cam, mid, Vector3.forward); yield return Seconds(2f); watchSw = false; ps = PlacesIc(mid, 45f, 6); }
+                else { yield return PutSw(cam, mid, Vector3.forward); yield return Seconds(2f); watchSw = false; }
+            }
             Say($"  places: {ps.Count} straight ways of thinning ice into deep water within 45 m of ({mid.x:0}, {mid.z:0})"); foreach (var a in ps) Say($"     from ({a.From.x:0.0}, {a.From.z:0.0}) {CmIc(a.From):0.0} cm, warns after {a.WarnM:0.0} m, breaks after {a.ThinM:0.0} m, open after {a.OpenM:0.0} m");
             float worst = 0f; foreach (var a in ps) { EdgeIc(a.From, a.Way, a.OpenM, out float ca, out float dr, out float he, out float sm, out int hid); Say($"     edge from ({a.From.x:0.0}, {a.From.z:0.0}): the rule carries him to {ca:0.00} m, drawn to {dr:0.00} m, the collider holds to {he:0.00} m: {(ca - dr) * 100f:0} cm by the rule and {(he - dr) * 100f:0} cm by the collider past the drawn ice; {hid} cm on the way carry with no ice drawn; the old measure ended at {sm:0.00} m"); worst = Mathf.Max(worst, Mathf.Abs(ca - dr) * 100f, (he - dr) * 100f, hid); if (dr - sm > 0.4f) MapIc(a.From + a.Way * sm); }
             Check22(worst <= 3f, $"0: at every edge the ice that carries ends where the drawn ice ends (worst {worst:0} cm, allowed 3)");

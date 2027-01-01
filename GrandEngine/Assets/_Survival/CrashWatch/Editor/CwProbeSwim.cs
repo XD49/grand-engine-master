@@ -22,6 +22,16 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool SwimOff => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwimOff") >= 0;
         static int underIceSw, underSw, camUnderSw, framesSw, swamSw; static int keyLost, spaceSw; static bool spaceOkSw; static float headLowSw, camLowSw, deepSw, fastSw; static bool watchSw; static float hangSw, hangMaxSw; static Vector3 hangAtSw; // the longest he stood, grounded or held, over water deep enough to swim in and too high in it
         static GroundData GSw => T.Ground;
+        // JOINT-17 (the Lead 1 Jan): where the Office's fixed places hold no water (his rows lay the land elsewhere), the water of this world is searched in the ground
+        // window he stands in: every second cell that passes ok, nearest to from first, at least apart m between two; at most 12
+        static List<Vector3> WaterNearSw(Vector3 from, System.Func<int, int, bool> ok, float apart)
+        {
+            var g = GSw; var found = new List<(float d, Vector3 p)>();
+            for (int i = 0; i < g.Nx; i += 2) for (int j = 0; j < g.Nz; j += 2) if (ok(i, j)) { var p = g.PointAt(i, j); p.y = 0f; found.Add((Flat(p - from).magnitude, p)); }
+            found.Sort((a, b) => a.d.CompareTo(b.d)); var near = new List<Vector3>();
+            foreach (var f in found) { bool far = true; foreach (var o in near) if (Flat(o - f.p).magnitude < apart) { far = false; break; } if (far) near.Add(f.p); if (near.Count >= 12) break; }
+            return near;
+        }
         // OLD-CHECKS-1: he dies in this gate -> the restart loads the scene again and his Transform is gone (an exception in the office's run). The gate stops there and says so
         static Transform plSw; static string rowSw = ""; static float hpSw = 100f; static Vector3 lastSw;
         static bool OverSw()
@@ -147,6 +157,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ===== 2. every side of the deepest place near that line =====
             Vector3 deepAt = default; float deep = 0f; var mids = new List<Vector3>(); if (inM >= 0f && dMax > 1.3f) mids.Add(sp + line * (inM + outM) * 0.5f);
             if (T.Seed == 2) { mids.Add(new Vector3(-106f, 0f, 12f)); } // the Office's row 22; row 21, (-68, -116), has no open water within 40 m (run b1s2)
+            if (mids.Count == 0)
+            {   // JOINT-17: no deep water on the straight line: the nearest deep water of this world around his start (the claims below are as before)
+                yield return PutSw(cam, sp, line); yield return Seconds(1.5f); watchSw = false;
+                var wn = WaterNearSw(sp, (i, j) => GSw.WaterDepthAt(i, j) > 1.5f, 60f); if (wn.Count > 0) mids.Add(wn[0]);
+                Say($"  2: no deep water on the straight line; searched in the ground around his start: {(wn.Count > 0 ? $"the nearest deep water at ({wn[0].x:0.0}, {wn[0].z:0.0}), {Flat(wn[0] - sp).magnitude:0} m from the crash (FOUND by search, not a fixed place)" : "none")}");
+            }
             foreach (var mid in mids)
             {
             if (T.Seed == 2) { yield return PutSw(cam, mid, line); yield return Seconds(2f); watchSw = false; } float wide = T.Seed == 2 ? 40f : 14f; deep = 0f;
@@ -176,7 +192,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             // ===== 4. the Office's places on seed 1 =====
-            if (T.Seed == 1)
+            // JOINT-17: the Office's seed-1 places were measured on the lake at (27, 52); they run where that lake is (in the ground he stands in, or the crash within 300 m of it)
+            var lake4 = new Vector3(27f, 0f, 52f); bool lakeHere4 = GSw.Contains(lake4.x, lake4.z) ? GSw.WaterDepth(lake4.x, lake4.z) > 0.3f || GSw.IceThickness(lake4.x, lake4.z) > 0.001f : Flat(sp - lake4).magnitude < 300f;
+            if (T.Seed == 1 && !lakeHere4) Say($"  4: NOT TESTED: the Office's seed-1 places (the lake at 27, 52) are not in this world (the crash at ({sp.x:0}, {sp.z:0}), {Flat(sp - lake4).magnitude:0} m off, no water there)");
+            if (T.Seed == 1 && lakeHere4)
             {
                 yield return PutSw(cam, new Vector3(22f, 0f, 34f), Vector3.forward); yield return Seconds(2f);
                 yield return LegSw(cam, "row 13 going out, the ice edge on the line, from the water", new Vector2(18.1f, 58.6f), new Vector2(18.7f, 69f), 40f, true);
