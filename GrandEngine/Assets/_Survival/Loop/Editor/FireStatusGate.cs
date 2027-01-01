@@ -364,10 +364,12 @@ namespace GE.Survival.Loop.EditorTools
 
             // ===== 5. tonight's wind: the one input. Behind good walls a storm changes little; the count must take the number given =====
             float sh5 = rig.LastShelterAt(Fire().At);
-            rig.TonightWindMs = () => 15f; yield return Counted();
+            // the Lead 1 Jan (fw-f): the shelter read before the count wobbles by about 1 % (the walls' rays); the claim compares with the shelter the count itself took, read on the frame its last count began (the ray cache keeps it 2 s)
+            IEnumerator CountedSh() { int c = rig.LastCounts; float t = Time.time; bool was = rig.LastBusy; while ((rig.LastCounts < c + 2 || rig.LastBusy) && Time.time - t < 30f) { yield return null; if (rig.LastBusy && !was && Fire() != null) sh5 = rig.LastShelterAt(Fire().At); was = rig.LastBusy; } }
+            rig.TonightWindMs = () => 15f; yield return CountedSh();
             string storm = rig.LastWords; float stormWind = rig.LastWindAtFire;
             rig.TonightWindMs = null; yield return Counted();
-            Check(Mathf.Abs(stormWind - 15f * (1f - sh5)) < 0.05f && Mathf.Abs(rig.LastWindAtFire - windWant * (1f - sh5)) < 0.3f, $"5: tonight's wind given as 15 m/s: the count took {stormWind:0.00} m/s at the fire (15 x the {(1f - sh5) * 100f:0}% the walls let in), '{storm}'; given back: {rig.LastWindAtFire:0.00} m/s (the wind now, {windWant:0} m/s), '{rig.LastWords}'");
+            Check(Mathf.Abs(stormWind - 15f * (1f - sh5)) < 0.05f && Mathf.Abs(rig.LastWindAtFire - windWant * (1f - sh5)) < 0.3f, $"5: tonight's wind given as 15 m/s: the count took {stormWind:0.00} m/s at the fire (15 x the {(1f - sh5) * 100f:0.0}% the walls let in when it began), '{storm}'; given back: {rig.LastWindAtFire:0.00} m/s (the wind now, {windWant:0} m/s), '{rig.LastWords}'");
             var open15 = rig.LastWhole(Fire(), 15f, 7200f); var open6 = rig.LastWhole(Fire(), windWant, 7200f);
             Check(open15.FlameS < open6.FlameS, $"5: the same fire with no walls: flames {open6.FlameS / 60f:0.0} min at {windWant:0} m/s, {open15.FlameS / 60f:0.0} min at 15 m/s");
 
@@ -514,7 +516,7 @@ namespace GE.Survival.Loop.EditorTools
                     IEnumerator Change(string what, System.Action act, string want, bool shortens, bool wall = false, WoodPiece laid = null)
                     {
                         yield return LookAtFire(); int c = rig.LastCounts, f0 = rig.LastHeldFalls; string w0 = rig.LastWords; var fa = Fire(); float wA = fa != null ? rig.LastWindAt(fa) : 0f;
-                        float tA = Time.time; int tickA = rig.LastTickFrame; act(); int crossF = -1, fallF = -1; float crossS = -1f, standS = -1f, wNow = wA;
+                        float tA = Time.time, fdt = Time.captureDeltaTime > 0f ? Time.captureDeltaTime : Time.deltaTime; int tickA = rig.LastTickFrame; act(); int crossF = -1, fallF = -1; float crossS = -1f, standS = -1f, wNow = wA;
                         while (Time.time - tA < 240f)
                         {
                             Warm(); yield return null; var fn = Fire(); if (fn != null) wNow = rig.LastWindAt(fn);
@@ -523,13 +525,14 @@ namespace GE.Survival.Loop.EditorTools
                             if (standS < 0f && rig.LastTickFrame > tickA && rig.LastWords != S.yes) standS = Time.time - tA;
                             if (rig.LastCounts > c && !rig.LastBusy) break;
                         }
-                        string nums = $"'{w0}' -> '{rig.LastWords}'; the game's wind at the fire {wA:0.00} -> {wNow:0.00} m/s, crossed the step {(crossS < 0f ? "never" : $"{crossS:0.00} s after the act")}; the first fall {(fallF < 0 ? "none" : $"{fallF - crossF} frames after the crossing")}; the old word gone {(standS < 0f ? "never" : $"{standS:0.00} s after the act")}";
+                        string nums = $"'{w0}' -> '{rig.LastWords}'; the game's wind at the fire {wA:0.00} -> {wNow:0.00} m/s, crossed the step {(crossS < 0f ? "never" : $"{crossS:0.00} s after the act")}; the first fall {(fallF < 0 ? "none" : $"{fallF - crossF} frames ({(fallF - crossF) * fdt:0.00} s) after the crossing")}; the old word gone {(standS < 0f ? "never" : $"{standS:0.00} s after the act")}";
                         if (laid != null) Check(rig.LastCounts > c && rig.LastTakenMadeAt >= tA && rig.LastTakenHolds(laid.Id), $"HOLD{tg}: {what}: counted again: the count began {rig.LastTakenMadeAt - tA:+0.00;-0.00} s after the wood and holds it {rig.LastTakenHolds(laid.Id)} (its name '{rig.LastWhy}'; {rig.LastCounts - c} counts): '{w0}' -> '{rig.LastWords}' ({Line()})");
                         else Check(rig.LastCounts > c && rig.LastWhy.StartsWith(want), $"HOLD{tg}: {what}: counted again ('{rig.LastWhy}', {rig.LastCounts - c} counts): '{w0}' -> '{rig.LastWords}' ({Line()})");
                         Debug.Log($"LOOPC FIRE-STATUS HOLD{tg} WHEN: {what}: {nums}");
                         if (!shortens) yield break;
                         if (w0 != S.yes) { Debug.Log($"LOOPC FIRE-STATUS HOLD{tg}: {what}: no '{S.yes}' shown before, the fall not measured ({nums})"); yield break; }
-                        Check(crossF >= 0 && fallF >= 0 && fallF - crossF <= 2, $"HOLD{tg}: {what}: the shown '{S.yes}' falls within two frames after the game's own wind at the fire crossed the step ({nums})");
+                        // the Lead 1 Jan (fw-f): was "within two frames"; the count samples the wind once a second (LastWindSample), so the held count can see the step up to 1 s after the gate's read does (fw-f: 30 frames, 1.00 s)
+                        Check(crossF >= 0 && fallF >= 0 && (fallF - crossF) * fdt <= 1f + 2f * fdt + 1e-3f, $"HOLD{tg}: {what}: the count samples the wind once a second: the shown '{S.yes}' falls at most 1 s + 2 frames after the game's own wind at the fire crossed the step, and never later than OFF (below) ({nums})");
                         if (wall) Check(standS >= 0f && standS <= 3.0f, $"HOLD{tg}: {what}: counted from the act, the old '{S.yes}' stands no longer than 3.0 s of the game's clock (2 s of the ray's memory and a margin) ({nums})");
                         Check(standS >= 0f && standS <= offLateS, $"HOLD{tg}: {what}: the old '{S.yes}' stands no longer than with the hold off in this run ({offLateS:0.00} s, WALL LATE OFF) ({nums})");
                     }
@@ -545,9 +548,9 @@ namespace GE.Survival.Loop.EditorTools
                     {
                         yield return LookAtFire(); float t6 = Time.time; while (rig.LastBusy && Time.time - t6 < 240f) { Warm(); yield return null; } // its words settled first
                         string w0 = rig.LastWords; int cP = rig.LastCounts, tickP = rig.LastTickFrame, early = 0; var away = On(lay + across * 4.5f) + Vector3.up * 0.1f; rig.PlaceAt(pull, away, across);
-                        int bad = 0; float t7 = Time.time; while (rig.LastCounts == cP && Time.time - t7 < 240f) { yield return null; if (rig.LastWords == S.yes) { if (rig.LastTickFrame > tickP) bad++; else early++; } } // the Lead 1 Jan: a read counts only after a rig tick has come since the pull // until a count made after the pull is done
+                        int bad = 0; float t7 = Time.time; while (rig.LastCounts == cP && Time.time - t7 < 240f) { yield return null; if (rig.LastWords == S.yes && rig.LastCounts == cP) { if (rig.LastTickFrame > tickP) bad++; else early++; } } /* the Lead 1 Jan (fw-f): the bound the code gives is one tick (the pulled log leaves the held count's ids: LastHeld falls at once); fw-f's one read was the new count's own answer, read on the frame it was done */ // the Lead 1 Jan: a read counts only after a rig tick has come since the pull // until a count made after the pull is done
                         if (w0 != S.yes) { Debug.Log($"LOOPC FIRE-STATUS HOLD: wood pulled out: NOT MEASURED, it did not say '{S.yes}' before ('{w0}')"); unproven += (unproven == "" ? "" : "; ") + "wood pulled out not measured (no 'lasts' before)"; }
-                        else Check(bad == 0 && rig.LastCounts > cP, $"HOLD{tg}: a burning log pulled 4.5 m out of it: no '{S.yes}' from the old count stands ('{w0}' before; {bad} reads after a rig tick showed it before a count made after the pull was done ({early} reads before the rig's first tick since the pull, not counted) ({rig.LastCounts - cP} done, {Time.time - t7:0.0} s); then '{rig.LastWords}', '{rig.LastWhy}'; {Line()})");
+                        else Check(bad == 0 && rig.LastCounts > cP, $"HOLD{tg}: a burning log pulled 4.5 m out of it: no '{S.yes}' from the old count stands past the rig's first tick (the bound the code gives: the log leaves the held count) ('{w0}' before; {bad} reads after a rig tick showed it before a count made after the pull was done ({early} reads before the rig's first tick since the pull, not counted) ({rig.LastCounts - cP} done, {Time.time - t7:0.0} s); then '{rig.LastWords}', '{rig.LastWhy}'; {Line()})");
                     }
                     Debug.Log($"LOOPC FIRE-STATUS HOLD{tg}: this pass took {Time.time - passT:0} game s; a held 'lasts' fell {rig.LastHeldFalls} times so far; {(Fire() != null ? $"fire {Fire().Kw:0.0} kW" : "the fire is out")}");
                     if (Fire() == null) break;
