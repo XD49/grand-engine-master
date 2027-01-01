@@ -24,6 +24,11 @@ namespace GE.Survival.Searcher.EditorTools
             {
                 Clock(night); Put(spot, 0f); yield return Wait(6f); float y = Mathf.Max(cw.GroundY(spot.x, spot.z), cw.FloorTop(spot.x, spot.z)); var eye = new Vector3(spot.x, y + 1.6f, spot.z); string n = night ? "night" : "day";
                 long t0 = rf.Map.Ticks; int f0 = Time.frameCount; yield return Wait(2f); Say($"  {n}: the map's looks take {(rf.Map.Ticks - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency / Mathf.Max(1, Time.frameCount - f0):0.000} ms a frame (this PC, not a timing run)");
+                if (!night)
+                {
+                    // by day next to no snow falls in this world: the same flakes are thrown in by hand, so that the roof has something to hide
+                    var st = Object.FindObjectsByType<SnowStreaks>(FindObjectsSortMode.None); foreach (var s in st) { if (!s.Ps.isPlaying) s.Ps.Play(); s.Ps.Emit(2000); } yield return Wait(0.3f); foreach (var s in st) s.R.enabled = true; Say($"  FORCED: {n}: 2000 flakes thrown into each of {st.Length} snow layers and drawn");
+                }
                 int all = 0, under = 0; foreach (var s in Object.FindObjectsByType<SnowStreaks>(FindObjectsSortMode.None)) { var ps = new ParticleSystem.Particle[s.Ps.particleCount]; int c = s.Ps.GetParticles(ps); for (int i = 0; i < c; i++) { var p = ps[i].position; all++; if (p.y < rf.Map.TopAt(p.x, p.z) && p.y > cw.GroundY(p.x, p.z)) under++; } } Say($"  {n}: {all} flakes alive, {under} of them under a roof"); Check(under > 0, $"{n}: there are flakes under the roof to hide (else the case proves nothing)");
                 for (int k = 0; k < 2; k++) { var look = Quaternion.Euler(4f, k * 90f, 0f) * Vector3.forward; RoofPair($"{n}_{(k == 0 ? "north" : "east")}", eye, look, rf, true); }
                 var far = eye + new Vector3(0f, 1f, -14f); far.y = Mathf.Max(far.y, cw.GroundY(far.x, far.z) + 1.6f); RoofPair($"{n}_from_outside", far, eye - far, rf, false);
