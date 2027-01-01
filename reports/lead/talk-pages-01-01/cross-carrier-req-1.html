@@ -196,16 +196,22 @@
   </ul>
 </div>
 <div class="tw"><table>
-<tr><th>Row</th><th class="n">Stand-in</th><th>What it is</th></tr>
-<tr><td><b>Range</b></td><td class="n">5 m</td><td>A player this near starts the combo. It is the reach of the staff.</td></tr>
-<tr><td><b>Wind-up</b></td><td class="n">1.5 s</td><td>Before each swing. The staff is drawn far back, and the core brightens. The anticipation.</td></tr>
-<tr><td><b>Strike</b></td><td class="n">0.2 s</td><td>The staff sweeps 120 degrees in front of it, out to 5 m.</td></tr>
-<tr><td><b>Harm</b></td><td class="n">40</td><td>Each hit. Decided as the start.</td></tr>
-<tr><td><b>Swings</b></td><td class="n">3</td><td>Decided. It turns toward him during each wind-up, slowly: 60 degrees a second.</td></tr>
-<tr><td><b>Rest</b></td><td class="n">1.5 s</td><td>After the third. Then again, if he is still in range.</td></tr>
-<tr><td><b>One combo</b></td><td class="n">6.6 s</td><td>Three swings and the rest.</td></tr>
+<tr><th>Row</th><th class="n">Number</th><th>What it is</th></tr>
+<tr><td><b>Range</b></td><td class="n">5 m</td><td><b>Decided.</b> A player this near starts the combo. It is the reach of the staff.</td></tr>
+<tr><td><b>Turn</b></td><td class="n">60 degrees a second</td><td><b>Decided.</b> It turns toward him during each wind-up.</td></tr>
+<tr><td><b>Harm</b></td><td class="n">40</td><td><b>Decided as the start.</b> Each hit.</td></tr>
+<tr><td><b>Rest</b></td><td class="n">1.5 s</td><td><b>Decided.</b> After the third. Then again, if he is still in range.</td></tr>
+</table></div>
+<div class="card" style="border-left:4px solid #1d6b5c"><b>Decided by you, 2 Jan: three attacks with three different rhythms.</b> Art 2's animation designs them, so he cannot dodge on one beat. The times below are stand-ins. The real ones come from the clips when Art 2 delivers.</div>
+<div class="tw"><table>
+<tr><th>Swing</th><th class="n">Wind-up</th><th class="n">Strike</th><th class="n">Arc</th><th class="n">Recovery</th><th>The rhythm</th></tr>
+<tr><td><b>1</b></td><td class="n">1.5 s</td><td class="n">0.2 s</td><td class="n">120 degrees</td><td class="n">0.3 s</td><td>The plain one. It teaches the beat.</td></tr>
+<tr><td><b>2</b></td><td class="n">0.9 s</td><td class="n">0.2 s</td><td class="n">120 degrees</td><td class="n">0.3 s</td><td>The quick one. It comes before he expects it.</td></tr>
+<tr><td><b>3</b></td><td class="n">2.2 s</td><td class="n">0.2 s</td><td class="n">120 degrees</td><td class="n">1.5 s, the rest</td><td>The held one. He dodges too early.</td></tr>
+<tr><td><b>One combo</b></td><td class="n">4.6 s</td><td class="n">0.6 s</td><td class="n"></td><td class="n">2.1 s</td><td><b>7.3 s in all.</b> Three dodges, at 1.5 s, 2.9 s and 5.6 s.</td></tr>
 </table></div>
 <ul>
+  <li>The wind-ups and the strike are the Lead's stand-ins. The arcs and the two short recoveries are mine.</li>
   <li><b>Decided by you, 2 Jan: the hammer stops during the swing.</b> To swing, it must pull the staff out of the ground. So while it swings, nothing wakes.</li>
   <li><b>That is a trade he can choose.</b> Stand close and dodge: no new rollers, but 40 a hit. Stand far: safe from the staff, and 2 rollers every 4 s.</li>
   <li>When he leaves the range, it plants the staff again. That costs it the 3 s of the move above.</li>
@@ -216,8 +222,14 @@
 </ul>
 <div class="warn"><b>Weak points of the swing, as I have set it</b>
 <ul>
-  <li><b>With two players, one can hold it in the combo for ever</b> while the other shoots from behind. Then nothing wakes. I would leave it: it is good team play, and the patrol's 5 to 7 rollers are still on them.</li>
-  <li><b>Alone, it is the same trick, only harder.</b> He stands at 4 m, dodges, and shoots in the rests. No new rollers ever. If that plays too easy, let the hammer go on between combos.</li>
+  <li><b>Held in the combo, it wakes nothing. That is now the cheapest kill in rounds.</b> One combo of 7.3 s is nearly 2 blows not struck: 4 rollers, 32 rounds saved.</li>
+  <li><b>Alone:</b> he stays within 5 m and dodges. He can shoot in the held wind-up and the rest, about 3.7 s of each 7.3 s. That is 25 to 35 rounds a combo.</li>
+  <li>It turns to face him, so he shoots the front: 117 rounds for the core. That is 4 combos, about 30 s and <b>12 dodges.</b></li>
+  <li>With its 6 rollers that is 165 rounds, 3.7 magazines. Arm first is 180 to 212. So the combo route is cheaper, and paid in dodges at 40 harm a miss.</li>
+  <li><b>But its 6 rollers are on him while he dodges.</b> So alone he must kill them first, from far, under the hammer. That adds blows.</li>
+  <li><b>With two players,</b> one holds it in the combo and one shoots from behind. 109 rounds, 15 s, 2 combos, 6 dodges, and nothing wakes.</li>
+  <li><b>My view: leave it.</b> It is the fight you described, and it asks for skill. The three rhythms make it harder to hold than one beat did.</li>
+  <li>If it plays too easy: let it break off and plant the staff after two full combos.</li>
   <li>I do not know his health against 40. Three hits may be a death or a scratch.</li>
 </ul></div>
 
@@ -498,14 +510,24 @@
 <tr><td>carrier.swing_s</td><td class="n">0.7</td><td>seconds</td><td>The staff goes over the top.</td></tr>
 <tr><td>carrier.plant_ahead_m</td><td class="n">3</td><td>m</td><td>Where the foot lands. No harm.</td></tr>
 <tr><td>carrier.first_drop_s</td><td class="n">0.8</td><td>seconds</td><td>Plant to first blow.</td></tr>
-<tr><td>carrier.swing_range_m</td><td class="n">5</td><td>m</td><td>A player this near starts the combo.</td></tr>
-<tr><td>carrier.swing_windup_s</td><td class="n">1.5</td><td>seconds</td><td>Before each swing.</td></tr>
-<tr><td>carrier.swing_strike_s</td><td class="n">0.2</td><td>seconds</td><td>The fast part.</td></tr>
-<tr><td>carrier.swing_arc_deg</td><td class="n">120</td><td>degrees</td><td>In front of it.</td></tr>
+<tr><td>carrier.swing_range_m</td><td class="n">5</td><td>m</td><td>Decided 2 Jan.</td></tr>
+<tr><td>carrier.swing_turn_deg_s</td><td class="n">60</td><td>degrees/s</td><td>Decided 2 Jan. During a wind-up.</td></tr>
 <tr><td>carrier.swing_harm</td><td class="n">40</td><td>health</td><td>Decided as the start.</td></tr>
 <tr><td>carrier.swing_combo</td><td class="n">3</td><td>swings</td><td>Decided.</td></tr>
-<tr><td>carrier.swing_rest_s</td><td class="n">1.5</td><td>seconds</td><td>After the third.</td></tr>
-<tr><td>carrier.swing_turn_deg_s</td><td class="n">60</td><td>degrees/s</td><td>During a wind-up.</td></tr>
+<tr><td>carrier.swing_rest_s</td><td class="n">1.5</td><td>seconds</td><td>Decided 2 Jan. After the third. It is swing 3's recovery.</td></tr>
+<tr><td>carrier.swing1_windup_s</td><td class="n">1.5</td><td>seconds</td><td>Stand-in. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing1_strike_s</td><td class="n">0.2</td><td>seconds</td><td>Stand-in. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing1_arc_deg</td><td class="n">120</td><td>degrees</td><td>Mine. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing1_recovery_s</td><td class="n">0.3</td><td>seconds</td><td>Mine. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing2_windup_s</td><td class="n">0.9</td><td>seconds</td><td>Stand-in. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing2_strike_s</td><td class="n">0.2</td><td>seconds</td><td>Stand-in. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing2_arc_deg</td><td class="n">120</td><td>degrees</td><td>Mine. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing2_recovery_s</td><td class="n">0.3</td><td>seconds</td><td>Mine. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing3_windup_s</td><td class="n">2.2</td><td>seconds</td><td>Stand-in. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing3_strike_s</td><td class="n">0.2</td><td>seconds</td><td>Stand-in. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing3_arc_deg</td><td class="n">120</td><td>degrees</td><td>Mine. From the clips when Art 2 delivers.</td></tr>
+<tr><td>carrier.swing3_recovery_s</td><td class="n">1.5</td><td>seconds</td><td>The rest. Decided.</td></tr>
+<tr><td>check.carrier_combo_s</td><td class="n">7.3</td><td>seconds</td><td>4.6 + 0.6 + 0.3 + 0.3 + 1.5.</td></tr>
 <tr><td>carrier.blow_every_s</td><td class="n">4</td><td>seconds</td><td>Decided 2 Jan. Was 2.</td></tr>
 <tr><td>carrier.lift_s</td><td class="n">2.4</td><td>seconds</td><td>Of each 4 s.</td></tr>
 <tr><td>carrier.blow_wakes</td><td class="n">2</td><td>machines</td><td>Decided 2 Jan. Every blow.</td></tr>
@@ -562,14 +584,13 @@
 </ul>
 
 <h2>Questions, in asking order</h2>
-<p class="small">Answered by you on 2 Jan: eight plates, the opened side, the half speed and the 4 s, two rollers a blow, the three swings in place of the stab, where the rollers come up, the two pools, body 2,800 and core 1,400, and the hammer that stops during the swing.</p>
+<p class="small">Answered by you on 2 Jan: eight plates, the opened side, the half speed and the 4 s, two rollers a blow, the three swings in place of the stab, where the rollers come up, the two pools, body 2,800 and core 1,400, the hammer that stops during the swing, and the swing numbers.</p>
 <p class="small">Answered by you since the last round: the two modules and where they sit, and the four body plates.</p>
 <div class="tw"><table>
 <tr><th class="n">No.</th><th>Question</th><th>My pick</th></tr>
 <tr><td class="n">1</td><td>The arm drive breaks in 2 rounds, against pools of 100 and 200. Raise both modules to 280, which is 14 rounds?</td><td>Yes.</td></tr>
 <tr><td class="n">2</td><td>The Shepherd's core now counts once. Does the roller's core keep its double?</td><td>Yes. The roller is decided.</td></tr>
 <tr><td class="n">3</td><td>Do the plates stay as they are, 9 to 21 rounds, as the key to a side?</td><td>Yes.</td></tr>
-<tr><td class="n">4</td><td>The swing: 5 m of range, 1.5 s of wind-up, 1.5 s of rest after the third?</td><td>Yes, as a start.</td></tr>
 </table></div>
 
 <h3>Held back, to keep to five</h3>
