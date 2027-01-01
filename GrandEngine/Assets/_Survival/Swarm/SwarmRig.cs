@@ -126,7 +126,7 @@ namespace GE.Survival.Swarm
         float FeetY(IGroundQuery g, float x, float z) { float h = g.SurfaceHeight(x, z); return FloorOver != null ? Mathf.Max(h, FloorOver(x, z)) : h; }
 
         void Awake() { I = this; if (System.Environment.GetEnvironmentVariable("SWARM_PILE") == "1") settings.pileOn = true; } // PILE-1: gates may switch it on (the bot siege, a curiosity)
-        void OnDestroy() { SoonDrop(); PileLog(); if (I == this) I = null; }
+        void OnDestroy() { SoonDrop(); KeepHook(null); PileLog(); if (I == this) I = null; }
 
         public int Spawn(Vector3 at, float yawDeg)
         {
@@ -178,14 +178,14 @@ namespace GE.Survival.Swarm
             if (!siteSet) Site = Host.StartPoint;
             fc = settings.flowCellM; fnx = fnz = Mathf.Max(8, Mathf.RoundToInt(settings.windowM / fc)); fo = new Vector2(Site.x - fnx * fc * 0.5f, Site.z - fnz * fc * 0.5f);
             int n = fnx * fnz; hgt = new float[n]; open = new byte[n]; wall = new byte[n]; wallId = new int[n]; wallLow = new int[n]; wallTop = new float[n]; topAll = new float[n]; lowMin = new float[n]; climbBusy = new float[n]; climbClaim = new float[n]; claimBy = new int[n]; wallsSeen = int.MinValue;
-            if (soonWhole || SoonRushIn()) SoonTake(); else ReadAll(); Walls();
+            if (soonWhole || SoonRushIn()) { SoonTake(); KeepFrom(); } else { ReadAll(); WholeReads++; } Walls();
             hashHead = new int[n]; hashNext = new int[Max];
             main = new Flow(this); toPlayer = new Flow(this); kind = null; mainHigh = toPlayerHigh = null; asks.Clear();
         }
         public bool InWindow(Vector3 p) => hgt != null && p.x >= fo.x && p.z >= fo.y && p.x < fo.x + fnx * fc && p.z < fo.y + fnz * fc;
         // the same ground the one world reads (the host's GroundData: firm ground + snow); off its grid or blocked by the world = closed
         public void ReadGround() { SoonNoPlace("a ground rule changed"); ReadAll(); }
-        void ReadAll() { if (hgt == null || Host == null || Host.Ground == null) return; solidsSeen = SwarmSolids.Version; ReadCells(0, 0, fnx - 1, fnz - 1); }
+        void ReadAll() { if (hgt == null || Host == null || Host.Ground == null) return; solidsSeen = SwarmSolids.Version; ReadCells(0, 0, fnx - 1, fnz - 1); KeepFrom(); }
         // ENV-1: only the cells this box touches (a hole in the ice): the flow is made again round it
         public void ReadGround(Vector2 min, Vector2 max)
         {
@@ -481,21 +481,21 @@ namespace GE.Survival.Swarm
         {
             if (Host == null) FindHost();
             if (Host == null || !Host.Ready || Host.Ground == null) return;
-            if (hgt == null || main == null) GridSetup();
-            var sw = Stopwatch.StartNew(); float dt = Mathf.Min(Time.deltaTime, 0.05f); var S = settings; var g = Host.Ground;
+            PartIs(0); if (hgt == null || main == null) GridSetup();
+            PartIs(1); var sw = Stopwatch.StartNew(); float dt = Mathf.Min(Time.deltaTime, 0.05f); var S = settings; var g = Host.Ground;
             var me = Host.Player ? Host.Player.transform.position : Target;
             if (FollowPlayer && Host.Player) Target = me;
             if (S.walkSpeed && WalkMs <= 0f && Host.Player) ReadWalk();
             if (S.snowSlows) SnowShares(g);
             PointUnit();
-            if (S.groundRules && S.trailReread && Host.Player && Time.time >= trailT) { trailT = Time.time + S.trailRereadS; TrailReread(g, me); }
-            if (BreakCells.Version != wallsSeen || settings.climbWallM != wallsClimbM) Walls();
-            if (solidsSeen != SwarmSolids.Version) ReadAll(); // a scene handed over (or took back) solids: the map is read again
-            Keep(main, Target);
+            PartIs(2); if (S.groundRules && S.trailReread && Host.Player && Time.time >= trailT) { trailT = Time.time + S.trailRereadS; TrailReread(g, me); }
+            PartIs(3); if (BreakCells.Version != wallsSeen || settings.climbWallM != wallsClimbM) Walls();
+            PartIs(4); if (solidsSeen != SwarmSolids.Version) ReadAll(); // a scene handed over (or took back) solids: the map is read again
+            PartIs(5); Keep(main, Target);
             Chasers = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0 && Doing[k] == Mode.Chase) Chasers++;
             if (!FollowPlayer && Chasers > 0 && Host.Player) Keep(toPlayer, me);
-            HighMaps(me);
-            Hash(); stuck = 0; float hardM = ApartM * S.hardShare; int hn = Mathf.Max(1, Mathf.CeilToInt(ApartM / fc));
+            PartIs(6); HighMaps(me);
+            PartIs(7); Hash(); stuck = 0; float hardM = ApartM * S.hardShare; int hn = Mathf.Max(1, Mathf.CeilToInt(ApartM / fc));
             float apartM = ApartM, apart2 = apartM * apartM, turn = S.turnDeg * dt;
             for (int k = 0; k < Count; k++)
             {
@@ -640,10 +640,10 @@ namespace GE.Survival.Swarm
                 else if (m == Mode.Chase && dist > 0.1f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turn);
                 gait[k] += hs * dt * S.stepsPerM * Mathf.PI * 2f;
             }
-            if (!Frozen) { Relax(me, hardM, hn, g); OutOfWalls(); }
-            Colliders();
+            PartIs(8); if (!Frozen) { Relax(me, hardM, hn, g); OutOfWalls(); }
+            PartIs(9); Colliders();
             Dead(dt);
-            Draw();
+            Draw(); PartIs(-1);
             UpdateMs = (float)sw.Elapsed.TotalMilliseconds;
         }
         // SWARM-5: the bodies walk at his walk speed (his mover's walk x its walk multiplier), a spread per group; the speedMs slider stays

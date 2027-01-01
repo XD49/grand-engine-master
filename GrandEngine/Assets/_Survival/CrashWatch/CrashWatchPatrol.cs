@@ -383,7 +383,8 @@ namespace GE.Survival.CrashWatch
         {
             if (!WreckBlocks || WreckOnMap <= 0 || !r.CrashRoot || x < wreckAll.min.x || x > wreckAll.max.x || z < wreckAll.min.z || z > wreckAll.max.z) return false;
             bool one1 = OneBand; float gy = one1 ? Mathf.Max(G(x, z), r.FloorTop(x, z)) : G(x, z), lo = one1 ? BodyLoM : 0.35f, hi = one1 ? BodyHiM : 0.95f; int n = Physics.OverlapBoxNonAlloc(new Vector3(x, gy + (lo + hi) * 0.5f, z), new Vector3(0.45f, (hi - lo) * 0.5f, 0.45f), wreckHits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) { var c = wreckHits[i]; if (!c || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill") continue; if (quiet) return true; WreckCellsClosed++; wreckBy[c.name] = wreckBy.TryGetValue(c.name, out int k) ? k + 1 : 1; return true; }
+            for (int i = 0; i < n; i++) { var c = wreckHits[i]; if (!c || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill" || IsTrunk(c)) continue; if (quiet) return true; WreckCellsClosed++; wreckBy[c.name] = wreckBy.TryGetValue(c.name, out int k) ? k + 1 : 1; return true; }
+            if (trunks.Count > 0 && TrunkInBox(new Vector3(x, gy + (lo + hi) * 0.5f, z), new Vector3(0.45f, (hi - lo) * 0.5f, 0.45f))) { if (!quiet) { WreckCellsClosed++; const string e = "(a trunk, still or real)"; wreckBy[e] = wreckBy.TryGetValue(e, out int k) ? k + 1 : 1; } return true; } // TRUNKS-BLOCK-1
             if (one1 && BodyShutInCell(x, z)) { if (!quiet) { WreckCellsClosed++; const string e = "(an edge the body cannot stand at)"; wreckBy[e] = wreckBy.TryGetValue(e, out int k) ? k + 1 : 1; } return true; }
             return false;
         }
@@ -393,7 +394,7 @@ namespace GE.Survival.CrashWatch
         bool BodyShutInCell(float x, float z)
         {
             float half = Swarm ? Swarm.settings.flowCellM * 0.5f : 0.5f, w = half + BodyRoundM; int n = Physics.OverlapBoxNonAlloc(new Vector3(x, Mathf.Max(G(x, z), r.FloorTop(x, z)) + 0.7f, z), new Vector3(w, 1.4f, w), wreckHits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore); bool near = n >= wreckHits.Length;
-            for (int i = 0; i < n && !near; i++) near = BodyWall(wreckHits[i]); if (!near) return false;
+            for (int i = 0; i < n && !near; i++) near = BodyWall(wreckHits[i]); if (!near && trunks.Count > 0) near = TrunkInBox(new Vector3(x, Mathf.Max(G(x, z), r.FloorTop(x, z)) + 0.7f, z), new Vector3(w, 1.4f, w)); if (!near) return false;
             for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) if (BodyIn(x + i * half * 0.5f, z + j * half * 0.5f)) return true; // a quarter cell apart, so no thin rib fits between two places
             return false;
         }
@@ -410,18 +411,19 @@ namespace GE.Survival.CrashWatch
         // STEEL-PROTECTS (the director 12-28: "No, steel protects"): a bite needs a clear line from the machine to him; a wreck solid or a closed bank between them stops it
         public bool SteelBetween(Vector3 from, Vector3 to)
         {
-            if (!r || !r.CrashRoot || (!r.InCrashBox(from) && !r.InCrashBox(to))) return false;
+            if (!r || !r.CrashRoot) return false; if (trunks.Count > 0 && TrunkNear(from + Vector3.up * 0.6f, to + Vector3.up * 1.0f, 0f)) return true; if (!r.InCrashBox(from) && !r.InCrashBox(to)) return false;
             Vector3 a = from + Vector3.up * 0.6f, b = to + Vector3.up * 1.0f; float len = (b - a).magnitude; if (len < 0.05f) return false;
             foreach (var (f, t) in new[] { (a, b), (b, a) }) foreach (var h in Physics.RaycastAll(f, (t - f) / len, len, ~0, QueryTriggerInteraction.Ignore)) if (BodyWall(h.collider)) return true;
             return false;
         }
         bool steelSaid; float openMid; int bitesAll, blockedAll, bitesSeen, blockedSeen; readonly HashSet<int> bitersIn = new HashSet<int>(); public int BitersN => bitersIn.Count; int blockedSaid;
         int BitersAdd(int k) { if (k >= 0) bitersIn.Add(k); return bitersIn.Count; }
-        bool BodyWall(Collider c) => c && !c.isTrigger && (r.BenchSolids.Contains(c) || (!c.attachedRigidbody && c.transform.IsChildOf(r.CrashRoot) && !CrashWatchRig.WalkBank(c) && c.name != "HULL_floor_fill")); // a built bench (BENCH-SPOT) is a wall too
+        bool BodyWall(Collider c) => c && !c.isTrigger && (r.BenchSolids.Contains(c) || (!c.attachedRigidbody && c.transform.IsChildOf(r.CrashRoot) && !CrashWatchRig.WalkBank(c) && c.name != "HULL_floor_fill" && !IsTrunk(c))); // a built bench (BENCH-SPOT) is a wall too
         public Vector3 LastHeldAt { get; private set; } public float LastHeldT { get; private set; } = -99f;
         bool BodyIn(float x, float z, float round = BodyRoundM)
         {
             float y = Mathf.Max(G(x, z), r.FloorTop(x, z));
+            if (trunks.Count > 0) { Vector3 b0 = new Vector3(x, y + BodyLoM + BodyRoundM, z), b1 = new Vector3(x, y + BodyHiM - BodyRoundM, z); if (OneBand ? TrunkNear(b0, b1, round) : TrunkNear(b0, b0, BodyRoundM) || TrunkNear(b1, b1, BodyRoundM)) return true; } // TRUNKS-BLOCK-1
             if (OneBand) { int m = Physics.OverlapCapsuleNonAlloc(new Vector3(x, y + BodyLoM + BodyRoundM, z), new Vector3(x, y + BodyHiM - BodyRoundM, z), round, bodyHits, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < m; i++) if (BodyWall(bodyHits[i])) return true; return false; } // one whole body: a thin tip of steel fitted between the two balls
             foreach (float up in new[] { BodyLoM + BodyRoundM, BodyHiM - BodyRoundM }) { int n = Physics.OverlapSphereNonAlloc(new Vector3(x, y + up, z), BodyRoundM, bodyHits, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (BodyWall(bodyHits[i])) return true; }
             return false;
@@ -440,7 +442,7 @@ namespace GE.Survival.CrashWatch
         }
         Vector3 BodyOut(Vector3 from, Vector3 to)
         {
-            if (!r || !r.CrashRoot || !r.InCrashBox(to) || !BodyIn(to.x, to.z)) return to;
+            if (!r || !r.CrashRoot || (!r.InCrashBox(to) && !(trunks.Count > 0 && TrunkNear(to, to + Vector3.up * BodyHiM, BodyRoundM))) || !BodyIn(to.x, to.z)) return to;
             if ((from - to).sqrMagnitude < 1e-8f || (BodyIn(from.x, from.z) && (!OneBand || BodyIn(from.x, from.z, BodyCoreM) || !BodyIn(to.x, to.z, BodyCoreM)))) return to;
             if (OneBand) return BodyRound(from, to);
             if (!BodyIn(to.x, from.z)) { BodyPushes++; return new Vector3(to.x, to.y, from.z); }
@@ -486,7 +488,7 @@ namespace GE.Survival.CrashWatch
         SphereCollider probeBallC; SphereCollider probeBall { get { if (!probeBallC) { var go = new GameObject("CW through probe ball"); go.hideFlags = HideFlags.HideAndDontSave; go.SetActive(false); probeBallC = go.AddComponent<SphereCollider>(); probeBallC.radius = 0.15f; } return probeBallC; } }
         void WreckTick()
         {
-            ThroughTick();
+            ThroughTick(); TrunksTick();
             if (Swarm) { var me0 = Me(); for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) nearHim = Mathf.Min(nearHim, Flat(Swarm.Pos[k] - me0).magnitude); }
             if (Life) { int b = Life.Bites, s = Life.BitesBlocked; bitesAll += b >= bitesSeen ? b - bitesSeen : b; blockedAll += s >= blockedSeen ? s - blockedSeen : s; bitesSeen = b; blockedSeen = s; } // the patrol keeps its own tally: the swarm's counters are gone when the night total is said
             if (Swarm && Life && Life.Bites != bitesSaid)
@@ -528,7 +530,8 @@ namespace GE.Survival.CrashWatch
             bool floors = FloorsLate; if (Swarm && Swarm.WayShut != null != HullOpenOn) { Swarm.WayShut = HullOpenOn ? SteelBetween : null; Swarm.PlaceShut = HullOpenOn ? BodyStuckAt : null; } if (!Swarm || !WreckBlocks || !r.CrashRoot || (Time.time < wreckT && !floors)) return; wreckT = Time.time + 5f;
             if (Swarm.settings.groundRules && Time.time > groundSaidT) { int m = 0; float s0 = 9f, s1 = 0f, k0 = 9f, k1 = 0f; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) { m++; float s = Swarm.SnowShareOf(k), d = Swarm.SinkOf(k); s0 = Mathf.Min(s0, s); s1 = Mathf.Max(s1, s); k0 = Mathf.Min(k0, d); k1 = Mathf.Max(k1, d); }
               if (m > 0) { groundSaidT = Time.time + 30f; Debug.Log($"CW ground (clock {(one && one.Clock != null ? one.Clock.Face : "-")}): {m} machines; the snow leaves them {s0 * 100f:0} to {s1 * 100f:0} % of their speed; drawn {k0 * 100f:0} to {k1 * 100f:0} cm deep in the snow; {Swarm.SnowCostCells} cells of their map cost more for deep snow; drift banks are {(BanksBlock ? "closed" : "open")} to them; the nearest any came to him since the last line {nearHim:0.0} m"); nearHim = 999f; } } int n = 0; var all = new Bounds(r.CrashRoot.position, Vector3.zero);
-            foreach (var c in r.CrashRoot.GetComponentsInChildren<Collider>()) { if (c.isTrigger || BankOpen(c) || c.name == "HULL_floor_fill") continue; n++; all.Encapsulate(c.bounds); }
+            foreach (var c in r.CrashRoot.GetComponentsInChildren<Collider>()) { if (c.isTrigger || BankOpen(c) || c.name == "HULL_floor_fill" || IsTrunk(c)) continue; n++; all.Encapsulate(c.bounds); }
+            foreach (var t in trunks) { n++; all.Encapsulate(t.Box); } // TRUNKS-BLOCK-1: always counted, still or real, so the change between the two is no reason to read the whole map
             if (n == WreckOnMap && floors) { WreckBoxAgain(all); return; }
             if (n == WreckOnMap) { if (wreckBy.Count > 0 && Swarm.FlowReady) { string s = ""; foreach (var kv in wreckBy) s += $" '{kv.Key}' {kv.Value};"; bool his = r.HullNightLaid && WreckAt(r.HullBodyAt.x, r.HullBodyAt.z), fir = r.HullNightLaid && WreckAt(r.HullFireAt.x, r.HullFireAt.z); Debug.Log($"CW-17 patrol: the wreck's steel closes {WreckCellsClosed} cells of the swarm's map, by part:{s} his place by the hull fire is {(his ? "CLOSED to them" : "open to them")}, the hull fire's own spot is {(fir ? "CLOSED" : "open")}"); wreckBy.Clear(); ReachSay(); } return; }
             floorsOnMap = r.FloorsRead; WreckOnMap = n; all.Expand(1f); wreckAll = all; WreckCellsClosed = 0; wreckBy.Clear(); Physics.SyncTransforms(); Swarm.SetSite(Swarm.Site); Debug.Log($"CW-17 patrol: {n} solids of the wreck are read as closed ground on the swarm's map");
