@@ -752,3 +752,16 @@ Weak points known before any run:
 - At 2.5 m the streamers pass his camera. They fade over the last 3 m before the lens (as today); whether that flickers is not known until a clip.
 - The haze is the part most likely to read as a wash or to cost: its price is its area on screen.
 - A straight streamer before a face no longer follows the air sliding along the wall.
+
+## Run g26 (1 Jan, 18:16:15 to 18:18:47, one other editor running): first compile of the height curve, haze, smears and the map slices (4e5c012b9)
+
+Compiled at the first try: 0 errors, 5 PASS 0 FAIL, switches off = today (0 difference). No cost numbers (not alone). Switches: `hazebest+snowbest+colour2`, gale floor off in the open and slope views, on in the wall views; the wall views use stand-in boxes.
+
+- **Step A at 14 m/s, open ground, player height: YES, it reads as 2 m and more.** Wisps cross the trunks at chest and head height. `wind15_open_14ms_height_A_30fps.webp`.
+  - Weak: the whole ground goes nearly white. More of it is covered than in the approved gale, so the blue shadow and the snow's grain are lost under it. It leans toward the wash he rejected before.
+  - Weak: in one of four frames I opened, a bright round blot sits low in the picture: a streamer passing close to the lens. So the lens doubt is real: it does flash.
+- **The curve at 10 m/s:** nearly the same as today (0.5 m), so the step from 10 to 14 is large. That is the curve as ordered; he may want 10 m/s higher.
+- **Step B, the haze on top: NOT PROVEN either way.** In stills it is hard to tell from A alone; it adds no clear grain and no clear wash. `wind15_open_14ms_height_A_haze_30fps.webp`.
+- **The slope gale, same instant, approved / A / A + B:** the three differ little from this camera; A adds some height on the far left. This view does not show the change.
+- **The smears on the wall: better, still NO.** `wind15_wall_along_face_smears_30fps.webp`. Not cotton balls any more: soft grey blots smeared along the face, joined. Most of the hard-cornered rags are gone (one is still there in one frame of four). "Lift a bit before it hit the wall": not clearly. "At the wall it curl up": no, it reads as smoke stains on the wall, not a roll.
+- The map slices: compiled and the wall views still show the wall blocking; their timing waits for the alone run.
