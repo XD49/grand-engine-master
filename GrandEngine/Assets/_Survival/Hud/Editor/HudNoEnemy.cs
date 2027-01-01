@@ -79,7 +79,7 @@ namespace GE.Survival.Hud.EditorTools
         static object Inside(object o, string name) => o?.GetType().GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)?.GetValue(o);
         static void Standing(CrashWatchPatrol pat, string nm)
         {
-            var sw = pat.Swarm; if (!sw || sw.SiteReading) return;
+            var sw = pat.Swarm; RowWatch(sw); if (!sw || sw.SiteReading) return; if (enemyPart == "edge" && !stoodMap && Time.time - placeT > 130f) { Log($"   --   {nm}: 130 s in, the map is printed though none stands still"); MapTell(pat, nm); }
             for (int k = 0; k < sw.Count; k++)
             {
                 if (!sw.IsAlive(k) || sw.FromRaid[k]) { stood.Remove(k); continue; }
@@ -87,14 +87,21 @@ namespace GE.Survival.Hud.EditorTools
                 if (e.said || Time.time - e.t < 20f || FlatM(p, pat.RingAt) < 25f || FlatM(p, O.Valley.Player.transform.position) < 3f) continue; stood[k] = (e.at, e.t, true);
                 var flow = sw.FlowAt(p); var g = pat.RingAt;
                 Log($"   !!   {nm}: machine {k} STANDS STILL over 20 s at ({p.x:0.0}, {p.z:0.0}), {FlatM(p, g):0} m from its goal ({g.x:0.0}, {g.z:0.0}), {pat.HuntNow}; {sw.FlowNote(k)}; the way there points ({flow.x:0.00}, {flow.y:0.00}); own goal {sw.HasRunTo[k]} ({sw.RunTo[k].x:0.0}, {sw.RunTo[k].z:0.0}), turned away {sw.Leaving[k]}; the swarm's goal ({sw.Target.x:0.0}, {sw.Target.z:0.0}); cut off from the map's edge {sw.CutOff(p)}, without a way now {sw.StuckNow}");
-                if (stoodMap) continue; stoodMap = true;
-                var main = Inside(sw, "main"); var cost = Inside(main, "Cost") as int[]; var open = Inside(sw, "open") as byte[]; var hgt = Inside(sw, "hgt") as float[]; if (cost == null || open == null || hgt == null) { Log("   !!   the map could not be read"); continue; }
+                if (!stoodMap) MapTell(pat, nm);
+            }
+        }
+        static float placeT;
+        static void MapTell(CrashWatchPatrol pat, string nm)
+        {
+            stoodMap = true; var sw = pat.Swarm; var g = pat.RingAt;
+            {
+                var main = Inside(sw, "main"); var cost = Inside(main, "Cost") as int[]; var open = Inside(sw, "open") as byte[]; var hgt = Inside(sw, "hgt") as float[]; if (cost == null || open == null || hgt == null) { Log("   !!   the map could not be read"); return; }
                 int nx = (int)Inside(sw, "fnx"), nz = (int)Inside(sw, "fnz"); var o = (Vector2)Inside(sw, "fo"); float c = (float)Inside(sw, "fc"); var built = (Vector2Int)Inside(main, "Built");
                 int Cell(Vector3 q) { int x = Mathf.FloorToInt((q.x - o.x) / c), z = Mathf.FloorToInt((q.z - o.y) / c); return x < 0 || z < 0 || x >= nx || z >= nz ? -1 : z * nx + x; }
                 int opens = 0, reached = 0, edgeOpen = 0, edgeReached = 0; for (int i = 0; i < open.Length; i++) { bool op = open[i] != 0, re = cost[i] != int.MaxValue, ed = i % nx == 0 || i % nx == nx - 1 || i / nx == 0 || i / nx == nz - 1; if (op) opens++; if (re) reached++; if (ed && op) edgeOpen++; if (ed && re) edgeReached++; }
                 int gc = Cell(g), bc = built.y * nx + built.x; bool bIn = built.x >= 0 && built.y >= 0 && built.x < nx && built.y < nz; var me = O.Valley.Player.transform.position;
                 Log($"   !!   {nm}: THE MAP round ({sw.Site.x:0.0}, {sw.Site.z:0.0}), {nx} x {nz} cells: {opens} open; the way reaches {reached} of them, and {edgeReached} of {edgeOpen} open cells at the edge. The goal's own cell is {(gc < 0 ? "OFF THE MAP" : open[gc] != 0 ? "open" : "CLOSED")}; the way begins in cell {built}{(bIn ? $", {(open[bc] != 0 ? "open" : "CLOSED")}, {FlatM(new Vector3(o.x + (built.x + 0.5f) * c, 0f, o.y + (built.y + 0.5f) * c), g):0.0} m from the goal" : ", off the map")}. He stands at ({me.x:0.0}, {me.z:0.0})");
-                Across(sw, nm, cost, open, hgt, nx, nz, o, c, gc);
+                Across(sw, nm, cost, open, hgt, nx, nz, o, c, gc); Rows(sw, nm, cost, open, hgt, nx, nz, o, c);
                 Log("   !!   2 m a letter, north on top: . the way reaches it, o open but NO way, # closed, G goal, H he, M a machine");
                 for (int z = nz - 2; z >= 0; z -= 2)
                 {
@@ -107,6 +114,46 @@ namespace GE.Survival.Hud.EditorTools
                     Log(sb.ToString());
                 }
             }
+        }
+
+        // ---- when each row of the map was last read, and by what (watched from outside, a look a frame) ----
+        static float[] rowT, newT, rowH; static string[] rowBy; static byte[] rowO; static int rowMoves = -1, rowWhole = -1, rowOvers, rowForced, rowRush, newAt; static Vector3 rowSite; static float[] rowArr;
+        static void RowWatch(SwarmRig sw)
+        {
+            if (!sw) return; var hgt = Inside(sw, "hgt") as float[]; var open = Inside(sw, "open") as byte[]; if (hgt == null || open == null) return; int nx = (int)Inside(sw, "fnx"), nz = (int)Inside(sw, "fnz"); float now = Time.time;
+            if (rowT == null || rowT.Length != nz || rowH.Length != hgt.Length) { rowT = new float[nz]; newT = new float[nz]; rowBy = new string[nz]; rowH = (float[])hgt.Clone(); rowO = (byte[])open.Clone(); for (int z = 0; z < nz; z++) { rowT[z] = now; rowBy[z] = "before the first look"; } rowMoves = sw.SiteMoves; rowWhole = sw.WholeReads; rowOvers = sw.SoonOvers; rowForced = sw.SoonForced; rowRush = sw.SoonRushes; newAt = 0; rowSite = sw.Site; }
+            if (sw.SoonOvers != rowOvers) { rowOvers = sw.SoonOvers; Log($"   --   {now:0.0}: the reading of the new map was begun AGAIN after about {newAt} cells"); newAt = 0; }
+            if (sw.SiteReading)
+            {
+                int next = (int)Inside(sw, "soonNext"); if (next < newAt) { Log($"   --   {now:0.0}: a reading begins at cell {next}; the one before had come to {newAt}"); newAt = 0; }
+                if (newAt == 0) Log($"   --   {now:0.0}: a new map is being read, round ({sw.SiteWanted.x:0.0}, {sw.SiteWanted.z:0.0}); the land from ({O.Valley.Ground.Origin.x:0.0}, {O.Valley.Ground.Origin.y:0.0})"); for (int z = newAt / nx; z < nz && z * nx < next; z++) newT[z] = now; newAt = next;
+            }
+            bool moved = sw.SiteMoves != rowMoves, whole = sw.WholeReads != rowWhole, other = (sw.Site - rowSite).sqrMagnitude > 1e-4f;
+            if (moved || whole || other)
+            {
+                string by = whole ? "whole, in one frame" : moved && newAt > 0 ? $"a little each frame{(sw.SoonForced != rowForced || sw.SoonRushes != rowRush ? ", the end in one frame" : "")}" : "the map was set up"; for (int z = 0; z < nz; z++) { rowBy[z] = by; rowT[z] = !whole && newAt > z * nx ? newT[z] : now; }
+                Log($"   --   {now:0.0}: the map is round ({sw.Site.x:0.0}, {sw.Site.z:0.0}): {by}; {sw.SiteNote}"); rowMoves = sw.SiteMoves; rowWhole = sw.WholeReads; rowForced = sw.SoonForced; rowRush = sw.SoonRushes; rowSite = sw.Site; newAt = 0; System.Array.Copy(hgt, rowH, hgt.Length); System.Array.Copy(open, rowO, open.Length); return;
+            }
+            int rows = 0, cells = 0, z0 = -1, z1 = -1; float most = 0f;
+            for (int z = 0; z < nz; z++) { int n = 0; for (int i = z * nx; i < (z + 1) * nx; i++) if (hgt[i] != rowH[i] || open[i] != rowO[i]) { n++; most = Mathf.Max(most, Mathf.Abs(hgt[i] - rowH[i])); rowH[i] = hgt[i]; rowO[i] = open[i]; } if (n == 0) continue; rows++; cells += n; if (z0 < 0) z0 = z; z1 = z; rowT[z] = now; rowBy[z] = $"{n} cells read again in place"; }
+            if (rows > 3) Log($"   --   {now:0.0}: {cells} cells of the map changed in place, rows {z0} to {z1}, the most {most:0.00} m");
+        }
+        static void Rows(SwarmRig sw, string nm, int[] cost, byte[] open, float[] hgt, int nx, int nz, Vector2 o, float c)
+        {
+            var g = O.Valley.Ground; var say = new bool[nz]; var reach = new int[nz]; var line = new string[nz]; int bars = 0, landBars = 0; float up = sw.settings.maxStepM * c, down = sw.settings.dropM;
+            for (int z = 0; z < nz; z++)
+            {
+                int shut = 0, n = 0, bar = 0, landBar = 0; float sum = 0f, lo = 9e9f, hi = -9e9f, mid = 0f, step = 0f, Z = o.y + (z + 0.5f) * c;
+                for (int x = 0; x < nx; x++)
+                {
+                    int i = z * nx + x; if (cost[i] != int.MaxValue) reach[z]++; if (open[i] == 0) { shut++; continue; } float X = o.x + (x + 0.5f) * c, land = g.SurfaceHeight(X, Z), d = hgt[i] - land; n++; sum += d; mid += hgt[i]; lo = Mathf.Min(lo, d); hi = Mathf.Max(hi, d);
+                    if (z + 1 < nz && open[i + nx] != 0) { float r = hgt[i + nx] - hgt[i], rl = g.SurfaceHeight(X, Z + c) - land; step += Mathf.Abs(r); if (r > up || r < -up) bar++; if (rl > up || rl < -up) landBar++; }
+                }
+                bars += bar; landBars += landBar; n = Mathf.Max(1, n);
+                line[z] = $"row {z}, z {Z:0.0}: way {reach[z]}, closed {shut}; map less land now {sum / n * 100f:0} cm ({lo * 100f:0} to {hi * 100f:0}); height {mid / n:0.0} m, to the next row {step / n * 100f:0} cm, too steep up or down in {bar} cells (the land now {landBar}); last read {Time.time - rowT[z]:0.0} s ago, {rowBy[z]}";
+            }
+            for (int z = 1; z < nz; z++) if (Mathf.Abs(reach[z] - reach[z - 1]) > nx / 2) for (int q = z - 5; q <= z + 4; q++) if (q >= 0 && q < nz) say[q] = true;
+            Log($"   !!   {nm}: steps between neighbouring rows too high for them: {bars} on the map, {landBars} on the land as it is now (over {up:0.0} m)"); for (int z = nz - 1; z >= 0; z--) if (say[z] || z % 16 == 0) Log($"   !!     {line[z]}");
         }
 
         // the line where the way ends: in the goal's column and three more, each cell there as the map has it and as the land is now, and who closes it
@@ -131,7 +178,7 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator Place(string name, Vector3 at, Vector3? fireAt, float seconds, Ask ask, SwarmSleeper sl, int part = -1)
         {
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var S = r.S; at.y = r.GroundY(at.x, at.z); string nm = name.Split(',')[0];
-            yield return PutDown(at, nm); at = O.Valley.Player.transform.position; stood.Clear(); stoodMap = false;
+            yield return PutDown(at, nm); at = O.Valley.Player.transform.position; stood.Clear(); stoodMap = false; placeT = Time.time;
             WoodPiece[] logs = null; var fire = at; bool last = ask == Ask.Raid; if (last && part >= 0) yield return PartTo(part); // the sleeper's raid is asked as before: the night first, then the fire
             if (fireAt != null) { fire = fireAt.Value; fire.y = r.GroundY(fire.x, fire.z); logs = SootFire(fire); }
             // his fire burns BEFORE the part of the night begins: what draws a patrol is chosen in that moment, and of two equal fires the first choice stays
@@ -172,7 +219,7 @@ namespace GE.Survival.Hud.EditorTools
             SwarmSleeper sl = null; foreach (var s in CrashWatchSleepers.Made) if (s && !s.Taken && (!sl || FlatM(s.transform.position, r.SiteAt) < FlatM(sl.transform.position, r.SiteAt))) sl = s;
             Say(sl, "a sleeper stands in this world"); if (!sl) yield break; var sp = sl.transform.position; var f = sl.transform.forward; var off = sp - r.SiteAt; off.y = 0f; var from = sp + off.normalized * 125f; bool rule = CrashWatchPatrol.ByPlayer; const float Most = 185f; // a part of the night is 200 s
             IEnumerator Next() { int n = TakeOut(pat); if (n > 0) Log($"   --   the check takes {n} machine(s) away before the next place"); yield return null; }
-            if (enemyPart == "edge") { foreach (float m in new[] { 100f, 25f }) { var p = PlaceOff(m); yield return Next(); yield return Place($"{(m == 100f ? "F" : "G")}, a fire {m:0} m from the wreck", p, p + Vector3.forward * 1.8f, Most, Ask.Fire, null, m == 100f ? 2 : 0); } yield break; } // the two places where they stood still, alone
+            if (enemyPart == "edge") { foreach (float m in new[] { 100f, 25f }) { var p = PlaceOff(m); yield return Next(); yield return Place($"{(m == 100f ? "F" : "G")}, a fire {m:0} m from the wreck", p, p + Vector3.forward * 1.8f, Most, rule ? Ask.Fire : Ask.Wreck, null, m == 100f ? 2 : 0); } yield break; } // the two places where they stood still, alone
             yield return Next(); yield return Place("A1, 125 m from the sleeper, no fire", from, null, Most, rule ? Ask.Him : Ask.Wreck, sl, 1);
             yield return Place("A2, he goes to the sleeper while they are about, no fire", sp + f * 7f, null, 45f, Ask.Print, sl);
             yield return Next(); yield return Place("B1, at the sleeper as the part of the night begins, no fire", sp + f * 7f, null, Most, rule ? Ask.Him : Ask.None, sl, 2);
