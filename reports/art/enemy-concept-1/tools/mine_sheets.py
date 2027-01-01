@@ -220,12 +220,12 @@ def mine_sheet():
     p.title('ROLLER: THE SPIKED MINE', 'Shell A with spikes all round. The spikes are why it hurts him.')
     p.bar('3 KINDS OF SPIKE')
     p.paste(strip([(2.3, 1.15, lambda c: MS(c, 'horn', 15), 'A  HORNS: 8 long, capped, like a sea mine'), (2.3, 1.15, lambda c: MS(c, 'stud', 15), 'B  STUDS: 16 low cast knobs'),
-                   (2.3, 1.15, lambda c: MS(c, 'spike', 15), 'C  SPIKES: 12 short and thick (my pick)'), (1.5, 0.75, man, '1.8 m')], 2.1, snow=False))
+                   (2.3, 1.15, lambda c: MS(c, 'spike', 15), 'C  SPIKES: short and thick. DECIDED'), (1.5, 0.75, man, '1.8 m')], 2.1, snow=False))
     p.paste(strip([(2.3, 1.15, lambda c: MF(c, 'iris', 1, var='horn'), 'A front'), (2.3, 1.15, lambda c: MF(c, 'iris', 1, var='stud'), 'B front'),
                    (2.3, 1.15, lambda c: MF(c, 'iris', 1, var='spike'), 'C front, with the iris eye'), (1.5, 0.75, lambda c: None, '')], 1.5, snow=False))
     p.bullets([('A  Horns', 'The true sea-mine look: he knows it at once. But thin horns snap in his mind, they tangle when units stack, and long horns make it roll like a square wheel.'),
                ('B  Studs', 'Rolls best and stacks best. But a stud does not look like it wounds. It is a mace head or a dog toy.'),
-               ('C  Spikes (my pick)', 'Short cast pyramids as thick as a fist. They clearly wound, they do not snap, and units mesh spike between spike.'),
+               ('C  Spikes: DECIDED by the director', 'About 40 on the whole ball; 12 show in outline. Short cast pyramids as thick as a fist. They clearly wound, they do not snap, and units mesh spike between spike.'),
                ('Count, honest', '12 round the rim in this side view. All over the ball it is about 40 spikes. That is the triangle cost: see numbers.')], sz=38)
     p.bar('SIZE: 0.9 m (decided)')
     def sizes(c):

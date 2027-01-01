@@ -4,7 +4,9 @@ Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no ga
 
 ## STATUS 1 Jan 2027, IRIS: the eye hole is decided (newest)
 
-The director chose eye option 1, the IRIS OF CAST LEAVES (not the furnace door). Spike kind is not decided; C (short thick) is the stand-in.
+The director chose eye option 1, the IRIS OF CAST LEAVES (not the furnace door). Spike kind is DECIDED too: C, the short thick spikes (about 40 cast pyramids on the ball).
+
+**The roller is settled:** 0.9 m mine, C spikes, iris of cast leaves, magnets, snaps onto metal.
 
 | Picture | What it shows |
 |---|---|
