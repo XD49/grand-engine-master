@@ -126,7 +126,7 @@ namespace GE.Survival.Swarm
         float FeetY(IGroundQuery g, float x, float z) { float h = g.SurfaceHeight(x, z); return FloorOver != null ? Mathf.Max(h, FloorOver(x, z)) : h; }
 
         void Awake() { I = this; if (System.Environment.GetEnvironmentVariable("SWARM_PILE") == "1") settings.pileOn = true; } // PILE-1: gates may switch it on (the bot siege, a curiosity)
-        void OnDestroy() { SoonDrop(); PileLog(); if (I == this) I = null; }
+        void OnDestroy() { SoonDrop(); KeepHook(null); PileLog(); if (I == this) I = null; }
 
         public int Spawn(Vector3 at, float yawDeg)
         {
@@ -178,14 +178,14 @@ namespace GE.Survival.Swarm
             if (!siteSet) Site = Host.StartPoint;
             fc = settings.flowCellM; fnx = fnz = Mathf.Max(8, Mathf.RoundToInt(settings.windowM / fc)); fo = new Vector2(Site.x - fnx * fc * 0.5f, Site.z - fnz * fc * 0.5f);
             int n = fnx * fnz; hgt = new float[n]; open = new byte[n]; wall = new byte[n]; wallId = new int[n]; wallLow = new int[n]; wallTop = new float[n]; topAll = new float[n]; lowMin = new float[n]; climbBusy = new float[n]; climbClaim = new float[n]; claimBy = new int[n]; wallsSeen = int.MinValue;
-            if (soonWhole || SoonRushIn()) SoonTake(); else ReadAll(); Walls();
+            if (soonWhole || SoonRushIn()) { SoonTake(); KeepFrom(); } else { ReadAll(); WholeReads++; } Walls();
             hashHead = new int[n]; hashNext = new int[Max];
             main = new Flow(this); toPlayer = new Flow(this); kind = null; mainHigh = toPlayerHigh = null; asks.Clear();
         }
         public bool InWindow(Vector3 p) => hgt != null && p.x >= fo.x && p.z >= fo.y && p.x < fo.x + fnx * fc && p.z < fo.y + fnz * fc;
         // the same ground the one world reads (the host's GroundData: firm ground + snow); off its grid or blocked by the world = closed
         public void ReadGround() { SoonNoPlace("a ground rule changed"); ReadAll(); }
-        void ReadAll() { if (hgt == null || Host == null || Host.Ground == null) return; solidsSeen = SwarmSolids.Version; ReadCells(0, 0, fnx - 1, fnz - 1); }
+        void ReadAll() { if (hgt == null || Host == null || Host.Ground == null) return; solidsSeen = SwarmSolids.Version; ReadCells(0, 0, fnx - 1, fnz - 1); KeepFrom(); }
         // ENV-1: only the cells this box touches (a hole in the ice): the flow is made again round it
         public void ReadGround(Vector2 min, Vector2 max)
         {

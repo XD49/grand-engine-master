@@ -199,6 +199,14 @@
 - **To turn it on:** write `crash.trunks_block,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.trunks_block,0`
 
+### The machines' map stays at the sleeper he is at
+
+- **Its name in the file:** `enemy.sleeper_map_stays`
+- **What it does:** at his second or third sleeper the machines keep their map there when the Watcher loses him. And the map is not read again when it is round that sleeper already, which was a stop of about a third of a second.
+- **Default: OFF.** Off, a sleeper whose core he has taken, or a half thawed one whose fire is out, draws the map back to itself whenever no raid runs.
+- **To turn it on:** write `enemy.sleeper_map_stays,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `enemy.sleeper_map_stays,0`
+
 ### The hull's walls are solid
 
 - **Its name in the file:** `crash.wall_solid`

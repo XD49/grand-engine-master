@@ -53,6 +53,31 @@ namespace GE.Survival.Swarm
         }
         /// <summary>the map stays where it is: a reading begun for another place is dropped</summary>
         public void SiteStay() { if (soonOn && !soonRush) SoonDrop(); }
+        // ---- SLEEPER-MAP-1: a sleeper claims the map that is round it already (SwarmSleeper.Claim) ----
+        /// <summary>gates: how often the map was set up by reading it whole in one frame</summary>
+        public int WholeReads { get; private set; }
+        GroundData keepGround; Vector2 keepLand; int keepPoint; bool keepRules; float keepFc; System.Func<float, float, bool> keepBlocked; string keepOver = "";
+        /// <summary>the map is round p and still good: it stays, and a reading begun for another place is dropped. False: SetSite must read it. Not good: another land, a land loaded anew or slid off the map, another rule or size. What he builds or cuts is read again by the map itself, as at the crash</summary>
+        public bool SiteKeep(Vector3 p)
+        {
+            if (!siteSet || hgt == null || main == null || Host == null || Host.Ground == null || (Site - p).sqrMagnitude > 1e-4f) return false;
+            string why = keepOver != "" ? keepOver : keepGround != Host.Ground ? "another land" : keepPoint != point || keepRules != settings.groundRules ? "another ground rule" : keepBlocked != Blocked ? "another closing rule" : keepFc != settings.flowCellM || fnx != SoonCells ? "another size of the map" : "";
+            if (why != "") { Debug.Log($"SWARM map: it is round that place already but is read again: {why}"); return false; }
+            SiteStay(); return true;
+        }
+        void KeepFrom() { keepOver = ""; keepPoint = point; keepRules = settings.groundRules; keepBlocked = Blocked; keepFc = settings.flowCellM; KeepHook(Host.Ground); }
+        void KeepHook(GroundData g)
+        {
+            if (keepGround != null) { keepGround.Shifted -= KeepShifted; keepGround.PageImported -= KeepPage; keepGround.Reloading -= KeepReload; }
+            keepGround = g; if (g == null) return; keepLand = g.Origin; g.Shifted += KeepShifted; g.PageImported += KeepPage; g.Reloading += KeepReload;
+        }
+        const string Loaded = "the land was loaded anew"; void KeepReload() => keepOver = Loaded;
+        /// <summary>the map is round p, but the land under it is no longer the one it was read from (loaded: only a load counts)</summary>
+        public bool SiteStale(Vector3 p, bool loaded) => hgt != null && (Site - p).sqrMagnitude <= 1e-4f && (loaded ? keepOver == Loaded : keepOver != "");
+        // the land's window slid: no matter while the whole map lay on it before and lies on it after
+        void KeepShifted(int di, int dj) { var g = keepGround; var a = keepLand; var b = g.Origin; keepLand = b; if (!KeepOn(a, g) || !KeepOn(b, g)) keepOver = "the land's window slid off it"; }
+        bool KeepOn(Vector2 o, GroundData g) { float m = g.Cell + 0.5f; return fo.x > o.x + m && fo.y > o.y + m && fo.x + fnx * fc < o.x + g.SizeX - m && fo.y + fnz * fc < o.y + g.SizeZ - m; }
+        void KeepPage(GroundData.Page p, int i0, int j0) { var g = keepGround; float x = g.Origin.x + i0 * g.Cell, z = g.Origin.y + j0 * g.Cell, m = g.Cell + 0.5f; if (x - m < fo.x + fnx * fc && z - m < fo.y + fnz * fc && x + p.W * g.Cell + m > fo.x && z + p.H * g.Cell + m > fo.y) keepOver = "another piece of land came under it"; }
 
         // ---- what a frame's time went to: names in Unity's profiler, and ms for the checks. Off (no profiler, no check) nothing of this runs ----
         static readonly string[] PartNames = { "Swarm: map set up, read whole if it is not ready", "Swarm: walk speed, snow shares", "Swarm: his trail read again", "Swarm: walls on the map", "Swarm: whole map again, solids changed", "Swarm: the ways (flow)", "Swarm: the high ways", "Swarm: the machines' steps", "Swarm: keep apart, out of walls", "Swarm: colliders, dead, drawing", "Swarm: the new map's reading and change", "Swarm: (the check) asking who marked" };
