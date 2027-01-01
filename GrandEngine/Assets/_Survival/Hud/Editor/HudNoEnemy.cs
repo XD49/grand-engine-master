@@ -36,7 +36,8 @@ namespace GE.Survival.Hud.EditorTools
             Log($"   --   seed {r.T.Seed}, {enemyPart}; patrol.by_player {rule}, patrol search {CrashWatchPatrol.SearchOn}, forest sight {CrashWatchPatrol.ForestSight}: sight {S.sightDayM:0} m by day and {S.sightNightM:0} at night, in the forest {S.sightForestDayM:0} and {S.sightForestNightM:0}; visits a night {S.nightVisits}; enemy.map_read_ms {pat.Swarm.settings.siteReadMs}");
             Say(S.sightDayM == 35f && S.sightNightM == 18f && S.sightForestDayM == 20f && S.sightForestNightM == 10f && CrashWatchPatrol.ForestSight, "the sight numbers are his: 35 and 18 m outside, 20 and 10 m in the forest");
             Say(CrashWatchPatrol.SearchOn && S.ownJobOn, "crash.patrol_search is on (the rule works only with it)");
-            if (enemyPart == "walk") yield return NightWalk(pat); else yield return Places(pat);
+            int visits0 = pat.Visits; noWayStood = 0; if (enemyPart == "starts") yield return Starts(pat); else if (enemyPart == "walk") yield return NightWalk(pat); else yield return Places(pat);
+            if (enemyPart != "starts") { int vis = pat.Visits - visits0; string hs = $"{pat.StartsNoWay} of {vis} visits held because no place had a way; {pat.StartSpreads} spreads, the last {pat.StartSpreadMs:0.0} ms; {noWayStood} machine(s) stood over 20 s without a way"; Log($"   ==   enemy.start_has_way {CrashWatchPatrol.StartHasWay}: {hs}"); if (CrashWatchPatrol.StartHasWay) { Say(noWayStood == 0, "start_has_way on: no machine stood over 20 s without a way"); Say(pat.StartsNoWay * 3 <= vis, $"start_has_way on: not more than a third of the visits is held ({pat.StartsNoWay} of {vis})"); } }
             keepWell = false; CursorGate.Driven = false; GateInput.End(); Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
         }
 
@@ -84,11 +85,42 @@ namespace GE.Survival.Hud.EditorTools
             {
                 if (!sw.IsAlive(k) || sw.FromRaid[k]) { stood.Remove(k); continue; }
                 var p = sw.Pos[k]; if (!stood.TryGetValue(k, out var e) || FlatM(e.at, p) > 1f) { stood[k] = (p, Time.time, false); continue; }
-                if (e.said || Time.time - e.t < 20f || FlatM(p, pat.RingAt) < 25f || FlatM(p, O.Valley.Player.transform.position) < 3f) continue; stood[k] = (e.at, e.t, true);
+                if (e.said || Time.time - e.t < 20f || FlatM(p, pat.RingAt) < 25f || FlatM(p, O.Valley.Player.transform.position) < 3f) continue; stood[k] = (e.at, e.t, true); if (sw.InWindowPub(p) && !sw.Reachable(p)) noWayStood++;
                 var flow = sw.FlowAt(p); var g = pat.RingAt;
                 Log($"   !!   {nm}: machine {k} STANDS STILL over 20 s at ({p.x:0.0}, {p.z:0.0}), {FlatM(p, g):0} m from its goal ({g.x:0.0}, {g.z:0.0}), {pat.HuntNow}; {sw.FlowNote(k)}; the way there points ({flow.x:0.00}, {flow.y:0.00}); own goal {sw.HasRunTo[k]} ({sw.RunTo[k].x:0.0}, {sw.RunTo[k].z:0.0}), turned away {sw.Leaving[k]}; the swarm's goal ({sw.Target.x:0.0}, {sw.Target.z:0.0}); cut off from the map's edge {sw.CutOff(p)}, without a way now {sw.StuckNow}");
                 if (!stoodMap) MapTell(pat, nm);
             }
+        }
+        static int noWayStood;
+        // ---- how often is a patrol made where it has no way: every place round the wreck he could be at, asked of the game's own choice, no patrol made ----
+        static IEnumerator Starts(CrashWatchPatrol pat)
+        {
+            var r = CrashWatchRig.I; var S = r.S; var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public; var T = typeof(CrashWatchPatrol); bool was = CrashWatchPatrol.StartHasWay;
+            yield return PutDown(r.SiteAt, "starts"); if (!pat.Swarm) T.GetMethod("MakeSwarm", bf).Invoke(pat, null); float t0 = Time.time; while (Time.time - t0 < 30f && !(pat.Swarm.FlowReady && FlatM(pat.Swarm.Site, r.SiteAt) < 1f)) { Keep(); yield return null; }
+            var old = T.GetMethod("OwnSpawnPlace", bf); var ring = T.GetMethod("RingPlace", bf); var closed = T.GetMethod("Blocked", bf); var wreck = (Vector3)T.GetMethod("Wreck", bf).Invoke(pat, null); var sw = pat.Swarm; int routes = CrashWatchPatrol.Routes.Length;
+            Say(old != null && ring != null && sw.FlowReady, "the game's two choices can be asked, and the real map round the wreck is whole"); if (old == null || ring == null) yield break;
+            Log($"   --   he stands at the wreck; what his screen shows from there is left out as the game does; what draws a patrol today is the crash at ({wreck.x:0}, {wreck.z:0}), with patrol.by_player he himself");
+            int mapOpen = 0, mapWay = 0, wrongYes = 0, wrongNo = 0; // the spread against the real map's own ways, a look every 2 m
+            for (float z = -62f; z <= 62f; z += 2f) for (float x = -62f; x <= 62f; x += 2f) { var p = sw.Site + new Vector3(x, 0f, z); if ((bool)closed.Invoke(pat, new object[] { p })) continue; mapOpen++; bool real = sw.Reachable(p), mine = pat.HasWay(p, sw.Target, r.SiteAt); if (real) mapWay++; if (mine && !real) wrongYes++; if (!mine && real) wrongNo++; }
+            Log($"   ==   the spread against the real map ({mapOpen} open places 2 m apart, {mapWay} with a way): says way where the map has none {wrongYes}, says none where the map has one {wrongNo}; the spread took {pat.StartSpreadMs:0.0} ms"); Say(wrongNo <= mapOpen / 100 && wrongYes <= mapOpen / 20, "the spread says what the real map says (1 % and 5 % allowed: walls and steel are not asked)"); yield return null;
+            int allN = 0, allCut = 0;
+            foreach (float m in new[] { 0f, 25f, 50f, 75f, 100f, 125f })
+            {
+                int n = 0, cut = 0, none = 0, held = 0, hn = 0, hcut = 0, hnone = 0, hheld = 0;
+                for (int a = 0; a < (m == 0f ? 1 : 16); a++)
+                {
+                    var me = r.SiteAt + Quaternion.Euler(0f, a * 22.5f, 0f) * Vector3.forward * m; me.y = r.GroundY(me.x, me.z); if (O.Valley.Ground.WaterDepth(me.x, me.z) > 0.3f) continue; Keep();
+                    for (int q = 0; q < routes; q++)
+                    {
+                        object[] A() => new object[] { q, me, null, null }; var x = A(); CrashWatchPatrol.StartHasWay = false; bool ok = (bool)old.Invoke(pat, x); n++; if (!ok) { none++; continue; }
+                        var at = (Vector3)x[2]; if (pat.HasWay(at, pat.OldGoal(at), r.SiteAt)) continue; cut++; x = A(); CrashWatchPatrol.StartHasWay = true; if (!(bool)old.Invoke(pat, x)) held++;
+                    }
+                    { object[] x = { me, me, null }; CrashWatchPatrol.StartHasWay = false; bool ok = (bool)ring.Invoke(pat, x); hn++; if (!ok) hnone++; else if (!pat.HasWay((Vector3)x[2], me, me)) { hcut++; x = new object[] { me, me, null }; CrashWatchPatrol.StartHasWay = true; if (!(bool)ring.Invoke(pat, x)) hheld++; } }
+                    yield return null;
+                }
+                allN += n - none; allCut += cut; Log($"   ==   he is {m:0} m from the wreck: TODAY {cut} of {n - none} starts are cut off from what draws them (with start_has_way {held} of these visits would wait); patrol.by_player, drawn by him: {hcut} of {hn - hnone} cut off ({hheld} would wait); no start at all {none} and {hnone}");
+            }
+            CrashWatchPatrol.StartHasWay = was; Log($"   ==   TODAY, seed {r.T.Seed}, all places within 125 m of the wreck: {allCut} of {allN} starts are cut off ({100f * allCut / Mathf.Max(1, allN):0} %)"); Say(allN > 0, "starts were counted");
         }
         static float placeT, wayT; static int wayN; static string wayLeast = ""; static float wayLeastPart = 2f;
         // once a second: does the finished way reach the open ground? The first time it leaves more than a sixth of it, the map is printed at once
