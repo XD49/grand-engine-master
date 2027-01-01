@@ -708,18 +708,6 @@ namespace GE.Survival.Loop
         WornLife worn;
         /// <summary>What he wears; null: the switch is off</summary>
         public WornLife Worn => worn;
-        /// <summary>For the pack window's shift click on a place (its right click wears and takes off by itself, by the rule of the places): he wears the thing, or takes it off. False: it is not such a
-        /// thing, and the window's own click counts</summary>
-        public bool WearAct(int place)
-        {
-            if (worn?.Gear == null || !worn.Gear.Mine(place)) return false;
-            if (GE.Survival.Inventory.Moves.At(Inv, place).Empty) return true;
-            HandBack(place, place);
-            if (worn.Gear.Act(place, out string said)) return true; // the answer comes with the next look (WornLife)
-            if (said.Length > 0) Say(said);
-            LoopSound.Play(LoopSound.Refused, rig.AimPoint);
-            return true;
-        }
         internal void WearSaid(string said)
         {
             Say(said);

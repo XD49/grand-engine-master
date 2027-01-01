@@ -27,7 +27,7 @@ namespace GE.Survival.Loop
         {
             this.owner = owner;
             this.player = player;
-            WearRule.Has = id => Carries(id) || Gear.Wears(id);
+            WearRule.Has = Has;
             WearRule.Carries = Carries;
             WearRule.Gain = Gain;
             SaveParts.AddPlayer(SaveKey, (_, w) => Write(w), (_, r) => Read(r));
@@ -41,6 +41,21 @@ namespace GE.Survival.Loop
         }
 
         bool Carries(string id) => owner.Inv.CountOf(id) > 0;
+        public bool Has(string id) => Carries(id) || Gear != null && Gear.Wears(id);
+
+        // ---- for the pack window ----
+        /// <summary>This place holds a thing he can wear or take off</summary>
+        public bool CanWear(int place) => Gear != null && Gear.Mine(place);
+        /// <summary>The id of what he wears in a gear place; null: nothing</summary>
+        public string InPlace(int g) => g >= 0 && g < owner.Inv.Gear.Length && !owner.Inv.Gear[g].Empty ? owner.Inv.Gear[g].Id : null;
+        /// <summary>The worn things that warm him, in words</summary>
+        public string Warm(System.Func<string, string> nameOf)
+        {
+            var names = new List<string>();
+            foreach (var s in owner.Inv.Gear)
+                if (!s.Empty && WearRow.Of(s.Id) is WearRow r && (r.Does == "warm" || r.WarmC > 0f)) names.Add(nameOf(s.Id) + " on");
+            return names.Count == 0 ? "none" : string.Join(", ", names);
+        }
 
         public void Tick()
         {

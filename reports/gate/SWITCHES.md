@@ -750,8 +750,8 @@
 ### Nothing is worn by itself
 
 - **Its name in the file:** `gear.worn_by_hand`
-- **What it does:** coat, warm clothes, head light, snowshoes, heater and rifle go into the pack when he finds or makes them. He wears each one by a right click on it in the pack window (`play.one_window`), or by dragging it onto its place; the same click takes it off. The bench takes a coat out of the pack, never off his back. What he wears falls with the rest when he dies. Worn things weigh nothing (`gear.worn_weighs`, 1 = they weigh as in the pack).
-- **Not in yet:** shift click still moves a thing between pack and bar. Some words of the window's make page still say a thing is worn at once. What lies on the ground is not kept by a save (as today); a rifle dropped there lies at the hull again after a load.
+- **What it does:** coat, warm clothes, head light, snowshoes, heater and rifle go into the pack when he finds or makes them. He wears each one by a right click or a shift click on it in the pack window (`play.one_window`), or by dragging it onto its place; the same click takes it off. The bench takes a coat out of the pack, never off his back. What he wears falls with the rest when he dies. Worn things weigh nothing (`gear.worn_weighs`, 1 = they weigh as in the pack).
+- **Not in yet:** what lies on the ground is not kept by a save (as today); a rifle dropped there lies at the hull again after a load.
 - **Default: OFF.** Off is today: each thing is worn as it was before.
 - **To turn it on:** write `gear.worn_by_hand,1`, with `play.one_window` on. Not yet run in Unity.
 - **To turn it off again:** delete the row, or write `gear.worn_by_hand,0`
