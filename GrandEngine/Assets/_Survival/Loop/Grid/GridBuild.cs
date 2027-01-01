@@ -621,7 +621,7 @@ namespace GE.Survival.Loop.Grid
             Slab s = null; Vector2Int k = default; int lv = 0; float top = 0f; Vector3 at = best.point;
             if (hw)
             {
-                if (best.normal.y <= 0.6f) { aimHas = true; aimAt = best.point; aimSlab = hw.S; aimWhy = "aim at the top of a wall piece, or past a floor's edge"; return; }
+                if (best.normal.y <= 0.6f && !hw.Column) { aimHas = true; aimAt = best.point; aimSlab = hw.S; aimWhy = "aim at the top of a wall piece, or past a floor's edge"; return; } // a column: its side takes the floor on its top too (its top is too small or too high to aim at; the Lead 2 Jan)
                 s = hw.S; k = hw.K; lv = hw.Level + Up(s); top = BaseY(s, k, lv);
                 if (hw.Stair) k = hw.K + GridWall.D4[hw.Face]; // STAIR-1: on a stair: the cell past its top step, at its top
             }
