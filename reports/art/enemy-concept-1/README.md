@@ -2,6 +2,31 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 1 Jan 2027, later: three bodies worked out, Shepherd looks, fog test
+
+The director has not picked a swarm body yet. All pictures below are my own outline drawings (Pillow). No AI, nothing downloaded.
+
+| Picture | What it shows |
+|---|---|
+| `SWARM_GROUP_fog_test.jpg` | **Show first.** 12 of each body in fog and dead trunks at 30 m and 10 m, the robed Shepherd behind. Three rows, frank verdict per row. |
+| `SHEPHERD_looks.jpg` | **Show second.** A robed (as drawn so far), B pile driver (no robe, my pick), C lamp bearer (no robe, four legs). Side, front, and at 40 m in fog. |
+| `SWARM_A_hauler_play_sheet.jpg` | **Show third.** Hauler: core, head, 3 hit boxes in metres, move cycle in 40 cm snow, attack, pile and 2 m wall, waking, dead and carried home, numbers for 96, weak points. |
+| `SWARM_B_hound_play_sheet.jpg` | Same for the hound. |
+| `SWARM_C_strider_play_sheet.jpg` | Same for the strider. |
+
+What the fog test says, frankly:
+
+- Reads best in fog: strider, then hauler, then hound. The hound loses clearly: head-on it is a narrow post.
+- Most threat at 10 m: hauler (the raised arms).
+- Hauler and hound show only a slit of fire from the front. Only the strider shows its core head-on.
+- The strider cannot pile or climb (no arms). That breaks a hive rule.
+- My pick stays the hauler, but made taller and with the nose opened so the fire shows from the front. That change is NOT drawn yet.
+- Limits: flat outlines, no motion, no real light. Side views at 30 m, front views at 10 m.
+
+Numbers for 96 at once (20 near + 76 far, estimates): hauler about 18,600 triangles and 5 moving parts each; hound about 24,100 and 10; strider about 19,800 and 6.
+
+Tools: `tools/bodies.py` (the shapes), `tools/body_sheets.py [hauler|hound|strider|group|shep|all]`.
+
 ## STATUS 1 Jan 2027: the swarm's bell body is REJECTED
 
 The director: "No i dont like body shape like a bell." So `SWARM_1_concept.jpg` and `SWARM_2_play_sheet.jpg` are kept only as a record. Do not build from them.
