@@ -159,3 +159,11 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - Hair (hair15.py; old copy hair15_pre_u15.py): NC 7 wave lumps (GROOVE 15 mm, S-bend), fringe swept to his left (+x flow + edge 7 deg lower on his left), sides end at SIDE_EL -5 deg, behind ear -21, nape -24, curtain only at the back, side boost .20, colour x[1.22,1.02,.82]x1.12 -> [.44,.33,.24], LUMPB light/dark lumps.
 - Blend WITH hair: scan_work/UnderSuit_v15b_hair.blend (saved by render_u15 full run). Picture: director-face-work/UNDER15_gate_phone.jpg (phone16.py). Before set in u15/r_c.
 - Weak, said to the Lead: hair still near a helmet from the front (his real hair is bigger + messier); fringe has no loose locks; ear only a tip; iris grey-brown not rich brown.
+
+## MASK-1 (2 Jan 2027) — covered head, director: "I think i want to go mask route now"
+- All bare-head work (scan head, hair, eyes, UNDER-10..15) PARKED and private; do not restore UNDER-10.
+- Built three covers on us7 with head x0.92 applied (by Head weight, pivot = Head bone head): A suit hood + goggles + mouth panel (670 tris, tinted via T), B makeshift wrap + scarf + welding strip (570), C pilot hard helmet + visor + O2 mask + hose (744, over cap).
+- Method: polar shell raycast onto the head, smoothed; lower rows horizontal neck rings; weights copied from the head skin under each vertex (B scarf blends to the collar's) → no collar gap on 60° turn + nod. Head skin mesh hidden under a cover (game needs a "cover worn" switch).
+- One 256 set per option (A, T, R, M), procedural paint on baked pos/normal/id + Cycles AO. No normal map yet.
+- Files: art-out/body-own-1/mask1 (Mask1_options.blend, tex/, r/, MASK1_gate_phone.jpg). Scripts tools/art/mask_1 (749c68244).
+- Gate sent to the Lead; my pick C (only one not reading as a bald head from behind). Waiting for the verdict.
