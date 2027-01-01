@@ -22,6 +22,7 @@ No downloaded picture, no third-party model and no reference photograph was used
 | `SHEPHERD4_look.jpg` (block model parts), `SHEPHERD4_guard_wall.jpg`, `SHEPHERD4_plates_boxes.jpg`, `SHEPHERD4_lowpoly_plan.jpg`, `work/c4_*.png` | Blender 5.1 headless `tools/carrier.py` (Eevee), Pillow `tools/shep4.py` | Primitives and materials written by Art 2 | Own work, no AI |
 | `concept/carrier_tq_v01.jpg`, `concept/carrier_front_v01.jpg` (shown in `SHEPHERD4_look.jpg`, labelled there) | Codex CLI built-in image tool | Input: my own renders `work/c4_look_walk_tq.png`, `work/c4_look_walk_front.png` + my prompt text in `prompts/carrier_*_v01.txt`. Nothing downloaded | AI generated from own work |
 | `SHEPHERD5_*_keyframes.jpg`; clips in `D:/Game Dev/wind-clips/enemy/cross_carrier_*.mp4` (outside git) | Blender 5.1 headless `tools/carrier_anim.py` (Eevee / Workbench), `tools/clip5.py` (Pillow, ffmpeg) | Block model and animation written by Art 2 | Own work, no AI |
+| `SHEPHERD6_plates_modules.jpg`, `work/c6_*.png` | Blender 5.1 headless `tools/carrier_anim.py` (Eevee / Workbench), `tools/shep6.py` (Pillow) | Block model written by Art 2 | Own work, no AI |
 
 Codex ran in an empty scratch folder with web search not used; it was given only the one input picture and the prompt text.
 No game, film or artist picture was used. Works named on the ENEMY-REF-1 boards stay named in words only.

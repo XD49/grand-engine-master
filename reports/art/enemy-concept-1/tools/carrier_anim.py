@@ -12,7 +12,9 @@ exec(src[:src.index(A_)]); exec(src[src.index(B_):src.index('rng = random.Random
 FOGLEN = 19.0
 STEP = int(argv[2]) if len(argv) > 2 else 1
 FPS, END = 24, 13.0
-L, RL, TK, TN, COLLAR = 1.6, 6.4, 1.1, 0.72, 4.3
+L, RL, TK, TN, COLLAR, HX = 1.6, 6.4, 0.5, 0.72, 3.8, 0.14
+OFF = set(); STATE = dict(hoist='ok', walk='ok')        # plates taken off, module states (ok | burnt | out)
+def MOD(st): return mat('module', base=(0.11, 0.10, 0.085), rust=0.15, snow=False, view=(0.05, 0.62, 0.55)) if st == 'ok' else mat('burnt', base=(0.004, 0.004, 0.004), metal=0.0, rough=1.0, rust=0.0, snow=False, view=(0.03, 0.03, 0.03))
 def sm(t, a, b):
     x = min(1.0, max(0.0, (t - a) / (b - a))); return x * x * (3 - 2 * x)
 def lerp(a, b, k): return a + (b - a) * k
@@ -44,32 +46,43 @@ def rig(p):
     root = empty('carrier'); sa = p['sa']; hz = p['hz']
     ux, uz = math.cos(R(sa)), math.sin(R(sa)); nx, nz = -uz, ux
     def B(k, n=0.0): return (ux * k + nx * n, hz + uz * k + nz * n)
-    MECH = COMPM() if IDS else STEEL()
-    rod('axle', (0, -0.78, hz), (0, 0.78, hz), 0.085, STEEL(), root, segs=8)
+    MECH = COMPM() if (IDS and not STILLS) else STEEL()
+    rod('axle', (HX, -0.78, hz), (HX, 0.78, hz), 0.085, STEEL(), root, segs=8)
     for s, (fx, lift) in ((1, p['FL']), (-1, p['FR'])):
         y = 0.66 * s; tag = 'L' if s > 0 else 'R'
-        hip = (0.0, y, hz); knee = (-0.42 + fx * 0.45, y, hz - 0.73 + lift * 0.3); ank = (fx + 0.22, y, 0.46 + lift); foot = (fx, y, 0.09 + lift)
+        hip = (HX, y, hz); knee = (HX - 0.42 + fx * 0.45, y, hz - 0.73 + lift * 0.3); ank = (fx + 0.22, y, 0.46 + lift); foot = (fx, y, 0.09 + lift)
         rod('thigh' + tag, hip, knee, 0.065, STEEL(), root); rod('shin' + tag, knee, ank, 0.055, STEEL(), root); rod('cannon' + tag, ank, foot, 0.05, STEEL(), root)
         rod('kneepin' + tag, (knee[0], y - 0.1, knee[2]), (knee[0], y + 0.1, knee[2]), 0.11, STEEL(), root, segs=8)
-        rod('piston' + tag, (0.12, y, hz - 0.13), ((knee[0] + ank[0]) / 2, y, (knee[2] + ank[2]) / 2), 0.03, DARK(), root)
+        rod('piston' + tag, (HX + 0.12, y, hz - 0.13), ((knee[0] + ank[0]) / 2, y, (knee[2] + ank[2]) / 2), 0.03, DARK(), root)
         box('sled' + tag, (0.95, 0.28, 0.06), (fx + 0.12, y, 0.03 + lift), STEEL(), parent=root)
         box('sledtoe' + tag, (0.3, 0.28, 0.05), (fx + 0.70, y, 0.10 + lift), STEEL(), rot=(0, R(-28), 0), parent=root)
-        box('P_hip_' + tag, (0.46, 0.05, 0.52), (-0.04, y + 0.10 * s, hz - 0.13), PLATE(), rot=(0, R(8), 0), parent=root)
+        if ('P_hip_' + tag) not in OFF:
+            hull('P_hip_' + tag, [(HX + a, 0.84 * s + b, hz - 0.08 + c) for a, c in ((-0.5, 0.2), (-0.28, 0.46), (0.28, 0.46), (0.5, 0.2), (0.5, -0.25), (0.22, -0.5), (-0.22, -0.5), (-0.5, -0.25)) for b in (-0.03, 0.03)], PLATE(), root)
+    if STATE['walk'] != 'out':
+        m = MOD(STATE['walk']); wa = p['X'] / 0.25
+        for s in (-1, 1):                                                                            # one flywheel under each hip guard, on one shaft
+            rod('M_walk', (HX, 0.62 * s, hz - 0.08), (HX, 0.72 * s, hz - 0.08), 0.40, m, root, segs=12)
+            rod('M_walk', (HX, 0.72 * s, hz - 0.08), (HX, 0.76 * s, hz - 0.08), 0.13, DARK(), root, segs=8)
+            for i in range(4): a = wa + i * math.pi / 2; rod('M_walk', (HX + 0.25 * math.cos(a), 0.72 * s, hz - 0.08 + 0.25 * math.sin(a)), (HX + 0.25 * math.cos(a), 0.75 * s, hz - 0.08 + 0.25 * math.sin(a)), 0.08, DARK(), root, segs=6)
+        rod('M_walk', (HX, -0.62, hz - 0.08), (HX, 0.62, hz - 0.08), 0.07, m, root, segs=8)
+        box('M_walk', (0.34, 0.5, 0.30), (HX + 0.02, 0, hz + 0.36), m, parent=root)                 # gearbox on top of it
+        for s in (-1, 1): rod('M_walk', (HX + 0.05, 0.27 * s, hz + 0.36), (HX + 0.05, 0.40 * s, hz + 0.36), 0.12, m, root, segs=8)
+    else:
+        for s in (-1, 1): box('walkcradle', (0.30, 0.04, 0.50), (HX, 0.20 * s, hz + 0.16), DARK(), parent=root)
     beam('keel', B(-0.1, -0.2), B(L, -0.2), 0.26, 0.16, STEEL(), root); beam('spine', B(-0.15, 0.2), B(L + 0.1, 0.2), 0.18, 0.14, STEEL(), root)
     for k in (0.1, 0.55, 1.05, 1.5):
         for s in (-1, 1): rod('rib', (B(k, -0.2)[0], s * 0.14, B(k, -0.2)[1]), (B(k, 0.2)[0], s * 0.22, B(k, 0.2)[1]), 0.03, STEEL(), root, segs=4)
-    c = B(0.8, 0.0); sphere('core', 0.13, (c[0], 0, c[1]), COREM(), root)
-    for i, (k0, k1) in enumerate(((0.0, 0.62), (0.5, 1.14), (1.02, 1.68))):
-        beam('P_back_%d' % (i + 1), B(k0, 0.30 + 0.05 * i), B(k1, 0.36 + 0.05 * i), 0.66 - 0.06 * i, 0.045, PLATE(), root)
-    for s in (-1, 1): beam('P_flank_' + ('L' if s > 0 else 'R'), B(0.32, 0.03), B(1.18, 0.03), 0.045, 0.40, PLATE(), root, y=0.29 * s)
-    beam('P_chest_1', B(0.18, -0.31), B(0.82, -0.31), 0.50, 0.045, PLATE(), root); beam('P_chest_2', B(0.90, -0.31), B(1.50, -0.31), 0.44, 0.045, PLATE(), root)
+    c = B(0.82, 0.0); sphere('core', 0.16, (c[0], 0, c[1]), COREM(), root)
+    for nm, k0, k1, n0, wd in (('P_back_lo', 0.0, 0.86, 0.32, 0.70), ('P_back_up', 0.78, 1.66, 0.40, 0.66), ('P_chest_lo', 0.08, 0.86, -0.33, 0.62), ('P_chest_up', 0.78, 1.56, -0.39, 0.58)):
+        if nm not in OFF: beam(nm, B(k0, n0), B(k1, n0), wd, 0.06, PLATE(), root)
     S0 = B(L + 0.02, 0.0); tipx, tipz = S0[0] + ux * 0.30 + 0.22, S0[1] + uz * 0.30 - 1.05; hp = []
     for n_, yw in ((0.34, 0.33), (-0.28, 0.27)):
         q_ = B(L + 0.02, n_)
         for s in (-1, 1): hp.append((q_[0], s * yw, q_[1]))
     q = B(L + 0.42, 0.28); hp += [(q[0], 0.2, q[1]), (q[0], -0.2, q[1]), (tipx, 0.04, tipz), (tipx, -0.04, tipz), (tipx - 0.25, 0.14, tipz + 0.25), (tipx - 0.25, -0.14, tipz + 0.25)]
-    hull('P_hood', hp, PLATE(), root)
+    if 'P_hood' not in OFF: hull('P_hood', hp, PLATE(), root)
     for i in range(4):
+        if 'P_hood' in OFF: break
         tt = 0.25 + i * 0.15; box('slot', (0.04, 0.02, 0.1), (q[0] + (tipx - q[0]) * tt + 0.03, 0.0, q[1] + (tipz - q[1]) * tt), DARK(), parent=root)
     # ---- THE MECHANISM. A sleeve swings on a pin on the back. The rail slides through the sleeve. No hands.
     T = B(TK, TN); ra = p['ra']; rx, rz = math.cos(R(ra)), math.sin(R(ra)); qx, qz = -rz, rx
@@ -95,9 +108,21 @@ def rig(p):
     beam('collar', Rp(COLLAR - 0.08), Rp(COLLAR + 0.04), 0.98, 0.16, MECH, root)                 # anvil collar: the hammer lands here
     hcen = COLLAR + 0.36 + p['hk'] * (RL - 0.55 - COLLAR - 0.36)
     beam('hammer', Rp(hcen - 0.30), Rp(hcen + 0.30), 0.80, 0.44, STEEL(), root)
-    tip = Rp(RL); rod('drum', (tip[0], -0.42, tip[1]), (tip[0], 0.42, tip[1]), 0.18, STEEL(), root, segs=10)
-    mo = Rp(RL - 0.1, -0.30); box('hoistmotor', (0.3, 0.3, 0.3), (mo[0], 0, mo[1]), DARK(), rot=(0, -R(ra), 0), parent=root)
-    for s in (-1, 1): box('P_guard_' + ('L' if s > 0 else 'R'), (0.62, 0.045, 0.62), (Rp(RL - 0.05, -0.1)[0], 0.52 * s, Rp(RL - 0.05, -0.1)[1]), PLATE(), rot=(0, -R(ra) + R(20), 0), parent=root)
+    tip = Rp(RL); top = Rp(RL - 0.12)
+    if STATE['hoist'] != 'out':
+        m = MOD(STATE['hoist']); da = p['hk'] * 7.0
+        rod('M_hoist', (top[0], -0.40, top[1]), (top[0], 0.40, top[1]), 0.19, m, root, segs=10)           # winch drum
+        for s in (-1, 1): rod('M_hoist', (top[0], 0.40 * s, top[1]), (top[0], 0.46 * s, top[1]), 0.30, m, root, segs=10)   # flanges
+        for i in range(3): a = da + i * 2.094; rod('M_hoist', (top[0] + 0.2 * math.cos(a), 0.47, top[1] + 0.2 * math.sin(a)), (top[0] + 0.2 * math.cos(a), 0.50, top[1] + 0.2 * math.sin(a)), 0.06, DARK(), root, segs=6)
+        mo = Rp(RL - 0.12, -0.42); rod('M_hoist', (mo[0], -0.30, mo[1]), (mo[0], 0.30, mo[1]), 0.15, m, root, segs=8)       # motor, finned
+        for yy in (-0.2, -0.07, 0.07, 0.2): rod('M_hoist', (mo[0], yy - 0.015, mo[1]), (mo[0], yy + 0.015, mo[1]), 0.21, DARK(), root, segs=8)
+    else:
+        for s in (-1, 1): box('hoistcradle', (0.30, 0.04, 0.30), (top[0], 0.40 * s, top[1]), DARK(), rot=(0, -R(ra), 0), parent=root)
+    if 'P_hoist' not in OFF:                                                                             # ONE cowl over the winch
+        pts = []
+        for kk, nn in ((RL - 0.62, 0.36), (RL + 0.30, 0.42), (RL + 0.46, 0.0), (RL + 0.30, -0.72), (RL - 0.62, -0.66)):
+            q_ = Rp(kk, nn); pts += [(q_[0], -0.37, q_[1]), (q_[0], 0.37, q_[1])]
+        hull('P_hoist', pts, PLATE(), root)
     hm = Rp(hcen + 0.3); rod('cable', (tip[0], 0, tip[1]), (hm[0], 0, hm[1]), 0.015, DARK(), root, segs=4)
     jb = (tip[0] + 0.62, tip[1] + 0.12); rod('jib', (tip[0], 0, tip[1]), (jb[0], 0, jb[1]), 0.04, STEEL(), root)
     cl = p['clen']; sx, sz_ = math.sin(p['sway']), -math.cos(p['sway']); cc = (jb[0] + sx * cl, jb[1] + sz_ * cl)
@@ -122,8 +147,10 @@ def rig(p):
 rng = random.Random(7)
 PLAYER = (5.2, -0.6); SHELLS = [((2.6, 2.6), T_B1), ((-2.8, 2.2), T_B2)]
 CAMS = {'side': (-90, 11.0, (0.6, 0, 3.0)), 'tq': (-40, 11.0, (0.3, 0, 3.0))}
+STILLS = 'plates' in SET
+if STILLS: FOGLEN = 19.0 if SET == 'plates_fog' else 70.0
 if not IDS:
-    VIEW = SET.split('_')[1]; ang, dist, aim = CAMS[VIEW]
+    VIEW = 'tq' if STILLS else SET.split('_')[1]; ang, dist, aim = CAMS[VIEW]
     box('ground', (400, 400, 0.02), (0, 0, -0.01), SNOWM()); man(PLAYER, R(170))
     for pos, yaw in (((-5.2, 3.4), 2.0), ((6.4, 3.2), 4.0), ((-4.2, -2.6), 0.7)): roller(pos, yaw, eye=0)
     k = 0
@@ -187,7 +214,39 @@ def build(t):
     if not IDS: extras(t, info)
     return info
 
-if not IDS:
+def bbox_json(name):
+    bpy.context.view_layer.update(); data = {}
+    for o in coll.objects:
+        if o.type != 'MESH' or o.name in STATIC: continue
+        key = o.name.split('.')[0]
+        if not (key.startswith(('P_', 'M_')) or key == 'core'): continue
+        cs = [o.matrix_world @ Vector(c_) for c_ in o.bound_box]; e = data.setdefault(key, [9, 9, 9, -9, -9, -9])
+        for i in range(3): e[i] = min(e[i], min(c_[i] for c_ in cs)); e[3 + i] = max(e[3 + i], max(c_[i] for c_ in cs))
+    json.dump(data, open(os.path.join(OUT, name), 'w'))
+def shoot(name, ang_, dist_, aim_, res=(1600, 1200), eye=1.6, lens=60):
+    a_ = R(ang_); cam.data.angle = R(lens); cam.location = (aim_[0] + dist_ * math.cos(a_), aim_[1] + dist_ * math.sin(a_), eye)
+    cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = (Vector(aim_) - cam.location).to_track_quat('-Z', 'Y')
+    scene.render.resolution_x, scene.render.resolution_y = res; scene.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
+ONLYMOD = bool(os.environ.get('ONLYMOD'))
+ALLP = {'P_hood', 'P_chest_up', 'P_chest_lo', 'P_back_up', 'P_back_lo', 'P_hoist', 'P_hip_L', 'P_hip_R'}
+if STILLS and not IDS:
+    TW, TP = 1.0, 8.0
+    if SET == 'plates_look':
+        for tag_, t_ in (() if ONLYMOD else (('walk', TW), ('plant', TP))):
+            for off_, nm in ((set(), 'on'), (ALLP, 'off')):
+                OFF.clear(); OFF.update(off_); i_ = build(t_); ax = i_['X'] + 0.2; top_ = 5.2 if tag_ == 'walk' else 6.4
+                shoot('c6_%s_%s_front34' % (tag_, nm), -40, 9.5 if tag_ == 'walk' else 11.0, (ax, 0, top_ / 2 + 0.3), res=(1300, 1500))
+                shoot('c6_%s_%s_back34' % (tag_, nm), 140, 9.5 if tag_ == 'walk' else 11.0, (ax, 0, top_ / 2 + 0.3), res=(1300, 1500))
+        # the two modules, three states each, plate off, close
+        for st in ('ok', 'burnt', 'out'):
+            OFF.clear(); OFF.update(ALLP); STATE['hoist'] = STATE['walk'] = st; i_ = build(TW)
+            shoot('c6_mod_walk_%s' % st, -112, 3.2, (i_['X'] + HX, -0.4, 1.65), res=(900, 800), eye=1.7, lens=50)
+            tp = i_['tip']; shoot('c6_mod_hoist_%s' % st, -62, 3.4, (i_['X'] + tp[0] - 0.1, 0, tp[1] - 0.2), res=(900, 800), eye=tp[1] - 0.5, lens=50)
+    if SET == 'plates_fog':
+        for tag_, t_ in (('walk', TW), ('plant', TP)):
+            OFF.clear(); STATE['hoist'] = STATE['walk'] = 'ok'; i_ = build(t_)
+            for dd in (15, 30): shoot('c6_fog%d_%s' % (dd, tag_), -55, float(dd), (i_['X'] + 0.2, 0, 3.0), res=(1280, 720), lens=40)
+elif not IDS:
     a = R(ang)
     for f in range(0, int(END * FPS), STEP):
         t = f / FPS; outp = os.path.join(OUT, 'f%04d.png' % (f // STEP))
@@ -198,6 +257,15 @@ if not IDS:
         cam.location = (aim[0] + dist * math.cos(a), aim[1] + dist * math.sin(a), 1.6 + shake)
         cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = (Vector(aim) - Vector((cam.location.x, cam.location.y, 1.6))).to_track_quat('-Z', 'Y')
         scene.render.filepath = outp; bpy.ops.render.render(write_still=True)
+elif STILLS:
+    cd.ortho_scale = 8.5; scene.render.resolution_x = scene.render.resolution_y = 1500
+    for o in list(coll.objects):
+        if o.name.split('.')[0] in ('man', 'leg', 'torso', 'pack', 'head'): bpy.data.objects.remove(o, do_unlink=True)
+    STATIC = set(o.name for o in coll.objects)
+    for tag_, t_ in (('walk', 1.0), ('plant', 8.0)):
+        i_ = build(t_); bbox_json('c6_boxes_%s.json' % tag_); json.dump(i_, open(os.path.join(OUT, 'c6_info_%s.json' % tag_), 'w'))
+        for vn, loc, rot in (('side', (i_['X'] + 0.2, -30, 3.45), (R(90), 0, 0)), ('front', (30, 0, 3.45), (R(90), 0, R(90))), ('back', (-30, 0, 3.45), (R(90), 0, R(-90)))):
+            cam.location = loc; cam.rotation_euler = rot; scene.render.filepath = os.path.join(OUT, 'c6_flat_%s_%s.png' % (tag_, vn)); bpy.ops.render.render(write_still=True)
 else:
     data = {}
     for f in range(0, int(END * FPS), STEP):

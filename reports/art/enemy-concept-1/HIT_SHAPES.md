@@ -106,7 +106,7 @@ Metres from the feet; width, height, depth; front + / back -. Plate boxes follow
 | C lamp bearer | Frame and legs | 1.15 | 0.90 | 2.30 | 2.00 | 0 |
 
 
-## SHEPHERD-4: the CROSS CARRIER, 14 plates and components (1 Jan 2027)
+## (OUT OF DATE, replaced by SHEPHERD-6 below) SHEPHERD-4: the CROSS CARRIER, 14 plates and components (1 Jan 2027)
 
 This is the decided Shepherd look. It replaces every Shepherd table above. Measured from the block model `tools/carrier.py` (output `work/c4_boxes_walk.json`, `c4_boxes_plant.json`). Picture: `SHEPHERD4_plates_boxes.jpg`.
 
@@ -169,3 +169,40 @@ Weak points: boxes are upright boxes around tilted plates, so back and chest box
 | G | Hammer block | component | 4.05 | 0.50 | 0.66 | 0.40 | +1.95 | +0.00 |
 | H | Censer fire | component | 4.17 | 0.24 | 0.24 | 0.23 | +2.57 | +0.00 |
 | - | WHOLE MACHINE (rough) | | 2.73 | 1.62 | 5.45 | 3.66 | +0.93 | 0 |
+
+## SHEPHERD-6: the CROSS CARRIER, 8 plates, 1 core, 2 modules (11 hit boxes)
+
+Metres from the feet. Replaces the SHEPHERD-4 table of 14 plates. Shapes and places are Art 2's proposal; counts are the director's; cover and health are from `reports/lead/talk-pages-01-01/cross-carrier-req-1.html`.
+
+
+### WALKING
+
+| Kind | Name | Centre height | Width | Height | Depth | Front + / back - | Side |
+|---|---|---|---|---|---|---|---|
+| Plate 1 | Hood | 2.60 | 0.66 | 1.32 | 0.67 | +1.31 | +0.00 |
+| Plate 2 | Chest, upper | 2.20 | 0.58 | 0.57 | 0.62 | +1.13 | +0.00 |
+| Plate 3 | Chest, lower | 1.78 | 0.62 | 0.57 | 0.62 | +0.57 | +0.00 |
+| Plate 4 | Back, upper | 2.82 | 0.66 | 0.63 | 0.69 | +0.64 | +0.00 |
+| Plate 5 | Back, lower | 2.23 | 0.70 | 0.62 | 0.68 | +0.11 | +0.00 |
+| Plate 6 | Hoist guard | 4.62 | 0.74 | 1.41 | 1.42 | +1.93 | +0.00 |
+| Plate 7 | Hip guard, left | 1.61 | 0.06 | 0.96 | 1.00 | +0.14 | +0.84 |
+| Plate 8 | Hip guard, right | 1.61 | 0.06 | 0.96 | 1.00 | +0.14 | -0.84 |
+| Module 1 | Hoist motor | 4.63 | 0.96 | 0.79 | 0.81 | +1.94 | +0.02 |
+| Module 2 | Walk drive | 1.72 | 1.52 | 0.99 | 0.80 | +0.14 | +0.00 |
+| Core | Core | 2.26 | 0.27 | 0.32 | 0.29 | +0.61 | +0.00 |
+
+### PLANTED
+
+| Kind | Name | Centre height | Width | Height | Depth | Front + / back - | Side |
+|---|---|---|---|---|---|---|---|
+| Plate 1 | Hood | 2.53 | 0.66 | 1.32 | 0.67 | +1.31 | +0.00 |
+| Plate 2 | Chest, upper | 2.12 | 0.58 | 0.57 | 0.62 | +1.13 | +0.00 |
+| Plate 3 | Chest, lower | 1.70 | 0.62 | 0.57 | 0.62 | +0.57 | +0.00 |
+| Plate 4 | Back, upper | 2.74 | 0.66 | 0.63 | 0.69 | +0.64 | +0.00 |
+| Plate 5 | Back, lower | 2.16 | 0.70 | 0.62 | 0.68 | +0.11 | +0.00 |
+| Plate 6 | Hoist guard | 6.02 | 0.74 | 1.08 | 1.14 | +0.04 | +0.00 |
+| Plate 7 | Hip guard, left | 1.53 | 0.06 | 0.96 | 1.00 | +0.14 | +0.84 |
+| Plate 8 | Hip guard, right | 1.53 | 0.06 | 0.96 | 1.00 | +0.14 | -0.84 |
+| Module 1 | Hoist motor | 5.98 | 0.96 | 0.60 | 0.92 | +0.06 | +0.02 |
+| Module 2 | Walk drive | 1.65 | 1.52 | 0.99 | 0.80 | +0.14 | +0.00 |
+| Core | Core | 2.18 | 0.27 | 0.32 | 0.29 | +0.61 | +0.00 |

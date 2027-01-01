@@ -2,7 +2,32 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-5: MOTION CLIPS, how it raises the rail with no hands (newest)
+## STATUS 1 Jan 2027, SHEPHERD-6: CROSS CARRIER on 8 plates, 1 core, 2 kinetic modules (newest)
+
+Director's decision: ONE core mid-body, TWO kinetic modules (hoist motor at the rail top, walk drive at the hip), EIGHT large plates. Which plate covers what and the plate health come from the Systems page `reports/lead/talk-pages-01-01/cross-carrier-req-1.html`. Shapes, sizes and places are my proposal.
+
+Sheet: `SHEPHERD6_plates_modules.jpg` (plates numbered in side, front, back; plates on and off; each module working, burnt, taken out; fog at 15 and 30 m; 11 hit boxes walking and planted). The hit tables are also in `HIT_SHAPES.md` (the SHEPHERD-4 table of 14 is marked out of date).
+
+| No | Plate | Covers |
+|---|---|---|
+| 1 | Hood | nothing (false face) |
+| 2, 3 | Chest, upper and lower | the core, from the front |
+| 4, 5 | Back, upper and lower | the core, from behind |
+| 6 | Hoist guard, one cowl over the rail top | the hoist motor |
+| 7, 8 | Hip guard, left and right, round cast shields | the walk drive |
+
+Weak points:
+- At 30 m in our fog he cannot count eight plates. The hoist guard and the hip guards read; chest, back and hood merge. Eight read inside about 15 m.
+- The two chest plates and the two back plates lie in one line and look like one plate each.
+- The hood hangs over the upper chest plate from the front.
+- MY PROPOSAL, differs from Systems: the walk drive is one module with a flywheel on EACH side under each hip guard (Systems: between the legs, where it could not be recognised).
+- Heights differ from the Systems page: hoist 4.6 m walking and 6.0 m planted (Systems 3.2 and 4.8); core 2.2 m (Systems about 2 m).
+- "Taken out" is only an empty cradle. The cracked plate at half health is not drawn.
+- The low-poly plan sheet of SHEPHERD-4 is not redone yet.
+
+Made with `tools/carrier_anim.py` (sets `ids_plates`, `plates_look`, `plates_fog`) and `tools/shep6.py`. No AI.
+
+## STATUS 1 Jan 2027, SHEPHERD-5: MOTION CLIPS, how it raises the rail with no hands
 
 The director could not judge the Shepherd from stills. Three clips, 13 s each, 24 fps, written OUTSIDE git (no video in git):
 
