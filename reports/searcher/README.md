@@ -64,6 +64,27 @@ All are `searcher.*` at the end of `numbers.csv`. All are stand-ins except `spee
 - Once he is found, hiding alone never frees him (`hide_frees_x` 0). That is how I read "only the flashbang shakes it".
 - Checked on seed 1 only, by a bot. Whether it is fun is for the director.
 
+## It hears heavy shooting (`watch.searcher_hears`, off; needs `watch.searcher`)
+
+- Each shot adds 0.5 to the noise of its place, a blast 5. The noise loses 0.2 a second. At 20 the searcher is called: round 42 of one magazine held down.
+- It flies to the newest shot of that place, searches round it for 90 s within 80 m, then goes back to its rounds.
+- While it is called, 10 more shots move it to the newer place.
+- The axe, a falling tree and running are never asked about.
+- The count belongs to the place. Every gun in the world adds to it.
+- While it has found somebody nothing is counted, so the fight itself does not call it back.
+- A bursting round counts as its shot only (`hear_blast_m`).
+- He can tell it is coming by its own engine, louder from its side. No new sound was made.
+
+Weak points:
+
+- After the search its rounds are near the nearest player again, as in SEARCHER-1. He got away, and 20 s later its light was 69 m from him.
+- One magazine held down is enough, so an ordinary patrol fight can call it.
+- It hears a shot at any distance.
+- A blast's place is where it goes off, not where he stands. A core's blast counts too.
+- While it lies shot down it hears nothing.
+- A save does not keep the noise.
+- Two players' guns were not tried, only read in the code.
+
 ## The check
 
-`-executeMethod GE.Survival.Searcher.EditorTools.SearcherGate.RunAndQuit -seaOut <folder> [-seaOff | -seaClip] -mySwitches <csv>`
+`-executeMethod GE.Survival.Searcher.EditorTools.SearcherGate.RunAndQuit -seaOut <folder> [-seaOff | -seaClip | -seaHear] -mySwitches <csv>`
