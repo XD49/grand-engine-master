@@ -109,6 +109,7 @@
 
 <h3>(b) FirstRaid.cs sets its own health of 20</h3>
 <ul>
+  <li><b>Correction from the office:</b> the 20 lives only in the old siege scene. In the crash world the raid and the patrol already read one row.</li>
   <li><b>It must read the small swarm row.</b> One number in one place: 112 with the switch on, today's 20 with it off.</li>
   <li>The same for the charger in the raid: 560, or today's number.</li>
   <li><div class="warn" style="margin:6px 0"><b>Flag.</b> With the switch on, the first raid is 9,968 health. The starting rifle with 7 magazines does 44% of that. So the raid cannot be won until the weapon upgrades exist. That is why the switch is off by default.</div></li>
@@ -150,13 +151,22 @@
   <li>Not in the grey box yet: the hip motors behind the skirts, the lame walk, the head as caller. They wait for his answer on ENEMY-PARTS-1b.</li>
 </ul>
 
-<h2>3. Where I am unsure</h2>
+<h2>3. Five rows the office adds, and I accept</h2>
+<ul>
+  <li><b>The push has the same rest as the stop: 0.35 s.</b> Otherwise steady core fire drives a machine off faster than it runs.</li>
+  <li><b>The hunter's 1.2 s retreat on a hit goes.</b> The stop replaces it. So hunters press harder than today.</li>
+  <li><b>A body hit breaks off a bite,</b> as today.</li>
+  <li><b>The sleeper's last blast still kills all in its ring.</b> A set event, not a harm number, for now.</li>
+  <li><b>The charger's top counts to the nearest plate.</b></li>
+</ul>
+<p><b>Still open for the director:</b> the head at 1.5 times. The Shepherd that is never pushed, against "core hits push it back". The charger's vent on its front.</p>
+
+<h2>4. Where I am unsure</h2>
 <div class="warn">
   <ul>
     <li>The stop, rest and push numbers are a feel. Only play can set them.</li>
     <li><b>The core is now easy to hit.</b> Most small machines will die in 4 to 5 rounds, not in 8. If that is too soft, raise the health.</li>
-    <li>Does a body hit also break off a bite that has not landed? My pick is yes. He has not answered.</li>
-    <li>He said core hits push it back. The Shepherd's approved sheet says shots do not push it. I kept the sheet.</li>
+        <li>He said core hits push it back. The Shepherd's approved sheet says shots do not push it. I kept the sheet.</li>
     <li>I read the code on an older branch, not on the trunk after joint-17. The findings (a) to (d) are the office's, not mine.</li>
   </ul>
 </div>
