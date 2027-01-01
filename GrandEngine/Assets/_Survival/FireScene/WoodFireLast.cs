@@ -72,12 +72,13 @@ namespace GE.Survival.FireScene
         // the open wind's mean over the last windMeanS (one sample a second)
         public float LastOpenWindMs
         {
-            get { float now = WindMs; return lastWind.Count > 0 ? lastWindSum / lastWind.Count : now; }
+            get { float now = WindMsLast; return lastWind.Count > 0 ? lastWindSum / lastWind.Count : now; }
         }
+        float WindMsLast => LastFire != null ? WindMsAt(LastFire.At) : WindMsHim; // WIND BY PLACE: the wind of the fire he looks at (the switch off: the one wind)
         void LastWindSample()
         {
             if (Time.time - lastWindSampleAt < 1f) return; lastWindSampleAt = Time.time;
-            float w = WindMs; lastWind.Enqueue(w); lastWindSum += w;
+            float w = WindMsLast; lastWind.Enqueue(w); lastWindSum += w;
             int keep = Mathf.Max(1, Mathf.RoundToInt(Last.windMeanS));
             while (lastWind.Count > keep) lastWindSum -= lastWind.Dequeue();
         }
@@ -147,7 +148,8 @@ namespace GE.Survival.FireScene
         // the wind and the snow of the moment the count has come to
         void LastSky(LastSim sim)
         {
-            if (sim.Sky == null || !sim.Sky.Ahead(Mathf.Max(0f, sim.MadeAt + sim.Now - Time.time), out float wind, out float fall)) return;
+            if (sim.Sky == null) return; float inS = Mathf.Max(0f, sim.MadeAt + sim.Now - Time.time), wind, fall;
+            if (!(Core.PlaceWind.On && sim.Sky is Core.ITonightAtPlace tp ? tp.AheadAt(sim.At, inS, out wind, out fall) : sim.Sky.Ahead(inS, out wind, out fall))) return; // WIND BY PLACE: the weather ahead where this fire is
             if (TonightWindMs == null) sim.StepWind = Mathf.Max(0f, wind) * sim.Open; if (TonightFallCmH == null) sim.Fall = Mathf.Max(0f, fall) * sim.FallMul;
         }
         static float LastSimKw(LastSim sim) { float kw = 0f; foreach (var gr in sim.F.Groups) if (!gr.Held && (gr.At - sim.At).magnitude <= sim.R + gr.Radius) kw += gr.Kw; return kw; }
