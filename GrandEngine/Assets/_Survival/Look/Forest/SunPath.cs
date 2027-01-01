@@ -54,11 +54,11 @@ namespace GE.Survival.Look.Forest
         // look.day_colour (the director, 1 Jan: "the wash out is too prominent. It need to tone down ... more color now. But not too much"): see ForestLook.Coloured for the grade's share
         public static Color ColourAir = new Color(0.93f, 0.975f, 1.05f), ColourSun = new Color(1f, 0.94f, 0.82f); // the air and the shade a touch blue, the sun's light a touch warm
         public static float ColourSaturation = 22f, ColourContrast = 8f;   // the grade: URP colour adjustments, -100..100 (step 1)
-        public static int ColourStep = 1;                        // 1 = a first step, 2 = about double (the director picks)
+        public static int ColourStep = 2;                        // 1 = a first step, 2 = about double (the director picks)
         public static Color ColourWarm1 = new Color(1.10f, 1.02f, 0.86f), ColourWarm2 = new Color(1.19f, 1.04f, 0.72f); // what the sun's light does to snow it strikes: a faint cream (the shade is blue already)
         public static float ColourSaturation2 = 40f;
         // the hazy sun, second pass (the Lead, 1 Jan): rays, soft shadow edges, the ridge
-        public static int HazeShaftMode = 0;                     // 0 = no shafts, 1 = the 20 step march in the air layer, 2 = the smeared half-size picture (a soft bloom round the sun; it does not fan behind upright trunks, so 0 is the default)
+        public static int HazeShaftMode = 2;                     // 0 = no shafts, 1 = the 20 step march in the air layer, 2 = the smeared half-size picture (a soft bloom round the sun; it does not fan behind upright trunks. The director, 1 Jan: "ray on. I like this one", so 2 is the default)
         public static float HazeRay = 1.0f, HazeRayRound = 1.1f, HazeRaySource = 0.4f; // mode 2: how bright the rays, how far round the sun's place the fog is their source (screen heights)
         public static int HazeRayDiv = 2;                        // mode 2: the rays' picture is the screen's size over this
         public static float HazeSoft = 0.0125f, HazeSoftMaxM = 0.5f; // the sun in fog is a wide lamp: a shadow's edge is this wide per metre from the thing that casts it (0 = the rig's own edge), and never wider than this

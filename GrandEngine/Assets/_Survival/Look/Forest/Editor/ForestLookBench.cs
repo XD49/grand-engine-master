@@ -118,7 +118,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         /// <summary>"today" = every switch off; "control" = the bench's shaders in, every lever 0; "best" = the combined set; else one lever alone</summary>
         static void Set(string set)
         {
-            ForestLook.AllOff(); SunPath.NoonDeg = 12f; SunPath.HazeVisibility = 1f; SunPath.HazeShaft = 0.85f; SunPath.HazeShaftMode = 0; SunPath.HazeSoft = 0.0125f; SunPath.HazeSoftUrp = false; SunPath.ColourStep = 1; SnowLook.BumpAmt = 2f; SnowLook.LineAmt = 1f;
+            ForestLook.AllOff(); SunPath.NoonDeg = 12f; SunPath.HazeVisibility = 1f; SunPath.HazeShaft = 0.85f; SunPath.HazeShaftMode = 2; SunPath.HazeSoft = 0.0125f; SunPath.HazeSoftUrp = false; SunPath.ColourStep = 1; SnowLook.BumpAmt = 2f; SnowLook.LineAmt = 1f;
             if (set == "best") foreach (var b in best) Lever(b, true); else if (set == "snowbest") foreach (var b in snowBest) Lever(b, true); else if (!set.StartsWith("today")) foreach (var b in set.Split('+')) { if (b == "snowbest") foreach (var q in snowBest) Lever(q, true); else Lever(b, true); }
             ForestLook.Ensure();
         }
@@ -363,13 +363,13 @@ namespace GE.Survival.Look.Forest.EditorTools
             if (parts.Contains("clip") && Arg("-flClip") != null)
             {   // a walk toward the sun through the trunks, the pick on. Frames only; the film is made outside and stays out of git
                 yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(o, "gosun", 180f); yield return Stand(c); // from open sunlit ground: the forest spot lies in the ridge's shadow at 12 degrees
-                string cd = Path.GetFullPath(Arg("-flClip")); Directory.CreateDirectory(cd); Set("hazebest+snowbest"); yield return Frames(8); int fr = 0;
+                string cd = Path.GetFullPath(Arg("-flClip")); Directory.CreateDirectory(cd); Set("hazebest+snowbest+colour2"); yield return Frames(8); int fr = 0;
                 yield return Filmed(Walk(180f, 12f), cd, () => fr++); yield return Filmed(Walk(250f, 8f), cd, () => fr++); yield return Filmed(Walk(20f, 6f), cd, () => fr++); Set("today"); Say($"  the clip: {fr} frames in {cd}");
             }
             if (parts.Contains("cost"))
             {
                 yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(f, "gfsun", 180f); yield return Stand(c); Time.timeScale = 0f; yield return Frames(3);
-                var sets = new List<string> { "today", "today2", "haze+softoff", "haze+march+softoff", "haze+rays+softoff", "haze+rays", "haze+noshaft+softurp", "haze", "colour", "haze+snowbest", "haze+snowbest+colour", "haze+snowbest+colour2" };
+                var sets = new List<string> { "today", "today2", "haze+noshaft+softoff", "haze+march+softoff", "haze+softoff", "haze+noshaft", "haze+noshaft+softurp", "haze", "colour", "haze+snowbest", "haze+snowbest+colour", "haze+snowbest+colour2" };
                 var got = new Dictionary<string, List<double>>(); foreach (var s in sets) got[s] = new List<double>();
                 var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.RGB111110Float); var one = new Texture2D(1, 1, TextureFormat.RGB24, false);
                 for (int round = 0; round < 7; round++)

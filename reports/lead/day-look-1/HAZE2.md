@@ -37,3 +37,6 @@ Weak points first:
 - Soft edge halved (`HazeSoft` 0.0125): across the light the thin trunk shadows now survive, fainter than the hard edge but there. Old value is the bench lever `soft2`.
 - Drift lines under the low sun are hard to find at all: the long trunk shadows dominate the ground.
 Pictures: `phone3_rays_1_off.png`, `phone3_rays_2_on.png` (sun at the left third); `phone3_lines_1_on.png`, `phone3_lines_2_off.png` (same sunlit view); `phone3_edge_1_hard.png`, `phone3_edge_2_soft_half.png` (across the light). Clip on sunlit ground: `walk3_sunlit.webp`.
+
+## The director's verdict, 1 Jan (late)
+"Sun at left third ray on. I like this one": rays ON is the default again (`HazeShaftMode` 2, whole-glow source, reach 1.1, as in `phone3_rays_2_on.png`); the row stays, 0 turns them off. Colour step 2 is the default (`ColourStep`), step 1 kept. Snow stays at pass 3d. Compiled and re-checked: switches off = today, pixel for pixel (difference 0 on two views), bench PASS, 0 errors. Clip of the final set on sunlit ground: `walk4_final_set.webp`. Clean cost of the final set still owed (waits for the machine).
