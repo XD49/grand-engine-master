@@ -21,11 +21,13 @@ namespace GE.Survival.Searcher.EditorTools
         static IEnumerator Fresh(string what, float m = 120f)
         {
             if (g.Found) { g.LetGo(); Say("  FORCED: let go"); } if (SwarmRig.I) SwarmRig.I.Clear();
-            var p = ForestSpot(sr.Pool, m); Put(p, YawTo(sr.transform.position, p)); float u = Time.time + 240f; yield return Wait(3f);
+            var p = ForestSpot(sr.Pool, m); yield return Stand(p); float u = Time.time + 240f;
             while (Time.time < u && (sr.Called.HasValue || E.Places.Count > 0 || g.Found)) { if (g.Found) g.LetGo(); Keep(); yield return null; }
-            if (Off < 70f || g.Found) { if (g.Found) g.LetGo(); p = ForestSpot(sr.Pool, m); Put(p, YawTo(sr.transform.position, p)); yield return Wait(3f); }
+            if (Off < 70f || g.Found) { if (g.Found) g.LetGo(); p = ForestSpot(sr.Pool, m); yield return Stand(p); }
             Say($"== {what}: FORCED: he is put into the live forest, {Off:0} m from its light; gaze {g.State}, noise {Loudest:0.0}, called {sr.Called.HasValue}");
         }
+        // he is put there and held for 4 s, until the ground there is loaded: a far jump let him fall through the old height (hear3: 22 m, dead, woken at the camp)
+        static IEnumerator Stand(Vector3 p) { float yaw = YawTo(sr.transform.position, p), u = Time.time + 4f; while (Time.time < u) { Keep(); Put(p, yaw); yield return null; } yield return Wait(1f); Check(!body.Dying && Flat(Him.position - p).magnitude < 2f, $"he stands where he was put ({Flat(Him.position - p).magnitude:0.0} m off)"); }
         // n rounds with the trigger held; the magazine is filled when it is empty (said)
         static IEnumerator Fire(int n)
         {
