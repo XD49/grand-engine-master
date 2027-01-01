@@ -88,7 +88,10 @@ namespace GE.Survival.Hud.EditorTools
             awayFrom = r.SiteAt; float clear = -1f; for (int a = 0; a < 360; a += 15) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward; float near = 9999f; foreach (var s in CrashWatchSleepers.Made) if (s) for (float m = 0f; m <= 450f; m += 15f) near = Mathf.Min(near, FlatM(awayFrom + d * m, s.transform.position)); if (near > clear) { clear = near; awayDir = d; } }
             Say(clear > 115f, $"his way out, toward {Mathf.Repeat(Mathf.Atan2(awayDir.x, awayDir.z) * Mathf.Rad2Deg, 360f):0} degrees, stays {clear:0} m or more from every sleeper"); if (clear <= 115f) yield break;
             SwarmRig.GateParts = true; for (int k = 0; k < SwarmRig.Max; k++) if (sw.IsAlive(k)) sw.Remove(k);
-            awayM = 12f; O.Move.Place(OnLand(awayFrom + awayDir * awayM) + Vector3.up * 0.2f, 0f); yield return Kept(7); yield return Waits(sw, 60, () => !sw.SiteReading); var start = CopyMap(sw); int nx = sw.Nx, trees = SnagsThere(), at = -1, from = -1;
+            awayM = 12f; O.Move.Place(OnLand(awayFrom + awayDir * awayM) + Vector3.up * 0.2f, 0f); yield return Kept(7);
+            // the night's first patrol was drawn at 20:00, before the clock was set to noon, and comes about a minute after waking: on his way it would draw the map to him and back (seen 1 Jan). It comes here and is taken away; by day no other is drawn
+            yield return Waits(sw, 150, () => patrol.Spawned > 0); int first = patrol.Spawned; for (int k = 0; k < SwarmRig.Max; k++) if (sw.IsAlive(k)) sw.Remove(k); yield return Waits(sw, 3); yield return Waits(sw, 60, () => FlatM(sw.Site, r.SiteAt) < 1f && !sw.SiteReading); Say(first > 0 && patrol.PatrolAlive == 0 && FlatM(sw.Site, r.SiteAt) < 1f, $"BOTH: the night's first patrol ({first}) came and is taken away before he sets off, the map is round the crash");
+            var start = CopyMap(sw); int nx = sw.Nx, trees = SnagsThere(), at = -1, from = -1;
             bool Flat9(int c) { for (int j = -4; j <= 4; j++) for (int i = -4; i <= 4; i++) { int e = c + j * nx + i; if (start.Open[e] == 0 || Mathf.Abs(start.High[e] - start.High[e + 1]) > 0.5f || Mathf.Abs(start.High[e] - start.High[e + nx]) > 0.5f) return false; } return true; }
             for (int c = 8 * nx + 8; c < start.Open.Length - 8 * nx - 8 && at < 0; c++)
             {
