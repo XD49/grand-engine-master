@@ -63,20 +63,49 @@ There are 20 plain diffuse skins, plus 2 "special_suit" files I would skip.
 
 **Cost:** about 0.5 day for the first 6 faces once the method is final, then about 1 hour per extra face.
 
-## (c) Body shape when every garment must fit every shape: my frank view
+## (c) Body shape: DECIDED by the director (2027-01-01), replaces my earlier option table
 
-Every body option multiplies the work on every future garment. So the number of body shapes is the most expensive decision on this page.
+Body shape comes from scaling sets of Mixamo bones, with five sliders: height, shoulders, chest and waist, arms, legs. It is looks only, with no effect on play. There is one male and one female base body.
 
-| Option | Tris | Textures | Work per future garment | Risk |
+Picture: `reports/art/body-own-1/BODY_SHAPE_sliders.jpg`. It shows each slider at both tested ends, in the T pose and the run pose, on the UNDER-3 suit. It was made in Blender by `tools/art/body_own_1/undersuit/slider_test.py`.
+
+**Weak points first**
+- Arms at the high end: the forearm gets thicker, but the glove cuff does not (the hand bone is not in the set), so a step shows at the wrist above about 1.15.
+- Legs at the high end: the thigh grows past the hip, because the pelvis belongs to the Hips bone and stays. It looks swollen above about 1.15.
+- Chest at the high end reads as a balloon, not as muscle, because bone scale is a plain stretch.
+- Shoulders: the collar-bone length change is hard to see even at its ends. It is worth keeping only together with chest.
+- These were judged in renders of 420 × 640 px. I saw no hard pinch at the shoulder, elbow, hip or knee. Bone scale blends across a joint the same way the weights do, and our weights fade smoothly, so scale does too.
+
+**The sliders** (s = slider value)
+
+| Slider | Bones (mixamorig:) | Axis | Tested | Allow |
 |---|---|---|---|---|
-| **1. Bone-scale sliders** (height, shoulder width, arm/leg length, about ±6%) | 0 | 0 | 0: garments follow the bones | clipping at the extremes; fat/thin is not possible |
-| **2. Blend shapes** (heavier, leaner; 2 at most) | 0 | 0 | +0.5 day per garment: a script copies the body's shape onto the garment, then I fix the clips | thick layers (coat over armour) fight at the extremes |
-| **3. Second build: a female body** | same as male | its own | +30–40% per garment: the builders are scripts, so a garment is re-run on the second body, not modelled twice | must be decided before the wardrobe grows |
+| height | Spine, Spine1, Spine2, Neck, Left/Right UpLeg, Leg | bone length (Y) | .92–1.08 | .92–1.08 |
+| shoulders | Left/Right Shoulder (collar bones) | length | .80–1.25 | .85–1.20 |
+| chest and waist | Spine1, Spine2 girth = s; Spine girth = 1 + (s−1)·0.8 | girth (X, Z) | .85–1.18 | .88–1.15 |
+| arms | Left/Right Arm, ForeArm | girth | .82–1.25 | .85–1.15 |
+| legs | Left/Right UpLeg, Leg | girth | .85–1.22 | .88–1.15 |
 
-**My position**
-- Now: option 1 only. Height and shoulders give each co-op player a different outline for free.
-- Before the wardrobe grows past the under-suit and the first coat: decide on option 3 (a female body) yes or no. Later it costs a re-run of every garment.
-- Option 2 only if the director wants heavy or lean bodies. I would cap it at one "heavier" shape.
-- The Lead's guess (bone sliders + a few blend shapes, or two builds at most) matches this. I would add: two builds rather than many blend shapes.
+**Rule for the game** (Coder 5's side)
+- Only the bones in a set are scaled. The first child outside the set keeps its own size: Unity counter-scales it (in Blender, `inherit_scale = NONE`).
+- Without this, the girth of the arms would also fatten the hands, and the height set would fatten the feet.
+- Mixamo FBX clips can carry bone-scale keys. Any scale keys must be ignored (or stripped on import), or the clips overwrite the sliders. My test strips them; I did not check whether these clips have any.
+- Height changes leg length, so foot IK or the ground offset must read the legs slider.
 
-**Who does what:** the bone scale is read in Unity (Coder). The skeleton stays the frozen Mixamo rig: scaling bones adds no bones.
+**What this asks of every garment** (my rules from now on)
+1. Skin only to the Mixamo bones. No helper bones. It is done this way already: the suit, head, gloves and feet are weighted to Mixamo bones only.
+2. Keep the weights soft across the joints (as now), so a scaled limb fades into its neighbour and does not step.
+3. Test each new garment with `slider_test.py` at the "allow" ends, T pose and run pose, before delivery.
+4. Hard pieces (shoulder caps, later armour plates) are weighted to one bone each, so they ride the scale and do not bend.
+
+**What the female base needs**
+- A second body built on the same Mixamo skeleton: the same bone names and the same T pose. Her joint positions are her own, set in her FBX bind pose.
+- The source is the CC0 MakeHuman hm08 with the female targets (breast, hips, waist, proportions). It goes through the same body scripts as the male, and about 2,000 tris in the same budget.
+- The sliders work on her unchanged. They scale bones, not the mesh.
+- Garments that must be refitted (re-run on her body through the same script, then fixed by hand at the chest and hips):
+  - the under-suit (chest, waist and hip panels move; collar and cuffs stay);
+  - coats, armour and anything else worn on the torso;
+  - trousers and anything over the hips.
+- Pieces that do not need refitting: gloves, boots, helmets and hats, the backpack, and hair (head-bone pieces fit any head built on the same head template).
+- Female faces come from the CC0 female skins and targets in (b).
+- Cost: about 1 day for the female body and her under-suit. After that, +30–40% on each torso or hip garment.

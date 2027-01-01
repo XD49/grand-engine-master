@@ -105,3 +105,8 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - Lessons: the baked AO made a pale crack on the head skin, so AO is off on skin/ear parts. Ears use their own guide (guide_<fam>_ear.npz). Head skin is sampled mirrored from the -x half.
 - Open weak points: small tooth on the collar rim when the head turns; hair pieces are shape blocks (helmet-like, hard hairline); beard 606 tris and ragged; a few stray seam marks on the torso.
 - Next, only on the Lead's word: the real hair set (~1.5-2 days), faces 6+6 from CC0 MH skins/targets, body shape decision (my position: bone sliders now, decide on a female 2nd build early).
+
+## 1 Jan 2027: BODY SHAPE DECIDED (director): five bone-scale sliders, looks only; one male + one female base
+- Sliders: height, shoulders, chest and waist, arms, legs. Allowed ranges and bone sets are in reports/art/body-own-1/UNDER3_proposal_hair_faces_body.md section (c). Test tool: tools/art/body_own_1/undersuit/slider_test.py. Sheet: BODY_SHAPE_sliders.jpg.
+- My rule from now on: every garment is skinned to Mixamo bones only (no helper bones), with soft joint weights; run slider_test at the allowed ends (T + run) before delivery.
+- Female base = second body on the same skeleton (hm08 female targets, same scripts). Torso and hip garments get refitted; gloves, boots, hats, pack and hair do not.
