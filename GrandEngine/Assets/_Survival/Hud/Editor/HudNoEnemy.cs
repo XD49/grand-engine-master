@@ -64,7 +64,7 @@ namespace GE.Survival.Hud.EditorTools
 
         static float FireKw(Vector3 at) { float kw = 0f; foreach (var g in Wood.W.Groups) if (FlatM(g.At, at) < 2f) kw += g.Kw; return kw; }
         /// <summary>He is put down far away: held at the land's own height until the fine ground there stands still and is solid, as CrashWatchRig's own jump does it. Without this he fell 79 m</summary>
-        static IEnumerator PutDown(Vector3 at, string nm)
+        static IEnumerator SetPieceDown(Vector3 at, string nm)
         {
             var w = O.Valley.Player; var r = CrashWatchRig.I; w.enabled = false; float t0 = Time.time, last = float.NaN; int steady = 0, n = 0;
             while (Time.time - t0 < 30f || n < 90)
@@ -97,7 +97,7 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator Starts(CrashWatchPatrol pat)
         {
             var r = CrashWatchRig.I; var S = r.S; var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public; var T = typeof(CrashWatchPatrol); bool was = CrashWatchPatrol.StartHasWay;
-            yield return PutDown(r.SiteAt, "starts"); if (!pat.Swarm) T.GetMethod("MakeSwarm", bf).Invoke(pat, null); float t0 = Time.time; while (Time.time - t0 < 30f && !(pat.Swarm.FlowReady && FlatM(pat.Swarm.Site, r.SiteAt) < 1f)) { Keep(); yield return null; }
+            yield return SetPieceDown(r.SiteAt, "starts"); if (!pat.Swarm) T.GetMethod("MakeSwarm", bf).Invoke(pat, null); float t0 = Time.time; while (Time.time - t0 < 30f && !(pat.Swarm.FlowReady && FlatM(pat.Swarm.Site, r.SiteAt) < 1f)) { Keep(); yield return null; }
             var old = T.GetMethod("OwnSpawnPlace", bf); var ring = T.GetMethod("RingPlace", bf); var closed = T.GetMethod("Blocked", bf); var wreck = (Vector3)T.GetMethod("Wreck", bf).Invoke(pat, null); var sw = pat.Swarm; int routes = CrashWatchPatrol.Routes.Length;
             Say(old != null && ring != null && sw.FlowReady, "the game's two choices can be asked, and the real map round the wreck is whole"); if (old == null || ring == null) yield break;
             Log($"   --   he stands at the wreck; what his screen shows from there is left out as the game does; what draws a patrol today is the crash at ({wreck.x:0}, {wreck.z:0}), with patrol.by_player he himself");
@@ -244,7 +244,7 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator Place(string name, Vector3 at, Vector3? fireAt, float seconds, Ask ask, SwarmSleeper sl, int part = -1)
         {
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var S = r.S; at.y = r.GroundY(at.x, at.z); string nm = name.Split(',')[0];
-            yield return PutDown(at, nm); at = O.Valley.Player.transform.position; stood.Clear(); stoodMap = false; placeT = Time.time;
+            yield return SetPieceDown(at, nm); at = O.Valley.Player.transform.position; stood.Clear(); stoodMap = false; placeT = Time.time;
             WoodPiece[] logs = null; var fire = at; bool last = ask == Ask.Raid; if (last && part >= 0) yield return PartTo(part); // the sleeper's raid is asked as before: the night first, then the fire
             if (fireAt != null) { fire = fireAt.Value; fire.y = r.GroundY(fire.x, fire.z); logs = SootFire(fire); }
             // his fire burns BEFORE the part of the night begins: what draws a patrol is chosen in that moment, and of two equal fires the first choice stays
@@ -306,7 +306,7 @@ namespace GE.Survival.Hud.EditorTools
         {
             var r = CrashWatchRig.I; var S = r.S; var sw = pat.Swarm; var g = O.Valley.Ground; var he = O.Valley.Player.transform; var rnd = new System.Random(r.T.Seed * 131 + 7);
             bool Good(Vector3 a, Vector3 p) { if (!g.Contains(p.x, p.z)) return false; for (int i = 1; i <= 6; i++) { var q = Vector3.Lerp(a, p, i / 6f); var b = Vector3.Lerp(a, p, (i - 1) / 6f); if (!g.Contains(q.x, q.z) || g.WaterDepth(q.x, q.z) > 0.05f || Mathf.Abs(r.GroundY(q.x, q.z) - r.GroundY(b.x, b.z)) > FlatM(q, b) * 0.5f) return false; } return true; }
-            var s0 = PlaceOff(60f); yield return PutDown(s0, "the walk"); stood.Clear(); stoodMap = false; TakeOut(pat); yield return PartTo(0); float head = Mathf.Atan2(s0.x - r.SiteAt.x, s0.z - r.SiteAt.z) * Mathf.Rad2Deg;
+            var s0 = PlaceOff(60f); yield return SetPieceDown(s0, "the walk"); stood.Clear(); stoodMap = false; TakeOut(pat); yield return PartTo(0); float head = Mathf.Atan2(s0.x - r.SiteAt.x, s0.z - r.SiteAt.z) * Mathf.Rad2Deg;
             int made = pat.Spawned, cues0 = pat.Cues, saw0 = pat.OwnSaw, found0 = pat.SearchFound, lost0 = pat.SearchLost, b0 = pat.BuildingSearches, moves0 = sw.SiteMoves, overs0 = sw.SoonOvers, forced0 = sw.SoonForced, rush0 = sw.SoonRushes, made0 = made, visits = 0, met = 0, legs = 0, moves = moves0, readFrames = 0; float near = 999f, nearAll = 999f, t0 = Time.time, walked = 0f, worstRead = 0f, worst = 0f, readMs = 0f; var last = he.position; bool open = false, moving = false; IEnumerator leg = null; float rest = 0f; var legAt = he.position; float legT = Time.time; int turned = 0; bool died = false;
             void Close() { if (!open) return; open = false; if (near <= S.cueAtM) met++; Log($"   ==   visit {visits}: the nearest any came to him {near:0} m"); }
             while (Time.time - t0 < 600f)
