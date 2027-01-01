@@ -2,7 +2,33 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-15: the close attack as a THREE-SWING COMBO (newest). Shown to the Lead; STOPPED
+## STATUS 2 Jan 2027, SHEPHERD-16: the combo in THREE RHYTHMS, and SHROUD on the whole machine (newest). Shown to the Lead; STOPPED
+
+The director, 2 Jan: "It shouldnt be too rigid same rhythm or else it is too easy to dodge .. so the animation should consider the long wind up time and fast swing. And come up with 3 attack combo." And: "Can i see shroud too".
+
+| See | What |
+|---|---|
+| `D:/Game Dev/wind-clips/enemy/crane_v08_combo_rhythm.mp4` (outside git) | 37 s. Full speed on A mecha (combo, rest, round again, rest, recovery), then from 20.8 s one round at half speed on B knight. The bar at the bottom is the beat |
+| `SHEPHERD16_combo_rhythm.jpg` | The beat, the three wind-up poses, where each strike ends, the numbers per swing, clips and frames |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v08_mecha_8plates.fbx`, `_v08_knight_8plates.fbx`, `PH_ShepherdCrane_s0_v08_NOTE.md` | v06 eight plates + 9 clips (frames 571 to 875). Replaces v07 |
+| `SHEPHERD16_shroud.jpg` | Shroud on A and B: whole machine, sides, back; in the game's fog at 12 m and 20 m beside the dark paint; the MIX on A |
+
+Weak points, combo:
+1. Reach is 5.7 to 5.9 m, not 5 m: the staff is 6.5 m and held at its top.
+2. The turned body cuts into the hips (no turning ring). The forearm and the lamp pass through the shoulder parts on more frames than before.
+3. The feet do not move; the turn toward the player is the game's and is not in the clips.
+4. Wind-up 1 from the carry (1.5 s) is the least heavy moment.
+5. The core glow is a render and a curve in the json, not in the model. Blender only.
+
+Weak points, shroud:
+1. At 20 m in the game's fog the pale armour is gone; the dark frame is what is left and the machine looks thinner.
+2. At 12 m it reads as a pale machine, less heavy; the armour becomes the quiet part.
+3. The MIX (dark plates, bone white blocks) reads as dark paint with chips from 12 m. It would need whole plates in white.
+4. A and B differ least in this paint. My pick stays A, dark.
+
+Tools: `tools/crane_rig8.py`, `tools/look10.py` (modes `combo`, `dist`), `tools/clip16.py`, `tools/shep16.py`, `tools/tex16.py` (the MIX paint), `tools/shep16b.py`.
+
+## STATUS 2 Jan 2027, SHEPHERD-15: the close attack as a THREE-SWING COMBO. REPLACED by SHEPHERD-16 (v07 had one beat three times and 8 m reach)
 
 The director, 2 Jan: "the attack should a slow and large swing. ( elden ring style ). Alot of anticipation. And very fast swing. 3 combo if we can doge it so it but still in the range it keep attacking unless we move away."
 

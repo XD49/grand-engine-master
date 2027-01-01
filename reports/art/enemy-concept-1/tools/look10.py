@@ -116,6 +116,9 @@ elif MODE == 'body':                                           # SHEPHERD-14: th
     man.location = (-0.2, -2.6, 0); view(-95, 6.0, (0.1, -0.6, 1.5), 1.6); shot(PRE + '_rleg', 0, (900, 900)); man.location = (30, 30, 0)
     for nm, az, d, aim, h in (('arm', -78, 8.5, (1.7, -1.1, 3.9), 3.0), ('armin', 60, 8.5, (1.7, -0.6, 3.9), 2.6), ('back', 150, 5.2, (0.1, 0.0, 2.7), 3.3), ('left', 78, 5.6, (0.5, 0.0, 2.3), 2.0)):
         view(az, d, aim, h); shot('%s_%s' % (PRE, nm), 0, (900, 900))
+elif MODE == 'dist':                                           # SHEPHERD-16b: the whole machine from where the player fights, 12 m and 20 m away (run with env FOG=19, the game's fog)
+    man.location = (2.4, -1.0, 0)
+    for d_ in (12, 20): view(28, d_, (0.2, 0.0, 3.3), 1.7, lens=40); shot('%s_d%d' % (PRE, d_), 0, (900, 900))
 elif MODE == 'faith':                                          # SHEPHERD-12: one paint scheme: the three-quarter view, a close one, and far off in the game's own 19 m fog (run that one with env FOG=19)
     if os.environ.get('CLOTH'):                                # mock-up only: strips of old cloth hung from the breastplate and the hip guard (not in the model)
         bpy.context.view_layer.update(); cl = plain('cloth', (0.13, 0.115, 0.10)); fogwrap(cl); bm = bmesh.new(); rnd = random.Random(2)
@@ -170,11 +173,24 @@ elif MODE == 'seq':                                            # SHEPHERD-12: th
         scene.render.filepath = os.path.join(OUT, '%s_%04d.png' % (PRE, i)); bpy.ops.render.render(write_still=True)
 elif MODE == 'combo':                                          # SHEPHERD-15: the three-swing combo. env FRAMES "a-b", CAM player|side|top, RES "w,h". A 1.8 m figure stands 6 m in front.
     a_, b_ = [int(x) for x in os.environ['FRAMES'].split('-')]; CAMN = os.environ.get('CAM', 'player'); scene.render.resolution_x, scene.render.resolution_y = [int(x) for x in os.environ.get('RES', '960,720').split(',')]
-    man.location = (0.0, -6.0, 0)
+    man.location = (0.0, -float(os.environ.get('MAN', 6.0)), 0); NEAR = 'MAN' in os.environ; GK = None
+    if os.environ.get('RIGJSON'):
+        import json as _j
+        _J = _j.load(open(os.environ['RIGJSON'])); _C = {c['name']: (c['first'], c['last']) for c in _J['clips']}; GK = _J['combo'].get('core_glow_combo_time'); OFF = _J['combo'].get('combo_frame_of')
+        def glowat(f):
+            n = [k for k, (p, q) in _C.items() if p <= f <= q][0]
+            if n not in OFF: return 1.0 + 2.0 * (f - _C[n][0]) / (_C[n][1] - _C[n][0])
+            t = f - OFF[n]
+            for (t0, v0), (t1, v1) in zip(GK, GK[1:]):
+                if t <= t1: return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
+            return GK[-1][1]
     for i, f in enumerate(range(a_, b_ + 1)):
         if STEP > 1 and i % STEP: continue
         scene.frame_set(f); fx_still(False)
-        if CAMN == 'player': view(12, 17.0, (0, -0.5, 3.6), 2.6, lens=30)
+        if GK and HAS: g = glowat(f); CORE.default_value = 1.9 * g; glow.data.energy = 300 * g
+        if CAMN == 'player' and NEAR: view(12, 14.0, (0, -0.5, 4.2), 2.4, lens=26)
+        elif CAMN == 'top' and NEAR: cam.data.lens = 24; cam.location = (0, -1.5, 13); cam.rotation_euler = (0, 0, 0)
+        elif CAMN == 'player': view(12, 17.0, (0, -0.5, 3.6), 2.6, lens=30)
         elif CAMN == 'waist': view(float(os.environ.get('AZ', 25)), 7.5, (0, 0, 2.3), 2.0, lens=35)
         elif CAMN == 'side': view(-90, 22.0, (0, -2.0, 3.6), 3.0, lens=30)
         else: cam.data.lens = 24; cam.location = (0, -2.5, 17); cam.rotation_euler = (0, 0, 0)

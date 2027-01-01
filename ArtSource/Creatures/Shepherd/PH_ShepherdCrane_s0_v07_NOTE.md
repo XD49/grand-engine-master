@@ -1,5 +1,7 @@
 # PH_ShepherdCrane_s0_v07_mecha_8plates and _v07_knight_8plates: note
 
+**REPLACED by v08 (`PH_ShepherdCrane_s0_v08_NOTE.md`): three different rhythms, shorter reach. Do not use v07.**
+
 **v07 = v06 eight plates (see `PH_ShepherdCrane_s0_v06_NOTE.md`) + the close attack as a THREE-SWING COMBO.** Director, 2 Jan: "the attack should a slow and large swing. A lot of anticipation. And very fast swing. 3 combo."
 
 Still two options for the director, not a delivery. Same 33 objects, names, tree, pivots, triangles (A 10,134, B 10,884). Old clips keep their v04 frames, 0 to 570.
