@@ -32,7 +32,11 @@ Shader "GE/Survival/Look/SnowPlume"
             float4 _GES_Plume; // x = strength 0..1 by the world wind, y = a FULL plume's length m, z = its height m, w = the side of a square m
             TEXTURE2D(_GES_Map); SAMPLER(sampler_GES_Map); TEXTURE2D(_GES_Feet); SAMPLER(sampler_GES_Feet);
             TEXTURE2D(_GES_Field); float4 _GES_High;
-            float4 _GES_PlumeB; // x = 1: the FAR plumes (only at a lip, the whole window); y, z = gone between these distances m; w = not nearer than this m
+            float4 _GES_PlumeB; // x = 1: the FAR plumes (only at a lip, the whole window), 2: the STREAMERS (see below); y, z = gone between these distances m; w = not nearer than this m
+            // STREAMERS (wind system step 2, 1 Jan): the height of the blowing layer. The director saw the raised sheet from the side: a plastic film with folds.
+            // So nothing above the ankle is a surface any more. Height is many separate thin ribbons, a 2 m square each, each at its own height over the ground
+            // (most low, few high: squared chance), each following the ground under it, soft at every edge, alive a second or two, born where the one wind
+            // (the field) is strong and loose snow lies. Between them you see the ground behind.
             // // WIND SYSTEM: the world wind field (r speed factor, b lift, a spill)
             struct A { float4 v : POSITION; float2 id : TEXCOORD0; }; // v.x = along the ribbon 0..1, v.y = its side -1..1; id = the square, counted from the camera's
             struct V { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; float4 sp : TEXCOORD1; float4 k : TEXCOORD2; float2 uv : TEXCOORD3; }; // k: x strength, y seed, z length m, w unused
@@ -41,17 +45,18 @@ Shader "GE/Survival/Look/SnowPlume"
                 V o; float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float t = _GEF_Wind.w, ms = _GEF_Wind.z; float cell = _GES_Plume.w;
                 float2 ci = floor(_WorldSpaceCameraPos.xz / cell) + i.id;
                 float best = 0.0, h = 0.0; float2 src = 0.0; float4 fb = float4(1, 0, 0, 0); float e = 1.5 * _GES_MapWin.z;
-                int tries = _GES_PlumeB.x > 0.5 ? 6 : 3;
+                float mode = _GES_PlumeB.x; int tries = mode > 1.5 ? 2 : mode > 0.5 ? 6 : 3;
                 for (int q = 0; q < tries; q++)
                 {   // three places in the square (six for the far ones: a lip is a thin line); the best lip wins
                     float2 p = (ci + float2(GefHash(ci + q * 17.1 + 0.7), GefHash(ci + q * 9.7 + 5.3))) * cell;
                     float2 uv = (p - _GES_MapWin.xy) * _GES_MapWin.z;
-                    float h0 = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv, 0).r, hD = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv + wd * e, 0).r, hU = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv - wd * e, 0).r;
+                    float4 m0 = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv, 0); float h0 = m0.r, hD = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv + wd * e, 0).r, hU = SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uv - wd * e, 0).r;
                     float feet = SAMPLE_TEXTURE2D_LOD(_GES_Feet, sampler_GES_Feet, uv, 0).r;
                     float4 fd = _GES_High.y > 0 ? SAMPLE_TEXTURE2D_LOD(_GES_Field, sampler_LinearClamp, uv, 0) : float4(1, 0, 0, 0);
                     float crest = saturate((h0 - 0.5 * (hU + hD)) / 0.04) + saturate((h0 - hD - 0.04) / 0.2);   // a bump's top, or a drop on the downwind side
                     float sc = (0.5 * GefHash(ci + q * 3.3 + 1.7) + 0.8 * saturate(crest) + 0.6 * saturate(feet / 0.04)) * smoothstep(0.2, 0.8, fd.r) + 1.5 * fd.a; // none in a lee; a lip where the ground falls away downwind (a crest, a cliff top) always wins: SPINDRIFT
-                    if (_GES_PlumeB.x > 0.5) sc = fd.a * saturate(fd.r) + 0.0001; // far: only where the ground falls away downwind (a crest, a cliff top) // the small bumps are drawn, not in the snow's data: so some plumes stand by chance
+                    if (mode > 1.5) sc = smoothstep(0.3, 0.9, fd.r) * lerp(0.35, 1.0, smoothstep(0.0, 0.08, m0.g)) * (1.0 - 0.7 * saturate(m0.b / 0.05)) * (0.55 + 0.45 * GefHash(ci + q * 3.3 + 1.7)) + 0.5 * fd.a + 0.5 * fd.b + 0.0001; // strong wind x loose snow; packed snow (a trail) gives little
+                    else if (mode > 0.5) sc = fd.a * saturate(fd.r) + 0.0001; // far: only where the ground falls away downwind (a crest, a cliff top) // the small bumps are drawn, not in the snow's data: so some plumes stand by chance
                     if (any(uv < 0.03) || any(uv > 0.97) || _GES_MapWin.w <= 0) sc = 0.0;
                     if (sc > best) { best = sc; src = p; h = h0; fb = fd; }
                 }
@@ -65,16 +70,23 @@ Shader "GE/Survival/Look/SnowPlume"
                     Wv += d / max(r, 0.01) * s1; lS += s1;
                 }
                 if (dot(Wv, Wv) > 1e-6) { wd = normalize(Wv); ac = float2(-wd.y, wd.x); }
-                float S = lerp(_GES_PlumeB.x > 0.5 ? smoothstep(0.15, 0.5, best) : smoothstep(0.42, 0.9, best), 1.0, _GES_PlumeB.x > 0.5 ? 0.0 : saturate(lS * 2.0)) * saturate(wS + lS) * (best > 0.0 ? 1.0 : 0.0); // under a downwash the snow lifts everywhere, not only at a lip
+                float S = lerp(mode > 1.5 ? smoothstep(0.25, 0.6, best) : mode > 0.5 ? smoothstep(0.15, 0.5, best) : smoothstep(0.42, 0.9, best), 1.0, mode > 0.5 && mode < 1.5 ? 0.0 : saturate(lS * 2.0)) * saturate(wS + lS) * (best > 0.0 ? 1.0 : 0.0); // under a downwash the snow lifts everywhere, not only at a lip
                 float big = saturate(max(_GES_Plume.x, lS));
                 float L = _GES_Plume.y * (0.45 + 0.55 * big) * (0.6 + 0.8 * r2), Hh = _GES_Plume.z * (0.35 + 0.65 * big) * (0.55 + 0.9 * r3);
                 { float sp = fb.a * saturate(fb.r); L *= 1.0 + 1.5 * sp; Hh *= 1.0 + 3.0 * sp; } // off a lip the air leaves the ground: the plume is thrown several metres up and far out
+                float base = 0.0;
+                if (mode > 1.5)
+                {   // a streamer: its own height (most low, few high), nearly level, fainter the higher it runs; a face or a lip throws it higher
+                    float top = _GES_Plume.z * (0.3 + 0.7 * big) * (1.0 + 2.0 * fb.b + 3.0 * fb.a * saturate(fb.r)); base = top * r3 * r3;
+                    Hh = 0.08 + 0.15 * top; S *= lerp(1.0, 0.4, r3 * r3);
+                }
                 float u = i.v.x; float rise = pow(max(u, 1e-3), 0.6);
                 float3 wdir = float3(wd.x, 0, wd.y), side = float3(ac.x, 0, ac.y);
-                float3 c = float3(src.x, h + 0.04 + Hh * rise, src.y) + wdir * (L * u) + side * (sin(u * 5.0 - t * 3.1 + seed * 6.28) * 0.22 * u); // it leans downwind and whips a little
+                float3 c = float3(src.x, h + 0.04 + base + Hh * rise, src.y) + wdir * (L * u) + side * (sin(u * 5.0 - t * 3.1 + seed * 6.28) * 0.22 * u); // it leans downwind and whips a little
+                if (mode > 1.5) { float2 uvc = (c.xz - _GES_MapWin.xy) * _GES_MapWin.z; if (all(uvc > 0.01) && all(uvc < 0.99)) c.y += SAMPLE_TEXTURE2D_LOD(_GES_Map, sampler_GES_Map, uvc, 0).r - h; } // it follows the ground under it, it does not cut into a rise
                 float3 tan = normalize(wdir * L + float3(0, Hh * 0.6 * pow(max(u, 0.08), -0.4), 0));
                 float3 ev = normalize(_WorldSpaceCameraPos - c); float3 sv = cross(tan, ev); sv = sv / max(1e-3, length(sv));
-                float3 ws = c + sv * (i.v.y * (0.10 + (0.25 + 0.45 * Hh) * u));
+                float3 ws = c + sv * (i.v.y * (mode > 1.5 ? 0.05 + 0.10 * u + 0.12 * base : 0.10 + (0.25 + 0.45 * Hh) * u));
                 o.ws = ws; o.pos = S < 0.02 ? float4(0, 0, 0, 0) : TransformWorldToHClip(ws); o.sp = ComputeScreenPos(o.pos);
                 o.k = float4(S, seed, L, 0); o.uv = float2(u, i.v.y); return o;
             }

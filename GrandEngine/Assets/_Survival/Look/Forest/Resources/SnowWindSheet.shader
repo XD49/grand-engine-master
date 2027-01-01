@@ -41,7 +41,7 @@ Shader "GE/Survival/Look/SnowWind"
                 // LOOSE SNOW FEEDS IT: deep loose snow gives much, a packed trail or a scoured crust little (g = loose m, b = what feet pressed m)
                 float feed = lerp(0.35, 1.0, smoothstep(0.0, 0.08, mp.g)) * (1.0 - 0.7 * saturate(mp.b / 0.05));
                 // HEIGHT, first cut: in a gust the layer LIFTS (creep to knee, the upper one to waist), more where the air climbs a face or leaves a lip
-                float up = 1.0 + _GES_High.x * GesGustK(ws.xz, _GES_B.z) * _GES_B.z * saturate(fd.r) + 2.0 * fd.b + 1.5 * fd.a * saturate(fd.r);
+                float up = 1.0 + _GES_High.x * (GesGustK(ws.xz, _GES_B.z) * _GES_B.z * saturate(fd.r) + 1.1 * fd.b + 0.8 * fd.a * saturate(fd.r)); // _GES_High.x is 0 now: a raised sheet read as a plastic film from the side (g11). The sheet is the lowest centimetres only; height = the streamers (SnowWindPlume)
                 o.fld = float4(fd.r, fd.g, feed, up);
                 float t = _GEF_Wind.w; // the sheet heaves a little as it runs
                 ws.y = h + _GES_Sheet.x * up * (0.75 + 0.5 * GefNoise((ws.xz - _GES_Run.yz * 1.5) * 0.21 + _GES_Sheet.w));

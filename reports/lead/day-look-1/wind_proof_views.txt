@@ -1,18 +1,21 @@
-# name x z yaw pitch windTowardDeg ms local clip [over fov]     seed 1. Sun stands about south; every view looks between south-east and south-west (the accepted look)
-# 1. slope and bump field in a gale, from the side (the world wind, toward 260 = west, crosses the picture left to right)
-slope_side 162 -1058 185 4 -1 14 0 1 1.2 55
-slope_man 162 -1066 190 8 -1 14 0 0
-slope_fresh 162 -1058 185 4 -1 7 0 0 1.2 55
-# the low ridge at the start (3 m over 10 m each side, across the world wind): crest in the middle, the lee to the right
-ridge_side 130 -1058 180 6 -1 14 0 1 1.5 55
-ridge_side_t 130 -1058 180 6 -1 14 0 0 1.5 55
-# 2. the cliff (lip at z -1030, plateau 150 m, foot 95 m at z -1000, about 60 degrees). Bench wind turned: toward 0 = off the top
-clifftop_off 110 -1034 110 6 0 14 0 1 1.7 60
-cliffup_off 142 -992 180 -28 0 14 0 1 1.7 65
-# bench wind turned the other way: toward 180 = at the face
-clifffoot_at 120 -996 120 -8 180 14 0 1 1.7 60
-clifftop_at 110 -1036 110 6 180 14 0 0 1.7 60
+# name x z yaw pitch windTowardDeg ms local clip [over fov]     seed 1. The sun stands about south.
+# Second list (after run g11): the first list's slope and cliff lip stood in the crash site (hull pieces, fires). These stand 100 m and more from it.
+# 1. a slope (about 1 in 6, rising to the north-east) in a gale, from the side: the world wind (toward 260 = west) crosses the picture left to right
+slope_side 282 -1040 185 4 -1 14 0 1 1.2 55
+slope_man 282 -1046 190 8 -1 14 0 1
+slope_fresh 282 -1040 185 4 -1 7 0 0 1.2 55
+# the flat forest floor at the bench spot, from the side, low: does height read, do you see through it
+flat_side 70 -1094 185 3 -1 14 0 1 0.9 55
+flat_side_t 70 -1094 185 3 -1 14 0 0 0.9 55
+# the low ridge at the start (3 m over 10 m each side, across the world wind)
+ridge_side 130 -1058 192 6 -1 14 0 0 1.5 55
+# 2. the cliff (lip near z -1032 at x 20, plateau 151 m, foot 90 m: about 60 degrees). Bench wind turned toward 0 = off the top
+clifftop_off 40 -1030 262 4 0 14 0 1 1.7 60
+cliffup_off 20 -990 180 -28 0 14 0 1 1.7 65
+# bench wind turned the other way, toward 180 = at the face
+clifffoot_at 20 -996 250 -8 180 14 0 1 1.7 60
+clifftop_at 40 -1032 262 4 180 14 0 0 1.7 60
 # 3. the radial source passing (6 m wide, 6 m up, 16 m/s down), world wind fresh: flat ground, the slope, the cliff foot
 radial_flat 70 -1094 185 10 -1 7 1 1 1.6 60
-radial_slope 162 -1058 185 8 -1 7 1 1 1.6 60
-radial_cliff 130 -980 180 -4 -1 7 1 1 1.6 60
+radial_slope 282 -1040 185 8 -1 7 1 1 1.6 60
+radial_cliff 20 -978 180 -4 -1 7 1 1 1.6 60

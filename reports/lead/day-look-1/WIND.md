@@ -260,3 +260,20 @@ What is wrong, worst first:
 4. **The radial source's rim is a set of glassy ribbon walls** (same fault as 1). The spokes on the ground read well; beside the cliff only thin white wires show.
 
 Not sent to the director: there is no picture here that answers his question honestly in favour of the system. Next: step 2 proper before more filming.
+
+## WIND SYSTEM step 2 proper: height from separate streamers (1 Jan, after g11). CODE ONLY, NOT compiled, NOT run
+
+The Lead's order after g11: never one continuous raised surface. Built:
+
+- **The sheet is flat again**: `SnowLook.HighAmt` 0 (was 1.8). The running sheet is the lowest centimetres only, as it was when it read well from behind.
+- **Streamers** (`SnowLook.Streamers`, `StreamLenM 5`, `StreamTopM 1.1`): a third use of the plume ribbons. 32 x 32 ribbons, one to a 2 m square nailed to the
+  world, 64 m across, gone by 32 m; one draw of 8 192 thin triangles. Each ribbon has its own height over the ground (squared chance: most low, few high),
+  follows the ground under it along its length, is fainter the higher it runs, fades at both sides, both ends and against anything behind it within 35 cm,
+  breathes on and off in a second or two, and stands only where the field's wind is strong and loose snow lies (packed snow, a trail, gives little).
+  The fact: blowing snow is densest at the ground and thins fast with height; at a fresh wind it stays under the knee, in a gale it reaches the waist and more.
+  A fresh wind's ribbons reach about 0.5 m, a full gale's 1.1 m, and a face or a lip throws them up to four times higher.
+- **The cliff from its foot: OUT OF RANGE, worked out, not measured.** The far plumes faded between 55 and 64 m from the eye; a lip 55 m above the eye and
+  40 m off is 68 m away. Now 95 to 115 m. Whether they are also too faint in today's fog at that range is the next thing to see.
+- **Cameras off the wreck**: `wind_proof_views.txt` rewritten (13 views): slope at x 282 z -1040, cliff at x 20 to 40, a low side view of the flat forest floor.
+
+Not touched: the radial source's rim wall (glassy ribbons, same fault) and the blobs under it. Cost: unknown; two more draws (streamers, far plumes).

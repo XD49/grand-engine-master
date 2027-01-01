@@ -33,7 +33,8 @@ namespace GE.Survival.Look.Forest
         /// WIND SYSTEM step 1: the world wind is now SHAPED BY THE LAND (WindField: slack in a lee, faster on a crest, turned along a steep face). It asks the world's
         /// ground, not a camera: any code may ask at any place, for any player. Ground is set by whoever owns the ground (today: the first camera draw; see HANDOVER).
         public static GroundData Ground; public static bool FieldOn = true;
-        public static float HighAmt = 1.8f;                          // step 2 first cut: in a gust a full wind lifts the running layers by this many times their own height (12 cm to knee, 40 cm to waist)
+        public static float HighAmt = 0f; // was 1.8: the raised sheet read as plastic film from the side (run g11). Kept as a row, at 0.
+        public static bool Streamers = true; public static float StreamLenM = 5f, StreamTopM = 1.1f; // step 2: height from separate ribbons. A full gale's ribbons run up to StreamTopM over the ground (waist), a fresh wind's to a third of it; at a face or a lip up to 4 times                          // step 2 first cut: in a gust a full wind lifts the running layers by this many times their own height (12 cm to knee, 40 cm to waist)
         public static float LastFieldMs { get; private set; }
         static readonly int idField = Shader.PropertyToID("_GES_Field"), idHigh = Shader.PropertyToID("_GES_High");
         /// <summary>The trunks take wind off the ground (WindField.Trunks). OFF until it has run once on the bench: the code is written, not yet seen.</summary>
@@ -66,6 +67,18 @@ namespace GE.Survival.Look.Forest
         }
         public static float PlumeFromMs = 6f, PlumeFullMs = 13f;   // wind second pass: plumes torn up off lips start at this wind and are full at this, m/s
         public static float PlumeLenM = 4.5f, PlumeHighM = 1.3f;   // a full plume's length downwind and its height (each plume 0.6 to 1.4 of it)
+        static Mesh Ribbons(int g, string name)
+        {
+            const int seg = 4; var v = new List<Vector3>(); var id = new List<Vector2>(); var tri = new List<int>();
+            for (int j = 0; j < g; j++) for (int i = 0; i < g; i++)
+            {
+                int b = v.Count;
+                for (int q = 0; q <= seg; q++) { v.Add(new Vector3(q / (float)seg, -1f, 0f)); v.Add(new Vector3(q / (float)seg, 1f, 0f)); id.Add(new Vector2(i - g / 2, j - g / 2)); id.Add(new Vector2(i - g / 2, j - g / 2)); }
+                for (int q = 0; q < seg; q++) { int a = b + q * 2; tri.Add(a); tri.Add(a + 1); tri.Add(a + 2); tri.Add(a + 2); tri.Add(a + 1); tri.Add(a + 3); }
+            }
+            var m = new Mesh { name = name, hideFlags = HideFlags.HideAndDontSave }; m.SetVertices(v); m.SetUVs(0, id); m.SetTriangles(tri, 0); m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f); return m;
+        }
+        static Mesh stream; static MaterialPropertyBlock streamBlock;
         static Mesh plume; static Material plumeMat; static MaterialPropertyBlock plumeBlock, plumeFar; static readonly int idPlume = Shader.PropertyToID("_GES_Plume"), idPlumeB = Shader.PropertyToID("_GES_PlumeB");
         public static bool FarPlumes = true; public static float FarLenM = 12f, FarHighM = 2f; // a far plume's base length and height; at a full lip 2.5 and 4 times that
         // ---------------- LOCAL WINDS (the Lead, 1 Jan: the searcher's downwash) ----------------
@@ -203,11 +216,17 @@ namespace GE.Survival.Look.Forest
             }
             plumeBlock.SetVector(idPlume, new Vector4(pk, PlumeLenM, PlumeHighM, 3f)); plumeBlock.SetVector(idPlumeB, new Vector4(0f, 15f, 22f, 2.5f));
             Graphics.DrawMesh(plume, Matrix4x4.identity, plumeMat, 0, cam, 0, plumeBlock, false, false, false);
+            if (FieldOn && Streamers && pk > 0.01f)
+            {   // THE STREAMERS: 32 x 32 ribbons, a 2 m square each, 64 m across, gone by 32 m. One draw, 8 192 triangles, thin.
+                if (!stream) stream = Ribbons(32, "snow streamers (bench)"); if (streamBlock == null) streamBlock = new MaterialPropertyBlock();
+                streamBlock.SetVector(idPlume, new Vector4(pk, StreamLenM, StreamTopM, 2f)); streamBlock.SetVector(idPlumeB, new Vector4(2f, 24f, 32f, 1.5f));
+                Graphics.DrawMesh(stream, Matrix4x4.identity, plumeMat, 0, cam, 0, streamBlock, false, false, false);
+            }
             if (FieldOn && FarPlumes && pk > 0.01f)
             {   // SPINDRIFT SEEN FROM AFAR (wind system step 3): the same ribbons once more, 8 m squares over the whole 128 m window, only at lips where the ground falls
                 // away downwind (a ridge crest, a cliff top), each up to 8 m high and 30 m long. One more draw; few pixels. Without it nothing blew beyond 22 m.
                 if (plumeFar == null) plumeFar = new MaterialPropertyBlock();
-                plumeFar.SetVector(idPlume, new Vector4(pk, FarLenM, FarHighM, 8f)); plumeFar.SetVector(idPlumeB, new Vector4(1f, 55f, 64f, 14f));
+                plumeFar.SetVector(idPlume, new Vector4(pk, FarLenM, FarHighM, 8f)); plumeFar.SetVector(idPlumeB, new Vector4(1f, 95f, 115f, 14f)); // was 55..64 m: a lip 55 m above the eye and 40 m off is 68 m away, so the cliff seen from its foot was OUT OF RANGE (worked out, run g11 showed nothing there)
                 Graphics.DrawMesh(plume, Matrix4x4.identity, plumeMat, 0, cam, 0, plumeFar, false, false, false);
             }
         }
@@ -310,7 +329,7 @@ namespace GE.Survival.Look.Forest
             if (data != null) { data.CellChanged -= Changed; data = null; }
             LightNow(false); if (noise) Object.Destroy(noise); noise = null; pivs.Clear(); for (int k = 0; k < 4; k++) lwArr[k] = Vector4.zero; Shader.SetGlobalVectorArray(idLW, lwArr);
             foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); if (w.Field) Object.Destroy(w.Field); }
-            wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null; if (ring) Object.Destroy(ring); if (ringMat) Object.Destroy(ringMat); ring = null; ringMat = null; if (plume) Object.Destroy(plume); if (plumeMat) Object.Destroy(plumeMat); plume = null; plumeMat = null;
+            wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null; if (stream) Object.Destroy(stream); stream = null; if (ring) Object.Destroy(ring); if (ringMat) Object.Destroy(ringMat); ring = null; ringMat = null; if (plume) Object.Destroy(plume); if (plumeMat) Object.Destroy(plumeMat); plume = null; plumeMat = null;
             foreach (int id in new[] { idA, idB, idC, idWin, idF0, idF1, idFC0, idFC1 }) Shader.SetGlobalVector(id, Vector4.zero);
         }
     }
