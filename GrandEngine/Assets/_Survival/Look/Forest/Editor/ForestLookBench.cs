@@ -360,6 +360,19 @@ namespace GE.Survival.Look.Forest.EditorTools
                     Set("today"); yield return Frames(3); Time.timeScale = 1f;
                 }
             }
+            if (parts.Contains("gw") && Arg("-flClip") != null)
+            {   // GROUND WIND under the low hazy sun, judged in motion: the camera stands, the snow runs. The bench holds the wind: calm, a fresh wind, a gale
+                yield return at("noon", dayS * 0.5f - turn * 0.5f); string cd = Path.GetFullPath(Arg("-flClip"));
+                foreach (var c in new[] { Turned(o, "gon", 20f), Turned(o, "gosun", 180f), Turned(o, "goside", 250f) })
+                    foreach (var w in new[] { 0f, 7f, 14f })
+                    {
+                        SnowLook.BenchWindMs = w; yield return Stand(c); Set("hazebest+snowbest+colour2"); yield return Secs(2f); DayShot(c, "wind" + w.ToString("0"), "gw");
+                        Say($"  gw {c.Name} wind held at {w:0} m/s, the sun is seen {SunPath.SunSeenNow:0.00}");
+                        if (w > 0f) { string d = Path.Combine(cd, c.Name + "_" + w.ToString("0")); Directory.CreateDirectory(d); int nf = 0; yield return Filmed(Secs(6f), d, () => nf++); }
+                        Set("today");
+                    }
+                SnowLook.BenchWindMs = -1f;
+            }
             if (parts.Contains("clip") && Arg("-flClip") != null)
             {   // a walk toward the sun through the trunks, the pick on. Frames only; the film is made outside and stays out of git
                 yield return at("noon", dayS * 0.5f - turn * 0.5f); var c = Turned(o, "gosun", 180f); yield return Stand(c); // from open sunlit ground: the forest spot lies in the ridge's shadow at 12 degrees

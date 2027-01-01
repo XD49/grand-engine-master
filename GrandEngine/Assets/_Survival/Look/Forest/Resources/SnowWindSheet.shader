@@ -18,10 +18,13 @@ Shader "GE/Survival/Look/SnowWind"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             #include "ForestAir.hlsl"
             half4 _GES_B; half4 _GE_Wx; float4 _GES_MapWin; float4 _GES_Fire0; float4 _GES_Fire1; half4 _GES_FireCol0; half4 _GES_FireCol1; half4 _GEF_AirSnowCol;
+            float4 _GEF_Haze; // look.day_haze: xyz toward the sun, w its strength (0 = off: nothing below changes)
             float4 _GES_Sheet; // x = this sheet's height over the snow m, y = its strength 0..1 (the upper sheet only in strong wind), z = half the grid's side m, w = its seed
             TEXTURE2D(_GES_Map); SAMPLER(sampler_GES_Map); TEXTURE2D(_GES_Feet); SAMPLER(sampler_GES_Feet);
             struct A { float4 v : POSITION; };
@@ -57,13 +60,21 @@ Shader "GE/Survival/Look/SnowWind"
                 // seen edge-on a flat sheet stacks into hard bands: it thins as the eye's line flattens, and with distance
                 float3 ev = normalize(_WorldSpaceCameraPos - i.ws);
                 a *= lerp(0.25, 1.0, smoothstep(0.03, 0.30, abs(ev.y))) * (1.0 - smoothstep(12.0, 23.0, me));
+                half3 sunK = 1; // UNDER THE LOW HAZY SUN (look.day_haze): blown snow is a thin cloud of ice grains. Grains throw light mostly onward, so the cloud lights up
+                if (_GEF_Haze.w > 0)   // when you look toward the sun through it, warm like the sun; where a trunk's shadow crosses it the cloud is dark and blue. So the wind draws the light's lanes low over the ground
+                {
+                    half hz = saturate(_GEF_Haze.w); half lit = MainLightRealtimeShadow(TransformWorldToShadowCoord(i.ws));
+                    half fwd = saturate(dot(-ev, normalize(_GEF_Haze.xyz))); fwd *= fwd; fwd *= fwd;
+                    sunK = lerp(half3(1, 1, 1), lerp(half3(0.62, 0.72, 0.90), half3(1.10, 1.02, 0.86) * (1.0 + 1.5 * fwd), lit), hz);
+                    a *= lerp(1.0, lerp(0.7, 1.0 + 0.9 * fwd, lit), hz);
+                }
                 a *= 0.6; if (a < 0.003) discard;
                 // blown snow is lit like falling snow: by the sky, and warm by a fire near it
                 // never darker than the snow it runs over (by day the snow has the air's colour, _GE_Wx)
                 half3 c = max(_GEF_AirSnowCol.rgb, _GE_Wx.rgb * _GE_Wx.a) * 1.06;
                 float3 d0 = i.ws - _GES_Fire0.xyz, d1 = i.ws - _GES_Fire1.xyz;
                 c += _GES_FireCol0.rgb * (_GES_Fire0.w * 2.2 / (dot(d0, d0) + 1.5)) + _GES_FireCol1.rgb * (_GES_Fire1.w * 2.2 / (dot(d1, d1) + 1.5));
-                c = MixFog(c, ComputeFogFactor(i.pos.z));
+                c *= sunK; c = MixFog(c, ComputeFogFactor(i.pos.z));
                 return half4(c * a, a * 0.55); // it adds its own light and hides only half of what lies behind: a veil, not a lid
             }
             ENDHLSL
