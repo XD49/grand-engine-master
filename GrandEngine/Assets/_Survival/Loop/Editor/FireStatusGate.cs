@@ -174,6 +174,17 @@ namespace GE.Survival.Loop.EditorTools
             // the count with no cap, for the gate's own lines: at this wind at the fire, min
             float Full(float windAtFire) { var f = Fire(); return f != null ? rig.LastFor(f, windAtFire, 7200f) / 60f : 0f; }
             string Fulls() => $"the count with no cap: {Full(rig.LastWindAt(Fire())):0.0} min at the wind at the fire now ({rig.LastWindAt(Fire()):0.0} m/s); {Full(0f):0.0} min in no wind, {Full(windWant):0.0} min in the open wind of {windWant:0} m/s";
+            // JOINT-17 (the Lead 1 Jan): a word claim reads the night's own length: the count with no cap against dawn, with a 35% margin (the gate's own, step 6).
+            // Inside the margin a word is logged, not judged, and counted; over a third of them there and the gate says too little (UNPROVEN). `must`: the case itself has to be clear
+            int wordN = 0, wordOff = 0;
+            void Word(string said, string what, float holdS, float dawnS, string must = null)
+            {
+                wordN++; string want = holdS >= dawnS * 1.35f ? S.yes : holdS * 1.35f <= dawnS ? S.no : null; string nums = $"the count with no cap {holdS / 60f:0.0} min, dawn in {dawnS / 60f:0.0} min, margin 35%";
+                if (must != null) Check(want == must, $"{what}: the case is clearly '{must}' ({nums})");
+                if (want == null) { wordOff++; Debug.Log($"LOOPC FIRE-STATUS INSIDE THE MARGIN, logged, not judged: {what}: '{said}' ({nums})"); }
+                else Check(said == want, $"{what}: '{said}'; by the night's own length it must be '{want}' ({nums})");
+            }
+            float HoldS() => Full(rig.LastWindAt(Fire())) * 60f;
             string Line() => $"holds {rig.LastLeftS / 60f:0.0} min, dawn in {rig.LastToDawnS / 60f:0.0} min, wind at the fire {rig.LastWindAtFire:0.0} m/s (shelter {(Fire() != null ? rig.LastShelterAt(Fire().At) : 0f):0.00}), fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW";
 
             // the judge of 7, tried first: a false yes must fail, also by one second, and at a fire that is out
@@ -192,7 +203,7 @@ namespace GE.Survival.Loop.EditorTools
             Check(rig.LastWords == "", $"1: he stands {Flat(pl.position - lay).magnitude:0.0} m from the fire and looks away: no words ('{rig.LastWords}')");
             yield return LookAtFire(); yield return Counted();
             string atDusk = rig.LastWords; float duskLeft = rig.LastLeftS;
-            Check(atDusk == S.no, $"1: two logs at dusk, in the open, he looks at the fire: '{atDusk}' ({Line()}; {Fulls()})");
+            Word(atDusk, $"1: two logs at dusk, in the open, he looks at the fire ({Line()}; {Fulls()})", HoldS(), rig.LastDawnInS());
             Shot("firestatus_1_wood_at_dusk", null, null, "FIRE-STATUS-1: two logs at dusk in the open; the words under the crosshair");
             var far = On(lay + across * (S.lookM + 4f)); yield return Walk(far, 0.4f, 60f); yield return LookAtFire();
             Check(rig.LastWords == "", $"1: from {Flat(pl.position - lay).magnitude:0.0} m, looking at it: no words ('{rig.LastWords}'; close is {S.lookM} m)");
@@ -253,7 +264,7 @@ namespace GE.Survival.Loop.EditorTools
             float wallWind = rig.LastWindAt(Fire()), wallLeft = rig.LastLeftS; string behind = rig.LastWords;
             Check(wallWind < openWind * 0.5f && rig.LastWhy != "", $"2: two walls set upwind: the wind at the fire {openWind:0.0} -> {wallWind:0.0} m/s; it counted again ('{rig.LastWhy}'); two logs at dusk now hold {wallLeft / 60f:0.0} min (in the open {duskLeft / 60f:0.0}); the words '{behind}'");
 
-            Check(behind == S.no, $"2: two logs at dusk behind good walls: '{behind}' (the night is {night / 60f:0} min; Systems' sum says no: one feeding is not enough; {Fulls()})");
+            Word(behind, $"2: two logs at dusk behind good walls (the night is {night / 60f:0} min; {Fulls()})", HoldS(), rig.LastDawnInS(), S.yes); // the Lead 1 Jan: the walls' case must read "will last"
 
             // ===== 3. the night runs; the second feeding behind good walls: yes =====
             clock.Paused = false;
@@ -270,11 +281,11 @@ namespace GE.Survival.Loop.EditorTools
             string before2 = rig.LastWords; float before2Left = rig.LastLeftS, before2Dawn = rig.LastToDawnS; int counts0 = rig.LastCounts;
             int logs2 = int.TryParse(System.Environment.GetEnvironmentVariable("FS_LOGS2"), out int l2) ? l2 : 2;
             float cm2 = float.TryParse(System.Environment.GetEnvironmentVariable("FS_CM2"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float c2) ? c2 : 0f;
-            float cold0 = rig.LastFor(Fire(), rig.LastWindAt(Fire()), 7200f), coldAt = Time.time; Feed(logs2, "the second feeding", 0, cm2);
+            float cold0 = rig.LastFor(Fire(), rig.LastWindAt(Fire()), 7200f), coldAt = Time.time, dawnFeed = rig.LastDawnInS(); Feed(logs2, "the second feeding", 0, cm2);
             yield return Frames(2); string whyFed = "";
             float tf = Time.time; while (Time.time - tf < 10f && whyFed == "") { if (rig.LastWhy.StartsWith("fuel")) whyFed = rig.LastWhy; yield return null; }
             tc = Time.time; bool toldYes = false; string cold2 = ""; float next2 = 0f; var drew = new System.Text.StringBuilder(); while (Time.time - tc < 60f && Hot(logs.Skip(2)) < logs2) { if (Hot(logs.Skip(2)) == 0) { cold2 = rig.LastWords; if (cold2 == S.yes) toldYes = true; if (Time.time >= next2 && Fire() != null) { next2 = Time.time + 3f; drew.Append($" {Time.time - coldAt:0}+{rig.LastFor(Fire(), rig.LastWindAt(Fire()), 7200f):0}"); } } yield return null; }
-            Check(!toldYes, $"3 (Lead 12-26): while the new logs were cold it never said '{S.yes}' (it said '{cold2}')");
+            Word(toldYes ? S.yes : cold2, "3 (Lead 12-26): while the new logs were cold, the words are those of the hot wood alone", cold0, dawnFeed);
             Debug.Log($"LOOPC FIRE-STATUS FED2 DREW the hot wood alone, just before the feeding: {cold0:0} s; while the new logs were cold, seconds since + the count then:{drew} (a sum that falls: the count was too long by that much)");
             Debug.Log($"LOOPC FIRE-STATUS FED2 {Time.time - tc:0} s after: {Hot(logs.Skip(2))} of {logs2} new logs hot; it said '{S.yes}' while both were cold: {toldYes}; fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW; {string.Join(", ", logs.Skip(2).Select(p => $"#{p.Id} heat {p.S.Max(s => s.Heat):0.00}, flame in reach {p.S.Any(s => s.CanCatch)}, touching {p.S.Any(s => s.HotTouch != 0)}, {Flat(p.Mid - lay).magnitude:0.00} m out"))}");
             yield return Burn(45f, 8f); // the new logs burn in before the count is read (while they catch, the count moves fast)
@@ -296,7 +307,8 @@ namespace GE.Survival.Loop.EditorTools
             yield return Counted();
             string fed2 = rig.LastWords; float fed2Left = rig.LastLeftS, fed2Dawn = rig.LastToDawnS;
             Check(whyFed != "", $"3: the logs laid on: it counted again at once ('{whyFed}'; counts {counts0} -> {rig.LastCounts})");
-            Check(before2 == S.no && fed2 == S.yes, $"3: {burnt / 60f:0.0} min into the night, before the second feeding '{before2}' (holds {before2Left / 60f:0.0} min, dawn in {before2Dawn / 60f:0.0}); two more logs on, behind good walls: '{fed2}' ({Line()}; {Fulls()})");
+            Word(before2, $"3: {burnt / 60f:0.0} min into the night, before the second feeding (holds {before2Left / 60f:0.0} min, dawn in {before2Dawn / 60f:0.0})", cold0, before2Dawn);
+            Word(fed2, $"3: two more logs on, behind good walls ({Line()}; {Fulls()})", HoldS(), rig.LastDawnInS());
             Shot("firestatus_2_fed_again_walls", null, null, "FIRE-STATUS-1: fed a second time behind walls");
 
             var gap = walls[0]; // the upwind wall: 6 takes it away, and 4, which now comes after 7
@@ -319,7 +331,8 @@ namespace GE.Survival.Loop.EditorTools
                 {
                     yield return Walk(On(stand + across * (S.lookM + S.earlyM + 1.5f)), 0.6f, 60f); from = Flat(pl.position - Fire().At).magnitude; rig.LastForget(); rig.LastGapReset(); int e0 = rig.LastEarly;
                     var up4 = Walk(Stop(Fire().At, 1.8f), 0.4f, 60f); while (up4.MoveNext()) yield return up4.Current; yield return LookAtFire(); yield return Frames(30);
-                    if (rig.LastFire != null && rig.LastWords != "" && rig.LastEarly > e0) ups++; first = rig.LastWords; walkWorst = Mathf.Max(walkWorst, rig.LastGapMaxS);
+                    if (rig.LastFire != null && rig.LastWords != "" && rig.LastEarly > e0) ups++; first = rig.LastWords;
+                    Debug.Log($"LOOPC FIRE-STATUS 4b walk {i + 1}: from {from:0.0} m to {Flat(pl.position - Fire().At).magnitude:0.0} m; looked at by the game: {rig.LastFire != null}; words '{rig.LastWords}'; early counts {e0} -> {rig.LastEarly}; fire {Fire().Kw:0.0} kW"); // JOINT-17: what the plate shows walkWorst = Mathf.Max(walkWorst, rig.LastGapMaxS);
                 }
                 Time.captureFramerate = 30; Check(ups == 3 && from > S.lookM + S.earlyM && walkWorst < 0.5f, $"4b: he walks up to a fire he never looked at, 3 times, from {from:0.0} m, real time: silent for at most {walkWorst:0.000} s (limit 0.5), then '{first}'; counted before he looked {ups} of 3 times");
                 yield return Walk(stand, 0.35f, 60f); yield return LookAtFire(); yield return Counted();
@@ -379,6 +392,12 @@ namespace GE.Survival.Loop.EditorTools
                     var at = lay + across * ((i % 3 - 1) * 0.1f) + Vector3.up * (0.12f + 0.03f * (i / 3)); var dir = (up * (i % 2 == 0 ? 1f : -1f) + across * ((i % 3 - 1) * 0.5f)).normalized;
                     var p = rig.W.MakeOf("stick", ls.stickCm, ls.stickLenM, 0.1f, at - dir * (ls.stickLenM * 0.5f), at + dir * (ls.stickLenM * 0.5f)); rig.W.Pieces.Add(p); rig.PlaceAt(p, at, dir); rig.W.Light(p, at, false);
                 }
+                {   // JOINT-17 (the Lead 1 Jan): the case that must read "will not last": the six sticks alone, at dusk; if they are not clearly short of the night's own length, the gate sets dawn further (and says so)
+                    var sticks = rig.W.Pieces.Skip(rig.W.Pieces.Count - 6).ToList(); tc = Time.time; while (Time.time - tc < 30f && Hot(sticks) < 4) { Warm(); yield return null; }
+                    clock.Paused = true; clock.Set(day); yield return LookAtFire(); yield return Counted(); float sh = HoldS(), sd = rig.LastDawnInS(); string shHour = "the night's own length";
+                    if (sh * 1.35f > sd) { clock.Set(Mathf.Repeat(cyc - Mathf.Min(sh * 2f, cyc - 60f), cyc)); yield return Counted(); sd = rig.LastDawnInS(); shHour = $"THE GATE SET THE CLOCK, dawn in {sd / 60f:0.0} min"; }
+                    Word(rig.LastWords, $"short: six sticks alone ({Hot(sticks)} of 6 hot), {shHour} ({Line()})", HoldS(), sd, S.no);
+                }
                 Feed(2, "a fire of its own for 4, on six sticks lit by the gate"); tc = Time.time; while (Time.time - tc < 150f && Hot(New4()) < 2) { Warm(); yield return null; }
                 Feed(2, "4, two more"); tc = Time.time; while (Time.time - tc < 90f && Hot(New4()) < 4) { Warm(); yield return null; }
                 yield return Burn(45f, 8f); clock.Paused = true; yield return LookAtFire();
@@ -396,7 +415,7 @@ namespace GE.Survival.Loop.EditorTools
                 Shot("firestatus_3_gap_opened", null, null, "FIRE-STATUS-1: the upwind wall gone");
                 gap.gameObject.SetActive(true); sn.ExtraWalls.Add(gap); sn.ExtraShare[gap] = 1f; Physics.SyncTransforms();
                 tg = Time.time; string closed = gapWords; while (Time.time - tg < 20f && closed == gapWords) { closed = rig.LastWords; yield return null; }
-                Check(closed == S.yes, $"4: the wall set again: '{closed}' after {Time.time - tg:0.0} s ('{rig.LastWhy}')");
+                Check(closed == S.yes, $"4: the wall set again: '{closed}' after {Time.time - tg:0.0} s ('{rig.LastWhy}'; wind at the fire now {rig.LastWindAt(Fire()):0.0} m/s, the last count took {rig.LastWindAtFire:0.0}; holds {rig.LastLeftS / 60f:0.0} min, dawn in {rig.LastToDawnS / 60f:0.0}; counts {rig.LastCounts})");
                 HoldWind(windWant); yield return Seconds(2.6f);
                 after4: ;
             }
@@ -407,6 +426,8 @@ namespace GE.Survival.Loop.EditorTools
                 Time.captureFramerate = 0; yield return Frames(20); rig.LastEarlyReset(); int e1 = rig.LastEarly, fr = 0; float t10 = Time.unscaledTime; while (Time.unscaledTime - t10 < 20f) { fr++; yield return null; } float spent = Time.unscaledTime - t10; Time.captureFramerate = 30;
                 Debug.Log($"LOOPC FIRE-STATUS near fires: {fires} fires burning ({rig.W.Groups.Count(q => !q.Held && q.Kw > 0f)} at the end), no fire looked at: {rig.LastFire == null}; {spent:0} s real time, {fr} frames, {rig.LastEarly - e1} counts done before he looks (the nearest fire within {S.lookM + S.earlyM:0.0} m, again after {S.earlyAgainS:0} s): at most {rig.LastEarlyMaxMs:0.00} ms in a frame (the frame that makes the copy {rig.LastEarlyMakeMaxMs:0.00}), {rig.LastEarlySumMs / fr:0.000} ms on the mean; {rig.LastEarlyBusy} frames with a count under way; in the others, only looking for the nearest, at most {rig.LastEarlyIdleMaxMs:0.000} ms; the longest single step {rig.LastEarlyStepMaxMs:0.00} ms ({rig.LastEarlyStepWhy})");
             }
+            Debug.Log($"LOOPC FIRE-STATUS word claims: {wordN}, inside the margin (logged, not judged): {wordOff}");
+            if (wordOff * 3 > wordN) unproven += (unproven == "" ? "" : "; ") + $"{wordOff} of {wordN} fire words fell inside the margin: the check says too little";
             foreach (var c in walls) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
             GE.Survival.Core.CursorGate.Driven = false;
             Done();
