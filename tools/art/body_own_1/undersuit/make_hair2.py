@@ -53,11 +53,10 @@ def make_tex(path, seed=3):
     img[Hh // 2:, :, 0] = img[Hh // 2:, :, 1] = img[Hh // 2:, :, 2] = shade; img[Hh // 2:, :, 3] = a_lock
     # cards: sparse strands from the root edge (v 0) upward, denser towards the top; soft hairline
     Lc = np.zeros((Hh // 2, Wd)); Ac = np.zeros((Hh // 2, Wd))
-    for _ in range(220):                                               # card: dense at v 0 (inside the hair), strands thin out towards v .5 (on the skin)
-        x0 = rng.uniform(0, 1); en = rng.uniform(.25, 1.0) ** .7; w = rng.uniform(.006, .012); wob = .012 * np.sin(t * 4 + rng.uniform(0, 6))
+    for _ in range(170):                                               # card: strands only (no solid fill); most end early, few reach the skin end
+        x0 = rng.uniform(0, 1); en = .18 + .82 * rng.uniform(0, 1) ** 1.8; w = rng.uniform(.003, .006); wob = .012 * np.sin(t * 4 + rng.uniform(0, 6))
         prof = np.exp(-((u[None, :] - x0 - wob) / w) ** 2) * (t < en) * (1 - np.clip((t - en + .06) / .06, 0, 1)); Lc = np.maximum(Lc, prof * rng.uniform(.6, 1)); Ac = np.maximum(Ac, prof)
-    Ac = np.maximum(Ac, np.clip((.30 - t) / .22, 0, 1))
-    img[:Hh // 2, :, 0] = img[:Hh // 2, :, 1] = img[:Hh // 2, :, 2] = (.60 + .22 * Lc) * .76; img[:Hh // 2, :, 3] = np.clip(Ac, 0, 1)
+    img[:Hh // 2, :, 0] = img[:Hh // 2, :, 1] = img[:Hh // 2, :, 2] = (.70 + .30 * Lc) * .82; img[:Hh // 2, :, 3] = np.clip(Ac, 0, 1)
     img[..., :3] = np.clip(img[..., :3], 0, 1)
     im = bpy.data.images.new("HairStrands", Wd, Hh, alpha=True); im.pixels = img.astype(np.float32).ravel(); im.filepath_raw = path; im.file_format = "PNG"; im.save()
     return im
@@ -111,9 +110,15 @@ def hairline_pts(keep, step):                                       # points on 
         if all((c - o).length > step for o in out): out.append(c)
     return out
 C0 = V((0, -.005, 1.70))
-def cards(M, pts, dirf, length, width, lift=.0012, back=.7):
+def cards(M, pts, dirf, length, width, lift=.0012, back=.7, rng=None, against=False):
     for b in pts:                                                   # from inside the hair (dense end) out over the hairline onto the skin (sparse tips)
-        d0 = b - C0; _, n = snap(b, 0); d0 = (d0 - n * d0.dot(n)).normalized(); r = b - d0 * length * back
+        L_, W_, B_ = length, width, back
+        if rng:                                                     # irregular: own length, width, reach and a small turn each (no row of teeth)
+            if rng.random() < .10: continue
+            L_ = length * rng.uniform(.75, 1.3); W_ = width * rng.uniform(.75, 1.0); B_ = back * rng.uniform(.85, 1.1)
+        _, n = snap(b, 0); d0 = -dirf(b) if against else b - C0; d0 = (d0 - n * d0.dot(n)).normalized()   # against = from inside the combed hair out to the hairline
+        if rng: a_ = rng.uniform(-.12, .12); d0 = (d0 * math.cos(a_) + n.cross(d0) * math.sin(a_)).normalized()
+        length, width = L_, W_; r = b - d0 * length * B_
         P_, N_ = [], []; p = r
         for i in range(3):
             q, nn = snap(p, lift + .0015 * i); P_.append(q); N_.append(nn); p = q + d0 * (length / 2)
@@ -160,13 +165,18 @@ def piece_messy(seed=11):
     cards(M, [b for b in fr if b.y < .03 or b.z < 1.66], messy_dir, .026, .020, back=.75)
     o = M.obj("H_Messy"); sh = base_shell(None, shell_keep); return [o, sh]
 def piece_tied(seed=21):
-    rng = random.Random(seed); M = Mesh(); JAGK[0] = .3; keep = lambda c: scalp(c, .004)
-    R0 = roots(lambda c: scalp(c, .008), .028, rng)
+    rng = random.Random(seed); M = Mesh(); JAGK[0] = .15
+    PX = .032; part = lambda c: abs(c.x - PX) < .006 and c.y < .035 and c.z > 1.70          # a side parting on his left, front to crown
+    keep = lambda c: scalp(c, .004)                                   # shell ends under the cards (the parting shows the dark shell as a shadow line)
+    def pdir(p):                                                      # combed back to the tie, and away from the parting at the front
+        d = tied_dir(p); k = max(0., min(1., (.03 - p.y) / .09)); side = 1 if p.x > PX else -1
+        return (d + V((side * .45 * k, 0, 0))).normalized()
+    R0 = [r for r in roots(lambda c: scalp(c, .005), .028, rng) if not part(r)]
     for r in sorted(R0, key=lambda c: (c - TIE).length)[::-1]:        # far roots first; the ones near the tie lie on top
         dist_ = (TIE - r).length
         if dist_ < .03: continue
         seg = 5 if dist_ > .09 else 3
-        pts, nrm = march(r, tied_dir, dist_ * 1.0, seg, .0022, .0045, jitter=.06, rng=rng)
+        pts, nrm = march(r, pdir, dist_ * 1.0, seg, .0022, .0045, jitter=.06, rng=rng)
         wd = [rng.uniform(.020, .026) * (1 - .45 * (i / seg)) for i in range(seg + 1)]; rd = [.0022] * (seg + 1)
         ribbon(M, pts, nrm, wd, rd, flip=rng.random() < .5, v0=.5, v1=.78)   # the lock's middle: no tips here, they go into the band
     # the tail: 7 locks from the band down the back, gathered, slightly fanned and twisted
@@ -180,8 +190,15 @@ def piece_tied(seed=21):
             pts.append(core + rad * r_); nrm.append(rad.copy())
         wd = [.020 * (1 - .45 * (i / seg) ** 1.2) for i in range(seg + 1)]; rd = [.003 * (1 - .5 * i / seg) for i in range(seg + 1)]
         ribbon(M, pts, nrm, wd, rd, flip=k % 2 == 1)
-    hl = hairline_pts(lambda c: scalp(c, 0), .010)
-    cards(M, [b for b in hl if b.y < .03 or b.z < 1.66], tied_dir, .026, .020, back=.75)
+    tops = [r for r in R0 if r.z > 1.745 and (TIE - r).length > .07]; rng.shuffle(tops)
+    for r in tops[:8]:                                                # a few locks stand off the skull: breaks the smooth cap outline
+        dist_ = (TIE - r).length; seg = 5
+        pts, nrm = march(r, pdir, dist_ * .9, seg, .004, rng.uniform(.007, .011), jitter=.10, curl=rng.uniform(.001, .003), rng=rng)
+        wd = [rng.uniform(.013, .018) * (1 - .4 * (i / seg)) for i in range(seg + 1)]; rd = [.0025] * (seg + 1)
+        ribbon(M, pts, nrm, wd, rd, flip=rng.random() < .5, v0=.5, v1=.80)
+    hl = hairline_pts(lambda c: scalp(c, 0), .008); hl = [b for b in hl if (b.y < .03 or b.z < 1.66) and not part(b)]
+    cards(M, hl, tied_dir, .030, .020, back=.88, rng=rng, against=True)              # inner row: dense, mostly over the hair
+    cards(M, hl[::2], tied_dir, .024, .016, back=.72, lift=.0009, rng=rng, against=True)  # outer row: sparse strands thinning onto forehead and temples
     o = M.obj("H_LongTied")
     bb = bmesh.new(); ring = []                                       # the band: a short 8-sided ring round the gathered hair
     for j in range(2):
