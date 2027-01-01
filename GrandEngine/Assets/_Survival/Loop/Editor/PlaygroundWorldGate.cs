@@ -229,7 +229,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return GateInput.LookAt(pr.Cam, site, 1.5f); yield return Frames(4);
                 yield return GateInput.Click(); yield return Frames(6);
                 var slab = grid.Slabs.FirstOrDefault();
-                Check(slab != null && inv.Inv.CountOf("cobble") == stones0 - grid.slabStones, $"5: left mouse sets the slab: {slab?.Cells.Count} cells ({slab?.ValidN} flat), stones {stones0} -> {inv.Inv.CountOf("cobble")}; '{grid.LastLine}'");
+                mouseLines = true; Check(slab != null && inv.Inv.CountOf("cobble") == stones0 - grid.slabStones, $"5: left mouse sets the slab: {slab?.Cells.Count} cells ({slab?.ValidN} flat), stones {stones0} -> {inv.Inv.CountOf("cobble")}; '{grid.LastLine}'"); mouseLines = false; // JOINT-17 (the Lead 1 Jan): the mouse claim, NOT PROVEN IN BATCH (LoopTools.Check)
                 if (slab != null)
                 {
                     // hands empty first: a chosen bar place of sticks puts one of them in his hand, and the wall counts only what is in the pack
@@ -242,13 +242,13 @@ namespace GE.Survival.Loop.EditorTools
                     yield return GateInput.LookAt(pr.Cam, cell, 1f); yield return Frames(4);
                     int st0 = inv.Inv.CountOf("stick"), w0 = slab.Walls.Count;
                     yield return GateInput.Click(); yield return Frames(6);
-                    Check(slab.Walls.Count == w0 + 1 && inv.Inv.CountOf("stick") == st0 - grid.wallSticks, $"5: left mouse sets a wood wall piece: walls {w0} -> {slab.Walls.Count}, sticks {st0} -> {inv.Inv.CountOf("stick")}; '{grid.LastLine}'");
+                    mouseLines = true; Check(slab.Walls.Count == w0 + 1 && inv.Inv.CountOf("stick") == st0 - grid.wallSticks, $"5: left mouse sets a wood wall piece: walls {w0} -> {slab.Walls.Count}, sticks {st0} -> {inv.Inv.CountOf("stick")}; '{grid.LastLine}'"); mouseLines = false; // JOINT-17 (the Lead 1 Jan): the mouse claim, NOT PROVEN IN BATCH (LoopTools.Check)
                     Shot("pgw_5_wall_piece", pl.position - pl.forward * 2.5f + Vector3.up * 2.2f + pl.right * 1.5f, cell + Vector3.up * 0.6f, "ONE-1 sha 3: a slab and a wall piece set by the one player");
                     if (slab.Walls.Count > 0) {
                     var wl = slab.Walls[slab.Walls.Count - 1]; yield return GateInput.LookAt(pr.Cam, wl.transform.position + Vector3.up * 0.5f, 0.8f); yield return Frames(3);
                     int w1 = slab.Walls.Count, st1 = inv.Inv.CountOf("stick");
                     GridBuild.GateRight = true; yield return Frames(6);
-                    Check(slab.Walls.Count == w1 - 1 && inv.Inv.CountOf("stick") == st1 + grid.wallSticks, $"5: right mouse takes it back: walls {w1} -> {slab.Walls.Count}, sticks {st1} -> {inv.Inv.CountOf("stick")}; '{grid.LastLine}'");
+                    mouseLines = true; Check(slab.Walls.Count == w1 - 1 && inv.Inv.CountOf("stick") == st1 + grid.wallSticks, $"5: right mouse takes it back: walls {w1} -> {slab.Walls.Count}, sticks {st1} -> {inv.Inv.CountOf("stick")}; '{grid.LastLine}'"); mouseLines = false; // JOINT-17 (the Lead 1 Jan): the mouse claim, NOT PROVEN IN BATCH (LoopTools.Check)
                     }
                 }
                 grid.Hold(GridBuild.Piece.None); yield return Frames(3);
