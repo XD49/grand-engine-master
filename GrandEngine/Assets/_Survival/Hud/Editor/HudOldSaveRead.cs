@@ -82,6 +82,13 @@ namespace GE.Survival.Hud.EditorTools
                 under.Add($"{w.Kind} at {w.Mid.x:0.00}, {w.Mid.y:0.00}, {w.Mid.z:0.00}, {O.Valley.Ground.SurfaceHeight(w.Mid.x, w.Mid.z) - w.Mid.y:0.00} m under");
             Say(under.Count == 0, $"nothing new lies under the ground within {OldNearM:0} m (its middle {OldUnderM * 100f:0} cm or more below the surface): {under.Count}{(under.Count > 0 ? ": " + string.Join("; ", under.Take(8)) : "")}");
 
+            // ---- his first minute (the Lead 1 Jan): the pack and the box after an old save are usable, a thing put in each is there after
+            // the candidate's own save and load (the box the old game kept, or, as the old game keeps none, a new one he builds) ----
+            var bx = StorageBoxes.I.All.OrderBy(b => (b.At - oldAt).sqrMagnitude).FirstOrDefault(); bool built = bx == null || (bx.At - oldAt).magnitude > 10f;
+            if (built) bx = StorageBoxes.I.Build(Ground(oldAt + new Vector3(0f, 0f, -2.2f)), 0f);
+            Vector3 bxAt = bx.At; int p0 = Count(bag.Inv, "scrap"), b0 = Count(bx.Inside, "scrap");
+            bag.Inv.Add("scrap", "scrap"); bx.Inside.Add("scrap", "scrap"); yield return Kept(1);
+            int p1 = Count(bag.Inv, "scrap"), b1 = Count(bx.Inside, "scrap");
             // ---- a second save and load here keeps it ----
             {
                 string two = Path.Combine(OldDir, "candidate_twice.sav"); var before = OldLines(bag); var wood0 = OldWoodNear(); int err1 = errors.Count; string said2 = "";
@@ -90,6 +97,10 @@ namespace GE.Survival.Hud.EditorTools
                 int moved = before.Count(s => !after.Contains(s)) + after.Count(s => !before.Contains(s));
                 int gone = OldWoodMissing(wood0, wood1, m1, 3f), added = OldWoodMissing(wood1, wood0, m2, 3f), under1 = wood1.Count(x => x.Under) - wood0.Count(x => x.Under);
                 Say(moved == 0 && gone == 0 && added == 0 && under1 <= 0 && errors.Count == err1, $"saved and loaded twice here ({said2}): {moved} lines changed, {gone} pieces of wood gone, {added} new, {under1} more under the ground, {errors.Count - err1} errors{(m1.Count + m2.Count > 0 ? ": " + string.Join("; ", m1.Concat(m2)) : "")}");
+            }
+            {
+                var bx2 = StorageBoxes.I.All.OrderBy(b => (b.At - bxAt).sqrMagnitude).FirstOrDefault(); int p2 = Count(bag.Inv, "scrap"), b2 = bx2 != null && (bx2.At - bxAt).magnitude < 0.2f ? Count(bx2.Inside, "scrap") : -1;
+                Say(p1 == p0 + 1 && b1 == b0 + 1 && p2 == p1 && b2 == b1, $"his first minute: a scrap put in the pack ({p0} to {p1}) and in {(built ? "a new box he builds (the old save kept none)" : "the box")} ({b0} to {b1}) is there after the candidate's own save and load: pack {p2}, box {(b2 < 0 ? "GONE" : b2.ToString())}");
             }
             foreach (var s in got) Log("   --   " + s);
             Log("   --   NOT played here: his real save of his own laptop (its file is his), the question's picture (no window in this run), a save older than 67923c3d4");
