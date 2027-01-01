@@ -194,6 +194,7 @@ namespace GE.Survival.Loop.EditorTools
         }
         static void Done()
         {
+            if (mouseUnproven > 0) Debug.Log($"LOOPC NOT PROVEN IN BATCH: {mouseUnproven} left mouse lines"); mouseLines = false; mouseUnproven = 0;
             running = false; EditorApplication.update -= Step; GateInput.End(); LoopInventory.OldBarSpawn = false; Application.logMessageReceived -= OnLog;
             Debug.Log($"LOOPC errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             foreach (var f in fails) Debug.Log("LOOPC FAIL " + f);
@@ -211,7 +212,14 @@ namespace GE.Survival.Loop.EditorTools
             catch (System.Exception e) { Debug.Log("LOOPC exception " + e); fails.Add("exception"); Done(); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
-        static void Check(bool ok, string what) { Debug.Log($"LOOPC {(ok ? "ok" : "NOT")}: {what}"); if (!ok) fails.Add(what); }
+        static void Check(bool ok, string what)
+        {
+            // JOINT-17 (the Lead 1 Jan): a claim only the real left mouse proves. In batch the cursor never locks, so the game does not take the button:
+            // such a line reads NOT PROVEN IN BATCH, neither red nor green (the gate then ends UNPROVEN, not PASSED)
+            if (mouseLines && Application.isBatchMode && !GE.Survival.Core.CursorGate.Locked) { mouseUnproven++; Debug.Log($"LOOPC NOT PROVEN IN BATCH (left mouse): {what} (it read {(ok ? "true" : "false")})"); if (!unproven.Contains("left mouse")) unproven += (unproven == "" ? "" : "; ") + "the left mouse lines cannot be proven in batch"; return; }
+            Debug.Log($"LOOPC {(ok ? "ok" : "NOT")}: {what}"); if (!ok) fails.Add(what);
+        }
+        static bool mouseLines; static int mouseUnproven;
 
         static LoopRig L => Object.FindAnyObjectByType<LoopRig>();
         static LoopInventory I => Object.FindAnyObjectByType<LoopInventory>();
