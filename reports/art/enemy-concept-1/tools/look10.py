@@ -24,19 +24,53 @@ def fogwrap(m, k=1.0):
     L(cd.outputs['View Distance'], m1.inputs[0]); L(m1.outputs[0], m2.inputs[0]); L(m2.outputs[0], m3.inputs[1]); L(m3.outputs[0], mix.inputs[0]); L(src, mix.inputs[1]); L(em.outputs[0], mix.inputs[2]); L(mix.outputs[0], out.inputs['Surface'])
 for m in bpy.data.materials:
     if m.use_nodes and m.node_tree and any(n.type == 'OUTPUT_MATERIAL' for n in m.node_tree.nodes): fogwrap(m, 0.5 if any(x in m.name for x in ('Core', 'Glow', 'Fire')) else 1.0)
+# ------------------------------------------------------------------ the EMITS, drawn by hand here (in the game they are effects at the Emit_ empties)
+HAS = 'Emit_Core' in OBJ
+def fxmat(name, col, emit, soft):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; out = [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0]
+    em = N('ShaderNodeEmission'); em.inputs[0].default_value = (*col, 1); em.inputs[1].default_value = emit; tr = N('ShaderNodeBsdfTransparent'); mix = N('ShaderNodeMixShader'); oi = N('ShaderNodeObjectInfo')
+    if soft:
+        lw = N('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.35; inv = N('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0; mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'
+        L(lw.outputs['Facing'], inv.inputs[1]); L(inv.outputs[0], mu.inputs[0]); L(oi.outputs['Alpha'], mu.inputs[1]); L(mu.outputs[0], mix.inputs[0])
+    else: L(oi.outputs['Alpha'], mix.inputs[0])
+    L(tr.outputs[0], mix.inputs[1]); L(em.outputs[0], mix.inputs[2]); L(mix.outputs[0], out.inputs['Surface'])
+    try: m.surface_render_method = 'BLENDED'
+    except Exception: m.blend_method = 'BLEND'
+    return m
+def pool(name, n, m, sub):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1.0); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(m)
+    for p in me.polygons: p.use_smooth = True
+    out = []
+    for i in range(n): o = bpy.data.objects.new('%s_%d' % (name, i), me); o.scale = (0, 0, 0); o.visible_shadow = False; coll.objects.link(o); out.append(o)
+    return out
+if HAS:
+    SMOKE = pool('smoke', 44, fxmat('fx_smoke', (0.012, 0.011, 0.010), 1.0, True), 2); SPARK = pool('spark', 70, fxmat('fx_spark', (1.0, 0.50, 0.10), 2.6, False), 1)
+    glow = bpy.data.objects.new('coreglow', bpy.data.lights.new('coreglow', 'POINT')); glow.data.color = (1.0, 0.16, 0.04); glow.data.energy = 260; glow.data.shadow_soft_size = 0.3; coll.objects.link(glow); glow.parent = OBJ['Emit_Core']
+    CORE = bpy.data.materials['M_Crane_Core'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+def wpos(n): return OBJ[n].matrix_world.translation.copy()
+def put(objs, parts):
+    for o, p in zip(objs, parts + [None] * len(objs)):
+        if p is None: o.scale = (0, 0, 0)
+        else: o.location = p['p']; o.scale = (p['r'],) * 3; o.color = (1, 1, 1, p['a'])
+def fx_still(work_arm=True):
+    """one frozen moment of the pick: black smoke from the walk drive's stack, sparks from the arm drive's gear"""
+    if not HAS: return
+    bpy.context.view_layer.update(); rnd = random.Random(5); E = wpos('Emit_WalkDrive'); A = wpos('Emit_ArmDrive')
+    put(SMOKE, [dict(p=E + Vector((rnd.uniform(-0.05, 0.05) * k, 0.07 * k + 0.018 * k * k, 0.05 + 0.30 * k - 0.010 * k * k)), r=0.13 + 0.075 * k, a=max(0.0, 0.95 - 0.10 * k)) for k in range(9)])
+    put(SPARK, [dict(p=A + Vector((rnd.uniform(-0.25, 0.25), rnd.uniform(-0.55, 0.15), -abs(rnd.gauss(0, 0.45)))), r=rnd.uniform(0.02, 0.04), a=1.0) for k in range(22)] if work_arm else [])
 sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 3.2 if MODE == 'check' else 2.2; sun.data.angle = R(40); sun.rotation_euler = (R(58), 0, R(-140)); coll.objects.link(sun)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); coll.objects.link(cam); scene.camera = cam; cam.data.clip_end = 500
 mover = bpy.data.objects.new('Mover', None); coll.objects.link(mover); OBJ['Crane'].parent = mover
 def view(az, dist, aim, h, lens=50):
     a = R(az); cam.data.lens = lens; cam.location = (aim[0] + dist * math.sin(a), aim[1] - dist * math.cos(a), h); cam.rotation_euler = (Vector(aim) - cam.location).to_track_quat('-Z', 'Y').to_euler()
 def shot(name, f, res, off=()):
-    scene.frame_set(f)
+    scene.frame_set(f); fx_still()
     for n, o in OBJ.items(): o.hide_render = any(n.startswith(x) for x in off)
     scene.render.resolution_x, scene.render.resolution_y = res; scene.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
 if MODE == 'check':
     man.location = (30, 30, 0)
     for nm, az, d, aim, h, f in (('fl', 40, 8.5, (0, -0.6, 2.6), 2.8, 0), ('fr', -40, 8.5, (-0.4, -0.8, 2.8), 2.8, 0), ('right', -88, 9.5, (0, -0.6, 2.8), 2.6, 0), ('left', 88, 8.0, (0, -0.3, 2.3), 2.2, 0), ('back', 165, 9.0, (0, 0, 2.6), 3.2, 0),
-                                 ('legs', 60, 5.0, (0.3, 0.1, 1.1), 1.3, 30), ('arm', -60, 6.5, (-1.0, -1.8, 4.0), 4.2, 0), ('plant', -55, 10.5, (-0.6, -1.2, 3.0), 3.0, 183), ('plantL', 70, 10.5, (0, -1.0, 3.0), 2.6, 183)):
+                                 ('legs', 60, 5.0, (0.3, 0.1, 1.1), 1.3, 30), ('arm', -60, 6.5, (-1.0, -1.8, 4.0), 4.2, 0), ('plant', -55, 10.5, (-0.6, -1.2, 3.0), 3.0, 183), ('plantL', 70, 10.5, (0, -1.0, 3.0), 2.6, 183), ('gap', 12, 6.0, (0.1, -0.4, 2.7), 2.4, 0)):
         view(az, d, aim, h); shot('%s_chk_%s' % (PRE, nm), f, (1100, 1100))
         if nm in ('fl', 'right', 'left', 'plant'): shot('%s_chk_%s_off' % (PRE, nm), f, (1100, 1100), off=('Plate_',))
 elif MODE == 'stills':
@@ -55,10 +89,20 @@ else:
         if (f == 127 and seq[i - 1][0] == 126): hits[i] = 0.16
         if (f in (154, 202) and seq[i - 1][0] != f): hits[i] = 0.10
         if i < nw and (i % 58) in (10, 39): hits[i] = 0.035
-    scene.render.resolution_x, scene.render.resolution_y = 1280, 720; amp = 0.0
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 720; amp = 0.0; PUF = []; SPK = []
     for i, (f, _) in enumerate(seq):
         if STEP > 1 and i % STEP: continue
         mover.location = (0, max(0.0, (nw - i) * T * 0.75), 0); scene.frame_set(f)
+        if HAS:                                                   # the emits, stepped frame by frame
+            bpy.context.view_layer.update(); E = wpos('Emit_WalkDrive'); A = wpos('Emit_ArmDrive'); walking = i < nw
+            if walking and (i % 58) in (10, 11, 12, 13, 39, 40, 41, 42): PUF.append(dict(p=E.copy(), v=Vector((random.uniform(-0.008, 0.008), 0.016, 0.055)), r0=0.17, a0=0.95, age=0, life=60))
+            elif i % (5 if walking else 11) == 0: PUF.append(dict(p=E.copy(), v=Vector((random.uniform(-0.005, 0.005), 0.010, 0.035)), r0=0.09, a0=0.55, age=0, life=42))
+            ns = 14 if (i in hits and f in (127, 154, 202)) else 2 if (61 <= f <= 126) else 1 if (161 <= f <= 190 and seq[i - 1][0] != f) else 0
+            for _ in range(ns): SPK.append(dict(p=A + Vector((random.uniform(-0.2, 0.2), random.uniform(-0.3, 0.1), 0)), v=Vector((random.uniform(-0.05, 0.05), random.uniform(-0.09, 0.03), random.uniform(-0.02, 0.07))), age=0, life=random.randint(9, 18)))
+            for q in PUF: q['p'] += q['v']; q['v'] *= 0.975; q['age'] += 1; q['r'] = q['r0'] + 0.011 * q['age']; q['a'] = q['a0'] * (1 - q['age'] / q['life'])
+            for q in SPK: q['v'].z -= 0.011; q['p'] += q['v']; q['age'] += 1; q['r'] = 0.032; q['a'] = 1.0
+            PUF[:] = [q for q in PUF if q['age'] < q['life']][-len(SMOKE):]; SPK[:] = [q for q in SPK if q['age'] < q['life'] and q['p'].z > 0.02][-len(SPARK):]
+            put(SMOKE, PUF); put(SPARK, SPK); k = 0.72 + 0.28 * math.sin(i * 2 * math.pi / 36); CORE.default_value = 1.9 * k; glow.data.energy = 300 * k
         amp = max(amp * 0.80, hits.get(i, 0.0)); view(-52, 16.5, (-0.3, -0.3, 3.3), 2.1, lens=42); cam.location.z += amp * random.uniform(-1, 1); cam.location.x += amp * 0.5 * random.uniform(-1, 1)
         scene.render.filepath = os.path.join(OUT, '%s_%04d.png' % (PRE, i)); bpy.ops.render.render(write_still=True)
 print('LOOK DONE', MODE)

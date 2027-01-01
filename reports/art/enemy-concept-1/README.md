@@ -2,26 +2,32 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-10 item 2: the Crane v02, ONE look pass (newest). Shown to the Lead; STOPPED, waiting for the verdict
+## STATUS 1 Jan 2027, SHEPHERD-10 item 2: the Crane v02, the look pass + the director's add (newest). Shown to the Lead; STOPPED, waiting for the verdict
 
-The director: "Can we have art do the model better? One pass." Done as one pass, then stop and show.
+The director: "Can we have art do the model better? One pass." Then: "Please have art make it looks cool and lonely dreadful old machine. And make the armor looks cool and very clear that these are armor. Seperately from the body and module ( emit something )".
 
-- Model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v02.fbx` (+ `.blend`, `textures/T_Crane_*.png`, and `..._v02_8plates.fbx` with Systems' plain right hip plate as a 29th object). v01 untouched. Note for the Coder: `PH_ShepherdCrane_s0_v02_NOTE.md` there. All on disk; git holds only the notes.
+- Model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v02.fbx` (+ `.blend`, `textures/T_Crane_*.png`, and `..._v02_8plates.fbx` with a right hip plate). v01 untouched. Note for the Coder: `PH_ShepherdCrane_s0_v02_NOTE.md` there (what changed, the three emitters alive / damaged / dead, sizes). All on disk; git holds only the notes.
 - Pictures for the Lead: `SHEPHERD10_crane_v02_front.jpg`, `SHEPHERD10_crane_v02_right.jpg`. Clip (outside git): `D:/Game Dev/wind-clips/enemy/crane_v02_walk_swing_plant_hammer.mp4`.
-- Tools: `tools/tex10.py` (textures from the studio's CC0 photo sets), `tools/crane_rig2.py` (the model; takes setup, pivots and clips straight from `crane_rig.py`; `EIGHT=1` adds the eighth plate), `tools/look10.py` (day-look stills, close checks, the clip), `tools/check10.py` (reads an FBX back), `tools/shep10b.py` (sheets + note). No AI.
-- What it is: 4734 triangles (v01: 1200). Same 28 objects, names, tree, pivots; same 230 frames, none moved, no retime. Eight-sided forged members, fork-and-hub joints at hip, knee, ankle, shoulder, elbow, a rotary wrist. Plates each their own outline: beaked hood, keeled breastplate, arched back slab, eight-sided flank doors, round shoulder boss, five-sided hip tasset. Core = red ball in two hoops. Arm drive = cable drum + toothed ring. Walk drive = spoked flywheel + crank. Seam glow = orange strips on the cage corner posts seen between the body plates, a glow ring at the shoulder guard rim, a hot hub under the hip guard. Weight lands on an anvil on the staff.
-- Checks: rig against the pose function 0.00000 m; v02 FBX read back against v01 FBX on 12 frames, every object's place and turn identical.
+- Tools: `tools/tex10.py` (textures from the studio's CC0 photo sets), `tools/crane_rig2.py` (the model; takes setup, pivots and clips straight from `crane_rig.py`; `EIGHT=1` adds the eighth plate), `tools/look10.py` (day-look stills, close checks, the clip, and the hand-drawn emits), `tools/check10.py` (reads an FBX back), `tools/shep10b.py` (sheets + note). No AI.
+- Three kinds, on purpose: BODY = bare black pitted steel with rust runs (warm from its works, so no frost). ARMOUR = pale frozen plates with a dark rim and bolts, held OFF the body on posts with a gap (far from the heat, so rimed). MODULES = oily bronze, and they emit.
+- Emits, my pick of three ideas: CORE = a red light that pulses and leaks through the armour gaps. WALK DRIVE = black smoke from a stack behind the hip guard, a puff per step. ARM DRIVE = sparks falling from under the shoulder guard when the arm works. Three empties mark the places: `Emit_Core`, `Emit_WalkDrive`, `Emit_ArmDrive`. The effects themselves are the Coder's to build.
+- Old: pits, rust runs, a splint clamped on the right shin, hanging tatters, frost on what faces up.
+- 5572 triangles (v01: 1200). The 28 old objects, names, tree, pivots unchanged; 4 new objects (`Stack_WalkDrive` + 3 empties). Same 230 frames, none moved, no retime.
+- Checks: rig against the pose function 0.00000 m; v02 FBX read back against v01 FBX on 12 frames, every old object's place and turn identical.
 
 Weak points:
-- One pass: reads as a machine, not a final enemy. Low, hard shapes.
-- Textures are photo tiles laid by box projection: even frost and rust, no drawn rivets, welds or streaks. A proper unwrap and hand texture is the next pass if wanted.
-- The day-look stills and the clip use thinner fog (42 m) than the game (19 m), or the model could not be judged.
-- From its right the arm and staff still cross the shoulder guard; the arm drive's gear sits behind the arm hub, so from the right it shows mostly as the glow ring.
-- Not opened in Unity. Modules are not convex meshes (a convex collider wraps them).
-- 4734 triangles is four times v01; about 3000 is reachable by thinning teeth, spokes and hubs.
+- Still a low model from one pass. Whether it is "cool" is the director's call.
+- The armour is pale, lighter than the studio's usual dark frosted steel. It separates well from the body; in heavy fog pale plates fade first.
+- The emits in the pictures and clip are hand-placed balls, not real effects.
+- The clip is shot from its right, so the walk drive's smoke (on its left) is half hidden behind the body.
+- Day-look stills and clip use thinner fog (42 m) than the game (19 m).
+- Textures are photo tiles by box projection; rust runs and pits repeat. No hand-painted wear at real edges.
+- Not opened in Unity. Plates and modules carry bolts and teeth, so a convex collider wraps them.
+- 5572 triangles; about 3500 is reachable.
 - Plates still open between 7 and 8; both files exist.
+- A Blender backup `PH_ShepherdCrane_s0_v02.blend1` sits in the Shepherd folder (git ignores it); a safety check stopped me deleting it.
 
-NEXT: nothing until the Lead answers. Do not start a second pass unasked.
+NEXT: nothing until the Lead answers. Do not start another pass unasked.
 
 ## STATUS 1 Jan 2027, SHEPHERD-10 item 1: the Crane as a GAME MODEL for the fight room
 

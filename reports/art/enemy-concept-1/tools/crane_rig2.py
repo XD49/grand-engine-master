@@ -14,6 +14,7 @@ v1 = open(os.path.join(HERE, 'crane_rig.py'), encoding='utf-8').read()
 def part(a, b): return v1[v1.index(a):v1.index(b)]
 exec(part('R = math.radians', '# ------------------------------------------------------------------ rest pose'))
 if EIGHT: STATIC['Plate_8_HipGuardRight'] = 'Hips'
+STATIC.update(Stack_WalkDrive='Hips', Emit_WalkDrive='Hips', Emit_ArmDrive='Body', Emit_Core='Body')      # v02b: the exhaust stack and three empties where the game puts its effects
 
 # ------------------------------------------------------------------ rest pose (as v01)
 p0 = pose(V, 2.45); p0['swing'] = 0.0
@@ -76,6 +77,10 @@ for u in (0.31 * Lt, 0.60 * Lt):
     for i in range(4): cyl('Cage', q[i], q[(i + 1) % 4], 0.04, segs=4)
 c = B(Lt * 0.455, Dt * 0.04); PIV['Core'] = c.copy(); PIV['Cage'] = PIV['Body'].copy()
 cyl('Cage', c + Vector((0, -0.36, 0)), c + Vector((0, -0.31, 0)), 0.05, segs=5); cyl('Cage', c + Vector((0, 0.31, 0)), c + Vector((0, 0.36, 0)), 0.05, segs=5); cyl('Cage', B(Lt * 0.455, 0.17), B(Lt * 0.455, 0.27), 0.06, segs=5)
+for u in (0.55, 1.25):                                                                       # standoffs: the armour is held OFF the body on posts, with a gap you can see through
+    for y in (-0.30, 0.30): cyl('Cage', B(u, -0.33, y), B(u, -0.48, y), 0.035, segs=5); cyl('Cage', B(u, 0.43, y), B(u, 0.54, y), 0.035, segs=5)
+for u in (0.62, 1.28):
+    for n_ in (-0.14, 0.24): cyl('Cage', B(u, n_, -0.39), B(u, n_, -0.51), 0.035, segs=5); cyl('Cage', B(u, n_, 0.39), B(u, n_, 0.54), 0.035, segs=5)
 mset('Glow')                                                                                # the seam glow: a hot strip on each corner post, seen in the gaps between the body plates
 for n_, y in CORN:
     o = Vector((0, 0.045 * (1 if y > 0 else -1), 0)) + (B(0, 1) - B(0, 0)) * (0.045 if n_ > 0 else -0.045)
@@ -91,26 +96,36 @@ for ax in (0, 1):
 
 # ================================================================== PLATES: each its own readable shape, each one convex
 mset('Plate')
-def slab(nm, outline, to3, inner, outer, inset, extra=(), piv=None):
-    """a cast plate: an outline on the inner face, the same pulled in on the outer face, plus ridge points"""
+def dark_edge(nm, n0, inn):
+    """every face that touches the inner outline (the back and the bevel band) is bare dark steel: the plate shows its thickness"""
+    for fc in list(BM[nm].faces)[n0:]:
+        if any(min((v.co - q).length for q in inn) < 1e-5 for v in fc.verts): fc.material_index = MI['Steel']
+def bolt(nm, p, r=0.045):
+    mset('Steel'); hull(nm, [p + Vector(q) * r for q in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]); mset('Plate')
+def slab(nm, outline, to3, inner, outer, inset, extra=(), piv=None, bolts=0.84):
+    """a cast plate: an outline on the inner face, the same pulled in on the outer face, ridge points, a bolt at every corner"""
     cx = sum(p[0] for p in outline) / len(outline); cy = sum(p[1] for p in outline) / len(outline)
-    pts = [to3(a_, b_, inner) for a_, b_ in outline] + [to3(cx + (a_ - cx) * (1 - inset), cy + (b_ - cy) * (1 - inset), outer) for a_, b_ in outline] + [to3(*e) for e in extra]
-    PIV[nm] = piv if piv is not None else to3(cx, cy, (inner + outer) / 2); hull(nm, pts)
+    inn = [to3(a_, b_, inner) for a_, b_ in outline]
+    pts = inn + [to3(cx + (a_ - cx) * (1 - inset), cy + (b_ - cy) * (1 - inset), outer) for a_, b_ in outline] + [to3(*e) for e in extra]
+    PIV[nm] = piv if piv is not None else to3(cx, cy, (inner + outer) / 2); mset('Plate'); n0 = len(BM[nm].faces); hull(nm, pts); dark_edge(nm, n0, inn)
+    if bolts:
+        for a_, b_ in outline: bolt(nm, to3(cx + (a_ - cx) * (1 - inset) * bolts, cy + (b_ - cy) * (1 - inset) * bolts, outer + (outer - inner) * 0.15))
 def sym(h): return h + [(u, -y) for u, y in reversed(h)]
 # 2 breastplate: a shield with a keel, pointed at the bottom
-slab('Plate_2_BodyFront', sym([(1.52, 0.44), (1.05, 0.46), (0.55, 0.40), (0.19, 0.10)]), lambda u, y, n: B(u, n, y), -0.41, -0.50, 0.07, extra=[(1.42, 0.0, -0.61), (0.32, 0.0, -0.58)], piv=B(0.45 * Lt, -0.54 * Dt))
+slab('Plate_2_BodyFront', sym([(1.52, 0.44), (1.05, 0.46), (0.55, 0.40), (0.19, 0.10)]), lambda u, y, n: B(u, n, y), -0.47, -0.58, 0.09, extra=[(1.42, 0.0, -0.69), (0.32, 0.0, -0.66)], piv=B(0.45 * Lt, -0.54 * Dt))
 # 3 back plate: an arched slab, a gravestone
-slab('Plate_3_BodyBack', sym([(0.12, 0.47), (1.35, 0.47), (1.55, 0.34), (1.62, 0.12)]), lambda u, y, n: B(u, n, y), 0.47, 0.56, 0.06, extra=[(0.40, 0.0, 0.60), (1.30, 0.0, 0.60)], piv=B(0.45 * Lt, 0.64 * Dt))
+slab('Plate_3_BodyBack', sym([(0.12, 0.47), (1.35, 0.47), (1.55, 0.34), (1.62, 0.12)]), lambda u, y, n: B(u, n, y), 0.53, 0.63, 0.08, extra=[(0.40, 0.0, 0.69), (1.30, 0.0, 0.69)], piv=B(0.45 * Lt, 0.64 * Dt))
 # 4, 5 flank doors: eight-sided, with a boss over the core
 FL = [(0.42, -0.10), (0.42, 0.30), (0.70, 0.44), (1.30, 0.44), (1.48, 0.20), (1.48, -0.20), (1.25, -0.36), (0.65, -0.36)]
 for s, nm in ((-1, 'Plate_4_FlankRight'), (1, 'Plate_5_FlankLeft')):
-    slab(nm, FL, lambda u, n, y: B(u, n, y), s * 0.47, s * 0.55, 0.08, extra=[(0.86, 0.04, s * 0.60)], piv=B(0.45 * Lt, 0.05 * Dt, s * (Wt * 0.5 + 0.06)))
+    fi, fo, fb = (0.50, 0.585, 0.61) if s < 0 else (0.53, 0.63, 0.69)          # the right door sits closer: the arm drive is just outside it
+    slab(nm, FL, lambda u, n, y: B(u, n, y), s * fi, s * fo, 0.10, extra=[(0.86, 0.04, s * fb)], piv=B(0.45 * Lt, 0.05 * Dt, s * (Wt * 0.5 + 0.06)))
 # 1 hood: a beaked cowl on top of the yoke. It hides nothing.
 PIV['Plate_1_Hood'] = B(Lt + 0.40, -Dt * 0.4)
 hull('Plate_1_Hood', [B(u, n, s * w) for u, n, w in ((1.97, -0.36, 0.40), (1.97, 0.42, 0.40), (2.30, 0.30, 0.30), (2.62, -0.15, 0.16), (2.45, -0.80, 0.10), (2.00, -0.62, 0.34)) for s in (-1, 1)])
 mset('Steel'); PIV['Rags'] = B(Lt * 0.5, -Dt * 0.62)
 for i in range(5):
-    u = 0.42 + 0.22 * i; y = (i % 3 - 1) * 0.26; top = B(u, -0.50 - 0.09 * (1 - abs(y) / 0.44), y); ln = 0.5 + 0.22 * ((i * 7) % 4)
+    u = 0.42 + 0.22 * i; y = (i % 3 - 1) * 0.26; top = B(u, -0.60 - 0.09 * (1 - abs(y) / 0.44), y); ln = 0.5 + 0.22 * ((i * 7) % 4)
     beam('Rags', top, top + Vector((0, 0, -ln)), [(0, 0.15, 0.025), (0.8, 0.13, 0.025), (1, 0.03, 0.02)], 0.1)
 
 # ================================================================== HIPS
@@ -128,10 +143,18 @@ hub('Module_WalkDrive', HP, yw0 - 0.005, yw1 + 0.03, 0.15, 10)
 hull('Module_WalkDrive', [Vector((Xb + r_ * math.cos(a_), y, hz + r_ * math.sin(a_))) for r_, aa in ((0.16, (2.4, 3.9)), (0.43, (2.5, 3.14, 3.8))) for a_ in aa for y in (yw1, yw1 + 0.05)])      # counterweight lobe
 cyl('Module_WalkDrive', Vector((Xb + 0.34, yw1 - 0.02, hz)), Vector((Xb + 0.34, yw1 + 0.07, hz)), 0.055, segs=6)                                                                     # crank pin
 mset('Glow'); hub('Module_WalkDrive', HP, yw1 + 0.03, yw1 + 0.06, 0.11, 8)                 # hot hub cap: the cue under the hip guard
+# the exhaust of the walk drive: a band over the wheel and two stacks that stand up BEHIND the hip guard, so the smoke shows with the plate on
+mset('Steel'); ysk = yo + 0.065; PIV['Stack_WalkDrive'] = Vector((Xb, ysk, hz))
+def wp(a_, r_=0.60): return Vector((Xb + r_ * math.cos(R(a_)), ysk, hz + r_ * math.sin(R(a_))))
+for a_ in range(60, 150, 18): bar('Stack_WalkDrive', wp(a_), wp(a_ + 18), 0.13, 0.05)
+tp = Vector((Xb - 0.56, ysk, hz + 1.24)); cyl('Stack_WalkDrive', wp(126), tp, 0.075, segs=6); cyl('Stack_WalkDrive', tp - (tp - wp(126)).normalized() * 0.16, tp, 0.105, segs=6)
+tp2 = Vector((Xb - 0.24, ysk, hz + 1.02)); cyl('Stack_WalkDrive', wp(100), tp2, 0.055, segs=5)
+PIV['Emit_WalkDrive'] = tp.copy(); PIV['Emit_Core'] = c.copy()
+mset('Steel'); hub('HipShaft', HP, 1.05, 1.30, 0.07, 6); hub('HipShaft', HP, 1.235, 1.30, 0.15, 6)          # the bolt and nut the hip guard hangs on
 # 7 hip guard: a five-sided tasset, point down, with a keel
 mset('Plate')
 TAS = [(-0.55, 0.55), (0.55, 0.55), (0.68, -0.05), (0.0, -0.85), (-0.68, -0.05)]
-slab('Plate_7_HipGuardLeft', TAS, lambda x, z, y: Vector((Xb + x, y, hz + z)), yo + 0.21, yo + 0.28, 0.10, extra=[(0.0, 0.40, yo + 0.33), (0.0, -0.55, yo + 0.33)], piv=Vector((Xb, yo + 0.25, hz)))
+slab('Plate_7_HipGuardLeft', TAS, lambda x, z, y: Vector((Xb + x, y, hz + z)), yo + 0.21, yo + 0.30, 0.12, extra=[(0.0, 0.40, yo + 0.36), (0.0, -0.55, yo + 0.36)], piv=Vector((Xb, yo + 0.25, hz)))
 if EIGHT: slab('Plate_8_HipGuardRight', TAS, lambda x, z, y: Vector((Xb + x, y, hz + z)), -1.02, -1.09, 0.10, piv=Vector((Xb, -(yo + 0.25), hz)))      # Systems' plain right hip plate
 
 # ================================================================== LEGS: hub at the hip, fork at the knee, hub and lugs at the ankle
@@ -144,6 +167,9 @@ for s, nm in SIDES:
     beam(T, hip + dv * 0.30 + pn * 0.18, hip + dv * 0.44 + pn * 0.33, [(0, 0.16, 0.12), (1, 0.16, 0.12)], 0.2); beam(T, K - dv * 0.52 + pn * 0.16, K - dv * 0.38 + pn * 0.30, [(0, 0.16, 0.12), (1, 0.16, 0.12)], 0.2)
     dv2 = un(ank - K); hub(S_, K, y - 0.072, y + 0.072, 0.225, 10)
     beam(S_, K, ank - dv2 * 0.10, [(0, 0.14, 0.30), (0.30, 0.30, 0.34), (0.55, 0.32, 0.30), (1, 0.26, 0.24)], 0.22); hub(S_, ank, y - 0.15, y + 0.15, 0.12, 8)
+    if nm == 'R':                                                                                 # an old repair: a splint bar clamped to the right shin
+        ysp = y - 0.20; beam(S_, Y(K + dv2 * 0.30, ysp), Y(ank - dv2 * 0.28, ysp), [(0, 0.07, 0.13), (1, 0.07, 0.13)], 0.2)
+        for f_ in (0.36, 0.70): q = K + (ank - K) * f_; beam(S_, Y(q - dv2 * 0.04, y - 0.03), Y(q + dv2 * 0.04, y - 0.03), [(0, 0.46, 0.42), (1, 0.46, 0.42)], 0.2)
     fx = ank[0] + 0.05; b_ = 0.33
     hull(Fo, [(fx + a_, y + sb * (b_ - (0.05 if cz > 0 else 0.0)), cz) for a_, cz in ((-0.52, 0.0), (0.80, 0.0), (0.97, 0.04), (0.93, 0.10), (-0.48, 0.10)) for sb in (-1, 1)])                 # sole
     hull(Fo, [(fx + a_, y + sb * w_, cz) for a_, cz, w_ in ((0.32, 0.10, 0.30), (0.93, 0.10, 0.28), (0.90, 0.19, 0.22), (0.45, 0.25, 0.24)) for sb in (-1, 1)])                                   # toe cap
@@ -167,7 +193,10 @@ for i in range(12):
 # (the ring above)                       # hot ring under the rim of the shoulder guard
 # 6 shoulder guard: a round boss, a buckler
 mset('Plate'); PIV['Plate_6_ShoulderGuard'] = Vector((S[0], ya - at / 2 - 0.13, S[1])); yg = ya - at / 2
-hull('Plate_6_ShoulderGuard', [Vector((S[0] + r_ * math.cos(i * math.pi / 6), y, S[1] + r_ * math.sin(i * math.pi / 6))) for r_, y in ((0.70, yg - 0.135), (0.70, yg - 0.155), (0.44, yg - 0.185)) for i in range(12)] + [Vector((S[0], yg - 0.20, S[1]))])
+def ring6(r_, y): return [Vector((S[0] + r_ * math.cos(i * math.pi / 6), y, S[1] + r_ * math.sin(i * math.pi / 6))) for i in range(12)]
+n0 = len(BM['Plate_6_ShoulderGuard'].faces); inn = ring6(0.72, yg - 0.13); hull('Plate_6_ShoulderGuard', inn + ring6(0.66, yg - 0.158) + ring6(0.40, yg - 0.168)); dark_edge('Plate_6_ShoulderGuard', n0, inn)
+for i in range(6): bolt('Plate_6_ShoulderGuard', Vector((S[0] + 0.54 * math.cos(i * math.pi / 3), yg - 0.166, S[1] + 0.54 * math.sin(i * math.pi / 3))), 0.03)
+PIV['Emit_ArmDrive'] = Vector((S[0] + 0.32, -0.83, S[1] - 0.54))
 mset('Steel'); U, Fa = 'UpperArm', 'Forearm'
 dv = un(E3 - S3); pn = Vector((-dv[2], 0, dv[0])); pn = pn if pn[2] > 0 else -pn
 hub(U, S3, ya - at / 2, ya + at / 2, 0.40, 12); hub(U, S3, ya - at / 2 - 0.10, ya - at / 2, 0.16, 8)
@@ -214,6 +243,7 @@ def mat(name, tex=None, col=(0.1, 0.1, 0.1), emit=0.0):
 MATS = dict(Steel=mat('M_Crane_Frame', 'T_Crane_Steel'), Plate=mat('M_Crane_Plate', 'T_Crane_Plate'), Module=mat('M_Crane_Module', 'T_Crane_Module'), Frost=mat('M_Crane_Frost', 'T_Crane_Frost'),
             Core=mat('M_Crane_Core', col=(1.0, 0.13, 0.02), emit=1.7), Glow=mat('M_Crane_Glow', col=(1.0, 0.22, 0.03), emit=1.25), Fire=mat('M_Crane_Fire', col=(1.0, 0.55, 0.16), emit=1.6))
 IM = {v: k for k, v in MI.items()}
+WARM = ('Cage', 'Core', 'Stack_WalkDrive', 'HipShaft')          # warm from the works: no frost lies here
 ALLP = dict(PARENT); ALLP.update(STATIC)
 OBJ = {}; TRIS = {}
 for n in ALLP:
@@ -221,7 +251,7 @@ for n in ALLP:
         bm_ = BM[n]; bmesh.ops.recalc_face_normals(bm_, faces=bm_.faces); bmesh.ops.triangulate(bm_, faces=bm_.faces); uv = bm_.loops.layers.uv.new('UVMap')
         for fc in bm_.faces:
             nz = fc.normal
-            if IM[fc.material_index] in ('Steel', 'Plate', 'Module') and nz[2] > 0.55: fc.material_index = MI['Frost']          # snow and frost lie on what faces up
+            if IM[fc.material_index] in ('Steel', 'Plate') and nz[2] > 0.55 and n not in WARM: fc.material_index = MI['Frost']          # snow and frost lie on what faces up
             ax = max(range(3), key=lambda i: abs(nz[i])); i0, i1 = [i for i in range(3) if i != ax]
             for lp in fc.loops: lp[uv].uv = (lp.vert.co[i0] / 2.0, lp.vert.co[i1] / 2.0)                                        # a 128 px tile every 2 m
             fc.smooth = True
