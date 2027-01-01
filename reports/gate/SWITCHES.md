@@ -132,6 +132,7 @@
 
 - **Its name in the file:** `land.start_low`
 - **What it does:** he starts in the forest at most 15 m over the low ground (the land's home point by the lake or river), at least 81 m inside the forest's border, and the whole land has one wind, from the north-west (315 degrees). The numbers are the row `land12k_low` of `StreamingAssets/Tables/land_facts.csv` (`start_up_hi_m`, `start_deep_m`, `wind_from_deg`); an empty `start_up_hi_m` means no limit.
+- **The wreck with it:** the crash asks for full forest where he wakes and where the nose lies: a share of `crash.forest_share_first` (0.99), and only when no place has it `crash.forest_share_next` (0.8), then `crash.forest_share_last` (0.5). With the switch off these three numbers do nothing.
 - **Default: OFF.** Off, today's start, by the row `land12k`.
 - **It needs:** the forest (`land.biomes_by_land,1`). Without it, it does nothing.
 - **What moves with it:** the start, the wreck and everything placed from them, the wind, and where the forest stands. The ground's own height does not change.

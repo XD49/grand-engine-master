@@ -68,7 +68,7 @@ namespace GE.Survival.Place.EditorTools
                     LandGeo.StartLow = low; CrashLayout.ReadSheet(); var t = CwLayerSheets.LandSet(true); t.shape.valley.deadForest = true; var g = t.GameLand(seed); var site = CwLayerSheets.At(t, seed); float wind = CrashLayout.WindTowardDeg(g, site);
                     foreach (float share in low ? shares : new[] { shares[0] })
                     {
-                        CrashLayout.ForestShareLeast = share; g.Stamps = new LandStamps(); var sw = System.Diagnostics.Stopwatch.StartNew(); var l = CrashLayout.Make(g, site, wind); double sec = sw.Elapsed.TotalSeconds; var me = l.Stand; string k = $"{(low ? "new" : "today")},{share.ToString(inv)},{seed},";
+                        CrashFullForest.LeftOut = share > 0f; /* 0 = the game's own rule */ CrashLayout.ForestShareLeast = share > 0f ? share : share0; g.Stamps = new LandStamps(); var sw = System.Diagnostics.Stopwatch.StartNew(); var l = CrashLayout.Make(g, site, wind); double sec = sw.Elapsed.TotalSeconds; var me = l.Stand; string k = $"{(low ? "new" : "today")},{share.ToString(inv)},{seed},";
                         if (!l.Ok) { Say(k + $"NO,,,,,,,,{sec.ToString("0.0", inv)}"); continue; }
                         Walk(g, me, out float reached, out float shortest, out float wet100, out float wetNear);
                         Say(k + string.Join(",", new[] { "yes", (me - new Vector2(site.x, site.z)).magnitude.ToString("0", inv), g.Valley.Forest.Share(me.x, me.y).ToString("0.00", inv), l.RoughM.ToString("0.0", inv), wet100.ToString("0.0", inv), wetNear.ToString("0", inv), reached.ToString("0", inv), shortest.ToString("0", inv), sec.ToString("0.0", inv) }));
@@ -76,7 +76,7 @@ namespace GE.Survival.Place.EditorTools
                 }
             }
             catch (System.Exception e) { code = 3; Say("exception " + e); }
-            finally { CrashLayout.ForestShareLeast = share0; LandGeo.On = on0; LandGeo.StartLow = low0; File.WriteAllLines(Arg("-scOut"), o); EditorApplication.Exit(code); }
+            finally { CrashFullForest.LeftOut = false; CrashLayout.ForestShareLeast = share0; LandGeo.On = on0; LandGeo.StartLow = low0; File.WriteAllLines(Arg("-scOut"), o); EditorApplication.Exit(code); }
         }
     }
 }
