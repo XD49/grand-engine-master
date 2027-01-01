@@ -104,7 +104,14 @@ namespace GE.Survival.Hud.EditorTools
             // the wood of place 5 in his hand: a new thing does not take its place, it goes back there, and its place can be dragged
             yield return GateInput.Tap(Key.Digit5); yield return Kept(1);
             Say(bag.FromBar == piece && v.Slots[4].Empty, "key 5: the kindling in the hand, its place looks empty");
-            int got = v.Add("berries_probe", "berries_probe"); Say(got == 9, $"a new thing goes to the empty place 10, not to the kindling's: place {got + 1}"); if (got >= 0) v.TakeFrom(got);
+            // JOINT-16 (the Lead 1 Jan): with pack.pickups_to_pack on (PACK-FIRST-1) the claim is his rule: the first free pack place, the bar untouched
+            string barWas = ""; for (int i = 0; i < v.BarSlots; i++) barWas += v.Slots[i].Id + v.Slots[i].Count + ";";
+            int packFree = -1; for (int i = v.BarSlots; i < v.Size; i++) if (v.Slots[i].Empty) { packFree = i; break; }
+            int got = v.Add("berries_probe", "berries_probe");
+            string barNow = ""; for (int i = 0; i < v.BarSlots; i++) barNow += v.Slots[i].Id + v.Slots[i].Count + ";";
+            if (v.PackFirst) Say(got == packFree && packFree >= v.BarSlots && barNow == barWas, $"pack first: a new thing goes to the first free pack place {packFree + 1}, the bar untouched: place {got + 1}, bar the same {barNow == barWas}");
+            else Say(got == 9, $"a new thing goes to the empty place 10, not to the kindling's: place {got + 1}");
+            if (got >= 0) v.TakeFrom(got);
             yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
             yield return DragPlaces(4, 9); yield return Kept(0.5);
             Say(v.Slots[9].Id == kind && v.Slots[9].Count == 1 && v.Slots[4].Empty && bag.FromBar == null, $"held in the hand and dragged from 5 to 10: {BarNow(v)}");
