@@ -169,11 +169,16 @@ namespace GE.Survival.FireScene
             var go = new GameObject($"{name} {buttCm:0} cm x {h:0.0} m").transform; go.SetParent(root, false); go.position = at;
             float wk = GE.Survival.Core.SizeLook.Wood, hk = GE.Survival.Core.SizeLook.Tall; // SIZE-C: drawn + collided; ButtCm/TopCm/H stay the sim's (strikes, kg, the felled wood)
             var mesh = new GameObject("stem").AddComponent<MeshFilter>(); mesh.transform.SetParent(go, false); mesh.sharedMesh = Cone(buttCm * 0.005f * wk, topCm * 0.005f * wk, h * hk);
-            mesh.gameObject.AddComponent<MeshRenderer>().sharedMaterial = bark;
+            mesh.gameObject.AddComponent<MeshRenderer>().sharedMaterial = bark; mesh.gameObject.AddComponent<StemMesh>().Take(mesh.sharedMesh);
             var col = go.gameObject.AddComponent<CapsuleCollider>(); col.radius = buttCm * 0.005f * wk * 0.85f; col.height = h * hk; col.center = Vector3.up * h * hk * 0.5f;
             var t = new Standing { At = at, ButtCm = buttCm, TopCm = topCm, H = h, Need = WoodCut.FellSwings(Cut, buttCm * 0.01f), Go = go, Name = name, Build = Builds };
             Trees.Add(t);
         }
+        // TREE-CONE-1: every planted tree has a stem mesh of its own (its own sizes), and a mesh is not freed with the object that shows it. The forest makes the trees
+        // near him real and takes them away again as he walks on, in eight places of five files: about 350 stem meshes a minute of walk stayed for good (10,668 after
+        // half an hour). Now the stem frees its own mesh when it goes, whoever takes the tree away (the same form as the stubs' OwnMesh in DeadForestView).
+        // The two fields are private, so a copy made of a stem (Instantiate) does not own the first one's mesh and cannot free it
+        sealed class StemMesh : MonoBehaviour { Mesh mine; public void Take(Mesh m) { mine = m; } void OnDestroy() { if (!mine) return; if (Application.isPlaying) Destroy(mine); else DestroyImmediate(mine); } }
         static Mesh Cone(float r0, float r1, float h)
         {
             const int n = 8; var v = new Vector3[n * 2 + 2]; var tri = new List<int>();
