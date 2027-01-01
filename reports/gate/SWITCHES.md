@@ -747,6 +747,14 @@
 - **To turn it on:** write `save.carried,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `save.carried,0`
 
+### The Shepherd's fight (a test room)
+
+- **Its name in the file:** `shepherd.room`
+- **What it does:** opens the test room with one Crane Shepherd and its rollers. It works only in the room's own scene or its own game (`Survival_ShepherdRoom`), never in the crash world. The body, keys, rifle, pack and snow are the game's own. No crash site, no Watcher, no raid, always noon, no cold. The key ` left of 1 opens the sliders; Alt+R starts the fight again.
+- **Default: OFF.**
+- **To turn it on:** write `shepherd.room,1` (read as Play starts). The room's own game folder has it on already
+- **To turn it off again:** delete the row, or write `shepherd.room,0`
+
 ### The Shepherd's patrol (rules only so far)
 
 - **Its name in the file:** `patrol.make`

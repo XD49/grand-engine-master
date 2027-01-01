@@ -35,6 +35,8 @@ namespace GE.Survival.Shepherd
         /// <summary>What happened in the last Step or hit, in order (sound and looks hang on these)</summary>
         public readonly List<PatrolEvent> Events = new List<PatrolEvent>();
         readonly ShepherdNumbers n; readonly EnemyKind rollerKind; readonly RiseGround rise; readonly System.Func<Vector3, Vector3, bool> way; readonly int seed; int made, picks;
+        /// <summary>For the clips: seconds into the wind-up and swing; seconds since the winch began; seconds of one winch</summary>
+        public float PlantT => plant; public float BeatT => beat; public float WinchS => Mathf.Min(n.winchS, Tier.WakeS * 0.6f);
         float plant, beat, hitLook, sweepT; bool struck, swung; Vector3 hitWay, sweepMid;
         public readonly SquadEyes Eyes; public readonly Wander Path;
 
@@ -158,10 +160,10 @@ namespace GE.Survival.Shepherd
         }
 
         /// <summary>A round met the Shepherd. from: where the shooter stands. It does not know them by that: it looks that way, and the wall goes up on that side</summary>
-        public HitAnswer HitShepherd(int player, Vector3 from, string part, float dmg)
+        public HitAnswer HitShepherd(int player, Vector3 from, string part, float dmg, string side = null)
         {
             Events.Clear(); if (Life.Dead) return new HitAnswer { Blocked = true };
-            var a = Life.Hit(player, part, dmg); if (a.Died) { Die(); return a; }
+            var a = Life.Hit(player, part, dmg, side); if (a.Died) { Die(); return a; }
             LookAt(from); Wall.ShotAtShepherd(player, from, dmg); return a;
         }
         void LookAt(Vector3 from) { if (n.hitLookS <= 0f) return; hitWay = Flat.Dir(At, from); hitLook = n.hitLookS; }

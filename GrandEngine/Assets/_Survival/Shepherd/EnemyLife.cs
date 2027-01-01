@@ -26,18 +26,24 @@ namespace GE.Survival.Shepherd
         public float Left(string part) => left[Kind[part].At];
         /// <summary>How many parts that do this job are whole</summary>
         public int Works(string job) { int n = 0; foreach (var p in Kind.Parts) if (!lost[p.At] && System.Array.IndexOf(p.Stops, job) >= 0) n++; return n; }
-        /// <summary>Open: no plate lies over it, or one of them is off</summary>
-        public bool Open(string part)
+        /// <summary>Open: no plate lies over it, or one of them is off. side: the side the round comes in at: a plate that names a side opens that side only</summary>
+        public bool Open(string part, string side = null)
         {
-            bool any = false; foreach (var p in Kind.Parts) foreach (var c in p.Covers) if (c == part) { any = true; if (lost[p.At]) return true; }
+            bool any = false; foreach (var p in Kind.Parts) foreach (var c in p.Covers) if (c == part) { any = true; if (lost[p.At] && (side == null || p.Side.Length == 0 || p.Side == side)) return true; }
             return !any;
         }
+        /// <summary>The plate that lies over this part on this side and is still on; null = none</summary>
+        public string PlateOver(string part, string side = null)
+        {
+            foreach (var p in Kind.Parts) if (!lost[p.At]) foreach (var c in p.Covers) if (c == part && (side == null || p.Side.Length == 0 || p.Side == side)) return p.Id;
+            return null;
+        }
 
-        public HitAnswer Hit(int byPlayer, string part, float dmg)
+        public HitAnswer Hit(int byPlayer, string part, float dmg, string side = null)
         {
             var a = new HitAnswer(); if (Dead || !(dmg > 0f)) { a.Blocked = true; return a; }
             var p = Kind[part]; if (lost[p.At]) p = BodyPart(); // where it was, the round meets the frame
-            if (!Open(p.Id)) { a.Blocked = true; return a; }
+            if (!Open(p.Id, side)) { a.Blocked = true; return a; }
             if (p.Health > 0f)
             {
                 left[p.At] -= dmg * p.PartX;
@@ -53,6 +59,8 @@ namespace GE.Survival.Shepherd
             }
             return a;
         }
+        /// <summary>A test room's slider: every plate that is still on gets this much stronger or weaker, what is left of it with it. The kind must be this one's own</summary>
+        public void PlatesTimes(float x) { foreach (var p in Kind.Parts) if (p.Kind == EnemyPart.Plate) { p.Health *= x; if (!lost[p.At]) left[p.At] *= x; } }
         EnemyPart BodyPart() { foreach (var p in Kind.Parts) if (p.Kind == EnemyPart.Body) return p; return null; }
 
         /// <summary>The components (and the core) still whole: what its body can give</summary>

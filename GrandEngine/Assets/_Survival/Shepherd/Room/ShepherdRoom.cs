@@ -1,0 +1,153 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using GE.Survival.Core;
+using GE.Survival.CrashWatch;
+using GE.Survival.FireScene;
+using GE.Survival.Inventory;
+using GE.Survival.Loop;
+using GE.Survival.Loop.GunPlay;
+using GE.Survival.One;
+using GE.Survival.Rig;
+using GE.Survival.Shepherd.Room;
+using GE.Survival.Terrain;
+using GE.Survival.WatchBeam;
+using GE.Survival.WatchGaze;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+[assembly: SheetRowsFrom(typeof(RoomSheetRows))]
+
+namespace GE.Survival.Shepherd.Room
+{
+    static class RoomSheetRows { static void Rows() => SheetRows.SwStatic("shepherd.room", () => ShepherdRoom.On, v => ShepherdRoom.On = v); }
+
+    // SHEPHERD-FIGHT-1 (the director 1 Jan: "I agree sheperd fight need playable first"): a room with ONE Crane and its rollers.
+    // The playground standard: the one world minus the world: the same body, keys, rifle, pack, snow and cold code, on a levelled piece of land, with no
+    // crash site, no Watcher and no raid. Only in its own scene (Survival_ShepherdRoom) and only with shepherd.room on.
+    // The room holds: a hide wall, a wooden and an iron block to stand on, an ammo box, noon, full warmth. The fight itself is ShepherdDriver's.
+    [DefaultExecutionOrder(-400)]
+    public sealed class ShepherdRoom : MonoBehaviour
+    {
+        public const string SceneName = "Survival_ShepherdRoom"; const float FlatM = 120f, RimM = 30f;
+        /// <summary>shepherd.room, OFF</summary>
+        public static bool On; public static bool ForceOn; public static ShepherdRoom I { get; private set; }
+        static bool Here() { if (ForceOn) return true; if (!On) return false; if (!Application.isEditor) return SceneManager.sceneCountInBuildSettings > 0 && SceneUtility.GetScenePathByBuildIndex(0).Contains(SceneName); return SceneManager.GetActiveScene().name == SceneName; }
+        static readonly Action<TerrainGen, Vector3> flat = Level; static readonly Func<string> flatKey = () => "shepherd room";
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; LandStamps.Makers.Remove(flat); LandStamps.Keys.Remove(flatKey); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void WorldOff() { if (!Here()) return; CrashWatchRig.PlayOn = false; WatchBeamRig.ForceOn = false; GazeRig.ForceOn = false; WorldPlayer.PlayOn = true; } // the world's big rigs stay out
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { if (!Here()) return; WorldOff(); if (!LandStamps.Makers.Contains(flat)) { LandStamps.Makers.Add(flat); LandStamps.Keys.Add(flatKey); } }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Begin() { if (Here() && !I) new GameObject("Shepherd room (SHEPHERD-FIGHT-1)").AddComponent<ShepherdRoom>(); }
+        static void Level(TerrainGen g, Vector3 start) { var c = new Vector2(start.x, start.z); float h = g.Height(c.x, c.y); g.Stamps.Add(new LandStamp { Name = "shepherd room", Mode = LandStampMode.Level, A = c, B = c, HalfWidth = FlatM, Rim = RimM, LevelA = h, LevelB = h }); }
+
+        public ShepherdDriver Fight { get; private set; } public LoopGun Gun { get; private set; } public LoopInventory Bag { get; private set; } public ColdBody Body { get; private set; } public OneRig One { get; private set; } public TerrainOne T { get; private set; } public PlayerRig Rig { get; private set; }
+        public Vector3 StartAt { get; private set; } public float StartYaw { get; private set; } public Vector3 Forward { get; private set; } public bool Ready { get; private set; } public int Rounds { get; private set; } public int BitesOnHim { get; private set; } public Vector3 AmmoAt { get; private set; }
+        public readonly List<FightPiece> Pieces = new List<FightPiece>(); public bool GateSafe; /* a check only: he takes no harm */ public string Line { get; private set; } = "";
+        NightScene night; WoodFireRig wood; WorldFeel feel; GameObject things; readonly List<Seen> seen = new List<Seen>(); readonly List<Collider> bodies = new List<Collider>(); float readyT = -1f, rangeM = 35f, coneDeg = 110f, lineT, ammoT, plateX = 1f, wakeS = -1f, cap = -1f; bool seeHooked, panel, armed, ended; GUIStyle big, small;
+
+        void Awake() { I = this; Sheet(); plateX = ShepherdNumbers.Now.fightPlateX; OneRig.RestartHook = () => { if (!Ready) return false; Restart("again"); return true; }; }
+        void OnDestroy() { if (I == this) { I = null; OneRig.RestartHook = null; } }
+
+        /// <summary>In the crash world the balance file is read by the crash world's own reader. Here: the Shepherd's rows, and the two sight rows a player is seen by</summary>
+        void Sheet()
+        {
+            try
+            {
+                var sh = SheetRows.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Balance/numbers.csv"))); if (sh.Refused) { Debug.LogError("ROOM numbers.csv is refused: " + string.Join("; ", sh.Faults)); return; }
+                int k = 0; foreach (var h in SheetRows.homes) if (h.On == typeof(ShepherdNumbers) && h.Set != null && sh.Numbers.TryGetValue(h.Name, out var r)) { h.Set(ShepherdNumbers.Now, r.Value); k++; }
+                if (sh.Numbers.TryGetValue("patrol.sight_day_m", out var a)) rangeM = a.Value; if (sh.Numbers.TryGetValue("patrol.sight_cone_deg", out var b)) coneDeg = b.Value; Debug.Log($"ROOM numbers.csv: {k} rows of the Shepherd read; he is seen from {rangeM:0} m in {coneDeg:0} degrees");
+            }
+            catch (Exception e) { Debug.LogException(e); }
+        }
+        void GunSheet() { var sh = SheetRows.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Balance/numbers.csv"))); if (!sh.Refused) foreach (var h in SheetRows.homes) if (h.On == typeof(LoopGun) && h.Set != null && sh.Numbers.TryGetValue(h.Name, out var r)) h.Set(Gun, r.Value); }
+
+        void Update()
+        {
+            if (!T) T = FindAnyObjectByType<TerrainOne>(); if (!One) One = FindAnyObjectByType<OneRig>(); if (!T || !T.Ready || !One || !One.Ready || !WorldPlayer.I) return; Rig = WorldPlayer.I.Rig; if (!Rig || !Rig.Mix) return;
+            if (!Bag) Bag = FindAnyObjectByType<LoopInventory>(); if (!Body) Body = FindAnyObjectByType<ColdBody>(); if (!night) night = FindAnyObjectByType<NightScene>(); if (!wood) wood = FindAnyObjectByType<WoodFireRig>(); if (!Bag || Bag.Inv == null || !Body || !wood || !wood.Ready) return;
+            if (readyT < 0f) readyT = Time.time; GunTick(); if (!armed || Time.time - readyT < 1.5f) return; // the night scene lays his camp in the first frames
+            if (!Ready) Lay(); Hold(); Keys(); People(); if (lineT > 0f) lineT -= Time.deltaTime;
+            Gun.rifleDamage = UnityEngine.Random.Range(ShepherdNumbers.Now.fightRifleLeast, ShepherdNumbers.Now.fightRifleMost) + ShepherdNumbers.Now.fightMagazineAdd; // each round its own roll
+            if (ammoT > 0f) ammoT -= Time.deltaTime; else if (Flat.Dist(Me, AmmoAt) < 2f && Gun.RifleMags < Gun.rifleSpareMax) { ammoT = 2f; Gun.TopUpRifle(Gun.rifleSpareMax, Gun.rifleSpareMax); Sfx.Play("pickup_rustle", AmmoAt, 1f, 1.1f); Say("magazines taken"); }
+            if (Fight && !ended && Fight.Squad.State == ShepherdState.Dead) { ended = true; Say("the Shepherd is down   (Alt+R: again)", 12f); }
+        }
+        public Vector3 Me => Rig.Player.transform.position; void Say(string s, float t = 4f) { Line = s; lineT = t; }
+
+        string First => "it is ahead of you" + (LoopModes.Active && !LoopModes.WeaponOut ? $"   ({LoopModes.SwitchKey}: the rifle in your hands)" : "");
+        void Lay()
+        {
+            StartAt = night ? night.StartAt : Me; StartYaw = night ? night.StartYaw : Rig.Player.transform.eulerAngles.y; Forward = Quaternion.Euler(0f, StartYaw, 0f) * Vector3.forward; StartAt = Spot(16f, 0f); // past the night scene's own camp and its boulders
+            Body.WakeAt = () => (StartAt, StartYaw); Body.Woke = () => { Body.Warmth = Body.Health = 100f; Restart("again", false); };
+            feel = new WorldFeel((x, z) => T.Ground.SurfaceHeight(x, z), c => bodies.Contains(c) || c.transform.IsChildOf(Rig.Player.transform) || c == (wood.Hold != null ? wood.Hold.KeepOut : null)); Ready = true; Restart(First);
+        }
+        Vector3 Spot(float ahead, float right) { var p = StartAt + Forward * ahead + Vector3.Cross(Vector3.up, Forward) * right; p.y = T.Ground.SurfaceHeight(p.x, p.z); return p; }
+        FightPiece Put(string name, Vector3 at, Vector3 size, float yaw, BarrierKind kind)
+        {
+            var g = new GameObject(name); g.transform.SetParent(things.transform, false); g.transform.SetPositionAndRotation(at + Vector3.up * (size.y * 0.5f - 0.1f), Quaternion.Euler(0f, StartYaw + yaw, 0f)); g.transform.localScale = size; g.AddComponent<MeshFilter>().sharedMesh = FightBits.Cube;
+            g.AddComponent<MeshRenderer>().sharedMaterial = kind == BarrierKind.Wood ? FightBits.Mat("wood", new Color(0.33f, 0.25f, 0.17f), 0.15f) : FightBits.Mat("iron", new Color(0.3f, 0.32f, 0.35f), 0.4f, 0.6f); g.AddComponent<BoxCollider>(); var p = g.AddComponent<FightPiece>(); p.Kind = kind; p.Health = ShepherdNumbers.Now.fightPieceHealth; Pieces.Add(p); return p;
+        }
+        public void Restart(string say, bool place = true)
+        {
+            Rounds++; ended = false; if (Fight) Destroy(Fight.gameObject); if (things) Destroy(things); Pieces.Clear(); things = new GameObject("the room's things"); float d = ShepherdNumbers.Now.fightAwayM;
+            for (int i = 0; i < 3; i++) Put("hide wall " + (i + 1), Spot(d * 0.5f, -5f + (i - 1) * 2.05f), new Vector3(2f, 2.3f, 0.2f), 0f, BarrierKind.Wood); // a small wall to hide behind, off the straight line
+            Put("wooden block", Spot(d * 0.45f, 9f), new Vector3(3f, 2.3f, 3f), 0f, BarrierKind.Wood); Put("iron block", Spot(d * 0.45f, 17f), new Vector3(3f, 2.3f, 3f), 0f, BarrierKind.Metal);
+            AmmoAt = Spot(d * 0.5f - 3f, -5f); var box = new GameObject("ammo box"); box.transform.SetParent(things.transform, false); box.transform.SetPositionAndRotation(AmmoAt + Vector3.up * 0.15f, Quaternion.Euler(0f, StartYaw + 12f, 0f)); box.transform.localScale = new Vector3(0.7f, 0.35f, 0.4f); box.AddComponent<MeshFilter>().sharedMesh = FightBits.Cube; box.AddComponent<MeshRenderer>().sharedMaterial = FightBits.Mat("ammo", new Color(0.3f, 0.34f, 0.2f), 0.2f); box.AddComponent<BoxCollider>();
+            if (place) { Body.Warmth = Body.Health = 100f; One.Move.Place(new Vector3(StartAt.x, T.Ground.SurfaceHeight(StartAt.x, StartAt.z), StartAt.z), StartYaw); if (T.Camera) T.Camera.Yaw = StartYaw; }
+            Gun.GateFill(); Gun.TopUpRifle(Gun.rifleSpareMax, Gun.rifleSpareMax); People(); Physics.SyncTransforms();
+            var f = Fight = ShepherdDriver.Make(1, T.Seed * 31 + Rounds, Spot(d, 0f), 1, feel, coneDeg, plateX); ShepherdNumbers.Now.wanderHomeM = ShepherdNumbers.Now.fightHomeM; if (wakeS > 0f) f.Tier.WakeS = wakeS; else wakeS = f.Tier.WakeS; if (cap > 0f) f.Tier.Cap = Mathf.RoundToInt(cap); else cap = f.Tier.Cap;
+            f.Players = () => seen; f.PlayerBodies = () => bodies; f.Shooter = () => (0, Camera.main ? Camera.main.transform.position : Me); f.Jolt = (p, k) => { float m = (p - Me).magnitude; if (m < 45f) Gun.Jolt(k * (1f - m / 45f)); }; f.Harm = Harm; Say(say, 5f); Debug.Log($"ROOM round {Rounds}: the Shepherd {d:0} m ahead, wake {wakeS:0.0} s, cap {cap:0}, plates x{plateX:0.00}");
+        }
+
+        void Harm(int player, float x, Vector3 at)
+        {
+            if (player != 0 || !Body || Body.Dying) return; BitesOnHim++; Sfx.Play("bite", Me + Vector3.up, 0.9f); Gun.Jolt(0.55f); if (GateSafe || Body.Hold || !Body.Cold.healthOn) return;
+            Body.Health = Mathf.Max(0f, Body.Health - x); if (Body.Health <= 0f) { Debug.Log($"ROOM he died after {BitesOnHim} bites"); Body.Kill("the rollers got you"); }
+        }
+        void People()
+        {
+            if (Rig && bodies.Count == 0) foreach (var c in Rig.Player.GetComponentsInChildren<Collider>(true)) bodies.Add(c); seen.Clear();
+            seen.Add(new Seen { Player = 0, At = Me, There = !Body.Dying, RangeM = rangeM, TallM = Rig.Mix && Rig.Mix.Crouched ? 1.15f : 1.8f });
+        }
+        void Hold()
+        {
+            if (One.Clock != null) { One.Clock.Paused = true; float noon = DayClock.DayS(One.Clock.S) * 0.5f; if (Mathf.Abs(One.Clock.T - noon) > 1f) One.Clock.Set(noon); } if (!Body.Dying) Body.Warmth = 100f;
+            var cam = T.Camera; if (cam && !seeHooked && Time.time - readyT > 2f) { seeHooked = true; var hold = wood.Hold; cam.SeeThrough = c => c && (c.gameObject.layer == FightBits.Layer || hold != null && c == hold.KeepOut || c.GetComponent<GE.Survival.Hold.HoldPiece>() != null); } // a roller beside him does not push his view about. The whole rule, never the one before it: the pack wraps whatever stands here in its own, and two that wrap each other never end
+        }
+
+        // the crash site's rifle rules in short: the rifle is out while his hands are empty and no place of the bar is picked (or, with two modes, as the mode says)
+        void GunTick()
+        {
+            if (!Gun) { LoopGun.RifleOnly = true; Gun = Bag.GetComponent<LoopGun>(); if (!Gun) { Gun = Bag.gameObject.AddComponent<LoopGun>(); Gun.makeRange = false; } return; }
+            if (!Gun.Ready) return;
+            if (!armed) { armed = true; GunSheet(); Gun.SetFrame(GunFrame.Rifle, true); Gun.HandOverRifle(); if (!Gun.AmmoOn) Gun.SetAmmo(true); Gun.TopUpRifle(Gun.rifleSpareMax, Gun.rifleSpareMax); gameObject.AddComponent<RoomLate>(); return; }
+            if (LoopModes.Active) { if (Gun.enabled && !LoopModes.WeaponOut) Away(); else if (!Gun.enabled && LoopModes.WeaponOut) Out(); return; }
+            bool busy = Bag.Inv.Selected >= 0 || wood.Hands.Count > 0 || wood.Dragged != null; if (Gun.enabled && busy) Away(); else if (!Gun.enabled && !busy) Out();
+        }
+        void Away() { var h = Gun.Held; Gun.enabled = false; if (h) h.gameObject.SetActive(false); } void Out() { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
+
+        // ---------------- the sliders (the key ` left of 1) ----------------
+        void Keys()
+        {
+            var kb = Keyboard.current; if (kb == null || !kb.backquoteKey.wasPressedThisFrame && !(panel && kb.escapeKey.wasPressedThisFrame)) return; Panel(!panel);
+        }
+        public void Panel(bool open) { panel = open; Rig.Input.enabled = !open; Rig.Player.Move = Vector2.zero; Rig.Player.Sprint = false; Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = open; LoopGun.TriggerTaken = open ? (Func<bool>)(() => true) : null; }
+        void OnGUI()
+        {
+            if (!Ready) return; if (big == null) { big = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height * 0.022f), alignment = TextAnchor.MiddleCenter }; small = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height * 0.016f) }; big.normal.textColor = small.normal.textColor = Color.white; }
+            if (lineT > 0f && !panel) { var r = new Rect(0f, Screen.height * 0.16f, Screen.width, Screen.height * 0.05f); var c = GUI.color; GUI.color = new Color(0f, 0f, 0f, 0.7f); GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), Line, big); GUI.color = c; GUI.Label(r, Line, big); }
+            if (!panel) return; float u = Screen.height * 0.01f; GUI.Box(new Rect(3f * u, 20f * u, 62f * u, 42f * u), ""); GUILayout.BeginArea(new Rect(5f * u, 21.5f * u, 58f * u, 40f * u)); var n = ShepherdNumbers.Now; var t = Fight.Tier;
+            GUILayout.Label("The Shepherd's fight. These change it at once.", small); wakeS = t.WakeS = Slide("seconds from blow to blow", t.WakeS, 0.5f, 8f, "0.0"); cap = Slide("most rollers awake", t.Cap, 1f, 60f, "0"); t.Cap = Mathf.RoundToInt(cap);
+            float x = Slide("health of its plates, times", plateX, 0.1f, 5f, "0.00"); if (Mathf.Abs(x - plateX) > 1e-4f) { Fight.Squad.Life.PlatesTimes(x / plateX); plateX = x; }
+            n.rollerBite = Slide("harm of one roller's leap", n.rollerBite, 0f, 50f, "0"); n.rollerMs = Slide("rollers' speed, m/s", n.rollerMs, 0.5f, 8f, "0.0"); n.fightMagazineAdd = Slide("harm the magazine adds to a round", n.fightMagazineAdd, 0f, 40f, "0");
+            GUILayout.Space(u); if (GUILayout.Button("start the fight again  (Alt+R)", GUILayout.Height(3.4f * u))) { Panel(false); Restart("again"); } GUILayout.Label("` closes this. What you set here is gone when the game closes; the lasting numbers are in Balance/numbers.csv, Tables/enemy_parts.csv and Tables/shepherd_tiers.csv.", small); GUILayout.EndArea();
+        }
+        float Slide(string what, float v, float lo, float hi, string f) { GUILayout.Label($"{what}:  {v.ToString(f, System.Globalization.CultureInfo.InvariantCulture)}", small); return GUILayout.HorizontalSlider(v, lo, hi); }
+    }
+
+    /// <summary>After the one HUD has asked the crash site for a rifle (there is none here): he has one</summary>
+    [DefaultExecutionOrder(29001)]
+    public sealed class RoomLate : MonoBehaviour { void LateUpdate() { LoopModes.HasWeapon = true; } }
+
+    static class Flat { public static float Dist(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); } }
+}

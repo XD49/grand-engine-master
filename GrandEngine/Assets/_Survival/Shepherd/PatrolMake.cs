@@ -22,11 +22,14 @@ namespace GE.Survival.Shepherd
     {
         public static ShepherdNumbers Now = new ShepherdNumbers();
 
-        public float winchS = 1.2f, windupS = 2f, swingPlantS = 1f, loseS = 5f, lostStandS = 8f, turnDegS = 90f, hitLookS = 4f, walkMs = 1.2f, swarmLostS = 3f;
+        public float plantedTurnDegS = 0f, winchS = 1.1f, windupS = 1.5f, swingPlantS = 1.2f, loseS = 5f, lostStandS = 8f, turnDegS = 90f, hitLookS = 4f, walkMs = 1.2f, swarmLostS = 3f;
         public float riseNearM = 3f, riseFarM = 10f, riseFromPlayerM = 6f, riseUnderM = 1.5f, riseApartM = 1.2f, riseBulgeS = 1f, riseRiseS = 0.5f, riseTries = 24f;
         public float sightHoodM = 2f, sightRollerM = 0.9f, sightEveryS = 0.2f, sightChestShare = 0.62f, sightHeadShare = 0.92f;
         public float wanderHomeM = 80f, wanderLegLeastM = 15f, wanderLegMostM = 40f, wanderStandLeastS = 4f, wanderStandMostS = 12f, wanderLookDeg = 60f, wanderArriveM = 2f, wanderGiveUpS = 20f;
         public float pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
+        public float rollerMs = 2.4f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 25f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
+        /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
+        public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPlateX = 1f, fightPieceHealth = 300f;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
     }
 
@@ -44,6 +47,14 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.swarm_lost_s", n => n.swarmLostS, (n, v) => n.swarmLostS = v);
             H<ShepherdNumbers>("shepherd.lost_stand_s", n => n.lostStandS, (n, v) => n.lostStandS = v);
             H<ShepherdNumbers>("shepherd.turn_deg_s", n => n.turnDegS, (n, v) => n.turnDegS = v);
+            H<ShepherdNumbers>("shepherd.planted_turn_deg_s", n => n.plantedTurnDegS, (n, v) => n.plantedTurnDegS = v);
+            H<ShepherdNumbers>("fight.rifle_least", n => n.fightRifleLeast, (n, v) => n.fightRifleLeast = v);
+            H<ShepherdNumbers>("fight.rifle_most", n => n.fightRifleMost, (n, v) => n.fightRifleMost = v);
+            H<ShepherdNumbers>("fight.magazine_add", n => n.fightMagazineAdd, (n, v) => n.fightMagazineAdd = v);
+            H<ShepherdNumbers>("fight.away_m", n => n.fightAwayM, (n, v) => n.fightAwayM = v);
+            H<ShepherdNumbers>("fight.home_m", n => n.fightHomeM, (n, v) => n.fightHomeM = v);
+            H<ShepherdNumbers>("fight.plate_x", n => n.fightPlateX, (n, v) => n.fightPlateX = v);
+            H<ShepherdNumbers>("fight.piece_health", n => n.fightPieceHealth, (n, v) => n.fightPieceHealth = v);
             H<ShepherdNumbers>("shepherd.hit_look_s", n => n.hitLookS, (n, v) => n.hitLookS = v);
             H<ShepherdNumbers>("sight.hood_m", n => n.sightHoodM, (n, v) => n.sightHoodM = v);
             H<ShepherdNumbers>("sight.roller_m", n => n.sightRollerM, (n, v) => n.sightRollerM = v);
@@ -69,6 +80,25 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("pile.unit_m", n => n.pileUnitM, (n, v) => n.pileUnitM = v);
             H<ShepherdNumbers>("pile.layer_m", n => n.pileLayerM, (n, v) => n.pileLayerM = v);
             H<ShepherdNumbers>("pile.join_s", n => n.pileJoinS, (n, v) => n.pileJoinS = v);
+            H<ShepherdNumbers>("roller.move_ms", n => n.rollerMs, (n, v) => n.rollerMs = v);
+            H<ShepherdNumbers>("roller.climb_ms", n => n.rollerClimbMs, (n, v) => n.rollerClimbMs = v);
+            H<ShepherdNumbers>("roller.over_m", n => n.rollerOverM, (n, v) => n.rollerOverM = v);
+            H<ShepherdNumbers>("roller.radius_m", n => n.rollerRadiusM, (n, v) => n.rollerRadiusM = v);
+            H<ShepherdNumbers>("roller.leap_m", n => n.rollerLeapM, (n, v) => n.rollerLeapM = v);
+            H<ShepherdNumbers>("roller.windup_s", n => n.rollerWindupS, (n, v) => n.rollerWindupS = v);
+            H<ShepherdNumbers>("roller.leap_ms", n => n.rollerLeapMs, (n, v) => n.rollerLeapMs = v);
+            H<ShepherdNumbers>("roller.leap_up_m", n => n.rollerLeapUpM, (n, v) => n.rollerLeapUpM = v);
+            H<ShepherdNumbers>("roller.overshoot_m", n => n.rollerOvershootM, (n, v) => n.rollerOvershootM = v);
+            H<ShepherdNumbers>("roller.bite_m", n => n.rollerBiteM, (n, v) => n.rollerBiteM = v);
+            H<ShepherdNumbers>("roller.bite", n => n.rollerBite, (n, v) => n.rollerBite = v);
+            H<ShepherdNumbers>("roller.recover_s", n => n.rollerRecoverS, (n, v) => n.rollerRecoverS = v);
+            H<ShepherdNumbers>("roller.leap_most", n => n.rollerLeapMost, (n, v) => n.rollerLeapMost = v);
+            H<ShepherdNumbers>("roller.stuck_s", n => n.rollerStuckS, (n, v) => n.rollerStuckS = v);
+            H<ShepherdNumbers>("roller.gnaw_s", n => n.rollerGnawS, (n, v) => n.rollerGnawS = v);
+            H<ShepherdNumbers>("roller.gnaw_most", n => n.rollerGnawMost, (n, v) => n.rollerGnawMost = v);
+            H<ShepherdNumbers>("pile.far_m", n => n.pileFarM, (n, v) => n.pileFarM = v);
+            H<ShepherdNumbers>("pile.wait_m", n => n.pileWaitM, (n, v) => n.pileWaitM = v);
+            H<ShepherdNumbers>("pile.over_s", n => n.pileOverS, (n, v) => n.pileOverS = v);
             H<ShepherdNumbers>("guard.join_s", n => n.guardJoinS, (n, v) => n.guardJoinS = v);
             H<ShepherdNumbers>("guard.near_m", n => n.guardNearM, (n, v) => n.guardNearM = v);
             H<ShepherdNumbers>("guard.player_m", n => n.guardPlayerM, (n, v) => n.guardPlayerM = v);

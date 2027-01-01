@@ -480,9 +480,9 @@ grid.rock_allow_m,0.15,m a piece may overlap a rock or a trunk at its edge and s
 grid.block_stones,2,stones one stone block costs (FOUNDATION-1; back when it is taken up),1,12
 grid.block_margin,2,squares drawn round every standing piece of a build of blocks,1,6
 grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth at most,0.5,6
-shepherd.winch_s,1.2,seconds it winches the hammer up before a blow (PATROL-MAKE-1; all its rows work only with patrol.make on once the patrol reads it; director tunes),0.1,20
-shepherd.windup_s,2,seconds it winds up for the one heavy swing; again each time it has walked (stand-in until the new clip),0,30
-shepherd.swing_plant_s,1,seconds of the swing until the staff stands planted upright; then the weight goes up for the first blow (stand-in until the new clip),0,30
+shepherd.winch_s,1.1,seconds it winches the hammer up before a blow (PATROL-MAKE-1; all its rows work only with patrol.make on once the patrol reads it; director tunes),0.1,20
+shepherd.windup_s,1.5,seconds it winds up for the one heavy swing; again each time it has walked (Art's clip of 1 Jan),0,30
+shepherd.swing_plant_s,1.2,seconds of the swing until the staff stands planted upright; then the weight goes up for the first blow (Art's clip of 1 Jan),0,30
 shepherd.lose_s,5,seconds without sight of anyone before it stops striking,0.5,120
 shepherd.walk_ms,1.2,m/s,0.1,10
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60
@@ -523,3 +523,30 @@ guard.turn_deg,45,degrees the shots must come from beside the wall before it mov
 guard.side_s,3,seconds of harm counted to choose which player the wall faces,0.1,60
 guard.keep_attacking,2,rollers that always stay in the attack before any goes to the wall (Coder 3's stand-in),0,60
 guard.arrive_m,2,m from the wall's foot that counts as being there,0.1,20
+roller.move_ms,2.4,m/s it rolls in snow (Systems stand-in 1 Jan; SHEPHERD-FIGHT-1),0.1,20
+roller.climb_ms,1.2,m/s on metal at any angle and up a pile,0.1,10
+roller.over_m,1.5,m: it gets over anything this low without a pile,0,10
+roller.radius_m,0.45,m: half its size,0.1,3
+roller.leap_m,4,m from him it winds up for a leap,0.5,20
+roller.windup_s,0.8,seconds it gathers itself before the leap (the warning),0,10
+roller.leap_ms,9,m/s of the leap,1,40
+roller.leap_up_m,0.6,m it rises in the leap,0,5
+roller.overshoot_m,1,m the leap goes past the place he stood in,0,10
+roller.bite_m,0.75,m from him that the leap hits,0.1,5
+roller.bite,14,health a leap costs him,0,500
+roller.recover_s,1.2,seconds it lies after a leap,0,20
+roller.leap_most,5,that wind up or leap at the same time,1,200
+roller.stuck_s,3,seconds without getting nearer before they pile up at what is in the way,0.5,60
+roller.gnaw_s,25,health a second its spikes take from wood,0,1000
+roller.gnaw_most,2,rollers that eat one piece at the same time,0,50
+pile.far_m,6,m round him in which they pile up when he stands high,1,50
+pile.wait_m,2.5,m from the foot that counts as waiting to join,0.5,20
+pile.over_s,0.8,seconds from one going over the top to the next,0,20
+shepherd.planted_turn_deg_s,0,degrees a second its body turns while the staff stands in the ground (0: only its hood turns so going round it pays),0,360
+fight.rifle_least,8,health: the least a round does in the fight's room (Systems stand-in 1 Jan),0,1000
+fight.rifle_most,12,health: the most a round does in the fight's room before the magazine,0,1000
+fight.magazine_add,4,health the magazine adds to each round in the fight's room,0,1000
+fight.away_m,60,m from his start to the Shepherd in the fight's room,20,110
+fight.home_m,20,m round its place in which it wanders in the fight's room,2,80
+fight.plate_x,1,times the health of every plate in the fight's room (a slider there),0.05,20
+fight.piece_health,300,health of a wall or block in the fight's room,1,100000

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("GE.Survival.ShepherdPlay")]
+
 namespace GE.Survival.Shepherd
 {
     // WHERE A ROLLER COMES UP (the director 1 Jan: "i think roller need to come up from plain ground. Because we wont have it hide in plain sight
