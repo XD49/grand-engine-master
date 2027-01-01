@@ -1,6 +1,6 @@
 ---
 name: art-base-body-state
-description: "1 Jan 2027 Art seat state - MANNEQUIN-4 joints done (140768875), BASE-BODY-REF-1 reference boards in progress (A1 first)"
+description: "1 Jan 2027 Art seat state - v04 rejected (v03 stays); boards A/C done; queue PS2-STUDY-1 (870/1800/3500), then D1 pilot-helmet board, then under-suit concept"
 metadata:
   node_type: memory
   type: project
@@ -11,6 +11,20 @@ metadata:
 The Art seat session (local_860ddac3-c761-41b2-adf9-da21dcd38c18) reports to the Lead (local_02a763ff-6e6d-45ad-a30e-983ccab19d7e).
 
 **1 Jan verdict: v04 REJECTED.** The director said "I like the old version of base model more." v03 stays the game body. v04 files are kept on disk with no more work on them, and there are no more joint fixes unless he asks.
+
+**Orders from the Lead after the boards (1 Jan, newest last; the last one wins):**
+- Director on A: "A1 is the based heated underlayer. A4 is the style of how we are wearing all this make shift item from enemy. agree with A2. A3: I like the helmet design ... when we start equip things it felt like A4 + A3 combine."
+  - UNCLOTHED = A1 wired heated suit over A2 wool long johns, darkened and dirtied. GEARED = A4 makeshift enemy scraps + A3 retro space gear.
+  - Helmet = "The pilot hard helmet in the bottom left photo" on A3 (1950s X-1E pilot: hard shell, visor, oxygen mask, laced partial-pressure suit). NOT mesh hoods.
+- No game screenshots or model rips, ever (not ours to reproduce). The B1 screenshot board and its src/b1 were DELETED from disk and were never in git.
+- Polygon rule, final word: the director said "maybe can be higher poly a little bit ... look at the Metal Gear Solid in PlayStation 2 ... low poly but still enough that it's trying to be high poly". This replaced an earlier "no more polygons" rule.
+- QUEUE:
+  1. PS2-STUDY-1 (first): our own study from the v03 body at 3 whole-body budgets (870 / about 1,800 / about 3,500), frozen Mixamo skeleton. For each budget: a grey wireframe and a smooth-shaded view. Two phone pictures, 1920 wide with big labels: (1) the three close on head + shoulders + collar + one hand, (2) the three from behind at game camera distance. Whole-body count printed big. Say frankly which budget first reads as PS2 and what each step buys. Era budgets from memory are fine, marked as such.
+     - Plan: decimate the Rocketbox Male_Adult_04 (MIT) mesh to each budget. It was downloaded to D:/Game Dev/art-out/ps2-study-1/src/.
+     - Rocketbox head textures are in art-out/base-body-1/src/rocketbox (m004). A photo face may use only CC0 or public-domain sources, or a licence that allows it; Rocketbox is MIT and stays a stand-in.
+  2. C board: done and sent.
+  3. D1 board: the geared look, 1950s-60s hard pilot helmets with visor and mask hose plus the laced pressure suit, beside A4 wraps. Public-domain NASA / air force photos only.
+  4. After his yes on D1: the first under-suit concept on the body, two phone pictures (from behind at game camera, and front).
 
 **Done on 1 Jan 2027**
 - The director asked directly: "adjust the model at the sharp edge at how the leg connect to body. And at the shoulder."
@@ -24,7 +38,7 @@ The Art seat session (local_860ddac3-c761-41b2-adf9-da21dcd38c18) reports to the
 
 **BASE-BODY-REF-1: all 7 boards were sent to the Lead on 1 Jan; waiting for the director's picks.**
 - Boards: reports/art/base-body-ref-1/*.jpg. Scripts: 7a4a841e1.
-- Art's picks: A1 with A4 wraps as found gear; B at 3,500-4,500 tris with a real head of about 1,000-1,200 tris (the head is 136 tris now; the hands already have 150 tris each with fingers); seams placed on clothing seams (raglan or yoke); cold shown as frost-bead and red-skin decals.
+- Art's picks (superseded by the orders above): A1 with A4 wraps as found gear; B at 3,500-4,500 tris with a real head of about 1,000-1,200 tris (the head is 136 tris now; the hands already have 150 tris each with fingers); seams placed on clothing seams (raglan or yoke); cold shown as frost-bead and red-skin decals.
 
 **Earlier brief: BASE-BODY-REF-1, reference boards for the director's phone**
 - Format: 1920 wide, a big title, 4-6 large pictures, and one line on what we take from it. Free sources only. Open each board before sending it, and send each one to the Lead as soon as it is ready.
