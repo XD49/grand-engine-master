@@ -1276,6 +1276,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 O.Move.Place(sp, 0f); cb.Warmth = 100f; cb.Health = 100f; sw.Clear(); { string was = O.Clock.Face; O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 22f)); Say($"  FORCED for the axe on a machine: the clock is set to {O.Clock.Face} (it read {was}), so the machine does not meet the patrol's midnight rule on its way (12-27: at 23:04 it was sent off at 00:00, 40 m short of him)"); } int madeAx = p.SpawnPatrol(1, 1);
                 if (liAx.Inv.CountOf("axe") == 0) liAx.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", 999));
                 int slotAx = -1; for (int i = 0; i < liAx.Inv.BarSlots; i++) if (liAx.Inv.Slots[i].Id == "axe") slotAx = i; liAx.Inv.Selected = slotAx;
+                if (GE.Survival.Loop.LoopModes.Active && p.Gun && p.Gun.enabled) // play.two_modes: the axe is swung in work mode only, and the fight above left the rifle out: the mode key puts it on his back (FORCED: the cursor is the game's)
+                { bool gate = CursorGate.Driven; CursorGate.Driven = true; for (int k = 0; k < 3; k++) { In5.Tick(); yield return null; } yield return Tap5(GE.Survival.Loop.LoopModes.SwitchKey); float tw = Time.time; while (Time.time - tw < GE.Survival.Loop.LoopModes.S.drawS + 0.3f) { In5.Tick(); yield return null; } CursorGate.Driven = gate; liAx.Inv.Selected = slotAx; }
                 int k0Ax = -1; float t0Ax = Time.time; float nearAx = 99f; float nextAxSay = 0f;
                 float waitAx = 150f; /* 12-26: 60 s was too short on seed 3: it starts 81 m off and walks 1.6 to 1.9 m/s, and was 17.4 m off at 60 s */ while (Time.time - t0Ax < waitAx) { cb.Warmth = 100f; cb.Health = 100f; nearAx = 99f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) { float m = Flat(sw.Pos[k] - O.Valley.Player.transform.position).magnitude; if (m < nearAx) { nearAx = m; k0Ax = k; } } if (k0Ax >= 0 && nearAx < 1.8f) break;
                     if (Time.time >= nextAxSay && k0Ax >= 0) { nextAxSay = Time.time + (Time.time - t0Ax < 60f ? 5f : 1f); var me = O.Valley.Player.transform.position; var mp = sw.Pos[k0Ax]; string hit = "nothing"; if (Physics.Linecast(mp + Vector3.up * 0.4f, me + Vector3.up * 0.9f, out var hAx, ~0, QueryTriggerInteraction.Ignore)) hit = $"{hAx.collider.name} at {hAx.distance:0.0} m";
@@ -1333,6 +1335,22 @@ namespace GE.Survival.CrashWatch.EditorTools
                 liAx.Inv.Selected = -1; sw.Clear(); yield return Seconds(0.5f);
             }
             // ---- the second group and midnight (forced here: the switch is off by default) ----
+            if (r.S.ownJobOn)
+            {
+                Say("  NOT ASKED: the three claims that the patrol loses him and walks off at midnight: with its own job on (CrashWatchSettings.ownJobOn) none leaves by the clock any more (CrashWatchPatrol.PatrolTick). Asked instead: what does end a patrol, one far from him and unseen is taken out of the world");
+                O.Move.Place(sp, 0f); cb.Warmth = 100f; cb.Health = 100f; sw.Clear(); yield return Seconds(1f); int made = p.SpawnPatrol(3, 1); yield return Seconds(6f); int left0 = 0, near = 0, seen = 0, out0 = p.OwnRemoved; float last = -1f; var mine = new int[GE.Survival.Swarm.SwarmRig.Max]; var far = new float[mine.Length]; for (int k = 0; k < mine.Length; k++) if (k < sw.Count && sw.IsAlive(k)) { mine[k] = sw.Gen[k] + 1; left0++; }
+                // FORCED: he is put 300 m from the wake spot, on the side farthest from every sleeper (one near him would draw the map)
+                var to = Vector3.forward; float clear = -1f; for (int a = 0; a < 360; a += 15) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward; float n = 9999f; foreach (var s in CrashWatchSleepers.Made) if (s) n = Mathf.Min(n, Flat(s.transform.position - (sp + d * 300f)).magnitude); if (n > clear) { clear = n; to = d; } }
+                var at = sp + to * 300f; O.Move.Place(new Vector3(at.x, T.Gen.Height(at.x, at.z) + 0.5f, at.z), 0f); int left = left0; float tF = Time.time, limit = r.S.removeUnseenS + 30f;
+                while (Time.time - tF < limit && left > 0)
+                {
+                    cb.Warmth = 100f; cb.Health = 100f; yield return null; var me = O.Valley.Player.transform.position; left = 0;
+                    for (int k = 0; k < mine.Length && k < sw.Count; k++) { if (mine[k] == 0) continue; if (sw.IsAlive(k) && sw.Gen[k] + 1 == mine[k]) { left++; far[k] = Flat(sw.Pos[k] - me).magnitude; if (p.SeesAt(sw.Pos[k])) seen++; continue; } mine[k] = 0; last = Time.time - tF; if (far[k] < r.S.removeFarM) near++; }
+                }
+                Check(made == 3 && left0 == 3 && left == 0 && near == 0 && p.OwnRemoved - out0 >= 3, $"what ends a patrol with its own job on: {made} made, {left0} alive as he is put 300 m away (FORCED, {clear:0} m from the nearest sleeper); {left0 - left} are taken out of the world, the last after {last:0} s ({r.S.removeUnseenS:0} s unseen are asked, {limit:0} s allowed), {left} left, {near} of them nearer than {r.S.removeFarM:0} m to him (wanted 0); by the job's own rule {p.OwnRemoved - out0}; frames in which his camera had one in its picture {seen}. That a search which finds nothing ends by itself is the gate cw38's, not asked here");
+                O.Move.Place(sp, 0f); sw.Clear();
+            }
+            else
             {
                 O.Move.Place(sp, 0f); cb.Warmth = 100f; cb.Health = 100f; int outA = p.WalkedOut; int made = p.SpawnPatrol(3, 1); yield return Seconds(6f); float d0 = 0f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) d0 += Flat(sw.Pos[k] - sp).magnitude;
                 O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 0.1f)); yield return Seconds(12f); float d1 = 0f; int alive = 0; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) { d1 += Flat(sw.Pos[k] - sp).magnitude; alive++; }
