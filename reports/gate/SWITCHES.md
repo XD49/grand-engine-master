@@ -516,9 +516,9 @@
 ### The searcher goes after him when trees hide him
 
 - **Its name in the file:** `watch.searcher_last_seen`
-- **What it does:** dead trees may hide him from the flying searcher. It then does not wait: it goes at full speed to where it last saw him, and on along the way he was moving. After 15 s without him it searches in widening turns, up to 40 m round the place it has reached. It is never told where he is. The flash works as before. Its numbers are the rows `searcher.lost_search_s` and `searcher.lost_search_m`.
+- **What it does:** dead trees may hide him from the flying searcher. Out of its sight for 0.6 s (`searcher.lost_after_s`) he counts as lost, so one trunk does not do it. It then does not wait: it goes at full speed to where it last saw him, and on along the way he was moving. After 15 s without him it searches in widening turns, up to 40 m round the place it has reached. It is never told where he is. The flash works as before. Its numbers are the rows `searcher.lost_search_s` and `searcher.lost_search_m`.
 - **Default: OFF.** Off is the searcher as it was: it waits 5 s on the lost spot and then searches round it.
-- **To turn it on:** write `watch.searcher_last_seen,1` beside the rows of the searcher above. Without `watch.searcher` it does nothing.
+- **To turn it on:** write `watch.searcher_last_seen,1` beside the rows of the searcher above. Without `watch.searcher` it does nothing. With `watch.poor_sight,1` also write `watch.hide_trees_n,0`, or the trees count twice.
 - **To turn it off again:** delete the row, or write `watch.searcher_last_seen,0`
 
 ### He sees and hears that he is burning

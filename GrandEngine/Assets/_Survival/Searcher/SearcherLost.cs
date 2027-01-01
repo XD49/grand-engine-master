@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GE.Survival.Searcher
 {
     // SEARCHER-LOST (the director 1 Jan: dead trees may hide him, but on foot he never outruns it), behind watch.searcher_last_seen, OFF = it waits on the lost spot and searches round it.
-    // ON: no wait. At full speed to where it last saw him, then on along the way he was moving, as far as he can have come, for lostS; then widening turns round the place it has reached, lostM wide.
+    // ON: a trunk between for a moment (lostAfterS) is no loss. Then no wait: at full speed to where it last saw him, then on along the way he was moving, as far as he can have come, for lostS; then widening turns round the place it has reached, lostM wide.
     // It is never told where he is after it lost him: only the last place, the way and the pace it SAW. Each player has his own record. A flash goes as before.
     public sealed class SearcherLost
     {
