@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.CrashWatch.EditorTools
 {
     // WALK-UNARMED-1 (Coder 5): with no rifle in his hands, how far his shoulders and hips are turned from the way he goes, and how far a limb goes in one frame.
-    // -cw31 -cw38 -cwPlain -cwSeed 1, with anim.plain_walk,1 or 0 in the -mySwitches file (the same lines for both). -cwPlainFilm <folder> = the film's frames too.
+    // -cw31 -cw38 -cwPlain -cwSeed 1, with anim.plain_walk,1 or 0 in the -mySwitches file (the same lines for both). -cwPlainFilm <folder> = the film's frames too; -cwPlainClip <folder> = the director's short clip, from behind and from the side.
     // FORCED and said in the lines: noon, calm, no machines, the flat place, the axe and the rifle given by the gate. The keys are real keys.
     public static partial class CwProbe
     {
@@ -62,6 +62,21 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Row("fr", "no rifle, forward and right", new[] { Key.W, Key.D }, 1f, 1.5f, 1f, 2f); yield return Row("fl", "no rifle, forward and left", new[] { Key.W, Key.A }, 1f, 1.5f, 7f, 2f);
             yield return Row("back", "no rifle, backward", new[] { Key.S }, 1f, 2f, 4f, 9f); yield return Row("backrun", "no rifle, backward with Shift", new[] { Key.S, Key.LeftShift }, 1f, 1.5f, 4f, 11f);
 
+            // ---- the director's clip: standing, walking, running (Shift, his top speed), from behind by the game's camera, then the same from his right side ----
+            string clip = ArgAfter("-cwPlainClip");
+            if (clip != null)
+            {
+                Directory.CreateDirectory(clip); int shot = 0;
+                foreach (bool side in new[] { false, true })
+                {
+                    T.Player.Teleport(room.At(4f, 0f) + Vector3.up * 0.3f, room.Yaw); fc.Yaw = room.Yaw; fc.Pitch = 10f; fc.ResetClip(); yield return SnowGo(2f);
+                    IEnumerator Go(int frames) { for (int i = 0; i < frames; i++) { TightKeep(); In5.Tick(); yield return null; PlainClipShot(side, Path.Combine(clip, $"c{shot++:0000}.png")); } }
+                    yield return Go(15); In5.Hold(Key.W, true); yield return Go(75); float walkMs = Flat(T.Player.FlatVelocity).magnitude;
+                    In5.Hold(Key.LeftShift, true); yield return Go(75); float runMs = Flat(T.Player.FlatVelocity).magnitude; In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false); yield return Go(20);
+                    Say($"  clip {(side ? "from his right side" : "from behind, the game's camera")}: walking {walkMs:0.00} m/s, running {runMs:0.00} m/s, {shot} frames so far"); Check22(runMs > walkMs * 1.5f, "he runs in the clip");
+                }
+            }
+
             // ---- turning on the spot ----
             foreach (int sign in new[] { 1, -1 })
             {
@@ -83,6 +98,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", LoopCraft.NewAxe()); var lc = UnityEngine.Object.FindAnyObjectByType<LoopCraft>(); Bar("axe"); yield return SnowGo(1.5f); Check22(lc && lc.AxeInHand, "the axe is in his hand");
             yield return Row("axeidle", "the axe in his hand, standing", None, 0f, 1.5f, 4f, 2f); yield return Row("axewalk", "the axe in his hand, walking", W, 1f, 2f, 4f, 1f); yield return PlainStill(W, room, "axe", on, 4f, 1f);
             yield return Row("axejog", "the axe in his hand, running", new[] { Key.W, Key.LeftShift }, 1f, 2f, 4f, 0.5f);
+
+            // ---- the other tools, FORCED into the bar: the shovel and the hammer ----
+            foreach (string tool in new[] { "shovel", "hammer" })
+            {
+                if (inv.Inv.CountOf(tool) == 0) inv.Inv.AddToBar(tool, tool); Bar(tool); yield return SnowGo(1.5f); Say($"  the {tool} picked in the bar: his hand holds it {mix.HandHolds}");
+                yield return Row(tool + "walk", $"the {tool} picked, walking", W, 1f, 2f, 4f, 1f); yield return Row(tool + "jog", $"the {tool} picked, running", new[] { Key.W, Key.LeftShift }, 1f, 2f, 4f, 0.5f); LookShot(1280, 720, PlainPic(tool, on));
+            }
 
             // ---- the rifle: in his hands, put away while he walks, taken again while he walks ----
             inv.Inv.Selected = -1; T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, 0f); yield return SnowGo(0.6f); bool took = pat.TakeRifle(); Check22(took, "FORCED: set down at the lying rifle, the game's own TakeRifle"); yield return SnowGo(2f);
@@ -106,6 +128,18 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             else Check22(plainRows["walk"].Plain < 0.01f && plainRows["idle"].Plain < 0.01f && plainRows["axewalk"].Plain < 0.01f, "off: the rifle set plays, as before");
             In5.End(); Time.captureFramerate = 0;
+        }
+        static string ArgAfter(string name) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        // a frame of the clip: as the game's camera stands, or from 3.4 m to his right, going along with him
+        static void PlainClipShot(bool side, string file)
+        {
+            var cam = Cam(); var p0 = cam.transform.position; var r0 = cam.transform.rotation;
+            if (side)
+            {
+                var me = T.Player.transform; var right = Quaternion.Euler(0f, T.Camera.Yaw, 0f) * Vector3.right; var at = me.position + right * 3.4f + Vector3.up * 1.2f;
+                cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(me.position + Vector3.up * 0.95f - at));
+            }
+            LookShot(1280, 720, file); cam.transform.SetPositionAndRotation(p0, r0);
         }
         static string PlainPic(string tag, bool on) { const string dir = "../reports/anim/walk-unarmed-1/"; Directory.CreateDirectory(dir); return Path.GetFullPath(dir + $"{(on ? "new" : "today")}_{tag}.png"); }
         static IEnumerator PlainStill(Key[] keys, TightRoom room, string tag, bool on, float x, float z)

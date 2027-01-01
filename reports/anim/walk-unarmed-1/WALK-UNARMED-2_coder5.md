@@ -39,6 +39,14 @@ The legs' pace equals his speed in every row. His speeds are as today.
 
 The plain clips' speeds were written into the wrong list of `MixSettings.asset`, so the legs found no pace: he played the run clip while walking, then slowed to half pace, and a knee flicked 32 cm in a frame. The rows are in the right list now, the knee is at 20 cm at most, and the probe has two new checks for it (pace, and walk or run).
 
+## Sprint, and what he does with a tool in hand
+
+- **Sprint:** the game has two paces only, walking (1.7 m/s) and Shift (3.5 m/s). Shift is his sprint, and it is the row called jogging here, so his top speed is measured: shoulders +1, hips -1 deg.
+- **Axe:** measured, walking and running. Legs, hips and chest go in the plain set, square to his way. The arm hangs and carries the axe as today; it does not swing with the step.
+- **Shovel:** the same rule as the axe, by the code. Not measured yet.
+- **Hammer:** the body goes in the plain set, but the code does not count it as held, so his arms swing as with empty hands. Not measured yet.
+- The next run measures shovel and hammer, and takes the clip: `-cwPlainClip <folder>`.
+
 ## The axe
 
 Today: the rifle set for the body, the arms hung by code, and its own clips for the chops. New: the plain set for the body, arms as today. Proposal: keep that. An axe walk set (Melee_Axe_47) is on disk if he wants the axe carried with more weight.
