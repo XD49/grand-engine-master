@@ -40,6 +40,39 @@ namespace GE.Survival.Hud.EditorTools
             return (shut, differ);
         }
 
+        /// <summary>the cells within 2 m of that trunk: shut or open on the stored map, and the ground at the middle and at the 25 places of each where the rule asks for a body</summary>
+        static Dictionary<int, (bool shut, Vector2 mid, float[] feet)> CellsRound(SwarmRig sw, CrashLogs.Log l)
+        {
+            var d = new Dictionary<int, (bool, Vector2, float[])>(); var open = Map<byte[]>(sw, "open"); var o = Map<Vector2>(sw, "fo"); float fc = Map<float>(sw, "fc"); Vector2 a = new Vector2(l.A.x, l.A.z), b = new Vector2(l.B.x, l.B.z);
+            for (int c = 0; c < open.Length; c++) { var m = new Vector2(o.x + (c % sw.Nx + 0.5f) * fc, o.y + (c / sw.Nx + 0.5f) * fc); if (CrashLane.Seg(m, a, b) > 2f) continue; var f = new float[25]; for (int k = 0; k < 25; k++) f[k] = FeetAt(new Vector3(m.x + (k / 5 - 2) * fc * 0.25f, 0f, m.y + (k % 5 - 2) * fc * 0.25f)); d[c] = (open[c] == 0, m, f); }
+            return d;
+        }
+        /// <summary>how far the trunk stands out of that ground in this cell, m: its highest top within a body's 25 cm of one of the 25 places, over the ground at that place, and in the cell's box over the ground in its middle. Less than nothing: not there</summary>
+        static float StandsOut(CrashLogs.Log l, Vector2 mid, float[] feet, float fc)
+        {
+            float R = ThickM(l), most = -9f; int n = Mathf.CeilToInt(Vector3.Distance(l.A, l.B) / 0.02f);
+            for (int i = 0; i <= n; i++)
+            {
+                var q = Vector3.Lerp(l.A, l.B, i / (float)n); var at = new Vector2(q.x, q.z); if ((at - mid).sqrMagnitude > 4f) continue;
+                void Ask(float off, float feetY) { if (off < R) most = Mathf.Max(most, q.y + Mathf.Sqrt(R * R - off * off) - feetY); } // the trunk's round back: its top is lower to the side of its line
+                for (int k = 0; k < 25; k++) Ask(Mathf.Max(0f, Vector2.Distance(at, mid + new Vector2(k / 5 - 2, k % 5 - 2) * (fc * 0.25f)) - 0.25f), feet[k]);
+                Ask(new Vector2(Mathf.Max(0f, Mathf.Abs(at.x - mid.x) - 0.45f), Mathf.Max(0f, Mathf.Abs(at.y - mid.y) - 0.45f)).magnitude, feet[12]);
+            }
+            return most;
+        }
+        /// <summary>each cell that is otherwise than before: right only where the trunk now stands more than 20 cm (the step a body walks over) out of the measured ground and before did not, or the other way round</summary>
+        static bool ChangedRight(SwarmRig sw, CrashLogs.Log l, Dictionary<int, (bool shut, Vector2 mid, float[] feet)> was, out string say)
+        {
+            var now = CellsRound(sw, l); float fc = Map<float>(sw, "fc"); int n = 0, right = 0; say = "";
+            foreach (var kv in was)
+            {
+                if (!now.TryGetValue(kv.Key, out var b)) { n++; say += " a cell is gone from the map;"; continue; } var a = kv.Value; if (a.shut == b.shut) continue; n++; float h0 = StandsOut(l, a.mid, a.feet, fc), h1 = StandsOut(l, b.mid, b.feet, fc); bool ok = b.shut ? h0 <= 0.20f && h1 > 0.20f : h0 > 0.20f && h1 <= 0.20f; if (ok) right++;
+                float low = 9f, high = -9f; for (int k = 0; k < 25; k++) { float d = b.feet[k] - a.feet[k]; low = Mathf.Min(low, d); high = Mathf.Max(high, d); }
+                say += $" ({a.mid.x:0.0}, {a.mid.y:0.0}) {(b.shut ? "closed" : "opened")}: the trunk stood out {h0 * 100f:0.0} cm, now {h1 * 100f:0.0} cm, the ground there moved {low * 100f:0.0} to {high * 100f:0.0} cm{(ok ? "" : " NOT EXPLAINED")};";
+            }
+            say = n == 0 ? "no cell is otherwise than before" : $"{n} cells otherwise than before, {right} of them because the trunk passed 20 cm over the ground:{say}"; return right == n;
+        }
+
         static IEnumerator TrunksAsked(CrashWatchPatrol patrol)
         {
             var sw = patrol.Swarm; var r = CrashWatchRig.I; var life = patrol.Life; var logs = r.LogsNow; O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f); O.Snow.SetWeatherNow(WeatherKind.Clear); yield return Kept(3);
@@ -60,7 +93,7 @@ namespace GE.Survival.Hud.EditorTools
             }
             Say(log != null, $"a trunk with room on both sides: {rooms} of {tried} places looked at{(log == null ? "" : $"; the nearest to the wake place: a '{log.Name}' of {log.ButtCm:0} cm, {Vector3.Distance(log.A, log.B):0.0} m long, at ({mid.x:0.0}, {mid.z:0.0}), {best:0} m from it")}"); if (log == null) yield break;
             var still = RoundTrunk(sw, log); O.Move.Place(him + Vector3.up * 0.1f, 0f); yield return Until(() => log.P != null, 30); yield return Kept(8); // it settles
-            Say(log.P != null && !log.His, $"he stands 3 m from it and it is a real log now ({log.P != null}), not his ({!log.His})"); if (log.P == null) yield break; int reads = patrol.TrunkReads, wreckN = patrol.WreckOnMap;
+            Say(log.P != null && !log.His, $"he stands 3 m from it and it is a real log now ({log.P != null}), not his ({!log.His})"); if (log.P == null) yield break; int reads = patrol.TrunkReads, wreckN = patrol.WreckOnMap; var first = CellsRound(sw, log);
 
             var real = RoundTrunk(sw, log); Say(real.shut > 0 && real.shut == still.shut && real.differ == 0, $"round it {still.shut} cells were closed while it was a still shape, {real.shut} now that it is real; the rule says otherwise in {real.differ}"); MapDiffers("the trunk is real", patrol);
 
@@ -68,7 +101,7 @@ namespace GE.Survival.Hud.EditorTools
             // the same with the rule off: the check must see them walk through
             CrashWatchPatrol.TrunksBlock = false; yield return Kept(1); Physics.SyncTransforms(); sw.ReadGround(); var without = RoundTrunk(sw, log); Log($"   --   the rule off by hand: round it {without.shut} cells are closed, {real.shut - without.shut} fewer");
             yield return ThreeCome("the rule off by hand", patrol, log, him, it, mid, false);
-            CrashWatchPatrol.TrunksBlock = true; yield return Kept(1); Physics.SyncTransforms(); sw.ReadGround(); var again = RoundTrunk(sw, log); Say(without.shut < real.shut && again.shut == real.shut, $"the rule on again: {again.shut} cells closed round it, {without.shut} without it");
+            CrashWatchPatrol.TrunksBlock = true; yield return Kept(1); Physics.SyncTransforms(); sw.ReadGround(); var again = RoundTrunk(sw, log); bool fair = ChangedRight(sw, log, first, out string why); Say(without.shut < real.shut && again.differ == 0 && fair, $"the rule on again: {again.shut} cells closed round it ({real.shut} at first), {without.shut} without it; {why}"); var second = CellsRound(sw, log);
 
             // all of them still shapes, then real again: nothing of the map changes and no cell is read for it
             var was = CopyMap(sw); logs.Paused = true; yield return Kept(7); bool drawn = log.P == null; var a = RoundTrunk(sw, log); int reads2 = patrol.TrunkReads; logs.Paused = false; yield return Until(() => log.P != null, 20); yield return Kept(7); var b = RoundTrunk(sw, log); int turned = 0; var now = Map<byte[]>(sw, "open"); for (int c = 0; c < now.Length; c++) if (now[c] != was.Open[c]) turned++;
@@ -80,7 +113,7 @@ namespace GE.Survival.Hud.EditorTools
             var cut = RoundTrunk(sw, log); Say(log.His && patrol.TrunkReads == reads + 1 && cut.shut < real.shut && cut.differ == 0, $"cut after {hits} strikes it is his ({log.His}): {real.shut} cells were closed round it, {cut.shut} are now, the rule says otherwise in {cut.differ}; read again {patrol.TrunkReads - reads} time(s), {patrol.TrunkReadMs:0.0} ms in that frame"); MapDiffers("the trunk is cut", patrol);
             Log("   --   " + O.LoadDebug(save)); yield return Kept(7); File.Delete(save); patrol = CrashWatchPatrol.I; patrol.EnsureSwarm(); yield return Kept(2); sw = patrol.Swarm; yield return Until(() => Map<byte[]>(sw, "open") != null, 20); yield return Kept(1);
             CrashLogs.Log twin = null; foreach (var l in CrashWatchRig.I.LogsNow.Logs) if ((l.A - log.A).sqrMagnitude < 1e-4f) twin = l; if (twin == null) { Say(false, "after the load the trunk is there"); yield break; }
-            var back = RoundTrunk(sw, twin); Say(!twin.His && back.shut == real.shut && back.differ == 0, $"the save from before the cut: it is the wreck's again ({!twin.His}), {back.shut} cells closed round it, the rule says otherwise in {back.differ}"); MapDiffers("the save loaded", patrol);
+            var back = RoundTrunk(sw, twin); bool fair2 = ChangedRight(sw, twin, second, out string why2); Say(!twin.His && back.differ == 0 && fair2, $"the save from before the cut: it is the wreck's again ({!twin.His}), {back.shut} cells closed round it ({again.shut} before the save), the rule says otherwise in {back.differ}; {why2}"); MapDiffers("the save loaded", patrol);
         }
 
         /// <summary>Three are sent at him from the other side of the trunk, 30 s. must: none may pass through it and one must reach him. Else: at least one must be seen in it, or the check is blind</summary>
