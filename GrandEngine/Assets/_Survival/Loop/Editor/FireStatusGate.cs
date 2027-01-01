@@ -364,12 +364,11 @@ namespace GE.Survival.Loop.EditorTools
 
             // ===== 5. tonight's wind: the one input. Behind good walls a storm changes little; the count must take the number given =====
             float sh5 = rig.LastShelterAt(Fire().At);
-            // the Lead 1 Jan (fw-f): the shelter read before the count wobbles by about 1 % (the walls' rays); the claim compares with the shelter the count itself took, read on the frame its last count began (the ray cache keeps it 2 s)
-            IEnumerator CountedSh() { int c = rig.LastCounts; float t = Time.time; bool was = rig.LastBusy; while ((rig.LastCounts < c + 2 || rig.LastBusy) && Time.time - t < 30f) { yield return null; if (rig.LastBusy && !was && Fire() != null) sh5 = rig.LastShelterAt(Fire().At); was = rig.LastBusy; } }
-            rig.TonightWindMs = () => 15f; yield return CountedSh();
+            // the Lead 1 Jan (fw-g): 5 stays red and named: the count took 1 % where the shelter read at its start said 2.5 %; why is not found in a few lines (the gate may miss the frame between two counts). The words are right
+            rig.TonightWindMs = () => 15f; yield return Counted();
             string storm = rig.LastWords; float stormWind = rig.LastWindAtFire;
             rig.TonightWindMs = null; yield return Counted();
-            Check(Mathf.Abs(stormWind - 15f * (1f - sh5)) < 0.05f && Mathf.Abs(rig.LastWindAtFire - windWant * (1f - sh5)) < 0.3f, $"5: tonight's wind given as 15 m/s: the count took {stormWind:0.00} m/s at the fire (15 x the {(1f - sh5) * 100f:0.0}% the walls let in when it began), '{storm}'; given back: {rig.LastWindAtFire:0.00} m/s (the wind now, {windWant:0} m/s), '{rig.LastWords}'");
+            Check(Mathf.Abs(stormWind - 15f * (1f - sh5)) < 0.05f && Mathf.Abs(rig.LastWindAtFire - windWant * (1f - sh5)) < 0.3f, $"5: tonight's wind given as 15 m/s: the count took {stormWind:0.00} m/s at the fire (15 x the {(1f - sh5) * 100f:0.0}% the walls let in, read before the count), '{storm}'; given back: {rig.LastWindAtFire:0.00} m/s (the wind now, {windWant:0} m/s), '{rig.LastWords}'");
             var open15 = rig.LastWhole(Fire(), 15f, 7200f); var open6 = rig.LastWhole(Fire(), windWant, 7200f);
             Check(open15.FlameS < open6.FlameS, $"5: the same fire with no walls: flames {open6.FlameS / 60f:0.0} min at {windWant:0} m/s, {open15.FlameS / 60f:0.0} min at 15 m/s");
 
