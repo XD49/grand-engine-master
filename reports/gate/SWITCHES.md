@@ -191,6 +191,14 @@
 - **To turn it on:** write `crash.hull_open,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.hull_open,0`
 
+### The wreck's trunks stop the machines
+
+- **Its name in the file:** `crash.trunks_block`
+- **What it does:** the machines walk round every trunk of the wreck he has not touched, also near him, where the trunks are real logs. A thick one also stops a bite. Once he cuts or moves a trunk, they can walk there again.
+- **Default: OFF.** Off, a machine can walk through a wreck trunk near him. It does nothing without `crash.real_logs`.
+- **To turn it on:** write `crash.trunks_block,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.trunks_block,0`
+
 ### The hull's walls are solid
 
 - **Its name in the file:** `crash.wall_solid`
