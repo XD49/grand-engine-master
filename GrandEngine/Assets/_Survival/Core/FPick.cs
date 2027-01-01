@@ -203,7 +203,6 @@ namespace GE.Survival.Core
                 Shown = default;
                 return;
             }
-            var said = WillAct.Said;
             WillAct.Thing best = default;
             bool any = false;
             if (!FKey.CoreOwns)
@@ -211,15 +210,7 @@ namespace GE.Survival.Core
                 var cross = Cross();
                 bool holding = locked && held;
                 var least = new Score { Class = 9 };
-                // a part that still reads the key by itself (the list in reports/look-at-1) cannot stand down, so what it says goes first
-                foreach (var t in said)
-                {
-                    if (t.On != WillAct.Key.F || any) continue;
-                    if (holding && owner && t.By != owner) continue;
-                    best = t;
-                    any = true;
-                }
-                if (!any)
+                // AIM-OUTLINE-2 (the Lead 1 Jan): no part's own word goes first any more; every F thing is an offer, scored by the one rule
                 {
                     foreach (var t in takers)
                     {

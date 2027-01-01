@@ -66,14 +66,15 @@ namespace GE.Survival.Core
             }
         }
 
+        // AIM-OUTLINE-2 (the Lead 1 Jan): F is not said here any more: what F is for is FPick's offers alone (Register)
         public static void Say(Key on, Object by, object what, Transform root)
         {
-            if (SwitchOn && root) Said.Add(new Thing(on, by, what, root, default, default, 0f));
+            if (SwitchOn && root && on != Key.F) Said.Add(new Thing(on, by, what, root, default, default, 0f));
         }
 
         public static void Say(Key on, Object by, object what, Vector3 a, Vector3 b, float r)
         {
-            if (SwitchOn) Said.Add(new Thing(on, by, what, null, a, b, r));
+            if (SwitchOn && on != Key.F) Said.Add(new Thing(on, by, what, null, a, b, r));
         }
 
         public static void Did(Key on, Object by, object what)
