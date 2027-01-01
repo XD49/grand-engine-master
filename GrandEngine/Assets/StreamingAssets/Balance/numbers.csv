@@ -484,10 +484,25 @@ shepherd.winch_s,1.2,seconds it winches the hammer up before a blow (PATROL-MAKE
 shepherd.rail_up_s,3,seconds to swing the rail upright before the first winch; again each time it has walked,0,60
 shepherd.rail_up_hurt_s,6,the same with a knee or an arm gone,0,60
 shepherd.lose_s,5,seconds without sight of anyone before it stops striking,0.5,120
-shepherd.plant_max_m,60,m: nearer than this it plants and stays; farther it walks after him,5,500
 shepherd.walk_ms,1.2,m/s,0.1,10
 shepherd.hoist_broken_wake_s,0,seconds from blow to blow with the hoist motor broken; 0 = it wakes nobody any more (the Lead's order; Systems proposes 6),0,120
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60
+shepherd.lost_stand_s,8,seconds it stands and looks round after it lost everyone; then it wanders on (Lead stand-in; number Coder 3),0,300
+shepherd.turn_deg_s,90,degrees a second its hood turns,5,1000
+shepherd.hit_look_s,4,seconds it looks the way a hit came from; it fights only if it then sees someone; 0 = it does not turn,0,60
+sight.hood_m,2,m over the ground: the eye in the Shepherd's hood (Lead stand-in),0.2,8
+sight.roller_m,0.9,m over the ground: a roller's iris (Lead stand-in),0.1,4
+sight.every_s,0.2,seconds from one look to the next,0.02,2
+sight.chest_share,0.62,share of the player's height now: the first point looked for (the chest),0.1,1
+sight.head_share,0.92,the same: the second point (the head); so a low wall does not hide one who stands,0.1,1
+wander.home_m,80,m from where it was made that it stays within,10,2000
+wander.leg_least_m,15,m from one stop to the next at least,2,500
+wander.leg_most_m,40,the same at most,2,500
+wander.stand_least_s,4,seconds it stands at a stop at least,0,600
+wander.stand_most_s,12,the same at most,0,600
+wander.look_deg,60,degrees to each side its hood sweeps while it stands,0,180
+wander.arrive_m,2,m from a stop that counts as there,0.2,20
+wander.give_up_s,20,seconds longer than the walk should take before it drops a stop it cannot reach,1,300
 shell.cell_m,3,m: one sleeping shell to a square of this side at most; at 4 the ground round a tier 8 Shepherd is too empty for its 40,1,100
 shell.fill,1,share of the squares that hold a shell,0,1
 shell.near_m,6,m from the Shepherd a shell wakes at the nearest,0,100

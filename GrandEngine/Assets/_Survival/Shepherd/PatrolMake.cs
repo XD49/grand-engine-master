@@ -22,8 +22,10 @@ namespace GE.Survival.Shepherd
     {
         public static ShepherdNumbers Now = new ShepherdNumbers();
 
-        public float winchS = 1.2f, railUpS = 3f, railUpHurtS = 6f, loseS = 5f, plantMaxM = 60f, walkMs = 1.2f, hoistBrokenWakeS = 0f, swarmLostS = 3f;
+        public float winchS = 1.2f, railUpS = 3f, railUpHurtS = 6f, loseS = 5f, lostStandS = 8f, turnDegS = 90f, hitLookS = 4f, walkMs = 1.2f, hoistBrokenWakeS = 0f, swarmLostS = 3f;
         public float shellCellM = 3f, shellFill = 1f, shellNearM = 6f, shellFarM = 12f, shellFromPlayerM = 6f, shellRiseS = 1f, shellBackDays = 3f, shellEndless = 1f;
+        public float sightHoodM = 2f, sightRollerM = 0.9f, sightEveryS = 0.2f, sightChestShare = 0.62f, sightHeadShare = 0.92f;
+        public float wanderHomeM = 80f, wanderLegLeastM = 15f, wanderLegMostM = 40f, wanderStandLeastS = 4f, wanderStandMostS = 12f, wanderLookDeg = 60f, wanderArriveM = 2f, wanderGiveUpS = 20f;
         public float pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
     }
@@ -38,10 +40,25 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.rail_up_s", n => n.railUpS, (n, v) => n.railUpS = v);
             H<ShepherdNumbers>("shepherd.rail_up_hurt_s", n => n.railUpHurtS, (n, v) => n.railUpHurtS = v);
             H<ShepherdNumbers>("shepherd.lose_s", n => n.loseS, (n, v) => n.loseS = v);
-            H<ShepherdNumbers>("shepherd.plant_max_m", n => n.plantMaxM, (n, v) => n.plantMaxM = v);
             H<ShepherdNumbers>("shepherd.walk_ms", n => n.walkMs, (n, v) => n.walkMs = v);
             H<ShepherdNumbers>("shepherd.hoist_broken_wake_s", n => n.hoistBrokenWakeS, (n, v) => n.hoistBrokenWakeS = v);
             H<ShepherdNumbers>("shepherd.swarm_lost_s", n => n.swarmLostS, (n, v) => n.swarmLostS = v);
+            H<ShepherdNumbers>("shepherd.lost_stand_s", n => n.lostStandS, (n, v) => n.lostStandS = v);
+            H<ShepherdNumbers>("shepherd.turn_deg_s", n => n.turnDegS, (n, v) => n.turnDegS = v);
+            H<ShepherdNumbers>("shepherd.hit_look_s", n => n.hitLookS, (n, v) => n.hitLookS = v);
+            H<ShepherdNumbers>("sight.hood_m", n => n.sightHoodM, (n, v) => n.sightHoodM = v);
+            H<ShepherdNumbers>("sight.roller_m", n => n.sightRollerM, (n, v) => n.sightRollerM = v);
+            H<ShepherdNumbers>("sight.every_s", n => n.sightEveryS, (n, v) => n.sightEveryS = v);
+            H<ShepherdNumbers>("sight.chest_share", n => n.sightChestShare, (n, v) => n.sightChestShare = v);
+            H<ShepherdNumbers>("sight.head_share", n => n.sightHeadShare, (n, v) => n.sightHeadShare = v);
+            H<ShepherdNumbers>("wander.home_m", n => n.wanderHomeM, (n, v) => n.wanderHomeM = v);
+            H<ShepherdNumbers>("wander.leg_least_m", n => n.wanderLegLeastM, (n, v) => n.wanderLegLeastM = v);
+            H<ShepherdNumbers>("wander.leg_most_m", n => n.wanderLegMostM, (n, v) => n.wanderLegMostM = v);
+            H<ShepherdNumbers>("wander.stand_least_s", n => n.wanderStandLeastS, (n, v) => n.wanderStandLeastS = v);
+            H<ShepherdNumbers>("wander.stand_most_s", n => n.wanderStandMostS, (n, v) => n.wanderStandMostS = v);
+            H<ShepherdNumbers>("wander.look_deg", n => n.wanderLookDeg, (n, v) => n.wanderLookDeg = v);
+            H<ShepherdNumbers>("wander.arrive_m", n => n.wanderArriveM, (n, v) => n.wanderArriveM = v);
+            H<ShepherdNumbers>("wander.give_up_s", n => n.wanderGiveUpS, (n, v) => n.wanderGiveUpS = v);
             H<ShepherdNumbers>("shell.cell_m", n => n.shellCellM, (n, v) => n.shellCellM = v);
             H<ShepherdNumbers>("shell.fill", n => n.shellFill, (n, v) => n.shellFill = v);
             H<ShepherdNumbers>("shell.near_m", n => n.shellNearM, (n, v) => n.shellNearM = v);

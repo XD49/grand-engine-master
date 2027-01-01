@@ -55,12 +55,16 @@ namespace GE.Survival.Shepherd
         public void Back(int id) => Spent.Remove(id);
     }
 
-    /// <summary>One player as the Shepherd knows them this step: the id, the place, and whether any of the patrol sees them</summary>
-    public struct Seen { public int Player; public Vector3 At; public bool Visible; }
+    /// <summary>A player as the game gives them. At: the feet. There: can be seen at all (not dead, not gone). RangeM: from how far a machine sees
+    /// them where they stand now: today's rows patrol.sight_* (day, night or fog, forest), without the extra for a fire. TallM: as the body stands now</summary>
+    public struct Seen { public int Player; public Vector3 At; public bool There; public float RangeM, TallM; }
 
     static class Flat
     {
         public static float Dist(Vector3 a, Vector3 b) { float x = a.x - b.x, z = a.z - b.z; return Mathf.Sqrt(x * x + z * z); }
+        public static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        public static Vector3 Turned(Vector3 d, float deg) { float a = (Yaw(d) + deg) * Mathf.Deg2Rad; return new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); }
+        public static Vector3 Toward(Vector3 d, Vector3 want, float deg) => Turned(d, Mathf.Clamp(Mathf.DeltaAngle(Yaw(d), Yaw(want)), -deg, deg));
         public static Vector3 Dir(Vector3 from, Vector3 to) { float x = to.x - from.x, z = to.z - from.z, m = Mathf.Sqrt(x * x + z * z); return m < 1e-4f ? new Vector3(0f, 0f, 1f) : new Vector3(x / m, 0f, z / m); }
     }
 }
