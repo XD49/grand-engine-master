@@ -27,6 +27,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Colliders for this many (the gun's targets), within this range, m: every one within closeM first, then the ones nearest the camera's aim line (by angle), so any one you can see and aim at answers a shot")] public int colliders = 96; public float colliderRangeM = 150f, colliderCloseM = 4f;
         [Tooltip("Flow map: cell size, m; rebuilt at most this often, s; CPU per frame for a rebuild in progress, ms")] public float flowCellM = 1f, flowEveryS = 0.2f, flowBudgetMs = 0.8f;
         [Tooltip("Flow map: a local window this wide round the site (the sleeper), m; outside it they run straight at the window")] public float windowM = 128f;
+        [Tooltip("MAP-READ-1: the map moves to another place (a sleeper he comes near, the crash again): this much of the new one is read each frame, ms; until it is whole they walk on the old one")] public float siteReadMs = 1f;
         [Tooltip("A climb higher than this between neighbouring cells blocks (a rock face), m per cell (0.9 at 1 m = 42 deg)")] public float maxStepM = 0.9f;
         [Tooltip("A drop down higher than this between neighbouring cells blocks; lower ones they jump down, m")] public float dropM = 2.5f;
         [Tooltip("Uphill: each metre of rise adds this many cells' cost; speed x (1 - this x the slope) going up")] public float climbCost = 4f, climbSlow = 0.8f;
@@ -116,7 +117,7 @@ namespace GE.Survival.Swarm
         public Vector3 Target;                         // where the flow leads (the player, the pulse source)
         public bool FollowPlayer = true;
         public Vector3 Site;              // the flow window's centre (the sleeper); unset = the player's start
-        bool siteSet; public void SetSite(Vector3 p) { Site = p; siteSet = true; main = null; hgt = null; }
+        bool siteSet; public void SetSite(Vector3 p) { Site = p; siteSet = true; main = null; hgt = null; soonOn = false; }
         // the world's own blocks the flat ground cannot see (the one world: open water; rocks): true = no way through
         public System.Func<float, float, bool> Blocked;
         // HULL-NIGHT-BUGS-1 (Lead grant 12-28, 'solid means solid'): a scene may name a solid floor over the ground (a machine stands on it, as he does) and a rule that keeps a body out of a solid
@@ -177,16 +178,17 @@ namespace GE.Survival.Swarm
             if (!siteSet) Site = Host.StartPoint;
             fc = settings.flowCellM; fnx = fnz = Mathf.Max(8, Mathf.RoundToInt(settings.windowM / fc)); fo = new Vector2(Site.x - fnx * fc * 0.5f, Site.z - fnz * fc * 0.5f);
             int n = fnx * fnz; hgt = new float[n]; open = new byte[n]; wall = new byte[n]; wallId = new int[n]; wallLow = new int[n]; wallTop = new float[n]; topAll = new float[n]; lowMin = new float[n]; climbBusy = new float[n]; climbClaim = new float[n]; claimBy = new int[n]; wallsSeen = int.MinValue;
-            ReadGround(); Walls();
+            if (soonWhole) SoonTake(); else ReadGround(); Walls();
             hashHead = new int[n]; hashNext = new int[Max];
             main = new Flow(this); toPlayer = new Flow(this); kind = null; mainHigh = toPlayerHigh = null; asks.Clear();
         }
         public bool InWindow(Vector3 p) => hgt != null && p.x >= fo.x && p.z >= fo.y && p.x < fo.x + fnx * fc && p.z < fo.y + fnz * fc;
         // the same ground the one world reads (the host's GroundData: firm ground + snow); off its grid or blocked by the world = closed
-        public void ReadGround() { if (hgt == null || Host == null || Host.Ground == null) return; solidsSeen = SwarmSolids.Version; ReadCells(0, 0, fnx - 1, fnz - 1); }
+        public void ReadGround() { SoonOver(); if (hgt == null || Host == null || Host.Ground == null) return; solidsSeen = SwarmSolids.Version; ReadCells(0, 0, fnx - 1, fnz - 1); }
         // ENV-1: only the cells this box touches (a hole in the ice): the flow is made again round it
         public void ReadGround(Vector2 min, Vector2 max)
         {
+            SoonOver(min, max);
             if (hgt == null || Host == null || Host.Ground == null) return; // not set up yet: the set-up reads it all
             ReadCells(Mathf.Max(0, Mathf.FloorToInt((min.x - fo.x) / fc)), Mathf.Max(0, Mathf.FloorToInt((min.y - fo.y) / fc)), Mathf.Min(fnx - 1, Mathf.FloorToInt((max.x - fo.x) / fc)), Mathf.Min(fnz - 1, Mathf.FloorToInt((max.y - fo.y) / fc)));
         }
@@ -204,10 +206,19 @@ namespace GE.Survival.Swarm
                 for (int x = x0; x <= x1; x++)
                 {
                     float wx = fo.x + (x + 0.5f) * fc, wz = fo.y + (z + 0.5f) * fc; int c = z * fnx + x;
-                    bool on = !gc.Closed(wx, wz, feet, Blocked); // the shared ground call: the land's edge, the scene's older hook, the handed-over solids, deep open water (its switch off = as before)
-                    open[c] = (byte)(on ? 1 : 0); hgt[c] = on ? g.SurfaceHeight(wx, wz) : 0f;
-                    if (settings.groundRules) { if (snowC == null || snowC.Length != open.Length) { snowC = new byte[open.Length]; SnowCostCells = 0; } if (snowC[c] != 0) SnowCostCells--; snowC[c] = SnowPrice(on ? SnowLeaves(gc, wx, wz, feet) : 1f); if (snowC[c] != 0) SnowCostCells++; } // ENEMY-GROUND-1: a cell where the snow halves the speed costs 2 more
+                    CellRead(g, gc, feet, wx, wz, out open[c], out hgt[c], out byte snow);
+                    if (settings.groundRules) { if (snowC == null || snowC.Length != open.Length) { snowC = new byte[open.Length]; SnowCostCells = 0; } if (snowC[c] != 0) SnowCostCells--; snowC[c] = snow; if (snowC[c] != 0) SnowCostCells++; } // ENEMY-GROUND-1: a cell where the snow halves the speed costs 2 more
                 }
+            CellsRead();
+        }
+        // one cell, the one answer for a map read at once and for one read a little each frame (SwarmSiteRead)
+        void CellRead(GroundData g, SwarmGround gc, in GroundFeet feet, float wx, float wz, out byte isOpen, out float high, out byte snow)
+        {
+            bool on = !gc.Closed(wx, wz, feet, Blocked); // the shared ground call: the land's edge, the scene's older hook, the handed-over solids, deep open water (its switch off = as before)
+            isOpen = (byte)(on ? 1 : 0); high = on ? g.SurfaceHeight(wx, wz) : 0f; snow = settings.groundRules ? SnowPrice(on ? SnowLeaves(gc, wx, wz, feet) : 1f) : (byte)0;
+        }
+        void CellsRead()
+        {
             if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); main.Stale = toPlayer.Stale = true; if (mainHigh != null) { mainHigh.Built = toPlayerHigh.Built = main.Built; mainHigh.Stale = toPlayerHigh.Stale = true; } }
             wallsSeen = int.MinValue; reachOld = true; // the low/high wall marks read the ground height
         }
@@ -654,7 +665,7 @@ namespace GE.Survival.Swarm
         // ENEMY-GROUND-1 office G3: the deep-snow cost of the cells near him read again (his trail packs the snow after the map was read); the flow is made again only if a cost changed
         void TrailReread(GroundData g, Vector3 me)
         {
-            var gc = GroundCall; var feet = Feet; if (snowC == null || snowC.Length != open.Length) return; int r = Mathf.CeilToInt(settings.trailRereadM / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc), changed = 0;
+            SoonTrail(me); var gc = GroundCall; var feet = Feet; if (snowC == null || snowC.Length != open.Length) return; int r = Mathf.CeilToInt(settings.trailRereadM / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc), changed = 0;
             for (int z = Mathf.Max(0, cz - r); z <= Mathf.Min(fnz - 1, cz + r); z++)
                 for (int x = Mathf.Max(0, cx - r); x <= Mathf.Min(fnx - 1, cx + r); x++)
                 {

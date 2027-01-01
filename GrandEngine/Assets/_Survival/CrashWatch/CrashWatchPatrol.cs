@@ -663,8 +663,10 @@ namespace GE.Survival.CrashWatch
             if (Swarm)
             {
                 Vector3 me = one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SiteAt; Vector3 want = r.SiteAt; SwarmSleeper near = null;
-                foreach (var sl in CrashWatchSleepers.Made) { if (!sl || sl.Taken) continue; bool mine = (Swarm.Site - sl.transform.position).sqrMagnitude < 1f; if (Flat(sl.transform.position - me).magnitude < (mine ? 110f : 90f)) { want = sl.transform.position; near = sl; break; } }
-                if ((Swarm.Site - want).sqrMagnitude > 1f) { Swarm.SetSite(want); Swarm.FollowPlayer = false; Swarm.Target = near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; if (near) SiteOuts++; else SiteBacks++; Debug.Log(near ? "CW-17 patrol: he is at a sleeper, the swarm's map is round it" : "CW-17 patrol: the swarm's map is round the crash again"); }
+                foreach (var sl in CrashWatchSleepers.Made) { if (!sl || sl.Taken) continue; bool mine = (Swarm.SiteWanted - sl.transform.position).sqrMagnitude < 1f; if (Flat(sl.transform.position - me).magnitude < (mine ? 110f : 90f)) { want = sl.transform.position; near = sl; break; } }
+                // MAP-READ-1: there is one map, so it moves (and is read anew) both when he comes near a sleeper and when he leaves it. It is read a little each frame beside the old one, and they walk on the old one until it is whole; quiet: these cells are not the wreck's count in the log
+                if ((Swarm.Site - want).sqrMagnitude <= 1f) Swarm.SiteStay();
+                else { Swarm.FollowPlayer = false; quiet = true; bool there = Swarm.SiteSoon(want); quiet = false; if (there) { Swarm.Target = near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; if (near) SiteOuts++; else SiteBacks++; Debug.Log(near ? "CW-17 patrol: he is at a sleeper, the swarm's map is round it" : "CW-17 patrol: the swarm's map is round the crash again"); } }
             }
             float now = Time.time - WokeAt, hour = Evening(one.Clock.HourNow);
             if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
