@@ -242,7 +242,7 @@
 - [Coder 6 LAG-1 + built player](coder6-lag-1.md) — 1 Jan DONE: build works, a third faster; waits for the word on mends; branch survival/lag-build-1
 - [Coder 6 BUILD-READY-1](coder6-build-ready-1.md) — 1 Jan DONE: 56bd3e8af taken for joint-17
 - [Coder 6 CO-OP-BASE-1](coder6-coop-base-1.md) — 1 Jan: step 1 DONE, 34bb042aa handed in for joint-17; step 3 inside the item base
-- [Coder 6 ITEM-BASE-1](coder6-item-base-1.md) — 1 Jan: item base + damage model pushed on survival/item-base-1; waits for the joint-17 tip
+- [Coder 6 ITEM-BASE-1](coder6-item-base-1.md) — 1 Jan: item base + damage model pushed on survival/item-base-1; PARKED until the Shepherd fight is judged
 - [Coder 6 state 30 Dec](coder6-state-30-dec.md) — PARKED 31 Dec: heater-2 46b741974 green; park note in the shared notes folder, Coder6-PARK-2026-12-31.md
 - [Patrol: one behaviour, no script](patrol-one-behaviour-no-script.md) — 30 Dec DECIDED: signal draws, they search ~2 min, seeing him starts the fight, fire light reveals him, back next night; burn warning yes
 - [Day darker, loot brightest](day-darker-loot-brightest.md) — 30 Dec: day light a little darker so loot beams and enemy lights are the brightest things; three steps ordered at Coder 4
