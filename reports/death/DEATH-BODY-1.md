@@ -23,7 +23,8 @@ This replaces his rule of 25 December (same world, everything fresh). It agrees 
 - **Never despawn is safe.** A body costs a few KB in the save and is only drawn when its ground is near.
 - **The frozen soldiers' code carries half of it.** Their look, ground rule and hold F can be reused. Their contents cannot: they hold a count, not things.
 - **It needs two other pieces first:** worn-by-hand (worn things must be real things) and the office's save by player.
-- **The biggest risk is play, not code.** He wakes unarmed, without clothes, perhaps at night, perhaps beside a dead fire. Today's reload hides that. See question 1.
+- **The biggest risk is play, not code.** He wakes unarmed, without clothes, perhaps at night, perhaps far from his things. Today's reload hides that. Decision 1 gives him a burning fire.
+- **The raid does not end when he dies** (decided 1 January). That is work in the raid's own files, not in mine. See section 6.
 
 ## 1. How death works today
 
@@ -48,14 +49,14 @@ It is the right way to build on, but five things in it are wrong for the new rul
 | Wakes him at the night scene's start place (`NightScene.cs:91`) | His place in the hull (`CrashWatchRig.cs:1894`, `WakeAt`) |
 | Sets the clock to morning and the weather to mild when free day is on (`NightScene.cs:326`) | The clock and the weather go on |
 | Destroys what he carried (`LoopInventory.cs:587`) | It lies on the body |
-| Gives him one match | "Nothing" (question 2) |
+| Gives him one match | No match (decision 2) |
 | Leaves the head light, snowshoes, heater and rifle as they were | They go to the body |
 
 **No fall is played.** `MixBody.Die` (`Anim/Mix/MixBody.cs:546`) has six death poses. I found no call to it in the crash world, only in a test scene and the food playground. Today the camera sinks and the picture goes black.
 
 **These things already handle a death without a reload** (read, not run):
 
-- The raid ends and the gaze lets him go (`Swarm/RaidClock.cs:78`, `WatchGaze/GazeCalls.cs:46`).
+- The raid ends and the gaze lets him go (`Swarm/RaidClock.cs:78`, `WatchGaze/GazeCalls.cs:46`). **This must change, see section 6.**
 - A stolen core drops where he fell (`Swarm/SwarmSleeper.cs:217`).
 - The swarm loses him, and leaves him alone for 8 s after he wakes (`Swarm/SwarmLife.cs:37`).
 
@@ -158,7 +159,7 @@ One guard: only the 40 nearest bodies are shown as full shapes. The others keep 
 
 ### What a machine or a fire does to a body: nothing
 
-- **Machines** do not see it, hunt it, bite it or take from it. They walk through it, and it never blocks their way or his.
+- **Machines** do not see it, bite it or take from it. After a death in a raid they hunt round the place for a while (section 6), and the body is not what they hunt. They walk through it, and it never blocks their way or his.
 - **Fire** does not burn it or what lies on it. Wood in its pack does not catch. Cloth and magazines are safe.
 - **Heat** does not reach into it. Wet wood in it does not dry. A hot stone in it cools by its own clock, as in his pack.
 - **The body gives nothing off:** no heat and no sound, so it draws no machine.
@@ -209,19 +210,70 @@ The save must also say "the hull's rifle was taken". It is a small world fact. T
 - **Only the one who died** has dead keys and the black screen. The time stop (`CrashWatchDeath`) must go: with two players it stops the world under the other.
 - **The wake-up asks which player.** Today's code finds "the" body by type. I use the player handle when it is there.
 
-### Open questions for the director (not decided here)
+### DECIDED by the director, 1 January 2027
 
-My pick is a suggestion only.
+His words, as the Lead gave them to me: "agree to all lead picks".
 
-1. **He wakes with nothing. What is at the wake-up spot?** If it is night and the hull fire is dead, he freezes again within a short time, and again. *My pick: if the hull fire is dead, its first wood is laid and lit again, as the old wake-up did at the camp. Nothing else is given.*
-2. **"Nothing": also no match?** The old rule gave one. *My pick: none, if the fire of question 1 burns.*
-3. **How does he find his body again?** *My pick: a mark that stands up out of the snow beside it, seen from some distance, and no mark on the map at first.*
-4. **Who may take from another player's body?** His words are "until someone retrieve the loot". The Lead's note of 1 January also has him saying that each person's loot is their own. *My pick: anyone may, so a friend can carry it home.*
-5. **What does the world do when every player is down?** Alone, this is every death. *My pick: it goes on, the same as with one of two.*
-6. **Does a raid go on when he dies?** Today it ends. He decided on 25 December that a raid ends only by escape. *My pick: as today, it ends, and the core lies where he fell.*
-7. **Does Alt+R still start the whole world fresh?** *My pick: yes. It is his test key, and it is not a death.*
+1. **The wake-up spot.** If the hull fire is dead, its first wood is laid and lit again. Nothing else is given.
+2. **No match,** if that fire burns.
+3. **Finding the body.** A marker stands out of the snow beside it and is seen from some distance. No mark on the map at first.
+4. **Anyone may take** from another player's body.
+5. **Every player down:** the world goes on.
+6. **The raid does not end when he dies.** Section 6.
+7. **Alt+R** still starts the whole world fresh. It is a test key and not a death.
 
-## 6. The switch, the order and the hours
+**What 1 to 3 need:**
+
+- **The fire:** the hull's first wood is known to `CrashWatch/CrashWatchRig.cs` (`HullFireWood`, `HullFireAt`). Laying it again is a call there, which is Coder 3's file. The fire code itself does not change. If the hull fire still burns, nothing is done.
+- **If wood of his lies on the hull fire, unburnt:** it stays, and the first wood is laid with it.
+- **The marker:** the rifle pole of the frozen soldiers stands in until Art has one. How far it is seen is a row, `death.marker_seen_m`, a stand-in.
+
+## 6. A raid goes on after his death
+
+**The rule:** a raid ends only by escape, and death is not the way out.
+The machines hunt for a short time at the place he fell, then go back. He wakes at the hull. His body and the core lie where the machines are.
+**Stand-in:** 60 s of hunting, as a row: `raid.hunt_after_death_s`.
+
+### What happens today
+
+| At his death | Where |
+|---|---|
+| The raid clock ends and says "he is free" | `Swarm/RaidClock.cs:78` |
+| The gaze lets him go. That counts as an escape and ends the clock a second time | `WatchGaze/GazeCalls.cs:46`, `GazeRig.cs:90` |
+| The machines lose him and run on to the sleeper's fire | `Swarm/SwarmLife.cs:152` |
+| They go home after 90 s with no living player and no standing wall within 25 m | `Swarm/SwarmLeave.cs` |
+| The core falls on the snow where he fell. This is already right | `Swarm/SwarmSleeper.cs:217` |
+
+### What it needs
+
+| | Change | File | Owner |
+|---|---|---|---|
+| a | A third state beside "running" and "ended": **waiting**. At his death the clock keeps its wave and its time, and remembers the place | `RaidClock.cs` | office Coder until about 7 January, then Coder 4 |
+| b | For 60 s the raid's machines hunt round that place | `SwarmLife.cs` | the same |
+| c | Then they go back at once. Today's 90 s are not added | `SwarmLeave.cs` | the same |
+| d | Nothing of the raid follows him to the hull: no wave, no hunt | `RaidClock.cs`, `SwarmLife.cs` | the same |
+| e | The gaze does not call his death an escape. Its light stays on the place for the same 60 s, then goes back to its round | `GazeCalls.cs`, `GazeRig.cs` | Coder 3 |
+| f | My side tells them once: who died, and where he lies | the new death code | me, Coder 5 |
+
+If the gaze finds him again later, the raid goes on from the wave it had reached. Today's `Begin` already does that for the same sleeper.
+With `death.body_stays` OFF, all of this is as today.
+
+### My readings, for the Lead to correct
+
+- **No new wave comes in the 60 s.** "Keep hunting" means the machines already there.
+- **With a second player alive in the raid,** nothing waits. The raid goes on for that player. The 60 s count only when nobody in it is left standing.
+- **The same for every cause of death in a raid,** also cold or a fall.
+
+### Four traps I found
+
+1. **The machines would be pulled along to the hull.** The loaded land is 512 m wide and follows him. The sleepers stand 300 to 600 m from the crash, so their ground is unloaded when he wakes. A machine off the land is set back on its edge every frame (`Swarm/SwarmRig.cs:622`). They would stand in a row about 256 m from the hull. They must be taken out when their ground goes, and the 60 s must run on as a clock without them.
+2. **Alone, he will probably not meet them again.** He needs 60 to 120 s for 300 to 600 m at 5 m/s, without snow or a climb. So after 60 s his body and the core lie there unguarded. If he should have to get past machines, the 60 s must be longer, or some must stay until he comes back. That is a number for the director after he has played it.
+3. **A standing wall within 25 m holds them for ever** (`SwarmLeave.cs`, known since LEAVE-1). If he built at the sleeper, they would never go back. After a death a wall must not hold them.
+4. **The patrols stay away while the core lies on the snow** (`CrashWatch/CrashWatchSleepers.cs:248`, `CrashWatchPatrol.cs:659`). Today a death clears that with the reload. With the new rule it lasts until he fetches the core. So leaving the core there would buy him a world without patrols. The core on the snow should count only while the raid's machines are there. Coder 3's file; the patrol rule itself is with the Enemy Coder.
+
+**Saving:** the raid is not in the save today, so a continue starts without it. The body is there. I did not find the dropped core in the save, and it should be looked at with the office's step 2.
+
+## 7. The switch, the order and the hours
 
 **Switch:** `death.body_stays`, OFF. OFF is today's death: the same stop, line and reload. The save file is then the same to the byte.
 It needs `gear.worn_by_hand` and `save.carried`. If either is off, it says so once in the log and today's death stays.
@@ -234,10 +286,10 @@ It needs `gear.worn_by_hand` and `save.carried`. If either is off, it says so on
 | 2 | Death: everything to the body, wake in the hull, world goes on, no time stop | Worn-by-hand steps 4 to 7 | 1 |
 | 3 | The body's look, ground rule, hold F, the words | 1, 2 | 1 |
 | 4 | The sweep: everything that lived behind the reload; the second rifle; the save refused while he dies | 2 | 1 |
-| 5 | The checks in the game, seeds 1 to 3 | all | 1.5 to 2.5 |
+| 5 | The checks in the game, seeds 1 to 3 | all, and the raid's owners' part for the raid checks | 1.5 to 2.5 |
 | | **Together** | | **5 to 6** |
 
-These are estimates, not measured. Step 4 is the least certain. Not in it: the office's pack writer, a window for the body, and art for it.
+These are estimates, not measured. Step 4 is the least certain. Not in it: the raid's part in section 6 (the office's and Coder 3's), the office's pack writer, a window for the body, and art for it.
 
 **The checks in step 5:**
 
@@ -247,6 +299,8 @@ These are estimates, not measured. Step 4 is the least certain. Not in it: the o
 - Load an older save after a death: nothing twice.
 - Walk until the ground is gone and back: the same body, on the snow.
 - Die by cold, by fire, by a fall, by a machine, in a raid, on a wall, in water.
+- Die in a raid: no machine and no light follows him to the hull; the raid did not end as an escape; the machines are gone after the 60 s, also with a wall beside them; patrols come again while the core lies there.
+- Die with the hull fire dead: it burns when he wakes, and he has no match. With the hull fire alight: nothing is added.
 - Switch OFF: today's death and today's save file.
 - Save with two bodies, load with the switch OFF, save again, load with it ON: the same two bodies, thing for thing.
 - A machine walks over a body, and a fire burns on one: every thing on it is the same after.
