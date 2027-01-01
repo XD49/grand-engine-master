@@ -82,5 +82,9 @@
  "own_shrines_family.jpg": [
   "shrines family",
   "reports/explore/enemies/machine_v01/04_shrines_family.jpg"
+ ],
+ "own_raider5_today.jpg": [
+  "today's small machine (Raider5 model v01, own render)",
+  "ArtSource/Creatures/Raider5/model_v01/Raider5_model_v01_sheet.jpg"
  ]
 }

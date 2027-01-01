@@ -88,16 +88,18 @@ class Page:
             im = im.resize((W - 2 * pad, int(im.height * (W - 2 * pad) / im.width)), Image.LANCZOS)
         s.im.paste(im, (pad, s.y)); s.y += im.height + 30
 
-    def checks(s, rows):
-        for need, (v, note) in zip(NEEDS, rows):
+    def checks(s, rows, need0=None):
+        for need, (v, note) in zip([need0 or NEEDS[0]] + NEEDS[1:], rows):
             col = {'YES': GOOD, 'RISK': RISK, 'NO': BAD}[v]
-            f = F(42); lines = wrap(s.d, note, f, W - 100 - 250)
-            h = 70 + 52 * len(lines) + 24
+            f = F(42); lines = wrap(s.d, note, f, W - 100 - 250); nl = wrap(s.d, need, F(44, True), W - 100 - 250)
+            h = 18 + 54 * len(nl) + 52 * len(lines) + 24
             s.d.rectangle((50, s.y, W - 50, s.y + h - 12), fill=PANEL)
             s.d.rectangle((50, s.y, 270, s.y + h - 12), fill=col)
             s.d.text((160, s.y + (h - 12) // 2), v, font=F(54, True), fill=(15, 15, 15), anchor='mm')
-            s.d.text((300, s.y + 12), need, font=F(44, True), fill=TXT)
-            yy = s.y + 70
+            yy = s.y + 12
+            for ln in nl:
+                s.d.text((300, yy), ln, font=F(44, True), fill=TXT); yy += 54
+            yy += 4
             for ln in lines:
                 s.d.text((300, yy), ln, font=f, fill=(205, 208, 212)); yy += 52
             s.y += h
@@ -123,6 +125,13 @@ def build(d):
     p.para('SWARM', B['swarm']); p.para('SHEPHERD', B['shepherd'])
     p.bar('AT 30 m IN FOG   (game screen size x3)')
     p.image(fog_strip(d))
+    if B.get('why'):
+        p.bar('WHY DOES THE MACHINE LOOK LIKE AN INSECT?')
+        for lead, t in B['why']: p.para(lead, t, 46)
+        p.bar('WHAT MAKES IT COOL, NOT A STOCK BUG')
+        for n in B['cool']:
+            p.text('•  ' + n, 44); p.y += 18
+        p.y += 20
     p.bar('REFERENCES: what we take from each')
     p.refs(B['refs'])
     p.bar('LOOK AT (named, not pasted)')
@@ -130,7 +139,7 @@ def build(d):
         p.text('•  ' + n, 44); p.y += 14
     p.y += 20
     p.bar('CHECK AGAINST THE FIXED NEEDS')
-    p.checks(B['checks'])
+    p.checks(B['checks'], B.get('need0'))
     p.y += 10; p.para('WEAK POINT', B['weak'])
     p.save(f"{B['file']}.jpg")
 
@@ -162,7 +171,8 @@ def why_insect():
     p.image(c.out())
     p.para('1. THE LEGS', 'Four thin pointed legs splay OUT from a small body, and the knees stand higher than the belly. That is the stance of a spider or crab. In fog the thin legs fade first, so a pod on hairs is all that is left.')
     p.para('2. NO NECK, NO HEAD, NO FRONT', 'A round pod with a flat ring has no direction. It looks the same from every side, like a tick or a mite, and it moves with the body level (a scuttle).')
-    p.para('SO EVERY NEW DIRECTION MUST', 'Keep legs UNDER the body (or have none). Have a front: a neck, a head, a lamp or a lean. Use few, thick limbs. Stand tall or long, never a low round pod.')
+    p.para('SO DIRECTIONS A-F AND H', 'Keep legs UNDER the body (or have none). Have a front: a neck, a head, a lamp or a lean. Use few, thick limbs. Stand tall or long, never a low round pod.')
+    p.para('AND AS AN INSECT IT IS A POOR ONE', 'No head, no three body parts, four legs where an insect has six, no jaws, no castes, no reason to be one. It is a bug by accident. Board G is the insect done on purpose.')
     p.save('00_WHY_today_is_an_insect.jpg')
 
 
