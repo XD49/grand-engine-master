@@ -84,3 +84,25 @@ On the joint without this branch (276ea3144) a profiler showed one frame of 372 
 - **The frames of 398 and 335 ms in this branch's check are likely the check's own, not the game's.** 398 ms: in that run each of 1.7 million snow marks looked up its caller. 335 ms (258 without that print): the check hands over solids while it reads, and then the map in use is read whole. No script of the game hands over solids while he plays.
 - The map check now names the parts of its longest frame and looks up callers only in two of its cases. The parts carry names in Unity's profiler ("Swarm: ...").
 - The log line `SWARM-SPIKE` never counted the map's set-up, so it says 0.04 ms for such a frame.
+
+## How often a raid still reads the whole map in one frame (1 January, from the rules in the code; not measured in play)
+One such read took 336 to 349 ms near seed 1's sleeper on the office PC. A world has 3 sleepers. Walking in and out costs none of them any more.
+
+| what he does | the first sleeper | each later one, after he has taken a core |
+|---|---|---|
+| its fire starts to burn | 1 | 0 |
+| its fire goes out, the raid is over, he lights it again | 1 each time | 0 |
+| the Watcher finds him there | 0 | 1 each time |
+| the Watcher loses him, or the core's blast blinds it | 0 | 1 each time |
+| he takes the core | 1 | 2, in two frames one after the other |
+| he dies after taking a core | 1 | 1 to 2 |
+| he takes the dropped core again | 1 | 1 to 2 |
+
+- **An evening with one sleeper, no death: 2** (the fire, the core). **With all three, each found and lost once: 2 + 4 + 4 = 10**, more for each time the Watcher finds him again.
+- All of them are there without this branch too. They come at a raid's marked moments: the fire catches, the Watcher finds him, the core comes loose.
+- **Most are needless:** he has been near the sleeper for longer than the 6 s its reading takes, so the map is round it already and is thrown away only to be read again (`SwarmSleeper.Claim`).
+- A sleeper lit before the spread reading is whole costs only the rest: 225 ms with a third of it read.
+
+**A fault beside it, by reading, not seen in a run:** a sleeper whose core is taken keeps its full thaw, and the one with the most thaw leads whenever no raid clock runs (`SwarmSleeper.Leader`). So at a later sleeper, each time the Watcher loses him, the map goes back to the FIRST sleeper although he stands at the other with its fire lit. Until the Watcher finds him again the machines there are off their map and go straight at their goal. That is also where the later ones' extra reads come from.
+
+**If it is to be mended (after joint-17, not built):** keep the map when it is round that place already, and let a taken sleeper no longer lead. A few lines in `SwarmSleeper.cs`, and a check with two sleepers.
