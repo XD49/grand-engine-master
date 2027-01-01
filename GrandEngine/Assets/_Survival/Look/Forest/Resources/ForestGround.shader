@@ -159,7 +159,7 @@ Shader "GE/Survival/Look/ForestGround"
                 half burnt = soot * bare * (1 - rockK) * saturate(i.color.a) * saturate(_GE_SootBare * 5);
                 // FAST-1: trodden snow down to the ground keeps a pressed film: a soft grey-blue, not the dark soil
                 if (_GE_Rock.z > 0) { half trod = bare * (1 - rockK) * 0.85 * (1 - smoothstep(30.0, 60.0, distance(i.positionWS, _WorldSpaceCameraPos))); trod *= saturate(i.color.a); /* TORN EARTH (crash rebuild 5b): a ground colour with alpha 0 takes no pressed film (torn earth stays dark); every other ground colour has alpha 1 */ baseCol = lerp(baseCol, _SnowColor.rgb * half3(0.74, 0.79, 0.88), trod); bare *= 1 - trod; }
-                float3 n = normalize(i.normalWS);
+                float3 n = normalize(i.normalWS); float3 n0 = n; half feetF = 0; // SNOW-LOOK-2: n0 = the mesh's own slope, before any drawn form tilts it
                 // FOREST-LOOK
                 float camD = distance(i.positionWS, _WorldSpaceCameraPos); half snowOpen = (1 - bare) * (1 - pkShow);
                 // SNOW-LOOK-2: what the game's own snow says about this point
@@ -183,8 +183,8 @@ Shader "GE/Survival/Look/ForestGround"
                             float e = 0.125 * _GES_MapWin.z; float f = GesF(uv);
                             float2 fg = float2(GesF(uv + float2(e, 0)) - GesF(uv - float2(e, 0)), GesF(uv + float2(0, e)) - GesF(uv - float2(0, e))) / 0.25;
                             half wk = _GES_C.x * sIn * (1 - smoothstep(22.0, 34.0, camD));
-                            n = normalize(n - float3(fg.x, 0, fg.y) * wk);
-                            hollow = saturate(hollow + saturate(-f / 0.12) * wk); crest = saturate(crest + saturate(f / 0.12) * 0.6 * wk);
+                            n = normalize(n - float3(fg.x, 0, fg.y) * (wk * 0.7));
+                            hollow = saturate(hollow + smoothstep(0.0, 0.11, -f) * 0.4 * wk); crest = saturate(crest + smoothstep(0.0, 0.10, f) * 0.5 * wk); feetF = f;
                         }
                         if (_GES_C.y > 0)
                         {   // DRIFT RELIEF (drawn only): wind never leaves snow flat. It lays it in long low swells across its path, a few metres apart and a few centimetres
@@ -210,10 +210,22 @@ Shader "GE/Survival/Look/ForestGround"
                             crustK = _GES_A.z * sIn * smoothstep(0.35, 0.65, max(thin, windward * 0.8 + crest * 0.6) + (nk - 0.5) * 0.5) * (1 - trailK);
                             half powder = _GES_A.z * sIn * (1 - crustK) * (1 - trailK);
                             // the grain is drawn at the texel size of the world's textures (64 to the metre), near him only
-                            half grain = (GefHash(floor(i.positionWS.xz * 64.0)) - 0.5) * 0.05 * (1 - smoothstep(3.0, 11.0, camD)) + (GefNoise(i.positionWS.xz * 2.6 + 3.3) - 0.5) * 0.03;
-                            sLift += grain * powder;
+                            // GRAIN (pass 2, the director: "so we can see that it is a bit grainy"): snow is a bed of crystals, not paint. Seen close each texel (64 to the metre,
+                            // the world's texture size) is its own crystal face: most a hair lighter or darker, a few bright (a face turned to the sky), a few dark (a pit
+                            // between grains). Fine on powder, coarser and flatter on crust, smeared on the trail. Past some metres the grains are smaller than a pixel and fade.
+                            float gh = GefHash(floor(i.positionWS.xz * 64.0)), gh2 = GefHash(floor(i.positionWS.xz * 32.0) + 13.0);
+                            half gNear = 1 - smoothstep(2.5, 13.0, camD), gK = _GES_A.z * sIn * (powder + crustK * 0.7 + trailK * 0.35);
+                            half grain = ((gh - 0.5) * 0.07 + step(0.93, gh) * 0.07 - step(gh, 0.09) * 0.06 + (gh2 - 0.5) * 0.035) * gNear
+                                       + (GefNoise(i.positionWS.xz * 6.0 + 3.3) - 0.5) * 0.035 * (1 - smoothstep(12.0, 34.0, camD)) + (GefNoise(i.positionWS.xz * 1.1 + 8.8) - 0.5) * 0.03;
+                            sLift += grain * gK;
+                            // WIND RIPPLES (pass 2): across the wind the crust lies in small steps some 20 cm apart: a gentle rise on the side the wind hits, a short drop in the lee
+                            float ph = dot(i.positionWS.xz, _GEF_Wind.xy) * 4.6 + GefNoise(i.positionWS.xz * 0.9) * 2.4 + GefNoise(i.positionWS.xz * 3.1 + 2.2) * 1.6; float sw = frac(ph);
+                            // in patches a metre or two across, never one line running on: a ripple field dies out and starts again
+                            half rip = (crustK + powder * 0.12) * (1 - smoothstep(6.0, 22.0, camD)) * smoothstep(0.45, 0.7, GefNoise(i.positionWS.xz * 0.55 + 6.6));
+                            n = normalize(n - float3(_GEF_Wind.x, 0, _GEF_Wind.y) * ((sw < 0.8 ? 0.06 : -0.24) * rip));
+                            sShade += smoothstep(0.78, 0.9, sw) * 0.045 * rip; sLift += smoothstep(0.5, 0.78, sw) * (1 - step(0.8, sw)) * 0.025 * rip;
                             sShade += crustK * 0.03 + trailK * 0.075;
-                            sSheen = (crustK * 0.07 + trailK * 0.035) * pow(1.0 - saturate(dot(n, eye0)), 3.0);
+                            sSheen = (crustK * 0.10 + trailK * 0.04 + powder * 0.025) * pow(1.0 - saturate(dot(n, eye0)), 3.0); // crust glossier than powder; all snow a touch brighter seen at a grazing angle
                         }
                         if (_GES_B.x > 0)
                         {   // TRACKS: a dent is lit only by light that went through the snow, so it is blue inside, the deeper the bluer; crumbs lie kicked out at its lip
@@ -237,7 +249,7 @@ Shader "GE/Survival/Look/ForestGround"
                 if (spkAmt > 0)
                 {   // SPARKLE: flat crystal faces on the surface are tiny mirrors: one flashes only where a light, the crystal and the eye line up, so they twinkle as he moves
                     float2 cell = floor(i.positionWS.xz * 70.0); float r1 = GefHash(cell), r2 = GefHash(cell + 19.7), r3 = GefHash(cell + 47.1);
-                    spk = step(0.88, r3) * spkAmt * snowOpen * (1 - smoothstep(6.0, 16.0, camD));
+                    spk = step(0.94, r3) * spkAmt * snowOpen * (1 - smoothstep(6.0, 16.0, camD));
                     facet = normalize(n + float3(r1 - 0.5, 0, r2 - 0.5) * 1.1);
                 }
                 if (burnt > 0) { baseCol = lerp(baseCol, lerp(i.color.rgb, _GE_SootCol.rgb * _Tint.rgb, _GE_SootCol.a * _GE_SootBare), burnt); bare = max(bare, burnt); } // the earth's own colour darkened and flattened, with no pressed snow film over it; no sheen
@@ -258,9 +270,9 @@ Shader "GE/Survival/Look/ForestGround"
                     Light a = GetAdditionalLight(lightIndex, i.positionWS);
                     // FOREST-LOOK: the fire's light is stopped by the trunks: their long shadows lie across the snow (the lamps that cast are FireLampShadows' nearest two)
                     half sh = 1; if (_GEF_Snow.w > 0.5) { Light b = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1)); sh = b.shadowAttenuation; }
-                    half3 ac = a.color * a.distanceAttenuation; half fw = 0.12 * _GES_B.w * (1 - bare); half nd = saturate((dot(n, a.direction) + fw) / (1 + fw)); // SNOW-LOOK-2, FIRE: snow scatters the fire's light inside itself, so it wraps round a drift instead of stopping at its edge
+                    half3 ac = a.color * a.distanceAttenuation; half fw = 0.12 * _GES_B.w * (1 - bare); float3 nA = normalize(lerp(n0, n, 0.3)); half nd = saturate((dot(nA, a.direction) + fw) / (1 + fw)); // nA: a low fire rakes the ground, so the drawn wells and swells (a slope of light only) threw hard black lobes; a lamp sees them at a third // SNOW-LOOK-2, FIRE: snow scatters the fire's light inside itself, so it wraps round a drift instead of stopping at its edge
                     lit += ac * (sh * nd); litOpen += ac * nd;
-                    if (spk > 0) glint += ac * sh * pow(saturate(dot(facet, normalize(a.direction + toEye))), 260.0);
+                    if (spk > 0) glint += lerp(dot(ac, half3(0.3, 0.5, 0.2)) * half3(0.92, 0.97, 1.0), ac, 0.15) * sh * pow(saturate(dot(facet, normalize(a.direction + toEye))), 260.0);
                 LIGHT_LOOP_END
             #endif
                 // SMOOTH-1: bare ground facing away from the sun and sky went near-black; it keeps a share of what flat open ground
@@ -270,7 +282,7 @@ Shader "GE/Survival/Look/ForestGround"
                 half3 litUp = l.color * saturate(l.direction.y) * lerp(l.shadowAttenuation, 1, bd) + SampleSH(half3(0, 1, 0));
                 lit = lerp(lit, max(lit, litUp * _BareShadeFloor), bare);
                 // FOREST-LOOK, BLUE-GREY SHADE: snow in shade is lit only by the sky and by other snow, so a shadow on snow is never neutral grey but a cool blue-grey
-                half shadeAmt = max(_GEF_Snow.y, _GES_A.y);
+                half shadeAmt = max(_GEF_Snow.y, _GES_A.y * 0.5); // pass 2: half the blue (the Lead: the wells read as blue puddles)
                 half shade = shadeAmt > 0 ? saturate(1 - dot(lit, half3(0.2126, 0.7152, 0.0722)) / max(1e-4, dot(litOpen, half3(0.2126, 0.7152, 0.0722)))) : 0;
                 half3 col = baseCol * lit;
                 // SNOW-EDGE: the lip a touch brighter, the foot of a wall a touch darker, blended across the wall by the vertices
@@ -317,11 +329,12 @@ Shader "GE/Survival/Look/ForestGround"
                     float2 wd = _GEF_Wind.xy, ac = float2(-wd.y, wd.x); float run = _GEF_Wind.w * max(2.0, _GEF_Wind.z * 0.6);
                     float2 q = float2(dot(i.positionWS.xz, ac) * 0.9, (dot(i.positionWS.xz, wd) - run) * 0.11);
                     float st = GefNoise(q) * 0.6 + GefNoise(q * float2(2.7, 1.9) + 5.5) * 0.4;
-                    blown = smoothstep(0.42, 0.78, st) * _GES_B.z * snowK * (1 - smoothstep(30.0, 55.0, camD));
+                    float gust = smoothstep(0.32, 0.72, GefNoise((i.positionWS.xz - wd * (_GEF_Wind.w * _GEF_Wind.z * 0.8)) / 19.0 + 7.7)); // the same gusts as the sheets over it (SnowWindSheet)
+                    blown = smoothstep(0.42, 0.78, st) * _GES_B.z * lerp(gust, 0.45 + 0.55 * gust, _GES_B.z) * snowK * (1 - smoothstep(30.0, 55.0, camD)) * (1 - 0.75 * saturate(feetF / 0.04));
                 }
-                half tot = min(0.42, sShade) * snowK * (1 - blown * 0.8);
+                half tot = min(0.32, sShade) * snowK * (1 - blown * 0.8);
                 // BLUE: light goes into snow and comes out again having lost its red, so every shade on snow is blue-grey, never neutral grey and never black
-                col *= 1.0 - tot * lerp(half3(1, 1, 1), half3(1.2, 1.0, 0.72), saturate(_GES_A.y));
+                col *= 1.0 - tot * lerp(half3(1, 1, 1), half3(1.1, 1.0, 0.86), saturate(_GES_A.y));
                 col *= 1.0 + sLift * snowK;
                 col += openCol * sSheen * snowK + fireSpec;
                 col = lerp(col, openCol, blown * 0.55);

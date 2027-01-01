@@ -231,6 +231,22 @@ namespace GE.Survival.Look.Forest.EditorTools
                     yield return film(Walk(c.Yaw, 12f)); yield return film(Walk(c.Yaw + 70f, 10f)); Set("today"); Say($"  the clip: {f} frames in {cd}");
                 }
             }
+            if (parts.Contains("feet"))
+            {   // pass 2: the grain seen close at his feet (gs3 looks down), by day and by the fire's light at night is in the night part
+                if (cams.ContainsKey("gs3")) { yield return Stand(cams["gs3"]); Time.timeScale = 0f; yield return Frames(3); foreach (var s in new[] { "today", "s_kinds", "snowbest" }) { Set(s); yield return Frames(8); Shot(cams["gs3"], s, "feet"); } Set("today"); Time.timeScale = 1f; }
+            }
+            if (parts.Contains("wind") && Arg("-flClip") != null)
+            {   // pass 2, GROUND WIND, judged in motion: the camera stands, the snow runs. A breeze (the bench holds the wind at 6 m/s: said on the clip) and the game's blizzard
+                string cd = Path.GetFullPath(Arg("-flClip")); var c = cams["gs2"];
+                foreach (var w in new[] { "breeze", "blizzard" })
+                {
+                    if (w == "blizzard") { Light(false, WeatherKind.Blizzard, true); yield return Secs(60f); SnowLook.BenchWindMs = -1f; } else SnowLook.BenchWindMs = 6f;
+                    yield return Stand(c); Set("snowbest"); yield return Secs(2f); Say($"  wind clip {w}: the weather's wind {O.Snow.Weather.WindMs:0.0} m/s, held at {SnowLook.BenchWindMs:0.0} (-1 = not held)");
+                    Shot(c, "snowbest", "wind_" + w); Set("today"); yield return Frames(4); Shot(c, "today", "wind_" + w); Set("snowbest"); yield return Frames(4);
+                    string d = Path.Combine(cd, w); Directory.CreateDirectory(d); int f = 0; yield return Filmed(Secs(7f), d, () => f++); Say($"  wind clip {w}: {f} frames in {d}"); Set("today");
+                }
+                SnowLook.BenchWindMs = -1f; Rule(true);
+            }
             if (parts.Contains("bliz")) { Light(false, WeatherKind.Blizzard, true); yield return Secs(60f); yield return Pairs(cams["gs2"], "blizzard"); yield return Pairs(cams["gs1"], "blizzard"); Rule(true); }
             if (parts.Contains("night"))
             {

@@ -1,0 +1,20 @@
+  assets: land LoopTerrainSettings, valley settings there, main objects at the land's path 1
+=== FOREST-LOOK-1 bench, mode snow, seed 1, 12 cameras, NVIDIA GeForce RTX 5060 Ti, AMD Ryzen 5 7600 6-Core Processor  ===
+he wakes at 141.7, 152.8, -1072.0; land by its geography on; by the land: dead forest seed 1: middle -98,-931, 1193 m across, 230 m from the start; 89 % of it can carry trees
+PASS the dead forest is there
+PASS every look switch is off at the start and the look object is not made
+  the night rule (free day) is on in the game
+  day gs1: 13 pictures; the window copy took 2.63 ms, the trees' feet 1.53 ms (processor)
+  day gs2: 13 pictures; the window copy took 2.26 ms, the trees' feet 0.92 ms (processor)
+  cost day gs1: today 6.643 ms, snowbest 7.390 ms a draw (median of 6 rounds of 30)
+  wind clip breeze: the weather's wind 1.2 m/s, held at 6.0 (-1 = not held)
+  wind clip breeze: 210 frames in C:\Users\User\AppData\Local\Temp\claude\s\258188791642\scratchpad\p4clip\breeze
+  wind clip blizzard: the weather's wind 15.0 m/s, held at -1.0 (-1 = not held)
+  wind clip blizzard: 210 frames in C:\Users\User\AppData\Local\Temp\claude\s\258188791642\scratchpad\p4clip\blizzard
+  the fire at (132.50, 152.28, -1122.00): Lit
+  night g2: 13 pictures; the window copy took 2.81 ms, the trees' feet 1.17 ms (processor)
+  night e: 13 pictures; the window copy took 2.47 ms, the trees' feet 0.80 ms (processor)
+  cost night g2: today 9.978 ms, snowbest 8.418 ms a draw (median of 6 rounds of 30)
+PASS switches off again: no look object, 0 materials left on a bench shader, 0 snow windows left
+PASS no error in the log (0)
+PASS

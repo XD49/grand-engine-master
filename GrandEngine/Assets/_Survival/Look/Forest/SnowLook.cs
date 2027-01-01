@@ -16,12 +16,18 @@ namespace GE.Survival.Look.Forest
         // ---------------- the switches ----------------
         public static bool Form, Blue, Kinds, Contact, Tracks, Sparkle, Blown, Fire, Wells, Drifts;
         public static bool Any => Form || Blue || Kinds || Contact || Tracks || Sparkle || Blown || Fire || Wells || Drifts;
-        static bool MapAny => Form || Kinds || Tracks || Wells || Drifts;
+        static bool MapAny => Form || Kinds || Tracks || Wells || Drifts || Blown;
         public static void AllOff() { Form = Blue = Kinds = Contact = Tracks = Sparkle = Blown = Fire = Wells = Drifts = false; }
 
         // ---------------- the numbers ----------------
         public static float FormAmt = 1f, BlueAmt = 1f, KindsAmt = 1f, ContactAmt = 1f, TracksAmt = 1f, SparkleAmt = 0.35f, BlownAmt = 1f, FireAmt = 1f, WellsAmt = 1f, DriftsAmt = 1f;
-        public static float BlownFromMs = 4f, BlownFullMs = 13f;   // blown snow starts to stream at this wind and is full at this, m/s
+        public static float BlownFromMs = 4f, BlownFullMs = 13f;   // blown snow starts to creep at this wind and is a full running layer at this, m/s
+        public static float LiftFromMs = 8f, LiftFullMs = 13f;     // above this the wind lifts it off the ground: the upper sheet (40 cm) comes in
+        /// <summary>THE ONE CALL for "the wind at a place", m/s toward (world). Today it is the world's one wind everywhere. A local wind (the searcher's downwash) would be added HERE; not wired.</summary>
+        public static Vector3 WindAt(Vector3 place) => new Vector3(wind.x, 0f, wind.y) * windMs;
+        public static float BenchWindMs = -1f; // the bench holds the ground wind's speed for a clip; -1 = the weather's own
+        static float windMs; static Mesh sheet; static Material sheetMat; static MaterialPropertyBlock sheetLow, sheetHigh; const float SheetHalf = 24f;
+        static readonly int idSheet = Shader.PropertyToID("_GES_Sheet");
         public static int RowsADraw = 64;                           // rows of a new window copied per draw of its camera (256 = at once; the bench sets it)
         const int N = 256, NF = 512;                                // the window: N points of the ground grid a side; the trees' feet at twice that
         /// <summary>What the copying cost on the processor: the last whole window, ms (summed over its draws), and how many were made</summary>
@@ -43,7 +49,7 @@ namespace GE.Survival.Look.Forest
         /// <summary>Once a frame, from ForestLook (which lives while any lever of the bench is on)</summary>
         public static void Frame(Vector2 windToward, float ms)
         {
-            wind = windToward;
+            wind = windToward; if (BenchWindMs >= 0f) ms = BenchWindMs; windMs = ms;
             float blown = Blown ? BlownAmt * Mathf.Clamp01((ms - BlownFromMs) / Mathf.Max(0.1f, BlownFullMs - BlownFromMs)) : 0f;
             Shader.SetGlobalVector(idA, new Vector4(Form ? FormAmt : 0f, Blue ? BlueAmt : 0f, Kinds ? KindsAmt : 0f, Contact ? ContactAmt : 0f));
             Shader.SetGlobalVector(idB, new Vector4(Tracks ? TracksAmt : 0f, Sparkle ? SparkleAmt : 0f, blown, Fire ? FireAmt : 0f));
@@ -71,8 +77,25 @@ namespace GE.Survival.Look.Forest
             if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
             if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); return; }
             Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet);
+            if (Blown && windMs > BlownFromMs) Sheets(cam, at);
             // uv = (xz - xy) * z: the centre of texel 0 is grid point I0
             Shader.SetGlobalVector(idWin, new Vector4(ground.Origin.x + (w.I0 - 0.5f) * ground.Cell, ground.Origin.y + (w.J0 - 0.5f) * ground.Cell, 1f / (N * ground.Cell), 1f));
+        }
+        // GROUND WIND: two flat grids round the camera, 12 cm and 40 cm over the snow (the shader lifts them onto the snow's own height from the window)
+        static void Sheets(Camera cam, Vector3 at)
+        {
+            if (!sheetMat) { var sh = Resources.Load<Shader>("SnowWindSheet"); if (!sh) return; sheetMat = new Material(sh) { name = "snow wind (bench)", hideFlags = HideFlags.HideAndDontSave }; sheetLow = new MaterialPropertyBlock(); sheetHigh = new MaterialPropertyBlock(); }
+            if (!sheet)
+            {
+                const int n = 48; var v = new Vector3[(n + 1) * (n + 1)]; var tri = new int[n * n * 6];
+                for (int j = 0; j <= n; j++) for (int i = 0; i <= n; i++) v[j * (n + 1) + i] = new Vector3(i - n * 0.5f, 0f, j - n * 0.5f);
+                for (int j = 0, k = 0; j < n; j++) for (int i = 0; i < n; i++) { int a = j * (n + 1) + i; tri[k++] = a; tri[k++] = a + n + 1; tri[k++] = a + 1; tri[k++] = a + 1; tri[k++] = a + n + 1; tri[k++] = a + n + 2; }
+                sheet = new Mesh { name = "snow wind sheet (bench)", hideFlags = HideFlags.HideAndDontSave, vertices = v, triangles = tri, bounds = new Bounds(Vector3.zero, new Vector3(2f * SheetHalf, 400f, 2f * SheetHalf)) };
+            }
+            var m = Matrix4x4.Translate(new Vector3(Mathf.Round(at.x), at.y, Mathf.Round(at.z))); // snapped to its own cell so the sheet's points do not swim as he walks
+            float lift = Mathf.Clamp01((windMs - LiftFromMs) / Mathf.Max(0.1f, LiftFullMs - LiftFromMs));
+            sheetLow.SetVector(idSheet, new Vector4(0.12f, 1f, SheetHalf, 0f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetLow, false, false, false);
+            if (lift > 0.01f) { sheetHigh.SetVector(idSheet, new Vector4(0.40f, lift, SheetHalf, 17.3f)); Graphics.DrawMesh(sheet, m, sheetMat, 0, cam, 0, sheetHigh, false, false, false); }
         }
         static void SetFire(int idP, int idCol, Light l)
         {
@@ -135,9 +158,9 @@ namespace GE.Survival.Look.Forest
                     {
                         var d = new Vector2(ox + (u + 0.5f) * cell - t.Pos.x, oz + (v + 0.5f) * cell - t.Pos.y);
                         float s = Vector2.Dot(d, wind), c = d.x * wind.y - d.y * wind.x, r = d.magnitude;
-                        float well = -0.14f * Mathf.Exp(-Sq(r / (0.32f + r0 * 2f)));                                                   // the well round the foot
-                        float scour = -0.10f * Mathf.Exp(-Sq((d + wind * (0.45f + r0)).magnitude / 0.55f));                         // the crescent the wind digs in front
-                        float tail = s > 0.2f ? 0.13f * Mathf.SmoothStep(0.2f, 0.9f, s) * Mathf.Exp(-s / 1.5f) * Mathf.Exp(-Sq(c / (0.22f + 0.11f * s))) : 0f; // the tail behind, widening and dying
+                        float well = -0.09f * Mathf.Exp(-Sq(r / (0.6f + r0 * 2f)));                                                   // the well round the foot
+                        float scour = -0.06f * Mathf.Exp(-Sq((d + wind * (0.55f + r0)).magnitude / 0.85f));                         // the crescent the wind digs in front
+                        float tail = s > 0.1f ? 0.08f * Mathf.SmoothStep(0.1f, 1.3f, s) * Mathf.Exp(-s / 2.0f) * Mathf.Exp(-Sq(c / (0.38f + 0.16f * s))) : 0f; // the tail behind, widening and dying
                         w.FeetPx[v * NF + u] += well + scour + tail;
                     }
                 }
@@ -151,7 +174,7 @@ namespace GE.Survival.Look.Forest
         {
             if (data != null) { data.CellChanged -= Changed; data = null; }
             foreach (var w in wins.Values) { if (w.Tex) Object.Destroy(w.Tex); if (w.Feet) Object.Destroy(w.Feet); }
-            wins.Clear(); Windows = 0;
+            wins.Clear(); Windows = 0; if (sheet) Object.Destroy(sheet); if (sheetMat) Object.Destroy(sheetMat); sheet = null; sheetMat = null;
             foreach (int id in new[] { idA, idB, idC, idWin, idF0, idF1, idFC0, idFC1 }) Shader.SetGlobalVector(id, Vector4.zero);
         }
     }
