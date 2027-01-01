@@ -123,7 +123,7 @@ Shader "GE/Survival/Look/SnowPlume"
                 float3 ev = normalize(_WorldSpaceCameraPos - c); float3 sv = cross(tan, ev); sv = sv / max(1e-3, length(sv));
                 float3 ws = c + sv * (i.v.y * (mode > 0.5 && mode < 1.5 ? 0.25 + (0.45 + 0.22 * Hh) * u : mode > 1.5 ? (bt.b > 0.03 ? 0.08 + 0.75 * u : 0.08 + (0.18 + 0.35 * base) * u + 0.10 * Hh) : 0.10 + (0.25 + 0.45 * Hh) * u));
                 o.ws = ws; o.pos = S < 0.02 ? float4(0, 0, 0, 0) : TransformWorldToHClip(ws); o.sp = ComputeScreenPos(o.pos);
-                o.k = float4(S, seed, L, mode > 1.5 ? 1.7 * lerp(1.0, 0.6, saturate(lH * 2.0)) : mode > 0.5 ? 3.0 : 1.0); /* run g14: the rim wall was white smoke; its streamers are dimmer and lower now */ o.uv = float3(u, i.v.y, sv.y); o.spill = mode > 1.5 ? saturate(bt.b * 16.0) : 0.0; o.k.w *= lerp(1.0, 0.5, o.spill); /* batch 4: spill ribbons half as opaque */ return o;
+                o.k = float4(S, seed, L, mode > 1.5 ? 1.7 * lerp(1.0, 0.6, saturate(lH * 2.0)) : mode > 0.5 ? 3.0 : 1.0); /* run g14: the rim wall was white smoke; its streamers are dimmer and lower now */ o.uv = float3(u, i.v.y, sv.y); o.spill = mode > 1.5 ? saturate(bt.b * 16.0) : 0.0; o.k.w *= lerp(1.0, 0.5, o.spill); /* batch 4: spill ribbons half as opaque */ if (o.spill > 0.01) o.k.x *= 1.0 - smoothstep(0.75, 0.95, abs(dot(tan, ev))); /* a spill strand seen nearly end-on is hidden (g20: thin white lines hanging in the air by the wall's far end) */ return o;
             }
             half4 frag(V i) : SV_Target
             {
