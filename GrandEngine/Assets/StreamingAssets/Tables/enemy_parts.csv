@@ -1,0 +1,27 @@
+id,enemy,kind,health,part_x,body_x,covers,stops,source
+roller_body,roller,body,0,0,1,,,
+roller_core,roller,core,0,0,2,,life,the eye: double
+shepherd_body,shepherd,body,0,0,1,,,the frame where no plate lies
+shepherd_core,shepherd,core,0,0,2,,life,mid-body
+shepherd_coil,shepherd,component,40,1.5,1,,orders,lost: the guard wall comes apart
+shepherd_hoist,shepherd,component,40,1.5,1,,hoist,lost: no more waking (shepherd.hoist_broken_wake_s)
+shepherd_catch,shepherd,component,40,1.5,1,,hammer,the hammer runs off the rail
+shepherd_drive,shepherd,component,60,1.5,1,,walk,lost: it stays where it is
+shepherd_knee_1,shepherd,component,40,1.5,1,,knee,one: half speed and a slow rail; both: it cannot walk
+shepherd_knee_2,shepherd,component,40,1.5,1,,knee,one: half speed and a slow rail; both: it cannot walk
+shepherd_grip_1,shepherd,component,40,1.5,1,,grip,one: a slow rail; both: no more blows
+shepherd_grip_2,shepherd,component,40,1.5,1,,grip,one: a slow rail; both: no more blows
+shepherd_chest_1,shepherd,plate,100,0.35,0,shepherd_core,,
+shepherd_chest_2,shepherd,plate,100,0.35,0,shepherd_core,,
+shepherd_back_1,shepherd,plate,50,0.35,0,shepherd_core,,half the chest: going round him pays
+shepherd_back_2,shepherd,plate,50,0.35,0,shepherd_core,,half the chest: going round him pays
+shepherd_back_3,shepherd,plate,50,0.35,0,shepherd_coil,,
+shepherd_hood,shepherd,plate,60,0.35,0,,,a false face: nothing under it
+shepherd_hip_1,shepherd,plate,60,0.35,0,shepherd_drive,,
+shepherd_hip_2,shepherd,plate,60,0.35,0,shepherd_drive,,
+shepherd_kneeplate_1,shepherd,plate,40,0.35,0,shepherd_knee_1,,
+shepherd_kneeplate_2,shepherd,plate,40,0.35,0,shepherd_knee_2,,
+shepherd_guard_1,shepherd,plate,60,0.35,0,shepherd_hoist,,
+shepherd_guard_2,shepherd,plate,60,0.35,0,shepherd_catch,,
+shepherd_arm_1,shepherd,plate,40,0.35,0,shepherd_grip_1,,
+shepherd_arm_2,shepherd,plate,40,0.35,0,shepherd_grip_2,,

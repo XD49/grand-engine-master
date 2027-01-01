@@ -30,6 +30,7 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Later on 29 Dec (home order RE
 | WatchBeam | Lead holds, owner named after 1 Jan | |
 | CrashWatch, without the sheet reader | Coder 3 | `CrashWatchRig.cs` |
 | Thaw (sites in ice and the one thaw rule) | Coder 3 | `ThawWorld.cs` |
+| Shepherd (rules only: enemy stats and parts, the patrol's waking, pile, guard wall) | Coder 3 | `PatrolSquad.cs` |
 | WatchGaze | Coder 3 | `GazeRig.cs` |
 | Anim, Anim/Mix | Coder 5 | `MixBody.cs` |
 | Anim/Mix/FreeClimb | Coder 6 | `FreeClimber.cs` |

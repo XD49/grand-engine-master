@@ -746,3 +746,11 @@
 - **Default: OFF.** Off is today: the save file is today's file byte for byte.
 - **To turn it on:** write `save.carried,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `save.carried,0`
+
+### The Shepherd's patrol (rules only so far)
+
+- **Its name in the file:** `patrol.make`
+- **What it does:** nothing yet, on or off. The rules are in (`_Survival/Shepherd`): enemy health and parts, the Shepherd that wakes a roller with each blow, the pile whose height comes from the number, and the guard wall. The patrol and the swarm do not read them yet; that comes after joint-17.
+- **Default: OFF.**
+- **To turn it on:** write `patrol.make,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `patrol.make,0`
