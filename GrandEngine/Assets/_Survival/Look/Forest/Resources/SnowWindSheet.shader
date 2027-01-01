@@ -93,7 +93,7 @@ Shader "GE/Survival/Look/SnowWind"
                 float feet = SAMPLE_TEXTURE2D_LOD(_GES_Feet, sampler_GES_Feet, uv, 0).r; float F = 1.0 - 0.75 * saturate(feet / 0.04);
                 // soft where it meets a trunk, a rock, the ground itself; gone right at the lens
                 float2 suv = i.sp.xy / i.sp.w; float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams); float me = i.sp.w;
-                if (_GES_CoverOn.x > 0) F *= GesCover(uv).r * 1.25; // no running snow in a wall's lee or in a room; a jet through a gap
+                if (_GES_CoverOn.x > 0) F *= GesCover(uv).r * 1.5; // no running snow in a wall's lee or in a room; a jet through a gap
                 F *= i.fld.z; F *= saturate((scene - me) / 0.35) * saturate((me - 0.6) / 1.5) * i.edge;
                 // seen edge-on a flat sheet stacks into hard bands: it thins as the eye's line flattens, and with distance
                 float3 ev = normalize(_WorldSpaceCameraPos - i.ws);

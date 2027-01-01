@@ -309,7 +309,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         }
         static IEnumerator Day()
         {
-            var parts = new HashSet<string>((Arg("-flParts") ?? "white").Split(',')); SnowLook.RowsADraw = 256;
+            var parts = new HashSet<string>((Arg("-flParts") ?? "white").Split(',')); SnowLook.RowsADraw = 256; if (Arg("-flRows") != null) SnowLook.RowsADraw = int.Parse(Arg("-flRows")); /* the game copies 64 rows a draw: -flRows 64 runs the bench that way */
             File.WriteAllText(Path.Combine(dir, "day_shots.csv"), "file,camera looks toward (compass),light comes from (compass),light height deg,path sun yaw,path sun deg,path moon yaw,path moon deg,clock,daylight,sun strength,shadow strength,weather\n");
             var c0 = O.Clock; float dayS = DayClock.DayS(c0.S), turn = DayClock.TurnS(c0.S), nightS = DayClock.NightS(c0.S);
             // clock seconds: the sun is up from -turn/2 to day - turn/2 (as the CLEAR look's). sunrise and sunset = the sun 3 deg up on the 12 deg path; twilight = inside the blue hour's stretch
@@ -367,7 +367,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         static Cam Turned(Cam c, string name, float yaw, float pitch = 5f) => new Cam { Name = name, X = c.X, Z = c.Z, Over = c.Over, Yaw = yaw, Pitch = pitch, Fov = c.Fov };
         static IEnumerator HazeRun()
         {
-            var parts = new HashSet<string>((Arg("-flParts") ?? "vis").Split(',')); SnowLook.RowsADraw = 256; if (Arg("-flHazeVis") != null) hazeVis = F(Arg("-flHazeVis"));
+            var parts = new HashSet<string>((Arg("-flParts") ?? "vis").Split(',')); SnowLook.RowsADraw = 256; if (Arg("-flRows") != null) SnowLook.RowsADraw = int.Parse(Arg("-flRows")); /* the game copies 64 rows a draw: -flRows 64 runs the bench that way */ if (Arg("-flHazeVis") != null) hazeVis = F(Arg("-flHazeVis"));
             File.WriteAllText(Path.Combine(dir, "day_shots.csv"), "file,camera looks toward (compass),light comes from (compass),light height deg,path sun yaw,path sun deg,path moon yaw,path moon deg,clock,daylight,sun strength,shadow strength,weather\n");
             foreach (var n in new[] { "gs2", "go" }) if (!cams.ContainsKey(n)) { Check(false, "no camera " + n); yield break; }
             var c0 = O.Clock; float dayS = DayClock.DayS(c0.S), turn = DayClock.TurnS(c0.S); Cam f = cams["gs2"], o = cams["go"]; // gs4 stands in the shadow of a ridge to the south at 12 deg: no sun reaches it
@@ -480,7 +480,11 @@ namespace GE.Survival.Look.Forest.EditorTools
                     if (built)
                     {   // the blockers by numbers: the share of the wind left along the wind through the stand-in's middle (minus = upwind of it)
                         var wt = O.Snow.WindToward; string row = "";
-                        foreach (float d in new[] { -8f, -1f, 1.5f, 3f, 5f, 8f, 11f, 16f, 30f }) { var br = WindBlock.At(SnowLook.Ground, wt, F(11) + wt.x * d, F(12) + wt.y * d); row += string.Format(Inv, " [{0:+0.#;-0.#;0} m: {1:0.00}{2}{3}{4}]", d, br.Share, br.Lift > 0f ? " lift " + br.Lift.ToString("0.0", Inv) : "", br.Roofed ? " roofed" : "", br.Inside ? " in a wall" : ""); }
+                        foreach (float d in new[] { -8f, -1f, 1.5f, 3f, 5f, 8f, 11f, 16f, 30f }) { var br = WindBlock.At(SnowLook.Ground, wt, F(11) + wt.x * d, F(12) + wt.y * d); float turn = Vector2.SignedAngle(wt, br.Dir); row += string.Format(Inv, " [{0:+0.#;-0.#;0} m: {1:0.00}{2}{3}{4}{5}{6}]", d, br.Share, br.Lift > 0f ? " lift " + br.Lift.ToString("0.0", Inv) : "", br.Roofed ? " roofed" : "", br.Inside ? " in a wall" : "", Mathf.Abs(turn) > 1f ? " turned " + turn.ToString("0", Inv) + " deg" : "", br.Spill > 0f ? " spill " + br.Spill.ToString("0.0", Inv) : ""); }
+                        {   /* DEFLECTION: the same wall asked across its lee (3 m and 10 m behind it) and along its windward face (1 m before it), from 8 m left of the line to 8 m right */
+                            var axDefl = new Vector2(-wt.y, wt.x);
+                            foreach (float d in new[] { -1f, 3f, 10f }) { row += string.Format(Inv, "\n      across at {0:+0.#;-0.#;0} m:", d); foreach (float sd in new[] { -8f, -6.5f, -5f, -3f, 0f, 3f, 5f, 6.5f, 8f }) { var br = WindBlock.At(SnowLook.Ground, wt, F(11) + wt.x * d + axDefl.x * sd, F(12) + wt.y * d + axDefl.y * sd); row += string.Format(Inv, " [{0:+0.#;-0.#;0}: {1:0.00} {2:0}deg]", sd, br.Share, Vector2.SignedAngle(wt, br.Dir)); } }
+                        }
                         Say(string.Format(Inv, "    blockers: {0} boxes (STAND-INS, plain boxes at the real pieces' sizes); the drawn map took {1:0.0} ms for {2} points; wind left along the wind:{3}", WindBlock.Boxes.Count, SnowLook.LastCoverMs, SnowLook.LastCoverPoints, row));
                     }
                     else if (WindBlock.Boxes.Count > 0) Say(string.Format(Inv, "    blockers in the world here: {0} (from the cold's wall list); the drawn map took {1:0.0} ms for {2} points", WindBlock.Boxes.Count, SnowLook.LastCoverMs, SnowLook.LastCoverPoints));
@@ -581,7 +585,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         // blizzard, held; night = by one fire; cost = the timing (only when alone); clip = frames of a walk (-flClip folder)
         static IEnumerator Snow()
         {
-            var parts = new HashSet<string>((Arg("-flParts") ?? "day").Split(',')); SnowLook.RowsADraw = 256;
+            var parts = new HashSet<string>((Arg("-flParts") ?? "day").Split(',')); SnowLook.RowsADraw = 256; if (Arg("-flRows") != null) SnowLook.RowsADraw = int.Parse(Arg("-flRows")); /* the game copies 64 rows a draw: -flRows 64 runs the bench that way */
             foreach (var n in new[] { "gs1", "gs2" }) if (!cams.ContainsKey(n)) { Check(false, "no camera " + n); yield break; }
             if (parts.Contains("day")) { yield return Pairs(cams["gs1"], "day"); yield return Pairs(cams["gs2"], "day"); }
             if (parts.Contains("cost")) yield return SnowCost(cams["gs1"], "day");
@@ -865,9 +869,9 @@ namespace GE.Survival.Look.Forest.EditorTools
             {   // the night set for the hand-in: calm night and night blizzard, each lever and the set
                 string[] ns = { "today", "airglow", "airglow+airshafts", "fireshadow", "airglow+airshafts+fireshadow", "airglow+airshafts+fireshadow+airsnow", "today_again" };
                 Light(true, WeatherKind.Snowfall, false); yield return Stand(cams["e"]); yield return Secs(50f); yield return Fire(cams["e"]);
-                foreach (var n in new[] { "g2", "e" }) { yield return Stand(cams[n]); Time.timeScale = 0f; yield return Frames(3); foreach (var st in ns) { Set(st); yield return Frames(6); Shot(cams[n], st, "night"); } Set("today"); Time.timeScale = 1f; }
+                foreach (var n in new[] { "g2", "e" }) { yield return Stand(cams[n]); yield return Secs(5f); /* the fire's light and the flakes need running time after the camera moves: without it the first picture is taken before they are back (j17a) */ Time.timeScale = 0f; yield return Frames(3); foreach (var st in ns) { Set(st); yield return Frames(6); Shot(cams[n], st, "night"); } Set("today"); Time.timeScale = 1f; }
                 Light(true, WeatherKind.Blizzard, true); yield return Secs(60f);
-                foreach (var n in new[] { "g2", "e" }) { yield return Stand(cams[n]); Time.timeScale = 0f; yield return Frames(3); foreach (var st in ns) { Set(st); yield return Frames(6); Shot(cams[n], st, "nightblizzard"); } Set("today"); Time.timeScale = 1f; }
+                foreach (var n in new[] { "g2", "e" }) { yield return Stand(cams[n]); yield return Secs(5f); /* the fire's light and the flakes need running time after the camera moves: without it the first picture is taken before they are back (j17a) */ Time.timeScale = 0f; yield return Frames(3); foreach (var st in ns) { Set(st); yield return Frames(6); Shot(cams[n], st, "nightblizzard"); } Set("today"); Time.timeScale = 1f; }
                 Rule(true); Set("today"); yield return Frames(5); yield break;
             }
             if (mode == "nightcost")

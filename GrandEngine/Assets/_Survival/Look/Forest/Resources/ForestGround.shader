@@ -462,7 +462,7 @@ Shader "GE/Survival/Look/ForestGround"
                     float st = GefNoise(q) * 0.6 + GefNoise(q * float2(2.7, 1.9) + 5.5) * 0.4;
                     float gust = GesGustK(i.positionWS.xz, _GES_B.z); // the same gusts as the sheets over it (SnowWindSheet)
                     blown = smoothstep(0.42, 0.78, st) * _GES_B.z * gust * snowK * (1 - smoothstep(30.0, 55.0, camD)) * (1 - 0.75 * saturate(feetF / 0.04));
-                    if (_GES_CoverOn.x > 0 && _GES_MapWin.w > 0) blown *= GesCover((i.positionWS.xz - _GES_MapWin.xy) * _GES_MapWin.z).r * 1.25; // BUILDINGS: none behind a wall or in a room
+                    if (_GES_CoverOn.x > 0 && _GES_MapWin.w > 0) blown *= GesCover((i.positionWS.xz - _GES_MapWin.xy) * _GES_MapWin.z).r * 1.5; // BUILDINGS: none behind a wall or in a room
                 }
                 for (int lw = 0; lw < 4; lw++)
                 {   // a LOCAL wind (a downwash): the ground under its ring is swept pale too

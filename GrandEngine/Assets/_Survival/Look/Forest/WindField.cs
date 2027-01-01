@@ -177,7 +177,9 @@ namespace GE.Survival.Look.Forest
         public const float ReachM = 26f;        // a blocker is not asked about beyond this (a 3 m wall's lee is 24 m)
         public static float WallFromM = 0.3f;   // lower than this over the ground it is no wall (a floor slab on the snow)
         public static float RoofFromM = 1.2f;   // with its underside this far over the ground it is a roof (or a lintel): the wind passes under it
-        public static float EndGain = 0.25f;    // the speed-up beside a wall's end, as a share of the open wind
+        public static float EndGain = 0.4f;     // the speed-up beside a wall's end, as a share of the open wind (DEFLECTION: was 0.25 within 1.5 m; now within one wall height)
+        public static bool Deflect = true;      // DEFLECTION (the director, 1 Jan: "the moment the wind hit the wall, it shouldn't get cut off like that. The wind kind of spread around the wall or move up"): the air turns along a windward face, runs faster round the ends, spills over the top, and closes in behind from the ends (a wedge, with a weak return curl near the wall)
+        public static float WedgeSlope = 0.25f, CurlShare = 0.15f, FaceSlow = 0.4f; // the calm closes in from each end at 1 in 4; the return curl's strength; the speed left at the middle of a windward face
         /// <summary>Blockers nobody else lists (the bench's stand-in walls). Call Touch() after changing it.</summary>
         public static readonly List<WindBox> Own = new List<WindBox>();
         /// <summary>Every blocker in the world now.</summary>
@@ -258,7 +260,27 @@ namespace GE.Survival.Look.Forest
             }
             Touch();
         }
-        public struct Reading { public float Share, Lift; public bool Roofed, Inside; }
+        /// <summary>Share = the speed left (0 none, 1 all, more beside an end). Dir = the way the air goes HERE (unit; the wind's own way where nothing turns it). Lift = climbing a windward face.
+        /// Spill = 0..1 just behind a wall's top edge, where snow comes over it; Top = that wall's height over the ground there (m).</summary>
+        public struct Reading { public float Share, Lift, Spill, Top; public Vector2 Dir; public bool Roofed, Inside; }
+        // how much the blockers stop along one line upwind (0 free .. 1 stopped)
+        static float Stop(List<WindBox> boxes, float ground, float x, float z, Vector2 wd, Vector2 ac, float slope, float edge)
+        {
+            float dx = -wd.x + ac.x * slope, dz = -wd.y + ac.y * slope, inv = 1f / Mathf.Sqrt(dx * dx + dz * dz), stop = 0f; dx *= inv; dz *= inv;
+            for (int k = 0; k < boxes.Count && stop < 1f; k++)
+            {
+                var b = boxes[k]; if (b.Hi - ground <= WallFromM || b.Lo - ground >= RoofFromM) continue;
+                float t = Hit(b, x, z, dx, dz, ReachM); if (t < 0f) continue;
+                stop = Mathf.Max(stop, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(edge * 0.5f, edge * 1.8f, (b.Hi - ground) / Mathf.Max(t, 0.25f))) * b.Share);
+            }
+            return stop;
+        }
+        // is the lee open to one side: the lines at 1, 1/2 and the wedge's slope must all pass (a gap in a longer wall fails the steep ones). 0 no, 0.5 yes, 1 close to the edge
+        static float SideOpen(List<WindBox> boxes, float ground, float x, float z, Vector2 wd, Vector2 ac, float sgn, float edge)
+        {
+            if (Stop(boxes, ground, x, z, wd, ac, sgn * WedgeSlope, edge) > 0.5f || Stop(boxes, ground, x, z, wd, ac, sgn * 0.5f, edge) > 0.5f || Stop(boxes, ground, x, z, wd, ac, sgn, edge) > 0.5f) return 0f;
+            return Stop(boxes, ground, x, z, wd, ac, sgn * WedgeSlope * 0.5f, edge) > 0.5f ? 0.5f : 1f;
+        }
         // where a ray from (px, pz) along (dx, dz) enters the box's ground plan: metres along the ray, 0 if it starts inside, -1 if it misses or is past maxT
         static float Hit(in WindBox b, float px, float pz, float dx, float dz, float maxT)
         {
@@ -276,7 +298,7 @@ namespace GE.Survival.Look.Forest
         /// windward face. boxes = the blockers to ask (any list: those out of reach are skipped); ground = the ground's height at the place; windToward = unit.</summary>
         public static Reading At(List<WindBox> boxes, float ground, Vector2 windToward, float x, float z)
         {
-            var r = new Reading { Share = 1f }; bool any = false;
+            var r = new Reading { Share = 1f, Dir = windToward }; bool any = false;
             for (int k = 0; k < boxes.Count; k++)
             {
                 var b = boxes[k]; float rx = x - b.At.x, rz = z - b.At.y, reach = ReachM + b.Rad; if (rx * rx + rz * rz > reach * reach) continue; any = true;
@@ -286,7 +308,7 @@ namespace GE.Survival.Look.Forest
             if (!any) return r;
             if (r.Inside) { r.Share = 0f; return r; }
             var wd = windToward; var ac = new Vector2(-wd.y, wd.x); float edge = 1f / Mathf.Max(1f, WindField.LeeLongs);
-            var fan = r.Roofed ? fanRoom : fanOpen; float open = 0f;
+            var fan = r.Roofed ? fanRoom : fanOpen; float open = 0f, tC = 1e9f, hC = 0f;
             for (int f = 0; f < fan.Length; f++)
             {   // upwind: five lines, fanned. Behind a gap the middle ones pass and the outer ones meet the wall: the jet thins with distance
                 float dx = -wd.x + ac.x * fan[f], dz = -wd.y + ac.y * fan[f], inv = 1f / Mathf.Sqrt(dx * dx + dz * dz), stop = 0f; dx *= inv; dz *= inv;
@@ -295,36 +317,60 @@ namespace GE.Survival.Look.Forest
                     var b = boxes[k]; if (b.Hi - ground <= WallFromM || b.Lo - ground >= RoofFromM) continue;
                     float t = Hit(b, x, z, dx, dz, ReachM); if (t < 0f) continue;
                     float lee = r.Roofed && t < 12f ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(edge * 0.5f, edge * 1.8f, (b.Hi - ground) / Mathf.Max(t, 0.25f))); // under a roof the air cannot come down over the wall
-                    stop = Mathf.Max(stop, lee * b.Share);
+                    stop = Mathf.Max(stop, lee * b.Share); if (f == 0 && lee * b.Share > 0.5f && t < tC) { tC = t; hC = b.Hi - ground; }
                 }
                 open += 1f - stop;
             }
             open /= fan.Length; r.Share = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.8f, open));
+            bool defl = Deflect && !r.Roofed;
+            if (defl && tC < 1.5f) { r.Spill = 1f - tC / 1.5f; r.Top = hC; } // just behind the wall: snow comes over its top edge as a thin sheet
+            if (defl && r.Share < 0.99f && tC < 1e8f)
+            {   // THE LEE IS A WEDGE: the gale closes in again from the wall's two ends
+                float oL = SideOpen(boxes, ground, x, z, wd, ac, 1f, edge), oR = SideOpen(boxes, ground, x, z, wd, ac, -1f, edge), o = Mathf.Max(oL, oR);
+                if (o > 0f)
+                {
+                    r.Share = Mathf.Max(r.Share, o >= 1f ? 0.8f : 0.45f);
+                    if (oL > oR) r.Dir = (wd - ac * WedgeSlope).normalized; else if (oR > oL) r.Dir = (wd + ac * WedgeSlope).normalized; // the air comes in from the open side
+                }
+                else if (r.Share < CurlShare && tC < 2f * hC && (Stop(boxes, ground, x, z, wd, ac, 2f, edge) < 0.5f || Stop(boxes, ground, x, z, wd, ac, -2f, edge) < 0.5f))
+                { r.Share = CurlShare; r.Dir = -wd; } // calm but not dead: close behind a lone wall a weak curl runs back toward it. Not in a yard closed on both sides
+            }
             if (r.Share <= 0f) return r;
+            float turnK = 0f;
             for (int k = 0; k < boxes.Count; k++)
-            {   // downwind: a wall close ahead. The air piles against it and climbs
+            {   // downwind: a wall close ahead. The air piles against it and climbs; what runs INTO the face dies, what runs ALONG it stays and is sent to the nearer end
                 var b = boxes[k]; if (b.Hi - ground <= 0.5f || b.Lo - ground >= RoofFromM) continue;
                 float t = Hit(b, x, z, wd.x, wd.y, 2f); if (t >= 0f) r.Lift = Mathf.Max(r.Lift, (1f - t / 2f) * b.Share);
+                if (!defl) continue;
+                float rx = x - b.At.x, rz = z - b.At.y, ox = rx * b.Cos - rz * b.Sin, oz = rx * b.Sin + rz * b.Cos;
+                float cx = Mathf.Clamp(ox, -b.Half.x, b.Half.x), cz = Mathf.Clamp(oz, -b.Half.y, b.Half.y), ddx = ox - cx, ddz = oz - cz, dist = Mathf.Sqrt(ddx * ddx + ddz * ddz);
+                float range = Mathf.Clamp(1.5f * (b.Hi - ground), 1.5f, 6f); if (dist < 1e-3f || dist >= range) continue;
+                float nx = ddx / dist, nz = ddz / dist, wlx = wd.x * b.Cos - wd.y * b.Sin, wlz = wd.x * b.Sin + wd.y * b.Cos, into = -(wlx * nx + wlz * nz); if (into <= 0.05f) continue;
+                float kk = (1f - dist / range) * b.Share * into; if (kk <= turnK) continue; turnK = kk;
+                float tx = -nz, tz = nx, half = Mathf.Max(0.5f, Mathf.Abs(tx) * b.Half.x + Mathf.Abs(tz) * b.Half.y), along = Mathf.Clamp((cx * tx + cz * tz) / half, -1f, 1f), k1 = (1f - dist / range) * b.Share;
+                float vx = wlx + nx * into * k1 + tx * (k1 * into * 0.8f * along), vz = wlz + nz * into * k1 + tz * (k1 * into * 0.8f * along), vl = Mathf.Sqrt(vx * vx + vz * vz);
+                if (vl > 1e-3f) r.Dir = new Vector2((vx * b.Cos + vz * b.Sin) / vl, (-vx * b.Sin + vz * b.Cos) / vl);
             }
-            r.Share *= 1f - 0.35f * r.Lift;
-            if (open >= 0.999f && r.Lift <= 0f)
-            {   // beside a wall's end: the air squeezes past faster
+            if (!defl) r.Share *= 1f - 0.35f * r.Lift;
+            else if (turnK > 0f) r.Share *= Mathf.Lerp(1f, FaceSlow, turnK); // slowest at the middle of the face, where the air runs straight into it
+            if (open >= 0.999f && r.Lift <= 0f && turnK <= 0f)
+            {   // beside a wall's end: the air squeezes past faster, within about one wall height
                 float near = 0f;
                 for (int k = 0; k < boxes.Count; k++)
                 {
-                    var b = boxes[k]; if (b.Hi - ground <= 0.5f || b.Lo - ground >= RoofFromM) continue;
-                    float t = Hit(b, x, z, ac.x, ac.y, 1.5f); if (t >= 0f) near = Mathf.Max(near, 1f - t / 1.5f);
-                    t = Hit(b, x, z, -ac.x, -ac.y, 1.5f); if (t >= 0f) near = Mathf.Max(near, 1f - t / 1.5f);
+                    var b = boxes[k]; if (b.Hi - ground <= 0.5f || b.Lo - ground >= RoofFromM) continue; float rng = defl ? Mathf.Clamp(b.Hi - ground, 1.5f, 4f) : 1.5f;
+                    float t = Hit(b, x, z, ac.x, ac.y, rng); if (t >= 0f) near = Mathf.Max(near, 1f - t / rng);
+                    t = Hit(b, x, z, -ac.x, -ac.y, rng); if (t >= 0f) near = Mathf.Max(near, 1f - t / rng);
                 }
-                r.Share *= 1f + EndGain * near;
+                r.Share *= 1f + (defl ? EndGain : 0.25f) * near;
             }
             return r;
         }
         /// <summary>The same for any code that has only a place: the world's blockers and the land's own height there.</summary>
         public static Reading At(GroundData g, Vector2 windToward, float x, float z)
         {
-            if (!On || Boxes.Count == 0 || g == null) return new Reading { Share = 1f };
-            var l = scratch ?? (scratch = new List<WindBox>(32)); l.Clear(); Gather(x, z, windToward, 0f, l); if (l.Count == 0) return new Reading { Share = 1f };
+            if (!On || Boxes.Count == 0 || g == null) return new Reading { Share = 1f, Dir = windToward };
+            var l = scratch ?? (scratch = new List<WindBox>(32)); l.Clear(); Gather(x, z, windToward, 0f, l); if (l.Count == 0) return new Reading { Share = 1f, Dir = windToward };
             return At(l, WindField.H(g, x, z), windToward, x, z);
         }
     }

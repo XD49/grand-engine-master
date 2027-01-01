@@ -42,6 +42,9 @@ float GesRadial(float2 d, float r, float n, float k, float run, float seed)
 // windward face, b = under a roof, a = inside a wall. _GES_CoverOn.x = 0: no blocker near, nobody reads the map, the picture is as before in every pixel.
 TEXTURE2D(_GES_Cover); SAMPLER(sampler_GES_Cover); float4 _GES_CoverOn;
 float4 GesCover(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_GES_Cover, sampler_GES_Cover, uv, 0); }
+/* DEFLECTION: the turn map beside it. rg = the way the air goes there (x, z, packed), b = snow spilling over a wall's top edge, a = that wall's height / 8 m */
+TEXTURE2D(_GES_Turn);
+float4 GesTurn(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_GES_Turn, sampler_GES_Cover, uv, 0); }
 #endif
 #if defined(_GES_LIGHT) && defined(GES_WIND_TEX)
 // (Placed after the gusts and the ring's noise on purpose: those stay worked out, so the ground under the sheets keeps the very same gusts.)
