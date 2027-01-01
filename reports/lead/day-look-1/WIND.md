@@ -690,3 +690,17 @@ The pictures:
 - **Batch 6 from 14 m (still): NO.** The far pass does show the wall "working" from a distance, but as the same rags with hard corners.
 
 What is wrong with batch 6, plainly: the ribbon is the wrong brush for a curl. A flat strip of four pieces cannot bend through a turn without creasing, and separate strips do not merge into a cloud. Honest next tries, each small: (a) never draw a ribbon across the foot or top turn, only on the straight climb and the straight approach, and let them fade there; (b) replace the climb by soft round puffs (camera-facing quads) that travel the same path, which merge by nature; (c) a plain soft haze band on the lower face from the same lift number, no moving parts. I would try (b).
+
+## Run g25 (1 Jan, 17:58:24 to 18:01:08, one other editor running): compile check of f44a6cd22 + the first puffs
+
+0 compile or shader errors, 5 PASS 0 FAIL, switches off = today (0 difference). Switches as g24; the puff views had `look.snow_wall_puffs` on and `look.snow_wall_ribbons` off. The field's numbers (square wall, 45 degrees, room) are the same as g24.
+
+Is the default picture equal to g24? It cannot be shown pixel by pixel: the drift moves with time and two runs never catch the same instant (the wall views differ by 1 to 3 in 255 on average, the room's by 0.008, the plain day by 0.005). By eye the wall views are the same kind of picture as g24, and in the code every change sits behind the puff switch.
+
+**The puffs, along the face: NO.** `wind14_wall_along_face_puffs_30fps.webp`.
+- "lift a bit before it hit the wall": NOT seen. The low small puffs in the drift are lost in the ground layer.
+- "at the wall it curl up": NOT read. What shows is single pale round discs on the dark wall.
+- Cotton balls: YES, they read as out-of-focus dots, each one separate.
+- A finding: with the wall ribbons switched off, rags with hard corners are STILL on the wall. They are the ordinary streamers of the open pass: before a face they are raised up to three times higher and bent along it. So part of what g24 blamed on the batch 6 ribbons was these.
+
+Next for the puffs (not written yet): longer along their travel than across (a smear, not a disc), torn harder inside, more and fainter; and the ordinary streamers kept low and thinned before a face while the wall pass is on.
