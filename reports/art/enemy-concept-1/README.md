@@ -2,7 +2,47 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 1 Jan 2027, SHEPHERD-7: the ONE-ARMED Cross Carrier and its staff swing (newest)
+## STATUS 1 Jan 2027, SHEPHERD-8: the CRANE is chosen; armour on it, heavy walk, heavier drop (newest)
+
+DECIDED by the director on SHEPHERD-7: "I like the crane. b where it stand up." Body B CRANE and swing B. Then on the clips: "I like this direction... i think the leg is okay now. But please see where you can add armor. Also i want the walk to feel heavy too. But the staffs dropping need to be mor heavy. So please balance that." So the legs stay as in the clip (0.42 m) and no proportion variants are wanted. A, C, D and the head-beats-ground swing are dropped.
+
+- `SHEPHERD8_crane_armour.jpg`: the 8 plates in blue on the Crane as in the clip, side and three-quarter, the other side and behind, plates shot off (two modules in green, core slot in red), planted, and three more places for armour in orange.
+- Clips, 24 fps, 14.3 s, OUTSIDE git in `D:/Game Dev/wind-clips/enemy/`: `cross_carrier_crane_heavy_side.mp4`, `cross_carrier_crane_heavy_threequarter.mp4`. Key-frame strips: `SHEPHERD8_crane_heavy_side_keyframes.jpg`, `SHEPHERD8_crane_heavy_threequarter_keyframes.jpg` (copies beside the clips).
+
+The balance of weight, lightest to heaviest:
+
+| Beat | What it does |
+|---|---|
+| Step | One step every 1.7 s. The foot is hauled up slowly and comes down hard. The body sinks 0.2 m and nods, stalls, then heaves on. A print, a small ring of shoved snow, a few clods. Camera shake 0.09. |
+| Wind-up | 1.7 s (was 1.0 s). It sinks, pulls back 0.3 m and holds. |
+| Blow of the weight | The fall speeds up to the end and stops dead. 0.1 s freeze. The staff is driven 0.16 m deeper each blow. The body sinks 0.26 m, the censer and chains jolt. 60 clods, two rings to 7.5 m. Shake 0.5. A roller bursts from flat snow. |
+| Stab of the staff | The heaviest. The staff lags, whips over, goes 0.8 m into the ground. 0.17 s freeze. The body sinks 0.34 m. About 100 clods with big ice blocks, rings to 9.5 m, cracks. Shake 0.75. |
+
+Plates and modules (my proposal, cover rules from the Systems page):
+
+| No | Plate | Covers |
+|---|---|---|
+| 1 | Hood | nothing |
+| 2, 3 | Chest, upper and lower | the core, from the front |
+| 4, 5 | Back, upper and lower | the core, from behind |
+| 6 | Shoulder guard, the thickest | the ARM DRIVE (module 1) |
+| 7, 8 | Hip guards | the WALK DRIVE (module 2) |
+
+More armour, in orange on the sheet, not in the 8: an arm guard on the upper arm and a thigh plate on each leg. To stay at 8: drop the hood, make chest one plate and back one plate, add those three.
+
+Weak points:
+- I read "the staffs dropping" as both the stab and the weight's blows, with the stab the heaviest. If he means the weight's blows should be the heaviest, the two swap.
+- The freeze frames (hit stop) are a film trick. In the game they would be done with camera shake and sound, not by stopping time.
+- The walk is slow: 0.5 m/s. That is heavy, but the Systems speed for it may differ.
+- The three-quarter clip is now seen from behind the arm side. The staff stands clear of the body once planted; while it is dragged it still crosses the body. From the front three-quarter it merges.
+- From the arm side the shoulder guard and hip guard hide the chest and back plates. Chest and back pairs read as one plate each at distance. The hood is hard to find.
+- The cross is still small and hides in the body while the staff drags (body kept exactly as in the clip).
+- Fog is still thinned (60 m, ours is 19 m). No hit boxes for this body yet; `HIT_SHAPES.md` is for the old no-arm body.
+- Block animation: the body does not twist, snow is cubes, no sound.
+
+Made with `tools/cc7.py` (sets `plates` with and without `EXTRA=1`, `anim_side`, `anim_tq`; variant B), `tools/shep8.py`, `tools/clip8.py`. No AI. Variants B1, B2, B3 in `cc7.py` were tried and are not used.
+
+## STATUS 1 Jan 2027, SHEPHERD-7: the ONE-ARMED Cross Carrier and its staff swing
 
 Director's verdict on the SHEPHERD-5 clips: the sleeve and piston mechanism is REJECTED. He wants one arm that swings a staff with a weight on top, a heavy swing that brings the tower from the back down to the ground, then the weight starts hitting; a stronger impact; rollers that come up out of plain ground (none lying in sight); thicker legs and a better silhouette. SHEPHERD-5 and SHEPHERD-6 below are out of date for the body and the mechanism.
 
