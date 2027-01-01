@@ -45,6 +45,10 @@ namespace GE.Survival.Loop
         readonly Dictionary<WoodAxe.Standing, int> falling = new Dictionary<WoodAxe.Standing, int>(); // tree -> the last piece id before it fell
         Material burntMat;
 
+        /// <summary>TREE-HARM: the look-at's bar says how far a tree is, so no "3 / 12" (tree.harm and look.health_bar)</summary>
+        public static bool Bar => TreeHarm.On && GE.Survival.Core.LookHealth.On;
+        // the tree's one health in blows of these fists, whoever struck it (the last blow is the one that fells it)
+        int Blows(WoodAxe.Standing t) { int all = FistStrikes(t); return Mathf.Clamp(Mathf.RoundToInt(t.Gone * all), 0, all - 1); }
         void Say(string s) { Note = s; noteUntil = Time.unscaledTime + 3f; if (rig) rig.Say(s, settings ? settings.wordS : 2f); }
 
         // AUDIT-STATICS-1: these three outlive the scene: a next Play, or a scene with wood and no LoopRig, must not call this dead rig
@@ -233,6 +237,7 @@ namespace GE.Survival.Loop
             foreach (var t in axe.Trees)
             {
                 if (t.Falling) continue;
+                if (t.Stump) continue; // tree.stump: bare fists take no stump out
                 var d = t.At - p; d.y = 0f; float dist = d.magnitude - WoodAxe.TrunkR(t); // SIZE-C: to the drawn bark
                 var dc = t.At - c; dc.y = 0f; float ang = dc.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(f, dc);
                 // the trunk's own width widens the cone a little when near (a 30 cm trunk at 1 m is 8 deg either side)
@@ -286,6 +291,7 @@ namespace GE.Survival.Loop
         void Hands()
         {
             var t = GateTree != null && !GateTree.Falling && axe.Trees.Contains(GateTree) ? GateTree : InReach(); Working = t;
+            if (TreeHarm.On && t != null) { struck[t] = Blows(t); GE.Survival.Core.LookHealth.Say(t, t.At + Vector3.up * 1.2f, 1f - t.Gone, Vector3.Distance(t.At, one.Valley.Player.transform.position)); }
             if (HandsTaken != null && HandsTaken()) { held = false; swingT = 0f; HandHint = ""; return; } // GUN-PLAY-1: the gun owns the left button
             // the hold counts from the press that locks the cursor (WalkerInput locks it on that press); not while the pack or the
             // bench's list has the cursor
@@ -312,6 +318,7 @@ namespace GE.Survival.Loop
             int strikes = FistStrikes(t);
             if (!Thin(t)) { HandHint = "too strong for bare hands"; if (swingT == 0f) Say("too strong for bare hands"); swingT += dt; if (swingT >= need) { swingT -= need; FistHitAt = Time.time; quickDraw = settings.quickEverySwing; Shake(t); LoopSound.Play(LoopSound.PunchHit, t.At + Vector3.up * 1.2f); LoopSound.Play(LoopSound.Refused, t.At); } return; }
             HandHint = $"{TreeWord(t)}: {n} / {strikes}";
+            if (Bar) HandHint = TreeWord(t);
             swingT += dt; if (swingT < need) return;
             swingT = 0f; FistHitAt = Time.time; quickDraw = settings.quickEverySwing; // the contact frame (LoopSwing lands the fist here)
             if (body && body.Stamina < settings.staminaPerStrike) { Say("too tired to strike"); return; }
@@ -321,7 +328,9 @@ namespace GE.Survival.Loop
                 body.Stamina = Mathf.Max(0f, before - settings.staminaPerStrike); body.StaminaSpent = spent0 + (before - body.Stamina); // the cost: staminaPerStrike, not the tools' swingCost
                 if (body.Stamina <= 0f) body.Exhausted = true;
             }
+            if (TreeHarm.On) n = axe.Harm(t, TreeHarm.Blow(t.Gone, strikes), GE.Survival.Core.SaveParts.Me) ? strikes - 1 : Mathf.Min(Blows(t), strikes - 1) - 1; // one health with the axe's strokes; the line below adds this blow
             n++; struck[t] = n; Strikes = n; StrikesAll++; Shake(t); LoopSound.Play(LoopSound.PunchHit, t.At + Vector3.up * 1.2f); HandHint = $"{TreeWord(t)}: {n} / {strikes}";
+            if (Bar) { HandHint = TreeWord(t); if (n < strikes) return; }
             if (n < strikes) { Say($"{TreeWord(t)}: {n} / {strikes}"); return; }
             // down WHOLE: the axe's own fall (one swing short of its need, then the hit)
             struck.Remove(t); HandFelled++; LastHandFelledS = Time.time;

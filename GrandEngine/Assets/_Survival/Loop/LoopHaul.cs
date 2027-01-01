@@ -110,12 +110,21 @@ namespace GE.Survival.Loop
         }
         public bool IsBig(WoodAxe.Standing t) => Big.Contains(t);
         public int StrikesOn(WoodAxe.Standing t) => hits.TryGetValue(t, out var h) ? h : 0;
+        // TREE-HARM (tree.harm): the big tree has the one health of every tree, made of bigFellStrikes strokes; nothing is held back
+        void Harmed(WoodAxe.Standing t, int n)
+        {
+            t.Full = n;
+            if (t.Falling) { if (!seen.TryGetValue(t, out var s0) || s0 >= 0) { hits[t] = n; seen[t] = -1; BigFelled++; craft?.Note("timber: the big tree is down. Cut it into logs with the axe", 6f); } return; }
+            int h = Mathf.Min(n - 1, Mathf.RoundToInt(t.Gone * n)); seen[t] = t.Swings;
+            if (h != StrikesOn(t)) { hits[t] = h; if (!LoopRig.Bar) craft?.Note($"the big tree: {h} / {n}", 2f); }
+        }
         // the axe's count onto bigFellStrikes (WoodAxe recounts Need from the thickness every frame; Swings is held back instead)
         void Strikes()
         {
             int n = Mathf.Max(2, settings.bigFellStrikes);
             foreach (var t in Big)
             {
+                if (TreeHarm.On) { Harmed(t, n); continue; }
                 if (!seen.TryGetValue(t, out var was)) was = 0;
                 // the swing that fells it (the axe's own, the same frame) is counted too: it was the bigFellStrikes-th
                 if (t.Falling) { if (was >= 0) { hits[t] = (hits.TryGetValue(t, out var k0) ? k0 : 0) + 1; seen[t] = -1; BigFelled++; craft?.Note("timber: the big tree is down. Cut it into logs with the axe", 6f); } continue; }

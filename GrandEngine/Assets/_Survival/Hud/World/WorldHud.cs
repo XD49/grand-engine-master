@@ -359,6 +359,7 @@ namespace GE.Survival.Hud
         {
             var s = hud.State;
             if (GE.Survival.CrashWatch.CrashWatchDeath.Down) return; // ONE-WORLD-1 (Coder 3, the Lead 12-25): no prompt beside the death line
+            if (LookHealth.Now(out var harmedAt, out float harmedLeft)) hud.ThingHealth(harmedLeft, OnScreen(harmedAt)); // TREE-HARM: one bar for every harmed thing
             // first of all: F takes the rifle by reach alone, whatever he aims at
             if (patrol && patrol.RifleInReach())
             {
@@ -391,6 +392,7 @@ namespace GE.Survival.Hud
                 s.PromptAt = OnScreen(ammo.At + Vector3.up * 0.2f);
                 return;
             }
+            if (loop && LoopRig.Bar && loop.TreeLine != "" && !(FPick.On && FPick.What != null) && loop.Thin(loop.Working)) { Say(s, "LMB", "hold: " + LoopRig.TreeWord(loop.Working)); s.PromptAt = OnScreen(loop.Working.At + Vector3.up * 1.3f); return; } // TREE-HARM: the bar in place of the numbers
             // LOOK-AT-1 (look.aim_outline): when the arbiter has a thing for F, the sign is that thing's: key, outline and words name the same
             // thing. So the tree's line gives way (a thick tree behind a stone at a fire read "too strong for bare hands" over the stone's sign).
             if (loop && loop.TreeLine != "" && !(FPick.On && FPick.What != null))
