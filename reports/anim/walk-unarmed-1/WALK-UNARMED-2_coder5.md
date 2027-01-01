@@ -6,7 +6,7 @@ Branch `survival/walk-unarmed-2`, on joint-16 276ea3144. Switch `anim.plain_walk
 
 1. The arms swing wide in the plain clips. That looks lighter than the heavy, loaded feel. Nothing was damped.
 2. Side steps are not square: shoulders 42 to 44 deg short of the way he goes, hips 20 to 22. He turns his body into the step.
-3. There is no plain sprint clip. His top speed, 3.5 m/s, is under the plain run clip's own 3.6, so the run clip covers Shift.
+3. There is no plain sprint clip. At his top pace on this snow, 3.2 m/s, he plays the plain run clip (its own pace is 3.6) mixed with a fifth of the walk.
 4. There is no plain crouch. Crouched without the rifle he still plays the rifle set.
 5. Diagonals are blends of forward and side; there is no clip of their own.
 6. Backing off plays the plain run-backward clip, because the walk-backward clip alone is too slow for him (0.9 m/s).
@@ -41,11 +41,11 @@ The plain clips' speeds were written into the wrong list of `MixSettings.asset`,
 
 ## Sprint, and what he does with a tool in hand
 
-- **Sprint:** the game has two paces only, walking (1.7 m/s) and Shift (3.5 m/s). Shift is his sprint, and it is the row called jogging here, so his top speed is measured: shoulders +1, hips -1 deg.
+- **Sprint:** the game has two paces only, walking and Shift. Measured on this snow: 2.0 and 3.2 m/s. Shift is his sprint, and it is the row called jogging here, so his top speed is measured: shoulders +1, hips -1 deg.
 - **Axe:** measured, walking and running. Legs, hips and chest go in the plain set, square to his way. The arm hangs and carries the axe as today; it does not swing with the step.
-- **Shovel:** the same rule as the axe, by the code. Not measured yet.
-- **Hammer:** the body goes in the plain set, but the code does not count it as held, so his arms swing as with empty hands. Not measured yet.
-- The next run measures shovel and hammer, and takes the clip: `-cwPlainClip <folder>`.
+- **Shovel:** the same rule as the axe, by the code. Not measured: in the run of 1 January `gear.shovel` was off, so no shovel was in his hand.
+- **Hammer:** picked in the bar, he walks and runs with the same numbers as empty hands, arms swinging. No hammer is to be seen in his hand in the picture of that run (the build switches were off in it).
+- **Clip:** `walk_run_no_rifle_behind_and_side.mp4`, 12 s, on disk beside this page, not in git. Taken with `-cwPlainClip <folder>`.
 
 ## The axe
 
