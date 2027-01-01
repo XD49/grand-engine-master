@@ -175,6 +175,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             WoodAxe.Standing tree = null; float near = 1e9f; foreach (var t in axe.Trees) { if (t.Falling || !t.Go || t.Burnt) continue; float m = Flat(t.At - home).magnitude; if (m < near && m > 4f) { near = m; tree = t; } }
             Check22(tree != null, "a standing tree for the axe"); if (tree == null) { In5.End(); yield break; }
             if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", LoopCraft.NewAxe()); var lc = UnityEngine.Object.FindAnyObjectByType<LoopCraft>();
+            // AIM-OUTLINE-2: with pack.pickups_to_pack on the axe lies in the PACK, where no key can take it in hand: laid on the first free bar place, as his window's move does
+            { int ax = -1, free = -1; for (int i = 0; i < inv.Inv.Size; i++) { if (ax < 0 && inv.Inv.Slots[i].Id == "axe") ax = i; if (free < 0 && i < inv.Inv.BarSlots && inv.Inv.Slots[i].Empty) free = i; }
+              if (ax >= inv.Inv.BarSlots && free >= 0) { var mv = GE.Survival.Inventory.Moves.Move(inv.Inv, ax, free, 1); Say($"  FORCED: the axe lay in the pack at place {ax + 1}: moved to bar place {free + 1} ({mv})"); } }
             for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") inv.Inv.Selected = i;
             var by = tree.At + Flat(home - tree.At).normalized * 1.3f; by.y = r.GroundY(by.x, by.z); float ty = Quaternion.LookRotation(Flat(tree.At - by)).eulerAngles.y;
             var logAt = by + Quaternion.Euler(0f, ty + 110f, 0f) * Vector3.forward * 1.3f; logAt.y = T.Player.Ground.SurfaceHeight(logAt.x, logAt.z) + 0.1f;
@@ -248,11 +251,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return ShovelLook(at); var f = Told().FindAll(t => t.On == WillAct.Key.F); LookShot(320, 180);
             object what = thing ?? (f.Count > 0 && f[0].By == by ? f[0].What : null);
             bool drawn = what != null && AimOutline.I.DrawnFrame == Time.frameCount && ReferenceEquals(AimOutline.I.Drawn, what); lookDid.Clear();
+            string lineOn = AimOutline.I.DrawnFrame == Time.frameCount && AimOutline.I.Drawn != null ? AimOutline.I.Drawn.GetType().Name : "nothing"; // AIM-OUTLINE-2: which thing the line is on, when it is not this one
             if (holdS > 0f) { In5.Hold(Key.F, true); yield return ShovelGo(holdS); In5.Hold(Key.F, false); } else yield return Tap5(Key.F);
             yield return ShovelGo(0.5f); var acts = lookDid.FindAll(d => d.on == WillAct.Key.F);
             string Who(UnityEngine.Object o) => o ? o.GetType().Name : "nobody";
             Check22(f.Count == 1 && ReferenceEquals(f[0].What, what) && drawn && acts.Count > 0 && acts.TrueForAll(a => ReferenceEquals(a.what, what)) && done(),
-                $"{name}: outlined, and F acts on it (told by {(f.Count == 0 ? "nobody" : string.Join(" and ", f.ConvertAll(t => Who(t.By) + (t.What != null ? " (" + t.What.GetType().Name + ")" : ""))))}; drawn {drawn}; acted: {(acts.Count == 0 ? "nobody" : string.Join(" and ", acts.ConvertAll(a => Who(a.by) + (ReferenceEquals(a.what, what) ? "" : " on ANOTHER thing"))))}; the world shows it {done()})");
+                $"{name}: outlined, and F acts on it (told by {(f.Count == 0 ? "nobody" : string.Join(" and ", f.ConvertAll(t => Who(t.By) + (t.What != null ? " (" + t.What.GetType().Name + ")" : ""))))}; drawn {drawn}{(drawn ? "" : ", the line is on " + lineOn)}; acted: {(acts.Count == 0 ? "nobody" : string.Join(" and ", acts.ConvertAll(a => Who(a.by) + (ReferenceEquals(a.what, what) ? "" : " on ANOTHER thing"))))}; the world shows it {done()})");
         }
 
         // the other owners' parts, one by one and then two at one press. FORCED: each is brought before him
