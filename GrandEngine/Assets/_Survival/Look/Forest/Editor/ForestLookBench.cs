@@ -904,7 +904,7 @@ namespace GE.Survival.Look.Forest.EditorTools
         {
             Time.captureFramerate = 0; ForestLook.Ensure(); var c = O.Clock; var s = c.S; var sun = O.Sun;
             float day = DayClock.DayS(s), cyc = DayClock.CycleS(s), turn = DayClock.TurnS(s), rise = cyc - turn * 0.5f, set = day - turn * 0.5f;
-            Say($"SUN-ORBIT-1 step 2: day {day:0} s, night {cyc - day:0} s; sunrise at clock {rise:0} s, sunset at {set:0} s; rows: half arc {SunPath.OrbitHalfArc:0}, noon {SunPath.NoonDeg:0}, dusk before {SunPath.DuskBeforeS:0} s after {SunPath.DuskAfterS:0} s, night floor {SunPath.NightFloor:0.000}, warm full {SunPath.WarmFullDeg:0} gone {SunPath.WarmGoneDeg:0} noon share {SunPath.WarmNoon:0.00}");
+            Say($"SUN-ORBIT-1 step 2: day {day:0} s, night {cyc - day:0} s; sunrise at clock {rise:0} s, sunset at {set:0} s; rows: half arc {SunPath.OrbitHalfArc:0}, noon {SunPath.OrbitNoonDeg:0}, dusk before {SunPath.DuskBeforeS:0} s after {SunPath.DuskAfterS:0} s, night floor {SunPath.NightFloor:0.000}, warm full {SunPath.WarmFullDeg:0} gone {SunPath.WarmGoneDeg:0} noon share {SunPath.WarmNoon:0.00}");
             Check(!SunPath.Orbit && !SunPath.DuskSight, "look.sun_orbit and look.dusk_sight_ease are OFF with his file (OFF by default)");
             float x0 = float.TryParse(Arg("-flX"), NumberStyles.Float, Inv, out float ax) ? ax : -501.1f, z0 = float.TryParse(Arg("-flZ"), NumberStyles.Float, Inv, out float az) ? az : -531.8f;
             T.Player.Place(new Vector3(x0, 0f, z0), 0f); T.Camera.ResetView(0f); c.Paused = true; c.Set(day * 0.5f);
@@ -989,9 +989,9 @@ namespace GE.Survival.Look.Forest.EditorTools
             { float t = Time.realtimeSinceStartup; c.Set(day * 0.5f); while (Time.realtimeSinceStartup < t + 30f) yield return null; }
             T.Camera.ResetView(180f); yield return Frames(6);
             foreach (var (name, u) in new (string, float)[] { ("d1_0900", 260f), ("d2_noon", day * 0.5f), ("d3_1500", 860f) }) { c.Set(u - turn * 0.5f); yield return Frames(8); still(south, name); }
-            float noon0 = SunPath.NoonDeg, arc0 = SunPath.OrbitHalfArc;
-            foreach (float h in new[] { 12f, 20f, 28f }) { SunPath.NoonDeg = h; foreach (var (name, u) in new (string, float)[] { ("0900", 260f), ("noon", day * 0.5f), ("1500", 860f) }) { c.Set(u - turn * 0.5f); yield return Frames(8); still(south, $"h{h:00}_{name}"); } }
-            SunPath.NoonDeg = noon0; SunPath.OrbitHalfArc = 45f;
+            float noon0 = SunPath.OrbitNoonDeg, arc0 = SunPath.OrbitHalfArc;
+            foreach (float h in new[] { 12f, 20f, 28f }) { SunPath.OrbitNoonDeg = h; foreach (var (name, u) in new (string, float)[] { ("0900", 260f), ("noon", day * 0.5f), ("1500", 860f) }) { c.Set(u - turn * 0.5f); yield return Frames(8); still(south, $"h{h:00}_{name}"); } }
+            SunPath.OrbitNoonDeg = noon0; SunPath.OrbitHalfArc = 45f;
             foreach (var (name, u) in new (string, float)[] { ("0900", 260f), ("noon", day * 0.5f), ("1500", 860f) }) { c.Set(u - turn * 0.5f); yield return Frames(8); still(south, $"arc45_{name}"); }
             SunPath.OrbitHalfArc = arc0; File.WriteAllLines(Path.Combine(dir, "strip.csv"), strip);
             SunPath.Orbit = SunPath.DuskSight = false; yield return Frames(4);

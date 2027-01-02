@@ -38,6 +38,7 @@ namespace GE.Survival.Look.Forest
         public static void AllOff() { Path = Twilight = Moon = Overcast = Haze = Colour = Orbit = DuskSight = false; }
 
         // ---------------- the rows (one place) ----------------
+        public static float OrbitNoonDeg = 28f;                  // SUN-ORBIT-1: the ORBIT's noon height (the director's pick of 12 / 20 / 28, 3 Jan: shadows 1.9 trunk heights long at noon, they read as a clock hand)
         public static float NoonDeg = 12f;                       // the sun's height at noon (a far-north midwinter sun; the CLEAR look's own 22 is not touched)
         public static float RiseYaw = 135f, SetYaw = 225f;       // rises south-east, through south (180) at noon, sets south-west
         public static float TwilightS = 90f;                     // look.twilight: the sun stays under the horizon this long at EACH end of the clock's day, seconds
@@ -108,7 +109,7 @@ namespace GE.Survival.Look.Forest
         {
             float cyc = DayClock.CycleS(s), turn = DayClock.TurnS(s), up = DayClock.DayS(s), down = cyc - up, u = Mathf.Repeat(t + turn * 0.5f, cyc);
             bool day = u < up; float x = day ? u / up : (u - up) / down;
-            toSun = Circle(OrbitHalfArc, NoonDeg, day, x, up, down, out sunSpeed); toMoon = Circle(90f, OrbitMoonPeak, !day, x, down, up, out moonSpeed);
+            toSun = Circle(OrbitHalfArc, OrbitNoonDeg, day, x, up, down, out sunSpeed); toMoon = Circle(90f, OrbitMoonPeak, !day, x, down, up, out moonSpeed);
             float b = Mathf.Max(1f, DuskBeforeS), a = Mathf.Max(1f, DuskAfterS);
             if (u <= up * 0.5f) light = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-a, b, u));
             else if (u <= up + down * 0.5f) light = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(up - b, up + a, u));

@@ -146,3 +146,50 @@ Weak points first: the skyline is the land's height function sampled every 25 m 
 2. **Is far land drawn there?** No. His world draws far land to 1000 m (TerrainSettings.farRadius) and the day fog closes at about 220 m; the peak is at 2653 m. Nothing of the massif is drawn, no silhouette. Owners: the far land and its radius are Terrain's (FarLand, TerrainSettings); the figure is CrashWatch's.
 3. **At what sun height would it hide the sun?** The land's skyline from the start, degrees up: east 90: 7.7; 105: 11.1; 120: 13.5; **135: 19.9; 150: 19.7**; 165: 15.2; south 180: 10.7. To the west the near slopes already stand 9 to 14 degrees up (225: 13.8, 270: 11.3, from ground 75 to 175 m away: he starts in a hollow). With the noon height at 12 a true skyline would hide the sun for nearly the whole day at the start. At 20 the sun clears the massif's shoulder a little before noon; at 28 about mid-morning (at 09:00 it is 17 up at compass 126, the skyline there is about 15).
 4. **My proposal:** east-to-west orbit, massif in the south-east: the sun comes up BEHIND the massif. Dawn is a black massif with the searcher on top against the bright sky, direct sun reaches the start late in the morning, and the sunset stays open to the west. This needs the noon height at 20 or more, or the start never gets sun. For the look: one occluder angle per 15 degrees of compass as a row (24 numbers, first filled from the table above, far land only so a nearby bump does not switch the sun off); the sun's light and shadow fade over about 2 degrees as it passes under that angle, the sky light stays. It also needs the silhouette DRAWN (Terrain, or a cheap far card), otherwise the light fades for no visible reason. Not built; no order.
+
+---
+
+# STEP 3 (3 Jan): the director's three decisions. Item 1 done, plans 2 and 3 (no code yet)
+
+## Item 1: noon height 28
+
+New row `SunPath.OrbitNoonDeg = 28` (range 8 to 35), used only by the orbit. The older `NoonDeg` (12) stays for look.sun_path so that switch is unchanged. Half arc stays 90. The two switches are NOT yet ON in the joint-17 play set: that waits for plan 2, as ordered.
+
+## PLAN 2: an even dusk, systemic
+
+Weak points first:
+- I have not found WHO darkens the night after OneRig (the night shown has moon 0.023 and sky light 0.025; the rig's own night row gives moon 0.35). I must find that writer before building, read only. Until then the look reads the night from what is shown, which is why Clear weather at dusk disturbs it.
+- My way A below does not ease the falling flakes or the searcher's beams: they still change in 6 s. Only way B fixes everything.
+- Even brightness is a target I can only reach by running and shaping the curve: two or three runs, about 20 minutes each.
+
+Facts:
+- **Who owns what.** The rule "Clear for 3 minutes at the second the clock says night, then the night weather" is `NightScene` + `NightSettings` (FireScene/Night; `duskKind` Clear, `duskCalmMin` 3, its tooltip: "so the far light is seen"). The change itself is `WeatherState.Set` / `Update` in Snow/Felt.cs: every number blends over `blendSeconds` = **6 real seconds** (Snow/SnowTestSettings.cs).
+- **What jumps in those 6 s.** Clear share 0 to 1 (OneRig swaps to the clear look's light and sky; DayLook's day share drops to 0), fog distance to the clear preset's (drawn 850 m), flakes to 0, wind to 0.5, air to -24, snowfall to 0.
+- **Which of those are RULES.** Air and wind (cold), snowfall (depth), fog distance (patrol sight and watch beam). Clear share and flakes are look only.
+
+The plan:
+- **One blend weight for the drawn weather.** The look keeps its own slow copy of the weather's LOOK numbers (clear share, fog distance), eased over a row `LookWeatherEaseS` (start 90 s, range 20 to 180). The rule numbers change exactly as today, in 6 s.
+- **Way A, my files only, behind look.sun_orbit:** the orbit already writes the light, sky light, fog colour, clear sky colours and drawn fog distance; it will use the slow clear share instead of the weather's. No other file touched.
+- **Way B, the real systemic fix, other owners' files, NOT mine to do:** `WeatherState` carries a second, slow set for drawing (clear share, fog, flakes) beside the rule set; OneRig, DayLook, the snow particles and the searcher's beam tables read the slow set. Every weather change in every biome is then even with no look switch. My position: A now, B ordered from the Snow owner when the look is approved.
+- **Dusk from the world clock and sun height only:** already so (the look's daylight comes from the world clock; nothing per place). The day row and night row are per weather; the slow share mixes them.
+- **Fault 3, sight only closes toward night.** Drawn fog end before sunset = the smaller of the day sight and the mix toward the held night sight; the held night sight is capped at the day sight until the sun is down. After sunset the Clear minutes open it, eased by `LookWeatherEaseS`. Proof: a bench pass that goes night, dawn, day, dusk in one go at the game's own speed around both turns, so the held value really comes from the last dawn; PASS only if the drawn distance never rises between -150 s and sunset.
+- **Fault 4, sky light never rises during dusk.** Comes from the clear look's day row mixing in at once; gone with the slow share, and the bench checks it per second.
+- **Target check in the bench:** mean brightness looking north every 30 s from -150 to +150; PASS if no step is above 15 of 255. Today's new numbers: 130, 121, 110, 83, 47, 33, 21, 16 (steps 27 and 36 fail).
+- The blizzard's own snap to 15 m stays.
+
+## PLAN 3: the massif hides the sunrise, outline drawn
+
+Weak points first:
+- The outline is a flat shape with no shading. Through fog that is honest (a far mountain in haze IS a flat pale shape). On a clear day it is a hard-edged flat cut-out where real land should be; the proper clear-day answer is Terrain drawing far land past 2653 m (his world draws 1000 m; the class default is 3000). That is Terrain's cost and choice.
+- Showing anything at 2653 m through a 220 m fog bends the lock "heavy fog limits view". So its strength is a row per weather: nothing in a blizzard, faint in snowfall, strong when clear.
+- The searcher on top is CrashWatch's figure. I will not draw it. Hook: its owner decides how the figure shows against the band.
+- The cost of reading the land's heights is not measured yet.
+
+The plan:
+- **One skyline, by rule from the land, from wherever the player stands.** From the camera's place: 144 compass directions (2.5 degrees), heights read along each out to 8 km, FAR LAND ONLY (from a row `SkylineFromM`, start 400 m, so a nearby bump never counts). The result is one row of 144 angles. Read a few directions a frame, again when he has walked 50 m. Seed and world give it; nothing made for the start.
+- **The sun hider uses the same row.** No hand-typed occluder rows: the angle under the sun's compass direction comes from the skyline; sun light and shadow fade over `SkylineFadeDeg` (2) as the sun passes under it; sky light stays; the haze glow is cut the same way. The moon likewise.
+- **The outline.** In the look's existing full-screen haze pass: a pixel that is fully in fog or sky, looking lower than the skyline in its direction, is tinted toward a silhouette colour by `SkylineStrength` (per weather). One small texture read more in a pass that already runs.
+- **Cost.** GPU: about nothing (one read in an existing pass). CPU: about 144 x 64 height reads per re-read, spread over a second; to be measured alone.
+- **Co-op:** per player view (each camera has its own skyline row); world state none.
+- **Owners.** Mine: the skyline row, the sun hider, the band. Terrain: the land's height function (read only) and how far real land is drawn. CrashWatch: the figure.
+- **Stills** at dawn, 09:00 and noon from the start, in the approved look, come with the build, not with this plan.
