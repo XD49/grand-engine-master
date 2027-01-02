@@ -176,6 +176,7 @@ namespace GE.Survival.Inventory
         string Why(int from, int to)
         {
             var a = Moves.At(Inv, from); var b = Moves.At(Inv, to); string what = NameOf(a.Id);
+            if (to < Inv.BarSlots && GE.Survival.Core.WearRule.OffBar(a.Id) || from < Inv.BarSlots && !b.Empty && GE.Survival.Core.WearRule.OffBar(b.Id)) return "weapons and magazines stay in the pack"; // WEAPONS-OFF-BAR
             if (!Inv.Takes(to, a.Id)) return Moves.IsGear(Inv, to) ? $"{what} is not worn there" : $"{what} does not go there";
             if (!b.Empty && b.Id == a.Id) return $"that stack of {NameOf(b.Id)} is full";
             return $"{what} and {NameOf(b.Id)} do not change places";

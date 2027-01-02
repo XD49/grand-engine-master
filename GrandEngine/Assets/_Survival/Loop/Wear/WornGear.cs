@@ -36,7 +36,11 @@ namespace GE.Survival.Loop
             players.Clear();
             effects.Clear();
             WearRow.All = null;
+            offBar = null; Swept = 0;
         }
+        // WEAPONS-OFF-BAR (the director 3 Jan): from the sheets, a wear row with a gear place of a key > 0 in gear_slots (weapon 1, 2, pistol, grenades) and its ammo
+        static HashSet<string> offBar; public static int Swept; // Swept: the net moved things off the bar (an old save, or a way past the rule)
+        public static bool OffBar(string id) { if (!ByHand || id == null) return false; if (offBar == null) { offBar = new HashSet<string>(); var keyed = new HashSet<string>(); foreach (var r in TableReader.Get("gear_slots").Rows) if (r.Has("key") && r.Number("key") > 0f) keyed.Add(r.Id); foreach (var w in WearRow.All.Values) foreach (var pl in w.Places) if (keyed.Contains(pl)) { offBar.Add(w.Id); if (w.Ammo != null) offBar.Add(w.Ammo); break; } } return offBar.Contains(id); }
         /// <summary>null: that player has no pack in this world</summary>
         public static WornGear Of(int player) => players.TryGetValue(player, out var w) ? w : null;
         /// <summary>A device says it is there; one that comes later (a new scene) takes the place of the one before</summary>
@@ -61,7 +65,8 @@ namespace GE.Survival.Loop
             works = new Worked[places.Length];
             if (pack.Gear.Length != places.Length) pack.SetGear(places.Length);
             var before = pack.Takes;
-            rule = (place, id) => place < pack.Size ? before == null || before(place, id) : MayLie(place - pack.Size, id);
+            WearRule.OffBar = OffBar;
+            rule = (place, id) => place < pack.BarSlots && OffBar(id) ? false : place < pack.Size ? before == null || before(place, id) : MayLie(place - pack.Size, id);
             windows = before;
             pack.Takes = rule;
             players[player] = this;
@@ -266,6 +271,7 @@ namespace GE.Survival.Loop
         /// goes to the pack, or to the ground by lay</summary>
         public void Adopt(Action<object> lay)
         {
+            for (int i = 0; i < Pack.BarSlots; i++) { var s = Pack.Slots[i]; if (s.Empty || !OffBar(s.Id)) continue; string id = s.Id; var ts = new List<object>(s.Things); s.Things.Clear(); s.Id = null; Pack.Touch(); int laid = 0; foreach (var t in ts) { Swept++; if (IntoPack(id, t) < 0) { lay(t); laid++; } } Debug.Log($"WEAR NET: {ts.Count} {id} off bar place {i + 1}: {ts.Count - laid} to the pack, {laid} laid before him"); } // WEAPONS-OFF-BAR: the net, not the rule
             foreach (var e in effects.Values)
             {
                 bool first = !known.Contains(e);

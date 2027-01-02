@@ -74,9 +74,9 @@ namespace GE.Survival.Inventory
         public int RoomFor(string id)
         {
             int max = StackOf(id);
-            for (int i = 0; i < Slots.Length; i++) if (Slots[i].Id == id && Slots[i].Count > 0 && Slots[i].Count < max) return i;
-            bool kept = OutPlace >= 0 && Slots[OutPlace].Empty; if (kept && OutId == id) return OutPlace;
-            for (int i = PackFirst ? BarSlots : 0; i < Slots.Length; i++) if (Slots[i].Empty && !(kept && i == OutPlace)) return i; // PACK-FIRST-1 with PLAY-FIX-3 (joint-16): the pack first, the place in the hand kept
+            for (int i = 0; i < Slots.Length; i++) if (Slots[i].Id == id && Slots[i].Count > 0 && Slots[i].Count < max && Takes(i, id)) return i; // WEAPONS-OFF-BAR: every way in asks the place rule
+            bool kept = OutPlace >= 0 && Slots[OutPlace].Empty && Takes(OutPlace, id); if (kept && OutId == id) return OutPlace;
+            for (int i = PackFirst ? BarSlots : 0; i < Slots.Length; i++) if (Slots[i].Empty && !(kept && i == OutPlace) && Takes(i, id)) return i; // PACK-FIRST-1 with PLAY-FIX-3 (joint-16): the pack first, the place in the hand kept
             return kept && !(PackFirst && OutPlace < BarSlots) ? OutPlace : -1;
         }
         /// <summary>PACK-FIRST-1: a thing that takes the place of the thing in his hand (a hot stone gone cold, a filled tin, the stick he held put away):

@@ -81,6 +81,7 @@ namespace GE.Survival.CrashWatch
             Destroy(rifleLie.gameObject);
             rifleLie = null;
             int spare = AddMags(S.startSpareMags);
+            if (spare < S.startSpareMags) inv.DropThings(new System.Collections.Generic.List<object>(System.Linq.Enumerable.Repeat((object)MagId, S.startSpareMags - spare))); // WEAPONS-OFF-BAR: spares that find no room lie before him
             CrashWatchSheet.RifleGiven(Gun, spare);
             Say($"took the rifle: {WearRule.How}");
             Sfx.Play("pickup_rustle", RifleAt, 1f, 0.9f);

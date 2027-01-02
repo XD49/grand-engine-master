@@ -15,6 +15,8 @@ namespace GE.Survival.Core
         public static Func<string, bool> Carries = _ => false;
         /// <summary>One new thing for him, into the pack; false: no room, so it lies before him</summary>
         public static Func<string, bool> Gain = _ => false;
+        /// <summary>WEAPONS-OFF-BAR (the director 3 Jan): a weapon or its magazine, which never lies on the bar; set by WornGear (worn_by_hand on)</summary>
+        public static Func<string, bool> OffBar = _ => false;
 
         public const string How = "right click it in the pack to wear it";
         // WEAR-BAR-FIRST (the director 3 Jan): the things he named come to the bar first (pack.pickups_to_pack off); worn today only from the open window
@@ -29,6 +31,7 @@ namespace GE.Survival.Core
             Carries = _ => false;
             Gain = _ => false;
             LastOnBar = false;
+            OffBar = _ => false;
         }
 
         /// <summary>A maker gives the thing; what is said about it comes back</summary>
