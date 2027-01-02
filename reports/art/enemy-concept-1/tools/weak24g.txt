@@ -1,0 +1,10 @@
+1. The shells read as soft, rounded lumps more than hard mecha armour. In one flat white, under the hazy light, the chamfers and the cut grooves almost vanish: the chest looks like an egg from the front.
+2. The head's cowl is one plain block over the black structure. The sensor and actuators under it are there but hard to make out: black on black.
+3. The core chamber, opened: the cradle ring, claws and cables are black in front of a black frame, so only their outline against the glow reads. The core itself is unchanged.
+4. Cover is not complete, on purpose, but two holes are large: the ARM DRIVE from the back (49 % seen) and from front-left (26 %), the WALK DRIVE from the back (26 %).
+5. The black frame now shows at the neck, the shoulders, the belly and the hips. The torso between chest, flanks and back is still closed: little frame shows there.
+6. Each plate is one shell, but the plates do not yet share one clear design line from plate to plate (chest to flank to hip). They are a family by method, not yet by shape.
+7. The mounts (hinge arms, barrels, latch, black fixings) are small and black: they read close up, not from fight distance.
+8. The chest bars (Rags) are LEFT OUT of this pass. They were five tapered steel bars meant as rags, on the model since v01.
+9. The work light is white-yellow, not the one glow colour: it is a lamp, kept apart on purpose. Say if it should be dark in this pass.
+10. STILLS ONLY, built in memory on v11b: nothing is in the FBX. Triangles 11,751 (v11b 10,170). Not opened in Unity. No clash check in the walk or the hammer clips.

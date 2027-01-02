@@ -2,7 +2,22 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-24: REAL DETAIL on the bone white plates, stills (newest). Sent to the Lead
+## STATUS 2 Jan 2027, SHEPHERD-24 GEOMETRY: one-piece shells over the black frame, PLAIN COLOURS (newest). Sent to the Lead
+
+This replaces the SHEPHERD-24 texture pass below (stopped by the Lead; that block is superseded).
+Director, 2 Jan: "I like the armor. Before version more ... showing black body structure is cool design. Dont cover everything"; "Only the core and the module is glowing"; "It felt like pieces of mesh place together. Not one armor piece"; "plain shape and plain color first".
+Stills only, built in memory on v11b. The model file is not changed. No texture work until he approves the 3D.
+
+| File | What it is |
+|---|---|
+| `SHEPHERD24g_geometrya.jpg` | Weak points; 3/4 front, front, side, back, 3/4 back, head close |
+| `SHEPHERD24g_geometryb.jpg` | Core chamber closed and opened; 8 directions at eye height; cover table; core shader proposal; what changed |
+| `tools/armour24g.py` | The pass: every plate one lofted shell, black mounts, core cradle and cables, head structure, flat colours; also writes the cover numbers (`COVERJSON`) |
+| `tools/shep24g.py`, `tools/weak24g.txt` | Sheet tool and the weak points |
+
+Triangles 10,170 (v11b) -> 11,751. Chest bars (`Rags`, five steel bars meant as rags, on the model since v01) are left out of this pass.
+
+## STATUS 2 Jan 2027, SHEPHERD-24: (SUPERSEDED texture pass) REAL DETAIL on the bone white plates, stills (newest). Sent to the Lead
 
 Director, 2 Jan: the noise texture "make it look like camouflage ... We need real detailing"; the chest strip: "use real fabric texture and alpha edge like what we gave before".
 Stills only, built in memory on v11b. The model file is not changed.
