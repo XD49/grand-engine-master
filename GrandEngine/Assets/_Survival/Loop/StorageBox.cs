@@ -289,7 +289,7 @@ namespace GE.Survival.Loop
             for (int i = 0; i < n; i++)
             {
                 int o = 1 + i * 3; object t = null;
-                if (o + 2 < f.Length && f[o] > 0f && fire && fire.W != null) { var at = b.At; var w = fire.W.MakeOf(id == "kindling" ? "twig" : id, f[o], f[o + 1], f[o + 2], at, at + Vector3.right * f[o + 1]); fire.W.Pieces.Remove(w); t = w; }
+                if (o + 2 < f.Length && f[o] > 0f && fire && fire.W != null) { var at = b.At; var w = fire.W.MakeOf(id == "kindling" ? "twig" : id, f[o], f[o + 1], f[o + 2], at, at + Vector3.right * f[o + 1]); fire.W.Pieces.Remove(w); t = OneStick.Of(fire.W, w); } // WOOD-SPLIT-1: an old save's odd stick
                 else t = states != null && states.TryGetValue((slot, i), out var st) ? ThingState.In(id, st.words, st.n, one.Valley.Ground.PlayTime) : id;
                 var sl = b.Inside.Slots[slot]; // JOINT-16: back into the place it was saved in (the save names it); Add closed the places up
                 if (sl.Empty || (sl.Id == id && sl.Count < b.Inside.StackOf(id))) { if (sl.Empty) { sl.Id = id; sl.Things.Clear(); } sl.Things.Add(t); } else b.Inside.Add(id, t);

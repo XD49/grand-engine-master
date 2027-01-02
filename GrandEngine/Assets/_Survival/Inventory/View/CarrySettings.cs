@@ -59,7 +59,9 @@ namespace GE.Survival.Inventory
             var t = GE.Survival.Core.TableReader.Get("things"); return t.Rows.Count > 0 ? t : null;
         }
         public bool Knows(string id) => Of(id) != null;
-        public float KgOf(string id) => OneWeight && (ByVolume(id, out float kg) || RealKg(id, out kg)) ? kg : Of(id)?.kg ?? otherKg;
+        /// <summary>WOOD-SPLIT-1: with one_weight on, a thing another rule weighs (the one standard stick: what it weighs on the ground); 0 or null: not it</summary>
+        public static System.Func<string, float> KgHook;
+        public float KgOf(string id) => OneWeight && KgHook != null && KgHook(id) is float own && own > 0f ? own : OneWeight && (ByVolume(id, out float kg) || RealKg(id, out kg)) ? kg : Of(id)?.kg ?? otherKg;
 
         // ONE-WEIGHT-1 (home 12-29, switch haul.one_weight): on, a thing whose row names a material and a volume weighs volume x the
         // material's density (Tables/materials.csv), counted, never typed: the litres are the drawn thing's, measured. A row with no volume

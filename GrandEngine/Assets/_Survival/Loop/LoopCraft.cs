@@ -292,7 +292,7 @@ namespace GE.Survival.Loop
             if (p == null) { why = $"the bench needs thin dead wood carried to it ({TheBench.Filled} / {settings.benchPieces})"; return false; }
             if (p.AnyHot) { why = "not burning wood"; return false; }
             if (loop && loop.BurntIds.Contains(p.Id)) { why = "burnt wood is too brittle for the bench: thin DEAD wood"; return false; }
-            if (p.Cm < settings.benchPieceCm.x || p.Cm > settings.benchPieceCm.y) { why = $"the bench takes wood {settings.benchPieceCm.x:0}-{settings.benchPieceCm.y:0} cm thick (this: {p.Cm:0} cm)"; return false; }
+            if (p.Cm < settings.benchPieceCm.x || p.Cm > settings.benchPieceCm.y) { why = $"the bench takes wood {settings.benchPieceCm.x * GE.Survival.Core.SizeLook.Wood:0}-{settings.benchPieceCm.y * GE.Survival.Core.SizeLook.Wood:0} cm thick (this: {p.Cm * GE.Survival.Core.SizeLook.Wood:0} cm)"; return false; }
             if (p.Len < settings.benchPieceMinLenM) { why = $"too short for the bench (at least {settings.benchPieceMinLenM:0.0} m)"; return false; }
             return true;
         }

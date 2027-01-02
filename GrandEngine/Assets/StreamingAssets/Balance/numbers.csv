@@ -535,7 +535,9 @@ searcher.hear_place_m,60,m; shots within this of each other count as one place (
 searcher.hear_search_s,90,s it searches round the place (stand-in),5,900
 searcher.hear_search_m,80,m from the place it searches (stand-in),10,300
 searcher.hear_rest_s,180,s its rounds stay away from the players after a search that found nobody; new noise still calls it (stand-in),0,1800
-wood.split_sticks_per_m,8,sticks a metre of log gives when the axe splits it along its length (with wood.split_lengthwise),1,30
+wood.split_yield,0.18,share of a log's wood that comes off as sticks when the axe splits it along its length; the rest is waste (the director: a trunk 40 cm thick as drawn and 4 m long gives about 40),0.1,1
 wood.split_end_m,0.25,m from an end of a log within which the axe splits it along its length; farther in it cuts across,0.05,1
-wood.split_cm_per_strike,6,cm of thickness one strike opens; a 24 cm log takes 4 (never over 8 strikes),1,50
+wood.split_sticks_per_strike,4,sticks one strike on the end takes off the log,1,50
+wood.split_bodies_max,24,sticks that may drop in one strike at the most; more come off with the next strikes,1,100
+wood.split_max_len_m,1,m; a longer log is cut shorter first and then split,0.4,4
 wood.split_min_len_m,0.4,m; a shorter log is not split into sticks (a split log is 0.33 m),0.35,5

@@ -163,7 +163,7 @@ namespace GE.Survival.Loop
                         float kg = r.ReadSingle(), kg0 = r.ReadSingle(), water = r.ReadSingle(); bool charred = r.ReadBoolean();
                         if (p != null && g < p.S.Length) { p.S[g].Kg = kg; p.S[g].Kg0 = kg0; p.S[g].Water = water; p.S[g].Charred = charred; }
                     }
-                    if (p != null) { p.Side = side; p.Alone = alone; things.Add(p); }
+                    if (p != null) { p.Side = side; p.Alone = alone; things.Add(OneStick.Of(fire.W, p)); } // WOOD-SPLIT-1: an old save's odd stick in the pack
                 }
                 else if (what == Tool) { string tid = r.ReadString(); int max = r.ReadInt32(), left = r.ReadInt32(); things.Add(new GE.Survival.Inventory.Worn(tid, max) { Left = left }); }
                 else if (what == Hot) { var h = HotIn(r); if (h != null) things.Add(h); }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
+using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Loop.GunPlay;
 using GE.Survival.One;
@@ -111,7 +112,7 @@ namespace GE.Survival.Loop.Grid
         {
             stocked = true; var pl = one.Valley.Player.transform; var me = pl.position;
             for (int i = 0; i < startStones; i++) if (inv.Inv.AddToBar("cobble", null) >= 0) StockedStones++; // JOINT-16: what he wakes with lies on the bar, whatever pack.pickups_to_pack says
-            for (int i = 0; i < startSticks; i++) if (inv.Inv.Add("stick", rig.W.MakeOf("stick", 3f, 0.9f, 0f, me, me + Vector3.right)) >= 0) StockedSticks++;
+            for (int i = 0; i < startSticks; i++) if (inv.Inv.Add("stick", rig.W.MakeOf("stick", OneStick.CmOr(3f), OneStick.LenOr(0.9f), 0f, me, me + Vector3.right)) >= 0) StockedSticks++;
             if (gun) { if (startMags < 999 || startShells < 999) gun.HandOver(); gun.TopUp(startMags, startShells); if (startRifleMags > 0) gun.TopUpRifle(startRifleMags); } // PLAY-FIX-6: 999 = full (the playground); the seeded world reads grid.start_magazines / start_shells / start_rifle_magazines
             var right = Vector3.ProjectOnPlane(pl.right, Vector3.up).normalized; var fwd = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
             LooseAt = me + right * 2.5f + fwd * 1f;
@@ -122,7 +123,7 @@ namespace GE.Survival.Loop.Grid
             {
                 var a = sp + new Vector3(Random.Range(-0.3f, 0.3f), 0f, Random.Range(-0.3f, 0.3f)); a.y = one.Valley.Ground.SurfaceHeight(a.x, a.z) + 0.06f + (i / 5) * 0.06f;
                 var dir = Quaternion.Euler(0f, Random.Range(-20f, 20f), 0f) * fwd;
-                var p = rig.W.MakeOf("stick", 3f, 0.9f, 0f, a - dir * 0.45f, a + dir * 0.45f); rig.W.Pieces.Add(p); rig.PlaceAt(p, a, dir); LooseSticksLaid++;
+                var p = rig.W.MakeOf("stick", OneStick.CmOr(3f), OneStick.LenOr(0.9f), 0f, a - dir * OneStick.LenOr(0.9f) * 0.5f, a + dir * OneStick.LenOr(0.9f) * 0.5f); rig.W.Pieces.Add(p); rig.PlaceAt(p, a, dir); LooseSticksLaid++;
             }
             Say(StockedSticks + LooseSticksLaid == 0 ? $"in the pack: {StockedStones} stones, full ammo; more stones lie to your right" : $"the playground pack: {StockedStones} stones, {StockedSticks} sticks, full ammo; more stones and sticks lie to your right. B: build");
             Debug.Log($"GRID start pack: {StockedStones}/{startStones} stones, {StockedSticks}/{startSticks} sticks in the pack; {LooseStonesLaid} loose stones, {LooseSticksLaid} loose sticks at {LooseAt}");
@@ -249,7 +250,7 @@ namespace GE.Survival.Loop.Grid
         {
             if (piece && paid.TryGetValue(piece, out var l)) { foreach (var o in l) inv.Inv.Add(Need(p), o ?? Need(p)); paid.Remove(piece); return; }
             // JOINT-16: a stone back from a piece holds its name, as one picked from the land does (with nothing in it the window could not drop it)
-            for (int i = 0; i < NeedN(p); i++) inv.Inv.Add(Need(p), Need(p) == "stick" ? (object)rig.W.MakeOf("stick", 3f, 0.9f, 0f, Me, Me + Vector3.right) : Need(p));
+            for (int i = 0; i < NeedN(p); i++) inv.Inv.Add(Need(p), Need(p) == "stick" ? (object)rig.W.MakeOf("stick", OneStick.CmOr(3f), OneStick.LenOr(0.9f), 0f, Me, Me + Vector3.right) : Need(p));
         }
         void Refuse(string why) { Refused++; Say(why); Sfx.Play("cant_thud", Me, 0.35f); }
         void Say(string s) { if (restoring) return; /* BUILD-1 step 2: a load sets pieces without a word */ LastLine = s; rig.Say(s, 3f); }

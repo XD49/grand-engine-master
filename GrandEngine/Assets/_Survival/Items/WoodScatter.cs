@@ -83,7 +83,7 @@ namespace GE.Survival.Items
             float sum = Mathf.Max(1e-4f, S.mix.x + S.mix.y + S.mix.z), u = (float)rng.NextDouble() * sum;
             string kind = u < S.mix.x ? Kinds[0] : u < S.mix.x + S.mix.y ? Kinds[1] : Kinds[2];
             float len = 0.5f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) len = kd.len;
-            len *= 0.8f + 0.4f * (float)rng.NextDouble();
+            len *= 0.8f + 0.4f * (float)rng.NextDouble(); if (kind == "stick") len = OneStick.LenOr(len); // WOOD-SPLIT-1: one standard stick
             var dir = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward;
             at.y = height != null ? height(at.x, at.z) : at.y;
             var p = rig.W.Make(kind, S.wet, at - dir * len * 0.5f, at + dir * len * 0.5f); rig.W.Pieces.Add(p);

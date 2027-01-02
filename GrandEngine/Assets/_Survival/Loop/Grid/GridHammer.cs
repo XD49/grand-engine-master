@@ -137,7 +137,7 @@ namespace GE.Survival.Loop.Grid
             var p = PieceOf(w); int cost = NeedN(p), n = BackOf(w); string need = Need(p);
             paid.TryGetValue(w, out var l); paid.Remove(w);
             if (need == "log") { for (int i = 0; i < n; i++) LogBack(l != null && i < l.Count ? l[i] as WoodPiece : null, w.Mid); } else // a log does not go into the pack: it is laid beside the piece
-            for (int i = 0; i < n; i++) inv.Inv.Add(need, l != null && i < l.Count && l[i] != null ? l[i] : need == "stick" ? (object)rig.W.MakeOf("stick", 3f, 0.9f, 0f, Me, Me + Vector3.right) : need); // JOINT-16: holds its name, as from the land
+            for (int i = 0; i < n; i++) inv.Inv.Add(need, l != null && i < l.Count && l[i] != null ? l[i] : need == "stick" ? (object)rig.W.MakeOf("stick", OneStick.CmOr(3f), OneStick.LenOr(0.9f), 0f, Me, Me + Vector3.right) : need); // JOINT-16: holds its name, as from the land
             TakenBack += n; TakenLost += Mathf.Max(0, cost - n); LastMend = $"taken down at {w.Hp:0} of {w.MaxHp:0} health: {n} of {cost} {need}s back";
         }
         void MendTick(bool hold)

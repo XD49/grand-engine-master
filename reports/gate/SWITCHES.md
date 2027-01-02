@@ -536,10 +536,11 @@
 ### A log splits along its length
 
 - **Its name in the file:** `wood.split_lengthwise`
-- **What it does:** with the axe in the hand, a strike on the END of a lying log or trunk (within 25 cm of its end) splits it along its length into sticks, 8 for each metre: a 0.7 m length gives 6. The sign at the log says so, and a pale line runs along the log. Each strike opens the crack further; one strike for each 6 cm of thickness, 8 at most. Farther in from the end the axe cuts across as before. Rounds and split logs are as before.
-- **Its numbers:** `wood.split_sticks_per_m`, `wood.split_end_m`, `wood.split_cm_per_strike`, `wood.split_min_len_m` in numbers.csv.
-- **It needs:** nothing.
-- **Saved:** the sticks, as all wood. A half done split is not: after a load the log is whole again.
+- **What it does:** with the axe in the hand, a strike on the END of a lying log (within 25 cm of its end) splits it along its length into sticks. How many comes from the log's own wood: its dry weight times the yield, divided by what one stick weighs, rounded down, at least 1. With the play switches a trunk 40 cm thick on the screen and 4 m long gives about 40 over its pieces. Each strike takes 4 sticks off and the log gets that much thinner; the sign says how many sticks and strikes are left in it. A log over 1 m is cut shorter first, and the sign says so. Farther in from the end the axe cuts across as before. Rounds and split logs are as before.
+- **One stick:** with it on, every stick is the same: 2 cm by 0.7 m (6.4 cm thick as drawn), whether it was found, fell with a tree, was split off, came back from a build or was in the start pack. The pack weighs it as the ground does (1.13 kg with `haul.one_weight`). A thin length cut off a tree (under 10 cm as drawn) turns into standard sticks. An odd stick of an old save keeps its size until it is picked up. A stub of a burnt stick stays a stub. What the fire makes of a stick is not changed by this switch.
+- **Its numbers:** `wood.split_yield`, `wood.split_end_m`, `wood.split_sticks_per_strike`, `wood.split_bodies_max`, `wood.split_min_len_m`, `wood.split_max_len_m` in numbers.csv.
+- **It needs:** nothing. The yield is set for `haul.one_weight` and `fire.fat_sticks` on; with them off the counts are others.
+- **Saved:** the sticks and what is left of the log, as all wood.
 - **Default: OFF.** Off is today: a strike near the end cuts across, or says "short enough: carry or burn it".
 - **To turn it on:** write `wood.split_lengthwise,1`
 - **To turn it off again:** delete the row, or write `wood.split_lengthwise,0`

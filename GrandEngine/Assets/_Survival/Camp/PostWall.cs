@@ -146,7 +146,7 @@ namespace GE.Survival.Camp
                 rig.W.Pieces.Remove(p); return true;
             }
             if (inv.Inv.CountOf(settings.postId) > 0) { inv.TakeOne(settings.postId); return true; }
-            why = $"a post needs a {settings.postId} in the pack, or a thin pole ({settings.handCm.x:0}-{settings.handCm.y:0} cm, {settings.handMinLenM:0.0} m+) in the hands";
+            why = $"a post needs a {settings.postId} in the pack, or a thin pole ({settings.handCm.x * GE.Survival.Core.SizeLook.Wood:0}-{settings.handCm.y * GE.Survival.Core.SizeLook.Wood:0} cm, {settings.handMinLenM:0.0} m+) in the hands";
             return false;
         }
 
@@ -260,7 +260,7 @@ namespace GE.Survival.Camp
         {
             Joins.Remove(Key(j.A, j.B)); var at = j.Go ? j.Go.position : Vector3.zero; if (j.Go) Destroy(j.Go.gameObject);
             Vector3 a = Posts.TryGetValue(j.A, out var pa) ? pa.Foot : Centre(j.A), b = Posts.TryGetValue(j.B, out var pb) ? pb.Foot : Centre(j.B);
-            for (int i = 0; i < settings.joinSticks; i++) { var m = Vector3.Lerp(a, b, (i + 0.5f) / settings.joinSticks); var dir = Quaternion.Euler(0f, 40f * i + 20f, 0f) * Vector3.forward; var s = rig.W.Make("stick", 0.12f, m - dir * 0.3f, m + dir * 0.3f); rig.W.Pieces.Add(s); rig.PlaceAt(s, m, dir); }
+            for (int i = 0; i < settings.joinSticks; i++) { var m = Vector3.Lerp(a, b, (i + 0.5f) / settings.joinSticks); var dir = Quaternion.Euler(0f, 40f * i + 20f, 0f) * Vector3.forward; var s = rig.W.Make("stick", 0.12f, m - dir * OneStick.LenOr(0.6f) * 0.5f, m + dir * OneStick.LenOr(0.6f) * 0.5f); rig.W.Pieces.Add(s); rig.PlaceAt(s, m, dir); }
         }
 
         void Refuse(string why) { Refused++; LastRefusal = why; rig.Say(why, 3f); LoopSound.Play(LoopSound.Refused, one.Valley.Player.transform.position); }

@@ -393,7 +393,7 @@ namespace GE.Survival.Loop
         public bool Store(WoodPiece p)
         {
             if (!OneHand(p, out var why)) { Say(why); return false; }
-            if (Inv.Add(IdOf(p), p) < 0) { Say("the inventory is full"); return false; }
+            if (Inv.Add(IdOf(p), OneStick.Of(rig.W, p)) < 0) { Say("the inventory is full"); return false; } // WOOD-SPLIT-1: an odd stick is the standard one from here on
             rig.W.Pieces.Remove(p); Stored++; Say($"{p.Name} into the inventory ({Inv.CountOf(IdOf(p))})"); return true;
         }
 
@@ -419,7 +419,7 @@ namespace GE.Survival.Loop
             var all = new List<WoodPiece>();
             foreach (var p in rig.W.Pieces) if (p.Kind == kind && Vector2.Distance(Flat2(p.Mid), me) <= settings.gatherReachM && OneHand(p, out _)) all.Add(p);
             all.Sort((x, y) => Vector2.Distance(Flat2(x.Mid), me).CompareTo(Vector2.Distance(Flat2(y.Mid), me)));
-            foreach (var p in all) { if (Inv.Add(kind, p) < 0) break; rig.W.Pieces.Remove(p); n++; }
+            foreach (var p in all) { if (Inv.Add(kind, OneStick.Of(rig.W, p)) < 0) break; rig.W.Pieces.Remove(p); n++; }
             Stored += n; Gathered += n;
             Say(n == all.Count ? $"took all {n} {kind}{(n == 1 ? "" : "s")} in reach" : $"took {n} of {all.Count} {kind}s: the inventory is full");
             return n;
