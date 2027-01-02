@@ -114,6 +114,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     Check22(bones && Vector3.Distance(c, mix.transform.position + Vector3.up * 0.9f) < 1.2f && m.bounds.size.magnitude < 3f, $"{id} hangs on his own bones, {m.bounds.size:F2} m big, in place");
                 }
             }
+            { var s = look.Hangs("BODY.UNDERSUIT_01"); Check22(s.sharedMesh.subMeshCount == 2 && s.sharedMaterials.Length == 2 && s.sharedMaterials[1] && s.sharedMaterials[1].name == "PL_ShoulderPad", $"the suit is drawn in two parts, the second with the shoulder pad's material ({(s.sharedMaterials.Length > 1 && s.sharedMaterials[1] ? s.sharedMaterials[1].name : "none")})"); }
             int painted = look.Painted; for (int i = 0; i < 60; i++) yield return null; Check22(painted == 2 && look.Painted == painted, $"his colours were laid {painted} times (the suit and the head cover) and not again in 60 frames");
 
             // ---- running, from behind: four moments of it ----
@@ -163,7 +164,16 @@ namespace GE.Survival.CrashWatch.EditorTools
             var inv = UnityEngine.Object.FindAnyObjectByType<LoopInventory>(); if (inv) inv.Inv.Selected = -1; T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, 0f); yield return SnowGo(0.6f); Check22(pat.TakeRifle(), "FORCED: set down at the lying rifle, the game's own TakeRifle"); yield return SnowGo(2f);
             if (WearRule.ByHand && inv && inv.Worn?.Gear != null) { int at = System.Array.FindIndex(inv.Inv.Slots, s => s.Id == "rifle"); Check22(at >= 0 && inv.Worn.Gear.Act(at, out _), "nothing is worn by itself: the rifle came into his pack, and his click puts it on"); yield return SnowGo(2f); }
             yield return Set(4f, 2f); Check22(!mix.RifleStowed, "the rifle is in his hands"); LookShot(1920, 1080, Pic("rifle_behind")); yield return Set(4f, 8f, 180f); Round("rifle_front34", 185f, far, 1.9f, 1.15f); Round("rifle_front_close", 185f, 1.6f, 1.5f, 1.25f); Round("rifle_side", 70f, 2f, 1.5f, 1.1f);
-            GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return SnowGo(1.2f); LookShot(1920, 1080, Pic("rifle_aim")); Round("rifle_aim_front", 185f, 1.8f, 1.5f, 1.25f); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; yield return SnowGo(0.5f);
+            void Four(string pose) { Round(pose + "_front34", 218f, 1.8f, 1.6f, 1.3f); Round(pose + "_beside", 90f, 1.8f, 1.6f, 1.3f); Round(pose + "_beside_left", 270f, 1.8f, 1.6f, 1.3f); Round(pose + "_behind", 15f, 1.8f, 1.7f, 1.3f); }
+            Four("stand");
+            GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return SnowGo(1.2f); LookShot(1920, 1080, Pic("rifle_aim")); Round("rifle_aim_front", 185f, 1.8f, 1.5f, 1.25f); Four("aim"); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; yield return SnowGo(0.5f);
+            if (on && HeadLamp.I)
+            {
+                var hl = HeadLamp.I; O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 1f)); if (!hl.On) hl.Click(); yield return SnowGo(1f); Check22(hl.On, "FORCED: one o'clock at night, the rifle in his hands, the lamp lit");
+                void Night(string pose) { hl.FaceEye(mix.transform.position + Vector3.up * 1.6f + Quaternion.Euler(0f, 38f, 0f) * mix.transform.forward * 1.8f); Round(pose + "_night_front34", 218f, 1.8f, 1.6f, 1.3f); Round(pose + "_night_beside", 90f, 1.8f, 1.6f, 1.3f); LookShot(1920, 1080, Pic(pose + "_night_game")); }
+                Night("stand"); GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return SnowGo(1.2f); Night("aim"); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; yield return SnowGo(0.5f);
+                hl.Click(); O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); yield return SnowGo(1f);
+            }
 
             // ---- his rifle poses for Art (-cwPoseOut <file>): every bone and the rifle as the game has them after its hand holds, seen from his feet ----
             if (ArgAfter("-cwPoseOut") is string poseOut && poseOut != "")
@@ -179,7 +189,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Set(4f, 2f);
             {
                 var s = look.Hangs("BODY.UNDERSUIT_01"); var own = s.sharedMaterial.GetTexture("_BaseMap"); bool tight = FollowCamera.TightOn; float from = fc.Clip.himFadeFromM, gone = fc.Clip.himGoneM; FollowCamera.TightOn = true; fc.Clip.himFadeFromM = far * 1.5f; fc.Clip.himGoneM = far * 0.5f;
-                yield return SnowGo(1f); var m = s.sharedMaterial; Check22(m.name.Contains("dither") && m.GetTexture("_BaseMap") == own && Mathf.Abs(m.GetFloat("_Smoothness") - 0.278f) < 0.001f, $"FORCED fade, {fc.HimFaded * 100f:0} % gone: {m.name}, his own colour map, smoothness {m.GetFloat("_Smoothness"):0.000}"); Check22(look.GreyDrawn == 0, "no grey mesh comes back in it"); LookShot(1920, 1080, Pic("fade"));
+                yield return SnowGo(1f); var m = s.sharedMaterial; Check22(m.name.Contains("dither") && m.GetTexture("_BaseMap") == own && Mathf.Abs(m.GetFloat("_Smoothness") - 0.276f) < 0.001f, $"FORCED fade, {fc.HimFaded * 100f:0} % gone: {m.name}, his own colour map, smoothness {m.GetFloat("_Smoothness"):0.000}"); Check22(look.GreyDrawn == 0, "no grey mesh comes back in it"); LookShot(1920, 1080, Pic("fade"));
                 FollowCamera.TightOn = tight; fc.Clip.himFadeFromM = from; fc.Clip.himGoneM = gone; yield return SnowGo(1.5f); Check22(s.sharedMaterial.GetTexture("_BaseMap") == own && !s.sharedMaterial.name.Contains("dither"), "after it he has his own material again");
             }
             In5.End(); Time.captureFramerate = 0;

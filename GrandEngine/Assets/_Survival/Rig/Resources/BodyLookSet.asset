@@ -21,6 +21,7 @@ MonoBehaviour:
     tint: 1
     albedo: {fileID: 2800000, guid: c1191f4d9d7945844bdadf3e2e88a77f, type: 3}
     mask: {fileID: 2800000, guid: f7b265f90b284d049944972ed4a88c7c, type: 3}
+    second: {fileID: 2100000, guid: 16b743b31a22b6349b2a7c4e4e47a474, type: 2}
     lens: {fileID: 0}
     beamAt: {x: 0, y: 0, z: 0}
     beamWay: {x: 0, y: 0, z: 0}
@@ -32,6 +33,7 @@ MonoBehaviour:
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    second: {fileID: 0}
     lens: {fileID: 0}
     beamAt: {x: 0, y: 0, z: 0}
     beamWay: {x: 0, y: 0, z: 0}
@@ -43,6 +45,7 @@ MonoBehaviour:
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    second: {fileID: 0}
     lens: {fileID: 0}
     beamAt: {x: 0, y: 0, z: 0}
     beamWay: {x: 0, y: 0, z: 0}
@@ -54,6 +57,7 @@ MonoBehaviour:
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    second: {fileID: 0}
     lens: {fileID: 0}
     beamAt: {x: 0, y: 0, z: 0}
     beamWay: {x: 0, y: 0, z: 0}
@@ -65,6 +69,7 @@ MonoBehaviour:
     tint: 2
     albedo: {fileID: 2800000, guid: 44a256b2a3c767b48bc5b15d9798ee7c, type: 3}
     mask: {fileID: 2800000, guid: c6f3824545c9a014a874bbfa2081ca8f, type: 3}
+    second: {fileID: 0}
     lens: {fileID: 0}
     beamAt: {x: 0, y: 0, z: 0}
     beamWay: {x: 0, y: 0, z: 0}
@@ -76,6 +81,7 @@ MonoBehaviour:
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    second: {fileID: 0}
     lens: {fileID: 0}
     beamAt: {x: 0, y: 0, z: 0}
     beamWay: {x: 0, y: 0, z: 0}
@@ -87,8 +93,9 @@ MonoBehaviour:
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    second: {fileID: 0}
     lens: {fileID: 2100000, guid: 9a81a650459643d4f846413cbc79a786, type: 2}
-    beamAt: {x: 0.0004, y: 0.1873, z: 0.1497}
+    beamAt: {x: 0.0003, y: 0.19, z: 0.1582}
     beamWay: {x: 0, y: -0.1045, z: 0.9945}
   - id: HEAD.BARE
     slot: 1
@@ -98,6 +105,7 @@ MonoBehaviour:
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    second: {fileID: 0}
     lens: {fileID: 0}
     beamAt: {x: 0, y: 0, z: 0}
     beamWay: {x: 0, y: 0, z: 0}

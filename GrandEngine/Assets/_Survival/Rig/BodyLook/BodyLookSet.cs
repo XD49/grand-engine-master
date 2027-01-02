@@ -19,6 +19,7 @@ namespace GE.Survival.Rig
             [Tooltip("The model, and the name of the skinned mesh in it")] public GameObject model; public string mesh;
             public Material material;
             [Tooltip("Which of his colours it takes, and where (white = all of it)")] public Tint tint; public Texture2D albedo, mask;
+            [Tooltip("The material of the mesh's second part, where it has one (the suit's shoulder pads); takes none of his colours")] public Material second;
             [Tooltip("A lamp: the material of its lens (the mesh's second part), and where its light starts and points, m from the head's joint in his own axes (right, up, ahead)")] public Material lens; public Vector3 beamAt, beamWay;
         }
         public Piece[] pieces = Array.Empty<Piece>();

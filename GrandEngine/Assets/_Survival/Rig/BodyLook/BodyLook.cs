@@ -60,6 +60,7 @@ namespace GE.Survival.Rig
                     h.Lens = new Material(p.lens) { name = $"{p.lens.name} (player {PlayerId})" }; h.Lens.EnableKeyword("_EMISSION"); // his own: it glows with his light
                     to.sharedMaterials = new[] { h.M, h.Lens }; to.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // the lamp must not shade its own light
                 }
+                else if (p.second) to.sharedMaterials = new[] { h.M, p.second };
                 else to.sharedMaterial = h.M;
             }
             return "";
