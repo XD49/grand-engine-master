@@ -25,6 +25,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (CwCraft) { yield return Craft(); Say($"RESULT craft slice seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // CRAFT-SLICE-1 (Coder 5): with -cw31 -cw38
             if (CwModes) { yield return ModesRun(); Say($"RESULT modes seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // MODES-1: with -cw31 -cw38
             if (CwSnowWalk) { yield return SnowWalkRun(); Say($"RESULT snow walk seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
+            if (CwSuit) { yield return SuitRun(); Say($"RESULT suit seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // SUIT-IN-1 (Coder 5): with -cw31 -cw38
             if (CwPlain) { yield return PlainRun(); Say($"RESULT walk unarmed seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; } // WALK-UNARMED-1 (Coder 5): with -cw31 -cw38
             if (CwEat) { yield return EatRun(); Say($"RESULT eating and embers seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
             if (CwHeater) { yield return HeaterRun(); Say($"RESULT heater seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }

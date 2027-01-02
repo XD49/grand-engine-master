@@ -511,6 +511,7 @@ namespace GE.Survival.Core
             foreach (var rd in drop) fades.Remove(rd);
         }
         static bool SameAs(Material[] a, Material[] b) { if (a.Length != b.Length) return false; for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false; return true; }
+        public const string FadeSmoothTag = "FadeSmoothness";
         Material DithOf(Material m)
         {
             if (!m) return m; if (dithOf.TryGetValue(m, out var d) && d) return d;
@@ -518,6 +519,8 @@ namespace GE.Survival.Core
             if (m.HasProperty("_BaseColor")) d.SetColor("_BaseColor", m.GetColor("_BaseColor")); else if (m.HasProperty("_Color")) d.SetColor("_BaseColor", m.GetColor("_Color"));
             if (m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap")) { d.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); d.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); d.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); }
             if (m.HasProperty("_Smoothness")) d.SetFloat("_Smoothness", m.GetFloat("_Smoothness"));
+            // a material whose smoothness lies in a map says its mean by this tag (SUIT-IN-1): the fade copy has one number only
+            if (float.TryParse(m.GetTag(FadeSmoothTag, false, ""), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float mean)) d.SetFloat("_Smoothness", mean);
             if (m.HasProperty("_EmissionColor") && m.IsKeywordEnabled("_EMISSION")) d.SetColor("_EmissionColor", m.GetColor("_EmissionColor"));
             // the smooth fade (transparent, blended, no depth) or the old screen dither (opaque, clipped)
             bool soft = Clip == null || Clip.fadeSoft;

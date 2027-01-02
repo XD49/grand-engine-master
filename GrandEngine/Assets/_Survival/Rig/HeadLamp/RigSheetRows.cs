@@ -14,6 +14,14 @@ namespace GE.Survival.Rig
             SwStatic("anim.knee_reach", () => PlayerRig.KneeReach, v => PlayerRig.KneeReach = v); // KNEES-1, off: his feet on the loose snow's top, as before
             SwStatic("anim.plain_walk", () => AnimMix.MixBody.PlainWalkOn, v => AnimMix.MixBody.PlainWalkOn = v); // WALK-UNARMED-1, off: with no rifle in his hands he still goes in the rifle set, turned about 40 deg
             SwStatic("gear.snowshoes", () => Snowshoes.SwitchOn, v => Snowshoes.SwitchOn = v); // off: no snowshoes are made
+            SwStatic("body.suit", () => BodyLookSettings.Live.on, v => BodyLookSettings.Live.on = v); // SUIT-IN-1, off: the grey mannequin
+            Where<BodyLookSettings>(() => new[] { BodyLookSettings.Live });
+            H<BodyLookSettings>("body.suit_red", s => s.suitR, (s, v) => s.suitR = v);
+            H<BodyLookSettings>("body.suit_green", s => s.suitG, (s, v) => s.suitG = v);
+            H<BodyLookSettings>("body.suit_blue", s => s.suitB, (s, v) => s.suitB = v);
+            H<BodyLookSettings>("body.cap_red", s => s.capR, (s, v) => s.capR = v);
+            H<BodyLookSettings>("body.cap_green", s => s.capG, (s, v) => s.capG = v);
+            H<BodyLookSettings>("body.cap_blue", s => s.capB, (s, v) => s.capB = v);
             Where<SnowshoesSettings>(() => new[] { SnowshoesSettings.Live });
             H<SnowshoesSettings>("shoes.cost_stick", s => s.costStick, (s, v) => s.costStick = v);
             H<SnowshoesSettings>("shoes.cost_cloth", s => s.costCloth, (s, v) => s.costCloth = v);

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0671297228ac554c8a27e43096d7377, type: 3}
+  m_Name: BodyLookSet
+  m_EditorClassIdentifier: GE.Survival.Rig::GE.Survival.Rig.BodyLookSet
+  pieces:
+  - id: BODY.UNDERSUIT_01
+    slot: 0
+    model: {fileID: 919132149155446097, guid: ba0acf5b8ceeee148ace88f35aea7314, type: 3}
+    mesh: PL_UnderSuit
+    material: {fileID: 2100000, guid: 94e9addda1f568d4396faa5ac1365570, type: 2}
+    tint: 1
+    albedo: {fileID: 2800000, guid: c1191f4d9d7945844bdadf3e2e88a77f, type: 3}
+    mask: {fileID: 2800000, guid: f7b265f90b284d049944972ed4a88c7c, type: 3}
+  - id: HANDS.UNDER_01
+    slot: 0
+    model: {fileID: 919132149155446097, guid: 584919bd252fb6e47b308db02d553a6b, type: 3}
+    mesh: PL_UnderHands
+    material: {fileID: 2100000, guid: 19fda6708f45e914da13da95a2857097, type: 2}
+    tint: 0
+    albedo: {fileID: 0}
+    mask: {fileID: 0}
+  - id: FEET.BARE_01
+    slot: 0
+    model: {fileID: 919132149155446097, guid: 0bd2f648980c9bf47a9654709595ff12, type: 3}
+    mesh: PL_BareFeet
+    material: {fileID: 2100000, guid: 1771b9531abd9de48b546ddd7948070a, type: 2}
+    tint: 0
+    albedo: {fileID: 0}
+    mask: {fileID: 0}
+  - id: HEAD.BALACLAVA.KNIT_01
+    slot: 2
+    model: {fileID: 919132149155446097, guid: 36daf520a62665649be6de40ca478499, type: 3}
+    mesh: PL_Balaclava_01
+    material: {fileID: 2100000, guid: f9b60fce8dc161442bad9efba39900cf, type: 2}
+    tint: 2
+    albedo: {fileID: 2800000, guid: 44a256b2a3c767b48bc5b15d9798ee7c, type: 3}
+    mask: {fileID: 2800000, guid: c6f3824545c9a014a874bbfa2081ca8f, type: 3}
+  - id: EYES.GOGGLES.BAND_01
+    slot: 3
+    model: {fileID: 919132149155446097, guid: 1d86adc6cdfd218489454db9f0eb1d93, type: 3}
+    mesh: PL_Goggles_01
+    material: {fileID: 2100000, guid: 6f7b4f71b1fcbaa4197c25ee229bc8eb, type: 2}
+    tint: 0
+    albedo: {fileID: 0}
+    mask: {fileID: 0}
+  - id: HEAD.BARE
+    slot: 1
+    model: {fileID: 919132149155446097, guid: 483cb440d781b814a8d75a694d8d8e32, type: 3}
+    mesh: Body_Head
+    material: {fileID: 0}
+    tint: 0
+    albedo: {fileID: 0}
+    mask: {fileID: 0}

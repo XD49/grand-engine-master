@@ -98,6 +98,7 @@ namespace GE.Survival.Rig
             }
             HeadLamp.Begin(this); // HEADLAMP-1: only with gear.head_lamp on
             Snowshoes.Begin(this); // FOREST-ITEMS-A: only with gear.snowshoes on
+            BodyLook.Begin(Player.GetComponent<PlayerHandle>().Id, go); // SUIT-IN-1: only with body.suit on
         }
 
         void Update()
