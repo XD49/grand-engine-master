@@ -8,9 +8,10 @@ namespace GE.Survival.Shepherd
     // Sight alone begins it: no fire light, no footstep comes in here (those belong to the searcher). Once it fights somebody it keeps them from much farther
     // (shepherd.known_day_m, known_night_m; the director 2 Jan: "the range should be far"); the far look is its own, a roller sees no farther than before, and it forgets them only when nobody saw them for shepherd.lose_s. The eyes are the rollers' irises and the
     // Shepherd's hood, never the top of its rail. What one eye sees the whole squad knows. Kept per player, by id.
+    // With shepherd.sight_by_rollers 0 the Shepherd goes by its own hood alone (Own): what a roller sees sets the rollers on, and it does not know of it.
     public sealed class SquadEyes
     {
-        public sealed class Known { public Vector3 At; public float Unseen; public bool Now; /* seen at the last look */ public int By; /* the roller that saw them, 0 = the Shepherd */ }
+        public sealed class Known { public Vector3 At; public float Unseen; public bool Now; /* seen at the last look */ public int By; /* the roller that saw them, 0 = the Shepherd */ public bool OwnNow, Own; public float OwnUnseen; /* its own hood: sees them now, knows of them */ }
         readonly ShepherdNumbers n; readonly Func<Vector3, Vector3, bool> clear; float wait;
         /// <summary>The front cone in all, degrees. The game sets it from today's row patrol.sight_cone_deg: no second number</summary>
         public float ConeDeg = 110f;
@@ -26,21 +27,21 @@ namespace GE.Survival.Shepherd
 
         public void Step(float dt, Vector3 at, Vector3 face, bool hood, List<Roller> rollers, IReadOnlyList<Seen> players)
         {
-            bool look = (wait -= dt) <= 0f; if (look) wait = Mathf.Max(wait + n.sightEveryS, 0f);
+            bool mine = Alone, look = (wait -= dt) <= 0f; if (look) wait = Mathf.Max(wait + n.sightEveryS, 0f);
             foreach (var p in players)
             {
-                Players.TryGetValue(p.Player, out var k); int by = 0; bool sees = look ? p.There && Any(at, face, hood, rollers, p, k != null, out by) : p.There && k != null && k.Now;
-                if (sees) { if (k == null) Players[p.Player] = k = new Known(); if (look) k.By = by; k.Now = true; k.At = p.At; k.Unseen = 0f; }
-                else if (k != null) k.Now = false;
+                Players.TryGetValue(p.Player, out var k); int by = 0; bool sees = look ? p.There && Any(at, face, hood, rollers, p, k != null, mine ? k != null && k.Own : k != null, out by) : p.There && k != null && k.Now;
+                if (sees) { if (k == null) Players[p.Player] = k = new Known(); if (look) { k.By = by; k.OwnNow = by == 0; } if (k.OwnNow) { k.Own = true; k.OwnUnseen = 0f; } k.Now = true; k.At = p.At; k.Unseen = 0f; }
+                else if (k != null) k.Now = k.OwnNow = false;
             }
-            gone.Clear(); foreach (var k in Players) { if (k.Value.Now && !In(players, k.Key)) k.Value.Now = false; if (!k.Value.Now && (k.Value.Unseen += dt) >= n.loseS) gone.Add(k.Key); }
+            gone.Clear(); foreach (var k in Players) { if (k.Value.Now && !In(players, k.Key)) k.Value.Now = k.Value.OwnNow = false; if (!k.Value.OwnNow && k.Value.Own && (k.Value.OwnUnseen += dt) >= n.loseS) k.Value.Own = false; if (!k.Value.Now && (k.Value.Unseen += dt) >= n.loseS) gone.Add(k.Key); }
             foreach (int id in gone) Players.Remove(id);
         }
         static bool In(IReadOnlyList<Seen> players, int id) { foreach (var p in players) if (p.Player == id) return true; return false; }
 
-        bool Any(Vector3 at, Vector3 face, bool hood, List<Roller> rollers, in Seen p, bool known, out int by)
+        bool Any(Vector3 at, Vector3 face, bool hood, List<Roller> rollers, in Seen p, bool known, bool own, out int by)
         {
-            by = 0; if (hood) { float x = p.Night ? HoodNightX : 1f; if (Sees(at, n.sightHoodM, face, p, known, x, known)) return true; }
+            by = 0; if (hood) { float x = p.Night ? HoodNightX : 1f; if (Sees(at, n.sightHoodM, face, p, own, x, own)) return true; }
             foreach (var r in rollers) if (!r.Under && Sees(r.At, n.sightRollerM, r.Face, p, known, 1f, false)) { by = r.Id; return true; }
             return false;
         }
@@ -54,16 +55,18 @@ namespace GE.Survival.Shepherd
             Lines++; return clear(eye, p.At + Vector3.up * (p.TallM * n.sightHeadShare)); // over a low wall his head is enough
         }
 
+        /// <summary>It goes by its own hood alone</summary>
+        public bool Alone => n.sightByRollers < 0.5f;
         /// <summary>The nearest player one of its eyes sees now</summary>
         public bool NearestSeen(Vector3 from, out Vector3 at)
         {
-            float best = float.PositiveInfinity; at = default; foreach (var k in Players) if (k.Value.Now) { float d = Flat.Dist(k.Value.At, from); if (d < best) { best = d; at = k.Value.At; } } return best < float.PositiveInfinity;
+            float best = float.PositiveInfinity; at = default; foreach (var k in Players) if (Alone ? k.Value.OwnNow : k.Value.Now) { float d = Flat.Dist(k.Value.At, from); if (d < best) { best = d; at = k.Value.At; } } return best < float.PositiveInfinity;
         }
-        /// <summary>The nearest player the squad knows of, -1 = none</summary>
-        public int Nearest(Vector3 from, out Vector3 at)
+        /// <summary>The nearest player the squad knows of, -1 = none. own: only those its own hood knows of</summary>
+        public int Nearest(Vector3 from, out Vector3 at, bool own = false)
         {
             int who = -1; float best = float.PositiveInfinity; at = default;
-            foreach (var k in Players) { float d = Flat.Dist(k.Value.At, from); if (d < best || (d == best && k.Key < who)) { best = d; who = k.Key; at = k.Value.At; } }
+            foreach (var k in Players) { if (own && !k.Value.Own) continue; float d = Flat.Dist(k.Value.At, from); if (d < best || (d == best && k.Key < who)) { best = d; who = k.Key; at = k.Value.At; } }
             return who;
         }
     }

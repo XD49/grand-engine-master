@@ -81,6 +81,15 @@ namespace GE.Survival.Shepherd.Room.EditorTools
                 yield return Fresh(-R.Forward * 30f, lost ? "night, its lamp out" : "night, its lamp lit"); KeepOn(); if (lost) Q.HitShepherd(0, Q.At + Vector3.up, "shepherd_lamp", 99999f); yield return Secs(0.5f); yield return Look($"9_night_{(lost ? "out" : "lit")}", By(5f, 2.5f, 9f), By(0f, 2.5f, 0f)); float dist = 14f; yield return Until(() => { KeepOn(); var w = Q.BodyFace; Stand(Q.At + Flat3(w) * dist, Quaternion.LookRotation(-w).eulerAngles.y); return Q.Fights; }, 5f); bool sees = Q.Fights; if (!sees) { dist = 8f; yield return Until(() => { KeepOn(); var w = Q.BodyFace; Stand(Q.At + Flat3(w) * dist, Quaternion.LookRotation(-w).eulerAngles.y); return Q.Fights; }, 5f); }
                 Check(sees == !lost && Q.Fights, $"at night, its lamp {(lost ? "out" : "lit")}: at 14 m it {(sees ? "sees" : "does not see")} him{(lost ? $", at 8 m it {(Q.Fights ? "sees" : "does not see")} him" : "")}");
             }
+            // its lamp out, he 40 m off in the dark, its rollers round him: with the row at 1 they hold him for it, at 0 it loses him
+            float eyes0 = N.sightByRollers; foreach (float by in new[] { 1f, 0f })
+            {
+                N.sightByRollers = by; yield return Fresh(-R.Forward * 12f, $"night, its lamp out, rollers' eyes {by:0}"); Front(9f); yield return Until(() => Q.Fights, 10f); Q.HitShepherd(0, Q.At + Vector3.up, "shepherd_lamp", 99999f); bool was = Q.Fights; Stand(Q.At - R.Forward * 40f, R.StartYaw); var him = R.Me; float t0 = Time.time;
+                yield return Until(() => { for (int i = 0; i < Q.Rollers.Count && i < 3; i++) if (Flat2(Q.Rollers[i].At - him) > 12f) { Q.Rollers[i].At = him + Quaternion.Euler(0f, 120f * i, 0f) * Vector3.forward * 8f; Q.Rollers[i].Face = -(Quaternion.Euler(0f, 120f * i, 0f) * Vector3.forward); } return !Q.Fights; }, N.loseS + 2f);
+                Check(was && Q.Fights == by > 0.5f, by > 0.5f ? $"by its rollers' eyes it still has him after {Time.time - t0:0.0} s" : $"by its own eye it loses him after {Time.time - t0:0.0} s");
+                Check(Q.Rollers.Exists(r => r.Prey == 0), "its rollers go for him all the same");
+            }
+            N.sightByRollers = eyes0; yield return Fresh(-R.Forward * 30f, "night, the charge");
             yield return Planted(); Beside(4f); yield return Until(() => { Beside(4f); return Q.State == ShepherdState.Charges && Q.WeightShare > 0.7f; }, 14f); yield return Pic("9_night_charge_his_view"); R.Night = false; yield return Secs(1f);
         }
     }

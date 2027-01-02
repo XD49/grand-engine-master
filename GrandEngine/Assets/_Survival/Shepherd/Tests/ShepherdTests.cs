@@ -668,6 +668,23 @@ namespace GE.Survival.Shepherd.Tests
         {
             foreach (bool lamp in new[] { true, false }) { var s = Eyed(Bands(), null); Run(s, 6f, One(15f, 0f), NoRollers); if (!lamp) s.HitShepherd(0, East, "shepherd_lamp", 99999f); var p = One(s.At.x + 40f, s.At.z); var q0 = p[0]; q0.Night = true; p[0] = q0; Run(s, 9f, p, NoRollers); Assert.AreEqual(lamp, s.Fights); }
         }
+        // he stands 40 m off at night, a roller beside him, the lamp shot out: by its rollers' eyes it holds him, by its own it loses him
+        [Test] public void ByItsOwnEyeAloneTheLampCountsThoughARollerIsBesideHim()
+        {
+            foreach (bool by in new[] { true, false })
+            {
+                var n = Bands(); n.sightByRollers = by ? 1f : 0f; var s = Eyed(n, null); s.Eyes.ConeDeg = 360f; Run(s, 6f, One(15f, 0f), NoRollers); Assert.IsTrue(s.Fights); s.HitShepherd(0, East, "shepherd_lamp", 99999f); var p = One(s.At.x + 40f, s.At.z); var q0 = p[0]; q0.Night = true; p[0] = q0; var him = p[0].At;
+                Run(s, 9f, p, q => { NoRollers(q); q.Rollers[0].At = him + Vector3.left * 2f; q.Rollers[0].Face = Vector3.right; }); Assert.AreEqual(by, s.Fights); Assert.AreEqual(0, s.Rollers[0].Prey, "the rollers go for him either way");
+            }
+        }
+        [Test] public void ByItsOwnEyeAloneWhatARollerFindsIsNotToldToIt()
+        {
+            foreach (bool by in new[] { true, false })
+            {
+                var n = Bands(); n.sightByRollers = by ? 1f : 0f; var s = Eyed(n, null); var p = One(200f, 0f); int i = 0; Run(s, 3f, p, q => { NoRollers(q); q.Rollers[0].At = new Vector3(195f, 0f, 0f); q.Rollers[0].Face = Vector3.right; i++; });
+                Assert.AreEqual(by, s.Fights); Assert.AreEqual(0, s.Rollers[0].Prey); Assert.AreEqual(by ? 0 : -1, s.Target);
+            }
+        }
         [Test] public void AtNightAndInFogItKeepsHimLessFar()
         {
             foreach (var (night, fog, m, keeps) in new[] { (false, false, 85f, true), (true, false, 45f, true), (true, false, 55f, false), (false, true, 55f, false), (false, true, 45f, true) })

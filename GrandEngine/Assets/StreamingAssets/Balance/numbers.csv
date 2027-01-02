@@ -495,7 +495,8 @@ shepherd.known_night_m,50,SIGHT: the same at night or in fog and thick snowfall;
 shepherd.keep_m,25,BAND 1: m within which it stays planted (the Lead 2 Jan: a start),1,500
 shepherd.keep_margin_m,2,BAND 2 begins so many m beyond keep_m and ends at keep_m,0,50
 shepherd.follow_after_s,5,BAND 2: seconds the nearest player it sees is beyond that until it draws its staff out and comes,0,120
-shepherd.follow_x,1,BAND 2: its speed after them as times of shepherd.walk_ms,0.1,20
+shepherd.follow_x,3,BAND 2: its speed after them as times of shepherd.walk_ms (the Lead 2 Jan: a start),0.1,20
+shepherd.sight_by_rollers,1,SIGHT: 1 = what a roller sees the Shepherd knows too; 0 = it goes by its own eye alone and its rollers attack whom they see without it,0,1
 shepherd.plant_range_m,12,WALKING FORM: a player this near is planted on at once; following it comes this near first (the Lead 2 Jan: a start),0,200
 shepherd.plant_wait_s,3,WALKING FORM: seconds it faces a player it has just found inside keep_m before it plants all the same; a shot ends the wait,0,120
 shepherd.pull_out_s,2,seconds to draw its staff out after the fight,0.1,20
