@@ -135,7 +135,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (!midShot && rc.Wave >= 5 && rig.Alive >= 8) { midShot = true; Shot($"sleeper{pick + 1}_3_the_raid", fs + back * 14f + side * 7f + Vector3.up * 6f, fs + Vector3.up * 0.8f, $"FORCED: thaw warmth 80 C. The raid at wave {rc.Wave}, {rig.Alive} machines alive, thaw {sl.Thaw:0.00}"); }
                 yield return null;
             }
-            times.Sort(); speeds.Sort(); string waves = ""; int wantAll = 0, madeAll = 0; for (int i = 0; i < rc.WaveSizes.Count; i++) { int want = Mathf.RoundToInt(rc.settings.machines[i] * rc.settings.size); wantAll += want; madeAll += rc.WaveSizes[i]; waves += $"{rc.WaveSizes[i]}/{want} "; }
+            times.Sort(); speeds.Sort(); string waves = ""; int wantAll = 0, madeAll = 0; for (int i = 0; i < rc.WaveSizes.Count; i++) { int want = rc.Want(i); wantAll += want; madeAll += rc.WaveSizes[i]; waves += $"{rc.WaveSizes[i]}/{want} "; }
             Say($"  waves sent {rc.Wave} of {rc.Waves} in {Time.time - tr:0} s (made/wanted: {waves}); {madeAll} of {wantAll} machines made; most alive at once {aliveMax}; a wall breaker: {rc.Breakers}; thaw {sl.Thaw:0.00}{(sl.Thawed ? " (thawed)" : "")}");
             int ringDown = 0; foreach (var w in ring) if (!w || w.Down) ringDown++; int raidLive = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.FromRaid[k]) raidLive++;
             Say($"  WHAT IT COST with {(SwarmRig.RollerOn ? "rollers" : "the small machines")}{(ring.Count > 0 ? ", a ring of walls round him" : ", no walls")} (he stands still and never shoots): {born} came, {raidLive} live at the end, {rig.Kills - kills0} died; {rl.Bites - bites0} hits on him, {lost:0} health taken in all, the first at {firstHurt:0} s; {(deadAt < 0f ? "he would have lived" : $"he would have died at {deadAt:0} s")}; wall pieces broken {ringDown} of {ring.Count}, gnaws {rl.Gnaws - gnaws0}");
@@ -144,7 +144,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int never = 0; for (int k = 0; k < Max && k < rig.Count; k++) if (seenK[k] && arrT[k] < 0f && rig.IsAlive(k) && Time.time - bornT[k] > 30f) never++;
             Say($"  stood still 6 s more than 16 m from the fire: {stuckN}; alive over 30 s and never arrived: {never}"); foreach (var n in stuckNotes) Say("    " + n);
             Check22(rc.Wave >= 8, $"the clock sent its waves ({rc.Wave} of {rc.Waves})");
-            Check22(madeAll >= wantAll * 0.9f || aliveMax >= rc.settings.maxAlive - 2, $"the waves found places to be born ({madeAll} of {wantAll}; short only by the cap of {rc.settings.maxAlive} alive)");
+            Check22(madeAll >= wantAll * 0.9f || aliveMax >= rc.MostAlive - 2, $"the waves found places to be born ({madeAll} of {wantAll}; short only by the cap of {rc.MostAlive} alive)");
             Check22(born > 0 && arrived >= born * 0.85f, $"at least 85% of the machines reach the fire or him ({arrived} of {born})");
             Check22(stuckN <= born * 0.1f, $"at most 10% stand still 6 s more than 16 m from the fire ({stuckN} of {born})");
             int patrolLeft = 0; float patrolFar = 0f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && !rig.FromRaid[k]) { patrolLeft++; patrolFar = Mathf.Max(patrolFar, Flat(rig.Pos[k] - sp).magnitude); }

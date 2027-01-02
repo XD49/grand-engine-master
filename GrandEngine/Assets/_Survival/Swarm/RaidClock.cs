@@ -84,10 +84,13 @@ namespace GE.Survival.Swarm
             if (t < settings.atS[Wave] || !rig.FlowReady) return; // the way map is made anew when the swarm's place changes: a few frames
             Send(rig, rig.Host.Player.transform.position);
         }
+        /// <summary>How many machines wave i (from 0) wants now, and the most alive at once: the rows, and with roller.on the rollers' share of them</summary>
+        public int Want(int i) => SwarmRig.RaidCount(Mathf.RoundToInt(settings.machines[i] * settings.size));
+        public int MostAlive => SwarmRig.RaidCount(settings.maxAlive);
         void Send(SwarmRig rig, Vector3 him)
         {
             var S = Source ? Source.settings : PlainNow(); var centre = Source ? Source.transform.position : CalledAt; var goal = Source ? Source.FireSpot : him;
-            int want = Mathf.RoundToInt(settings.machines[Wave] * settings.size), n = Mathf.Min(want, settings.maxAlive - rig.Alive), made = 0;
+            int want = Want(Wave), n = Mathf.Min(want, MostAlive - rig.Alive), made = 0;
             Wave++;
             rig.RaidSpawn = true; if (n > 0) made = SwarmWaves.Send(rig, S, centre, goal, n, him, Wave, SwarmSleeper.CueAt);
             rig.RaidSpawn = false; Sent += made; WaveTimes.Add(Time.time); WaveSizes.Add(made); bool br = false;

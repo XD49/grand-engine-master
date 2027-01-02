@@ -325,7 +325,7 @@ namespace GE.Survival.Swarm
             else
             {
                 float x = Mathf.InverseLerp(S.pulseFrom, 1f, Thaw); wave = Mathf.RoundToInt(Mathf.Lerp(S.wave.x, S.wave.y, Mathf.Pow(x, S.wavePow)));
-                wave = Mathf.Min(wave, S.maxAlive - rig.Alive, S.totalMax - Spawned);
+                wave = Mathf.Min(SwarmRig.RaidCount(wave), SwarmRig.RaidCount(S.maxAlive) - rig.Alive, SwarmRig.RaidCount(S.totalMax) - Spawned);
                 if (wave > 0) wave = SpawnWave(wave, pl.position);
                 if (S.breakersMax > 0 && Thaw >= S.breakerFrom && Pulses % Mathf.Max(1, S.breakerEvery) == 0 && SwarmBreaker.All.Count < S.breakersMax) SpawnBreaker(pl.position);
             }

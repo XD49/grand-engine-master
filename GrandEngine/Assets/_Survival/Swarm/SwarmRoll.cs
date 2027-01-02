@@ -10,6 +10,10 @@ namespace GE.Survival.Swarm
     {
         /// <summary>The switch roller.on</summary>
         public static bool RollerOn { get; set; }
+        /// <summary>raid.roller_part: with roller.on, this share of a raid's machines comes, and of its most alive (the director, 2 Jan: half as many rollers)</summary>
+        public static float RaidPart { get; set; } = 0.5f;
+        /// <summary>How many of n a raid may bring now: n itself with roller.on off; else the share, rounded up, never 0 of some</summary>
+        public static int RaidCount(int n) => !RollerOn || n <= 0 ? n : Mathf.Max(1, Mathf.CeilToInt(n * RaidPart - 1e-4f));
         /// <summary>Set once by the rollers' own assembly: gives this rig its Mover</summary>
         public static System.Action<SwarmRig> MakeRollers { get; set; }
         /// <summary>Moves every living one this step and writes Pos, Vel and the yaw back; null = today's legs</summary>

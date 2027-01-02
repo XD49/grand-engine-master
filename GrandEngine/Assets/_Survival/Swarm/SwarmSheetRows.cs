@@ -55,6 +55,7 @@ namespace GE.Survival.Swarm
             H<BreakerSettings>("charger.wind_s", s => s.windS, (s, v) => s.windS = v);
             H<BreakerSettings>("charger.speed", s => s.chargeMs, (s, v) => s.chargeMs = v);
             H<RaidClockSettings>("raid.most_alive", s => s.maxAlive, (s, v) => s.maxAlive = R(v));
+            H<SwarmRig>("raid.roller_part", _ => SwarmRig.RaidPart, (_, v) => SwarmRig.RaidPart = v); // ROLLER-1: only with roller.on
             H<RaidClockSettings>("raid.charger_wave", s => s.breakerWave, (s, v) => s.breakerWave = R(v));
             H<SleeperSettings>("raid.group", s => s.groupMax, (s, v) => s.groupMax = R(v));
             H<SleeperSettings>("raid.sides", s => s.sidesMax, (s, v) => s.sidesMax = R(v));

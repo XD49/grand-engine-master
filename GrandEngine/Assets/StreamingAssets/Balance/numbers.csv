@@ -153,6 +153,7 @@ charger.hit,45,health,0,200
 charger.wind_s,2.4,seconds,0.1,20
 charger.speed,12,m/s,0.5,40
 raid.most_alive,40,machines,1,200
+raid.roller_part,0.5,share of each raid wave and of raid.most_alive that comes with roller.on; rounded up (the director 2 Jan: half as many rollers),0.05,2
 raid.charger_wave,8,wave,0,9
 raid.group,6,machines,1,50
 raid.sides,4,sides,1,8
