@@ -42,7 +42,7 @@ namespace GE.Survival.Shepherd
         /// <summary>Its three ground strikes (GroundStrikes): where the hammer meets the ground from its middle (to its right, ahead); how far above or below that a body is still hurt; do walls stop it; then each strike's own numbers; how the charged one throws rollers about</summary>
         public float hammerXM = 1.56f, hammerZM = 1.8f, strikeUpM = 3f, strikeWallsStop = 0f, callHarm = 20f, callRadiusM = 3f, callPushM = 1.5f, pulseRadiusM = 4f, pulsePushM = 1.5f, pulseHarm = 5f, chargeNearM = 6f, chargeHoldS = 3f, chargeS = 4.5f, chargeSpreadS = 0.5f, chargeRadiusM = 5.7f, chargeHarm = 40f, chargeThrowM = 3.5f, chargeDownS = 1.2f, chargeRestS = 1f, scatterM = 3.5f, scatterS = 3f, scatterHarm = 0f, shakeStrike = 0.9f;
         /// <summary>Its two forms: how near he is for it to plant at once, and how long it faces one farther off first; drawing the staff out again; how far it keeps somebody it fights (by day; at night or in fog)</summary>
-        public float plantRangeM = 12f, plantWaitS = 3f, keepM = 25f, keepMarginM = 2f, followAfterS = 5f, followX = 3f, walkMaxS = 10f, plantHoldS = 8f; public int lastWakes = 6; public float sightByRollers = 1f, pullOutS = 2f, knownDayM = 90f, knownNightM = 50f; public float PullS => Slowed(pullOutS);
+        public float plantRangeM = 12f, plantWaitS = 3f, keepM = 25f, keepMarginM = 2f, followAfterS = 5f, followX = 3f, walkMaxS = 10f, plantHoldS = 8f; public int lastWakes = 6; public float sightByRollers = 1f, pullOutS = 2f, chargeLook = 0f, armourBright = 1f, knownDayM = 90f, knownNightM = 50f; public float PullS => Slowed(pullOutS);
         /// <summary>Its two deaths: the core blazes up so long, then bursts; how long the body stays in each before it is a wreck</summary>
         public float deathBurstS = 1.2f, deathCoreS = 5f, deathBodyS = 6f;
         /// <summary>A plate takes this many magazines of the base rifle (the director 2 Jan: "around 1.5 magazine each"). rifleRounds: rifle.magazine, given by the scene</summary>
@@ -136,6 +136,8 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.lost_stand_s", n => n.lostStandS, (n, v) => n.lostStandS = v);
             H<ShepherdNumbers>("shepherd.turn_deg_s", n => n.turnDegS, (n, v) => n.turnDegS = v);
             H<ShepherdNumbers>("shepherd.planted_turn_deg_s", n => n.plantedTurnDegS, (n, v) => n.plantedTurnDegS = v);
+            H<ShepherdNumbers>("shepherd.armour_bright", n => n.armourBright, (n, v) => n.armourBright = v);
+            H<ShepherdNumbers>("shepherd.charge_look", n => n.chargeLook, (n, v) => n.chargeLook = v);
             H<ShepherdNumbers>("shepherd.head_crit_x", n => n.headCritX, (n, v) => n.headCritX = v);
             H<ShepherdNumbers>("fight.rifle_least", n => n.fightRifleLeast, (n, v) => n.fightRifleLeast = v);
             H<ShepherdNumbers>("fight.rifle_most", n => n.fightRifleMost, (n, v) => n.fightRifleMost = v);

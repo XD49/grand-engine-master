@@ -8,7 +8,7 @@ namespace GE.Survival.Shepherd
     // and never higher than the lower leg can reach. Two bones a leg, the knee bends the way the clip bends it.
     public sealed class CraneLegs
     {
-        public const float StrideM = 58f / 24f * 0.75f, FirstPhase = 10f / 58f; const float AnkleM = 0.22f, HipM = 0.65f, LandM = 0.39f, LiftM = 0.42f, ReachM = 2.3f, Over = 1.6f; /// <summary>Seconds of a step while it stands or turns</summary>
+        public const float StrideM = 3.2f, FirstPhase = 49f / 168f; /* Art's heavy walk: two steps of 1.6 m; a foot is in the air for AirShare of them */ const float AirShare = 59f / 168f, AnkleM = 0.22f, HipM = 0.65f, LandM = 0.97f, LiftM = 0.5f, ReachM = 2.3f, Over = 1.6f; /// <summary>Seconds of a step while it stands or turns</summary>
         public float StepS = 0.5f;
         sealed class Foot { public Vector3 At, From, To, Normal = Vector3.up; public float U, Lift, Yaw; public Vector3 Fwd => new Vector3(Mathf.Sin(Yaw * Mathf.Deg2Rad), 0f, Mathf.Cos(Yaw * Mathf.Deg2Rad)); public bool Air, Timed, Set, Even, Tilt; public int Side; }
         readonly Foot[] feet = { new Foot { Side = -1 }, new Foot { Side = 1 } }; readonly Func<Vector3, float, float> ground; float rootY, rootV, dropped, lastDt; bool set;
@@ -40,8 +40,8 @@ namespace GE.Survival.Shepherd
                 if (!f.Set || Flat.Dist(f.At, home) > 3f) { f.Set = true; f.Air = false; f.Yaw = yaw; f.At = home; f.At.y = Rest(home, at.y, fwd, out f.Normal); f.Even = f.Normal != Vector3.up; } // put down somewhere new
                 if (phase >= 0f)
                 {
-                    float u = Mathf.Repeat(phase - (i == 0 ? FirstPhase + 0.5f : FirstPhase), 1f) / 0.5f;
-                    if (u < 1f) { if (!f.Air) { f.Air = true; f.From = f.At; f.U = 0f; } f.Timed = false; f.U = Mathf.Max(f.U, u); f.To = at + fwd * ((1f - u) * StrideM * 0.5f) + q * new Vector3(f.Side * HipM, 0f, LandM); }
+                    float u = Mathf.Repeat(phase - (i == 0 ? FirstPhase + 0.5f : FirstPhase), 1f) / AirShare;
+                    if (u < 1f) { if (!f.Air) { f.Air = true; f.From = f.At; f.U = 0f; } f.Timed = false; f.U = Mathf.Max(f.U, u); f.To = at + fwd * ((1f - u) * StrideM * AirShare) + q * new Vector3(f.Side * HipM, 0f, LandM); }
                     else if (f.Air) Land(f, fwd); else if (Flat.Dist(f.At, home) > 0.7f) { var d = Flat.Dir(f.At, home) * (Flat.Dist(f.At, home) - 0.7f); f.At += new Vector3(d.x, 0f, d.z); }
                 }
                 else

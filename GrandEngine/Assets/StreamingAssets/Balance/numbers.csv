@@ -543,6 +543,8 @@ strike.scatter_harm,0,CHARGED SLAM: harm to rollers in the ring; 0 = they are on
 lamp.on,1,1 = its lamp can be shot out (a try: the director 2 Jan); 0 = the lamp is plain iron,0,1
 lamp.night_sight_x,0.5,what is left of the Shepherd's OWN sight at night with its lamp out; by day and for its rollers nothing changes,0,1
 shepherd.core_near_m,0.05,m: a round that passes the open core this near still hits it; the cage bars do not stop it,0,0.5
+shepherd.armour_bright,1,times the light its bone white plates give back: 1 = Art 2's colour as made; on a grey day that looks grey (a look to try),0.2,6
+shepherd.charge_look,0,how the charged strike shows on its weight: 0 = the weight glows brighter and brighter; 1 = it spins round the staff (Art 2's two looks; the director has not picked),0,1
 shepherd.head_crit_x,2,A CRITICAL HIT: its cowl is off and a round meets the bare head: times the harm to the body (the director 2 Jan: a try); nothing else has a multiplier,0,10
 roll.safe_from_s,0.05,s after he presses his roll until no attack can hurt him (Lead stand-in),0,0.5
 roll.safe_s,0.2,s his roll keeps him safe from every attack even if it goes through him (the director 2 Jan: 0.2); 0 = never,0,1

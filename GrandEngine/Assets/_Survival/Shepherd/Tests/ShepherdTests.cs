@@ -686,6 +686,23 @@ namespace GE.Survival.Shepherd.Tests
             s.HitShepherd(0, East, "shepherd_front", 99999f); float h = l.Health; Assert.AreEqual(14f, s.HitShepherd(0, East, "shepherd_body", 14f, "front").Body, 1e-3f); var c = s.HitShepherd(0, East, "shepherd_core", 14f, "front"); Assert.IsFalse(c.Critical); Assert.AreEqual(core - 14f, l.Left("shepherd_core"), 1e-3f); Assert.AreEqual(h - 14f, l.Health, 1e-3f); Assert.AreEqual(1, told);
             var end = s.HitShepherd(0, East, "shepherd_head", 99999f); Assert.IsTrue(end.Died); Assert.IsFalse(end.ThroughCore); Assert.AreEqual(DeathWay.Body, s.Death, "by the head it dies of its body: the core is kept");
         }
+        // Art's clips on the rules' clock: whatever the rules' seconds are, the frame in which the clip strikes is the one shown as the blow lands, and nothing runs backward before it
+        [Test] public void EveryBlowIsShownAsItLands()
+        {
+            string head = File.ReadAllText(Path.Combine(Assets(), "..", "_Survival", "Shepherd", "Play", "Resources", "Shepherd", "crane.json")).Substring(0, 2000); int F(string key) => int.Parse(System.Text.RegularExpressions.Regex.Match(head, "\"" + key + "\":(\\d+)").Groups[1].Value);
+            var clips = System.Text.RegularExpressions.Regex.Matches(head, "\"name\":\"(\\w+)\",\"first\":(\\d+),\"last\":(\\d+)").Cast<System.Text.RegularExpressions.Match>().Select(m => new CraneClip { name = m.Groups[1].Value, first = int.Parse(m.Groups[2].Value), last = int.Parse(m.Groups[3].Value) }).ToArray(); Assert.AreEqual(10, clips.Length);
+            var h = new CraneHits { plantStrike = F("plantStrike"), plantHit = F("plantHit"), haulFrom = F("haulFrom"), haulTo = F("haulTo"), letGo = F("letGo"), dropHit = F("dropHit"), chargeHit = F("chargeHit"), pullFree = F("pullFree") };
+            foreach (float speed in new[] { 0.5f, 1f }) foreach (bool near in new[] { false, true })
+            {
+                const float D = 1f / 60f; var n = Nums(); n.clipSpeed = speed; var c = new CraneClips(clips, h, 24f); var p = near ? From(4f) : From(20f); var s = Near(n, p); s.Rollers.Clear(); float was = 0f; var seen = new Dictionary<StrikeKind, int>();
+                for (float t = 0f; t < 40f; t += D)
+                {
+                    var before = s.State; s.Step(D, p); c.Step(s, n, D, 0f, true); foreach (var e in s.Events.Where(e => e.Kind == PatrolEventKind.Strikes)) { int hit = e.Strike == StrikeKind.Call ? h.plantHit : e.Strike == StrikeKind.Pulse ? h.dropHit : h.chargeHit; Assert.Less(Mathf.Min(Mathf.Abs(was - hit), Mathf.Abs(c.Frame - hit)), 2.5f, $"{e.Strike} at speed {speed}: frame {was:0.0} then {c.Frame:0.0}, its blow is {hit}"); seen.TryGetValue(e.Strike, out int k); seen[e.Strike] = k + 1; }
+                    if (s.State == ShepherdState.Plants || s.State == ShepherdState.Charges && before == s.State) Assert.GreaterOrEqual(c.Frame, was - 1e-3f - (s.State == ShepherdState.Charges && c.Frame >= 905f && c.Frame < 936f ? 31f : 0f)); was = c.Frame; if (s.State == ShepherdState.Stands || s.State == ShepherdState.Charges) Assert.IsTrue(c.Planted);
+                }
+                Assert.AreEqual(1, seen[StrikeKind.Call]); if (near) Assert.Greater(seen[StrikeKind.Charged], 1); else Assert.Greater(seen[StrikeKind.Pulse], 4);
+            }
+        }
         // rounds of the plain rifle, each doing its average harm
         [Test] public void RoundsToKillIt()
         {

@@ -229,6 +229,8 @@ namespace GE.Survival.Shepherd
             else if (State == ShepherdState.Stands && Strike.RestLeft <= 0f) { m.Kind = StrikeKind.Pulse; m.WholeS = WakeEvery; m.LeftS = ToDrop; }
             else return false; m.RadiusM = Strike.Radius(m.Kind); m.LeftS = Mathf.Max(0f, m.LeftS); return true;
         }
+        /// <summary>Seconds until its hammer next comes down by itself, its rest after a charged strike in it; below 0: it does not (looks)</summary>
+        public float DropIn => State == ShepherdState.Stands && WakeEvery > 0f && Can("rail") ? Strike.RestLeft + ToDrop : -1f;
         /// <summary>How far the weight is on its way from its last fall to its next, 0..1 (looks)</summary>
         public float WeightShare
         {
