@@ -1,10 +1,10 @@
-# Under-suit + zipper handover (SUIT-WRINKLE-2 + ZIP-JOIN, 2 Jan 2027)
+# Under-suit + zipper handover (SUIT-WRINKLE-2 + ZIP-JOIN-2, 2 Jan 2027)
 
-Files sit on disk only (git holds no fbx/png): `D:/Game Dev/art-out/body-own-1/wr2/handover_zj/` (ZIP-JOIN; the older `wr2/handover/` is superseded, do not use)
+Files sit on disk only (git holds no fbx/png): `D:/Game Dev/art-out/body-own-1/wr2/handover_zj2/` (ZIP-JOIN-2; `wr2/handover/` and `wr2/handover_zj/` are superseded, do not use)
 
 | File | What |
 |---|---|
-| `PL_UnderSuit.fbx` | the suit, skinned to the mixamorig armature (41 bones), rest pose, 2675 tris, metres, -Z forward, Y up |
+| `PL_UnderSuit.fbx` | the suit, skinned to the mixamorig armature (41 bones), rest pose, 2631 tris, metres, -Z forward, Y up |
 | `tex_256/` | **use this**: `PL_UnderSuit_A` (albedo, sRGB), `_N` (tangent normal, OpenGL = Unity), `_MS` (RGB metal, A smoothness), `_T` (tint mask, linear) |
 | `tex_512/` | same maps at 512, spare; adds nothing at game distance |
 | `PL_SuitWeave_DN.png` | tiling weave for the URP Lit **detail normal**: UV0, tiling 49.2, strength 0.25 (halved + finer after the WRINKLE-2 gate: at .5 / 24.6 it read as a square grid) |
@@ -13,7 +13,7 @@ Files sit on disk only (git holds no fbx/png): `D:/Game Dev/art-out/body-own-1/w
 What changed from the old suit:
 - The folds are now real shapes from a Blender cloth run, baked into `_N` + AO. The old painted channels and bands are gone.
 - There is one edge loop each at the inner elbows, knee pits, above the ankle cuffs and the waist, for the biggest bunches (+344 tris).
-- ZIP-JOIN (director: the zip did not connect seamlessly): the zip is ONE mesh strip from the bottom stop at the crotch end to the slider under the collar top. It has one width (10 mm), one tooth size (12 mm, the left and right rows alternate), one material, and follows the cloth with no step at the collar base. The dark tape, 11 mm each side, is painted the whole way. The old chest tube and the collar tube are gone. The slider and pull tab are kept. The zip totals 268 tris; the suit is +120 tris over the gated WRINKLE-2.
+- ZIP-JOIN-2 (director: the zip did not connect; he likes the old chest zip's look): the zip is ONE mesh strip from the bottom stop at the crotch end to the slider under the collar top. It follows the cloth with no step at the collar base and has the old chest zip's width (11 mm) and plain dark-metal material the whole way, the same on the collar. There is no painted tape and no checker. The old chest tube and collar tube are gone; the slider and pull tab are kept. The strip has 20 mm sections on the body and 7 mm on the collar, and its weights are blended from the nearest suit face, so it bends smoothly on a head turn. The zip totals 224 tris; the suit is +76 tris over the gated WRINKLE-2.
 - On the collar's front centre strip (the zip plus about 1.5 cm each side), the Head weight was moved to Spine2. The zip now stays near the midline on a head turn. The balaclava still tucks in with no gap.
 - Wear, soot, oil, light frost and salt are in the albedo and smoothness. They also lower the tint mask, so they keep their look in any suit colour.
 
@@ -21,7 +21,7 @@ Tint: albedo x (suit colour x 2) where `_T` is white. This is the same rule as b
 
 Nothing changed in the body proportions, the collar's height and outline, or the weights outside the collar strip.
 
-Scripts: `tools/art/body_own_1/undersuit/` (wrinkle2_*.py, collar_zip_weights.py, zip_strip_wr3.py, paint_undersuit10.py, export_suit_wr2.py).
+Scripts: `tools/art/body_own_1/undersuit/` (wrinkle2_*.py, collar_zip_weights.py, zip_strip_wr4.py, paint_undersuit11.py, export_suit_wr2.py).
 
 **Status:** HELD until the director's WRINKLE-2 verdict (Lead). Do not import yet.
 
