@@ -85,10 +85,10 @@ namespace GE.Survival.CrashWatch
             PlacesAsked++; if (!ok) PlacesWrong++; if (!ok || PlacesAsked == 1 || PlacesAsked % 60 == 0) Debug.Log($"CWPROBE   PLACES: {(PlacesWrong == 0 ? "PASS" : "FAIL")} asked {PlacesAsked} times, {PlacesWrong} not the same as the rig's own fields; {r.Places.Count} entries, {was.Count} fires");
         }
         // the fires that burn now (a crash fire or the hull fire with more than half a kW of wood within 2 m), read once a second
-        void Burning()
+        void Burning(bool fresh = false)
         {
-            if (Time.time - burnT < 1f) return; burnT = Time.time; burning.Clear(); if (!fire || fire.W == null) return;
-            bool listed = FireSignals.Listed; float now = Time.time; // SIGNALS-1 (signals.list): the same questions, asked of the list; off, the wood itself is asked as before
+            if (!fresh && Time.time - burnT < 1f) return; burnT = Time.time; burning.Clear(); if (!fire || fire.W == null) return;
+            bool listed = FireSignals.Listed && !fresh; float now = Time.time; // SIGNALS-1 (signals.list): the same questions, asked of the list; off, the wood itself is asked as before (and when fresh: the list may be a second old)
             void Ask(Vector3 at) { float kw = 0f; if (listed) kw = FireSignals.KwNear(at, 2f, now); else foreach (var g in fire.W.Groups) if (Flat(g.At - at).magnitude < 2f) kw += g.Kw; if (kw > 0.5f) { burning.Add(at); Raise(Fire, at); /* the source: a burning fire is a point of interest, seen */ } }
             foreach (var p in r.Places) if (p.Kind == PlaceKind.CrashFire || p.Kind == PlaceKind.HullFire) Ask(p.At); // CRASH-KINDS: every site's fires, from the rig's one list
             if (ProbePlaces) PlacesSame();

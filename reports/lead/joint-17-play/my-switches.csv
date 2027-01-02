@@ -67,6 +67,7 @@ fire.words_hold,1
 gear.worn_by_hand,1
 land.start_low,1
 patrol.by_player,1
+patrol.fire_pull,1
 tree.harm,1
 tree.stump,1
 look.health_bar,1

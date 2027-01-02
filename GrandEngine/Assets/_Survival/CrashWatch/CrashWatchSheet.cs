@@ -96,6 +96,7 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("search.route_along_m", s => s.routeAlongM, (s, v) => s.routeAlongM = v);
             H<CrashWatchSettings>("patrol.player_strength", s => s.playerStrength, (s, v) => s.playerStrength = v); // PATROL-PLAYER-1
             H<CrashWatchSettings>("patrol.draw_reach_m", s => s.drawReachM, (s, v) => s.drawReachM = v);
+            H<CrashWatchSettings>("patrol.fire_pull_near_m", s => s.firePullNearM, (s, v) => s.firePullNearM = v); // FIRE-PULL-1
             H<CrashWatchSettings>("patrol.building_reach_m", s => s.buildingReachM, (s, v) => s.buildingReachM = v);
             H<CrashWatchSettings>("patrol.cue_at_m", s => s.cueAtM, (s, v) => s.cueAtM = v);
             H<CrashWatchSettings>("search.crash_strength", s => s.crashStrength, (s, v) => s.crashStrength = v);
@@ -276,6 +277,7 @@ namespace GE.Survival.CrashWatch
             SwStatic("crash.clear_ground", () => CrashLayout.ClearGroundOn, v => CrashLayout.ClearGroundOn = v); // CLEAR-GROUND-1, off: the wreck's open end may face a rising slope; read as Play starts, before the land is cut
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
             SwStatic("crash.patrol_search", () => CrashWatchPatrol.SearchOn, v => CrashWatchPatrol.SearchOn = v); // PATROL-SEARCH-1, off: OWN-JOB-1 as it is
+            SwStatic("patrol.fire_pull", () => CrashWatchPatrol.FirePull, v => CrashWatchPatrol.FirePull = v); // FIRE-PULL-1, off: every fire is equal, the nearest wins
             SwStatic("patrol.by_player", () => CrashWatchPatrol.ByPlayer, v => CrashWatchPatrol.ByPlayer = v); SwStatic("enemy.start_has_way", () => CrashWatchPatrol.StartHasWay, v => CrashWatchPatrol.StartHasWay = v); /* START-HAS-WAY, off: a patrol may be made under a cliff it cannot climb */ // PATROL-PLAYER-1, off: the patrol is counted from the wreck, as PATROL-SEARCH-1 is
             SwStatic("patrol.forest_sight", () => CrashWatchPatrol.ForestSight, v => CrashWatchPatrol.ForestSight = v); // FOREST-SIGHT-1, off: the same sight in the forest as outside
             SwStatic("crash.hull_open", () => CrashWatchPatrol.HullOpenOn, v => CrashWatchPatrol.HullOpenOn = v); // HULL-OPEN-1, off: the hull's floor counts as steel on the machines' map, so they cannot come in

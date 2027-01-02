@@ -255,6 +255,17 @@
 - **To turn it on:** write `patrol.by_player,1`
 - **To turn it off again:** delete the row, or write `patrol.by_player,0`
 
+### A patrol goes to the fire felt most at a player
+
+- **Its name in the file:** `patrol.fire_pull`
+- **What it does:** when a fire draws a patrol, this chooses which one. Each fire's heat is divided by the square of its distance to the nearest player, and the highest wins. A fire nearer than 10 m counts as 10 m away. The fires are read at the moment the visit falls due and again when the patrol is made, so a fire lit in between can take over, and a fire that went out is dropped. Who lit it is never asked.
+- **What it does not change:** when a visit comes, how many come, and where they go once they are made.
+- **It works only with** `patrol.by_player,1` and `crash.patrol_search,1`.
+- **Its number:** `patrol.fire_pull_near_m`, a first guess.
+- **Default: OFF.** Off, all fires are equal and the nearest to a player wins. It may be up to a second late, and a fire lit after the choice is passed by.
+- **To turn it on:** write `patrol.fire_pull,1`
+- **To turn it off again:** delete the row, or write `patrol.fire_pull,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`

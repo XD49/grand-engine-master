@@ -38,20 +38,37 @@ namespace GE.Survival.CrashWatch
         {
             Interest bk = null; Vector3 ba = Vector3.zero; float bs = -1f, bd = float.MaxValue; float now = Time.time; points.RemoveAll(x => now > x.until);
             void Ask(Interest k, Vector3 p) { if (!NearestOf(p, out _, out float d) || d > S.drawReachM) return; float s = k.N(S).strength; if (s > bs || (s == bs && d < bd)) { bk = k; ba = p; bs = s; bd = d; } }
-            foreach (var x in points) Ask(x.kind, x.at);
+            if (FirePull && BestFire(out var fa)) Ask(Fire, fa); // FIRE-PULL-1: of the fires only the one that is felt most at a player stands for its kind
+            foreach (var x in points) if (!FirePull || x.kind != Fire) Ask(x.kind, x.at);
             if (crash) Ask(Crash, Wreck());
             if (S.playerStrength > 0f) { var c = Crew(); for (int i = 0; i < c.Count; i++) { var p = c[i].position; float s = S.playerStrength; if (s > bs) { bk = Himself; ba = p; bs = s; bd = 0f; } } }
             kind = bk; at = ba; return bk != null;
         }
+        // FIRE-PULL-1 (patrol.fire_pull; the Lead 3 Jan: a patrol walked past the fire he sat at to a dying one 74 m off). Of the fires within reach of a player the one felt most at the player nearest to it:
+        // kW over the distance squared, no distance under firePullNearM. Whose fire it is, is not asked. Off, fires are equal and the nearest wins. It decides WHICH fire a due visit goes to, never when one comes or how many
+        public static bool FirePull; const float BurnsKw = 0.5f;
+        // the ONE answer to how much the fire there draws, asked when a visit falls due and again when the patrol is made; 0 = not at all (out, or no player in reach). A rule that lets a fire draw nobody belongs here
+        float Pull(Vector3 at, out float m)
+        {
+            if (!NearestOf(at, out _, out m) || m > S.drawReachM) return 0f; float kw = 0f; if (fire && fire.W != null) foreach (var g in fire.W.Groups) if (!g.Held && Flat(g.At - at).magnitude < 2f) kw += g.Kw;
+            float d = Mathf.Max(Mathf.Max(0.1f, S.firePullNearM), m); return kw > BurnsKw ? kw / (d * d) : 0f;
+        }
+        bool BestFire(out Vector3 at)
+        {
+            at = Vector3.zero; float best = 0f, bm = float.MaxValue;
+            foreach (var x in points) { if (x.kind != Fire) continue; float p = Pull(x.at, out float m); if (p > best || (p > 0f && p == best && m < bm)) { best = p; bm = m; at = x.at; } }
+            return best > 0f;
+        }
         // what draws a patrol now; it is kept until the patrol is made
-        string RuleDraw(bool crash) { if (!Signal(crash, out var k, out var at)) return null; drawKind = k; drawAt = at; return $"{k.Name} at ({at.x:0}, {at.z:0})"; }
+        string RuleDraw(bool crash) { if (!Signal(crash, out var k, out var at)) return null; if (FirePull) { Burning(true); if (!Signal(crash, out k, out at)) return null; } drawKind = k; drawAt = at; return $"{k.Name} at ({at.x:0}, {at.z:0})"; }
 
         int RuleSpawn(int n)
         {
             int alive = PatrolAlive, want = Mathf.Min(n, PatrolCap - alive);
             if (want <= 0) { Debug.Log($"CW patrol rule: a visit is due at {one.Clock.Face}, none made: {alive} patrol machines are alive, the most is {PatrolCap}"); ownPendN = 0; drawKind = null; return 0; }
             // on the way here a stronger thing may have come, or the players may have left the one that drew them. A player's own place is taken now, once
-            if (Signal(partFirst, out var nk, out var na) && (drawKind == null || drawKind == Himself || nk.N(S).strength > drawKind.N(S).strength || !NearestOf(drawAt, out _, out float left) || left > S.drawReachM)) { drawKind = nk; drawAt = na; }
+            if (FirePull) { Burning(true); if (drawKind == Fire && Pull(drawAt, out _) <= 0f) drawKind = null; } // FIRE-PULL-1: the fires of this moment; one that went out draws nobody
+            if (Signal(partFirst, out var nk, out var na) && (drawKind == null || (FirePull && drawKind == Fire && nk == Fire) || drawKind == Himself || nk.N(S).strength > drawKind.N(S).strength || !NearestOf(drawAt, out _, out float left) || left > S.drawReachM)) { drawKind = nk; drawAt = na; }
             if (drawKind == null || !NearestOf(drawAt, out var who, out _) || !RingPlace(who.position, drawAt, out var at))
             {
                 ownPendN = n; ownPendT = Time.time + 2f;
