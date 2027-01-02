@@ -676,6 +676,22 @@ namespace GE.Survival.Shepherd.Tests
             Run(s, 8f, One(20f, 0f), Each); Run(s, 75f, One(60f, 0f), Each); Assert.GreaterOrEqual(legs.Count, 4); for (int i = 1; i < legs.Count; i++) Assert.AreEqual(10f, legs[i], 0.2f); for (int i = 1; i < stands.Count; i++) { Assert.GreaterOrEqual(stands[i], 7.9f); Assert.Less(stands[i], 8f + s.WakeEvery); } Assert.Greater(woke, 0, "its drops wake between two walks"); Assert.Greater(s.At.x, 12f);
             int outs; for (int i = 0; i < 600 && !(s.PlantedEarly && s.State == ShepherdState.Stands); i++) Run(s, 0.1f, One(s.At.x + 40f, 0f), Each); Assert.IsTrue(s.PlantedEarly); outs = stands.Count; Run(s, 40f, One(s.At.x + 20f, 0f), Each); Assert.AreEqual(outs, stands.Count, "within its reach it stays"); Assert.IsFalse(s.PlantedEarly);
         }
+        // the cowl on: the plate takes it. Off: the body loses twice, the core nothing, and it is told each time. No other part has a multiplier
+        [Test] public void TheBareHeadTakesDoubleAndOnlyOnceTheCowlIsOff()
+        {
+            var n = new ShepherdNumbers(); var s = Squad(n); int told = 0; ((IShepherdSigns)s).Shows += x => { if (x.Kind == ShepherdSignKind.CriticalHit) { told++; Assert.AreEqual("shepherd_head", x.Part); } }; var l = s.Life; float full = l.Health, core = l.Left("shepherd_core");
+            foreach (var side in new[] { "front", "back", "left", "right", "top", "under" }) Assert.AreEqual("shepherd_hood", HitSide.Part(l, "shepherd_head", side)); Assert.IsTrue(s.HitShepherd(0, East, "shepherd_head", 14f).Blocked); Assert.AreEqual(full, l.Health); Assert.AreEqual(0, told);
+            s.HitShepherd(0, East, "shepherd_hood", 99999f); Assert.AreEqual(full, l.Health); foreach (var side in new[] { "front", "back", "left", "right", "top", "under" }) Assert.AreEqual("shepherd_head", HitSide.Part(l, "shepherd_head", side));
+            var a = s.HitShepherd(1, East, "shepherd_head", 14f); Assert.IsTrue(a.Critical); Assert.IsFalse(a.Blocked); Assert.AreEqual(28f, a.Body, 1e-3f); Assert.AreEqual(full - 28f, l.Health, 1e-3f); Assert.AreEqual(core, l.Left("shepherd_core")); Assert.AreEqual(1, told); Assert.AreEqual(0f, l.Left("shepherd_hip_right") - l.Most("shepherd_hip_right"));
+            s.HitShepherd(0, East, "shepherd_front", 99999f); float h = l.Health; Assert.AreEqual(14f, s.HitShepherd(0, East, "shepherd_body", 14f, "front").Body, 1e-3f); var c = s.HitShepherd(0, East, "shepherd_core", 14f, "front"); Assert.IsFalse(c.Critical); Assert.AreEqual(core - 14f, l.Left("shepherd_core"), 1e-3f); Assert.AreEqual(h - 14f, l.Health, 1e-3f); Assert.AreEqual(1, told);
+            var end = s.HitShepherd(0, East, "shepherd_head", 99999f); Assert.IsTrue(end.Died); Assert.IsFalse(end.ThroughCore); Assert.AreEqual(DeathWay.Body, s.Death, "by the head it dies of its body: the core is kept");
+        }
+        // rounds of the plain rifle, each doing its average harm
+        [Test] public void RoundsToKillIt()
+        {
+            int Kill(string plate, string part, string side) { var n = new ShepherdNumbers(); var s = Squad(n); foreach (var p in s.Life.Kind.Parts) if (p.Kind == EnemyPart.Plate) Assert.Greater(p.Health, 0f); int k = 0; while (!s.Life.Dead && k < 2000) { s.HitShepherd(0, East, s.Life.Lost(plate) ? part : plate, n.RoundHarm, side); k++; } return k; }
+            int core = Kill("shepherd_front", "shepherd_core", "front"), head = Kill("shepherd_hood", "shepherd_head", null), body = Kill("shepherd_front", "shepherd_body", "front"); Console.WriteLine($"ROUNDS core {core} head {head} body {body}"); Assert.LessOrEqual(core, head, "no way is faster than the core"); Assert.Less(head, body); // at x2 (the director 2 Jan) both take the same
+        }
         // before it comes out after him the charged drop lands once more and wakes six at once, to the cap and never over it
         [Test] public void TheLastHitWakesManyAndNeverMoreThanTheCap()
         {

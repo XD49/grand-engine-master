@@ -5,7 +5,7 @@ namespace GE.Survival.Shepherd
     /// <summary>What one hit did. Blocked: a plate (or a covered part) took it and nothing reached the body</summary>
     public struct HitAnswer
     {
-        public bool Blocked, Died, ThroughCore; public float Body; public string Broke; // Broke: the plate or component that gave way with this hit
+        public bool Blocked, Died, ThroughCore, Critical; /* the bare head */ public float Body; public string Broke; // Broke: the plate or component that gave way with this hit
     }
 
     // One machine's health and parts. The world's state: the same for every player; each hit names the player who dealt it.

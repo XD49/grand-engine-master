@@ -30,12 +30,12 @@ namespace GE.Survival.Shepherd
             d.ring = new StrikeRing(g.transform, feel.Ground); d.Crane.Trod += (a, b) => { d.Steps++; d.Trod?.Invoke(a, b); };
             d.Crane.Stepped += p => { Sfx.Play("breaker_step", p, 0.5f, 0.85f); FightBits.Burst(FightBits.Puff.Snow, p, Vector3.up, 10, 1.6f, 0.09f, 1f); d.shake.Hit(p, d.n.shakeStep); };
             d.Crane.Fell += p => { Sfx.Play("breaker_crash", p, 1f, 0.7f); FightBits.Ring(new Vector3(p.x, d.Squad.At.y, p.z), 1.2f, 24, 5f); d.shake.Hit(p, 0.8f); }; Shepherds.Add(d.Squad); d.Crane.Vitals.Wounds.Opened += (i, p) => { d.Say($"wound {i} of 3: the body has {d.Squad.Life.Health:0} of {d.Squad.Life.Full:0}"); Sfx.Play("breaker_windup", p, 1f, 0.5f - 0.07f * i); Sfx.Play("ice_crack_big", p, 0.9f, 0.7f); d.shake.Hit(p, 0.25f); };
-            d.Crane.Vitals.CoreSays += i => { var p = d.Crane.CoreAt; if (i > 0) { d.Say($"the core has {d.Squad.Life.Left("shepherd_core"):0} of {d.Squad.Life.Most("shepherd_core"):0}: {(i == 3 ? "about to go" : i == 2 ? "badly cracked" : "cracked")}"); Sfx.Play("core_whine_rise_02", p, 1f, 0.85f + 0.25f * i); } else if (i == 0) Sfx.Play("core_pulse_knock", p, d.Crane.Vitals.CoreStage == 3 ? 0.7f : 0.45f, d.Crane.Vitals.CoreStage == 3 ? 1.5f : 1.15f); else Sfx.Play("bullet_hit_metal", p, 0.3f, 1.9f); };
+            d.Squad.Shows += d.Critical; d.Crane.Vitals.CoreSays += i => { var p = d.Crane.CoreAt; if (i > 0) { d.Say($"the core has {d.Squad.Life.Left("shepherd_core"):0} of {d.Squad.Life.Most("shepherd_core"):0}: {(i == 3 ? "about to go" : i == 2 ? "badly cracked" : "cracked")}"); Sfx.Play("core_whine_rise_02", p, 1f, 0.85f + 0.25f * i); } else if (i == 0) Sfx.Play("core_pulse_knock", p, d.Crane.Vitals.CoreStage == 3 ? 0.7f : 0.45f, d.Crane.Vitals.CoreStage == 3 ? 1.5f : 1.15f); else Sfx.Play("bullet_hit_metal", p, 0.3f, 1.9f); };
             d.Say($"made: tier {tier}, health {d.Squad.Life.Health:0}, {d.Squad.Rollers.Count} rollers walk with it"); return d;
         }
         public ShepherdWalk Walk { get; private set; }
         /// <summary>The scene's land answers: a foot came down (heel, toe); how the body leans into the wind (degrees about the world's axes)</summary>
-        public Action<Vector3, Vector3> Trod; public Func<Vector3, Vector3> Lean; public int HeldUp, Steps; public float Walked;
+        public Action<Vector3, Vector3> Trod; public Func<Vector3, Vector3> Lean; public int HeldUp, Steps, Crits; public float Walked;
         void Say(string s) { Log.Add($"{Time.time:0.0} {s}"); Debug.Log("SHEPHERD " + s); }
 
         void Update()
@@ -142,6 +142,12 @@ namespace GE.Survival.Shepherd
             else if (kind == EnemyPart.Core) { Sfx.Play("core_pulse_knock", point, 1f, 1.2f); Sfx.Play("bullet_hit", point, 0.9f); FightBits.Burst(FightBits.Puff.Spark, point, back, 18, 6f, 0.06f, 0.8f); }
             else { Sfx.Play("bullet_hit", point, 0.8f, 0.8f); FightBits.Burst(FightBits.Puff.Iron, point, back, 5, 3f, 0.05f); FightBits.Burst(FightBits.Puff.Spark, point, back, 5, 4f, 0.04f); }
             if (a.Broke != null) Gave(a.Broke, side, from); Read();
+        }
+        // STAND-IN for the critical hit (Art 2 and Sound make the real one): the head flares white and throws a fan of bright sparks, and it rings high
+        void Critical(ShepherdSign s)
+        {
+            if (s.Kind != ShepherdSignKind.CriticalHit) return; var p = Crane.PlaceOf(s.Part); Crits++; Crane.Flash(s.Part); Sfx.Play("ice_crack_big", p, 0.9f, 2f); Sfx.Play("bullet_hit_metal", p, 1f, 1.7f);
+            FightBits.Burst(FightBits.Puff.Spark, p, Crane.transform.forward + Vector3.up * 0.5f, 30, 8f, 0.07f, 0.7f, 1.4f);
         }
         void Gave(string id, string side, Vector3 from)
         {

@@ -13,5 +13,6 @@ shepherd_right,shepherd,plate,0,0.35,0,shepherd_core,right,,the machine's own ri
 shepherd_shoulder,shepherd,plate,0,0.35,0,shepherd_arm_drive,,,the shoulder guard
 shepherd_hip,shepherd,plate,0,0.35,0,shepherd_walk_drive,,,the left hip guard
 shepherd_hip_right,shepherd,plate,0,0.35,0,,,,the right hip guard (the director 2 Jan: EIGHT plates): nothing under it
-shepherd_hood,shepherd,plate,0,0.35,0,,,,a false face: nothing under it
+shepherd_hood,shepherd,plate,0,0.35,0,shepherd_head,,,the cowl: its bare head is under it (the director 2 Jan)
 shepherd_lamp,shepherd,lamp,30,1,0,,,,its lamp: shot out it sees less far at night (a try; the director 2 Jan; numbers.csv lamp.*); costs the body nothing
+shepherd_head,shepherd,head,0,0,1,,,,its head under the cowl: hits on it take from the body shepherd.head_crit_x times (numbers.csv; the director 2 Jan: a try)

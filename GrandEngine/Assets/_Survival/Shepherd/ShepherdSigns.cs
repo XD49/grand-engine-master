@@ -6,8 +6,8 @@ namespace GE.Survival.Shepherd
     public enum ShepherdForm { Walking, Waking }
     /// <summary>Core: the core blazes up and bursts, it is lost. Body: it goes down, the core is kept</summary>
     public enum DeathWay { None, Core, Body }
-    /// <summary>ModuleBroken: Part says which (shepherd_arm_drive, shepherd_walk_drive). BodyStage 1 to 3. CoreStage 1 cracked, 2 badly cracked, 3 about to go. DiesByCore, then CoreBursts, then Wreck. DiesByBody, then Wreck</summary>
-    public enum ShepherdSignKind { ModuleBroken, BodyStage, CoreStage, DiesByCore, CoreBursts, DiesByBody, Wreck }
+    /// <summary>ModuleBroken: Part says which (shepherd_arm_drive, shepherd_walk_drive). BodyStage 1 to 3. CoreStage 1 cracked, 2 badly cracked, 3 about to go. DiesByCore, then CoreBursts, then Wreck. DiesByBody, then Wreck. CriticalHit: each round that meets the bare head (Part shepherd_head)</summary>
+    public enum ShepherdSignKind { ModuleBroken, BodyStage, CoreStage, DiesByCore, CoreBursts, DiesByBody, Wreck, CriticalHit }
     /// <summary>Something on it changed that is to be seen. Shepherd: its lasting id. At: where it stands</summary>
     public struct ShepherdSign { public int Shepherd, Stage; public ShepherdSignKind Kind; public string Part; public Vector3 At; }
 

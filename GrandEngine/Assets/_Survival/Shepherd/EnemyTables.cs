@@ -10,7 +10,7 @@ namespace GE.Survival.Shepherd
     // Three tables of StreamingAssets/Tables. A new enemy, plate or tier is a row, no code line.
     //   enemies.csv         health: the body's. core_kill_part_chance: when it dies through the core, the chance that each other part is destroyed.
     //                       core_blast, core_blast_m: the harm and the reach of that blast.
-    //   enemy_parts.csv     enemy: a row of enemies. kind: plate, component (a module), core, body, solid (iron: a round does nothing) or lamp (can be shot out; nothing to take). health: the part's own (0 = none: core, body, solid).
+    //   enemy_parts.csv     enemy: a row of enemies. kind: plate, component (a module), core, body, solid (iron: a round does nothing), head (a harder hit on the body, shepherd.head_crit_x) or lamp (can be shot out; nothing to take). health: the part's own (0 = none: core, body, solid).
     //                       part_x: a hit's number times this harms the part. body_x: times this harms the body. covers: the parts a plate lies over;
     //                       such a part is open when ONE plate over it is off; with a side named, only to a round that comes in at that side of the machine.
     //                       stops: each job that ends when it is lost (EnemyLife.Works): the
@@ -23,14 +23,14 @@ namespace GE.Survival.Shepherd
         public static TableSpec[] Specs() => new[]
         {
             new TableSpec("enemies").Number("health", 1f, 100000f).Number("core_share", 0f, 5f).Number("core_kill_part_chance", 0f, 1f).Number("core_blast", 0f, 1000f).Number("core_blast_m", 0f, 50f).Text("source", 400, true),
-            new TableSpec("enemy_parts").Text("enemy", 40).OptionalWord("kind", EnemyPart.Plate, EnemyPart.Component, EnemyPart.Core, EnemyPart.Body, EnemyPart.Solid, EnemyPart.Lamp).Number("health", 0f, 100000f).Number("part_x", 0f, 20f).Number("body_x", 0f, 20f).List("covers", 8).OptionalWord("side", EnemyPart.Front, EnemyPart.Back, EnemyPart.Left, EnemyPart.Right).List("stops", 8).Text("source", 400, true),
+            new TableSpec("enemy_parts").Text("enemy", 40).OptionalWord("kind", EnemyPart.Plate, EnemyPart.Component, EnemyPart.Core, EnemyPart.Body, EnemyPart.Solid, EnemyPart.Lamp, EnemyPart.Head).Number("health", 0f, 100000f).Number("part_x", 0f, 20f).Number("body_x", 0f, 20f).List("covers", 8).OptionalWord("side", EnemyPart.Front, EnemyPart.Back, EnemyPart.Left, EnemyPart.Right).List("stops", 8).Text("source", 400, true),
             new TableSpec("shepherd_tiers").Number("health", 1f, 100000f).Whole("walk_least", 0, 60).Whole("walk_most", 0, 60).Number("wake_s", 0.1f, 120f).Whole("cap", 0, 200).Whole("wall", 0, 60).Text("source", 400, true),
         };
     }
 
     public sealed class EnemyPart
     {
-        public const string Plate = "plate", Component = "component", Core = "core", Body = "body", Solid = "solid", Lamp = "lamp";
+        public const string Plate = "plate", Component = "component", Core = "core", Body = "body", Solid = "solid", Lamp = "lamp", Head = "head"; // head: a hit on it is a harder hit on the body
         public const string Front = "front", Back = "back", Left = "left", Right = "right"; // the machine's own sides
         public string Id, Kind, Side; public string[] Stops; public float Health, PartX, BodyX; public string[] Covers; public int At;
     }
