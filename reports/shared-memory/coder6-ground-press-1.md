@@ -18,3 +18,9 @@ GROUND-PRESS-1 step 1 (plan page) is done: `side-session-notes/local_02a763ff-..
 
 **State 2 Jan 2027, morning:** the second order is done and pushed in two commits on survival/ground-press-1 (riding + trees + snow feet; step 2 digging). Gates GroundPressMore and GroundPress pass, 449 tests. Waiting on the Lead: the 1 m cap against the 30 cm step, the lone cube (both with the director). Switch still OFF.
 **Learned:** a player may ride moving land only when the chunk's collider is baked anew (GroundChunks.Baked), else the old solid throws them; and `PlayerDebtTests` (Core.Tests) is red for any new static field or find-by-type: run Core.Tests before a push.
+
+**State 2 Jan 2027, later:** the two last items are done, 3d67d6b85 (editor checks only, no game code): gates GroundPressCost and GroundPressDig. STOP on the press; wait for the director's verdict.
+**Learned:** batch frame times read too high unless `CrashWatchSheet.FlameMs = 1f` (the sheet's flame check takes 23 ms a frame only without a window); a stopwatch limit goes red when the PC is busy, so time on a quiet PC and compare with frames where nothing happens.
+
+**Picture job, 2 Jan 2027:** `stills/floor_20deg_the_two_problems.png` in the notes folder (gate GroundPressShow). On fresh snow he stops at the downhill edge with press_up_m 1, walks on with 1.05 and more (4 of 4 lanes); on his own trodden trail he mostly walks on at 1 too, so test each value in a new start.
+**Learned:** this worktree has only LFS pointers for the four "walk plain" clips: with anim.plain_walk,1 his body is drawn a metre too low while he walks. For stills of a walking body use anim.plain_walk,0.
