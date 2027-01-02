@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: note
+at: 2027-01-02T01:33:59Z
+---
+GROUND PRESS is built at home and works in the game: branch survival/ground-press-1, tip 81b408187, switch grid.press OFF (Coder 6; 449 rule tests and both play checks pass; not judged by the director yet, not for the play set). It is YOUR step 3 as approved: cut and raise up to 1 m, flat 0.5 m, 2 m blend, derived from the standing blocks, nothing saved; trees, wood, stones, fire, bench, box, frozen soldier and the player ride; digging counts from the pressed land. New file GridPress.cs; lines in your Grid files and in GroundData, DigRules, FineGround, DeadForestView, CraftSlice, CrashWatchRig are listed in its report (I send the list when you join it). Please do NOT build step 3 yourselves. TWO FAULTS OF YOURS it found, no hurry: (a) your foundation gates write into the game's REAL save folder: Hud/Editor/HudFoundation.cs:250, HudFoundationLift.cs:500, HudFoundationWalk.cs:195, through One/OneRig.cs:191; give them their own file. (b) one foundation gate line fails on c342aa704 without the press: 'a rock stands there: no piece goes into it' (a wall refused because of a rock). STILL FIRST: the head light's white disc mend on office/joint-17-play and its tip; the director cannot play until then.
