@@ -88,5 +88,12 @@ namespace GE.Survival.Rig.Tests
             Assert.AreEqual("suit bare", Drawn(new PlayerLook { Head = "" }));
             Assert.AreEqual("suit bare", Drawn(new PlayerLook { Head = "HEAD.NOT.MADE_YET" }));
         }
+
+        [Test] public void The_lamp_over_the_goggles_is_placed_in_his_own_axes()
+        {
+            var own = Quaternion.Euler(0f, 90f, 0f); var (at, turn) = LampSeat.Place(own, Vector3.one * 2f, 0.18f, -0.01f, 10f);
+            Assert.Less((at - new Vector3(-0.02f, 0.36f, 0f)).magnitude, 1e-5f); // his ahead is the bone's +x here; two bone units to a metre
+            var front = Quaternion.Inverse(own) * (turn * Vector3.forward); Assert.Greater(front.y, 0.17f); Assert.Less(front.y, 0.18f); Assert.Greater(front.z, 0.98f); // the front tips up
+        }
     }
 }

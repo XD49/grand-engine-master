@@ -16,11 +16,13 @@ namespace GE.Survival.Rig
         public PlayerLook Look => Players.PartsOf(PlayerId).Of<PlayerLook>();
         /// <summary>Times a colour map was laid anew</summary>
         public int Painted { get; private set; }
+        /// <summary>Where his head light sits, for checks</summary>
+        public LampSeat Seat => seat;
 
-        BodyLookSet set; SkinnedMeshRenderer grey; SkinnedMeshRenderer[] greys; bool[] greyWas; int seen = -1; readonly List<Hung> all = new List<Hung>();
+        BodyLookSet set; SkinnedMeshRenderer grey; SkinnedMeshRenderer[] greys; bool[] greyWas; int seen = -1; LampSeat seat; readonly List<Hung> all = new List<Hung>();
 
         /// <summary>Call it once the body stands. Null, and the body stays as it was: the switch is off, or a part is missing (said in the log)</summary>
-        public static BodyLook Begin(int playerId, GameObject body)
+        public static BodyLook Begin(int playerId, GameObject body, HeadLamp lamp = null)
         {
             if (!BodyLookSettings.Live.on || !body) return null;
             if (body.TryGetComponent<BodyLook>(out var has)) return has;
@@ -31,6 +33,7 @@ namespace GE.Survival.Rig
             string why = look.Hang();
             if (why != "") { Debug.LogError($"BODYLOOK: {why}; he stays as he was"); look.Drop(); Destroy(look); return null; }
             foreach (var r in look.greys) r.enabled = false;
+            look.seat = new LampSeat(lamp);
             look.Refresh(); return look;
         }
 
@@ -65,7 +68,9 @@ namespace GE.Survival.Rig
             if (seen != look.Version)
             {
                 seen = look.Version; bool covered = set.Covered(look);
-                foreach (var h in all) h.R.gameObject.SetActive(BodyLookSet.Shown(h.P, look, covered));
+                bool eyes = false;
+                foreach (var h in all) { bool on = BodyLookSet.Shown(h.P, look, covered); h.R.gameObject.SetActive(on); eyes |= on && h.P.slot == BodyLookSet.Slot.Eyes; }
+                seat.Set(eyes); // the head light goes above the goggle band
             }
             Vector3 suit = look.SuitNow(BodyLookSettings.Live), cap = look.CapNow(BodyLookSettings.Live);
             foreach (var h in all)

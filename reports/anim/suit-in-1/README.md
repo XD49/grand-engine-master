@@ -28,4 +28,6 @@ Switch `body.suit`, default OFF. Branch `survival/suit-in-1`, from trunk c342aa7
 - The gloves and the feet are not in Art's handover. They come from Art's file `wr2/p15/Suit_ch5.blend` (`tools/anim/suit_in_1/export_hands_feet.py`).
 - The bare head is still the grey mannequin's.
 - The feet are modelled toes down: 4.9 cm under the sole line at the toes.
-- The head light's case sits on a goggle lens when he wears both (`gear.head_lamp`).
+- The head light above the goggles is a stand-in place (`body.lamp_*`) until Art's new lamp. Its strap stands 1 to 2 cm off the knit front and back.
+- On a flat hard floor the bare feet go 4.9 cm into it: the toes are cut by the floor and the heels are up (Art's mesh).
+- The dark ovals on both shoulders are Art's leather shoulder caps.

@@ -22,6 +22,9 @@ namespace GE.Survival.Rig
             H<BodyLookSettings>("body.cap_red", s => s.capR, (s, v) => s.capR = v);
             H<BodyLookSettings>("body.cap_green", s => s.capG, (s, v) => s.capG = v);
             H<BodyLookSettings>("body.cap_blue", s => s.capB, (s, v) => s.capB = v);
+            H<BodyLookSettings>("body.lamp_up_m", s => s.lampUpM, (s, v) => s.lampUpM = v);
+            H<BodyLookSettings>("body.lamp_ahead_m", s => s.lampAheadM, (s, v) => s.lampAheadM = v);
+            H<BodyLookSettings>("body.lamp_tilt_deg", s => s.lampTiltDeg, (s, v) => s.lampTiltDeg = v);
             Where<SnowshoesSettings>(() => new[] { SnowshoesSettings.Live });
             H<SnowshoesSettings>("shoes.cost_stick", s => s.costStick, (s, v) => s.costStick = v);
             H<SnowshoesSettings>("shoes.cost_cloth", s => s.costCloth, (s, v) => s.costCloth = v);

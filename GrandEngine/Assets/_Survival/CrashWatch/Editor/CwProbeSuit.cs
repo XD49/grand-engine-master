@@ -40,6 +40,28 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             float far = 0f;
             if (HeadLamp.I) { HeadLamp.I.Wear(); Say("  FORCED: gear.head_lamp is on, so he wears the head light: does its strap sit over the head cover and the goggles?"); }
+            if (on && look && HeadLamp.I)
+            {
+                var seat = look.Seat; var gear = seat.Gear; Check22(gear && seat.Up, "with goggles on, the head light is above them"); if (gear)
+                {
+                    yield return Set(4f, 8f, 180f); float Top() { var s = look.Hangs(PlayerLook.Band); var m = new Mesh(); s.BakeMesh(m, true); float y = -99f; foreach (var v in m.vertices) y = Mathf.Max(y, B(HumanBodyBones.Head).InverseTransformPoint(s.transform.TransformPoint(v)).y); UnityEngine.Object.Destroy(m); return y; }
+                    float caseLow = 99f; var cs = gear.Find("case"); if (cs) foreach (var v in cs.GetComponent<MeshFilter>().sharedMesh.vertices) caseLow = Mathf.Min(caseLow, B(HumanBodyBones.Head).InverseTransformPoint(cs.TransformPoint(v)).y); float per = B(HumanBodyBones.Head).lossyScale.y * 100f;
+                    Say($"  along the head bone the case's lowest corner is {(caseLow - Top()) * per:0.0} cm above the goggles' highest point"); Check22(!cs || caseLow > Top(), "the case is clear of the goggles");
+                    Round("lamp_front34", 185f, 0.9f, 1.62f, 1.5f); Round("lamp_front34b", 220f, 0.9f, 1.62f, 1.5f); Round("lamp_side", 90f, 0.8f, 1.6f, 1.5f); Round("lamp_behind", 15f, 0.9f, 1.75f, 1.5f);
+                    yield return Set(4f, 2f); LookShot(1920, 1080, Pic("lamp_behind_game"));
+                    var p1 = gear.localPosition; look.Look.Eyes = ""; yield return null; yield return null; Check22(!seat.Up && Vector3.Distance(gear.localPosition, p1) > 1e-6f, "goggles off: the lamp is back at its own place"); yield return Set(4f, 8f, 180f); Round("lamp_no_goggles", 185f, 0.9f, 1.62f, 1.5f); look.Look.Eyes = PlayerLook.Band; yield return null; yield return null; Check22(seat.Up && Vector3.Distance(gear.localPosition, p1) < 1e-6f, "goggles on: above them again");
+                }
+            }
+            if (on && look)
+            {
+                // his bare feet on a hard floor: FORCED, a flat grey slab laid over the snow, in daylight
+                var slab = GameObject.CreatePrimitive(PrimitiveType.Cube); slab.name = "SUIT probe slab"; slab.transform.localScale = new Vector3(4f, 1f, 4f); slab.transform.SetPositionAndRotation(room.At(4f, 8f) + Vector3.up * 0.2f, Quaternion.Euler(0f, room.Yaw, 0f)); var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); mat.SetColor("_BaseColor", new Color(0.35f, 0.35f, 0.36f)); slab.GetComponent<Renderer>().sharedMaterial = mat; Physics.SyncTransforms(); Say("  FORCED: a flat grey slab laid over the snow as a hard floor");
+                {
+                    T.Player.Teleport(slab.transform.position + Vector3.up * 0.6f, room.Yaw + 180f); fc.Yaw = room.Yaw + 180f; fc.ResetClip(); yield return SnowGo(2f); var s = look.Hangs("FEET.BARE_01"); var m = new Mesh(); s.BakeMesh(m, true); float deep = 99f; string under = ""; int sunk = 0, n = 0; foreach (var v in m.vertices) { var w = s.transform.TransformPoint(v); if (!Physics.Raycast(w + Vector3.up * 0.4f, Vector3.down, out var h, 1f, ~0, QueryTriggerInteraction.Ignore) || h.collider.gameObject != slab) continue; n++; float g = w.y - h.point.y; if (g < -0.005f) sunk++; if (g < deep) { deep = g; under = h.collider.name; } } UnityEngine.Object.Destroy(m);
+                    Say($"  standing on it, the lowest point of his feet is {-deep * 100f:0.0} cm inside the floor ({under}); {sunk} of {n} points are more than half a cm inside");
+                    foreach (var (nm, deg) in new[] { ("a", 90f), ("b", 150f), ("c", 210f), ("d", 270f) }) Round("feet_hard_" + nm, deg, 0.9f, 0.45f, 0.08f); LookShot(1920, 1080, Pic("feet_hard_game")); float soles = 99f; foreach (var q in mix.Settings.body ? mix.GetComponentsInChildren<SkinnedMeshRenderer>(true) : null) if (Array.IndexOf(new[] { "FEET.BARE_01" }, q.name) < 0 && !q.enabled) { var g2 = new Mesh(); q.BakeMesh(g2, true); foreach (var v in g2.vertices) soles = Mathf.Min(soles, q.transform.TransformPoint(v).y); UnityEngine.Object.Destroy(g2); } Say($"  the hidden grey body's own soles are {(slab.transform.position.y + 0.5f - soles) * 100f:0.0} cm inside the same floor"); UnityEngine.Object.Destroy(slab); UnityEngine.Object.Destroy(mat); yield return SnowGo(0.5f);
+                }
+            }
 
             yield return Set(4f, 1f); far = Vector3.Distance(Cam().transform.position, mix.transform.position + Vector3.up * 1.4f); LookShot(1920, 1080, Pic("behind_stand")); Round("back_far", 20f, far, 1.9f, 1.15f); yield return Set(4f, 8f, 180f); Round("front34", 185f, far, 1.9f, 1.15f); Round("front34_close", 185f, 1.5f, 1.55f, 1.35f); Round("back_close", 20f, 1.5f, 1.7f, 1.35f); Round("feet_close", 130f, 1.3f, 0.6f, 0.15f);
             Say($"  the game's camera stands {far:0.0} m from him; the pictures 'front' are its own lens put before him");

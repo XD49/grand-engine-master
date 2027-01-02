@@ -541,3 +541,6 @@ body.suit_blue,0.05,the under-suit's colour for a player who has not chosen: blu
 body.cap_red,-1,the head cover's colour; any of the three below 0 = the same as the suit for a player who has not chosen: red share in linear light (needs body.suit; stand-in),-1,1
 body.cap_green,-1,the head cover's colour; any of the three below 0 = the same as the suit for a player who has not chosen: green share in linear light (needs body.suit; stand-in),-1,1
 body.cap_blue,-1,the head cover's colour; any of the three below 0 = the same as the suit for a player who has not chosen: blue share in linear light (needs body.suit; stand-in),-1,1
+body.lamp_up_m,0.18,m the head light's strap sits over the head's joint while he wears goggles (needs body.suit; measured on the head cover),0.05,0.3
+body.lamp_ahead_m,-0.01,m it is moved ahead while he wears goggles; below 0 = back (needs body.suit; measured),-0.1,0.1
+body.lamp_tilt_deg,10,degrees its front is tipped up while he wears goggles (needs body.suit; measured),-30,45

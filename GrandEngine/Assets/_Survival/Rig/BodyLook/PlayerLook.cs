@@ -35,6 +35,8 @@ namespace GE.Survival.Rig
         public bool on;
         public float suitR = 0.86f, suitG = 0.30f, suitB = 0.05f; // the orange of the approved pictures
         public float capR = -1f, capG = -1f, capB = -1f; // any below 0: the head cover has the suit's colour
+        // the head light over the goggles: m over the head's joint, m ahead of it (below 0 = back), degrees its front is tipped up. Measured on Art's head cover
+        public float lampUpM = 0.18f, lampAheadM = -0.01f, lampTiltDeg = 10f;
         public Vector3 Suit => new Vector3(suitR, suitG, suitB);
         public Vector3 Cap => new Vector3(capR, capG, capB);
         public bool CapFollows => capR < 0f || capG < 0f || capB < 0f;

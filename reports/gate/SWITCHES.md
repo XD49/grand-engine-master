@@ -308,7 +308,7 @@
 
 - **Its name in the file:** `body.suit`
 - **What it does:** he wears the approved under-suit, gloves, balaclava and goggles in place of the grey mannequin. Each part is its own mesh on the same skeleton, so he moves as before. Each player has two colours, one for the suit and one for the head cover.
-- **Default: OFF.** Off means the grey mannequin, as before. It is read when his body is made, so restart after a change. The default colours are rows: `body.suit_red`, `body.suit_green`, `body.suit_blue`, and `body.cap_red`, `body.cap_green`, `body.cap_blue` (-1 = the same as the suit). Stand-ins. There is no screen to choose a colour yet, and a choice is not saved yet.
+- **Default: OFF.** Off means the grey mannequin, as before. It is read when his body is made, so restart after a change. The default colours are rows: `body.suit_red`, `body.suit_green`, `body.suit_blue`, and `body.cap_red`, `body.cap_green`, `body.cap_blue` (-1 = the same as the suit). Stand-ins. With goggles on, the head light (`gear.head_lamp`) sits on the forehead above them; its place is `body.lamp_up_m`, `body.lamp_ahead_m`, `body.lamp_tilt_deg`. There is no screen to choose a colour yet, and a choice is not saved yet.
 - **To turn it on:** write `body.suit,1`
 - **To turn it off again:** delete the row, or write `body.suit,0`
 
