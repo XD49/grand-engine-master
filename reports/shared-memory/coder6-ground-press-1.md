@@ -24,3 +24,22 @@ GROUND-PRESS-1 step 1 (plan page) is done: `side-session-notes/local_02a763ff-..
 
 **Picture job, 2 Jan 2027:** `stills/floor_20deg_the_two_problems.png` in the notes folder (gate GroundPressShow). On fresh snow he stops at the downhill edge with press_up_m 1, walks on with 1.05 and more (4 of 4 lanes); on his own trodden trail he mostly walks on at 1 too, so test each value in a new start.
 **Learned:** this worktree has only LFS pointers for the four "walk plain" clips: with anim.plain_walk,1 his body is drawn a metre too low while he walks. For stills of a walking body use anim.plain_walk,0.
+
+**Floor rules 2, 2 Jan 2027:** pushed on survival/ground-press-1. press_up_m 1.1; a square with 3 sides of floor goes in level (cut to 2 m), else it steps 1 m up (director's own correction: NOT refused). No office file touched. Gate GroundPressRule; picture `stills/floor_20deg_new_rules.png`.
+**Why it is narrow:** every block also needs the land flat 0.5 m round it, so a neighbour in an edge row already asks for the same cut. The rule fills lone cubes, never an edge row. A full level floor on a slope = begin at the UPHILL edge.
+**How to apply:** open items: tree check red 7-8 cm (from 1.1 m), press time 8.3 ms needs a run alone, second player at one square seems to lose 2 stones (read, not tested). To test other numbers swap numbers.csv: -mySwitches ignores press_up_m.
+
+## Office beam work beside this branch (Lead, 2 Jan 2027)
+- Office builds the beam on `office/beam-1` from c342aa704, without ground press.
+- Keep GROUND-PRESS-1 off: GridColumns.cs, GridHammer.cs, Frame/FrameSheetRows.cs; GridBuild.cs Piece enum, AimFloorPiece call near line 624 and one ghost call; GridSave.cs const at line 19, one Capture call, one Restore call after line 77.
+- Piece save kinds: 0-5 taken, 6 = beam, 7 = brace. Never use 6 or 7.
+- A small clash at GridSave 19 is expected and mended by hand at the merge.
+- If a mend needs one of the office's lines, tell the Lead before writing.
+- Open, only on the Lead's word: timing run alone (announce it), red tree check, three-sides loophole, bank steepness. grid.press stays OFF.
+
+## Beam mouse walk (Lead, 2 Jan 2027, DONE: 14ae27264 pushed; verdict NO until the load loss is mended)
+- Worktree coder6-freeclimb-0f9443, branch `survival/beam-walk-1` from 82b5edfbc. New file only: Hud/Editor/HudBeamWalk.cs (gate `HudGate.BeamWalk`, `-beamBlock` for stone blocks).
+- Stills and results: notes folder `beam-walk-1/`. No office file changes; faults go to the Lead; the report ends with "may the director play the beam, yes or no".
+- After it: timing run of GroundPressRule and GroundPress alone, announced to the Lead first.
+- Main fault: on stone blocks a load drops a beam held by a brace whose foot is on the ground (GridSave.cs:79 SetFloor counts before FoundCells at line 83). Office's to mend; then rerun `BeamWalk -beamBlock`.
+- NEXT: the timing run, waits until no other Unity is open or the Lead holds the others.
