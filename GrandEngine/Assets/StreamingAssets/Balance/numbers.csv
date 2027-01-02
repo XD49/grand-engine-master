@@ -496,6 +496,9 @@ shepherd.keep_m,25,BAND 1: m within which it stays planted (the Lead 2 Jan: a st
 shepherd.keep_margin_m,2,BAND 2 begins so many m beyond keep_m and ends at keep_m,0,50
 shepherd.follow_after_s,5,BAND 2: seconds the nearest player it sees is beyond that until it draws its staff out and comes,0,120
 shepherd.follow_x,3,BAND 2: its speed after them as times of shepherd.walk_ms (the Lead 2 Jan: a start),0.1,20
+shepherd.walk_max_s,10,BAND 2: seconds of walking after which it plants again wherever it stands (the director 2 Jan: a try); 0 = it walks until it is near,0,120
+shepherd.plant_hold_s,8,BAND 2: seconds it then stays planted before it comes on; the drop that is coming still comes (Coder 3's stand-in),0,120
+shepherd.last_wakes,6,THE LAST HIT (the director 2 Jan: an idea to try): before it draws its staff out to follow somebody it drops the charged hammer once more and that wakes so many; never more than the cap; 0 = no last hit,0,40
 shepherd.sight_by_rollers,1,SIGHT: 1 = what a roller sees the Shepherd knows too; 0 = it goes by its own eye alone and its rollers attack whom they see without it,0,1
 shepherd.plant_range_m,12,WALKING FORM: a player this near is planted on at once; following it comes this near first (the Lead 2 Jan: a start),0,200
 shepherd.plant_wait_s,3,WALKING FORM: seconds it faces a player it has just found inside keep_m before it plants all the same; a shot ends the wait,0,120
@@ -588,6 +591,14 @@ guard.open_deg,45,degrees the wall may stand aside of an open side towards the s
 guard.side_s,3,seconds of harm counted to choose which player the wall faces,0.1,60
 guard.keep_attacking,2,rollers that always stay in the attack before any goes to the wall (Coder 3's stand-in),0,60
 guard.arrive_m,2,m from the wall's foot that counts as being there,0.1,20
+guard.walk_on,1,THE WALKING GUARD (the director 2 Jan: a try): 1 = part of its rollers go round it while its staff is out of the ground; 0 = all go on chasing,0,1
+guard.walk_share,0.5,share of its living rollers that guard it then,0,1
+guard.walk_least,2,but at least so many if it has them,0,60
+guard.walk_ring_m,4,m from the Shepherd to its walking guard,1,20
+guard.walk_reach_m,8,m: a player this near to the Shepherd is attacked by its walking guard,0,50
+guard.walk_margin_m,2,m farther he must get before they let him go,0,20
+guard.walk_arc_deg,160,degrees of the ring they stand on; the middle is towards the players it sees,0,360
+guard.walk_gap_deg,20,degrees at least between two of them,0,90
 roller.move_ms,2.4,m/s it rolls in snow (Systems stand-in 1 Jan; SHEPHERD-FIGHT-1),0.1,20
 roller.climb_ms,1.2,m/s on metal at any angle and up a pile,0.1,10
 roller.over_m,1.5,m: it gets over anything this low without a pile,0,10

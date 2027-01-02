@@ -42,7 +42,7 @@ namespace GE.Survival.Shepherd
         /// <summary>Its three ground strikes (GroundStrikes): where the hammer meets the ground from its middle (to its right, ahead); how far above or below that a body is still hurt; do walls stop it; then each strike's own numbers; how the charged one throws rollers about</summary>
         public float hammerXM = 1.56f, hammerZM = 1.8f, strikeUpM = 3f, strikeWallsStop = 0f, callHarm = 20f, callRadiusM = 3f, callPushM = 1.5f, pulseRadiusM = 4f, pulsePushM = 1.5f, pulseHarm = 5f, chargeNearM = 6f, chargeHoldS = 3f, chargeS = 4.5f, chargeSpreadS = 0.5f, chargeRadiusM = 5.7f, chargeHarm = 40f, chargeThrowM = 3.5f, chargeDownS = 1.2f, chargeRestS = 1f, scatterM = 3.5f, scatterS = 3f, scatterHarm = 0f, shakeStrike = 0.9f;
         /// <summary>Its two forms: how near he is for it to plant at once, and how long it faces one farther off first; drawing the staff out again; how far it keeps somebody it fights (by day; at night or in fog)</summary>
-        public float plantRangeM = 12f, plantWaitS = 3f, keepM = 25f, keepMarginM = 2f, followAfterS = 5f, followX = 3f, sightByRollers = 1f, pullOutS = 2f, knownDayM = 90f, knownNightM = 50f; public float PullS => Slowed(pullOutS);
+        public float plantRangeM = 12f, plantWaitS = 3f, keepM = 25f, keepMarginM = 2f, followAfterS = 5f, followX = 3f, walkMaxS = 10f, plantHoldS = 8f; public int lastWakes = 6; public float sightByRollers = 1f, pullOutS = 2f, knownDayM = 90f, knownNightM = 50f; public float PullS => Slowed(pullOutS);
         /// <summary>Its two deaths: the core blazes up so long, then bursts; how long the body stays in each before it is a wreck</summary>
         public float deathBurstS = 1.2f, deathCoreS = 5f, deathBodyS = 6f;
         /// <summary>A plate takes this many magazines of the base rifle (the director 2 Jan: "around 1.5 magazine each"). rifleRounds: rifle.magazine, given by the scene</summary>
@@ -52,6 +52,8 @@ namespace GE.Survival.Shepherd
         public float PlateHealth(EnemyPart p) => plateMagazines * rifleRounds * RoundHarm * p.PartX;
         /// <summary>Its lamp as a part that can be shot out (a try, the director 2 Jan): 0 = plain iron; and what is left of its own night sight without it</summary>
         public float lampOn = 1f, lampNightSightX = 0.5f;
+        /// <summary>The rollers that go round it while it walks after somebody (WalkGuard.cs)</summary>
+        public float guardWalkOn = 1f, guardWalkShare = 0.5f, guardWalkRingM = 4f, guardWalkReachM = 8f, guardWalkMarginM = 2f, guardWalkArcDeg = 160f, guardWalkGapDeg = 20f; public int guardWalkLeast = 2;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
     }
 
@@ -80,6 +82,17 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.keep_m", n => n.keepM, (n, v) => n.keepM = v);
             H<ShepherdNumbers>("shepherd.keep_margin_m", n => n.keepMarginM, (n, v) => n.keepMarginM = v);
             H<ShepherdNumbers>("shepherd.follow_after_s", n => n.followAfterS, (n, v) => n.followAfterS = v);
+            H<ShepherdNumbers>("shepherd.walk_max_s", n => n.walkMaxS, (n, v) => n.walkMaxS = v);
+            H<ShepherdNumbers>("shepherd.plant_hold_s", n => n.plantHoldS, (n, v) => n.plantHoldS = v);
+            H<ShepherdNumbers>("shepherd.last_wakes", n => n.lastWakes, (n, v) => n.lastWakes = UnityEngine.Mathf.RoundToInt(v));
+            H<ShepherdNumbers>("guard.walk_on", n => n.guardWalkOn, (n, v) => n.guardWalkOn = v);
+            H<ShepherdNumbers>("guard.walk_share", n => n.guardWalkShare, (n, v) => n.guardWalkShare = v);
+            H<ShepherdNumbers>("guard.walk_least", n => n.guardWalkLeast, (n, v) => n.guardWalkLeast = UnityEngine.Mathf.RoundToInt(v));
+            H<ShepherdNumbers>("guard.walk_ring_m", n => n.guardWalkRingM, (n, v) => n.guardWalkRingM = v);
+            H<ShepherdNumbers>("guard.walk_reach_m", n => n.guardWalkReachM, (n, v) => n.guardWalkReachM = v);
+            H<ShepherdNumbers>("guard.walk_margin_m", n => n.guardWalkMarginM, (n, v) => n.guardWalkMarginM = v);
+            H<ShepherdNumbers>("guard.walk_arc_deg", n => n.guardWalkArcDeg, (n, v) => n.guardWalkArcDeg = v);
+            H<ShepherdNumbers>("guard.walk_gap_deg", n => n.guardWalkGapDeg, (n, v) => n.guardWalkGapDeg = v);
             H<ShepherdNumbers>("shepherd.sight_by_rollers", n => n.sightByRollers, (n, v) => n.sightByRollers = v);
             H<ShepherdNumbers>("shepherd.follow_x", n => n.followX, (n, v) => n.followX = v);
             H<ShepherdNumbers>("shepherd.plant_wait_s", n => n.plantWaitS, (n, v) => n.plantWaitS = v);

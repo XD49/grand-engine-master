@@ -21,10 +21,12 @@ namespace GE.Survival.Shepherd
         public bool Busy;
         /// <summary>A charged strike threw it about: so long it attacks nobody and joins no wall. FlungWay, FlungM: the throw itself, taken up by SwarmMoves</summary>
         public float ScatterS, FlungM; public Vector3 FlungWay;
+        /// <summary>It goes round the walking Shepherd (WalkGuard.cs) and looks this way</summary>
+        public bool Guards; public Vector3 Look;
     }
 
     public enum ShepherdState { Walks, Looks, Plants, Stands, Dead, Charges, Pulls } // Pulls: nobody is left to fight: it draws the staff out and goes back to walking. Looks: it stands without a fight and looks round. Plants: one heavy swing drives the staff into the ground. Charges: somebody stayed near: the weight goes up for the big strike; it wakes nobody meanwhile
-    public enum PatrolEventKind { WindUp, Swing, Planted, Winch, Blow, Woke, Moved, Burst, Stood, FellBack, ShepherdDied, Heeds, GaveUp, Strikes, StrikeHits, StrikeDodged, StrikeWalled, ChargeBegins, ChargeStops, Scattered, Crushed, PullsOut, CoreBursts, Wreck } // Woke: the snow begins to swell; Moved: somebody stood on it, it swells elsewhere; Heeds: it has been shot enough and begins to look for who did it; GaveUp: it found nobody
+    public enum PatrolEventKind { WindUp, Swing, Planted, Winch, Blow, Woke, Moved, Burst, Stood, FellBack, ShepherdDied, Heeds, GaveUp, Strikes, StrikeHits, StrikeDodged, StrikeWalled, ChargeBegins, ChargeStops, Scattered, Crushed, PullsOut, CoreBursts, Wreck, GuardForms } // Woke: the snow begins to swell; Moved: somebody stood on it, it swells elsewhere; Heeds: it has been shot enough and begins to look for who did it; GaveUp: it found nobody
     public struct PatrolEvent { public PatrolEventKind Kind; public Vector3 At; public int Roller, Player; public float Late; public Vector3 Way; public StrikeKind Strike; public float Harm, M, DownS; } // Late: how long before the end of this step it happened. Way, M, DownS: how a strike throws or pushes him, and how long he lies (0 = he stays on his feet); Strikes: M = its radius
 
     // ONE SHEPHERD AND ITS SWARM (the director 1 Jan): it patrols with 5 to 7 awake; in a fight one heavy swing plants its staff upright,
@@ -37,6 +39,10 @@ namespace GE.Survival.Shepherd
     //   1 the nearest player it SEES is inside shepherd.keep_m: it stays planted.
     //   2 the nearest it sees is beyond that (and the margin) for shepherd.follow_after_s: it draws its staff out, walks to them, and plants again at shepherd.plant_range_m.
     //   3 it sees nobody for shepherd.lose_s: it has lost them, draws its staff out and goes back to its patrol.
+    // And it does not walk for ever (the director 2 Jan: "lets have it plant every 10 second"): after shepherd.walk_max_s of walking it plants wherever it stands, stays
+    // shepherd.plant_hold_s, and comes on if the nearest it sees is still beyond. While its staff is out part of its rollers guard it (WalkGuard.cs).
+    // THE LAST HIT (the director 2 Jan: "maybe the last hit is a big hit. That wake many swarm", a try): before it draws its staff out to follow, the charged drop comes once more and
+    // wakes shepherd.last_wakes at once, never above the tier's cap. Is the cap reached it wakes only what is missing, or nobody; the blow comes all the same.
     // The edges do not flutter: the time of band 2 starts again only inside keep_m, and it comes much nearer than keep_m before it plants again.
     // A shot from somebody it does not see changes no band: that is the search (ShotSearch.cs), and only while it fights nobody.
     public sealed class PatrolSquad : IShepherdFacts, IShepherdSigns
@@ -48,7 +54,7 @@ namespace GE.Survival.Shepherd
         /// <summary>For the clips: seconds into the wind-up and swing; seconds since the winch began; seconds of one winch</summary>
         public float PlantT => plant; public float BeatT => beat; public float WinchS => Mathf.Min(n.HaulS, Tier.WakeS * 0.6f);
         float plant, beat, sweepT; bool struck, swung; Vector3 sweepMid;
-        public readonly SquadEyes Eyes; public readonly Wander Path; public readonly ShotSearch Search; public readonly GroundStrikes Strike; float fell, pull, seenT, beyondT, wayT; bool angry, follows; Vector3 hammer, wayTo;
+        public readonly WalkGuard Guard; public readonly SquadEyes Eyes; public readonly Wander Path; public readonly ShotSearch Search; public readonly GroundStrikes Strike; float fell, pull, seenT, beyondT, wayT, walkedT, heldT; bool angry, follows, early, guarding, last; Vector3 hammer, wayTo;
 
         public Vector3 At; public ShepherdState State { get; private set; } = ShepherdState.Looks;
         /// <summary>The way its hood looks, turned by the rules</summary>
@@ -60,7 +66,9 @@ namespace GE.Survival.Shepherd
         public ShepherdForm Form => State == ShepherdState.Stands || State == ShepherdState.Charges || State == ShepherdState.Pulls ? ShepherdForm.Waking : ShepherdForm.Walking;
         /// <summary>It walks after a player it sees who is too far off (band 2)</summary>
         public bool Follows => follows && Fights; /// <summary>How long the nearest player it sees has been beyond its reach, s</summary>
-        public float BeyondS => beyondT;
+        public float BeyondS => beyondT; /// <summary>Seconds it has walked after them since its staff came out; and: it planted because that was long enough</summary>
+        public bool LastHit => last; /// <summary>The hammer goes up for its last hit before it comes after them</summary>
+        public float WalkedS => walkedT; public bool PlantedEarly => early;
         /// <summary>How far it has drawn its staff out, 0..1</summary>
         public float PullShare => State == ShepherdState.Pulls ? Mathf.Clamp01(pull / Mathf.Max(0.05f, n.PullS)) : 0f;
         /// <summary>The way it walks just now (round things); zero = straight at its stop</summary>
@@ -71,7 +79,7 @@ namespace GE.Survival.Shepherd
         public PatrolSquad(int id, int worldSeed, Vector3 at, ShepherdTier tier, EnemyKind shepherd, EnemyKind roller, RiseGround riseGround, ShepherdNumbers numbers,
             System.Func<Vector3, Vector3, bool> lineClear = null, System.Func<Vector3, Vector3, bool> wayFree = null, System.Func<Vector3, Vector3, bool> walkFree = null)
         {
-            Id = id; seed = worldSeed; At = at; Tier = tier; n = numbers; waking = new Waking(id, worldSeed, numbers, roller, riseGround, Rollers, wayFree, Say); Wall = new GuardWall(numbers); Eyes = new SquadEyes(numbers, lineClear); Path = new Wander(worldSeed, id, at, numbers, walkFree ?? wayFree); Search = new ShotSearch(numbers, worldSeed, id); Strike = new GroundStrikes(numbers, worldSeed, id, lineClear);
+            Id = id; seed = worldSeed; At = at; Tier = tier; n = numbers; waking = new Waking(id, worldSeed, numbers, roller, riseGround, Rollers, wayFree, Say); Wall = new GuardWall(numbers); Guard = new WalkGuard(numbers); Eyes = new SquadEyes(numbers, lineClear); Path = new Wander(worldSeed, id, at, numbers, walkFree ?? wayFree); Search = new ShotSearch(numbers, worldSeed, id); Strike = new GroundStrikes(numbers, worldSeed, id, lineClear);
             float look = Roll.Share(worldSeed, id, 12) * Mathf.PI * 2f; Face = sweepMid = new Vector3(Mathf.Sin(look), 0f, Mathf.Cos(look));
             Life = new EnemyLife(shepherd, id * 4096, worldSeed, tier.Health);
             int walk = tier.WalkLeast + (int)(Roll.Of(worldSeed, id, 11) % (uint)(tier.WalkMost - tier.WalkLeast + 1));
@@ -95,10 +103,10 @@ namespace GE.Survival.Shepherd
         {
             Events.Clear(); fell += dt; foreach (var r in Rollers) if (r.ScatterS > 0f) r.ScatterS = Mathf.Max(0f, r.ScatterS - dt);
             waking.Step(dt, players);
-            bool dead = State == ShepherdState.Dead; if (dead) Dying(dt);
+            bool dead = State == ShepherdState.Dead; if (dead) { guarding = false; Guard.Step(false, At, Rollers, Eyes); Dying(dt); }
             if (dead && LostLeft > 0f) { LostLeft = Mathf.Max(0f, LostLeft - dt); foreach (var r in Rollers) { r.Prey = -1; r.Goal = r.At; } return; }
             Eyes.HoodNightX = n.lampOn > 0.5f && Life.Lost("shepherd_lamp") ? n.lampNightSightX : 1f; Eyes.Step(dt, At, Face, !dead, Rollers, players); Target = Eyes.Nearest(At, out var at, Eyes.Alone); if (Target >= 0) LastSeen = at;
-            if (!dead) { Work(dt, players, othersAwake); Turn(dt); Wall.Step(dt, At, Can("wall") && !Follows, Tier.Wall, Rollers, players, OpenSides); }
+            if (!dead) { Work(dt, players, othersAwake); Turn(dt); if (!Fights || !Can("rail") || State == ShepherdState.Stands || State == ShepherdState.Charges) guarding = false; else if (follows) guarding = true; Guard.Step(guarding, At, Rollers, Eyes); if (Guard.Formed) Say(PatrolEventKind.GuardForms, At); Wall.Step(dt, At, Can("wall") && !Follows && Guard.Count == 0, Tier.Wall, Rollers, players, OpenSides); }
             Send();
         }
 
@@ -111,6 +119,7 @@ namespace GE.Survival.Shepherd
             {
                 int place = i++; if (r.State != RollerState.Free) { r.Prey = -1; if (r.Under) r.Goal = r.At; continue; }
                 if (r.ScatterS > 0f) { r.Prey = -1; r.Goal = r.At; continue; } // thrown about: it comes to itself first
+                if (r.Guards) continue; // it has its slot, or the player who came too near
                 r.Prey = Eyes.Nearest(r.At, out var at); r.Goal = r.Prey >= 0 ? at : State == ShepherdState.Dead ? r.At : At + Beside(place, Rollers.Count);
             }
         }
@@ -132,23 +141,26 @@ namespace GE.Survival.Shepherd
             float every = WakeEvery;
             if (State == ShepherdState.Charges) // once begun it comes: also when he leaves, hides or is lost
             {
-                Search.Step(dt, At, Face, Path, 0f); if (!Can("rail")) { Say(PatrolEventKind.ChargeStops, Hammer); State = ShepherdState.Stands; return; } // the arm drive broke: the weight sinks back and nothing strikes any more
-                if (!Strike.Step(dt, out float over)) return; Land(StrikeKind.Charged, over, players); Strike.Rest(n.chargeRestS + n.hurtRestS * Hurt); State = ShepherdState.Stands; beat = 0f; struck = false; return;
+                Search.Step(dt, At, Face, Path, 0f); if (!Can("rail")) { Say(PatrolEventKind.ChargeStops, Hammer); last = false; State = ShepherdState.Stands; return; } // the arm drive broke: the weight sinks back and nothing strikes any more
+                if (!Strike.Step(dt, out float over)) return; Land(StrikeKind.Charged, over, players); Strike.Rest(n.chargeRestS + n.hurtRestS * Hurt); State = ShepherdState.Stands; beat = 0f; struck = false; if (!last) return;
+                last = false; if (!Fights) return; for (int i = 0; i < n.lastWakes; i++) waking.Call(At, players, Tier.Cap, others, over);
+                if (Eyes.NearestSeen(At, out var still) && Flat.Dist(At, still) > n.keepM && CanWalk) { Strike.Forget(); follows = true; PullOut(); } return; // he came back inside its reach meanwhile: it stays
             }
             if (State == ShepherdState.Pulls) { if (!Search.On) Search.Step(dt, At, Face, Path, 0f); if ((pull += dt) < n.PullS && Can("rail")) return; State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; } // a search that began meanwhile waits for its legs
             if (State == ShepherdState.Walks || State == ShepherdState.Looks)
             {
                 if (Fights && Search.On) Search.Stop();
                 if (Search.Step(dt, At, Face, Path, CanWalk ? PaceMs : 0f)) { Say(PatrolEventKind.GaveUp, At); Path.Stand(n.lostStandS); }
-                if (!Fights) { seenT = 0f; follows = false; if (!Search.On) angry = false; }
+                if (!Fights) { seenT = walkedT = 0f; follows = early = false; if (!Search.On) angry = false; }
                 if (!Fights && Search.On) { State = Search.Phase == SearchPhase.Goes && Path.Walks && CanWalk ? ShepherdState.Walks : ShepherdState.Looks; return; }
                 if (!Fights) { Path.Step(dt, At, CanWalk ? PaceMs : 0f); State = Path.Walks && CanWalk ? ShepherdState.Walks : ShepherdState.Looks; return; }
                 if (!Can("rail")) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; } // it has no use for its staff: it stands and faces him, only its rollers fight
                 seenT += dt; bool sees = Eyes.NearestSeen(At, out var who); float off = sees ? Flat.Dist(At, who) : 0f; if (sees && off > n.keepM + n.keepMarginM) follows = true;
-                if (!sees) { if (!(follows && Path.Walks && CanWalk)) { State = ShepherdState.Looks; return; } Path.Step(dt, At, PaceMs); State = Path.Walks ? ShepherdState.Walks : ShepherdState.Looks; return; } // out of its sight for a moment: on to where they were, and it stands there
-                if (follows && off > n.plantRangeM && CanWalk && After(dt, who)) { State = ShepherdState.Walks; return; } // band 2. No way to them, or it cannot walk: it plants where it is
+                bool enough = follows && n.walkMaxS > 0f && walkedT >= n.walkMaxS;
+                if (!sees && !enough) { if (!(follows && Path.Walks && CanWalk)) { State = ShepherdState.Looks; return; } walkedT += dt; Path.Step(dt, At, PaceMs); State = Path.Walks ? ShepherdState.Walks : ShepherdState.Looks; return; } // out of its sight for a moment: on to where they were, and it stands there
+                if (!enough && follows && off > n.plantRangeM && CanWalk && After(dt, who)) { walkedT += dt; State = ShepherdState.Walks; return; } // band 2. No way to them, or it cannot walk: it plants where it is
                 if (!follows && !angry && seenT < n.plantWaitS && off > n.plantRangeM) { State = ShepherdState.Looks; return; } // it stands and faces them. Near, or shot at, or after a while it plants
-                State = ShepherdState.Plants; seenT = plant = beyondT = wayT = 0f; follows = false; swung = false; Say(PatrolEventKind.WindUp, At); return;
+                State = ShepherdState.Plants; early = enough; seenT = plant = beyondT = wayT = walkedT = heldT = 0f; follows = false; swung = false; Say(PatrolEventKind.WindUp, At); return;
             }
             Search.Step(dt, At, Face, Path, 0f);
             if (!Fights)
@@ -164,7 +176,7 @@ namespace GE.Survival.Shepherd
             }
             if (n.plantedTurnDegS > 0f) hammer = HammerNow;
             if (every <= 0f || !Can("rail")) { beat = 0f; struck = false; return; } // its arm drive is broken: it stands, wakes nobody and strikes nobody; only its rollers fight
-            if (Beyond(dt)) { beat = 0f; struck = false; Strike.Forget(); follows = true; PullOut(); return; }
+            heldT += dt; if (Beyond(dt)) { beat = 0f; struck = false; Strike.Forget(); if (n.lastWakes > 0) { last = true; Strike.Begin(); State = ShepherdState.Charges; Events.Add(new PatrolEvent { Kind = PatrolEventKind.ChargeBegins, Strike = StrikeKind.Charged, At = hammer, Player = -1, M = n.chargeRadiusM }); return; } follows = true; PullOut(); return; }
             if (Strike.RestLeft > 0f) { if (Strike.Resting(ref dt)) return; Say(PatrolEventKind.Winch, At, 0, dt); }
             if (Strike.Stays(dt, hammer, Eyes, players) is int near && near >= 0) { Strike.Begin(); State = ShepherdState.Charges; Events.Add(new PatrolEvent { Kind = PatrolEventKind.ChargeBegins, Strike = StrikeKind.Charged, At = hammer, Player = near, M = n.chargeRadiusM }); return; }
             float winch = Mathf.Min(n.HaulS, every * 0.6f); beat += dt; // a fast tier winches faster
@@ -175,12 +187,12 @@ namespace GE.Survival.Shepherd
             }
         }
 
-        void PullOut() { State = ShepherdState.Pulls; pull = beyondT = wayT = 0f; Say(PatrolEventKind.PullsOut, hammer); }
+        void PullOut() { State = ShepherdState.Pulls; pull = beyondT = wayT = walkedT = 0f; Say(PatrolEventKind.PullsOut, hammer); }
         // band 2: the nearest player it sees has been out of its reach long enough, the hammer has just dropped (a strike that is seen coming comes), and there is a way to them
         bool Beyond(float dt)
         {
-            if (Eyes.NearestSeen(At, out var who)) { float d = Flat.Dist(At, who); if (d <= n.keepM) beyondT = 0f; else if (d > n.keepM + n.keepMarginM) beyondT += dt; } else return false;
-            if (beyondT < n.followAfterS || !CanWalk || !(struck || Strike.RestLeft > 0f)) return false; if (To(who)) return true; beyondT = Mathf.Max(0f, n.followAfterS - WayEveryS); return false;
+            if (Eyes.NearestSeen(At, out var who)) { float d = Flat.Dist(At, who); if (d <= n.keepM) { beyondT = 0f; early = false; } else if (d > n.keepM + n.keepMarginM) beyondT += dt; else if (early) return false; } else return false;
+            if ((early ? heldT < n.plantHoldS - (n.lastWakes > 0 ? n.chargeS : 0f) : beyondT < n.followAfterS) || !CanWalk || !(struck || Strike.RestLeft > 0f)) return false; if (To(who)) return true; beyondT = Mathf.Max(0f, n.followAfterS - WayEveryS); heldT = Mathf.Max(0f, n.plantHoldS - WayEveryS); return false;
         }
         const float WayEveryS = 2f; static readonly float[] Shares = { 1f, 0.75f, 0.5f, 0.25f };
         // as near to a place as there is a way

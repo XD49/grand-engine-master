@@ -121,7 +121,8 @@ namespace GE.Survival.Shepherd
             bool hunts = r.State == RollerState.Free && r.Prey >= 0; var goal = r.Goal; float flat = Flat.Dist(r.At, goal), rise = goal.y - r.At.y; bool high = hunts && rise > n.rollerOverM;
             if (hunts && !high && flat < n.rollerLeapM && Mathf.Abs(rise) <= n.rollerOverM && leaping < n.rollerLeapMost && Find(players, r.Prey, out _) && !w.Ahead(r.At, Flat.Dir(r.At, goal), Mathf.Max(0.1f, flat - 0.3f), 0.6f, out _))
             { leaping++; m.Act = RollerAct.WindsUp; m.T = n.rollerWindupS; m.Prey = r.Prey; m.To = goal; Say(SwarmEventKind.WindUp, r, r.Prey); return; }
-            if (flat < 0.4f && !high) { Settle(r, dt); return; }
+            bool guards = r.Guards && r.Prey < 0; // in the walking guard: it keeps pace with its slot, its eye turned out
+            if (flat < (guards ? 0.05f : 0.4f) && !high) { if (guards) r.Face = Flat.Toward(r.Face, r.Look, 360f * dt); Settle(r, dt); return; }
 
             // stuck: something stands between, and it is no nearer than it ever was. On its way round a thing, or jostled by others, the time counts at 0.4
             if (!hunts || flat < m.Best - 0.2f || Flat.Dist(m.For, goal) > 2f) { m.Best = flat; m.For = goal; m.Stuck = 0f; }
@@ -138,7 +139,7 @@ namespace GE.Survival.Shepherd
                 }
             }
             else if (hunts && w.Ahead(r.At, Flat.Dir(r.At, goal), 1.2f, n.rollerOverM, out var mb) && mb.Kind == BarrierKind.Metal) { Snap(r, m, mb); return; }
-            Roll(dt, r, m, goal, n.rollerMs, high);
+            bool there = guards && flat < 1f; var eye = r.Face; Roll(dt, r, m, goal, there ? Mathf.Min(n.rollerMs, flat * 3f) : n.rollerMs, high); if (there) r.Face = Flat.Toward(eye, r.Look, 360f * dt);
         }
         void Snap(Roller r, Mind m, in Barrier b)
         {

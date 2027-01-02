@@ -52,7 +52,7 @@ namespace GE.Survival.Shepherd
             if (m > 1e-4f) { var axis = Vector3.Cross(Vector3.up, new Vector3(v.x, 0f, v.z).sqrMagnitude > 1e-8f ? v : r.Face); if (axis.sqrMagnitude > 1e-8f) shell.rotation = Quaternion.AngleAxis(m / 0.45f * Mathf.Rad2Deg, axis.normalized) * shell.rotation; }
             float wind = moves.WindOf(r.Id); shell.localPosition = wind > 0f ? UnityEngine.Random.insideUnitSphere * 0.03f * wind - Vector3.up * 0.12f * wind : Vector3.zero; // it gathers itself: low, shaking, its eye bright
             bool leaps = letsBy || act == RollerAct.Leaps || act == RollerAct.Falls || act == RollerAct.Flung || act == RollerAct.Recovers; if (leaps != through) { through = leaps; foreach (var p in players) if (p) foreach (var c in cols) Physics.IgnoreCollision(c, p, leaps); }
-            mpb.SetColor("_EmissionColor", Color.white * flash); shellR.SetPropertyBlock(mpb); mpb.SetColor("_EmissionColor", (r.Prey >= 0 || r.State == RollerState.InWall ? new Color(0.5f, 1.8f, 2.6f) : new Color(0.15f, 0.5f, 0.7f)) * (1f + 3f * wind) + Color.white * flash * 2f); irisR.SetPropertyBlock(mpb);
+            mpb.SetColor("_EmissionColor", Color.white * flash); shellR.SetPropertyBlock(mpb); mpb.SetColor("_EmissionColor", (r.Prey >= 0 || r.State == RollerState.InWall || r.Guards ? new Color(0.5f, 1.8f, 2.6f) : new Color(0.15f, 0.5f, 0.7f)) * (1f + 3f * wind) + Color.white * flash * 2f); irisR.SetPropertyBlock(mpb);
         }
         void Place(float sink) { Go.transform.position = r.At + Vector3.up * (0.45f - sink); var f = r.Face.sqrMagnitude > 1e-4f ? r.Face : Vector3.forward; iris.localPosition = f * 0.36f + Vector3.up * 0.06f; }
         public void Flash() => flash = 1f;
