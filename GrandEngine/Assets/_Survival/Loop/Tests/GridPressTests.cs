@@ -76,6 +76,8 @@ namespace GE.Survival.Loop.Tests
                 return lv;
             }
 
+            public bool Needed(Vector2Int k) => LandPress.SideNeeded(k, q => Blocks.ContainsKey(q) ? levels[q] : (int?)null, q => q != Vector2Int.zero && Alone(q) > levels[q], 3);
+
             public int OnFloor()
             {
                 int n = 0;
@@ -388,6 +390,59 @@ namespace GE.Survival.Loop.Tests
             b.Take(new Vector2Int(0, 2));
             Assert.That(b.Set(new Vector2Int(0, 2)), Is.EqualTo(0), "taken up and set again: level");
             Assert.That(Most(Lie(a.G), Lie(b.G)), Is.LessThan(1.5e-3f), "then both lie the same");
+        }
+
+        // a side a deep block had to have is not taken from under it: that one first, then the side
+        [Test]
+        public void ADeepBlockKeepsItsThreeSides()
+        {
+            var b = Notch(101.5f);
+            var deep = new Vector2Int(0, 2);
+            var sides = new[] { new Vector2Int(1, 2), new Vector2Int(-1, 2), new Vector2Int(0, 1) };
+            b.Set(sides[1]);
+            foreach (var k in b.Blocks.Keys)
+                Assert.That(b.Needed(k), Is.False, $"{k}: no deep block stands yet");
+            Assert.That(b.Set(deep), Is.EqualTo(0));
+            foreach (var k in b.Blocks.Keys)
+                Assert.That(b.Needed(k), Is.EqualTo(Array.IndexOf(sides, k) >= 0), $"{k}: only its three sides are held, never itself");
+            b.Take(deep);
+            foreach (var k in b.Blocks.Keys)
+                Assert.That(b.Needed(k), Is.False, $"{k}: free again when the deep block is gone");
+        }
+
+        // a fourth side: any one of the four may go, then none
+        [Test]
+        public void ADeepBlockWithFourSidesCanSpareOne()
+        {
+            var all = new HashSet<Vector2Int> { Vector2Int.zero, Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+            bool Needed(Vector2Int k) => LandPress.SideNeeded(k, q => all.Contains(q) ? 0 : (int?)null, q => q == Vector2Int.zero, 3);
+            Assert.That(Needed(Vector2Int.up), Is.False);
+            all.Remove(Vector2Int.up);
+            Assert.That(Needed(Vector2Int.down), Is.True);
+            Assert.That(Needed(Vector2Int.zero), Is.False, "itself it may always be taken up");
+        }
+
+        // whatever order the floor was laid in, all of it can be taken up again, the first block last
+        [Test]
+        public void AFloorWithDeepBlocksCanAlwaysBeTakenUp()
+        {
+            foreach (float slope in new[] { 10f, 20f, 30f })
+            {
+                var b = new Build(Land(slope), 20f);
+                b.Lay(Floor(5));
+                int held = 0;
+                while (b.Blocks.Count > 1)
+                {
+                    var free = new List<Vector2Int>();
+                    foreach (var k in b.Blocks.Keys)
+                        if (k != Vector2Int.zero && !b.Needed(k))
+                            free.Add(k);
+                    held += b.Blocks.Count - 1 - free.Count;
+                    Assert.That(free.Count, Is.GreaterThan(0), $"{slope} degrees: {b.Blocks.Count} blocks left and none may go");
+                    b.Take(free[free.Count - 1]);
+                }
+                Console.WriteLine($"{slope:0} degrees: taken up whole; a side was held {held} times on the way");
+            }
         }
 
         // a deep block moves land farther out than the others. Taken up, all of it lies as the seed laid it, to the last bit

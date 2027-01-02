@@ -219,6 +219,19 @@ namespace GE.Survival.Loop.Grid
         /// <summary>Does the block of this square (also one just taken up) cut the land deeper than a block may by itself</summary>
         public bool PressDeep(Slab s, Vector2Int k) => PressLand != null && LandPress.StandsDeep(PressLand, PressBlockOf(s, k), PressFree, PressSettings.Live.Rule);
 
+        /// <summary>Does a deep block beside this one still need it as a side; "" = no, else the words of the refusal. Always "" with the switch off</summary>
+        public string PressNeeds(Slab s, Vector2Int k)
+        {
+            if (!PressOn || s == null || !s.Press || PressLand == null || !BlockOn(s, k))
+                return "";
+            var rule = PressSettings.Live.Rule;
+            int need = Mathf.Clamp(Mathf.RoundToInt(PressSettings.Live.deepSides), 1, 4);
+            int? LevelOf(Vector2Int q) => s.Cells.TryGetValue(q, out var c) && c.Block ? c.BlockLv : (int?)null;
+            // the first block got its level from nobody's sides, and it can only be taken up last: it never holds a side
+            bool Deep(Vector2Int q) => q != Vector2Int.zero && LandPress.Level(PressLand, CellWorld(s, q), s.Yaw, cellM, s.Level0, flatSpreadM, PressFree, rule, out _) > LevelOf(q);
+            return LandPress.SideNeeded(k, LevelOf, Deep, need) ? "the block beside it is cut deep into the hill and needs this side: take that one up first" : "";
+        }
+
         // builds leave the scene with their page: their blocks still press whatever of their land is in the window
         void PressAway(GroundData.Page page, Predicate<Slab> which)
         {

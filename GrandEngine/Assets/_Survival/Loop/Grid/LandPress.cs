@@ -323,6 +323,30 @@ namespace GE.Survival.Loop.Grid
             return lv;
         }
 
+        static readonly Vector2Int[] Four = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+
+        /// <summary>Would a deep block beside this square be left with fewer sides than it had to have. level: the block's level on a square, null = no block.
+        /// deep: does that block lie lower than it might by itself. A deep block may itself always be taken up, so there is always one to begin with</summary>
+        public static bool SideNeeded(Vector2Int k, Func<Vector2Int, int?> level, Func<Vector2Int, bool> deep, int sidesNeeded)
+        {
+            var floor = level(k);
+            if (floor == null || deep(k))
+                return false;
+            foreach (var d in Four)
+            {
+                var q = k + d;
+                if (level(q) != floor || !deep(q))
+                    continue;
+                int left = 0;
+                foreach (var e in Four)
+                    if (q + e != k && level(q + e) == floor)
+                        left++;
+                if (left < sidesNeeded)
+                    return true;
+            }
+            return false;
+        }
+
         /// <summary>The level (in half metres, always a whole metre) a block takes: the lowest at which the seed's land, cut as deep as it may be, nowhere
         /// stands over its top. deepest: how far its top then lies over the lowest land under it, raised as high as it may be</summary>
         public static int Level(GroundData g, Vector3 middle, float yawDeg, float side, float level0, float letThrough, Func<float, float, float> hold, in Rule r, out float deepest)

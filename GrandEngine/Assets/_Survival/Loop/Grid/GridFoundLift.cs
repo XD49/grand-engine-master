@@ -106,6 +106,7 @@ namespace GE.Survival.Loop.Grid
         public string FoundLoad(Slab s, Vector2Int k)
         {
             if (s == null || !s.Cells.TryGetValue(k, out var c) || !c.Block) return "";
+            string side = PressNeeds(s, k); if (side != "") return side; // GROUND-PRESS-1: a deep block beside it needs this side ("" with grid.press off)
             float top = BaseY(s, k, c.BlockLv); var mid = CellWorld(s, k);
             if (rig && rig.W != null) foreach (var p in rig.W.Pieces)
                 if (!p.Held && !p.AllAsh && InSquare(mid, s.Yaw, (p.A + p.B) * 0.5f) && Mathf.Max(p.A.y, p.B.y) > top - 0.1f && Mathf.Min(p.A.y, p.B.y) < top + 1.5f) return "wood or a fire lies on the block: let it burn out or carry the wood off first";

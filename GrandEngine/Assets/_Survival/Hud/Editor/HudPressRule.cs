@@ -202,33 +202,30 @@ namespace GE.Survival.Hud.EditorTools
                 yield return PrWalk(top, -hill, 4f, $"from the hill down onto the block {q}");
             }
 
-            // a side taken up with the right button: the deep block stays and its land stays cut
-            var side = new[] { Vector2Int.right, Vector2Int.left }.Select(d => k + d).First(q => g.BlockOn(s, q));
+            // a side of the deep block, by the right button: refused while that one stands, free when it is gone, free with the switch off
+            var side = new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up }.Select(d => k + d).First(q => g.BlockOn(s, q) && PrAlone(g, s, q) <= s.Cells[q].BlockLv);
             float lay = FdH(mid.x, mid.z);
             int had = g.BlocksOf(s);
             yield return GpHammer(g);
-            GridBuild.GateLocked = true;
-            var aim = g.CellWorld(s, side);
-            aim.y = s.Level0;
-            var stand = aim - hill * 2f;
-            stand.y = s.Level0 + 0.1f;
-            float yw = Mathf.Atan2(hill.x, hill.z) * Mathf.Rad2Deg;
-            O.Valley.Player.Teleport(stand, yw);
-            O.Valley.Camera.ResetView(yw);
+            yield return PrRight(g, s, side, hill);
+            Say(g.BlocksOf(s) == had && g.BlockOn(s, side) && g.LastLine.Contains("needs this side"), $"SIDE {side} of the deep block {k} by the right button: refused ({had} blocks before, {g.BlocksOf(s)} now; '{g.LastLine}')");
+            yield return PrRight(g, s, k, hill);
+            Say(g.BlocksOf(s) == had - 1 && !g.BlockOn(s, k), $"SIDE the deep block {k} itself by the right button: taken up ('{g.LastLine}')");
+            yield return PrRight(g, s, side, hill);
+            Say(g.BlocksOf(s) == had - 2 && !g.BlockOn(s, side), $"SIDE {side} again, the deep block gone: taken up ('{g.LastLine}')");
+
+            // both set again, then the same click with the switch off: as it was before this rule, the side goes and the deep block stays
+            g.FoundSet(0, s, side, s.At, s.Yaw);
+            g.FoundSet(0, s, k, s.At, s.Yaw);
             yield return Kept(1.0);
-            yield return GateInput.LookAt(O.Valley.Camera, aim, 0.6f, 160);
-            yield return Frames(6);
-            // held: a tap of the right button opens the menu of pieces
-            GateInput.Right(true);
-            float held = Time.unscaledTime + HammerSettings.Live.takeHoldS + 0.15f;
-            while (Time.unscaledTime < held)
-                yield return null;
-            GateInput.Right(false);
-            yield return Frames(3);
-            GridBuild.GateLocked = false;
-            yield return Kept(1.0);
-            Say(g.BlocksOf(s) == had - 1 && !g.BlockOn(s, side), $"TAKEN the neighbour {side} by the right button ({had} blocks before, {g.BlocksOf(s)} now; '{g.LastLine}')");
-            Say(g.BlockOn(s, k) && Mathf.Abs(FdH(mid.x, mid.z) - lay) < 0.01f, $"TAKEN the deep block {k} stays and the land under it stays cut ({(FdH(mid.x, mid.z) - lay) * 100f:0.0} cm moved)");
+            Say(g.BlocksOf(s) == had && s.Cells[k].BlockLv == 0 && g.FoundLoad(s, side) != "", $"SIDE both set again: the deep block on level {s.Cells[k].BlockLv}, its side held again ('{g.FoundLoad(s, side)}')");
+            PressSettings.Live.on = false;
+            var said = s.Cells.Values.Where(c => c.Block && g.PressNeeds(s, c.K) != "").Select(c => c.K).ToList();
+            Say(said.Count == 0, $"OFF the question is silent for all {had} blocks ({said.Count} held)");
+            yield return PrRight(g, s, side, hill);
+            PressSettings.Live.on = true;
+            Say(g.BlocksOf(s) == had - 1 && !g.BlockOn(s, side), $"OFF the side {side} by the right button: taken up as before ({had} blocks before, {g.BlocksOf(s)} now; '{g.LastLine}')");
+            Say(g.BlockOn(s, k) && Mathf.Abs(FdH(mid.x, mid.z) - lay) < 0.01f, $"OFF the deep block {k} stays and the land under it stays cut ({(FdH(mid.x, mid.z) - lay) * 100f:0.0} cm moved)");
             float over = -9f;
             var hole = g.CellWorld(s, side);
             for (float x = -0.4f; x <= 0.41f; x += 0.2f)
@@ -241,6 +238,31 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         static Vector2Int psHole;
+
+        // the right button held on the block of this square, as he takes one up
+        static IEnumerator PrRight(GridBuild g, GridBuild.Slab s, Vector2Int q, Vector3 hill)
+        {
+            GridBuild.GateLocked = true;
+            var aim = g.CellWorld(s, q);
+            aim.y = s.Level0;
+            var stand = aim - hill * 2f;
+            stand.y = s.Level0 + 0.1f;
+            float yaw = Mathf.Atan2(hill.x, hill.z) * Mathf.Rad2Deg;
+            O.Valley.Player.Teleport(stand, yaw);
+            O.Valley.Camera.ResetView(yaw);
+            yield return Kept(1.0);
+            yield return GateInput.LookAt(O.Valley.Camera, aim, 0.6f, 160);
+            yield return Frames(6);
+            // held: a tap of the right button opens the menu of pieces
+            GateInput.Right(true);
+            float held = Time.unscaledTime + HammerSettings.Live.takeHoldS + 0.15f;
+            while (Time.unscaledTime < held)
+                yield return null;
+            GateInput.Right(false);
+            yield return Frames(3);
+            GridBuild.GateLocked = false;
+            yield return Kept(1.0);
+        }
 
         // ---------------- two players ----------------
 
