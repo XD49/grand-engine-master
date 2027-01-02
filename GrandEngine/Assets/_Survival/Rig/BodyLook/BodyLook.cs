@@ -10,7 +10,7 @@ namespace GE.Survival.Rig
     // camera's close-up fade and the deferred pass all show them without knowing of a tint.
     public sealed class BodyLook : MonoBehaviour
     {
-        sealed class Hung { public BodyLookSet.Piece P; public SkinnedMeshRenderer R; public Material M; public Texture2D Own; public Vector3 Tint = Vector3.one * -1f; }
+        sealed class Hung { public BodyLookSet.Piece P; public SkinnedMeshRenderer R; public Material M, Lens; public Texture2D Own; public Vector3 Tint = Vector3.one * -1f; }
 
         public int PlayerId { get; private set; }
         public PlayerLook Look => Players.PartsOf(PlayerId).Of<PlayerLook>();
@@ -33,7 +33,7 @@ namespace GE.Survival.Rig
             string why = look.Hang();
             if (why != "") { Debug.LogError($"BODYLOOK: {why}; he stays as he was"); look.Drop(); Destroy(look); return null; }
             foreach (var r in look.greys) r.enabled = false;
-            look.seat = new LampSeat(lamp);
+            var light = System.Array.Find(set.pieces, p => p.slot == BodyLookSet.Slot.Lamp); if (light != null && lamp) look.seat = new LampSeat(lamp, light);
             look.Refresh(); return look;
         }
 
@@ -55,7 +55,12 @@ namespace GE.Survival.Rig
                     h.Own = new Texture2D(p.albedo.width, p.albedo.height, TextureFormat.RGBA32, true, false) { name = $"{p.albedo.name} (player {PlayerId})", wrapMode = p.albedo.wrapMode, filterMode = p.albedo.filterMode, anisoLevel = p.albedo.anisoLevel };
                     h.M.SetTexture("_BaseMap", h.Own);
                 }
-                to.sharedMaterial = h.M;
+                if (p.lens)
+                {
+                    h.Lens = new Material(p.lens) { name = $"{p.lens.name} (player {PlayerId})" }; h.Lens.EnableKeyword("_EMISSION"); // his own: it glows with his light
+                    to.sharedMaterials = new[] { h.M, h.Lens }; to.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // the lamp must not shade its own light
+                }
+                else to.sharedMaterial = h.M;
             }
             return "";
         }
@@ -64,14 +69,13 @@ namespace GE.Survival.Rig
 
         void Refresh()
         {
-            var look = Look;
+            var look = Look; if (seat != null) look.Lamp = seat.Worn ? seat.Id : "";
             if (seen != look.Version)
             {
                 seen = look.Version;
-                bool eyes = false;
-                foreach (var h in all) { bool on = set.Shown(h.P, look); h.R.gameObject.SetActive(on); eyes |= on && h.P.slot == BodyLookSet.Slot.Eyes; }
-                seat.Set(eyes); // the head light goes above the goggle band
+                foreach (var h in all) h.R.gameObject.SetActive(set.Shown(h.P, look));
             }
+            if (seat != null) foreach (var h in all) if (h.Lens && h.R.gameObject.activeSelf) h.Lens.SetColor("_EmissionColor", seat.Glow);
             Vector3 suit = look.SuitNow(BodyLookSettings.Live), cap = look.CapNow(BodyLookSettings.Live);
             foreach (var h in all)
             {
@@ -90,7 +94,8 @@ namespace GE.Survival.Rig
 
         void Drop()
         {
-            foreach (var h in all) { if (h.R) Destroy(h.R.gameObject); if (h.Own) { Destroy(h.Own); Destroy(h.M); } }
+            foreach (var h in all) { if (h.R) Destroy(h.R.gameObject); if (h.Own) { Destroy(h.Own); Destroy(h.M); } if (h.Lens) Destroy(h.Lens); }
+            seat?.Undo(); seat = null;
             all.Clear(); if (greys != null) for (int i = 0; i < greys.Length; i++) if (greys[i]) greys[i].enabled = greyWas[i];
         }
         void OnDestroy() => Drop();

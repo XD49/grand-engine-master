@@ -21,22 +21,31 @@ MonoBehaviour:
     tint: 1
     albedo: {fileID: 2800000, guid: c1191f4d9d7945844bdadf3e2e88a77f, type: 3}
     mask: {fileID: 2800000, guid: f7b265f90b284d049944972ed4a88c7c, type: 3}
+    lens: {fileID: 0}
+    beamAt: {x: 0, y: 0, z: 0}
+    beamWay: {x: 0, y: 0, z: 0}
   - id: HANDS.BARE_01
     slot: 4
     model: {fileID: 919132149155446097, guid: 584919bd252fb6e47b308db02d553a6b, type: 3}
-    mesh: PL_UnderHands
+    mesh: PL_Gloves_01
     material: {fileID: 2100000, guid: 19fda6708f45e914da13da95a2857097, type: 2}
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
-  - id: HANDS.UNDER_01
+    lens: {fileID: 0}
+    beamAt: {x: 0, y: 0, z: 0}
+    beamWay: {x: 0, y: 0, z: 0}
+  - id: HANDS.GLOVES.KNIT_01
     slot: 5
     model: {fileID: 919132149155446097, guid: 584919bd252fb6e47b308db02d553a6b, type: 3}
-    mesh: PL_UnderHands
+    mesh: PL_Gloves_01
     material: {fileID: 2100000, guid: 19fda6708f45e914da13da95a2857097, type: 2}
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    lens: {fileID: 0}
+    beamAt: {x: 0, y: 0, z: 0}
+    beamWay: {x: 0, y: 0, z: 0}
   - id: FEET.BARE_01
     slot: 6
     model: {fileID: 919132149155446097, guid: 0bd2f648980c9bf47a9654709595ff12, type: 3}
@@ -45,6 +54,9 @@ MonoBehaviour:
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    lens: {fileID: 0}
+    beamAt: {x: 0, y: 0, z: 0}
+    beamWay: {x: 0, y: 0, z: 0}
   - id: HEAD.BALACLAVA.KNIT_01
     slot: 2
     model: {fileID: 919132149155446097, guid: 36daf520a62665649be6de40ca478499, type: 3}
@@ -53,6 +65,9 @@ MonoBehaviour:
     tint: 2
     albedo: {fileID: 2800000, guid: 44a256b2a3c767b48bc5b15d9798ee7c, type: 3}
     mask: {fileID: 2800000, guid: c6f3824545c9a014a874bbfa2081ca8f, type: 3}
+    lens: {fileID: 0}
+    beamAt: {x: 0, y: 0, z: 0}
+    beamWay: {x: 0, y: 0, z: 0}
   - id: EYES.GOGGLES.BAND_01
     slot: 3
     model: {fileID: 919132149155446097, guid: 1d86adc6cdfd218489454db9f0eb1d93, type: 3}
@@ -61,6 +76,20 @@ MonoBehaviour:
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    lens: {fileID: 0}
+    beamAt: {x: 0, y: 0, z: 0}
+    beamWay: {x: 0, y: 0, z: 0}
+  - id: HEAD.LAMP.BAND_01
+    slot: 8
+    model: {fileID: 919132149155446097, guid: 40f257528973c7a4eb798a2551515a60, type: 3}
+    mesh: PL_HeadLamp_01
+    material: {fileID: 2100000, guid: e51832a025f5c494db59b076c5a67898, type: 2}
+    tint: 0
+    albedo: {fileID: 0}
+    mask: {fileID: 0}
+    lens: {fileID: 2100000, guid: 9a81a650459643d4f846413cbc79a786, type: 2}
+    beamAt: {x: 0.0004, y: 0.1873, z: 0.1497}
+    beamWay: {x: 0, y: -0.1045, z: 0.9945}
   - id: HEAD.BARE
     slot: 1
     model: {fileID: 919132149155446097, guid: 483cb440d781b814a8d75a694d8d8e32, type: 3}
@@ -69,3 +98,6 @@ MonoBehaviour:
     tint: 0
     albedo: {fileID: 0}
     mask: {fileID: 0}
+    lens: {fileID: 0}
+    beamAt: {x: 0, y: 0, z: 0}
+    beamWay: {x: 0, y: 0, z: 0}

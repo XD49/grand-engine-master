@@ -18,6 +18,23 @@ namespace GE.Survival.CrashWatch.EditorTools
     {
         static bool CwSuit => Arg("-cwSuit");
 
+        // the poses of one body, in metres from the spot between his feet, in his own axes (Unity's: right, up, ahead); tools/anim/game_pose/make_pose_blend.py reads it
+        sealed class PoseLog
+        {
+            [Serializable] public class Part { public string name; public Vector3[] at; public int[] tris; }
+            [Serializable] public class Pose { public string name; public List<Matrix4x4> bones = new List<Matrix4x4>(), parts = new List<Matrix4x4>(); }
+            [Serializable] public class Sheet { public List<string> bones = new List<string>(); public List<Matrix4x4> rest = new List<Matrix4x4>(); public List<Part> parts = new List<Part>(); public List<Pose> poses = new List<Pose>(); }
+            public readonly Sheet Out = new Sheet(); readonly List<Transform> bones = new List<Transform>(), parts = new List<Transform>(); readonly Transform root;
+
+            public PoseLog(MixBody mix, GameObject made, Transform gun)
+            {
+                root = mix.transform; var rest = new Dictionary<string, Transform>(); foreach (var t in made.GetComponentsInChildren<Transform>(true)) rest[t.name] = t;
+                foreach (var t in root.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("mixamorig:") && rest.TryGetValue(t.name, out var o) && !Out.bones.Contains(t.name)) { bones.Add(t); Out.bones.Add(t.name); Out.rest.Add(made.transform.worldToLocalMatrix * o.localToWorldMatrix); }
+                foreach (var f in gun.GetComponentsInChildren<MeshFilter>()) { var r = f.GetComponent<MeshRenderer>(); if (!r || !r.enabled || !f.sharedMesh) continue; parts.Add(f.transform); Out.parts.Add(new Part { name = f.name, at = f.sharedMesh.vertices, tris = f.sharedMesh.triangles }); }
+            }
+            public void Take(string name) { var p = new Pose { name = name }; foreach (var b in bones) p.bones.Add(root.worldToLocalMatrix * b.localToWorldMatrix); foreach (var g in parts) p.parts.Add(root.worldToLocalMatrix * g.localToWorldMatrix); Out.poses.Add(p); }
+        }
+
         static IEnumerator SuitRun()
         {
             bool on = BodyLookSettings.Live.on; Say($"=== SUIT, seed {T.Seed}, body.suit {(on ? "ON" : "OFF")} ===");
@@ -39,17 +56,27 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var p = at + d * dist + Vector3.up * (up - lookUp); cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(at - p)); LookShot(1920, 1080, Pic(name)); cam.transform.SetPositionAndRotation(p0, r0);
             }
             float far = 0f;
-            if (HeadLamp.I) { HeadLamp.I.Wear(); Say("  FORCED: gear.head_lamp is on, so he wears the head light: does its strap sit over the head cover and the goggles?"); }
+            var myBag = UnityEngine.Object.FindAnyObjectByType<LoopInventory>(); var myGear = WearRule.ByHand && myBag && myBag.Worn != null ? myBag.Worn.Gear : null;
+            // by his own click where things are worn by hand (one put on any other way is taken off again at once)
+            void WearLamp() { if (myGear == null) { HeadLamp.I.Wear(); return; } int at = Array.FindIndex(myBag.Inv.Slots, q => q.Id == HeadLamp.ThingId); if (at < 0) at = myGear.IntoPack(HeadLamp.ThingId, HeadLamp.ThingId); myGear.Act(at, out _); }
+            void LampOff() { if (myGear == null) HeadLamp.I.TakeOff(); else myGear.Act(myBag.Inv.Size + myGear.PlaceOf(HeadLamp.ThingId), out _); }
+            if (HeadLamp.I) { WearLamp(); Say($"  FORCED: gear.head_lamp is on and he is given a head light, worn {(myGear == null ? "at once" : "by his click")}"); }
             if (on && look && HeadLamp.I)
             {
-                var seat = look.Seat; var gear = seat.Gear; Check22(gear && seat.Up, "with goggles on, the head light is above them"); if (gear)
+                var seat = look.Seat; var hl = HeadLamp.I; yield return null; yield return null; Check22(seat != null && seat.OldDrawn == 0 && look.Drawn().Contains(PlayerLook.HeadLight), "the new head light is drawn, and nothing of the stand-in");
+                if (seat != null)
                 {
-                    yield return Set(4f, 8f, 180f); float Top() { var s = look.Hangs(PlayerLook.Band); var m = new Mesh(); s.BakeMesh(m, true); float y = -99f; foreach (var v in m.vertices) y = Mathf.Max(y, B(HumanBodyBones.Head).InverseTransformPoint(s.transform.TransformPoint(v)).y); UnityEngine.Object.Destroy(m); return y; }
-                    float caseLow = 99f; var cs = gear.Find("case"); if (cs) foreach (var v in cs.GetComponent<MeshFilter>().sharedMesh.vertices) caseLow = Mathf.Min(caseLow, B(HumanBodyBones.Head).InverseTransformPoint(cs.TransformPoint(v)).y); float per = B(HumanBodyBones.Head).lossyScale.y * 100f;
-                    Say($"  along the head bone the case's lowest corner is {(caseLow - Top()) * per:0.0} cm above the goggles' highest point"); Check22(!cs || caseLow > Top(), "the case is clear of the goggles");
+                    var s = look.Hangs(PlayerLook.HeadLight); var head = B(HumanBodyBones.Head);
+                    Vector3 Mid() { var m = new Mesh(); s.BakeMesh(m, true); var v = m.vertices; var d = m.GetSubMesh(1); var c = Vector3.zero; for (int i = d.firstVertex; i < d.firstVertex + d.vertexCount; i++) c += s.transform.TransformPoint(v[i]) / d.vertexCount; UnityEngine.Object.Destroy(m); return c; }
+                    void LensAt(string when) { float gap = Vector3.Distance(Mid(), hl.Lens.position) * 1000f; Check22(gap < 5f, $"{when}: the light starts {gap:0.0} mm from the middle of the lens"); }
+                    yield return Set(4f, 8f, 180f); LensAt("standing"); Color Lit() => s.sharedMaterials[1].GetColor("_EmissionColor"); Check22(s.sharedMaterials.Length == 2 && Lit().maxColorComponent == 0f, "switched off, the lens is dark");
                     Round("lamp_front34", 185f, 0.9f, 1.62f, 1.5f); Round("lamp_front34b", 220f, 0.9f, 1.62f, 1.5f); Round("lamp_side", 90f, 0.8f, 1.6f, 1.5f); Round("lamp_behind", 15f, 0.9f, 1.75f, 1.5f);
-                    yield return Set(4f, 2f); LookShot(1920, 1080, Pic("lamp_behind_game"));
-                    var p1 = gear.localPosition; look.Look.Eyes = ""; yield return null; yield return null; Check22(!seat.Up && Vector3.Distance(gear.localPosition, p1) > 1e-6f, "goggles off: the lamp is back at its own place"); yield return Set(4f, 8f, 180f); Round("lamp_no_goggles", 185f, 0.9f, 1.62f, 1.5f); look.Look.Eyes = PlayerLook.Band; yield return null; yield return null; Check22(seat.Up && Vector3.Distance(gear.localPosition, p1) < 1e-6f, "goggles on: above them again");
+                    { var h0 = head.rotation; head.rotation = Quaternion.AngleAxis(50f, Vector3.up) * h0; LensAt("FORCED, his head turned 50 degrees"); Round("lamp_turned", 185f, 0.9f, 1.62f, 1.5f); head.rotation = h0; }
+                    look.Look.Eyes = ""; yield return null; yield return null; Round("lamp_no_goggles", 185f, 0.9f, 1.62f, 1.5f); look.Look.Head = ""; yield return null; yield return null; Check22(look.Drawn().Contains(PlayerLook.HeadLight), "on a bare head too"); Round("lamp_bare_head", 220f, 0.9f, 1.62f, 1.5f); look.Look.Head = PlayerLook.Knit; look.Look.Eyes = PlayerLook.Band;
+                    O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 1f)); Say("  FORCED: one o'clock at night, one power cell granted, the lamp switched on"); CellPower.DebugCells++; hl.Click(); yield return Set(4f, 2f); yield return null;
+                    Check22(hl.On && Lit().maxColorComponent > 1f, $"lit, the lens glows ({Lit().maxColorComponent:0.0})"); LookShot(1920, 1080, Pic("lamp_night_game")); yield return Set(4f, 8f, 180f); hl.FaceEye(mix.transform.position + Vector3.up * 1.62f + mix.transform.forward * 1.2f); Round("lamp_night_front", 200f, 1.2f, 1.62f, 1.45f);
+                    hl.Click(); O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); yield return null; yield return null; yield return null; Check22(Lit().maxColorComponent == 0f, "and dark again when it is off"); yield return SnowGo(1f);
+                    LampOff(); yield return null; yield return null; Check22(!look.Drawn().Contains(PlayerLook.HeadLight), "taken off, it is not drawn"); WearLamp(); yield return null; yield return null; Check22(look.Drawn().Contains(PlayerLook.HeadLight), "worn again, it is");
                 }
             }
             if (on && look)
@@ -73,8 +100,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             Check22(look, "on: his body has the look"); if (!look) { In5.End(); yield break; }
+            string Drawn() => look.Drawn().Replace(" " + PlayerLook.HeadLight, ""); // the head light has its own checks above
             Check22(look.GreyDrawn == 0, $"no mesh of the grey mannequin is drawn ({look.GreyDrawn})");
-            const string body = "BODY.UNDERSUIT_01 HANDS.BARE_01 FEET.BARE_01 "; Check22(look.Drawn() == body + PlayerLook.Knit + " " + PlayerLook.Band, $"drawn: {look.Drawn()}");
+            const string body = "BODY.UNDERSUIT_01 HANDS.BARE_01 FEET.BARE_01 "; Check22(Drawn() == body + PlayerLook.Knit + " " + PlayerLook.Band, $"drawn: {Drawn()}");
             Check22(look.PlayerId == who.Id, $"the look is player {look.PlayerId}'s");
             // each piece moves with the grey body: a vertex hung on one bone keeps its place to that bone
             {
@@ -116,9 +144,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             // ---- bare head, and no goggles ----
-            me.Eyes = ""; yield return null; yield return null; Check22(look.Drawn() == body + PlayerLook.Knit, $"no goggles: {look.Drawn()}"); Round("no_goggles", 185f, 1.5f, 1.55f, 1.35f);
-            me.Eyes = PlayerLook.Band; me.Head = ""; yield return null; yield return null; Check22(look.Drawn() == body + "HEAD.BARE", $"the head cover off: {look.Drawn()}"); Round("bare_head", 185f, 1.5f, 1.55f, 1.35f);
-            me.Head = PlayerLook.Knit; yield return null; yield return null; Check22(look.Drawn() == body + PlayerLook.Knit + " " + PlayerLook.Band, "and on again");
+            me.Eyes = ""; yield return null; yield return null; Check22(Drawn() == body + PlayerLook.Knit, $"no goggles: {Drawn()}"); Round("no_goggles", 185f, 1.5f, 1.55f, 1.35f);
+            me.Eyes = PlayerLook.Band; me.Head = ""; yield return null; yield return null; Check22(Drawn() == body + "HEAD.BARE", $"the head cover off: {Drawn()}"); Round("bare_head", 185f, 1.5f, 1.55f, 1.35f);
+            me.Head = PlayerLook.Knit; yield return null; yield return null; Check22(Drawn() == body + PlayerLook.Knit + " " + PlayerLook.Band, "and on again");
 
             // ---- the gloves: worn by his own click in the HANDS place, the switch gear.worn_by_hand ----
             {
@@ -126,8 +154,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 else
                 {
                     Check22(me.Hands == "" && me.Feet == "", "he starts bare-handed and barefoot"); int at = gear.IntoPack("gloves", "gloves"); yield return null; yield return null; Check22(at >= 0 && me.Hands == "", "FORCED: gloves put in his pack; they are not worn by that");
-                    bool did = gear.Act(at, out var said); yield return null; yield return null; Check22(did && gear.Wears("gloves") && me.Hands == "HANDS.UNDER_01" && look.Drawn() == body.Replace("HANDS.BARE_01", "HANDS.UNDER_01") + PlayerLook.Knit + " " + PlayerLook.Band, $"his click wears them (\"{said}\"), the bare hands are hidden: {look.Drawn()}"); Check22(Players.PartsOf(1).Of<PlayerLook>().Hands == "", "player 1 still has bare hands");
-                    int g = bag.Inv.Size + gear.PlaceOf("gloves"); did = gear.Act(g, out said); yield return null; yield return null; Check22(did && me.Hands == "" && look.Drawn().Contains("HANDS.BARE_01") && !look.Drawn().Contains("HANDS.UNDER_01"), $"and takes them off (\"{said}\"): {look.Drawn()}");
+                    bool did = gear.Act(at, out var said); yield return null; yield return null; Check22(did && gear.Wears("gloves") && me.Hands == "HANDS.GLOVES.KNIT_01" && Drawn() == body.Replace("HANDS.BARE_01", "HANDS.GLOVES.KNIT_01") + PlayerLook.Knit + " " + PlayerLook.Band, $"his click wears them (\"{said}\"), the bare hands are hidden: {Drawn()}"); Check22(Players.PartsOf(1).Of<PlayerLook>().Hands == "", "player 1 still has bare hands");
+                    int g = bag.Inv.Size + gear.PlaceOf("gloves"); did = gear.Act(g, out said); yield return null; yield return null; Check22(did && me.Hands == "" && Drawn().Contains("HANDS.BARE_01") && !Drawn().Contains("HANDS.GLOVES.KNIT_01"), $"and takes them off (\"{said}\"): {Drawn()}");
                 }
             }
 
@@ -137,11 +165,21 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Set(4f, 2f); Check22(!mix.RifleStowed, "the rifle is in his hands"); LookShot(1920, 1080, Pic("rifle_behind")); yield return Set(4f, 8f, 180f); Round("rifle_front34", 185f, far, 1.9f, 1.15f); Round("rifle_front_close", 185f, 1.6f, 1.5f, 1.25f); Round("rifle_side", 70f, 2f, 1.5f, 1.1f);
             GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return SnowGo(1.2f); LookShot(1920, 1080, Pic("rifle_aim")); Round("rifle_aim_front", 185f, 1.8f, 1.5f, 1.25f); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; yield return SnowGo(0.5f);
 
+            // ---- his rifle poses for Art (-cwPoseOut <file>): every bone and the rifle as the game has them after its hand holds, seen from his feet ----
+            if (ArgAfter("-cwPoseOut") is string poseOut && poseOut != "")
+            {
+                yield return Set(4f, 1f); var log = new PoseLog(mix, mix.Settings.body, UnityEngine.Object.FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>().Held);
+                GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return SnowGo(1.5f); log.Take("aim_idle"); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; yield return SnowGo(1f); log.Take("stand_idle");
+                In5.Hold(Key.W, true); yield return SnowGo(1.2f); for (int i = 0; i < 8; i++) { log.Take("jog_" + i); yield return SnowGo(0.1f); }
+                In5.Hold(Key.LeftShift, true); yield return SnowGo(1.2f); for (int i = 0; i < 8; i++) { log.Take("run_" + i); yield return SnowGo(0.1f); }
+                In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false); yield return SnowGo(0.5f); File.WriteAllText(poseOut, JsonUtility.ToJson(log.Out)); Check22(log.Out.parts.Count > 0, $"{log.Out.poses.Count} poses written for Art, {log.Out.bones.Count} bones, the rifle in {log.Out.parts.Count} parts");
+            }
+
             // ---- the camera's close-up fade (cam.tight's rule 9), FORCED to begin far off so that it is seen: his colour stays in it ----
             yield return Set(4f, 2f);
             {
                 var s = look.Hangs("BODY.UNDERSUIT_01"); var own = s.sharedMaterial.GetTexture("_BaseMap"); bool tight = FollowCamera.TightOn; float from = fc.Clip.himFadeFromM, gone = fc.Clip.himGoneM; FollowCamera.TightOn = true; fc.Clip.himFadeFromM = far * 1.5f; fc.Clip.himGoneM = far * 0.5f;
-                yield return SnowGo(1f); var m = s.sharedMaterial; Check22(m.name.Contains("dither") && m.GetTexture("_BaseMap") == own && Mathf.Abs(m.GetFloat("_Smoothness") - 0.276f) < 0.001f, $"FORCED fade, {fc.HimFaded * 100f:0} % gone: {m.name}, his own colour map, smoothness {m.GetFloat("_Smoothness"):0.000}"); Check22(look.GreyDrawn == 0, "no grey mesh comes back in it"); LookShot(1920, 1080, Pic("fade"));
+                yield return SnowGo(1f); var m = s.sharedMaterial; Check22(m.name.Contains("dither") && m.GetTexture("_BaseMap") == own && Mathf.Abs(m.GetFloat("_Smoothness") - 0.278f) < 0.001f, $"FORCED fade, {fc.HimFaded * 100f:0} % gone: {m.name}, his own colour map, smoothness {m.GetFloat("_Smoothness"):0.000}"); Check22(look.GreyDrawn == 0, "no grey mesh comes back in it"); LookShot(1920, 1080, Pic("fade"));
                 FollowCamera.TightOn = tight; fc.Clip.himFadeFromM = from; fc.Clip.himGoneM = gone; yield return SnowGo(1.5f); Check22(s.sharedMaterial.GetTexture("_BaseMap") == own && !s.sharedMaterial.name.Contains("dither"), "after it he has his own material again");
             }
             In5.End(); Time.captureFramerate = 0;

@@ -7,9 +7,9 @@ namespace GE.Survival.Rig
     // gives them: (0.5, 0.5, 0.5) leaves a piece as it is painted.
     public sealed class PlayerLook
     {
-        public const string Knit = "HEAD.BALACLAVA.KNIT_01", Band = "EYES.GOGGLES.BAND_01";
+        public const string Knit = "HEAD.BALACLAVA.KNIT_01", Band = "EYES.GOGGLES.BAND_01", HeadLight = "HEAD.LAMP.BAND_01";
 
-        string head = Knit, eyes = Band, hands = "", feet = "";
+        string head = Knit, eyes = Band, hands = "", feet = "", lamp = "";
         Vector3? suit, cap;
 
         /// <summary>The id of what covers his head; "" = bare</summary>
@@ -19,6 +19,8 @@ namespace GE.Survival.Rig
         /// <summary>The ids of what he wears on his hands and on his feet; "" = bare, as he starts. Set from his gear places (WornLife), so they are not saved here</summary>
         public string Hands { get => hands; set { value = value ?? ""; if (value == hands) return; hands = value; Version++; } }
         public string Feet { get => feet; set { value = value ?? ""; if (value == feet) return; feet = value; Version++; } }
+        /// <summary>The id of the head light he wears; "" = none. Set from his own HeadLamp, lit or not, so it is not saved here</summary>
+        public string Lamp { get => lamp; set { value = value ?? ""; if (value == lamp) return; lamp = value; Version++; } }
         /// <summary>The colour he chose for the suit; null: he has not chosen, the sheet's default</summary>
         public Vector3? SuitTint { get => suit; set { suit = value; Version++; } }
         /// <summary>The colour he chose for the head cover, apart from the suit's; null: the sheet's default, which follows the suit</summary>
@@ -38,8 +40,6 @@ namespace GE.Survival.Rig
         public bool on;
         public float suitR = 0.86f, suitG = 0.30f, suitB = 0.05f; // the orange of the approved pictures
         public float capR = -1f, capG = -1f, capB = -1f; // any below 0: the head cover has the suit's colour
-        // the head light over the goggles: m over the head's joint, m ahead of it (below 0 = back), degrees its front is tipped up. Measured on Art's head cover
-        public float lampUpM = 0.18f, lampAheadM = -0.01f, lampTiltDeg = 10f;
         public Vector3 Suit => new Vector3(suitR, suitG, suitB);
         public Vector3 Cap => new Vector3(capR, capG, capB);
         public bool CapFollows => capR < 0f || capG < 0f || capB < 0f;

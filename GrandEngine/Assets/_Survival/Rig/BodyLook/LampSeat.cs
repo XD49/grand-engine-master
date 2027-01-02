@@ -2,32 +2,40 @@ using UnityEngine;
 
 namespace GE.Survival.Rig
 {
-    // Where the head light sits while he wears goggles (the Lead 2 Jan): on the forehead above the goggle band, tipped back with the brow.
-    // Only the whole lamp's place under the head bone is changed, never a part of it; without goggles it is back at the place HeadLamp gave it.
+    // His head light while he has the look (Art's HEADLAMP-1, the Lead 2 Jan): the lamp seen is a piece of BodyLookSet, skinned to his head like
+    // the goggles. HeadLamp still does all the rest (worn, cell, switch, beams). Here its stand-in mesh is hidden, never changed, and the whole
+    // of it is moved so that its light starts at the new lens and points the way that lens points.
     public sealed class LampSeat
     {
-        readonly Transform gear; readonly Vector3 at0; readonly Quaternion turn0;
-        /// <summary>The whole lamp, strap and all; null: he has none</summary>
-        public Transform Gear => gear;
-        public bool Up { get; private set; }
+        readonly HeadLamp lamp; readonly Transform gear; readonly Vector3 at0; readonly Quaternion turn0; readonly Renderer[] old; readonly Material glows;
+        /// <summary>The id of the piece that shows it</summary>
+        public readonly string Id;
+        public bool Worn => lamp && lamp.Worn;
+        /// <summary>The glow of the lens now: what HeadLamp gives its own lens (black while it is off)</summary>
+        public Color Glow => glows ? glows.GetColor("_EmissionColor") : Color.black;
+        /// <summary>Meshes of the stand-in still drawn, for checks</summary>
+        public int OldDrawn { get { int n = 0; foreach (var r in old) if (r && r.enabled && r.gameObject.activeInHierarchy) n++; return n; } }
 
-        /// <summary>This player's own lamp; null: he has none</summary>
-        public LampSeat(HeadLamp lamp)
+        /// <summary>This player's own lamp, and the piece it is shown with</summary>
+        public LampSeat(HeadLamp lamp, BodyLookSet.Piece piece)
         {
-            if (!lamp || !lamp.Lens || !lamp.Head) return;
+            this.lamp = lamp; Id = piece.id; old = new Renderer[0]; if (!lamp.Lens || !lamp.Head) return;
             gear = lamp.Lens; while (gear.parent && gear.parent != lamp.Head) gear = gear.parent;
             at0 = gear.localPosition; turn0 = gear.localRotation;
+            old = gear.GetComponentsInChildren<Renderer>(true); foreach (var r in old) r.enabled = false;
+            var own = lamp.Lens.GetComponent<Renderer>(); glows = own ? own.sharedMaterial : null;
+            var (at, turn) = Place(turn0, gear.localScale, piece.beamAt, piece.beamWay);
+            gear.localRotation = turn; gear.position += lamp.Head.TransformPoint(at) - lamp.Lens.position;
         }
 
-        public void Set(bool goggles)
+        /// <summary>The place and the turn under the bone. `own` = his axes seen from the bone, `perM` = bone units to a metre</summary>
+        public static (Vector3 at, Quaternion turn) Place(Quaternion own, Vector3 perM, Vector3 beamAt, Vector3 beamWay)
+            => (Vector3.Scale(own * beamAt, perM), own * Quaternion.LookRotation(beamWay, Vector3.up));
+
+        public void Undo()
         {
-            if (!gear) return; Up = goggles; var s = BodyLookSettings.Live;
-            var (at, turn) = goggles ? Place(turn0, gear.localScale, s.lampUpM, s.lampAheadM, s.lampTiltDeg) : (at0, turn0);
-            gear.localPosition = at; gear.localRotation = turn;
+            foreach (var r in old) if (r) r.enabled = true;
+            if (gear) { gear.localPosition = at0; gear.localRotation = turn0; }
         }
-
-        /// <summary>The place under the bone: so far over the joint and ahead of it in his own axes, the front tipped up by so many degrees. `own` = his axes seen from the bone</summary>
-        public static (Vector3 at, Quaternion turn) Place(Quaternion own, Vector3 perM, float up, float ahead, float tiltDeg)
-            => (Vector3.Scale(own * new Vector3(0f, up, ahead), perM), own * Quaternion.Euler(-tiltDeg, 0f, 0f));
     }
 }

@@ -8,7 +8,7 @@ namespace GE.Survival.Rig
     public sealed class BodyLookSet : ScriptableObject
     {
         public const string ResourceName = "BodyLookSet";
-        public enum Slot { Always, BareHead, Head, Eyes, BareHands, Hands, BareFeet, Feet } // kept as numbers in the asset: new ones at the end
+        public enum Slot { Always, BareHead, Head, Eyes, BareHands, Hands, BareFeet, Feet, Lamp } // kept as numbers in the asset: new ones at the end
         public enum Tint { None, Suit, Cap }
 
         [Serializable]
@@ -19,6 +19,7 @@ namespace GE.Survival.Rig
             [Tooltip("The model, and the name of the skinned mesh in it")] public GameObject model; public string mesh;
             public Material material;
             [Tooltip("Which of his colours it takes, and where (white = all of it)")] public Tint tint; public Texture2D albedo, mask;
+            [Tooltip("A lamp: the material of its lens (the mesh's second part), and where its light starts and points, m from the head's joint in his own axes (right, up, ahead)")] public Material lens; public Vector3 beamAt, beamWay;
         }
         public Piece[] pieces = Array.Empty<Piece>();
 
@@ -35,6 +36,7 @@ namespace GE.Survival.Rig
                 case Slot.Hands: return p.id == look.Hands;
                 case Slot.BareFeet: return !Wears(Slot.Feet, look.Feet);
                 case Slot.Feet: return p.id == look.Feet;
+                case Slot.Lamp: return p.id == look.Lamp;
                 default: return false;
             }
         }

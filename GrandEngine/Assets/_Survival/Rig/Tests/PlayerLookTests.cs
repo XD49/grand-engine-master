@@ -105,11 +105,18 @@ namespace GE.Survival.Rig.Tests
             Assert.AreEqual("suit bare", Drawn(new PlayerLook { Head = "HEAD.NOT.MADE_YET" }));
         }
 
-        [Test] public void The_lamp_over_the_goggles_is_placed_in_his_own_axes()
+        [Test] public void The_lamps_light_starts_at_its_lens_in_his_own_axes()
         {
-            var own = Quaternion.Euler(0f, 90f, 0f); var (at, turn) = LampSeat.Place(own, Vector3.one * 2f, 0.18f, -0.01f, 10f);
-            Assert.Less((at - new Vector3(-0.02f, 0.36f, 0f)).magnitude, 1e-5f); // his ahead is the bone's +x here; two bone units to a metre
-            var front = Quaternion.Inverse(own) * (turn * Vector3.forward); Assert.Greater(front.y, 0.17f); Assert.Less(front.y, 0.18f); Assert.Greater(front.z, 0.98f); // the front tips up
+            var own = Quaternion.Euler(0f, 90f, 0f); var (at, turn) = LampSeat.Place(own, Vector3.one * 2f, new Vector3(0f, 0.18f, 0.15f), new Vector3(0f, -0.1f, 1f));
+            Assert.Less((at - new Vector3(0.3f, 0.36f, 0f)).magnitude, 1e-5f); // his ahead is the bone's +x here; two bone units to a metre
+            var front = Quaternion.Inverse(own) * (turn * Vector3.forward); Assert.Less(front.y, -0.09f); Assert.Greater(front.y, -0.11f); Assert.Greater(front.z, 0.98f); // it points a little down
+        }
+
+        [Test] public void The_head_light_shows_only_while_he_wears_it_and_the_same_again_is_no_change()
+        {
+            var set = ScriptableObject.CreateInstance<BodyLookSet>(); var p = new BodyLookSet.Piece { id = PlayerLook.HeadLight, slot = BodyLookSet.Slot.Lamp }; set.pieces = new[] { p }; var l = new PlayerLook();
+            Assert.IsFalse(set.Shown(p, l)); l.Lamp = PlayerLook.HeadLight; Assert.IsTrue(set.Shown(p, l)); l.Head = l.Eyes = ""; Assert.IsTrue(set.Shown(p, l));
+            int v = l.Version; l.Lamp = PlayerLook.HeadLight; Assert.AreEqual(v, l.Version); l.Lamp = null; Assert.IsFalse(set.Shown(p, l)); Object.DestroyImmediate(set);
         }
     }
 }

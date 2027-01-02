@@ -5,4 +5,4 @@ head_lamp,device_1;device_2,light,cell,,,,,the head light is on your head,the he
 snowshoes,feet,shoes,,,,,,the snowshoes are on,the snowshoes are off: they are in the pack,
 heater,heat,heater,hot,,,,,the heater is on you,the heater is off you: it is in the pack,
 rifle,weapon_1,gun,rounds,,,,magazine,the rifle is ready,the rifle is in the pack,
-gloves,hands,,,,,,,the gloves are on,the gloves are off: they are in the pack,HANDS.UNDER_01
+gloves,hands,,,,,,,the gloves are on,the gloves are off: they are in the pack,HANDS.GLOVES.KNIT_01
