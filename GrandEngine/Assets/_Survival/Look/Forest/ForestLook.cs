@@ -67,6 +67,9 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
         /// <summary>What the last look for ground materials took, ms, and how many it holds (the bench reports them)</summary>
         public float ScanMs { get; private set; }
         public int GroundMats => ground.Count;
+        // LOOK-STOPS-1, MEASURING: the last look's frame and how many materials it changed; the longest whole camera hook and its haze part since StopReset
+        public int ScanFrame { get; private set; } public int ScanChanged { get; private set; } public int ScanRenderers { get; private set; }
+        public static float StopPerCamMs, StopHazeMs; public static void StopReset() { StopPerCamMs = StopHazeMs = 0f; SnowLook.StopReset(); }
         public bool BarkIn => barkMat && barkMat.shader == benchBark;
 
         void Awake() { gameGround = Shader.Find(GameGround); benchGround = Resources.Load<Shader>("ForestGround"); benchBark = Resources.Load<Shader>("ForestBark"); if (!benchGround || !benchBark) Debug.LogError("FOREST-LOOK: the bench's shaders are not in Resources"); }
@@ -130,11 +133,14 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
         void OnEnable() { RenderPipelineManager.beginCameraRendering += PerCamera; RenderPipelineManager.endCameraRendering += AfterCamera; }
         void OnDisable() { RenderPipelineManager.beginCameraRendering -= PerCamera; RenderPipelineManager.endCameraRendering -= AfterCamera; SunPath.CameraEnd(null); }
         void AfterCamera(ScriptableRenderContext ctx, Camera cam) { SunPath.CameraEnd(cam); }
-        void PerCamera(ScriptableRenderContext ctx, Camera cam)
+        void PerCamera(ScriptableRenderContext ctx, Camera cam) { long t = System.Diagnostics.Stopwatch.GetTimestamp(); PerCameraDo(ctx, cam); StopPerCamMs = Mathf.Max(StopPerCamMs, (System.Diagnostics.Stopwatch.GetTimestamp() - t) * 1000f / System.Diagnostics.Stopwatch.Frequency); }
+        void PerCameraDo(ScriptableRenderContext ctx, Camera cam)
         {
+            long th = System.Diagnostics.Stopwatch.GetTimestamp();
             SunPath.CameraBegin(cam);
             if (!land) land = FindAnyObjectByType<TerrainOne>();
             SunPath.CameraHaze(cam, land && land.Ground != null ? (x, z) => land.Ground.Contains(x, z) ? land.Ground.SurfaceHeight(x, z) : land.Gen != null ? land.Gen.Height(x, z) : -1e4f : (System.Func<float, float, float>)null);
+            StopHazeMs = Mathf.Max(StopHazeMs, (System.Diagnostics.Stopwatch.GetTimestamp() - th) * 1000f / System.Diagnostics.Stopwatch.Frequency);
             bool air = AirAny && veil; if (!air && !SnowLook.Any) return;
             var at = cam.transform.position; float ground = at.y - 1.7f;
             if (!land) land = FindAnyObjectByType<TerrainOne>();
@@ -175,16 +181,37 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
         void Ground(bool on)
         {
             if (!on) { GroundBack(); return; }
-            if (!gameGround || !benchGround || Time.unscaledTime < nextScan) return; nextScan = Time.unscaledTime + 2f;
+            if (!gameGround || !benchGround) return;
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
-            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
-            {
-                r.GetSharedMaterials(mats);
-                foreach (var m in mats) if (m && m.shader == gameGround) { m.shader = benchGround; ground.Add(m); }
+            if (scanList != null)
+            {   // LOOK-STOPS-1: a look in the making: the next ScanAFrame renderers of its list
+                int to = Mathf.Min(scanList.Length, scanAt + ScanAFrame);
+                for (; scanAt < to; scanAt++) { var r = scanList[scanAt]; if (!r) continue; r.GetSharedMaterials(mats); foreach (var m in mats) if (m && m.shader == gameGround) { m.shader = benchGround; ground.Add(m); scanChanged++; } }
+                scanMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; float step = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; if (step > scanStepMax) scanStepMax = step;
+                if (scanAt >= scanList.Length) { ScanFrame = Time.frameCount; ScanChanged = scanChanged; ScanRenderers = scanList.Length; ScanMs = scanMs; ScanStepMs = scanStepMax; scanList = null; }
+                return;
             }
-            ScanMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
+            if (Time.unscaledTime < nextScan) return; nextScan = Time.unscaledTime + 2f;
+            var all = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            if (ScanSpread && ground.Count > 0)
+            {   // the list is taken now and read a little each frame (the first look of all, when nothing is held yet, is still read at once: the ground must not draw a frame in the game's shader)
+                scanList = all; scanAt = 0; scanChanged = 0; scanMs = scanStepMax = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; return;
+            }
+            int changed = 0, seen = 0;
+            foreach (var r in all)
+            {
+                r.GetSharedMaterials(mats); seen++;
+                foreach (var m in mats) if (m && m.shader == gameGround) { m.shader = benchGround; ground.Add(m); changed++; }
+            }
+            ScanFrame = Time.frameCount; ScanChanged = changed; ScanRenderers = seen;
+            ScanMs = ScanStepMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
         }
-        void GroundBack() { foreach (var m in ground) if (m && m.shader == benchGround) m.shader = gameGround; ground.Clear(); nextScan = 0f; }
+        void GroundBack() { foreach (var m in ground) if (m && m.shader == benchGround) m.shader = gameGround; ground.Clear(); nextScan = 0f; scanList = null; }
+        /// <summary>LOOK-STOPS-1, THE SECOND MEND (on): the 2 s look through every mesh renderer (5,000 in the forest, 5 to 9 ms in one frame) is read ScanAFrame renderers a frame. Off = as before.</summary>
+        public static bool ScanSpread = true; public static int ScanAFrame = 250;
+        MeshRenderer[] scanList; int scanAt, scanChanged; float scanMs, scanStepMax;
+        /// <summary>The longest single frame's share of the last look, ms</summary>
+        public float ScanStepMs { get; private set; }
 
         // THE SKY'S LIGHT: under an overcast sky the light comes from the whole sky above, less from the sides, least from below. The game's ambient is one flat colour;
         // here it is that colour in three tones, so what looks up is lighter and an underside darker. OneRig writes the flat colour anew each frame it lights.
