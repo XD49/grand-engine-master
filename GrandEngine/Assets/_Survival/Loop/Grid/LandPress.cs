@@ -8,7 +8,8 @@ namespace GE.Survival.Loop.Grid
     // GROUND-PRESS-1, the rule alone: no scene, no player, no clock. From the standing blocks and the seed's land it says how far the
     // land lies over or under where the seed laid it. The same blocks give the same land, in whatever order they were set, on every PC.
     //   - Under a block and "flat" m round it the land lies a lip under the block's top; from there it eases out over "blend" m.
-    //   - It never moves more than "up" or "down".
+    //   - It never moves more than "up" or "down". A block that stands deeper in the hill than "down" (it went there because its sides are
+    //     foundation, see LevelBySides) cuts its own land as deep as "deep". Which block that is, is read from the seed's land, so nothing is kept of it.
     //   - Where blocks of two levels meet, the lower block sets the land and it climbs to the higher one over the blend; farther out the nearer block counts most.
     //   - A place may hold the land (hold 0 = it cannot move, 1 = free): the wreck's beds, water.
     public static class LandPress
@@ -17,6 +18,7 @@ namespace GE.Survival.Loop.Grid
         {
             public float Up;
             public float Down;
+            public float Deep;
             public float Flat;
             public float Blend;
             public float Lip;
@@ -31,9 +33,19 @@ namespace GE.Survival.Loop.Grid
             public readonly float Sin;
             public readonly float Half;
             public readonly float Top;
+            public readonly bool Deep;
+
+            Block(in Block b, bool deep)
+            {
+                this = b;
+                Deep = deep;
+            }
+
+            public Block AsDeep() => new Block(this, true);
 
             public Block(Vector3 middle, float yawDeg, float side, float top)
             {
+                Deep = false;
                 X = middle.x;
                 Z = middle.z;
                 Cos = Mathf.Cos(yawDeg * Mathf.Deg2Rad);
@@ -103,6 +115,7 @@ namespace GE.Survival.Loop.Grid
         {
             float most = 0f;
             float low = float.MaxValue;
+            float down = r.Down;
             double sum = 0;
             double weight = 0;
             for (int n = 0; n < blocks.Count; n++)
@@ -113,6 +126,8 @@ namespace GE.Survival.Loop.Grid
                 if (share <= 0f)
                     continue;
                 most = Mathf.Max(most, share);
+                if (b.Deep)
+                    down = Mathf.Max(down, Mathf.Lerp(r.Down, r.Deep, share));
                 if (off <= r.Flat + 1e-5f)
                     low = Mathf.Min(low, b.Top - r.Lip);
                 double near = off + 0.05;
@@ -132,7 +147,8 @@ namespace GE.Survival.Loop.Grid
                     eased = Mathf.Min(eased, Mathf.Lerp(want, top, Share(blocks[n].Off(x, z), r)));
             }
             want = eased;
-            return most * hold * Mathf.Clamp(want - natural, -r.Down, r.Up);
+            // a place that holds the land takes from how far it may move, the same as Level counts it
+            return most * Mathf.Clamp(want - natural, -down * hold, r.Up * hold);
         }
 
         public static float Natural(GroundData g, int i, int j) => g.BaseGroundAt(i, j) + g.BaseSnowAt(i, j);
@@ -181,7 +197,7 @@ namespace GE.Survival.Loop.Grid
             var near = new List<Block>();
             foreach (var b in all)
                 if (b.Box(r.Reach).Overlaps(box))
-                    near.Add(b);
+                    near.Add(StandsDeep(g, b, hold, r) ? b.AsDeep() : b);
             var c = new Change { I0 = i0, J0 = j0, I1 = i1, J1 = j1, Cell = g.Cell, X0 = g.Origin.x + i0 * g.Cell, Z0 = g.Origin.y + j0 * g.Cell };
             c.D = new float[c.W * c.H];
             bool wet = near.Count > 0 && Wet(g, i0, j0, i1, j1);
@@ -216,6 +232,33 @@ namespace GE.Survival.Loop.Grid
             return c;
         }
 
+        // does the seed's land under this block stand higher over its top than a block may cut by itself
+        static bool StandsDeep(GroundData g, in Block b, Func<float, float, float> hold, in Rule r)
+        {
+            if (r.Deep <= r.Down)
+                return false;
+            var box = b.Box(r.Flat);
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((box.xMin - g.Origin.x) / g.Cell));
+            int j0 = Mathf.Max(0, Mathf.FloorToInt((box.yMin - g.Origin.y) / g.Cell));
+            int i1 = Mathf.Min(g.Nx - 1, Mathf.CeilToInt((box.xMax - g.Origin.x) / g.Cell));
+            int j1 = Mathf.Min(g.Nz - 1, Mathf.CeilToInt((box.yMax - g.Origin.y) / g.Cell));
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                {
+                    float x = g.Origin.x + i * g.Cell;
+                    float z = g.Origin.y + j * g.Cell;
+                    if (b.Off(x, z) > r.Flat + 1e-5f)
+                        continue;
+                    float cut = Natural(g, i, j) - (b.Top - r.Lip);
+                    if (cut <= 0f)
+                        continue;
+                    float free = (hold != null ? hold(x, z) : 1f) * Dry(g, i, j);
+                    if (cut > r.Down * free + 0.002f)
+                        return true;
+                }
+            return false;
+        }
+
         static int WetCells(GroundData g) => Mathf.CeilToInt((WetFullM + WetFadeM) / g.Cell);
 
         static bool Wet(GroundData g, int i0, int j0, int i1, int j1)
@@ -241,6 +284,25 @@ namespace GE.Survival.Loop.Grid
                 return 1f;
             float t = Mathf.Clamp01((Mathf.Sqrt(best) * g.Cell - WetFullM) / WetFadeM);
             return t * t * (3f - 2f * t);
+        }
+
+        /// <summary>The level a further block takes (the director 2 Jan). As Level says: past "down" it steps a whole metre up. But where enough of its
+        /// four sides are foundation of one lower level, it goes in on that level, cut as deep as "deep". sides: the levels of the blocks it touches</summary>
+        public static int LevelBySides(GroundData g, Vector3 middle, float yawDeg, float side, float level0, float letThrough, Func<float, float, float> hold, in Rule r, List<int> sides, int sidesNeeded, out float deepest)
+        {
+            int lv = Level(g, middle, yawDeg, side, level0, letThrough, hold, r, out deepest);
+            foreach (int floor in sides)
+            {
+                if (floor >= lv || sides.FindAll(o => o == floor).Count < sidesNeeded)
+                    continue;
+                var d = r;
+                d.Down = Mathf.Max(r.Down, r.Deep);
+                if (Level(g, middle, yawDeg, side, level0, letThrough, hold, d, out _) > floor)
+                    continue;
+                deepest = Mathf.Max(0f, deepest - (lv - floor) * GridBuild.StepM);
+                return floor;
+            }
+            return lv;
         }
 
         /// <summary>The level (in half metres, always a whole metre) a block takes: the lowest at which the seed's land, cut as deep as it may be, nowhere

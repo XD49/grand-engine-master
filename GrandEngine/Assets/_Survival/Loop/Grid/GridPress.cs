@@ -12,8 +12,10 @@ namespace GE.Survival.Loop.Grid
 {
     // GROUND-PRESS-1 (the director 1 Jan: step three of the foundation, "Yes to all 9"; 2 Jan: home may build it): a stone block SHAPES
     // the land. Switch grid.press, OFF by default; it needs grid.foundation and grid.frame.
-    //   - Uphill the land is cut, downhill it is raised, 1 m at most; flat 0.5 m round the block, eased out over 2 m. The rule: LandPress.
-    //   - Past that metre the next block steps a whole metre up. Its level is read from the SEED's land, so neighbours do not change it.
+    //   - Uphill the land is cut, 1 m at most, downhill it is raised, 1.1 m at most; flat 0.5 m round the block, eased out over 2 m. The rule: LandPress.
+    //   - Past that metre the next block steps a whole metre up, unless three of its four sides are foundation of the floor's level already:
+    //     then it goes in on that level and cuts up to 2 m. Its level is read from the SEED's land and the blocks at its sides, once, as it is set.
+    //     It keeps that level when a neighbour is taken up.
     //   - The change belongs to the blocks: one taken up gives its land back, one missing from the middle stays flat by its neighbours.
     //   - The land is worked out from the standing blocks and never saved. The save only marks a build as one that presses (build flag 3).
     //     A build of an older save does not press, so nobody's old base moves.
@@ -25,8 +27,10 @@ namespace GE.Survival.Loop.Grid
     {
         public static readonly PressSettings Live = new PressSettings();
         public bool on;
-        public float upM = 1f;
+        public float upM = 1.1f;
         public float downM = 1f;
+        public float deepM = 2f;
+        public float deepSides = 3f;
         public float flatM = 0.5f;
         public float blendM = 2f;
         public float lipM = 0.08f;
@@ -35,6 +39,7 @@ namespace GE.Survival.Loop.Grid
         {
             Up = Mathf.Max(0f, upM),
             Down = Mathf.Max(0f, downM),
+            Deep = Mathf.Max(0f, downM, deepM),
             Flat = Mathf.Max(0f, flatM),
             Blend = Mathf.Max(0f, blendM),
             Lip = Mathf.Max(0f, lipM),
@@ -49,6 +54,8 @@ namespace GE.Survival.Loop.Grid
             Where<PressSettings>(Live);
             H<PressSettings>("grid.press_up_m", s => s.upM, (s, v) => s.upM = v);
             H<PressSettings>("grid.press_down_m", s => s.downM, (s, v) => s.downM = v);
+            H<PressSettings>("grid.press_down_deep_m", s => s.deepM, (s, v) => s.deepM = v);
+            H<PressSettings>("grid.press_deep_sides", s => s.deepSides, (s, v) => s.deepSides = v);
             H<PressSettings>("grid.press_flat_m", s => s.flatM, (s, v) => s.flatM = v);
             H<PressSettings>("grid.press_blend_m", s => s.blendM, (s, v) => s.blendM = v);
             H<PressSettings>("grid.press_lip_m", s => s.lipM, (s, v) => s.lipM = v);
@@ -101,7 +108,7 @@ namespace GE.Survival.Loop.Grid
 
         GroundData PressLand => one && one.Valley != null ? one.Valley.Ground : null;
 
-        static bool SameRule(in LandPress.Rule a, in LandPress.Rule b) => a.Up == b.Up && a.Down == b.Down && a.Flat == b.Flat && a.Blend == b.Blend && a.Lip == b.Lip;
+        static bool SameRule(in LandPress.Rule a, in LandPress.Rule b) => a.Up == b.Up && a.Down == b.Down && a.Deep == b.Deep && a.Flat == b.Flat && a.Blend == b.Blend && a.Lip == b.Lip;
 
         // ---- where the land cannot move ----
         // the beds the wreck's pieces and its fires lie on are stamps of the seed (LandStamps, mode Level), so a load knows them before the wreck stands
@@ -118,8 +125,19 @@ namespace GE.Survival.Loop.Grid
             return free;
         }
 
+        static readonly Vector2Int[] FourSides = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+        readonly List<int> pressSides = new List<int>();
+
         /// <summary>The level a block of a build that presses takes on this square. deepest: how far its top lies over the pressed land at most</summary>
-        public int PressFoot(Slab s, Vector2Int k, out float deepest) => LandPress.Level(PressLand, CellWorld(s, k), s.Yaw, cellM, s.Level0, flatSpreadM, PressFree, PressSettings.Live.Rule, out deepest);
+        public int PressFoot(Slab s, Vector2Int k, out float deepest)
+        {
+            pressSides.Clear();
+            foreach (var d in FourSides)
+                if (s.Cells.TryGetValue(k + d, out var c) && c.Block)
+                    pressSides.Add(c.BlockLv);
+            int need = Mathf.Clamp(Mathf.RoundToInt(PressSettings.Live.deepSides), 1, 4);
+            return LandPress.LevelBySides(PressLand, CellWorld(s, k), s.Yaw, cellM, s.Level0, flatSpreadM, PressFree, PressSettings.Live.Rule, pressSides, need, out deepest);
+        }
 
         /// <summary>The extra questions for a first block when blocks press. fall: how far the ground falls on its square</summary>
         bool PressFirst(Vector3 at, float yaw, float fall, out string why)

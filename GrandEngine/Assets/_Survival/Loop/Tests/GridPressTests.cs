@@ -54,12 +54,49 @@ namespace GE.Survival.Loop.Tests
                 return new Vector3(k.x * c + k.y * n, 0f, k.y * c - k.x * n);
             }
 
+            readonly Dictionary<Vector2Int, int> levels = new Dictionary<Vector2Int, int>();
+
+            public int Ask(Vector2Int k)
+            {
+                var sides = new List<int>();
+                foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                    if (Blocks.ContainsKey(k + d))
+                        sides.Add(levels[k + d]);
+                return LandPress.LevelBySides(G, Mid(k), Yaw, 1f, Level0, LetThrough, null, Rule, sides, 3, out _);
+            }
+
+            public int Alone(Vector2Int k) => LandPress.Level(G, Mid(k), Yaw, 1f, Level0, LetThrough, null, Rule, out _);
+
             public int Set(Vector2Int k)
             {
-                int lv = k == Vector2Int.zero ? 0 : LandPress.Level(G, Mid(k), Yaw, 1f, Level0, LetThrough, null, Rule, out _);
+                int lv = k == Vector2Int.zero ? 0 : Ask(k);
+                levels[k] = lv;
                 Blocks[k] = new LandPress.Block(Mid(k), Yaw, 1f, Level0 + lv * GridBuild.StepM);
                 Write(Blocks[k]);
                 return lv;
+            }
+
+            public int OnFloor()
+            {
+                int n = 0;
+                foreach (var k in Blocks.Keys)
+                    if (levels[k] == 0)
+                        n++;
+                return n;
+            }
+
+            // a builder who knows the rule: what would step up is left for later, until nothing else goes
+            public void Lay(List<Vector2Int> squares)
+            {
+                var todo = new List<Vector2Int>(squares);
+                todo.RemoveAll(k => Blocks.ContainsKey(k));
+                while (todo.Count > 0)
+                {
+                    int n = todo.FindIndex(k => Ask(k) == 0);
+                    n = Mathf.Max(0, n);
+                    Set(todo[n]);
+                    todo.RemoveAt(n);
+                }
             }
 
             public void Lift(Vector2Int k)
@@ -127,11 +164,12 @@ namespace GE.Survival.Loop.Tests
             var a = new Build(g1, 27f);
             var b = new Build(g2, 27f);
             var l = Floor(5);
-            foreach (var k in l)
-                a.Set(k);
+            a.Set(l[0]);
+            a.Lay(l);
             b.Set(l[0]);
-            for (int i = l.Count - 1; i > 0; i--)
-                b.Set(l[i]);
+            l.Reverse();
+            b.Lay(l);
+            Assert.That(b.OnFloor(), Is.EqualTo(a.OnFloor()), "as many squares on the floor's level");
             Assert.That(Most(Lie(g1), Lie(g2)), Is.LessThan(1.5e-3f), "the same floor laid in two orders");
         }
 
@@ -173,13 +211,13 @@ namespace GE.Survival.Loop.Tests
         public void TheLandNeverStandsOverABlockAndNeverMovesMoreThanItsCap(float slope)
         {
             var b = new Build(Land(slope), 31f);
-            foreach (var k in Floor(5))
-                b.Set(k);
+            b.Set(Vector2Int.zero);
+            b.Lay(Floor(5));
             var g = b.G;
             for (int j = 0; j < g.Nz; j++)
                 for (int i = 0; i < g.Nx; i++)
                 {
-                    Assert.That(g.LandAt(i, j), Is.InRange(-Rule.Down - 1e-4f, Rule.Up + 1e-4f));
+                    Assert.That(g.LandAt(i, j), Is.InRange(-Rule.Deep - 1e-4f, Rule.Up + 1e-4f));
                     float x = g.Origin.x + i * g.Cell;
                     float z = g.Origin.y + j * g.Cell;
                     foreach (var o in b.Blocks.Values)
@@ -212,6 +250,166 @@ namespace GE.Survival.Loop.Tests
                 last = lv;
             }
             Assert.That(last, Is.GreaterThanOrEqualTo(2));
+        }
+
+        [Test]
+        public void PastTheCapABlockGoesLevelOnlyWithThreeSidesOfFoundation()
+        {
+            // a knob in the hill, 1.5 m over the floor, half a metre behind one square: every other takes a block by itself
+            var g = Land(0f, 0.5f, 0f);
+            for (int j = 0; j < g.Nz; j++)
+                for (int i = 0; i < g.Nx; i++)
+                {
+                    float x = g.Origin.x + i * g.Cell;
+                    float z = g.Origin.y + j * g.Cell;
+                    if (Mathf.Abs(x) < 0.1f && Mathf.Abs(z - 3f) < 0.1f)
+                        g.SetGenerated(i, j, 101.5f, 0.5f, default);
+                }
+            var b = new Build(g, 0f);
+            var knob = new Vector2Int(0, 2);
+            b.Set(Vector2Int.zero);
+            b.Set(new Vector2Int(0, 1));
+            Assert.That(b.Ask(knob), Is.EqualTo(2), "one side: a metre up, as ever");
+            b.Set(new Vector2Int(1, 1));
+            b.Set(new Vector2Int(1, 2));
+            Assert.That(b.Ask(knob), Is.EqualTo(2), "two sides");
+            b.Set(new Vector2Int(-1, 1));
+            b.Set(new Vector2Int(-1, 2));
+            Assert.That(b.Set(knob), Is.EqualTo(0), "three sides: level with the floor");
+            Assert.That(g.SurfaceHeight(0f, 3f), Is.EqualTo(b.Blocks[knob].Top - Rule.Lip).Within(0.01f), "its land is cut down to the floor");
+
+            // a neighbour taken up: it stays, and its land stays cut
+            b.Take(new Vector2Int(1, 2));
+            Assert.That(g.SurfaceHeight(0f, 3f), Is.EqualTo(b.Blocks[knob].Top - Rule.Lip).Within(0.01f), "it stays cut when a side is taken");
+            // taken up itself it asks for its three sides again
+            b.Take(knob);
+            Assert.That(b.Set(knob), Is.EqualTo(2), "set anew with two sides");
+        }
+
+        [Test]
+        public void DeeperThanTheDeepCapItStepsUpAlsoWithThreeSides()
+        {
+            var b = Notch(102.4f);
+            b.Set(new Vector2Int(-1, 2));
+            Assert.That(b.Ask(new Vector2Int(0, 2)), Is.EqualTo(4), "a cut of 2.4 m at the floor's level is too deep: as today it steps up");
+        }
+
+        // the same on an upper floor: three sides of ITS level, not of the lowest
+        [Test]
+        public void AnUpperFloorFillsItsOwnNotch()
+        {
+            var g = Land(0f, 0.5f, 0f);
+            for (int j = 0; j < g.Nz; j++)
+                for (int i = 0; i < g.Nx; i++)
+                    if (g.Origin.y + j * g.Cell > 2.2f)
+                        g.SetGenerated(i, j, Mathf.Abs(g.Origin.x + i * g.Cell) < 0.1f && Mathf.Abs(g.Origin.y + j * g.Cell - 6f) < 0.1f ? 102.7f : 101.2f, 0.5f, default);
+            var b = new Build(g, 0f);
+            for (int z = 0; z <= 4; z++)
+                b.Set(new Vector2Int(0, z));
+            foreach (var k in new[] { new Vector2Int(1, 4), new Vector2Int(-1, 4), new Vector2Int(1, 5), new Vector2Int(-1, 5) })
+                b.Set(k);
+            int upper = b.Ask(new Vector2Int(1, 5));
+            Assert.That(upper, Is.EqualTo(2));
+            Assert.That(b.Alone(new Vector2Int(0, 5)), Is.GreaterThan(upper));
+            Assert.That(b.Ask(new Vector2Int(0, 5)), Is.EqualTo(upper));
+        }
+
+        // can a 5 x 5 be laid on ONE level: from the middle, from the uphill edge, from the downhill edge; by a builder who leaves the
+        // squares that would step up for last, and the worst of 20 orders by chance
+        [Test]
+        public void WhereAFloorMustBegin()
+        {
+            foreach (float bumps in new[] { 0f, 0.15f })
+                foreach (float slope in new[] { 5f, 10f, 15f, 18f, 20f, 22f, 25f, 30f })
+                {
+                    string line = $"5 x 5 on {slope:0} degrees, bumps {bumps * 100f:0} cm, blocks on the floor's level:";
+                    foreach (var (name, z0) in new[] { ("middle", -2), ("uphill edge", -4), ("downhill edge", 0) })
+                    {
+                        var l = new List<Vector2Int>();
+                        for (int j = z0; j < z0 + 5; j++)
+                            for (int i = -2; i <= 2; i++)
+                                l.Add(new Vector2Int(i, j));
+                        var b = new Build(Land(slope, 0.5f, bumps), 0f);
+                        b.Set(Vector2Int.zero);
+                        b.Lay(l);
+                        int alone = 0;
+                        foreach (var k in l)
+                            if (k == Vector2Int.zero || b.Alone(k) == 0)
+                                alone++;
+                        int worst = 25;
+                        var rnd = new System.Random(7);
+                        for (int t = 0; t < 20; t++)
+                        {
+                            var o = new List<Vector2Int>(l);
+                            for (int n = o.Count - 1; n > 0; n--)
+                            {
+                                int m = rnd.Next(n + 1);
+                                (o[n], o[m]) = (o[m], o[n]);
+                            }
+                            var c = new Build(Land(slope, 0.5f, bumps), 0f);
+                            c.Set(Vector2Int.zero);
+                            foreach (var k in o)
+                                if (k != Vector2Int.zero)
+                                    c.Set(k);
+                            worst = Mathf.Min(worst, c.OnFloor());
+                        }
+                        line += $" from the {name} {b.OnFloor()} of 25 ({alone} without the new rule, worst order {worst});";
+                        Assert.That(b.OnFloor(), Is.GreaterThanOrEqualTo(alone));
+                        Assert.That(worst, Is.GreaterThanOrEqualTo(alone));
+                        if (name == "uphill edge" && slope <= 25f)
+                            Assert.That(b.OnFloor(), Is.EqualTo(25), line);
+                    }
+                    Console.WriteLine(line);
+                }
+        }
+
+        // flat land with one point that stands high half a metre behind the square (0, 2): only that square's own flat edge reaches it. And the floor round it but for its third side
+        static Build Notch(float high)
+        {
+            var g = Land(0f, 0.5f, 0f);
+            g.Nearest(0f, 3f, out int i, out int j);
+            g.SetGenerated(i, j, high, 0.5f, default);
+            var b = new Build(g, 0f);
+            foreach (var k in new[] { new Vector2Int(0, 0), new Vector2Int(0, 1), new Vector2Int(1, 1), new Vector2Int(-1, 1), new Vector2Int(1, 2) })
+                b.Set(k);
+            return b;
+        }
+
+        // two players at the same moment: the order of the two calls decides, and every PC that gets them in that order has the same floor
+        [Test]
+        public void TwoPlayersAtOneNotch()
+        {
+            var a = Notch(101.5f);
+            a.Set(new Vector2Int(-1, 2));
+            Assert.That(a.Set(new Vector2Int(0, 2)), Is.EqualTo(0), "the side first: level");
+            var b = Notch(101.5f);
+            Assert.That(b.Set(new Vector2Int(0, 2)), Is.EqualTo(2), "the notch first: a metre up");
+            b.Set(new Vector2Int(-1, 2));
+            b.Take(new Vector2Int(0, 2));
+            Assert.That(b.Set(new Vector2Int(0, 2)), Is.EqualTo(0), "taken up and set again: level");
+            Assert.That(Most(Lie(a.G), Lie(b.G)), Is.LessThan(1.5e-3f), "then both lie the same");
+        }
+
+        // the walls of the deepest cut: how steep the bank stands behind a block 1, 1.5 and 2 m in the hill
+        [Test]
+        public void HowSteepTheDeepCutsBankIs()
+        {
+            foreach (float slope in new[] { 20f, 30f })
+                foreach (float cut in new[] { 1f, 1.5f, 2f })
+                {
+                    var g = Land(slope, 0.25f, 0f);
+                    float rise = Mathf.Tan(slope * Mathf.Deg2Rad);
+                    // tops so that the highest land in the flat half metre lies "cut" over them
+                    var l = new List<LandPress.Block>();
+                    for (int i = -2; i <= 2; i++)
+                        l.Add(new LandPress.Block(new Vector3(i, 0f, 0f), 0f, 1f, 100.5f + 1f * rise - cut + Rule.Lip));
+                    LandPress.Write(g, l, new Rect(-6f, -4f, 12f, 8f), null, Rule);
+                    float steep = 0f;
+                    for (float z = 0.5f; z < 3.5f; z += 0.25f)
+                        steep = Mathf.Max(steep, (g.SurfaceHeight(0f, z + 0.25f) - g.SurfaceHeight(0f, z)) / 0.25f);
+                    Console.WriteLine($"the bank uphill of a cut of {cut:0.0} m on {slope:0} degrees: {Mathf.Atan(steep) * Mathf.Rad2Deg:0} degrees at its steepest");
+                    Assert.That(g.LandAt(g.Nx / 2, g.Nz / 2), Is.LessThan(0f));
+                }
         }
 
         // run 1 of the play gate: a spike of snow stood beside the one block that was a metre up

@@ -104,6 +104,16 @@ namespace GE.Survival.Hud.EditorTools
 
         static string GpWhere(object o, float was)
         {
+            if (gpLast != null && o is WoodAxe.Standing t)
+            {
+                // is it the tree that did not ride, or the snow beside it that was trodden
+                var gd = O.Valley.Ground;
+                gd.Nearest(t.At.x, t.At.z, out int i, out int j);
+                var w = gd.Origin + new Vector2(i, j) * gd.Cell;
+                float snow = gd.SurfaceHeight(w.x, w.y) - LandPress.Natural(gd, i, j) - gd.LandAt(i, j);
+                var l = Quaternion.Euler(0f, -gpLast.Yaw, 0f) * (t.At - gpLast.At);
+                return $" (at {l.x:0.0},{l.z:0.0} from the first block; the land moved {gd.LandAt(i, j):0.00} m there, the snow lies {snow * 100f:0} cm against the seed's)";
+            }
             if (gpLast == null || !(o is WoodPiece p))
                 return "";
             var inv = Quaternion.Euler(0f, -gpLast.Yaw, 0f);
@@ -183,7 +193,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(inside == 0, $"{name}: no trunk stands in a block ({near.Count} trees within 6 m; {inside} in a block{told})");
         }
 
-        static IEnumerator GpFloor(GridBuild g, Vector3 at, float yaw, string name, string still, bool walkUp = true)
+        static IEnumerator GpFloor(GridBuild g, Vector3 at, float yaw, string name, string still, bool walkUp = true, int nearRow = -2, bool levelFirst = false)
         {
             gpLast = null;
             O.Valley.Player.Teleport(Ground(at + Quaternion.Euler(0f, yaw, 0f) * new Vector3(7f, 0f, -4f)) + Vector3.up * 0.1f, yaw);
@@ -213,18 +223,26 @@ namespace GE.Survival.Hud.EditorTools
             int refused = 0;
             var s = (GridBuild.Slab)null;
             var order = new List<Vector2Int>();
-            for (int j = -2; j <= 2; j++)
+            for (int j = nearRow; j < nearRow + 5; j++)
                 for (int i = -2; i <= 2; i++)
                     order.Add(new Vector2Int(i, j));
             order = order.OrderBy(k => Mathf.Abs(k.x) + Mathf.Abs(k.y)).ThenBy(k => k.y).ToList();
             var levels = new Dictionary<int, int>();
             pcNext = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
-            foreach (var k in order)
+            while (order.Count > 0)
             {
+                // levelFirst: a builder who leaves the squares that would step up for last
+                int next = 0;
+                if (levelFirst && s != null)
+                    next = Mathf.Max(0, order.FindIndex(q => g.BlockOk(s, q, out int l, out _) && l == 0));
+                var k = order[next];
+                order.RemoveAt(next);
                 int lv = 0;
                 if (s != null && !g.BlockOk(s, k, out lv, out why))
                 {
                     refused++;
+                    if (levelFirst)
+                        Log($"   {name}: {k} refused: '{why}'");
                     FdCount(gpWords, FdKey(why));
                     continue;
                 }
@@ -278,7 +296,7 @@ namespace GE.Survival.Hud.EditorTools
                     up = Mathf.Max(up, gd.LandAt(pi, pj));
                     down = Mathf.Min(down, gd.LandAt(pi, pj));
                     var l = Quaternion.Euler(0f, -s.Yaw, 0f) * (p - s.At);
-                    if (Mathf.Max(Mathf.Abs(l.x), Mathf.Abs(l.z)) < 2.5f)
+                    if (Mathf.Max(Mathf.Abs(l.x), Mathf.Abs(l.z - (nearRow + 2f))) < 2.5f)
                         continue;
                     float h = FdH(p.x, p.z);
                     float dx = FdH(p.x + gd.Cell, p.z) - h;
