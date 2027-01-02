@@ -13,7 +13,7 @@ namespace GE.Survival.Move
         // the way through the air: m on firm ground, s
         public float farM = 3.6f, airS = 0.45f;
         // the second press counts from so long before he lands till so long after, s
-        public float earlyS = 0.22f, lateS = 0.06f;
+        public float earlyS = 0.2f, lateS = 0.06f;
         public float rollS = 0.5f;
         // the part of the speed he leapt with that he has after the roll (never under his walk)
         public float keepShare = 0.9f;
@@ -21,6 +21,8 @@ namespace GE.Survival.Move
         public float stamina = 18f;
         // a press while he cannot leap yet is kept for so long, s
         public float askS = 0.25f;
+        // no move key held: 0 = he leaps the way he looks, 1 = backward
+        public float noKeyBack;
     }
 
     public sealed partial class MoveAct
@@ -82,7 +84,7 @@ namespace GE.Survival.Move
             if (Time.time - askT > leap.askS) return;
             if (Now != Act.None || !w || w.Swimming || OnWall || Held || !w.Grounded || Time.time < KnockedUntil) return;
             askT = -9f;
-            Leap(held != Vector3.zero ? held : looks);
+            Leap(held != Vector3.zero ? held : leap.noKeyBack > 0.5f ? -looks : looks);
         }
 
         void Leap(Vector3 d)

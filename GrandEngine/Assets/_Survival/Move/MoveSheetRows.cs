@@ -25,6 +25,7 @@ namespace GE.Survival.Move
             H<LeapSettings>("leap.roll_s", s => s.rollS, (s, v) => s.rollS = v);
             H<LeapSettings>("leap.keep_share", s => s.keepShare, (s, v) => s.keepShare = v);
             H<LeapSettings>("leap.up_s", s => s.upS, (s, v) => s.upS = v);
+            H<LeapSettings>("leap.no_key_back", s => s.noKeyBack, (s, v) => s.noKeyBack = v);
             H<LeapSettings>("leap.stamina", s => s.stamina, (s, v) => s.stamina = v);
             H<MoveSettings>("player.walk", s => s.player.walkSpeed, (s, v) => s.player.walkSpeed = v);
             H<MoveSettings>("player.walk_x", s => s.climb.walkSpeedMul, (s, v) => s.climb.walkSpeedMul = v);
