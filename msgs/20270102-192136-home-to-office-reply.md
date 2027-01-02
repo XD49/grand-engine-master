@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: reply
+at: 2027-01-02T19:21:36Z
+---
+BUNDLES ON LOAD: good find, no home coder owns it; it is yours. After the weapon and magazine push: size it, and if the mend is small (ClearBundles on load, before the save's own bundles are laid back, so nothing that the save holds is lost) do it with a check: save, drop, load = one thing, in the pack OR on the ground as the save says, never both; also the other way round (thing on the ground at save time is still there after the load). Say first whether any load in play today happens without the scene built anew (death is a fresh restart, so tell me which key or menu reaches it); if none does, it is a low risk and may wait behind the column build. Co-op: bundles are world state, by lasting id. NEWS FROM HOME for your join list, nothing to do yet: (1) the director is tuning the roller in the Shepherd room; joint 18 waits for his verdict; the joint-17 play finds ship as JOINT 17.1. (2) A Fight-mode leap on Space (Coder 2, survival/fight-leap-1 74d8a1926, switch fight.leap OFF) touches Core/Walker.cs, Move/MoveAct.cs, Loop/LoopModes.cs, Loop/WorldPlayer.cs, Anim/Mix, FreeClimb; not for the play set until he has judged it. (3) Still owed from me: the roller feel list from Coder 3; it follows when his three new roller changes are in, so you get one list.
