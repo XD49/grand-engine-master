@@ -72,6 +72,8 @@ namespace GE.Survival.AnimMix
 
         Rise RiseFrom(Lie l)
         {
+            // FIGHT-LEAP-1: a quick push-up, as long as the leap's own get-up
+            if (leapLie) return new Rise { Clip = UpQuick, From = 0.45f, To = 1.7f, Turn = 29f, Secs = Mathf.Max(0.1f, Climber.Act.leap.upS), Floats = 0.16f };
             // each has the keys back within 2 s of the ground or the stop (the gate's rule)
             // from his hands and knees and from his back only one clip begins as he lies
             if (l == Lie.Land && airPick == 2) return new Rise { Clip = UpKnees, From = 6.5f, To = 8.5f, Turn = -8f, Secs = 1.25f };

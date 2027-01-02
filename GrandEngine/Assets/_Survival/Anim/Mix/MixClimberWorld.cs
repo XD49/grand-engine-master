@@ -123,6 +123,7 @@ namespace GE.Survival.AnimMix
             if (!Mix.Climbing) autoDown = false;
             if (!Mix.Climbing) airHold = false; Player.Held = airHold; HangTick();
             if (turnLeft > 0f && (busy || MoveAct.Busy || !Player.Grounded)) TurnOff();
+            if (!busy && LeapKeys()) return;
             if (busy || MoveAct.Busy) return;
             if (turnLeft > 0f) { turnLeft -= Time.deltaTime; if (turnLeft > 0f) return; Player.SetSpeedShare(turnKey, 1f); Key(turnInto); if (!Mix.Climbing && catchUntil <= 0f) Mix.FaceFree(); return; } // turned round: now the climb, or the jump and the catch
             if (Mix.TurningTo && catchUntil <= 0f && !Mix.ActFaces) Mix.FaceFree(); // the catch did not come
@@ -133,7 +134,8 @@ namespace GE.Survival.AnimMix
                 else if (!Player.Grounded && catchTop - Player.transform.position.y >= S.ledge.jumpTo) { var ft = Player.transform.position; bool top = ft.y <= catchPrevY; catchPrevY = ft.y; if (catchTop - ft.y <= S.ledge.catchAtM || top) { if (TryUpFaced(ft, catchFwd)) { Starts++; AirCatches++; JumpCatches++; catchUntil = 0f; tapT = -9f; return; } else if (top) catchUntil = 0f; } }
             }
             var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null;
-            if (play && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
+            if (MoveAct.LeapKeys) play = false; // FIGHT-LEAP-1: Space was the leap
+            if (play && !MoveAct.LeapOn && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
             if (TestKey || (play && kb.spaceKey.wasPressedThisFrame)) { bool test = TestKey; TestKey = false; spaceT = Time.time; Key(test && TestDir != Vector3.zero ? Flat(TestDir).normalized : HeldDir(), test); }
             // ANIM-3 (director 12-23: 'to climb down is to walk straight at the ledge and it auto triggers', only where the drop is a bit above fall damage): no key. A walk (not a sprint) held downHoldS within downAtDeg of straight out over an edge that is downNearM ahead, the ground under it downFromM or more below his feet. Lower drops: he walks off. Space is the jump
             var Rl = S.ledge; bool atEdge = false, near = false; var hd = Rl.downFromM > 0f && Player.Grounded && !Player.Sprint && !Mix.Climbing && !Mix.ClimbExiting && Time.time - spaceT > 0.3f ? HeldDir() : Vector3.zero;
@@ -149,6 +151,18 @@ namespace GE.Survival.AnimMix
         /// <summary>He hangs by his hands on the edge he caught: W or Space pulls him up, S or Left Ctrl lets go</summary>
         public bool Hanging => gapHang && Mix.Climbing && Mix.ClimbHeld; /// <summary>Catches of a far edge at the end of a jump; the test's own pull-up key; why the last jump at an edge was no catch</summary>
         public int GapCatches { get; private set; } public bool TestPull; public string GapNote { get; private set; } = ""; public float HangS { get; private set; } bool gapHang, HangLetGo, airHold; Vector3 gapGo; float gapGoT = -9f; float gapPrevY = float.NaN;
+        // FIGHT-LEAP-1: in fight mode Space is the leap and nothing else. True: he is in one, the climb's keys wait
+        bool LeapKeys()
+        {
+            if (!Act) return false;
+            var kb = Keyboard.current;
+            if (MoveAct.LeapKeys)
+            {
+                if (Input && Input.enabled && kb != null && kb.spaceKey.wasPressedThisFrame) Act.LeapKey();
+                Act.LeapTick(HeldDir(), Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * Vector3.forward).normalized);
+            }
+            return Act.Leaping;
+        }
         void OnDisable() { airHold = gapHang = false; if (Player) { Player.Held = false; Player.SetSpeedShare(turnKey, 1f); } turnLeft = 0f; }
         // ANIM-3: he let go of an edge: his hands stay out of the face, and off a hang he drifts a small step away from it as he falls (he came down with a toe 12 cm in the wall)
         Vector3 awayV; float awayT;

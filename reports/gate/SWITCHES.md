@@ -745,6 +745,14 @@
 - **To turn it on:** write `forest.rows,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `forest.rows,0`
 
+### The leap on Space in fight mode
+
+- **Its name in the file:** `fight.leap`
+- **What it does:** FIGHT-LEAP-1 (the director, 3 Jan). In fight mode **Space** always leaps, the way the move keys point (none: the way he looks). He lands lying and lies there till a move key is held, then stands up and goes on. Space once more just before he lands turns the landing into a roll and he keeps most of his speed; one try for each leap. **Left Ctrl** is only the crouch, standing or moving, in both modes. In work mode Space is the jump and the climb as before, and there is no dodge. Numbers: the `leap.` rows.
+- **Default: OFF.** Off means the dive on Left Ctrl with a direction held, as before.
+- **To turn it on:** write `fight.leap,1`
+- **To turn it off again:** delete the row, or write `fight.leap,0`
+
 ### The processes (sawing place and plate)
 
 - **Its name in the file:** `make.processes`

@@ -799,3 +799,11 @@ roller.core_push_m,1.5,m a round in its eye pushes it back,0,8
 guard.flow_deg_s,35,degrees a second the shield goes round the Shepherd toward the threat at most,2,360
 guard.sway_deg,5,degrees the standing shield rocks to and fro,0,30
 roller.hit_breaks,1,1 = a round ends its look or its spin-up and it must begin again (a Coder reading not the director); 0 = it is only held up for the stun and goes on,0,1
+leap.far_m,3.6,m a leap in fight mode carries him on firm ground (deep snow shortens it),0.5,10
+leap.air_s,0.45,s in the air,0.15,2
+leap.early_s,0.22,s before he lands from which a second press of Space rolls him up; larger = easier,0,1
+leap.late_s,0.06,s after he lands that the press still counts,0,0.5
+leap.roll_s,0.5,s the roll takes till he walks again,0.15,2
+leap.keep_share,0.9,share of the speed he leapt with that he has after the roll; never under his walk,0,1.5
+leap.up_s,0.65,s to stand up from lying once a move key is held,0.15,3
+leap.stamina,18,stamina a leap costs (as the old dodge),0,100

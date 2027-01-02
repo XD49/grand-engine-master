@@ -189,6 +189,7 @@ namespace GE.Survival.AnimMix
         {
             if (!S.fallClips || !LieBind()) return;
             if (lying == Lie.None) Pick();
+            if (leapLie) airPick = 0;
             airLand = lying == Lie.Air && how == Lie.Land;
             if (lying == Lie.None && bone != null && lieK <= 0f)
             {
@@ -261,6 +262,7 @@ namespace GE.Survival.AnimMix
 
         void LieStep(float dt)
         {
+            LeapLieStep();
             if (fallOut && (lying == Lie.None || lying == Lie.Air))
             {
                 fallOutGround = Player.Grounded ? fallOutGround + dt : 0f;
@@ -294,7 +296,7 @@ namespace GE.Survival.AnimMix
             }
             if (lying == Lie.None) return;
             // no gun, no jump and no dive from the ground (not in the air: there the move rules would forget the height he fell from)
-            if (lying != Lie.Air) MoveAct.KnockedUntil = Mathf.Max(MoveAct.KnockedUntil, Time.time + 0.1f);
+            if (lying != Lie.Air && !leapLie) MoveAct.KnockedUntil = Mathf.Max(MoveAct.KnockedUntil, Time.time + 0.1f);
             var feet = Player.transform.position;
             float moved = (feet - lieWas).magnitude;
             lieWas = feet;
@@ -364,7 +366,13 @@ namespace GE.Survival.AnimMix
                 {
                 // from the air: the clip's own drop to the ground near its own speed (faster, his body would jump), the lying still after it quickly
                 lieAt[FlatC] += dt * (!airLand ? FlatSpeed : lieAt[FlatC] < 0.35f ? AirSpeed : 3f);
-                if (lieAt[FlatC] >= FlatTo) UpBegin();
+                if (leapLie)
+                {
+                    // he lies till the leap's own rule gets him up
+                    lieAt[FlatC] = Mathf.Min(lieAt[FlatC], FlatTo);
+                    if (Climber.Act.Now == MoveAct.Act.Rise) UpBegin();
+                }
+                else if (lieAt[FlatC] >= FlatTo) UpBegin();
                 }
             }
             else if (lying == Lie.GetUp)
@@ -379,7 +387,7 @@ namespace GE.Survival.AnimMix
                 lieWas = Player.transform.position;
                 // the keys cut each get-up at the same part of it
                 bool cut = upU * S.getUpS >= S.getUpCutS && Vector2.ClampMagnitude(Player.Move, 1f).magnitude >= 0.3f;
-                if (upU >= 1f || cut) LieEnd();
+                if ((upU >= 1f || cut) && !leapLie) LieEnd();
             }
             float fr = rollPh - Mathf.Floor(rollPh);
             lieAt[RollC] = Mathf.Lerp(RollFrom, RollTo, fr);

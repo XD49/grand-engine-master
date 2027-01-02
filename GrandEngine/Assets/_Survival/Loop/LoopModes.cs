@@ -90,6 +90,7 @@ namespace GE.Survival.Loop
             HasWeapon = false;
             Refusals = 0;
             RefusedWhy = "";
+            MoveAct.InFight = () => active ? WeaponOut : WorldPlayer.I && WorldPlayer.I.RifleOut; // FIGHT-LEAP-1
             GE.Survival.Inventory.OneWindow.Turned = () => { if (Application.isPlaying) Match(); }; // PACK-WINDOW-1
         }
 

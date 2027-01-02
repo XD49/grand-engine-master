@@ -576,6 +576,7 @@ namespace GE.Survival.AnimMix
         float RollFacing() { float u = Mathf.Clamp01((Time.time - rollT0) / Mathf.Max(0.01f, Settings.rollTurnInS)); return Mathf.LerpAngle(rollFrom, rollYaw, u * u * (3f - 2f * u)); }
         void StartRoll(Vector3 v)
         {
+            if (act.Leaping) { StartLeap(); return; }
             var s = Settings; var d = v.sqrMagnitude > 0.04f ? v.normalized : transform.forward; float dyaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, rel = Mathf.DeltaAngle(BodyYaw, dyaw);
             string state, clip; rollMirror = false;
             if (s.rollSideClips > 0.5f && Mathf.Abs(rel) > 50f && Mathf.Abs(rel) < 130f) { bool left = rel < 0f; state = left ? "Roll L" : "Roll R"; clip = "roll left"; rollMirror = !left; rollYaw = dyaw + (left ? 90f : -90f); }
@@ -615,8 +616,9 @@ namespace GE.Survival.AnimMix
             float aimYaw = Cam ? Cam.Yaw : Walker.Yaw; bool busy = MoveAct.Busy;
             // ---- the roll: the game's dive (MoveAct: it moves the capsule and tips this body) plays a roll clip instead of the tip ----
             if (!act) act = Walker.GetComponent<MoveAct>();
-            bool diving = act && !Dead && (act.Now == MoveAct.Act.Dive || act.Now == MoveAct.Act.Prone);
+            bool diving = act && !Dead && (act.Leaping || act.Now == MoveAct.Act.Dive || act.Now == MoveAct.Act.Prone);
             if (diving && !rolling) StartRoll(v);
+            if (rolling && act && act.Leaping) LeapRate();
             else if (!diving && rolling) { rolling = false; rollYawPending = true; if (timingHeld && act) { act.settings.diveS = keepDiveS; act.settings.getUpS = keepGetUpS; } timingHeld = false; }
             if (!busy) freeSpeed = Speed;
 
