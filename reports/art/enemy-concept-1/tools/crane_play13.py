@@ -13,9 +13,9 @@ A21 = [          # the same for armour21.py (the work light and the walk drive's
 ]
 TRIMS = [          # (what, old text, new text): the part is cut, never the animation
  ('Shoulder shield (Plate_6): same outline, but now a 5 cm slab 13 cm nearer the body with no side walls, its boss only 8 mm proud, its hub flush. The staff and the drop weight are carried 6 cm outside the upper arm; the shield has to fit in that gap',
-  "pan('Plate_6_ShoulderGuard', fr, sym([(0, 0.84), (0.40, 0.84), (0.72, 0.16), (0.72, -0.26), (0.44, -0.84), (0, -0.84)]), 1.50, 0.08, 0.14)", "pan('Plate_6_ShoulderGuard', fr, sym([(0, 0.84), (0.40, 0.84), (0.72, 0.16), (0.72, -0.26), (0.44, -0.84), (0, -0.84)]), SH_H, SH_C, SH_D)"),
+  "pan('Plate_6_ShoulderGuard', fr, sym([(0, 0.84), (0.40, 0.84), (0.72, 0.16), (0.72, -0.26), (0.44, -0.84), (0, -0.84)]), 1.50, 0.08, 0.14)", "pan('Plate_6_ShoulderGuard', fr, sym([(0, 0.84), (0.40, 0.84), (SH_W, 0.16), (0.72, -0.26), (0.44, -0.84), (0, -0.84)]), SH_H, SH_C, SH_D, SH_TH)"),
  ('', "(0.25, -0.40), (0, -0.40)]), 1.54, 0.04, 0)", "(0.25, -0.40), (0, -0.40)]), SH_H + 0.008, 0.008, 0)"),
- ('', "rod('Plate_6_ShoulderGuard', STEEL, Bf(-1.40, cu, cn), Bf(-1.60, cu, cn), 0.17, 8)", "rod('Plate_6_ShoulderGuard', STEEL, Bf(-(SH_H - 0.045), cu, cn), Bf(-(SH_H + 0.004), cu, cn), 0.17, 8)"),
+ ('', "rod('Plate_6_ShoulderGuard', STEEL, Bf(-1.40, cu, cn), Bf(-1.60, cu, cn), 0.17, 8)", "rod('Plate_6_ShoulderGuard', STEEL, Bf(-(SH_H - SH_TH + 0.005), cu, cn), Bf(-(SH_H + 0.004), cu, cn), 0.17, 8)"),
  ('Shoulder back wing (Plate_6) cut from 76 cm wide to 22 cm and from 118 cm tall to 93 cm: the upper arm swings through the outer part every time it lifts the staff, the lamp through the top',
   "[(-0.64, 1.42), (-1.26, 1.42), (-1.40, 1.12), (-1.40, 0.50), (-1.28, 0.24), (-0.64, 0.24)]", "[(-0.64, WING_T), (WING_A + 0.06, WING_T), (WING_A, WING_T - 0.14), (WING_A, 0.40), (WING_A + 0.06, 0.24), (-0.64, 0.24)]"),
  ('Hip guard side walls shallower: left lower 24 -> 13 cm, left upper 26 -> 17 cm (the walk drive turns inside), right lower 24 -> 18 cm (the right thigh)',
@@ -26,7 +26,7 @@ TRIMS = [          # (what, old text, new text): the part is cut, never the anim
   "    xb = s * (hh - 0.14); rod('HipShaft', STEEL, (xb, -0.56, 2.60), (xb, 0.56, 2.60), 0.075, 8)\n    for y_ in (-0.30, 0.30):", "    xb = s * (hh - 0.14); rod('HipShaft', STEEL, (xb, -0.56, 2.60), (xb, 0.56 if s < 0 else BAR_Y, 2.60), 0.075, 8)\n    for y_ in ((-0.30, 0.30) if s < 0 else (-0.48, BAR_Y - 0.12)):"),
 ]
 os.environ.setdefault('PAN0', '214')
-E = lambda k, v: float(os.environ.get(k, v)); SH_H, SH_D, WING_A, HL0, HL1, HR0, HR1, LAMPK = E('SH_H', 1.372), E('SH_D', 0.0), E('WING_A', -0.86), E('HL0', 0.13), E('HL1', 0.17), E('HR0', 0.18), E('HR1', 0.26), E('LAMPK', 0.5); SH_C = E('SH_C', 0.05); WING_T = E('WING_T', 1.17); BAR_Y = E('BAR_Y', -0.28); NOCABLE = os.environ.get('NOCABLE', '0') == '1'
+E = lambda k, v: float(os.environ.get(k, v)); SH_H, SH_D, WING_A, HL0, HL1, HR0, HR1, LAMPK = E('SH_H', 1.372), E('SH_D', 0.0), E('WING_A', -0.86), E('HL0', 0.13), E('HL1', 0.17), E('HR0', 0.18), E('HR1', 0.26), E('LAMPK', 0.5); SH_C = E('SH_C', 0.05); SH_TH = E('SH_TH', 0.05); SH_W = E('SH_W', 0.72); WING_T = E('WING_T', 1.17); BAR_Y = E('BAR_Y', -0.28); NOCABLE = os.environ.get('NOCABLE', '0') == '1'
 if os.environ.get('TRIM', '1') == '1':
     for what, old, new in TRIMS:
         assert src.count(old) == 1, old; src = src.replace(old, new)
@@ -52,6 +52,27 @@ if LAMPK != 1.0 and os.environ.get('TRIM', '1') == '1':
         for v in O[n].data.vertices: v.co *= LAMPK
     for n in ('Lamp_Head', 'Lamp_Lens'):
         m = mws[n].copy(); m.translation = P_ + LAMPK * (mws[n].translation - P_); O[n].matrix_world = m; bpy.context.view_layer.update()
+# ---------------- v13b: the work light keeps its approved size and gets a new swing instead (lampfree26.py -> lampplan26.py): only the Censer's rotation X, frames 402..1200; nothing else is keyed
+LAMPCURVE = os.environ.get('LAMPCURVE')
+if LAMPCURVE:
+    cv = json.load(open(LAMPCURVE))['curve']; act = O['Censer'].animation_data.action
+    try: fcl = list(act.fcurves)
+    except AttributeError: fcl = [fc for l in act.layers for s_ in l.strips for cb in s_.channelbags for fc in cb.fcurves]
+    fc = [f for f in fcl if f.data_path == 'rotation_euler' and f.array_index == 0][0]; n_ = 0
+    for kp in fc.keyframe_points:
+        k_ = str(int(round(kp.co.x)))
+        if k_ in cv: kp.co.y = cv[k_]; kp.handle_left.y = cv[k_]; kp.handle_right.y = cv[k_]; kp.interpolation = 'LINEAR'; n_ += 1
+    fc.update(); assert n_ == len(cv), (n_, len(cv)); print('PLAY13 lamp swing keys', n_)
+    # the head tilts in its yoke (Lamp_Head rotation X, a new keyed channel): 0 when the boom hangs straight down, up to YOKE degrees when the boom is folded back, so the lens looks ahead-down and not at its own shoulder
+    YOKE = E('YOKE', 28.0); sc_ = bpy.context.scene; hd = O['Lamp_Head']; hd.rotation_mode = 'XYZ'; tl = []
+    for f_ in range(402, 1201):
+        sc_.frame_set(f_); dv = O['Censer'].matrix_world.to_3x3() @ Vector((0, 0, -1)); tl.append(max(0.0, min(1.0, math.degrees(math.atan2(dv.y, -dv.z)) / 83.0)))
+    for it_ in range(6): tl = [tl[0]] + [0.25 * tl[i - 1] + 0.5 * tl[i] + 0.25 * tl[i + 1] for i in range(1, len(tl) - 1)] + [tl[-1]]
+    for g_ in ((402, 570, 1200), (761, 825, 1049), (905, 935)):
+        v_ = sum(tl[f_ - 402] for f_ in g_) / len(g_)
+        for f_ in g_: tl[f_ - 402] = v_
+    for i, t_ in enumerate(tl): hd.rotation_euler = (-math.radians(YOKE) * t_, 0, 0); hd.keyframe_insert('rotation_euler', frame=402 + i)
+    print('PLAY13 yoke tilt keys', len(tl), 'tilt %.0f..%.0f deg' % (YOKE * min(tl), YOKE * max(tl)))
 # ---------------- the chest bars stay out
 for n_ in ('Rags',):
     if n_ in O: bpy.data.objects.remove(O[n_], do_unlink=True)
@@ -82,7 +103,7 @@ for im in list(bpy.data.images):
 def kids(o): return [o] + [k for c in o.children for k in kids(c)]
 OBJS = kids(O['Crane']); per = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in OBJS if o.type == 'MESH'}; empt = [n for n, t in per.items() if t == 0]
 info = dict(name=NAME, objects=len(OBJS), tris=sum(per.values()), per_object=per, parents={o.name: o.parent.name if o.parent else None for o in OBJS}, materials={o.name: [m.name for m in o.data.materials] for o in OBJS if o.type == 'MESH'},
-            uv={o.name: bool(o.data.uv_layers) and any(abs(d.uv[0]) + abs(d.uv[1]) > 1e-6 for d in o.data.uv_layers[0].data) for o in OBJS if o.type == 'MESH'}, pans=PANS, trims=[t[0] for t in TRIMS + A21 if t[0]] + ['Work light (Censer boom and yoke, Lamp_Head, Lamp_Lens) made half size about its hanging point: boom 1.78 -> 0.89 m, head 66 -> 33 cm across. At full size it cut the forearm through the whole walk, and the arm drive, shoulder, back plate, right hip guard and right thigh in the attacks'] if os.environ.get('TRIM', '1') == '1' else [], trim_values=dict(WING_T=WING_T, BAR_Y=BAR_Y, NOCABLE=NOCABLE, PAN0=os.environ['PAN0'], SH_H=SH_H, SH_D=SH_D, WING_A=WING_A, HL0=HL0, HL1=HL1, HR0=HR0, HR1=HR1, LAMPK=LAMPK),
+            uv={o.name: bool(o.data.uv_layers) and any(abs(d.uv[0]) + abs(d.uv[1]) > 1e-6 for d in o.data.uv_layers[0].data) for o in OBJS if o.type == 'MESH'}, pans=PANS, trims=[t[0] for t in TRIMS + A21 if t[0]] + (['Work light (Censer boom and yoke, Lamp_Head, Lamp_Lens) made half size about its hanging point: boom 1.78 -> 0.89 m, head 66 -> 33 cm across. At full size it cut the forearm through the whole walk, and the arm drive, shoulder, back plate, right hip guard and right thigh in the attacks'] if LAMPK != 1.0 else []) if os.environ.get('TRIM', '1') == '1' else [], trim_values=dict(WING_T=WING_T, BAR_Y=BAR_Y, NOCABLE=NOCABLE, PAN0=os.environ['PAN0'], SH_H=SH_H, SH_D=SH_D, WING_A=WING_A, HL0=HL0, HL1=HL1, HR0=HR0, HR1=HR1, LAMPK=LAMPK),
             core=dict(object='Core', tris=per['Core'], materials=[m.name for m in O['Core'].data.materials], pos=[round(v, 3) for v in O['Core'].matrix_world.translation]))
 print('PLAY13', info['objects'], 'objects', info['tris'], 'tris', 'empty', empt, 'mats', sorted(m.name for m in MAT)); print('PLAY13 per', {k: per[k] for k in sorted(per)})
 json.dump(info, open(os.path.join(WORK, NAME + '.json'), 'w'), indent=1)

@@ -2,7 +2,26 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-26: THE PLAY MODEL: 24h armour built into v12, plain colours (newest). Sent to the Lead
+## STATUS 2 Jan 2027, SHEPHERD-26b: PLAY MODEL v13b (work light at full size, new swing) + the v12 moves as stills (newest). Sent to the Lead
+
+Lead's pick on 26: the work light goes back to the approved size (66 cm head) and its swing is changed instead; fix the forearm/shield crossing; recount the arm drive cover; one sheet of the v12 moves as stills for the gate.
+Model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v13b_play.fbx` (40 objects, 12,211 triangles, 6 flat materials). v13 (half lamp) is superseded.
+Finding: the full-size lamp is as wide as the arm it hangs from. It cannot get from hanging in front (walk) to hanging down (attacks) without passing through the upper arm or forearm. It now stays on the arm's back side: folded back over the arm in the walk, hanging behind the right shoulder in the attacks. 10 crossing pairs left, none new.
+
+| File | What it is |
+|---|---|
+| `SHEPHERD26b_modela.jpg` | Weak points, the lamp in the walk and in the attacks |
+| `SHEPHERD26b_movesa.jpg`, `SHEPHERD26b_movesb.jpg` | The v12 moves as stills: walk stride, plant, drop, charge haul at three heights (both charge variants), charged drop, pull-out |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v13b_play_NOTE.md` | Names for the Coder, what changed from v13, cover numbers |
+| `tools/lampfree26.py` | Map of where the lamp can be: every boom angle on every frame, counted against every other part |
+| `tools/lampplan26.py`, `tools/lamp_swing13b.json` | Picks the swing from that map (one side of the arm, loops closed); the curve used |
+| `tools/cover26.py` | How much of each weak point shows from 8 sides, plates on |
+| `tools/crane_play13.py` | Now also takes `LAMPCURVE`, `YOKE`, `SH_W`, `SH_TH` |
+| `tools/shep26b.py`, `tools/weak26b.txt`, `tools/weak26m.txt` | Sheets, weak points |
+
+Open: the lamp no longer hangs in front of the chest (changes the approved front view) and is poorly seen in the attacks; it is held still in the walk; weak points show more than on 24h (arm drive from behind 42%, walk drive from behind 52%); not opened in Unity.
+
+## STATUS 2 Jan 2027, SHEPHERD-26: THE PLAY MODEL: 24h armour built into v12, plain colours. Replaced by v13b (above)
 
 Director on 24h, 2 Jan: "I love it. The best one so far. ... Plainly as this is enough for me in play. So we can pause here too." Detail is PAUSED: no texture pass, no more plate design, no damage painting until he asks.
 One model for play: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v13_play.fbx` (40 objects, 12,211 triangles, 6 flat materials, v12 clips untouched, chest bars out).

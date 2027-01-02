@@ -1,0 +1,9 @@
+The lamp could NOT stay hanging in front of the chest. At the approved size it is as wide as the arm it hangs from. Between the walk and the attacks the arm unfolds, and the lamp would have to pass through the upper arm or the forearm. No swing avoids that; I measured every angle on every frame.
+So the lamp now rides ON TOP of the arm. In the walk it is folded back over the head, lens tilted ahead and down. In the attacks it hangs straight down behind the right shoulder, as in v12. This changes the approved front view.
+In the attacks the lamp is mostly hidden from the front by the body and the shoulder shield. As a target it is good in the walk and poor in the attacks.
+The lamp is held almost still in the walk (no bob). It only swings at the three hits. Its head tilt in the yoke is a new keyed channel (Lamp_Head).
+The weak points show MORE than on the 24h sheet. Arm drive from behind, plates on: 42% seen (29% with the wide back wing). Walk drive from behind: 52% (11% before the hip walls and pan rim were cut). Counted in the walk pose.
+Arm drive from the front: 68% seen (21% before). The big lamp used to hang in front of it.
+Shoulder shield: upper corners 12 cm narrower each side (for the 2-frame forearm crossing). It is gone.
+Still crossing, as in v12: charge spinner cage and charge light slots brush the shoulder shield and the arm drive.
+Not opened in Unity. FBX re-imported in Blender only: 40 objects, 12,211 triangles, 6 materials.
