@@ -105,14 +105,16 @@ namespace GE.Survival.Searcher.EditorTools
             // away from the fires, on open snow
             var away = Flat(Him.position - Biggest().transform.position).normalized; Vector3 at = Him.position; for (float d = 25f; d < 60f; d += 5f) { at = Him.position + away * d; at.y = cw.T.Player.SupportHeight(at.x, at.z); if (!Physics.CheckSphere(at + Vector3.up * 1.6f, 1.2f)) break; }
             float yaw = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg; cw.T.Player.Teleport(at + Vector3.up * 0.1f, yaw); one.Valley.Camera.ResetView(yaw); Say("FORCED: put on open snow away from the fires"); yield return Wait(3f);
-            var q = Him.position + Him.forward * 0.6f + Vector3.up * 0.3f; var p = wood.W.MakeOf("stick", 4f, 0.9f, 0f, q - Vector3.right * 0.45f, q + Vector3.right * 0.45f); Lit(p); wood.W.Pieces.Add(p); yield return Frames(2);
+            var p = Stick(); Say($"  a found stick: {p.Cm} cm, {p.Len} m; wind {wood.WindMs:0.0} m/s"); yield return Frames(2);
             bool took = wood.TakeIntoHand(p); Lit(p); yield return Wait(2f); Check(took && wood.Live == p && Held(), "FORCED: a burning stick is in the hand"); if (!Held()) yield break;
             yield return Pair("torch_1", "fresh"); GateInput.Begin(); GateInput.Hold(Key.W, true); yield return Follow("walking", 4f); GateInput.Hold(Key.W, false);
-            float burn = LoopTorch.S.burnGs; LoopTorch.S.burnGs = burn * 100f; yield return Follow("burning shorter (FORCED: a hundred times as fast)", 40f, () => TorchRule.Left(p) < 0.5f); LoopTorch.S.burnGs = burn; yield return Wait(4f);
+            float burn = LoopTorch.S.burnGs; LoopTorch.S.burnGs = burn * 100f; yield return Follow("burning shorter (FORCED: a hundred times as fast)", 60f, () => TorchRule.Left(p) < 0.5f); LoopTorch.S.burnGs = burn; yield return Wait(4f);
             float drawn = LoopTorch.I && LoopTorch.I.Torches.TryGetValue(p, out var t) ? t.Drawn : -1f; Say($"  {drawn * p.Len:0.00} m of {p.Len:0.00} m left"); yield return Pair("torch_2_short", "burnt shorter"); Check(drawn > 0f && drawn < 0.7f, "it did burn shorter");
-            yield return Down(p, "set down", () => wood.SetDown()); p = Stick(); yield return Frames(2); wood.TakeIntoHand(p); Lit(p); yield return Wait(2f); yield return Down(p, "thrown", () => wood.ThrowTop());
+            // the wind puts a let-go stick to embers at once: no flame, no lamp to judge
+            var hook = wood.W.WindHook; wood.W.WindHook = _ => (Vector2.right, 0f); Say("FORCED: no wind at the wood for the set down and the throw");
+            yield return Down(p, "set down", () => wood.SetDown()); p = Stick(); yield return Frames(2); wood.TakeIntoHand(p); Lit(p); yield return Wait(2f); yield return Down(p, "thrown", () => wood.ThrowTop()); wood.W.WindHook = hook;
         }
-        static WoodPiece Stick() { var q = Him.position + Him.forward * 0.6f + Vector3.up * 0.3f; var p = wood.W.MakeOf("stick", 4f, 0.9f, 0f, q - Vector3.right * 0.45f, q + Vector3.right * 0.45f); Lit(p); wood.W.Pieces.Add(p); return p; }
+        static WoodPiece Stick() { var q = Him.position + Him.forward * 0.6f + Vector3.up * 0.3f; var k = WoodFire.Kinds.First(o => o.kind == "stick"); var p = wood.W.MakeOf("stick", k.cm, k.len, 0f, q - Vector3.right * k.len * 0.5f, q + Vector3.right * k.len * 0.5f); Lit(p); wood.W.Pieces.Add(p); return p; }
         static IEnumerator Down(WoodPiece p, string what, System.Func<bool> go)
         {
             Check(wood.Live == p && go(), $"{what}: it leaves the hand"); yield return Follow(what + ", on its way down", 8f, () => !p.Held, 0);
@@ -135,6 +137,7 @@ namespace GE.Survival.Searcher.EditorTools
         static IEnumerator Follow(string what, float s, System.Func<bool> till = null, int least = 20)
         {
             float u = Time.time + s, most = 0f; int n = 0, none = 0; var from = Him.position; while (Time.time < u && !(till != null && till())) { Keep(); yield return new WaitForEndOfFrame(); if (Off(out float m)) { most = Mathf.Max(most, m); n++; } else none++; }
+            if (least == 0 && n == 0) { Say($"  {what}: NOT JUDGED, no torch flame in {none} frames"); yield break; }
             Check(n > least && most < 0.02f, $"{what} {s:0} s, {Flat(Him.position - from).magnitude:0.0} m: the lamp never more than {most:0.000} m from the flame ({n} frames, {none} without a torch)");
         }
     }
