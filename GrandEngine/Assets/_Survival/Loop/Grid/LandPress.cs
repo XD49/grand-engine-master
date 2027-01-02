@@ -9,7 +9,7 @@ namespace GE.Survival.Loop.Grid
     // land lies over or under where the seed laid it. The same blocks give the same land, in whatever order they were set, on every PC.
     //   - Under a block and "flat" m round it the land lies a lip under the block's top; from there it eases out over "blend" m.
     //   - It never moves more than "up" or "down".
-    //   - Where blocks of two levels meet, the lower block sets the land; farther out the nearer block counts most.
+    //   - Where blocks of two levels meet, the lower block sets the land and it climbs to the higher one over the blend; farther out the nearer block counts most.
     //   - A place may hold the land (hold 0 = it cannot move, 1 = free): the wreck's beds, water.
     public static class LandPress
     {
@@ -96,6 +96,15 @@ namespace GE.Survival.Loop.Grid
             if (most <= 0f || hold <= 0f)
                 return 0f;
             float want = low < float.MaxValue ? low : (float)(sum / weight);
+            // beside a lower block the land climbs to the higher one over the blend, or a lone point would stand up as a spike between the two
+            float eased = want;
+            for (int n = 0; n < blocks.Count; n++)
+            {
+                float top = blocks[n].Top - r.Lip;
+                if (top < want)
+                    eased = Mathf.Min(eased, Mathf.Lerp(want, top, Share(blocks[n].Off(x, z), r)));
+            }
+            want = eased;
             return most * hold * Mathf.Clamp(want - natural, -r.Down, r.Up);
         }
 

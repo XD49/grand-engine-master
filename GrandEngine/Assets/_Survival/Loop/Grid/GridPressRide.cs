@@ -59,6 +59,16 @@ namespace GE.Survival.Loop.Grid
             return false;
         }
 
+        // a stone that only reaches over a block's edge rests on the block too
+        bool OnBuildEdge(Bounds b)
+        {
+            var m = b.center;
+            var e = b.extents;
+            float low = b.min.y;
+            return OnBuild(m, low) || OnBuild(m + Vector3.right * e.x, low) || OnBuild(m - Vector3.right * e.x, low)
+                || OnBuild(m + Vector3.forward * e.z, low) || OnBuild(m - Vector3.forward * e.z, low);
+        }
+
         bool OnFresh(Slab fresh, Vector2Int k, Vector3 p) => fresh != null && InSquare(CellWorld(fresh, k), fresh.Yaw, p);
 
         void RideWood(LandPress.Change c, Slab fresh, Vector2Int freshK)
@@ -121,7 +131,7 @@ namespace GE.Survival.Loop.Grid
                     continue;
                 }
                 float dy = c.At(p.x, p.z);
-                if (Mathf.Abs(dy) < RideLeastM || OnBuild(p, h.bounds.min.y))
+                if (Mathf.Abs(dy) < RideLeastM || OnBuildEdge(h.bounds))
                     continue;
                 t.transform.position = p + Vector3.up * dy;
                 RodeThings++;

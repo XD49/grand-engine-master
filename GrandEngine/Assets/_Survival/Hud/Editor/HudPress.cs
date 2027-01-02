@@ -35,9 +35,13 @@ namespace GE.Survival.Hud.EditorTools
             flDir = ai >= 0 && ai + 1 < args.Length ? args[ai + 1] : "";
             if (flDir != "")
                 Directory.CreateDirectory(flDir);
+            // the check's own save file: the game's own save is never written, and no question waits at the start
+            gpSave = Path.Combine(Path.GetTempPath(), "ground_press_gate.sav");
+            Environment.SetEnvironmentVariable("GE_START_SAVE", Path.Combine(Path.GetTempPath(), "ground_press_none.sav"));
             Begin("ground_press.txt", RunGroundPress());
         }
 
+        static string gpSave = "";
         static readonly List<double> gpMs = new List<double>();
         static readonly List<double> gpFrame = new List<double>();
         static readonly Dictionary<string, int> gpWords = new Dictionary<string, int>();
@@ -73,6 +77,7 @@ namespace GE.Survival.Hud.EditorTools
         {
             int same = 0;
             int gone = 0;
+            int settled = 0;
             var off = new List<string>();
             foreach (var kv in was)
             {
@@ -86,10 +91,40 @@ namespace GE.Survival.Hud.EditorTools
                 float d = n.gap - kv.Value.gap;
                 if (Mathf.Abs(d) < 0.06f)
                     same++;
+                else if (kv.Value.what == "wood" && d < 0f && n.gap > 0f)
+                    settled++; // it hung over the snow before the floor was laid, and came to lie on it when the land woke it
                 else
-                    off.Add($"{kv.Value.what} {d * 100f:0} cm");
+                    off.Add($"{kv.Value.what} {d * 100f:0} cm{GpWhere(kv.Key, kv.Value.gap)}");
             }
-            Say(off.Count == 0, $"{name}: what lay or stood on the land beside the floor lies as high over it as before ({same} same, {onBlocks.Count} now on the blocks, {gone} gone since){(off.Count > 0 ? ": " + off.Count + " moved: " + string.Join(", ", off.Take(12)) : "")}");
+            Say(off.Count == 0, $"{name}: what lay or stood on the land beside the floor lies as high over it as before ({same} same, {settled} sticks that hung over the snow lie on it now, {onBlocks.Count} now on the blocks, {gone} gone since){(off.Count > 0 ? ": " + off.Count + " moved: " + string.Join(", ", off.Take(12)) : "")}");
+        }
+
+        static string GpWhere(object o, float was)
+        {
+            if (gpLast == null || !(o is WoodPiece p))
+                return "";
+            var inv = Quaternion.Euler(0f, -gpLast.Yaw, 0f);
+            var a = inv * (p.A - gpLast.At);
+            var b = inv * (p.B - gpLast.At);
+            return $" (before {was * 100f:0} over the land; ends at {a.x:0.00},{a.z:0.00} {(p.A.y - FdH(p.A.x, p.A.z)) * 100f:0} over and {b.x:0.00},{b.z:0.00} {(p.B.y - FdH(p.B.x, p.B.z)) * 100f:0} over; tops {gpLast.Level0 - p.A.y:0.00} and {gpLast.Level0 - p.B.y:0.00} above them)";
+        }
+
+        static bool GpClear(Vector3 from, Vector3 to, out string what)
+        {
+            what = "";
+            var d = Flat3(to) - Flat3(from);
+            for (float t = 0f; t <= d.magnitude; t += 0.4f)
+            {
+                var p = Ground(from + d.normalized * t);
+                foreach (var h in Physics.OverlapCapsule(p + Vector3.up * 0.75f, p + Vector3.up * 1.5f, 0.45f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (!h || h.GetComponentInParent<Walker>() || h is MeshCollider || h is TerrainCollider || h.GetComponentInParent<GridBuild>())
+                        continue;
+                    what = h.name;
+                    return false;
+                }
+            }
+            return true;
         }
 
         static HashSet<object> GpOnBlocks(GridBuild g, GridBuild.Slab s, IEnumerable<object> all)
@@ -97,6 +132,14 @@ namespace GE.Survival.Hud.EditorTools
             var on = new HashSet<object>();
             foreach (var o in all)
             {
+                if (o is ItemThing it && it)
+                {
+                    foreach (var h in it.GetComponentsInChildren<Collider>())
+                        foreach (var c in s.Cells.Values)
+                            if (c.Block && (FlInSq(s, c.K, h.bounds.center) || FlInSq(s, c.K, h.bounds.center + Vector3.right * h.bounds.extents.x) || FlInSq(s, c.K, h.bounds.center - Vector3.right * h.bounds.extents.x)
+                                || FlInSq(s, c.K, h.bounds.center + Vector3.forward * h.bounds.extents.z) || FlInSq(s, c.K, h.bounds.center - Vector3.forward * h.bounds.extents.z)))
+                                on.Add(o);
+                }
                 Vector3 p = o is WoodPiece w ? (w.A + w.B) * 0.5f : o is ItemThing t ? (t ? t.transform.position : Vector3.zero) : Vector3.positiveInfinity;
                 if (float.IsInfinity(p.x))
                     continue;
@@ -211,18 +254,53 @@ namespace GE.Survival.Hud.EditorTools
             for (int d = 0; d < 4; d++)
             {
                 var dir = Quaternion.Euler(0f, s.Yaw + d * 90f, 0f) * Vector3.forward;
+                // a lane with no tree in it, so the bank is asked and not the forest
+                var across = new Vector3(dir.z, 0f, -dir.x);
+                var goal = s.At;
                 var from = Ground(s.At + dir * 6.5f);
+                string inWay = "";
+                bool lane = false;
+                foreach (float o in new[] { 0f, 1f, -1f, 2f, -2f, 0.5f, -0.5f, 1.5f, -1.5f })
+                {
+                    goal = s.At + across * o;
+                    from = Ground(goal + dir * 6.5f);
+                    lane = GpClear(from, goal + dir * 1.5f, out inWay);
+                    if (lane)
+                        break;
+                }
+                if (!lane)
+                {
+                    walk += $"{(walk == "" ? "" : ", ")}side {d + 1}: NOT ASKED, something stands in every lane ({inWay})";
+                    continue;
+                }
                 float yw = Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg;
                 O.Valley.Player.Teleport(from + Vector3.up * 0.1f, yw);
                 O.Valley.Camera.ResetView(yw);
                 yield return Kept(1.0);
                 float t0 = Time.time;
                 GateInput.Hold(Key.W, true);
-                while (Time.time - t0 < 14f && (Flat3(O.Valley.Player.transform.position) - Flat3(s.At)).magnitude > 1.5f)
+                while (Time.time - t0 < 14f && (Flat3(O.Valley.Player.transform.position) - Flat3(goal)).magnitude > 1.5f)
                     yield return null;
                 GateInput.Hold(Key.W, false);
-                float left = (Flat3(O.Valley.Player.transform.position) - Flat3(s.At)).magnitude;
-                walk += $"{(walk == "" ? "" : ", ")}side {d + 1} ({from.y - s.Level0:+0.0;-0.0} m): {(left <= 1.55f ? $"on it in {Time.time - t0:0.0} s" : $"STOPPED {left:0.0} m from the middle")}";
+                var stood = O.Valley.Player.transform.position;
+                float left = (Flat3(stood) - Flat3(goal)).magnitude;
+                float ahead = FdH(stood.x - dir.x * 0.5f, stood.z - dir.z * 0.5f) - FdH(stood.x, stood.z);
+                string met = string.Join("/", Physics.OverlapCapsule(stood + Vector3.up * 0.3f, stood + Vector3.up * 1.5f, 0.6f).Where(h => !h.GetComponentInParent<Walker>()).Select(h => h.name).Distinct().Take(6));
+                string jumped = "";
+                if (left > 1.55f)
+                {
+                    GateInput.Hold(Key.W, true);
+                    yield return Frames(3);
+                    yield return GateInput.Tap(Key.Space);
+                    float t1 = Time.time;
+                    while (Time.time - t1 < 4f && (Flat3(O.Valley.Player.transform.position) - Flat3(goal)).magnitude > 1.5f)
+                        yield return null;
+                    GateInput.Hold(Key.W, false);
+                    jumped = (Flat3(O.Valley.Player.transform.position) - Flat3(goal)).magnitude <= 1.55f ? "; one JUMP and he is on it" : "; a jump does not bring him on it";
+                }
+                if (left > 1.55f)
+                    FlStillFrom(still + "_4_stopped_side" + (d + 1), stood, stood + dir * 2f + across * 3f + Vector3.up * 1.6f);
+                walk += $"{(walk == "" ? "" : ", ")}side {d + 1} ({from.y - s.Level0:+0.0;-0.0} m): {(left <= 1.55f ? $"on it in {Time.time - t0:0.0} s" : $"STOPPED {left:0.0} m from the goal; his feet {s.Level0 - stood.y:0.00} m under the floor, the land half a metre ahead {ahead:+0.00;-0.00} m, at him: {met}{jumped}")}";
                 yield return Frames(3);
             }
             Log($"   {name}: straight at the floor from 6.5 m, W held: {walk}");
@@ -311,7 +389,7 @@ namespace GE.Survival.Hud.EditorTools
                 yield break;
             }
 
-            // ---- the save, his keys: the land is there before the wood and before him ----
+            // ---- the save and the load by the calls his keys make, with the check's own file: the land is there before the wood and before him ----
             O.Valley.Player.Teleport(Ground(last.At + Quaternion.Euler(0f, last.Yaw, 0f) * new Vector3(0f, 0f, 3.4f)) + Vector3.up * 0.05f, last.Yaw);
             yield return Kept(2.0);
             var hePos = O.Valley.Player.transform.position;
@@ -320,10 +398,7 @@ namespace GE.Survival.Hud.EditorTools
             var gd = O.Valley.Ground;
             var origin0 = gd.Origin;
             var wood0 = GpGaps(last.At, 7f).Where(x => x.Key is WoodPiece).Select(x => x.Value.gap).OrderBy(x => x).ToList();
-            GateInput.Hold(Key.LeftAlt, true);
-            yield return Frames(3);
-            yield return GateInput.Tap(Key.F5);
-            GateInput.Hold(Key.LeftAlt, false);
+            Log("   " + O.SaveDebug(gpSave));
             yield return Kept(2.0);
             // FORCED: he stands elsewhere, so it can be told whether the load has put him back yet
             var away = Ground(last.At + new Vector3(12f, 0f, 9f)) + Vector3.up * 0.1f;
@@ -342,10 +417,7 @@ namespace GE.Survival.Hud.EditorTools
                 heLater = (Flat3(O.Valley.Player.transform.position) - Flat3(hePos)).magnitude > 3f;
                 woodThen = Wood.W.Pieces.Count;
             };
-            GateInput.Hold(Key.LeftAlt, true);
-            yield return Frames(3);
-            yield return GateInput.Tap(Key.F9);
-            GateInput.Hold(Key.LeftAlt, false);
+            Log("   " + O.LoadDebug(gpSave));
             yield return Kept(4.0);
             GridBuild.PressTold = null;
             Log($"   the load said, in order: {string.Join(" > ", told)}");

@@ -62,6 +62,14 @@ namespace GE.Survival.Loop.Tests
                 return lv;
             }
 
+            public void Lift(Vector2Int k)
+            {
+                foreach (var o in new List<Vector2Int>(Blocks.Keys))
+                    Blocks[o] = new LandPress.Block(Mid(o), Yaw, 1f, Level0 + (o == k ? 1f : 0f));
+                foreach (var o in new List<Vector2Int>(Blocks.Keys))
+                    Write(Blocks[o]);
+            }
+
             public void Take(Vector2Int k)
             {
                 var b = Blocks[k];
@@ -204,6 +212,32 @@ namespace GE.Survival.Loop.Tests
                 last = lv;
             }
             Assert.That(last, Is.GreaterThanOrEqualTo(2));
+        }
+
+        // run 1 of the play gate: a spike of snow stood beside the one block that was a metre up
+        [TestCase(0f)]
+        [TestCase(10f)]
+        [TestCase(18f)]
+        [TestCase(25f)]
+        public void NoLonePointStandsUpBesideARaisedBlock(float slope)
+        {
+            var g = Land(slope);
+            var b = new Build(g, 30f);
+            foreach (var k in Floor(5))
+                b.Set(k);
+            b.Lift(new Vector2Int(0, 2)); // alone in the middle of the uphill edge, as it stood in the game
+            float worst = 0f;
+            for (int j = 1; j < g.Nz - 1; j++)
+                for (int i = 1; i < g.Nx - 1; i++)
+                {
+                    float h = LandPress.Natural(g, i, j) + g.LandAt(i, j);
+                    float next = float.MinValue;
+                    for (int n = 0; n < 9; n++)
+                        if (n != 4)
+                            next = Mathf.Max(next, LandPress.Natural(g, i + n % 3 - 1, j + n / 3 - 1) + g.LandAt(i + n % 3 - 1, j + n / 3 - 1));
+                    worst = Mathf.Max(worst, h - next);
+                }
+            Assert.Less(worst, 0.12f);
         }
 
         [Test]
