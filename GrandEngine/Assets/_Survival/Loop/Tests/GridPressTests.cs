@@ -114,7 +114,7 @@ namespace GE.Survival.Loop.Tests
                 Write(b);
             }
 
-            void Write(LandPress.Block b) => LandPress.Write(G, new List<LandPress.Block>(Blocks.Values), b.Box(Rule.Reach), null, Rule);
+            void Write(LandPress.Block b) => LandPress.Write(G, new List<LandPress.Block>(Blocks.Values), b.Box(Rule.ReachDeep), null, Rule);
         }
 
         static List<Vector2Int> Floor(int side)
@@ -390,6 +390,20 @@ namespace GE.Survival.Loop.Tests
             Assert.That(Most(Lie(a.G), Lie(b.G)), Is.LessThan(1.5e-3f), "then both lie the same");
         }
 
+        // a deep block moves land farther out than the others. Taken up, all of it lies as the seed laid it, to the last bit
+        [Test]
+        public void ADeepBlockTakenUpLeavesNothingBehind()
+        {
+            var b = Notch(101.5f);
+            b.Set(new Vector2Int(-1, 2));
+            var was = Lie(b.G);
+            var k = new Vector2Int(0, 2);
+            b.Set(k);
+            Assert.That(Most(Lie(b.G), was), Is.GreaterThan(0.5f), "it cuts deeper than its sides did");
+            b.Take(k);
+            Assert.That(Most(Lie(b.G), was), Is.EqualTo(0f));
+        }
+
         // the walls of the deepest cut: how steep the bank stands behind a block 1, 1.5 and 2 m in the hill
         [Test]
         public void HowSteepTheDeepCutsBankIs()
@@ -409,6 +423,8 @@ namespace GE.Survival.Loop.Tests
                         steep = Mathf.Max(steep, (g.SurfaceHeight(0f, z + 0.25f) - g.SurfaceHeight(0f, z)) / 0.25f);
                     Console.WriteLine($"the bank uphill of a cut of {cut:0.0} m on {slope:0} degrees: {Mathf.Atan(steep) * Mathf.Rad2Deg:0} degrees at its steepest");
                     Assert.That(g.LandAt(g.Nx / 2, g.Nz / 2), Is.LessThan(0f));
+                    // his limit is 65 degrees; a cut of one metre, as every block makes it, stands at 48 and 53
+                    Assert.That(Mathf.Atan(steep) * Mathf.Rad2Deg, Is.LessThan(57f), "a bank he can walk");
                 }
         }
 

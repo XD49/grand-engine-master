@@ -492,6 +492,7 @@ grid.press_down_deep_m,2,m a block cuts the land at most where enough of its sid
 grid.press_deep_sides,3,of a block's four sides that must touch foundation before it may cut deeper than grid.press_down_m (GROUND-PRESS-1; the director 2 Jan),1,4
 grid.press_flat_m,0.5,m of flat land round a stone block before it eases out (GROUND-PRESS-1; director tunes),0,3
 grid.press_blend_m,2,m over which the pressed land eases out to the land as it was (GROUND-PRESS-1; director tunes),0.25,8
+grid.press_blend_deep_m,4,m over which the land eases out from a block that cuts deeper than grid.press_down_m so its bank stays one he can walk (GROUND-PRESS-1 stand-in),0.25,8
 grid.press_lip_m,0.08,m the flat land lies under the top of its block (GROUND-PRESS-1 stand-in),0,0.5
 tree.stump_high_m,0.3,m of trunk a felled tree leaves standing (stand-in),0.1,1
 tree.stump_share,0.5,share of its tree's axe strokes that takes a stump out; rounded up (stand-in),0.1,2

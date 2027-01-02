@@ -21,8 +21,18 @@ namespace GE.Survival.Loop.Grid
             public float Deep;
             public float Flat;
             public float Blend;
+            public float BlendDeep;
             public float Lip;
             public float Reach => Flat + Blend;
+            /// <summary>How far a block that stands deep in the hill moves the land: its bank is higher, so it eases out over more land and stays one he can walk</summary>
+            public float ReachDeep => Flat + Mathf.Max(Blend, BlendDeep);
+
+            public Rule OfDeep()
+            {
+                var d = this;
+                d.Blend = Mathf.Max(Blend, BlendDeep);
+                return d;
+            }
         }
 
         public readonly struct Block
@@ -116,13 +126,14 @@ namespace GE.Survival.Loop.Grid
             float most = 0f;
             float low = float.MaxValue;
             float down = r.Down;
+            var wide = r.OfDeep();
             double sum = 0;
             double weight = 0;
             for (int n = 0; n < blocks.Count; n++)
             {
                 var b = blocks[n];
                 float off = b.Off(x, z);
-                float share = Share(off, r);
+                float share = b.Deep ? Share(off, wide) : Share(off, r);
                 if (share <= 0f)
                     continue;
                 most = Mathf.Max(most, share);
@@ -142,9 +153,10 @@ namespace GE.Survival.Loop.Grid
             float eased = want;
             for (int n = 0; n < blocks.Count; n++)
             {
-                float top = blocks[n].Top - r.Lip;
+                var b = blocks[n];
+                float top = b.Top - r.Lip;
                 if (top < want)
-                    eased = Mathf.Min(eased, Mathf.Lerp(want, top, Share(blocks[n].Off(x, z), r)));
+                    eased = Mathf.Min(eased, Mathf.Lerp(want, top, b.Deep ? Share(b.Off(x, z), wide) : Share(b.Off(x, z), r)));
             }
             want = eased;
             // a place that holds the land takes from how far it may move, the same as Level counts it
@@ -196,8 +208,14 @@ namespace GE.Survival.Loop.Grid
                 return null;
             var near = new List<Block>();
             foreach (var b in all)
-                if (b.Box(r.Reach).Overlaps(box))
-                    near.Add(StandsDeep(g, b, hold, r) ? b.AsDeep() : b);
+            {
+                if (!b.Box(r.ReachDeep).Overlaps(box))
+                    continue;
+                if (StandsDeep(g, b, hold, r))
+                    near.Add(b.AsDeep());
+                else if (b.Box(r.Reach).Overlaps(box))
+                    near.Add(b);
+            }
             var c = new Change { I0 = i0, J0 = j0, I1 = i1, J1 = j1, Cell = g.Cell, X0 = g.Origin.x + i0 * g.Cell, Z0 = g.Origin.y + j0 * g.Cell };
             c.D = new float[c.W * c.H];
             bool wet = near.Count > 0 && Wet(g, i0, j0, i1, j1);
@@ -233,7 +251,7 @@ namespace GE.Survival.Loop.Grid
         }
 
         // does the seed's land under this block stand higher over its top than a block may cut by itself
-        static bool StandsDeep(GroundData g, in Block b, Func<float, float, float> hold, in Rule r)
+        public static bool StandsDeep(GroundData g, in Block b, Func<float, float, float> hold, in Rule r)
         {
             if (r.Deep <= r.Down)
                 return false;

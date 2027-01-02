@@ -12,7 +12,7 @@ namespace GE.Survival.Loop.Grid
 {
     // GROUND-PRESS-1 (the director 1 Jan: step three of the foundation, "Yes to all 9"; 2 Jan: home may build it): a stone block SHAPES
     // the land. Switch grid.press, OFF by default; it needs grid.foundation and grid.frame.
-    //   - Uphill the land is cut, 1 m at most, downhill it is raised, 1.1 m at most; flat 0.5 m round the block, eased out over 2 m. The rule: LandPress.
+    //   - Uphill the land is cut, 1 m at most, downhill it is raised, 1.1 m at most; flat 0.5 m round the block, eased out over 2 m (4 m where it cuts deeper than that metre). The rule: LandPress.
     //   - Past that metre the next block steps a whole metre up, unless three of its four sides are foundation of the floor's level already:
     //     then it goes in on that level and cuts up to 2 m. Its level is read from the SEED's land and the blocks at its sides, once, as it is set.
     //     It keeps that level when a neighbour is taken up.
@@ -33,6 +33,7 @@ namespace GE.Survival.Loop.Grid
         public float deepSides = 3f;
         public float flatM = 0.5f;
         public float blendM = 2f;
+        public float blendDeepM = 4f;
         public float lipM = 0.08f;
 
         public LandPress.Rule Rule => new LandPress.Rule
@@ -42,6 +43,7 @@ namespace GE.Survival.Loop.Grid
             Deep = Mathf.Max(0f, downM, deepM),
             Flat = Mathf.Max(0f, flatM),
             Blend = Mathf.Max(0f, blendM),
+            BlendDeep = Mathf.Max(0f, blendM, blendDeepM),
             Lip = Mathf.Max(0f, lipM),
         };
     }
@@ -58,6 +60,7 @@ namespace GE.Survival.Loop.Grid
             H<PressSettings>("grid.press_deep_sides", s => s.deepSides, (s, v) => s.deepSides = v);
             H<PressSettings>("grid.press_flat_m", s => s.flatM, (s, v) => s.flatM = v);
             H<PressSettings>("grid.press_blend_m", s => s.blendM, (s, v) => s.blendM = v);
+            H<PressSettings>("grid.press_blend_deep_m", s => s.blendDeepM, (s, v) => s.blendDeepM = v);
             H<PressSettings>("grid.press_lip_m", s => s.lipM, (s, v) => s.lipM = v);
         }
 
@@ -108,7 +111,7 @@ namespace GE.Survival.Loop.Grid
 
         GroundData PressLand => one && one.Valley != null ? one.Valley.Ground : null;
 
-        static bool SameRule(in LandPress.Rule a, in LandPress.Rule b) => a.Up == b.Up && a.Down == b.Down && a.Deep == b.Deep && a.Flat == b.Flat && a.Blend == b.Blend && a.Lip == b.Lip;
+        static bool SameRule(in LandPress.Rule a, in LandPress.Rule b) => a.Up == b.Up && a.Down == b.Down && a.Deep == b.Deep && a.Flat == b.Flat && a.Blend == b.Blend && a.BlendDeep == b.BlendDeep && a.Lip == b.Lip;
 
         // ---- where the land cannot move ----
         // the beds the wreck's pieces and its fires lie on are stamps of the seed (LandStamps, mode Level), so a load knows them before the wreck stands
@@ -136,7 +139,17 @@ namespace GE.Survival.Loop.Grid
                 if (s.Cells.TryGetValue(k + d, out var c) && c.Block)
                     pressSides.Add(c.BlockLv);
             int need = Mathf.Clamp(Mathf.RoundToInt(PressSettings.Live.deepSides), 1, 4);
-            return LandPress.LevelBySides(PressLand, CellWorld(s, k), s.Yaw, cellM, s.Level0, flatSpreadM, PressFree, PressSettings.Live.Rule, pressSides, need, out deepest);
+            var rule = PressSettings.Live.Rule;
+            var mid = CellWorld(s, k);
+            int lv = LandPress.LevelBySides(PressLand, mid, s.Yaw, cellM, s.Level0, flatSpreadM, PressFree, rule, pressSides, need, out deepest);
+            if (pressSides.Count < need || Press.Bar == null)
+                return lv;
+            // a deep cut moves more land. Where a sleeper lies within that it is no deep cut: the block steps up, as it would without its sides
+            int alone = LandPress.Level(PressLand, mid, s.Yaw, cellM, s.Level0, flatSpreadM, PressFree, rule, out float deepestAlone);
+            if (alone <= lv || string.IsNullOrEmpty(Press.Bar(mid, 0.5f * cellM + rule.ReachDeep)))
+                return lv;
+            deepest = deepestAlone;
+            return alone;
         }
 
         /// <summary>The extra questions for a first block when blocks press. fall: how far the ground falls on its square</summary>
@@ -197,9 +210,14 @@ namespace GE.Survival.Loop.Grid
                 pressed.Remove(p);
             PressListen();
             bool stands = BlockOn(s, k);
-            var b = new LandPress.Block(CellWorld(s, k), s.Yaw, cellM, 0f);
-            PressWrite(b.Box(PressSettings.Live.Rule.Reach), true, stands ? s : null, k);
+            var rule = PressSettings.Live.Rule;
+            PressWrite(PressBlockOf(s, k).Box(PressDeep(s, k) ? rule.ReachDeep : rule.Reach), true, stands ? s : null, k);
         }
+
+        LandPress.Block PressBlockOf(Slab s, Vector2Int k) => new LandPress.Block(CellWorld(s, k), s.Yaw, cellM, s.Cells.TryGetValue(k, out var c) ? BaseY(s, k, c.BlockLv) : s.Level0);
+
+        /// <summary>Does the block of this square (also one just taken up) cut the land deeper than a block may by itself</summary>
+        public bool PressDeep(Slab s, Vector2Int k) => PressLand != null && LandPress.StandsDeep(PressLand, PressBlockOf(s, k), PressFree, PressSettings.Live.Rule);
 
         // builds leave the scene with their page: their blocks still press whatever of their land is in the window
         void PressAway(GroundData.Page page, Predicate<Slab> which)
@@ -289,7 +307,7 @@ namespace GE.Survival.Loop.Grid
         // ---- the land ----
         static Rect PressBox(Pressed p)
         {
-            float reach = PressSettings.Live.Rule.Reach;
+            float reach = PressSettings.Live.Rule.ReachDeep; // which of them stand deep is not asked here
             var box = p.Blocks[0].Box(reach);
             foreach (var b in p.Blocks)
             {
@@ -375,7 +393,7 @@ namespace GE.Survival.Loop.Grid
             var now = PressSettings.Live.Rule;
             if (SameRule(now, pressRule))
                 return;
-            float wider = Mathf.Max(0f, pressRule.Reach - now.Reach);
+            float wider = Mathf.Max(0f, pressRule.ReachDeep - now.ReachDeep);
             foreach (var p in pressed.ToArray())
             {
                 var box = PressBox(p);
