@@ -117,6 +117,39 @@ namespace GE.Survival.Terrain
                 if (TreeInCell(T.Gen, new Vector2Int(cx, cz), out var t, rule) && (t.Pos - new Vector2(w.x, w.z)).sqrMagnitude <= r2)
                     into.Add((T.LocalPos(new Vector3(t.Pos.x, 0f, t.Pos.y)), t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood));
         }
+        /// <summary>GROUND-PRESS-1: a foundation moved the land in this box (scene metres): the trees on it go with it. Returns how many</summary>
+        public int LandMoved(Rect box, System.Func<float, float, float> by)
+        {
+            int n = LandMoved(start, box, by);
+            foreach (var c in cells.Values)
+                n += LandMoved(c, box, by);
+            for (int i = 0; i < startSpots.Count; i++)
+            {
+                var s = startSpots[i];
+                startSpots[i] = (s.at + Vector3.up * by(s.at.x, s.at.z), s.r);
+            }
+            return n;
+        }
+        static int LandMoved(Transform holder, Rect box, System.Func<float, float, float> by)
+        {
+            int n = 0;
+            if (!holder)
+                return n;
+            for (int i = 0; i < holder.childCount; i++)
+            {
+                var t = holder.GetChild(i);
+                var p = t.position;
+                if (!box.Contains(new Vector2(p.x, p.z)))
+                    continue;
+                float dy = by(p.x, p.z);
+                if (dy == 0f)
+                    continue;
+                t.position = p + Vector3.up * dy;
+                n++;
+            }
+            return n;
+        }
+
         readonly List<(Vector3 at, float r)> startSpots = new List<(Vector3, float)>();
 
         void Plant(Transform parent, Vector3 world, float buttCm, float topCm, float h, string name)

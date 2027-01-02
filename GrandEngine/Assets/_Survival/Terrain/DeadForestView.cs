@@ -64,6 +64,13 @@ namespace GE.Survival.Terrain
             if (hide ? !hidden.Add(cell) : !hidden.Remove(cell)) return;
             if (tiles.TryGetValue(new Vector2Int(Mathf.FloorToInt((float)cell.x / TileCells), Mathf.FloorToInt((float)cell.y / TileCells)), out var t)) t.Dirty = true;
         }
+        /// <summary>GROUND-PRESS-1: a foundation moved the land in this box (scene metres): the drawn trees on it are made again</summary>
+        public void LandMoved(Rect box)
+        {
+            foreach (var kv in tiles)
+                if (new Rect(kv.Key.x * TileM, kv.Key.y * TileM, TileM, TileM).Overlaps(box))
+                    kv.Value.Dirty = true;
+        }
         public float GroundY(float x, float z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : FarGroundY(T.Gen, Forest, x, z);
 
         /// <summary>What this frame's drawing work took, ms (the gates read it)</summary>

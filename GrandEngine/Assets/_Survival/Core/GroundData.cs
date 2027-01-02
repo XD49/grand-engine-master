@@ -132,7 +132,13 @@ namespace GE.Survival.Core
         }
 
         // ---- per point ----
-        public float GroundAt(int i, int j) { int n = Index(i, j); return groundEdits.TryGetValue(n, out var e) ? ground[n] + e.Ground : ground[n]; }
+        public float GroundAt(int i, int j) { int n = Index(i, j); float g = land == null ? ground[n] : ground[n] + land[n]; return groundEdits.TryGetValue(n, out var e) ? g + e.Ground : g; }
+        // GROUND-PRESS-1: how far a foundation has pressed the land up or down at a point. Worked out anew from the standing blocks by who
+        // writes it (Loop/Grid/LandPress), so it is never in a page, a save or an edit. Null while nothing is pressed.
+        float[] land;
+        public float LandAt(int i, int j) => land == null ? 0f : land[Index(i, j)];
+        /// <summary>Whoever writes it calls MarkSnowChanged on the area</summary>
+        public void SetLand(int i, int j, float offset) { if (land == null) { if (offset == 0f) return; land = new float[ground.Length]; } land[Index(i, j)] = offset; }
         public float SnowAt(int i, int j) { int n = Index(i, j); return loose[n] + packed[n]; }
         public float IceAt(int i, int j) { int n = Index(i, j); return Mathf.Max(0f, groundEdits.TryGetValue(n, out var e) ? ice[n] + e.Ice : ice[n]); }
         public void SetWater(int i, int j, float level) => water[Index(i, j)] = level;
@@ -338,6 +344,7 @@ namespace GE.Survival.Core
             long ts0 = System.Diagnostics.Stopwatch.GetTimestamp();
             ShiftLayer(ground, di, dj, 0f); ShiftLayer(snowGen, di, dj, 0f); ShiftLayer(packedGen, di, dj, 0f); ShiftLayer(ice, di, dj, 0f);
             ShiftLayer(loose, di, dj, 0f); ShiftLayer(packed, di, dj, 0f); ShiftLayer(water, di, dj, NoWater); ShiftLayer(kind, di, dj, GroundKind.FrozenSoil);
+            if (land != null) ShiftLayer(land, di, dj, 0f); // GROUND-PRESS-1
             if (groundEdits.Count > 0)
             {
                 var moved = new List<KeyValuePair<int, CellEdit>>(groundEdits.Count);

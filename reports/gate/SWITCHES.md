@@ -729,6 +729,20 @@
 - **To turn it off again:** delete the row, or write `grid.foundation,0`
 - **Not in this step:** whole-metre steps by choice, the pressed land with a blended edge, a fire lifted onto a block. Wood and machines do not stand on a block's top yet. The block is one stretched grey block.
 
+### The pressed land: stone blocks shape the ground
+
+- **Its name in the file:** `grid.press`
+- **What it does:** step three of the foundation. A stone block shapes the land round it: uphill the land is cut, downhill it is raised, 1 m at most. It lies flat for half a metre round the block and then eases out over 2 m. Past that metre the next block steps a whole metre up. Take a block from the middle and the land there stays flat. Take every block up and the land lies as it did.
+- **What goes with the land:** trees (drawn, real, burnt) and stumps, wood and fires, loose stones and things, big rocks beside the block, stone hearths, storage boxes, players. None of them holds the land still, trees neither.
+- **What holds the land still:** the wreck's beds, water and ice. A block is refused with words on water or ice, on a tree or its stump, on a big rock, on a machine, and where a sleeper lies within the reach of the press.
+- **The numbers** are in `numbers.csv`: `grid.press_up_m`, `grid.press_down_m`, `grid.press_flat_m`, `grid.press_blend_m`, `grid.press_lip_m` (how far the flat land lies under the block's top; a stand-in). Turned while blocks stand, the land follows at once.
+- **It needs:** `grid.foundation,1`, `grid.frame,1`, and the hammer in the hand.
+- **Saved:** the land is not. It is worked out again from the blocks, before the wood and the player are put on it. A build begun with the switch on keeps pressing when the switch is turned off later; a build begun without it never presses.
+- **Default: OFF.** Off is the foundation of today.
+- **To turn it on:** write `grid.press,1`
+- **To turn it off again:** delete the row, or write `grid.press,0`
+- **Not in this step:** crates and the work bench do not go with the land yet, so set them after the floor. Digging beside a block still counts its depth from the land as it was.
+
 ### One pack and make window
 
 - **Its name in the file:** `play.one_window`

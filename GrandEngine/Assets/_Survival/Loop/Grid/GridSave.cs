@@ -34,7 +34,7 @@ namespace GE.Survival.Loop.Grid
             foreach (var s in Slabs)
             {
                 if (which != null && !which(s)) continue; n++;
-                a.Add(s.Found ? 2f : s.Frame ? 1f : 0f); /* 2: a build of blocks (FOUNDATION-1); an older game reads it as a frame build */ a.Add(s.At.x - corner.x); a.Add(s.At.y); a.Add(s.At.z - corner.z); a.Add(s.Yaw); a.Add(s.R); a.Add(s.Level0);
+                a.Add(s.Found ? (s.Press ? 3f : 2f) /* 3: its blocks press the land (GROUND-PRESS-1) */ : s.Frame ? 1f : 0f); /* 2: a build of blocks (FOUNDATION-1); an older game reads it as a frame build */ a.Add(s.At.x - corner.x); a.Add(s.At.y); a.Add(s.At.z - corner.z); a.Add(s.Yaw); a.Add(s.R); a.Add(s.Level0);
                 int at = a.Count, pieces = 0; a.Add(0f);
                 foreach (var c in s.Cells.Values) if (c.Block) { Put(a, KBlock, c.K, c.BlockLv, 0f, 0f, 1f, 0f, 0f, 0f); pieces++; } // first, so walls find their block at a load
                 foreach (var w in s.Walls) { if (!w) continue; Put(a, w.Column ? KColumn : w.Stair ? KStair : KWall, w.K, w.Level, w.Hp, w.MaxHp, w.Column ? w.High * StepM : 1f, w.Column ? w.Sink : w.Stair ? w.Face : -1f, w.Grounded ? 1f : 0f, w.High); pieces++; }
@@ -60,7 +60,7 @@ namespace GE.Survival.Loop.Grid
                 for (int i = 0; i < n; i++)
                 {
                     if (p + BuildN > a.Length) { why = "the list of builds is cut short"; break; }
-                    bool frame = a[p] > 0.5f, found = a[p] > 1.5f, turn = !found && frame && FoundOn; /* FOUNDATION-1: with the switch on an old slab loads as a first block */ var at = new Vector3(a[p + 1] + corner.x, a[p + 2], a[p + 3] + corner.z); float yaw = a[p + 4], r = a[p + 5], l0 = a[p + 6]; int pieces = Mathf.RoundToInt(a[p + 7]); p += BuildN;
+                    bool frame = a[p] > 0.5f, found = a[p] > 1.5f, press = a[p] > 2.5f, turn = !found && frame && FoundOn; /* FOUNDATION-1: with the switch on an old slab loads as a first block */ var at = new Vector3(a[p + 1] + corner.x, a[p + 2], a[p + 3] + corner.z); float yaw = a[p + 4], r = a[p + 5], l0 = a[p + 6]; int pieces = Mathf.RoundToInt(a[p + 7]); p += BuildN;
                     if (p + pieces * PieceN > a.Length) { why = "the list of pieces is cut short"; break; }
                     var s = found || turn ? FoundBegin(at, yaw) : SetSlab(at, yaw, r); s.Frame = frame; s.At.y = at.y; s.Root.position = s.At; Read(s); s.Level0 = l0; if (turn) FoundBlock(s, Vector2Int.zero, 0);
                     // the wall pieces in the order they were set, then the floors, then the boxes
@@ -79,6 +79,7 @@ namespace GE.Survival.Loop.Grid
                             { var b = SetBox(s, c, lv >= 0 ? FloorAt(s, k, lv) : null); b.Mags = Mathf.RoundToInt(a[q + 7]); b.Shells = Mathf.RoundToInt(a[q + 8]); b.Rifle = Mathf.RoundToInt(a[q + 9]); }
                         }
                     if (s.Found) FoundCells(s);
+                    if (press) { s.Press = true; PressLoaded(s); } // GROUND-PRESS-1
                     p += pieces * PieceN; made++;
                 }
             }
@@ -87,7 +88,7 @@ namespace GE.Survival.Loop.Grid
         }
 
         // every build out of the scene (a load is about to set the saved ones)
-        public void ClearBuilds() { foreach (var s in Slabs.ToArray()) Drop(s); Slabs.Clear(); Boxes.Clear(); sag.Clear(); aimFloor = null; aimSlab = null; aimCell = null; BreakCells.Changed(); }
+        public void ClearBuilds() { PressClear(); foreach (var s in Slabs.ToArray()) Drop(s); Slabs.Clear(); Boxes.Clear(); sag.Clear(); aimFloor = null; aimSlab = null; aimCell = null; BreakCells.Changed(); }
         void Drop(Slab s)
         {
             foreach (var w in s.Walls) if (w) WindDrop(w);
@@ -168,6 +169,7 @@ namespace GE.Survival.Loop.Grid
             }
             if (!any) return;
             var a = Capture(c, on);
+            PressAway(page, on); // GROUND-PRESS-1: their land stays pressed
             foreach (var s in Slabs.FindAll(on)) Drop(s);
             BreakCells.Changed(); frozenBuilds[page] = a; frozenN += Mathf.RoundToInt(a[2]); page.Changed = true; // the window keeps a page only when it is changed
         }
@@ -176,7 +178,7 @@ namespace GE.Survival.Loop.Grid
             bool saved = FrameOn && page.Extra != null && page.Extra.ContainsKey(BuildsKey);
             if (saved && !frozenBuilds.ContainsKey(page)) { frozenBuilds[page] = page.Extra[BuildsKey]; frozenN += Mathf.RoundToInt(page.Extra[BuildsKey][2]); }
             if (saved) page.Extra.Remove(BuildsKey); // in memory now: a copy left in the page would come back twice
-            if (frozenBuilds.ContainsKey(page)) thawingBuilds.Add((page, i0, j0));
+            if (frozenBuilds.ContainsKey(page)) { thawingBuilds.Add((page, i0, j0)); PressIn(page, frozenBuilds[page], i0, j0); } // GROUND-PRESS-1: the land is pressed now, before wood and player; the builds stand a frame later
         }
         // before a save reads the pages: the builds of every page that is away go into the page itself
         void OnSaving() { BuildsSaved = 0; if (!FrameOn) return; foreach (var kv in frozenBuilds) { (kv.Key.Extra ??= new Dictionary<string, float[]>())[BuildsKey] = kv.Value; BuildsSaved += Mathf.RoundToInt(kv.Value[2]); } }

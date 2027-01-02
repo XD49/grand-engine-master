@@ -167,6 +167,7 @@ namespace GE.Survival.Loop.Grid
             if (!FoundFree(at, yaw, out why)) return false; // the lift: what cannot go up with a block
             if (FoundNearest(at) < (Margin + 1.5f) * cellM) { why = "too near another build: set the block on one of its squares, or begin farther off (two builds never join)"; return false; }
             Heights(at, yaw, out float lo, out float hi, out _); float d = hi - 0.03f - lo;
+            if (PressOn) { if (!PressFirst(at, yaw, d, out why)) return false; } else // GROUND-PRESS-1
             if (d > FS.reachM) { why = $"too steep for a first block: its square falls {d:0.0} m, a block fills {FS.reachM:0.#} m at most"; return false; }
             if ((Flat(Me) - Flat(at)).magnitude < 0.5f * cellM + 0.35f && Me.y < hi - 0.08f) { why = "you stand there"; return false; }
             return true;
@@ -182,6 +183,7 @@ namespace GE.Survival.Loop.Grid
             foreach (var w in s.Walls) if (w && w.K == k) { why = "a piece stands there: take it down first"; return false; }
             foreach (var f in s.Floors) if (f && f.Standing && f.K == k) { why = "a floor is over it: take the floor up first"; return false; }
             FoundFresh(s, k); lv = FoundFootOf(c.Lo, s.Level0, flatSpreadM);
+            if (s.Press) { if (!PressBlock(s, k, out lv, out why)) return false; } else // GROUND-PRESS-1
             if (!ReachOk(s, k, lv, "a block", out why)) return false;
             var lp = ToLocal(s, Me); float r = 0.5f + 0.35f / cellM;
             if (Mathf.Abs(lp.x - k.x) < r && Mathf.Abs(lp.y - k.y) < r && Me.y < BaseY(s, k, lv) - 0.08f && Me.y + 1.8f > c.Lo - 0.5f) { why = "you stand there"; return false; }
@@ -242,13 +244,13 @@ namespace GE.Survival.Loop.Grid
             Transform b;
             if (s == null)
             {
-                s = FoundBegin(at, yaw); b = FoundBlock(s, Vector2Int.zero, 0); FoundCells(s); FoundSpan(s); FoundLift(s, Vector2Int.zero);
+                s = FoundBegin(at, yaw); s.Press = PressOn; b = FoundBlock(s, Vector2Int.zero, 0); PressSquare(s, Vector2Int.zero); FoundCells(s); FoundSpan(s); FoundLift(s, Vector2Int.zero);
                 Say($"the first block is set: it carries the build's mark. Squares are drawn {Margin} round every piece ({Have("cobble")} stones left)");
             }
             else
             {
-                FoundFresh(s, k); int lv = FoundFoot(s, k); // the hammer has asked BlockOk for this square (Aim), a check asks it itself
-                b = FoundBlock(s, k, lv); FoundCells(s); FoundSpan(s); FoundLift(s, k); float deep = b.GetChild(0).localScale.y;
+                FoundFresh(s, k); int lv = s.Press ? PressFoot(s, k, out _) : FoundFoot(s, k); // the hammer has asked BlockOk for this square (Aim), a check asks it itself
+                b = FoundBlock(s, k, lv); PressSquare(s, k); FoundCells(s); FoundSpan(s); FoundLift(s, k); float deep = b.GetChild(0).localScale.y;
                 Say($"a stone block set{(lv > 0 ? $", a step of {lv * StepM:0.#} m up" : "")}{(deep > 0.6f ? $", {deep:0.0} m down to the ground" : "")} ({Have("cobble")} stones left)");
             }
             Sfx.Play("stone_drop_snow", b.position, 0.8f); Sfx.Play("stone_clack", b.position, 0.5f, 0.8f);
@@ -269,7 +271,7 @@ namespace GE.Survival.Loop.Grid
                 foreach (var o in s.Cells.Values) if (o != c && (o.Block || o.Box != null)) used = true;
                 if (used) { Refuse("the first block carries the build's mark: take it up last"); return true; }
             }
-            Give(c.Block, Piece.Slab); Destroy(c.Block.gameObject); c.Block = null; BlocksTaken++; Removed++;
+            Give(c.Block, Piece.Slab); Destroy(c.Block.gameObject); c.Block = null; PressSquare(s, k); BlocksTaken++; Removed++;
             if (k == Vector2Int.zero) { Drop(s); Say("the first block taken up: the build is gone, its stones back"); }
             else { FoundCells(s); Say($"the stone block taken up: its stones back ({Have("cobble")} stones)"); }
             Sfx.Play("stone_clack", Me, 0.5f); return true;

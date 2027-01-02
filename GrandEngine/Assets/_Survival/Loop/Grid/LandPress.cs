@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Generic;
+using GE.Survival.Core;
+using UnityEngine;
+
+namespace GE.Survival.Loop.Grid
+{
+    // GROUND-PRESS-1, the rule alone: no scene, no player, no clock. From the standing blocks and the seed's land it says how far the
+    // land lies over or under where the seed laid it. The same blocks give the same land, in whatever order they were set, on every PC.
+    //   - Under a block and "flat" m round it the land lies a lip under the block's top; from there it eases out over "blend" m.
+    //   - It never moves more than "up" or "down".
+    //   - Where blocks of two levels meet, the lower block sets the land; farther out the nearer block counts most.
+    //   - A place may hold the land (hold 0 = it cannot move, 1 = free): the wreck's beds, water.
+    public static class LandPress
+    {
+        public struct Rule
+        {
+            public float Up;
+            public float Down;
+            public float Flat;
+            public float Blend;
+            public float Lip;
+            public float Reach => Flat + Blend;
+        }
+
+        public readonly struct Block
+        {
+            public readonly float X;
+            public readonly float Z;
+            public readonly float Cos;
+            public readonly float Sin;
+            public readonly float Half;
+            public readonly float Top;
+
+            public Block(Vector3 middle, float yawDeg, float side, float top)
+            {
+                X = middle.x;
+                Z = middle.z;
+                Cos = Mathf.Cos(yawDeg * Mathf.Deg2Rad);
+                Sin = Mathf.Sin(yawDeg * Mathf.Deg2Rad);
+                Half = side * 0.5f;
+                Top = top;
+            }
+
+            /// <summary>How far a point lies from the block's square, m; 0 inside it</summary>
+            public float Off(float x, float z)
+            {
+                float dx = x - X;
+                float dz = z - Z;
+                float a = Mathf.Max(0f, Mathf.Abs(dx * Cos - dz * Sin) - Half);
+                float b = Mathf.Max(0f, Mathf.Abs(dx * Sin + dz * Cos) - Half);
+                return Mathf.Sqrt(a * a + b * b);
+            }
+
+            /// <summary>The box round everything it can move</summary>
+            public Rect Box(float reach)
+            {
+                float r = Half * (Mathf.Abs(Cos) + Mathf.Abs(Sin)) + reach;
+                return new Rect(X - r, Z - r, 2f * r, 2f * r);
+            }
+        }
+
+        /// <summary>1 on the flat, eased to 0 over the blend</summary>
+        public static float Share(float off, in Rule r)
+        {
+            if (off <= r.Flat + 1e-5f)
+                return 1f;
+            if (r.Blend <= 1e-4f || off >= r.Flat + r.Blend)
+                return 0f;
+            float t = (off - r.Flat) / r.Blend;
+            return 1f - t * t * (3f - 2f * t);
+        }
+
+        /// <summary>How far the land lies from the seed's here. natural: the seed's snow top</summary>
+        public static float Offset(List<Block> blocks, float x, float z, float natural, float hold, in Rule r)
+        {
+            float most = 0f;
+            float low = float.MaxValue;
+            double sum = 0;
+            double weight = 0;
+            for (int n = 0; n < blocks.Count; n++)
+            {
+                var b = blocks[n];
+                float off = b.Off(x, z);
+                float share = Share(off, r);
+                if (share <= 0f)
+                    continue;
+                most = Mathf.Max(most, share);
+                if (off <= r.Flat + 1e-5f)
+                    low = Mathf.Min(low, b.Top - r.Lip);
+                double near = off + 0.05;
+                double q = share / (near * near * near * near);
+                sum += q * (b.Top - r.Lip);
+                weight += q;
+            }
+            if (most <= 0f || hold <= 0f)
+                return 0f;
+            float want = low < float.MaxValue ? low : (float)(sum / weight);
+            return most * hold * Mathf.Clamp(want - natural, -r.Down, r.Up);
+        }
+
+        public static float Natural(GroundData g, int i, int j) => g.BaseGroundAt(i, j) + g.BaseSnowAt(i, j);
+
+        // ---- on the land itself ----
+        const float WetFullM = 0.75f; // a point this near water holds still, so the water's edge does not move between two points
+        const float WetFadeM = 1.5f;
+
+        /// <summary>What a write changed: a box of land points and how far each one moved</summary>
+        public sealed class Change
+        {
+            public int I0, J0, I1, J1;
+            public float X0, Z0, Cell;
+            public float[] D;
+            public int Points;
+            public float MostUp, MostDown;
+            public int W => I1 - I0 + 1;
+            public int H => J1 - J0 + 1;
+            public Rect Box => new Rect(X0, Z0, (W - 1) * Cell, (H - 1) * Cell);
+
+            /// <summary>How far the land moved at this place, m</summary>
+            public float At(float x, float z)
+            {
+                float u = (x - X0) / Cell;
+                float v = (z - Z0) / Cell;
+                if (u < 0f || v < 0f || u > W - 1 || v > H - 1)
+                    return 0f;
+                int i = Mathf.Min((int)u, W - 2);
+                int j = Mathf.Min((int)v, H - 2);
+                float a = Mathf.Lerp(D[j * W + i], D[j * W + i + 1], u - i);
+                float b = Mathf.Lerp(D[(j + 1) * W + i], D[(j + 1) * W + i + 1], u - i);
+                return Mathf.Lerp(a, b, v - j);
+            }
+        }
+
+        /// <summary>Works the land out anew inside this box from every block that stands. Null: nothing moved.
+        /// hold: how free the land is at a place (null: everywhere)</summary>
+        public static Change Write(GroundData g, List<Block> all, Rect box, Func<float, float, float> hold, in Rule r)
+        {
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((box.xMin - g.Origin.x) / g.Cell));
+            int j0 = Mathf.Max(0, Mathf.FloorToInt((box.yMin - g.Origin.y) / g.Cell));
+            int i1 = Mathf.Min(g.Nx - 1, Mathf.CeilToInt((box.xMax - g.Origin.x) / g.Cell));
+            int j1 = Mathf.Min(g.Nz - 1, Mathf.CeilToInt((box.yMax - g.Origin.y) / g.Cell));
+            if (i1 <= i0 || j1 <= j0)
+                return null;
+            var near = new List<Block>();
+            foreach (var b in all)
+                if (b.Box(r.Reach).Overlaps(box))
+                    near.Add(b);
+            var c = new Change { I0 = i0, J0 = j0, I1 = i1, J1 = j1, Cell = g.Cell, X0 = g.Origin.x + i0 * g.Cell, Z0 = g.Origin.y + j0 * g.Cell };
+            c.D = new float[c.W * c.H];
+            bool wet = near.Count > 0 && Wet(g, i0, j0, i1, j1);
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                {
+                    float x = g.Origin.x + i * g.Cell;
+                    float z = g.Origin.y + j * g.Cell;
+                    float free = 1f;
+                    float now = 0f;
+                    if (near.Count > 0)
+                    {
+                        if (hold != null)
+                            free = hold(x, z);
+                        if (wet)
+                            free *= Dry(g, i, j);
+                        now = Offset(near, x, z, Natural(g, i, j), free, r);
+                    }
+                    float was = g.LandAt(i, j);
+                    if (now == was || (now != 0f && Mathf.Abs(now - was) < 1e-4f)) // back to the seed is back to the last bit
+                        continue;
+                    g.SetLand(i, j, now);
+                    float d = now - was;
+                    c.D[(j - j0) * c.W + i - i0] = d;
+                    c.Points++;
+                    c.MostUp = Mathf.Max(c.MostUp, d);
+                    c.MostDown = Mathf.Min(c.MostDown, d);
+                }
+            if (c.Points == 0)
+                return null;
+            g.MarkSnowChanged(i0, j0, i1, j1);
+            return c;
+        }
+
+        static int WetCells(GroundData g) => Mathf.CeilToInt((WetFullM + WetFadeM) / g.Cell);
+
+        static bool Wet(GroundData g, int i0, int j0, int i1, int j1)
+        {
+            int m = WetCells(g);
+            for (int j = Mathf.Max(0, j0 - m); j <= Mathf.Min(g.Nz - 1, j1 + m); j++)
+                for (int i = Mathf.Max(0, i0 - m); i <= Mathf.Min(g.Nx - 1, i1 + m); i++)
+                    if (g.WaterAt(i, j) != GroundData.NoWater)
+                        return true;
+            return false;
+        }
+
+        /// <summary>0 at water or ice, 1 clear of it</summary>
+        public static float Dry(GroundData g, int i, int j)
+        {
+            int m = WetCells(g);
+            float best = float.MaxValue;
+            for (int b = Mathf.Max(0, j - m); b <= Mathf.Min(g.Nz - 1, j + m); b++)
+                for (int a = Mathf.Max(0, i - m); a <= Mathf.Min(g.Nx - 1, i + m); a++)
+                    if (g.WaterAt(a, b) != GroundData.NoWater)
+                        best = Mathf.Min(best, (a - i) * (a - i) + (b - j) * (b - j));
+            if (best == float.MaxValue)
+                return 1f;
+            float t = Mathf.Clamp01((Mathf.Sqrt(best) * g.Cell - WetFullM) / WetFadeM);
+            return t * t * (3f - 2f * t);
+        }
+
+        /// <summary>The level (in half metres, always a whole metre) a block takes: the lowest at which the seed's land, cut as deep as it may be, nowhere
+        /// stands over its top. deepest: how far its top then lies over the lowest land under it, raised as high as it may be</summary>
+        public static int Level(GroundData g, Vector3 middle, float yawDeg, float side, float level0, float letThrough, Func<float, float, float> hold, in Rule r, out float deepest)
+        {
+            var b = new Block(middle, yawDeg, side, 0f);
+            float high = float.MinValue;
+            float low = float.MaxValue;
+            var box = b.Box(r.Flat);
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((box.xMin - g.Origin.x) / g.Cell));
+            int j0 = Mathf.Max(0, Mathf.FloorToInt((box.yMin - g.Origin.y) / g.Cell));
+            int i1 = Mathf.Min(g.Nx - 1, Mathf.CeilToInt((box.xMax - g.Origin.x) / g.Cell));
+            int j1 = Mathf.Min(g.Nz - 1, Mathf.CeilToInt((box.yMax - g.Origin.y) / g.Cell));
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                {
+                    float x = g.Origin.x + i * g.Cell;
+                    float z = g.Origin.y + j * g.Cell;
+                    float off = b.Off(x, z);
+                    if (off > r.Flat + 1e-5f)
+                        continue;
+                    float free = (hold != null ? hold(x, z) : 1f) * Dry(g, i, j);
+                    float n = Natural(g, i, j);
+                    high = Mathf.Max(high, n - Mathf.Max(r.Down * free - r.Lip, letThrough));
+                    if (off <= 0.05f)
+                        low = Mathf.Min(low, n + r.Up * free);
+                }
+            int lv = high == float.MinValue ? 0 : Mathf.Max(0, 2 * Mathf.CeilToInt((high - level0) / (2f * GridBuild.StepM) - 1e-3f));
+            deepest = low == float.MaxValue ? 0f : Mathf.Max(0f, level0 + lv * GridBuild.StepM - r.Lip - low);
+            return lv;
+        }
+    }
+}

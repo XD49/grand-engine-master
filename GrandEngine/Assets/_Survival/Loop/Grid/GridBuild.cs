@@ -64,7 +64,7 @@ namespace GE.Survival.Loop.Grid
         public enum Piece { None, Wall, Box, Slab, BigSlab, Floor, Stair, Extra /* BUILD-1 step 3: a piece of another file (GridExtras.cs); only with grid.frame on */, Column, ColumnTall /* BUILD-1 step 4 (GridColumns.cs): 1 m and 2 m; only with grid.frame on */ }
         public Piece Holding { get; private set; }
         public sealed class Cell { public Vector2Int K; public Vector3 At; public bool Valid; public float Spread; public AmmoBox Box; public float Lo; /* BUILD-1: the lowest ground of its five heights */ public Transform Block; public int BlockLv; /* FOUNDATION-1 (GridFound.cs): a stone block fills this square up to that level */ }
-        public sealed class Slab { public bool Frame; public float Level0; /* BUILD-1 (grid.frame): one level for the whole build, see Foot */ public Vector3 At; public float Yaw, R; public Transform Root; public readonly Dictionary<Vector2Int, Cell> Cells = new Dictionary<Vector2Int, Cell>(); public readonly List<GridWall> Walls = new List<GridWall>(); public readonly List<GridFloor> Floors = new List<GridFloor>(); public int ValidN; public MeshFilter View; public bool Found, Dirty, Redraw, Near; public float Span; /* FOUNDATION-1: how far a build of blocks reaches from its first square */ public int Sig; /* FOUNDATION-1 (GridFound.cs): a build of blocks, no range */ }
+        public sealed class Slab { public bool Press; /* GROUND-PRESS-1 (GridPress.cs): its blocks shape the land */ public bool Frame; public float Level0; /* BUILD-1 (grid.frame): one level for the whole build, see Foot */ public Vector3 At; public float Yaw, R; public Transform Root; public readonly Dictionary<Vector2Int, Cell> Cells = new Dictionary<Vector2Int, Cell>(); public readonly List<GridWall> Walls = new List<GridWall>(); public readonly List<GridFloor> Floors = new List<GridFloor>(); public int ValidN; public MeshFilter View; public bool Found, Dirty, Redraw, Near; public float Span; /* FOUNDATION-1: how far a build of blocks reaches from its first square */ public int Sig; /* FOUNDATION-1 (GridFound.cs): a build of blocks, no range */ }
         public sealed class AmmoBox { public Slab S; public Cell C; public Transform Root; public int Mags, Shells, Rifle; /* GUN-4: rifle magazines */ public readonly List<GameObject> Shown = new List<GameObject>(); public bool In; public int MarkMags = -1, MarkShells = -1, MarkRifle = -1; public float FlyT = -9f, BeatT = -9f; public GridFloor On; /* FLOOR-1: set on a floor unit */ }
         public readonly List<Slab> Slabs = new List<Slab>();
         public readonly List<AmmoBox> Boxes = new List<AmmoBox>();
@@ -95,6 +95,7 @@ namespace GE.Survival.Loop.Grid
             FoundDirty(); // FOUNDATION-1: a build of blocks is read when it changes, not every half second
             WoodRestHook(); // FOUNDATION-1: wood is told where builds stand (it rests on floors and blocks there)
             FoundHook();    // FOUNDATION-1, the lift: what lies inside a block rises to its top
+            PressTick();    // GROUND-PRESS-1: a press number was turned while blocks stand
             Aim(); Ghost(); ExtraGhostTick(); Views(); BoxesTick(); FloorsTick(); SagTick();
             if (FrameOn || NearMarked > 0) NearMarksTick(); // BUILD-1 step 3: a mark under what the held piece would take from the ground
         }
