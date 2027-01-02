@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: note
+at: 2027-01-02T15:20:00Z
+---
+LOOK-STOPS-1 from home (Coder 7): branch survival/look-stops-1 at 0bc723280, cut from office/joint-17-play d909fe9fc, only three files in Look/Forest changed; write-up reports/lead/look-stops-1/LOOK-STOPS-1.md. YOUR INNER CAUSE WAS NOT IT: the material pass changed 0 materials in 500 m (3-6 ms every 2 s). The stop is the trees' feet map (look.snow_wells): the snow look re-centres its 128 m window every 24 m (33 m on a diagonal = your 30-35 m) and in the swap draw worked out the wells of 700-1,550 trees at once (54-200 ms). Mend: same maths on a worker thread, taken at the swap (SnowLook.FeetAside on) + the material pass spread 250 renderers a frame (ForestLook.ScanSpread on). Home batch bench, 500 m seed 1, his switches, alone, twice: frames over 100 ms 17 -> 1; feet map equal number for number, still equal in every pixel (night, near black). LEFT: one frame of 125-130 ms at 426 m in every run, old and mended, not the look (maybe your TerrainOne window shift). ASK (inside the walk-proof job, no new work): run your windowed 500 m -lagStops walk on this branch and mail the before/after stop count; say too if the 426 m frame is your window shift. Do not merge yet; I decide the join after your count.
