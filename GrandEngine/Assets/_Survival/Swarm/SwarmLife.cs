@@ -163,9 +163,11 @@ namespace GE.Survival.Swarm
             Tickets(now);
         }
         // ---- SWARM-5 tickets ----
+        /// <summary>The players the swarm knows, in the order HuntOf numbers them</summary>
+        public void WhoPlays(List<Transform> into) { into.Clear(); foreach (var t in Players) if (t) into.Add(t); if (into.Count == 0 && rig.Host.Player) into.Add(rig.Host.Player.transform); }
         void Pools()
         {
-            plays.Clear(); foreach (var t in Players) if (t) plays.Add(t); if (plays.Count == 0 && rig.Host.Player) plays.Add(rig.Host.Player.transform);
+            WhoPlays(plays);
             while (pools.Count < plays.Count) pools.Add(new Pool()); while (pools.Count > plays.Count) pools.RemoveAt(pools.Count - 1);
             for (int i = 0; i < pools.Count; i++) { if (pools[i].T != plays[i]) { pools[i].Refill.Clear(); } pools[i].T = plays[i]; }
         }

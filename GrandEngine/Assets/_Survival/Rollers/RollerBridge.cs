@@ -59,7 +59,7 @@ namespace GE.Survival.Rollers
 
         void Step(float dt)
         {
-            if (dt <= 0f) return; var sw = System.Diagnostics.Stopwatch.StartNew(); float now = Time.time; players.Clear(); foreach (var t in SwarmLife.Players) if (t) players.Add(t); if (players.Count == 0) foreach (var p in Players.All) if (p) players.Add(p.transform); Look();
+            if (dt <= 0f) return; var sw = System.Diagnostics.Stopwatch.StartNew(); float now = Time.time; life.WhoPlays(players); Look();
             seen.Clear(); for (int i = 0; i < players.Count; i++) seen.Add(new Seen { Player = i, At = players[i].position, There = !life.Lost, TallM = Tall(i), RolledS = Dodge.Since(i, now) });
             all.Clear(); eaters.Clear();
             for (int k = 0; k < SwarmRig.Max; k++)
