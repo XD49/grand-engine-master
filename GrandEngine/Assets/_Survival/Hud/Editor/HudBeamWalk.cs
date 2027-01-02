@@ -124,7 +124,26 @@ namespace GE.Survival.Hud.EditorTools
             var a = Ground(fdG.CellWorld(bwS, from)) + Vector3.up * up;
             var b = fdG.CellWorld(bwS, at);
             b.y = bwS.Level0 + atUp;
-            yield return BwShot(name, a, b);
+            // FORCED, for the picture only: no machines walk in it and the ghost is not drawn
+            foreach (var pat in Object.FindObjectsByType<GE.Survival.CrashWatch.CrashWatchPatrol>(FindObjectsSortMode.None))
+                TakeOut(pat);
+            yield return Frames(2);
+            bwDue.Add(() => BwNoGhost(() => BwWrite(name, a, Quaternion.LookRotation(b - a, Vector3.up))));
+            while (bwDue.Count > 0)
+                yield return null;
+        }
+
+        static void BwNoGhost(Action shot)
+        {
+            var hid = new List<Renderer>();
+            foreach (var f in typeof(GridBuild).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic))
+                if (f.Name.StartsWith("ghost") && f.FieldType == typeof(GameObject) && f.GetValue(fdG) is GameObject o && o)
+                    hid.AddRange(o.GetComponentsInChildren<Renderer>().Where(r => r.enabled));
+            foreach (var r in hid)
+                r.enabled = false;
+            shot();
+            foreach (var r in hid)
+                r.enabled = true;
         }
 
         // ---- his hands ----
@@ -186,6 +205,8 @@ namespace GE.Survival.Hud.EditorTools
         // He stands at each of the places in turn until the crosshair is on the square he means; then the left click.
         // want: shall it go. shot: a still of his view before the click. way: the beam's way, 9 = not asked.
         static bool bwWent;
+        // the hint line as he reads it just before the click
+        static string bwLine = "";
 
         static IEnumerator BwSet(string what, GridBuild.Piece p, Vector2Int k, Vector3 look, bool want, string shot, int axis, int way, params Vector2[] stands)
         {
@@ -207,6 +228,7 @@ namespace GE.Survival.Hud.EditorTools
             bwTries += tries;
             bool green = g.AimOk;
             string why = g.AimWhy;
+            bwLine = g.BuildLine;
             bool ghost = GridBuild.IsFramePiece(p) ? g.GhostBeam : GridBuild.IsColumn(p) ? g.GhostColumn : true;
             if (shot != "")
                 yield return BwView(shot);
@@ -502,8 +524,8 @@ namespace GE.Survival.Hud.EditorTools
             yield return BwPick(GridBuild.Piece.Stair);
             string stair = g.BuildLine;
             yield return BwFirst("the first beam on the column", ka, 0, 1, true, "1a_ghost_of_the_first_beam");
-            Log($"   the hint line with a beam held: '{g.BuildLine}'");
-            Say(g.BuildLine.Contains("R: turn") == stair.Contains("R: turn"), $"the hint line says 'R: turn' for the beam as it does for the stair (stair {stair.Contains("R: turn")}, beam {g.BuildLine.Contains("R: turn")})");
+            Log($"   the hint line with a beam held, aimed at the column: '{bwLine}'");
+            Say(bwLine.Contains("R: turn") == stair.Contains("R: turn"), $"the hint line says 'R: turn' for the beam as it does for the stair (stair {stair.Contains("R: turn")}, beam {bwLine.Contains("R: turn")})");
             yield return BwNext("the second beam", V2(-4, -4), 0, 1, ta, true);
             yield return BwNext("the third beam (squares 5 and 6 m out)", V2(-2, -4), 0, 1, ta, false, "1b_third_beam_refused");
             yield return BwWalkUnder("row A, a 2 m column", new Vector2(-3f, -7f), new Vector2(-3f, -2f), ta);
