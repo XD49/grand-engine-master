@@ -101,13 +101,13 @@ namespace GE.Survival.Shepherd
         /// in the same cap (0 = the cap is this Shepherd's own)</summary>
         public void Step(float dt, IReadOnlyList<Seen> players, int othersAwake = 0)
         {
-            Events.Clear(); Clock += dt; kicks.RemoveAll(k => Clock - k.T >= n.lampKickSettleS); fell += dt; foreach (var r in Rollers) if (r.ScatterS > 0f) r.ScatterS = Mathf.Max(0f, r.ScatterS - dt);
+            Events.Clear(); Clock += dt; kicks.RemoveAll(k => Clock - k.T >= Mathf.Max(n.lampKickSettleS, n.lampFlinchS)); fell += dt; foreach (var r in Rollers) if (r.ScatterS > 0f) r.ScatterS = Mathf.Max(0f, r.ScatterS - dt);
             waking.Step(dt, players);
             bool dead = State == ShepherdState.Dead; if (dead) { guarding = false; Guard.Step(false, At, Rollers, Eyes); Dying(dt); }
             if (dead && LostLeft > 0f) { LostLeft = Mathf.Max(0f, LostLeft - dt); foreach (var r in Rollers) { r.Prey = -1; r.Goal = r.At; } return; }
             Eyes.HoodNightX = n.lampOn > 0.5f && Life.Lost("shepherd_lamp") ? n.lampNightSightX : 1f; Eyes.Step(dt, At, Face, !dead, Rollers, players); Target = Eyes.Nearest(At, out var at, Eyes.Alone); if (Target >= 0) LastSeen = at;
             if (!dead) { Work(dt, players, othersAwake); Turn(dt); if (!Fights || !Can("rail") || State == ShepherdState.Stands || State == ShepherdState.Charges) guarding = false; else if (follows) guarding = true; Guard.Step(guarding, At, Rollers, Eyes); if (Guard.Formed) Say(PatrolEventKind.GuardForms, At); Wall.Step(dt, At, Can("wall") && !Follows && Guard.Count == 0, Tier.Wall, Rollers, players, OpenSides); }
-            Send();
+            Lamp(dt); Send();
         }
 
         void Say(PatrolEventKind kind, Vector3 at, int roller = 0, float late = 0f) => Events.Add(new PatrolEvent { Kind = kind, At = at, Roller = roller, Late = late });
@@ -283,10 +283,14 @@ namespace GE.Survival.Shepherd
         int IShepherdLamp.Id => Id; /// <summary>Seconds of its own life: what the facts about it are timed by</summary>
         public float Clock { get; private set; } public bool LampBroken => Life.Lost("shepherd_lamp"); float lampOutT = -99f; public float LampBrokenS => LampBroken ? Mathf.Max(1e-3f, Clock - lampOutT) : 0f;
         readonly List<LampKick> kicks = new List<LampKick>(); int kickNr; public IReadOnlyList<LampKick> Kicks => kicks; public event System.Action<LampKick> LampKicked;
+        /// <summary>Its lamp's arm and head (LampHead.cs)</summary>
+        public readonly LampHead LampHead = new LampHead(); public float LampUp => LampHead.Up; public Vector2 LampAim => LampHead.Aim; bool planted => State == ShepherdState.Plants || State == ShepherdState.Stands || State == ShepherdState.Charges;
+        public int LampOn => planted && !LampBroken && n.lampTurnDegS > 0f ? Target : -1;
+        void Lamp(float dt) { if (State != ShepherdState.Dead) LampHead.Step(dt, planted, !LampBroken, At, BodyFace.sqrMagnitude > 0.01f ? BodyFace : Face, Target >= 0, LastSeen, n); }
         /// <summary>A round met its lamp, whole or broken: it swings away from the shot. from, at: the shooter and the place it was met. Harm is HitShepherd's</summary>
         public void KickLamp(int player, Vector3 from, Vector3 at, bool broke)
         {
-            if (broke) lampOutT = Clock; if (Life.Dead || n.lampKickDeg <= 0f) return; var k = new LampKick { Shepherd = Id, Player = player, Nr = ++kickNr, T = Clock, Way = Flat.Dir(from, at), Deg = n.lampKickDeg * (broke ? n.lampBreakKickX : 1f) }; kicks.Add(k); LampKicked?.Invoke(k);
+            if (broke) lampOutT = Clock; if (Life.Dead) return; float hard = broke ? n.lampBreakKickX : 1f; var k = new LampKick { Shepherd = Id, Player = player, Nr = ++kickNr, T = Clock, Way = Flat.Dir(from, at), Deg = n.lampKickDeg * hard, Hard = hard }; kicks.Add(k); LampKicked?.Invoke(k);
         }
         /// <summary>On another machine: the same fact, told</summary>
         public void Told(LampKick k) { if (k.Shepherd != Id || k.Nr <= kickNr) return; kickNr = k.Nr; kicks.Add(k); LampKicked?.Invoke(k); }

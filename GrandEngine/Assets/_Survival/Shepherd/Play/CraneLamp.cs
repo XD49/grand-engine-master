@@ -13,7 +13,8 @@ namespace GE.Survival.Shepherd
         public float Deg { get; private set; } public float Most, Over; public int Stopped; public float Deeper { get; private set; } public double Ms { get; private set; }  public float Droop { get; private set; }
         /// <summary>In its hinges, degrees, clip and kicks together: ahead (Art's minus), to a side (Art's plus), the yoke (Art's plus)</summary>
         public float Ahead { get; private set; } public float Side { get; private set; } public float Yoke { get; private set; } public float ClipAhead { get; private set; } public float ClipSide { get; private set; }
-        public Vector3 Place => head.TransformPoint(middle);
+        public Vector3 Place => head.TransformPoint(middle); /// <summary>A check's: the way its head looks, and its arm from the hinge to the head, in the model's own axes</summary>
+        public Vector3 Looks => head.forward; public Vector3 ArmWay => root.InverseTransformDirection((head.position - hinge.position).normalized); public Vector3 Seat => root.InverseTransformPoint(head.position);
 
         /// <summary>parts: what it may not go through (not the lamp, nor what it hangs on)</summary>
         public CraneLamp(Transform root, Transform hinge, Transform head, Mesh lamp, IEnumerable<(Transform on, Renderer seen, Mesh mesh)> parts)
@@ -35,7 +36,7 @@ namespace GE.Survival.Shepherd
         public void Pose(IShepherdLamp s, ShepherdNumbers n)
         {
             watch.Restart(); Deg = Deeper = 0f; var d0 = hinge.localRotation * pin.normalized; ClipAhead = Ahead = Mathf.Atan2(d0.z, -d0.y) * Mathf.Rad2Deg; ClipSide = Side = Mathf.Asin(Mathf.Clamp(d0.x, -1f, 1f)) * Mathf.Rad2Deg;
-            float y0 = Mathf.DeltaAngle(0f, head.localEulerAngles.x), level0 = Level(hinge.localRotation, n), yoke = n.lampHingeYokeDeg; Yoke = y0; var o = LampSwing.Of(s.Kicks, s.Clock, n); var clip = hinge.localRotation;
+            float y0 = Mathf.DeltaAngle(0f, head.localEulerAngles.x), level0 = Level(hinge.localRotation, n), yoke = n.lampHingeYokeDeg; Yoke = y0; float up = Mathf.SmoothStep(0f, 1f, s.LampUp); var o = LampSwing.Of(s.Kicks, s.Clock, n) * (1f - up); /* latched, a round does not move the arm */ var clip = hinge.localRotation;
             // broken, the yoke is loose: the head nods down; where the clip has it tipped to its stop already, up
             Droop = s.LampBroken ? LampSwing.Droop(s.LampBrokenS, n) * Mathf.Lerp(1f, -1f, Mathf.InverseLerp(5f, 35f, y0)) : 0f;
             if (o.sqrMagnitude > 1e-4f)
@@ -47,7 +48,21 @@ namespace GE.Survival.Shepherd
                 if (ClipAhead <= n.lampHingeAheadDeg && ClipAhead >= -n.lampHingeBackDeg) Over = Mathf.Max(Over, Mathf.Max(Ahead - n.lampHingeAheadDeg, -n.lampHingeBackDeg - Ahead)); if (Mathf.Abs(ClipSide) <= n.lampHingeSideDeg) Over = Mathf.Max(Over, Mathf.Abs(Side) - n.lampHingeSideDeg); Over = Mathf.Max(Over, Mathf.Abs(Yoke) - yoke);
             }
             else if (Mathf.Abs(Droop) > 0.01f) { Yoke = Mathf.Clamp(y0 + Droop, -yoke, yoke); head.localRotation = Quaternion.AngleAxis(Yoke, Vector3.right); }
+            if (up > 0f) Upright(s, n, up);
             Ms = watch.Elapsed.TotalMilliseconds;
+        }
+        /// <summary>Planted: the arm up and latched, the head on its player. STAND-IN for the v13c model, whose clips know nothing of it: made here, by numbers, until Art's new lamp brings its latch and its clips</summary>
+        void Upright(IShepherdLamp s, ShepherdNumbers n, float up)
+        {
+            var hung = head.rotation; var d = ArmWay; float a0 = Mathf.Atan2(d.z, -d.y) * Mathf.Rad2Deg, s0 = Mathf.Asin(Mathf.Clamp(d.x, -1f, 1f)) * Mathf.Rad2Deg; var twist = Quaternion.Inverse(root.rotation * Hang(a0, s0)) * hinge.rotation; /* against the model's own upright, not the rail's: that leans far over in the attacks */ hinge.rotation = root.rotation * Hang(Mathf.Lerp(a0, n.lampUpDeg, up), Mathf.Lerp(s0, 0f, up)) * Quaternion.Slerp(twist, Quaternion.identity, up); var look = Quaternion.AngleAxis(s.LampAim.x, Vector3.up); var flinch = LampHead.Flinch(s.Kicks, s.Clock, root.rotation * look * Vector3.forward, n);
+            float drop = s.LampBroken ? LampSwing.Droop(s.LampBrokenS, n) : 0f; head.rotation = Quaternion.Slerp(hung, root.rotation * Quaternion.Euler(-(s.LampAim.y + flinch.y) + drop, s.LampAim.x + flinch.x, 0f), up); Droop = drop; Flinched = flinch.magnitude;
+        }
+        /// <summary>Degrees the rounds have its head off its player, now</summary>
+        public float Flinched { get; private set; }
+        /// <summary>A check's: m from its skin to the nearest iron as it is now, 1 = a metre or more; below 0: inside it</summary>
+        public float Free()
+        {
+            var q = hinge.localRotation; var h = head.localRotation; var a = Spot(0, q, h); var b = Spot(1, q, h); Near(a, a, big + 1f, b, b, 0.1f); float d = 1f; for (int i = 0; i < balls.Length; i++) if (!balls[i].boom) d = Mathf.Min(d, Far(near, Spot(i, q, h), 1f) - (i == 0 ? balls[0].r : 0f)); return d;
         }
         // the triangles it could meet on its way, in the world: those its head passes (a to b), those its boom passes (c to d)
         void Near(Vector3 a, Vector3 b, float headR, Vector3 c, Vector3 d, float rodR)

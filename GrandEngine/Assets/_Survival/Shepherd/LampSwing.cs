@@ -4,14 +4,17 @@ using UnityEngine;
 
 namespace GE.Survival.Shepherd
 {
-    /// <summary>A FACT: a round met its lamp. Shepherd: its lasting id. Nr: 1, 2, 3 for this Shepherd. T: on its own clock (PatrolSquad.Clock). Way: level, the way the round flew. Deg: how far this one alone throws the lamp</summary>
-    public struct LampKick { public int Shepherd, Player, Nr; public float T, Deg; public Vector3 Way; }
+    /// <summary>A FACT: a round met its lamp. Shepherd: its lasting id. Nr: 1, 2, 3 for this Shepherd. T: on its own clock (PatrolSquad.Clock). Way: level, the way the round flew. Deg: how far this one alone throws the lamp while it hangs. Hard: 1, the round that breaks it more</summary>
+    public struct LampKick { public int Shepherd, Player, Nr; public float T, Deg, Hard; public Vector3 Way; }
 
     /// <summary>What a view of its lamp hangs on. World state. The swing is worked out from these facts and the clock alone (LampSwing.Of): a client that is told of a kick, or comes late and reads Kicks, sees the same swing</summary>
     public interface IShepherdLamp
     {
         int Id { get; } float Clock { get; } bool LampBroken { get; } /// <summary>Seconds since it broke; 0 while it is whole. Loaded broken: long ago</summary>
         float LampBrokenS { get; } IReadOnlyList<LampKick> Kicks { get; } event Action<LampKick> LampKicked;
+        /// <summary>Its arm: 0 hangs and swings, 1 latched upright</summary>
+        float LampUp { get; } /// <summary>The player its head is on, by id; -1: nobody, or the lamp is broken or down. Which way it looks: degrees to the right of the body's front, and up</summary>
+        int LampOn { get; } Vector2 LampAim { get; }
     }
 
     // THE LAMP AND A ROUND (the director 2 Jan: "swing around and react to when shoot it. It bounc or break from the force"). Only what a round adds: the lamp's own swing is baked in Art's clips.

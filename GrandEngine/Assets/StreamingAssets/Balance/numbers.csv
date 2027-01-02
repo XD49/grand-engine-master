@@ -553,6 +553,14 @@ shepherd.lamp_hinge_yoke_deg,50,Art 2's stop: most degrees the lamp's head tips 
 shepherd.lamp_bounce,0.5,how much of a throw comes back when the lamp meets a stop (0 none; 1 all),0,1
 shepherd.lamp_hinge_side_deg,18,Art 2's stop: most degrees its lamp swings to a side; clip and kick together,0,120
 shepherd.lamp_dead_deg,35,degrees the head of a broken lamp drops and hangs,-90,90
+shepherd.lamp_up_s,0.9,LAMP PLANTED: seconds its arm takes to swing up (as it plants) and down again (as it draws out),0,10
+shepherd.lamp_up_deg,180,LAMP PLANTED: degrees the arm is latched at from hanging; 180 = straight up (for the v13c model until Art's new lamp),0,180
+shepherd.lamp_turn_deg_s,90,LAMP PLANTED: degrees a second its head turns to keep on the player it is after; 0 = it does not turn,0,720
+shepherd.lamp_pan_deg,180,LAMP PLANTED: most degrees its head turns to either side of straight ahead; 180 = freely all the way round,0,180
+shepherd.lamp_tilt_up_deg,35,LAMP PLANTED: most degrees its head looks up,0,90
+shepherd.lamp_tilt_down_deg,65,LAMP PLANTED: most degrees its head looks down,0,90
+shepherd.lamp_flinch_deg,12,LAMP PLANTED: degrees a round throws the head (the arm is latched and does not move),0,90
+shepherd.lamp_flinch_s,0.5,LAMP PLANTED: seconds until the head is back on them,0.05,6
 shepherd.armour_bright,1,times the light its bone white plates give back: 1 = Art 2's colour as made; on a grey day that looks grey (a look to try),0.2,6
 shepherd.charge_look,0,how the charged strike shows on its weight: 0 = the weight glows brighter and brighter; 1 = it spins round the staff (Art 2's two looks; the director has not picked),0,1
 shepherd.head_crit_x,1.5,A CRITICAL HIT: its cowl is off and a round meets the bare head: times the harm to the body (the director 2 Jan: a try); nothing else has a multiplier,0,10

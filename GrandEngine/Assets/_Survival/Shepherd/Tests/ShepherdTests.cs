@@ -248,7 +248,7 @@ namespace GE.Survival.Shepherd.Tests
         [Test] public void TheStrikesAreTheSameWhateverTheFrameTime() { int N(float dt, StrikeKind k) { var p = From(5f); return Of(Struck(Near(Nums(), p), p, 60f, null, dt), PatrolEventKind.Strikes, k).Count; } foreach (StrikeKind k in new[] { StrikeKind.Call, StrikeKind.Pulse, StrikeKind.Charged }) Assert.AreEqual(N(0.02f, k), N(0.1f, k), 1, k.ToString()); }
         [Test] public void ItsLampCanBeShotOutAndThenItsOwnEyeSeesHalfAsFarAtNightOnly()
         {
-            var k = Kind("shepherd"); Assert.AreEqual(30f, k["shepherd_lamp"].Health); var l = new EnemyLife(k, 1, 1); Assert.AreEqual("shepherd_lamp", HitSide.Part(l, "shepherd_lamp", "left")); HitsToBreak(l, "shepherd_lamp"); Assert.AreEqual(l.Full, l.Health, "it costs the body nothing"); Assert.IsNull(HitSide.Part(l, "shepherd_lamp", "left")); Assert.IsFalse(l.Whole().Contains("shepherd_lamp"));
+            var k = Kind("shepherd"); Assert.AreEqual(140f, k["shepherd_lamp"].Health); var l = new EnemyLife(k, 1, 1); Assert.AreEqual("shepherd_lamp", HitSide.Part(l, "shepherd_lamp", "left")); HitsToBreak(l, "shepherd_lamp"); Assert.AreEqual(l.Full, l.Health, "it costs the body nothing"); Assert.IsNull(HitSide.Part(l, "shepherd_lamp", "left")); Assert.IsFalse(l.Whole().Contains("shepherd_lamp"));
             foreach (var (row, night, lost, m, sees) in new[] { (1f, true, false, 17f, true), (1f, true, true, 17f, false), (1f, true, true, 8.5f, true), (1f, false, true, 17f, true), (0f, true, true, 17f, true) }) { var n = new ShepherdNumbers { plantWaitS = 0f, loseS = 5f, keepM = 99f, lampOn = row }; var p = See((0, 0f, m, true)); var q = p[0]; q.RangeM = 18f; q.Night = night; p[0] = q; var s = Near(n, p); s.Rollers.Clear(); if (lost) HitsToBreak(s.Life, "shepherd_lamp"); s.Step(Dt, p); Assert.AreEqual(sees, s.Fights, $"row {row}, night {night}, lost {lost}, {m} m"); }
             { var n = Nums(); var p = See((0, 0f, 17f, true)); var q = p[0]; q.RangeM = 18f; q.Night = true; p[0] = q; var s = Near(n, p); HitsToBreak(s.Life, "shepherd_lamp"); s.Rollers[0].At = new Vector3(0f, 0f, 4f); s.Rollers[0].Face = Vector3.forward; s.Step(Dt, p); Assert.IsTrue(s.Fights, "its rollers need no lamp: what one of them sees it knows"); }
         }
@@ -689,8 +689,32 @@ namespace GE.Survival.Shepherd.Tests
         }
         [Test] public void TheLampBreaksAtZeroAndItsHeadHangsAndStillSwings()
         {
-            var n = Nums(); var s = Squad(n); var nobody = new List<Seen>(); int hits = 0; float body = s.Life.Health; while (!s.LampBroken) { var h = s.HitShepherd(0, East, "shepherd_lamp", Round); s.KickLamp(0, East, Vector3.zero, h.Broke != null); hits++; } Assert.AreEqual(3, hits); Assert.AreEqual(body, s.Life.Health); Assert.AreEqual(n.lampKickDeg * n.lampBreakKickX, s.Kicks[2].Deg, 1e-3f);
+            var n = Nums(); var s = Squad(n); var nobody = new List<Seen>(); int hits = 0; float body = s.Life.Health; while (!s.LampBroken) { var h = s.HitShepherd(0, East, "shepherd_lamp", Round); s.KickLamp(0, East, Vector3.zero, h.Broke != null); hits++; } Assert.AreEqual(10, hits); Assert.AreEqual(body, s.Life.Health); Assert.AreEqual(n.lampKickDeg * n.lampBreakKickX, s.Kicks[9].Deg, 1e-3f);
             Assert.Less(LampSwing.Droop(s.LampBrokenS, n), 3f, "it does not jump"); Run(s, 4f, nobody); Assert.AreEqual(n.lampDeadDeg, LampSwing.Droop(s.LampBrokenS, n), 0.5f); Assert.AreEqual(0, s.Kicks.Count); s.KickLamp(0, East, Vector3.zero, false); Run(s, 0.2f, nobody); Assert.Greater(LampSwing.Of(s.Kicks, s.Clock, n).magnitude, 10f); Assert.AreEqual(n.lampNightSightX, s.Eyes.HoodNightX);
+        }
+        // planted: the arm goes up and is latched, the head turns to the one it is after, at its own speed, inside its stops
+        [Test] public void PlantedItsLampIsUprightAndItsHeadStaysOnTheOneItIsAfter()
+        {
+            var n = Nums(); n.plantWaitS = 0f; n.keepM = 99f; var s = Near(n, See((7, 0f, 15f, true))); var ls = (IShepherdLamp)s; Assert.AreEqual(0f, ls.LampUp); Assert.AreEqual(-1, ls.LampOn); var p = See((7, 0f, 15f, true)); Run(s, 8f, p, NoRollers); Assert.AreEqual(ShepherdState.Stands, s.State); Assert.AreEqual(1f, ls.LampUp); Assert.AreEqual(7, ls.LampOn);
+            var w = s.LampHead.To(s.At, s.BodyFace, p[0].At + Vector3.up * 1.2f, n); Assert.AreEqual(0f, (ls.LampAim - w).magnitude, 0.5f); Assert.Less(w.y, -10f, "down at them");
+            p = See((7, 15f, 0f, true), (2, -20f, 0f, true)); var was = ls.LampAim; s.Step(0.1f, p); Assert.Less((ls.LampAim - was).magnitude, n.lampTurnDegS * 0.1f * 1.5f, "it turns, it does not jump"); Run(s, 3f, p, NoRollers); Assert.AreEqual(s.Target, ls.LampOn); Assert.AreEqual(7, ls.LampOn, "the nearest of two, by id");
+            w = s.LampHead.To(s.At, s.BodyFace.sqrMagnitude > 0.01f ? s.BodyFace : s.Face, p[0].At + Vector3.up * 1.2f, n); Assert.AreEqual(0f, (ls.LampAim - w).magnitude, 1f);
+            var h = new LampHead(); foreach (var to in new[] { new Vector3(0f, 0f, -9f), new Vector3(1f, 0f, -30f), new Vector3(0f, 60f, 9f), new Vector3(0.52f, 0f, -0.25f) }) { var a = h.To(Vector3.zero, Vector3.forward, to, n); Assert.LessOrEqual(Mathf.Abs(a.x), n.lampPanDeg); Assert.LessOrEqual(a.y, n.lampTiltUpDeg); Assert.GreaterOrEqual(a.y, -n.lampTiltDownDeg); }
+        }
+        [Test] public void ItsHeadTurnsAllTheWayRoundOrGoesByTheFrontIfItHasStops()
+        {
+            foreach (float most in new[] { 180f, 160f }) { var n = Nums(); n.lampPanDeg = most; var h = new LampHead(); var a = new Vector3(1.5f, 0f, -12f); var b = new Vector3(-1.5f, 0f, -12f); for (int i = 0; i < 200; i++) h.Step(0.02f, true, true, Vector3.zero, Vector3.forward, true, a, n); float from = h.Aim.x; Assert.Greater(from, 155f); float least = 999f; for (int i = 0; i < 250; i++) { h.Step(0.02f, true, true, Vector3.zero, Vector3.forward, true, b, n); least = Mathf.Min(least, Mathf.Abs(h.Aim.x)); } Assert.Less(h.Aim.x, -155f); if (most >= 180f) Assert.Greater(least, 150f, "through its back"); else Assert.Less(least, 5f, "by the front"); }
+        }
+        [Test] public void PlantedARoundMovesOnlyItsHeadAndBrokenItLooksAtNobody()
+        {
+            var n = Nums(); n.plantWaitS = 0f; n.keepM = 99f; var p = See((0, 0f, 15f, true)); var s = Near(n, p); Run(s, 8f, p, NoRollers); s.KickLamp(0, new Vector3(0f, 0f, 15f), Vector3.zero, false); var k = s.Kicks[0]; Assert.AreEqual(1f, k.Hard); float up = 0f, left = 0f; for (float t = 0f; t <= n.lampFlinchS; t += 0.01f) { var f = LampHead.Flinch(s.Kicks, k.T + t, Vector3.forward, n); up = Mathf.Max(up, f.y); left = Mathf.Max(left, Mathf.Abs(f.x)); }
+            Assert.AreEqual(n.lampFlinchDeg, up, 0.5f, "shot from the front its face goes up"); Assert.Less(left, 1e-3f); Assert.AreEqual(0f, LampHead.Flinch(s.Kicks, k.T + n.lampFlinchS, Vector3.forward, n).magnitude); Assert.Greater(LampHead.Flinch(s.Kicks, k.T + 0.1f, Vector3.right, n).x, -99f);
+            s.HitShepherd(0, East, "shepherd_lamp", 99999f); s.KickLamp(0, East, Vector3.zero, true); Assert.AreEqual(-1, s.LampOn); var aim = s.LampAim; p = See((0, 15f, 0f, true)); Run(s, 2f, p, NoRollers); Assert.AreEqual(ShepherdState.Stands, s.State); Assert.AreEqual(aim, s.LampAim, "it stays as it was"); Assert.AreEqual(1f, s.LampUp, "the arm stays latched");
+        }
+        [Test] public void WalkingItsLampHangs()
+        {
+            var n = Nums(); var s = Squad(n); var nobody = new List<Seen>(); Run(s, 20f, nobody); Assert.AreEqual(0f, s.LampUp); Assert.AreEqual(Vector2.zero, s.LampAim); Assert.AreEqual(-1, s.LampOn);
+            var h = new LampHead(); for (int i = 0; i < 100; i++) h.Step(0.02f, true, true, Vector3.zero, Vector3.forward, true, Vector3.right * 9f, n); Assert.IsTrue(h.Latched); Assert.Greater(h.Aim.x, 60f); for (int i = 0; i < 100; i++) h.Step(0.02f, false, true, Vector3.zero, Vector3.forward, true, Vector3.right * 9f, n); Assert.AreEqual(0f, h.Up); Assert.AreEqual(Vector2.zero, h.Aim);
         }
         [Test] public void TheIronStopsTheLamp()
         {
