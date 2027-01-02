@@ -43,11 +43,13 @@ namespace GE.Survival.Shepherd.Room.EditorTools
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool hooked; static int errors, fails; static bool flood; static string outDir; static ShepherdRoom R => ShepherdRoom.I; static ShepherdDriver F => R.Fight; static PatrolSquad Q => F.Squad; static Camera shot; static double began;
         public static void Hook() { if (hooked) return; hooked = true; EditorApplication.update += Step; Application.logMessageReceived += Log; began = EditorApplication.timeSinceStartup; }
         static void Log(string m, string st, LogType t) { if (t == LogType.Exception || t == LogType.Error || t == LogType.Assert) { if (st != null && st.Contains("UnityEditor.Search")) return; /* Unity's own search window */ errors++; } if (t == LogType.Exception && m.Contains("StackOverflow")) flood = true; }
+        /// <summary>While it films: going from one test step to the next costs no frame (a clip must not miss any)</summary>
+        static bool tight;
         static void Step()
         {
             if (flood || errors > 200 || EditorApplication.timeSinceStartup - began > 1500) { Debug.Log($"ROOMGATE FAIL: stopped, {(flood ? "a loop without end" : errors > 200 ? "a flood of errors" : "out of time")}"); fails++; End(); return; } if (!EditorApplication.isPlaying || EditorApplication.isCompiling) return;
             if (jobs.Count == 0) { outDir = Environment.GetEnvironmentVariable("ROOM_OUT") ?? "Logs/room"; Directory.CreateDirectory(outDir); jobs.Push(All()); }
-            GateInput.Tick(); try { var j = jobs.Peek(); if (!j.MoveNext()) { jobs.Pop(); if (jobs.Count == 0) End(); } else if (j.Current is IEnumerator k) jobs.Push(k); } catch (Exception e) { Debug.LogException(e); fails++; End(); }
+            GateInput.Tick(); try { bool more = true; while (more) { more = false; var j = jobs.Peek(); if (!j.MoveNext()) { jobs.Pop(); if (jobs.Count == 0) End(); else more = tight; } else if (j.Current is IEnumerator k) { jobs.Push(k); more = tight; } } } catch (Exception e) { Debug.LogException(e); fails++; End(); }
         }
         static void End() { EditorApplication.update -= Step; SessionState.SetBool("GE.ShepherdRoom.Gate", false); SessionState.SetBool("GE.ShepherdRoom.Play", false); Debug.Log($"ROOMGATE done: {fails} failed, {errors} errors in the log"); EditorApplication.Exit(fails + errors > 0 ? 1 : 0); }
         static void Check(bool ok, string s) { if (!ok) fails++; Debug.Log($"ROOMGATE {(ok ? "pass" : "FAIL")}: {s}"); }
