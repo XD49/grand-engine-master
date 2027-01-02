@@ -1,0 +1,9 @@
+The edge change costs hint. The cowl's sides now run straight down to the mount, so from the side nothing glows, and from the front quarter only a small window does. From the front the band is narrower: about 26 pixels wide at 10 m on a 1080p screen, was about 39 (the 25 on the 35 sheet was too low).
+From the front at 6 m the cowl still reads a little like a cap over a glowing slit. It did not tip further toward a helmet; from the side and quarter it now reads as a box on a mount.
+In the strike the head tips down and you see the roof and a dark window. No glow. As before.
+From behind the cowl is open: wires and the back of the glass show. The player is almost never there.
+No night glow in the model (your rule). Until the Coder adds the light or strip, at night only the lit glass in the window shows.
+The mount is dark grey on dark grey: foot plate, bolts and brackets hardly read past 3 m until a texture pass.
+Wire clearance under the roof is 1.2 cm, glass 3.0 cm: tight but checked on every frame.
+The old cowl's back roof and side skirts are gone: the head is bare black behind the cap.
+Not checked in Unity.

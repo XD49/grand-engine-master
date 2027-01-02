@@ -2,7 +2,15 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-35: the head cowl as a designed plate, two designs, canister square to the head (newest)
+## STATUS 2 Jan 2027, SHEPHERD-36: the real model v16: canister square to the head, new mount, short cowl (newest)
+
+Director on 35: "Agree short". EXPORTED: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v16_play.fbx`, `.blend` (git-ignored), `PH_ShepherdCrane_s0_v16_play_NOTE.md` (for Coder 3: what changed, the new hit place and facing, the cowl's hit box, the glow the Coder must add, checks).
+v16 = v15 + canister at reading B + new mount + spread outer wires + cowl 2 SHORT as `Plate_1_Hood`. 52 objects, 13,255 triangles (+10). The old cowl's back roof and side skirts are gone. Built by `tools/head36.py` (`CHECK=1 EXPORT=1`; `WIN=0` gives the 35 cowl back).
+Three changes against the 35 mockup: the cowl's sides run straight down to the mount with a low wide front window (less brim, more box; costs hint from the side and quarters); the five wires are spread; the cowl stands 2 mm off the foot plate (no shared faces).
+Checks: FBX read back (`tools/fbxchk33.py`): all the same, error 0.0. Every frame 402 to 1840: nothing touches canister, wires, mount or cowl; lamp to cowl 5.3 cm (frame 676); cowl to glass 3.0 cm. Not checked in Unity. No glow light is in the model (director's rule).
+Weak points `tools/weak36.txt`, numbers `tools/nums36.txt`. Stills by `tools/rend36.sh`. Sheets (git-ignored): `SHEPHERD36_model_a.jpg` (weak points, 6 and 10 m cowl on and off, standing and strike, side), `_b.jpg` (the edge change before and after, numbers). Built by `tools/shep36.py`. (`SHEPHERD36_model.jpg` is an older over-tall build of the same, not sent.)
+
+## STATUS 2 Jan 2027, SHEPHERD-35: the head cowl as a designed plate, two designs, canister square to the head
 
 Director picked reading B on 34 ("Square to the head"). A and C are dropped. MOCKUPS on copies of v15; nothing exported; waits for his yes on the shape, then v16.
 Built by `tools/head35.py` (`DES=1|2 CHECK=1`; blends go to a scratch folder):

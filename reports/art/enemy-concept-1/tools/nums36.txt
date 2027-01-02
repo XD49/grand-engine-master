@@ -1,0 +1,9 @@
+MODEL v16: 52 objects, 13,255 triangles (v15 13,245, +10). Cowl 84 (was 272). Mount 358 (was 250). Outer wires 210 (was 120).
+FBX read back: 52 of 52 objects, every triangle count the same, place and angle error 0.0 on 12 frames.
+EVERY FRAME 402 to 1840: no moving part touches canister, wires, mount or cowl.
+LAMP TO COWL: fight 5.3 cm (frame 676), neck clips 6.8 cm (1769), walk 17.3 cm (430). Same as the 35 mockup.
+COWL TO glass 3.0 cm, brain 6.6 cm, wires 1.2 cm, foot plate 2 mm (stands on it, no shared faces). Nothing cut.
+WEAK PLACE, Body space: centre 0, -2.1085, 1.4696. Faces 0, -0.769, -0.639. Ball 0.25 m.
+COWL HIT BOX: 0.42 x 0.41 x 0.383 m, centre 0, -2.1178, 1.4729, turned 39.73 degrees about X.
+GLOW for the Coder: light or strip at 0, -2.1286, 1.2904 in Body space. All in the NOTE.
+Files: ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v16_play.fbx, .blend, _NOTE.md. Tools: head36.py, rend36.sh, shep36.py
