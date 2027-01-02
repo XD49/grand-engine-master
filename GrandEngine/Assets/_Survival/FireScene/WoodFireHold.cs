@@ -66,6 +66,7 @@ namespace GE.Survival.FireScene
         public int QAll()
         {
             if (Dragged != null) { LetGoDragged(); return 1; }
+            if (QLetsGo.On) return LetAllGo();
             var g = FireNearAim(); return g != null ? FeedAll(g) : DropAll();
         }
         WoodGroup FireNearAim()
@@ -168,6 +169,7 @@ namespace GE.Survival.FireScene
         public bool SetDown()
         {
             var p = Live; if (p == null) { Say("nothing in the hands"); return false; }
+            if (QLetsGo.On) return LetOneGo(p);
             var fg = FireNearAim(); bool onFire = fg != null && (LandsOn == null || LandsOn(p)); if (onFire) { Fed++; FedAt = fg.At; } Hold.LetGo(); Off(p); Debug.Log(Hold.LastSay); Say(onFire ? $"the {p.Name} on the fire" : $"set the {p.Name} down"); NextUp(); return true; // AUDIT 12-17: plain words on screen, the hold's numbers to the log
         }
         public bool TakeIntoHand(WoodPiece p) => p != null && !p.Held && TwinOf(p) != null && HoldTake(p, p.AnyHot); // LOOP-D: the bar's next piece comes up into the hand
@@ -195,6 +197,7 @@ namespace GE.Survival.FireScene
         }
         bool LetGoDragged()
         {
+            if (QLetsGo.On) return LetTrunkGo();
             var p = Dragged; Dragged = null; p.Carried = false; var mid = (p.A + p.B) * 0.5f; PlaceAt(p, mid, p.B - p.A); if (PitPullM > 0f) PitPull(p);
             if (p.AnyHot) CaughtAfter[p.Id] = 0f; Say($"let the {p.Name} go"); return true;
         }
@@ -299,7 +302,7 @@ namespace GE.Survival.FireScene
         public int Dents { get; private set; }
         public float DentLastM { get; private set; }
         GE.Survival.Core.SnowPrints dentPrints;
-        void Dent(WoodPiece p, HoldPiece t, float airS)
+        void Dent(WoodPiece p, HoldPiece t, float airS, bool fallsIn = false)
         {
             if (!dentPrints) dentPrints = one.Move && one.Move.Prints ? one.Move.Prints : one.HostObject.GetComponent<GE.Survival.Core.SnowPrints>(); if (!dentPrints || dentPrints.Data == null) return;
             var m = (p.A + p.B) * 0.5f; var ax = p.B - p.A; ax.y = 0f; if (ax.sqrMagnitude < 1e-6f) ax = Vector3.forward;
@@ -310,6 +313,7 @@ namespace GE.Survival.FireScene
             if (depth < 0.005f) return;
             if (dentPrints.PressBox(m, ax, Mathf.Max(0.05f, ax.magnitude * 0.5f + r * 0.5f), Mathf.Max(0.03f, r), top - depth) <= 0) return;
             Dents++; DentLastM = depth;
+            if (fallsIn) return; // PLAY-FIX-17: a piece still moving falls into its dent by itself
             // it rests in its dent: down by the depth, no lower than its own rest on the firm ground
             p.A += Vector3.down * depth; p.B += Vector3.down * depth; if (t != null) { t.Thaw(); Pose(t, p); t.Freeze(); }
         }
@@ -373,16 +377,20 @@ namespace GE.Survival.FireScene
             foreach (var kv in airborne)
             {
                 var p = kv.Key; var t = TwinOf(p); if (t == null) { landed.Add(p); continue; }
-                if (t.Frozen && !Hold.IsGliding(t)) { p.A = t.A; p.B = t.B; Rested++; }
+                bool goesOn = false; Vector3 goesAt = Vector3.zero, spins = Vector3.zero;
+                if (QLetsGo.On && !t.Frozen && SceneS - kv.Value > 0.1f && (SceneS - kv.Value > AirMaxS || InLooseSnow(p, t) || OnTheLand(p, t))) { goesOn = true; TakeOver(p, t, out goesAt, out spins); }
+                else if (t.Frozen && !Hold.IsGliding(t)) { p.A = t.A; p.B = t.B; Rested++; }
                 // STICK-TOP 2 (Lead 12-17): the hold's colliders are the firm ground under the loose snow, so a piece falling into loose
                 // snow (a thin fast stick most of all) rolls and slides on the firm ground beneath the top and never rests: loose snow
                 // stops it where it goes in. Falling (not rising) with its middle under the snow top where there is loose snow: landed
                 else if (SceneS - kv.Value > 0.1f && InLooseSnow(p, t)) { p.A = t.A; p.B = t.B; t.Freeze(); SnowCatches++; }
                 else if (SceneS - kv.Value > AirMaxS) { var m = (t.A + t.B) * 0.5f; PlaceAt(p, m, t.B - t.A); t.Thaw(); Pose(t, p); t.Freeze(); ForcedRests++; Debug.Log($"WOODFIRE the {p.Name} did not come to rest in {AirMaxS:0} s: laid down level"); }
                 else continue;
-                OnSnowTop(p, t); Dent(p, t, SceneS - kv.Value);
+                OnSnowTop(p, t); Dent(p, t, SceneS - kv.Value, goesOn);
                 GE.Survival.Core.Sfx.Play("log_drop_snow", (p.A + p.B) * 0.5f, Mathf.Clamp(0.3f + 0.1f * p.Kg, 0.3f, 0.8f)); // SFX-1: it lands (thrown, dropped, set down)
                 p.Held = false; p.Layout(); PlacedAt[p.Id] = SceneS; if (p.AnyHot) CaughtAfter[p.Id] = 0f; else CaughtAfter.Remove(p.Id); landed.Add(p);
+                if (goesOn) bodies?.PutMoving(p, goesAt, spins);
+                if (QLetsGo.On) CountFed(p);
             }
             foreach (var p in landed) airborne.Remove(p);
         }

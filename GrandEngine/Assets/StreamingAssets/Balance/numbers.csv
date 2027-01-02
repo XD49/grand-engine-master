@@ -535,3 +535,6 @@ searcher.hear_place_m,60,m; shots within this of each other count as one place (
 searcher.hear_search_s,90,s it searches round the place (stand-in),5,900
 searcher.hear_search_m,80,m from the place it searches (stand-in),10,300
 searcher.hear_rest_s,180,s its rounds stay away from the players after a search that found nobody; new noise still calls it (stand-in),0,1800
+hold.q_still_ms,0.15,m/s; a piece let go with Q and awake for 8 s is laid to rest only under this speed; only with hold.q_lets_go on (PLAY-FIX-17 stand-in; director tunes),0.02,1
+hold.q_move_max_s,30,seconds; after this a piece let go with Q is laid to rest whatever it does; only with hold.q_lets_go on (PLAY-FIX-17 stand-in),8,120
+hold.q_roll_keep,0.97,share of its roll a piece let go with Q keeps each physics step: 1 = rolls on freely and 0.2 = as lying wood; only with hold.q_lets_go on (PLAY-FIX-17 stand-in; director tunes),0.2,1

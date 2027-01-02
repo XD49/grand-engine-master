@@ -1207,3 +1207,19 @@ Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and, for the 1
 - **Default: OFF.** Off is the old way: the hold is refused with "a floor rests on it: take the floor up first".
 - **To turn it on:** write `grid.take_floor_on_wall,1`
 - **To turn it off again:** delete the row, or write `grid.take_floor_on_wall,0`
+
+### Q lets wood go: it falls and rolls (PLAY-FIX-17)
+
+- **Its name in the file:** `hold.q_lets_go`
+- **What it does:** wood let go with Q (a tap, the whole armful with Q held, a dragged trunk) leaves the hands as a falling body. The see-through ghost is not shown. It never jumps to the ghost's place, never jumps onto a fire, and is not stopped while it still moves. The fire's own rules are not touched. Its numbers are `hold.q_roll_keep`, `hold.q_still_ms` and `hold.q_move_max_s`.
+- **Default: OFF.** Off is the old way: near him a piece goes straight to the ghost's place, and near a fire the armful is laid on the hot wood at once.
+- **To turn it on:** write `hold.q_lets_go,1`
+- **To turn it off again:** delete the row, or write `hold.q_lets_go,0`
+
+### Any number of work benches (PLAY-FIX-17)
+
+- **Its name in the file:** `bench.any_number`
+- **What it does:** he may set as many work benches in a world as he likes. Crafting uses the one he looks at, else the nearest. Each is saved with its own id.
+- **Default: OFF.** Off is the old way: a second bench is refused with "one work bench a world: yours stands already". Benches already in the world stay.
+- **To turn it on:** write `bench.any_number,1`
+- **To turn it off again:** delete the row, or write `bench.any_number,0`

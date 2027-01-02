@@ -329,6 +329,6 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         // the mend's switch, once it is there
-        static bool FqMended => false;
+        static bool FqMended => GE.Survival.Hold.QLetsGo.On;
     }
 }

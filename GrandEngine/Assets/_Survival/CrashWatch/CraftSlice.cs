@@ -24,7 +24,7 @@ namespace GE.Survival.CrashWatch
     // no Update. Each frame only the entries in the grid cells beside him are looked at (a 4 m grid), so thousands lying elsewhere cost nothing.
     // Only a big plate is an object (a still collider, so the crosshair and the axe find it); there are a handful.
     [DefaultExecutionOrder(-600)] // before the Loop's inventory and axe read F and the mouse
-    public sealed class CraftSlice : MonoBehaviour, IBuildExtraAt
+    public sealed partial class CraftSlice : MonoBehaviour, IBuildExtraAt
     {
         public static CraftSlice I { get; private set; }
         /// <summary>The slice runs in this world: the old bench ghost and the F on it stand aside (ClothesTeach)</summary>
@@ -60,12 +60,9 @@ namespace GE.Survival.CrashWatch
 
         CrashWatchRig r; CrashWatchSettings S => r.S;
         OneRig one; WoodFireRig fire; LoopInventory inv; FrozenDead fd;
-        Transform root, bench; Material[] mats; Material benchWood, benchSteel;
+        Transform root; Material[] mats; Material benchWood, benchSteel;
         bool laid; float beganAt;
         public bool Laid => laid;
-        public Vector3 BenchAt { get; private set; }
-        public float BenchYaw { get; private set; }
-        public string BenchNote { get; private set; } = "";
         public int Aimed { get; private set; } = -1;
         public bool BenchAimed { get; private set; }
         public bool ListOpen { get; private set; }
@@ -99,9 +96,9 @@ namespace GE.Survival.CrashWatch
         void Clear()
         {
             CloseList(); Pieces.Clear(); tokens.Clear(); grid.Clear(); foreach (var c in chunks.Values) if (c.Mesh) Destroy(c.Mesh); chunks.Clear(); dirty.Clear(); foreach (var p in Plates) if (p.Root) Destroy(p.Root.gameObject); Plates.Clear();
-            if (root) Destroy(root.gameObject); root = null; bench = null; BenchSolid = null; stoodSaid = false; ListCanvas = null; panel = null; laid = false; Aimed = -1; BenchAimed = false;
-            Taken = PlatesBroken = ClothesMade = AmmoMade = BenchBuilds = 0; builtAt = -9f;
-            if (!keptFromLoad) { kept = null; awayOn = null; } // a new world: no bench. One a load brought stays to be set when this world's things are laid
+            if (root) Destroy(root.gameObject); root = null; ListCanvas = null; panel = null; laid = false; Aimed = -1; BenchAimed = false;
+            Taken = PlatesBroken = ClothesMade = AmmoMade = BenchBuilds = 0;
+            ForgetBenches(false); // a new world: no bench. Those a load brought stay to be set when this world's things are laid
         }
         void OnDestroy()
         {
@@ -247,13 +244,13 @@ namespace GE.Survival.CrashWatch
         // THE RESERVED SPOT: Coder 3's crash lay reserves it (CrashWatchRig.BenchSpot: a place and a facing, the bench faces him); he does not choose it and neither does this file
         bool ReadSpot()
         {
-            if (!CrashWatchRig.BenchSpot(out var at, out float yaw)) { BenchSpotKnown = false; BenchNote = "the crash has reserved NO bench spot (yet)"; return false; }
-            BenchAt = at; BenchYaw = yaw; BenchSpotKnown = true; BenchNote = $"reserved by the crash lay, {Flat(at - r.WakeAt).magnitude:0.0} m from where he wakes"; return true;
+            if (!CrashWatchRig.BenchSpot(out var at, out float yaw)) { BenchSpotKnown = false; spotNote = "the crash has reserved NO bench spot (yet)"; return false; }
+            spotAt = at; spotYaw = yaw; BenchSpotKnown = true; spotNote = $"reserved by the crash lay, {Flat(at - r.WakeAt).magnitude:0.0} m from where he wakes"; return true;
         }
-        public bool BenchSpotKnown { get; private set; } public Collider BenchSolid { get; private set; } bool stoodSaid;
+        public bool BenchSpotKnown { get; private set; }
         /// <summary>The bench's footprint and height (the Lead 12-28: little room at the spot, within about 1 m by 0.6 m)</summary>
         public const float BenchLongM = 1f, BenchDeepM = 0.6f, BenchTopM = 0.86f;
-        public bool BenchBuilt => bench; float builtAt = -9f; public int BenchBuilds { get; private set; }
+        public int BenchBuilds { get; private set; }
         float SpotFarM { get { var me = one.Valley.Player.transform.position; return Flat(BenchAt - me).magnitude; } }
         bool SpotNear => SpotFarM <= Mathf.Max(0.5f, S.craftBenchBuildM);
         public bool CanBuildBench => !BenchByHammer && laid && !bench && (BenchSpotKnown || ReadSpot()) && SpotNear && BenchCosts > 0 && Pack(BenchPays) >= BenchCosts;
@@ -269,12 +266,12 @@ namespace GE.Survival.CrashWatch
             if (!SpotNear) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench goes up at the hull, {SpotFarM:0} m from here: go there to build it"); return false; }
             if (Flat(me - BenchAt).magnitude < 0.9f && Mathf.Abs(me.y - BenchAt.y) < 2f) { Sfx.Play("cant_thud", me, 0.6f); Say("he stands where the bench goes: step aside"); return false; }
             for (int k = 0; k < need; k++) inv.TakeOne(BenchPays);
-            Raise(me, "bench built by hand"); return true;
+            Raise(me, AddBench(BenchIdOf(0, BenchAt), BenchAt, BenchYaw, BenchNote, false), "bench built by hand"); return true;
         }
-        // the bench goes up at BenchAt, BenchYaw (paid already): it grows from small, with its sounds and words
-        void Raise(Vector3 me, string note)
+        // a bench goes up where it stands (paid already): it grows from small, with its sounds and words
+        void Raise(Vector3 me, BenchOne b, string note)
         {
-            MakeBench(); builtAt = Time.time; BenchBuilds++; stoodSaid = false; bench.localScale = Vector3.one * 0.05f;
+            mine = b; b.GrowsFrom = Time.time; BenchBuilds++; b.Root.localScale = Vector3.one * 0.05f;
             Sfx.Play("bullet_hit_metal", me, 0.8f, 0.7f); Sfx.Play("stone_drop_snow", BenchAt, 1f, 0.9f); Sfx.Play("bullet_hit_metal", BenchAt, 0.9f, 0.6f);
             Say("built the bench: left click on it to craft", 5f); PlayLog.Note(note);
         }
@@ -283,7 +280,7 @@ namespace GE.Survival.CrashWatch
         // The director, 31 Dec: "I think bench need to be build using hammer" (his 30 Dec: a piece with no build range). With grid.frame
         // on, the build menu lists "Work bench" (Loop/BuildExtras.cs: the builder does the menu, the aim, the turn, the ghost and the
         // mouse; this file the rest). He sets it where HE aims: on the ground or a floor, turned by R; no reserved spot at the hull
-        // and no range from it. It costs its row in Tables/pieces.csv (PLAY-FIX-4, the director: 4 sticks, no metal), counted and taken by the builder's own pay: pack, hand, lying near. One bench a world for now.
+        // and no range from it. It costs its row in Tables/pieces.csv (PLAY-FIX-4, the director: 4 sticks, no metal), counted and taken by the builder's own pay: pack, hand, lying near. Any number of them with bench.any_number (CraftBenches.cs).
         // It stands free where he aims: it is not snapped to the build grid's squares and starts no grid (that is a piece inside the builder).
         // It cannot be taken back yet: its top is written into the wood's floor read, and that read has no way to forget.
         // SAVED with the land page under it (GroundData.Page.Extra "bench": where, its height, its turn), as the builder saves its
@@ -291,9 +288,7 @@ namespace GE.Survival.CrashWatch
         // With grid.frame off none of this is reached: the builder never reads the list, and the bench is built by hand at the hull as before.
         public static bool BenchByHammer => GE.Survival.Loop.Grid.GridBuild.FrameOn;
         public const string BenchKey = "bench"; public const int BenchSaveVersion = 1;
-        (Vector3 at, float yaw)? kept; bool keptFromLoad; GroundData saveData; GroundData.Page awayOn;
-        /// <summary>A bench of this world is away with its land page (he walked far from it): none can be set meanwhile</summary>
-        public bool BenchAway => !bench && kept.HasValue;
+        GroundData saveData;
         public int BenchSets { get; private set; } public int BenchLoads { get; private set; }
         /// <summary>PLAY-FIX-4: the bench's one price, its row in Tables/pieces.csv: what pays and how many. No row, or no whole count: 0, and it cannot be built</summary>
         public static string BenchPays { get { var p = GE.Survival.Loop.Grid.GridBuild.PieceRow(BenchKey); return p != null ? p.Text("pay") : ""; } }
@@ -313,7 +308,7 @@ namespace GE.Survival.CrashWatch
         {
             why = "";
             if (!laid || !inv || inv.Inv == null) { why = "not in this world yet"; return false; }
-            if (bench || kept.HasValue) { why = "one work bench a world: yours stands already"; return false; }
+            if (!BenchRule.AnyNumber && AnyBench) { why = "one work bench a world: yours stands already"; return false; }
             if (BenchCosts <= 0 || BenchHas < BenchCosts) { why = BenchWords(BenchHas); return false; }
             var rot = Quaternion.Euler(0f, yaw, 0f); float lo = float.MaxValue, hi = float.MinValue; var g = one.Valley.Ground;
             foreach (float x in new[] { -BenchLongM * 0.5f, BenchLongM * 0.5f }) foreach (float z in new[] { -BenchDeepM * 0.5f, BenchDeepM * 0.5f })
@@ -328,78 +323,28 @@ namespace GE.Survival.CrashWatch
         {
             if (!OkAt(foot, yaw, out why)) return;
             if (!GE.Survival.Loop.Grid.BuildPay.Take(BenchKey, out why)) return;
-            BenchAt = foot; BenchYaw = yaw; BenchSpotKnown = true; BenchNote = "set by him with the hammer"; kept = (foot, yaw); keptFromLoad = false; BenchSets++;
-            Raise(one.Valley.Player.transform.position, "bench set with the hammer"); why = "";
+            BenchSets++;
+            Raise(one.Valley.Player.transform.position, AddBench(BenchIdOf(MakerHere, foot), foot, yaw, "set with the hammer", true), "bench set with the hammer"); why = "";
         }
         public bool BackAt(Collider aimed, out string why)
         {
-            why = ""; if (!bench || !aimed || !aimed.transform.IsChildOf(bench)) return false;
+            why = ""; if (!aimed || !benches.Exists(b => b.Root && aimed.transform.IsChildOf(b.Root))) return false;
             why = "it stays where it stands (it cannot be moved yet)"; return true;
         }
 
-        // each frame: listen to the land he stands on (the seeded world's moving window); set a bench a page or a load brought
-        void BenchSaveTick()
+        void MakeBench(BenchOne b)
         {
-            var g = BenchByHammer && one && one.Valley is IWindowSave ws && ws.Windowed ? one.Valley.Ground : null;
-            if (g != saveData && (g != null || !kept.HasValue))
-            {
-                UnhookSave(); saveData = g;
-                if (g != null) { g.PageExported += OnPageOut; g.PageImported += OnPageIn; g.Reloading += OnReloading; }
-            }
-            if (!kept.HasValue || bench || awayOn != null || !laid) return;
-            BenchAt = kept.Value.at; BenchYaw = kept.Value.yaw; BenchSpotKnown = true; BenchNote = "set by him with the hammer (from the save or back with its land)"; keptFromLoad = false;
-            MakeBench(); builtAt = -9f; stoodSaid = false; BenchLoads++; BuildExtras.SayPlaced(GE.Survival.Loop.Grid.GridBuild.BenchId, BenchAt, BenchYaw);
-        }
-        void UnhookSave() { if (saveData != null) { saveData.PageExported -= OnPageOut; saveData.PageImported -= OnPageIn; saveData.Reloading -= OnReloading; } saveData = null; }
-        void OnPageOut(GroundData.Page page, int i0, int j0)
-        {
-            var g = saveData; if (g == null) return;
-            var c = new Vector3(g.Origin.x + i0 * g.Cell, 0f, g.Origin.y + j0 * g.Cell); float x1 = c.x + page.W * g.Cell, z1 = c.z + page.H * g.Cell;
-            bool on = bench && kept.HasValue && BenchAt.x >= c.x && BenchAt.x < x1 && BenchAt.z >= c.z && BenchAt.z < z1;
-            if (g.SaveExport)
-            {   // a save reads the page: a copy, nothing taken away; a bench an older save left in this page goes
-                if (on) { (page.Extra ??= new Dictionary<string, float[]>())[BenchKey] = new[] { BenchSaveVersion, BenchAt.x - c.x, BenchAt.y, BenchAt.z - c.z, BenchYaw }; page.Changed = true; }
-                else page.Extra?.Remove(BenchKey);
-                return;
-            }
-            if (!on) return;
-            (page.Extra ??= new Dictionary<string, float[]>())[BenchKey] = new[] { BenchSaveVersion, BenchAt.x - c.x, BenchAt.y, BenchAt.z - c.z, BenchYaw }; page.Changed = true; awayOn = page;
-            BuildExtras.SayGone(GE.Survival.Loop.Grid.GridBuild.BenchId, BenchAt); CloseList(); Destroy(bench.gameObject); bench = null; BenchSolid = null; BenchAimed = false;
-        }
-        void OnPageIn(GroundData.Page page, int i0, int j0)
-        {
-            var g = saveData; if (g == null || !BenchByHammer || page.Extra == null || !page.Extra.TryGetValue(BenchKey, out var a)) return;
-            page.Extra.Remove(BenchKey); if (awayOn == page) awayOn = null;
-            if (a == null || a.Length < 5 || Mathf.RoundToInt(a[0]) != BenchSaveVersion) { Debug.LogWarning("CRAFT bench in the save not set: written by another version"); return; }
-            if (bench) return; // one a world: the one that stands stays
-            kept = (new Vector3(g.Origin.x + i0 * g.Cell + a[1], a[2], g.Origin.y + j0 * g.Cell + a[3]), a[4]); keptFromLoad = true;
-        }
-        // a load is about to replace the whole window: the bench that stands goes, the save's bench comes with its page
-        void OnReloading() { if (bench) { CloseList(); Destroy(bench.gameObject); } bench = null; BenchSolid = null; BenchAimed = false; kept = null; keptFromLoad = false; awayOn = null; }
-
-        void MakeBench()
-        {
-            var best = BenchAt; float yaw = BenchYaw;
             if (!benchWood) benchWood = Mat("bench wood (grey-box)", new Color(0.36f, 0.33f, 0.3f), 0.1f, 0f);
             if (!benchSteel) benchSteel = Mat("wreck plate (grey-box)", new Color(0.15f, 0.16f, 0.18f), 0.4f, 0.8f);
-            bench = new GameObject("Bench at the wake hull (CRAFT-SLICE-1)").transform; bench.SetParent(root, false); bench.SetPositionAndRotation(best, Quaternion.Euler(0f, yaw, 0f));
+            var bench = new GameObject("Bench at the wake hull (CRAFT-SLICE-1)").transform; bench.SetParent(root, false); bench.SetPositionAndRotation(b.At, Quaternion.Euler(0f, b.Yaw, 0f)); b.Root = bench;
             float L = BenchLongM, D = BenchDeepM, T = BenchTopM;
             Part(bench, new Vector3(0f, T - 0.04f, 0f), Vector3.zero, new Vector3(L, 0.08f, D), benchWood);
             foreach (float x in new[] { -L * 0.5f + 0.06f, L * 0.5f - 0.06f }) foreach (float z in new[] { -D * 0.5f + 0.07f, D * 0.5f - 0.07f }) Part(bench, new Vector3(x, (T - 0.08f) * 0.5f, z), Vector3.zero, new Vector3(0.09f, T - 0.08f, 0.09f), benchWood);
             Part(bench, new Vector3(0f, 0.25f, 0f), Vector3.zero, new Vector3(L - 0.15f, 0.05f, D - 0.1f), benchWood);
             Part(bench, new Vector3(L * 0.5f - 0.16f, T + 0.09f, 0.1f), Vector3.zero, new Vector3(0.2f, 0.18f, 0.16f), benchSteel); // the vice
             Part(bench, new Vector3(-0.18f, T + 0.015f, -0.05f), new Vector3(0f, 20f, 0f), new Vector3(0.4f, 0.03f, 0.26f), benchSteel); // a plate laid on it
-            var box = bench.gameObject.AddComponent<BoxCollider>(); box.center = new Vector3(0f, T * 0.5f, 0f); box.size = new Vector3(L, T, D); BenchSolid = box; // one still solid: his body, machine bodies and a bite meet it
+            var box = bench.gameObject.AddComponent<BoxCollider>(); box.center = new Vector3(0f, T * 0.5f, 0f); box.size = new Vector3(L, T, D); b.Solid = box; // one still solid: his body, machine bodies and a bite meet it
         }
-        bool BenchUnderCross()
-        {
-            if (!bench) return false; var me = one.Valley.Player.transform.position; var mid = BenchAt + Vector3.up * 0.6f;
-            if (Flat(me - mid).magnitude > BenchReachM || Mathf.Abs(me.y - BenchAt.y) > 2f) return false;
-            var fc = one.Valley.Camera; var ray = fc ? fc.AimRay : new Ray(Camera.main.transform.position, Camera.main.transform.forward);
-            var lr = new Ray(bench.InverseTransformPoint(ray.origin), bench.InverseTransformVector(ray.direction));
-            return new Bounds(new Vector3(0f, 0.5f, 0f), new Vector3(BenchLongM + 0.3f, 1.2f, BenchDeepM + 0.3f)).IntersectRay(lr);
-        }
-
         // ---------------- each frame: only what is beside him ----------------
         void Update()
         {
@@ -422,14 +367,13 @@ namespace GE.Survival.CrashWatch
             int best = -1; float bd = 1e9f;
             if (!ListOpen && !inv.PackShown) foreach (int i in Near(me, ReachM)) { var at = Pieces[i].At + Vector3.up * 0.05f; if (!FKey.Passes(ray, at, AimPadM)) continue; float d = Vector3.Dot(at - ray.origin, ray.direction); if (d < bd) { bd = d; best = i; } }
             Aimed = best;
-            BenchAimed = Aimed < 0 && !inv.PackShown && BenchUnderCross();
+            PickBench(me, Aimed < 0 && !inv.PackShown);
             Keys(me);
             if (ListOpen && (Flat(me - BenchAt).magnitude > BenchReachM + 1.5f)) CloseList();
             if (ListOpen) { ShowList(); if (Cursor.lockState != CursorLockMode.None) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
             else if (Aimed >= 0 && !FKey.CoreOwns) Hint($"{Words[Pieces[Aimed].Kind]}: F takes it, hold F takes all near");
             else if (BenchAimed && !FKey.CoreOwns) Hint("the bench: left click to craft");
-            if (bench && builtAt > 0f) { float k = Mathf.Clamp01((Time.time - builtAt) / 0.35f); bench.localScale = Vector3.one * Mathf.Lerp(0.05f, 1f, k * (2f - k)); if (k >= 1f) builtAt = -9f; }
-            if (bench && builtAt < 0f && !stoodSaid) { stoodSaid = true; Physics.SyncTransforms(); CrashWatchRig.BenchStands(BenchSolid); } // once, at its full size: wood rests on its top, machines and a bite meet a wall // it rises on its spot
+            GrowBenches();
             Ask();
         }
         public int FPresses { get; private set; } public string FPressNote { get; private set; } = "";

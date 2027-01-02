@@ -18,7 +18,7 @@ namespace GE.Survival.FireScene
     public sealed class WoodBody : IRestPiece
     {
         public readonly WoodPiece P; internal GameObject Go; internal Rigidbody Rb; internal MeshCollider[] Caps; internal float[] CapR;
-        internal WoodBodies Owner; internal float QuietS, AwakeS, Y0; internal bool HeldNow, Loose; // Loose: the body is not kinematic (kept here: asking Unity for every body every step costs)
+        internal WoodBodies Owner; internal float QuietS, AwakeS, Y0; internal bool Rolling; /* PLAY-FIX-17: let go by Q and not at rest yet */ internal bool HeldNow, Loose; // Loose: the body is not kinematic (kept here: asking Unity for every body every step costs)
         public WoodBody(WoodPiece p) { P = p; }
         public string Kind => P.Kind;
         public Vector3 A => P.A;
@@ -192,6 +192,19 @@ namespace GE.Survival.FireScene
         {
             if (b.Rb.isKinematic) return;
             b.Rb.linearVelocity = Vector3.zero; b.Rb.angularVelocity = Vector3.zero; b.Rb.isKinematic = true; b.Loose = false; restDue = true; ModelFromBody(b);
+            b.Rolling = false;
+        }
+        // PLAY-FIX-17 (hold.q_lets_go): a piece Q let go of is not stopped by the clock while it still moves
+        static bool StillRolls(WoodBody b) => b.Rolling && b.AwakeS < GE.Survival.Hold.QLetsGo.N.moveMaxS && b.Rb.linearVelocity.magnitude > GE.Survival.Hold.QLetsGo.N.stillMs;
+        // a piece that comes in moving: it goes on with the speed and the spin it has
+        public void PutMoving(WoodPiece p, Vector3 v, Vector3 spin)
+        {
+            Put(p, true);
+            var b = Of(p);
+            if (!b.Awake) return;
+            b.Rolling = true;
+            b.Rb.linearVelocity = v;
+            b.Rb.angularVelocity = spin;
         }
 
         // a piece put down (or let go): it drops from just above its rest and settles; settle false = frozen where it was put
@@ -282,7 +295,7 @@ namespace GE.Survival.FireScene
                     ModelFromBody(b);
                     b.AwakeS += dt;
                     if (b.Rb.linearVelocity.magnitude < QuietMs && b.Rb.angularVelocity.magnitude < QuietRad) b.QuietS += dt; else b.QuietS = 0f;
-                    if (b.QuietS > QuietHoldS || b.AwakeS > CreepS) Freeze(b);
+                    if (b.QuietS > QuietHoldS || (b.AwakeS > CreepS && !StillRolls(b))) Freeze(b);
                 }
             }
             // LAG-MEND-A: with nothing awake and nothing changed the rest rule only looks every RestEvery steps (a dug or melted ground, 0.1 s at the most)
@@ -408,7 +421,7 @@ namespace GE.Survival.FireScene
         static void NoRoll(WoodBody b)
         {
             var ax = b.Rb.rotation * Vector3.up; var w = b.Rb.angularVelocity; float along = Vector3.Dot(w, ax);
-            b.Rb.angularVelocity = w - ax * (along * (1f - (b.Kind == "round" ? RoundRollKeep : RollKeep)));
+            b.Rb.angularVelocity = w - ax * (along * (1f - (b.Rolling ? Mathf.Clamp01(GE.Survival.Hold.QLetsGo.N.rollKeep) : b.Kind == "round" ? RoundRollKeep : RollKeep)));
         }
         // the floor rule: no part of an awake piece below the snow top (the ground where there is none). Lifted onto it at each end
         // (and as a whole where the middle is lower), and the downward speed there stopped; sliding along it is slowed (friction)

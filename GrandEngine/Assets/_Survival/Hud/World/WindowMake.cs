@@ -36,7 +36,7 @@ namespace GE.Survival.Hud
         public IEnumerable<StationAt> Stations()
         {
             var cs = CraftSlice.I;
-            if (cs && cs.BenchBuilt) yield return new StationAt { Id = "bench", At = cs.BenchAt };
+            if (cs) foreach (var b in cs.Benches) yield return new StationAt { Id = "bench", At = b.At };
             // WINDOW-ROWS-1: the loop's built bench is a bench too, so F on it opens the window with its rows in reach (answer 5)
             if (!loopCraft && Time.frameCount >= nextLook) { loopCraft = Object.FindAnyObjectByType<LoopCraft>(); nextLook = Time.frameCount + 60; }
             if (loopCraft && loopCraft.TheBench != null && loopCraft.TheBench.Built) yield return new StationAt { Id = "bench", At = loopCraft.TheBench.At };

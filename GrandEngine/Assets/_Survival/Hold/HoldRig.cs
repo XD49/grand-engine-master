@@ -454,6 +454,28 @@ namespace GE.Survival.Hold
             else Say($"let go of the {p.Name} at {v.magnitude:0.0} m/s");
             CapOverlaps(p);
         }
+        // PLAY-FIX-17 (hold.q_lets_go): out of the hands from where they hold it, on the arc to the crosshair, a falling body from then on
+        public int LetRolls { get; private set; }
+        public void LetRoll()
+        {
+            var p = Mover.Piece;
+            if (!p) return;
+            Unpin();
+            EndApart(p);
+            var v = Vector3.ClampMagnitude(handVel, 0.5f * HoldRules.ThrowSpeed(Hold, p.Mass));
+            if (!Dragging && CrossPoint(p, out var cross)) v = ArcTo(p, cross);
+            Mover.Release(v);
+            LetFall(p, v);
+            LetRolls++;
+            CapOverlaps(p);
+            Say($"let the {p.Name} go at {v.magnitude:0.0} m/s: it falls and rolls");
+        }
+        // the speed that carries a piece from where it is to a point, as hard as the arms throw it at the most
+        public Vector3 ArcTo(HoldPiece p, Vector3 target)
+        {
+            TossPlan(p, target, out var v, out _, out _);
+            return v;
+        }
         public const float DropM = 0.03f;
         public int SoftDrops { get; private set; }
         // HOLD-FEEL 8 (the Lead, 12-12: one key, F; G retired): the strength comes from how far the crosshair point is from the
@@ -809,7 +831,8 @@ namespace GE.Survival.Hold
             }
             else if (hp) NoGhostWhy = Dragging ? "dragging" : Pointing ? "pointing" : "no crosshair point";
             if (Tossing && !TossArmed) HasGhost = false; // beyond reach the landing ghost shows only while F is held
-            ghost.gameObject.SetActive(HasGhost);
+            // PLAY-FIX-17 (hold.q_lets_go): a piece falls where it falls, so no place is shown for it
+            ghost.gameObject.SetActive(HasGhost && !QLetsGo.On);
             if (HasGhost) { var gc = Color.Lerp(GhostDrop, GhostToss, TossShare); ghostMat.SetColor("_BaseColor", gc); ghostMat.color = gc; }
             if (HasGhost) { ghost.SetPositionAndRotation(ghostPos, ghostRot); ghost.localScale = new Vector3(hp.RadiusM * 2.05f, hp.LengthM * 0.5f, hp.RadiusM * 2.05f); }
         }
