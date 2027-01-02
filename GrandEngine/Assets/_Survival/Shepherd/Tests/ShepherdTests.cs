@@ -35,10 +35,10 @@ namespace GE.Survival.Shepherd.Tests
         }
 
         // ---------------- 1 stats ----------------
-        [Test] public void ARollerTakesEightInTheBodyAndFourInTheCore()
+        [Test] public void ARollerTakesFourInTheBodyAndTwoInTheCore()
         {
-            var two = new EnemyLife(Kind("roller"), 1, 1); Assert.AreEqual(56f, two.Most("roller_core")); for (int i = 0; i < 7; i++) Assert.IsFalse(two.Hit(0, "roller_body", Round).Died); for (int i = 0; i < 3; i++) Assert.IsFalse(two.Hit(0, "roller_core", Round).Died, "the pools do not mix"); Assert.AreEqual(14f, two.Health, 0.001f); Assert.AreEqual(14f, two.Left("roller_core"), 0.001f); Assert.IsTrue(two.Hit(0, "roller_body", Round).Died); Assert.IsFalse(two.Lost("roller_core"), "the body at zero: the core is whole");
-            Assert.AreEqual(8, HitsToKill(new EnemyLife(Kind("roller"), 1, 1), "roller_body")); Assert.AreEqual(4, HitsToKill(new EnemyLife(Kind("roller"), 1, 1), "roller_core"));
+            var two = new EnemyLife(Kind("roller"), 1, 1); Assert.AreEqual(28f, two.Most("roller_core")); for (int i = 0; i < 3; i++) Assert.IsFalse(two.Hit(0, "roller_body", Round).Died); Assert.IsFalse(two.Hit(0, "roller_core", Round).Died, "the pools do not mix"); Assert.AreEqual(14f, two.Health, 0.001f); Assert.AreEqual(14f, two.Left("roller_core"), 0.001f); Assert.IsTrue(two.Hit(0, "roller_body", Round).Died); Assert.IsFalse(two.Lost("roller_core"), "the body at zero: the core is whole");
+            Assert.AreEqual(4, HitsToKill(new EnemyLife(Kind("roller"), 1, 1), "roller_body")); Assert.AreEqual(2, HitsToKill(new EnemyLife(Kind("roller"), 1, 1), "roller_core"));
         }
         [Test] public void AModuleShowsAliveDamagedDead()
         {
@@ -286,7 +286,7 @@ namespace GE.Survival.Shepherd.Tests
         [Test] public void ARisingOneIsSoftEveryHitIsACoreHit()
         {
             var s = Squad(new ShepherdNumbers { plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f }); var p = See((0, 25f, 0f, true)); Until(s, p, () => !s.Rollers.Any(r => r.State == RollerState.Rising));
-            int id = s.Rollers.First(r => r.State == RollerState.Rising).Id, c = 0; HitAnswer a; do { a = s.HitRoller(0, id, "roller_body", Round, out _, out _); c++; } while (!a.Died); Assert.AreEqual(4, c);
+            int id = s.Rollers.First(r => r.State == RollerState.Rising).Id, c = 0; HitAnswer a; do { a = s.HitRoller(0, id, "roller_body", Round, out _, out _); c++; } while (!a.Died); Assert.AreEqual(2, c);
         }
         static void Until(PatrolSquad s, List<Seen> p, Func<bool> notYet) { for (int i = 0; notYet(); i++) { if (i > 2000) Assert.Fail("never came"); s.Step(Dt, p); } }
         static void Smash(PatrolSquad s, params string[] parts) { foreach (var q in parts) while (!s.Life.Lost(q)) s.HitShepherd(0, East, q, Round); }

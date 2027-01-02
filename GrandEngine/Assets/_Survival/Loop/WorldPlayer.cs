@@ -5,6 +5,7 @@ using GE.Survival.FireScene;
 using GE.Survival.Loop.GunPlay;
 using GE.Survival.Rig;
 using GE.Survival.Terrain;
+using GE.Survival.Move;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -14,7 +15,7 @@ namespace GE.Survival.Loop
     // (Survival_Loop, so the crash world too). ONE switch, off by default: ForceOn (a gate), PlayOn (the start line, this Play
     // only) or -onePlayer on the command line. Off: TerrainOne builds its own camera, walker and keys and the old body
     // (ColdMannequin) stands in it, as before. On: the rig builds them, the old body's object is switched off before its Start,
-    // Left Ctrl with no direction held crouches (with a direction it is the dive, as before), and the world's rifle (LoopGun,
+    // Left Ctrl crouches (fight.leap off: only with no direction held, with one it is the dive), and the world's rifle (LoopGun,
     // handed over by the crash world) rides on the body's own rifle: in his hands, on his back, and the reach between.
     [DefaultExecutionOrder(2000)]
     public sealed class WorldPlayer : MonoBehaviour
@@ -64,7 +65,7 @@ namespace GE.Survival.Loop
 
             var kb = Keyboard.current; bool keys = kb != null && Rig.Input && Rig.Input.enabled;
             bool onFeet = Rig.Player.Grounded && !Rig.Player.Swimming && !mix.Climbing && !mix.ClimbExiting && !(Rig.Free && Rig.Free.OnWall) && !mix.Dead;
-            if (keys && onFeet && kb.leftCtrlKey.wasPressedThisFrame && Rig.Player.Move.sqrMagnitude < 0.04f) { mix.Crouched = !mix.Crouched; CrouchToggles++; }
+            if (keys && onFeet && kb.leftCtrlKey.wasPressedThisFrame && (MoveAct.LeapOn ? !MoveAct.Busy : Rig.Player.Move.sqrMagnitude < 0.04f)) /* FIGHT-LEAP-1: Ctrl is the crouch, moving or not */ { mix.Crouched = !mix.Crouched; CrouchToggles++; }
             if (mix.Crouched && (Rig.Player.Swimming || mix.Climbing || mix.Dead || (Rig.Free && Rig.Free.OnWall) || (keys && kb.spaceKey.wasPressedThisFrame))) mix.Crouched = false; // a jump or a climb: he stands
         }
 

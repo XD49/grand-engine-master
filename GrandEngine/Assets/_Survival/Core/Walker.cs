@@ -64,6 +64,8 @@ namespace GE.Survival.Core
         public bool Held; public int HeldFrames { get; private set; }
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
         public void Jump(float up) { vy = up; arc = false; }
+        /// <summary>FIGHT-LEAP-1: he comes out of a leap at this speed over the ground and walks on from it</summary>
+        public void Carry(Vector3 flat) { flat.y = 0f; flatVel = flat; }
         // ANIM-3 (director 12-23, a jump that hangs): this jump has its own gravity while he goes slower up or down than softV: softG
         // instead of the walk's. Faster than that (the take-off, the way down, a long fall) it is the walk's own. The step is exact, so
         // the height and the time are the same at any frame rate. It ends on the ground, at a ceiling and on a teleport

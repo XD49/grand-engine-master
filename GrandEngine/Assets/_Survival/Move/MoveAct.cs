@@ -29,10 +29,10 @@ namespace GE.Survival.Move
         [Tooltip("ANIM-3 jump: in the air he covers this much more ground than the walk alone would (1 = none): a running jump reaches further than a walk of the same time")] public float jumpReach = 1.3f; [Tooltip("ANIM-3 (Coder 2, 12-23: W let go in the air killed his speed, and he fell into the gap): with no move key held in the air of a jump he keeps his speed but for this much, m/s each second (under 0 = he stops at once, as on the ground)")] public float jumpBrake = 0.5f;
     }
 
-    public sealed class MoveAct : MonoBehaviour
+    public sealed partial class MoveAct : MonoBehaviour
     {
         public MoveActSettings settings = new MoveActSettings();
-        public enum Act { None, Climb, Dive, Prone, Refuse }
+        public enum Act { None, Climb, Dive, Prone, Refuse, Roll, Rise } // Roll and Rise: FIGHT-LEAP-1
         public Act Now { get; private set; }
         public static readonly List<MoveAct> All = new List<MoveAct>();
         public static MoveAct I => All.Count > 0 ? All[0] : null;
@@ -109,11 +109,11 @@ namespace GE.Survival.Move
         {
             if (!w) return;
             w.AirBrake = jumpAir && Now == Act.None ? settings.jumpBrake : -1f;
-            if (Now != Act.None) { jumpAir = false; Step(); return; }
+            if (Now != Act.None) { jumpAir = false; if (Leaping) LeapStep(); else Step(); return; }
             if (jumpAir) { if ((w.Grounded && Time.time - jumpT > 0.1f) || Time.time - jumpT > 3f || NoJump) jumpAir = false; else if (cc && cc.enabled) { if (jumpPush != Vector3.zero && w.Move.sqrMagnitude < 0.01f) { if (jumpPushY > float.MinValue && transform.position.y >= jumpPushY) { jumpPushY = float.MinValue; } if (jumpPushY == float.MinValue) cc.Move(jumpPush * Time.deltaTime); } else if (settings.jumpReach > 1f) cc.Move(w.FlatVelocity * ((settings.jumpReach - 1f) * Time.deltaTime)); } }
             if (WaterOut(Time.deltaTime) || w.Swimming) return;
             var kb = Keyboard.current; if (!InputOn || kb == null || Held) return;
-            if (kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero) Dive(d, "Left Ctrl"); return; }
+            if (!LeapOn && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero) Dive(d, "Left Ctrl"); return; }
             if (kb.spaceKey.wasPressedThisFrame) Space();
         }
 
@@ -222,7 +222,7 @@ namespace GE.Survival.Move
         }
         void End()
         {
-            Now = Act.None; Tip = 0f; if (w) w.SetSpeedShare(this, 1f);
+            Now = Act.None; Leaping = false; Tip = 0f; if (w) w.SetSpeedShare(this, 1f);
             if (look && lookHeld) { look.localRotation = lookBase; lookHeld = false; }
         }
 
@@ -261,7 +261,7 @@ namespace GE.Survival.Move
         // the climb's path, after the walk moved (the walk is held at speed 0; this sets where he is)
         void LateUpdate()
         {
-            if (Now == Act.None) return; var S = settings; float u = Time.time - t0;
+            if (Now == Act.None || Leaping) return; var S = settings; float u = Time.time - t0; // a leap is drawn by the body's clips, never tipped
             if (Now == Act.Climb)
             {
                 float k = Mathf.Clamp01(u / S.climbS); var p = from;

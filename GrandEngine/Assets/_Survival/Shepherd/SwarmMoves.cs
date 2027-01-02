@@ -30,7 +30,7 @@ namespace GE.Survival.Shepherd
     // World state: nothing in here belongs to one player; a bite names whom it met.
     public sealed partial class SwarmMoves
     {
-        sealed class Mind { public RollerAct Act; public float T, Side, SideT, Stuck, Up; public Vector3 From, To, In; public int Prey; public bool Bit; public Heap Heap; public Vector3 Mark, For; public float MarkT, Best, Crowd; /* the ball */ public Vector3 V, W, EyeTo; public float Vy, Vy0, Whole, StunT, Chest, Round; public int HitBy, Turns; public RollerAct Back; public bool Made; }
+        sealed class Mind { public RollerAct Act; public float T, Side, SideT, Stuck, Up; public Vector3 From, To, In; public int Prey; public bool Bit; public Heap Heap; public Vector3 Mark, For; public float MarkT, Best, Crowd; /* the ball */ public Vector3 V, W, EyeTo; public float Vy, Vy0, Whole, StunT, Chest, Round; public int HitBy, Turns; public RollerAct Back; public bool Made, Stiff; }
         /// <summary>One pile against one thing</summary>
         public sealed class Heap
         {

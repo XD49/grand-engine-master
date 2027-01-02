@@ -31,13 +31,47 @@ namespace GE.Survival.Shepherd.Tests
             Path(m, r, p, 7f, t => { if (stand < 0f && m.ActOf(1) == RollerAct.Aims && m.VelocityOf(1).magnitude < 0.01f && Vector3.Angle(Eye(r), (Vector3.up * 1.08f - r.At - Vector3.up * 0.45f)) < 16f) stand = t; if (stand >= 0f && locks < 0f && t > stand + 0.2f && m.ActOf(1) == RollerAct.Aims) off = Mathf.Max(off, Vector3.Angle(Eye(r), Vector3.up * 1.08f - r.At - Vector3.up * 0.45f)); foreach (var e in m.Events) { if (e.Kind == SwarmEventKind.Locks && locks < 0f) { locks = t; at = m.Marks.Single().At; } if (e.Kind == SwarmEventKind.Leap && leap < 0f) leap = t; if (e.Kind == SwarmEventKind.Landed && land < 0f) land = t; if (e.Kind == SwarmEventKind.Bite) { bites++; bite = t; Assert.AreEqual(14f, e.Harm); Assert.AreEqual(0, e.Player); } } });
             Assert.AreEqual(1f, locks - stand, 0.06f); Assert.AreEqual(0.8f, leap - locks, 0.04f); Assert.Less(at.magnitude, 0.01f); Assert.Less(off, 2f, "the eye is held still on him"); Assert.AreEqual(1, bites); Assert.That(bite - leap, Is.InRange(0.3f, 0.8f));
         }
-        [Test] public void BallWhoWalksAwayInTheChargeIsMissedWhoStaysIsHit()
+        [Test] public void BallWithTheOldLockWhoWalksAwayInTheChargeIsMissedWhoStaysIsHit()
         {
             foreach (var (ms, hit) in new[] { (0f, true), (1.0f, true), (2.2f, false) }) foreach (float side in new[] { -90f, 90f, 0f })
             {
-                if (ms == 1f) continue; var n = B(); var m = new SwarmMoves(n, new World()); var r = R(1, 0f, -7f); var p = Him(0f, 0f, 0f); int b = 0; bool moves = false, done = false; var place = Vector3.zero; Path(m, r, p, 6f, t => { if (done) return; b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); if (m.Events.Any(e => e.Kind == SwarmEventKind.Locks)) moves = true; if (m.Events.Any(e => e.Kind == SwarmEventKind.Landed || e.Kind == SwarmEventKind.Bite)) { done = true; if (!hit) Assert.Less(Flat.Dist(r.At, place), 0.35f, "it lands in the locked place"); } if (moves) { var q = p[0]; q.At += Flat.Turned(Vector3.forward, side) * ms * Dt; p[0] = q; } });
+                if (ms == 1f) continue; var n = B(); n.rollerLockAtLeap = 0f; var m = new SwarmMoves(n, new World()); var r = R(1, 0f, -7f); var p = Him(0f, 0f, 0f); int b = 0; bool moves = false, done = false; var place = Vector3.zero; Path(m, r, p, 6f, t => { if (done) return; b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); if (m.Events.Any(e => e.Kind == SwarmEventKind.Locks)) moves = true; if (m.Events.Any(e => e.Kind == SwarmEventKind.Landed || e.Kind == SwarmEventKind.Bite)) { done = true; if (!hit) Assert.Less(Flat.Dist(r.At, place), 0.35f, "it lands in the locked place"); } if (moves) { var q = p[0]; q.At += Flat.Turned(Vector3.forward, side) * ms * Dt; p[0] = q; } });
                 Assert.IsTrue(done); Assert.AreEqual(hit ? 1 : 0, b, $"{ms} m/s, {side}");
             }
+        }
+        [Test] public void BallItAimsUntilItLeapsOnlyInTheAirHeCanDodge()
+        {
+            // he walks all through its spin: it comes down on him all the same; he begins to walk as it leaves the ground: fast enough, it misses. The mark goes with him and stands still from the leap on
+            foreach (float side in new[] { -90f, 90f, 0f, 180f }) foreach (var (spin, air, hit) in new[] { (2.2f, 0f, true), (4f, 0f, true), (0f, 0f, true), (0f, 3.5f, false), (2.2f, 3.5f, false) })
+            {
+                bool under = side == 180f && air > 0f; // he runs at it, under its leap: it meets him in the air
+                var n = B(); var m = new SwarmMoves(n, new World()); var r = R(1, 0f, -7f); var p = Him(0f, 0f, 0f); int b = 0; bool done = false, flies = false; float off = 0f; Vector3 place = default; var p2 = p[0]; Path(m, r, p, 7f, t =>
+                {
+                    if (done) return; b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); var act = m.ActOf(1); if (act == RollerAct.Charges && m.Marks.Count > 0) off = Mathf.Max(off, Flat.Dist(m.Marks[0].At, p[0].At)); if (m.Events.Any(e => e.Kind == SwarmEventKind.Leap)) { flies = true; place = m.Marks.Single().At; Assert.Less(Flat.Dist(place, p[0].At), 0.01f, "it leaps to where he is as it leaves the ground"); } else if (act == RollerAct.Leaps) Assert.AreEqual(0f, Vector3.Distance(place, m.Marks.Single().At), 1e-4f);
+                    if (flies && act != RollerAct.Leaps) { done = true; return; } float v = act == RollerAct.Charges ? spin : flies ? air : 0f; var q = p[0]; q.At += Flat.Turned(Vector3.forward, side) * v * Dt; p[0] = q;
+                });
+                Assert.IsTrue(done); Assert.Less(off, 0.1f); Assert.AreEqual(hit || under ? 1 : 0, b, $"spin {spin}, air {air} m/s, {side}");
+            }
+            // from standing, how fast must he go from the take-off on, and how late may he still begin at a run
+            bool Hit(float side, float ms, float late) { var n = B(); var m = new SwarmMoves(n, new World()); var r = R(1, 0f, -7f); var p = Him(0f, 0f, 0f); int b = 0; float air = -1f; bool done = false; Path(m, r, p, 7f, t => { if (done) return; b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); if (m.Events.Any(e => e.Kind == SwarmEventKind.Leap)) air = 0f; else if (air >= 0f) { if (m.ActOf(1) != RollerAct.Leaps) { done = true; return; } air += Dt; } if (air >= late) { var q = p[0]; q.At += Flat.Turned(Vector3.forward, side) * ms * Dt; p[0] = q; } }); return b > 0; }
+            foreach (float side in new[] { 90f, 0f }) { float v = 0.5f; while (v < 8f && Hit(side, v, 0f)) v += 0.1f; float late = 0f; while (late < 0.7f && !Hit(side, 5f, late)) late += 0.02f; TestContext.Progress.WriteLine($"DODGE {(side == 90f ? "sideways" : "straight back")}: from {v:0.0} m/s on it misses him; at 5 m/s he may begin {late:0.00} s after the take-off"); }
+        }
+        [Test] public void BallItLeapsAtTheOneItLookedAtNotAtAnother()
+        {
+            var n = B(); var m = new SwarmMoves(n, new World()); var r = R(1, 0f, -7f); var all = new List<Roller> { r }; var p = new List<Seen> { new Seen { Player = 4, At = Vector3.zero, There = true, TallM = 1.8f }, new Seen { Player = 9, At = new Vector3(3f, 0f, -6f), There = true, TallM = 1.8f } }; r.Prey = 4; Vector3 to = default; bool leapt = false;
+            for (float t = 0f; t < 7f && !leapt; t += Dt) { r.Goal = p[0].At; if (m.ActOf(1) == RollerAct.Charges) { var q = p[0]; q.At += Vector3.left * 2f * Dt; p[0] = q; } m.Step(Dt, all, p); if (m.Events.Any(e => e.Kind == SwarmEventKind.Leap)) { leapt = true; to = m.Marks.Single().At; } } Assert.IsTrue(leapt); Assert.Less(to.x, -1.2f);
+            // he goes behind a wall in its spin: it leaps to where it saw him last, not through the wall after him
+            m = new SwarmMoves(n, new World()); r = R(1, 0f, -7f); all = new List<Roller> { r }; p = Him(0f, 0f, 0f); leapt = false; for (float t = 0f; t < 7f && !leapt; t += Dt) { r.Goal = Vector3.zero; if (m.ActOf(1) == RollerAct.Charges) { var q = p[0]; q.At = new Vector3(5f, 0f, 0f); p[0] = q; } m.Step(Dt, all, p); if (m.Events.Any(e => e.Kind == SwarmEventKind.Leap)) { leapt = true; to = m.Marks.Single().At; } } Assert.IsTrue(leapt); Assert.Less(to.magnitude, 0.01f);
+        }
+        [Test] public void BallAnEyeRoundTurnsNothingTillTheStunEndsAndThenItGoesOnWithoutASnap()
+        {
+            foreach (float when in new[] { 2.2f, 1f, 3.3f }) foreach (float side in new[] { 0f, 60f })
+            {
+                var n = B(); var m = new SwarmMoves(n, new World()); var r = R(1, 0f, -7f); var all = new List<Roller> { r }; var p = Him(0f, 0f, 0f); Run(m, all, p, when); if (m.ActOf(1) == RollerAct.Leaps || m.ActOf(1) == RollerAct.Bounces) continue; var q0 = r.Turn; var at = r.At; var from = Flat.Turned(Flat.Turned(Vector3.forward, 0f), side) * 8f + at; m.Hit(r, true, 0, from); float turned = 0f, jump = 0f; var q = r.Turn;
+                Run(m, all, p, 2.5f, t => { float d = Vector3.Angle(q * Vector3.forward, r.Turn * Vector3.forward); if (m.StunOf(1) > 0f) turned = Mathf.Max(turned, Vector3.Angle(q0 * Vector3.forward, r.Turn * Vector3.forward)); else jump = Mathf.Max(jump, d); q = r.Turn; if (m.StunOf(1) > 0f && m.StunOf(1) < 0.1f) { var way = Flat.Dist(at, r.At); Assert.AreEqual(1.5f, way, 0.2f); var d1 = r.At - at; var d2 = at - from; d1.y = d2.y = 0f; Assert.Less(Vector3.Angle(d1, d2), 2f, "along the shot"); } });
+                Assert.Less(turned, 0.01f, $"at {when} s, from {side}"); Assert.Less(jump, 10f, "no snap after it");
+            }
+            var old = B(); old.rollerEyeHolds = 0f; var m2 = new SwarmMoves(old, new World()); var r2 = R(1, 0f, -7f); var a2 = new List<Roller> { r2 }; Run(m2, a2, Him(0f, 0f, 0f), 2.2f); var was = r2.Turn; m2.Hit(r2, true, 0, Vector3.zero); Run(m2, a2, Him(0f, 0f, 0f), 0.8f); Assert.Greater(Vector3.Angle(was * Vector3.forward, r2.Turn * Vector3.forward), 30f);
         }
         [Test] public void BallABodyRoundStopsItHalfASecondAndNothingAddsUp()
         {
@@ -60,7 +94,7 @@ namespace GE.Survival.Shepherd.Tests
         {
             foreach (bool hit in new[] { true, false })
             {
-                var n = B(); var m = new SwarmMoves(n, new World()); var r = R(1, 0f, -7f); var p = Him(0f, 0f, 0f); float end = -1f, hunts = -1f, slow = 9f; Vector3 from = default; Path(m, r, p, 9f, t => { if (end < 0f && !hit && m.ActOf(1) == RollerAct.Charges) { var q = p[0]; q.At = new Vector3(6f, 0f, 0f); p[0] = q; } if (end < 0f && m.Events.Any(e => e.Kind == (hit ? SwarmEventKind.Bite : SwarmEventKind.Landed))) { end = t; from = r.At; Assert.Greater(m.VelocityOf(1).magnitude, 3f); } else if (end >= 0f && hunts < 0f) { slow = m.VelocityOf(1).magnitude; if (m.ActOf(1) == RollerAct.Rolls) hunts = t; } });
+                var n = B(); var m = new SwarmMoves(n, new World()); var r = R(1, 0f, -7f); var p = Him(0f, 0f, 0f); float end = -1f, hunts = -1f, slow = 9f; Vector3 from = default; Path(m, r, p, 9f, t => { if (end < 0f && !hit && m.ActOf(1) == RollerAct.Leaps) { var q = p[0]; q.At = new Vector3(6f, 0f, 0f); p[0] = q; } if (end < 0f && m.Events.Any(e => e.Kind == (hit ? SwarmEventKind.Bite : SwarmEventKind.Landed))) { end = t; from = r.At; Assert.Greater(m.VelocityOf(1).magnitude, 3f); } else if (end >= 0f && hunts < 0f) { slow = m.VelocityOf(1).magnitude; if (m.ActOf(1) == RollerAct.Rolls) hunts = t; } });
                 Assert.Greater(hunts, end + 0.8f); Assert.That(Flat.Dist(from, hunts > 0f ? r.At : from), Is.GreaterThan(0f)); TestContext.Progress.WriteLine($"{(hit ? "hit" : "missed")}: it hunts again {hunts - end:0.0} s later"); Assert.Less(hunts, end + 4f);
             }
         }

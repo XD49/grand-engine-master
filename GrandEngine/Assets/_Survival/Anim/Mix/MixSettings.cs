@@ -172,6 +172,10 @@ namespace GE.Survival.AnimMix
         [Tooltip("ANIM-1i: 0 = every dodge direction plays the forward roll with the body turned to face it; 1 = a dodge to the side plays Roll Left / its mirror")] public float rollSideClips = 0f;
         [Tooltip("The body turns to face the dodge direction over this long, s; after the roll it eases back to the aim facing over this long, s")] public float rollTurnInS = 0.12f, rollTurnBackS = 0.35f;
 
+        [Header("Leap (FIGHT-LEAP-1): parts of the Running Dive Roll clip, s")]
+        [Tooltip("The leap begins here in the clip; his hands meet the ground; he stands")] public float leapFromS = 0.2f, leapTouchS = 0.75f, leapStandS = 1.75f;
+        [Tooltip("From his stride into the leap, s")] public float leapFadeS = 0.07f;
+
         [Header("Climb (ANIM-1e): the rifle stays in the right hand, lying flat on the surface the hand pushes on")]
         [Tooltip("1: the rifle lies flat under the right palm; 0: left in the usual grip (to compare)")] public bool climbFlat = true;
         [Tooltip("The barrel, turned about the palm's normal from the way the fingers point, deg (180 = along the forearm)")] public float climbBarrelDeg = 0f;

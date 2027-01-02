@@ -6,15 +6,15 @@ namespace GE.Survival.Shepherd
     // THE ROLLER IS A BALL (ROLLER-FEEL-1, the director 2 Jan 2027, after he played the fight). Row roller.ball: 1 = this, 0 = the movement before it, to the digit.
     //   it drives itself   every roller keeps a real speed: it starts slow, gets faster, turns in a curve and runs down to a stop. Its turning (Roller.Turn) comes from the way it truly went: it never slides
     //   its eye            is a fixed place on the ball and rolls with it. Only when the ball stands still it turns itself so that the eye looks at somebody
-    //   its attack         rolls in to roller.stop_m, stands, looks at its player for roller.aim_s (the time to shoot the eye), LOCKS that place, spins on the spot for roller.charge_s, leaps to the locked place
+    //   its attack         rolls in to roller.stop_m, stands, looks at its player for roller.aim_s (the time to shoot the eye), spins on the spot for roller.charge_s and aims on, and leaps to where he is THEN. The place is fixed in the instant it leaves the ground (roller.lock_at_leap 1, the director 3 Jan: "only the momeny it start the leap that we can dodge it"; 0 = fixed when it begins to spin, as on 2 Jan)
     //   after the leap     hit or miss it bounces off and runs its momentum down first; only then it hunts again
-    //   a round stops it   body: it stands roller.stun_s, each round starts that again, nothing adds up. Eye: pushed back roller.core_push_m and stunned roller.core_stun_s. Either one ends its aim or its charge (row roller.hit_breaks, the Coder's reading; 0 = it is only held up and goes on where it was)
+    //   a round stops it   body: it stands roller.stun_s, each round starts that again, nothing adds up. Eye: pushed roller.core_push_m along the shot and stunned roller.core_stun_s, and it does not turn meanwhile, so the eye stays where he aims (roller.eye_holds 1, 3 Jan; 0 = it rolls back); then it goes on from that same facing. Either one ends its aim or its charge (row roller.hit_breaks, the Coder's reading; 0 = it is only held up and goes on where it was)
     //   two never overlap  they meet as balls: pushed apart at once, and the speed they met with goes from one to the other
     // World state, per roller: whom it aims at, its locked place and its stun. How many attack at once, and the time between two aims, count for each player on his own.
     public sealed partial class SwarmMoves
     {
         public bool Ball => n.rollerBall > 0.5f;
-        /// <summary>A place on the ground a roller has locked and will leap to: shown from the lock to the landing</summary>
+        /// <summary>A place on the ground a roller will leap to: shown from the start of its spin to the landing. While it spins it goes with its player (lock_at_leap 1)</summary>
         public struct LockMark { public int Roller, Player; public Vector3 At; public float LeftS, WholeS, RadiusM; }
         public readonly List<LockMark> Marks = new List<LockMark>();
         const float G = 9.81f, Still = 0.12f, StunBrake = 12f, Least = 0.35f, FarM = 3f, WallKeeps = 0.45f, CrouchS = 0.16f;
@@ -35,7 +35,7 @@ namespace GE.Survival.Shepherd
         {
             if (!Ball || r == null || r.Under || r.State == RollerState.InWall || !minds.TryGetValue(r.Id, out var m)) return; var held = n.rollerHitBreaks < 0.5f && (m.Act == RollerAct.Aims || m.Act == RollerAct.Charges) ? m.Act : m.Act == RollerAct.Stunned ? m.Back : RollerAct.Rolls; Quit(m, r); m.HitBy = player; m.Back = held; bool air = Air(m.Act);
             m.StunT = Mathf.Max(m.StunT, core ? n.rollerCoreStunS : n.rollerStunS); // started again, never added; a body round does not shorten an eye's stun
-            if (core) { m.V = Flat.Dir(from, r.At) * Mathf.Sqrt(2f * StunBrake * n.rollerCorePushM); if (air) { m.Act = RollerAct.Bounces; m.Vy = Mathf.Max(0f, Mathf.Min(m.Vy, 1f)); } else m.Act = RollerAct.Stunned; Later(SwarmEventKind.PushedBack, r, player); }
+            if (core && n.rollerEyeHolds > 0.5f) { m.Stiff = true; m.W = Vector3.zero; } if (core) { m.V = Flat.Dir(from, r.At) * Mathf.Sqrt(2f * StunBrake * n.rollerCorePushM); if (air) { m.Act = RollerAct.Bounces; m.Vy = Mathf.Max(0f, Mathf.Min(m.Vy, 1f)); } else m.Act = RollerAct.Stunned; Later(SwarmEventKind.PushedBack, r, player); }
             else { if (!air) m.Act = RollerAct.Stunned; Later(SwarmEventKind.Stopped, r, player); } // in the air nothing stops it: it stands when it has come down
         }
 
@@ -49,8 +49,8 @@ namespace GE.Survival.Shepherd
             {
                 var m = minds[r.Id]; m.EyeTo = Vector3.zero;
                 if (r.Under) { r.At.y = w.Ground(r.At, n.rollerOverM); m.Act = RollerAct.Rolls; m.V = Vector3.zero; continue; }
-                if (r.FlungM > 0f) { Quit(m, r); m.Act = RollerAct.Bounces; m.V = r.FlungWay * (r.FlungM * 1.15f); m.Vy = 3.2f; m.StunT = 0f; r.FlungM = 0f; }
-                if (r.State == RollerState.InWall) { Quit(m, r); Sit(dt, r, m); r.Busy = false; continue; }
+                if (r.FlungM > 0f) { Quit(m, r); m.Stiff = false; m.Act = RollerAct.Bounces; m.V = r.FlungWay * (r.FlungM * 1.15f); m.Vy = 3.2f; m.StunT = 0f; r.FlungM = 0f; }
+                if (r.State == RollerState.InWall) { Quit(m, r); m.Stiff = false; Sit(dt, r, m); r.Busy = false; continue; }
                 if (m.Act == RollerAct.Sits || m.Act == RollerAct.Jumps) { m.Act = RollerAct.Bounces; m.Vy = 0f; m.V = Flat.Turned(r.Look.sqrMagnitude > 1e-4f ? r.Look : r.Face, 60f * Share(r.Id, ++m.Turns)) * 1.2f; } // what held it is gone, or it is called off: it tumbles down
                 DoBall(dt, r, m, rollers, players); r.Busy = m.Act != RollerAct.Rolls;
             }
@@ -72,6 +72,8 @@ namespace GE.Survival.Shepherd
                     m.Act = RollerAct.Charges; m.T = n.rollerChargeS; m.To.y = w.Ground(m.To + Vector3.up * 0.3f, 0.3f); Say(SwarmEventKind.Locks, r, m.Prey); Shown(r, m, m.T + FlightS(r, m)); return;
                 }
                 case RollerAct.Charges:
+                    // the one it looked at, by his id, where he is SEEN now. Out of its sight, or the squad sent it after another: the last place it had
+                    if (n.rollerLockAtLeap > 0.5f && r.Prey == m.Prey && Find(players, m.Prey, out var he) && Flat.Dist(r.Goal, he.At) < 1.2f && Mathf.Abs(he.At.y - r.At.y) < n.rollerOverM) { m.To = he.At; m.To.y = w.Ground(m.To + Vector3.up * 0.3f, 0.3f); m.Chest = he.TallM * 0.6f; r.Face = Flat.Toward(r.Face, Flat.Dir(r.At, m.To), 540f * dt); }
                     Brake(m, StunBrake, dt); Coast(dt, r, m, 0.5f); m.T -= dt; if (m.T > 0f) { Shown(r, m, m.T + FlightS(r, m)); return; }
                     m.From = r.At; m.Whole = FlightS(r, m); { float d = Mathf.Min(Flat.Dist(r.At, m.To), n.rollerStopM + FarM); m.V = Flat.Dir(r.At, m.To) * (d / m.Whole); } m.Vy0 = (m.To.y - r.At.y) / m.Whole + G * m.Whole * 0.5f; m.T = 0f; m.Bit = false; m.Act = RollerAct.Leaps; Say(SwarmEventKind.Leap, r, m.Prey); Shown(r, m, m.Whole); return;
                 case RollerAct.Leaps:
@@ -91,7 +93,7 @@ namespace GE.Survival.Shepherd
                     m.Vy = 0f; m.Act = m.StunT > 0f ? RollerAct.Stunned : RollerAct.RunsOut; return;
                 }
                 case RollerAct.RunsOut: Brake(m, n.rollerRunDown, dt, 2f); Coast(dt, r, m, 0.5f); if (m.V.sqrMagnitude < Still * Still) Hunt(m, r); return;
-                case RollerAct.Stunned: m.StunT -= dt; Brake(m, StunBrake, dt, 0f); Coast(dt, r, m, 0.5f); if (m.Back == RollerAct.Charges) Shown(r, m, m.StunT + m.T + FlightS(r, m)); if (m.StunT <= 0f) { m.StunT = 0f; if (m.Back == RollerAct.Rolls) Hunt(m, r); else { m.Act = m.Back; m.Back = RollerAct.Rolls; } } return;
+                case RollerAct.Stunned: m.StunT -= dt; Brake(m, StunBrake, dt, 0f); Coast(dt, r, m, 0.5f); if (m.Back == RollerAct.Charges) Shown(r, m, m.StunT + m.T + FlightS(r, m)); if (m.StunT <= 0f) { m.StunT = 0f; m.Stiff = false; if (m.Back == RollerAct.Rolls) Hunt(m, r); else { m.Act = m.Back; m.Back = RollerAct.Rolls; } } return;
                 case RollerAct.Rolls: if (Attack(dt, r, m, players)) return; break;
                 case RollerAct.WindsUp: case RollerAct.Recovers: case RollerAct.Flung: Hunt(m, r); return; // the row was changed in the middle of the old movement
             }
@@ -149,7 +151,7 @@ namespace GE.Survival.Shepherd
         // the ball turns as it truly went. In the air it keeps its turning; in the charge it spins on the spot, faster and faster; standing it turns its eye
         void Spin(float dt, Roller r, Mind m)
         {
-            if (dt <= 0f) return; var v = (r.At - was[r.Id]) / dt; v.y = 0f; float ball = Mathf.Max(0.05f, n.rollerRadiusM);
+            if (dt <= 0f) return; if (m.Stiff) { m.W = Vector3.zero; return; } /* a round in its eye: it is pushed as it stands */ var v = (r.At - was[r.Id]) / dt; v.y = 0f; float ball = Mathf.Max(0.05f, n.rollerRadiusM);
             if (m.Act == RollerAct.Charges) { float k = ChargeOf(r.Id); m.W = Vector3.Cross(Vector3.up, Flat.Dir(r.At, m.To)) * Mathf.Lerp(3f, 38f, k * k); }
             else if (m.Act == RollerAct.Jumps) { if (m.T < CrouchS) m.W = Vector3.Cross(Vector3.up, Flat.Dir(r.At, r.Goal)) * (18f * m.T / CrouchS); }
             else if (m.Act == RollerAct.Sits) m.W = Vector3.Cross(Vector3.up, v) / ball * ((r.Layer & 1) == 0 ? 1f : -1f); // balls that touch turn against each other

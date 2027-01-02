@@ -78,10 +78,12 @@ namespace GE.Survival.Shepherd
         /// <summary>After its death the swarm stands lost this long, then attacks</summary>
         public float LostLeft { get; private set; }
 
+        /// <summary>What its rollers are made of: its health counts for those that wake from now on</summary>
+        public EnemyKind RollerKind { get; }
         public PatrolSquad(int id, int worldSeed, Vector3 at, ShepherdTier tier, EnemyKind shepherd, EnemyKind roller, RiseGround riseGround, ShepherdNumbers numbers,
             System.Func<Vector3, Vector3, bool> lineClear = null, System.Func<Vector3, Vector3, bool> wayFree = null, System.Func<Vector3, Vector3, bool> walkFree = null)
         {
-            Id = id; seed = worldSeed; At = at; Tier = tier; n = numbers; waking = new Waking(id, worldSeed, numbers, roller, riseGround, Rollers, wayFree, Say); Wall = new GuardWall(numbers); Guard = new WalkGuard(numbers); Eyes = new SquadEyes(numbers, lineClear); Wall.Sees = who => Eyes.Players.TryGetValue(who, out var k) && k.Now ? k.At : (Vector3?)null; Path = new Wander(worldSeed, id, at, numbers, walkFree ?? wayFree); Search = new ShotSearch(numbers, worldSeed, id); Strike = new GroundStrikes(numbers, worldSeed, id, lineClear);
+            Id = id; seed = worldSeed; RollerKind = roller; At = at; Tier = tier; n = numbers; waking = new Waking(id, worldSeed, numbers, roller, riseGround, Rollers, wayFree, Say); Wall = new GuardWall(numbers); Guard = new WalkGuard(numbers); Eyes = new SquadEyes(numbers, lineClear); Wall.Sees = who => Eyes.Players.TryGetValue(who, out var k) && k.Now ? k.At : (Vector3?)null; Path = new Wander(worldSeed, id, at, numbers, walkFree ?? wayFree); Search = new ShotSearch(numbers, worldSeed, id); Strike = new GroundStrikes(numbers, worldSeed, id, lineClear);
             float look = Roll.Share(worldSeed, id, 12) * Mathf.PI * 2f; Face = sweepMid = new Vector3(Mathf.Sin(look), 0f, Mathf.Cos(look));
             Life = new EnemyLife(shepherd, id * 4096, worldSeed, tier.Health);
             int walk = tier.WalkLeast + (int)(Roll.Of(worldSeed, id, 11) % (uint)(tier.WalkMost - tier.WalkLeast + 1));
