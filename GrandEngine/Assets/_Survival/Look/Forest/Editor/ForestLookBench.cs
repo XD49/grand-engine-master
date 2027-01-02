@@ -844,12 +844,62 @@ namespace GE.Survival.Look.Forest.EditorTools
         }
 
         // ---------------- the run ----------------
+        // SUN-ORBIT-1, step 1: what the sun, the shadow and the light really do over the clock's whole cycle in HIS switches (nothing forced but the clock's hand).
+        // The clock is held and set to each second in turn; the light is read as the game left it after its own LateUpdates. orbit.csv: one row a step; stills by the clock.
+        static IEnumerator Orbit()
+        {
+            Time.captureFramerate = 0; ForestLook.Ensure(); var c = O.Clock; var s = c.S; var sun = O.Sun;
+            float day = DayClock.DayS(s), cyc = DayClock.CycleS(s), turn = DayClock.TurnS(s);
+            Say($"SUN-ORBIT-1: day {day:0} s, night {cyc - day:0} s, each turn {turn:0} s; the clock stood at {c.T:0} s ({c.Face}); weather {O.Snow.Weather.Kind}; switches: haze {SunPath.Haze}, colour {SunPath.Colour}, path {SunPath.Path}, twilight {SunPath.Twilight}, moon {SunPath.Moon}, overcast {SunPath.Overcast}; rows: noon {SunPath.NoonDeg} deg, rise yaw {SunPath.RiseYaw}, set yaw {SunPath.SetYaw}");
+            float x0 = float.TryParse(Arg("-flX"), NumberStyles.Float, Inv, out float ax) ? ax : -501.1f, z0 = float.TryParse(Arg("-flZ"), NumberStyles.Float, Inv, out float az) ? az : -531.8f;
+            T.Player.Place(new Vector3(x0, 0f, z0), 0f); T.Camera.ResetView(0f); c.Paused = true; c.Set(day * 0.5f);
+            { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < t + 25f) yield return null; }
+            var csv = new System.Text.StringBuilder("t_s,face,daylight,weather,clear_sky,path_sun_yaw,path_sun_deg,light_from_yaw,light_height_deg,shadow_falls_toward_yaw,light_turn_deg_per_s,intensity,shadow_strength,light_r,light_g,light_b,ambient_r,ambient_g,ambient_b,fog_r,fog_g,fog_b,fog_start_m,fog_end_m,haze_now\n");
+            Vector3 prevDir = Vector3.zero; float prevT = -1f;
+            System.Action row = () =>
+            {
+                float t = c.T; var to = -sun.transform.forward; float yaw = WorldCompass.YawOf(to), deg = Mathf.Asin(Mathf.Clamp(to.y, -1f, 1f)) * Mathf.Rad2Deg;
+                float turnPerS = prevT >= 0f && t > prevT ? Vector3.Angle(prevDir, to) / (t - prevT) : 0f; prevDir = to; prevT = t;
+                Color lc = sun.color, am = RenderSettings.ambientLight, fg = RenderSettings.fogColor; var w = O.Snow.Weather;
+                csv.AppendLine(string.Format(Inv, "{0:0.0},{1},{2:0.000},{23},{24:0.00},{3:0.0},{4:0.00},{5:0.0},{6:0.00},{7:0.0},{8:0.00},{9:0.000},{10:0.00},{11:0.00},{12:0.00},{13:0.00},{14:0.000},{15:0.000},{16:0.000},{17:0.000},{18:0.000},{19:0.000},{20:0.0},{21:0.0},{22:0.00}",
+                    t, c.Face, c.Light, SunPath.SunYawNow, SunPath.SunDegNow, yaw, deg, Mathf.Repeat(yaw + 180f, 360f), turnPerS, sun.intensity, sun.shadowStrength, lc.r, lc.g, lc.b, am.r, am.g, am.b, fg.r, fg.g, fg.b, RenderSettings.fogStartDistance, RenderSettings.fogEndDistance, SunPath.HazeNow, w.Kind, w.ClearSky));
+            };
+            System.Action<Cam, string> still = (gc, name) => { var to = -sun.transform.forward; Shot(gc, name, "orbit"); Say($"  still {gc.Name} {name}: clock {c.T:0} s ({c.Face}), daylight {c.Light:0.00}, weather {O.Snow.Weather.Kind} (clear sky {O.Snow.Weather.ClearSky:0.00}); path sun yaw {SunPath.SunYawNow:0} height {SunPath.SunDegNow:0.0}; the light comes from yaw {WorldCompass.YawOf(to):0} height {Mathf.Asin(Mathf.Clamp(to.y, -1f, 1f)) * Mathf.Rad2Deg:0.0}, strength {sun.intensity:0.000}, shadow {sun.shadowStrength:0.00}"); };
+            Cam north = new Cam { Name = "gnorth" }, south = new Cam { Name = "gsouth" };
+            // A: the day, the clock's hand moved (the weather stays the day's own all day: nothing else changes with the hour)
+            { float tw = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < tw + 30f) yield return null; }
+            for (float t = 0f; t <= day - turn - 40f; t += 20f) { c.Set(t); yield return Frames(3); row(); }
+            foreach (var (name, t0) in new (string, float)[] { ("2_mid_morning", day * 0.25f - turn * 0.5f), ("3_noon", day * 0.5f - turn * 0.5f), ("4_mid_afternoon", day * 0.75f - turn * 0.5f) })
+            { c.Set(t0); T.Camera.ResetView(0f); yield return Frames(6); still(north, name); T.Camera.ResetView(180f); yield return Frames(6); still(south, name); }
+            T.Camera.ResetView(0f);
+            // B: dusk, the night and dawn AS THE GAME PLAYS THEM: the clock runs at its own speed from 40 s before the evening turn to 40 s after the dawn turn (the weather rule changes the weather at dusk by itself)
+            float from = day - turn - 40f, span = cyc + 40f - from; c.Set(from); prevT = -1f; yield return Frames(3); c.Paused = false;
+            var marks = new List<(string name, float at, bool both)> { ("5_sunset", turn * 0.5f + 40f - 10f, true), ("6_60s_after_sunset", turn * 0.5f + 40f + 60f, true), ("1_dawn", cyc - turn * 0.5f + 10f - from, true) };
+            foreach (float dd in new[] { 0f, 20f, 40f, 50f, 58f, 62f, 70f, 80f, 100f, 120f, 150f, 180f, 240f, 300f }) marks.Add(($"d{dd:000}", 40f + dd, false));
+            foreach (float dd in new[] { 0f, 30f, 50f, 58f, 62f, 70f, 90f, 120f }) marks.Add(($"m{dd:000}", cyc - turn - from + dd, false));
+            marks.Sort((p, q) => p.at.CompareTo(q.at)); int mi = 0; float gone = 0f, last = c.T, nextRow = 0f;
+            while (gone < span)
+            {
+                yield return null; float now = c.T; gone += Mathf.Repeat(now - last, cyc); last = now;
+                bool fine = gone < 40f + turn + 200f || gone > cyc - turn - from - 20f;
+                if (gone >= nextRow) { row(); nextRow = gone + (fine ? 2f : 10f); }
+                while (mi < marks.Count && gone >= marks[mi].at)
+                {
+                    var mk = marks[mi++]; c.Paused = true; still(north, mk.name);
+                    if (mk.both) { T.Camera.ResetView(180f); yield return Frames(6); still(south, mk.name); T.Camera.ResetView(0f); yield return Frames(6); }
+                    c.Paused = false;
+                }
+            }
+            c.Paused = true; File.WriteAllText(Path.Combine(dir, "orbit.csv"), csv.ToString());
+            Check(true, "the orbit was read");
+        }
         static IEnumerator All()
         {
             var black = typeof(GE.Survival.CrashWatch.CrashWatchRig).Assembly.GetType("GE.Survival.CrashWatch.CrashWatchRestart").GetProperty("BlackUp", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
             while (!T || !T.Ready || (bool)black.GetValue(null)) { if (!T) T = Object.FindAnyObjectByType<TerrainOne>(); yield return null; }
             O = Object.FindAnyObjectByType<OneRig>(); cold = Object.FindAnyObjectByType<ColdBody>();
             foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "FallHurt") Object.DestroyImmediate(mb);
+            if (mode == "orbit") { yield return Orbit(); yield break; }
             Time.captureFramerate = 30; yield return Frames(30);
             var me = T.Player.transform.position; var forest = T.Gen.Valley.Forest;
             Say($"he wakes at {me.x:0.0}, {me.y:0.0}, {me.z:0.0}; land by its geography {(LandGeo.On ? "on" : "OFF")}; {(forest != null ? forest.Summary() : "NO FOREST")}");
