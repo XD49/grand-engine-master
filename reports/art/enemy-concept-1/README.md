@@ -2,6 +2,20 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 2 Jan 2027, SHEPHERD-23b: CRANE v11b = v11 + HOIST CABLE (newest). Sent to the Lead
+
+Ordered by the Lead after v11. Same clip names and frames as v11; use v11b, not v11.
+New: the cable (`Cable_Hoist_Run`, `Cable_Hoist_Drop_A`, `Cable_Hoist_Drop_B`, scale is animated), the empty `FX_Staff_Ground` for the ground effects, a harder normal drop (staff driven in 14 cm), a pull-out that starts and stops slowly.
+
+| File | What it is |
+|---|---|
+| `SHEPHERD23b_hammer_cable.jpg` | Weak points, key poses, staff foot, frame numbers, what changed |
+| `D:/Game Dev/wind-clips/enemy/crane_v11b_hammer_cable.mp4` | The clip (outside git): full speed, then half speed |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v11b_mecha_8plates.fbx` + `_NOTE.md` | The model, 37 objects, 10,170 triangles |
+| `tools/crane_rig11.py`, `tools/crane_rig11_combo.json` | Now build and describe v11b (key `combo.cable`, `combo.snow_contact`) |
+
+Open: the cable is straight bars and its slack is small; not opened in Unity; no check for the cable passing through the arm.
+
 ## STATUS 2 Jan 2027, SHEPHERD-23: CRANE v11, the HAMMER strikes on the OLD clips, two states (newest). Sent to the Lead
 
 Director, 2 Jan: "Not new attack animation. Use the old animation". v10's ground strikes (SHEPHERD-20) misread him and are dropped; files kept.

@@ -42,7 +42,7 @@ w5 = (WID - 24) // 5; G = K['combo_frame_of']
 r1 = [side(C['State1_PlantAttack'][0] + 60, 'carry, winds up', GREY, w5), side(s1['hit_frame'] - 26, 'over the top', GREY, w5), side(s1['hit_frame'] + 1, '1 PLANT HIT', RED_, w5), side(s1['weight_hits'] + 1, 'weight lands', RED_, w5), side(s2['let_go'] - 2, '2 hauled part way', GREY, w5)]
 r2 = [side(s2['hit_frame'] + 1, '2 DROP HIT', RED_, w5), side(s3['hold'][0] + 6, '3 AT THE TOP, HELD', YEL, w5), side(s3['let_go'] + 14, '3 falling', RED_, w5), side(s3['hit_frame'] + 1, '3 BIG HIT', RED_, w5), side(K['recover'][0] + 100, 'pull-out', GREY, w5)]
 w2 = (WID - 6) // 2
-parts = [head('SHEPHERD-23   CRANE v11: THE HAMMER STRIKES, on the old plant and drop hammer'), head('WEAK POINTS FIRST', RED_), text(WEAK),
+parts = [head('SHEPHERD-23b   CRANE v11b: HAMMER STRIKES + HOIST CABLE (same clip frames as v11)'), head('WEAK POINTS FIRST', RED_), text(WEAK),
          head('STATE 1 WALKING FORM (staff on the back): attack = THE PLANT', (40, 90, 170)), rowof(r1), head('STATE 2 WAKING FORM (staff planted): attack = the DROP HAMMER, normal and charged', (150, 60, 150)), rowof(r2),
          head('WHAT THE PLAYER SEES, 6 m in front'), rowof([player(s3['hold'][0] + 6, 'charge held at the top', YEL, w2), player(s3['hit_frame'] + 3, 'the big hit', RED_, w2)]),
          head('WHERE THE STAFF FOOT STANDS (all three hits are centred here)'), plan(),
@@ -51,6 +51,7 @@ parts = [head('SHEPHERD-23   CRANE v11: THE HAMMER STRIKES, on the old plant and
             'Drop (loops %d to %d, %.2f s a beat): haul %d to %d, let go %d, HIT %d. The weight travels %.1f m.' % (s2['loop'][0], s2['loop'][1], s2['beat_s'], s2['haul'][0], s2['haul'][1], s2['let_go'], s2['hit_frame'], s2['weight_travel_m']),
             'Charged drop: haul %d to %d, HELD %d to %d (the hold loops, so the game can stretch it), let go %d, HIT %d, stuck to %d. Charge %.1f s in the clip; the weight travels %.1f m and falls for %.2f s.' % (s3['haul'][0], s3['haul'][1], s3['hold'][0], s3['hold'][1], s3['let_go'], s3['hit_frame'], s3['stuck_to'], s3['charge_s'], s3['weight_travel_m'], s3['fall_s']),
             'After a charged drop the arm hauls the staff back up (%d to %d) and the drops go on. PULL-OUT (player beyond its keep range) %d to %d; the staff is free at %d.' % (s3['back_to_loop'][0], s3['back_to_loop'][1], K['recover'][0], K['recover'][1], K['recover_free_at']),
+            'CHANGED SINCE v11: hoist cable added (Cable_Hoist_Run, Cable_Hoist_Drop_A, Cable_Hoist_Drop_B; +36 triangles). Normal drop drives the staff in 14 cm with a harder jolt. Pull-out starts slow and stops slow. New empty FX_Staff_Ground = where the staff meets the snow, for the ground effects. No frame number changed.',
             'Old clips reused: WindUp + SwingPlant (plant), HammerLoop (both drops), SwingPlant + WindUp backwards (pull-out). Old clips still sit on frames 0 to 570.'], 28)]
 H = sum(p.height for p in parts) + 6 * len(parts); s = Image.new('RGB', (WID, H), BG); y = 0
 for p in parts: s.paste(p, (0, y)); y += p.height + 6

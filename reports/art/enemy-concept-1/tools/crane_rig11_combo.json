@@ -1,5 +1,5 @@
 {
- "name": "PH_ShepherdCrane_s0_v11_mecha_8plates",
+ "name": "PH_ShepherdCrane_s0_v11b_mecha_8plates",
  "fps": 24,
  "clips": [
   {
@@ -1605,7 +1605,7 @@
    }
   }
  },
- "tris": 10134,
+ "tris": 10170,
  "check_error_m": 1e-05,
  "events": {
   "staff_plant": 202,
@@ -1664,6 +1664,7 @@
     "let_go": 799,
     "hit_frame": 811,
     "weight_travel_m": 1.9,
+    "staff_driven_in_m": 0.14,
     "lands": {
      "forward_of_root_m": 1.81,
      "right_of_root_m": 1.56,
@@ -1728,6 +1729,15 @@
    1200
   ],
   "recover_free_at": 1086,
+  "cable": {
+   "objects": [
+    "Cable_Hoist_Run",
+    "Cable_Hoist_Drop_A",
+    "Cable_Hoist_Drop_B"
+   ],
+   "note": "children of Crane; each is a 1 m bar whose SCALE Y is keyed, so import scale curves. Run = shoulder winch to the staff top; Drop_A + Drop_B = staff top to the weight, bent at the middle when slack. Material M_Crane_Cable (plain dark, no texture)"
+  },
+  "snow_contact": "FX_Staff_Ground (empty, child of Staff): where the planted staff meets the snow; put the ground effects of all three hits here",
   "staff_foot": {
    "forward_of_root_m": 1.81,
    "right_of_root_m": 1.56,
