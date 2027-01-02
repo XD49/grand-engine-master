@@ -74,6 +74,8 @@ namespace GE.Survival.Hud.EditorTools
                 yield return null;
         }
 
+        static bool pfNoCross;
+
         static void PfWrite(string name)
         {
             var cam = O.Valley.Camera.GetComponent<Camera>();
@@ -87,7 +89,7 @@ namespace GE.Survival.Hud.EditorTools
             var t = new Texture2D(1600, 900, TextureFormat.RGB24, false);
             t.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
             // the crosshair, drawn by the check: the game's own is on the screen only
-            for (int k = -14; k <= 14; k++)
+            for (int k = -14; k <= 14 && !pfNoCross; k++)
                 for (int w = -1; w <= 1; w++)
                 {
                     t.SetPixel(800 + k, 450 + w, Color.red);
