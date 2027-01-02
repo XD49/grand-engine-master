@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GE.Survival.Shepherd
+{
+    /// <summary>A FACT: a round met its lamp. Shepherd: its lasting id. Nr: 1, 2, 3 for this Shepherd. T: on its own clock (PatrolSquad.Clock). Way: level, the way the round flew. Deg: how far this one alone throws the lamp</summary>
+    public struct LampKick { public int Shepherd, Player, Nr; public float T, Deg; public Vector3 Way; }
+
+    /// <summary>What a view of its lamp hangs on. World state. The swing is worked out from these facts and the clock alone (LampSwing.Of): a client that is told of a kick, or comes late and reads Kicks, sees the same swing</summary>
+    public interface IShepherdLamp
+    {
+        int Id { get; } float Clock { get; } bool LampBroken { get; } /// <summary>Seconds since it broke; 0 while it is whole. Loaded broken: long ago</summary>
+        float LampBrokenS { get; } IReadOnlyList<LampKick> Kicks { get; } event Action<LampKick> LampKicked;
+    }
+
+    // THE LAMP AND A ROUND (the director 2 Jan: "swing around and react to when shoot it. It bounc or break from the force"). Only what a round adds: the lamp's own swing is baked in Art's clips.
+    public static class LampSwing
+    {
+        /// <summary>One kick's swing after t seconds, as a part of its degrees: out, back, out, and exactly nothing at settle. beat: seconds for once out and back. Its first throw reaches 1</summary>
+        public static float Wave(float t, float beat, float settle)
+        {
+            if (t <= 0f || t >= settle) return 0f; beat = Mathf.Max(0.1f, beat); return Raw(t, beat, settle) / Top(beat, settle);
+        }
+        static float Raw(float t, float beat, float settle) { float u = 1f - t / settle; return u * u * Mathf.Sin(2f * Mathf.PI * t / beat); }
+        static float topBeat, topSettle, top = 1f;
+        static float Top(float beat, float settle)
+        {
+            if (beat == topBeat && settle == topSettle) return top; topBeat = beat; topSettle = settle; top = 1e-4f; float end = Mathf.Min(settle, beat * 0.5f); for (int i = 1; i < 200; i++) top = Mathf.Max(top, Raw(end * i / 200f, beat, settle)); return top;
+        }
+        /// <summary>All kicks together at this clock: degrees along the world's x and z</summary>
+        public static Vector2 Of(IReadOnlyList<LampKick> kicks, float clock, ShepherdNumbers n)
+        {
+            var o = Vector2.zero; for (int i = 0; i < kicks.Count; i++) { var k = kicks[i]; o += new Vector2(k.Way.x, k.Way.z) * (k.Deg * Wave(clock - k.T, n.lampKickBeatS, n.lampKickSettleS)); } return o;
+        }
+        /// <summary>Inside its hinge: no further than this ahead or behind, and to a side</summary>
+        public static Vector2 Limit(Vector2 sideAhead, ShepherdNumbers n) => new Vector2(Mathf.Clamp(sideAhead.x, -n.lampHingeSideDeg, n.lampHingeSideDeg), Mathf.Clamp(sideAhead.y, -n.lampHingeAheadDeg, n.lampHingeAheadDeg));
+        /// <summary>Broken, its head has nothing that holds it: it drops by this and nods until it hangs still</summary>
+        public static float Droop(float brokenS, ShepherdNumbers n) => brokenS <= 0f ? 0f : n.lampDeadDeg * (1f - Mathf.Exp(-3f * brokenS) * Mathf.Cos(2f * Mathf.PI * brokenS / Mathf.Max(0.1f, n.lampKickBeatS)));
+
+        /// <summary>How much of the kick there is room for: 1, or the part at which the lamp (a ball) meets a triangle. gap(part): room left, m. Where the clip itself already has it in the iron, the kick may not take it deeper</summary>
+        public static float Room(Func<float, float> gap)
+        {
+            float own = Mathf.Min(0f, gap(0f)) - 1e-3f, free = 0f; const int Steps = 8;
+            for (int i = 1; i <= Steps; i++)
+            {
+                float s = i / (float)Steps; if (gap(s) >= own) { free = s; continue; }
+                for (int k = 0; k < 5; k++) { float m = (free + s) * 0.5f; if (gap(m) >= own) free = m; else s = m; } return free;
+            }
+            return 1f;
+        }
+        /// <summary>From p to the nearest place on a triangle, squared</summary>
+        public static float Apart2(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 ab = b - a, ac = c - a, ap = p - a; float d1 = Vector3.Dot(ab, ap), d2 = Vector3.Dot(ac, ap); if (d1 <= 0f && d2 <= 0f) return ap.sqrMagnitude;
+            var bp = p - b; float d3 = Vector3.Dot(ab, bp), d4 = Vector3.Dot(ac, bp); if (d3 >= 0f && d4 <= d3) return bp.sqrMagnitude; float vc = d1 * d4 - d3 * d2; if (vc <= 0f && d1 >= 0f && d3 <= 0f) return (ap - ab * (d1 / Mathf.Max(1e-12f, d1 - d3))).sqrMagnitude;
+            var cp = p - c; float d5 = Vector3.Dot(ab, cp), d6 = Vector3.Dot(ac, cp); if (d6 >= 0f && d5 <= d6) return cp.sqrMagnitude; float vb = d5 * d2 - d1 * d6; if (vb <= 0f && d2 >= 0f && d6 <= 0f) return (ap - ac * (d2 / Mathf.Max(1e-12f, d2 - d6))).sqrMagnitude;
+            float va = d3 * d6 - d5 * d4; if (va <= 0f && d4 - d3 >= 0f && d5 - d6 >= 0f) return (bp - (c - b) * ((d4 - d3) / Mathf.Max(1e-12f, d4 - d3 + d5 - d6))).sqrMagnitude; float s = va + vb + vc; if (s < 1e-12f) return ap.sqrMagnitude; return (ap - ab * (vb / s) - ac * (vc / s)).sqrMagnitude;
+        }
+    }
+}

@@ -20,11 +20,11 @@ namespace GE.Survival.Shepherd
         [Serializable] sealed class Part { public string name, mat; public int parent; public float[] v, p, r; public int[] t, m; public string[] mats; /* more than one material: m = each triangle's */ }
         static Doc doc; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { doc = null; }
         // parts by name: a later model may bring them in another order. ArmEnd: the last part that hangs on the arm
-        int Hips, Body, Cage, Core, ArmDrive, Hood, Head, Arm, ArmEnd, StaffPart, Weight, GroundMark, LegL, LegR, WalkDrive, Lens, Spin, Glows; int[] cable; CraneClips clips;
+        int Hips, Body, Cage, Core, ArmDrive, Hood, Head, Arm, ArmEnd, StaffPart, Weight, GroundMark, LegL, LegR, WalkDrive, Lens, LampHead, LampHinge, Spin, Glows; int[] cable; CraneClips clips;
         static int Find(string name) => Array.FindIndex(doc.parts, q => q.name == name); static int Must(string name) { int i = Find(name); if (i < 0) Debug.LogError("SHEPHERD its model has no part " + name); return Mathf.Max(0, i); }
         void Names()
         {
-            Hips = Must("Hips"); Body = Must("Body"); Cage = Must("Cage"); Core = Must("Core"); ArmDrive = Must("Module_ArmDrive"); WalkDrive = Must("Module_WalkDrive"); Hood = Must("Plate_1_Hood"); Head = Must("Head"); Arm = Must("UpperArm"); StaffPart = Must("Staff"); Weight = Must("Weight"); GroundMark = Must("FX_Staff_Ground"); LegL = Must("Thigh_L"); LegR = Must("Thigh_R"); Lens = Must("Lamp_Lens"); Spin = Find("Weight_Spinner"); Glows = Find("Weight_ChargeGlow");
+            Hips = Must("Hips"); Body = Must("Body"); Cage = Must("Cage"); Core = Must("Core"); ArmDrive = Must("Module_ArmDrive"); WalkDrive = Must("Module_WalkDrive"); Hood = Must("Plate_1_Hood"); Head = Must("Head"); Arm = Must("UpperArm"); StaffPart = Must("Staff"); Weight = Must("Weight"); GroundMark = Must("FX_Staff_Ground"); LegL = Must("Thigh_L"); LegR = Must("Thigh_R"); Lens = Must("Lamp_Lens"); LampHead = Must("Lamp_Head"); LampHinge = Mathf.Max(0, doc.parts[LampHead].parent); Spin = Find("Weight_Spinner"); Glows = Find("Weight_ChargeGlow");
             ArmEnd = Arm; bool Hangs(int i) { for (; i >= 0; i = doc.parts[i].parent) if (i == Arm) return true; return false; } while (ArmEnd + 1 < doc.parts.Length && Hangs(ArmEnd + 1)) ArmEnd++;
             cable = doc.cable != null && doc.cable.Length == 9 ? new[] { Must("Cable_Hoist_Run"), Must("Cable_Hoist_Drop_A"), Must("Cable_Hoist_Drop_B") } : null; clips = new CraneClips(doc.clips, doc.hits, doc.fps);
         }
@@ -80,6 +80,7 @@ namespace GE.Survival.Shepherd
             }
             coreLight = Lamp(tr[Core], new Color(1f, 0.45f, 0.15f), 7f); coreLight.enabled = false; fireLight = Lamp(tr[Lens], new Color(1f, 0.93f, 0.62f), 9f); fireLight.transform.localPosition = Vector3.forward * 0.15f + mesh[Lens].bounds.center; fireLight.intensity = 6f;
             Sample(doc.clips[Array.FindIndex(doc.clips, q => q.name == "WalkHeavy")].first, pNow, qNow); for (int i = 0; i < k; i++) tr[i].SetLocalPositionAndRotation(pNow[i], qNow[i]);
+            { var iron = new List<(Transform, Renderer, Mesh)>(); for (int i = 0; i < k; i++) if (mesh[i] && i != LampHead && i != LampHinge && i != Lens && i != Spin && (cable == null || Array.IndexOf(cable, i) < 0)) iron.Add((tr[i], rend[i], mesh[i])); Swing = new CraneLamp(transform, tr[LampHinge], tr[LampHead], mesh[LampHead], iron); }
             Transform By(string name) => tr[Must(name)]; coreLight.transform.SetParent(By("Emit_Core"), false); Vitals = new CraneVitals(this, s.Life, n, By("Emit_ArmDrive"), By("Emit_WalkDrive"), Vector3.zero, coreLight); { var wb = new Bounds(mesh[Body] ? mesh[Body].bounds.center : Vector3.up, mesh[Body] ? mesh[Body].bounds.size : Vector3.one); Vitals.Wounds = new CraneWounds(s.Life, n, tr[Body], wb, CraneVitals.Smoke(transform)); } legs.Stepped += _ => Vitals.Footfall();
         }
         static Light Lamp(Transform on, Color c, float m) { var l = new GameObject("lamp").AddComponent<Light>(); l.transform.SetParent(on, false); l.type = LightType.Point; l.color = c; l.range = m; l.intensity = 8f; l.shadows = LightShadows.None; return l; }
@@ -96,7 +97,7 @@ namespace GE.Survival.Shepherd
         /// <summary>After the rules' step: where it stands, its pose, what glows</summary>
         public void Pose(float dt)
         {
-            clock += dt; if (squad.State == ShepherdState.Dead) { if (endSet) { endSet = false; DragEnded?.Invoke(); } if (squad.BurstLeft <= 0f) TipOver(dt); else { float u = 1f - squad.BurstLeft / Mathf.Max(0.05f, n.deathBurstS); transform.rotation = Quaternion.AngleAxis((1f + 2.5f * u) * (Mathf.PerlinNoise(clock * 14f, 0.1f) - 0.5f) * 2f, tipAxis) * Quaternion.Euler(0f, yaw, 0f); } /* it shakes until its core bursts */ Glow(dt); return; }
+            clock += dt; if (squad.State == ShepherdState.Dead) { if (endSet) { endSet = false; DragEnded?.Invoke(); } if (squad.BurstLeft <= 0f) TipOver(dt); else { float u = 1f - squad.BurstLeft / Mathf.Max(0.05f, n.deathBurstS); transform.rotation = Quaternion.AngleAxis((1f + 2.5f * u) * (Mathf.PerlinNoise(clock * 14f, 0.1f) - 0.5f) * 2f, tipAxis) * Quaternion.Euler(0f, yaw, 0f); } /* it shakes until its core bursts */ foreach (int i in new[] { LampHinge, LampHead }) tr[i].SetLocalPositionAndRotation(pNow[i], qNow[i]); Swing.Pose(squad, n); Glow(dt); return; }
             var was = transform.position; transform.position = new Vector3(squad.At.x, legs.RootY, squad.At.z); float moved = Flat.Dist(was, squad.At); if (moved < 2f) walked += moved;
             // its staff stands in the ground: the body keeps its heading and only the hood looks round
             yaw = Mathf.MoveTowardsAngle(yaw, Flat.Yaw(squad.Face), (squad.HoodOnly || squad.State == ShepherdState.Charges || squad.State == ShepherdState.Pulls || squad.State == ShepherdState.Plants && squad.PlantT >= n.WindS ? 0f : squad.State == ShepherdState.Stands ? n.plantedTurnDegS : squad.Search.On ? Mathf.Min(n.searchTurnDegS, n.TurnS) : n.TurnS) * dt); transform.rotation = Quaternion.Euler(0f, yaw, 0f); squad.BodyFace = transform.forward;
@@ -112,10 +113,11 @@ namespace GE.Survival.Shepherd
             float look = Mathf.Clamp(Mathf.DeltaAngle(yaw, Flat.Yaw(squad.Face)), -100f, 100f); var neck = tr[Body].TransformPoint(new Vector3(0f, 1.3f, 0.9f)); // the cowl and the head under it look round together
             if (Mathf.Abs(look) > 0.5f) { tr[Hood].RotateAround(neck, Vector3.up, look); tr[Head].RotateAround(neck, Vector3.up, look); }
             if (hurt > 0f) { var ax = tr[Hood].right; tr[Hood].RotateAround(neck, ax, n.hurtHoodDeg * hurt); tr[Head].RotateAround(neck, ax, n.hurtHoodDeg * hurt); } // its head hangs
-            Cable();
+            Cable(); Swing.Pose(squad, n);
             Glow(dt);
         }
-        float hurt; bool walked0, armWas = true, posed;
+        /// <summary>What rounds do to its lamp</summary>
+        public CraneLamp Swing { get; private set; } float hurt; bool walked0, armWas = true, posed;
         // the hoist cable: from the winch at its shoulder to the staff's head and down to the weight. Strung here each frame, for the staff follows the land; how far it bows out when slack comes from the clip
         void Cable()
         {

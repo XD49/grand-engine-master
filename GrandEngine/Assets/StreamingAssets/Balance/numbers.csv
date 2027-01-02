@@ -543,6 +543,13 @@ strike.scatter_harm,0,CHARGED SLAM: harm to rollers in the ring; 0 = they are on
 lamp.on,1,1 = its lamp can be shot out (a try: the director 2 Jan); 0 = the lamp is plain iron,0,1
 lamp.night_sight_x,0.5,what is left of the Shepherd's OWN sight at night with its lamp out; by day and for its rollers nothing changes,0,1
 shepherd.core_near_m,0.05,m: a round that passes the open core this near still hits it; the cage bars do not stop it,0,0.5
+shepherd.lamp_kick_deg,25,degrees one round throws its lamp; away from the shot; on top of the clip's own swing,0,90
+shepherd.lamp_kick_settle_s,1.5,seconds until that swing has died out,0.1,10
+shepherd.lamp_kick_beat_s,0.8,seconds the kicked lamp takes once out and back,0.2,5
+shepherd.lamp_break_kick_x,1.6,the round that breaks it throws it this many times as far,0,5
+shepherd.lamp_hinge_ahead_deg,45,most degrees the kicks may add ahead or behind (a stand-in until Art 2 names his hinge's limits),0,120
+shepherd.lamp_hinge_side_deg,30,most degrees the kicks may add to a side (a stand-in until Art 2 names his hinge's limits),0,120
+shepherd.lamp_dead_deg,35,degrees the head of a broken lamp drops and hangs,-90,90
 shepherd.armour_bright,1,times the light its bone white plates give back: 1 = Art 2's colour as made; on a grey day that looks grey (a look to try),0.2,6
 shepherd.charge_look,0,how the charged strike shows on its weight: 0 = the weight glows brighter and brighter; 1 = it spins round the staff (Art 2's two looks; the director has not picked),0,1
 shepherd.head_crit_x,1.5,A CRITICAL HIT: its cowl is off and a round meets the bare head: times the harm to the body (the director 2 Jan: a try); nothing else has a multiplier,0,10

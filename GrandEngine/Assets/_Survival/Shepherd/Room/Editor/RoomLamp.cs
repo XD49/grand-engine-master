@@ -1,0 +1,24 @@
+using System;
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+namespace GE.Survival.Shepherd.Room.EditorTools
+{
+    // its lamp and a round: thrown away from the shot, held by the iron, dead and still swinging. With the real rifle, then from every side through every clip
+    static partial class RoomGate
+    {
+        static IEnumerator Fifteen()
+        {
+            var id = "shepherd_lamp"; yield return Fresh(-R.Forward * 16f, "a round in its lamp"); yield return Planted(); Beside(9f, 40f); KeepOn(); yield return Secs(1f); yield return Look("f_0_before", F.Crane.PlaceOf(id) + By(-2.6f, 0.1f, 1.3f) - Q.At, F.Crane.PlaceOf(id)); int kicks = 0; LampKick last = default; Action<LampKick> tell = k => { kicks++; last = k; }; Q.LampKicked += tell;
+            yield return Shoot(() => F.Crane.PlaceOf(id), () => { KeepOn(); return kicks > 0; }, 20f); Check(kicks > 0 && last.Shepherd == Q.Id, $"a round in the lamp is told as a fact: nr {last.Nr}, its way {last.Way.x:0.00} {last.Way.z:0.00}"); var away = Flat3(F.Crane.PlaceOf(id) - R.Me).normalized; Check(Vector3.Dot(last.Way, away) > 0.95f, "its way is away from him"); var was = F.Crane.Swing.Most; yield return Until(() => F.Crane.Swing.Deg > 10f, 0.5f); yield return Look("f_1_thrown", F.Crane.PlaceOf(id) + By(-2.6f, 0.1f, 1.3f) - Q.At, F.Crane.PlaceOf(id));
+            yield return Until(() => Q.Kicks.Count == 0, 5f); Check(F.Crane.Swing.Most > 5f, $"it was thrown {F.Crane.Swing.Most:0} degrees and hangs as before after {N.lampKickSettleS:0.0} s"); int shots = kicks; yield return Shoot(() => F.Crane.PlaceOf(id), () => { KeepOn(); return Q.LampBroken; }, 20f); Check(Q.LampBroken, $"broken by {kicks} rounds"); yield return Secs(0.15f); yield return Look("f_2_breaks", F.Crane.PlaceOf(id) + By(-2.6f, 0.1f, 1.3f) - Q.At, F.Crane.PlaceOf(id)); yield return Until(() => Q.LampBrokenS > 3f, 5f); Check(Mathf.Abs(F.Crane.Swing.Droop - N.lampDeadDeg) < 1f, $"its head hangs, {F.Crane.Swing.Droop:0} degrees"); yield return Look("f_3_dead", F.Crane.PlaceOf(id) + By(-2.6f, 0.1f, 1.3f) - Q.At, F.Crane.PlaceOf(id));
+            int k0 = kicks; yield return Shoot(() => F.Crane.PlaceOf(id), () => { KeepOn(); return kicks > k0; }, 20f); Check(kicks > k0, "a dead lamp still swings"); yield return Until(() => Q.Kicks.Count > 0 && Q.Clock - last.T > 0.15f, 0.5f); yield return Look("f_4_dead_swings", F.Crane.PlaceOf(id) + By(-2.6f, 0.1f, 1.3f) - Q.At, F.Crane.PlaceOf(id)); Q.LampKicked -= tell;
+            // every clip, from eight sides, two kicks at a time: how deep is it ever in the iron, against the clip alone
+            yield return Fresh(-R.Forward * 30f, "kicked through every clip"); KeepOn(); float next = 0f, most = 0f; int n = 0, frames = 0; var deep = new System.Collections.Generic.Dictionary<ShepherdState, float>(); var ever = new System.Collections.Generic.Dictionary<ShepherdState, int>(); var sw = new System.Diagnostics.Stopwatch(); double ms = 0, worst = 0; int s0 = F.Crane.Swing.Stopped;
+            IEnumerator Kicked(Func<bool> until, float secs) { float end = Time.time + secs; while (!until() && Time.time < end) { KeepOn(); if (Time.time > next) { next = Time.time + 0.35f; var w = Quaternion.Euler(0f, 45f * n++, 0f) * Vector3.forward; var p = F.Crane.PlaceOf(id); Q.KickLamp(0, p - w, p, false); Q.KickLamp(0, p - w, p, false); } yield return null; frames++; most = Mathf.Max(most, F.Crane.Swing.Deg); ever.TryGetValue(Q.State, out int c); ever[Q.State] = c + 1; deep.TryGetValue(Q.State, out float d); deep[Q.State] = Mathf.Max(d, F.Crane.Swing.Deeper); if (frames > 20) { ms += F.Crane.Swing.Ms; worst = Math.Max(worst, F.Crane.Swing.Ms); } } }
+            yield return Kicked(() => false, 8f); Front(14f); yield return Kicked(() => Q.State == ShepherdState.Stands, 40f); yield return Kicked(() => false, 9f); Beside(4f); yield return Kicked(() => Q.State == ShepherdState.Charges, 20f); yield return Kicked(() => Q.State != ShepherdState.Charges, 8f); yield return Kicked(() => false, 3f); Away(); yield return Kicked(() => Q.State == ShepherdState.Pulls, 60f); yield return Kicked(() => Q.State != ShepherdState.Pulls, 9f); yield return Kicked(() => false, 2f);
+            float all = deep.Values.Max(); Check(all < 0.02f, $"the kick takes it at most {all * 100f:0.0} cm deeper into the iron than the clip has it ({string.Join(", ", ever.Select(e => $"{e.Key} {e.Value} frames"))})"); Check(ever.ContainsKey(ShepherdState.Plants) && ever.ContainsKey(ShepherdState.Stands) && ever.ContainsKey(ShepherdState.Charges) && ever.ContainsKey(ShepherdState.Pulls), "every clip was met"); Debug.Log($"ROOMGATE {n} double kicks, thrown {most:0} degrees at most, the iron stopped it in {F.Crane.Swing.Stopped - s0} of {frames} frames; it costs {ms / Mathf.Max(1, frames - 20):0.000} ms a frame, {worst:0.00} at worst (in the editor)");
+        }
+    }
+}

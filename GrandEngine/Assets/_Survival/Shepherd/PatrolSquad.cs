@@ -45,7 +45,7 @@ namespace GE.Survival.Shepherd
     // wakes shepherd.last_wakes at once, never above the tier's cap. Is the cap reached it wakes only what is missing, or nobody; the blow comes all the same.
     // The edges do not flutter: the time of band 2 starts again only inside keep_m, and it comes much nearer than keep_m before it plants again.
     // A shot from somebody it does not see changes no band: that is the search (ShotSearch.cs), and only while it fights nobody.
-    public sealed class PatrolSquad : IShepherdFacts, IShepherdSigns
+    public sealed class PatrolSquad : IShepherdFacts, IShepherdSigns, IShepherdLamp
     {
         public readonly int Id; public readonly ShepherdTier Tier; public readonly EnemyLife Life; public readonly GuardWall Wall; public readonly List<Roller> Rollers = new List<Roller>();
         /// <summary>What happened in the last Step or hit, in order (sound and looks hang on these)</summary>
@@ -101,7 +101,7 @@ namespace GE.Survival.Shepherd
         /// in the same cap (0 = the cap is this Shepherd's own)</summary>
         public void Step(float dt, IReadOnlyList<Seen> players, int othersAwake = 0)
         {
-            Events.Clear(); fell += dt; foreach (var r in Rollers) if (r.ScatterS > 0f) r.ScatterS = Mathf.Max(0f, r.ScatterS - dt);
+            Events.Clear(); Clock += dt; kicks.RemoveAll(k => Clock - k.T >= n.lampKickSettleS); fell += dt; foreach (var r in Rollers) if (r.ScatterS > 0f) r.ScatterS = Mathf.Max(0f, r.ScatterS - dt);
             waking.Step(dt, players);
             bool dead = State == ShepherdState.Dead; if (dead) { guarding = false; Guard.Step(false, At, Rollers, Eyes); Dying(dt); }
             if (dead && LostLeft > 0f) { LostLeft = Mathf.Max(0f, LostLeft - dt); foreach (var r in Rollers) { r.Prey = -1; r.Goal = r.At; } return; }
@@ -278,6 +278,18 @@ namespace GE.Survival.Shepherd
             if (!a.Died) return a;
             Rollers.Remove(hit); fell = Wall.Lost(id, Rollers); return a;
         }
+
+        // its lamp (LampSwing.cs)
+        int IShepherdLamp.Id => Id; /// <summary>Seconds of its own life: what the facts about it are timed by</summary>
+        public float Clock { get; private set; } public bool LampBroken => Life.Lost("shepherd_lamp"); float lampOutT = -99f; public float LampBrokenS => LampBroken ? Mathf.Max(1e-3f, Clock - lampOutT) : 0f;
+        readonly List<LampKick> kicks = new List<LampKick>(); int kickNr; public IReadOnlyList<LampKick> Kicks => kicks; public event System.Action<LampKick> LampKicked;
+        /// <summary>A round met its lamp, whole or broken: it swings away from the shot. from, at: the shooter and the place it was met. Harm is HitShepherd's</summary>
+        public void KickLamp(int player, Vector3 from, Vector3 at, bool broke)
+        {
+            if (broke) lampOutT = Clock; if (Life.Dead || n.lampKickDeg <= 0f) return; var k = new LampKick { Shepherd = Id, Player = player, Nr = ++kickNr, T = Clock, Way = Flat.Dir(from, at), Deg = n.lampKickDeg * (broke ? n.lampBreakKickX : 1f) }; kicks.Add(k); LampKicked?.Invoke(k);
+        }
+        /// <summary>On another machine: the same fact, told</summary>
+        public void Told(LampKick k) { if (k.Shepherd != Id || k.Nr <= kickNr) return; kickNr = k.Nr; kicks.Add(k); LampKicked?.Invoke(k); }
 
         // what its view hangs on (ShepherdSigns.cs)
         int IShepherdSigns.Id => Id; public int BodyStage => Hurt; public int CoreStage => VitalRule.CoreHurt(Life, n); public float CoreBright => VitalRule.CoreBright(Life, n); public DeathWay Death { get; private set; } public float DeathT { get; private set; }

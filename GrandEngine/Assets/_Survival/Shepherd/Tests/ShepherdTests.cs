@@ -676,6 +676,26 @@ namespace GE.Survival.Shepherd.Tests
             Run(s, 8f, One(20f, 0f), Each); Run(s, 75f, One(60f, 0f), Each); Assert.GreaterOrEqual(legs.Count, 4); for (int i = 1; i < legs.Count; i++) Assert.AreEqual(10f, legs[i], 0.2f); for (int i = 1; i < stands.Count; i++) { Assert.GreaterOrEqual(stands[i], 7.9f); Assert.Less(stands[i], 8f + s.WakeEvery); } Assert.Greater(woke, 0, "its drops wake between two walks"); Assert.Greater(s.At.x, 12f);
             int outs; for (int i = 0; i < 600 && !(s.PlantedEarly && s.State == ShepherdState.Stands); i++) Run(s, 0.1f, One(s.At.x + 40f, 0f), Each); Assert.IsTrue(s.PlantedEarly); outs = stands.Count; Run(s, 40f, One(s.At.x + 20f, 0f), Each); Assert.AreEqual(outs, stands.Count, "within its reach it stays"); Assert.IsFalse(s.PlantedEarly);
         }
+        // a round throws the lamp away from the shot, it comes back and is still at the row's second; the same facts give the same swing on another machine, also to one that comes late
+        [Test] public void ARoundKicksTheLampAndEveryMachineSeesTheSame()
+        {
+            var n = Nums(); var a = Squad(n); var b = Squad(n); var nobody = new List<Seen>(); var told = new List<LampKick>(); ((IShepherdLamp)a).LampKicked += k => { told.Add(k); b.Told(k); b.Told(k); }; Run(a, 2f, nobody); Run(b, 2f, nobody);
+            a.KickLamp(4, new Vector3(0f, 1f, 20f), new Vector3(0f, 3f, 0f), false); Assert.AreEqual(1, told.Count); Assert.AreEqual(a.Id, told[0].Shepherd); Assert.AreEqual(4, told[0].Player); Assert.AreEqual(-1f, told[0].Way.z, 1e-4f); Assert.AreEqual(1, b.Kicks.Count, "told twice, it counts once");
+            float far = 0f, back = 0f; for (float t = 0f; t < 1.45f; t += Dt) { Run(a, Dt, nobody); Run(b, Dt, nobody); var o = LampSwing.Of(a.Kicks, a.Clock, n); Assert.AreEqual(0f, (o - LampSwing.Of(b.Kicks, b.Clock, n)).magnitude, 1e-4f); Assert.AreEqual(0f, o.x, 1e-3f); far = Mathf.Min(far, o.y); back = Mathf.Max(back, o.y); }
+            Assert.AreEqual(-n.lampKickDeg, far, 1.5f, "away from the shot"); Assert.Greater(back, 3f, "and back past the middle"); Assert.Less(back, -far); Run(a, 0.2f, nobody); Assert.AreEqual(0, a.Kicks.Count); Assert.AreEqual(0f, LampSwing.Of(a.Kicks, a.Clock, n).magnitude);
+            a.KickLamp(0, Vector3.zero, Vector3.right, false); a.KickLamp(1, Vector3.zero, Vector3.right, false); Assert.AreEqual(3, a.Kicks[1].Nr); int had = b.Kicks.Count; b.Told(new LampKick { Shepherd = 99, Nr = 50 }); Assert.AreEqual(had, b.Kicks.Count, "another's lamp is not its own");
+            var l = LampSwing.Limit(new Vector2(-400f, 400f), n); Assert.AreEqual(-n.lampHingeSideDeg, l.x); Assert.AreEqual(n.lampHingeAheadDeg, l.y);
+        }
+        [Test] public void TheLampBreaksAtZeroAndItsHeadHangsAndStillSwings()
+        {
+            var n = Nums(); var s = Squad(n); var nobody = new List<Seen>(); int hits = 0; float body = s.Life.Health; while (!s.LampBroken) { var h = s.HitShepherd(0, East, "shepherd_lamp", Round); s.KickLamp(0, East, Vector3.zero, h.Broke != null); hits++; } Assert.AreEqual(3, hits); Assert.AreEqual(body, s.Life.Health); Assert.AreEqual(n.lampKickDeg * n.lampBreakKickX, s.Kicks[2].Deg, 1e-3f);
+            Assert.Less(LampSwing.Droop(s.LampBrokenS, n), 3f, "it does not jump"); Run(s, 4f, nobody); Assert.AreEqual(n.lampDeadDeg, LampSwing.Droop(s.LampBrokenS, n), 0.5f); Assert.AreEqual(0, s.Kicks.Count); s.KickLamp(0, East, Vector3.zero, false); Run(s, 0.2f, nobody); Assert.Greater(LampSwing.Of(s.Kicks, s.Clock, n).magnitude, 10f); Assert.AreEqual(n.lampNightSightX, s.Eyes.HoodNightX);
+        }
+        [Test] public void TheIronStopsTheLamp()
+        {
+            Assert.AreEqual(1f, LampSwing.Room(x => 0.5f)); Assert.AreEqual(0.4f, LampSwing.Room(x => 0.4f - x), 0.01f); Assert.AreEqual(1f, LampSwing.Room(x => -0.1f + x)); Assert.AreEqual(0f, LampSwing.Room(x => -0.1f - x), 0.02f, "where the clip has it in the iron it goes no deeper"); Assert.AreEqual(0.3f, LampSwing.Room(x => Mathf.Abs(x - 0.5f) - 0.2f), 0.01f, "it does not jump through a bar");
+            Vector3 a = Vector3.zero, b = Vector3.right * 2f, c = Vector3.forward * 2f; Assert.AreEqual(1f, LampSwing.Apart2(new Vector3(0.5f, 1f, 0.5f), a, b, c), 1e-4f); Assert.AreEqual(4f, LampSwing.Apart2(new Vector3(4f, 0f, 0f), a, b, c), 1e-4f); Assert.AreEqual(1f, LampSwing.Apart2(new Vector3(1f, 0f, -1f), a, b, c), 1e-4f); Assert.AreEqual(2f, LampSwing.Apart2(new Vector3(2f, 0f, 2f), a, b, c), 1e-4f);
+        }
         // the cowl on: the plate takes it. Off: the body loses 1.5 times the round, the core nothing, and it is told each time. No other part has a multiplier
         [Test] public void TheBareHeadTakesHalfAsMuchAgainAndOnlyOnceTheCowlIsOff()
         {
