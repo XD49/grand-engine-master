@@ -247,14 +247,14 @@ namespace GE.Survival.Hud.EditorTools
                 yield return BwFloorOn("a floor on the beam itself", At(2, 0), top, true);
                 yield return BsTake($"{name}: right mouse on the floor that lies on the beam", At(2, 0), top, -1f, Put(2f, 3f), Put(2f, -3f), Put(1.2f, 4f), Put(2f, 5f));
                 yield return BsTake($"{name}: the same, he stands on the floors", At(2, 0), top, top, Put(2f, 1.2f), Put(2f, -1.2f));
-                Log($"   the build before the right mouse: {BwCount()}");
-                yield return BsUp(Put(2f, 1.2f), BwAt(At(2, 0), top), top);
-                yield return RightFor(0, 0.8);
-                yield return Frames(4);
-                Log($"   REAL CLICK: on the floors, right mouse held on the middle of the floor that lies on the beam: he reads '{g.LastLine}'; the build: {BwCount()}");
+                yield return BrLow(name, o, a, lv, top);
                 if (a == 0)
                     yield return BwSee("3_floors_beside_a_bare_beam", Put(6f, -5f), 3f, Put(2f, 0f), 1.4f);
             }
+
+            foreach (int a in new[] { 0, 1 })
+                yield return BrHigh(block, site, o, a);
+            BrSum();
 
             foreach (int storeys in new[] { 1, 2 })
             {
