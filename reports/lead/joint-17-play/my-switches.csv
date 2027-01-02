@@ -51,7 +51,7 @@ anim.knee_reach,1
 crash.patrol_search,1
 place.fill,1
 save.carried,1
-pack.pickups_to_pack,1
+pack.pickups_to_pack,0
 play.wheel_bar,1
 grid.foundation,1
 haul.one_putdown,1

@@ -119,6 +119,7 @@ namespace GE.Survival.Look.Forest
             public Texture2D Tex, Feet, Field, Cover; public Color32[] CoverPx, CoverTmp; public List<WindBox>[] Buck; public int CoverVer = -1, CovDRow; public bool CoverAny, CoverOff = true, FDone; public Vector2 CoverWind; public float CovMs, FMs; public readonly List<RectInt> CovDirty = new List<RectInt>();
             public float[] FieldPx, Cross, FieldNext, CrossNext; public int FRow = -1, FI0, FJ0; public Vector2 FWind; public bool FTrees; public Vector2 FieldWind; public bool FieldTrees; public float[] Cur = new float[N * N * 4], Next = new float[N * N * 4]; public float[] FeetPx;
             public int I0, J0, NI0, NJ0, Row = -1; public bool Ready, Dirty, FeetIn; public float NextApply, Ms; public Vector2 Wind;
+            public FeetJob FeetJob; public float[] FeetNext;
         }
         static readonly Dictionary<Camera, Win> wins = new Dictionary<Camera, Win>(); static readonly List<Camera> dead = new List<Camera>();
         static GroundData data; static Vector2 wind = Vector2.right; static readonly List<ForestTree> trees = new List<ForestTree>();
@@ -144,6 +145,32 @@ namespace GE.Survival.Look.Forest
 
         /// <summary>Just before a camera draws: its window of the snow, and the two fires nearest it</summary>
         public static void Camera(Camera cam, GroundData ground, List<Light> fires)
+        {
+            long ts = System.Diagnostics.Stopwatch.GetTimestamp(); CameraDo(cam, ground, fires); StopCamMs = Mathf.Max(StopCamMs, Since(ts));
+        }
+        // LOOK-STOPS-1 (2 Jan 2027): the walking freezes. MEASURING: the longest of each part since StopReset (the bench reads them each frame).
+        public static float StopCamMs, StopCopyMs, StopFeetMs, StopFeetAsideMs; public static int StopSwaps, StopFeetTrees;
+        public static void StopReset() { StopCamMs = StopCopyMs = StopFeetMs = StopFeetAsideMs = 0f; StopSwaps = 0; System.Array.Clear(StopPart, 0, StopPart.Length); }
+        /// <summary>MEASURING: the parts of one draw's snow work, ms (summed over the draw's cameras)</summary>
+        public static readonly float[] StopPart = new float[10]; public static readonly string[] StopPartName = { "rows copied", "field step in the copy", "feet begun", "uploads at the swap", "blocker map slid", "blocker map tick at the swap", "field step, window standing", "blocker map tick, window standing", "window upload (changed points)", "feet wiped or made in the draw" };
+        static void Part(int k, long t0) { StopPart[k] += Since(t0); }
+        public static int StopBoxes => WindBlock.Boxes.Count;
+        /// <summary>LOOK-STOPS-1, THE MEND (on): the trees' feet of a new window are worked out beside the game (a worker thread) while the window's rows are copied, and
+        /// taken when whole. Off = as before: all of them in the one draw that swaps the window in (the freeze every 24 m). The numbers are the same either way.</summary>
+        public static bool FeetAside = true;
+        /// <summary>THE BENCH: every window is made again from nothing (the proof that the mend's picture is the old one)</summary>
+        /// <summary>Bench: the next draw's window re-centres on its camera as if he had walked 24 m from its middle (the same spread copy and swap)</summary>
+        public static bool BenchRecentreNow;
+        public static void BenchRemake() { foreach (var w in wins.Values) { w.Ready = false; w.Row = -1; w.FeetJob = null; w.FeetNext = null; } }
+        /// <summary>THE BENCH: the feet map of this camera's window as three numbers (how many points are not 0, their sum, a hash of every bit)</summary>
+        public static string BenchFeetHash(Camera cam)
+        {
+            if (!cam || !wins.TryGetValue(cam, out var w) || w.FeetPx == null) return "no feet map";
+            int n = 0; double sum = 0; uint h = 2166136261u; var b = new byte[4];
+            foreach (float f in w.FeetPx) { if (f != 0f) n++; sum += f; uint q = (uint)System.BitConverter.ToInt32(System.BitConverter.GetBytes(f), 0); h = (h ^ q) * 16777619u; }
+            return $"{n} points not 0, sum {sum:R}, hash {h:X8}, window at {w.I0},{w.J0}";
+        }
+        static void CameraDo(Camera cam, GroundData ground, List<Light> fires)
         {
             if (cam.cameraType != CameraType.Game) return;
             var at = cam.transform.position;
@@ -176,17 +203,18 @@ namespace GE.Survival.Look.Forest
             int ci = Mathf.RoundToInt((at.x - ground.Origin.x) / ground.Cell), cj = Mathf.RoundToInt((at.z - ground.Origin.y) / ground.Cell);
             int far = Mathf.Max(Mathf.Abs(ci - (w.I0 + N / 2)), Mathf.Abs(cj - (w.J0 + N / 2)));
             float budget = RowsADraw >= N && !BenchSpread ? 1e9f : StepMs; frameWork = 0f;
-            if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; w.FRow = -1; w.FDone = false; }
-            if (w.Row >= 0) Copy(w, ground, budget);
+            if (w.Row < 0 && BenchRecentreNow) { far = 1 << 20; BenchRecentreNow = false; } if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; w.FRow = -1; w.FDone = false; if (w.FeetJob != null) { w.FeetJob = null; w.FeetNext = null; } /* a feet map still in the making was for the old place */ }
+            if (w.Row >= 0) { long tc = System.Diagnostics.Stopwatch.GetTimestamp(); Copy(w, ground, budget); StopCopyMs = Mathf.Max(StopCopyMs, Since(tc)); }
             else if (w.Ready)
             {
                 if (w.FRow < 0 && FieldOn && (Vector2.Dot(w.FieldWind, wind) < 0.985f || w.FieldTrees != TreesIn)) FieldStart(w, w.I0, w.J0);
-                if (w.FRow >= 0) { if (FieldStep(w, ground, budget)) FieldSwap(w); }
-                else if (w.FeetIn != Wells) Feet(w, ground); // the wells' switch was thrown: the trees' feet are drawn in or wiped
-                if (FieldOn && (frameWork <= 0f || budget > 1e8f)) CoverTick(w, ground, budget); // a wall was built or broken, or the wind turned
+                if (w.FRow >= 0) { long tp = System.Diagnostics.Stopwatch.GetTimestamp(); if (FieldStep(w, ground, budget)) FieldSwap(w); Part(6, tp); }
+                else if (w.FeetJob != null) { if (w.FeetJob.Task.IsCompleted) FeetTake(w); }
+                else if (w.FeetIn != Wells) { long tp = System.Diagnostics.Stopwatch.GetTimestamp(); if (FeetCanAside(budget)) FeetStart(w, ground, w.I0, w.J0); else Feet(w, ground); Part(9, tp); } // the wells' switch was thrown: the trees' feet are drawn in or wiped
+                if (FieldOn && (frameWork <= 0f || budget > 1e8f)) { long tp = System.Diagnostics.Stopwatch.GetTimestamp(); CoverTick(w, ground, budget); Part(7, tp); } // a wall was built or broken, or the wind turned
             }
             if (frameWork > 0f) { LastSteps++; if (frameWork > LastStepMs) LastStepMs = frameWork; }
-            if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; }
+            if (w.Ready && w.Dirty && Time.unscaledTime >= w.NextApply) { long tp = System.Diagnostics.Stopwatch.GetTimestamp(); w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.NextApply = Time.unscaledTime + 0.2f; Part(8, tp); }
             if (!w.Ready) { Shader.SetGlobalVector(idWin, Vector4.zero); Shader.SetGlobalVector(idCoverOn, Vector4.zero); return; }
             Shader.SetGlobalTexture(idMap, w.Tex); Shader.SetGlobalTexture(idFeet, w.Feet); Shader.SetGlobalTexture(idField, w.Field); Shader.SetGlobalVector(idHigh, new Vector4(HighAmt, 1f, 0f, 0f));
             { bool cov = FieldOn && WindBlock.On && w.CoverAny && w.Cover; Shader.SetGlobalVector(idCoverOn, new Vector4(cov ? 1f : 0f, 0f, 0f, 0f)); Shader.SetGlobalTexture(idCover, cov ? w.Cover : Texture2D.blackTexture); }
@@ -272,22 +300,24 @@ namespace GE.Survival.Look.Forest
         }
         static void Copy(Win w, GroundData g, float budget)
         {
+            if (w.FeetJob == null && FeetCanAside(budget)) { long tp = System.Diagnostics.Stopwatch.GetTimestamp(); FeetStart(w, g, w.NI0, w.NJ0); Part(2, tp); } // LOOK-STOPS-1: the new place's feet are begun with its first rows, beside the game
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             int to = Mathf.Min(N, w.Row + Mathf.Max(1, RowsADraw)); bool rows = to > w.Row;
             for (int v = w.Row; v < to; v++) for (int u = 0; u < N; u++) Put(w.Next, (v * N + u) * 4, g, w.NI0 + u, w.NJ0 + v);
-            w.Row = to; w.Ms += Since(t0);
+            w.Row = to; w.Ms += Since(t0); Part(0, t0);
             if (to < N || (rows && budget < 1e8f)) return;
             // the rows are in. The new window's wind field is made BEFORE the swap, a little each draw, so it is never drawn against the wrong window
-            if (!w.FDone) { if (w.FRow < 0) FieldStart(w, w.NI0, w.NJ0); if (!FieldStep(w, g, budget)) return; w.FDone = true; if (budget < 1e8f) return; }
+            if (!w.FDone) { long tp = System.Diagnostics.Stopwatch.GetTimestamp(); if (w.FRow < 0) FieldStart(w, w.NI0, w.NJ0); bool whole = FieldStep(w, g, budget); Part(1, tp); if (!whole) return; w.FDone = true; if (budget < 1e8f) return; }
+            if (w.FeetJob != null && !w.FeetJob.Task.IsCompleted) { if (budget > 1e8f) w.FeetJob.Task.Wait(); else return; } // the swap waits for the feet: window and feet always change together
             if (!w.Tex) { w.Tex = new Texture2D(N, N, TextureFormat.RGBAFloat, false, true) { name = "snow window (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave }; }
             t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             int di = w.NI0 - w.I0, dj = w.NJ0 - w.J0;
             (w.Cur, w.Next) = (w.Next, w.Cur); w.I0 = w.NI0; w.J0 = w.NJ0; w.Row = -1;
             w.Tex.SetPixelData(w.Cur, 0); w.Tex.Apply(false, false); w.Dirty = false; w.Ms += Since(t0); LastWindowMs = w.Ms;
-            t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Feet(w, g); LastFeetMs = Since(t0);
-            FieldSwap(w); w.FDone = false;
+            Part(3, t0); if (w.FeetJob != null) { t0 = System.Diagnostics.Stopwatch.GetTimestamp(); FeetTake(w); Part(3, t0); } else { t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Feet(w, g); LastFeetMs = Since(t0); Part(9, t0); }
+            t0 = System.Diagnostics.Stopwatch.GetTimestamp(); FieldSwap(w); w.FDone = false; StopSwaps++; Part(3, t0); t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             if (!w.Ready) w.CoverOff = true; else CoverShift(w, di, dj, g); // the blocker map moves with the window: only the new strips are made
-            w.Ready = true;
+            w.Ready = true; Part(4, t0);
             if (budget > 1e8f && FieldOn) CoverTick(w, g, budget);
         }
         // THE DRAWN CACHE of the world wind field (WindField) over this camera's window: 64 x 64 points, 2 m each (the same 128 m square as the snow window).
@@ -492,16 +522,43 @@ namespace GE.Survival.Look.Forest
         // THE TREES' FEET: round a standing pole the wind scours a hollow on the side it hits and lays a tail of snow behind. The game's snow does not carry this
         // (its grid is 0.5 m, a pole is 0.2 m), so here it is only DRAWN: a small height in metres (+ up, - down) per 0.25 m, which the shader shades as form.
         // The real thing belongs in the born drift (needs a hook: BornDrift and the forest's placement).
+        // LOOK-STOPS-1: the freeze. All the trees within 90 m (about 2,000 in the forest), each over a square of 34 x 34 points, were worked out in the ONE draw that
+        // swaps a new window in: every 24 m walked. The maths below is the same, moved into a method that touches nothing of Unity's, so a worker thread may run it.
+        sealed class FeetJob { public System.Threading.Tasks.Task Task; public float[] Px; public Vector2 Wind; public float Ms; }
+        static bool FeetCanAside(float budget) { if (!FeetAside || budget > 1e8f || !Wells) return false; var view = DeadForestView.I; return view && view.Forest != null; }
+        static void FeetTex(Win w) { if (!w.Feet) w.Feet = new Texture2D(NF, NF, TextureFormat.RFloat, false, true) { name = "snow feet (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave }; }
+        static void FeetStart(Win w, GroundData g, int i0, int j0)
+        {
+            float cell = g.Cell * 0.5f, ox = g.Origin.x + (i0 - 0.5f) * g.Cell, oz = g.Origin.y + (j0 - 0.5f) * g.Cell, half = N * g.Cell * 0.5f;
+            var list = new List<ForestTree>(); DeadForestView.I.Near(ox + half, oz + half, half * 1.42f, list); StopFeetTrees = list.Count; // the trees are copied out here, in the game's own thread
+            var job = new FeetJob { Px = w.FeetNext ?? new float[NF * NF], Wind = wind }; w.FeetNext = null; var wd = wind;
+            job.Task = System.Threading.Tasks.Task.Run(() => { long t = System.Diagnostics.Stopwatch.GetTimestamp(); FeetFill(job.Px, list, wd, cell, ox, oz); job.Ms = Since(t); });
+            w.FeetJob = job;
+        }
+        static void FeetTake(Win w)
+        {
+            var job = w.FeetJob; w.FeetJob = null;
+            if (job.Task.IsFaulted) { Debug.LogException(job.Task.Exception); System.Array.Clear(job.Px, 0, job.Px.Length); }
+            FeetTex(w); w.FeetNext = w.FeetPx; w.FeetPx = job.Px; w.Wind = job.Wind; w.FeetIn = true; LastFeetMs = job.Ms; StopFeetAsideMs = Mathf.Max(StopFeetAsideMs, job.Ms);
+            w.Feet.SetPixelData(w.FeetPx, 0); w.Feet.Apply(false, false);
+        }
         static void Feet(Win w, GroundData g)
         {
-            if (!w.Feet) { w.Feet = new Texture2D(NF, NF, TextureFormat.RFloat, false, true) { name = "snow feet (bench)", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave }; w.FeetPx = new float[NF * NF]; }
-            System.Array.Clear(w.FeetPx, 0, w.FeetPx.Length); w.Wind = wind; w.FeetIn = Wells;
+            long tf = System.Diagnostics.Stopwatch.GetTimestamp();
+            FeetTex(w); if (w.FeetPx == null) w.FeetPx = new float[NF * NF];
+            w.Wind = wind; w.FeetIn = Wells; trees.Clear();
+            float cell = g.Cell * 0.5f, ox = g.Origin.x + (w.I0 - 0.5f) * g.Cell, oz = g.Origin.y + (w.J0 - 0.5f) * g.Cell, half = N * g.Cell * 0.5f;
             var view = DeadForestView.I;
-            if (Wells && view && view.Forest != null)
+            if (Wells && view && view.Forest != null) { view.Near(ox + half, oz + half, half * 1.42f, trees); StopFeetTrees = trees.Count; }
+            FeetFill(w.FeetPx, trees, wind, cell, ox, oz);
+            w.Feet.SetPixelData(w.FeetPx, 0); w.Feet.Apply(false, false); StopFeetMs = Mathf.Max(StopFeetMs, Since(tf));
+        }
+        /// <summary>The feet of these trees into px (NF x NF points of cell m from ox, oz). Nothing of Unity's objects is touched: safe on a worker thread.</summary>
+        static void FeetFill(float[] px, List<ForestTree> list, Vector2 wind, float cell, float ox, float oz)
+        {
+            System.Array.Clear(px, 0, px.Length);
             {
-                float cell = g.Cell * 0.5f, ox = g.Origin.x + (w.I0 - 0.5f) * g.Cell, oz = g.Origin.y + (w.J0 - 0.5f) * g.Cell, half = N * g.Cell * 0.5f;
-                trees.Clear(); view.Near(ox + half, oz + half, half * 1.42f, trees);
-                foreach (var t in trees)
+                foreach (var t in list)
                 {
                     if (t.Kind == ForestTreeKind.Fallen) continue;
                     float r0 = Mathf.Max(0.06f, t.ButtCm * 0.005f); // the foot's radius, m
@@ -514,11 +571,10 @@ namespace GE.Survival.Look.Forest
                         float well = -0.09f * Mathf.Exp(-Sq(r / (0.6f + r0 * 2f)));                                                   // the well round the foot
                         float scour = -0.06f * Mathf.Exp(-Sq((d + wind * (0.55f + r0)).magnitude / 0.85f));                         // the crescent the wind digs in front
                         float tail = s > 0.1f ? 0.08f * Mathf.SmoothStep(0.1f, 1.3f, s) * Mathf.Exp(-s / 2.0f) * Mathf.Exp(-Sq(c / (0.38f + 0.16f * s))) : 0f; // the tail behind, widening and dying
-                        w.FeetPx[v * NF + u] += well + scour + tail;
+                        px[v * NF + u] += well + scour + tail;
                     }
                 }
             }
-            w.Feet.SetPixelData(w.FeetPx, 0); w.Feet.Apply(false, false);
         }
         static float Sq(float x) => x * x;
 
