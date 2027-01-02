@@ -41,3 +41,9 @@ Weak points
 - Plate height: the plate now stops just above the housing centre. In v02-v04 it reached the housing top, which at 2x is above the brow, so its top ran up the crown as a floating strip; that is fixed. With the pivots holding the lamp, a small gap behind the upper housing is correct.
 - Maps: the clean style, plus a bare-steel patch (atlas 66-94 x 76-104) for the bolts and rivets, and fewer chips on the plate. Build with `MOUNT=1 LENS=2`; it writes `tex_v05_L2` and `HeadLamp_v05_L2.blend`.
 - `export_headlamp2.py` now copies the versioned map folder (`tex{tag}_L{size}`) when it exists.
+
+## v06: mount size options (2 Jan, director: "keep the mount but make it smaller")
+- There are two options beside v05, both 622 tris (the same parts, only smaller). Handovers: `lamp2/handover_v06a_L2/` (mount x0.75) and `lamp2/handover_v06b_L2/` (mount x0.6). Sheet: `lamp2/HEADLAMP2_v06_mount_size_phone.jpg`.
+- What scales: the plate width, the plate height above the band, the standoff, the slot bars, the yoke arms and the housing lugs.
+- What stays full size: the bolt heads and rivets. The lamp stays 2x, the band stays above the goggle band with the 6 mm overlap, and the strap stays under the plate.
+- Build: `MOUNT=1 MOUNT_SCALE=.75 VER=v06a LENS=2`, or `.6` with `v06b`. With MOUNT_SCALE=1 it rebuilds v05 exactly.

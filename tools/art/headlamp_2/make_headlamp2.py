@@ -13,7 +13,8 @@ import bpy, bmesh, math, sys, os, json, numpy as np
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 WK = sys.argv[sys.argv.index("--") + 1]; TEX = WK + "/tex"; os.makedirs(TEX, exist_ok=True); TS = 128   # tex shared by both sizes (same atlas)
-MOUNT = os.environ.get("MOUNT") == "1"; CLEAN = os.environ.get("HOUS_CLEAN") == "1" or MOUNT; VER = "v05" if MOUNT else ("v04" if CLEAN else "v03")
+MOUNT = os.environ.get("MOUNT") == "1"; CLEAN = os.environ.get("HOUS_CLEAN") == "1" or MOUNT; MS = float(os.environ.get("MOUNT_SCALE", "1")) if MOUNT else 1.0       # v06: mount footprint + standoff scale (bolt heads, rivets, lamp, band stay)
+VER = os.environ.get("VER") or ("v05" if MOUNT else ("v04" if CLEAN else "v03"))
 if CLEAN: TEX = WK + f"/tex_{VER}_L2"; os.makedirs(TEX, exist_ok=True)   # v05 = v04 + the modelled mount (slotted base plate, yoke arms, pivot bolts, strap rivets)      # v04 = v03 geometry + the clean housing map (2x only)
 ARM = bpy.data.objects["Armature"]; KN = bpy.data.objects["PL_Balaclava_01"]; GO = bpy.data.objects["PL_Goggles_01"]
 kb = bmesh.new(); kb.from_mesh(KN.data); kb.transform(KN.matrix_world); TK = BVHTree.FromBMesh(kb)
@@ -91,11 +92,11 @@ else:
     def boff(a, z):                                                           # the band's outer offset over the knit at angle a, height z
         z0, o0 = gti(a); v = min(1, max(0, (z - (z0 - TUCK)) / (WB + TUCK))); return o0 + .0008 + (TOP_OFF - o0 - .0008) * v ** .8
     # ---- mount base plate: covers the band front full height (1.8 mm proud of it) and rises behind the housing to its top
-    PA = [-1, -.5, 0, .5, 1]; ang = math.degrees(math.asin(min(.95, (RH + .012) / .11)))
-    PZ0 = z0f - TUCK - .001; PZ1 = zc_ + RH * .3; PZs = [PZ0, z0f + WB + .002, PZ1]        # rows: under the band, band top, just over the housing centre
+    PA = [-1, -.5, 0, .5, 1]; ang = math.degrees(math.asin(min(.95, (RH + .012) * MS / .11)))
+    PZ0 = z0f - TUCK - .001; PZ1 = z0f + WB + .002 + (zc_ + RH * .3 - (z0f + WB + .002)) * MS; PZs = [PZ0, z0f + WB + .002, PZ1]        # rows: under the band, band top, just over the housing centre
     # (the plate no longer reaches the housing top: at 2x that is above the brow and the plate ran up the crown; the pivots hold the lamp now)
     print("PLATE TOP", round(PZ1, 4), "hit z", round(surf(0, PZ1, .003)[0].z, 4), "side hit z", round(surf(ang, PZ1, .003)[0].z, 4))
-    def plate_off(z, a=0.): return boff(a, z) + .0018
+    def plate_off(z, a=0.): return boff(a, z) + .0018 * MS
     PGv = [[bm.verts.new(surf(a * ang, z, plate_off(z, a * ang) - (.0006 if abs(a) > .99 else 0))[0]) for a in PA] for z in PZs]
     for r in range(2):
         for c in range(4):
@@ -111,10 +112,10 @@ else:
         face((PGv[1][c], PGv[2][c], PB[0][c], vq) if c == 0 else (PGv[2][c], PGv[1][c], vq, PB[0][c]), R9)
         face((PGv[0][c], PGv[1][c], vq, BB[c]) if c == 0 else (PGv[1][c], PGv[0][c], BB[c], vq), R9)
     # ---- slot bars: beyond each plate edge a bar over the band, a 4.8 mm slot between: the webbing shows running through the mount
-    ZB3 = (z0f - TUCK - .0015, z0f - TUCK + (WB + TUCK) * .4, z0f + WB + .0015)
+    ZB3 = (z0f - TUCK - .0015 * MS, z0f - TUCK + (WB + TUCK) * .4, z0f + WB + .0015 * MS)
     for s in (-1, 1):
-        AA = (s * (ang + 2.5), s * (ang + 6.0))
-        O = [[bm.verts.new(surf(a, z, boff(a, z) + .0022)[0]) for a in AA] for z in ZB3]; I = [[bm.verts.new(surf(a, z, boff(a, z) - .0006)[0]) for a in AA] for z in ZB3]
+        AA = (s * (ang + 2.5 * MS), s * (ang + 6.0 * MS))
+        O = [[bm.verts.new(surf(a, z, boff(a, z) + max(.0012, .0022 * MS))[0]) for a in AA] for z in ZB3]; I = [[bm.verts.new(surf(a, z, boff(a, z) - .0006)[0]) for a in AA] for z in ZB3]
         for r in range(2):
             face((O[r][0], O[r][1], O[r + 1][1], O[r + 1][0]), [ruv(R_PLATE, 0, .0), ruv(R_PLATE, .3, 0), ruv(R_PLATE, .3, .45), ruv(R_PLATE, 0, .45)])
             face((I[r][0], O[r][0], O[r + 1][0], I[r + 1][0]), [ruv(R_PLATE, .3, 0), ruv(R_PLATE, .36, 0), ruv(R_PLATE, .36, .45), ruv(R_PLATE, .3, .45)])
@@ -139,7 +140,7 @@ def box(c, sx, sy, sz, R, xa=V((1, 0, 0)), ya=None, za=V((0, 0, 1))):
     F = ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))
     for n_, q in enumerate(F): face([vs[i] for i in q], [ruv(R, (n_ % 3) / 3, (n_ // 3) / 2), ruv(R, (n_ % 3 + 1) / 3, (n_ // 3) / 2), ruv(R, (n_ % 3 + 1) / 3, (n_ // 3 + 1) / 2), ruv(R, (n_ % 3) / 3, (n_ // 3 + 1) / 2)])
 for s in (-1, 1):                                                         # hinge cheeks, scaled with the housing
-    box(base + ux * s * (RH + .003) + ax * (.008 * LS), .003, .009 * LS ** .5, .008 * LS ** .5, R_PLATE, xa=ux, ya=ax, za=uy)
+    box(base + ux * s * (RH + .003 * MS) + ax * (.008 * LS), .003 * MS, .009 * LS ** .5 * MS, .008 * LS ** .5 * MS, R_PLATE, xa=ux, ya=ax, za=uy)
 if not MOUNT:
     kc = base + ux * -(RH + .0075) + ax * (.010 * LS)
     k6a = [bm.verts.new(kc + (ax * math.cos(2 * math.pi * k / 6) + uy * math.sin(2 * math.pi * k / 6)) * .0055) for k in range(6)]
@@ -155,11 +156,11 @@ else:
             k1 = (k + 1) % 6; face((A[k], B[k], B[k1], A[k1]), [ruv(R, k / 6, 0), ruv(R, k / 6, .3), ruv(R, (k + 1) / 6, .3), ruv(R, (k + 1) / 6, 0)])
         face(B[::-1], [ruv(R, .5 + .45 * math.cos(2 * math.pi * k / 6), .65 + .3 * math.sin(2 * math.pi * k / 6)) for k in range(6)][::-1])
     for s in (-1, 1):                                                         # yoke arm from the base plate out to each housing lug, pivot bolt through it
-        xo = RH + .0075; p2 = base + ux * s * xo + ax * (.008 * LS)
-        aa = s * math.degrees(math.asin(min(.95, xo / .11))); p1 = surf(aa, zc_ - .004, plate_off(zc_ - .004, aa))[0].copy(); p1.x = s * xo
+        xo = RH + .0075 * MS; p2 = base + ux * s * xo + ax * (.008 * LS); xp = min(xo, .11 * math.sin(math.radians(ang)) - .002)   # arm root on the plate edge
+        aa = s * math.degrees(math.asin(min(.95, xp / .11))); p1 = surf(aa, zc_ - .004, plate_off(zc_ - .004, aa))[0].copy(); p1.x = s * xp
         ya_ = (p2 - p1).normalized(); za_ = ux.cross(ya_).normalized()
-        box((p1 + p2) / 2, .0015, (p2 - p1).length / 2 + .004, .0058, R_PLATE, xa=ux, ya=ya_, za=za_)
-        hexp(p2 + ux * s * .0015, ux * s, .0048, .0035, R_STEEL)
+        xa_ = ya_.cross(za_).normalized(); box((p1 + p2) / 2, .0015 * MS, (p2 - p1).length / 2 + .004 * MS, .0058 * MS, R_PLATE, xa=xa_, ya=ya_, za=za_)
+        hexp(p2 + ux * s * .0015 * MS, ux * s, .0048, .0035, R_STEEL)       # bolt head keeps its size
 # ---- crown strap: from just above the plate top over the crown to the band top at the back (angles found by ray)
 def crown_hit(el):
     d = V((0, -math.cos(el), math.sin(el))); c0 = V((0, -.028, 1.70)); h = TK.ray_cast(c0 + d * .3, -d, .3); return h
@@ -293,6 +294,6 @@ F = {"name": "PL_HeadLamp_01", "gear_id": "HEAD.LAMP.BAND_01", "per_player": Tru
      "materials": ["PL_HeadLamp_01 (webbing, painted metal, battery)", "PL_HeadLamp_01_Lens (lens: drive emission/light here)"],
      "texture": f"{TS}x{TS}: A, T (tint mask = webbing), R, M, N; nearest filtering", "bone": "mixamorig:Head 100 %",
      "beam_origin_head_space_m": [round(c, 4) for c in inv @ org], "beam_dir_head_space": [round(c, 4) for c in (inv.to_3x3() @ ax).normalized()],
-     "beam_origin_world_rest_m": [round(c, 4) for c in org], "min_gap_to_goggles_mm": round(cl_ * 1000, 1), "lens_scale_vs_v1": LS, "lens_diameter_mm": round(2 * RH * .78 * 1000, 1), "housing_diameter_mm": round(2 * RH * 1000, 1), "mount": ("v05 modelled mount: base plate over the band, slot bars, yoke arms, hex pivot bolts, 2 strap rivets" if MOUNT else "none"), "band": "directly above the goggle band, lower edge overlapping its top edge by %d mm on the outside, %d mm tall" % (round(OVL * 1000), round(WB * 1000))}
+     "beam_origin_world_rest_m": [round(c, 4) for c in org], "min_gap_to_goggles_mm": round(cl_ * 1000, 1), "lens_scale_vs_v1": LS, "lens_diameter_mm": round(2 * RH * .78 * 1000, 1), "housing_diameter_mm": round(2 * RH * 1000, 1), "mount_scale": MS, "mount": ("modelled mount: base plate over the band, slot bars, yoke arms, hex pivot bolts, 2 strap rivets" if MOUNT else "none"), "band": "directly above the goggle band, lower edge overlapping its top edge by %d mm on the outside, %d mm tall" % (round(OVL * 1000), round(WB * 1000))}
 json.dump(F, open(WK + f"/HEADLAMP_facts_{VER}_L{LS:g}.json", "w"), indent=1); print("LAMP", json.dumps(F)); print("LAMPMATS", [m.name for m in me.materials])
 bpy.ops.wm.save_as_mainfile(filepath=WK + f"/HeadLamp_{VER}_L{LS:g}.blend", copy=True); print("LAMP SAVED")
