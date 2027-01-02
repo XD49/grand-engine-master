@@ -301,5 +301,103 @@ namespace GE.Survival.Hud.EditorTools
             Say(v.Total <= 6 && v.CountOf("cobble") == 0, $"a death (the game's own call): {lost} things lost, {v.Total} left in the pack (the respawn's matches): the save is not read by a death");
             Log("   --   NOT played here: the death's whole way (dying of cold, the black screen, the respawn), ALT+F5 and ALT+F9 by the keys, the question's keys C and N and its picture (no window in this run), wood carried in the arms, a second player");
         }
+
+        // WALK-PROOF-1 job 1 (home's yes 2 Jan): are thaw sites kept across a save and a walk, with place.fill on (the director's set)?
+        // One start of the editor; every file is the check's own (PackDir), never his real save. Site A is thawed part way by the
+        // world's own Warm (as a fire does: it tells the land to keep it), site B emptied by the world's own Empty. Then: save, load,
+        // compare; walk 800 m away and back, compare; and his order: walk away, save there, load, walk back, compare.
+        public static void ThawProof()
+        {
+            EditorSceneManager.OpenScene(SleeperStart.LoopScene);
+            SleeperStart.Set(true);
+            System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
+            GateRun.Begin();
+            mostS = 1500;
+            System.Environment.SetEnvironmentVariable("GE_START_SAVE", Path.Combine(PackDir, "thaw_none.sav"));
+            Begin(thawRead ? "thaw_proof_read.txt" : "thaw_proof.txt", RunThawProof());
+        }
+        /// <summary>WALK-PROOF-1: a NEW start of the editor loads the save made 800 m away by ThawProof (save, close, load), then he walks back</summary>
+        public static void ThawProofRead() { thawRead = true; ThawProof(); }
+        static bool thawRead;
+        static IEnumerator RunThawProof()
+        {
+            bool read = thawRead; thawRead = false;
+            yield return Play(true);
+            if (errors.Count > 0) { Log($"   --   {errors.Count} error(s) logged before the play began, not counted: {errors[0]}"); errors.Clear(); }
+            yield return Until(() => { O = Object.FindAnyObjectByType<OneRig>(); return O && O.Ready && CrashWatchRig.I && CrashWatchRig.I.HullNightLaid; }, 400);
+            while (CrashWatchRestart.BlackUp) yield return null;
+            GateInput.Begin(); CursorGate.Driven = Application.isBatchMode; yield return Wait(8); yield return GateInput.Click();
+            keepWell = true;
+            foreach (var l in Object.FindObjectsByType<GE.Survival.Swarm.SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
+            foreach (var death in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) death.enabled = false;
+            Say(SaveParts.On && CrashWatchThaw.Fill, $"the rows are read: save.carried {SaveParts.On}, place.fill (the sites by the land) {CrashWatchThaw.Fill}");
+            if (!SaveParts.On || !CrashWatchThaw.Fill) yield break;
+            Directory.CreateDirectory(PackDir); string sav1 = Path.Combine(PackDir, "thaw_1.sav"), sav2 = Path.Combine(PackDir, "thaw_2.sav");
+            O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f); O.Snow.SetWeatherNow(WeatherKind.Clear); yield return Kept(3);
+            Vector3 Me() => O.Valley.Player.transform.position; Vector2 Me2() { var p = Me(); return new Vector2(p.x, p.z); }
+            IEnumerator Go(Vector2 at) { O.Move.Place(Ground(new Vector3(at.x, 0f, at.y)), 90f); yield return Kept(1.5); }
+            // walk in 100 m steps (the ground and the places follow him as on foot, faster)
+            IEnumerator Walk(Vector2 to) { var from = Me2(); int n = Mathf.Max(1, Mathf.CeilToInt((to - from).magnitude / 100f)); for (int i = 1; i <= n; i++) yield return Go(Vector2.Lerp(from, to, i / (float)n)); yield return Kept(2); }
+            string LineOf(string kind, int n)
+            {
+                var ww = CrashWatchThaw.World; if (ww == null) return "no thaw world";
+                foreach (var x in ww.Sites) if (x.Kind.Id == kind && x.N == n) return $"{kind} {n} at {x.At.x:0.0}, {x.At.y:0.0}: thawed {x.Thaw:0.000}, emptied {x.Emptied}, holds {x.Left.Count}, back at {x.BackAtS:0}";
+                return $"{kind} {n}: NOT IN THE LIST (so, to the game, as it was laid)";
+            }
+            if (read)
+            {
+                string facts = Path.Combine(PackDir, "thaw_sites.txt"); if (!File.Exists(facts) || !File.Exists(sav2)) { Say(false, "ThawProof's save and notes are not there"); yield break; }
+                var fl = File.ReadAllText(facts).Split('\n'); var f = fl[0].Split(' '); var ic = System.Globalization.CultureInfo.InvariantCulture;
+                string rA = f[0], rB = f[4]; int rnA = int.Parse(f[1]), rnB = int.Parse(f[5]); Vector2 rAt = new Vector2(float.Parse(f[2], ic), float.Parse(f[3], ic)), rBt = new Vector2(float.Parse(f[6], ic), float.Parse(f[7], ic));
+                bool Fresh(string l) => l.Contains("NOT IN THE LIST") || l.Contains("thawed 0.000, emptied False"); Say(Fresh(LineOf(rA, rnA)) && Fresh(LineOf(rB, rnB)), $"before the load a new start has both sites untouched (or not listed): A '{LineOf(rA, rnA)}', B '{LineOf(rB, rnB)}'");
+                string ldr = O.LoadDebug(sav2); yield return Kept(3); Log($"   loaded the save made 800 m away in a NEW start: '{ldr}', {SaveParts.Read} blocks, {SaveParts.Failed} failed; he stands {(Me2() - rAt).magnitude:0} m from A");
+                Say(ldr.StartsWith("loaded") && SaveParts.Failed == 0, "the load in a new start");
+                Say(LineOf(rA, rnA) == fl[1], $"new start, loaded, still 800 m away: A kept? '{LineOf(rA, rnA)}' (was '{fl[1]}')"); Say(LineOf(rB, rnB) == fl[2], $"new start, loaded, still 800 m away: B kept? '{LineOf(rB, rnB)}' (was '{fl[2]}')");
+                yield return Walk(rAt + (rAt - rBt).normalized * 6f);
+                Say(LineOf(rA, rnA) == fl[1], $"new start, loaded, walked back: A kept? '{LineOf(rA, rnA)}' (was '{fl[1]}')"); Say(LineOf(rB, rnB) == fl[2], $"new start, loaded, walked back: B kept? '{LineOf(rB, rnB)}' (was '{fl[2]}')");
+                Say(errors.Count == 0, errors.Count == 0 ? "no error logged" : $"{errors.Count} errors: {errors[0]}"); yield break;
+            }
+            // 1. two untouched sites near him: look outward until the land shows two
+            var w = CrashWatchThaw.World; var home = Me2(); int tries = 0;
+            while ((w = CrashWatchThaw.World) != null && w.Sites.FindAll(x => !(x.Thaw > 0f || x.Emptied)).Count < 2 && tries < 24)
+            { tries++; float a = tries * 0.9f, r = 150f + 60f * tries; yield return Walk(home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r); }
+            w = CrashWatchThaw.World; var fresh = w == null ? new List<GE.Survival.Thaw.ThawSite>() : w.Sites.FindAll(x => !(x.Thaw > 0f || x.Emptied));
+            Say(fresh.Count >= 2, $"two sites near him to work on: {fresh.Count} untouched in the list after {tries} moves, {(Me2() - home).magnitude:0} m from the start");
+            if (fresh.Count < 2) yield break;
+            var me0 = Me2(); fresh.Sort((x, y) => (x.At - me0).sqrMagnitude.CompareTo((y.At - me0).sqrMagnitude));
+            var sA = fresh[0]; var sB = fresh[1]; string idA = sA.Kind.Id, idB = sB.Kind.Id; int nA = sA.N, nB = sB.N; Vector2 atA = sA.At, atB = sB.At;
+            yield return Go(atA + (atA - atB).normalized * 6f); Log($"   he stands 6 m from site A ({idA} {nA} at {atA.x:0.0}, {atA.y:0.0}); site B ({idB} {nB}) is {(atB - atA).magnitude:0} m from A");
+            float dayS = DayClock.DayS(O.DaySettings.clock); int steps = 0; while (sA.Thaw < 0.42f && steps < 200000) { w.Warm(sA, 20f, true, 5f, dayS); steps++; }
+            w.Empty(sB, dayS); sB.Thaw = 1f;
+            string Line(string kind, int n, Vector2 at)
+            {
+                var ww = CrashWatchThaw.World; if (ww == null) return "no thaw world";
+                foreach (var x in ww.Sites) if (x.Kind.Id == kind && x.N == n) return $"{kind} {n} at {x.At.x:0.0}, {x.At.y:0.0}: thawed {x.Thaw:0.000}, emptied {x.Emptied}, holds {x.Left.Count}, back at {x.BackAtS:0}";
+                return $"{kind} {n}: NOT IN THE LIST (so, to the game, as it was laid)";
+            }
+            string a0 = Line(idA, nA, atA), b0 = Line(idB, nB, atB);
+            Say(sA.Thaw >= 0.42f && sB.Emptied, $"set by the world's own calls: A '{a0}', B '{b0}'");
+            IEnumerator Compare(string when)
+            {
+                yield return Kept(2); string a = Line(idA, nA, atA), b = Line(idB, nB, atB);
+                Say(a == a0, $"{when}: A kept? '{a}' (was '{a0}')"); Say(b == b0, $"{when}: B kept? '{b}' (was '{b0}')");
+            }
+            // 2. save, load, compare (beside the sites)
+            string said = O.SaveDebug(sav1); string ld = O.LoadDebug(sav1); Log($"   saved: '{said}'; loaded: '{ld}', {SaveParts.Read} blocks, {SaveParts.Failed} failed");
+            Say(said.StartsWith("saved") && ld.StartsWith("loaded") && SaveParts.Failed == 0, "save and load beside the sites");
+            yield return Compare("after save and load beside them");
+            // 3. walk 800 m away, see the untouched ones go, and back
+            var away = atA + new Vector2(800f, 0f); yield return Walk(away);
+            Log($"   800 m away: the list holds {CrashWatchThaw.SiteCount} sites (untouched ones leave past {140 + 20} m)");
+            yield return Compare("800 m away, in the list");
+            yield return Walk(atA + (atA - atB).normalized * 6f); yield return Compare("walked away 800 m and back");
+            // 4. his order: walk away first, save there, load, walk back
+            yield return Walk(away); said = O.SaveDebug(sav2); ld = O.LoadDebug(sav2); Log($"   saved 800 m away: '{said}'; loaded: '{ld}', {SaveParts.Read} blocks, {SaveParts.Failed} failed");
+            Say(said.StartsWith("saved") && ld.StartsWith("loaded") && SaveParts.Failed == 0, "save and load 800 m away");
+            yield return Compare("saved and loaded 800 m away, before walking back");
+            yield return Walk(atA + (atA - atB).normalized * 6f); yield return Compare("saved 800 m away, loaded, walked back");
+            File.WriteAllText(Path.Combine(PackDir, "thaw_sites.txt"), $"{idA} {nA} {atA.x} {atA.y} {idB} {nB} {atB.x} {atB.y}\n{a0}\n{b0}");
+            Say(errors.Count == 0, errors.Count == 0 ? "no error logged" : $"{errors.Count} errors: {errors[0]}");
+        }
     }
 }

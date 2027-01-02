@@ -36,6 +36,8 @@ namespace GE.Survival.Lag.EditorTools
             PlayModeWindow.SetViewType(PlayModeWindow.PlayModeViewTypes.GameView);
             PlayModeWindow.SetCustomRenderingResolution(1920, 888, "LAG 1920x888");
             SleeperStart.Set(true);
+            // WALK-PROOF-1: -lagSeed n plays that world (the terrain settings' seed, as the office gates set it; the run's script puts the files back)
+            if (int.TryParse(Arg("-lagSeed", ""), out int seed)) foreach (var id in AssetDatabase.FindAssets("t:TerrainSettings")) { var ts = AssetDatabase.LoadAssetAtPath<GE.Survival.Terrain.TerrainSettings>(AssetDatabase.GUIDToAssetPath(id)); ts.newSeedEachPlay = false; ts.seed = seed; EditorUtility.SetDirty(ts); }
             LagMeter.Stretch = Stretch;
             // the names in this class change between Unity versions: whatever counts it has are written down
             LagMeter.More = () => "the Game view's own count (one frame): " + string.Join(", ", typeof(UnityStats).GetProperties().Where(p => p.PropertyType == typeof(int) && (p.Name.ToLower().Contains("batch") || p.Name.ToLower().Contains("draw") || p.Name.ToLower().Contains("shadow") || p.Name.ToLower().Contains("setpass"))).Select(p => $"{p.Name} {p.GetValue(null)}"));
@@ -91,7 +93,7 @@ namespace GE.Survival.Lag.EditorTools
                 Table("BY OWN TIME", v => v.self, 45);
                 Table("THE GAME'S SCRIPTS (and what they call)", v => v.total, 90);
                 Table("BY GARBAGE", v => v.kb, 25);
-                b.AppendLine($"THE SLOWEST FRAME, {slowMs:0} ms:\n{slow}\nALL FRAMES OVER 60 ms ({slows.Count}, one frame in three is read):\n{string.Join("\n", slows.Take(40))}");
+                b.AppendLine($"THE SLOWEST FRAME, {slowMs:0} ms:\n{slow}\nALL FRAMES OVER 60 ms ({slows.Count}, {(Environment.GetCommandLineArgs().Contains("-lagStops") ? "every frame is read" : "one frame in three is read")}):\n{string.Join("\n", slows.Take(Environment.GetCommandLineArgs().Contains("-lagStops") ? 400 : 40))}");
             }
             File.WriteAllText(Path.Combine(dir, $"profile_{name}.txt"), b.ToString());
         }
@@ -106,7 +108,7 @@ namespace GE.Survival.Lag.EditorTools
             for (int f = Math.Max(from, ProfilerDriver.firstFrameIndex); f < newest; f += 1)
             {
                 from = f + 1;
-                if (f % 3 != 0) continue;
+                if (f % 3 != 0 && !Environment.GetCommandLineArgs().Contains("-lagStops")) continue; // WALK-PROOF-1: -lagStops reads every frame
                 using var v = ProfilerDriver.GetHierarchyFrameDataView(f, 0, HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName, HierarchyFrameDataView.columnTotalTime, false);
                 if (v == null || !v.valid) continue;
                 frames++;
@@ -131,7 +133,7 @@ namespace GE.Survival.Lag.EditorTools
                     }
                 }
                 double ms = v.frameTimeMs;
-                if (ms > 60.0) slows.Add($"   {ms:0} ms: " + string.Join("; ", one.OrderByDescending(x => x.Item1).Take(3).Select(x => $"{x.Item1:0} {x.Item2}")));
+                if (ms > 60.0) slows.Add($"   {ms:0} ms (profiler frame {f}): " + string.Join("; ", one.OrderByDescending(x => x.Item1).Take(Environment.GetCommandLineArgs().Contains("-lagStops") ? 8 : 3).Select(x => $"{x.Item1:0} {x.Item2}")));
                 if (ms <= slowMs) continue;
                 slowMs = ms;
                 slow = string.Join("\n", one.OrderByDescending(x => x.Item1).Take(18).Select(x => $"   {x.Item1,8:0.0}  {x.Item2}"));

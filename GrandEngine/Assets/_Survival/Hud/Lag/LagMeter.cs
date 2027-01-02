@@ -128,6 +128,7 @@ namespace GE.Survival.Lag
         int gcRuns0;
         void Update()
         {
+            if (camTimed) CamBack();
             KeepAlive();
             Keys();
             FrameTimingManager.CaptureFrameTimings();
@@ -184,7 +185,7 @@ namespace GE.Survival.Lag
         {
             if (kb == null) return;
             kb.MakeCurrent();
-            InputSystem.QueueStateEvent(kb, run ? new KeyboardState(Key.W, Key.LeftShift) : new KeyboardState());
+            InputSystem.QueueStateEvent(kb, run ? (Has("-lagNoShift") ? new KeyboardState(Key.W) : new KeyboardState(Key.W, Key.LeftShift)) : new KeyboardState()); // WALK-PROOF-1: -lagNoShift walks, a second speed
         }
 
         IEnumerator Real(float s)
@@ -440,6 +441,7 @@ namespace GE.Survival.Lag
                     var p = T.Player.transform.position;
                     walked += new Vector2(p.x - last.x, p.z - last.z).magnitude;
                     last = p;
+                    if (Has("-lagStops")) StopSeen(p, walked);
                     if (Time.realtimeSinceStartup - stuckT > 2f)
                     {
                         T.Camera.Yaw = (p - stuckAt).magnitude < 1.5f ? T.Camera.Yaw + 55f : Mathf.MoveTowardsAngle(T.Camera.Yaw, yaw, 30f);
@@ -451,9 +453,72 @@ namespace GE.Survival.Lag
                 Part(part, Shut());
             }
             run = false;
+            if (Has("-lagStops")) StopsOut();
             yield return Real(1f);
             InputSystem.RemoveDevice(kb);
             kb = null;
+        }
+        // WALK-PROOF-1 (measuring only, with -lagStops): each frame over 100 ms while he walks: the time, where he stands, how far walked, and
+        // which lines he crossed in it or the three frames before (a frame's own time shows in the NEXT frame's delta): the forest tile
+        // (DeadForestView, 27.2 m), squares of 10, 16, 32 and 64 m (WoodScatter, CraftSlice, SwarmRig/LandFacts/ground chunks, ItemsRig) and the ground window's shift
+        static readonly float[] StopGrids = { DeadForestView.TileCells * 3.4f, 10f, 16f, 32f, 64f };
+        static readonly string[] StopNames = { "forest tile 27.2", "10 m", "16 m", "32 m", "64 m" };
+        readonly List<string> stopLines = new List<string>(); readonly string[] crossed = new string[4]; Vector2Int[] stopKeys; int stopShifts = -1, stopN; float stopT0 = -1f, lastStopWalked = -1f;
+        // WALK-PROOF-1 (-lagStops): each script hooked to the camera's start of drawing (RenderPipelineManager.beginCameraRendering) is timed by name:
+        // just before the picture its list is swapped for one timed caller, and put back at the next Update (the profiler shows only the hook's total)
+        static FieldInfo camField; Delegate camReal; bool camTimed; Action<ScriptableRenderContext, Camera> camCaller;
+        readonly Dictionary<string, double> camNow = new Dictionary<string, double>(); readonly Queue<Dictionary<string, double>> camLast = new Queue<Dictionary<string, double>>();
+        void CamIn()
+        {
+            if (camTimed || !Has("-lagStops")) return;
+            if (camField == null) camField = typeof(RenderPipelineManager).GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(f => f.Name.Contains("beginCameraRendering") && typeof(Delegate).IsAssignableFrom(f.FieldType));
+            if (camField == null) return;
+            camReal = camField.GetValue(null) as Delegate; if (camReal == null) return;
+            var list = camReal.GetInvocationList();
+            if (camCaller == null) camCaller = (ctx, cam) =>
+            {
+                foreach (var d in camList)
+                {
+                    long t = System.Diagnostics.Stopwatch.GetTimestamp();
+                    try { ((Action<ScriptableRenderContext, Camera>)d)(ctx, cam); } catch (Exception e) { Debug.LogException(e); }
+                    string k = (d.Target != null ? d.Target.GetType().Name : d.Method.DeclaringType?.Name) + "." + d.Method.Name;
+                    camNow.TryGetValue(k, out double was); camNow[k] = was + (System.Diagnostics.Stopwatch.GetTimestamp() - t) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                }
+            };
+            camList = list; camField.SetValue(null, camCaller); camTimed = true;
+        }
+        Delegate[] camList = new Delegate[0];
+        void CamBack()
+        {
+            var now = camField.GetValue(null) as Delegate; // anything hooked while the timed caller stood is kept
+            var added = now == null ? new Delegate[0] : now.GetInvocationList().Where(d => !Equals(d, camCaller)).ToArray();
+            camField.SetValue(null, Delegate.Combine(new[] { camReal }.Concat(added).ToArray())); camTimed = false;
+            camLast.Enqueue(new Dictionary<string, double>(camNow)); camNow.Clear(); while (camLast.Count > 3) camLast.Dequeue();
+        }
+        string CamTop()
+        {
+            var sum = new Dictionary<string, double>(); foreach (var f in camLast) foreach (var kv in f) { sum.TryGetValue(kv.Key, out double w); sum[kv.Key] = Math.Max(w, kv.Value); }
+            var top = sum.Where(kv => kv.Value >= 2.0).OrderByDescending(kv => kv.Value).Take(4).Select(kv => $"{kv.Key} {kv.Value:0} ms");
+            return top.Any() ? string.Join(", ", top) : "no camera hook over 2 ms";
+        }
+        void StopSeen(Vector3 p, float walked)
+        {
+            if (stopT0 < 0f) { stopT0 = Time.realtimeSinceStartup; Application.onBeforeRender += CamIn; }
+            var now = new string[StopGrids.Length]; var keys = new Vector2Int[StopGrids.Length]; var c = new List<string>();
+            for (int i = 0; i < StopGrids.Length; i++) { keys[i] = new Vector2Int(Mathf.FloorToInt(p.x / StopGrids[i]), Mathf.FloorToInt(p.z / StopGrids[i])); if (stopKeys != null && keys[i] != stopKeys[i]) c.Add(StopNames[i]); }
+            int sh = T.Window != null ? T.Window.Shifts : -1; if (stopShifts >= 0 && sh != stopShifts) c.Add("ground window shift"); stopShifts = sh; stopKeys = keys;
+            for (int i = crossed.Length - 1; i > 0; i--) crossed[i] = crossed[i - 1]; crossed[0] = string.Join("+", c);
+            float ms = Time.unscaledDeltaTime * 1000f; if (ms <= 100f) return; stopN++;
+            var all = crossed.Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
+            stopLines.Add($"   stop {stopN}: {ms:0} ms at {Time.realtimeSinceStartup - stopT0:0.0} s, walked {walked:0.0} m{(lastStopWalked >= 0f ? $" ({walked - lastStopWalked:0.0} m after the last)" : "")}, at {p.x:0.0}, {p.z:0.0}; frame {Time.frameCount}; crossed {(all.Count > 0 ? string.Join(", ", all) : "nothing")}; camera hooks (slowest of the last 3 frames): {CamTop()}");
+            lastStopWalked = walked;
+        }
+        void StopsOut()
+        {
+            Application.onBeforeRender -= CamIn; if (camTimed) CamBack();
+            Say($"camera hooks timed: {(camField != null ? camField.Name + ", " + camList.Length + " hooks: " + string.Join(", ", camList.Select(d => (d.Target != null ? d.Target.GetType().Name : "?") + "." + d.Method.Name)) : "NOT FOUND, no hook times")}"); Say($"STOPS OVER 100 MS while he walked ({(Has("-lagNoShift") ? "walking" : "running, W + Shift")}): {stopN}");
+            foreach (var l in stopLines) Say(l);
+            File.WriteAllLines(Path.Combine(dir, "stops.txt"), stopLines);
         }
         void Part(int part, Frames f)
         {
