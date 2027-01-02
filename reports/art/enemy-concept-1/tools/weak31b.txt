@@ -1,0 +1,11 @@
+At 20 m the brain does not read as a brain: the glass is 12 pixels, so it is a cold blue square with a pale smear in it. It reads as a brain from about 10 m and closer. The size did not change.
+In the approved fog look the blue is pale at 10 m. The fog eats it like everything else. Brighter fluid would turn white, and white is the lamp-eye's colour.
+From the front the brain is seen side-on (the shape everyone knows). From the machine's sides it is seen end-on: two lobes and a groove. Weaker, still a brain.
+Alive, the up-light is painted in, it does not move. If the brain ever turns or bobs in the fluid, the painted light turns with it. Keep it still.
+The far glass wall is solid (not see-through) so the brain always has lit fluid behind it. You cannot see through the canister to the machine behind. From 1.5 m nobody will miss it.
+The folds are a texture, not shape: at the outline the brain is smooth. At 128 pixels the folds are chunky up close. That fits our other textures.
+Dead, the brain is lit by the world, so it looks warmer (grey-pink) than alive. At night it will be nearly black unless the Coder leaves a faint glow.
+The frost on the machine and the haze are drawn for the picture only. The frost and dirt ON THE GLASS are real texture.
+Hit is deep blue with lit bubbles. The bubbles are an effect for the Coder, not model.
+Costs 160 more triangles than the first mockup (810 added, 12,435 to 13,245), three 128 pixel textures, and one see-through material.
+Mockup only on a copy of v14. Nothing exported.

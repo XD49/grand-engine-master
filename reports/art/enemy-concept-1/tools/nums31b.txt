@@ -1,0 +1,9 @@
+PARTS (children of Body): Brain 196 tris, Brain_Fluid (far wall, faces inward) 106, Brain_Base (light puck) 34, Brain_Glass (front) 68, cradle and wires 406 as before. Total +810.
+TEXTURES, 128 x 128, made from numbers: brain31b_brain.png (folds, already shaded as lit from under), brain31b_brain_n.png (normal), brain31b_glass.png (RGBA: frost, dirt runs, scratches; alpha = how much it covers).
+SHADER, four cheap pieces, no real-time light needed:
+1. Brain: UNLIT. colour = brain texture x vertex colour (the up-light is in the vertex colour). Opaque.
+2. Far wall and base puck: UNLIT. colour = vertex colour x the cold light colour (0.10, 0.55, 0.95); wall strength 1.7, puck 3.2. Opaque. Draw back faces only on the wall.
+3. Front glass: SEE-THROUGH (alpha blend, no depth write, drawn after the brain). alpha = max(glass texture alpha, 0.38 x fresnel rim) + 0.04. Colour = glass texture, or dark blue (0.10, 0.22, 0.30) where clean. Lit, smooth, so it catches the lamp.
+4. One number "alive" drives it all: 1 alive; 1.5 and colour (0.03, 0.22, 1.0) for a hit flash; 0 dead. Dead: brain becomes a normal lit material with the normal map, wall and puck go dark.
+CHEAPER FALLBACK: no see-through pass at all. Keep 1 and 2, and draw the glass texture as a cut-out (alpha test at 0.5): frost and scratches stay, the clean glass is simply not drawn. Loses the rim shine and the tint.
+ON SCREEN, 1920 x 1080 (unchanged): 10 m 24 x 23 pixels, aimed 34 x 33. 20 m 12 x 12, aimed 16 x 17.

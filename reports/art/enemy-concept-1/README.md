@@ -2,7 +2,27 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-31: the head weak place as a brain in a glass canister, a mockup (newest)
+## STATUS 2 Jan 2027, SHEPHERD-31b: the brain canister with real texture and shader, a mockup (newest)
+
+Director on SHEPHERD-31: "The brain need better texture and shader. Cant see the brain at all. Maybe it need to be up lighted (baked) like the brain been lighted from under". The texture pause is lifted for this one piece only.
+Mockup only, on a COPY of v14: nothing exported. `tools/brain31b.py` (same use as `brain31.py`; `TEX=<dir>` says where the three textures go).
+
+| Part (child of `Body`) | What | Tris |
+|---|---|---|
+| `Brain` | two folded lobes, small brain, stem; PROFILE-ON to the front. Unlit: `brain31b_brain.png` x vertex colour (the up-light is baked into the vertex colour) | 196 |
+| `Brain_Fluid` | the far glass wall seen from inside, opaque, unlit: bright cold at the base, dark at the top (vertex colour) | 106 |
+| `Brain_Base` | the emissive puck in the cradle base | 34 |
+| `Brain_Glass` | the front glass, see-through: `brain31b_glass.png` (frost at the rims, dirt runs, scratches) + fresnel rim | 68 |
+| `Brain_Cradle`, `Brain_Wires`, `Brain_WiresIn` | as in 31 | 406 |
+
+Total +810 tris (12,435 to 13,245). Textures 128 x 128, made from seeded noise by the tool: `tex31b/brain31b_brain.png`, `brain31b_brain_n.png`, `brain31b_glass.png` (git-ignored, on disk; the tool makes them again).
+Shader recipe and the cheaper fallback (glass as a cut-out, no see-through pass): `tools/nums31b.txt`. One number "alive" drives it: 1 alive, 1.5 + deep blue for a hit, 0 dead (brain then lit by the world with the normal map).
+Cold light colour (0.10, 0.55, 0.95); hit (0.03, 0.22, 1.0). Never white: white is the lamp-eye.
+Weak points: `tools/weak31b.txt` (main ones: not a brain at 20 m, only a blue square; pale in the fog at 10 m; end-on from the sides; the painted light does not move).
+Sheets (git-ignored): `SHEPHERD31b_brain_a.jpg` (close alive, all plates off), `_b.jpg` (his view 10 and 20 m, hit), `_c.jpg` (states, dead, textures, shader).
+Not done: not in the FBX (waits for his yes); no death pose; bubbles, haze and frost on the machine are the Coder's effects.
+
+## STATUS 2 Jan 2027, SHEPHERD-31: the head weak place as a brain in a glass canister, a mockup
 
 Director decision: the head weak place is a human brain in a glass canister (fluid, wires), for all higher-tier machines; not the roller, not the small ones. It replaces the orange port of SHEPHERD-28w. It is a crit place into the body's health: never a module, never breaks off. Hit size 0.25 m to try.
 Mockup only, plain shapes and plain colours: nothing exported, v14 is unchanged. `tools/brain31.py` adds the parts to a COPY of the v14 blend.
