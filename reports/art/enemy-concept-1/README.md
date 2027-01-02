@@ -2,7 +2,22 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-20: Crane v10, GROUND STRIKES (newest). Clip + sheet sent to the Lead; waits for the director
+## STATUS 2 Jan 2027, SHEPHERD-21: armour + head + lamp pass, STILLS FIRST (newest). Sent to the Lead; waits for the director
+
+Director, 2 Jan: the armour "doesnt cover the core that much on where the armor meet"; the head "looks like no detail at all"; plates "look like a flat plain only. It need to protect or fit together more"; the lamp "should also match design to mecha ... it would be cool if we shoot its lamp".
+
+| File | What it is |
+|---|---|
+| `SHEPHERD21_armour_head_lamp.jpg` | Weak points, then before / after: core area, three-quarter, front, side, head, lamp; lamp shot out; three plates shot off |
+| `tools/armour21.py` | Builds the new parts in memory on the v10 .blend and renders (`OPT=before/after/dead`, env `HIDE`, `VIEWS`). Saves nothing: **the model files are unchanged** |
+| `tools/look21.py` | look10.py + a free camera (env `VIEWS`) |
+| `tools/shep21.py`, `tools/weak21.txt` | The sheet; the weak points text |
+
+What changed in the pictures: the front and back plates get side lips that wrap the corners in front of the flank plates, a stepped gorget under the hood and an apron; the flanks are longer with hinge barrels and a latch; a thin glowing seam is left at each corner (it belongs to `Cage`); the shoulder guard gets a second layer, hub and bolt ring; the hip guards a hinge; the hood is rebuilt (same outline) with a sensor slit, brow, jaw, cheek vents, bolted cover, hinge, dark rim. Still eight plates, same names and pivots; every new piece is in the mesh of its plate.
+The lamp: `Censer` = drop boom + yoke + cable (stays), new `Lamp_Head` = the housing, the target, new `Lamp_Lens` = the light (lit = `M_Crane_Fire`, dead = dark). `Censer_Fire` is gone.
+Triangles 10,134 > 11,708. Not yet: in the model file, its own painted sheet, a clash check against the clips.
+
+## STATUS 2 Jan 2027, SHEPHERD-20: Crane v10, GROUND STRIKES. Clip + sheet sent to the Lead; waits for the director
 
 Director, 2 Jan: "So no swinging anymore." Call slam, pulse, charged slam (ring 5.7 m round where the hammer lands). Built on the v06 body, no waist turn, no cut. The v10 sweep poses and the staff joint are cancelled; on the waist: "Wait for animation".
 
@@ -18,7 +33,6 @@ Director, 2 Jan: "So no swinging anymore." Call slam, pulse, charged slam (ring 
 
 Hit frames: call 660, pulse 718 (beat 1.67 s), charged 848 after a 4.5 s charge. Lands 6.1 m (call, pulse) and 3.8 m (charged) forward of the root, 1.56 m to its right.
 Weak: the charged slam lands close by my choice; the hammer lands off the centre line; the lamp passes through the right thigh after the charged slam; no ground effect in the model; not opened in Unity.
-Next: JOB 2, armour + head + lamp pass, stills first.
 
 ## STATUS 2 Jan 2027, SHEPHERD-19: three waist options as stills. SUPERSEDED: the director dropped the swings; no pick needed
 
