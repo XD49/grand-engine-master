@@ -95,7 +95,7 @@ MonoBehaviour:
     mask: {fileID: 0}
     second: {fileID: 0}
     lens: {fileID: 2100000, guid: 9a81a650459643d4f846413cbc79a786, type: 2}
-    beamAt: {x: 0.0003, y: 0.19, z: 0.1582}
+    beamAt: {x: 0.0003, y: 0.19, z: 0.1581}
     beamWay: {x: 0, y: -0.1045, z: 0.9945}
   - id: HEAD.BARE
     slot: 1

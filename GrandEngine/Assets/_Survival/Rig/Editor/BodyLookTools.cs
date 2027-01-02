@@ -15,7 +15,7 @@ namespace GE.Survival.Rig.EditorTools
         const string Grey = "Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03.fbx", GreyZones = "Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03_zoned.fbx";
 
         // the head light: its lens is a part of its own, and its light starts and points as in Art's HEADLAMP_facts.json (right, up, ahead of the head's joint)
-        const string Lamp = "PL_HeadLamp_01"; static readonly Vector3 BeamAt = new Vector3(0.0003f, 0.19f, 0.1582f), BeamWay = new Vector3(0f, -0.1045f, 0.9945f);
+        const string Lamp = "PL_HeadLamp_01"; static readonly Vector3 BeamAt = new Vector3(0.0003f, 0.19f, 0.1581f), BeamWay = new Vector3(0f, -0.1045f, 0.9945f);
 
         // the suit's leather shoulder pads: the second part of its mesh, with maps of their own
         const string Suit = "PL_UnderSuit", Pad = "PL_ShoulderPad", PadSmooth = "0.311";
@@ -29,7 +29,7 @@ namespace GE.Survival.Rig.EditorTools
             ("PL_BareFeet", "FEET.BARE_01", BodyLookSet.Slot.BareFeet, BodyLookSet.Tint.None, "0.443"),
             ("PL_Balaclava_01", PlayerLook.Knit, BodyLookSet.Slot.Head, BodyLookSet.Tint.Cap, "0.104"),
             ("PL_Goggles_01", PlayerLook.Band, BodyLookSet.Slot.Eyes, BodyLookSet.Tint.None, "0.369"),
-            (Lamp, PlayerLook.HeadLight, BodyLookSet.Slot.Lamp, BodyLookSet.Tint.None, "0.245"),
+            (Lamp, PlayerLook.HeadLight, BodyLookSet.Slot.Lamp, BodyLookSet.Tint.None, "0.258"),
         };
 
         [MenuItem("Survival/Player Rig/Make the suit's materials and its set")]

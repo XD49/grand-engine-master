@@ -14,7 +14,7 @@ Switch `body.suit`, default OFF. Branch `survival/suit-in-1`, from trunk c342aa7
 - STAND-IN: until Art's bare hands are here, the piece `HANDS.BARE_01` uses the glove's mesh. So he looks gloved though he wears none. When the file comes, change one file name in `BodyLookTools.cs`.
 - The head light is the piece `HEAD.LAMP.BAND_01`, drawn while he wears his lamp (`gear.head_lamp`). `HeadLamp.cs` still does everything else. Its stand-in mesh is hidden, and its light starts at the new lens and points 6 degrees down at rest (`LampSeat.cs`, numbers from Art's facts file).
 - The suit's mesh has two parts: the cloth, and the leather shoulder pads (`PL_ShoulderPad.mat`, its own maps). The pads take none of his colours.
-- The head light is Art's 2x size (`lamp2/handover_v03_L2`), its band directly above the goggle band.
+- The head light is Art's 2x size (`lamp2/handover_v06b_L2`), its band directly above the goggle band.
 - The lens is its own material and glows with the light: dark when off.
 - What he looks like is `PlayerLook`, kept under his player number. Two players never share it.
 - Two colours: the suit, and the head cover. The head cover has the suit's colour until it is chosen apart.

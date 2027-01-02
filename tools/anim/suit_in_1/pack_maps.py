@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 B, OUT = sys.argv[1:3]; CH = B + "/wr2/handover_ch"; P17 = B + "/wr2/p17/handover"; SC = B + "/wr2/handover_sc"
 SETS = {"PL_UnderSuit": P17 + "/tex_256", "PL_ShoulderPad": P17 + "/tex_pad", "PL_Gloves_01": B + "/hands1/handover/tex", "PL_BareFeet": B + "/us6/tex",
-        "PL_Balaclava_01": CH + "/balaclava_hem/tex", "PL_Goggles_01": B + "/mask3f/handover/tex", "PL_HeadLamp_01": B + "/lamp2/handover_v03_L2/tex"}
+        "PL_Balaclava_01": CH + "/balaclava_hem/tex", "PL_Goggles_01": B + "/mask3f/handover/tex", "PL_HeadLamp_01": B + "/lamp2/handover_v06b_L2/tex"}
 PLAIN = {"PL_HeadLamp_01"}          # it has a mask for its webbing, but he has no colour for that yet: left as painted
 os.makedirs(OUT, exist_ok=True)
 for n, d in SETS.items():

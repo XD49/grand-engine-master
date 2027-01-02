@@ -33,7 +33,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    FadeSmoothness: 0.245
+    FadeSmoothness: 0.258
     RenderType: Opaque
   disabledShaderPasses:
   - MOTIONVECTORS
