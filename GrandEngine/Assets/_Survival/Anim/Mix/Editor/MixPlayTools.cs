@@ -16,7 +16,7 @@ namespace GE.Survival.AnimMix.EditorTools
     // ANIM-1: the bench's scene maker (menu Survival/ANIM-1 bench) and its gate (-executeMethod ...MixPlayTools.Gate; batch WITH
     // graphics, no window: the keys go through the virtual keyboard, the stills are rendered from the game camera). The gate
     // measures the foot slide in 8 directions at walk, run, sprint and crouch, and saves the stills under reports/anim/anim1/.
-    public static class MixPlayTools
+    public static partial class MixPlayTools
     {
         public const string ScenePath = "Assets/_Survival/Anim/Mix/Scenes/Survival_AnimMix.unity";
         const string Report = "../reports/anim/anim1/";
@@ -877,7 +877,7 @@ namespace GE.Survival.AnimMix.EditorTools
             if (view != 0)
             {
                 temp = new GameObject("Still cam"); cam = temp.AddComponent<Camera>(); cam.CopyFrom(src); cam.fieldOfView = 40f;
-                var body = M.transform; var at = body.position + Vector3.up * 1.0f;
+                var body = M.transform; var at = body.position + Vector3.up * 1.0f; if (view == 6) at = spinAt; /* FINGERS65-1: the last LookAt below always looked at his middle, not at the place asked for */
                 var dir = view == 1 ? body.right : view == 11 ? -body.forward /* WALK-UNARMED-1: from behind */ : body.forward;
                 if (view == 6) { temp.transform.position = spinCam; temp.transform.LookAt(spinAt); cam.fieldOfView = 34f; } else
                 temp.transform.position = at + dir * 3.6f + Vector3.up * 0.25f; temp.transform.LookAt(at);

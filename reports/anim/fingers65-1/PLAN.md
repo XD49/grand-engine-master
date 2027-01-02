@@ -156,3 +156,40 @@ File: `D:/Game Dev/art-out/body-own-1/fingers65/upload3/Mannequin_v03_fingers2.f
 Steps as in round 2, into the folder `mixamo65_r3`: T-pose first, look for `HandMiddle1` in it, then the clips.
 
 If Mixamo refuses this one too: no third body. I build our own skeleton with three finger chains added.
+
+## Result of round 3 (2 Jan): the rig has 65 joints, and it works in Unity
+
+Game and `body.suit` unchanged. Test body: today's skeleton with the middle, ring and little finger added, fitted to Art's bare hand (`tools/anim/fingers65/fit_fingers.py`). Its 41 old joints moved 0.001 mm.
+Pictures: `D:/Game Dev/art-out/body-own-1/fingers65/stepB/` (`hands.jpg` first; `sheet_ready.jpg`, `sheet_run.jpg`, `sheet_climb.jpg`).
+
+Modes: old = today. grip = new hand, today's grip poses. clip = new hand, Mixamo's own fingers. hold = grip, with the left wrist held at today's place on the rifle.
+
+| Measure | Found | Limit | |
+|---|---|---|---|
+| Old joints at rest | 3.9 mm at most | 5 | ok |
+| Joints through the raw clips | max 15.0 mm; mean up to 9.6 (knee, toes) | max 15, mean 7 | mean over |
+| Hand turn in Unity, after the rest is corrected | 1.2 deg at most | 3 | ok |
+| Left hand seen from the right | 8.3 mm at most | 10 | ok |
+| Left wrist on the fore-end, grip and clip | 57.5 mm and 25.6 deg from today | 5 mm, 3 deg | over |
+| The same, hold | 0.0 mm | 5 mm, 3 deg | ok |
+| Barrel against the view, aiming | 0.53 deg from today | 0.5 | just over |
+| Hands on the wall, once he has left the rifle | 9.2 mm at most | 10 | ok |
+| Left thumb inside the rifle | clip 20 mm, hold 22, grip 1, today 0 | none set | needs a fix |
+| Finger tips inside the wall, deepest | clip 93 mm, grip 111, today 166 | none set | better than today |
+
+Gates, each once with the old body and once with the new one:
+
+| Gate | Old | New |
+|---|---|---|
+| Body | 21 reds | the same 21 |
+| Climb with the rifle | passed | passed |
+| Hands on the rifle | passed | passed |
+| Free climb | 586 reds | 586: 3 gone, 3 new |
+| Axe | stopped on an exception | the same exception |
+
+- The 3 new free climb reds: a camera step of 12.9 cm (rock 55, jump 0.51 m from 1.6 m), feet out of the picture 0.10 s (face 75, gap to the right), a toe in the rock 0.07 s (face 90, caught after 0.10 s). The 3 that went are camera steps of 9.5 to 13.0 cm. One run each, so run-to-run chance is not ruled out.
+- The axe gate proves nothing here: batch has no left mouse, so no blow landed with either body. The axe, the shovel and the injector are not checked on the new hand.
+- Mixamo's rest pose holds the hands about 13.5 deg off today's. Each new clip file needs its avatar's hand rest corrected on import (`F65Rest`).
+- Today's clips play on the new body exactly as now (0.0 mm), so old and new clips can be mixed.
+
+My pick: fetch the 4 packs and 39 singles, use Mixamo's own fingers, and fit the left thumb and the left hand's place on the fore-end again.
