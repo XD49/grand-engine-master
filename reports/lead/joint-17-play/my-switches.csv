@@ -107,3 +107,4 @@ look.moon_path,0
 look.snow_blown,0
 look.sun_path,0
 look.twilight,0
+grid.take_floor_on_wall,1

@@ -1199,3 +1199,11 @@ Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and, for the 1
 - **Default: OFF.** Off is today.
 - **To turn it on:** write `look.snow_wells,1`
 - **To turn it off again:** delete the row, or write `look.snow_wells,0`
+
+### A hold on a wall with a floor on it takes the floor (PLAY-FIX-17)
+
+- **Its name in the file:** `grid.take_floor_on_wall`
+- **What it does:** right mouse held with the hammer on a wall, a column or a stair that has a floor resting on it takes that floor. The next hold takes the wall. The hold time and the sticks back are as before.
+- **Default: OFF.** Off is the old way: the hold is refused with "a floor rests on it: take the floor up first".
+- **To turn it on:** write `grid.take_floor_on_wall,1`
+- **To turn it off again:** delete the row, or write `grid.take_floor_on_wall,0`

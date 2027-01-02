@@ -265,7 +265,7 @@ namespace GE.Survival.Hud.EditorTools
             float hy = g.BaseY(pfS, k1, hv);
             foreach (var (n, o, s) in new[]
             {
-                ("the post just under it", new Vector3(0f, -0.15f, 0f), "high_below"), ("the floor's underside", new Vector3(0.3f, -0.08f, 0.3f), ""), ("the floor's edge", new Vector3(0f, -0.04f, 0.5f), ""),
+                ("the post just under it", new Vector3(0f, -0.15f, 0f), "high_below"), ("the floor's underside", new Vector3(0.3f, -0.08f, 0.3f), ""), ("the floor's edge", new Vector3(0f, -0.04f, 0.46f), ""),
             })
                 foreach (var st in new[] { new Vector2(0.9f, 0.9f), new Vector2(-0.9f, 0.9f) })
                     yield return PfHold($"high, from below, {n}", k1 + st, PfAt(k1, hy) + o, k1, hv, "floor", st.x > 0f ? s : "");
