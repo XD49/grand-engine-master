@@ -39,7 +39,7 @@ namespace GE.Survival.Shepherd
         public float pileOn = 0f, pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
         public float rollerMs = 2.4f, rollerSnowShare = 0.4f, rollerSlopeShare = 0.5f, rollerWindShare = 0.6f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 6f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
         /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
-        public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPieceHealth = 300f, coreNearM = 0.05f, headCritX = 1.5f, headWeakM = 0.25f;
+        public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPieceHealth = 300f, coreNearM = 0.05f, headCritX = 1.5f, headWeakM = 0.25f, headWeakRightM = 0f, headWeakUpM = 1.332f, headWeakAheadM = 2.002f, headWeakTurnDeg = 0f, headWeakDownDeg = 24.465f;
         /// <summary>Its three ground strikes (GroundStrikes): where the hammer meets the ground from its middle (to its right, ahead); how far above or below that a body is still hurt; do walls stop it; then each strike's own numbers; how the charged one throws rollers about</summary>
         public float hammerXM = 1.56f, hammerZM = 1.8f, strikeUpM = 3f, strikeWallsStop = 0f, callHarm = 20f, callRadiusM = 3f, callPushM = 1.5f, pulseRadiusM = 4f, pulsePushM = 1.5f, pulseHarm = 5f, chargeNearM = 6f, chargeHoldS = 3f, chargeS = 4.5f, chargeSpreadS = 0.5f, chargeRadiusM = 5.7f, chargeHarm = 40f, chargeThrowM = 3.5f, chargeDownS = 1.2f, chargeRestS = 1f, scatterM = 3.5f, scatterS = 3f, scatterHarm = 0f, shakeStrike = 0.9f;
         /// <summary>Its two forms: how near he is for it to plant at once, and how long it faces one farther off first; drawing the staff out again; how far it keeps somebody it fights (by day; at night or in fog)</summary>
@@ -57,8 +57,8 @@ namespace GE.Survival.Shepherd
         public float lampKickDeg = 25f, lampKickSettleS = 1.5f, lampKickBeatS = 0.8f, lampBreakKickX = 1.6f, lampHingeAheadDeg = 52f, lampHingeBackDeg = 16f, lampHingeSideDeg = 18f, lampHingeYokeDeg = 50f, lampBounce = 0.5f, lampDeadDeg = 35f, lampRootLeftM = 0.5f, lampRootUpM = 2.28f, lampRootAheadM = 0.9f;
         /// <summary>Its lamp while it is planted: a neck of four segments with the lamp as its head (LampHead.cs; the director 2 Jan): how long it takes to rise, how fast the eye turns; m of neck, how late it follows the eye, each joint's stop, the head's; how low it comes, how far over his own line of sight it stays and how far behind him his view is; it breathes; what a round does to the head and to the whole neck</summary>
         /// <summary>The motors of its neck, and its moods (NeckMood.cs)</summary>
-        public float lampUpStanding = 1f, lampEaseS = 0.35f, lampStartDeg = 3f, lampSettleDeg = 1.2f, lampSettleS = 0.4f, lampTiltDegS = 30f, lampMoodHoldS = 1.5f, lampSearchDegS = 32f, lampSearchHoldS = 1.8f, lampSearchWideDeg = 80f, lampSearchTiltDeg = 6f, lampSearchReachM = 0.6f, lampCuriousS = 6f, lampCuriousAgainS = 4f, lampCuriousDegS = 45f, lampCuriousTiltDeg = 26f, lampCuriousTiltS = 2.2f, lampCuriousReachM = 1.2f, lampCuriousNudgeDeg = 3f, lampAngryS = 6f, lampAngryDegS = 90f, lampAngryRearS = 1.1f, lampAngryBackM = 2.2f, lampAngryReachM = 1.6f, lampAngryLowM = 2.9f, lampAngryTrembleDeg = 0.7f;
-        public float lampUpS = 0.9f, lampTurnDegS = 90f, lampNeckM = 4.4f, lampNeckDelayS = 0.5f, lampJointDeg = 60f, lampHeadDeg = 110f, lampLowM = 2.7f, lampViewDeg = 18f, lampViewBackM = 3.5f, lampFlinchDeg = 12f, lampFlinchS = 0.5f, lampRecoilDeg = 12f, lampRecoilS = 0.7f;
+        public float lampMoods = 1f, lampAngryAgainS = 10f, lampUpStanding = 1f, lampEaseS = 0.35f, lampStartDeg = 3f, lampSettleDeg = 1.2f, lampSettleS = 0.4f, lampTiltDegS = 45f, lampMoodHoldS = 1.5f, lampSearchDegS = 32f, lampSearchHoldS = 2.2f, lampSearchWideDeg = 80f, lampSearchTiltDeg = 6f, lampSearchReachM = 0.6f, lampSearchHighM = -1f, lampCuriousS = 7f, lampCuriousAgainS = 4f, lampCuriousDegS = 45f, lampCuriousTiltDeg = 38f, lampCuriousTiltS = 1.8f, lampCuriousReachM = 1.2f, lampCuriousNudgeDeg = 3f, lampAngryS = 6f, lampAngryDegS = 90f, lampAngryRearS = 1.4f, lampAngryBackM = 2.2f, lampAngryReachM = 1.6f, lampAngryLowM = 2.4f, lampAngryTrembleDeg = 0.7f;
+        public float lampUpS = 0.9f, lampTurnDegS = 90f, lampNeckM = 4.4f, lampNeckDelayS = 0.5f, lampJointDeg = 60f, lampHeadDeg = 110f, lampLowM = 2.7f, lampViewDeg = 18f, lampViewBackM = 3.5f, lampSwayDeg = 3f, lampOffPort = 0f, lampFlinchDeg = 12f, lampFlinchS = 0.5f, lampRecoilDeg = 12f, lampRecoilS = 0.7f;
         /// <summary>One lamp, more players: it stays on one of them until another has been nearer for so long</summary>
         public float lampHoldS = 2f;
         /// <summary>Its light: the same cone as the Watcher's and the searcher's (the room's LampBeam.cs): on, how wide, how far, how strong planted and on the walk, seconds the view dims when it finds him</summary>
@@ -169,6 +169,10 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.lamp_low_m", n => n.lampLowM, (n, v) => n.lampLowM = v);
             H<ShepherdNumbers>("shepherd.lamp_view_deg", n => n.lampViewDeg, (n, v) => n.lampViewDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_view_back_m", n => n.lampViewBackM, (n, v) => n.lampViewBackM = v);
+            H<ShepherdNumbers>("shepherd.lamp_moods", n => n.lampMoods, (n, v) => n.lampMoods = v);
+            H<ShepherdNumbers>("shepherd.lamp_angry_again_s", n => n.lampAngryAgainS, (n, v) => n.lampAngryAgainS = v);
+            H<ShepherdNumbers>("shepherd.lamp_sway_deg", n => n.lampSwayDeg, (n, v) => n.lampSwayDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_off_port", n => n.lampOffPort, (n, v) => n.lampOffPort = v);
             H<ShepherdNumbers>("shepherd.lamp_up_standing", n => n.lampUpStanding, (n, v) => n.lampUpStanding = v);
             H<ShepherdNumbers>("shepherd.lamp_ease_s", n => n.lampEaseS, (n, v) => n.lampEaseS = v);
             H<ShepherdNumbers>("shepherd.lamp_start_deg", n => n.lampStartDeg, (n, v) => n.lampStartDeg = v);
@@ -181,6 +185,7 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.lamp_search_wide_deg", n => n.lampSearchWideDeg, (n, v) => n.lampSearchWideDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_search_tilt_deg", n => n.lampSearchTiltDeg, (n, v) => n.lampSearchTiltDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_search_reach_m", n => n.lampSearchReachM, (n, v) => n.lampSearchReachM = v);
+            H<ShepherdNumbers>("shepherd.lamp_search_high_m", n => n.lampSearchHighM, (n, v) => n.lampSearchHighM = v);
             H<ShepherdNumbers>("shepherd.lamp_curious_s", n => n.lampCuriousS, (n, v) => n.lampCuriousS = v);
             H<ShepherdNumbers>("shepherd.lamp_curious_again_s", n => n.lampCuriousAgainS, (n, v) => n.lampCuriousAgainS = v);
             H<ShepherdNumbers>("shepherd.lamp_curious_deg_s", n => n.lampCuriousDegS, (n, v) => n.lampCuriousDegS = v);
@@ -210,6 +215,11 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.armour_bright", n => n.armourBright, (n, v) => n.armourBright = v);
             H<ShepherdNumbers>("shepherd.charge_look", n => n.chargeLook, (n, v) => n.chargeLook = v);
             H<ShepherdNumbers>("shepherd.head_weak_m", n => n.headWeakM, (n, v) => n.headWeakM = v);
+            H<ShepherdNumbers>("shepherd.head_weak_right_m", n => n.headWeakRightM, (n, v) => n.headWeakRightM = v);
+            H<ShepherdNumbers>("shepherd.head_weak_up_m", n => n.headWeakUpM, (n, v) => n.headWeakUpM = v);
+            H<ShepherdNumbers>("shepherd.head_weak_ahead_m", n => n.headWeakAheadM, (n, v) => n.headWeakAheadM = v);
+            H<ShepherdNumbers>("shepherd.head_weak_turn_deg", n => n.headWeakTurnDeg, (n, v) => n.headWeakTurnDeg = v);
+            H<ShepherdNumbers>("shepherd.head_weak_down_deg", n => n.headWeakDownDeg, (n, v) => n.headWeakDownDeg = v);
             H<ShepherdNumbers>("shepherd.head_crit_x", n => n.headCritX, (n, v) => n.headCritX = v);
             H<ShepherdNumbers>("fight.rifle_least", n => n.fightRifleLeast, (n, v) => n.fightRifleLeast = v);
             H<ShepherdNumbers>("fight.rifle_most", n => n.fightRifleMost, (n, v) => n.fightRifleMost = v);

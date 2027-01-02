@@ -8,7 +8,8 @@ namespace GE.Survival.Shepherd
     /// <summary>What a mood asks of the neck: where to look (the feet of it, in the world), how fast, how it holds itself. Everything 0 = a plain watch</summary>
     public struct NeckPose
     {
-        public bool On; public Vector3 To; /// <summary>Degrees a second; 0 = shepherd.lamp_turn_deg_s</summary>
+        public bool On; public Vector3 To; /// <summary>A mood, not the plain watch</summary>
+        public bool Mood; /// <summary>Degrees a second; 0 = shepherd.lamp_turn_deg_s</summary>
         public float DegS; /// <summary>m the head comes nearer to what it looks at (minus: draws back), m aside, m higher</summary>
         public float Reach, Aside, Higher; /// <summary>m over the feet of what it looks at; 0 = as high as it always is</summary>
         public float Low; /// <summary>It rears: as high as the neck goes, as long as he still has it on his screen</summary>
@@ -27,17 +28,19 @@ namespace GE.Survival.Shepherd
         public float S { get; private set; } /// <summary>The player it is about, -1 = none; and where they are, or were</summary>
         public int Who { get; private set; } = -1; public Vector3 At { get; private set; } /// <summary>How often it changed; how often it went to another spot (a check's)</summary>
         public int Changes { get; private set; } public int Spots { get; private set; } public bool Stares { get; private set; }
-        float hitLeft, whoT, lostT = 999f, newLeft, spotT, spotS, goS, yaw; bool saw;
+        float hitLeft, calmT = 999f, whoT, lostT = 999f, newLeft, spotT, spotS, goS, yaw; bool saw;
 
-        /// <summary>It was hurt by this player. known: it knows of them, or it is looking for who shoots (a little harm from somebody it does not see gives them not away)</summary>
-        public void Hurt(int player, Vector3 from, bool known)
+        /// <summary>It was hurt by this player. known: it knows of them, or it is looking for who shoots (a little harm from somebody it does not see gives them not away). broke: a part came off. One outburst lasts shepherd.lamp_angry_s, rounds do not make it longer; the next one comes shepherd.lamp_angry_again_s after it, or when a part breaks: in between it watches, also under fire</summary>
+        public void Hurt(int player, Vector3 from, bool known, bool broke = false)
         {
-            if (!known || n.lampAngryS <= 0f) return; if (hitLeft > 0f && player != Who && whoT < n.lampHoldS) { hitLeft = n.lampAngryS; return; } Who = player; whoT = 0f; At = from; hitLeft = n.lampAngryS;
+            if (!known || n.lampAngryS <= 0f) return; if (hitLeft > 0f) { if (player != Who && whoT >= n.lampHoldS) { Who = player; whoT = 0f; At = from; } return; } if (calmT < n.lampAngryAgainS && !broke) return; Who = player; whoT = 0f; At = from; hitLeft = n.lampAngryS;
         }
+        /// <summary>The moods are off (shepherd.lamp_moods 0)</summary>
+        public void Off() { Kind = LampMood.Watch; Who = -1; S = hitLeft = newLeft = 0f; calmT = 999f; saw = false; lostT = 999f; Stares = false; }
         /// <summary>One step. shown: its neck is up. works: lamp and machine live. on: the player its lamp would be on, -1 = nobody, at. look: it turns to a place where shots came from, there. lost: where it last saw anybody. knows: where a player is, if it knows of them</summary>
         public void Step(float dt, bool shown, bool works, int on, Vector3 at, bool look, Vector3 there, Vector3 self, Vector3 front, Vector3 lost, System.Func<int, Vector3?> knows)
         {
-            whoT += dt; bool sees = on >= 0; if (sees && !saw && lostT >= n.lampCuriousAgainS) newLeft = n.lampCuriousS; lostT = sees ? 0f : lostT + dt; saw = sees; hitLeft = Mathf.Max(0f, hitLeft - (shown ? dt : 0f)); if (!works) { hitLeft = newLeft = 0f; }
+            whoT += dt; bool sees = on >= 0; if (sees && !saw && lostT >= n.lampCuriousAgainS) newLeft = n.lampCuriousS; lostT = sees ? 0f : lostT + dt; saw = sees; if (hitLeft > 0f) { hitLeft = Mathf.Max(0f, hitLeft - (shown ? dt : 0f)); calmT = 0f; } else calmT += dt; if (!works) { hitLeft = newLeft = 0f; }
             bool spotted = sees && newLeft > 0f; var want = hitLeft > 0f ? LampMood.Angry : spotted || (look && !sees) ? LampMood.Curious : sees || (Kind != LampMood.Searching && lostT < n.lampMoodHoldS) ? LampMood.Watch : LampMood.Searching; // out of sight for a moment: it keeps its eye where he was
             if (want != Kind && (Rank(want) > Rank(Kind) || S >= n.lampMoodHoldS || !shown)) { if (Kind == LampMood.Curious) newLeft = want == LampMood.Watch ? 0f : newLeft; if (want == LampMood.Angry) newLeft = 0f; Kind = want; S = 0f; Changes++; if (want == LampMood.Searching) First(self, front, lost); }
             if (shown) { S += dt; if (Kind == LampMood.Curious) newLeft = Mathf.Max(0f, newLeft - dt); }
@@ -57,19 +60,19 @@ namespace GE.Survival.Shepherd
         void Spot(float dt, Vector3 self, Vector3 front)
         {
             spotT += dt; Stares = spotT >= goS; if (spotT < spotS) return; Spots++; float was = yaw; float a = Roll.Share(seed, id, Spots, 401), b = Roll.Share(seed, id, Spots, 402), c = Roll.Share(seed, id, Spots, 403), side = Spots % 3 == 2 ? Mathf.Sign(was) : -Mathf.Sign(was); // mostly over to the other side, now and then a little further on
-            yaw = side * Mathf.Lerp(0.25f, 1f, a) * n.lampSearchWideDeg; if (Mathf.Abs(yaw - was) < 15f) yaw = was > 0f ? was - 25f : was + 25f; spotM = Mathf.Lerp(5f, 18f, b); spotT = 0f; goS = Mathf.Abs(yaw - was) / Mathf.Max(5f, n.lampSearchDegS) + n.lampEaseS * 2f; spotS = goS + n.lampSearchHoldS * Mathf.Lerp(0.6f, 1.4f, c);
+            yaw = side * Mathf.Lerp(0.25f, 1f, a) * n.lampSearchWideDeg; if (Mathf.Abs(yaw - was) < 15f) yaw = was > 0f ? was - 25f : was + 25f; spotM = Mathf.Lerp(12f, 30f, b) /* far off: over him, not at his feet */; spotT = 0f; goS = Mathf.Abs(yaw - was) / Mathf.Max(5f, n.lampSearchDegS) + n.lampEaseS * 2f; spotS = goS + n.lampSearchHoldS * Mathf.Lerp(0.6f, 1.4f, c);
         }
 
         /// <summary>What the neck does for it now</summary>
         public NeckPose Pose(float clock)
         {
-            var p = new NeckPose { On = true, To = At };
+            var p = new NeckPose { On = true, To = At, Mood = Kind != LampMood.Watch };
             switch (Kind)
             {
-                case LampMood.Searching: p.DegS = n.lampSearchDegS; p.Reach = n.lampSearchReachM * (Stares ? 1f : 0f); p.Higher = Stares ? -0.5f * n.lampSearchReachM : 0f; p.Tilt = Stares ? n.lampSearchTiltDeg * (Spots % 2 == 0 ? 1f : -1f) : 0f; break;
+                case LampMood.Searching: p.DegS = n.lampSearchDegS; p.Reach = n.lampSearchReachM * (Stares ? 1f : 0f); p.Higher = n.lampSearchHighM; p.Tilt = Stares ? n.lampSearchTiltDeg * (Spots % 2 == 0 ? 1f : -1f) : 0f; break;
                 case LampMood.Curious:
                 {
-                    float a = 0.6f, b = a + Mathf.Max(0.3f, n.lampCuriousTiltS), c = b + Mathf.Max(0.3f, n.lampCuriousTiltS); p.DegS = n.lampCuriousDegS; p.Reach = n.lampCuriousReachM; p.Higher = -0.4f * n.lampCuriousReachM; float way = S < a ? 0f : S < b ? 1f : S < c ? -0.8f : Roll.Share(seed, id, (int)((S - c) / Mathf.Max(0.3f, n.lampCuriousTiltS)), 411) * 1.4f - 0.7f; p.Tilt = way * n.lampCuriousTiltDeg; p.Aside = way * 0.35f; // one way, then the other
+                    float a = 0.6f, b = a + Mathf.Max(0.3f, n.lampCuriousTiltS), c = b + Mathf.Max(0.3f, n.lampCuriousTiltS); p.DegS = n.lampCuriousDegS; p.Reach = n.lampCuriousReachM; p.Higher = -0.4f * n.lampCuriousReachM; float way = S < a ? 0f : S < b ? 1f : S < c ? -0.8f : Roll.Share(seed, id, (int)((S - c) / Mathf.Max(0.3f, n.lampCuriousTiltS)), 411) * 1.4f - 0.7f; if (S >= c) { p.Reach += 0.6f; p.Higher -= 0.8f; } p.Tilt = way * n.lampCuriousTiltDeg; p.Aside = way * 0.35f; // one way, then the other, then nearer and lower
                     int k = (int)(S / 0.9f); p.Beside = new Vector2(Roll.Share(seed, id, k, 412) * 2f - 1f, Roll.Share(seed, id, k, 413) - 0.5f) * n.lampCuriousNudgeDeg; break; // small slow corrections
                 }
                 case LampMood.Angry:

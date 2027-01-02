@@ -196,7 +196,7 @@ namespace GE.Survival.Shepherd
             }
         }
         // the port on the nose of the bare head. STAND-IN (Art 2 makes the real one): a black collar and a hot round hole in it, seen once the cowl is off. Its place on the head: measured on the model at frame 790
-        static readonly Vector3 portAt = new Vector3(0f, 1.332f, 2.002f), portLooks = new Vector3(0f, -0.41413f, 0.91021f); MeshRenderer portHole, portRim; float portFlash;
+        /* in the head's own axes, by rows: shepherd.head_weak_* */ Vector3 portAt => new Vector3(n.headWeakRightM, n.headWeakUpM, n.headWeakAheadM); Vector3 portLooks => Quaternion.Euler(n.headWeakDownDeg, n.headWeakTurnDeg, 0f) * Vector3.forward; MeshRenderer portHole, portRim; float portFlash;
         public Vector3 PortAt => tr[Head].TransformPoint(portAt); public Vector3 PortLooks => tr[Head].TransformDirection(portLooks).normalized; public bool PortOpen => portHole && portHole.enabled;
         /// <summary>A round from there that met the head here went into the small port</summary>
         public bool IntoPort(Vector3 from, Vector3 point) => off.Contains("shepherd_hood") && HeadPort.Meets(from, point, PortAt, PortLooks, n.headWeakM);
@@ -204,7 +204,7 @@ namespace GE.Survival.Shepherd
         void Port(float dt)
         {
             bool on = off.Contains("shepherd_hood") && n.headWeakM > 0f && squad.BurstLeft <= 0f; if (!portHole) { if (!on) return; portHole = Disc("Head_Port (stand-in)", 0f, 1f, 0f, 0f); portRim = Disc("Head_Port_Collar (stand-in)", 1f, 1.24f, 0.01f, -0.12f); }
-            portHole.enabled = portRim.enabled = on; if (!on) return; var size = Vector3.one * (n.headWeakM * 0.5f); portHole.transform.localScale = portRim.transform.localScale = new Vector3(size.x, size.y, 1f); portFlash = Mathf.Max(0f, portFlash - dt * 4f);
+            portHole.enabled = portRim.enabled = on; if (!on) return; foreach (var q in new[] { portHole.transform, portRim.transform }) { q.localPosition = portAt; q.localRotation = Quaternion.LookRotation(portLooks, Vector3.up); } var size = Vector3.one * (n.headWeakM * 0.5f); portHole.transform.localScale = portRim.transform.localScale = new Vector3(size.x, size.y, 1f); portFlash = Mathf.Max(0f, portFlash - dt * 4f);
             var hot = squad.Life.Dead ? Color.black : new Color(1.3f, 0.36f, 0.09f) * (0.8f + 0.2f * Mathf.Sin(clock * 3f)); mpb.SetColor("_BaseColor", new Color(0.25f, 0.1f, 0.05f)); mpb.SetColor("_EmissionColor", hot + new Color(9f, 8f, 6f) * portFlash); portHole.SetPropertyBlock(mpb); mpb.SetColor("_BaseColor", new Color(0.03f, 0.03f, 0.035f)); mpb.SetColor("_EmissionColor", Color.black); portRim.SetPropertyBlock(mpb);
         }
         // a flat ring (or a whole disc) that looks along +Z, with a skirt behind its outer rim

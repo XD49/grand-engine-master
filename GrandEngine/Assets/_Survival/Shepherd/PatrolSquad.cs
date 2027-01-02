@@ -258,7 +258,7 @@ namespace GE.Survival.Shepherd
         /// <summary>A round met it, whatever it did: on the frame too, where it hurts nothing</summary>
         public void Struck(int player, Vector3 from, string part, float dmg)
         {
-            if (!Life.Dead) Mood.Hurt(player, from, Knows(player) || Search.On);
+            if (!Life.Dead) { if (moods) Mood.Hurt(player, from, Knows(player) || Search.On); }
             if (!Life.Dead && Fights) angry = true;
             WasHit?.Invoke(new ShepherdHit { Shepherd = Id, Player = player, From = from, Strength = dmg, Part = part });
         }
@@ -266,7 +266,7 @@ namespace GE.Survival.Shepherd
         public HitAnswer HitShepherd(int player, Vector3 from, string part, float dmg, string side = null, bool weak = false)
         {
             if (Life.Dead) return new HitAnswer { Blocked = true }; Events.Clear(); // a round into the dead one wipes nothing nobody has read
-            int body = BodyStage, core = CoreStage; bool head = weak && Life.Kind[part].Kind == EnemyPart.Head; /* weak: it went into the small port (HeadPort) */ var a = Life.Hit(player, part, head ? dmg * n.headCritX : dmg, side); Struck(player, from, part, dmg); if (head && !a.Blocked) { a.Critical = true; Show(ShepherdSignKind.CriticalHit, part); } if (a.Died) { Die(a.ThroughCore); return a; }
+            int body = BodyStage, core = CoreStage; bool head = weak && Life.Kind[part].Kind == EnemyPart.Head; /* weak: it went into the small port (HeadPort) */ var a = Life.Hit(player, part, head ? dmg * n.headCritX : dmg, side); Struck(player, from, part, dmg); if (moods && a.Broke != null && !Life.Dead) Mood.Hurt(player, from, Knows(player) || Search.On, true); if (head && !a.Blocked) { a.Critical = true; Show(ShepherdSignKind.CriticalHit, part); } if (a.Died) { Die(a.ThroughCore); return a; }
             while (body < BodyStage) Show(ShepherdSignKind.BodyStage, "shepherd_body", ++body); while (core < CoreStage) Show(ShepherdSignKind.CoreStage, "shepherd_core", ++core); if (a.Broke != null && Life.Kind[a.Broke].Kind == EnemyPart.Component) Show(ShepherdSignKind.ModuleBroken, a.Broke);
             if (Search.Hurt(from, dmg, a.Broke != null, Fights)) angry = true; if (Search.Began) Say(PatrolEventKind.Heeds, At); bool plate = a.Broke != null && Life.Kind[a.Broke].Kind == EnemyPart.Plate; string opened = plate ? Life.Kind[a.Broke].Side : "";
             Wall.ShotAtShepherd(player, from, dmg, opened.Length > 0); if (plate) PlateLost?.Invoke(new PlateLoss { Shepherd = Id, Player = player, Plate = a.Broke, Side = opened, Way = WayOf(opened), From = from }); return a;
@@ -287,9 +287,9 @@ namespace GE.Survival.Shepherd
         /// <summary>Its lamp's neck and head (LampHead.cs)</summary>
         public readonly LampHead LampHead = new LampHead(); public float LampUp => LampHead.Up; public Vector2 LampAim => LampHead.Aim; bool planted => State == ShepherdState.Plants || State == ShepherdState.Stands || State == ShepherdState.Charges; float stillT;
         /// <summary>Its neck is up: planted, and while it stands and looks (shepherd.lamp_up_standing); on the walk, and when it pulls its staff out to come after somebody, it hangs</summary>
-        bool NeckUp => planted || n.lampUpStanding > 0.5f && !follows && (State == ShepherdState.Pulls || State == ShepherdState.Looks && (stillT > 0.5f || LampUp > 0f));
+        bool moods => n.lampMoods > 0.5f; bool NeckUp => planted || moods && n.lampUpStanding > 0.5f && !follows && (State == ShepherdState.Pulls || State == ShepherdState.Looks && (stillT > 0.5f || LampUp > 0f));
         /// <summary>What its neck shows: its mood (NeckMood.cs)</summary>
-        public NeckMood Mood => mood ?? (mood = new NeckMood(n, seed, Id)); NeckMood mood; LampMood IShepherdLamp.LampMood => Mood.Kind; public int LampMoodOf => Mood.Who;
+        public NeckMood Mood => mood ?? (mood = new NeckMood(n, seed, Id)); NeckMood mood; LampMood IShepherdLamp.LampMood => moods ? Mood.Kind : LampMood.Watch; public int LampMoodOf => Mood.Who;
         bool Knows(int player) => player >= 0 && Eyes.Players.TryGetValue(player, out var k) && (!Eyes.Alone || k.Own); System.Func<int, Vector3?> where; Vector3? Where(int player) => Knows(player) ? Eyes.Players[player].At : (Vector3?)null;
         public int LampOn => NeckUp && !LampBroken && n.lampTurnDegS > 0f ? lampTo : -1; int lampTo = -1; float lampOther;
         // which player its one lamp is on: the nearest it knows of, and that one still until another has been nearer for shepherd.lamp_hold_s, or it has lost him
@@ -297,7 +297,7 @@ namespace GE.Survival.Shepherd
         void Lamp(float dt)
         {
             bool dead = State == ShepherdState.Dead, works = !LampBroken && !dead; stillT = State == ShepherdState.Looks ? stillT + dt : 0f; if (!dead) LampWho(dt); var front = BodyFace.sqrMagnitude > 0.01f ? BodyFace : Face; bool up = dead ? LampUp > 0f : NeckUp, moves = n.lampTurnDegS > 0f;
-            if (lampTo >= 0 && !Eyes.Players.ContainsKey(lampTo)) lampTo = -1; Mood.Step(dt, LampUp > 0.5f, works, lampTo, lampTo >= 0 ? Eyes.Players[lampTo].At : At, Search.On, Search.Aim, At, front, LastSeen, where ?? (where = Where)); var pose = Mood.Pose(Clock); if (!moves) pose = default; LampHead.Step(dt, up, works, At, front, pose.On, pose.To, kicks, Clock, n, pose);
+            if (lampTo >= 0 && !Eyes.Players.ContainsKey(lampTo)) lampTo = -1; if (!moods) { Mood.Off(); bool on = LampOn >= 0; LampHead.Step(dt, up, works, At, front, on, on ? Eyes.Players[lampTo].At : At, kicks, Clock, n); return; } Mood.Step(dt, LampUp > 0.5f, works, lampTo, lampTo >= 0 ? Eyes.Players[lampTo].At : At, Search.On, Search.Aim, At, front, LastSeen, where ?? (where = Where)); var pose = Mood.Pose(Clock); if (!moves) pose = default; LampHead.Step(dt, up, works, At, front, pose.On, pose.To, kicks, Clock, n, pose);
         }
         /// <summary>A round met its lamp, whole or broken: it swings away from the shot. from, at: the shooter and the place it was met. Harm is HitShepherd's</summary>
         public void KickLamp(int player, Vector3 from, Vector3 at, bool broke)

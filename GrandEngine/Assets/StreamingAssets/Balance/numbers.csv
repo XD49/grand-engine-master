@@ -565,31 +565,36 @@ shepherd.lamp_head_deg,110,NECK: most degrees the lamp turns away from the last 
 shepherd.lamp_low_m,2.7,NECK: lowest the lamp comes over the feet of its player m,1,8
 shepherd.lamp_view_deg,18,NECK: most degrees the lamp stays over his own line of sight (so it is on his screen when he is close),0,70
 shepherd.lamp_view_back_m,3.5,NECK: how far behind him his view is taken to be m,0,10
+shepherd.lamp_moods,1,NECK MOODS: 1 = searching; curious and angry on top of the watching; 0 = it only watches as approved on 2 Jan,0,1
+shepherd.lamp_angry_again_s,10,ANGRY: seconds of plain watching before rounds can make it angry again (a part that breaks does at once),0,120
+shepherd.lamp_sway_deg,3,NECK: degrees it moves by itself while it watches and holds still; 0 = not at all,0,20
+shepherd.lamp_off_port,0,NECK: 1 = the lamp keeps out of the line from his eyes to the weak place on the head,0,1
 shepherd.lamp_up_standing,1,NECK: 1 = it is up too while the machine stands and looks (before it plants; after it lost him); 0 = only planted,0,1
 shepherd.lamp_ease_s,0.35,NECK motor: seconds each joint takes to get up to speed (and to brake),0.02,2
 shepherd.lamp_start_deg,3,NECK motor: degrees a joint may be off its place before its motor starts,0.5,20
 shepherd.lamp_settle_deg,1.2,NECK motor: degrees of the knock when a joint stops,0,10
 shepherd.lamp_settle_s,0.4,NECK motor: seconds until that knock is over,0.05,2
-shepherd.lamp_tilt_deg_s,30,NECK: degrees a second the head leans to a side,2,180
+shepherd.lamp_tilt_deg_s,45,NECK: degrees a second the head leans to a side,2,180
 shepherd.lamp_mood_hold_s,1.5,MOOD: a mood lasts this long at least (being hurt breaks in at once),0,20
 shepherd.lamp_search_deg_s,32,SEARCHING: degrees a second from spot to spot,5,180
-shepherd.lamp_search_hold_s,1.8,SEARCHING: seconds it stares at a spot (0.6 to 1.4 times this),0.2,10
+shepherd.lamp_search_hold_s,2.2,SEARCHING: seconds it stares at a spot (0.6 to 1.4 times this),0.2,10
 shepherd.lamp_search_wide_deg,80,SEARCHING: how far to each side it looks,10,160
 shepherd.lamp_search_tilt_deg,6,SEARCHING: degrees the head leans while it stares,0,45
 shepherd.lamp_search_reach_m,0.6,SEARCHING: m the head comes nearer to the spot while it stares,0,2
-shepherd.lamp_curious_s,6,CURIOUS: seconds after it finds a player; 0 = never,0,30
+shepherd.lamp_search_high_m,-1,SEARCHING: m the head stands higher than when it watches from afar (minus: lower and more bent),-4,2
+shepherd.lamp_curious_s,7,CURIOUS: seconds after it finds a player; 0 = never,0,30
 shepherd.lamp_curious_again_s,4,CURIOUS: only when it had seen nobody for this long,0,60
 shepherd.lamp_curious_deg_s,45,CURIOUS: degrees a second,5,180
-shepherd.lamp_curious_tilt_deg,26,CURIOUS: degrees the head leans; one way and then the other,0,60
-shepherd.lamp_curious_tilt_s,2.2,CURIOUS: seconds it holds each lean,0.3,10
+shepherd.lamp_curious_tilt_deg,38,CURIOUS: degrees the head leans; one way and then the other,0,60
+shepherd.lamp_curious_tilt_s,1.8,CURIOUS: seconds it holds each lean,0.3,10
 shepherd.lamp_curious_reach_m,1.2,CURIOUS: m the neck cranes towards him,0,2.5
 shepherd.lamp_curious_nudge_deg,3,CURIOUS: degrees of its small slow corrections,0,15
-shepherd.lamp_angry_s,6,ANGRY: seconds after the last round that hurt it; 0 = never,0,60
+shepherd.lamp_angry_s,6,ANGRY: seconds one outburst lasts; 0 = never,0,60
 shepherd.lamp_angry_deg_s,90,ANGRY: degrees a second,5,240
-shepherd.lamp_angry_rear_s,1.1,ANGRY: seconds the neck rears up and back first,0,5
+shepherd.lamp_angry_rear_s,1.4,ANGRY: seconds the neck rears up and back first,0,5
 shepherd.lamp_angry_back_m,2.2,ANGRY: m it draws back as it rears,0,4
 shepherd.lamp_angry_reach_m,1.6,ANGRY: m the head then comes forward at him,0,2.5
-shepherd.lamp_angry_low_m,2.9,ANGRY: how low it comes; m over his feet,1.5,6
+shepherd.lamp_angry_low_m,2.4,ANGRY: how low it comes; m over his feet,1.5,6
 shepherd.lamp_angry_tremble_deg,0.7,ANGRY: degrees it trembles in short bursts while it stares; 0 = not,0,5
 shepherd.lamp_flinch_deg,12,NECK: degrees a round throws the head,0,90
 shepherd.lamp_flinch_s,0.5,NECK: seconds until the head is back,0.05,6
@@ -607,6 +612,11 @@ shepherd.armour_bright,1,times the light its bone white plates give back: 1 = Ar
 shepherd.charge_look,0,how the charged strike shows on its weight: 0 = the weight glows brighter and brighter; 1 = it spins round the staff (Art 2's two looks; the director has not picked),0,1
 shepherd.head_crit_x,1.5,A CRITICAL HIT: its cowl is off and a round goes into the small port on its nose: times the harm to the body (the director 2 Jan: a try); nothing else has a multiplier and the rest of the head is body,0,10
 shepherd.head_weak_m,0.25,the small port on its nose: m across; only a round that goes in through it from before it is a critical hit (0 = no weak place),0,1
+shepherd.head_weak_right_m,0,HEAD: m the middle of the weak place is to the right; in the head's own axes,-3,3
+shepherd.head_weak_up_m,1.332,HEAD: m the middle of the weak place is up; in the head's own axes,-3,4
+shepherd.head_weak_ahead_m,2.002,HEAD: m the middle of the weak place is ahead; in the head's own axes,-3,4
+shepherd.head_weak_turn_deg,0,HEAD: degrees the weak place looks to the right,-180,180
+shepherd.head_weak_down_deg,24.465,HEAD: degrees the weak place looks down in the head's own axes (planted that is 10 below level),-90,90
 roll.safe_from_s,0.05,s after he presses his roll until no attack can hurt him (Lead stand-in),0,0.5
 roll.safe_s,0.2,s his roll keeps him safe from every attack even if it goes through him (the director 2 Jan: 0.2); 0 = never,0,1
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60

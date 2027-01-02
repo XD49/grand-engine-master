@@ -13,7 +13,7 @@ namespace GE.Survival.Shepherd.Room.EditorTools
     {
         static IEnumerator Sixteen()
         {
-            var H = Q.LampHead; WalkFilm eyes = null, side = null; var marks = new List<string>(); string had = ""; float free = 9f, bend = 0f, worst = 0f, fast = 0f, tiltL = 0f, tiltR = 0f, high = 0f, low = 99f, settled = 0f; var lastLook = Vector3.forward; Func<Vector3> wide = () => By(-9.5f, 3.4f, 8.5f), mid = () => By(0f, 4.3f, 1f);
+            var H = Q.LampHead; WalkFilm eyes = null, side = null; var marks = new List<string>(); string had = ""; float free = 9f, bend = 0f, worst = 0f, fast = 0f, tiltL = 0f, tiltR = 0f, high = 0f, low = 99f, settled = 0f; var lastLook = Vector3.forward; Func<Vector3> wide = () => By(-9.5f, 3.4f, 8.5f), mid = () => By(0f, 4.7f, 1f);
             float Off() { var l = F.Crane.Swing.Looks; return Vector3.Angle(l, R.Me + Vector3.up * 1.1f - F.Crane.PlaceOf("shepherd_lamp")); }
             void Clear() { free = 9f; bend = worst = fast = tiltL = tiltR = high = settled = 0f; low = 99f; lastLook = F.Crane.Swing.Looks; }
             void Roll()
@@ -28,7 +28,7 @@ namespace GE.Survival.Shepherd.Room.EditorTools
             bool film = Environment.GetEnvironmentVariable("MOOD_FILM") == "1";
             foreach (bool filmed in film ? new[] { false, true } : new[] { false })
             {
-                R.GateHidden = true; yield return Fresh(-R.Forward * 14f, filmed ? "the clip of its moods" : "the moods of its neck"); Front(filmed ? 8.5f : 12f); Q.Path.Stand(99f); yield return Keep(() => Q.State == ShepherdState.Looks && Q.LampUp > 0.95f, 6f); Check(Q.LampUp > 0.95f, "it stands and looks: its neck is up"); if (filmed) { eyes = new WalkFilm(Path.Combine(outDir, "mood_eyes")) { Soft = 1000f, Fov = Camera.main.fieldOfView }; side = new WalkFilm(Path.Combine(outDir, "mood_side")) { Fov = 34f }; had = ""; tight = true; }
+                R.GateHidden = true; yield return Fresh(-R.Forward * 14f, filmed ? "the clip of its moods" : "the moods of its neck"); Front(filmed ? 8.5f : 12f); Q.Path.Stand(99f); yield return Keep(() => Q.State == ShepherdState.Looks && Q.LampUp > 0.95f, 6f); Check(Q.LampUp > 0.95f, "it stands and looks: its neck is up"); if (filmed) { eyes = new WalkFilm(Path.Combine(outDir, "mood_eyes")) { Soft = 1000f, Fov = Camera.main.fieldOfView }; side = new WalkFilm(Path.Combine(outDir, "mood_side")) { Fov = 38f }; had = ""; tight = true; }
                 // nobody there
                 Clear(); int s0 = Q.Mood.Spots; yield return Go(5f, () => filmed ? false : Q.Mood.Stares && Q.Mood.S > 2.5f); yield return Both("g_1_searching_a"); yield return Go(filmed ? 11f : 9f, () => !filmed && Q.Mood.Spots >= s0 + 2 && Q.Mood.Stares); yield return Both("g_1_searching_b"); Check(Q.Mood.Kind == LampMood.Searching && Q.LampOn == -1 && Q.Mood.Spots > s0, $"nobody there: it is searching, {Q.Mood.Spots - s0} spots"); Debug.Log("ROOMGATE " + Say("searching")); Sound();
                 // it finds him
