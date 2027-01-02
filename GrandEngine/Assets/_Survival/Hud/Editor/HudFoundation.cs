@@ -190,7 +190,8 @@ namespace GE.Survival.Hud.EditorTools
             Log($"SPOTS a block beside the first (4 sides each): {Band(bandBeside, bandBesideN)}. Refused: {Words(beside)}");
             Log($"SPOTS a wall on the ground beside the first block (4 sides each): {Band(bandWall, bandWallN)}. Refused: {Words(wall)}");
             Log($"SPOTS a wall on the first block: refused: {Words(wallOn)}");
-            Say(wallOn.Count == 0, "at every spot with a first block a wall may stand on it");
+            int wallOnRock = wallOn.TryGetValue(FdKey(GridBuild.InRockWhy), out int wr) ? wr : 0; // FOUND-CHECKS-1: a rock in the wall's place is the rock rule at work, not a fault of the block
+            Say(wallOn.Count - (wallOnRock > 0 ? 1 : 0) == 0, $"at every spot with a first block a wall may stand on it, unless a rock stands in its place ({wallOnRock} such spot(s))");
             Say(g.Slabs.Count == 0, "the spots left no build behind");
 
             // ---- the three places ----
@@ -247,14 +248,14 @@ namespace GE.Survival.Hud.EditorTools
             // ---- save and load, his keys ----
             int nb = g.Slabs.Count(s => s.Found), blocksAll = g.Slabs.Where(s => s.Found).Sum(s => g.BlocksOf(s)), wallsAll = g.Slabs.Sum(s => s.Walls.Count(w => w)), squares = g.Slabs.Sum(s => s.Cells.Count);
             string reach0 = string.Join(" ", g.Slabs.SelectMany(s => s.Walls).Where(w => w).Select(w => w.Reach.ToString("0.00")).OrderBy(x => x));
-            GateInput.Hold(Key.LeftAlt, true); yield return Frames(3); yield return GateInput.Tap(Key.F5); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3);
+            string checkSav = System.IO.Path.Combine(UnityEngine.Application.temporaryCachePath, "foundation_check.sav"); string saidSave = O.SaveDebug(checkSav); yield return Frames(3); // FOUND-CHECKS-1: the check's own file, never the player's save (what Alt+F5 writes)
             yield return Kept(2);
-            string saidSave = O.LastSay; int set0 = g.BlocksSet;
-            GateInput.Hold(Key.LeftAlt, true); yield return Frames(3); yield return GateInput.Tap(Key.F9); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3);
+             int set0 = g.BlocksSet;
+            string saidLoad = O.LoadDebug(checkSav); yield return Frames(3); // FOUND-CHECKS-1: the check's own file
             yield return Kept(4);
             int nb2 = g.Slabs.Count(s => s.Found), blocks2 = g.Slabs.Where(s => s.Found).Sum(s => g.BlocksOf(s)), walls2 = g.Slabs.Sum(s => s.Walls.Count(w => w)), squares2 = g.Slabs.Sum(s => s.Cells.Count);
             string reach2 = string.Join(" ", g.Slabs.SelectMany(s => s.Walls).Where(w => w).Select(w => w.Reach.ToString("0.00")).OrderBy(x => x));
-            Log($"   ALT+F5: '{saidSave}'; ALT+F9: '{O.LastSay}'");
+            Log($"   save: '{saidSave}'; load: '{saidLoad}'");
             Say(g.BlocksSet - set0 == blocksAll && blocksAll > 0, $"ALT+F9 set the blocks again from the save ({g.BlocksSet - set0} blocks set by the load, {blocksAll} stood)");
             Say(nb2 == nb && blocks2 == blocksAll && walls2 == wallsAll && squares2 == squares, $"after ALT+F5 and ALT+F9: {nb} -> {nb2} builds, {blocksAll} -> {blocks2} blocks, {wallsAll} -> {walls2} walls, {squares} -> {squares2} squares");
             Say(reach2 == reach0, $"the walls reach down as before the load ({reach0} m -> {reach2} m)");

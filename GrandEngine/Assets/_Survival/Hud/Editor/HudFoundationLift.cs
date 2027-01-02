@@ -497,11 +497,11 @@ namespace GE.Survival.Hud.EditorTools
             var wb = caseK.Select(k => FlState(FlWood(s, k))).ToArray(); var tops = caseK.Select(k => g.BaseY(s, k, s.Cells[k].BlockLv)).ToArray(); int fireBlocks = g.BlocksOf(s);
             var cellsAt = caseK.Select(k => g.CellWorld(s, k)).ToArray(); float sYaw = s.Yaw;
             var stonesB = Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None).Where(t => (Flat3(t.transform.position) - Flat3(cellsAt[1])).magnitude < 0.7f && t.transform.position.y > tops[1] - 0.02f).Count();
-            GateInput.Hold(Key.LeftAlt, true); yield return Frames(3); yield return GateInput.Tap(Key.F5); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3);
-            yield return Kept(2); string saidSave = O.LastSay;
-            GateInput.Hold(Key.LeftAlt, true); yield return Frames(3); yield return GateInput.Tap(Key.F9); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3);
+            string checkSav = System.IO.Path.Combine(UnityEngine.Application.temporaryCachePath, "foundation_lift_check.sav"); string saidSave = O.SaveDebug(checkSav); yield return Frames(3); // FOUND-CHECKS-1: the check's own file, never the player's save (what Alt+F5 writes)
+            yield return Kept(2);
+            string saidLoad = O.LoadDebug(checkSav); yield return Frames(3); // FOUND-CHECKS-1: the check's own file
             yield return Kept(5);
-            Log($"   ALT+F5: '{saidSave}'; ALT+F9: '{O.LastSay}'");
+            Log($"   save: '{saidSave}'; load: '{saidLoad}'");
             GridBuild.Slab Near(Vector3 p) => g.Slabs.Where(x => x.Found).OrderBy(x => (Flat3(x.At) - Flat3(p)).magnitude).FirstOrDefault();
             var cs2 = Near(best); var s2 = Near(second);
             Say(cs2 != null && s2 != null && cs2 != s2 && g.BlocksOf(cs2) == colBlocks && g.BlocksOf(s2) == fireBlocks, $"after the load both builds stand with their blocks ({(cs2 != null ? g.BlocksOf(cs2) : 0)} of {colBlocks}, {(s2 != null ? g.BlocksOf(s2) : 0)} of {fireBlocks})");

@@ -192,12 +192,12 @@ namespace GE.Survival.Hud.EditorTools
             string P(GridWall w) => $"{w.transform.position.x:0.00},{w.transform.position.y:0.00},{w.transform.position.z:0.00}";
             var before = os.Walls.Where(w => w).Select(P).OrderBy(x => x).ToList(); Vector3 slabAt = os.At; float l0 = os.Level0;
             Say(!os.Found && os.Frame && before.Count >= 3, $"FORCED, the switch off: an old frame slab with {before.Count} wall pieces stands (one of them on another)");
-            GateInput.Hold(Key.LeftAlt, true); yield return Frames(3); yield return GateInput.Tap(Key.F5); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3);
-            yield return Kept(2); string saidSave = O.LastSay;
+            string checkSav = System.IO.Path.Combine(UnityEngine.Application.temporaryCachePath, "foundation_walk_check.sav"); string saidSave = O.SaveDebug(checkSav); yield return Frames(3); // FOUND-CHECKS-1: the check's own file, never the player's save (what Alt+F5 writes)
+            yield return Kept(2);
             FoundSettings.On = true; int set0 = g.BlocksSet;
-            GateInput.Hold(Key.LeftAlt, true); yield return Frames(3); yield return GateInput.Tap(Key.F9); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3);
+            string saidLoad = O.LoadDebug(checkSav); yield return Frames(3); // FOUND-CHECKS-1: the check's own file
             yield return Kept(4);
-            Log($"   ALT+F5: '{saidSave}'; ALT+F9: '{O.LastSay}'");
+            Log($"   save: '{saidSave}'; load: '{saidLoad}'");
             var ns = g.Slabs.Count == 1 ? g.Slabs[0] : null;
             Say(ns != null && ns.Found && g.BlockOn(ns, Vector2Int.zero) && g.BlocksSet - set0 == 1, $"after the load there is {g.Slabs.Count} build; it is a build of blocks with a first block: {(ns != null && ns.Found && g.BlockOn(ns, Vector2Int.zero))}");
             if (ns != null)
