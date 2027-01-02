@@ -9,13 +9,13 @@ namespace GE.Survival.FireScene
 {
     public sealed class FireAirGlowSettings
     {
-        // a fire of this many kW or more draws no lit air; from half of it up it fades out
-        public float mostKw = 5f;
+        // how soft a big fire's lit air is, m (0 = the ball); and the kW from which a fire is big (it softens from half of it up)
+        public float softM = 2.5f, bigKw = 5f;
     }
 
     // FIRE-LIGHT-FIX-1 (the director, 2 Jan: "every large campfire.. have a glowy orange ball above it"). The ball is the night look's lit air
     // (look.forest_airglow), drawn at each lamp: at the fire's lamp, 0.9 m and more over the wood, and again at the high far lamp of
-    // fire.light_follows_warmth. On: none at the far lamp, none at a big fire, and a small fire's or a torch's sits in its flame. Only what is
+    // fire.light_follows_warmth. On: the same warm haze at both lamps without the hot point in it, and a small fire's or a torch's sits in its flame. Only what is
     // drawn in the air: no lamp is changed. Off (fire.no_air_ball,0): lit air at every lamp, as before.
     public static class FireAirGlow
     {
@@ -24,16 +24,16 @@ namespace GE.Survival.FireScene
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { On = true; S = new FireAirGlowSettings(); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Listen() { LampAir.Own = Air; }
 
-        public static float Share(float kw, float mostKw) => mostKw <= 0f ? 0f : 1f - Mathf.InverseLerp(0.5f * mostKw, mostKw, kw);
+        public static float Soft(float kw, FireAirGlowSettings s) => s.softM * Mathf.InverseLerp(0.5f * s.bigKw, Mathf.Max(0.01f, s.bigKw), kw);
 
-        static void Air(Light lamp, ref Vector3 at, ref float share)
+        static void Air(Light lamp, ref Vector3 at, ref float soft)
         {
             if (!On) return;
             var up = lamp.transform.parent;
             if (!up || !up.TryGetComponent<FireView>(out var v)) return;
-            if (lamp != v.Lamp) { share = 0f; return; }
-            share = Share(v.KwShown, S.mostKw);
-            if (share > 0f && TorchTip.Flame(v, out var f)) at = f;
+            if (lamp != v.Lamp) { soft = S.softM; return; }
+            soft = Soft(v.KwShown, S);
+            if (v.KwShown < S.bigKw && TorchTip.Flame(v, out var f)) at = Vector3.Lerp(f, at, soft / Mathf.Max(0.01f, S.softM));
         }
     }
 
@@ -70,7 +70,8 @@ namespace GE.Survival.FireScene
         static void Rows()
         {
             Where<FireAirGlowSettings>(Live);
-            H<FireAirGlowSettings>("fire.air_glow_most_kw", s => s.mostKw, (s, v) => s.mostKw = v);
+            H<FireAirGlowSettings>("fire.air_glow_soft_m", s => s.softM, (s, v) => s.softM = v);
+            H<FireAirGlowSettings>("fire.air_glow_big_kw", s => s.bigKw, (s, v) => s.bigKw = v);
             SwStatic("fire.no_air_ball", () => FireAirGlow.On, v => FireAirGlow.On = v);
             SwStatic("fire.torch_light_at_tip", () => TorchTip.On, v => TorchTip.On = v);
         }

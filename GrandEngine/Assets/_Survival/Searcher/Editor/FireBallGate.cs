@@ -91,6 +91,7 @@ namespace GE.Survival.Searcher.EditorTools
             var eyeAt = one.Valley.Camera.Cam.transform.position; var aim = far ? (near.transform.position + far.transform.position) * 0.5f : near.transform.position;
             FireAirGlow.On = false; a = Still("fire_3_before_up", eyeAt, aim); FireAirGlow.On = true; b = Still("fire_4_after_up", eyeAt, aim);
             foreach (var l in new[] { near, far }) if (l) { float ra = Red(a, l.transform.position), rb = Red(b, l.transform.position); Say($"  looking up, red at '{l.name}': before {ra:0}, after {rb:0}"); if (l == far && ra >= 0f) Check(ra > rb + 15f, "the ball at the high lamp was there before and is gone"); }
+            float s0 = FireAirGlow.S.softM; foreach (float m in new[] { 1.5f, 4f }) { FireAirGlow.S.softM = m; Still($"fire_4_soft_{m:0.0}", eyeAt, aim); } FireAirGlow.S.softM = s0;
             // what else glows there: each taken out alone, in the same frame
             FireAirGlow.On = false; var quads = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Where(r => r.enabled && r.name == "Halo (look test)").ToArray(); foreach (var r in quads) r.enabled = false; Still("fire_5_before_no_halo", eyeAt, aim); foreach (var r in quads) r.enabled = true;
             FireAirGlow.On = true; foreach (var r in quads) r.enabled = false; Still("fire_6_after_no_halo", eyeAt, aim); foreach (var r in quads) r.enabled = true;
@@ -107,12 +108,21 @@ namespace GE.Survival.Searcher.EditorTools
             var q = Him.position + Him.forward * 0.6f + Vector3.up * 0.3f; var p = wood.W.MakeOf("stick", 4f, 0.9f, 0f, q - Vector3.right * 0.45f, q + Vector3.right * 0.45f); Lit(p); wood.W.Pieces.Add(p); yield return Frames(2);
             bool took = wood.TakeIntoHand(p); Lit(p); yield return Wait(2f); Check(took && wood.Live == p && Held(), "FORCED: a burning stick is in the hand"); if (!Held()) yield break;
             yield return Pair("torch_1", "fresh"); GateInput.Begin(); GateInput.Hold(Key.W, true); yield return Follow("walking", 4f); GateInput.Hold(Key.W, false);
-            float burn = LoopTorch.S.burnGs; LoopTorch.S.burnGs = burn * 10f; yield return Follow("burning shorter (FORCED: ten times as fast)", 14f); LoopTorch.S.burnGs = burn;
-            float drawn = LoopTorch.I && LoopTorch.I.Torches.TryGetValue(p, out var t) ? t.Drawn : -1f; Say($"  {drawn * p.Len:0.00} m of {p.Len:0.00} m left"); yield return Pair("torch_2_short", "burnt shorter");
-            wood.SetDown(); float u = Time.time + 6f; while (Time.time < u && p.Held) yield return null; yield return Wait(1f);
-            var v = FireView.All.Where(o => o && o.isActiveAndEnabled && !o.Held && o.Feet.Count > 0).OrderBy(o => (o.transform.position - p.Mid).magnitude).FirstOrDefault();
-            if (!v || (v.transform.position - p.Mid).magnitude > 1.5f) { Say("  set down: it does not burn on the ground (not judged)"); yield break; }
-            TorchTip.Flame(v, out var f); var l = v.Lamp.transform.position; Say($"  set down: the lamp is {Flat(l - f).magnitude:0.00} m beside the flame, {l.y - f.y:0.00} m over it"); Check(Flat(l - f).magnitude < 0.05f, "set down: the lamp is over the burning end"); Still("torch_3_set_down");
+            float burn = LoopTorch.S.burnGs; LoopTorch.S.burnGs = burn * 100f; yield return Follow("burning shorter (FORCED: a hundred times as fast)", 40f, () => TorchRule.Left(p) < 0.5f); LoopTorch.S.burnGs = burn; yield return Wait(4f);
+            float drawn = LoopTorch.I && LoopTorch.I.Torches.TryGetValue(p, out var t) ? t.Drawn : -1f; Say($"  {drawn * p.Len:0.00} m of {p.Len:0.00} m left"); yield return Pair("torch_2_short", "burnt shorter"); Check(drawn > 0f && drawn < 0.7f, "it did burn shorter");
+            yield return Down(p, "set down", () => wood.SetDown()); p = Stick(); yield return Frames(2); wood.TakeIntoHand(p); Lit(p); yield return Wait(2f); yield return Down(p, "thrown", () => wood.ThrowTop());
+        }
+        static WoodPiece Stick() { var q = Him.position + Him.forward * 0.6f + Vector3.up * 0.3f; var p = wood.W.MakeOf("stick", 4f, 0.9f, 0f, q - Vector3.right * 0.45f, q + Vector3.right * 0.45f); Lit(p); wood.W.Pieces.Add(p); return p; }
+        static IEnumerator Down(WoodPiece p, string what, System.Func<bool> go)
+        {
+            Check(wood.Live == p && go(), $"{what}: it leaves the hand"); yield return Follow(what + ", on its way down", 8f, () => !p.Held, 0);
+            float u = Time.time + 3f, most = 0f, up = 0f; int n = 0; bool shot = false;
+            while (Time.time < u)
+            {
+                Keep(); yield return new WaitForEndOfFrame(); var v = FireView.All.Where(o => o && o.isActiveAndEnabled && !o.Held && o.Feet.Count > 0 && o.Lamp).OrderBy(o => (o.transform.position - p.Mid).magnitude).FirstOrDefault();
+                if (!v || (v.transform.position - p.Mid).magnitude > 1.5f || !TorchTip.Flame(v, out var f)) continue; var l = v.Lamp.transform.position; n++; most = Mathf.Max(most, Flat(l - f).magnitude); up = l.y - f.y; if (!shot && n > 15) { shot = true; Still("torch_3_" + what.Replace(' ', '_')); }
+            }
+            Say($"  {what}: {string.Join(" ", p.S.Select(s => s.S))}, a flame on the ground in {n} frames"); if (n > 0) Check(most < 0.05f, $"{what}: on the ground the lamp is at most {most:0.00} m beside the burning end, {up:0.00} m over it"); else Say($"  {what}: NOT JUDGED on the ground, no flame there");
         }
         static void Lit(WoodPiece p) { for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; p.S[i].Charred = true; } }
         static IEnumerator Pair(string name, string what)
@@ -122,10 +132,10 @@ namespace GE.Survival.Searcher.EditorTools
             Check(h && now < 0.02f, $"{what}: the lamp is {now:0.000} m from the torch's flame, before {was:0.00} m");
         }
         static void Side(string name) { var c = Him.position + Vector3.up * 1.3f; Still(name, c - Him.forward * 2f + Him.right * 1.6f + Vector3.up * 0.3f, c + Him.forward * 0.4f); }
-        static IEnumerator Follow(string what, float s)
+        static IEnumerator Follow(string what, float s, System.Func<bool> till = null, int least = 20)
         {
-            float u = Time.time + s, most = 0f; int n = 0, none = 0; var from = Him.position; while (Time.time < u) { Keep(); yield return new WaitForEndOfFrame(); if (Off(out float m)) { most = Mathf.Max(most, m); n++; } else none++; }
-            Check(n > 20 && most < 0.02f, $"{what} {s:0} s, {Flat(Him.position - from).magnitude:0.0} m: the lamp never more than {most:0.000} m from the flame ({n} frames, {none} without a torch)");
+            float u = Time.time + s, most = 0f; int n = 0, none = 0; var from = Him.position; while (Time.time < u && !(till != null && till())) { Keep(); yield return new WaitForEndOfFrame(); if (Off(out float m)) { most = Mathf.Max(most, m); n++; } else none++; }
+            Check(n > least && most < 0.02f, $"{what} {s:0} s, {Flat(Him.position - from).magnitude:0.0} m: the lamp never more than {most:0.000} m from the flame ({n} frames, {none} without a torch)");
         }
     }
 }

@@ -1203,7 +1203,7 @@ Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and, for the 1
 ### No orange ball over a fire
 
 - **Its name in the file:** `fire.no_air_ball`
-- **What it does:** the night look's lit air (`look.forest_airglow`) is not drawn at a big fire (5 kW and more, row `fire.air_glow_most_kw`; fading out from half of that) nor at the high second lamp over a fire. A small fire's and a torch's sits in the flame. No lamp is changed. With it the dark rays behind trunks (`look.forest_airshafts`) go too at a big fire: they are cut out of that lit air.
+- **What it does:** the night look's lit air (`look.forest_airglow`) at a big fire (5 kW and more, row `fire.air_glow_big_kw`) and at the high second lamp over a fire is a wide soft haze (row `fire.air_glow_soft_m`) without the hot point in its middle. A small fire's and a torch's sits in the flame. No lamp is changed.
 - **Default: ON.**
 - **To turn it off (the old way):** write `fire.no_air_ball,0`
 

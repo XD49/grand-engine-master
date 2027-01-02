@@ -30,6 +30,7 @@ Shader "GE/Survival/Look/ForestAirVeil"
             float4 _GEF_AirSlope;            // xy = the ground's slope under this camera (rise per metre along x and z)
             float4 _GEF_AirMist;             // x = the ground's height under this camera, y = mist height m (falls to 1/e), z = thickness per m at the ground, w = patch size m
             float4 _GEF_AirL0, _GEF_AirL1, _GEF_AirL2, _GEF_AirL3;     // fire lights: xyz place, w = reach m (0 = none)
+            float4 _GEF_AirSoft;             // how soft each one's glow is, m (0 = as before)
             half4 _GEF_AirC0, _GEF_AirC1, _GEF_AirC2, _GEF_AirC3;      // their colour times strength (linear)
             float4 _GEF_SunGlow, _GEF_SunGlow2; half4 _GEF_SunGlowCol, _GEF_SunBandCol; // DAY-LOOK-1 (SunPath writes them; all 0 = nothing)
             float4 _GEF_Haze, _GEF_Haze2, _GEF_Haze3; half4 _GEF_HazeCol, _GEF_HazeCool; TEXTURE2D(_GEF_ShaftTex); // Haze3: x = the sun is seen from here (the land does not hide it), y = the smeared rays' strength // look.day_haze (SunPath writes them; all 0 = nothing)
@@ -39,9 +40,9 @@ Shader "GE/Survival/Look/ForestAirVeil"
             V vert(float4 v : POSITION) { V o; o.pos = float4(v.xy, UNITY_NEAR_CLIP_VALUE, 1.0); return o; }
 
             // The light a point source leaves in thin even air along a ray: the sum of 1/d2 from the eye to T (closed form)
-            float GlowAlong(float3 o, float3 dir, float T, float3 L)
+            float GlowAlong(float3 o, float3 dir, float T, float3 L, float soft)
             {
-                float3 q = o - L; float b = dot(q, dir); float c = sqrt(max(dot(q, q) - b * b, 0.02));
+                float3 q = o - L; float b = dot(q, dir); float c = sqrt(max(dot(q, q) - b * b, 0.02) + soft * soft); // soft 0 = a hot point at the lamp; more = the same haze without it (FIRE-LIGHT-FIX-1)
                 return (atan((b + T) / c) - atan(b / c)) / c * exp(-c * _GEF_Air2.w); // and the fog swallows the light again some metres out: sooner in thick air (a blizzard), so the glow stays a ball round the fire and does not tint the whole picture
             }
             half3 LightAt(float3 p, float4 L, half4 C) { float3 d = p - L.xyz; float d2 = dot(d, d); float k = saturate(1.0 - d2 / max(L.w * L.w, 1e-3)); return C.rgb * (k * k / (d2 + 0.25)) * step(0.001, L.w); }
@@ -186,10 +187,10 @@ Shader "GE/Survival/Look/ForestAirVeil"
                 {
                     float T = min(depth, 80.0); float n = InterleavedGradientNoise(i.pos.xy, 0);
                     half sh = _GEF_Air.z > 0 ? lerp(1.0, Shaft(uv, _GEF_AirL0.xyz, n), _GEF_Air.z) : 1.0;
-                    half3 g = _GEF_AirC0.rgb * GlowAlong(o, dir, T, _GEF_AirL0.xyz) * sh;
-                    if (_GEF_AirL1.w > 0) g += _GEF_AirC1.rgb * GlowAlong(o, dir, T, _GEF_AirL1.xyz);
-                    if (_GEF_AirL2.w > 0) g += _GEF_AirC2.rgb * GlowAlong(o, dir, T, _GEF_AirL2.xyz);
-                    if (_GEF_AirL3.w > 0) g += _GEF_AirC3.rgb * GlowAlong(o, dir, T, _GEF_AirL3.xyz);
+                    half3 g = _GEF_AirC0.rgb * GlowAlong(o, dir, T, _GEF_AirL0.xyz, _GEF_AirSoft.x) * sh;
+                    if (_GEF_AirL1.w > 0) g += _GEF_AirC1.rgb * GlowAlong(o, dir, T, _GEF_AirL1.xyz, _GEF_AirSoft.y);
+                    if (_GEF_AirL2.w > 0) g += _GEF_AirC2.rgb * GlowAlong(o, dir, T, _GEF_AirL2.xyz, _GEF_AirSoft.z);
+                    if (_GEF_AirL3.w > 0) g += _GEF_AirC3.rgb * GlowAlong(o, dir, T, _GEF_AirL3.xyz, _GEF_AirSoft.w);
                     add += g * (_GEF_Air2.y * _GEF_Air.y);
                 }
 

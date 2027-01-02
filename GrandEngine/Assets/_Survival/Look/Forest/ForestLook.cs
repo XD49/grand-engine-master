@@ -52,6 +52,7 @@ namespace GE.Survival.Look.Forest
         const string GameGround = "GE/Survival/GroundVertexLit", BenchGround = "GE/Survival/Look/ForestGround", BenchBark = "GE/Survival/Look/ForestBark";
 
 static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.PropertyToID("_GEF_Air2"), idAirMist = Shader.PropertyToID("_GEF_AirMist"), idAirSnow = Shader.PropertyToID("_GEF_AirSnowCol"), idAirSlope = Shader.PropertyToID("_GEF_AirSlope");
+        static readonly int idSoft = Shader.PropertyToID("_GEF_AirSoft");
         static readonly int[] idL = { Shader.PropertyToID("_GEF_AirL0"), Shader.PropertyToID("_GEF_AirL1"), Shader.PropertyToID("_GEF_AirL2"), Shader.PropertyToID("_GEF_AirL3") };
         static readonly int[] idC = { Shader.PropertyToID("_GEF_AirC0"), Shader.PropertyToID("_GEF_AirC1"), Shader.PropertyToID("_GEF_AirC2"), Shader.PropertyToID("_GEF_AirC3") };
 
@@ -149,16 +150,17 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
             for (int k = 0; k < 4; k++) { pick[k] = null; pickD[k] = 80f * 80f; }
             foreach (var l in fires)
             {
-                if (!l || !l.isActiveAndEnabled || l.intensity <= 0f) continue; var lp = l.transform.position; float share = 1f; LampAir.Own?.Invoke(l, ref lp, ref share); if (share <= 0f) continue; float d = (lp - at).sqrMagnitude; // FIRE-LIGHT-FIX-1: a fire says where its lit air is and how much
-                for (int k = 0; k < 4; k++) if (d < pickD[k]) { for (int j = 3; j > k; j--) { pick[j] = pick[j - 1]; pickD[j] = pickD[j - 1]; pickAt[j] = pickAt[j - 1]; pickS[j] = pickS[j - 1]; } pick[k] = l; pickD[k] = d; pickAt[k] = lp; pickS[k] = share; break; }
+                if (!l || !l.isActiveAndEnabled || l.intensity <= 0f) continue; var lp = l.transform.position; float soft = 0f; LampAir.Own?.Invoke(l, ref lp, ref soft); float d = (lp - at).sqrMagnitude; // FIRE-LIGHT-FIX-1: a fire says where its lit air is and how soft
+                for (int k = 0; k < 4; k++) if (d < pickD[k]) { for (int j = 3; j > k; j--) { pick[j] = pick[j - 1]; pickD[j] = pickD[j - 1]; pickAt[j] = pickAt[j - 1]; pickS[j] = pickS[j - 1]; } pick[k] = l; pickD[k] = d; pickAt[k] = lp; pickS[k] = soft; break; }
             }
             for (int k = 0; k < 4; k++)
             {
                 var l = pick[k]; if (!l) { Shader.SetGlobalVector(idL[k], Vector4.zero); Shader.SetGlobalVector(idC[k], Vector4.zero); continue; }
                 var p = pickAt[k]; var c = l.color.linear; float top = Mathf.Max(c.r, Mathf.Max(c.g, c.b), 1e-3f);
                 Shader.SetGlobalVector(idL[k], new Vector4(p.x, p.y, p.z, Mathf.Max(l.range, 1f)));
-                Shader.SetGlobalVector(idC[k], (Vector4)(c / top * (Mathf.Sqrt(l.intensity) * pickS[k])));
+                Shader.SetGlobalVector(idC[k], (Vector4)(c / top * Mathf.Sqrt(l.intensity)));
             }
+            Shader.SetGlobalVector(idSoft, new Vector4(pick[0] ? pickS[0] : 0f, pick[1] ? pickS[1] : 0f, pick[2] ? pickS[2] : 0f, pick[3] ? pickS[3] : 0f));
         }
 
         // THE BARK: one material draws every tree of the forest, the drawn tiles and the trees the axe stands
