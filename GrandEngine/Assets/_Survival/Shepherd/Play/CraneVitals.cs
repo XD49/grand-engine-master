@@ -49,7 +49,8 @@ namespace GE.Survival.Shepherd
             Puffs += k; for (int i = 0; i < k; i++) smoke.Emit(new ParticleSystem.EmitParams { position = Top + Random.insideUnitSphere * 0.12f, velocity = Vector3.up * ms * Random.Range(0.7f, 1.2f) - body.transform.forward * Random.Range(0.1f, 0.5f) + Random.insideUnitSphere * 0.2f, startSize = size * Random.Range(0.7f, 1.3f), startLifetime = Random.Range(1.8f, 3.2f), rotation = Random.Range(0f, 360f), startColor = new Color(0.03f, 0.03f, 0.035f, Random.Range(0.45f, 0.75f)) }, 1);
         }
         static Material mat; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => mat = null;
-        internal static ParticleSystem Smoke(Transform on)
+        /// <summary>The smoke's see-through material: made with the first machine</summary>
+        internal static Material Soft => mat; internal static ParticleSystem Smoke(Transform on)
         {
             if (!mat)
             {

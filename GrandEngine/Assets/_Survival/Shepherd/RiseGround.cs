@@ -42,7 +42,8 @@ namespace GE.Survival.Shepherd
 
     /// <summary>A player as the game gives them. At: the feet. There: can be seen at all (not dead, not gone). RangeM: from how far a machine sees
     /// them where they stand now: today's rows patrol.sight_* (day, night or fog, forest), without the extra for a fire. TallM: as the body stands now</summary>
-    public struct Seen { public int Player; public Vector3 At; public bool There; public float RangeM, TallM;
+    public struct Seen { public int Player; public Vector3 At; public bool There; public float RangeM, TallM; /// <summary>RangeM is the night's number (dark, not snowfall): the Shepherd's own eye needs its lamp then</summary>
+        public bool Night;
         /// <summary>s since he pressed his roll, at the end of this step (Core's Dodge.Since): in its safe window no attack hurts him. How low he lies changes nothing</summary>
         public float RolledS;
     }

@@ -40,8 +40,8 @@ namespace GE.Survival.Shepherd
             dome = new Mesh { name = "swell" }; dome.SetVertices(v); dome.SetTriangles(t, 0); dome.RecalculateNormals(); dome.RecalculateBounds(); return dome;
         }
 
-        /// <summary>players: their bodies; a roller in its leap goes through him instead of pushing him about</summary>
-        public void Pose(float dt, SwarmMoves moves, ShepherdNumbers n, IReadOnlyList<Collider> players)
+        /// <summary>letsBy: a strike moves a player, no roller holds him. players: their bodies; a roller in its leap goes through him instead of pushing him about</summary>
+        public void Pose(float dt, SwarmMoves moves, ShepherdNumbers n, IReadOnlyList<Collider> players, bool letsBy = false)
         {
             flash = Mathf.Max(0f, flash - dt * 6f);
             if (r.State == RollerState.Bulging) { float k = 1f - Mathf.Clamp01(r.RiseLeft / Mathf.Max(0.05f, n.riseBulgeS)); bulge.position = r.At + Vector3.down * 0.03f + UnityEngine.Random.insideUnitSphere * 0.015f * k; bulge.localScale = new Vector3(0.9f, 0.08f + 0.5f * k * k, 0.9f); return; }
@@ -51,7 +51,7 @@ namespace GE.Survival.Shepherd
             Place(sink); var act = moves.ActOf(r.Id); var v = r.At - was; was = r.At; v.y = act == RollerAct.Climbs || act == RollerAct.Over ? v.y : 0f; float m = v.magnitude;
             if (m > 1e-4f) { var axis = Vector3.Cross(Vector3.up, new Vector3(v.x, 0f, v.z).sqrMagnitude > 1e-8f ? v : r.Face); if (axis.sqrMagnitude > 1e-8f) shell.rotation = Quaternion.AngleAxis(m / 0.45f * Mathf.Rad2Deg, axis.normalized) * shell.rotation; }
             float wind = moves.WindOf(r.Id); shell.localPosition = wind > 0f ? UnityEngine.Random.insideUnitSphere * 0.03f * wind - Vector3.up * 0.12f * wind : Vector3.zero; // it gathers itself: low, shaking, its eye bright
-            bool leaps = act == RollerAct.Leaps || act == RollerAct.Falls || act == RollerAct.Recovers; if (leaps != through) { through = leaps; foreach (var p in players) if (p) foreach (var c in cols) Physics.IgnoreCollision(c, p, leaps); }
+            bool leaps = letsBy || act == RollerAct.Leaps || act == RollerAct.Falls || act == RollerAct.Flung || act == RollerAct.Recovers; if (leaps != through) { through = leaps; foreach (var p in players) if (p) foreach (var c in cols) Physics.IgnoreCollision(c, p, leaps); }
             mpb.SetColor("_EmissionColor", Color.white * flash); shellR.SetPropertyBlock(mpb); mpb.SetColor("_EmissionColor", (r.Prey >= 0 || r.State == RollerState.InWall ? new Color(0.5f, 1.8f, 2.6f) : new Color(0.15f, 0.5f, 0.7f)) * (1f + 3f * wind) + Color.white * flash * 2f); irisR.SetPropertyBlock(mpb);
         }
         void Place(float sink) { Go.transform.position = r.At + Vector3.up * (0.45f - sink); var f = r.Face.sqrMagnitude > 1e-4f ? r.Face : Vector3.forward; iris.localPosition = f * 0.36f + Vector3.up * 0.06f; }

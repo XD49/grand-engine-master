@@ -496,20 +496,34 @@ shepherd.wakes_a_blow,2,rollers one blow wakes (the director 2 Jan: 2 each blow;
 shepherd.shake_plant,1,how hard the camera shakes beside it as the staff plants; 0 = not,0,2
 shepherd.shake_blow,0.7,the same at each blow of the hammer,0,2
 shepherd.shake_step,0.18,the same at each footfall,0,2
-shepherd.shake_strike,0.9,the same when a swing of its staff lands on somebody or slams into the ground,0,2
+shepherd.shake_strike,0.9,the same when its charged strike comes down; a pulse shakes as a blow does,0,2
 shepherd.shake_reach_m,45,m from it where no shake is felt any more,1,300
 shepherd.shake_s,0.7,seconds a shake lasts,0.05,5
 shepherd.shake_deg,2.5,degrees the view turns at a shake of 1,0,15
-swing.range_m,5,m: a player it sees within this is swung at; beyond it stops and hammers again (the director 2 Jan: 5; the staff itself reaches further),1,12
-swing.harm,40,harm of one hit of the staff (Lead stand-in),0,500
-swing.turn_deg_s,60,degrees a second it turns to him as it winds up; in the last moment (hold_s in shepherd_swings.csv) it holds still,0,360
-swing.thick_m,0.25,m: half the thickness of the staff as it hits,0.05,1
-swing.weight_m,0.5,m: half the size of the weight on the staff: it hits too,0.05,2
-swing.hand_down_m,2.2,m: how much lower than in Art's clip its hand goes as the staff comes down: 0 = Art's; higher = the staff lies flatter and reaches him nearer,0,3
-swing.reach_m,6.4,m from its middle: nobody farther out is hit by a swing (the Lead 2 Jan: Art's 6.4),2,10
-swing.throw_m,3.5,m a hit of the staff throws him along the way the staff goes (Coder 3 stand-in); 0 = not,0,12
-swing.down_s,1.2,s he lies on the ground and gets up after such a hit: no walking and no gun (Coder 3 stand-in),0.3,6
-swing.set,9,which set of swings plays: the rows with this number in Tables/shepherd_swings.csv (9 = Art v09; each swing has its own seconds there),0,999
+strike.hammer_x_m,1.56,m to the right of its middle where the hammer meets the ground: every ring is centred there (Art's block model; changes with a new clip),-5,5
+strike.hammer_z_m,1.8,the same: m ahead of its middle,-5,8
+strike.up_m,3,m above or below the hammer's ground a body is still hurt by a strike: a jump does not save; a high wall does,0.5,20
+strike.walls_stop,0,1 = a wall between him and the hammer saves him; 0 = the strike goes through the ground under it (Coder 3 stand-in),0,1
+strike.call_harm,20,CALL SLAM: harm as the hammer is driven in and the rollers are called (the Lead 2 Jan: a start),0,500
+strike.call_radius_m,3,CALL SLAM: m round the hammer,0,20
+strike.pulse_s,2,PULSE: seconds from beat to beat while rollers are out (a start),0.3,20
+strike.pulse_radius_m,4,PULSE: m round the hammer,0,20
+strike.pulse_push_m,1.5,PULSE: m it pushes him away from the hammer; he stays on his feet,0,10
+strike.pulse_harm,5,PULSE: harm,0,500
+strike.charge_near_m,6,CHARGED SLAM: m from the hammer that is too near,0,20
+strike.charge_hold_s,3,CHARGED SLAM: seconds he may stay that near (seen) before it begins (Coder 3 stand-in),0,30
+strike.charge_s,4.5,CHARGED SLAM: seconds from its beginning to the blow,0.3,20
+strike.charge_spread_s,0.5,CHARGED SLAM: up to so many seconds shorter or longer each time so it is no rhythm,0,5
+strike.charge_radius_m,5.7,CHARGED SLAM: m round the hammer (the director 2 Jan),0,20
+strike.charge_harm,40,CHARGED SLAM: harm,0,500
+strike.charge_throw_m,3.5,CHARGED SLAM: m it throws him away from the hammer; 0 = not,0,12
+strike.charge_down_s,1.2,CHARGED SLAM: seconds he lies and gets up: no walking and no gun,0.3,6
+strike.charge_rest_s,1,CHARGED SLAM: seconds it then does nothing (shepherd.hurt_rest_s comes on top),0,20
+strike.scatter_m,3.5,CHARGED SLAM: m it throws rollers in the ring outward,0,12
+strike.scatter_s,3,CHARGED SLAM: seconds they then attack nobody and join no wall,0,30
+strike.scatter_harm,0,CHARGED SLAM: harm to rollers in the ring; 0 = they are only thrown about,0,500
+lamp.on,1,1 = its lamp can be shot out (a try: the director 2 Jan); 0 = the lamp is plain iron,0,1
+lamp.night_sight_x,0.5,what is left of the Shepherd's OWN sight at night with its lamp out; by day and for its rollers nothing changes,0,1
 shepherd.core_near_m,0.05,m: a round that passes the open core this near still hits it; the cage bars do not stop it,0,0.5
 roll.safe_from_s,0.05,s after he presses his roll until no attack can hurt him (Lead stand-in),0,0.5
 roll.safe_s,0.2,s his roll keeps him safe from every attack even if it goes through him (the director 2 Jan: 0.2); 0 = never,0,1
@@ -604,7 +618,7 @@ shepherd.hurt_smoke_s,14,puffs of smoke a second from each wound at its worst; 0
 shepherd.hurt_limp_deg,9,degrees its body drops to one side at each stride at the third wound (a third of it at the first),0,30
 shepherd.hurt_hood_deg,24,degrees its hood hangs at the third wound (a third of it at the first),0,60
 shepherd.hurt_walk_x,0.6,its walking speed at the third wound as a part of its own (between at the others); 1 = not slower,0.1,1
-shepherd.hurt_rest_s,0.5,s longer it rests after its third swing for each wound; 0 = not,0,5
+shepherd.hurt_rest_s,0.5,s longer it rests after a charged strike for each wound; 0 = not,0,5
 roller.snow_share,0.4,how much deep snow slows a roller; 1 = as much as the player,0,1
 roller.slope_share,0.5,how much an uphill slows a roller; the same,0,1
 roller.wind_share,0.6,how much a headwind slows a roller; the same,0,1

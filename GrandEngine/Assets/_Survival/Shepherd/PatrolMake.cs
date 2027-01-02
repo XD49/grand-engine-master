@@ -39,8 +39,10 @@ namespace GE.Survival.Shepherd
         public float rollerMs = 2.4f, rollerSnowShare = 0.4f, rollerSlopeShare = 0.5f, rollerWindShare = 0.6f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 6f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
         /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
         public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPlateX = 1f, fightPieceHealth = 300f, coreNearM = 0.05f;
-        /// <summary>Its close attack (StaffCombo): how near a player must be for it to begin; harm of one hit; how fast it turns while it winds up; half the staff's thickness and half the weight's; how much lower than in Art's clip its hand goes as the staff comes down (the staff lies flatter and reaches him nearer); how high a rolling body still stands, and when it counts; the shake; which set of swings (Tables/shepherd_swings.csv: each swing's own seconds)</summary>
-        public float swingRangeM = 5f, swingHarm = 40f, swingTurnDegS = 60f, swingThickM = 0.25f, swingWeightM = 0.5f, swingHandDownM = 2.2f, swingReachM = 6.4f, swingThrowM = 3.5f, swingDownS = 1.2f, shakeStrike = 0.9f; public int swingSet = 9;
+        /// <summary>Its three ground strikes (GroundStrikes): where the hammer meets the ground from its middle (to its right, ahead); how far above or below that a body is still hurt; do walls stop it; then each strike's own numbers; how the charged one throws rollers about</summary>
+        public float hammerXM = 1.56f, hammerZM = 1.8f, strikeUpM = 3f, strikeWallsStop = 0f, callHarm = 20f, callRadiusM = 3f, pulseS = 2f, pulseRadiusM = 4f, pulsePushM = 1.5f, pulseHarm = 5f, chargeNearM = 6f, chargeHoldS = 3f, chargeS = 4.5f, chargeSpreadS = 0.5f, chargeRadiusM = 5.7f, chargeHarm = 40f, chargeThrowM = 3.5f, chargeDownS = 1.2f, chargeRestS = 1f, scatterM = 3.5f, scatterS = 3f, scatterHarm = 0f, shakeStrike = 0.9f;
+        /// <summary>Its lamp as a part that can be shot out (a try, the director 2 Jan): 0 = plain iron; and what is left of its own night sight without it</summary>
+        public float lampOn = 1f, lampNightSightX = 0.5f;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
     }
 
@@ -58,13 +60,30 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.shake_s", n => n.shakeS, (n, v) => n.shakeS = v);
             H<ShepherdNumbers>("shepherd.shake_deg", n => n.shakeDeg, (n, v) => n.shakeDeg = v);
             H<ShepherdNumbers>("shepherd.wakes_a_blow", n => n.wakesABlow, (n, v) => n.wakesABlow = UnityEngine.Mathf.RoundToInt(v));
-            H<ShepherdNumbers>("swing.range_m", n => n.swingRangeM, (n, v) => n.swingRangeM = v);
-            H<ShepherdNumbers>("swing.harm", n => n.swingHarm, (n, v) => n.swingHarm = v);
-            H<ShepherdNumbers>("swing.turn_deg_s", n => n.swingTurnDegS, (n, v) => n.swingTurnDegS = v);
-            H<ShepherdNumbers>("swing.thick_m", n => n.swingThickM, (n, v) => n.swingThickM = v);
-            H<ShepherdNumbers>("swing.weight_m", n => n.swingWeightM, (n, v) => n.swingWeightM = v);
-            H<ShepherdNumbers>("swing.hand_down_m", n => n.swingHandDownM, (n, v) => n.swingHandDownM = v); H<ShepherdNumbers>("swing.reach_m", n => n.swingReachM, (n, v) => n.swingReachM = v); H<ShepherdNumbers>("swing.throw_m", n => n.swingThrowM, (n, v) => n.swingThrowM = v); H<ShepherdNumbers>("swing.down_s", n => n.swingDownS, (n, v) => n.swingDownS = v);
-            H<ShepherdNumbers>("swing.set", n => n.swingSet, (n, v) => n.swingSet = UnityEngine.Mathf.RoundToInt(v));
+            H<ShepherdNumbers>("strike.hammer_x_m", n => n.hammerXM, (n, v) => n.hammerXM = v);
+            H<ShepherdNumbers>("strike.hammer_z_m", n => n.hammerZM, (n, v) => n.hammerZM = v);
+            H<ShepherdNumbers>("strike.up_m", n => n.strikeUpM, (n, v) => n.strikeUpM = v);
+            H<ShepherdNumbers>("strike.walls_stop", n => n.strikeWallsStop, (n, v) => n.strikeWallsStop = v);
+            H<ShepherdNumbers>("strike.call_harm", n => n.callHarm, (n, v) => n.callHarm = v);
+            H<ShepherdNumbers>("strike.call_radius_m", n => n.callRadiusM, (n, v) => n.callRadiusM = v);
+            H<ShepherdNumbers>("strike.pulse_s", n => n.pulseS, (n, v) => n.pulseS = v);
+            H<ShepherdNumbers>("strike.pulse_radius_m", n => n.pulseRadiusM, (n, v) => n.pulseRadiusM = v);
+            H<ShepherdNumbers>("strike.pulse_push_m", n => n.pulsePushM, (n, v) => n.pulsePushM = v);
+            H<ShepherdNumbers>("strike.pulse_harm", n => n.pulseHarm, (n, v) => n.pulseHarm = v);
+            H<ShepherdNumbers>("strike.charge_near_m", n => n.chargeNearM, (n, v) => n.chargeNearM = v);
+            H<ShepherdNumbers>("strike.charge_hold_s", n => n.chargeHoldS, (n, v) => n.chargeHoldS = v);
+            H<ShepherdNumbers>("strike.charge_s", n => n.chargeS, (n, v) => n.chargeS = v);
+            H<ShepherdNumbers>("strike.charge_spread_s", n => n.chargeSpreadS, (n, v) => n.chargeSpreadS = v);
+            H<ShepherdNumbers>("strike.charge_radius_m", n => n.chargeRadiusM, (n, v) => n.chargeRadiusM = v);
+            H<ShepherdNumbers>("strike.charge_harm", n => n.chargeHarm, (n, v) => n.chargeHarm = v);
+            H<ShepherdNumbers>("strike.charge_throw_m", n => n.chargeThrowM, (n, v) => n.chargeThrowM = v);
+            H<ShepherdNumbers>("strike.charge_down_s", n => n.chargeDownS, (n, v) => n.chargeDownS = v);
+            H<ShepherdNumbers>("strike.charge_rest_s", n => n.chargeRestS, (n, v) => n.chargeRestS = v);
+            H<ShepherdNumbers>("strike.scatter_m", n => n.scatterM, (n, v) => n.scatterM = v);
+            H<ShepherdNumbers>("strike.scatter_s", n => n.scatterS, (n, v) => n.scatterS = v);
+            H<ShepherdNumbers>("strike.scatter_harm", n => n.scatterHarm, (n, v) => n.scatterHarm = v);
+            H<ShepherdNumbers>("lamp.on", n => n.lampOn, (n, v) => n.lampOn = v);
+            H<ShepherdNumbers>("lamp.night_sight_x", n => n.lampNightSightX, (n, v) => n.lampNightSightX = v);
             H<ShepherdNumbers>("shepherd.core_near_m", n => n.coreNearM, (n, v) => n.coreNearM = v);
             Where<GE.Survival.Core.Dodge.Numbers>(() => new[] { GE.Survival.Core.Dodge.Numbers.Now });
             H<GE.Survival.Core.Dodge.Numbers>("roll.safe_from_s", n => n.safeFromS, (n, v) => n.safeFromS = v);

@@ -78,7 +78,7 @@ namespace GE.Survival.Shepherd
                 Roller best = null; float bd = float.PositiveInfinity;
                 foreach (var r in rollers)
                 {
-                    if (r.State != RollerState.Free || r.Busy || Flat.Dist(r.At, shepherd) > n.guardNearM || NearPlayer(r, players)) continue;
+                    if (r.State != RollerState.Free || r.Busy || r.ScatterS > 0f || Flat.Dist(r.At, shepherd) > n.guardNearM || NearPlayer(r, players)) continue;
                     float d = Flat.Dist(r.At, Foot); if (d < bd) { bd = d; best = r; }
                 }
                 if (best == null) break; best.State = RollerState.ToWall; inWall++; attack--;

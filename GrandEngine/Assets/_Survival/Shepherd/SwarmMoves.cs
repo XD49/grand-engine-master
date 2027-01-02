@@ -18,7 +18,7 @@ namespace GE.Survival.Shepherd
         bool Gnaw(int piece, float harm);
     }
 
-    public enum RollerAct { Rolls, WindsUp, Leaps, Recovers, Climbs, ToPile, InPile, Over, Falls }
+    public enum RollerAct { Rolls, WindsUp, Leaps, Recovers, Climbs, ToPile, InPile, Over, Falls, Flung }
     public enum SwarmEventKind { WindUp, Leap, Bite, Landed, Snapped, Pile, Joined, Over, Gnaw, Broke, PileFell, Dodged } // Snapped: it snaps onto metal
     public struct SwarmEvent { public SwarmEventKind Kind; public int Roller, Player, Piece; public Vector3 At; public float Harm; }
 
@@ -64,6 +64,7 @@ namespace GE.Survival.Shepherd
             foreach (var r in rollers)
             {
                 var m = minds[r.Id]; if (r.Under) { r.At.y = w.Ground(r.At, n.rollerOverM); m.Act = RollerAct.Rolls; continue; }
+                if (r.FlungM > 0f) { Quit(m, r); m.Act = RollerAct.Flung; m.T = 0f; m.From = r.At; m.To = r.FlungWay * r.FlungM; r.FlungM = 0f; } // a charged strike of the hammer throws it: out of a pile, off a face, out of its leap
                 if (r.State == RollerState.InWall) { Quit(m, r); r.At = Vector3.MoveTowards(r.At, r.Goal, n.rollerClimbMs * dt); m.Act = RollerAct.Rolls; m.Up = r.At.y; continue; } // the guard wall's place for it
                 Do(dt, r, m, rollers, players);
                 r.Busy = m.Act != RollerAct.Rolls && m.Act != RollerAct.Recovers;
@@ -72,6 +73,7 @@ namespace GE.Survival.Shepherd
             Apart(rollers, dt);
         }
 
+        const float FlungS = 0.5f; // the throw itself
         static bool Find(IReadOnlyList<Seen> players, int id, out Seen s) { foreach (var p in players) if (p.Player == id && p.There) { s = p; return true; } s = default; return false; }
 
         void Do(float dt, Roller r, Mind m, List<Roller> all, IReadOnlyList<Seen> players)
@@ -96,6 +98,11 @@ namespace GE.Survival.Shepherd
                 {
                     float g = w.Ground(r.At, 0.3f); m.Up += 12f * dt; r.At.y -= m.Up * dt; if (r.At.y > g) return;
                     r.At.y = g; Say(SwarmEventKind.Landed, r); m.Act = RollerAct.Recovers; m.T = n.rollerRecoverS; return;
+                }
+                case RollerAct.Flung:
+                {
+                    m.T += dt; float k = Mathf.Clamp01(m.T / FlungS), gone = k * (2f - k); var to = m.From + m.To * gone; to.y = Mathf.Max(m.From.y + Mathf.Sin(k * Mathf.PI) * 0.7f, w.Ground(r.At, n.rollerOverM)); var step = Flat.Dir(r.At, to); float d = Flat.Dist(r.At, to);
+                    if (d > 1e-4f && w.Ahead(r.At, step, d + n.rollerRadiusM, 0.2f, out _)) { to.x = r.At.x; to.z = r.At.z; } r.At = to; if (k < 1f) return; m.Act = RollerAct.Falls; m.Up = 0f; return;
                 }
                 case RollerAct.Recovers: m.T -= dt; Settle(r, dt); if (m.T <= 0f) { m.Act = RollerAct.Rolls; Fresh(m, r); } return;
                 case RollerAct.Climbs: // on metal, or from the top of a pile: up the face, then in over the edge

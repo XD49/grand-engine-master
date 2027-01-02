@@ -27,7 +27,7 @@ namespace GE.Survival.Shepherd
         public static string Part(EnemyLife life, string struck, string side)
         {
             const string core = "shepherd_core", body = "shepherd_body"; var p = life.Kind[struck];
-            if (p.Kind == EnemyPart.Solid) return null;
+            if (p.Kind == EnemyPart.Solid) return null; if (p.Kind == EnemyPart.Lamp) return life.Lost(struck) ? null : struck; // shot out, its cage is iron like the rest
             if (p.Kind == EnemyPart.Component) return life.PlateOver(struck) ?? struck;
             bool plate = p.Kind == EnemyPart.Plate; if (plate && (p.Side.Length == 0 || p.Side == side)) return struck;
             if (side == Top || side == Under) return plate ? struck : null;

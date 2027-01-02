@@ -13,6 +13,8 @@ namespace GE.Survival.Shepherd
         readonly ShepherdNumbers n; readonly Func<Vector3, Vector3, bool> clear; float wait;
         /// <summary>The front cone in all, degrees. The game sets it from today's row patrol.sight_cone_deg: no second number</summary>
         public float ConeDeg = 110f;
+        /// <summary>The part of its night sight the Shepherd's OWN eye has now (1 = its lamp burns). The rollers' eyes do not need the lamp</summary>
+        public float HoodNightX = 1f;
         /// <summary>player id -> what the squad knows; forgotten after shepherd.lose_s without sight</summary>
         public readonly Dictionary<int, Known> Players = new Dictionary<int, Known>();
         public int Lines { get; private set; } // read-out: lines asked of the game so far (its cost)
@@ -37,7 +39,7 @@ namespace GE.Survival.Shepherd
 
         bool Any(Vector3 at, Vector3 face, bool hood, List<Roller> rollers, in Seen p, bool known, out int by)
         {
-            by = 0; if (hood && Sees(at, n.sightHoodM, face, p, known)) return true;
+            by = 0; if (hood) { var q = p; if (q.Night) q.RangeM *= HoodNightX; if (Sees(at, n.sightHoodM, face, q, known)) return true; }
             foreach (var r in rollers) if (!r.Under && Sees(r.At, n.sightRollerM, r.Face, p, known)) { by = r.Id; return true; }
             return false;
         }
