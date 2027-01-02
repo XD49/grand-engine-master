@@ -2,7 +2,17 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-32: three neck moods as held key poses (newest)
+## STATUS 2 Jan 2027, SHEPHERD-33: the brain canister in the real model, v15 (newest)
+
+Director on 31b: "Brain in glass is right". The approved canister is now in the play model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v15_play.fbx` (+ `.blend`, git-ignored) = v14b (jerk fix) + seven parts `Brain`, `Brain_Fluid`, `Brain_Base`, `Brain_Glass`, `Brain_Cradle`, `Brain_Wires`, `Brain_WiresIn`, children of `Body`. 52 objects, 13,245 triangles (+810).
+Note for the Coder (shader recipe, cheap fallback, the one "alive" number, hit place centre and size, textures): `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v15_play_NOTE.md`. Textures beside the FBX: `T_Crane_Brain.png`, `T_Crane_Brain_N.png`, `T_Crane_BrainGlass.png` (git-ignored).
+Tools: `tools/brain33.py` (build, clash check, export), `tools/fbxchk33.py` (read back), `tools/shep33.py` (sheets). Numbers `tools/nums33.txt`, weak points `tools/weak33.txt`.
+Checks: FBX read back clean (error 0.0). No moving part touches the canister on any frame 402 to 1840; nearest is the lamp, 0.19 m.
+OPEN, needs a decision: the cowl plate `Plate_1_Hood` cuts through the canister (they share the space on the nose). From 10 m nothing shows; close up two glass tips show in the cowl's slits and a cold glow under the visor. Not fixed: moving the canister buries it in the head block, changing the cowl is plate design (paused).
+Only look change against 31b: calmer frost on the glass (before / after on sheet b).
+Sheets (git-ignored): `SHEPHERD33_model_a.jpg` (weak points, model, cowl on, the clash), `_b.jpg` (frost before / after, hit, dead, real screen, numbers).
+
+## STATUS 2 Jan 2027, SHEPHERD-32: three neck moods as held key poses
 
 Director on the SHEPHERD-30 clips: "Neck motion can it feel more like ik mechanical joint ? ... the movement should state character or the shepherd emotion.. curious ? Searching ? Angry (been attacked). The head can do that. But dont need to be fast. Can be slow". Then: my baked clips "not right", Coder 3's runtime neck "looks right". So: NO clips from Art; the runtime neck is the motion; Art gives the pose targets.
 Eleven held poses on v14, plain shapes: SEARCHING 3 (sweep left, stop and stare far off, move on right), CURIOUS 4 (starts to reach, cranes in with the head cocked, cocked the other way, closer and lower), ANGRY 4 (head knocked aside, rears up and back, head pushed low at him, hard stare).

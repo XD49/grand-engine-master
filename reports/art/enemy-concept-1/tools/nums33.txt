@@ -1,0 +1,8 @@
+MODEL: PH_ShepherdCrane_s0_v15_play (.fbx, .blend) = v14b (jerk fix kept) + the canister. 52 objects (45 meshes, 7 empties), 13,245 triangles (v14b: 12,435; +810).
+NEW PARTS, all children of Body, not keyed, nothing scaled: Brain 196, Brain_Fluid 106, Brain_Base 34, Brain_Glass 68, Brain_Cradle 250, Brain_Wires 120, Brain_WiresIn 36.
+HIT PLACE: a ball 0.25 m across. Its centre = the origin of Brain_Glass (all seven parts share it) = (0.0, -2.0586, 1.4721) m in Body space (Blender axes: forward -Y, up Z). The canister's axis is local Z, leaned 14 degrees.
+TEXTURES beside the FBX, 128 x 128: T_Crane_Brain.png, T_Crane_Brain_N.png, T_Crane_BrainGlass.png.
+FBX READ BACK: 52 of 52 objects, 13,245 triangles, every part's triangle count the same, parents right, place error 0.0 on 12 frames, vertex colour and UVs there.
+CLASH CHECK, every frame 402 to 1840 (walk, fight, neck clips): no moving part touches the canister. Nearest: the lamp, 0.19 m in the fight, 0.32 m hanging in the walk. Hammer arm never nearer than 0.69 m.
+Fixed parts: it touches the head block (meant: it is mounted on it) and the cowl plate (NOT meant, see weak points).
+The shader recipe, the cheap fallback and the "alive" number are in PH_ShepherdCrane_s0_v15_play_NOTE.md.

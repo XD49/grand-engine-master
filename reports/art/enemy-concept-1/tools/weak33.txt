@@ -1,0 +1,10 @@
+The cowl plate does NOT clear the canister. It never did: the canister sits proud of the nose, the cowl sits tight on the nose, and they share the space. The plate's faces pass through the glass and the top of the brain.
+What you see of that with the cowl on: from his view at 10 m, nothing (picture 2). Close: two small glass tips in the cowl's slits, and a cold glow under the visor from the sides (picture 3).
+I did not fix it. Moving the canister 10 cm back and down clears the cowl but buries it in the head block. The other way is a raised nose on the cowl, which is plate design, and that is paused. Needs a yes or a "leave it".
+If left: the leak of cold light under the cowl works as a hint that something is in there. Risk: up close the glass tips look like a mistake.
+The three textures are NOT inside the FBX. They lie beside it. The model's own materials are for my pictures only; the Coder builds the four shader pieces from the note.
+Hit and dead are not in the model. They are looks the shader makes from the one "alive" number. My hit and dead pictures are made the same way, in Blender.
+There is no separate head object. The head block is part of the body frame, so the seven parts are children of Body.
+The frost on the glass is calmer now (before / after in picture 4). That is the only look change. The glass texture is now read smooth, not blocky; the brain texture is unchanged.
+Everything from 31b still holds: not a brain at 20 m, end-on from the sides, painted light does not move, folds are texture only, dead brain dark at night.
+Not checked: in Unity. I read the FBX back in Blender only.
