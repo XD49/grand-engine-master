@@ -1,0 +1,8 @@
+In the attacks the lamp does NOT hang in front of the chest. The arm lifts its elbow up and back over the body, so the lamp is carried up: it comes to rest leaning forward over the right shoulder, beside the head, 4 to 5 m up. It is still in front and easy to see. It is high: the player shoots up at it.
+The hook had to move. It sits 25 cm nearer the body's centre line, on a short bar welded to the upper arm. At the old place the full-size lamp was inside the forearm all through the walk.
+The hook got a second pin, so the lamp can swing sideways up to 18 degrees. Without it the lamp could only lie on the arm.
+The lamp head now hangs level in its yoke (up to 50 degrees), so the lens keeps looking ahead when the boom leans.
+It is a simulation I wrote (a weight on a rigid boom, real gravity, bounce off the other parts), not Blender's rigid body tool. The knocks are right in place and time, but a knock is a sudden turn of up to 10 degrees in one frame, with no squash.
+The ends of each clip are bent to one fixed pose over the last 20 frames, so the game can cut between clips. There the lamp settles faster than real. One frame (1124, in the pull-out) was moved by hand to the nearest free place.
+In the walk the lamp only sways 12 degrees and never touches the arm. It may look too calm.
+The lamp's head still cuts its own yoke and cable plug when it tilts (as in v13b). Not opened in Unity.

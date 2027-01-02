@@ -2,7 +2,27 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-26b: PLAY MODEL v13b (work light at full size, new swing) + the v12 moves as stills (newest). Sent to the Lead
+## STATUS 2 Jan 2027, SHEPHERD-27: PLAY MODEL v13c, the work light hangs in front again and its swing is a baked simulation (newest). Sent to the Lead
+
+Director on v13b (lamp on top of the arm): "No i like the old one more." He asked for a lamp that swings, collides with hand and body, simulated once and baked.
+Model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v13c_play.fbx` (40 objects, 12,223 triangles, 6 flat materials, same names and parents). v13b is superseded.
+What it does: walk = hangs in front of the chest at full size. Attacks = the elbow goes up and back over the body, so the lamp is carried up and rests leaning forward over the right shoulder, beside the head; thrown up at each hit. It crosses no other part on any frame.
+Changed to make that possible: hook 25 cm nearer the centre line on a short bar on the upper arm; a second (sideways) pin, 18 degrees each way; the head hangs level in its yoke, up to 50 degrees.
+
+| File | What it is |
+|---|---|
+| `SHEPHERD27_lampa.jpg`, `SHEPHERD27_lampb.jpg` | Weak points; walk front beside the approved 24h front; 5 moments walk to plant; attacks from the front |
+| `D:/Game Dev/wind-clips/enemy/crane_v13c_lamp_swing.mp4` | The clip (outside git): the whole act at full speed, then walk-to-plant and the hits at half speed |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v13c_play_NOTE.md` | Names, the lamp hinges (axes, stops, rest pose) for the Coder, heights for Systems |
+| `tools/lampmap27.py` | Collision map: every pair of hook angles on every frame, counted against every other part |
+| `tools/lampsim27.py`, `tools/lamp_swing13c.json` | The simulation (weight on a boom, gravity, bounce, loops settled, clip ends pinned); the baked angles |
+| `tools/height27.py` | Heights above ground (head, core, lamp, highest point) in walk and planted |
+| `tools/crane_play13.py` | Now also takes `LAMPSIM` (bakes the swing, moves the hook, adds the hook bar) |
+| `tools/shep27.py`, `tools/weak27.txt`, `tools/clip27.py` | Sheet, weak points, clip join |
+
+Open: in the attacks the lamp is high (4 to 5 m), not in front of the chest; knocks are sudden; clip ends are bent to fixed poses; the walk sway may be too calm; not opened in Unity.
+
+## STATUS 2 Jan 2027, SHEPHERD-26b: PLAY MODEL v13b (work light at full size, new swing) + the v12 moves as stills. Lamp position REJECTED by the director, replaced by v13c (above)
 
 Lead's pick on 26: the work light goes back to the approved size (66 cm head) and its swing is changed instead; fix the forearm/shield crossing; recount the arm drive cover; one sheet of the v12 moves as stills for the gate.
 Model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v13b_play.fbx` (40 objects, 12,211 triangles, 6 flat materials). v13 (half lamp) is superseded.

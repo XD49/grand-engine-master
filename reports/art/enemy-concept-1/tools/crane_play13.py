@@ -73,6 +73,32 @@ if LAMPCURVE:
         for f_ in g_: tl[f_ - 402] = v_
     for i, t_ in enumerate(tl): hd.rotation_euler = (-math.radians(YOKE) * t_, 0, 0); hd.keyframe_insert('rotation_euler', frame=402 + i)
     print('PLAY13 yoke tilt keys', len(tl), 'tilt %.0f..%.0f deg' % (YOKE * min(tl), YOKE * max(tl)))
+# ---------------- v13c (SHEPHERD-27): the work light hangs in front again, full size, and its swing is a baked simulation (lampmap27.py -> lampsim27.py). Two-pin hook: Censer rotation X (fore-aft) and Y (sideways), Euler order YXZ; the head hangs level in its yoke (Lamp_Head rotation X). The hook sits HOOKDX nearer the body's centre line on a stub welded to the upper arm.
+LAMPSIM = os.environ.get('LAMPSIM')
+if LAMPSIM:
+    sm = json.load(open(LAMPSIM)); cs = O['Censer']; hd = O['Lamp_Head']; old = cs.matrix_world.translation.copy(); dx_ = sm['loc'][0] - cs.location.x; cs.location.x = sm['loc'][0]; bpy.context.view_layer.update(); new_ = cs.matrix_world.translation.copy()
+    ua = O['UpperArm']; ui = ua.matrix_world.inverted(); a_, b_ = ui @ old, ui @ new_; import bmesh as _bm2          # the stub: a square bar on the upper arm from the old hook to the new one, with an end cap plate
+    bm_ = _bm2.new(); bm_.from_mesh(ua.data); r_ = 0.07
+    def box_(lo, hi):
+        vs_ = [bm_.verts.new((x_, y_, z_)) for x_ in (lo[0], hi[0]) for y_ in (lo[1], hi[1]) for z_ in (lo[2], hi[2])]
+        for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)): bm_.faces.new([vs_[i] for i in q])
+    box_((min(a_.x, b_.x) - 0.10, a_.y - r_, a_.z - r_), (max(a_.x, b_.x) + 0.02, a_.y + r_, a_.z + r_))
+    _bm2.ops.recalc_face_normals(bm_, faces=bm_.faces); bm_.to_mesh(ua.data); bm_.free()
+    cs.rotation_mode = 'YXZ'; hd.rotation_mode = 'XYZ'; act = cs.animation_data.action
+    try: fcl = list(act.fcurves)
+    except AttributeError: fcl = [fc for l in act.layers for s_ in l.strips for cb in s_.channelbags for fc in cb.fcurves]
+    for fl in [f for f in fcl if f.data_path == 'location' and f.array_index == 0]:          # the hook's place is keyed too (baked): every key moves with it
+        for kp in fl.keyframe_points: kp.co.y += dx_; kp.handle_left.y += dx_; kp.handle_right.y += dx_
+        fl.update()
+    fc = [f for f in fcl if f.data_path == 'rotation_euler' and f.array_index == 0][0]; n_ = 0
+    for kp in fc.keyframe_points:
+        k_ = str(int(round(kp.co.x)))
+        if k_ in sm['rx']: v_ = math.radians(sm['rx'][k_]); kp.co.y = v_; kp.handle_left.y = v_; kp.handle_right.y = v_; kp.interpolation = 'LINEAR'; n_ += 1
+    fc.update(); assert n_ == len(sm['rx']), (n_, len(sm['rx']))
+    for f_ in range(0, 1201):
+        k_ = str(f_); cs.rotation_euler.y = math.radians(sm['ry'][k_]) if k_ in sm['ry'] else 0.0; cs.keyframe_insert('rotation_euler', index=1, frame=f_)
+        hd.rotation_euler = (math.radians(sm['tilt'][k_]) if k_ in sm['tilt'] else 0.0, 0, 0); hd.keyframe_insert('rotation_euler', frame=f_)
+    print('PLAY13 lamp sim keys', n_, 'hook moved', round(dx_, 3))
 # ---------------- the chest bars stay out
 for n_ in ('Rags',):
     if n_ in O: bpy.data.objects.remove(O[n_], do_unlink=True)
