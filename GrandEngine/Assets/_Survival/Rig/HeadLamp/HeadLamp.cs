@@ -232,13 +232,13 @@ namespace GE.Survival.Rig
             var grey = new Material(lit) { name = "head light case" }; grey.SetColor("_BaseColor", new Color(0.36f, 0.37f, 0.38f)); grey.SetFloat("_Smoothness", 0.35f);
             lensMat = new Material(lit) { name = "head light lens" }; lensMat.SetColor("_BaseColor", new Color(0.7f, 0.7f, 0.66f)); lensMat.EnableKeyword("_EMISSION"); lensMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             // the strap: a flat band round the head, 2.5 cm high, a few mm off it
-            const int N = 24; const float High = 0.0125f, Off = 0.004f; var mid = (front + rear) * 0.5f; var shape = HeadLampSettings.HeadShape; float kz = (front - rear) * 0.5f / shape[0], kx = side / 0.077f; var vs = new Vector3[N * 2]; var ts = new int[N * 12];
+            const int N = 24; const float High = 0.0125f, Off = 0.004f; var mid = (front + rear) * 0.5f; var shape = HeadLampSettings.HeadShape; float kz = (front - rear) * 0.5f / shape[0], kx = side / 0.077f; var vs = new Vector3[N * 2]; var ns = new Vector3[N * 2]; var ts = new int[N * 12];
             for (int i = 0; i < N; i++)
             {
-                float g = i * Mathf.PI * 2f / N; float r = shape[i <= N / 2 ? i : N - i]; var q = new Vector3(Mathf.Sin(g) * (r * kx + Off), 0f, mid + Mathf.Cos(g) * (r * kz + Off)); vs[i * 2] = q - Vector3.up * High; vs[i * 2 + 1] = q + Vector3.up * High;
+                float g = i * Mathf.PI * 2f / N; float r = shape[i <= N / 2 ? i : N - i]; var q = new Vector3(Mathf.Sin(g) * (r * kx + Off), 0f, mid + Mathf.Cos(g) * (r * kz + Off)); vs[i * 2] = q - Vector3.up * High; vs[i * 2 + 1] = q + Vector3.up * High; ns[i * 2] = ns[i * 2 + 1] = new Vector3(q.x, 0f, q.z - mid).normalized; // outward: both faces share these points, so worked-out normals cancel to zero and bloom spread the strap's broken pixels into a white disc (home, 2 Jan)
                 int j = (i + 1) % N, o = i * 12; int A = i * 2, B = A + 1, C = j * 2, D = C + 1; int[] both = { A, C, B, B, C, D, A, B, C, B, D, C }; Array.Copy(both, 0, ts, o, 12);
             }
-            var band = new Mesh { name = "head light strap", vertices = vs, triangles = ts }; band.RecalculateNormals(); band.RecalculateBounds();
+            var band = new Mesh { name = "head light strap", vertices = vs, triangles = ts, normals = ns }; band.RecalculateBounds();
             var bandGo = new GameObject("strap", typeof(MeshFilter), typeof(MeshRenderer)); bandGo.transform.SetParent(gear, false); bandGo.GetComponent<MeshFilter>().sharedMesh = band; bandGo.GetComponent<MeshRenderer>().sharedMaterial = dark;
             Part(PrimitiveType.Cube, "case", new Vector3(0f, 0f, front + Off + 0.005f), Vector3.zero, new Vector3(0.055f, 0.042f, 0.05f), grey); // both boxes reach 2 cm into the head: his brow falls away to the sides and left a slit
             Part(PrimitiveType.Cube, "battery", new Vector3(0f, 0f, rear - Off - 0.002f), Vector3.zero, new Vector3(0.06f, 0.036f, 0.044f), grey);
