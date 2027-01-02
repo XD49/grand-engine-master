@@ -208,7 +208,7 @@ namespace GE.Survival.Shepherd.Tests
         }
         [Test] public void ARollOnTheMomentSavesFromAllThreeEarlyOrLateDoesNot()
         {
-            foreach (StrikeKind k in new[] { StrikeKind.Call, StrikeKind.Pulse, StrikeKind.Charged }) foreach (float dt in new[] { 1f / 120f, 1f / 30f, 0.1f }) { Assert.AreEqual((0, 1), Pressed(k, 0.15f, dt), $"{k} on it, {dt}"); Assert.AreEqual((1, 0), Pressed(k, 0.32f, dt), $"{k} early, {dt}"); Assert.AreEqual((1, 0), Pressed(k, 0.01f, dt), $"{k} late, {dt}"); Assert.AreEqual((1, 0), Pressed(k, -0.1f, dt), $"{k} after, {dt}"); }
+            foreach (StrikeKind k in new[] { StrikeKind.Call, StrikeKind.Pulse, StrikeKind.Charged }) foreach (float dt in new[] { 1f / 120f, 1f / 30f, 0.1f }) { Assert.AreEqual((0, 1), Pressed(k, 0.15f, dt), $"{k} on it, {dt}"); Assert.AreEqual((1, 0), Pressed(k, 0.32f, dt), $"{k} early, {dt}"); Assert.AreEqual((0, 1), Pressed(k, 0.05f, dt), $"{k} just before it, {dt}"); /* since 3 Jan he is safe from the press on */ Assert.AreEqual((1, 0), Pressed(k, -0.1f, dt), $"{k} after, {dt}"); }
         }
         [Test] public void AJumpDoesNotSaveAHighWallDoes()
         {
@@ -609,8 +609,25 @@ namespace GE.Survival.Shepherd.Tests
         // ---------------- the rows ----------------
         [Test] public void TheRollsWindowIsShortAndEachPlayerHasHisOwn()
         {
-            var d = new Dodge.Numbers(); Assert.AreEqual(0.05f, d.safeFromS); Assert.AreEqual(0.2f, d.safeS); foreach (var (s, yes) in new[] { (0f, false), (0.04f, false), (0.05f, true), (0.15f, true), (0.24f, true), (0.25f, false), (0.6f, false), (Dodge.Never, false) }) Assert.AreEqual(yes, Dodge.Covers(s, d), s + " s");
+            var d = new Dodge.Numbers(); Assert.AreEqual(0f, d.safeFromS); Assert.AreEqual(0.2f, d.safeS); foreach (var (s, yes) in new[] { (0f, true), (0.04f, true), (0.15f, true), (0.19f, true), (0.2f, false), (0.25f, false), (0.6f, false), (Dodge.Never, false) }) Assert.AreEqual(yes, Dodge.Covers(s, d), s + " s");
             Assert.IsFalse(Dodge.Covers(0.1f, new Dodge.Numbers { safeS = 0f })); Dodge.Rolled(41, 10f); Assert.AreEqual(0.1f, Dodge.Since(41, 10.1f), 1e-4f); Assert.AreEqual(Dodge.Never, Dodge.Since(42, 10.1f)); Assert.AreEqual(Dodge.Numbers.Now.safeS, SheetRow("roll.safe_s")); Assert.AreEqual(Dodge.Numbers.Now.safeFromS, SheetRow("roll.safe_from_s"));
+        }
+        // ---- Space in Fight mode (the director 3 Jan)
+        [Test] public void TheLeapLandsLyingAndOnlyASecondPressJustBeforeTheGroundRolls()
+        {
+            foreach (float dt in new[] { 1f / 30f, 1f / 60f, 1f / 144f }) foreach (var (at, rolls) in new[] { (-1f, false), (0.1f, false), (0.3f, true), (0.4f, true) })
+            {
+                var n = new LeapNumbers(); var l = new LeapRule(n); Assert.IsTrue(l.Begin()); Assert.IsFalse(l.Begin()); float t = 0f; bool pressed = false; while (l.Now == LeapRule.Phase.Leap && t < 3f) { bool now = at >= 0f && !pressed && t >= at; pressed |= now; l.Step(dt, now, false, t < 0.1f || t >= n.airS - dt); t += dt; }
+                Assert.AreEqual(rolls ? LeapRule.Phase.Roll : LeapRule.Phase.Lie, l.Now, $"pressed again at {at} s"); Assert.AreEqual(n.airS, t, 0.06f, "it is in the air as long as its row says"); if (at == 0.1f) Assert.Greater(l.EarlyBy, n.rollWindowS);
+                if (!rolls) { for (int i = 0; i < 500; i++) l.Step(dt, true, false, true); Assert.AreEqual(LeapRule.Phase.Lie, l.Now, "he lies until a move key"); l.Step(dt, false, true, true); Assert.AreEqual(LeapRule.Phase.Stand, l.Now); }
+                float s = 0f; while (l.On && s < 3f) { l.Step(dt, false, true, true); s += dt; } Assert.AreEqual(rolls ? n.rollS : n.standS, s, 0.05f);
+            }
+        }
+        [Test] public void TheLeapGoesWhereTheKeysPointOrBackFromHisAim()
+        {
+            void Same(Vector3 a, Vector3 b) => Assert.Less(Vector3.Distance(a, b), 1e-3f); Same(Vector3.forward, LeapRule.Way(new Vector2(0f, 1f), 0f)); Same(Vector3.back, LeapRule.Way(Vector2.zero, 0f)); Same(Vector3.left, LeapRule.Way(Vector2.zero, 90f)); Same(Vector3.right, LeapRule.Way(new Vector2(1f, 0f), 0f));
+            var n = new LeapNumbers { speedKept = 0.7f }; var l = new LeapRule(n); l.Begin(); Assert.AreEqual(8f, l.Speed(8f)); float t = 0f, d = 0f; while (l.Now == LeapRule.Phase.Leap) { d += l.Speed(n.farM / n.airS) * 0.01f; t += 0.01f; l.Step(0.01f, t > 0.35f, false, t >= n.airS); } Assert.AreEqual(n.farM, d, 0.1f); while (l.T < n.rollS - 0.02f) l.Step(0.01f, false, true, true); Assert.AreEqual(8f * 0.7f, l.Speed(8f), 0.15f);
+            foreach (var (row, v) in new[] { ("far_m", LeapNumbers.Now.farM), ("air_s", LeapNumbers.Now.airS), ("up_m", LeapNumbers.Now.upM), ("roll_window_s", LeapNumbers.Now.rollWindowS), ("roll_s", LeapNumbers.Now.rollS), ("speed_kept", LeapNumbers.Now.speedKept), ("stand_s", LeapNumbers.Now.standS), ("lie_least_s", LeapNumbers.Now.lieLeastS), ("snow_least", LeapNumbers.Now.snowLeast) }) Assert.AreEqual(v, SheetRow("leap." + row), row);
         }
         // ---- its two forms, the long anger, its signs and its two deaths (the director 2 Jan)
         /// <summary>Its own eyes alone: its rollers are far off</summary>

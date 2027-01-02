@@ -46,7 +46,7 @@ namespace GE.Survival.Shepherd
         public bool Night; /// <summary>Fog or thick snowfall lies between: it keeps nobody farther than at night</summary>
         public bool Fog;
         /// <summary>s since he pressed his roll, at the end of this step (Core's Dodge.Since): in its safe window no attack hurts him. How low he lies changes nothing</summary>
-        public float RolledS;
+        float rolled1; public float RolledS { get => rolled1 > 0f ? rolled1 - 1f : Core.Dodge.Never; set => rolled1 = value + 1f; } /* one nobody asked about has not rolled (kept as s + 1, so an empty one says Never) */
     }
 
     static class Flat

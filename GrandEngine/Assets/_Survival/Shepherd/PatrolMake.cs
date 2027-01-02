@@ -139,6 +139,16 @@ namespace GE.Survival.Shepherd
             Where<GE.Survival.Core.Dodge.Numbers>(() => new[] { GE.Survival.Core.Dodge.Numbers.Now });
             H<GE.Survival.Core.Dodge.Numbers>("roll.safe_from_s", n => n.safeFromS, (n, v) => n.safeFromS = v);
             H<GE.Survival.Core.Dodge.Numbers>("roll.safe_s", n => n.safeS, (n, v) => n.safeS = v);
+            Where<LeapNumbers>(() => new[] { LeapNumbers.Now });
+            H<LeapNumbers>("leap.far_m", n => n.farM, (n, v) => n.farM = v);
+            H<LeapNumbers>("leap.air_s", n => n.airS, (n, v) => n.airS = v);
+            H<LeapNumbers>("leap.up_m", n => n.upM, (n, v) => n.upM = v);
+            H<LeapNumbers>("leap.roll_window_s", n => n.rollWindowS, (n, v) => n.rollWindowS = v);
+            H<LeapNumbers>("leap.roll_s", n => n.rollS, (n, v) => n.rollS = v);
+            H<LeapNumbers>("leap.speed_kept", n => n.speedKept, (n, v) => n.speedKept = v);
+            H<LeapNumbers>("leap.stand_s", n => n.standS, (n, v) => n.standS = v);
+            H<LeapNumbers>("leap.lie_least_s", n => n.lieLeastS, (n, v) => n.lieLeastS = v);
+            H<LeapNumbers>("leap.snow_least", n => n.snowLeast, (n, v) => n.snowLeast = v);
             H<ShepherdNumbers>("shepherd.shake_strike", n => n.shakeStrike, (n, v) => n.shakeStrike = v);
             H<ShepherdNumbers>("shepherd.winch_s", n => n.winchS, (n, v) => n.winchS = v);
             H<ShepherdNumbers>("shepherd.windup_s", n => n.windupS, (n, v) => n.windupS = v);

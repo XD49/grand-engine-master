@@ -41,7 +41,7 @@ namespace GE.Survival.Shepherd.Tests
         }
         [Test] public void ARollOnTheMomentSavesHimFromABite()
         {
-            foreach (var (since, bites, dodged) in new[] { (0.15f, 0, 1), (0.01f, 1, 0), (0.4f, 1, 0) })
+            foreach (var (since, bites, dodged) in new[] { (0.15f, 0, 1), (0.01f, 0, 1), (0.4f, 1, 0) })
             {
                 var m = new SwarmMoves(new ShepherdNumbers { rollerBall = 0f, pileOn = 1f, clipSpeed = 1f, walkMs = 1.2f }, new World()); var r = new List<Roller> { R(1, 0f, -5f) }; var p = Him(0f, 0f, 0f); var q = p[0]; q.RolledS = since; p[0] = q; int b = 0, d = 0; Run(m, r, p, 3f, t => { b += m.Events.Count(e => e.Kind == SwarmEventKind.Bite); d += m.Events.Count(e => e.Kind == SwarmEventKind.Dodged); }); Assert.AreEqual(bites, b, since + " s"); Assert.AreEqual(dodged, d, since + " s");
             }

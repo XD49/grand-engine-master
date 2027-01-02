@@ -5,13 +5,13 @@ using UnityEngine;
 namespace GE.Survival.Core
 {
     // THE ROLL'S SAFE WINDOW (the director 2 Jan 2027: "Roll usually give invincibility frames. Where if we did it perfectly enough. It dodge even tho the
-    // attack goes right through us."). From safe_from_s after he presses his roll, for safe_s seconds, no ATTACK hurts or pushes him, whatever goes through
+    // attack goes right through us."). From safe_from_s after he presses his leap or roll (0 since 3 Jan: from its very start), for safe_s seconds, no ATTACK hurts or pushes him, whatever goes through
     // his body. Timing is the test, not how low he lies. A rule of the player's roll: every enemy asks it, at the moment its attack first meets him:
     //     if (!Dodge.Lands(player, at, "bite")) return;
     // Cold, fire and falls do not ask. One window for each player; it reads no key: whoever moves the body says Rolled.
     public static class Dodge
     {
-        public sealed class Numbers { public static readonly Numbers Now = new Numbers(); public float safeFromS = 0.05f, safeS = 0.2f; }
+        public sealed class Numbers { public static readonly Numbers Now = new Numbers(); public float safeFromS = 0f, safeS = 0.2f; }
         /// <summary>What Since says of one who has not rolled, s</summary>
         public const float Never = 9999f;
         static readonly Dictionary<int, float> pressed = new Dictionary<int, float>();
