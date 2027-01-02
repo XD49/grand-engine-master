@@ -366,7 +366,8 @@ namespace GE.Survival.Loop.EditorTools
                     Check(bI && fI, $"row I: the high beam there and a floor laid on it at (4,-4) k{kH} ({(fI ? "yes" : whyI2)})");
                     if (bI && fI)
                     {
-                        yield return FloorI(); { var pI = g.CellWorld(A, new Vector2(4f, -4f)); pI.y = yT + 0.1f; pl.Teleport(pI, 0f); yield return Seconds(1.2f); } // Place() snaps to the earth, so he is put on the floor and lands there Check(pl.transform.position.y > yT - 0.1f, $"row I: he stands on the floor at (4,-4) (feet {pl.transform.position.y:0.00}, floor top {yT:0.00})");
+                        yield return FloorI(); { var pI = g.CellWorld(A, new Vector2(4f, -4f)); pI.y = yT + 0.1f; pl.Teleport(pI, 0f); yield return Seconds(1.2f); } // Place() snaps to the earth, so he is put on the floor and lands there
+                        Check(pl.transform.position.y > yT - 0.1f, $"row I: he stands on the floor at (4,-4) (feet {pl.transform.position.y:0.00}, floor top {yT:0.00})");
                         yield return Take("standing on the next floor, the middle of a floor on the beam, from above", new Vector2(3f, -4f), yT, true);
                         yield return Take("standing on the next floor, the floor's edge beside the beam, from above", new Vector2(3f, -3.62f), yT, true);
                         yield return Take("standing on the next floor, the floor's far end on the beam, from above", new Vector2(2.6f, -4f), yT, true);
