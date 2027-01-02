@@ -101,7 +101,7 @@ namespace GE.Survival.Shepherd
         /// in the same cap (0 = the cap is this Shepherd's own)</summary>
         public void Step(float dt, IReadOnlyList<Seen> players, int othersAwake = 0)
         {
-            Events.Clear(); Clock += dt; kicks.RemoveAll(k => Clock - k.T >= Mathf.Max(n.lampKickSettleS, n.lampFlinchS)); fell += dt; foreach (var r in Rollers) if (r.ScatterS > 0f) r.ScatterS = Mathf.Max(0f, r.ScatterS - dt);
+            Events.Clear(); Clock += dt; kicks.RemoveAll(k => Clock - k.T >= Mathf.Max(n.lampKickSettleS, LampHead.FlinchS(n))); fell += dt; foreach (var r in Rollers) if (r.ScatterS > 0f) r.ScatterS = Mathf.Max(0f, r.ScatterS - dt);
             waking.Step(dt, players);
             bool dead = State == ShepherdState.Dead; if (dead) { guarding = false; Guard.Step(false, At, Rollers, Eyes); Dying(dt); }
             if (dead && LostLeft > 0f) { LostLeft = Mathf.Max(0f, LostLeft - dt); foreach (var r in Rollers) { r.Prey = -1; r.Goal = r.At; } return; }
@@ -283,10 +283,12 @@ namespace GE.Survival.Shepherd
         int IShepherdLamp.Id => Id; /// <summary>Seconds of its own life: what the facts about it are timed by</summary>
         public float Clock { get; private set; } public bool LampBroken => Life.Lost("shepherd_lamp"); float lampOutT = -99f; public float LampBrokenS => LampBroken ? Mathf.Max(1e-3f, Clock - lampOutT) : 0f;
         readonly List<LampKick> kicks = new List<LampKick>(); int kickNr; public IReadOnlyList<LampKick> Kicks => kicks; public event System.Action<LampKick> LampKicked;
-        /// <summary>Its lamp's arm and head (LampHead.cs)</summary>
+        /// <summary>Its lamp's neck and head (LampHead.cs)</summary>
         public readonly LampHead LampHead = new LampHead(); public float LampUp => LampHead.Up; public Vector2 LampAim => LampHead.Aim; bool planted => State == ShepherdState.Plants || State == ShepherdState.Stands || State == ShepherdState.Charges;
-        public int LampOn => planted && !LampBroken && n.lampTurnDegS > 0f ? Target : -1;
-        void Lamp(float dt) { if (State != ShepherdState.Dead) LampHead.Step(dt, planted, !LampBroken, At, BodyFace.sqrMagnitude > 0.01f ? BodyFace : Face, Target >= 0, LastSeen, n); }
+        public int LampOn => planted && !LampBroken && n.lampTurnDegS > 0f ? lampTo : -1; int lampTo = -1; float lampOther;
+        // which player its one lamp is on: the nearest it knows of, and that one still until another has been nearer for shepherd.lamp_hold_s, or it has lost him
+        void LampWho(float dt) { bool has = lampTo >= 0 && Eyes.Players.TryGetValue(lampTo, out var k) && (!Eyes.Alone || k.Own); if (!has || Target == lampTo) { if (!has) lampTo = Target; lampOther = 0f; } else if ((lampOther += dt) >= n.lampHoldS) { lampTo = Target; lampOther = 0f; } }
+        void Lamp(float dt) { bool dead = State == ShepherdState.Dead; if (!dead) LampWho(dt); LampHead.Step(dt, dead ? LampUp > 0f : planted, !LampBroken && !dead, At, BodyFace.sqrMagnitude > 0.01f ? BodyFace : Face, LampOn >= 0, LampOn >= 0 ? Eyes.Players[lampTo].At : At, kicks, Clock, n); }
         /// <summary>A round met its lamp, whole or broken: it swings away from the shot. from, at: the shooter and the place it was met. Harm is HitShepherd's</summary>
         public void KickLamp(int player, Vector3 from, Vector3 at, bool broke)
         {

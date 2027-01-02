@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace GE.Survival.Shepherd
 {
-    // ITS LAMP ON THE MODEL: Art's clip already swings it (v13c: a simulation baked to keys). The kicks of the rounds that met it (LampSwing) come on top, and the SUM is kept inside Art's stops: two hinges where it hangs
+    // ITS LAMP ON THE MODEL: on the walk it hangs from the end of its neck, before its left shoulder (CraneBody.Hook), and keeps the swing Art's clip has (v13c: a simulation baked to keys; made for the old hook on the right arm). The kicks of the rounds that met it (LampSwing) come on top, and the SUM is kept inside Art's stops: two hinges where it hangs
     // (fore and aft, then to a side) and the yoke that keeps its head level. What is left must also clear the iron. Parts by name, so a later model brings its own place, arm and clips.
     public sealed class CraneLamp
     {
@@ -36,7 +36,7 @@ namespace GE.Survival.Shepherd
         public void Pose(IShepherdLamp s, ShepherdNumbers n)
         {
             watch.Restart(); Deg = Deeper = 0f; var d0 = hinge.localRotation * pin.normalized; ClipAhead = Ahead = Mathf.Atan2(d0.z, -d0.y) * Mathf.Rad2Deg; ClipSide = Side = Mathf.Asin(Mathf.Clamp(d0.x, -1f, 1f)) * Mathf.Rad2Deg;
-            float y0 = Mathf.DeltaAngle(0f, head.localEulerAngles.x), level0 = Level(hinge.localRotation, n), yoke = n.lampHingeYokeDeg; Yoke = y0; float up = Mathf.SmoothStep(0f, 1f, s.LampUp); var o = LampSwing.Of(s.Kicks, s.Clock, n) * (1f - up); /* latched, a round does not move the arm */ var clip = hinge.localRotation;
+            float y0 = Mathf.DeltaAngle(0f, head.localEulerAngles.x), level0 = Level(hinge.localRotation, n), yoke = n.lampHingeYokeDeg; Yoke = y0; float up = Mathf.SmoothStep(0f, 1f, s.LampUp); var o = LampSwing.Of(s.Kicks, s.Clock, n) * (1f - up); /* raised, a round moves the neck (LampHead) */ var clip = hinge.localRotation;
             // broken, the yoke is loose: the head nods down; where the clip has it tipped to its stop already, up
             Droop = s.LampBroken ? LampSwing.Droop(s.LampBrokenS, n) * Mathf.Lerp(1f, -1f, Mathf.InverseLerp(5f, 35f, y0)) : 0f;
             if (o.sqrMagnitude > 1e-4f)
@@ -48,21 +48,32 @@ namespace GE.Survival.Shepherd
                 if (ClipAhead <= n.lampHingeAheadDeg && ClipAhead >= -n.lampHingeBackDeg) Over = Mathf.Max(Over, Mathf.Max(Ahead - n.lampHingeAheadDeg, -n.lampHingeBackDeg - Ahead)); if (Mathf.Abs(ClipSide) <= n.lampHingeSideDeg) Over = Mathf.Max(Over, Mathf.Abs(Side) - n.lampHingeSideDeg); Over = Mathf.Max(Over, Mathf.Abs(Yoke) - yoke);
             }
             else if (Mathf.Abs(Droop) > 0.01f) { Yoke = Mathf.Clamp(y0 + Droop, -yoke, yoke); head.localRotation = Quaternion.AngleAxis(Yoke, Vector3.right); }
-            if (up > 0f) Upright(s, n, up);
+            Raise(s, up > 0f); Neck(s, n);
             Ms = watch.Elapsed.TotalMilliseconds;
         }
-        /// <summary>Planted: the arm up and latched, the head on its player. STAND-IN for the v13c model, whose clips know nothing of it: made here, by numbers, until Art's new lamp brings its latch and its clips</summary>
-        void Upright(IShepherdLamp s, ShepherdNumbers n, float up)
+        /// <summary>Where the light comes from</summary>
+        public Vector3 Lens => lens ? lens.position : Place; public Transform lens; /// <summary>The rule's neck, and its parts here (made by Segments): STAND-IN for the v13c model, which has no neck: a post and four steel segments; on the walk the last two are Art's own lamp arm. Art 2 draws the real one</summary>
+        public LampHead Rule; Transform[] seg; Renderer boom, lampSeen; Collider boomIron; bool raised; readonly Vector3[] pts = new Vector3[LampHead.Joints + 1]; public Vector3 JointAt(int k) => pts[k];
+        public void Segments(Transform[] parts, Renderer boomSeen, Collider boomCol) { seg = parts; boom = boomSeen; boomIron = boomCol; for (int i = LampHead.Joints / 2; i < seg.Length; i++) seg[i].gameObject.SetActive(false); }
+        void Raise(IShepherdLamp s, bool on) { if (on == raised) return; raised = on; if (boom) boom.enabled = !on; if (boomIron) boomIron.enabled = !on; if (seg != null) for (int i = LampHead.Joints / 2; i < seg.Length; i++) seg[i].gameObject.SetActive(on); if (!on) Flinched = 0f; }
+        void Neck(IShepherdLamp s, ShepherdNumbers n)
         {
-            var hung = head.rotation; var d = ArmWay; float a0 = Mathf.Atan2(d.z, -d.y) * Mathf.Rad2Deg, s0 = Mathf.Asin(Mathf.Clamp(d.x, -1f, 1f)) * Mathf.Rad2Deg; var twist = Quaternion.Inverse(root.rotation * Hang(a0, s0)) * hinge.rotation; /* against the model's own upright, not the rail's: that leans far over in the attacks */ hinge.rotation = root.rotation * Hang(Mathf.Lerp(a0, n.lampUpDeg, up), Mathf.Lerp(s0, 0f, up)) * Quaternion.Slerp(twist, Quaternion.identity, up); var look = Quaternion.AngleAxis(s.LampAim.x, Vector3.up); var flinch = LampHead.Flinch(s.Kicks, s.Clock, root.rotation * look * Vector3.forward, n);
-            float drop = s.LampBroken ? LampSwing.Droop(s.LampBrokenS, n) : 0f; head.rotation = Quaternion.Slerp(hung, root.rotation * Quaternion.Euler(-(s.LampAim.y + flinch.y) + drop, s.LampAim.x + flinch.x, 0f), up); Droop = drop; Flinched = flinch.magnitude;
+            float k = Mathf.SmoothStep(0f, 1f, s.LampUp / 0.35f); var hungAt = head.position; var hung = head.rotation; var hook = hinge.position; var from = root.TransformPoint(Rule.Root); var p = from; const int J = LampHead.Joints / 2; Vector3 Hung(int i) => i <= J ? Vector3.Lerp(from, hook, i / (float)J) : Vector3.Lerp(hook, hungAt, (i - J) / (float)J); float len = Rule.LongM / LampHead.Joints; // at first it lies where the hanging arm is
+            pts[0] = from; for (int i = 0; i < LampHead.Joints; i++) { p += root.rotation * Rule.Way[i] * len; pts[i + 1] = Vector3.Lerp(Hung(i + 1), p, k); }
+            for (int i = 0; i < LampHead.Joints && seg != null; i++) { var d = pts[i + 1] - pts[i]; float m = Mathf.Max(0.05f, d.magnitude); seg[i].SetPositionAndRotation(pts[i], Quaternion.FromToRotation(Vector3.up, d / m)); seg[i].localScale = new Vector3(1f, m, 1f); } if (!raised) return;
+            var look = root.rotation * Rule.Looks; var level = root.rotation * (Quaternion.AngleAxis(Rule.Aim.x, Vector3.up) * Vector3.forward); var over = Vector3.Cross(look, Vector3.Cross(Vector3.up, level)); head.SetPositionAndRotation(pts[LampHead.Joints], Quaternion.Slerp(hung, Quaternion.LookRotation(look, over), k)); var a = Rule.Aim; Flinched = Vector3.Angle(Rule.Looks, LampHead.Of(a)); Droop = s.LampBroken ? Mathf.Asin(Mathf.Clamp(pts[LampHead.Joints - 1].y - pts[LampHead.Joints].y, -len, len) / len) * Mathf.Rad2Deg : 0f;
         }
         /// <summary>Degrees the rounds have its head off its player, now</summary>
         public float Flinched { get; private set; }
-        /// <summary>A check's: m from its skin to the nearest iron as it is now, 1 = a metre or more; below 0: inside it</summary>
+        /// <summary>A check's: its own iron stands between its lamp and that place (the lamp and its neck do not count)</summary>
+        public bool Shaded(Vector3 to)
+        {
+            var d = to - Lens; foreach (var h in Physics.RaycastAll(Lens, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore)) { if (!h.transform.IsChildOf(root)) continue; var p = h.collider.GetComponent<CranePart>(); if (p && p.Id != "shepherd_lamp" && !h.collider.name.StartsWith("Lamp_")) return true; } return false;
+        }
+        /// <summary>A check's: m from its skin (the head, and all of the neck but where it stands) to the nearest iron as it is now, 1 = a metre or more; below 0: inside it</summary>
         public float Free()
         {
-            var q = hinge.localRotation; var h = head.localRotation; var a = Spot(0, q, h); var b = Spot(1, q, h); Near(a, a, big + 1f, b, b, 0.1f); float d = 1f; for (int i = 0; i < balls.Length; i++) if (!balls[i].boom) d = Mathf.Min(d, Far(near, Spot(i, q, h), 1f) - (i == 0 ? balls[0].r : 0f)); return d;
+            float d = 1f; void Ball(Vector3 c, float r) { Near(c, c, r + 1f, c, c, 0.1f); d = Mathf.Min(d, Far(near, c, r + 1f) - r); } Ball(head.TransformPoint(balls[0].at), balls[0].r); for (int i = 2; i < balls.Length; i++) Ball(head.TransformPoint(balls[i].at), 0f); if (raised) for (int i = 0; i < LampHead.Joints; i++) for (float u = 0.25f; u <= 1f; u += 0.25f) { var c = Vector3.Lerp(pts[i], pts[i + 1], u); if ((c - pts[0]).magnitude > 0.7f) Ball(c, 0.12f); } return d;
         }
         // the triangles it could meet on its way, in the world: those its head passes (a to b), those its boom passes (c to d)
         void Near(Vector3 a, Vector3 b, float headR, Vector3 c, Vector3 d, float rodR)

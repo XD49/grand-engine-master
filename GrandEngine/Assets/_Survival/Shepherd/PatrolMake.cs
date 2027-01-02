@@ -54,9 +54,13 @@ namespace GE.Survival.Shepherd
         /// <summary>Its lamp as a part that can be shot out (a try, the director 2 Jan): 0 = plain iron; and what is left of its own night sight without it</summary>
         public float lampOn = 1f, lampNightSightX = 0.5f;
         /// <summary>What a round does to its lamp (LampSwing.cs): how far one throws it, until it hangs as before, once out and back; the round that breaks it; Art 2's stops (v13c), for clip and kick together, and how much of a throw comes back off them; how far the dead head drops</summary>
-        public float lampKickDeg = 25f, lampKickSettleS = 1.5f, lampKickBeatS = 0.8f, lampBreakKickX = 1.6f, lampHingeAheadDeg = 52f, lampHingeBackDeg = 16f, lampHingeSideDeg = 18f, lampHingeYokeDeg = 50f, lampBounce = 0.5f, lampDeadDeg = 35f;
-        /// <summary>Its lamp while it is planted (LampHead.cs; the director 2 Jan: upright and latched, its head on him): the arm's way up, where it is latched, how fast and how far the head turns, and what a round does to the head alone</summary>
-        public float lampUpS = 0.9f, lampUpDeg = 180f, lampTurnDegS = 90f, lampPanDeg = 180f, lampTiltUpDeg = 35f, lampTiltDownDeg = 65f, lampFlinchDeg = 12f, lampFlinchS = 0.5f;
+        public float lampKickDeg = 25f, lampKickSettleS = 1.5f, lampKickBeatS = 0.8f, lampBreakKickX = 1.6f, lampHingeAheadDeg = 52f, lampHingeBackDeg = 16f, lampHingeSideDeg = 18f, lampHingeYokeDeg = 50f, lampBounce = 0.5f, lampDeadDeg = 35f, lampRootLeftM = 0.5f, lampRootUpM = 2.28f, lampRootAheadM = 0.9f;
+        /// <summary>Its lamp while it is planted: a neck of four segments with the lamp as its head (LampHead.cs; the director 2 Jan): how long it takes to rise, how fast the eye turns; m of neck, how late it follows the eye, each joint's stop, the head's; how low it comes, how far over his own line of sight it stays and how far behind him his view is; it breathes; what a round does to the head and to the whole neck</summary>
+        public float lampUpS = 0.9f, lampTurnDegS = 90f, lampNeckM = 4.4f, lampNeckDelayS = 0.5f, lampJointDeg = 60f, lampHeadDeg = 110f, lampLowM = 2.7f, lampViewDeg = 18f, lampViewBackM = 3.5f, lampSwayDeg = 3f, lampFlinchDeg = 12f, lampFlinchS = 0.5f, lampRecoilDeg = 12f, lampRecoilS = 0.7f;
+        /// <summary>One lamp, more players: it stays on one of them until another has been nearer for so long</summary>
+        public float lampHoldS = 2f;
+        /// <summary>Its light: the same cone as the Watcher's and the searcher's (the room's LampBeam.cs): on, how wide, how far, how strong planted and on the walk, seconds the view dims when it finds him</summary>
+        public float lampConeOn = 1f, lampConeDeg = 18f, lampConeM = 45f, lampConeLight = 1f, lampConeWalk = 0.5f, lampConeDimS = 4f, lampConeAir = 0.15f;
         /// <summary>The rollers that go round it while it walks after somebody (WalkGuard.cs)</summary>
         public float guardWalkOn = 1f, guardWalkShare = 0.5f, guardWalkRingM = 4f, guardWalkReachM = 8f, guardWalkMarginM = 2f, guardWalkArcDeg = 160f, guardWalkGapDeg = 20f; public int guardWalkLeast = 2;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
@@ -145,6 +149,9 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.lamp_kick_settle_s", n => n.lampKickSettleS, (n, v) => n.lampKickSettleS = v);
             H<ShepherdNumbers>("shepherd.lamp_kick_beat_s", n => n.lampKickBeatS, (n, v) => n.lampKickBeatS = v);
             H<ShepherdNumbers>("shepherd.lamp_break_kick_x", n => n.lampBreakKickX, (n, v) => n.lampBreakKickX = v);
+            H<ShepherdNumbers>("shepherd.lamp_root_left_m", n => n.lampRootLeftM, (n, v) => n.lampRootLeftM = v);
+            H<ShepherdNumbers>("shepherd.lamp_root_up_m", n => n.lampRootUpM, (n, v) => n.lampRootUpM = v);
+            H<ShepherdNumbers>("shepherd.lamp_root_ahead_m", n => n.lampRootAheadM, (n, v) => n.lampRootAheadM = v);
             H<ShepherdNumbers>("shepherd.lamp_hinge_ahead_deg", n => n.lampHingeAheadDeg, (n, v) => n.lampHingeAheadDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_hinge_back_deg", n => n.lampHingeBackDeg, (n, v) => n.lampHingeBackDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_hinge_yoke_deg", n => n.lampHingeYokeDeg, (n, v) => n.lampHingeYokeDeg = v);
@@ -152,13 +159,27 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.lamp_hinge_side_deg", n => n.lampHingeSideDeg, (n, v) => n.lampHingeSideDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_dead_deg", n => n.lampDeadDeg, (n, v) => n.lampDeadDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_up_s", n => n.lampUpS, (n, v) => n.lampUpS = v);
-            H<ShepherdNumbers>("shepherd.lamp_up_deg", n => n.lampUpDeg, (n, v) => n.lampUpDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_turn_deg_s", n => n.lampTurnDegS, (n, v) => n.lampTurnDegS = v);
-            H<ShepherdNumbers>("shepherd.lamp_pan_deg", n => n.lampPanDeg, (n, v) => n.lampPanDeg = v);
-            H<ShepherdNumbers>("shepherd.lamp_tilt_up_deg", n => n.lampTiltUpDeg, (n, v) => n.lampTiltUpDeg = v);
-            H<ShepherdNumbers>("shepherd.lamp_tilt_down_deg", n => n.lampTiltDownDeg, (n, v) => n.lampTiltDownDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_neck_m", n => n.lampNeckM, (n, v) => n.lampNeckM = v);
+            H<ShepherdNumbers>("shepherd.lamp_neck_delay_s", n => n.lampNeckDelayS, (n, v) => n.lampNeckDelayS = v);
+            H<ShepherdNumbers>("shepherd.lamp_joint_deg", n => n.lampJointDeg, (n, v) => n.lampJointDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_head_deg", n => n.lampHeadDeg, (n, v) => n.lampHeadDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_low_m", n => n.lampLowM, (n, v) => n.lampLowM = v);
+            H<ShepherdNumbers>("shepherd.lamp_view_deg", n => n.lampViewDeg, (n, v) => n.lampViewDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_view_back_m", n => n.lampViewBackM, (n, v) => n.lampViewBackM = v);
+            H<ShepherdNumbers>("shepherd.lamp_sway_deg", n => n.lampSwayDeg, (n, v) => n.lampSwayDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_flinch_deg", n => n.lampFlinchDeg, (n, v) => n.lampFlinchDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_flinch_s", n => n.lampFlinchS, (n, v) => n.lampFlinchS = v);
+            H<ShepherdNumbers>("shepherd.lamp_recoil_deg", n => n.lampRecoilDeg, (n, v) => n.lampRecoilDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_recoil_s", n => n.lampRecoilS, (n, v) => n.lampRecoilS = v);
+            H<ShepherdNumbers>("shepherd.lamp_hold_s", n => n.lampHoldS, (n, v) => n.lampHoldS = v);
+            H<ShepherdNumbers>("shepherd.lamp_cone_on", n => n.lampConeOn, (n, v) => n.lampConeOn = v);
+            H<ShepherdNumbers>("shepherd.lamp_cone_deg", n => n.lampConeDeg, (n, v) => n.lampConeDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_cone_m", n => n.lampConeM, (n, v) => n.lampConeM = v);
+            H<ShepherdNumbers>("shepherd.lamp_cone_light", n => n.lampConeLight, (n, v) => n.lampConeLight = v);
+            H<ShepherdNumbers>("shepherd.lamp_cone_walk", n => n.lampConeWalk, (n, v) => n.lampConeWalk = v);
+            H<ShepherdNumbers>("shepherd.lamp_cone_air", n => n.lampConeAir, (n, v) => n.lampConeAir = v);
+            H<ShepherdNumbers>("shepherd.lamp_cone_dim_s", n => n.lampConeDimS, (n, v) => n.lampConeDimS = v);
             H<ShepherdNumbers>("shepherd.armour_bright", n => n.armourBright, (n, v) => n.armourBright = v);
             H<ShepherdNumbers>("shepherd.charge_look", n => n.chargeLook, (n, v) => n.chargeLook = v);
             H<ShepherdNumbers>("shepherd.head_crit_x", n => n.headCritX, (n, v) => n.headCritX = v);

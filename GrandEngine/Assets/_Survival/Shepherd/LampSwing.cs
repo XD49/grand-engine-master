@@ -12,8 +12,8 @@ namespace GE.Survival.Shepherd
     {
         int Id { get; } float Clock { get; } bool LampBroken { get; } /// <summary>Seconds since it broke; 0 while it is whole. Loaded broken: long ago</summary>
         float LampBrokenS { get; } IReadOnlyList<LampKick> Kicks { get; } event Action<LampKick> LampKicked;
-        /// <summary>Its arm: 0 hangs and swings, 1 latched upright</summary>
-        float LampUp { get; } /// <summary>The player its head is on, by id; -1: nobody, or the lamp is broken or down. Which way it looks: degrees to the right of the body's front, and up</summary>
+        /// <summary>Its arm: 0 hangs and swings, 1 raised: a neck that is never locked</summary>
+        float LampUp { get; } /// <summary>The one player its head is on, by id (he stays it for shepherd.lamp_hold_s after another has come nearer); -1: nobody, or the lamp is broken or down. Which way it looks: degrees to the right of the body's front, and up</summary>
         int LampOn { get; } Vector2 LampAim { get; }
     }
 

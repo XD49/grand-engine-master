@@ -8,17 +8,17 @@ namespace GE.Survival.Shepherd.Room.EditorTools
     /// <summary>A camera beside a walker that writes numbered frames (every one the game draws; the run goes at a fixed step)</summary>
     public sealed class WalkFilm
     {
-        readonly string dir; readonly int w, h; Camera cam; RenderTexture rt; Texture2D tx; public int Frames { get; private set; } public float Fov = 46f; Vector3 at, look; bool set;
+        readonly string dir; readonly int w, h; Camera cam; RenderTexture rt; Texture2D tx; public int Frames { get; private set; } public float Fov = 46f, Soft = 2.5f; Vector3 at, look; bool set;
         public WalkFilm(string folder, int width = 960, int height = 540) { dir = Path.GetFullPath(folder); w = width; h = height; Directory.CreateDirectory(dir); foreach (var f in Directory.GetFiles(dir, "f*.jpg")) File.Delete(f); }
         /// <summary>Once a frame: what was drawn last frame is written, then the camera goes to its next place</summary>
         public void Tick(Vector3 from, Vector3 to)
         {
             if (!cam)
             {
-                rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); tx = new Texture2D(w, h, TextureFormat.RGB24, false); cam = new GameObject("film camera").AddComponent<Camera>(); cam.CopyFrom(Camera.main); cam.gameObject.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true; cam.targetTexture = rt; cam.fieldOfView = Fov; cam.depth = -60;
+                rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); tx = new Texture2D(w, h, TextureFormat.RGB24, false); cam = new GameObject("film camera").AddComponent<Camera>(); cam.CopyFrom(Camera.main); { var a = cam.gameObject.AddComponent<UniversalAdditionalCameraData>(); var b = Camera.main.GetUniversalAdditionalCameraData(); a.renderPostProcessing = true; a.volumeLayerMask = b.volumeLayerMask; a.volumeTrigger = b.volumeTrigger; a.antialiasing = b.antialiasing; cam.allowHDR = true; } cam.targetTexture = rt; cam.fieldOfView = Fov; cam.depth = -60;
             }
             else { var was = RenderTexture.active; RenderTexture.active = rt; tx.ReadPixels(new Rect(0, 0, w, h), 0, 0); tx.Apply(); RenderTexture.active = was; File.WriteAllBytes(Path.Combine(dir, $"f{Frames++:00000}.jpg"), tx.EncodeToJPG(88)); }
-            if (!set) { set = true; at = from; look = to; } float k = 1f - Mathf.Exp(-Time.deltaTime * 2.5f); at = Vector3.Lerp(at, from, k); look = Vector3.Lerp(look, to, k); cam.transform.position = at; cam.transform.LookAt(look);
+            if (!set) { set = true; at = from; look = to; } float k = 1f - Mathf.Exp(-Time.deltaTime * Soft); at = Vector3.Lerp(at, from, k); look = Vector3.Lerp(look, to, k); cam.transform.position = at; cam.transform.LookAt(look);
         }
         public void End() { if (cam) UnityEngine.Object.Destroy(cam.gameObject); if (rt) rt.Release(); cam = null; set = false; }
     }
