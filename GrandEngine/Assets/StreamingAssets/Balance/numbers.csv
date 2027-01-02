@@ -568,7 +568,9 @@ shepherd.lamp_view_back_m,3.5,NECK: how far behind him his view is taken to be m
 shepherd.lamp_moods,1,NECK MOODS: 1 = searching; curious and angry on top of the watching; 0 = it only watches as approved on 2 Jan,0,1
 shepherd.lamp_angry_again_s,10,ANGRY: seconds of plain watching before rounds can make it angry again (a part that breaks does at once),0,120
 shepherd.lamp_sway_deg,3,NECK: degrees it moves by itself while it watches and holds still; 0 = not at all,0,20
-shepherd.lamp_off_port,0,NECK: 1 = the lamp keeps out of the line from his eyes to the weak place on the head,0,1
+shepherd.lamp_off_port,1,NECK: 1 = once the cowl is off the lamp settles to one side of the line from the eyes of the player it looks at to the glass on its head (the director 3 Jan),0,1
+shepherd.lamp_off_cone_deg,5,degrees: how far beside that line it settles counted from the edge of the lamp as that player sees it (Lead stand-in; director tunes),0.5,20
+shepherd.lamp_off_strength,1,how much of that it does: 0 = not at all and 1 = all of it (Lead stand-in; director tunes),0,1
 shepherd.lamp_up_standing,1,NECK: 1 = it is up too while the machine stands and looks (before it plants; after it lost him); 0 = only planted,0,1
 shepherd.lamp_ease_s,0.35,NECK motor: seconds each joint takes to get up to speed (and to brake),0.02,2
 shepherd.lamp_start_deg,3,NECK motor: degrees a joint may be off its place before its motor starts,0.5,20

@@ -299,7 +299,7 @@ namespace GE.Survival.Shepherd
         void Lamp(float dt)
         {
             bool dead = State == ShepherdState.Dead, works = !LampBroken && !dead; stillT = State == ShepherdState.Looks ? stillT + dt : 0f; if (!dead) LampWho(dt); var front = BodyFace.sqrMagnitude > 0.01f ? BodyFace : Face; bool up = dead ? LampUp > 0f : NeckUp, moves = n.lampTurnDegS > 0f;
-            if (lampTo >= 0 && !Eyes.Players.ContainsKey(lampTo)) lampTo = -1; if (!moods) { Mood.Off(); bool on = LampOn >= 0; LampHead.Step(dt, up, works, At, front, on, on ? Eyes.Players[lampTo].At : At, kicks, Clock, n); return; } Mood.Step(dt, LampUp > 0.5f, works, lampTo, lampTo >= 0 ? Eyes.Players[lampTo].At : At, Search.On, Search.Aim, At, front, LastSeen, where ?? (where = Where)); var pose = Mood.Pose(Clock); if (!moves) pose = default; LampHead.Step(dt, up, works, At, front, pose.On, pose.To, kicks, Clock, n, pose);
+            if (lampTo >= 0 && !Eyes.Players.ContainsKey(lampTo)) lampTo = -1; LampHead.Bare = Life.Lost("shepherd_hood"); if (!moods) { Mood.Off(); bool on = LampOn >= 0; LampHead.Step(dt, up, works, At, front, on, on ? Eyes.Players[lampTo].At : At, kicks, Clock, n); return; } Mood.Step(dt, LampUp > 0.5f, works, lampTo, lampTo >= 0 ? Eyes.Players[lampTo].At : At, Search.On, Search.Aim, At, front, LastSeen, where ?? (where = Where)); var pose = Mood.Pose(Clock); if (!moves) pose = default; LampHead.Step(dt, up, works, At, front, pose.On, pose.To, kicks, Clock, n, pose);
         }
         /// <summary>A round met its lamp, whole or broken: it swings away from the shot. from, at: the shooter and the place it was met. Harm is HitShepherd's</summary>
         public void KickLamp(int player, Vector3 from, Vector3 at, bool broke)

@@ -736,6 +736,26 @@ namespace GE.Survival.Shepherd.Tests
             var n = Nums(); n.plantWaitS = 0f; n.keepM = 99f; var p = See((7, 0f, 12f, true), (2, 15f, 0f, true)); var s = Near(n, p); Run(s, 8f, p, NoRollers); Assert.AreEqual(7, s.LampOn, "the nearer"); int flips = 0, on = s.LampOn; for (int i = 0; i < 300; i++) { float d = i / 5 % 2 == 0 ? 11f : 13f; p = See((7, 0f, 12f, true), (2, d, 0f, true)); s.Step(0.1f, p); if (s.LampOn != on) { flips++; on = s.LampOn; } } Assert.AreEqual(0, flips, "nearer and farther each half second");
             p = See((7, 0f, 12f, true), (2, 9f, 0f, true)); Run(s, n.lampHoldS - 0.4f, p, NoRollers); Assert.AreEqual(7, s.LampOn); Run(s, 0.8f, p, NoRollers); Assert.AreEqual(2, s.LampOn); p = See((7, 0f, 12f, true)); Run(s, n.loseS + 1f, p, NoRollers); Assert.AreEqual(7, s.LampOn, "the other is gone");
         }
+        // its lamp beside the glass (shepherd.lamp_off_port): a 2 minute fight, the cowl off, he goes to and fro before it and shoots it now and then; the share of the time the lamp's head is between his eyes and the glass
+        static (float all, float[] by, float longest, float quick, int sides) Covered(float on, float m, float cone = 5f, float strength = 1f)
+        {
+            var n = Nums(); n.plantWaitS = 0f; n.keepM = 99f; n.lampOffPort = on; n.lampOffConeDeg = cone; n.lampOffStrength = strength; var at = new Vector3(0f, 0f, m); List<Seen> P() => See((7, at.x, at.z, true)); var s = Near(n, P()); Run(s, 8f, P(), NoRollers); s.HitShepherd(7, at, "shepherd_hood", 99999f); float[] hid = new float[4], tot = new float[4]; float run = 0f, longest = 0f, quick = 0f; int sides = 0, had = 0; var h = s.LampHead; var was = h.Joint(4);
+            for (int i = 0; i < 2400; i++)
+            {
+                float t = i * 0.05f; at = Ring(35f * Mathf.Sin(t * 0.25f), m + 2f * Mathf.Sin(t * 0.4f)); var p = P(); s.Step(0.05f, p); NoRollers(s); if (i % 300 == 100) s.HitShepherd(7, at, "shepherd_head", Round); if (s.LampUp < 1f) { was = h.Joint(4); continue; }
+                var f = s.BodyFace; var r = new Vector3(f.z, 0f, -f.x); var w = at - s.At; var q = new Vector3(Vector3.Dot(w, r), 1.2f + w.y, Vector3.Dot(w, f)); var eyes = q + new Vector3(q.x, 0f, q.z).normalized * n.lampViewBackM + Vector3.up * 0.5f; bool c = LampHead.Apart(h.Joint(4), h.Joint(4), eyes, h.Port, out _) < 0.55f; int k = (int)s.Mood.Kind; tot[k] += 0.05f; if (c) { hid[k] += 0.05f; run += 0.05f; longest = Mathf.Max(longest, run); } else run = 0f; quick = Mathf.Max(quick, (h.Joint(4) - was).magnitude / 0.05f); was = h.Joint(4); if (h.Side != had) { sides++; had = h.Side; }
+            }
+            var by = new float[4]; float a = 0f, b = 0f; for (int k = 0; k < 4; k++) { a += hid[k]; b += tot[k]; by[k] = tot[k] > 0f ? hid[k] / tot[k] : -1f; } return (a / b, by, longest, quick, sides);
+        }
+        [Test] public void WithItsCowlOffTheLampSettlesBesideTheGlass()
+        {
+            foreach (float m in new[] { 5f, 8f, 12f, 18f }) { var o = Covered(0f, m); var w = Covered(1f, m); string T((float all, float[] by, float longest, float quick, int sides) c) => $"{c.all * 100f:0} % (watch {c.by[0] * 100f:0}, searching {c.by[1] * 100f:0}, curious {c.by[2] * 100f:0}, angry {c.by[3] * 100f:0}), longest {c.longest:0.0} s, head at most {c.quick:0.0} m/s, sides taken {c.sides}"; Console.WriteLine($"MOOD lamp on the glass, 2 minutes at {m:0} m: before {T(o)}; after {T(w)}"); Assert.LessOrEqual(w.all, 0.08f, m + " m: seldom before it"); Assert.LessOrEqual(w.longest, 1.5f, m + " m: it does not stay there"); Assert.Less(w.quick, Mathf.Max(4f, o.quick * 1.35f), m + " m: no snap"); Assert.LessOrEqual(w.sides, 3); }
+            foreach (float k in new[] { 2f, 5f, 9f }) Console.WriteLine($"MOOD cone {k:0} degrees at 8 m: {Covered(1f, 8f, k).all * 100f:0} %, strength half {Covered(1f, 8f, k, 0.5f).all * 100f:0} %");
+        }
+        [Test] public void WithTheCowlOnTheLampIsAsHeApprovedIt()
+        {
+            var at = Vector3.zero; LampHead H(float on) { var n = Nums(); n.plantWaitS = 0f; n.keepM = 99f; n.lampOffPort = on; var p = See((7, 0f, 10f, true)); var s = Near(n, p); Run(s, 20f, p, NoRollers); return s.LampHead; } var a = H(0f); var b = H(1f); for (int i = 0; i < 4; i++) Assert.AreEqual(0f, (a.Way[i] - b.Way[i]).magnitude, 1e-6f); Assert.AreEqual(0, b.Side);
+        }
         // the moods of its neck
         static Vector3 Head4(PatrolSquad s) => s.LampHead.Joint(4);
         [Test] public void HurtItRearsThenComesLowAtThemAndCalmsDown()

@@ -30,6 +30,25 @@ namespace GE.Survival.Shepherd
         public float Tilt => tilt; /// <summary>The bare head's weak place, in the body's axes: with shepherd.lamp_off_port the lamp does not hang before it</summary>
         public Vector3 Port = new Vector3(0f, 3.4f, 1.9f);
 
+        /// <summary>The cowl is off its head: only then is there anything to keep clear of. As long as it is on, the neck is as he approved it</summary>
+        public bool Bare; /// <summary>The side of the line it settles to now: -1 its left, 1 its right of the way to him, 0 none</summary>
+        public int Side { get; private set; } float bias; const float BiasS = 2f;
+        // LAMP-OFF-PORT (the director 3 Jan: "make sure it is not too obvious.. make it natural"). The line from his eyes to the glass on its head. Nothing is closed to the lamp: the place it WANTS lies to one side of that line, by the side of the shoulder it stands on, so it comes to rest there and its moods
+        // play round that place. How far: shepherd.lamp_off_cone_deg of his sight beside the lamp's own size, less the more it is over or under the line; shepherd.lamp_off_strength of that. It is the line of the one it looks at; of anybody else it knows nothing here
+        static Vector3 Eyes(Vector3 prey, ShepherdNumbers n) => prey + new Vector3(prey.x, 0f, prey.z).normalized * n.lampViewBackM + Vector3.up * 0.5f; // his screen's, behind him
+        /// <summary>0 clear of the line, 1 the middle of the lamp on it. o: from the line to there</summary>
+        float InLine(Vector3 h, Vector3 eyes, ShepherdNumbers n, out Vector3 o, out float c)
+        {
+            var l = Port - eyes; float u = Mathf.Clamp01(Vector3.Dot(h - eyes, l) / Mathf.Max(1e-4f, l.sqrMagnitude)); o = h - eyes - l * u; c = HeadR + Mathf.Tan(Mathf.Max(0.1f, n.lampOffConeDeg) * Mathf.Deg2Rad) * u * l.magnitude; return Mathf.Clamp01(1f - o.magnitude / c);
+        }
+        // how much of it counts now: it comes in by and by once the cowl is off, and only for somebody who stands before it (from behind the glass is hidden anyhow)
+        float Biased(Vector3 prey, ShepherdNumbers n) { float m = Mathf.Sqrt(prey.x * prey.x + prey.z * prey.z); return bias <= 0f || m < 1f ? 0f : Mathf.SmoothStep(0f, 1f, bias) * Mathf.SmoothStep(0f, 1f, (prey.z / m - 0.05f) / 0.35f); }
+        Vector3 Beside(Vector3 to, Vector3 prey, float k, ShepherdNumbers n)
+        {
+            if (k <= 0f) return to; InLine(to, Eyes(prey, n), n, out var o, out float c); var r = new Vector3(prey.z, 0f, -prey.x).normalized; float root = Vector3.Dot(Root - Port, r); if (Side == 0 || (Mathf.Abs(root) > 0.4f && root > 0f != Side > 0)) Side = root > 0f ? 1 : -1; // it changes over only when he has walked well round
+            float lat = Vector3.Dot(o, r), up = (o - r * lat).magnitude; if (up >= c) return to; float want = c * (1f - up * up / (c * c)); return to + r * (Side * Mathf.Max(Side * lat, want) - lat) * Mathf.Clamp01(n.lampOffStrength) * k;
+        }
+
         public LampHead() { for (int i = 0; i < Joints; i++) Way[i] = now[i] = want[i] = goal[i] = Hang(i); }
         /// <summary>On the walk: half of it goes out to the hook, the rest hangs</summary>
         Vector3 Hang(int i) => i < Joints / 2 ? Unit(Hook - Root, Vector3.forward) : Vector3.down;
@@ -40,12 +59,13 @@ namespace GE.Survival.Shepherd
         public void Step(float dt, bool up, bool works, Vector3 at, Vector3 front, bool after, Vector3 to, IReadOnlyList<LampKick> kicks, float clock, ShepherdNumbers n, in NeckPose pose = default)
         {
             Up = Mathf.MoveTowards(Up, up ? 1f : 0f, n.lampUpS <= 0f ? 1f : dt / n.lampUpS); LongM = Mathf.Lerp(HangM, Mathf.Max(HangM, n.lampNeckM), Mathf.SmoothStep(0f, 1f, Up));
-            if (Up <= 0f) { for (int i = 0; i < Joints; i++) { Way[i] = now[i] = want[i] = goal[i] = Hang(i); speed[i] = Vector3.zero; } eye = Looks = Vector3.forward; up0 = set = false; Clear = 9f; eyeV = Vector3.zero; tilt = tiltV = shift = shiftV = 0f; for (int i = 0; i < Joints; i++) { runs[i] = false; stopT[i] = 99f; hard[i] = 0f; } return; }
+            if (Up <= 0f) { for (int i = 0; i < Joints; i++) { Way[i] = now[i] = want[i] = goal[i] = Hang(i); speed[i] = Vector3.zero; } eye = Looks = Vector3.forward; up0 = set = false; Clear = 9f; eyeV = Vector3.zero; tilt = tiltV = shift = shiftV = 0f; for (int i = 0; i < Joints; i++) { runs[i] = false; stopT[i] = 99f; hard[i] = 0f; } bias = 0f; Side = 0; return; }
             front.y = 0f; front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector3.forward; var right = new Vector3(front.z, 0f, -front.x); Vector3 In(Vector3 w) => new Vector3(Vector3.Dot(w, right), w.y, Vector3.Dot(w, front));
             var prey = In(to + Vector3.up * ChestM - at); bool on = after && up && works, dead = !works; { var v = on && hadPrey && dt > 1e-4f ? (prey - preyWas) / dt : Vector3.zero; if (v.sqrMagnitude > 144f) v = Vector3.zero; preyV += (v - preyV) * Mathf.Min(1f, dt * 4f); preyWas = prey; hadPrey = on; }
             // how fast: a mood is slow, but he may not run out of its eye
             float turns = n.lampTurnDegS; if (pose.DegS > 0f) { turns = pose.DegS; if (on) { var p2 = new Vector3(prey.x, 0f, prey.z); float m2 = Mathf.Max(1f, p2.magnitude), round = Vector3.Cross(p2 / m2, new Vector3(preyV.x, 0f, preyV.z)).magnitude / m2 * Mathf.Rad2Deg; turns = Mathf.Max(turns, Mathf.Min(n.lampTurnDegS, round * 2f)); } }
             tilt = NeckMotor.Turn(tilt, ref tiltV, on ? pose.Tilt : 0f, n.lampTiltDegS, n.lampEaseS, dt); shift = NeckMotor.Turn(shift, ref shiftV, on ? pose.Aside : 0f, n.lampTiltDegS * 0.02f, n.lampEaseS, dt);
+            bias = Mathf.MoveTowards(bias, n.lampOffPort > 0.5f && Bare && up && works ? 1f : 0f, dt / BiasS);
             think -= dt; if (think <= 0f || up != up0 || dead != dead0 || rear0 != pose.Rear) { think = ThinkS; up0 = up; dead0 = dead; rear0 = pose.Rear; if (!up) { for (int i = 0; i < Joints; i++) goal[i] = Hang(i); set = false; } else if (dead) Limp(n); else Pick(on ? Ahead(prey, preyV * (n.lampNeckDelayS * 1.5f), 30f) /* the neck is late, so it goes where he will be */ : new Vector3(0f, ChestM, 14f), n, pose); }
             for (int i = 0; i < Joints; i++) { if (Vector3.Dot(want[i], goal[i]) < -0.9f) want[i] = (want[i] + new Vector3(-0.7f, 0f, 0.7f)).normalized; want[i] = To(want[i], goal[i], (0.55f + 0.1f * i) * (1f + 0.3f * pull) * turns * dt); } // it goes over to another pose, it does not snap to it
             // the segments: each a spring towards its place. Alive: they come to rest and no further, later the nearer they are to its back. Dead: loose, they swing out
@@ -81,12 +101,12 @@ namespace GE.Survival.Shepherd
         static Vector3 Beside(Vector3 w, Vector2 deg) => deg.sqrMagnitude < 1e-6f ? w : Of(Turn(w) + deg);
         void Pick(Vector3 prey, ShepherdNumbers n, in NeckPose pose)
         {
-            var to = Place(prey, n, pose); var eyes = prey + new Vector3(prey.x, 0f, prey.z).normalized * n.lampViewBackM + Vector3.up * 0.5f /* his own eyes, behind him */; bool before = n.lampOffPort > 0.5f && prey.z > 1f; float yaw = Mathf.Atan2(prey.x - Root.x, prey.z - Root.z), best = float.MaxValue, len = n.lampNeckM / Joints; Vector3 bestAt = headTo, was = headTo; var look = eye; bool any = false;
+            float off = Biased(prey, n); var to = Beside(Place(prey, n, pose), prey, off, n); var eyes = Eyes(prey, n); bool before = off > 0f; float yaw = Mathf.Atan2(prey.x - Root.x, prey.z - Root.z), best = float.MaxValue, len = n.lampNeckM / Joints; Vector3 bestAt = headTo, was = headTo; var look = eye; bool any = false;
             for (int a = 0; a < aside.Length; a++) for (int b = 0; b < first.Length; b++) for (int c = 0; c < last.Length; c++)
             {
                 if (Mathf.Abs(last[c] - first[b]) > (Joints - 1) * n.lampJointDeg * 0.95f) continue; Arc(trial, yaw + aside[a] * Mathf.Deg2Rad, first[b], last[c]); var h = Root; for (int i = 0; i < Joints; i++) h += trial[i] * len;
                 var s = prey - h; float near = s.magnitude, cost = new Vector3(h.x - to.x, 2f * (h.y - to.y), h.z - to.z).magnitude /* the height is what keeps it on his screen */ + 0.004f * Mathf.Abs(aside[a]) + (set ? 0.5f * (h - was).magnitude : 0f) + 2f * Mathf.Max(0f, 1.8f - near); if (cost >= best) continue; float turn = Vector3.Angle(trial[Joints - 1], near > 0.1f ? s : look); if (turn > n.lampHeadDeg * 0.8f) continue; cost += 0.03f * Mathf.Max(0f, turn - 60f); if (cost >= best) continue; cost += 12f * Mathf.Max(0f, 0.12f - Room(trial, n.lampNeckM)); if (cost >= best) continue;
-                cost += 2.5f * Mathf.Clamp01(1f - Sight(h, prey) / 0.25f); if (cost >= best) continue; /* its own iron in its light */ if (before) { cost += 1.2f * Mathf.Clamp01(1f - (Apart(h, h, eyes, Port, out _) - HeadR) / 0.3f); if (cost >= best) continue; } /* the lamp between his eyes and its port */
+                cost += 2.5f * Mathf.Clamp01(1f - Sight(h, prey) / 0.25f); if (cost >= best) continue; /* its own iron in its light */ if (before) { cost += 1.5f * off * Mathf.Clamp01(n.lampOffStrength) * InLine(h, eyes, n, out _, out _); if (cost >= best) continue; } /* the lamp between his eyes and its port */
                 if (set) { for (float u = 0.33f; u < 0.7f; u += 0.33f) { for (int i = 0; i < Joints; i++) half[i] = Unit(Vector3.Lerp(now[i], trial[i], u), Vector3.up); cost += 4f * Mathf.Max(0f, 0.05f - Room(half, LongM)); } if (cost >= best) continue; } // and the way there is free
                 best = cost; bestAt = h; any = true; for (int i = 0; i < Joints; i++) keep[i] = trial[i];
             }

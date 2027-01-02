@@ -58,7 +58,7 @@ namespace GE.Survival.Shepherd
         /// <summary>Its lamp while it is planted: a neck of four segments with the lamp as its head (LampHead.cs; the director 2 Jan): how long it takes to rise, how fast the eye turns; m of neck, how late it follows the eye, each joint's stop, the head's; how low it comes, how far over his own line of sight it stays and how far behind him his view is; it breathes; what a round does to the head and to the whole neck</summary>
         /// <summary>The motors of its neck, and its moods (NeckMood.cs)</summary>
         public float lampMoods = 1f, lampAngryAgainS = 10f, lampUpStanding = 1f, lampEaseS = 0.35f, lampStartDeg = 3f, lampSettleDeg = 1.2f, lampSettleS = 0.4f, lampTiltDegS = 45f, lampMoodHoldS = 1.5f, lampSearchDegS = 32f, lampSearchHoldS = 2.2f, lampSearchWideDeg = 80f, lampSearchTiltDeg = 6f, lampSearchReachM = 0.6f, lampSearchHighM = -1f, lampCuriousS = 7f, lampCuriousAgainS = 4f, lampCuriousDegS = 45f, lampCuriousTiltDeg = 38f, lampCuriousTiltS = 1.8f, lampCuriousReachM = 1.2f, lampCuriousNudgeDeg = 3f, lampAngryS = 6f, lampAngryDegS = 90f, lampAngryRearS = 1.4f, lampAngryBackM = 2.2f, lampAngryReachM = 1.6f, lampAngryLowM = 2.4f, lampAngryTrembleDeg = 0.7f;
-        public float lampUpS = 0.9f, lampTurnDegS = 90f, lampNeckM = 4.4f, lampNeckDelayS = 0.5f, lampJointDeg = 60f, lampHeadDeg = 110f, lampLowM = 2.7f, lampViewDeg = 18f, lampViewBackM = 3.5f, lampSwayDeg = 3f, lampOffPort = 0f, lampFlinchDeg = 12f, lampFlinchS = 0.5f, lampRecoilDeg = 12f, lampRecoilS = 0.7f;
+        public float lampUpS = 0.9f, lampTurnDegS = 90f, lampNeckM = 4.4f, lampNeckDelayS = 0.5f, lampJointDeg = 60f, lampHeadDeg = 110f, lampLowM = 2.7f, lampViewDeg = 18f, lampViewBackM = 3.5f, lampSwayDeg = 3f, lampOffPort = 1f, lampOffConeDeg = 5f, lampOffStrength = 1f, lampFlinchDeg = 12f, lampFlinchS = 0.5f, lampRecoilDeg = 12f, lampRecoilS = 0.7f;
         /// <summary>One lamp, more players: it stays on one of them until another has been nearer for so long</summary>
         public float lampHoldS = 2f;
         /// <summary>Its light: the same cone as the Watcher's and the searcher's (the room's LampBeam.cs): on, how wide, how far, how strong planted and on the walk, seconds the view dims when it finds him</summary>
@@ -175,6 +175,7 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.lamp_angry_again_s", n => n.lampAngryAgainS, (n, v) => n.lampAngryAgainS = v);
             H<ShepherdNumbers>("shepherd.lamp_sway_deg", n => n.lampSwayDeg, (n, v) => n.lampSwayDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_off_port", n => n.lampOffPort, (n, v) => n.lampOffPort = v);
+            H<ShepherdNumbers>("shepherd.lamp_off_cone_deg", n => n.lampOffConeDeg, (n, v) => n.lampOffConeDeg = v); H<ShepherdNumbers>("shepherd.lamp_off_strength", n => n.lampOffStrength, (n, v) => n.lampOffStrength = v);
             H<ShepherdNumbers>("shepherd.lamp_up_standing", n => n.lampUpStanding, (n, v) => n.lampUpStanding = v);
             H<ShepherdNumbers>("shepherd.lamp_ease_s", n => n.lampEaseS, (n, v) => n.lampEaseS = v);
             H<ShepherdNumbers>("shepherd.lamp_start_deg", n => n.lampStartDeg, (n, v) => n.lampStartDeg = v);
