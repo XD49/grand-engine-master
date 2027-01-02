@@ -201,3 +201,9 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - Handover in art-out/body-own-1/hands1/handover. Note: ArtSource/Characters/BareHands/HANDOVER_BAREHANDS1.md. Scripts: tools/art/barehands_1.
 - Finger curl on this rig is local +X. hand_mh.grip bends backwards here.
 - Weak: one Index chain = only a loose fist; the idle-aiming left hand is off the rifle.
+
+## 2 Jan 2027: SHOULDER-PAD back + HEADLAMP-2 (HELD, waiting for the Lead)
+- Pads restored as raised leather shells (wr2/p17/Suit_pd4.blend, handover in wr2/p17/handover; slot 1 PL_ShoulderPad, own 128 px maps). Weights fitted over about 30 poses incl. the game's. Cloth spike v511/v512 went from 25 mm to 15 mm. Weak point: arms up 60-90, the cloth folds over the pad (the old caps did too).
+- HEADLAMP-2: joined band on the goggle top; 2 sizes in lamp2/handover_L1.5 and lamp2/handover_L2. I recommend 2x. From behind the lamp never shows; only the night beam does.
+- Sheets: wr2/p17/SHOULDERPAD_phone.jpg and lamp2/HEADLAMP2_phone.jpg. Scripts: undersuit/shoulder_pad_*, shoulder_cloth_*, export/sheet_shoulderpad; tools/art/headlamp_2/*.
+- The hands still wait for the Lead.
