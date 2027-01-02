@@ -204,6 +204,10 @@ namespace GE.Survival.Loop
             return true;
         }
 
+        /// <summary>WEAR-BAR-FIRST (the director 3 Jan): a thing that comes to him where Pack.Add lays it: with pack.pickups_to_pack off a stack of its kind,
+        /// else the first empty bar place, else the pack; on: the pack first. Not for what he takes off (IntoPack)</summary>
+        public int IntoBar(string id, object thing) => Pack.Add(id, thing);
+
         // what he takes off goes to the pack, never to an empty place of the bar
         public int IntoPack(string id, object thing)
         {

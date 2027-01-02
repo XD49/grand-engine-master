@@ -17,6 +17,10 @@ namespace GE.Survival.Core
         public static Func<string, bool> Gain = _ => false;
 
         public const string How = "right click it in the pack to wear it";
+        // WEAR-BAR-FIRST (the director 3 Jan): the things he named come to the bar first (pack.pickups_to_pack off); worn today only from the open window
+        public static readonly string[] BarFirst = { "heater", "head_lamp" }; // weapons never: the director 3 Jan
+        public const string OnBar = "open the pack and right click it on the bar to wear it";
+        public static bool LastOnBar; // where the last Gain laid it
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -24,9 +28,10 @@ namespace GE.Survival.Core
             Has = _ => false;
             Carries = _ => false;
             Gain = _ => false;
+            LastOnBar = false;
         }
 
         /// <summary>A maker gives the thing; what is said about it comes back</summary>
-        public static string Made(string id, string name) => $"made the {name}: " + (Gain(id) ? How : "no room in the pack, so it lies before you");
+        public static string Made(string id, string name) => $"made the {name}: " + (Gain(id) ? (LastOnBar ? OnBar : How) : "no room in the pack, so it lies before you");
     }
 }

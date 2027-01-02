@@ -101,7 +101,7 @@ namespace GE.Survival.Hud
         {
             var k = j.Recipe; bool ok = false; var me = Me;
             bool toPack = bag.Worn != null && (k.Maker == "crash_head_light" || k.Maker == "crash_clothes"); // WORN-BY-HAND-1: into the pack; no room: handed back, as the other makes
-            if (toPack) ok = !bag.Worn.Has(k.Gives) && bag.Worn.Gear.IntoPack(k.Gives, k.Gives) >= 0;
+            if (toPack) ok = !bag.Worn.Has(k.Gives) && (k.Maker == "crash_head_light" ? bag.Worn.Gear.IntoBar(k.Gives, k.Gives) : bag.Worn.Gear.IntoPack(k.Gives, k.Gives)) >= 0; // WEAR-BAR-FIRST: the head light to the bar first
             else switch (k.Maker)
             {
                 case "loop_axe":

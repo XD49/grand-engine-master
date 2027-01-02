@@ -46,7 +46,14 @@ namespace GE.Survival.Hud.EditorTools
             if (!bag || bag.Inv == null || !items || !craft || bag.Worn == null || bag.Worn.Gear == null) yield break;
             var inv = bag.Inv; int bar = inv.BarSlots;
             Say(!GE.Survival.Loop.PackFirst.On && !inv.PackFirst && GE.Survival.Core.WearRule.ByHand, $"his rows: pack.pickups_to_pack off (switch {GE.Survival.Loop.PackFirst.On}, pack {inv.PackFirst}), gear.worn_by_hand on ({GE.Survival.Core.WearRule.ByHand})");
-            if (GE.Survival.Loop.PackFirst.On || inv.PackFirst) yield break;
+            if (GE.Survival.Loop.PackFirst.On || inv.PackFirst)
+            {   // WEAR-BAR-FIRST with pack.pickups_to_pack on: the rifle, the heater and the head light go to the pack as before
+                var pp = GE.Survival.CrashWatch.CrashWatchPatrol.I; if (pp && !pp.HasRifle) { O.Move.Place(pp.RifleAt + Vector3.up * 0.1f, 90f); yield return Kept(1); yield return GateInput.Tap(Key.F); yield return Kept(1); }
+                string w1 = GE.Survival.Core.WearRule.Made("heater", "heater"), w2 = GE.Survival.Core.WearRule.Made(GE.Survival.Rig.HeadLamp.ThingId, "head light"); yield return Kept(0.5);
+                int r1 = PfPlace(inv, "rifle"), h1 = PfPlace(inv, "heater"), l1 = PfPlace(inv, GE.Survival.Rig.HeadLamp.ThingId);
+                Say(r1 >= bar && h1 >= bar && l1 >= bar && !bag.Worn.Gear.Wears("rifle"), $"A, pickups on: the rifle, the heater and the head light lie in the pack as before, not worn (places {r1 + 1}, {h1 + 1}, {l1 + 1}); he reads '{w1}'");
+                yield break;
+            }
             int w0 = inv.CountOf(LoopInventory.Match), mBar = inv.Slots.Take(bar).Where(x => x.Id == LoopInventory.Match).Sum(x => x.Count);
             Say(w0 == 3 && mBar == 3, $"he wakes with 3 matches on the bar ({w0} in all, {mBar} on the bar; bar [{PfBar(inv)}]); home's ForestCalm then empties bar places 1-4 for room");
             yield return ForestCalm();
@@ -76,14 +83,14 @@ namespace GE.Survival.Hud.EditorTools
                 O.Move.Place(patrol.RifleAt + Vector3.up * 0.1f, 90f); yield return Kept(1);
                 yield return GateInput.Tap(Key.F); yield return Kept(1);
                 int rf = PfPlace(inv, "rifle"), mg = PfPlace(inv, GE.Survival.CrashWatch.CrashWatchPatrol.MagId);
-                Say(rf >= bar && !bag.Worn.Gear.Wears("rifle"), $"F takes the hull rifle: it lies in the pack, not worn (place {rf + 1}, worn {bag.Worn.Gear.Wears("rifle")}, in the hands {patrol.HasRifle})");
+                Say(rf >= bar && !bag.Worn.Gear.Wears("rifle"), $"F takes the hull rifle: it lies in the pack, not worn (weapons never on the bar) (place {rf + 1}, worn {bag.Worn.Gear.Wears("rifle")}, in the hands {patrol.HasRifle})");
                 Say(patrol.PackMags - m0 == 3 && mg >= 0 && mg < bar && inv.Slots.Take(bar).Where(x => x.Id == GE.Survival.CrashWatch.CrashWatchPatrol.MagId).Sum(x => x.Count) == 3, $"its magazines lie on the bar ({patrol.PackMags - m0} came, place {mg + 1}); bar [{PfBar(inv)}]");
                 O.Move.Place(back, 90f); yield return Kept(1);
             }
             else Say(false, $"the hull rifle is there to take (patrol {(bool)patrol}, already taken {(patrol ? patrol.HasRifle : false)})");
             // 5. the heater, by the bench's own give
             string hs = GE.Survival.Core.WearRule.Made("heater", "heater"); yield return Kept(0.5); int ht = PfPlace(inv, "heater");
-            Say(ht >= bar && GE.Survival.Core.WearRule.Carries("heater") && !bag.Worn.Gear.Wears("heater"), $"FORCED (the bench's own give): the heater lies in the pack, not worn (place {ht + 1}, worn {bag.Worn.Gear.Wears("heater")}); he reads '{hs}'");
+            Say(ht >= 0 && ht < bar && hs.Contains("open the pack") && GE.Survival.Core.WearRule.Carries("heater") && !bag.Worn.Gear.Wears("heater"), $"A, FORCED (the bench's own give): the heater lies on the bar, not worn (place {ht + 1}, worn {bag.Worn.Gear.Wears("heater")}); he reads '{hs}'");
             // 5b. can he fight with the rifle from the pack, and light the head light worn by hand (the Lead 3 Jan). Real: the right clicks in the
             //     window, Tab, 1, the wheel, U, R (GateInput's keyboard and mouse, read by the game as its own). FORCED in batch: the shot goes in by
             //     LoopGun.GateTrigger, as home's HudModes does (the rifle's mouse path asks for a locked cursor, which batch mode has none of).
@@ -97,13 +104,14 @@ namespace GE.Survival.Hud.EditorTools
                 if (Win && Win.Open)
                 {
                     yield return RightOn(rfAt); yield return Kept(0.5); int wp = Win.SlotIndex("weapon_1");
-                    Say(pt.HasRifle && bag.Worn.Gear.Wears("rifle") && PfPlace(inv, "rifle") < 0 && wp >= 0 && Win.GearWritten(wp).Length > 0, $"5b. a right click on the rifle in the pack wears it: WEAPON 1 \"{(wp >= 0 ? Win.GearWritten(wp) : "")}\", in the pack {PfPlace(inv, "rifle") >= 0}, his {pt.HasRifle}");
-                    int cellAt = Lay(inv, GE.Survival.Core.CellPower.PowerCell, 1, bar + 20), lampAt = Lay(inv, GE.Survival.Rig.HeadLamp.ThingId, 1, bar + 20); yield return Kept(0.5);
-                    Log($"   --   FORCED: a head light laid in the pack at {lampAt + 1}, a power cell at {cellAt + 1}");
+                    Say(pt.HasRifle && bag.Worn.Gear.Wears("rifle") && PfPlace(inv, "rifle") < 0 && wp >= 0 && Win.GearWritten(wp).Length > 0, $"5b. a right click on the rifle in the pack (place {rfAt + 1}) wears it: WEAPON 1 \"{(wp >= 0 ? Win.GearWritten(wp) : "")}\", in the pack {PfPlace(inv, "rifle") >= 0}, his {pt.HasRifle}");
+                    int cellAt = Lay(inv, GE.Survival.Core.CellPower.PowerCell, 1, bar + 20), lampAt = -1; string lw = GE.Survival.Core.WearRule.Made(GE.Survival.Rig.HeadLamp.ThingId, "head light"); yield return Kept(0.5); lampAt = PfPlace(inv, GE.Survival.Rig.HeadLamp.ThingId);
+                    Say(lampAt >= 0 && lampAt < bar && lw.Contains("open the pack"), $"A, FORCED (the bench's own give): the head light lies on the bar (place {lampAt + 1}); he reads '{lw}'");
+                    Log($"   --   FORCED: a power cell laid in the pack at {cellAt + 1}");
                     var hl = GE.Survival.Rig.HeadLamp.I; int dev = Win.SlotIndex("device_1");
                     if (lampAt >= 0) { yield return RightOn(lampAt); yield return Kept(0.5); }
                     hl = GE.Survival.Rig.HeadLamp.I;
-                    Say(hl && hl.Worn && lampAt >= 0 && inv.Slots[lampAt].Id != GE.Survival.Rig.HeadLamp.ThingId, $"5b. a right click on the head light in the pack wears it (worn {(hl ? hl.Worn : false)}, in the pack {(lampAt >= 0 && inv.Slots[lampAt].Id == GE.Survival.Rig.HeadLamp.ThingId)})");
+                    Say(hl && hl.Worn && lampAt >= 0 && inv.Slots[lampAt].Id != GE.Survival.Rig.HeadLamp.ThingId, $"5b. A: a right click on the head light's bar place wears it (worn {(hl ? hl.Worn : false)}, still there {(lampAt >= 0 && inv.Slots[lampAt].Id == GE.Survival.Rig.HeadLamp.ThingId)})");
                     yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
                     Say(!bag.PackShown && !Win.Open, "5b. the window shuts");
                     if (hl && hl.Worn) { bool on0 = hl.On; yield return GateInput.Tap(Key.U); yield return Kept(0.5); Say(hl.On != on0 && hl.On, $"5b. U lights it (on {on0} -> {hl.On}, {hl.LeftS:0} s of light left)"); if (hl.On) { yield return GateInput.Tap(Key.U); yield return Kept(0.3); }
@@ -138,7 +146,7 @@ namespace GE.Survival.Hud.EditorTools
                     Say(!LoopModes.WeaponOut && Sign == "WORK" && BarShown, $"5b. Tab back: WORK, the bar is back (sign {Sign})");
                     if (!bag.PackShown) yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
                     if (Win && Win.Open && wp >= 0) { yield return RightOn(inv.Size + wp); yield return Kept(0.5); }
-                    int off = PfPlace(inv, "rifle"); Say(off >= bar && !bag.Worn.Gear.Wears("rifle") && !pt.HasRifle, $"5b. a right click on WEAPON 1 takes the rifle off: into the pack (place {off + 1})");
+                    int off = PfPlace(inv, "rifle"); Say(off >= bar && !bag.Worn.Gear.Wears("rifle") && !pt.HasRifle, $"A: taken off, the rifle goes to the pack as today (place {off + 1}, worn {bag.Worn.Gear.Wears("rifle")})");
                     yield return GateInput.Tap(LoopModes.PackKey); yield return Kept(0.5);
                 }
             }
@@ -153,6 +161,8 @@ namespace GE.Survival.Hud.EditorTools
             int gr0 = BfGround(1.5f); yield return PfTake(bag, items, 1.5f); int gr1 = BfGround(1.5f);
             rock = PfPlace(inv, "cobble");
             Say(inv.CountOf("cobble") == 1 && rock >= bar && inv.Total == total + 1 && gr1 == gr0 && (!pfRock || !pfRock.gameObject.activeInHierarchy), $"with the bar full F takes a stone into the pack (place {rock + 1}), none lost: bar + pack {total} then {inv.Total}, stones on the ground there {gr0} before it was laid, {gr1} after the take; he reads '{bag.LastSay}'");
+            { int hp0 = inv.Slots.Skip(bar).Where(x => x.Id == "heater").Sum(x => x.Count); string hw = GE.Survival.Core.WearRule.Made("heater", "heater"); int hp1 = inv.Slots.Skip(bar).Where(x => x.Id == "heater").Sum(x => x.Count);
+              Say(hp1 == hp0 + 1 && !hw.Contains("on the bar"), $"A, FORCED: with the bar full a made heater goes to the pack ({hp0} -> {hp1} there); he reads '{hw}'"); }
             // 7. save and load keep every place and count
             if (GE.Survival.Core.SaveParts.On)
             {

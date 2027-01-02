@@ -101,7 +101,8 @@ namespace GE.Survival.Loop
         /// <summary>Into the pack, never on him; no room: it lies before him</summary>
         public bool Gain(string id, object thing)
         {
-            if (Gear.IntoPack(id, thing) >= 0) return true;
+            int at = System.Array.IndexOf(WearRule.BarFirst, id) >= 0 ? Gear.IntoBar(id, thing) : Gear.IntoPack(id, thing); WearRule.LastOnBar = at >= 0 && at < Gear.Pack.BarSlots; // WEAR-BAR-FIRST
+            if (at >= 0) return true;
             Lay(thing);
             return false;
         }
