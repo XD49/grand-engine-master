@@ -1,0 +1,7 @@
+1. Stills only. Nothing is in the model file. The damage is a separate part laid over the drive (soot, a black cavity, peeled steel). Nothing is really cut: from a flat angle the hole is a sticker.
+2. Smoke, flame and sparks in the pictures are stand-ins I drew at the effect points. The real ones are the Coder's.
+3. Shown with the guard already shot off. If a drive can break with its guard still on, only the smoke and the oil will show.
+4. ARM pose = the end of the old ArmDead clip: it kneels and the staff lies down. A walk with the dead arm hanging and the staff dragging does not exist yet.
+5. WALK pose = the old heavy walk. A truly locked, stiff leg is not animated yet.
+6. Black damage on black steel: it reads by the fire in the hole and the bare steel edges. Without the fire it is hard to see.
+7. Triangles: arm drive damage +418, walk drive damage +354.

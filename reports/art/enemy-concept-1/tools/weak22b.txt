@@ -1,0 +1,7 @@
+1. THE BIG ONE: with all plates on, the three stages look almost the same. The body's frame is hidden under the armour, so the player sees only hanging pipes, oil runs, smoke and a flame at the neck. The holes show once plates are gone.
+2. So body health is told mostly by EFFECTS (how much smoke, fire, oil), not by the model. If the director wants it on the model, the plates themselves must take marks. That is a new decision: plates are shoot-off parts with their own health.
+3. Fire inside the body sits close to the core's glowing seams. A player may read body fire as core light. I kept the flames yellow and high on the chest; the risk stays.
+4. The damage parts are overlays, as on the drives: soot, cavity, peeled steel. Not real holes.
+5. Pipes and cables hang stiff. They do not swing, and in the strikes they will pass through the legs.
+6. Stills only, no model file. Smoke, flame and sparks are stand-ins.
+7. Triangles: 75 % +228, 50 % +594, 25 % +1,102 (they add up). The Crane at 25 % with everything on is about 13,400.

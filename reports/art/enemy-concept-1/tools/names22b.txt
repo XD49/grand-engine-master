@@ -1,0 +1,4 @@
+Dmg_Body_75, Dmg_Body_50, Dmg_Body_25 (children of Body): switch on one after the other; they add up.
+75 %: FX_Body_Smoke_A (top of the back), FX_Body_Oil_A (belly edge).
+50 %: FX_Body_Fire_A (neck), FX_Body_Steam (end of the torn pipe), FX_Body_Smoke_B (hole in the spine), FX_Body_Sparks_A (hip shaft, child of Hips).
+25 %: FX_Body_Fire_B (chest hole), FX_Body_Fire_C (under the belly), FX_Body_Smoke_C (rear), FX_Body_Oil_B (belly, pouring).

@@ -1,0 +1,4 @@
+Dmg_ArmDrive (child of Body): switch on when the arm drive breaks.   Dmg_WalkDrive (child of Hips): switch on when the walk drive breaks.
+Glow off: on Module_ArmDrive / Module_WalkDrive swap the material M_Crane_Glow for M_Dmg_Burnt. The drive stops turning.
+Stack kink: turn Stack_WalkDrive 34 degrees outward about its base (in the real build it becomes a second pose of that object).
+Effect points (empties): FX_ArmDrive_Sparks, FX_ArmDrive_Smoke, FX_ArmDrive_Oil (children of Body);  FX_WalkDrive_Sparks, FX_WalkDrive_Smoke, FX_WalkDrive_Oil (children of Hips).

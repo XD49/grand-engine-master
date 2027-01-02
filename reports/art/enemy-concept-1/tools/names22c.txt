@@ -1,0 +1,4 @@
+Core_Cracks_1, Core_Cracks_2, Core_Cracks_3 (children of Core): switch on one after the other; they add up. Core_Cracks_3 carries the light blades (material M_Core_LightBlade).
+Colour and brightness: drive M_Crane_Core (the core) and M_Crane_CoreSeam (the seams round it, on Cage) together.
+   whole: core red 1.7, seam 1.25.   cracked: core 1.7, seam 1.45.   badly cracked: core orange 1.9, seam 1.9.   about to go: core yellow 2.3, seam 2.6.
+Effect points: FX_Core_Jet_1 .. FX_Core_Jet_4 (children of Body), one at each corner seam; the old Emit_Core stays.

@@ -1,0 +1,7 @@
+1. The stages are told mostly by COLOUR and BRIGHTNESS (red > orange > yellow > near white) and by how fast the light flickers. A still cannot show the flicker.
+2. The cracks are small. They show only with plates off and from near. From fight distance "cracked" and "whole" look the same: stage 1 is too quiet.
+3. With all plates on, only the thin seams tell it, and from some sides almost no seam shows. The last stage adds light pushing out of the seams and sparks.
+4. Those light blades are flat see-through shapes. In the game they may look cheap. A real glow effect by the Coder would be better; the blades mark where.
+5. The seams need their own material (M_Crane_CoreSeam). Today they share one with the rings on the drives.
+6. My flicker proposal, not tested: whole = steady. cracked = one dip a second. badly cracked = three a second, uneven. about to go = eight a second and rising, brighter each beat.
+7. Stills only. Triangles: +48, +178, +354 (they add up).

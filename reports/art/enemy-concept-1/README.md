@@ -2,7 +2,23 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-21: armour + head + lamp pass, STILLS FIRST (newest). Sent to the Lead; waits for the director
+## STATUS 2 Jan 2027, SHEPHERD-22: DAMAGE STATES as stills (newest). Sent to the Lead; waits for the director
+
+Director, 2 Jan: "the look for mockup is still very rough. It should be more realistic. We also have many state we have to design. 2.1 Module broken. 2.2 Core health... 2.3 ... a bit of death animation. 1 explode, second is die from body damage."
+
+| File | What it is |
+|---|---|
+| `SHEPHERD22a_module_broken.jpg` | Arm drive and walk drive broken: healthy / broken / how it stands after |
+| `SHEPHERD22b_body_health.jpg` | Body at 100 / 75 / 50 / 25 %, plates on and plates off |
+| `SHEPHERD22c_core_stages.jpg` | Core whole / cracked / badly cracked / about to go, plates on and core open |
+| `tools/damage22.py` | Builds the states in memory on top of `armour21.py` and renders. `STATE=arm,walk,b75,b50,b25,c0,c1,c2,c3` (+ `FX=0`, `FRAME`, `VIEWS`, `HIDE`). Saves nothing |
+| `tools/shep22.py`, `tools/weak22a/b/c.txt`, `tools/names22a/b/c.txt` | The sheets; weak points; the object and effect point names for the Coder |
+
+Every state is its own object to switch on (`Dmg_ArmDrive`, `Dmg_WalkDrive`, `Dmg_Body_75/_50/_25`, `Core_Cracks_1/_2/_3`) plus empties `FX_...` for smoke, sparks, fire, oil. The smoke and flames in the pictures are render-only stand-ins.
+Biggest open point: with all plates on, the body stages barely differ on the model; they are told by effects. Whether plates should take marks is a decision.
+**Not done: the two death animations (core explosion, body death).** By the order they come after these stills are accepted.
+
+## STATUS 2 Jan 2027, SHEPHERD-21: armour + head + lamp pass, STILLS FIRST. Sent to the Lead; waits for the director
 
 Director, 2 Jan: the armour "doesnt cover the core that much on where the armor meet"; the head "looks like no detail at all"; plates "look like a flat plain only. It need to protect or fit together more"; the lamp "should also match design to mecha ... it would be cool if we shoot its lamp".
 
