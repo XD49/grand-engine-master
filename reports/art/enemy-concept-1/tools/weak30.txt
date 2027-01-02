@@ -1,0 +1,6 @@
+Walking, the hanging lamp hides the 0.25 m head port from the front-left (all of it at 45 degrees). From straight ahead the port is clear. On the right root it was the front-right that was covered.
+Walking, the lamp also hides 29 percent of the head plate from the front and 23 percent from the front-left.
+It still cannot swing the whole neck to its own right: the hammer arm is there (45 to 135 degrees to its right). The right front is now free. For a player on its right the neck leans a little and the head turns about 90 degrees in its fork. No blind side for the eye, but the light then shines past its own arm.
+The chimney smoke now rises just behind the neck. From behind-left the smoke and the neck mix.
+The root post hides 7 to 11 percent of the head plate from behind-left, always. Looking down at a close player the lamp hides 5 to 8 percent from the front and 11 to 13 percent from that player's eye. The core is never hidden.
+These are held shapes. The walk swing here is a plumb hang, not yet simulated. Motion comes next.

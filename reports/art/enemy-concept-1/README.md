@@ -2,7 +2,34 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-28w: the head weak place at 0.25 m, a mockup for the director's decision (newest; SHEPHERD-29 below still waits for his yes)
+## STATUS 2 Jan 2027, SHEPHERD-30: the lamp neck moved to the LEFT shoulder, real model v14 with clips (newest)
+
+Director on SHEPHERD-29: "If the lamp neck is from the shoulder now.. i think i want to have it on left should instead. So it doesnt hit the staffs and the weight.. and other than that i agree." So the neck is approved with one change: the root. Three links, 4.4 m, unlocked, lamp as head and eye: unchanged.
+
+**Model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v14_play.fbx` (+ `.blend`, git-ignored) and `PH_ShepherdCrane_s0_v14_play_NOTE.md` (tracked: names, parents, axes, ranges, clip frames).** 45 objects, 12,435 triangles (+212). Flat materials. Body clips untouched.
+Names: `Neck_Mount`, `Neck_Root`, `Neck_1`, `Neck_2`, `Neck_3` (the old `Censer`), `Lamp_Yoke` (pan), `Lamp_Head` (tilt), `Lamp_Lens`.
+
+Check (held poses, `tools/neck30s.py`, `tools/cover29.py`, `tools/port30.py`): sheet `SHEPHERD30_check.jpg` (git-ignored).
+- Root: roomy. 10 cm from the back plate, 33 from the head plate, 39 from the left flank plate, 87 from the chimney (on the right it was 1 to 3 cm).
+- Hammer, frames 571 to 1170: watching, craned up, looking down, left, behind, pulled back, right look: nothing crosses.
+- Blind side: the raised neck still cannot swing to the machine's right (45 to 135 degrees: the hammer arm). The right FRONT is free now. To the right the neck leans and the head pans about 85 degrees.
+- Cover: core never hidden. Head plate: post hides 7 to 11 percent from behind-left. 0.25 m head port from the front: never hidden. Walking, the hanging lamp hides the port from the front-left (all of it at 45 degrees) and 29 percent of the head plate from the front.
+
+Motion (`tools/neck30.py`): a small simulation baked to keys. Booms = slow damped springs chasing a target shape. `Neck_3` and the lamp = a real hanging weight, with a motor that holds it when awake. The eye = a fast spring, so it arrives first.
+- In the body clips: hang in the walk (swings about 8 degrees each way), swing up at the start of the plant attack (573 to 650), watching through the fight, cranes up in the charge, folds in the pull-out (1112 to 1188).
+- Four neck-only clips after frame 1200, body still: `Neck_SwingUp` 1210-1300, `Neck_WatchIdle` 1310-1501 (loop), `Neck_LookDown` 1510-1700, `Neck_PullOut` 1710-1840.
+- Checked on every baked frame 402 to 1840: no neck part crosses any other part. The FBX was read back and matches the .blend on 10 frames.
+
+Weak points: `tools/weak30.txt`, and for the motion:
+- In the first pull-out try the lamp went through the head plate (body still leaning). Fix: the neck stays up until the body is upright. So the fold is late and quick: 1112 to 1188, then 12 frames of settle bent to the walk pose.
+- `Neck_3` bends to 140 degrees for a moment in the swing-up and the pull-out; the stills sheet said 125.
+- Hits: the lamp link turns up to 8 degrees in one frame at the plant hit. It is the hit shaking it, but it may read as a snap.
+- The neck clips are a default. In play the eye must follow the player by code; poses that code makes are not checked.
+- No collision in the simulation itself: it was checked after, not solved. A shot kick or a different body blend can put the lamp into a part.
+
+Clips (outside git): `D:/Game Dev/wind-clips/enemy/shepherd30_neck_act.mp4`, `shepherd30_neck_clips.mp4`. Tools: `tools/neck30s.py`, `tools/neck30.py`, `tools/port30.py`, `tools/shep30.py`, `tools/clip30.py`, `tools/weak30.txt`, `tools/nums30.txt`.
+
+## STATUS 2 Jan 2027, SHEPHERD-28w: the head weak place at 0.25 m, a mockup for the director's decision (SHEPHERD-29 below is approved with the root moved left: see SHEPHERD-30)
 
 Director: "Can i see 0.25 target mockup". Systems proposes the bare head's weak place shrinks to 0.25 m. Mockup only: nothing exported, the model is unchanged.
 My proposal for what it is: a round open port on the nose of the head block, 0.25 m, black rim, a dull hot glow inside, looking forward and 10 degrees down. World place on frame 790: (0, -1.86, 3.66).
@@ -18,7 +45,7 @@ Frank: not aiming, 0.25 m is smaller than the crosshair gap from about 15 m. Aim
 The head is above the 2.6 m guard wall line at all three distances. Other weak points: `tools/weak28w.txt`.
 Files: `tools/weak28w.py` (marker parts on a copy of the blend), `tools/shep28w.py`, `tools/weak28w.txt`, `tools/nums28w.txt`. Sheets (git-ignored): `SHEPHERD28w_targeta.jpg`, `SHEPHERD28w_targetb.jpg`.
 
-## STATUS 2 Jan 2027, SHEPHERD-29: the work light on a jointed NECK rooted on the body, stills (newest). Sheets sent to the Lead; waits for the director's yes before FBX and clips
+## STATUS 2 Jan 2027, SHEPHERD-29: the work light on a jointed NECK rooted on the body, stills. APPROVED 2 Jan with one change (root to the LEFT shoulder): see SHEPHERD-30 above
 
 Director on the locked lamp (SHEPHERD-28): "I think i want the joint arm to he longer. And i want when it is in raise position it is not lock. But it function as a robotoic neck. Where it turns realistically. Like a createure neck and the lamp is the head and the eye. I also want same as watcher / searcher light cone effect too. From the lamp"
 So the lock is REPLACED: no brace, no shelf, no latch. Stills only, plain shape: no FBX, no clip, no texture.
