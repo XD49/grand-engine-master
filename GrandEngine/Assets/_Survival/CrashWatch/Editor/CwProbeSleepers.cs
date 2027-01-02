@@ -106,8 +106,16 @@ namespace GE.Survival.CrashWatch.EditorTools
             const int Max = 512; var seenK = new bool[Max]; var bornT = new float[Max]; var bornAt = new Vector3[Max]; var arrT = new float[Max]; var lastAt = new Vector3[Max]; var lastT = new float[Max]; var stuck = new bool[Max]; var genOf = new int[Max];
             int born = 0, arrived = 0, stuckN = 0, shotDead = 0; var times = new List<float>(); var speeds = new List<float>(); var stuckNotes = new List<string>(); float worstSlopeBorn = 0f, worstClimb = 0f; bool midShot = false; int aliveMax = 0;
             float until = Time.time + 150f; var him = pt;
+            // ROLLER-1: what the raid costs, measured and not felt: he stands still, shoots nothing and is healed each frame, so what each frame took is added up. -cwRaidWall: FORCED, a closed ring of 24 stand-in wall pieces of 60 health, 4 m round him
+            var rl = rig.GetComponent<SwarmLife>(); float lost = 0f, deadAt = -1f, firstHurt = -1f; int bites0 = rl.Bites, kills0 = rig.Kills, gnaws0 = rl.Gnaws; var ring = new List<SwarmWallCell>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwRaidWall") >= 0)
+            {
+                for (int i = 0; i < 24; i++) { var q = Quaternion.Euler(0f, i * 15f, 0f); var w = him.position + q * Vector3.forward * 4f; w.y = r.GroundY(w.x, w.z) + 1f; var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "raid check wall"; go.SetActive(false); go.transform.SetPositionAndRotation(w, q); go.transform.localScale = new Vector3(1.08f, 2.8f, 0.3f); var wc = go.AddComponent<SwarmWallCell>(); wc.hp = 60f; go.SetActive(true); ring.Add(wc); }
+                Physics.SyncTransforms(); GE.Survival.Core.BreakCells.Changed();
+            }
             while (Time.time < until && !(sl.Thawed && Time.time - tr > 125f))
             {
+                if (cb && cb.Health < 100f) { lost += 100f - cb.Health; if (firstHurt < 0f) firstHurt = Time.time - tr; if (deadAt < 0f && lost >= 100f) deadAt = Time.time - tr; }
                 Keep(); float now = Time.time; aliveMax = Mathf.Max(aliveMax, rig.Alive);
                 for (int k = 0; k < rig.Count && k < Max; k++)
                 {
@@ -129,6 +137,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             times.Sort(); speeds.Sort(); string waves = ""; int wantAll = 0, madeAll = 0; for (int i = 0; i < rc.WaveSizes.Count; i++) { int want = Mathf.RoundToInt(rc.settings.machines[i] * rc.settings.size); wantAll += want; madeAll += rc.WaveSizes[i]; waves += $"{rc.WaveSizes[i]}/{want} "; }
             Say($"  waves sent {rc.Wave} of {rc.Waves} in {Time.time - tr:0} s (made/wanted: {waves}); {madeAll} of {wantAll} machines made; most alive at once {aliveMax}; a wall breaker: {rc.Breakers}; thaw {sl.Thaw:0.00}{(sl.Thawed ? " (thawed)" : "")}");
+            int ringDown = 0; foreach (var w in ring) if (!w || w.Down) ringDown++; int raidLive = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.FromRaid[k]) raidLive++;
+            Say($"  WHAT IT COST with {(SwarmRig.RollerOn ? "rollers" : "the small machines")}{(ring.Count > 0 ? ", a ring of walls round him" : ", no walls")} (he stands still and never shoots): {born} came, {raidLive} live at the end, {rig.Kills - kills0} died; {rl.Bites - bites0} hits on him, {lost:0} health taken in all, the first at {firstHurt:0} s; {(deadAt < 0f ? "he would have lived" : $"he would have died at {deadAt:0} s")}; wall pieces broken {ringDown} of {ring.Count}, gnaws {rl.Gnaws - gnaws0}");
             Say($"  born 40 to 55 m out: steepest ground at a birth place {worstSlopeBorn:0} degrees, the most height against the fire {worstClimb:0.0} m");
             Say($"  {arrived} of {born} reached the fire or him; time from birth: quickest {(times.Count > 0 ? times[0] : 0f):0.0} s, middle {(times.Count > 0 ? times[times.Count / 2] : 0f):0.0} s, slowest {(times.Count > 0 ? times[times.Count - 1] : 0f):0.0} s; straight-line pace: middle {(speeds.Count > 0 ? speeds[speeds.Count / 2] : 0f):0.0} m/s, slowest {(speeds.Count > 0 ? speeds[0] : 0f):0.0} m/s");
             int never = 0; for (int k = 0; k < Max && k < rig.Count; k++) if (seenK[k] && arrT[k] < 0f && rig.IsAlive(k) && Time.time - bornT[k] > 30f) never++;
