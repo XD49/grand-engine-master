@@ -2,7 +2,21 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-24 GEOMETRY: one-piece shells over the black frame, PLAIN COLOURS (newest). Sent to the Lead
+## STATUS 2 Jan 2027, SHEPHERD-24h GEOMETRY 2: hard flat plates over the dark frame, PLAIN COLOURS (newest). Sent to the Lead
+
+24g (block below) was HELD by the Lead: soft rounded lumps. This pass: flat machined pans (front face, 7-8 cm chamfer, side walls, 5 cm rim), one belt line and one rake on every plate, upper plate over lower, fewer and bigger mounts, four open torso corners showing frame, shoulder back wing.
+Stills only, built in memory on v11b. The model file is not changed. No texture work until the director approves the 3D.
+
+| File | What it is |
+|---|---|
+| `SHEPHERD24h_geometrya.jpg` | Weak points; 3/4 front, front, side, back, 3/4 back, head close |
+| `SHEPHERD24h_geometryb.jpg` | Core chamber closed and opened; at 20 m in fog; 8 directions; cover table against 24g; core shader proposal; what changed |
+| `tools/armour24h.py` | The pass (plate builder `pan`, mounts, frame, cradle, head, flat colours, stills light, cover numbers) |
+| `tools/shep24h.py`, `tools/weak24h.txt` | Sheet tool and the weak points |
+
+Triangles 10,170 (v11b) -> 12,159. The stills add a low key light and a warm chamber light (stills only). Chest bars (`Rags`) still left out. No clash check of the back wing and hip walls against the clips.
+
+## STATUS 2 Jan 2027, SHEPHERD-24g GEOMETRY (HELD, superseded by 24h): one-piece shells over the black frame, PLAIN COLOURS (newest). Sent to the Lead
 
 This replaces the SHEPHERD-24 texture pass below (stopped by the Lead; that block is superseded).
 Director, 2 Jan: "I like the armor. Before version more ... showing black body structure is cool design. Dont cover everything"; "Only the core and the module is glowing"; "It felt like pieces of mesh place together. Not one armor piece"; "plain shape and plain color first".

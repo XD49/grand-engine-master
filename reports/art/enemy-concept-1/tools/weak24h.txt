@@ -1,0 +1,10 @@
+1. Harder than 24g, but not yet "one designed machine". The plates are flat pans with cut corners: they read as machined plate, yet the outlines are simple shields. No plate has a strong, memorable shape of its own.
+2. The cowl is the weakest plate: a flat roof with a brow point and two cheek guards. From the front the visor cut and the sensor are hard to find; the crane light sits in front of the head.
+3. The belt line (upper plate over lower) reads on the chest and from the back. On the hip guards it shows only as a small shadow notch, and at 20 m it is gone.
+4. Raised panels are few and small: a chest ridge, a belly hatch, a spine panel, a shoulder boss, a cowl ridge. No recessed insets: the builder only makes flat pans.
+5. The stills use a low extra light from the front right, and a warm light inside the chamber. Without them the chest faces down into shade and goes flat. In the game the snow bounce and the core shader must do this.
+6. ARM DRIVE is still open from the front (24 %), front-left (25 %) and back (29 %, was 49 %). WALK DRIVE from the back 15 % (was 26 %). Core: hidden from all eight sides.
+7. The new back wing on the shoulder guard and the deeper hip walls are NOT checked against the arm and leg motion. Clash in the hammer clips is possible.
+8. More frame shows (four open torso corners with rib, actuator, cable), but the added parts are plain rods and blocks. They read as "structure", not yet as designed actuators.
+9. The chest bars (Rags, five steel bars meant as rags, on the model since v01) are still LEFT OUT.
+10. STILLS ONLY, built in memory on v11b: nothing is in the FBX. Triangles 12,159 (v11b 10,170; most of the rise is frame, 944). Not opened in Unity.
