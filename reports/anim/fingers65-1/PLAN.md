@@ -106,3 +106,31 @@ What it needs from this test:
 - **The clips may add little finger motion.** In today's files the fingers hold one fixed bend in the rifle idle, the rifle run, the plain idle, eating and the overhead cut. They move in the climbs (30 to 85 deg at the index) and a little in the plain run. With the rifle in hand, Art's hand poses cover the clip's fingers anyway. The 65 set may be the same; the test shows it.
 - **Mitten against fingers.** The proof uses the mitten body so that only one thing changes. For the final rig a body with separate fingers may be needed, and another mesh can move the joints again.
 - **Another way, not proven.** Mixamo may take a body that already has its skeleton. Then we could upload our own 41 joints plus three finger chains, get full-finger clips, and no shared joint would move. Worth one try if the auto-rig misses the limits.
+
+## Result of round 1 (2 Jan): no finger bones came back
+
+- All 54 files (T-pose, three clips, the pack's 50) hold the same 41 joints as today. Not one has a middle, ring or little finger.
+- The setting was right: the recorded screenshot shows Standard Skeleton (65) with the five markers in place.
+- So Mixamo went down to 41 by itself and said nothing. The likely reason is the mitten hand. That is not proven.
+- Step B was not run: there are no new bones in these files to test.
+
+What round 1 does prove: the same body with the same markers gives the same skeleton again.
+
+| Measure | Found | Limit |
+|---|---|---|
+| All 41 joints, at rest and in the three clips | 0.1 mm at most | 5 mm at rest, 15 mm in a clip |
+| Left hand seen from the right | 2.9 mm at most | 10 mm |
+| Hand turn | 0.7 deg left, 0.2 deg right | 3 deg |
+
+It says nothing yet about a skeleton with 65 joints.
+
+## Round 2: the same body with real fingers
+
+File: `D:/Game Dev/art-out/body-own-1/fingers65/upload2/Mannequin_v03_fingers.fbx` (picture: `look.jpg` beside it). Made by `tools/anim/fingers65/make_upload_body.py`: the v03 body, its mittens cut off in the lower forearm, Art's bare hands sewn on. One closed mesh, 1.80 m, same T-pose. Only for Mixamo, never for the game.
+
+1. Upload it with the same five marker drags and Standard Skeleton (65). The arms are 2 cm shorter on each side, so check first that the head top and the soles stand where they do in `markers_20dec.png`. If not, place the markers by the picture.
+2. Download only the T-pose, into `fingers65/mixamo65_r2/rigged_tpose.fbx`.
+3. Check it before any clip: `grep -ac HandMiddle1 rigged_tpose.fbx` must not be 0.
+4. Then the Pro Rifle Pack and Climbing Up Wall, as in round 1.
+
+If round 2 gives 41 joints too: I build our own skeleton with three finger chains added, and we try whether Mixamo takes a body that is already rigged.
