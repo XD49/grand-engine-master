@@ -3,5 +3,5 @@
 3. The body reads bulkier and whiter than the approved v06. The core shows only as thin seams; from far the red glow is weaker. Tell me if that is too closed.
 4. The head is more shaped but still a blocky cowl, not a face. I kept the outline so the silhouette does not change.
 5. The lamp is black steel on a black arm: it reads by its light. Shot out, it is hard to see. It still swings on the old lantern's pivot.
-6. +1,574 triangles (10,134 to 11,708). Not checked against the strike clips for parts passing through each other.
+6. +2,190 triangles (10,134 to 12,324). Not checked against the strike clips for parts passing through each other.
 7. The old object Censer_Fire is gone: Lamp_Lens replaces it. Coder 3 must hear this before it goes in.

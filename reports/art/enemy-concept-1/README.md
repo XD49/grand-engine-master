@@ -15,7 +15,18 @@ Director, 2 Jan: the armour "doesnt cover the core that much on where the armor 
 
 What changed in the pictures: the front and back plates get side lips that wrap the corners in front of the flank plates, a stepped gorget under the hood and an apron; the flanks are longer with hinge barrels and a latch; a thin glowing seam is left at each corner (it belongs to `Cage`); the shoulder guard gets a second layer, hub and bolt ring; the hip guards a hinge; the hood is rebuilt (same outline) with a sensor slit, brow, jaw, cheek vents, bolted cover, hinge, dark rim. Still eight plates, same names and pivots; every new piece is in the mesh of its plate.
 The lamp: `Censer` = drop boom + yoke + cable (stays), new `Lamp_Head` = the housing, the target, new `Lamp_Lens` = the light (lit = `M_Crane_Fire`, dead = dark). `Censer_Fire` is gone.
-Triangles 10,134 > 11,708. Not yet: in the model file, its own painted sheet, a clash check against the clips.
+Triangles 10,134 > 12,324 (with 21b below). Not yet: in the model file, its own painted sheet, a clash check against the clips.
+
+**SHEPHERD-21b, same day: cover from every side.** Director: "Some armor like the hips look from the front expose the whole weak point. The armor should protect weak point from many angle."
+
+| File | What it is |
+|---|---|
+| `SHEPHERD21b_armour_cover.jpg` | Weak points, the table (weak point x 8 directions = hidden / seam only / exposed, before, after, plate off), the 8 views, each weak point before / after / plate shot off |
+| `tools/cover21.py` | Measures it: rays from an eye at 1.65 m, 10 m away, 8 directions, to points over each weak point. `OPT=before/after blender -b <v10.blend> -P cover21.py -- <out.json>`. Results in `work/cover21_before.json`, `work/cover21_after.json` |
+| `tools/shep21b.py`, `tools/weak21b.txt` | The sheet; the weak points text |
+
+Added in `armour21.py` (env `WRAP=0` turns it off): hip guards get front, back and top walls (both hips); the shoulder guard gets a cowl round the arm drive, open 56 degrees where the arm leaves; a new fixed frame part `Drive_Pan` (child of `Hips`) behind the walk drive.
+Left open: arm drive 15 % from the front-left, walk drive 22 % from behind (the thigh swings there). **The cowl needs plate 6 to turn with `UpperArm`** (today it is a child of `Body`): a rig change, to agree before the real build.
 
 ## STATUS 2 Jan 2027, SHEPHERD-20: Crane v10, GROUND STRIKES. Clip + sheet sent to the Lead; waits for the director
 

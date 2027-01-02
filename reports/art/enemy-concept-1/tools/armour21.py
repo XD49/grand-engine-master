@@ -39,6 +39,7 @@ def wbox(obj, mat, lo, hi): hull(obj, mat, [Vector((a, b, c_)) for a in (lo[0], 
 def rod(obj, mat, p, q, r, segs=6, r2=None):
     p, q = Vector(p), Vector(q); d = (q - p).normalized(); s = d.orthogonal().normalized(); t = d.cross(s)
     hull(obj, mat, [e + rr * (math.cos(2 * math.pi * i / segs) * s + math.sin(2 * math.pi * i / segs) * t) for e, rr in ((p, r), (q, r if r2 is None else r2)) for i in range(segs)])
+HIPX = float(os.environ.get('HIPX', 0.99)); TOPY = float(os.environ.get('TOPY', -0.34)); RIMX = float(os.environ.get('RIMX', -0.64)); RIM0, RIM1, PAN0, PAN1 = [int(os.environ.get(k, d)) for k, d in (('RIM0', 28), ('RIM1', 332), ('PAN0', 85), ('PAN1', 316))]
 ARM, STEEL, GLOW, MOD = 'M_Crane_Armour', 'M_Crane_Frame', 'M_Crane_Glow', 'M_Crane_Module'
 def build():
     F, K, FR, FL, HD, SG = 'Plate_2_BodyFront', 'Plate_3_BodyBack', 'Plate_4_FlankRight', 'Plate_5_FlankLeft', 'Plate_1_Hood', 'Plate_6_ShoulderGuard'
@@ -72,6 +73,19 @@ def build():
     for P_, s in (('Plate_7_HipGuardLeft', 1), ('Plate_8_HipGuardRight', -1)):
         xg = 1.30 if s > 0 else -1.22; rod(P_, STEEL, (xg + s * 0.02, -0.42, 2.33), (xg + s * 0.02, 0.42, 2.33), 0.06)
         for y_ in (-0.30, 0.30): wbox(P_, STEEL, (min(xg, xg + s * 0.09), y_ - 0.06, 2.12), (max(xg, xg + s * 0.09), y_ + 0.06, 2.36))
+    # ---------------- SHEPHERD-21b: "The armor should protect weak point from many angle". The hip guards get returns that wrap the drive; the shoulder guard gets a rim
+    if os.environ.get('WRAP', '1') == '1':
+        for P_, s in (('Plate_7_HipGuardLeft', 1), ('Plate_8_HipGuardRight', -1)):
+            xo = 1.30 if s > 0 else -1.22; xi = s * HIPX
+            for f in (-1, 1):                                                                                                                   # front and back returns
+                hull(P_, ARM, [Vector((x_, f * y_, z_)) for x_, y_, z_ in ((xo, 0.64, 1.02), (xo, 0.64, 2.40), (xo, 0.76, 1.10), (xo, 0.76, 2.36), (xi, 0.66, 1.26), (xi, 0.66, 2.40), (xi, 0.76, 1.32), (xi, 0.76, 2.36))])
+                for z_ in (1.45, 1.85, 2.22): wbox(P_, STEEL, (min(xo, xi) + 0.06, min(f * 0.76, f * 0.785), z_ - 0.03), (max(xo, xi) - 0.06, max(f * 0.76, f * 0.785), z_ + 0.03))
+            hull(P_, ARM, [Vector((x_, y_, z_)) for x_ in (xo, xi) for y_, z_ in ((-0.76, 2.36), (-0.70, 2.47), (TOPY, 2.47), (TOPY, 2.38), (-0.76, 2.30))])    # top return, in front of the stack
+            hull(P_, ARM, [Vector((x_, y_, z_)) for x_ in (xo, xi) for y_, z_ in ((0.76, 2.36), (0.70, 2.47), (0.69, 2.47), (0.69, 2.38), (0.76, 2.30))]) if False else None
+        for i in range(RIM0, RIM1, 29):                                                                                                        # a cowl round the arm drive, open only where the arm leaves it. In the real build plate 6 turns WITH the upper arm
+            a0, a1 = math.radians(i), math.radians(min(i + 29, RIM1))
+            hull(SG, ARM, [Bf(xx, cu + rr * math.cos(a), cn + rr * math.sin(a)) for a in (a0, a1) for xx, rr in ((x0, 0.69), (x0, 0.78), (RIMX, 0.69), (RIMX, 0.76))])
+            am = (a0 + a1) / 2; box(SG, STEEL, (x0 + 0.10, x0 + 0.16), (cu + 0.785 * math.cos(am) - 0.03, cu + 0.785 * math.cos(am) + 0.03), (cn + 0.785 * math.sin(am) - 0.03, cn + 0.785 * math.sin(am) + 0.03))
     # ---------------- 1 HOOD: a new head. Same outline; a sensor slit, a brow, a jaw, cheek vents, a bolted cover, a hinge, a dark rim
     me = O[HD].data; bm = bmesh.new(); bm.to_mesh(me); bm.free()                                                                                 # the old 64-triangle cowl goes
     sh = [(1.11, 0.30, 0.32), (1.11, -0.40, 0.32), (1.40, -0.30, 0.25), (1.64, 0.10, 0.13), (1.52, 0.62, 0.09), (1.16, 0.52, 0.28)]
@@ -104,6 +118,12 @@ def build():
     for a, b in zip(cab, cab[1:]): rod('Censer', MOD, a, b, 0.022, 4)                                                                         # the cable, sagging down the boom into the back of the head
     def child(name, parent, at):
         m = bpy.data.meshes.new(name); m.uv_layers.new(name='UVMap'); o = bpy.data.objects.new(name, m); scene.collection.objects.link(o); bpy.context.view_layer.update(); o.parent = O[parent]; o.matrix_parent_inverse = O[parent].matrix_world.inverted(); o.location = at; bpy.context.view_layer.update(); return o
+    if os.environ.get('WRAP', '1') == '1':
+        child('Drive_Pan', 'Hips', Vector((0.88, 0, 1.83)))
+        # the walk drive sits in a steel pan on the hips (frame, stays): a back disc and a rim, open below where the thigh swings
+        Z0 = 1.83; pt = lambda x_, r_, t_: Vector((x_, r_ * math.sin(math.radians(t_)), Z0 - r_ * math.cos(math.radians(t_))))
+        hull('Drive_Pan', STEEL, [pt(x_, 0.63, t_) for x_ in (0.865, 0.895) for t_ in range(0, 360, 30)])
+        for t_ in range(PAN0, PAN1, 33): hull('Drive_Pan', STEEL, [pt(x_, r_, t2) for t2 in (t_, min(t_ + 33, PAN1)) for x_ in (0.865, 0.985) for r_ in (0.60, 0.655)])
     child('Lamp_Head', 'Censer', H); child('Lamp_Lens', 'Lamp_Head', H + 0.26 * d)
     def ring(obj, mat, t0, r0, t1, r1, segs=8): hull(obj, mat, [H + t * d + r * (math.cos(2 * math.pi * (i + 0.5) / segs) * sx + math.sin(2 * math.pi * (i + 0.5) / segs) * up) for t, r in ((t0, r0), (t1, r1)) for i in range(segs)])
     ring('Lamp_Head', STEEL, -0.20, 0.27, 0.22, 0.27); ring('Lamp_Head', STEEL, 0.22, 0.30, 0.25, 0.30); ring('Lamp_Head', MOD, -0.33, 0.15, -0.20, 0.23)      # drum, bezel, back cap
@@ -118,4 +138,4 @@ if OPT != 'before':
     build(); per = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in O if o.type == 'MESH'}
     print('ARMOUR21 tris before %d after %d' % (T0, tris()), {k: per[k] for k in sorted(per) if k.startswith(('Plate_', 'Lamp', 'Censer', 'Cage'))})
 else: print('ARMOUR21 tris before %d' % T0)
-exec(compile(open(os.path.join(HERE, 'look21.py'), encoding='utf-8').read(), 'look21.py', 'exec'), dict(__name__='__main__', __file__=os.path.join(HERE, 'look21.py')))
+if not os.environ.get('NOLOOK'): exec(compile(open(os.path.join(HERE, 'look21.py'), encoding='utf-8').read(), 'look21.py', 'exec'), dict(__name__='__main__', __file__=os.path.join(HERE, 'look21.py')))

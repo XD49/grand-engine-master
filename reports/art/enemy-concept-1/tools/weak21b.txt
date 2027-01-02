@@ -1,0 +1,8 @@
+1. Stills only, as before. Nothing is in the model file yet.
+2. ARM DRIVE still shows from the front-left (15 %): the cowl must stay open where the arm leaves it.
+3. WALK DRIVE still shows from straight behind (22 %): a low strip behind the thigh. The thigh swings through that gap, so a fixed plate cannot close it.
+4. The shoulder cowl only works if plate 6 turns WITH the upper arm. Today it is fixed to the body. That is a rig change for the Coder; the arm swings 110 degrees in the strikes.
+5. A new fixed part, Drive_Pan (black steel, on the hips), sits behind the walk drive. It is frame, not a plate. Its disc cuts through the top of the thigh; hidden here, unchecked in motion.
+6. The hip guards are now boxes with front and back walls. They stay 1 cm clear of the thigh on paper; not checked against the walk clips.
+7. With its plate shot off, the arm drive is dark steel on dark steel: it reads by shape only. The walk drive and the core read well.
+8. Triangles 10,134 to 12,324 (+2,190) for the whole pass.
