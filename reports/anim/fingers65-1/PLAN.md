@@ -193,3 +193,30 @@ Gates, each once with the old body and once with the new one:
 - Today's clips play on the new body exactly as now (0.0 mm), so old and new clips can be mixed.
 
 My pick: fetch the 4 packs and 39 singles, use Mixamo's own fingers, and fit the left thumb and the left hand's place on the fore-end again.
+
+## The hand on rifle, axe, shovel and injector (2 Jan)
+
+Game and `body.suit` unchanged: nothing in the game makes a `HandGrips`. Measured in the crash world, seed 1, 196 recorded poses.
+Pictures: `D:/Game Dev/art-out/body-own-1/fingers65/stepC/hands1_rifle_shovel.jpg` and `hands2_axe_injector.jpg` (columns: left today, left new, right today, right new).
+
+Every grip is rows in `StreamingAssets/Tables/hand_grips.csv`: finger angles, the hand's place, where a shaft lies in the fist, and `roll`, how far the hand may go round the shaft to follow the forearm.
+`ForeTwist` (half) and `EaseS` (0.15 s) are still fields in `HandGrips.cs`, not rows.
+
+| Measure | Result |
+|---|---|
+| Skin in the thing, in the 9 pose sets measured | 5.0 mm at most (left middle finger, axe side hit) |
+| Left thumb in the rifle | not sunk (was 20 to 23 mm) |
+| Left hand on the rifle | 31 mm lower than today; today's place is about 28 mm inside the rifle that is shown |
+| Shaft's distance from the fist, axe and shovel | 0 mm in all 191 poses |
+| Wrist bend, overhead axe | 61 deg at most (today's pose: 158) |
+| Wrist bend, side axe, right hand | 92 deg at most, over 75 in 16 of 90 poses (today: 94, in 21) |
+| Twist left in the wrist | 89 deg at most (overhead axe, right) |
+
+Open:
+- The right wrist still folds to 92 deg in the side swing. The swing itself would have to change.
+- At the side hit the axe handle goes through his thigh, today as well.
+- The shovel's right hand goes 165 deg round the handle between two records of a scoop, 6 frames apart. Today's hand turns 167 deg there, so it is the game's own pose.
+- Stills and records only. Nobody has watched it move; walking, reloading, climbing and stowing were not looked at with the rows.
+- The boxes stand for the real tools: new tool models need new rows (`grip_fit.py`).
+- For the game: `LoopGrip` (Coder 6's) puts the axe and shovel through the wrists. `HandGrips` corrects that after it; the clean way is for `LoopGrip` to use the fist rows.
+- A first run passed with the table refused and no hand moved. The check now fails when the table gives no rows.

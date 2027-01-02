@@ -50,6 +50,12 @@ for (side, n), pts in J.items():
         b.length = L; b.matrix = WI @ Matrix.LocRotScale(pts[i - 1], q, None); b.length = L; b.use_deform = True
 bpy.ops.object.mode_set(mode="OBJECT")
 # ---- skin: along its finger by where the point lies on the chain; beside another finger by nearness; behind the knuckles it stays the hand's
+# the sleeve's end goes with the forearm alone: its four corners took up to 0.6 of the hand's turn, and then its walls fold in and the wrist shows through them
+ends = {}
+for side in ("Left", "Right"):
+    o = next(o for o in body if o.type == "MESH" and o.name.startswith("Body_ForeArm_" + side[0])); vs = sorted(o.data.vertices, key=lambda v: -abs((o.matrix_world @ v.co).x))[:4]; ends[side] = sum(abs((o.matrix_world @ v.co).x) for v in vs) / 4
+    for g in o.vertex_groups: g.remove([v.index for v in vs])
+    o.vertex_groups[P + side + "ForeArm"].add([v.index for v in vs], 1, "REPLACE")
 old = {g.index: g.name for g in hands.vertex_groups}; fore = {v.index: sum(g.weight for g in v.groups if "ForeArm" in old[g.group]) for v in hands.data.vertices}
 hands.vertex_groups.clear(); G = {}
 def put(i, n, w):
@@ -65,10 +71,21 @@ for v in hands.data.vertices:
         wide = (.011, .006, .005) if n != "Thumb" else (.014, .008, .006); c = [ease(((v.co - p[k]).dot(seg[k]) / wide[k] + 1) / 2) for k in range(3)]; c[1] *= c[0]; c[2] *= c[1]
         for k, x in enumerate((c[0] - c[1], c[1] - c[2], c[2])): w[f"{P}{side}Hand{n}{k + 1}"] = w.get(f"{P}{side}Hand{n}{k + 1}", 0) + sh * x
         w[f"{P}{side}Hand"] = w.get(f"{P}{side}Hand", 0) + sh * (1 - c[0])
-    fo = fore[v.index]
+    fo = max(fore[v.index], 1 - ease((abs(v.co.x) - ends[side]) / .02))      # what lies inside the sleeve goes with the sleeve
     top = sorted(w.items(), key=lambda x: -x[1])[:3 if fo > .004 else 4]; t = sum(x for _, x in top)
     for n, x in top: put(v.index, n, x / t * (1 - fo))
     put(v.index, f"{P}{side}ForeArm", fo)
+# ---- the sleeve hides the wrist: what of the hand lies inside the cuff is drawn in toward the forearm's line (the cuff's end has only four corners)
+cuff = {}; pulled = 0
+for s in (1, -1):
+    o = next(o for o in body if o.type == "MESH" and o.name.startswith("Body_ForeArm_" + "LR"[s < 0])); e = sorted(((o.matrix_world @ v.co for v in o.data.vertices)), key=lambda c: -c.x * s)[:4]; c = sum(e, Vector()) / 4
+    cuff[s] = (c, (max(q.y for q in e) - min(q.y for q in e)) / 2, (max(q.z for q in e) - min(q.z for q in e)) / 2)
+for v in hands.data.vertices:
+    s = 1 if v.co.x > 0 else -1; c, hy, hz = cuff[s]; past = v.co.x * s - c.x * s
+    if past > .03: continue
+    d = abs(v.co.y - c.y) / hy + abs(v.co.z - c.z) / hz; lim = .3 if past < -.045 else .3 + .32 * (past + .045) / .025 if past < -.02 else .62 + .2 * (past + .02) / .02 if past < 0 else .82 + 1.2 * past / .03      # 1 = on the cuff's own edge
+    if d > lim: k = lim / d; v.co.y = c.y + (v.co.y - c.y) * k; v.co.z = c.z + (v.co.z - c.z) * k; pulled += 1
+print(f"FIT wrist: {pulled} points drawn in under the cuffs")
 m = hands.modifiers.new("Armature", "ARMATURE"); m.object = arm
 # ---- open the fingers to the T-pose and make that the rest
 bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode="POSE"); opened = {}
