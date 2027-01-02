@@ -2,7 +2,25 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-19: three waist options as stills (newest). Shown to the Lead; WAITS for the director's pick
+## STATUS 2 Jan 2027, SHEPHERD-20: Crane v10, GROUND STRIKES (newest). Clip + sheet sent to the Lead; waits for the director
+
+Director, 2 Jan: "So no swinging anymore." Call slam, pulse, charged slam (ring 5.7 m round where the hammer lands). Built on the v06 body, no waist turn, no cut. The v10 sweep poses and the staff joint are cancelled; on the waist: "Wait for animation".
+
+| File | What it is |
+|---|---|
+| `SHEPHERD20_ground_strikes.jpg` | Weak points, key poses of the three strikes, what the player sees, where the hammer lands, the numbers |
+| `D:/Game Dev/wind-clips/enemy/crane_v10_ground_strikes.mp4` | The clip (outside git): full speed, then half speed from 25 s. 53 s |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v10_mecha_8plates.fbx / .blend / _NOTE.md` | The model and the note for Coder 3 (33 objects, 10,134 tris, frames 0 to 1024) |
+| `work/crane_rig10A_8.json` | Numbers for the game, key `combo` (hit frames, where the hammer lands, steps, thuds) |
+| `tools/crane_rig10.py` | Builds v10: `EIGHT=1 STYLE=A PAINT=W blender -b -P crane_rig10.py -- <fbx_out_dir> <work_dir>` |
+| `tools/look20.py` | look10.py combo mode + a ring on the snow at each hit (render only) |
+| `tools/clip20.py`, `tools/shep20.py`, `tools/weak20.txt` | Join the clip; build the sheet; the weak points text |
+
+Hit frames: call 660, pulse 718 (beat 1.67 s), charged 848 after a 4.5 s charge. Lands 6.1 m (call, pulse) and 3.8 m (charged) forward of the root, 1.56 m to its right.
+Weak: the charged slam lands close by my choice; the hammer lands off the centre line; the lamp passes through the right thigh after the charged slam; no ground effect in the model; not opened in Unity.
+Next: JOB 2, armour + head + lamp pass, stills first.
+
+## STATUS 2 Jan 2027, SHEPHERD-19: three waist options as stills. SUPERSEDED: the director dropped the swings; no pick needed
 
 Director on v09, 2 Jan: "i also dont like the cut at the waist. Remove the cut. Lets think of something else"; swings should start with the hammer over the shoulder; "the animation time is almost ok tho". Paint is LOCKED (bone white on the eight plates only, black steel, the core the only red).
 

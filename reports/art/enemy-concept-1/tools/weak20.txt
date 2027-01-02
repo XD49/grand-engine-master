@@ -1,0 +1,7 @@
+1. The charged slam lands CLOSE: 3.8 m in front (the call lands 6.1 m). So the 5.7 m ring covers the Crane's own feet and reaches 9.5 m ahead. My choice, to punish a player who hugs it. It can be moved out.
+2. The hammer lands 1.6 m to the Crane's RIGHT, not on its centre line: it carries the staff on the right arm. The ring is off-centre.
+3. The pulse is small on purpose (lift 1.1 m, beat 1.7 s). From far it may read weak beside the two slams.
+4. The call starts from the STAND pose, not from mid-walk. The game blends Walk into it; the first 0.5 s is the brace step.
+5. Parts pass through each other: the lamp through the right thigh for 1.2 s after the charged slam; the forearm through the shoulder guard (old fault, 56 frames).
+6. No snow burst and no ground jolt in the model. The dark ring is drawn by the render only. Ring sizes for call (3 m) and pulse (2 m) are my placeholders.
+7. The old swing clips are still in the file (frames 61 to 350). Not opened in Unity.
