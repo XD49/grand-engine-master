@@ -23,10 +23,10 @@ namespace GE.Survival.Shepherd
             if (t <= 0f || t >= settle) return 0f; beat = Mathf.Max(0.1f, beat); return Raw(t, beat, settle) / Top(beat, settle);
         }
         static float Raw(float t, float beat, float settle) { float u = 1f - t / settle; return u * u * Mathf.Sin(2f * Mathf.PI * t / beat); }
-        static float topBeat, topSettle, top = 1f;
+        /// <summary>How high its first throw goes: where Raw stops rising, tan(w t) = w (settle - t) / 2, found by halving</summary>
         static float Top(float beat, float settle)
         {
-            if (beat == topBeat && settle == topSettle) return top; topBeat = beat; topSettle = settle; top = 1e-4f; float end = Mathf.Min(settle, beat * 0.5f); for (int i = 1; i < 200; i++) top = Mathf.Max(top, Raw(end * i / 200f, beat, settle)); return top;
+            float w = 2f * Mathf.PI / beat, a = 0f, b = Mathf.Min(settle, beat * 0.25f); for (int i = 0; i < 20; i++) { float m = (a + b) * 0.5f; if (w * (settle - m) * 0.5f * Mathf.Cos(w * m) > Mathf.Sin(w * m)) a = m; else b = m; } return Mathf.Max(1e-4f, Raw(a, beat, settle));
         }
         /// <summary>All kicks together at this clock: degrees along the world's x and z</summary>
         public static Vector2 Of(IReadOnlyList<LampKick> kicks, float clock, ShepherdNumbers n)

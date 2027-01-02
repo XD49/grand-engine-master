@@ -589,7 +589,7 @@ rise.apart_m,1.2,m from any other roller,0,20
 rise.bulge_s,1,seconds the snow swells before it bursts; nothing can hit it yet,0,30
 rise.rise_s,0.5,seconds from the burst until it stands; every hit then is a core hit,0,30
 rise.tries,24,places tried at a blow; none good: it wakes nobody,1,200
-pile.on,1,1 = rollers pile up; 0 = they never do (they go round; snap onto metal and eat wood in their way),0,1
+pile.on,0,1 = rollers pile up; 0 = they never do (they go round; snap onto metal and eat wood in their way). The Shepherd room turns it on for itself,0,1
 pile.unit_m,0.9,m: one roller's size in a pile,0.1,5
 pile.layer_m,0.78,m each further layer adds,0.05,5
 pile.join_s,1.5,seconds from one roller joining a pile to the next,0.05,30

@@ -18,7 +18,7 @@ namespace GE.Survival.Shepherd
     {
         [Serializable] sealed class Doc { public float fps, homeL, homeR; public int first, frames; public CraneClip[] clips; public CraneHits hits; public float[] cable, slack, glow; public Part[] parts; }
         [Serializable] sealed class Part { public string name, mat; public int parent; public float[] v, p, r; public int[] t, m; public string[] mats; /* more than one material: m = each triangle's */ }
-        static Doc doc; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { doc = null; }
+        sealed class File { public Doc Read; } static readonly File file = new File(); static Doc doc => file.Read; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { file.Read = null; } // Art's file, read once
         // parts by name: a later model may bring them in another order. ArmEnd: the last part that hangs on the arm
         int Hips, Body, Cage, Core, ArmDrive, Hood, Head, Arm, ArmEnd, StaffPart, Weight, GroundMark, LegL, LegR, WalkDrive, Lens, LampHead, LampHinge, Spin, Glows; int[] cable; CraneClips clips;
         static int Find(string name) => Array.FindIndex(doc.parts, q => q.name == name); static int Must(string name) { int i = Find(name); if (i < 0) Debug.LogError("SHEPHERD its model has no part " + name); return Mathf.Max(0, i); }
@@ -64,7 +64,7 @@ namespace GE.Survival.Shepherd
 
         public static CraneBody Make(Transform parent, PatrolSquad squad, ShepherdNumbers n, Action<CranePart, float, Vector3> struck, Func<Vector3, float, float> ground, Func<Vector3, float, float> under)
         {
-            if (doc == null) { var t = Resources.Load<TextAsset>("Shepherd/crane"); if (!t) { Debug.LogError("SHEPHERD no Resources/Shepherd/crane.json"); return null; } doc = JsonUtility.FromJson<Doc>(t.text); }
+            if (doc == null) { var t = Resources.Load<TextAsset>("Shepherd/crane"); if (!t) { Debug.LogError("SHEPHERD no Resources/Shepherd/crane.json"); return null; } file.Read = JsonUtility.FromJson<Doc>(t.text); }
             var go = new GameObject("Shepherd") { layer = FightBits.Layer }; go.transform.SetParent(parent, false); var b = go.AddComponent<CraneBody>(); b.ground = ground; b.under = under; b.legs = new CraneLegs(ground); b.legs.Stepped += p => b.Stepped?.Invoke(p); b.legs.Trod += (x, y) => b.Trod?.Invoke(x, y); b.Build(squad, n, struck); return b;
         }
         void Build(PatrolSquad s, ShepherdNumbers numbers, Action<CranePart, float, Vector3> struck)
