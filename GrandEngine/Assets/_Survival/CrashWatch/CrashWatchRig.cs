@@ -1920,6 +1920,23 @@ namespace GE.Survival.CrashWatch
         static CrashWatchRig benchRig; static readonly Dictionary<(int, int, int), (Vector3 at, float yaw)> benchLaid = new Dictionary<(int, int, int), (Vector3, float)>();
         public static bool BenchSpot(out Vector3 at, out float yawDeg) { at = default; yawDeg = 0f; if (!benchRig || !benchRig.BenchSpotSet) return false; at = benchRig.BenchSpotAt; yawDeg = benchRig.BenchSpotYaw; return true; }
         public static void BenchStands(Collider solid) { if (benchRig) benchRig.BenchStandsIn(solid); }
+        // GROUND-PRESS-1: the bench rode with the land by dy: the wood's floor on it (which only ever rises) goes with it, down too
+        public static void BenchRode(Collider c, float dy)
+        {
+            if (!benchRig || !c || !benchRig.BenchSolids.Contains(c))
+                return;
+            Physics.SyncTransforms();
+            var b = c.bounds;
+            for (int gz = Mathf.CeilToInt(b.min.z / PlateCellM); gz <= Mathf.FloorToInt(b.max.z / PlateCellM); gz++)
+                for (int gx = Mathf.CeilToInt(b.min.x / PlateCellM); gx <= Mathf.FloorToInt(b.max.x / PlateCellM); gx++)
+                {
+                    int k = (gx & 31) + (gz & 31) * 32;
+                    if (!benchRig.floorChunks.TryGetValue(ChunkKey(gx >> 5, gz >> 5), out var ch) || !c.Raycast(new Ray(new Vector3(gx * PlateCellM, b.max.y + 0.5f, gz * PlateCellM), Vector3.down), out var hit, b.size.y + 1f))
+                        continue;
+                    if (Mathf.Abs(ch[k] + dy - hit.point.y) < 0.02f)
+                        ch[k] = hit.point.y;
+                }
+        }
         void BenchStandsIn(Collider c)
         {
             if (!c || BenchSolids.Contains(c)) return; BenchSolids.Add(c); Physics.SyncTransforms(); var b = c.bounds; int n = 0;

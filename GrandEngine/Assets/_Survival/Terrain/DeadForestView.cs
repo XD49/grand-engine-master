@@ -64,6 +64,11 @@ namespace GE.Survival.Terrain
             if (hide ? !hidden.Add(cell) : !hidden.Remove(cell)) return;
             if (tiles.TryGetValue(new Vector2Int(Mathf.FloorToInt((float)cell.x / TileCells), Mathf.FloorToInt((float)cell.y / TileCells)), out var t)) t.Dirty = true;
         }
+        /// <summary>GROUND-PRESS-1: how far a foot's snow may reach from a place in a direction before it meets a stone block (place, direction, the reach it wants). Null = nobody asks</summary>
+        public sealed class FeetEnd { public System.Func<Vector2, Vector2, float, float> Reach; }
+        public static readonly FeetEnd FeetAt = new FeetEnd();
+        /// <summary>GROUND-PRESS-1: this cell's tree is drawn by the forest itself (not hidden: no real tree stands for it and nobody felled it)</summary>
+        public bool Draws(Vector2Int cell) => !hidden.Contains(cell);
         /// <summary>GROUND-PRESS-1: a foundation moved the land in this box (scene metres): the drawn trees on it are made again</summary>
         public void LandMoved(Rect box)
         {
@@ -135,6 +140,8 @@ namespace GE.Survival.Terrain
                 for (int i = 0; i < FootN; i++)
                 {
                     float a = (i + 0.5f * Hash(tr.Cell, i)) * Mathf.PI * 2f / FootN; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); float side = Vector2.Dot(d, lee), out1 = r0 + (0.22f + 0.9f * r0 + 0.16f * Hash(tr.Cell, 20 + i)) * (1f + 0.7f * Mathf.Max(0f, side)), hi = up * (0.65f + 0.35f * Hash(tr.Cell, 40 + i) + 0.3f * side);
+                    if (FeetAt.Reach != null)
+                        out1 = Mathf.Max(r0 * 0.9f, FeetAt.Reach(tr.Pos, d, out1)); // GROUND-PRESS-1
                     var pi = tr.Pos + d * (r0 * 0.8f); var po = tr.Pos + d * out1; float yo = near && grid.Contains(po.x, po.y) ? grid.SurfaceHeight(po.x, po.y) : y + Vector2.Dot(gr, d) * out1;
                     V.Add(new Vector3(pi.x, y + Vector2.Dot(gr, d) * r0 + hi, pi.y) - o); V.Add(new Vector3(po.x, yo - 0.03f, po.y) - o); var tilt = (flat * (out1 - r0) + new Vector3(d.x, 0f, d.y) * (0.12f * hi)).normalized; Nm.Add(tilt); Nm.Add(flat);
                     for (int e = 0; e < 2; e++) { Uv.Add(Vector2.zero); Uv1.Add(Vector2.zero); Cl.Add(e == 0 ? rim : plain); }

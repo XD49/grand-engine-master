@@ -150,7 +150,37 @@ namespace GE.Survival.Hud.EditorTools
             return on;
         }
 
-        static IEnumerator GpFloor(GridBuild g, Vector3 at, float yaw, string name, string still)
+        // no trunk stands in a block: every tree the forest has here, real, burnt or only drawn
+        static void GpTrunks(string name, GridBuild g, GridBuild.Slab s)
+        {
+            var view = DeadForestView.I;
+            var near = new List<ForestTree>();
+            view.Forest.Near(s.At.x, s.At.z, 6f, near);
+            int inside = 0;
+            string told = "";
+            foreach (var t in near)
+            {
+                if (t.Kind == ForestTreeKind.Fallen)
+                    continue;
+                float r = t.ButtCm * 0.005f * SizeLook.Wood;
+                if (new LandPress.Block(s.At, s.Yaw, 5f, 0f).Off(t.Pos.x, t.Pos.y) < r)
+                    Log($"   {name}: on the floor's 25 squares stands: {t.Kind}, {(view.Draws(t.Cell) ? "only drawn" : t.Burnt ? "burnt, with a body" : "a real tree")}");
+                foreach (var c in s.Cells.Values)
+                {
+                    if (!c.Block)
+                        continue;
+                    var m = g.CellWorld(s, c.K);
+                    float off = new LandPress.Block(m, s.Yaw, 1f, 0f).Off(t.Pos.x, t.Pos.y);
+                    if (off >= r)
+                        continue;
+                    inside++;
+                    told += $" {t.Kind}{(t.Burnt ? " burnt" : "")} {(view.Draws(t.Cell) ? "drawn" : "real")} in {c.K} by {(r - off) * 100f:0} cm;";
+                }
+            }
+            Say(inside == 0, $"{name}: no trunk stands in a block ({near.Count} trees within 6 m; {inside} in a block{told})");
+        }
+
+        static IEnumerator GpFloor(GridBuild g, Vector3 at, float yaw, string name, string still, bool walkUp = true)
         {
             gpLast = null;
             O.Valley.Player.Teleport(Ground(at + Quaternion.Euler(0f, yaw, 0f) * new Vector3(7f, 0f, -4f)) + Vector3.up * 0.1f, yaw);
@@ -208,6 +238,7 @@ namespace GE.Survival.Hud.EditorTools
             gpLast = s;
             yield return Kept(2.5);
             Say(set > 1, $"{name}: {set} of 25 blocks set, {refused} refused; on the levels {string.Join(", ", levels.OrderBy(x => x.Key).Select(x => $"{x.Key * GridBuild.StepM:0} m: {x.Value}"))}");
+            GpTrunks(name, g, s);
             FlStillFrom(still + "_2_floor", at, at + side * new Vector3(7f, 4f, -5f));
             FlStillFrom(still + "_3_edge_low", at, at + side * new Vector3(5.5f, 1.4f, 0.5f));
 
@@ -249,6 +280,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(over < 0.02f, $"{name}: the land stands nowhere over a block's top (the highest lies {over * 100f:0} cm over it)");
             Log($"   {name}: the land raised {up:0.00} m and cut {-down:0.00} m at most; beside the floor the steepest place is {steep:0} degrees, the most over one metre {rise1:0.00} m (machines: 0.90 m up in a metre is the most they take)");
 
+            if (!walkUp)
+                yield break;
             // can he walk up from every side onto the floor
             string walk = "";
             for (int d = 0; d < 4; d++)
@@ -307,6 +340,32 @@ namespace GE.Survival.Hud.EditorTools
         }
         static GridBuild.Slab gpLast;
 
+        static Vector3 GpFind(float want, float nearest)
+        {
+            var g = fdG;
+            var he = forestHe;
+            var best = he;
+            float bestE = float.MaxValue;
+            for (float x = -160f; x <= 160f; x += 6f)
+                for (float z = -160f; z <= 160f; z += 6f)
+                {
+                    var p = he + new Vector3(x, 0f, z);
+                    float d = new Vector2(x, z).magnitude;
+                    if (d < nearest || d > 160f || g.Slabs.Any(o => (Flat3(o.At) - Flat3(p)).magnitude < 20f))
+                        continue;
+                    float e = Mathf.Abs(FdDeg(p) - want) + d * 0.002f;
+                    foreach (var o in new[] { new Vector3(4f, 0f, 0f), new Vector3(-4f, 0f, 0f), new Vector3(0f, 0f, 4f), new Vector3(0f, 0f, -4f) })
+                        e += 0.3f * Mathf.Abs(FdDeg(p + o) - want);
+                    if (e < bestE)
+                    {
+                        bestE = e;
+                        best = p;
+                    }
+                }
+            return Ground(best);
+        }
+        static float GpDownhill(Vector3 p) => Mathf.Atan2(FdH(p.x - 1f, p.z) - FdH(p.x + 1f, p.z), FdH(p.x, p.z - 1f) - FdH(p.x, p.z + 1f)) * Mathf.Rad2Deg;
+
         static float[] GpLand()
         {
             var g = O.Valley.Ground;
@@ -330,7 +389,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(g && fdBag && fdBag.Inv != null, "the builder is in the world and he has a pack");
             if (!g || !fdBag || fdBag.Inv == null)
                 yield break;
-            Say(GridBuild.PressOn, $"grid.frame, grid.foundation and grid.press are on (press {PressSettings.On}, foundation {GridBuild.FoundOn})");
+            Say(GridBuild.PressOn, $"grid.frame, grid.foundation and grid.press are on (press {PressSettings.Live.on}, foundation {GridBuild.FoundOn})");
             if (!GridBuild.PressOn)
                 yield break;
             yield return ForestCalm();
@@ -338,36 +397,12 @@ namespace GE.Survival.Hud.EditorTools
             FdStock();
             Log($"   the land's points lie {O.Valley.Ground.Cell:0.00} m apart");
 
-            Vector3 Find(float want, float nearest)
-            {
-                var best = he;
-                float bestE = float.MaxValue;
-                for (float x = -160f; x <= 160f; x += 6f)
-                    for (float z = -160f; z <= 160f; z += 6f)
-                    {
-                        var p = he + new Vector3(x, 0f, z);
-                        float d = new Vector2(x, z).magnitude;
-                        if (d < nearest || d > 160f || g.Slabs.Any(o => (Flat3(o.At) - Flat3(p)).magnitude < 20f))
-                            continue;
-                        float e = Mathf.Abs(FdDeg(p) - want) + d * 0.002f;
-                        foreach (var o in new[] { new Vector3(4f, 0f, 0f), new Vector3(-4f, 0f, 0f), new Vector3(0f, 0f, 4f), new Vector3(0f, 0f, -4f) })
-                            e += 0.3f * Mathf.Abs(FdDeg(p + o) - want);
-                        if (e < bestE)
-                        {
-                            bestE = e;
-                            best = p;
-                        }
-                    }
-                return Ground(best);
-            }
-            float Downhill(Vector3 p) => Mathf.Atan2(FdH(p.x - 1f, p.z) - FdH(p.x + 1f, p.z), FdH(p.x, p.z - 1f) - FdH(p.x, p.z + 1f)) * Mathf.Rad2Deg;
-
-            var at3 = Find(3f, 20f);
-            yield return GpFloor(g, at3, Downhill(at3), "nearly even land", "a_even");
-            var at10 = Find(10f, 20f);
-            yield return GpFloor(g, at10, Downhill(at10), "the slope of 10 degrees", "b_10deg");
-            var at20 = Find(20f, 20f);
-            yield return GpFloor(g, at20, Downhill(at20), "the slope of 20 degrees", "c_20deg");
+            var at3 = GpFind(3f, 20f);
+            yield return GpFloor(g, at3, GpDownhill(at3), "nearly even land", "a_even");
+            var at10 = GpFind(10f, 20f);
+            yield return GpFloor(g, at10, GpDownhill(at10), "the slope of 10 degrees", "b_10deg");
+            var at20 = GpFind(20f, 20f);
+            yield return GpFloor(g, at20, GpDownhill(at20), "the slope of 20 degrees", "c_20deg");
             var last = gpLast;
             var axe = Object.FindAnyObjectByType<WoodAxe>();
             var tree = axe ? axe.Trees.Where(t => t.Go && !t.Stump && !t.Falling && !g.Slabs.Any(o => (Flat3(o.At) - Flat3(t.At)).magnitude < 14f)).OrderBy(t => (Flat3(t.At) - Flat3(O.Valley.Player.transform.position)).sqrMagnitude).FirstOrDefault() : null;
@@ -408,7 +443,7 @@ namespace GE.Survival.Hud.EditorTools
             bool first = true;
             bool heLater = false;
             int woodThen = -1;
-            GridBuild.PressTold = w =>
+            GridBuild.Press.Told = w =>
             {
                 told.Add(w);
                 if (!first)
@@ -419,7 +454,7 @@ namespace GE.Survival.Hud.EditorTools
             };
             Log("   " + O.LoadDebug(gpSave));
             yield return Kept(4.0);
-            GridBuild.PressTold = null;
+            GridBuild.Press.Told = null;
             Log($"   the load said, in order: {string.Join(" > ", told)}");
             Say(!first && heLater && told[0].StartsWith("land pressed from page"), $"LOAD ORDER: the land was pressed from the page before the load put him back (he still stood {(heLater ? "where he was before the load" : "NOT where he was before")}; {woodThen} pieces of wood lay then, {Wood.W.Pieces.Count} now)");
             var land1 = GpLand();

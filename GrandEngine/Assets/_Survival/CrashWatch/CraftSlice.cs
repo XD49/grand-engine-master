@@ -337,6 +337,18 @@ namespace GE.Survival.CrashWatch
             why = "it stays where it stands (it cannot be moved yet)"; return true;
         }
 
+        /// <summary>GROUND-PRESS-1: a foundation moved the land under the bench: it goes with it</summary>
+        public void LandRode(float dy)
+        {
+            if (!bench)
+                return;
+            BenchAt += Vector3.up * dy;
+            bench.position = BenchAt;
+            CrashWatchRig.BenchRode(BenchSolid, dy);
+            if (kept.HasValue)
+                kept = (BenchAt, BenchYaw);
+        }
+
         // each frame: listen to the land he stands on (the seeded world's moving window); set a bench a page or a load brought
         void BenchSaveTick()
         {

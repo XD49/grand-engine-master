@@ -272,6 +272,21 @@ namespace GE.Survival.Loop.Tests
             Assert.That(g.SurfaceHeight(1f, 1f), Is.EqualTo(at).Within(1e-4f), "the window moved over the same world");
         }
 
+        // the snow at a tree's foot reaches to a block's edge and no further
+        [TestCase(0f)]
+        [TestCase(30f)]
+        public void AFootOfSnowEndsAtTheBlocksEdge(float yaw)
+        {
+            var b = new LandPress.Block(new Vector3(3f, 0f, 0f), yaw, 1f, 0f);
+            float straight = b.Enter(Vector2.zero, Vector2.right, 5f);
+            var at = Vector2.right * straight;
+            Assert.That(b.Off(at.x, at.y), Is.EqualTo(0f).Within(1e-3f), "it ends at the edge");
+            Assert.That(b.Off(at.x - 0.1f, at.y), Is.GreaterThan(0.05f), "and not in the square");
+            Assert.That(b.Enter(Vector2.zero, Vector2.right, 1f), Is.EqualTo(1f), "a block further off than it reaches changes nothing");
+            Assert.That(b.Enter(Vector2.zero, Vector2.left, 5f), Is.EqualTo(5f), "nor does one behind it");
+            Assert.That(b.Enter(Vector2.zero, Vector2.up, 5f), Is.EqualTo(5f), "nor one beside it");
+        }
+
         // the cost: of the land alone (the redraw, the riders and the machines' map come on top: the play gate measures those)
         [TestCase(0.25f)]
         [TestCase(0.5f)]

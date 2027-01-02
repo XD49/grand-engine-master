@@ -52,6 +52,33 @@ namespace GE.Survival.Loop.Grid
                 return Mathf.Sqrt(a * a + b * b);
             }
 
+            /// <summary>How far one goes from a point in a direction (length 1) before the block's square begins; at most far. 0: the point is in it</summary>
+            public float Enter(Vector2 from, Vector2 dir, float far)
+            {
+                float dx = from.x - X;
+                float dz = from.y - Z;
+                float px = dx * Cos - dz * Sin;
+                float pz = dx * Sin + dz * Cos;
+                float vx = dir.x * Cos - dir.y * Sin;
+                float vz = dir.x * Sin + dir.y * Cos;
+                float a = 0f;
+                float b = far;
+                if (!Cut(px, vx, ref a, ref b) || !Cut(pz, vz, ref a, ref b))
+                    return far;
+                return a;
+            }
+
+            bool Cut(float p, float v, ref float a, ref float b)
+            {
+                if (Mathf.Abs(v) < 1e-6f)
+                    return Mathf.Abs(p) <= Half;
+                float t0 = (-Half - p) / v;
+                float t1 = (Half - p) / v;
+                a = Mathf.Max(a, Mathf.Min(t0, t1));
+                b = Mathf.Min(b, Mathf.Max(t0, t1));
+                return a <= b;
+            }
+
             /// <summary>The box round everything it can move</summary>
             public Rect Box(float reach)
             {

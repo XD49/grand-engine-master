@@ -24,7 +24,7 @@ namespace GE.Survival.Loop.Grid
     public sealed class PressSettings
     {
         public static readonly PressSettings Live = new PressSettings();
-        public static bool On;
+        public bool on;
         public float upM = 1f;
         public float downM = 1f;
         public float flatM = 0.5f;
@@ -45,7 +45,7 @@ namespace GE.Survival.Loop.Grid
     {
         static void Rows()
         {
-            SwStatic("grid.press", () => PressSettings.On, v => PressSettings.On = v);
+            SwStatic("grid.press", () => PressSettings.Live.on, v => PressSettings.Live.on = v);
             Where<PressSettings>(Live);
             H<PressSettings>("grid.press_up_m", s => s.upM, (s, v) => s.upM = v);
             H<PressSettings>("grid.press_down_m", s => s.downM, (s, v) => s.downM = v);
@@ -60,14 +60,23 @@ namespace GE.Survival.Loop.Grid
         }
     }
 
+    // who listens to the pressed land. It is the world's and knows no player
+    public sealed class PressLinks
+    {
+        /// <summary>The machines' side (Hud/World/PressMachines): the land in this box has moved, read your map of it again</summary>
+        public Action<Vector2, Vector2> Moved;
+        /// <summary>The crash's side: what it owns and the builder does not know (the work bench, things frozen in ice) goes with the land. The last one: does this place stand on a build</summary>
+        public Action<LandPress.Change, Func<Vector3, float, bool>> Rides;
+        /// <summary>The machines' side: may the land move within so many metres of a point; "" = yes, else the words of the refusal</summary>
+        public Func<Vector3, float, string> Bar;
+        /// <summary>A check listens: what happened, in order</summary>
+        public Action<string> Told;
+    }
+
     public sealed partial class GridBuild
     {
-        public static bool PressOn => PressSettings.On && FoundOn;
-
-        /// <summary>The machines' side (Hud/World/PressMachines): the land in this box has moved, read your map of it again</summary>
-        public static Action<Vector2, Vector2> LandMoved;
-        /// <summary>The machines' side: may the land move within so many metres of a point; "" = yes, else the words of the refusal</summary>
-        public static Func<Vector3, float, string> LandBar;
+        public static readonly PressLinks Press = new PressLinks();
+        public static bool PressOn => PressSettings.Live.on && FoundOn;
 
         // one build's blocks, as the land knows them. It is there before its build stands (a load) and after it has left with its page
         sealed class Pressed
@@ -89,8 +98,6 @@ namespace GE.Survival.Loop.Grid
         public float PressMsLast { get; private set; }
         public float PressMsMost { get; set; }
         public int PressBuilds => pressed.Count;
-        /// <summary>A check listens: what happened, in order</summary>
-        public static Action<string> PressTold;
 
         GroundData PressLand => one && one.Valley != null ? one.Valley.Ground : null;
 
@@ -226,7 +233,7 @@ namespace GE.Survival.Loop.Grid
             foreach (var p in pressed)
                 if (p.Page == page)
                     PressWrite(PressBox(p), false, null, default);
-            PressTold?.Invoke($"land pressed from page {i0},{j0}");
+            Press.Told?.Invoke($"land pressed from page {i0},{j0}");
         }
 
         // a build of a save stands again: it takes over its blocks' entry (a page's), or is a new one (fixed ground has no pages)
@@ -236,7 +243,7 @@ namespace GE.Survival.Loop.Grid
                 if (p.S == null && (Flat(p.At) - Flat(s.At)).sqrMagnitude < 4e-4f)
                 {
                     PressRead(p, this, s);
-                    PressTold?.Invoke("a build stands on land that was pressed already");
+                    Press.Told?.Invoke("a build stands on land that was pressed already");
                     return;
                 }
             var fresh = PressRead(new Pressed(), this, s);
@@ -245,7 +252,7 @@ namespace GE.Survival.Loop.Grid
             pressed.Add(fresh);
             PressListen();
             PressWrite(PressBox(fresh), false, null, default);
-            PressTold?.Invoke("a build stands, its land pressed after it");
+            Press.Told?.Invoke("a build stands, its land pressed after it");
         }
 
         // every build goes (a load is about to set the saved ones): their land lies as the seed laid it, and the trees that stay go with it.
@@ -256,6 +263,7 @@ namespace GE.Survival.Loop.Grid
                 return;
             var were = pressed.ToArray();
             pressed.Clear();
+            rideLate.Clear();
             foreach (var p in were)
                 PressWrite(PressBox(p), false, null, default);
         }
@@ -290,7 +298,7 @@ namespace GE.Survival.Loop.Grid
                 PressPoints += c.Points;
                 PressRide(c, live, fresh, freshK);
                 PressMeasure(c.Box);
-                LandMoved?.Invoke(c.Box.min, c.Box.max);
+                Press.Moved?.Invoke(c.Box.min, c.Box.max);
             }
             PressMsLast = (Stopwatch.GetTimestamp() - t0) * 1000f / Stopwatch.Frequency;
             PressMsMost = Mathf.Max(PressMsMost, PressMsLast);
@@ -306,7 +314,7 @@ namespace GE.Survival.Loop.Grid
             }
             foreach (var p in pressed)
                 PressWrite(PressBox(p), false, null, default);
-            PressTold?.Invoke("the window moved: the land is pressed");
+            Press.Told?.Invoke("the window moved: the land is pressed");
         }
 
         void PressListen()
@@ -317,7 +325,10 @@ namespace GE.Survival.Loop.Grid
             PressDeaf();
             pressHost = h;
             if (h != null)
+            {
                 h.WindowMoved += PressWindow;
+                DeadForestView.FeetAt.Reach = PressFootReach;
+            }
         }
 
         void PressDeaf()
@@ -325,6 +336,17 @@ namespace GE.Survival.Loop.Grid
             if (pressHost != null)
                 pressHost.WindowMoved -= PressWindow;
             pressHost = null;
+            DeadForestView.FeetAt.Reach = null;
+        }
+
+        // the snow at a tree's foot ends at a block's edge, it does not lie over the block
+        float PressFootReach(Vector2 from, Vector2 dir, float want)
+        {
+            foreach (var p in pressed)
+                foreach (var b in p.Blocks)
+                    if (Mathf.Abs(b.X - from.x) < want + 1f && Mathf.Abs(b.Z - from.y) < want + 1f)
+                        want = b.Enter(from, dir, want);
+            return want;
         }
 
         // a number of the sheet was turned while blocks stand

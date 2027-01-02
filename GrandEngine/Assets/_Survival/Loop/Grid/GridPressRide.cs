@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.FireScene;
@@ -37,6 +38,7 @@ namespace GE.Survival.Loop.Grid
                 RideHearths(c);
                 RideBoxes(c);
                 RidePlayers(c, fresh, freshK);
+                Press.Rides?.Invoke(c, OnBuild);
             }
             Physics.SyncTransforms();
         }
@@ -189,19 +191,68 @@ namespace GE.Survival.Loop.Grid
                     continue;
                 float dy = c.At(p.x, p.z);
                 if (OnFresh(fresh, freshK, p))
-                    dy = Mathf.Max(dy, BaseY(fresh, freshK, fresh.Cells[freshK].BlockLv) - p.y);
+                {
+                    // the block is solid already: he is set on its top now
+                    Carry(h.Body, Mathf.Max(dy, BaseY(fresh, freshK, fresh.Cells[freshK].BlockLv) - p.y));
+                    continue;
+                }
                 if (Mathf.Abs(dy) < 0.01f)
                     continue;
-                h.Body.Teleport(p + Vector3.up * dy, h.Body.Yaw);
-                RodePlayers++;
+                rideLate.Add((h.Body, p.y + dy - PressLand.FirmHeight(p.x, p.z)));
             }
+            if (rideLate.Count == 0)
+                return;
+            var chunks = one && one.Valley != null ? one.Valley.Chunks : null;
+            if (chunks != rideChunks)
+            {
+                if (rideChunks)
+                    rideChunks.Baked -= RideBaked;
+                rideChunks = chunks;
+                if (rideChunks)
+                    rideChunks.Baked += RideBaked;
+            }
+            StartCoroutine(RideTheRest());
+        }
+
+        // A player rides at the moment the land's solid is made anew, not before: moved sooner he would stand in the old solid, and that
+        // throws him up and aside. What is kept is how high he stood over the firm snow, so nobody who lifts him too lifts him twice.
+        readonly List<(Walker body, float over)> rideLate = new List<(Walker, float)>();
+        GroundChunks rideChunks;
+
+        void RideBaked(float x0, float z0, float x1, float z1)
+        {
+            for (int i = rideLate.Count - 1; i >= 0; i--)
+            {
+                var r = rideLate[i];
+                var p = r.body ? r.body.transform.position : Vector3.zero;
+                if (r.body && (p.x < x0 || p.x > x1 || p.z < z0 || p.z > z1))
+                    continue;
+                rideLate.RemoveAt(i);
+                if (r.body)
+                    Carry(r.body, PressLand.FirmHeight(p.x, p.z) + r.over - p.y);
+            }
+        }
+
+        // no solid was made where he stands (it waits its turn half a second at most): he rides then
+        IEnumerator RideTheRest()
+        {
+            yield return new WaitForSeconds(0.6f);
+            RideBaked(float.MinValue, float.MinValue, float.MaxValue, float.MaxValue);
+        }
+
+        void Carry(Walker body, float dy)
+        {
+            if (!body || Mathf.Abs(dy) < 0.01f)
+                return;
+            body.Teleport(body.transform.position + Vector3.up * dy, body.Yaw);
+            RodePlayers++;
         }
 
         // the axe's own trees and stumps, the burnt ones beside them, the crash's charred stand, the scatter's trees, the drawn forest
         void RideTrees(LandPress.Change c)
         {
             if (!rideAxe)
-                rideAxe = FindAnyObjectByType<WoodAxe>();
+                rideAxe = GetComponent<WoodAxe>();
             rideTrees.Clear();
             if (rideAxe)
             {
@@ -225,13 +276,9 @@ namespace GE.Survival.Loop.Grid
                 rideCharred = go ? go.transform : null;
             }
             RideChildren(rideCharred, c);
-            if (!treesLooked)
-            {
-                treesLooked = true;
-                treesRig = FindAnyObjectByType<TerrainTrees>();
-            }
-            if (treesRig)
-                RodeTrees += treesRig.LandMoved(c.Box, c.At);
+            var ground = one.Valley as TerrainOne;
+            if (ground && ground.Trees)
+                RodeTrees += ground.Trees.LandMoved(c.Box, c.At);
             if (DeadForestView.I)
                 DeadForestView.I.LandMoved(c.Box);
         }
@@ -253,6 +300,29 @@ namespace GE.Survival.Loop.Grid
             }
         }
 
+        readonly List<ForestTree> drawnNear = new List<ForestTree>();
+
+        // a tree the forest only draws: real trees are planted near him a few a frame, so one he can see may not be real yet
+        bool DrawnTreeOn(LandPress.Block b)
+        {
+            var view = DeadForestView.I;
+            if (!view || view.Forest == null)
+                return false;
+            drawnNear.Clear();
+            view.Forest.Near(b.X, b.Z, cellM + 1f, drawnNear);
+            foreach (var t in drawnNear)
+                if (t.Kind != ForestTreeKind.Fallen && view.Draws(t.Cell) && b.Off(t.Pos.x, t.Pos.y) < t.ButtCm * 0.005f * SizeLook.Wood)
+                    return true;
+            return false;
+        }
+
+        // the burnt trees have a body and are no trees of the axe
+        bool BurntTree(Transform t)
+        {
+            var stand = rideAxe ? rideAxe.transform.Find("Axe stand (CUT-1)") : null;
+            return stand && t.IsChildOf(stand);
+        }
+
         /// <summary>May the land move here for a block on this square (asked with FoundFree, in a game where blocks press)</summary>
         bool PressMay(Vector3 mid, float yaw, out string why)
         {
@@ -270,7 +340,7 @@ namespace GE.Survival.Loop.Grid
                         return false;
                     }
             if (!rideAxe)
-                rideAxe = FindAnyObjectByType<WoodAxe>();
+                rideAxe = GetComponent<WoodAxe>();
             if (rideAxe)
                 foreach (var t in rideAxe.Trees)
                     if (t.Go && !t.Falling && b.Off(t.At.x, t.At.z) < t.ButtCm * 0.005f * SizeLook.Wood)
@@ -278,9 +348,19 @@ namespace GE.Survival.Loop.Grid
                         why = TreeWhy;
                         return false;
                     }
+            if (DrawnTreeOn(b))
+            {
+                why = TreeWhy;
+                return false;
+            }
             int n = Physics.OverlapBoxNonAlloc(new Vector3(mid.x, G(mid.x, mid.z), mid.z), new Vector3(0.49f * cellM, 1f, 0.49f * cellM), liftHits, Quaternion.Euler(0f, yaw, 0f), ~0, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
             {
+                if (liftHits[i] && BurntTree(liftHits[i].transform))
+                {
+                    why = TreeWhy;
+                    return false;
+                }
                 var t = liftHits[i] ? liftHits[i].GetComponentInParent<ItemThing>() : null;
                 if (t && ItemShapes.IsRock(t.Id))
                 {
@@ -288,7 +368,15 @@ namespace GE.Survival.Loop.Grid
                     return false;
                 }
             }
-            string bar = LandBar != null ? LandBar(mid, 0.5f * cellM + r.Reach) : "";
+            var bs = StorageBoxes.I;
+            if (bs)
+                foreach (var x in bs.All)
+                    if (x.Root && b.Off(x.At.x, x.At.z) < 0.5f * Mathf.Min(StorageSettings.Live.size.x, StorageSettings.Live.size.z))
+                    {
+                        why = "a storage box stands here: take it up first";
+                        return false;
+                    }
+            string bar = Press.Bar != null ? Press.Bar(mid, 0.5f * cellM + r.Reach) : "";
             if (string.IsNullOrEmpty(bar))
                 return true;
             why = bar;
