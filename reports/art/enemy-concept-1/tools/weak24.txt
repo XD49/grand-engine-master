@@ -1,0 +1,11 @@
+1. STILLS ONLY. The v11b model file is not changed: the new pieces and the new sheet are built in memory. Nothing is in the FBX yet.
+2. At 20 m in fog the gain is small: it reads a little cleaner and whiter, but the layers do not show from there. The gain is at fight distance and closer.
+3. The hip guards' new lames cover the old hexagon boss and vents on those plates: detail traded for layers.
+4. The painted lines and bolts come from 15 shared tiles, so the same row of five slots and the same bolt row repeat on many faces. Close up it can look stamped.
+5. A tile is stretched to fit its face, so on long faces bolts turn oval and chips smear. Worst on the long side lips.
+6. The chips are a ragged dark band on every edge of every face, also on edges inside a plate where nothing would rub. It may be too much edge wear overall.
+7. Frost is only painted on faces that look up. It is a pale speckle, not snow with thickness.
+8. Layers were added on the hip guards, the back and the apron only. The flanks, the chest and the shoulder disc got paint and ribs, no new layers. The head got the new sheet only, no new shapes.
+9. The cloth uses the picture of the crash site chute (ART-CLOTH-2), made for a 3.8 m cloth and used here on 0.45 m, so its threads are much finer than on the crash site cloths. It is a flat sheet: it does not move, and from the side it is a line.
+10. The cloth is dark and hangs in front of dark legs, so its torn edge reads only against the snow.
+11. Triangles: 12,584 with the SHEPHERD-21 pass (v11b alone 10,170; with SHEPHERD-21 12,360). Not opened in Unity. The cloth needs the cut-out material the Coder already has for the crash site cloth.

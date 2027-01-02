@@ -2,6 +2,22 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 2 Jan 2027, SHEPHERD-24: REAL DETAIL on the bone white plates, stills (newest). Sent to the Lead
+
+Director, 2 Jan: the noise texture "make it look like camouflage ... We need real detailing"; the chest strip: "use real fabric texture and alpha edge like what we gave before".
+Stills only, built in memory on v11b. The model file is not changed.
+
+| File | What it is |
+|---|---|
+| `SHEPHERD24_real_detaila.jpg` | Weak points; before/after at 3/4 front, front, side, back; at 20 m in fog |
+| `SHEPHERD24_real_detailb.jpg` | Close-ups: hip guard, back plate, head, the cloth; what changed |
+| `tools/tex24.py` | Paints the new sheet `ArtSource/Creatures/Shepherd/textures/T_Crane_Armour_24.png` (15 tiles, plain white, chips on edges only) |
+| `tools/armour24.py` | SHEPHERD-21's pass + lames + maps every flat plate face onto a tile + the cloth. Renders through `look21.py` |
+| `tools/shep24.py`, `tools/weak24.txt` | Sheet, weak points |
+
+The chest strip was the part `Rags` (steel bars meant as rags, since v01). Now torn cloth with the picture and cut-out of ART-CLOTH-2 (`ArtSource/Props/TornCloth/v02`).
+Triangles 12,584 (v11b 10,170; with SHEPHERD-21 12,360).
+
 ## STATUS 2 Jan 2027, SHEPHERD-23b: CRANE v11b = v11 + HOIST CABLE (newest). Sent to the Lead
 
 Ordered by the Lead after v11. Same clip names and frames as v11; use v11b, not v11.
