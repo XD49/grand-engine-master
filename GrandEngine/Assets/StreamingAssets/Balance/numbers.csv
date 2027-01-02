@@ -548,8 +548,11 @@ shepherd.lamp_kick_deg,25,degrees one round throws its lamp; away from the shot;
 shepherd.lamp_kick_settle_s,1.5,seconds until that swing has died out,0.1,10
 shepherd.lamp_kick_beat_s,0.8,seconds the kicked lamp takes once out and back,0.2,5
 shepherd.lamp_break_kick_x,1.6,the round that breaks it throws it this many times as far,0,5
-shepherd.lamp_hinge_ahead_deg,45,most degrees the kicks may add ahead or behind (a stand-in until Art 2 names his hinge's limits),0,120
-shepherd.lamp_hinge_side_deg,30,most degrees the kicks may add to a side (a stand-in until Art 2 names his hinge's limits),0,120
+shepherd.lamp_hinge_ahead_deg,52,Art 2's stop: most degrees its lamp swings forward; clip and kick together,0,120
+shepherd.lamp_hinge_back_deg,16,Art 2's stop: most degrees its lamp swings back; clip and kick together,0,120
+shepherd.lamp_hinge_yoke_deg,50,Art 2's stop: most degrees the lamp's head tips in its yoke,0,120
+shepherd.lamp_bounce,0.5,how much of a throw comes back when the lamp meets a stop (0 none; 1 all),0,1
+shepherd.lamp_hinge_side_deg,18,Art 2's stop: most degrees its lamp swings to a side; clip and kick together,0,120
 shepherd.lamp_dead_deg,35,degrees the head of a broken lamp drops and hangs,-90,90
 shepherd.armour_bright,1,times the light its bone white plates give back: 1 = Art 2's colour as made; on a grey day that looks grey (a look to try),0.2,6
 shepherd.charge_look,0,how the charged strike shows on its weight: 0 = the weight glows brighter and brighter; 1 = it spins round the staff (Art 2's two looks; the director has not picked),0,1
@@ -587,7 +590,7 @@ rise.apart_m,1.2,m from any other roller,0,20
 rise.bulge_s,1,seconds the snow swells before it bursts; nothing can hit it yet,0,30
 rise.rise_s,0.5,seconds from the burst until it stands; every hit then is a core hit,0,30
 rise.tries,24,places tried at a blow; none good: it wakes nobody,1,200
-pile.on,0,1 = rollers pile up; 0 = they never do (they go round; snap onto metal and eat wood in their way),0,1
+pile.on,0,1 = rollers pile up; 0 = they never do (they go round; snap onto metal and eat wood in their way). The Shepherd room turns it on for itself,0,1
 pile.unit_m,0.9,m: one roller's size in a pile,0.1,5
 pile.layer_m,0.78,m each further layer adds,0.05,5
 pile.join_s,1.5,seconds from one roller joining a pile to the next,0.05,30

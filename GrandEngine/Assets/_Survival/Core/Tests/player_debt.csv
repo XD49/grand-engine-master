@@ -33,6 +33,7 @@ Camera.main,Loop/LoopInventory.cs,4
 Camera.main,Loop/LoopRig.cs,1
 Camera.main,Loop/Processes.cs,1
 Camera.main,Loop/StorageBox.cs,1
+Camera.main,Shepherd/Room/ShepherdRoom.cs,2
 Camera.main,Swarm/GroundDrops.cs,1
 Camera.main,Swarm/SwarmLeave.cs,1
 Camera.main,Swarm/SwarmLife.cs,2
@@ -102,6 +103,7 @@ Keyboard or Mouse.current,Playground/PlaygroundWorld.cs,1
 Keyboard or Mouse.current,Rig/HeadLamp/HeadLamp.cs,1
 Keyboard or Mouse.current,Rig/PlayerRig.cs,2
 Keyboard or Mouse.current,Searcher/SearcherRig.cs,2
+Keyboard or Mouse.current,Shepherd/Room/ShepherdRoom.cs,1
 Keyboard or Mouse.current,Snow/SnowRig.cs,1
 Keyboard or Mouse.current,Swarm/SwarmPlay.cs,1
 Keyboard or Mouse.current,Swarm/SwarmSleeper.cs,3
@@ -188,6 +190,7 @@ Player.transform,Playground/Pack/PlaygroundPack.cs,3
 Player.transform,Playground/PlaygroundHud.cs,3
 Player.transform,Rig/HeadLamp/HeadLamp.cs,4
 Player.transform,Searcher/SearcherRig.cs,2
+Player.transform,Shepherd/Room/ShepherdRoom.cs,3
 Player.transform,Snow/SnowRig.cs,9
 Player.transform,Swarm/GroundDrops.cs,1
 Player.transform,Swarm/RaidClock.cs,1
@@ -350,6 +353,7 @@ find OneRig,Loop/Wear/WornLife.cs,1
 find OneRig,One/OneSheetRows.cs,1
 find OneRig,Place/Bushes/PlaceBushes.cs,1
 find OneRig,Playground/PlaygroundWorld.cs,1
+find OneRig,Shepherd/Room/ShepherdRoom.cs,1
 find OneRig,Swarm/Hide/PoorSight.cs,2
 find OneRig,Swarm/SwarmDust.cs,1
 find OneRig,WatchBeam/BuildWalk/BuildWalk.cs,1
@@ -481,6 +485,7 @@ find by type,Rig/PlayerCount.cs,8
 find by type,Searcher/SearcherBody.cs,1
 find by type,Searcher/SearcherEars.cs,1
 find by type,Searcher/SearcherRig.cs,1
+find by type,Shepherd/Room/ShepherdRoom.cs,7
 find by type,Snow/SnowSheetRows.cs,1
 find by type,Swarm/FirstRaid.cs,1
 find by type,Swarm/GroundDrops.cs,2
@@ -539,6 +544,7 @@ static I,Place/Shadow/PlaceShadow.cs,2
 static I,Rig/HeadLamp/HeadLamp.cs,1
 static I,Rig/Snowshoes/Snowshoes.cs,1
 static I,Searcher/SearcherRig.cs,1
+static I,Shepherd/Room/ShepherdRoom.cs,1
 static I,Swarm/FirstRaid.cs,1
 static I,Swarm/GroundDrops.cs,1
 static I,Swarm/Hide/PoorSight.cs,1
@@ -726,6 +732,7 @@ static field,Rig/PlayerRig.cs,1
 static field,Rig/Snowshoes/Snowshoes.cs,1
 static field,Searcher/SearcherEars.cs,1
 static field,Searcher/SearcherRig.cs,3
+static field,Shepherd/Room/ShepherdRoom.cs,1
 static field,Signals/Signals.cs,2
 static field,Snow/GateRun.cs,1
 static field,Snow/SnowRig.cs,2

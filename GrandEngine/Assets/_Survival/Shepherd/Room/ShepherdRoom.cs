@@ -91,7 +91,7 @@ namespace GE.Survival.Shepherd.Room
         {
             StartAt = night ? night.StartAt : Me; StartYaw = night ? night.StartYaw : Rig.Player.transform.eulerAngles.y; Forward = Quaternion.Euler(0f, StartYaw, 0f) * Vector3.forward; StartAt = Spot(16f, 0f); StartYaw = Mathf.Round(StartYaw / 90f) * 90f; if (Mathf.Abs(Mathf.DeltaAngle(StartYaw, 90f)) < 1f) StartYaw = 0f; Forward = Quaternion.Euler(0f, StartYaw, 0f) * Vector3.forward; /* the fight never lies on the rough strip in the east */ // past the night scene's own camp and its boulders
             Body.WakeAt = () => (StartAt, StartYaw); Body.Woke = () => { Body.Warmth = Body.Health = 100f; Restart("again", false); };
-            feel = new WorldFeel((x, z) => T.Ground.SurfaceHeight(x, z), c => bodies.Contains(c) || c.transform.IsChildOf(Rig.Player.transform) || c == (wood.Hold != null ? wood.Hold.KeepOut : null)); Ready = true; Restart(First);
+            feel = new WorldFeel((x, z) => T.Ground.SurfaceHeight(x, z), c => bodies.Contains(c) || c.transform.IsChildOf(Rig.Player.transform) || c == (wood.Hold != null ? wood.Hold.KeepOut : null)); air.Fog = FindAnyObjectByType<GE.Survival.Camp.DayFog>(); ShepherdNumbers.Now.pileOn = 1f; /* the room shows the piling; the row is 0 everywhere else */ Ready = true; Restart(First);
         }
         Vector3 Spot(float ahead, float right) { var p = StartAt + Forward * ahead + Vector3.Cross(Vector3.up, Forward) * right; p.y = T.Ground.SurfaceHeight(p.x, p.z); return p; }
         FightPiece Put(string name, Vector3 at, Vector3 size, float yaw, BarrierKind kind)

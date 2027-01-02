@@ -1,6 +1,6 @@
 id,enemy,kind,health,part_x,body_x,covers,side,stops,source
 roller_body,roller,body,0,0,1,,,,
-roller_core,roller,core,0,0,2,,,life,the eye: double
+roller_core,roller,core,0,1,0,,,life,the eye: a health of its own (enemies.csv core_share); a round counts once (the director 2 Jan)
 shepherd_body,shepherd,body,0,0,1,,,,the cage round the core: struck only through an open side
 shepherd_iron,shepherd,solid,0,0,0,,,,legs and rail: solid iron (Systems 1 Jan: a start)
 shepherd_core,shepherd,core,0,1,0,,,life,mid-body; one (the director 1 Jan); its health = core_share in enemies.csv; hits on it take nothing from the body

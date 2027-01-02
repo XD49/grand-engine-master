@@ -11,7 +11,7 @@ namespace GE.Survival.Shepherd
     public sealed class RollerBody
     {
         public readonly GameObject Go; readonly Transform shell, iris; readonly Renderer shellR, irisR; readonly Collider[] cols; readonly Transform bulge; readonly Roller r; Vector3 was; float flash; bool rises; readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock(); bool through;
-        static Mesh spiked, dome; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { spiked = dome = null; }
+        sealed class Made { public Mesh Spiked, Dome; } static readonly Made made = new Made(); static Mesh spiked => made.Spiked; static Mesh dome => made.Dome; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { made.Spiked = made.Dome = null; }
         public RollerBody(Transform parent, Roller roller, Action<RollerPart, float, Vector3> struck)
         {
             r = roller; Go = new GameObject("roller " + r.Id) { layer = FightBits.Layer }; Go.transform.SetParent(parent, false); var rb = Go.AddComponent<Rigidbody>(); rb.isKinematic = true;
@@ -30,14 +30,14 @@ namespace GE.Survival.Shepherd
                 float y = 1f - 2f * (i + 0.5f) / 26f, q = Mathf.Sqrt(1f - y * y), a = i * 2.39996f; var d = new Vector3(Mathf.Cos(a) * q, y, Mathf.Sin(a) * q); var rot = Quaternion.FromToRotation(Vector3.up, d); int o = v.Count;
                 for (int k = 0; k < 4; k++) { Vector3 c0 = rot * (Quaternion.Euler(0f, k * 90f, 0f) * new Vector3(0.05f, 0.33f, 0f)), c1 = rot * (Quaternion.Euler(0f, k * 90f + 90f, 0f) * new Vector3(0.05f, 0.33f, 0f)); v.Add(c0); v.Add(c1); v.Add(d * 0.47f); t.Add(o + k * 3); t.Add(o + k * 3 + 1); t.Add(o + k * 3 + 2); }
             }
-            spiked = new Mesh { name = "roller stand-in" }; spiked.SetVertices(v); spiked.SetTriangles(t, 0); spiked.RecalculateNormals(); spiked.RecalculateBounds(); return spiked;
+            made.Spiked = new Mesh { name = "roller stand-in" }; spiked.SetVertices(v); spiked.SetTriangles(t, 0); spiked.RecalculateNormals(); spiked.RecalculateBounds(); return spiked;
         }
         static Mesh Dome()
         {
             if (dome) return dome; const int n = 18, m = 6; var v = new List<Vector3> { Vector3.up }; var t = new List<int>();
             for (int j = 1; j <= m; j++) for (int i = 0; i < n; i++) { float u = (float)j / m, a = i * Mathf.PI * 2f / n, h = 0.5f + 0.5f * Mathf.Cos(u * Mathf.PI); v.Add(new Vector3(Mathf.Sin(a) * u, j == m ? -0.15f : h, Mathf.Cos(a) * u)); }
             for (int i = 0; i < n; i++) { int k = (i + 1) % n; t.AddRange(new[] { 0, 1 + i, 1 + k }); for (int j = 0; j < m - 1; j++) { int a = 1 + j * n + i, b = 1 + j * n + k, c = a + n, d = b + n; t.AddRange(new[] { a, c, b, b, c, d }); } }
-            dome = new Mesh { name = "swell" }; dome.SetVertices(v); dome.SetTriangles(t, 0); dome.RecalculateNormals(); dome.RecalculateBounds(); return dome;
+            made.Dome = new Mesh { name = "swell" }; dome.SetVertices(v); dome.SetTriangles(t, 0); dome.RecalculateNormals(); dome.RecalculateBounds(); return dome;
         }
 
         /// <summary>letsBy: a strike moves a player, no roller holds him. players: their bodies; a roller in its leap goes through him instead of pushing him about</summary>

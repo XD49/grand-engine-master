@@ -51,7 +51,7 @@ namespace GE.Survival.Shepherd
         {
             Puffs += k; for (int i = 0; i < k; i++) smoke.Emit(new ParticleSystem.EmitParams { position = Top + Random.insideUnitSphere * 0.12f, velocity = Vector3.up * ms * Random.Range(0.7f, 1.2f) - body.transform.forward * Random.Range(0.1f, 0.5f) + Random.insideUnitSphere * 0.2f, startSize = size * Random.Range(0.7f, 1.3f), startLifetime = Random.Range(1.8f, 3.2f), rotation = Random.Range(0f, 360f), startColor = new Color(0.03f, 0.03f, 0.035f, Random.Range(0.45f, 0.75f)) }, 1);
         }
-        static Material mat; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => mat = null;
+        sealed class Made { public Material Mat; } static readonly Made made = new Made(); static Material mat => made.Mat; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => made.Mat = null;
         /// <summary>The smoke's see-through material: made with the first machine</summary>
         internal static Material Soft => mat; internal static ParticleSystem Smoke(Transform on)
         {
@@ -59,7 +59,7 @@ namespace GE.Survival.Shepherd
             {
                 const int S = 64; var t = new Texture2D(S, S, TextureFormat.RGBA32, true) { name = "soft puff", wrapMode = TextureWrapMode.Clamp }; var px = new Color32[S * S];
                 for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { float u = (x + 0.5f) / S * 2f - 1f, v = (y + 0.5f) / S * 2f - 1f, r = Mathf.Sqrt(u * u + v * v) + (Mathf.PerlinNoise(x * 0.11f, y * 0.11f) - 0.5f) * 0.45f; float a = Mathf.Clamp01(1.15f - r * 1.25f); px[y * S + x] = new Color32(255, 255, 255, (byte)(255f * a * a * (3f - 2f * a))); }
-                t.SetPixels32(px); t.Apply(true, true); mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")) { name = "crane smoke", renderQueue = 3000 }; mat.SetTexture("_BaseMap", t); mat.SetFloat("_Surface", 1f); mat.SetFloat("_SrcBlend", 5f); mat.SetFloat("_DstBlend", 10f); mat.SetFloat("_ZWrite", 0f); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.SetOverrideTag("RenderType", "Transparent");
+                t.SetPixels32(px); t.Apply(true, true); made.Mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")) { name = "crane smoke", renderQueue = 3000 }; mat.SetTexture("_BaseMap", t); mat.SetFloat("_Surface", 1f); mat.SetFloat("_SrcBlend", 5f); mat.SetFloat("_DstBlend", 10f); mat.SetFloat("_ZWrite", 0f); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.SetOverrideTag("RenderType", "Transparent");
             }
             var g = new GameObject("walk drive smoke"); g.transform.SetParent(on, false); var p = g.AddComponent<ParticleSystem>(); p.Stop(); var m = p.main; m.playOnAwake = false; m.loop = false; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 400; m.gravityModifier = -0.03f; var e = p.emission; e.enabled = false; var sh = p.shape; sh.enabled = false;
             var size = p.sizeOverLifetime; size.enabled = true; size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.6f)); var col = p.colorOverLifetime; col.enabled = true; var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0f, 1f) }); col.color = gr;

@@ -13,14 +13,15 @@ namespace GE.Survival.Shepherd
     public static class PatrolMake
     {
         /// <summary>patrol.make, OFF: today's patrol</summary>
-        public static bool On;
+        public static bool On { get => state.On; set => state.On = value; } sealed class World { public bool On; } static readonly World state = new World(); // the world's, the same for every player
     }
 
     /// <summary>Every single number of the Shepherd, how its rollers come up, the pile and the guard wall: rows of numbers.csv, all stand-ins for the director
     /// to tune. What goes with a tier is in Tables/shepherd_tiers.csv; health and parts in enemies.csv and enemy_parts.csv</summary>
     public sealed class ShepherdNumbers
     {
-        public static ShepherdNumbers Now = new ShepherdNumbers();
+        /// <summary>The sheet's numbers: the world's, the same for every player</summary>
+        public static readonly ShepherdNumbers Now = new ShepherdNumbers();
 
         public float plantedTurnDegS = 0f, winchS = 1.1f, windupS = 1.5f, swingPlantS = 1.2f, loseS = 8f, lostStandS = 8f, turnDegS = 90f, walkMs = 0.26f, swarmLostS = 3f;
         public float riseNearM = 4f, riseFarM = 10f, riseFromPlayerM = 6f, riseUnderM = 1.5f, riseApartM = 1.2f, riseBulgeS = 1f, riseRiseS = 0.5f, riseTries = 24f;
@@ -35,7 +36,7 @@ namespace GE.Survival.Shepherd
         public float searchHit = 210f, searchHitS = 5f, searchTurnDegS = 30f, searchHoldS = 1.5f, searchS = 60f, searchM = 8f, searchLookS = 6f;
         public float sightHoodM = 2f, sightRollerM = 0.9f, sightEveryS = 0.2f, sightChestShare = 0.62f, sightHeadShare = 0.92f;
         public float wanderHomeM = 80f, wanderLegLeastM = 15f, wanderLegMostM = 40f, wanderStandLeastS = 4f, wanderStandMostS = 12f, wanderLookDeg = 60f, wanderArriveM = 2f, wanderGiveUpS = 20f;
-        public float pileOn = 1f, pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
+        public float pileOn = 0f, pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
         public float rollerMs = 2.4f, rollerSnowShare = 0.4f, rollerSlopeShare = 0.5f, rollerWindShare = 0.6f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 6f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
         /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
         public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPieceHealth = 300f, coreNearM = 0.05f, headCritX = 1.5f;
@@ -52,8 +53,8 @@ namespace GE.Survival.Shepherd
         public float PlateHealth(EnemyPart p) => plateMagazines * rifleRounds * RoundHarm * p.PartX;
         /// <summary>Its lamp as a part that can be shot out (a try, the director 2 Jan): 0 = plain iron; and what is left of its own night sight without it</summary>
         public float lampOn = 1f, lampNightSightX = 0.5f;
-        /// <summary>What a round does to its lamp (LampSwing.cs): how far one throws it, until it hangs as before, once out and back; the round that breaks it; the hinge's limits (stand-ins until Art 2 names them); how far the dead head drops</summary>
-        public float lampKickDeg = 25f, lampKickSettleS = 1.5f, lampKickBeatS = 0.8f, lampBreakKickX = 1.6f, lampHingeAheadDeg = 45f, lampHingeSideDeg = 30f, lampDeadDeg = 35f;
+        /// <summary>What a round does to its lamp (LampSwing.cs): how far one throws it, until it hangs as before, once out and back; the round that breaks it; Art 2's stops (v13c), for clip and kick together, and how much of a throw comes back off them; how far the dead head drops</summary>
+        public float lampKickDeg = 25f, lampKickSettleS = 1.5f, lampKickBeatS = 0.8f, lampBreakKickX = 1.6f, lampHingeAheadDeg = 52f, lampHingeBackDeg = 16f, lampHingeSideDeg = 18f, lampHingeYokeDeg = 50f, lampBounce = 0.5f, lampDeadDeg = 35f;
         /// <summary>The rollers that go round it while it walks after somebody (WalkGuard.cs)</summary>
         public float guardWalkOn = 1f, guardWalkShare = 0.5f, guardWalkRingM = 4f, guardWalkReachM = 8f, guardWalkMarginM = 2f, guardWalkArcDeg = 160f, guardWalkGapDeg = 20f; public int guardWalkLeast = 2;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
@@ -143,6 +144,9 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.lamp_kick_beat_s", n => n.lampKickBeatS, (n, v) => n.lampKickBeatS = v);
             H<ShepherdNumbers>("shepherd.lamp_break_kick_x", n => n.lampBreakKickX, (n, v) => n.lampBreakKickX = v);
             H<ShepherdNumbers>("shepherd.lamp_hinge_ahead_deg", n => n.lampHingeAheadDeg, (n, v) => n.lampHingeAheadDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_hinge_back_deg", n => n.lampHingeBackDeg, (n, v) => n.lampHingeBackDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_hinge_yoke_deg", n => n.lampHingeYokeDeg, (n, v) => n.lampHingeYokeDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_bounce", n => n.lampBounce, (n, v) => n.lampBounce = v);
             H<ShepherdNumbers>("shepherd.lamp_hinge_side_deg", n => n.lampHingeSideDeg, (n, v) => n.lampHingeSideDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_dead_deg", n => n.lampDeadDeg, (n, v) => n.lampDeadDeg = v);
             H<ShepherdNumbers>("shepherd.armour_bright", n => n.armourBright, (n, v) => n.armourBright = v);

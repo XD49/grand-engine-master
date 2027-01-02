@@ -3,40 +3,80 @@ using UnityEngine;
 
 namespace GE.Survival.Shepherd
 {
-    // ITS LAMP ON THE MODEL: on top of the clip's own swing, the kicks of the rounds that met it (LampSwing), turned about the part the lamp hangs on. Parts by name, so a later model brings its own place, arm and clips.
+    // ITS LAMP ON THE MODEL: Art's clip already swings it (v13c: a simulation baked to keys). The kicks of the rounds that met it (LampSwing) come on top, and the SUM is kept inside Art's stops: two hinges where it hangs
+    // (fore and aft, then to a side) and the yoke that keeps its head level. What is left must also clear the iron. Parts by name, so a later model brings its own place, arm and clips.
     public sealed class CraneLamp
     {
-        readonly Transform hinge, head, root; readonly Vector3 ball; readonly float ballR, reach; readonly List<(Transform on, Renderer seen, Vector3[] v, Vector3 middle, float r)> iron = new List<(Transform, Renderer, Vector3[], Vector3, float)>(); readonly List<Vector3> near = new List<Vector3>();
-        /// <summary>A check's numbers: degrees the kicks add now, the most so far, how often the iron stopped it, and the room between the lamp and the nearest iron, m (below 0: in it)</summary>
-        public float Deg { get; private set; } public float Most; public int Stopped; public float Gap { get; private set; } = 9f; public float Deeper { get; private set; } /* m the kick has it deeper in the iron than the clip */ public double Ms { get; private set; } readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch(); public float Droop { get; private set; } public Vector3 Place => head.TransformPoint(ball); public Vector3 Down => (Place - hinge.position).normalized;
+        readonly Transform hinge, head, root, arm; readonly Vector3 pin; readonly float big; readonly (bool boom, Vector3 at, float r)[] balls; readonly float[] own; readonly List<(Transform on, Renderer seen, Vector3[] v, Vector4[] ball, Vector3 middle, float r)> iron = new List<(Transform, Renderer, Vector3[], Vector4[], Vector3, float)>(); readonly Tris near = new Tris(), close = new Tris(), rod = new Tris(); readonly Vector3 middle;
+        readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
+        /// <summary>A check's numbers. Deg: how far the kicks have it from where the clip has it, now; Most: so far. Stopped: frames the iron held it. Deeper: m it is further in the iron than the clip has it. Over: most degrees past a stop, where the clip itself is inside</summary>
+        public float Deg { get; private set; } public float Most, Over; public int Stopped; public float Deeper { get; private set; } public double Ms { get; private set; }  public float Droop { get; private set; }
+        /// <summary>In its hinges, degrees, clip and kicks together: ahead (Art's minus), to a side (Art's plus), the yoke (Art's plus)</summary>
+        public float Ahead { get; private set; } public float Side { get; private set; } public float Yoke { get; private set; } public float ClipAhead { get; private set; } public float ClipSide { get; private set; }
+        public Vector3 Place => head.TransformPoint(middle);
 
         /// <summary>parts: what it may not go through (not the lamp, nor what it hangs on)</summary>
         public CraneLamp(Transform root, Transform hinge, Transform head, Mesh lamp, IEnumerable<(Transform on, Renderer seen, Mesh mesh)> parts)
         {
-            this.root = root; this.hinge = hinge; this.head = head; ball = lamp.bounds.center; var e = lamp.bounds.extents; ballR = Mathf.Min(e.x, Mathf.Min(e.y, e.z)); reach = (Place - hinge.position).magnitude + ballR + 0.02f;
-            foreach (var p in parts) iron.Add((p.on, p.seen, p.mesh.vertices, p.mesh.bounds.center, p.mesh.bounds.extents.magnitude));
+            this.root = root; this.hinge = hinge; this.head = head; arm = hinge.parent; pin = head.localPosition; var b = lamp.bounds; middle = b.center; var e = b.extents; big = e.magnitude; var l = new List<(bool, Vector3, float)> { (false, middle, 0.2f), (true, pin * 0.6f, 0.05f) }; // its middle, its boom, and 10 places on its own skin, each as far from the others as can be
+            var v = lamp.vertices; var far = new float[v.Length]; for (int i = 0; i < v.Length; i++) far[i] = (v[i] - middle).sqrMagnitude; for (int k = 0; k < 10 && v.Length > 0; k++) { int f = 0; for (int i = 1; i < v.Length; i++) if (far[i] > far[f]) f = i; l.Add((false, v[f], Skin)); for (int i = 0; i < v.Length; i++) { float d = (v[i] - v[f]).sqrMagnitude; if (k == 0 || d < far[i]) far[i] = d; } }
+            balls = l.ToArray(); own = new float[balls.Length];
+            foreach (var p in parts) { var t = p.mesh.vertices; var s = new Vector4[t.Length / 3]; for (int i = 0; i < s.Length; i++) { Vector3 a = t[3 * i], b2 = t[3 * i + 1], c = t[3 * i + 2], m = (a + b2 + c) / 3f; s[i] = new Vector4(m.x, m.y, m.z, Mathf.Sqrt(Mathf.Max((a - m).sqrMagnitude, Mathf.Max((b2 - m).sqrMagnitude, (c - m).sqrMagnitude)))); } iron.Add((p.on, p.seen, t, s, p.mesh.bounds.center, p.mesh.bounds.extents.magnitude)); }
         }
+        /// <summary>m: how near its skin may come to the iron, and how much deeper than the clip has it a kick may press it (it rests on the shoulder in the attacks: with nothing at all it could not slide)</summary>
+        const float Skin = 0.05f, Press = 0.02f;
+        struct Tri { public Vector3 a, b, c, m, n; public float r; }
+        sealed class Tris { public Tri[] T = new Tri[512]; public int Count; public void Clear() => Count = 0; public void Add(in Tri t) { if (Count == T.Length) System.Array.Resize(ref T, Count * 2); T[Count++] = t; } }
+        static Quaternion Hang(float ahead, float side) => Quaternion.AngleAxis(-ahead, Vector3.right) * Quaternion.AngleAxis(side, Vector3.forward);
+        /// <summary>How far ahead of straight down it leans, as a yoke that keeps the head level would follow it</summary>
+        float Level(Quaternion hang, ShepherdNumbers n) { var d = root.InverseTransformDirection(arm.TransformDirection(hang * pin)); return Mathf.Clamp(Mathf.Atan2(d.z, -d.y) * Mathf.Rad2Deg, -n.lampHingeYokeDeg, n.lampHingeYokeDeg); }
+
         /// <summary>After the clip's pose is on the model</summary>
         public void Pose(IShepherdLamp s, ShepherdNumbers n)
         {
-            watch.Restart(); Deeper = 0f; Droop = s.LampBroken ? LampSwing.Droop(s.LampBrokenS, n) : 0f; Deg = 0f; var o = LampSwing.Of(s.Kicks, s.Clock, n);
+            watch.Restart(); Deg = Deeper = 0f; var d0 = hinge.localRotation * pin.normalized; ClipAhead = Ahead = Mathf.Atan2(d0.z, -d0.y) * Mathf.Rad2Deg; ClipSide = Side = Mathf.Asin(Mathf.Clamp(d0.x, -1f, 1f)) * Mathf.Rad2Deg;
+            float y0 = Mathf.DeltaAngle(0f, head.localEulerAngles.x), level0 = Level(hinge.localRotation, n), yoke = n.lampHingeYokeDeg; Yoke = y0; var o = LampSwing.Of(s.Kicks, s.Clock, n); var clip = hinge.localRotation;
+            // broken, the yoke is loose: the head nods down; where the clip has it tipped to its stop already, up
+            Droop = s.LampBroken ? LampSwing.Droop(s.LampBrokenS, n) * Mathf.Lerp(1f, -1f, Mathf.InverseLerp(5f, 35f, y0)) : 0f;
             if (o.sqrMagnitude > 1e-4f)
             {
-                var right = root.right; right.y = 0f; right.Normalize(); var ahead = new Vector3(-right.z, 0f, right.x); var k = LampSwing.Limit(new Vector2(o.x * right.x + o.y * right.z, o.x * ahead.x + o.y * ahead.z), n);
-                var way = right * k.x + ahead * k.y; float deg = way.magnitude; if (deg > 0.01f) { var axis = Vector3.Cross(Vector3.down, way / deg); var arm = Place - hinge.position; Near(); float own = GapAt(Place), room = LampSwing.Room(x => GapAt(hinge.position + Quaternion.AngleAxis(deg * x, axis) * arm)); if (room < 1f) Stopped++; Deg = deg * room; Most = Mathf.Max(Most, Deg); hinge.rotation = Quaternion.AngleAxis(Deg, axis) * hinge.rotation; Gap = GapAt(Place); Deeper = Mathf.Max(0f, Mathf.Min(0f, own) - Gap); }
+                var w = Vector3.Cross(Vector3.down, new Vector3(o.x, 0f, o.y)); float ahead = LampSwing.Hinge(ClipAhead, -Vector3.Dot(w, arm.right), -n.lampHingeBackDeg, n.lampHingeAheadDeg, n.lampBounce), side = LampSwing.Hinge(ClipSide, Vector3.Dot(w, hinge.forward), -n.lampHingeSideDeg, n.lampHingeSideDeg, n.lampBounce);
+                Quaternion At(float x) => Hang(Mathf.Lerp(ClipAhead, ahead, x), Mathf.Lerp(ClipSide, side, x)); float Tip(Quaternion q) => Mathf.Clamp(y0 + Level(q, n) - level0 + Droop, -yoke, yoke);
+                float way; var q0 = Quaternion.AngleAxis(Mathf.Clamp(y0 + Droop, -yoke, yoke), Vector3.right); { var q1 = At(1f); Vector3 a = Spot(0, clip, q0), b = Spot(0, q1, Quaternion.AngleAxis(Tip(q1), Vector3.right)), c = Spot(1, clip, q0), d = Spot(1, q1, q0); way = (a - b).magnitude; Near(a, b, big + Skin + way * 0.1f, c, d, 0.1f + way * 0.1f); /* a tenth: how far the arc bows out from the straight line, and more */ } close.Clear(); Far(near, Spot(0, clip, q0), big + Skin, close); own[0] = Mathf.Min(0f, Far(close, Spot(0, clip, q0), big) - balls[0].r) - Press; own[1] = Mathf.Min(0f, Gap(rod, 1, clip, q0)) - Press; for (int i = 2; i < balls.Length; i++) own[i] = Mathf.Min(0f, Gap(close, i, clip, q0)) - Press; float Free(float x) { var q = At(x); return Worst(q, Quaternion.AngleAxis(Tip(q), Vector3.right)); }
+                float room = near.Count + rod.Count == 0 ? 1f : LampSwing.Room(Free, Mathf.Clamp(Mathf.CeilToInt(way / 0.07f), 2, 16)); /* no step longer than its skin is thick */ if (room < 1f) Stopped++; var to = At(room); Yoke = Tip(to); Ahead = Mathf.Lerp(ClipAhead, ahead, room); Side = Mathf.Lerp(ClipSide, side, room); hinge.localRotation = to; head.localRotation = Quaternion.AngleAxis(Yoke, Vector3.right); Deg = Vector3.Angle(clip * pin, to * pin); Most = Mathf.Max(Most, Deg); Deeper = Mathf.Max(0f, -Free(room) - 1e-3f);
+                if (ClipAhead <= n.lampHingeAheadDeg && ClipAhead >= -n.lampHingeBackDeg) Over = Mathf.Max(Over, Mathf.Max(Ahead - n.lampHingeAheadDeg, -n.lampHingeBackDeg - Ahead)); if (Mathf.Abs(ClipSide) <= n.lampHingeSideDeg) Over = Mathf.Max(Over, Mathf.Abs(Side) - n.lampHingeSideDeg); Over = Mathf.Max(Over, Mathf.Abs(Yoke) - yoke);
             }
-            if (Droop > 0.01f) head.rotation = Quaternion.AngleAxis(Droop, root.right) * head.rotation; Ms = watch.Elapsed.TotalMilliseconds;
+            else if (Mathf.Abs(Droop) > 0.01f) { Yoke = Mathf.Clamp(y0 + Droop, -yoke, yoke); head.localRotation = Quaternion.AngleAxis(Yoke, Vector3.right); }
+            Ms = watch.Elapsed.TotalMilliseconds;
         }
-        // the triangles it could meet at all, in the world
-        void Near()
+        // the triangles it could meet on its way, in the world: those its head passes (a to b), those its boom passes (c to d)
+        void Near(Vector3 a, Vector3 b, float headR, Vector3 c, Vector3 d, float rodR)
         {
-            near.Clear(); var h = hinge.position; float path = (Place - h).magnitude - ballR - 0.02f; path *= path; // the ball goes round on a shell about the hinge: what lies wholly inside it is never met
-            foreach (var p in iron)
+            near.Clear(); rod.Clear(); var at = (a + b + c + d) * 0.25f; float reach = Mathf.Max((a - at).magnitude, (b - at).magnitude) + headR; foreach (var p in iron)
             {
-                if (!p.seen.enabled || (p.on.TransformPoint(p.middle) - h).magnitude > p.r + reach) continue; var l = p.on.InverseTransformPoint(h);
-                for (int i = 0; i < p.v.Length; i += 3) { Vector3 a = p.v[i], b = p.v[i + 1], c = p.v[i + 2]; if (((a - l).sqrMagnitude > path || (b - l).sqrMagnitude > path || (c - l).sqrMagnitude > path) && LampSwing.Apart2(l, a, b, c) < reach * reach) { near.Add(p.on.TransformPoint(a)); near.Add(p.on.TransformPoint(b)); near.Add(p.on.TransformPoint(c)); } }
+                if (!p.seen.enabled || (p.on.TransformPoint(p.middle) - at).magnitude > p.r + reach) continue; var m = p.on.localToWorldMatrix; var back = p.on.worldToLocalMatrix; Vector3 la = back.MultiplyPoint3x4(a), ab = back.MultiplyPoint3x4(b) - la, lc = back.MultiplyPoint3x4(c), cd = back.MultiplyPoint3x4(d) - lc; float iab = 1f / Mathf.Max(1e-9f, ab.sqrMagnitude), icd = 1f / Mathf.Max(1e-9f, cd.sqrMagnitude);
+                for (int i = 0; i < p.ball.Length; i++)
+                {
+                    var s = p.ball[i]; bool h = By(s, la, ab, iab, headR), r = By(s, lc, cd, icd, rodR); if (!h && !r) continue;
+                    var t = new Tri { a = m.MultiplyPoint3x4(p.v[3 * i]), b = m.MultiplyPoint3x4(p.v[3 * i + 1]), c = m.MultiplyPoint3x4(p.v[3 * i + 2]), m = m.MultiplyPoint3x4(new Vector3(s.x, s.y, s.z)), r = s.w }; t.n = Vector3.Cross(t.b - t.a, t.c - t.a).normalized; if (h) near.Add(t); if (r) rod.Add(t);
+                }
             }
         }
-        float GapAt(Vector3 at) { float d = 81f; for (int i = 0; i < near.Count; i += 3) d = Mathf.Min(d, LampSwing.Apart2(at, near[i], near[i + 1], near[i + 2])); return Mathf.Sqrt(d) - ballR; }
+        static bool By(Vector4 s, Vector3 a, Vector3 ab, float inv, float reach)
+        {
+            float x = s.x - a.x, y = s.y - a.y, z = s.z - a.z, k = (x * ab.x + y * ab.y + z * ab.z) * inv, r = s.w + reach; k = k < 0f ? 0f : k > 1f ? 1f : k; x -= ab.x * k; y -= ab.y * k; z -= ab.z * k; return x * x + y * y + z * z < r * r;
+        }
+        Vector3 Spot(int i, Quaternion hang, Quaternion tip) => hinge.position + arm.TransformDirection(hang * (balls[i].boom ? balls[i].at : pin + tip * balls[i].at));
+        // to the nearest iron, m; nothing nearer than most: most. keep: everything that near, for the places on its skin
+        static float Far(Tris of, Vector3 at, float most, Tris keep = null)
+        {
+            float d = most; var all = of.T; for (int i = 0; i < of.Count; i++) { ref var t = ref all[i]; float dx = t.m.x - at.x, dy = t.m.y - at.y, dz = t.m.z - at.z, r = t.r + (keep != null ? most : d); if (dx * dx + dy * dy + dz * dz >= r * r) continue; float flat = dx * t.n.x + dy * t.n.y + dz * t.n.z; if (flat < 0f) flat = -flat; if (flat >= (keep != null ? most : d)) continue; keep?.Add(t); if (flat >= d) continue; d = Mathf.Min(d, Mathf.Sqrt(LampSwing.Apart2(at, t.a, t.b, t.c))); } return d;
+        }
+        float Gap(Tris of, int i, Quaternion hang, Quaternion tip) => Far(of, Spot(i, hang, tip), balls[i].r + 0.01f) - balls[i].r;
+        /// <summary>The least room of all its places against what the clip leaves them; below 0: deeper in the iron than that</summary>
+        float Worst(Quaternion hang, Quaternion tip)
+        {
+            close.Clear(); float d = Far(near, Spot(0, hang, tip), big + Skin, close), w = Mathf.Min(d - balls[0].r - own[0], Gap(rod, 1, hang, tip) - own[1]); if (w < 0f || d >= big + Skin) return w; for (int i = 2; i < balls.Length; i++) { w = Mathf.Min(w, Gap(close, i, hang, tip) - own[i]); if (w < 0f) return w; } return w;
+        }
     }
 }
