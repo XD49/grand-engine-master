@@ -1,0 +1,10 @@
+MODEL  v15 is 13,245 triangles.  A 13,321 (+76).  B 13,397 (+152).  C 13,397 (+152).
+COWL   old 272 triangles.  A 348.  B 372.  C 408.  One piece, bone white, old back and side skirts kept.
+CLEAR  cowl to glass: 4.1 cm in all three. No part of the cowl cuts the canister (v15: six parts cut).
+MOVING PARTS, every frame 402 to 1840: nothing touches the canister or the new cowl.
+LAMP TO COWL  fight: A 3.7 cm, B 2.1 cm, C 3.1 cm (frame 676).  walk: A 26, B 18, C 19 cm.
+LAMP TO GLASS, cowl off  fight: A 19, B 18, C 12 cm.
+ARM AND STAFF  more than 0.5 m from the cowl, always.
+WEAK PLACE MOVED  A 0.  B 5 cm.  C 6 cm.  Hit size stays 0.25 m.
+MOUNT  A: the approved cradle and yoke.  B: a foot on the nose barrel, two struts back.  C: a socket on the front of the head block, a saddle under it.
+Tool: tools/head34.py   OPT=A|B|C CHECK=1

@@ -2,7 +2,19 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-33: the brain canister in the real model, v15 (newest)
+## STATUS 2 Jan 2027, SHEPHERD-34: the canister's angle (three readings) and a head cowl made to fit (newest)
+
+Director on 33: "Should the brain attach perpendicularly with the body? ... this also means we have to redesign the head armor to fit the brain weak point". Plate pause lifted for the head cowl (`Plate_1_Hood`) only. MOCKUPS on copies of v15; nothing exported; waits for his pick.
+Three readings, built side by side by `tools/head34.py` (`OPT=A|B|C CHECK=1`, blends go to a scratch folder):
+- A. upright jar, as now (0.5 degrees off straight up standing, 15 walking, 22 in the strike).
+- B. square to the sloped top of the head, on the nose barrel (25 / 41 / 48 degrees). New foot and struts.
+- C. along the head, plugged into the front of the head block. New socket and saddle. From the front it reads as a lens, not a brain.
+Each has a cowl made to fit: the old cowl keeps its back and side skirts; the front is a hollow cap wrapped round the glass with one slit (A, B) or a small port (C). 4.1 cm clear of the glass, no cut-through. Cowl 272 -> 348 / 372 / 408 triangles; model 13,321 / 13,397 / 13,397.
+Checks, every frame 402 to 1840: nothing touches the canister or the cowl. Tightest: the lamp passes 2 to 4 cm over the new cap in fight frame 676.
+Weak points `tools/weak34.txt` (the cap is a rule-made lump and needs a design pass; the slit is under a pixel at 10 m; the cap is open underneath). Numbers `tools/nums34.txt`. My pick: B.
+Sheets (git-ignored): `SHEPHERD34_head_a.jpg` (weak points, the three compared), `_b.jpg`, `_c.jpg`, `_d.jpg` (details of A, B, C; numbers on d). Built by `tools/shep34.py`.
+
+## STATUS 2 Jan 2027, SHEPHERD-33: the brain canister in the real model, v15
 
 Director on 31b: "Brain in glass is right". The approved canister is now in the play model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v15_play.fbx` (+ `.blend`, git-ignored) = v14b (jerk fix) + seven parts `Brain`, `Brain_Fluid`, `Brain_Base`, `Brain_Glass`, `Brain_Cradle`, `Brain_Wires`, `Brain_WiresIn`, children of `Body`. 52 objects, 13,245 triangles (+810).
 Note for the Coder (shader recipe, cheap fallback, the one "alive" number, hit place centre and size, textures): `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v15_play_NOTE.md`. Textures beside the FBX: `T_Crane_Brain.png`, `T_Crane_Brain_N.png`, `T_Crane_BrainGlass.png` (git-ignored).

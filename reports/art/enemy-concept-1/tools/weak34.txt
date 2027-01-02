@@ -1,0 +1,13 @@
+The three cowls come out nearly the same: a cap wrapped round the glass. The real choice is the canister, not the cowl.
+The cap is a plain faceted lump made by a rule. It is rounder than the other seven plates, which are flat slabs. It needs a design pass once you pick the angle.
+The slit is 2.8 cm wide. At 10 m that is under one screen pixel: the glow hint will only show close, or with bloom.
+The cap stands about 9 cm higher than the old cowl. In one fight frame the lamp passes 2 to 4 cm over it (A 3.7, B 2.1, C 3.1 cm). No touch in any baked clip; the runtime neck must keep out.
+The cap is open underneath. From below and in front you see the dark mount under it, not the glass.
+A: "upright" holds in one pose only. Standing 0.5 degrees off; walking 15; in the strike 22.
+B: always tipped toward the player. Standing 25 degrees, walking 41, in the strike 48. In the strike you see the top cap and wires more than the brain.
+C: from the front you look into the END of the glass. It reads as a second lens or eye, not a brain; the wires cross it. The brain only reads from the side.
+B and C move the weak place 5 to 6 cm and need a new foot or socket and new outer wires. Glass, brain, hoops are untouched.
+A fourth reading, "square to the body trunk", is only 14 degrees from A. It would look the same as A, so it is not drawn.
+Sinking the canister INTO the head needs a cut in the head block. That is not allowed now, so C is plugged onto the front face instead.
+Mockup on a copy of v15. Nothing exported, nothing in Unity. Plain colours; the cap has no detail.
+My pick: B. It looks built in, still shows the brain side-on from the front, and its cap is the most compact. If the upright jar matters more than the built-in look, A.
