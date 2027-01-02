@@ -37,6 +37,8 @@ namespace GE.Survival.Loop.EditorTools
             ("ghost", "GE/Survival/Ghost", new string[0], false),
             ("glow_ring", "GE/SwarmGlowRing", new string[0], true), // the enemies' blue ring: drawn instanced by a material made in code
             ("wall_plate", "GE/Survival/WallPlate", new string[0], false), // JOINT-16: the hull's skins (CrashPieces.MatFor); no keyword of its own, _UseUV is a float
+            ("ground", "GE/Survival/GroundVertexLit", new string[0], false), // the ground (ForestLook.cs names it; SurvivalGround.mat holds it too, not instanced)
+            ("forest_ground", "GE/Survival/Look/ForestGround", new[] { "_GES_LIGHT" }, false), // SnowLook.cs sets _GES_LIGHT for all; only this shader reads it (multi_compile_fragment: on and off both built)
             ("sprite", "Sprites/Default", new string[0], false), ("lines", "Hidden/Internal-Colored", new string[0], false),
         };
 
