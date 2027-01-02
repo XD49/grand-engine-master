@@ -46,6 +46,13 @@ namespace GE.Survival.Rollers.EditorTools
         static IEnumerator Fresh(Vector3 him) { rig.Clear(); foreach (var g in made) if (g) UnityEngine.Object.Destroy(g); made.Clear(); BreakCells.Changed(); life.Lost = false; body.Health = 100f; Him.Place(On(him) + Vector3.up * 0.05f, 0f); yield return Secs(0.7f); body.Health = 100f; }
         static GameObject Block(Vector3 at, Vector3 size, float hp) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.transform.position = On(at) + Vector3.up * size.y * 0.5f; g.transform.localScale = size; if (hp > 0f) { g.SetActive(false); g.AddComponent<SwarmWallCell>().hp = hp; g.SetActive(true); } made.Add(g); return g; }
         static RollerAct Act(int k) { foreach (var r in B.Rollers) if (Dist(r.At, rig.Pos[k]) < 0.02f) return B.Moves.ActOf(r.Id); return RollerAct.Rolls; }
+        static string Where(int k, float t)
+        {
+            var at = rig.Pos[k]; Roller r = null; foreach (var q in B.Rollers) if (Dist(q.At, at) < 0.02f) r = q; if (r == null) return $"     {Time.time - t:0.0} s: no roller stands at the list's place {at}"; var him = Him.transform.position; var way = Level(him - at).normalized; bool shut = ((IRollerWorld)B.Feel).Ahead(at, way, Mathf.Max(0.1f, Dist(him, at) - 0.3f), 0.6f, out var b);
+            string what = ""; foreach (var h in Physics.SphereCastAll(at + Vector3.up * 0.9f, 0.25f, way, Dist(him, at), ~0, QueryTriggerInteraction.Ignore)) what += $" {h.collider.name}@{h.distance:0.0}";
+            return $"     {Time.time - t:0.0} s: {Dist(him, at):0.00} m from him, {at.y - him.y:0.00} up, {rig.Doing[k]}, hunts {life.HuntOf(k)}, prey {r.Prey}, {B.Moves.ActOf(r.Id)}, goal {Dist(r.Goal, him):0.00} m from him, {r.Goal.y - at.y:0.00} up; shut {shut}{(shut ? " by " + b.Kind + " at " + Dist(b.At, at).ToString("0.0") : "")}; on the line:{what}";
+        }
+        static Vector3 Level(Vector3 a) { a.y = 0f; return a; }
         static int Raider(Vector3 at) { rig.RaidSpawn = true; int k = rig.Spawn(On(at), 180f); rig.RaidSpawn = false; return k; }
 
         // level open ground: nothing solid within 14 m, no more than 1.2 m up or down
@@ -66,7 +73,7 @@ namespace GE.Survival.Rollers.EditorTools
 
             SwarmRig.RollerOn = true; yield return Fresh(c); yield return null; B = rig.GetComponent<RollerBridge>(); Check(B && rig.Mover != null, "ON: the rollers joined the swarm"); if (!B) yield break;
             // 1. he stands still: the first leap costs him roller.bite
-            k = rig.Spawn(On(c + Vector3.forward * 9f), 180f); float t = Time.time, wind = -1f; while (Time.time - t < 20f && B.Hits == 0) { if (wind < 0f && Act(k) == RollerAct.WindsUp) wind = Time.time; yield return null; }
+            k = rig.Spawn(On(c + Vector3.forward * 9f), 180f); float t = Time.time, wind = -1f, tell = 0f; var trail = new List<string>(); while (Time.time - t < 20f && B.Hits == 0) { if (wind < 0f && Act(k) == RollerAct.WindsUp) wind = Time.time; if (Time.time > tell) { tell = Time.time + 1f; trail.Add(Where(k, t)); } yield return null; } if (B.Hits == 0) foreach (var s in trail) Say(s);
             Check(B.Hits == 1 && Mathf.Abs(100f - body.Health - N.rollerBite) < 0.5f, $"1: it leapt at him after {Time.time - t:0.0} s and cost him {100f - body.Health:0.0} (the row says {N.rollerBite:0})"); Check(wind > 0f && Time.time - wind >= N.rollerWindupS - 0.05f, $"1: warned {Time.time - wind:0.00} s before it hit");
             // 2. a step aside in its wind-up saves him
             yield return Fresh(c); k = rig.Spawn(On(c + Vector3.forward * 9f), 180f); int h0 = B.Hits, l0 = B.Leaps; t = Time.time; while (Time.time - t < 20f && Act(k) != RollerAct.Leaps) yield return null; Him.Place(On(c + Vector3.right * 2.5f) + Vector3.up * 0.05f, 0f); yield return Secs(1f);

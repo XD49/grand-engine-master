@@ -27,7 +27,7 @@ namespace GE.Survival.Rollers
         readonly One[] ones = new One[SwarmRig.Max]; readonly Dictionary<int, int> slotOf = new Dictionary<int, int>(); readonly List<Roller> all = new List<Roller>(); readonly List<Seen> seen = new List<Seen>();
         readonly List<Transform> players = new List<Transform>(); readonly Dictionary<IBreakCell, int> eaters = new Dictionary<IBreakCell, int>(); readonly List<Collider> bodies = new List<Collider>(); readonly HashSet<Collider> bodySet = new HashSet<Collider>();
         SwarmRig rig; SwarmLife life; ShepherdNumbers n; EnemyKind kind; RollerWorld world; LandFeel land; WoodFireRig wood; MoveAct act; float lookT = -9f, gnawT; int made, dives = -1; bool viewHooked;
-        public SwarmMoves Moves { get; private set; } public IReadOnlyList<Roller> Rollers => all;
+        public SwarmMoves Moves { get; private set; } public IReadOnlyList<Roller> Rollers => all; public WorldFeel Feel => world.Feel;
         // read-outs for a check
         public int Leaps, Hits, Dodged, Walled, Killed, CoreKills, PiecesEaten, RaidEats; public float StepMs { get; private set; }
 
@@ -51,7 +51,8 @@ namespace GE.Survival.Rollers
             if (Time.time - lookT < 1f) return; lookT = Time.time; wood = life.Wood; bodies.Clear(); bodySet.Clear();
             foreach (var t in players) { if (!t) continue; t.GetComponentsInChildren(true, found); bodies.AddRange(found); } foreach (var c in bodies) bodySet.Add(c); if (wood && wood.Hold != null && wood.Hold.KeepOut) bodySet.Add(wood.Hold.KeepOut);
             if (!act && Players.Local is var me && me) act = me.GetComponent<MoveAct>();
-            var cam = rig.Host.Camera; if (cam && !viewHooked && cam.SeeThrough != null) { viewHooked = true; var was = cam.SeeThrough; cam.SeeThrough = c => c && (c.gameObject.layer == FightBits.Layer && c.GetComponent<RollerPart>() || was(c)); } // a roller beside him does not push his view about
+            // a roller beside him does not push his view about. A whole answer of its own, as in the fight room (his body keep-out and held wood too), NOT a hand-on to the rule it found: the pack wraps whatever it finds here, and two that wrap each other never end
+            var cam = rig.Host.Camera; if (cam && !viewHooked && cam.SeeThrough != null) { viewHooked = true; cam.SeeThrough = c => c && (c.gameObject.layer == FightBits.Layer || wood && wood.Hold != null && c == wood.Hold.KeepOut || c.GetComponent<GE.Survival.Hold.HoldPiece>() != null); }
         }
         readonly List<Collider> found = new List<Collider>();
         void LateUpdate() { if (!act) return; if (dives >= 0 && act.Dives > dives) Dodge.Rolled(Players.LocalId, Time.time); dives = act.Dives; } // his roll opens its safe window (the player of this PC)
