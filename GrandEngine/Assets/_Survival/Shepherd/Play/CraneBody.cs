@@ -180,7 +180,7 @@ namespace GE.Survival.Shepherd
         void Glow(float dt)
         {
             if (cols[Head]) cols[Head].enabled = off.Contains("shepherd_hood"); // while the cowl is on, a round meets the cowl
-            bool spins = n.chargeLook > 0.5f; if (Spin >= 0) rend[Spin].enabled = spins; if (Glows >= 0) rend[Glows].enabled = !spins; float glows = squad.State == ShepherdState.Dead || doc.glow == null ? 0f : doc.glow[Mathf.Clamp(Mathf.RoundToInt(clips.Frame) - doc.first, 0, doc.frames - 1)];
+            Port(dt); bool spins = n.chargeLook > 0.5f; if (Spin >= 0) rend[Spin].enabled = spins; if (Glows >= 0) rend[Glows].enabled = !spins; float glows = squad.State == ShepherdState.Dead || doc.glow == null ? 0f : doc.glow[Mathf.Clamp(Mathf.RoundToInt(clips.Frame) - doc.first, 0, doc.frames - 1)];
             bool open = false; foreach (var s in new[] { "shepherd_front", "shepherd_back", "shepherd_left", "shepherd_right" }) open |= off.Contains(s); bool dead = squad.Life.Dead;
             Vitals.UntilBurst = squad.BurstLeft; Vitals.BurstS = n.deathBurstS; Vitals.Step(dt, winds && !dead, hauls && !dead, open); bool lamp = !dead && !squad.Life.Lost("shepherd_lamp"); fireLight.enabled = lamp;
             for (int i = 0; i < tr.Length; i++)
@@ -194,6 +194,26 @@ namespace GE.Survival.Shepherd
                     mpb.SetColor("_BaseColor", (d == "M_Crane_Armour" ? Armour(mats[u]) : mats[u].GetColor("_BaseColor")) * worn); mpb.SetColor("_EmissionColor", e); rend[i].SetPropertyBlock(mpb, u);
                 }
             }
+        }
+        // the port on the nose of the bare head. STAND-IN (Art 2 makes the real one): a black collar and a hot round hole in it, seen once the cowl is off. Its place on the head: measured on the model at frame 790
+        static readonly Vector3 portAt = new Vector3(0f, 1.332f, 2.002f), portLooks = new Vector3(0f, -0.41413f, 0.91021f); MeshRenderer portHole, portRim; float portFlash;
+        public Vector3 PortAt => tr[Head].TransformPoint(portAt); public Vector3 PortLooks => tr[Head].TransformDirection(portLooks).normalized; public bool PortOpen => portHole && portHole.enabled;
+        /// <summary>A round from there that met the head here went into the small port</summary>
+        public bool IntoPort(Vector3 from, Vector3 point) => off.Contains("shepherd_hood") && HeadPort.Meets(from, point, PortAt, PortLooks, n.headWeakM);
+        public void FlashPort() => portFlash = 1f;
+        void Port(float dt)
+        {
+            bool on = off.Contains("shepherd_hood") && n.headWeakM > 0f && squad.BurstLeft <= 0f; if (!portHole) { if (!on) return; portHole = Disc("Head_Port (stand-in)", 0f, 1f, 0f, 0f); portRim = Disc("Head_Port_Collar (stand-in)", 1f, 1.24f, 0.01f, -0.12f); }
+            portHole.enabled = portRim.enabled = on; if (!on) return; var size = Vector3.one * (n.headWeakM * 0.5f); portHole.transform.localScale = portRim.transform.localScale = new Vector3(size.x, size.y, 1f); portFlash = Mathf.Max(0f, portFlash - dt * 4f);
+            var hot = squad.Life.Dead ? Color.black : new Color(1.3f, 0.36f, 0.09f) * (0.8f + 0.2f * Mathf.Sin(clock * 3f)); mpb.SetColor("_BaseColor", new Color(0.25f, 0.1f, 0.05f)); mpb.SetColor("_EmissionColor", hot + new Color(9f, 8f, 6f) * portFlash); portHole.SetPropertyBlock(mpb); mpb.SetColor("_BaseColor", new Color(0.03f, 0.03f, 0.035f)); mpb.SetColor("_EmissionColor", Color.black); portRim.SetPropertyBlock(mpb);
+        }
+        // a flat ring (or a whole disc) that looks along +Z, with a skirt behind its outer rim
+        MeshRenderer Disc(string name, float inner, float outer, float lift, float skirt)
+        {
+            const int N = 20; var v = new List<Vector3>(); Vector3 Q(int i, float r, float z) { float a = i * 2f * Mathf.PI / N; return new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, z); } void Tri(Vector3 a, Vector3 b, Vector3 c) { v.Add(a); v.Add(b); v.Add(c); }
+            for (int i = 0; i < N; i++) { Vector3 a = Q(i, inner, lift), b = Q(i + 1, inner, lift), c = Q(i, outer, lift), d = Q(i + 1, outer, lift); Tri(a, d, c); if (inner > 0f) Tri(a, b, d); if (skirt < 0f) { Vector3 e = Q(i, outer, skirt), f = Q(i + 1, outer, skirt); Tri(c, d, f); Tri(c, f, e); } }
+            var m = new Mesh { name = name }; m.SetVertices(v); var t = new int[v.Count]; for (int i = 0; i + 2 < t.Length; i += 3) { t[i] = i; var nrm = Vector3.Cross(v[i + 1] - v[i], v[i + 2] - v[i]); bool good = Mathf.Abs(nrm.z) > 1e-5f ? nrm.z > 0f : nrm.x * v[i].x + nrm.y * v[i].y > 0f; t[i + 1] = good ? i + 1 : i + 2; t[i + 2] = good ? i + 2 : i + 1; }
+            m.triangles = t; m.RecalculateNormals(); m.RecalculateBounds(); var g = new GameObject(name) { layer = FightBits.Layer }; g.transform.SetParent(tr[Head], false); g.transform.localPosition = portAt; g.transform.localRotation = Quaternion.LookRotation(portLooks, Vector3.up); g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); int core = Core; r.sharedMaterial = rend[core].sharedMaterial; return r;
         }
         Color Armour(Material m) => (m.GetColor("_BaseColor").linear * n.armourBright).gamma;
         public void Flash(string id) { if (id != null && at.TryGetValue(id, out int i)) flash[i] = 1f; }

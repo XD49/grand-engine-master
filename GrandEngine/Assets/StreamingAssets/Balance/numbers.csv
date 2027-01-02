@@ -580,7 +580,8 @@ shepherd.lamp_cone_air,0.15,LAMP LIGHT: how much the air in the cone glows by da
 shepherd.lamp_cone_dim_s,4,LAMP LIGHT: seconds his view is dimmed when it finds him; 0 = never,0,60
 shepherd.armour_bright,1,times the light its bone white plates give back: 1 = Art 2's colour as made; on a grey day that looks grey (a look to try),0.2,6
 shepherd.charge_look,0,how the charged strike shows on its weight: 0 = the weight glows brighter and brighter; 1 = it spins round the staff (Art 2's two looks; the director has not picked),0,1
-shepherd.head_crit_x,1.5,A CRITICAL HIT: its cowl is off and a round meets the bare head: times the harm to the body (the director 2 Jan: a try); nothing else has a multiplier,0,10
+shepherd.head_crit_x,1.5,A CRITICAL HIT: its cowl is off and a round goes into the small port on its nose: times the harm to the body (the director 2 Jan: a try); nothing else has a multiplier and the rest of the head is body,0,10
+shepherd.head_weak_m,0.25,the small port on its nose: m across; only a round that goes in through it from before it is a critical hit (0 = no weak place),0,1
 roll.safe_from_s,0.05,s after he presses his roll until no attack can hurt him (Lead stand-in),0,0.5
 roll.safe_s,0.2,s his roll keeps him safe from every attack even if it goes through him (the director 2 Jan: 0.2); 0 = never,0,1
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60

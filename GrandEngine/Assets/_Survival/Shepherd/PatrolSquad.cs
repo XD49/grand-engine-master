@@ -262,10 +262,10 @@ namespace GE.Survival.Shepherd
             WasHit?.Invoke(new ShepherdHit { Shepherd = Id, Player = player, From = from, Strength = dmg, Part = part });
         }
         /// <summary>A round met the Shepherd. from: where the shooter stands. It does not know them by that. A little harm it does not heed; enough of it, by all players together, and it comes to look (ShotSearch). The wall goes up on that side at any hit</summary>
-        public HitAnswer HitShepherd(int player, Vector3 from, string part, float dmg, string side = null)
+        public HitAnswer HitShepherd(int player, Vector3 from, string part, float dmg, string side = null, bool weak = false)
         {
             if (Life.Dead) return new HitAnswer { Blocked = true }; Events.Clear(); // a round into the dead one wipes nothing nobody has read
-            int body = BodyStage, core = CoreStage; bool head = Life.Kind[part].Kind == EnemyPart.Head; var a = Life.Hit(player, part, head ? dmg * n.headCritX : dmg, side); Struck(player, from, part, dmg); if (head && !a.Blocked) { a.Critical = true; Show(ShepherdSignKind.CriticalHit, part); } if (a.Died) { Die(a.ThroughCore); return a; }
+            int body = BodyStage, core = CoreStage; bool head = weak && Life.Kind[part].Kind == EnemyPart.Head; /* weak: it went into the small port (HeadPort) */ var a = Life.Hit(player, part, head ? dmg * n.headCritX : dmg, side); Struck(player, from, part, dmg); if (head && !a.Blocked) { a.Critical = true; Show(ShepherdSignKind.CriticalHit, part); } if (a.Died) { Die(a.ThroughCore); return a; }
             while (body < BodyStage) Show(ShepherdSignKind.BodyStage, "shepherd_body", ++body); while (core < CoreStage) Show(ShepherdSignKind.CoreStage, "shepherd_core", ++core); if (a.Broke != null && Life.Kind[a.Broke].Kind == EnemyPart.Component) Show(ShepherdSignKind.ModuleBroken, a.Broke);
             if (Search.Hurt(from, dmg, a.Broke != null, Fights)) angry = true; if (Search.Began) Say(PatrolEventKind.Heeds, At); bool plate = a.Broke != null && Life.Kind[a.Broke].Kind == EnemyPart.Plate; string opened = plate ? Life.Kind[a.Broke].Side : "";
             Wall.ShotAtShepherd(player, from, dmg, opened.Length > 0); if (plate) PlateLost?.Invoke(new PlateLoss { Shepherd = Id, Player = player, Plate = a.Broke, Side = opened, Way = WayOf(opened), From = from }); return a;
