@@ -31,3 +31,13 @@ Weak points
 - The FBX, UVs, tris and gear id are unchanged.
 - The old maps are kept in `lamp2/tex_v03_L2_speckled_backup/`. Before/after: `lamp2/HEADLAMP2_v03_L2_housing_before_after.jpg`.
 - Build: `HOUS_CLEAN=1 LENS=2 blender -b lamp1/HeadLamp_v01.blend -P make_headlamp2.py -- <lamp2>` writes `tex_v04_L2` and `HeadLamp_v04_L2.blend` (v03 geometry + the clean map).
+
+## v05: modelled mount, 2x only (2 Jan, director: "some kind of detail hard surface that shows the lamp attached to the strap")
+- Handover: `lamp2/handover_v05_L2/` (same layout and gear id). 622 tris / 411 verts, +116 over v03. Sheet: `lamp2/HEADLAMP2_v05_mount_phone.jpg`.
+- Base plate: covers the band front at full height, 1.8 mm proud of it, with a bottom rim onto the goggle lip.
+- Slot bars: one each side, with a 4.8 mm slot between bar and plate, so the webbing shows running through the mount.
+- Yoke arm: one from the plate out to each housing lug, with a steel hex pivot bolt through it, so the lamp could tilt.
+- Crown strap: tucks under the plate top, held by 2 steel rivets.
+- Plate height: the plate now stops just above the housing centre. In v02-v04 it reached the housing top, which at 2x is above the brow, so its top ran up the crown as a floating strip; that is fixed. With the pivots holding the lamp, a small gap behind the upper housing is correct.
+- Maps: the clean style, plus a bare-steel patch (atlas 66-94 x 76-104) for the bolts and rivets, and fewer chips on the plate. Build with `MOUNT=1 LENS=2`; it writes `tex_v05_L2` and `HeadLamp_v05_L2.blend`.
+- `export_headlamp2.py` now copies the versioned map folder (`tex{tag}_L{size}`) when it exists.

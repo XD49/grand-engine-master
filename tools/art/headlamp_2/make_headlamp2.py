@@ -13,8 +13,8 @@ import bpy, bmesh, math, sys, os, json, numpy as np
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 WK = sys.argv[sys.argv.index("--") + 1]; TEX = WK + "/tex"; os.makedirs(TEX, exist_ok=True); TS = 128   # tex shared by both sizes (same atlas)
-CLEAN = os.environ.get("HOUS_CLEAN") == "1"; VER = "v04" if CLEAN else "v03"
-if CLEAN: TEX = WK + "/tex_v04_L2"; os.makedirs(TEX, exist_ok=True)      # v04 = v03 geometry + the clean housing map (2x only)
+MOUNT = os.environ.get("MOUNT") == "1"; CLEAN = os.environ.get("HOUS_CLEAN") == "1" or MOUNT; VER = "v05" if MOUNT else ("v04" if CLEAN else "v03")
+if CLEAN: TEX = WK + f"/tex_{VER}_L2"; os.makedirs(TEX, exist_ok=True)   # v05 = v04 + the modelled mount (slotted base plate, yoke arms, pivot bolts, strap rivets)      # v04 = v03 geometry + the clean housing map (2x only)
 ARM = bpy.data.objects["Armature"]; KN = bpy.data.objects["PL_Balaclava_01"]; GO = bpy.data.objects["PL_Goggles_01"]
 kb = bmesh.new(); kb.from_mesh(KN.data); kb.transform(KN.matrix_world); TK = BVHTree.FromBMesh(kb)
 HC = V((0, -.024, 0))                                                    # head bone axis (x=0, y=-.024)
@@ -29,6 +29,7 @@ def face(vs, uvs, mat=0):
 def rect(u0, v0, u1, v1): return (u0 / TS, v0 / TS, u1 / TS, v1 / TS)
 # ---- UV regions (texels, 128 atlas): band strip, top strap strip, housing, plate/hinges, battery, lens
 R_BAND, R_TOP, R_HOUS, R_PLATE, R_BATT, R_LENS = rect(0, 0, 128, 22), rect(0, 24, 128, 38), rect(0, 40, 64, 72), rect(66, 40, 128, 72), rect(0, 74, 64, 106), rect(96, 96, 128, 128)
+R_STEEL = rect(66, 76, 94, 104)                                            # bare steel: pivot bolts + rivets (v05)
 def ruv(R, s, t): return (R[0] + (R[2] - R[0]) * s, R[1] + (R[3] - R[1]) * t)
 # ---- goggle top edge per angle (ray scan down on the goggle mesh) + its outer offset over the knit there
 old = bpy.data.objects.get("PL_HeadLamp_01")
@@ -69,20 +70,57 @@ for i in range(NB):
 RH = .017 * LS; DEP = .026 * (1 + .5 * (LS - 1)); z0f, o0f = GT[0]; TILT = 6
 zc_ = z0f + .001 + RH * .95                                               # lower rim 1 mm over the goggle frame top
 # ---- plate: rises out of the band front up to the housing top; curved to the knit, same face offset the band has at that height
-PA = [-1, -.5, 0, .5, 1]; ang = math.degrees(math.asin(min(.95, (RH * 1.15) / .11)))   # half width in degrees round the forehead
-PZ0 = z0f + WB * .55; PZ1 = zc_ + RH * 1.05; PZs = [PZ0, (PZ0 + PZ1) / 2, PZ1]
-def plate_off(z): v = min(1, max(0, (z - (z0f - TUCK)) / (WB + TUCK))); return o0f + (TOP_OFF - o0f) * v ** .8 + .0012
-PGv = [[bm.verts.new(surf(a * ang, z, plate_off(z) if abs(a) < .99 else plate_off(z) * .6)[0]) for a in PA] for z in PZs]
-for r in range(2):
+if not MOUNT:
+    PA = [-1, -.5, 0, .5, 1]; ang = math.degrees(math.asin(min(.95, (RH * 1.15) / .11)))   # half width in degrees round the forehead
+    PZ0 = z0f + WB * .55; PZ1 = zc_ + RH * 1.05; PZs = [PZ0, (PZ0 + PZ1) / 2, PZ1]
+    def plate_off(z): v = min(1, max(0, (z - (z0f - TUCK)) / (WB + TUCK))); return o0f + (TOP_OFF - o0f) * v ** .8 + .0012
+    PGv = [[bm.verts.new(surf(a * ang, z, plate_off(z) if abs(a) < .99 else plate_off(z) * .6)[0]) for a in PA] for z in PZs]
+    for r in range(2):
+        for c in range(4):
+            uvs = [ruv(R_PLATE, c / 4, r / 2), ruv(R_PLATE, (c + 1) / 4, r / 2), ruv(R_PLATE, (c + 1) / 4, (r + 1) / 2), ruv(R_PLATE, c / 4, (r + 1) / 2)]
+            face((PGv[r][c], PGv[r][c + 1], PGv[r + 1][c + 1], PGv[r + 1][c]), uvs)
+    PB = [[bm.verts.new(surf(a * ang, z, .0008)[0]) for a in PA] for z in (PZs[-1],)]          # plate top rim down to the knit
     for c in range(4):
-        uvs = [ruv(R_PLATE, c / 4, r / 2), ruv(R_PLATE, (c + 1) / 4, r / 2), ruv(R_PLATE, (c + 1) / 4, (r + 1) / 2), ruv(R_PLATE, c / 4, (r + 1) / 2)]
-        face((PGv[r][c], PGv[r][c + 1], PGv[r + 1][c + 1], PGv[r + 1][c]), uvs)
-PB = [[bm.verts.new(surf(a * ang, z, .0008)[0]) for a in PA] for z in (PZs[-1],)]          # plate top rim down to the knit
-for c in range(4):
-    face((PGv[2][c + 1], PGv[2][c], PB[0][c], PB[0][c + 1]), [ruv(R_PLATE, c / 4, .94), ruv(R_PLATE, (c + 1) / 4, .94), ruv(R_PLATE, (c + 1) / 4, 1), ruv(R_PLATE, c / 4, 1)])
-for c in (0, 4):                                                          # plate side rims down to the knit (upper half; the lower half meets the band)
-    q = surf(PA[c] * ang, PZs[1], .0008)[0]; vq = bm.verts.new(q)
-    face((PGv[1][c], PGv[2][c], PB[0][c], vq) if c == 0 else (PGv[2][c], PGv[1][c], vq, PB[0][c]), [ruv(R_PLATE, .9, .5), ruv(R_PLATE, 1, .5), ruv(R_PLATE, 1, 1), ruv(R_PLATE, .9, 1)])
+        face((PGv[2][c + 1], PGv[2][c], PB[0][c], PB[0][c + 1]), [ruv(R_PLATE, c / 4, .94), ruv(R_PLATE, (c + 1) / 4, .94), ruv(R_PLATE, (c + 1) / 4, 1), ruv(R_PLATE, c / 4, 1)])
+    for c in (0, 4):                                                          # plate side rims down to the knit (upper half; the lower half meets the band)
+        q = surf(PA[c] * ang, PZs[1], .0008)[0]; vq = bm.verts.new(q)
+        face((PGv[1][c], PGv[2][c], PB[0][c], vq) if c == 0 else (PGv[2][c], PGv[1][c], vq, PB[0][c]), [ruv(R_PLATE, .9, .5), ruv(R_PLATE, 1, .5), ruv(R_PLATE, 1, 1), ruv(R_PLATE, .9, 1)])
+else:
+    def gti(a):                                                                # goggle top + face offset at any angle (linear on GT)
+        f = (a % 360) / (360 / NB); i0 = int(f) % NB; i1 = (i0 + 1) % NB; w = f - int(f); return GT[i0][0] * (1 - w) + GT[i1][0] * w, GT[i0][1] * (1 - w) + GT[i1][1] * w
+    def boff(a, z):                                                           # the band's outer offset over the knit at angle a, height z
+        z0, o0 = gti(a); v = min(1, max(0, (z - (z0 - TUCK)) / (WB + TUCK))); return o0 + .0008 + (TOP_OFF - o0 - .0008) * v ** .8
+    # ---- mount base plate: covers the band front full height (1.8 mm proud of it) and rises behind the housing to its top
+    PA = [-1, -.5, 0, .5, 1]; ang = math.degrees(math.asin(min(.95, (RH + .012) / .11)))
+    PZ0 = z0f - TUCK - .001; PZ1 = zc_ + RH * .3; PZs = [PZ0, z0f + WB + .002, PZ1]        # rows: under the band, band top, just over the housing centre
+    # (the plate no longer reaches the housing top: at 2x that is above the brow and the plate ran up the crown; the pivots hold the lamp now)
+    print("PLATE TOP", round(PZ1, 4), "hit z", round(surf(0, PZ1, .003)[0].z, 4), "side hit z", round(surf(ang, PZ1, .003)[0].z, 4))
+    def plate_off(z, a=0.): return boff(a, z) + .0018
+    PGv = [[bm.verts.new(surf(a * ang, z, plate_off(z, a * ang) - (.0006 if abs(a) > .99 else 0))[0]) for a in PA] for z in PZs]
+    for r in range(2):
+        for c in range(4):
+            uvs = [ruv(R_PLATE, c / 4, r / 2), ruv(R_PLATE, (c + 1) / 4, r / 2), ruv(R_PLATE, (c + 1) / 4, (r + 1) / 2), ruv(R_PLATE, c / 4, (r + 1) / 2)]
+            face((PGv[r][c], PGv[r][c + 1], PGv[r + 1][c + 1], PGv[r + 1][c]), uvs)
+    PB = [[bm.verts.new(surf(a * ang, z, .0008)[0]) for a in PA] for z in (PZs[-1],)]
+    BB = [bm.verts.new(surf(a * ang, PZ0, boff(a * ang, PZ0) - .0008)[0]) for a in PA]       # bottom rim down onto the goggle lip
+    for c in range(4):
+        face((PGv[2][c + 1], PGv[2][c], PB[0][c], PB[0][c + 1]), [ruv(R_PLATE, c / 4, .94), ruv(R_PLATE, (c + 1) / 4, .94), ruv(R_PLATE, (c + 1) / 4, 1), ruv(R_PLATE, c / 4, 1)])
+        face((PGv[0][c], PGv[0][c + 1], BB[c + 1], BB[c]), [ruv(R_PLATE, c / 4, .94), ruv(R_PLATE, (c + 1) / 4, .94), ruv(R_PLATE, (c + 1) / 4, 1), ruv(R_PLATE, c / 4, 1)])
+    for c in (0, 4):
+        vq = bm.verts.new(surf(PA[c] * ang, PZs[1], .0008)[0]); R9 = [ruv(R_PLATE, .9, .5), ruv(R_PLATE, 1, .5), ruv(R_PLATE, 1, 1), ruv(R_PLATE, .9, 1)]
+        face((PGv[1][c], PGv[2][c], PB[0][c], vq) if c == 0 else (PGv[2][c], PGv[1][c], vq, PB[0][c]), R9)
+        face((PGv[0][c], PGv[1][c], vq, BB[c]) if c == 0 else (PGv[1][c], PGv[0][c], BB[c], vq), R9)
+    # ---- slot bars: beyond each plate edge a bar over the band, a 4.8 mm slot between: the webbing shows running through the mount
+    ZB3 = (z0f - TUCK - .0015, z0f - TUCK + (WB + TUCK) * .4, z0f + WB + .0015)
+    for s in (-1, 1):
+        AA = (s * (ang + 2.5), s * (ang + 6.0))
+        O = [[bm.verts.new(surf(a, z, boff(a, z) + .0022)[0]) for a in AA] for z in ZB3]; I = [[bm.verts.new(surf(a, z, boff(a, z) - .0006)[0]) for a in AA] for z in ZB3]
+        for r in range(2):
+            face((O[r][0], O[r][1], O[r + 1][1], O[r + 1][0]), [ruv(R_PLATE, 0, .0), ruv(R_PLATE, .3, 0), ruv(R_PLATE, .3, .45), ruv(R_PLATE, 0, .45)])
+            face((I[r][0], O[r][0], O[r + 1][0], I[r + 1][0]), [ruv(R_PLATE, .3, 0), ruv(R_PLATE, .36, 0), ruv(R_PLATE, .36, .45), ruv(R_PLATE, .3, .45)])
+            face((O[r][1], I[r][1], I[r + 1][1], O[r + 1][1]), [ruv(R_PLATE, .3, 0), ruv(R_PLATE, .36, 0), ruv(R_PLATE, .36, .45), ruv(R_PLATE, .3, .45)])
+        face((I[0][0], I[0][1], O[0][1], O[0][0]), [ruv(R_PLATE, 0, .45), ruv(R_PLATE, .3, .45), ruv(R_PLATE, .3, .5), ruv(R_PLATE, 0, .5)])
+        face((O[2][0], O[2][1], I[2][1], I[2][0]), [ruv(R_PLATE, 0, .45), ruv(R_PLATE, .3, .45), ruv(R_PLATE, .3, .5), ruv(R_PLATE, 0, .5)])
 pc, pn = surf(0, zc_, plate_off(zc_))
 # housing: axis forward, tilted down; 12 sides now (bigger: fewer facets show), a bezel lip, lens recessed
 ax = V((0, -math.cos(math.radians(TILT)), -math.sin(math.radians(TILT)))).normalized(); ux = V((1, 0, 0)); uy = ax.cross(ux).normalized()
@@ -102,27 +140,46 @@ def box(c, sx, sy, sz, R, xa=V((1, 0, 0)), ya=None, za=V((0, 0, 1))):
     for n_, q in enumerate(F): face([vs[i] for i in q], [ruv(R, (n_ % 3) / 3, (n_ // 3) / 2), ruv(R, (n_ % 3 + 1) / 3, (n_ // 3) / 2), ruv(R, (n_ % 3 + 1) / 3, (n_ // 3 + 1) / 2), ruv(R, (n_ % 3) / 3, (n_ // 3 + 1) / 2)])
 for s in (-1, 1):                                                         # hinge cheeks, scaled with the housing
     box(base + ux * s * (RH + .003) + ax * (.008 * LS), .003, .009 * LS ** .5, .008 * LS ** .5, R_PLATE, xa=ux, ya=ax, za=uy)
-kc = base + ux * -(RH + .0075) + ax * (.010 * LS)
-k6a = [bm.verts.new(kc + (ax * math.cos(2 * math.pi * k / 6) + uy * math.sin(2 * math.pi * k / 6)) * .0055) for k in range(6)]
-k6b = [bm.verts.new(v.co + ux * -.005) for v in k6a]
-for k in range(6):
-    k1 = (k + 1) % 6; face((k6a[k], k6b[k], k6b[k1], k6a[k1]), [ruv(R_PLATE, k / 6, .9), ruv(R_PLATE, k / 6, 1), ruv(R_PLATE, (k + 1) / 6, 1), ruv(R_PLATE, (k + 1) / 6, .9)])
-face(k6b[::-1], [ruv(R_PLATE, .9, .9)] * 6)
+if not MOUNT:
+    kc = base + ux * -(RH + .0075) + ax * (.010 * LS)
+    k6a = [bm.verts.new(kc + (ax * math.cos(2 * math.pi * k / 6) + uy * math.sin(2 * math.pi * k / 6)) * .0055) for k in range(6)]
+    k6b = [bm.verts.new(v.co + ux * -.005) for v in k6a]
+    for k in range(6):
+        k1 = (k + 1) % 6; face((k6a[k], k6b[k], k6b[k1], k6a[k1]), [ruv(R_PLATE, k / 6, .9), ruv(R_PLATE, k / 6, 1), ruv(R_PLATE, (k + 1) / 6, 1), ruv(R_PLATE, (k + 1) / 6, .9)])
+    face(k6b[::-1], [ruv(R_PLATE, .9, .9)] * 6)
+else:
+    def hexp(c, axis, r, h, R, rot=.52):                                      # hex prism (bolt head / rivet): 6 sides + outer cap
+        a_ = V((0, 0, 1)) if abs(axis.z) < .9 else V((1, 0, 0)); e1 = axis.cross(a_).normalized(); e2 = axis.cross(e1).normalized()
+        A = [bm.verts.new(c + (e1 * math.cos(2 * math.pi * k / 6 + rot) + e2 * math.sin(2 * math.pi * k / 6 + rot)) * r) for k in range(6)]; B = [bm.verts.new(v.co + axis * h) for v in A]
+        for k in range(6):
+            k1 = (k + 1) % 6; face((A[k], B[k], B[k1], A[k1]), [ruv(R, k / 6, 0), ruv(R, k / 6, .3), ruv(R, (k + 1) / 6, .3), ruv(R, (k + 1) / 6, 0)])
+        face(B[::-1], [ruv(R, .5 + .45 * math.cos(2 * math.pi * k / 6), .65 + .3 * math.sin(2 * math.pi * k / 6)) for k in range(6)][::-1])
+    for s in (-1, 1):                                                         # yoke arm from the base plate out to each housing lug, pivot bolt through it
+        xo = RH + .0075; p2 = base + ux * s * xo + ax * (.008 * LS)
+        aa = s * math.degrees(math.asin(min(.95, xo / .11))); p1 = surf(aa, zc_ - .004, plate_off(zc_ - .004, aa))[0].copy(); p1.x = s * xo
+        ya_ = (p2 - p1).normalized(); za_ = ux.cross(ya_).normalized()
+        box((p1 + p2) / 2, .0015, (p2 - p1).length / 2 + .004, .0058, R_PLATE, xa=ux, ya=ya_, za=za_)
+        hexp(p2 + ux * s * .0015, ux * s, .0048, .0035, R_STEEL)
 # ---- crown strap: from just above the plate top over the crown to the band top at the back (angles found by ray)
 def crown_hit(el):
     d = V((0, -math.cos(el), math.sin(el))); c0 = V((0, -.028, 1.70)); h = TK.ray_cast(c0 + d * .3, -d, .3); return h
-ZMAX = max(crown_hit(math.radians(e))[0].z for e in range(10, 170)); ZST = min(PZ1 + .002, ZMAX - .006)   # a 2x plate reaches the crown: start just below the top
+ZMAX = max(crown_hit(math.radians(e))[0].z for e in range(10, 170)); ZST = min(PZ1 + (-.003 if MOUNT else .002), ZMAX - .006)   # a 2x plate reaches the crown: start just below the top
 el0 = next(math.radians(e) for e in range(10, 90) if crown_hit(math.radians(e))[0].z > ZST)
 zb = GT[NB // 2][0] - TUCK + WB; el1 = next(math.radians(e) for e in range(170, 90, -1) if crown_hit(math.radians(e))[0].z > zb - .004)
-NT = 12; top = []; W3 = .010
+NT = 12; top = []; W3 = .010; TN = []
 for j in range(NT + 1):
     el = el0 + (el1 - el0) * j / NT; h = crown_hit(el); p_ = h[0] + h[1] * .0012; n_ = h[1]
-    x = V((1, 0, 0)); top.append([bm.verts.new(p_ + x * W3), bm.verts.new(p_ - x * W3), bm.verts.new(p_ - x * W3 + n_ * TH), bm.verts.new(p_ + x * W3 + n_ * TH)])
+    TN.append(n_); x = V((1, 0, 0)); top.append([bm.verts.new(p_ + x * W3), bm.verts.new(p_ - x * W3), bm.verts.new(p_ - x * W3 + n_ * TH), bm.verts.new(p_ + x * W3 + n_ * TH)])
 for j in range(NT):
     A, B = top[j], top[j + 1]; s0, s1 = j / NT, (j + 1) / NT
     face((A[3], A[2], B[2], B[3]), [ruv(R_TOP, s0, .85), ruv(R_TOP, s0, .15), ruv(R_TOP, s1, .15), ruv(R_TOP, s1, .85)])
     face((A[0], A[3], B[3], B[0]), [ruv(R_TOP, s0, 1), ruv(R_TOP, s0, .86), ruv(R_TOP, s1, .86), ruv(R_TOP, s1, 1)])
     face((A[2], A[1], B[1], B[2]), [ruv(R_TOP, s0, .14), ruv(R_TOP, s0, 0), ruv(R_TOP, s1, 0), ruv(R_TOP, s1, .14)])
+if MOUNT:                                                                  # two rivets fix the crown strap where it leaves the plate top
+    zt_ = PZ1 + .005; jr = next((j for j in range(NT) if top[j + 1][0].co.z >= zt_), 0)            # the strap segment that crosses 5 mm over the plate top
+    za_, zb_ = top[jr][0].co.z, top[jr + 1][0].co.z; w_ = min(1, max(0, (zt_ - za_) / max(1e-6, zb_ - za_)))
+    oc = ((top[jr][2].co + top[jr][3].co) * (1 - w_) + (top[jr + 1][2].co + top[jr + 1][3].co) * w_) / 2; on = (TN[jr] * (1 - w_) + TN[jr + 1] * w_).normalized()
+    for sx in (-1, 1): hexp(oc + V((sx * .0045 - oc.x, 0, 0)), on, .0032, .0016, R_STEEL, rot=0)
 # ---- battery on the back of the joined band (inside the band height), curved to the skull
 BA = (160, 170, 180, 190, 200); ib = NB // 2; zmid = GT[ib][0] - TUCK + (WB + TUCK) / 2; BZ = (zmid - WB * .42, zmid + WB * .42)
 BI = TOP_OFF + TH * .3; BO = BI + .012
@@ -155,7 +212,7 @@ ob["gear_id"] = "HEAD.LAMP.BAND_01"; ob["per_player"] = True
 # ---- texture (128): painted, worn. pid map per region.
 rng = np.random.default_rng(7); yy, xx = np.mgrid[0:TS, 0:TS]; pid = np.zeros((TS, TS), int)
 def reg(R, k): x0, y0, x1, y1 = [int(round(c * TS)) for c in R]; pid[y0:y1, x0:x1] = k
-for R, k in ((R_BAND, 1), (R_TOP, 1), (R_HOUS, 2), (R_PLATE, 3), (R_BATT, 4), (R_LENS, 5)): reg(R, k)
+for R, k in ((R_BAND, 1), (R_TOP, 1), (R_HOUS, 2), (R_PLATE, 3), (R_BATT, 4), (R_LENS, 5)) + (((R_STEEL, 6),) if MOUNT else ()): reg(R, k)
 def noise(sc, seed):
     r = np.random.default_rng(seed); g = r.random((TS // sc + 2, TS // sc + 2)); xs = xx / sc; ys = yy / sc; x0 = xs.astype(int); y0 = ys.astype(int); fx = xs - x0; fy = ys - y0
     return (g[y0, x0] * (1 - fx) + g[y0, x0 + 1] * fx) * (1 - fy) + (g[y0 + 1, x0] * (1 - fx) + g[y0 + 1, x0 + 1] * fx) * fy
@@ -182,7 +239,7 @@ if CLEAN:                                                                   # HO
     hv = np.where(pid == 2, (yy - int(R_HOUS[1] * TS)) / ((R_HOUS[3] - R_HOUS[1]) * TS), 0.)
     n6 = noise(6, 11); n12 = noise(12, 12)
     col[pm] = (np.array([.24, .25, .20]) * (.88 + .22 * n12 + .08 * n6)[..., None])[pm]; rough[pm] = .64 + .14 * n12[pm]; metal[pm] = 0
-    ch2 = pm & (n6 * .65 + n12 * .35 > .74); col[ch2] = np.array([.38, .38, .37]) * (.9 + .15 * n12[ch2])[..., None]; metal[ch2] = 1; rough[ch2] = .42   # chips: whole patches
+    ch2 = pm & (n6 * .65 + n12 * .35 > np.where(pid == 3, .82 if MOUNT else .74, .74))   # fewer chips on the (now visible) base plate; col[ch2] = np.array([.38, .38, .37]) * (.9 + .15 * n12[ch2])[..., None]; metal[ch2] = 1; rough[ch2] = .42   # chips: whole patches
     ex2 = (pid == 2) & (hv > .6) & (hv < .82); wear = ex2 & (n6 > .35)                                                     # lip worn to steel in long runs
     col[ex2] = np.array([.27, .28, .24]); col[wear] = np.array([.36, .36, .35]) * (.92 + .12 * n12[wear])[..., None]; metal[wear] = 1; rough[ex2] = .45
     rib = (pid == 2) & (((yy - int(R_HOUS[1] * TS)) % 4) == 0) & (hv < .5); col[rib] *= 1.12                              # ribs (height set above)
@@ -190,6 +247,10 @@ if CLEAN:                                                                   # HO
     rim = up & (n12 * .7 + n6 * .3 > .52); col[rim] = col[rim] * .7 + np.array([.62, .66, .72]) * .3                       # rime in soft drifts on the upper half
     g2 = pm & (n12 < .33); col[g2] *= (.8 + .5 * n12[g2])[..., None]                                                       # grime in broad low spots
     wn = np.where(pm, .5, wn)                                                                                             # no grain in the normal there
+if MOUNT:                                                                  # bare dark steel for bolt heads + rivets, smooth wear, no grain
+    st6 = pid == 6; n5 = noise(5, 14); col[st6] = (np.array([.30, .30, .29]) * (.8 + .35 * n5)[..., None])[st6]; metal[st6] = 1; rough[st6] = .38 + .15 * n5[st6]
+    rs = st6 & (n5 < .3); col[rs] = col[rs] * .7 + np.array([.24, .17, .11]) * .3                                          # a little rust in the recesses
+    wn = np.where(st6, .5, wn)
 bt = pid == 4; col[bt] = (np.array([.12, .12, .12]) * (.8 + .4 * n1) [..., None])[bt]; rough[bt] = .75
 lbl = bt & (xx > 12) & (xx < 40) & (yy > 84) & (yy < 96); col[lbl] = np.array([.42, .40, .32]) * (.6 + .5 * n2[lbl])[..., None]   # scuffed label patch, no text
 col[bt & (n2 * .5 + wn * .5 > .8)] *= 1.9                                                          # scratches
@@ -232,6 +293,6 @@ F = {"name": "PL_HeadLamp_01", "gear_id": "HEAD.LAMP.BAND_01", "per_player": Tru
      "materials": ["PL_HeadLamp_01 (webbing, painted metal, battery)", "PL_HeadLamp_01_Lens (lens: drive emission/light here)"],
      "texture": f"{TS}x{TS}: A, T (tint mask = webbing), R, M, N; nearest filtering", "bone": "mixamorig:Head 100 %",
      "beam_origin_head_space_m": [round(c, 4) for c in inv @ org], "beam_dir_head_space": [round(c, 4) for c in (inv.to_3x3() @ ax).normalized()],
-     "beam_origin_world_rest_m": [round(c, 4) for c in org], "min_gap_to_goggles_mm": round(cl_ * 1000, 1), "lens_scale_vs_v1": LS, "lens_diameter_mm": round(2 * RH * .78 * 1000, 1), "housing_diameter_mm": round(2 * RH * 1000, 1), "band": "directly above the goggle band, lower edge overlapping its top edge by %d mm on the outside, %d mm tall" % (round(OVL * 1000), round(WB * 1000))}
+     "beam_origin_world_rest_m": [round(c, 4) for c in org], "min_gap_to_goggles_mm": round(cl_ * 1000, 1), "lens_scale_vs_v1": LS, "lens_diameter_mm": round(2 * RH * .78 * 1000, 1), "housing_diameter_mm": round(2 * RH * 1000, 1), "mount": ("v05 modelled mount: base plate over the band, slot bars, yoke arms, hex pivot bolts, 2 strap rivets" if MOUNT else "none"), "band": "directly above the goggle band, lower edge overlapping its top edge by %d mm on the outside, %d mm tall" % (round(OVL * 1000), round(WB * 1000))}
 json.dump(F, open(WK + f"/HEADLAMP_facts_{VER}_L{LS:g}.json", "w"), indent=1); print("LAMP", json.dumps(F)); print("LAMPMATS", [m.name for m in me.materials])
 bpy.ops.wm.save_as_mainfile(filepath=WK + f"/HeadLamp_{VER}_L{LS:g}.blend", copy=True); print("LAMP SAVED")

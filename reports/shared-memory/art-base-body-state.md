@@ -209,3 +209,4 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - The hands still wait for the Lead.
 - 2 Jan: HEADLAMP-2 v03 per the director: lamp band directly above the goggle band, 6 mm edge overlap on the outside (lamp2/handover_v03_L*, HEADLAMP2_v03_phone.jpg). HELD.
 - 2 Jan: director APPROVED shoulder pad (released to Coder) + lamp v03 2x; fresh clean housing maps written into lamp2/handover_v03_L2/tex (old in tex_v03_L2_speckled_backup). Hands wait for the finger skeleton.
+- 2 Jan: HEADLAMP-2 v05 (2x) modelled mount (slotted base plate, yoke arms, hex pivot bolts, strap rivets), 622 tris, lamp2/handover_v05_L2, sheet HEADLAMP2_v05_mount_phone.jpg. HELD. Plate no longer runs up the crown.

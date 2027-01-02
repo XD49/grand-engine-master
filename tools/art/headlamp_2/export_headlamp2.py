@@ -12,7 +12,9 @@ bpy.context.view_layer.objects.active = ARM
 bpy.ops.export_scene.fbx(filepath=f"{OUT}/PL_HeadLamp_01.fbx", use_selection=True, object_types={"ARMATURE", "MESH"}, apply_scale_options="FBX_SCALE_ALL",
                          axis_forward="-Z", axis_up="Y", add_leaf_bones=False, bake_anim=False, use_custom_props=True,
                          path_mode="STRIP", embed_textures=False, mesh_smooth_type="FACE", use_armature_deform_only=True)
-for f in os.listdir(WK + "/tex"):
-    if f.startswith("PL_HeadLamp_01"): shutil.copyfile(f"{WK}/tex/{f}", f"{OUT}/tex/{f}")
+TD = WK + f"/tex{FT}_L{LS}" if FT and os.path.isdir(WK + f"/tex{FT}_L{LS}") else WK + "/tex"   # versioned maps (tex_v05_L2) win over the shared v02/v03 set
+print("TEXDIR", TD)
+for f in os.listdir(TD):
+    if f.startswith("PL_HeadLamp_01"): shutil.copyfile(f"{TD}/{f}", f"{OUT}/tex/{f}")
 shutil.copyfile(WK + f"/HEADLAMP_facts{FT}_L{LS}.json", OUT + "/HEADLAMP_facts.json")
 print("LAMPMATS", [m.name for m in o.data.materials]); print("LAMP EXPORTED", OUT, sum(len(p.vertices) - 2 for p in o.data.polygons), "tris", len(o.data.vertices), "verts")
