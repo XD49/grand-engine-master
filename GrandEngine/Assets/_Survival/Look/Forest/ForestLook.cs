@@ -107,7 +107,7 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
 
         // THE AIR: one full-screen triangle, drawn for whichever camera draws (nothing here knows a player). What depends on the camera (the ground under it, the fires
         // near it) is written just before that camera draws.
-        GameObject veil; Material veilMat; Mesh veilMesh; TerrainOne land; readonly List<Light> fires = new List<Light>(); float nextFires; readonly Light[] pick = new Light[4]; readonly float[] pickD = new float[4];
+        GameObject veil; Material veilMat; Mesh veilMesh; TerrainOne land; readonly List<Light> fires = new List<Light>(); float nextFires; readonly Light[] pick = new Light[4]; readonly float[] pickD = new float[4]; readonly Vector3[] pickAt = new Vector3[4]; readonly float[] pickS = new float[4];
         public int Fires => fires.Count;
         void Air(bool on)
         {
@@ -149,15 +149,15 @@ static readonly int idAir = Shader.PropertyToID("_GEF_Air"), idAir2 = Shader.Pro
             for (int k = 0; k < 4; k++) { pick[k] = null; pickD[k] = 80f * 80f; }
             foreach (var l in fires)
             {
-                if (!l || !l.isActiveAndEnabled || l.intensity <= 0f) continue; float d = (l.transform.position - at).sqrMagnitude;
-                for (int k = 0; k < 4; k++) if (d < pickD[k]) { for (int j = 3; j > k; j--) { pick[j] = pick[j - 1]; pickD[j] = pickD[j - 1]; } pick[k] = l; pickD[k] = d; break; }
+                if (!l || !l.isActiveAndEnabled || l.intensity <= 0f) continue; var lp = l.transform.position; float share = 1f; LampAir.Own?.Invoke(l, ref lp, ref share); if (share <= 0f) continue; float d = (lp - at).sqrMagnitude; // FIRE-LIGHT-FIX-1: a fire says where its lit air is and how much
+                for (int k = 0; k < 4; k++) if (d < pickD[k]) { for (int j = 3; j > k; j--) { pick[j] = pick[j - 1]; pickD[j] = pickD[j - 1]; pickAt[j] = pickAt[j - 1]; pickS[j] = pickS[j - 1]; } pick[k] = l; pickD[k] = d; pickAt[k] = lp; pickS[k] = share; break; }
             }
             for (int k = 0; k < 4; k++)
             {
                 var l = pick[k]; if (!l) { Shader.SetGlobalVector(idL[k], Vector4.zero); Shader.SetGlobalVector(idC[k], Vector4.zero); continue; }
-                var p = l.transform.position; var c = l.color.linear; float top = Mathf.Max(c.r, Mathf.Max(c.g, c.b), 1e-3f);
+                var p = pickAt[k]; var c = l.color.linear; float top = Mathf.Max(c.r, Mathf.Max(c.g, c.b), 1e-3f);
                 Shader.SetGlobalVector(idL[k], new Vector4(p.x, p.y, p.z, Mathf.Max(l.range, 1f)));
-                Shader.SetGlobalVector(idC[k], (Vector4)(c / top * Mathf.Sqrt(l.intensity)));
+                Shader.SetGlobalVector(idC[k], (Vector4)(c / top * (Mathf.Sqrt(l.intensity) * pickS[k])));
             }
         }
 

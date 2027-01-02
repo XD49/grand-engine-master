@@ -1,0 +1,131 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GE.Survival.Core;
+using GE.Survival.CrashWatch;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.Look.Forest;
+using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
+using GE.Survival.LoopScene.EditorTools;
+using GE.Survival.One;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Searcher.EditorTools
+{
+    // FIRE-LIGHT-FIX-1's check in the director's own world at night, batch:
+    //   -executeMethod GE.Survival.Searcher.EditorTools.FireBallGate.RunAndQuit -fbOut <folder> -mySwitches <his csv>
+    // Before and after stills, and what draws the ball: each thing that glows is taken out alone. What the check forces is said by FORCED.
+    [InitializeOnLoad]
+    public static class FireBallGate
+    {
+        static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        static readonly string dir = Arg("-fbOut"); static int fails, frame = -1, errs;
+        static readonly Stack<IEnumerator> stack = new Stack<IEnumerator>();
+        static FireBallGate() { if (dir != null) EditorApplication.update += Step; }
+        static void Say(string s) { Debug.Log("FIREBALL " + s); File.AppendAllText(Path.Combine(dir, "fireball.txt"), s + "\n"); }
+        static void Check(bool ok, string s) { if (!ok) fails++; Say((ok ? "PASS " : "FAIL ") + s); }
+        public static void RunAndQuit() { Directory.CreateDirectory(dir); File.Delete(Path.Combine(dir, "fireball.txt")); LoopSceneTools.Land().seed = int.TryParse(Arg("-fbSeed"), out int s) ? s : 1; EditorApplication.delayCall += () => SleeperStart.Play(); }
+        static void Step()
+        {
+            if (!EditorApplication.isPlaying || Time.frameCount == frame) return;
+            if (frame < 0) Application.logMessageReceived += (m, t, k) => { if (k == LogType.Exception || k == LogType.Error || k == LogType.Assert) { errs++; if (errs < 6) Say("  error: " + m); } };
+            frame = Time.frameCount; if (GateInput.On) GateInput.Tick();
+            try { if (stack.Count == 0) stack.Push(Run()); while (stack.Count > 0) { var top = stack.Peek(); if (!top.MoveNext()) { stack.Pop(); continue; } if (top.Current is IEnumerator inner) { stack.Push(inner); continue; } return; } } catch (System.Exception e) { fails++; Say("EXCEPTION " + e); }
+            EditorApplication.update -= Step; Say($"errors in the run: {errs}"); Say($"RESULT FIREBALL: {(fails == 0 ? "PASSED" : fails + " FAILED")}"); EditorApplication.Exit(fails == 0 ? 0 : 1);
+        }
+
+        static OneRig one; static ColdBody body; static WoodFireRig wood; static CrashWatchRig cw; static Transform Him => one.Valley.Player.transform;
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        static void Keep() { if (body && !body.Dying) { body.Warmth = 100f; body.Health = 100f; } }
+        static IEnumerator Wait(float s) { float u = Time.time + s; while (Time.time < u) { Keep(); yield return null; } }
+        static IEnumerator Frames(int n) { for (int i = 0; i < n; i++) { Keep(); yield return null; } }
+        const int W = 1280, H = 720;
+        static Camera eye; static RenderTexture rt;
+        // from his own camera as it stands (or from a place), with the game's own post
+        static Color32[] Still(string name, Vector3? from = null, Vector3 to = default)
+        {
+            if (!eye) { eye = new GameObject("fireball still").AddComponent<Camera>(); rt = new RenderTexture(W, H, 24); }
+            var main = one.Valley.Camera.Cam; eye.CopyFrom(main); eye.enabled = false; LookTest.PostOn(eye); eye.targetTexture = rt; eye.aspect = (float)W / H;
+            if (from.HasValue) { eye.transform.position = from.Value; eye.transform.LookAt(to); } else eye.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+            eye.Render(); RenderTexture.active = rt; var t = new Texture2D(W, H, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, W, H), 0, 0); t.Apply(); RenderTexture.active = null;
+            if (name != null) File.WriteAllBytes(Path.Combine(dir, name + ".png"), t.EncodeToPNG()); var px = t.GetPixels32(); Object.Destroy(t); return px;
+        }
+        // the mean red of a small patch round a place in the world, as the last still saw it; -1 = not in the picture
+        static float Red(Color32[] px, Vector3 at, int r = 6)
+        {
+            var v = eye.WorldToViewportPoint(at); int x = (int)(v.x * W), y = (int)(v.y * H); if (v.z <= 0f || x < r || y < r || x >= W - r || y >= H - r) return -1f;
+            float s = 0f; int n = 0; for (int i = -r; i <= r; i++) for (int j = -r; j <= r; j++) { s += px[(y + j) * W + x + i].r; n++; } return s / n;
+        }
+        static string Lamps(FireView v) => string.Join("; ", v.GetComponentsInChildren<Light>().Select(l => $"{l.name} on {l.enabled} strength {l.intensity:0.0000} reach {l.range:0.0000} at {l.transform.position - v.transform.position:0.000}"));
+        static FireView Biggest() => FireView.All.Where(v => v && v.isActiveAndEnabled && !v.Held).OrderByDescending(v => v.KwShown).FirstOrDefault();
+
+        static IEnumerator Run()
+        {
+            float up = Time.realtimeSinceStartup;
+            while (!(one = Object.FindAnyObjectByType<OneRig>()) || !one.Ready || !(cw = CrashWatchRig.I) || !cw.Built || CrashWatchRestart.BlackUp || !(wood = Object.FindAnyObjectByType<WoodFireRig>()) || wood.W == null) { if (Time.realtimeSinceStartup - up > 900f) { Check(false, "the world came up (900 s)"); yield break; } yield return null; }
+            body = Object.FindAnyObjectByType<ColdBody>(); foreach (var d in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) d.enabled = false;
+            Say($"switches: no_air_ball {FireAirGlow.On}, torch_light_at_tip {TorchTip.On}, airglow {ForestLook.AirGlow}, airshafts {ForestLook.AirShafts}, light_follows_warmth {FireLight.On}, torch {LoopTorch.On}"); Check(FireAirGlow.On && TorchTip.On, "both are on without a row in his file");
+            var c = one.Clock; c.Set(DayClock.DayS(c.S) + 0.35f * DayClock.NightS(c.S)); Say($"FORCED: the clock set to {c.Face}"); yield return Wait(8f);
+            yield return Fire(); yield return Torch();
+        }
+
+        static IEnumerator Fire()
+        {
+            var v = Biggest(); Check(v, "a fire burns"); if (!v) yield break;
+            foreach (var o in FireView.All.Where(o => o && o.isActiveAndEnabled)) Say($"  fire {o.KwShown:0.0} kW, {Flat(o.transform.position - v.transform.position).magnitude:0.0} m from the biggest: {Lamps(o)}");
+            // 8 m from it, where nothing stands between
+            Vector3 best = Him.position; float bq = -1f; var f = v.transform.position + Vector3.up * 1.2f;
+            for (int k = 0; k < 36; k++) { var d = Quaternion.Euler(0f, k * 10f, 0f) * Vector3.forward; var p = v.transform.position + d * 8f; p.y = cw.T.Player.SupportHeight(p.x, p.z) + 1.6f; float q = 0f; for (int j = 0; j < 4; j++) if (!Physics.Linecast(p + d * 2.5f + Vector3.up * 0.6f, f + Vector3.up * j)) q++; if (Mathf.Abs(p.y - 1.6f - v.transform.position.y) > 2f) q -= 3f; if (q > bq) { bq = q; best = p; } }
+            best.y -= 1.5f; var to = v.transform.position - best; float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; cw.T.Player.Teleport(best, yaw); one.Valley.Camera.ResetView(yaw); Say($"FORCED: put 8 m from the biggest fire, {v.KwShown:0.0} kW"); yield return Wait(4f);
+            v = FireView.All.Where(o => o && o.isActiveAndEnabled && !o.Held).OrderBy(o => Flat(o.transform.position - v.transform.position).magnitude).First();
+            var near = v.Lamp; var far = v.GetComponentsInChildren<Light>().FirstOrDefault(l => l != near && l.enabled);
+            string was = Lamps(v); FireAirGlow.On = false; var a = Still("fire_1_before"); string off = Lamps(v); FireAirGlow.On = true; var b = Still("fire_2_after"); string on = Lamps(v);
+            Say("  lamps: " + was); Check(was == off && was == on, "the fire's lamps are the same with it on and off");
+            foreach (var l in new[] { near, far }) if (l) Say($"  red in the picture at '{l.name}' ({l.transform.position.y - v.transform.position.y:0.0} m over the fire): before {Red(a, l.transform.position):0}, after {Red(b, l.transform.position):0}");
+            // above the frame of his own camera: looked at from his place, a little up
+            var eyeAt = one.Valley.Camera.Cam.transform.position; var aim = far ? (near.transform.position + far.transform.position) * 0.5f : near.transform.position;
+            FireAirGlow.On = false; a = Still("fire_3_before_up", eyeAt, aim); FireAirGlow.On = true; b = Still("fire_4_after_up", eyeAt, aim);
+            foreach (var l in new[] { near, far }) if (l) { float ra = Red(a, l.transform.position), rb = Red(b, l.transform.position); Say($"  looking up, red at '{l.name}': before {ra:0}, after {rb:0}"); if (l == far && ra >= 0f) Check(ra > rb + 15f, "the ball at the high lamp was there before and is gone"); }
+            // what else glows there: each taken out alone, in the same frame
+            FireAirGlow.On = false; var quads = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Where(r => r.enabled && r.name == "Halo (look test)").ToArray(); foreach (var r in quads) r.enabled = false; Still("fire_5_before_no_halo", eyeAt, aim); foreach (var r in quads) r.enabled = true;
+            FireAirGlow.On = true; foreach (var r in quads) r.enabled = false; Still("fire_6_after_no_halo", eyeAt, aim); foreach (var r in quads) r.enabled = true;
+            bool g = ForestLook.AirGlow, s = ForestLook.AirShafts; FireAirGlow.On = false; ForestLook.AirGlow = ForestLook.AirShafts = false; yield return Frames(3); Still("fire_7_before_lit_air_off", eyeAt, aim); ForestLook.AirGlow = g; ForestLook.AirShafts = s; FireAirGlow.On = true; yield return Frames(3);
+        }
+
+        static FireView Held() => FireView.All.FirstOrDefault(v => v && v.isActiveAndEnabled && v.Held);
+        static bool Off(out float m) { m = 0f; var v = Held(); if (!v || !v.Lamp || !TorchTip.Flame(v, out var f)) return false; m = (v.Lamp.transform.position - f).magnitude; return true; }
+        static IEnumerator Torch()
+        {
+            // away from the fires, on open snow
+            var away = Flat(Him.position - Biggest().transform.position).normalized; Vector3 at = Him.position; for (float d = 25f; d < 60f; d += 5f) { at = Him.position + away * d; at.y = cw.T.Player.SupportHeight(at.x, at.z); if (!Physics.CheckSphere(at + Vector3.up * 1.6f, 1.2f)) break; }
+            float yaw = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg; cw.T.Player.Teleport(at + Vector3.up * 0.1f, yaw); one.Valley.Camera.ResetView(yaw); Say("FORCED: put on open snow away from the fires"); yield return Wait(3f);
+            var q = Him.position + Him.forward * 0.6f + Vector3.up * 0.3f; var p = wood.W.MakeOf("stick", 4f, 0.9f, 0f, q - Vector3.right * 0.45f, q + Vector3.right * 0.45f); Lit(p); wood.W.Pieces.Add(p); yield return Frames(2);
+            bool took = wood.TakeIntoHand(p); Lit(p); yield return Wait(2f); Check(took && wood.Live == p && Held(), "FORCED: a burning stick is in the hand"); if (!Held()) yield break;
+            yield return Pair("torch_1", "fresh"); GateInput.Begin(); GateInput.Hold(Key.W, true); yield return Follow("walking", 4f); GateInput.Hold(Key.W, false);
+            float burn = LoopTorch.S.burnGs; LoopTorch.S.burnGs = burn * 10f; yield return Follow("burning shorter (FORCED: ten times as fast)", 14f); LoopTorch.S.burnGs = burn;
+            float drawn = LoopTorch.I && LoopTorch.I.Torches.TryGetValue(p, out var t) ? t.Drawn : -1f; Say($"  {drawn * p.Len:0.00} m of {p.Len:0.00} m left"); yield return Pair("torch_2_short", "burnt shorter");
+            wood.SetDown(); float u = Time.time + 6f; while (Time.time < u && p.Held) yield return null; yield return Wait(1f);
+            var v = FireView.All.Where(o => o && o.isActiveAndEnabled && !o.Held && o.Feet.Count > 0).OrderBy(o => (o.transform.position - p.Mid).magnitude).FirstOrDefault();
+            if (!v || (v.transform.position - p.Mid).magnitude > 1.5f) { Say("  set down: it does not burn on the ground (not judged)"); yield break; }
+            TorchTip.Flame(v, out var f); var l = v.Lamp.transform.position; Say($"  set down: the lamp is {Flat(l - f).magnitude:0.00} m beside the flame, {l.y - f.y:0.00} m over it"); Check(Flat(l - f).magnitude < 0.05f, "set down: the lamp is over the burning end"); Still("torch_3_set_down");
+        }
+        static void Lit(WoodPiece p) { for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; p.S[i].Charred = true; } }
+        static IEnumerator Pair(string name, string what)
+        {
+            TorchTip.On = false; FireAirGlow.On = false; yield return Frames(3); Off(out float was); Still(name + "_before"); Side(name + "_before_side");
+            TorchTip.On = true; FireAirGlow.On = true; yield return Frames(3); bool h = Off(out float now); Still(name + "_after"); Side(name + "_after_side");
+            Check(h && now < 0.02f, $"{what}: the lamp is {now:0.000} m from the torch's flame, before {was:0.00} m");
+        }
+        static void Side(string name) { var c = Him.position + Vector3.up * 1.3f; Still(name, c - Him.forward * 2f + Him.right * 1.6f + Vector3.up * 0.3f, c + Him.forward * 0.4f); }
+        static IEnumerator Follow(string what, float s)
+        {
+            float u = Time.time + s, most = 0f; int n = 0, none = 0; var from = Him.position; while (Time.time < u) { Keep(); yield return new WaitForEndOfFrame(); if (Off(out float m)) { most = Mathf.Max(most, m); n++; } else none++; }
+            Check(n > 20 && most < 0.02f, $"{what} {s:0} s, {Flat(Him.position - from).magnitude:0.0} m: the lamp never more than {most:0.000} m from the flame ({n} frames, {none} without a torch)");
+        }
+    }
+}

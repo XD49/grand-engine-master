@@ -487,7 +487,7 @@ namespace GE.Survival.FireScene
             float dist = Vector3.Distance(cam.transform.position, l.transform.position);
             // sized by the light's strength (a fire's lamp is kept short)
             float size = (0.6f + 0.5f * Mathf.Pow(l.intensity, 0.3f)) * settings.haloSize * (1f + dist / Mathf.Max(1f, settings.haloSpread)); var t = r.transform;
-            t.position = l.transform.position + Vector3.up * 0.25f; t.rotation = Quaternion.LookRotation(t.position - cam.transform.position); t.localScale = Vector3.one * size;
+            t.position = l.transform.position + Vector3.up * (TorchTip.InHand(l) ? 0f : 0.25f); t.rotation = Quaternion.LookRotation(t.position - cam.transform.position); t.localScale = Vector3.one * size;
             // softer up close, where the flame itself is seen. (12-12 pass 2: this line used to sit after a comment and never ran:
             // the halo drew with its material's colour and radius, not the light's)
             mpb.Clear(); mpb.SetColor(ColorId, l.color * Mathf.Pow(l.intensity, 0.6f) * settings.haloGain * Mathf.Clamp01(Weight) * Mathf.Lerp(0.4f, 1f, Mathf.Clamp01(dist / 20f)));
@@ -517,7 +517,8 @@ namespace GE.Survival.FireScene
                 var lp = l.transform.localPosition; lp.y = Mathf.Max(lp.y, s.fireLampUp * best.FlameM, best.Held ? 0f : s.fireLampMinUp); l.transform.localPosition = lp;
                 // pass 3: the torch's light held out from the body, forward and on the camera's side (the body hid the ground it lit);
                 // only the light moves, the burning stick stays where the hands hold it
-                if (best.Held && heldOut.HasValue) l.transform.position = heldOut.Value;
+                // FIRE-LIGHT-FIX-1: in the torch's own flame (fire.torch_light_at_tip); off: held out as it was
+                if (!TorchTip.Place(l) && best.Held && heldOut.HasValue) l.transform.position = heldOut.Value;
             }
         }
         public Light TorchLamp(Vector3 near, float within = 2.5f)

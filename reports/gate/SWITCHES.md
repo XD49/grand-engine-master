@@ -1199,3 +1199,17 @@ Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and, for the 1
 - **Default: OFF.** Off is today.
 - **To turn it on:** write `look.snow_wells,1`
 - **To turn it off again:** delete the row, or write `look.snow_wells,0`
+
+### No orange ball over a fire
+
+- **Its name in the file:** `fire.no_air_ball`
+- **What it does:** the night look's lit air (`look.forest_airglow`) is not drawn at a big fire (5 kW and more, row `fire.air_glow_most_kw`; fading out from half of that) nor at the high second lamp over a fire. A small fire's and a torch's sits in the flame. No lamp is changed. With it the dark rays behind trunks (`look.forest_airshafts`) go too at a big fire: they are cut out of that lit air.
+- **Default: ON.**
+- **To turn it off (the old way):** write `fire.no_air_ball,0`
+
+### The torch's light at its burning end
+
+- **Its name in the file:** `fire.torch_light_at_tip`
+- **What it does:** the lamp of a burning stick in the hand sits in its flame and follows it, each torch by itself. Before, it hung at a set place beside the body. Dropped or thrown, it is over the burning end, as high over the snow as before.
+- **Default: ON.**
+- **To turn it off (the old way):** write `fire.torch_light_at_tip,0`

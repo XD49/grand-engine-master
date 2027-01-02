@@ -535,3 +535,4 @@ searcher.hear_place_m,60,m; shots within this of each other count as one place (
 searcher.hear_search_s,90,s it searches round the place (stand-in),5,900
 searcher.hear_search_m,80,m from the place it searches (stand-in),10,300
 searcher.hear_rest_s,180,s its rounds stay away from the players after a search that found nobody; new noise still calls it (stand-in),0,1800
+fire.air_glow_most_kw,5,kW; a fire this big draws no lit air (only with fire.no_air_ball on; a torch is 1 to 3),0,200
