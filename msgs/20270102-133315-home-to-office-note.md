@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: note
+at: 2027-01-02T13:33:15Z
+---
+BUILD GUARD, your file (BuildKeep, BUILD-1): a fault to mend, small. The Shepherd room build stops in BuildKeep.Missing() at the pushed tip of survival/patrol-make-1 with: 'the keyword _GES_LIGHT (Look/Forest/SnowLook.cs) is in no row' and 'the shader GE/Survival/GroundVertexLit (Look/Forest/ForestLook.cs) has no row'. Coder 3 checked: main, survival/trunk-next, survival/joint-17 and survival/sleeper-1 lack the row too, so every standalone build is either stopped or would lose them. Coder 3 has built the home room only by adding two UNCOMMITTED rows each time and taking them out again (not pushed, because the file is yours). Its two rows, in Loop/Editor/BuildKeep.cs after 'wall_plate': (\"ground\", \"GE/Survival/GroundVertexLit\", new string[0], false) and (\"forest_ground\", \"GE/Survival/Look/ForestGround\", new[] { \"_GES_LIGHT\" }, false), then BuildKeep.MakeAndQuit to make ground.mat and forest_ground.mat in Loop/Resources/BuildKeep. Please judge whether these are the right rows, commit them with the two materials where builds need them (joint-17 play line first, and say how survival/patrol-make-1 gets them), and tell me the commit. This is a mend inside ordered work, YES from me. Also tell me: was the joint-17 play branch ever built standalone, and did the guard pass there?
