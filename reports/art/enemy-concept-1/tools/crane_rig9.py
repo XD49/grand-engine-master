@@ -89,8 +89,10 @@ EV8 = ("_c = lambda n_: R0[n_]\n"
        "core_glow_combo_time=GLOW, combo_frame_of=_o)\n")
 sub("NAME = 'PH_ShepherdCrane_s0_v06_%s'" % TAG, "NAME = 'PH_ShepherdCrane_s0_v09_%s'" % TAG)
 # ---- v09 waist: the exhaust of the walk drive is cut down to a stub under the body's new bottom (the tall stack stood where the turned body sweeps)
-sub("tp = Vector((Xb - 0.56, ysk, hz + 1.24))", "tp = Vector((Xb - 0.62, ysk, hz + 0.46))")
-sub("tp2 = Vector((Xb - 0.24, ysk, hz + 1.02))", "tp2 = Vector((Xb - 0.30, ysk, hz + 0.50))")
+DEEP = os.environ.get('WAIST') == 'DEEP'        # SHEPHERD-19: WAIST=DEEP keeps v06's deep body, long rags and tall stack (only the parenting to SlewRing stays), for the waist option stills
+if not DEEP:
+    sub("tp = Vector((Xb - 0.56, ysk, hz + 1.24))", "tp = Vector((Xb - 0.62, ysk, hz + 0.46))")
+    sub("tp2 = Vector((Xb - 0.24, ysk, hz + 1.02))", "tp2 = Vector((Xb - 0.30, ysk, hz + 0.50))")
 # ---- the SLEW RING: a drum between the thigh hubs, toothed, with two cheeks that carry the body's pitch axle. Its own object, child of Hips; the Body hangs on it.
 sub("PIV['Emit_WalkDrive'] = tp.copy()", "PIV['Emit_WalkDrive'] = tp.copy(); STATIC['SlewRing'] = 'Hips'; PIV['SlewRing'] = HP.copy(); mset('Steel'); cyl('SlewRing', HP + Vector((0, 0, -0.27)), HP + Vector((0, 0, 0.22)), 0.33, segs=12); cyl('SlewRing', HP + Vector((0, 0, 0.22)), HP + Vector((0, 0, 0.29)), 0.36, segs=12); cyl('SlewRing', HP + Vector((0, 0, -0.27)), HP + Vector((0, 0, -0.20)), 0.36, segs=12)\n"
     "for _a in range(0, 360, 30): cyl('SlewRing', HP + Vector((0.31 * math.cos(R(_a)), 0.31 * math.sin(R(_a)), 0.04)), HP + Vector((0.37 * math.cos(R(_a)), 0.37 * math.sin(R(_a)), 0.04)), 0.045, segs=4)\n"
@@ -111,6 +113,7 @@ _o = cv(PIV['Rags']) - _bp; _ps = [v_.co + _o for v_ in OBJ['Rags'].data.vertice
 for v_, p_ in zip(OBJ['Rags'].data.vertices, _ps): v_.co = Vector((p_.x, -1.62 + 0.12 * (p_.y - _y0) / (_y1 - _y0), 0.05 + 0.75 * (p_.z - _z0) / (_z1 - _z0))) - _o      # the rags: short, and hung from the front edge, outside the hip guards' sweep
 for _n in ('Core', 'Emit_Core'): OBJ[_n].location.z += 0.07
 '''
+if DEEP: WAIST = "OBJ['Body'].parent = OBJ['SlewRing']; OBJ['Body'].location = (0, 0, 0)\n"
 sub("A0 = {k: v[1] for k, v in N0.items()}", WAIST + "A0 = {k: v[1] for k, v in N0.items()}")
 sub("exec(_clips.replace(\"json.dump(INFO, open(\", EVSRC + \"json.dump(INFO, open(\")", "exec(COMBOFIX(_clips).replace(\"json.dump(INFO, open(\", EVSRC + \"json.dump(INFO, open(\")")
 src = src.replace("crane_rig6%s" % STYLE, "crane_rig9%s" % STYLE).replace("crane_piv6%s" % STYLE, "crane_piv9%s" % STYLE)

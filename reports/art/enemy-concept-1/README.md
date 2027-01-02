@@ -2,7 +2,20 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-18: Crane v09, the combo as a WEIGHT pass + turning ring at the waist, A mecha only (newest). Shown to the Lead; STOPPED
+## STATUS 2 Jan 2027, SHEPHERD-19: three waist options as stills (newest). Shown to the Lead; WAITS for the director's pick
+
+Director on v09, 2 Jan: "i also dont like the cut at the waist. Remove the cut. Lets think of something else"; swings should start with the hammer over the shoulder; "the animation time is almost ok tho". Paint is LOCKED (bone white on the eight plates only, black steel, the core the only red).
+
+| File | What it is |
+|---|---|
+| `SHEPHERD19_waist_options.jpg` | A skirt + ring wall, B no waist turn (feet), C the shoulder turns. Same pose (frame 647, turned 84 degrees), side and three-quarter, what cuts and what it costs |
+| `tools/waist19.py` | Builds each option in memory on a .blend and renders it through look10.py, or measures what passes through what (`OPT=A/B/C ACT=render/measure`). Saves nothing |
+| `tools/crane_rig9.py` | New switch `WAIST=DEEP`: v06's deep body with v09's motion (for B and C). Give it a scratch output folder with a copy of `textures/`, or it overwrites v09 |
+
+Measured (all combo frames 571 to 1109): A adds belly plate / flank plates / core into the ring wall in the slam only (frames 882 to 1059), free turn 180 degrees each way in the test pose; B adds nothing; C adds 18 pairs (lamp, raised arm, staff into body and hood), free turn 30 degrees out to 75 in. B's "about 50 degrees a swing from the feet" is my estimate, not a measurement.
+Next, after the pick: v10 poses (each swing from the hammer high over the shoulder, a full swing), timing kept, no joint in the staff yet.
+
+## STATUS 2 Jan 2027, SHEPHERD-18: Crane v09, the combo as a WEIGHT pass + turning ring at the waist, A mecha only. Shown to the Lead; STOPPED
 
 The director, 2 Jan: "The animation should show that the hammer is really heavy.. and it if need to be slow then slow. To show the weight and scale. Keep the staff long." Also decided: "Mecha" (B knight dropped, files kept), turning ring "Yes", bone white on the armour.
 
