@@ -15,7 +15,7 @@ namespace GE.Survival.Loop.Grid
     //   The ghost is green where the count holds the new piece, red with the words where it does not.
     public sealed partial class GridBuild
     {
-        int aimBA, aimBD, beamTurn, aimBLen = 2; GameObject ghostBeam; Material beamGhostMat;
+        int aimBA, aimBD, beamTurn, aimBLen = 2; bool aimTurns; GameObject ghostBeam; Material beamGhostMat; // aimTurns: R picks something where he aims (walk 2)
         /// <summary>The beam's or brace's ghost is drawn this frame</summary>
         public bool GhostBeam => ghostBeam && ghostBeam.activeSelf;
         public int AimBeamAxis => aimBA; public int AimBeamWay => aimBD; public int AimBeamLen => aimBLen; public int BeamTurns => beamTurn;
@@ -44,23 +44,24 @@ namespace GE.Survival.Loop.Grid
         // Aim()'s part for a beam or a brace (groundD: the ground or a block under the crosshair, -1 none)
         void FrameAim(Ray ray, float groundD)
         {
+            aimTurns = false;
             if (!BeamOn) { aimWhy = "beams are off (grid.beam)"; return; }
             float lim = Mathf.Min(groundD < 0f ? float.MaxValue : groundD, reachM + 6f);
             FrameRay(ray, lim, out var hw, out var hb, out var hit);
             Slab s = null; Vector2Int k = default; int a = 0, d = 1, top = 0;
             if (Holding == Piece.Beam)
             {
-                if (hw) { s = hw.S; k = hw.K; top = hw.Level + Up(s); LookWay(s, ray.direction, out a, out d); }
+                if (hw) { s = hw.S; k = hw.K; top = hw.Level + Up(s); LookWay(s, ray.direction, out a, out d); aimTurns = true; }
                 else if (hb && !hb.Brace)
                 {   // carry the row on past the end nearest the crosshair
                     s = hb.S; a = hb.A; top = hb.K; var l = ToLocal(s, hit.point);
-                    bool far = (l - (Vector2)hb.K1).sqrMagnitude < (l - (Vector2)hb.K0).sqrMagnitude;
+                    bool far = Vector2.Dot(l - ((Vector2)hb.K0 + (Vector2)hb.K1) * 0.5f, (Vector2)StepOf(hb.A, hb.D)) > 0f; // BEAM-1 walk 2: the half aimed at, so a 1 m beam (one square) has two ends too
                     d = far ? hb.D : -hb.D; k = (far ? hb.K1 : hb.K0) + StepOf(a, d);
                 }
                 else if (groundD >= 0f)
                 {   // a stone block's top
                     var fs = FoundAt(ray.GetPoint(groundD), out var fk, out _);
-                    if (fs != null && fs.Cells.TryGetValue(fk, out var c) && c.Block) { s = fs; k = fk; top = c.BlockLv; LookWay(s, ray.direction, out a, out d); }
+                    if (fs != null && fs.Cells.TryGetValue(fk, out var c) && c.Block) { s = fs; k = fk; top = c.BlockLv; LookWay(s, ray.direction, out a, out d); aimTurns = true; }
                 }
                 if (s == null) { aimWhy = "aim at a column, wall, block or beam end"; if (hb) { aimHas = true; aimAt = hit.point; } return; }
             }
@@ -74,7 +75,7 @@ namespace GE.Survival.Loop.Grid
                     bool Footed(Vector2Int f) => ground(f.x, f.y) >= top - 2 || at.Contains(new FramePiece(FrameKind.Column, f.x, f.y, top - 2)) || at.Contains(new FramePiece(FrameKind.Wall, f.x, f.y, top - 2)) || at.Contains(new FramePiece(FrameKind.Column, f.x, f.y, top - 3)) || at.Contains(new FramePiece(FrameKind.Wall, f.x, f.y, top - 3));
                     var me = ToLocal(s, Me); var back = k - StepOf(a, 1); var fore = k + StepOf(a, 1);
                     bool bf = Footed(back), ff = Footed(fore); int side = bf != ff ? (bf ? 1 : -1) : ((me - (Vector2)back).sqrMagnitude <= (me - (Vector2)fore).sqrMagnitude ? 1 : -1); // foot on the back side: the brace runs +1 to its top
-                    if (beamTurn % 2 == 1) side = -side;
+                    if (beamTurn % 2 == 1) side = -side; aimTurns = true;
                     d = side; k -= StepOf(a, d); // the foot square
                 }
                 else if (hb && hb.Brace) { s = hb.S; a = hb.A; d = hb.D; top = hb.K - 2; k = hb.K0 - StepOf(a, d); } // the next below in its line

@@ -221,12 +221,13 @@ namespace GE.Survival.Loop.EditorTools
                     Beam(V(2, -6), -1, kF, true, "row F: squares 2,1: 1 m stays open (home's stuck bridge)");
                     // 2+3: the 1 m beam, through the crosshair
                     g.Hold(GridBuild.Piece.Beam); yield return Frames(2);
-                    Check(g.BeamTurns == 0 && g.BuildLine.Contains("R: turn"), $"fault 7: a beam in the hand: R starts at 0 ({g.BeamTurns}) and the hint says 'R: turn' ({g.BuildLine.Contains("R: turn")})");
+                    Check(g.BeamTurns == 0, $"fault 7: a beam in the hand: R starts at 0 ({g.BeamTurns})");
                     { var aimP = g.CellWorld(A, new Vector2(-0.8f, -6f)); aimP.y = A.Level0 + kF * 0.5f - 0.12f; // as home aims: just past the end square's middle, 12 cm under the top
                       yield return GateInput.LookAt(cam, aimP, 0.4f, 600); yield return Seconds(0.3f); yield return GateInput.LookAt(cam, aimP, 0.4f, 600); yield return Seconds(0.3f); for (int w8 = 0; w8 < 30 && !g.AimOk; w8++) yield return null; 
                       { var ct = cam.Cam.transform; var hits = Physics.RaycastAll(new Ray(ct.position, ct.forward), 12f, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
                         Note($"row F aim: camera {ct.position}, forward {ct.forward}, target {aimP} ({Vector3.Angle(ct.forward, aimP - ct.position):0.0} deg off), player {pl.transform.position}; hits: {string.Join("; ", System.Array.ConvertAll(hits, x => $"{x.collider.name} {x.distance:0.00} m"))}"); } }
                     Check(g.AimOk && g.AimBeamLen == 1 && g.AimK == V(0, -6), $"fault 2+3: the crosshair on the open square's near end: a green ghost 1 m long ({(g.AimOk ? "green" : "red: " + g.AimWhy)}, {g.AimBeamLen} m, at {g.AimK})");
+                    Check(!g.BuildLine.Contains("R: turn"), $"walk 2 fault 2: aimed at a beam's end R does nothing, so no 'R: turn' ('{g.BuildLine}')");
                     GridBuild.GateLeft = true; yield return Frames(4);
                     var shortB = BeamOn(V(0, -6), 0);
                     Check(shortB && shortB.Len == 1 && shortB.RowId == "beam_1m", $"fault 2+3: left mouse lays a 1 m beam ({(shortB ? $"{shortB.Len} m, row {shortB.RowId}" : "none")}; {g.LastLine})");
@@ -262,6 +263,33 @@ namespace GE.Survival.Loop.EditorTools
                     g.Hold(GridBuild.Piece.Brace); yield return Frames(2); g.BeamTurn(); g.BeamTurn(); g.Hold(GridBuild.Piece.Beam); yield return Frames(2);
                     Check(g.BeamTurns == 0, $"fault 7: R, R on a brace, then a beam: R is 0 again ({g.BeamTurns})");
                     Check(!g.FloorOk(A, V(0, 7), kF, g.BaseY(A, V(0, 7), kF), out string whyF) && whyF.Contains("beam") && whyF.Length <= 60, $"fault 9: the floor refusal names beams and is short ('{whyF}')");
+                }
+                // walk 2, fault 1: a row goes on past a 1 m beam; row G (y -2): column, a beam behind it, 2 m, 1 m, then the aim at the 1 m's far half
+                var cG = Col(V(-3, -2)); Check(cG, "row G: a column at (-3,-2)");
+                if (cG)
+                {
+                    int kG = Top(cG); float yG = A.Level0 + kG * 0.5f - 0.12f;
+                    IEnumerator Aim(Vector3 p) { yield return GateInput.LookAt(cam, p, 0.4f, 600); yield return Seconds(0.3f); yield return GateInput.LookAt(cam, p, 0.4f, 600); yield return Seconds(0.3f); }
+                    g.Hold(GridBuild.Piece.Beam); yield return Frames(2);
+                    { var cp = g.CellWorld(A, V(-3, -2)); cp.y = A.Level0 + kG * 0.25f; yield return Aim(cp); }
+                    Check(g.BuildLine.Contains("R: turn"), $"walk 2 fault 2: a beam aimed at a column, where R picks the way: 'R: turn' shows ('{g.BuildLine}')");
+                    g.Hold(GridBuild.Piece.Floor); yield return Frames(3);
+                    Check(!g.AimOk && g.AimWhy.Contains("beam"), $"walk 2 fault 3: a floor aimed at a column's side: the hint names beams ('{g.AimWhy}')");
+                    Beam(V(-3, -2), -1, kG, true, "row G: a beam behind the column, squares -3,-4");
+                    Beam(V(-2, -2), 1, kG, true, "row G: the row forward, squares -2,-1");
+                    bool okS = g.BeamOk(A, V(0, -2), 0, 1, kG, out string whyS, 1); if (okS) g.SetBeam(A, V(0, -2), 0, 1, kG, 1);
+                    Check(okS, $"row G: a 1 m beam on square 0, the 4th counted from the column ({(okS ? "set" : whyS)})");
+                    g.Hold(GridBuild.Piece.Beam); yield return Frames(2);
+                    { var p = g.CellWorld(A, new Vector2(0.3f, -2f)); p.y = yG; yield return Aim(p); }
+                    Check(g.AimK == V(1, -2) && !g.AimWhy.Contains("lies there"), $"walk 2 fault 1: the 1 m beam's far half aims on past it, at square 1; the count refuses with no brace ({(g.AimOk ? "green" : g.AimWhy)}, at {g.AimK})");
+                    { var p = g.CellWorld(A, new Vector2(-0.3f, -2f)); p.y = yG; yield return Aim(p); }
+                    Check(g.AimK == V(-1, -2), $"walk 2 fault 1: its near half aims back into the row ({(g.AimOk ? "green" : g.AimWhy)}, at {g.AimK})");
+                    Brace(V(-2, -2), kG, true, "row G: a brace under square -1");
+                    g.Hold(GridBuild.Piece.Beam); yield return Frames(2);
+                    { var p = g.CellWorld(A, new Vector2(0.3f, -2f)); p.y = yG; yield return Aim(p); for (int w8 = 0; w8 < 30 && !g.AimOk; w8++) yield return null; }
+                    Check(g.AimOk && g.AimK == V(1, -2), $"walk 2 fault 1: with the brace the beam past the 1 m is green ({(g.AimOk ? "green" : g.AimWhy)}, at {g.AimK}, {g.AimBeamLen} m)");
+                    GridBuild.GateLeft = true; yield return Frames(4);
+                    Check(BeamOn(V(1, -2), 0), $"walk 2 fault 1: left mouse lays it: the row goes on past the 1 m beam ({g.LastLine})");
                 }
                 g.Hold(GridBuild.Piece.Wall); CursorGate.Driven = false; GridBuild.GateLocked = false; if (!inOn) GateInput.End(); yield return Frames(3);
             }

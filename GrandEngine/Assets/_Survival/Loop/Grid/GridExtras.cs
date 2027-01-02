@@ -31,7 +31,7 @@ namespace GE.Survival.Loop.Grid
         string HeldName => Holding == Piece.Extra ? (extra != null ? extra.Name : "") : Holding == Piece.Beam && aimBLen == 1 ? "BEAM 1 M" /* BEAM-1: the short beam the aim fell back to */ : Name(Holding);
         string HeldCost => Holding == Piece.Extra ? (extra != null ? extra.Cost : "") : Cost(Holding);
         string HeldPay => Holding == Piece.Extra ? (extra != null ? extra.Cost : "") : PayLine(Holding);
-        bool HeldTurns => Holding == Piece.Stair || IsFramePiece(Holding) /* BEAM-1 fault 7 */ || (Holding == Piece.Extra && extra is IBuildExtraAt);
+        bool HeldTurns => Holding == Piece.Stair || IsFramePiece(Holding) && aimTurns /* BEAM-1 fault 7; walk 2: only where R works */ || (Holding == Piece.Extra && extra is IBuildExtraAt);
 
         // the wheel: the builder's pieces in today's order, then the others' in the list's order
         void StepWithExtras(int by)

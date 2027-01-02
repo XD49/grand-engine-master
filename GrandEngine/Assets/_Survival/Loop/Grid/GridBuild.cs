@@ -164,6 +164,7 @@ namespace GE.Survival.Loop.Grid
         }
         public void Hold(Piece p) { Holding = p; }
         static string Name(Piece p) => p == Piece.Wall ? "WOOD WALL" : p == Piece.Floor ? "FLOOR" : p == Piece.Stair ? "STAIR" : p == Piece.Box ? "AMMO BOX" : p == Piece.Slab ? (FoundOn ? "STONE BLOCK" : "STONE SLAB") : p == Piece.BigSlab ? "BIG SLAB (8 m, test)" : p == Piece.Column ? "COLUMN 1 M" : p == Piece.ColumnTall ? "COLUMN 2 M" : p == Piece.Beam ? "BEAM 2 M" : p == Piece.Brace ? "BRACE" : "";
+        string FloorHint => BeamOn ? "aim at a wall top, a beam, or past a floor's edge" : "aim at the top of a wall piece, or past a floor's edge"; // BEAM-1 walk 2: beams named
         static string PayWord(string id) => id == "cobble" ? "stone" : id; // JOINT-16: the block reads "2 stones" as the other pieces read
         string Cost(Piece p) => Row(p) != null ? $"{NeedN(p)} {PayWord(Need(p))}s, you have {Have(Need(p))}" : p == Piece.Wall ? $"{wallSticks} sticks, you have {Have("stick")}" : p == Piece.Floor ? $"{floorSticks} sticks, you have {Have("stick")}" : p == Piece.Stair ? $"{stairSticks} sticks, you have {Have("stick")}" : p == Piece.Box ? $"{boxSticks} sticks, you have {Have("stick")}" : $"{NeedN(p)} stones, you have {Have("cobble")}";
         string Need(Piece p) => Row(p) is TableRow r ? r.Text("pay") : p == Piece.Wall || p == Piece.Box || p == Piece.Floor || p == Piece.Stair ? "stick" : "cobble";
@@ -629,7 +630,7 @@ namespace GE.Survival.Loop.Grid
             Slab s = null; Vector2Int k = default; int lv = 0; float top = 0f; Vector3 at = best.point;
             if (hw)
             {
-                if (best.normal.y <= 0.6f) { aimHas = true; aimAt = best.point; aimSlab = hw.S; aimWhy = "aim at the top of a wall piece, or past a floor's edge"; return; }
+                if (best.normal.y <= 0.6f) { aimHas = true; aimAt = best.point; aimSlab = hw.S; aimWhy = FloorHint; return; }
                 s = hw.S; k = hw.K; lv = hw.Level + Up(s); top = BaseY(s, k, lv);
                 if (hw.Stair) k = hw.K + GridWall.D4[hw.Face]; // STAIR-1: on a stair: the cell past its top step, at its top
             }
@@ -650,7 +651,7 @@ namespace GE.Survival.Loop.Grid
                             if (Mathf.Abs(kk.x - f.K.x) + Mathf.Abs(kk.y - f.K.y) != 1) continue;
                             bt = t; s = sl; k = kk; lv = f.Level; top = f.TopY; at = p;
                         }
-                if (s == null) { aimWhy = "aim at the top of a wall piece, or past a floor's edge"; return; }
+                if (s == null) { aimWhy = FloorHint; return; }
             }
             if (PieceAt(s, k, lv - Up(s))) top = BaseY(s, k, lv); // a wall right under it: on its top
             aimHas = true; aimAt = at; aimSlab = s; aimK = k; aimLv = lv; aimTopY = top;
