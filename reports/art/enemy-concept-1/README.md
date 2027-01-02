@@ -2,7 +2,37 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-27: PLAY MODEL v13c, the work light hangs in front again and its swing is a baked simulation (newest). Sent to the Lead
+## STATUS 2 Jan 2027, SHEPHERD-28: the work light LOCKED UPRIGHT in the attack, stills (newest). Director picked reading A ("1 lamp own arm"); sheet A sent to the Lead, waits for his yes before FBX and clips
+
+Director on v13c: "Doesnt work yet. Another idea. What if in attack mode the lamp swing up into upright position and the leg kinda lock the lamp in upright position. And the lamp head can rotate freely to lock on to us player. Indicate that it still agro to us."
+So the lamp resting over the shoulder in the attacks is REJECTED. Walk = hangs and swings as v13c (kept). Attack = the stalk swings up, is locked rigid, and only the head turns (pan and tilt) to follow the player. Both readings of "the leg" were built; the director then picked A, the lamp's own arm with a visible latch. B is dropped (still buildable with `READ=B`, no sheet). Stills only: no FBX, no clip, no texture.
+
+| | A: MAST (PICKED) | B: CATCH ARM (dropped) |
+|---|---|---|
+| What locks it | A 60 cm brace hinged on the stalk drops into a toothed shelf on the forearm | A bar from a pedestal on the arm drive, always parallel to the upper arm, ends in a fork that grips a collar on the stalk |
+| The lamp is rigid with | the forearm: leans up to 20 degrees with the hammer strokes | the body: leans up to 12 degrees |
+| Lamp head height when locked | 6.0 to 7.3 m | 6.0 to 7.3 m |
+| Locked frames 743 to 1054, new parts against every other part | no crossing (the shelf grazes the elbow housing) | no crossing |
+| Walk | the hanging stalk crosses the shelf on 115 of 310 frames | catch bar touches the upper arm on 6 frames, the yoke on 2 |
+| Reads from 20 m | only the upright stalk | the long bar reads as a thin second arm |
+| Changes the approved walk outline | a small bracket at the elbow | yes: a bar 0.8 m above the upper arm, fork above the elbow |
+| Added | 132 triangles, 4 objects | 120 triangles, 4 objects |
+
+Both: the yoke is split off the boom as `Lamp_Yoke` so the head can pan about the stalk; it tilts in the yoke as before. Pan: nothing crosses at any angle, all the way round (I would stop it at 170 each way for the cable). Tilt: nothing crosses from 90 down to 90 up (I would give 60 down, 30 up). Following a player at 11 m needs 8 to 35 degrees down; at 4 m about 55 down.
+Timing used for the stills: swings up over 30 frames after the plant hit (712 to 742), unlocks over 30 frames in the pull-out (1055 to 1085).
+Where it stands: above and behind the machine's head, because in the attack the elbow is up and back. It is not in front of the chest. It is clear of the hammer and the staff on every locked frame.
+
+| File | What it is |
+|---|---|
+| `SHEPHERD28_lockA.jpg` | Reading A: weak points; walk, swing up, locked from the player's side; the lock close; head 90 left, on the player, 90 right; charged hit; from 20 m |
+| `tools/lamp28.py` | Builds either reading on the v13c .blend (`READ=A` or `B`, `HEADPAN`, `HEADTILT`, `TARGET`) |
+| `tools/check28.py` | The lamp and lock parts against every other part on every frame; the head's pan and tilt sweep |
+| `tools/cover28.py` | Percent of the core and the head plate seen from 8 sides, with and without the lamp |
+| `tools/shep28.py`, `tools/weak28A.txt`, `tools/weak28B.txt` | Sheet builder, weak points |
+
+Open: the swing up and down are keyed, not simulated (on the way down the lamp passes through the forearm for 5 frames); the walk swing must be simulated again with the shelf in it (the stalk crosses it on 115 walk frames); the lock reads at about 10 m, not 20 m; the lamp is very high for a target. Measured: locked upright the lamp hides 0 percent of the core and of the head plate from all 8 sides (frames 790, 811, 904, 957); in the walk the hanging lamp hides 32 percent of the head plate from straight in front. Co-op (for the Coder later): the head follows ONE chosen player, the aggro target.
+
+## STATUS 2 Jan 2027, SHEPHERD-27: PLAY MODEL v13c, the work light hangs in front again and its swing is a baked simulation. Attack pose REJECTED by the director (lamp over the shoulder), see SHEPHERD-28 above
 
 Director on v13b (lamp on top of the arm): "No i like the old one more." He asked for a lamp that swings, collides with hand and body, simulated once and baked.
 Model: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v13c_play.fbx` (40 objects, 12,223 triangles, 6 flat materials, same names and parents). v13b is superseded.

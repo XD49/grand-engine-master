@@ -1,0 +1,7 @@
+The lamp stands very high: its head is 6.0 to 7.3 m up, above and behind the machine's head, not in front of the chest. Same as reading A.
+A new bar as long as the upper arm rides 0.8 m above it in EVERY pose. In the walk its open fork sticks up above the elbow. This changes the approved walk outline.
+The lamp is fixed to the BODY, so it still leans when the body leans: up to 12 degrees off upright (reading A: 20).
+The fork itself is small. What reads at 20 m is the long bar: a thin second arm holding the stalk.
+The catch bar touches the upper arm on 6 walk frames and the lamp's yoke on 5 frames around the plant hit. To be fixed when the swing is simulated again.
+The swing up and the swing down are keyed for these stills, not simulated. On the way down the lamp passes through the forearm for 5 frames.
+Not measured: how much of the core and the head weak place is covered. Judged from the stills only: the lamp and lock are above the shoulder and behind the head.

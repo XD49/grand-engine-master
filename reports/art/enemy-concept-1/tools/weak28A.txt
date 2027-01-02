@@ -1,0 +1,6 @@
+The lamp stands very high: its head is 6.0 to 7.3 m up, above and behind the machine's head, not in front of the chest. In the attack the elbow is up and back, and the lamp hangs from the elbow.
+The lock is small: a 60 cm brace from the stalk down to a toothed shelf on the forearm. It reads at about 10 m. At 20 m only the upright stalk reads.
+The lamp is fixed to the FOREARM, so it rocks with every hammer stroke: it leans up to 20 degrees off upright.
+In the walk the hanging stalk crosses the new shelf on 115 of 310 frames. The walk swing must be simulated again with the shelf in it, or the shelf moved.
+The swing up and the swing down are keyed for these stills, not simulated. On the way down the lamp passes through the forearm for 5 frames.
+In the WALK the hanging lamp still hides 32 percent of the head plate from straight in front (as in v13c). Locked upright it hides nothing: 0 percent of the core and of the head plate, from all 8 sides, on 4 attack frames.
