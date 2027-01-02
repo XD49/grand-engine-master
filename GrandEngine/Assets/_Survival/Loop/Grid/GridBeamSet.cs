@@ -15,10 +15,10 @@ namespace GE.Survival.Loop.Grid
     //   The ghost is green where the count holds the new piece, red with the words where it does not.
     public sealed partial class GridBuild
     {
-        int aimBA, aimBD, beamTurn; GameObject ghostBeam; Material beamGhostMat;
+        int aimBA, aimBD, beamTurn, aimBLen = 2; GameObject ghostBeam; Material beamGhostMat;
         /// <summary>The beam's or brace's ghost is drawn this frame</summary>
         public bool GhostBeam => ghostBeam && ghostBeam.activeSelf;
-        public int AimBeamAxis => aimBA; public int AimBeamWay => aimBD;
+        public int AimBeamAxis => aimBA; public int AimBeamWay => aimBD; public int AimBeamLen => aimBLen; public int BeamTurns => beamTurn;
         static Vector2Int StepOf(int a, int d) => new Vector2Int(GridBeam.EX[a] * d, GridBeam.EY[a] * d);
         public void BeamTurn() { beamTurn = (beamTurn + 1) % 4; }
 
@@ -62,7 +62,7 @@ namespace GE.Survival.Loop.Grid
                     var fs = FoundAt(ray.GetPoint(groundD), out var fk, out _);
                     if (fs != null && fs.Cells.TryGetValue(fk, out var c) && c.Block) { s = fs; k = fk; top = c.BlockLv; LookWay(s, ray.direction, out a, out d); }
                 }
-                if (s == null) { aimWhy = "aim at a column, a wall piece, a stone block or a beam's end"; if (hb) { aimHas = true; aimAt = hit.point; } return; }
+                if (s == null) { aimWhy = "aim at a column, wall, block or beam end"; if (hb) { aimHas = true; aimAt = hit.point; } return; }
             }
             else
             {
@@ -78,17 +78,18 @@ namespace GE.Survival.Loop.Grid
                     d = side; k -= StepOf(a, d); // the foot square
                 }
                 else if (hb && hb.Brace) { s = hb.S; a = hb.A; d = hb.D; top = hb.K - 2; k = hb.K0 - StepOf(a, d); } // the next below in its line
-                if (s == null) { aimWhy = "aim at a beam to brace it (or at a brace for one below it)"; if (hw) { aimHas = true; aimAt = hit.point; } return; }
+                if (s == null) { aimWhy = "aim at a beam (or a brace) to brace it"; if (hw) { aimHas = true; aimAt = hit.point; } return; }
             }
             aimHas = true; aimAt = hit.collider ? hit.point : ray.GetPoint(Mathf.Max(0f, groundD)); aimSlab = s; aimK = k; aimLv = top; aimBA = a; aimBD = d;
-            aimOk = Holding == Piece.Beam ? BeamOk(s, k, a, d, top, out aimWhy) : BraceOk(s, k, a, d, top, out aimWhy);
+            aimOk = Holding == Piece.Beam ? BeamOk(s, k, a, d, top, out aimWhy) : BraceOk(s, k, a, d, top, out aimWhy); aimBLen = 2;
+            if (!aimOk && Holding == Piece.Beam && BeamOk(s, k, a, d, top, out _, 1)) { aimOk = true; aimWhy = ""; aimBLen = 1; } // the short beam: where a 2 m one does not fit or hold (fault 2+3)
         }
 
         // ---------------- where it lies in the world ----------------
-        void BeamEnds(Slab s, Vector2Int k0, int a, int d, int top, out Vector3 from, out Vector3 to)
+        void BeamEnds(Slab s, Vector2Int k0, int a, int d, int top, out Vector3 from, out Vector3 to, int len = 2)
         {
             var st = (Vector2)StepOf(a, d); float y = BaseY(s, k0, top) - GridBeam.Deep * 0.5f;
-            from = CellWorld(s, k0 - st * 0.5f); to = CellWorld(s, k0 + st * 1.5f); from.y = to.y = y;
+            from = CellWorld(s, k0 - st * 0.5f); to = CellWorld(s, k0 + st * (len - 0.5f)); from.y = to.y = y;
         }
         void BraceEnds(Slab s, Vector2Int foot, int a, int d, int top, out Vector3 from, out Vector3 to)
         {
@@ -108,30 +109,30 @@ namespace GE.Survival.Loop.Grid
         }
 
         // ---------------- may it go ----------------
-        public bool BeamOk(Slab s, Vector2Int k0, int a, int d, int top, out string why)
+        public bool BeamOk(Slab s, Vector2Int k0, int a, int d, int top, out string why, int len = 2)
         {
             why = "";
-            if (s == null || !s.Frame) { why = "a beam goes into a build begun with the hammer's grid on"; return false; }
+            if (s == null || !s.Frame) { why = "beams go in a hammer-grid build"; return false; }
             if (BeamNumbers == null) { why = "no row wood in frame_reach.csv"; return false; }
-            var k1 = k0 + StepOf(a, d);
+            var k1 = len > 1 ? k0 + StepOf(a, d) : k0;
             if (Mathf.Min(Vector3.Distance(Flat(CellWorld(s, k0)), Flat(Me)), Vector3.Distance(Flat(CellWorld(s, k1)), Flat(Me))) > reachM) { why = $"too far (within {reachM:0} m)"; return false; }
-            foreach (var q in new[] { k0, k1 })
+            foreach (var q in len > 1 ? new[] { k0, k1 } : new[] { k0 })
             {
-                foreach (var b in BeamsOf(s)) if (!b.Brace && b.K == top && (b.K0 == q || b.K1 == q)) { why = "a beam lies there"; return false; }
+                foreach (var b in BeamsOf(s)) if (!b.Brace && b.K == top && b.A == a && (b.K0 == q || b.K1 == q)) { why = "a beam lies there"; return false; } // one at a right angle may share the square: a corner, a T, a cross (fault 4)
                 foreach (var w in s.Walls) if (w && w.K == q && w.Level - w.Down < top && w.Level + Up(s) > top) { why = w.Blocking ? "a piece stands there: a beam lies on its top" : "a broken piece lies there: clear it first (right mouse)"; return false; }
             }
-            BeamEnds(s, k0, a, d, top, out var from, out var to);
+            BeamEnds(s, k0, a, d, top, out var from, out var to, len);
             why = ThingIn(s, from, to, GridBeam.Deep * 0.5f); if (why != "") return false;
             if (OnHim(from, to, GridBeam.Deep * 0.5f)) { why = "you stand there"; return false; }
-            var add = new List<FramePiece> { new FramePiece(FrameKind.Beam, k0.x, k0.y, top, a), new FramePiece(FrameKind.Beam, k1.x, k1.y, top, a) };
+            var add = new List<FramePiece> { new FramePiece(FrameKind.Beam, k0.x, k0.y, top, a) }; if (len > 1) add.Add(new FramePiece(FrameKind.Beam, k1.x, k1.y, top, a));
             var h = BeamHold(s, add);
-            if (!h.Contains(add[0]) || !h.Contains(add[1])) { why = $"it would not hold: a bare beam reaches {BeamNumbers.BeamM} m from a column or wall under it (one square more between two; a brace under it counts again)"; return false; }
+            if (!add.TrueForAll(h.Contains)) { why = $"won't hold: {BeamNumbers.BeamM} m at most from a column (a brace adds more)"; return false; }
             return true;
         }
         public bool BraceOk(Slab s, Vector2Int foot, int a, int d, int top, out string why)
         {
             why = "";
-            if (s == null || !s.Frame) { why = "a brace goes into a build begun with the hammer's grid on"; return false; }
+            if (s == null || !s.Frame) { why = "braces go in a hammer-grid build"; return false; }
             if (BeamNumbers == null) { why = "no row wood in frame_reach.csv"; return false; }
             var piece = GridBeam.BracePiece(foot, a, d, top);
             foreach (var b in BeamsOf(s)) if (b.Brace) { onePiece.Clear(); b.Pieces(onePiece); if (onePiece[0].Equals(piece)) { why = "a brace is there"; return false; } }
@@ -140,20 +141,20 @@ namespace GE.Survival.Loop.Grid
             BraceEnds(s, foot, a, d, top, out var from, out var to);
             why = ThingIn(s, from, to, GridBeam.BraceW * 0.5f); if (why != "") return false;
             if (OnHim(from, to, GridBeam.BraceW * 0.5f)) { why = "you stand there"; return false; }
-            if (!BeamHold(s, new List<FramePiece> { piece }).Contains(piece)) { why = "it would not hold: its foot needs a column, a wall piece or the ground under it, or a brace below it in its line"; return false; }
+            if (!BeamHold(s, new List<FramePiece> { piece }).Contains(piece)) { why = "won't hold: its foot needs a column, a wall, the ground or a brace below"; return false; }
             return true;
         }
 
         // ---------------- set (by Left, a load, a check) ----------------
-        public GridBeam SetBeam(Slab s, Vector2Int k0, int a, int d, int top)
+        public GridBeam SetBeam(Slab s, Vector2Int k0, int a, int d, int top, int len = 2)
         {
-            BeamEnds(s, k0, a, d, top, out var from, out var to);
+            BeamEnds(s, k0, a, d, top, out var from, out var to, len);
             var b = GridBeam.Make(s.Root, from, to, false, WallPostMat ? WallPostMat : woodMat);
-            b.S = s; b.K0 = k0; b.A = a; b.D = d; b.K = top; b.RowId = "beam"; var row = PieceRow(b.RowId); if (row != null) b.MaxHp = b.Hp = row.Number("health");
+            b.S = s; b.K0 = k0; b.A = a; b.D = d; b.K = top; b.Len = len; b.RowId = len == 1 ? "beam_1m" : "beam"; var row = PieceRow(b.RowId); if (row != null) b.MaxHp = b.Hp = row.Number("health");
             BeamsOf(s).Add(b); if (restoring) return b; // a load: the pieces come back in the order they were set; no counts, no words
             BeamsSet++; Support(s, b.transform.position);
             Sfx.Play("log_drop_snow", b.transform.position, 0.6f, 0.9f); Sfx.Play("wood_crack", b.transform.position, 0.15f, 1.3f);
-            Say($"a beam of 2 m set, its top {(top - Foot(s, k0)) * StepM:0.0} m over the ground here ({Have("log")} logs near)");
+            Say($"a beam of {len} m set, its top {(top - Foot(s, k0)) * StepM:0.0} m over the ground here ({Have("log")} logs near)");
             return b;
         }
         public GridBeam SetBrace(Slab s, Vector2Int foot, int a, int d, int top)
@@ -168,7 +169,7 @@ namespace GE.Survival.Loop.Grid
             return b;
         }
         // Left()'s part: what the aim found
-        Object SetFramePiece() => Holding == Piece.Beam ? SetBeam(aimSlab, aimK, aimBA, aimBD, aimLv) : (Object)SetBrace(aimSlab, aimK, aimBA, aimBD, aimLv);
+        Object SetFramePiece() => Holding == Piece.Beam ? SetBeam(aimSlab, aimK, aimBA, aimBD, aimLv, aimBLen) : (Object)SetBrace(aimSlab, aimK, aimBA, aimBD, aimLv);
 
         // ---------------- take down (right mouse) ----------------
         /// <summary>The beam or brace under the crosshair, if it is nearer than any other piece</summary>
@@ -205,7 +206,7 @@ namespace GE.Survival.Loop.Grid
             var s = hb.S; var l = ToLocal(s, best.point); var k = (l - (Vector2)hb.K1).sqrMagnitude < (l - (Vector2)hb.K0).sqrMagnitude ? hb.K1 : hb.K0;
             aimHas = true; aimAt = best.point; aimSlab = s; aimK = k; aimLv = hb.K; aimTopY = BaseY(s, k, hb.K);
             if (Vector3.Distance(Flat(CellWorld(s, k)), Flat(Me)) > reachM) { aimWhy = $"too far (within {reachM:0} m)"; return true; }
-            aimOk = FloorOk(s, k, hb.K, aimTopY, out aimWhy); return true;
+            BeamCell(s, k, hb.K); aimOk = FloorOk(s, k, hb.K, aimTopY, out aimWhy); return true;
         }
 
         // ---------------- the ghost ----------------
@@ -213,7 +214,7 @@ namespace GE.Survival.Loop.Grid
         {
             if (!IsFramePiece(Holding) || !aimHas || aimSlab == null || MendClaims) return;
             if (!ghostBeam) { ghostBeam = GameObject.CreatePrimitive(PrimitiveType.Cube); ghostBeam.name = "ghost beam"; Destroy(ghostBeam.GetComponent<Collider>()); ghostBeam.transform.SetParent(root, false); }
-            Vector3 from, to; if (Holding == Piece.Beam) BeamEnds(aimSlab, aimK, aimBA, aimBD, aimLv, out from, out to); else BraceEnds(aimSlab, aimK, aimBA, aimBD, aimLv, out from, out to);
+            Vector3 from, to; if (Holding == Piece.Beam) BeamEnds(aimSlab, aimK, aimBA, aimBD, aimLv, out from, out to, aimBLen); else BraceEnds(aimSlab, aimK, aimBA, aimBD, aimLv, out from, out to);
             var along = to - from; float len = Mathf.Max(1e-3f, along.magnitude); float w = Holding == Piece.Beam ? GridBeam.Wide : GridBeam.BraceW, h = Holding == Piece.Beam ? GridBeam.Deep : GridBeam.BraceW;
             ghostBeam.transform.SetPositionAndRotation((from + to) * 0.5f, Quaternion.LookRotation(along / len, Vector3.up)); ghostBeam.transform.localScale = new Vector3(w + 0.02f, h + 0.02f, len);
             ghostBeam.GetComponent<MeshRenderer>().sharedMaterial = aimOk ? ghostOk : ghostNo; ghostBeam.SetActive(true);

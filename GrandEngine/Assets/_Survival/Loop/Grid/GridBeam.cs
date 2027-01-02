@@ -19,6 +19,7 @@ namespace GE.Survival.Loop.Grid
         public GridBuild.Slab S; public bool Brace;
         public Vector2Int K0;   // a beam: its first square; a brace: its FOOT square
         public int A, D;        // the axis (0: the build's x, 1: its z) and the way along it (+1 or -1): a beam's second square, a brace's top square is K0 + D along A
+        public int Len = 2;     // a beam: 2 squares, or 1 (the short beam: where a 2 m one does not fit or hold; BEAM-1 fault 2+3)
         public int K;           // a beam: the height of its top in half metres (the top of its support); a brace: the height of its top (its foot is at K - 2)
         public float Hp = 120f, MaxHp = 120f; public string RowId = "";
         public bool Falling { get; private set; }
@@ -28,15 +29,15 @@ namespace GE.Survival.Loop.Grid
 
         public static readonly int[] EX = { 1, 0 }, EY = { 0, 1 };
         public Vector2Int Step => new Vector2Int(EX[A] * D, EY[A] * D);
-        public Vector2Int K1 => K0 + Step; // a beam: its second square; a brace: its top square
+        public Vector2Int K1 => Brace || Len > 1 ? K0 + Step : K0; // a beam: its second square; a brace: its top square
         /// <summary>Where it lies in its build, the same after a save and a load (co-op: a lasting name for the piece)</summary>
-        public string Id => $"{(Brace ? "brace" : "beam")} {K0.x},{K0.y} k{K} a{A}{(D > 0 ? "+" : "-")}";
+        public string Id => $"{(Brace ? "brace" : "beam")} {K0.x},{K0.y} k{K} a{A}{(D > 0 ? "+" : "-")}{(!Brace && Len == 1 ? " 1m" : "")}";
 
         /// <summary>Its pieces of the count: a beam's two squares, or the brace</summary>
         public void Pieces(System.Collections.Generic.List<FramePiece> into)
         {
             if (Brace) { into.Add(BracePiece(K0, A, D, K)); return; }
-            into.Add(new FramePiece(FrameKind.Beam, K0.x, K0.y, K, A)); into.Add(new FramePiece(FrameKind.Beam, K1.x, K1.y, K, A));
+            into.Add(new FramePiece(FrameKind.Beam, K0.x, K0.y, K, A)); if (Len > 1) into.Add(new FramePiece(FrameKind.Beam, K1.x, K1.y, K, A));
         }
         /// <summary>The count's brace from its foot square, toward D along A, its top at k: the count names the bay by its lower corner</summary>
         public static FramePiece BracePiece(Vector2Int foot, int a, int d, int k)

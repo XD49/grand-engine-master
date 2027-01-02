@@ -231,6 +231,7 @@ namespace GE.Survival.Loop.Grid
             if (w != null)
             {
                 if (w.Blocking && !CanTake(w, out var why)) { Refuse(why); return; }
+                if (ColumnWarn(w)) return; // BEAM-1 fault 8
                 bool byHealth = ByHealth(w); /* BUILD-1 step 3 */ foreach (var s in Slabs) s.Walls.Remove(w); if (byHealth) GiveBack(w); else if (w.Stage < 3) Give(w, PieceOf(w)); Destroy(w.gameObject); Removed++;
                 ReshapeAround(w.S, w.K, w.Level); WindDrop(w); Support(w.S, w.transform.position);
                 Say(byHealth ? $"the {WordOf(w)} {LastMend}" : w.Stage < 3 ? $"the {WordOf(w)} taken down: its sticks back ({Have("stick")} sticks)" : "the broken piece cleared"); Sfx.Play("log_drop_snow", w.Mid, 0.5f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
@@ -287,7 +288,7 @@ namespace GE.Survival.Loop.Grid
         public int CostOf(Piece p) => NeedN(p); public string PayOf(Piece p) => Need(p); // read-outs (gates)
         static string RowOf(Piece p) => p == Piece.Wall ? "wall" : p == Piece.Floor ? "floor" : p == Piece.Stair ? "stair" : p == Piece.Column ? "column_2" : p == Piece.ColumnTall ? "column_4" : p == Piece.Beam ? "beam" : p == Piece.Brace ? "brace" : null;
         public static TableRow PieceRow(string id) { var t = id != null ? TableReader.Get("pieces") : null; return t != null ? t[id] : null; }
-        TableRow Row(Piece p) => FrameOn ? PieceRow(RowOf(p)) : null;
+        TableRow Row(Piece p) => FrameOn ? PieceRow(p == Piece.Beam && aimBLen == 1 ? "beam_1m" : RowOf(p)) : null; // BEAM-1: the short beam costs its own row
         // the page's pick for a wall that goes uphill: the piece says how far its top stands over the highest ground of its square
         string OverGround(Slab s, Vector2Int k, GridWall w)
         {
@@ -511,7 +512,7 @@ namespace GE.Survival.Loop.Grid
             if (FloorAt(s, k, lv) != null) { why = "a floor is there"; return false; }
             var any = PieceAt(s, k, lv, false); if (any) { why = any.Blocking ? "a wall piece stands there" : "a broken piece lies there: clear it first (right mouse)"; return false; }
             var under = PieceAt(s, k, lv - Up(s)); if (under && under.Stair) { why = "a stair is under it: set the floor past its top step"; return false; }
-            if (FloorDistIf(s, k, lv, top) < 0) { why = $"nothing holds it: a floor reaches {floorReachN} units from a wall top"; return false; }
+            if (FloorDistIf(s, k, lv, top) < 0) { why = BeamOn ? $"nothing holds it: {floorReachN} at most from a wall top or a beam" : $"nothing holds it: a floor reaches {floorReachN} units from a wall top"; return false; } // BEAM-1 fault 9
             why = FloorIn(s, k, top); if (why != "") return false; // BUILD-1: not into a rock, not through a trunk (grid.frame)
             var lp = ToLocal(s, Me); float r = 0.35f / cellM, py = Me.y;
             if (Mathf.Abs(lp.x - k.x) < 0.5f + r && Mathf.Abs(lp.y - k.y) < 0.5f + r && py < top - 0.05f && py + 1.8f > top - GridFloor.Thick) { why = "you stand there"; return false; }

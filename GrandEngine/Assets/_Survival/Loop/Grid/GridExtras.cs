@@ -28,10 +28,10 @@ namespace GE.Survival.Loop.Grid
         public static string FamilyOf(IBuildExtra x) { var r = x != null ? PieceRow(x.Id) : null; string f = r != null ? r.Text("family") : ""; return string.IsNullOrEmpty(f) || System.Array.IndexOf(MenuFamilies, f) < 0 ? "camp" : f; }
         public List<IBuildExtra> MenuExtras(string family) { var l = new List<IBuildExtra>(); if (FrameOn) foreach (var x in BuildExtras.All) if (x != null && FamilyOf(x) == family) l.Add(x); return l; }
         public void HoldExtra(IBuildExtra x) { if (x == null || !BuildExtras.All.Contains(x)) return; Holding = Piece.Extra; extra = x; extraTurn = 0; stairTurn = 0; }
-        string HeldName => Holding == Piece.Extra ? (extra != null ? extra.Name : "") : Name(Holding);
+        string HeldName => Holding == Piece.Extra ? (extra != null ? extra.Name : "") : Holding == Piece.Beam && aimBLen == 1 ? "BEAM 1 M" /* BEAM-1: the short beam the aim fell back to */ : Name(Holding);
         string HeldCost => Holding == Piece.Extra ? (extra != null ? extra.Cost : "") : Cost(Holding);
         string HeldPay => Holding == Piece.Extra ? (extra != null ? extra.Cost : "") : PayLine(Holding);
-        bool HeldTurns => Holding == Piece.Stair || (Holding == Piece.Extra && extra is IBuildExtraAt);
+        bool HeldTurns => Holding == Piece.Stair || IsFramePiece(Holding) /* BEAM-1 fault 7 */ || (Holding == Piece.Extra && extra is IBuildExtraAt);
 
         // the wheel: the builder's pieces in today's order, then the others' in the list's order
         void StepWithExtras(int by)

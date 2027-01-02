@@ -87,14 +87,32 @@ namespace GE.Survival.Loop.Grid
             }
         }
         // BEAM-1 step 2, first thing in Support: what the count no longer holds falls now (the wall drop), then the floors are asked
+        bool beamCountDue; // BEAM-1 fault 1 (home's walk): a load counts the hold once, when every piece and the squares round the blocks are back
+        Piece turnFor; GridWall warnCol; float warnT; bool handTake; // fault 7: R belongs to one piece; fault 8: the column warning, and his own take gives the logs back
+        void LateUpdate()
+        {
+            if (Holding != turnFor) { turnFor = Holding; beamTurn = 0; }
+            handTake = false;
+            if (!beamCountDue || restoring) return; beamCountDue = false; foreach (var s in Slabs.ToArray()) if (s != null) BeamsSupport(s);
+        }
+        /// <summary>Fault 8: a column that carries beams is taken on the second right mouse; then what falls with it lays its logs down (a machine's break: today's rule, lost)</summary>
+        bool ColumnWarn(GridWall w)
+        {
+            if (!w || !w.Column || !HasBeams(w.S)) return false;
+            w.S.Walls.Remove(w); int n = BeamsThatFall(w.S, null).Count; w.S.Walls.Add(w);
+            if (n == 0) return false;
+            if (warnCol != w || Time.time - warnT > 5f) { warnCol = w; warnT = Time.time; Refuse($"it carries {n} beam piece{(n > 1 ? "s" : "")}: take again to drop {(n > 1 ? "them" : "it")}"); return true; }
+            warnCol = null; handTake = true; return false;
+        }
         void BeamsSupport(Slab s)
         {
             if (!HasBeams(s)) return; // a build with no beam: today's rule alone
+            if (restoring) { beamCountDue = true; return; } // a load: not before the squares round the blocks are rebuilt (GridSave's FoundCells)
             var fell = BeamsThatFall(s, null); if (fell.Count == 0) return;
             var list = BeamsOf(s);
             foreach (var b in fell)
             {
-                list.Remove(b); paid.Remove(b); // what it cost is lost with it
+                list.Remove(b); if (handTake) BeamGiveBack(b); else paid.Remove(b); // what it cost is lost with it, unless he took the column himself
                 var m = b.transform.position; b.GroundY = G(m.x, m.z);
                 b.Fall(); if (b.Brace) BracesFallen++; else BeamsFallen++;
             }
@@ -115,6 +133,12 @@ namespace GE.Survival.Loop.Grid
                 if (Mathf.Max(Mathf.Abs(b.K0.x - k.x), Mathf.Abs(b.K0.y - k.y)) <= r || Mathf.Max(Mathf.Abs(b.K1.x - k.x), Mathf.Abs(b.K1.y - k.y)) <= r) return true;
             }
             return false;
+        }
+        /// <summary>A build on blocks keeps squares only round its pieces: a floor over a held beam's end may lie past them, so the beam adds that square (fault 5; GridFound's own squares untouched)</summary>
+        void BeamCell(Slab s, Vector2Int k, int lv)
+        {
+            if (!s.Found || s.Cells.ContainsKey(k) || !BeamHoldsFloor(s, k, lv)) return;
+            var m = CellWorld(s, k); s.Cells[k] = new Cell { K = k, At = new Vector3(m.x, G(m.x, m.z), m.z) }; FoundFresh(s, k);
         }
         // FloorHold's last step: a floor that today's path does not hold, but a beam does, holds as the end of a path
         void BeamFloors(Slab s, Dictionary<GridFloor, int> res)
@@ -147,7 +171,7 @@ namespace GE.Survival.Loop.Grid
         /// <summary>Its logs laid beside it, as many as it still holds (a column's rule: a log does not go into the pack)</summary>
         void BeamGiveBack(GridBeam b)
         {
-            var p = b.Brace ? Piece.Brace : Piece.Beam; int cost = NeedN(p), n = HammerRule.Back(cost, b.Hp, b.MaxHp); string need = Need(p);
+            var p = b.Brace ? Piece.Brace : Piece.Beam; int cost = PieceRow(b.RowId) != null ? PieceRow(b.RowId).Whole("cost") : NeedN(p), n = HammerRule.Back(cost, b.Hp, b.MaxHp); string need = Need(p);
             paid.TryGetValue(b, out var l); paid.Remove(b);
             if (need == "log") { for (int i = 0; i < n; i++) LogBack(l != null && i < l.Count ? l[i] as WoodPiece : null, b.transform.position); }
             else for (int i = 0; i < n; i++) inv.Inv.Add(need, l != null && i < l.Count && l[i] != null ? l[i] : need);
@@ -159,15 +183,15 @@ namespace GE.Survival.Loop.Grid
         int BeamsPut(Slab s, List<float> a)
         {
             if (!beamsOf.ContainsKey(s)) return 0;
-            int n = 0; foreach (var b in BeamsOf(s)) { Put(a, b.Brace ? KBrace : KBeam, b.K0, b.K, b.Hp, b.MaxHp, b.Brace ? 1f : 2f, b.A, b.D, 0f); n++; }
+            int n = 0; foreach (var b in BeamsOf(s)) { Put(a, b.Brace ? KBrace : KBeam, b.K0, b.K, b.Hp, b.MaxHp, b.Brace ? 1f : b.Len, b.A, b.D, 0f); n++; }
             return n;
         }
         // a load sets it as it was saved (with the switch off too: the build keeps its rule); it is not asked again, as walls are not
         void BeamRestore(Slab s, bool brace, Vector2Int k, int lv, float[] a, int q)
         {
             int ax = Mathf.Clamp(Mathf.RoundToInt(a[q + 7]), 0, 1), d = a[q + 8] < 0f ? -1 : 1;
-            var b = brace ? SetBrace(s, k, ax, d, lv) : SetBeam(s, k, ax, d, lv);
-            b.MaxHp = a[q + 5]; b.Hp = Mathf.Clamp(a[q + 4], 0f, b.MaxHp);
+            var b = brace ? SetBrace(s, k, ax, d, lv) : SetBeam(s, k, ax, d, lv, a[q + 6] < 1.5f ? 1 : 2); // the length from the save: an old save says 2
+            b.MaxHp = a[q + 5]; b.Hp = Mathf.Clamp(a[q + 4], 0f, b.MaxHp); beamCountDue = true;
         }
     }
 }

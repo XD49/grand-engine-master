@@ -198,6 +198,73 @@ namespace GE.Survival.Loop.EditorTools
                 yield return Seconds(1.5f);
                 Shot("beam_5_after_breaks.png", mid + new Vector3(9f, 6f, -9f), mid, "after the breaks: row A's beams and floors down, row B's right half down, the left half standing");
             }
+            // BEAM-1, home's walk faults 2 to 9, from his side where the hand does it: row F (y -6), a bridge of two columns 8 m apart set from both ends
+            {
+                var pack = I.Inv; if (pack.CountOf(GridBuild.HammerId) == 0) pack.Add(GridBuild.HammerId, GridBuild.HammerId);
+                int hs = -1; for (int i = 0; i < pack.Slots.Length; i++) if (!pack.Slots[i].Empty && pack.Slots[i].Id == GridBuild.HammerId) hs = i;
+                var stand = g.CellWorld(A, new Vector2(0f, -3.5f)); stand.y = H(stand.x, stand.z); pl.Place(stand + Vector3.up * 0.2f, 0f); yield return Seconds(1.5f);
+                if (!g.HammerInHand) I.Select(hs); yield return Frames(6);
+                { var wr = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); var me = pl.transform.position; var back = -pl.transform.forward; var side = Vector3.Cross(Vector3.up, back) * 0.6f;
+                  for (int i = g.NearCount("log"); wr != null && i < 6; i++) { var lat = me + back * (1.6f + 0.35f * i); lat.y = H(lat.x, lat.z) + 0.15f; var lp = wr.W.MakeOf("log", 18f, 1.2f, 0f, lat - side, lat + side); if (!wr.W.Pieces.Contains(lp)) wr.W.Pieces.Add(lp); wr.PlaceAt(lp, lat, side.normalized); }
+                  g.NearForget(); yield return Frames(2); Check(g.NearCount("log") >= 6, $"row F: logs laid near him, as home's walk does ({g.NearCount("log")})"); }
+                Check(g.HammerInHand, $"row F: the hammer in his hand (slot {hs})");
+                bool inOn = GateInput.On; if (!inOn) { GateInput.Begin(); yield return null; yield return null; } CursorGate.Driven = true; GridBuild.GateLocked = true;
+                Vector3 Top3(Vector2Int k, int lv) { var p = g.CellWorld(A, k); p.y = g.BaseY(A, k, lv) - 0.05f; return p; }
+                GridBeam BeamOn(Vector2Int k, int axis) { foreach (var b in g.BeamsOf(A)) if (!b.Brace && b.A == axis && (b.K0 == k || b.K1 == k)) return b; return null; }
+                var cF1 = Col(V(-4, -6)); var cF2 = Col(V(4, -6)); Check(cF1 && cF2, "row F: two columns 8 m apart");
+                if (cF1 && cF2)
+                {
+                    int kF = Top(cF1);
+                    Beam(V(-4, -6), 1, kF, true, "row F: from the left column, squares -4,-3");
+                    Beam(V(-2, -6), 1, kF, true, "row F: squares -2,-1");
+                    Beam(V(4, -6), -1, kF, true, "row F: from the right column, squares 4,3");
+                    Beam(V(2, -6), -1, kF, true, "row F: squares 2,1: 1 m stays open (home's stuck bridge)");
+                    // 2+3: the 1 m beam, through the crosshair
+                    g.Hold(GridBuild.Piece.Beam); yield return Frames(2);
+                    Check(g.BeamTurns == 0 && g.BuildLine.Contains("R: turn"), $"fault 7: a beam in the hand: R starts at 0 ({g.BeamTurns}) and the hint says 'R: turn' ({g.BuildLine.Contains("R: turn")})");
+                    { var aimP = g.CellWorld(A, new Vector2(-0.8f, -6f)); aimP.y = A.Level0 + kF * 0.5f - 0.12f; // as home aims: just past the end square's middle, 12 cm under the top
+                      yield return GateInput.LookAt(cam, aimP, 0.4f, 600); yield return Seconds(0.3f); yield return GateInput.LookAt(cam, aimP, 0.4f, 600); yield return Seconds(0.3f); for (int w8 = 0; w8 < 30 && !g.AimOk; w8++) yield return null; 
+                      { var ct = cam.Cam.transform; var hits = Physics.RaycastAll(new Ray(ct.position, ct.forward), 12f, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+                        Note($"row F aim: camera {ct.position}, forward {ct.forward}, target {aimP} ({Vector3.Angle(ct.forward, aimP - ct.position):0.0} deg off), player {pl.transform.position}; hits: {string.Join("; ", System.Array.ConvertAll(hits, x => $"{x.collider.name} {x.distance:0.00} m"))}"); } }
+                    Check(g.AimOk && g.AimBeamLen == 1 && g.AimK == V(0, -6), $"fault 2+3: the crosshair on the open square's near end: a green ghost 1 m long ({(g.AimOk ? "green" : "red: " + g.AimWhy)}, {g.AimBeamLen} m, at {g.AimK})");
+                    GridBuild.GateLeft = true; yield return Frames(4);
+                    var shortB = BeamOn(V(0, -6), 0);
+                    Check(shortB && shortB.Len == 1 && shortB.RowId == "beam_1m", $"fault 2+3: left mouse lays a 1 m beam ({(shortB ? $"{shortB.Len} m, row {shortB.RowId}" : "none")}; {g.LastLine})");
+                    // 4: a beam at a right angle on the left column top
+                    Check(g.BeamOk(A, V(-4, -6), 1, 1, kF, out string whyX), $"fault 4: a beam at a right angle on the same column top may be laid ({(whyX == "" ? "yes" : whyX)})");
+                    g.SetBeam(A, V(-4, -6), 1, 1, kF);
+                    var sv2 = g.Capture(Vector3.zero); int n0 = g.BeamsOf(A).Count; SwitchSet("grid.beam", true); g.ClearBuilds(); g.Restore(sv2, Vector3.zero, out _); A = g.Slabs.Count > 0 ? g.Slabs[0] : null;
+                    yield return Seconds(1f);
+                    var back1 = A != null ? BeamOn(V(0, -6), 0) : null;
+                    Check(A != null && g.BeamsOf(A).Count == n0 && BeamOn(V(-4, -6), 0) && BeamOn(V(-4, -6), 1), $"fault 4: save and load keep both beams on the one square ({(A != null ? g.BeamsOf(A).Count : 0)} of {n0})");
+                    Check(back1 && back1.Len == 1, $"fault 2+3: the 1 m beam loads 1 m long ({(back1 ? back1.Len : 0)} m)");
+                    if (A != null)
+                    {
+                        var cross = BeamOn(V(-4, -6), 1);
+                        if (cross) { yield return GateInput.LookAt(cam, cross.transform.position, 1f, 240); yield return Seconds(0.4f); }
+                        int tb0 = g.TakenBack; GridBuild.GateRight = true; yield return Frames(4);
+                        Check(cross == null && BeamOn(V(-4, -6), 0) != null || (cross != null && !cross && BeamOn(V(-4, -6), 0)), $"fault 4: the right-angle beam taken by hand, the row's beam on that square stands ({g.LastLine})");
+                        var sb = BeamOn(V(0, -6), 0);
+                        if (sb) { yield return GateInput.LookAt(cam, sb.transform.position, 1f, 240); yield return Seconds(0.4f); }
+                        bool sbStood = sb; int sbCost = sb ? GridBuild.PieceRow(sb.RowId).Whole("cost") : -1; // remembered before the take: it stood, and what its row costs
+                        tb0 = g.TakenBack; GridBuild.GateRight = true; yield return Frames(4);
+                        Check(sbStood && !sb && sbCost == 1 && g.TakenBack - tb0 == sbCost, $"fault 2+3: the 1 m beam taken down gives its own 1 log back, not 2 (cost {sbCost}, back {g.TakenBack - tb0})");
+                        // 8: the column that carries beams: warned first, taken on the second take; his take gives the logs back
+                        GridWall cw = null; foreach (var w in A.Walls) if (w && w.Blocking && w.K == V(4, -6)) cw = w;
+                        if (cw) { var cp = g.CellWorld(A, V(4, -6)); cp.y = A.Level0 + Top(cw) * 0.25f; yield return GateInput.LookAt(cam, cp, 0.4f, 600); yield return Seconds(0.3f); yield return GateInput.LookAt(cam, cp, 0.4f, 600); yield return Seconds(0.3f); } // its middle, as home aims
+                        bool cwStood = cw; int paid8 = cw ? (GridBuild.PieceRow(cw.RowId) != null ? GridBuild.PieceRow(cw.RowId).Whole("cost") : -99) : -99; // the column and the beams it carries, as their rows cost
+                        foreach (var fb in Object.FindObjectsByType<GridBeam>(FindObjectsSortMode.None)) if (fb && fb.S == A && !fb.Brace && (fb.K0.y == -6 && fb.A == 0 && Mathf.Min(fb.K0.x, fb.K1.x) >= 1)) paid8 += GridBuild.PieceRow(fb.RowId).Whole("cost");
+                        int ref0 = g.Refused, fell8 = g.BeamsFallen; tb0 = g.TakenBack; GridBuild.GateRight = true; yield return Frames(4);
+                        Check(cw && g.Refused == ref0 + 1 && g.LastLine.Contains("carries"), $"fault 8: the first take of a column with beams on it warns ('{g.LastLine}')");
+                        GridBuild.GateRight = true; yield return Seconds(1f);
+                        Check(cwStood && !cw && g.BeamsFallen - fell8 == 2 && g.TakenBack - tb0 == paid8, $"fault 8: the second take drops its 2 beams and lays their logs and the column's down, never more than they cost ({g.BeamsFallen - fell8} fell, {g.TakenBack - tb0} logs back of {paid8} paid)");
+                    }
+                    g.Hold(GridBuild.Piece.Brace); yield return Frames(2); g.BeamTurn(); g.BeamTurn(); g.Hold(GridBuild.Piece.Beam); yield return Frames(2);
+                    Check(g.BeamTurns == 0, $"fault 7: R, R on a brace, then a beam: R is 0 again ({g.BeamTurns})");
+                    Check(!g.FloorOk(A, V(0, 7), kF, g.BaseY(A, V(0, 7), kF), out string whyF) && whyF.Contains("beam") && whyF.Length <= 60, $"fault 9: the floor refusal names beams and is short ('{whyF}')");
+                }
+                g.Hold(GridBuild.Piece.Wall); CursorGate.Driven = false; GridBuild.GateLocked = false; if (!inOn) GateInput.End(); yield return Frames(3);
+            }
             File.WriteAllLines(Path.Combine(dir, "stills.txt"), notes); Done();
         }
     }
