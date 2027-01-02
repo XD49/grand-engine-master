@@ -107,3 +107,5 @@ look.moon_path,0
 look.snow_blown,0
 look.sun_path,0
 look.twilight,0
+wood.split_lengthwise,1
+wood.no_log_in_pack,1

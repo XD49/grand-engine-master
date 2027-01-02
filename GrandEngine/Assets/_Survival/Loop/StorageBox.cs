@@ -412,7 +412,7 @@ namespace GE.Survival.Loop
         {
             int n = 0;
             string id = from.Slots[slot].Id;
-            while (!from.Slots[slot].Empty && to.HasRoom(id)) { to.Add(id, from.TakeFrom(slot)); n++; }
+            while (!from.Slots[slot].Empty && (to.HasRoom(id) || to == inv.Inv && from.Slots[slot].Things[from.Slots[slot].Count - 1] is WoodPiece w && LogSplitRules.NoLogInPack && LogSplitRules.IsLog(w))) { var t = from.TakeFrom(slot); n++; if (to == inv.Inv && inv.LaidNotPacked(t)) continue; /* WOOD-SPLIT-1 */ to.Add(id, t); }
             if (n == 0) Say(full, 2f);
             return n;
         }

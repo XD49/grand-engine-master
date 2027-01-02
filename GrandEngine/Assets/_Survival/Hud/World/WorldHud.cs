@@ -419,6 +419,14 @@ namespace GE.Survival.Hud
                 if (bundle.Go) s.PromptAt = OnScreen(bundle.Go.position);
                 return;
             }
+            // WOOD-SPLIT-1: the axe in the hand, a log under the crosshair: what the next strike does, and that the end is where it splits
+            var split = LogSplit.I;
+            if (split && split.Word != "" && !(FPick.On && FPick.What != null && !(FPick.What is WoodPiece)))
+            {
+                Say(s, split.Acts ? "LMB" : null, split.Word + (fire.CanTake(fire.Aimed, out _) ? "   (F: carry it)" : ""));
+                s.PromptAt = OnScreen(split.WordAt);
+                return;
+            }
             var a = fire.Aimed;
             // a stone or the like is on the ground: it is what F takes when no wood is aimed at
             var thing = a == null || LoopHotStone.I && LoopHotStone.I.First ? bag.ItemAimed(out _) : null;

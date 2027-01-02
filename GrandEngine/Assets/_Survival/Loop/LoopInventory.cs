@@ -79,6 +79,7 @@ namespace GE.Survival.Loop
             if (p.Stone || p.Kind == "plank") { why = $"the {p.Name} is hauled, never in the pack"; return false; } // HAUL-WEIGHT-1
             if (WoodRules && p.Kind == "stick" && TryGetComponent<LoopWood>(out var lw) && lw.BundleOf(p) > 1) { why = $"a {p.Name} is carried in the arms, not the pack"; return false; } // BUILD-PLAY-1 note 4
             if (WoodRules && (p.Kind == "round" || p.Kind == "log" || p.Kind == "trunk")) { why = $"a {p.Name} is hauled, never in the pack (split a log at its end into sticks)"; return false; } // BUILD-PLAY-1 rule 2 (the closing paren above)
+            if (LogSplitRules.NoLogInPack && LogSplitRules.IsLog(p)) { why = $"a {p.Name} is carried in the arms, never in the pack"; return false; } // WOOD-SPLIT-1 (wood.no_log_in_pack)
             if (p.Len > settings.oneHandMaxLenM) { why = $"the {p.Name} is too long for one hand ({p.Len:0.0} m): haul it"; return false; }
             // ONE-WEIGHT-1: the fire's wood and water with the switch on too. As drawn, a snow-soaked stick (water over a third of its wood)
             // would pass 1.5 kg and be refused, while the pack counts every stick the same (things.csv); which pieces go in stays as today.
@@ -475,14 +476,23 @@ namespace GE.Survival.Loop
         }
         // PACK-SAVE-1: the bar's piece that is in the hand, or laid for the hand to take; a load puts both back into the pack first
         public WoodPiece HandPiece => upNext ?? (FromBar != null && rig.Live == FromBar ? FromBar : null);
-        public void HandBackForLoad() { if (upNext != null) { var p = upNext; upNext = null; Inv.PutBack(IdOf(p), p); rig.W.Pieces.Remove(p); } StowHand(); worn?.Gear?.Forget(); }
+        public void HandBackForLoad() { if (upNext != null) { var p = upNext; upNext = null; Inv.PutBack(IdOf(p), p); rig.W.Pieces.Remove(p); } StowHand(load: true); worn?.Gear?.Forget(); }
+        /// <summary>WOOD-SPLIT-1 (wood.no_log_in_pack): a log on its way back into the pack (out of the hand, a bundle, a box) is laid before him instead. False: it is no log, or the switch is off</summary>
+        public bool LaidNotPacked(object t)
+        {
+            if (!LogSplitRules.NoLogInPack || !(t is WoodPiece p) || !LogSplitRules.IsLog(p)) return false;
+            var pl = one.Valley.Player.transform; if (!rig.W.Pieces.Contains(p)) rig.W.Pieces.Add(p);
+            rig.PlaceAt(p, pl.position + pl.forward * (settings ? settings.barSpawnM : 1f), pl.right); Graced(p);
+            Say($"the {p.Name} lies before you: logs do not go in the pack"); return true;
+        }
         // the bar's piece back into its place (cold, still in the hand)
         int barPlace = -1; // PACK-FIRST-1: the place the piece in his hand came from; with the switch on it goes back there, not to the pack
-        void StowHand()
+        void StowHand(bool load = false)
         {
             if (FromBar == null || rig.Live != FromBar) { FromBar = null; return; }
             var p = FromBar; FromBar = null;
             rig.PutAway(p); rig.W.Pieces.Remove(p); // out of the hand; its twin goes with it (the rig's sync)
+            if (!load && LaidNotPacked(p)) { Inv.Out(-1, null); return; } // WOOD-SPLIT-1: taken out, it does not go back in
             if (Inv.PutBack(IdOf(p), p) < 0) { rig.W.Pieces.Add(p); rig.PlaceAt(p, one.Valley.Player.transform.position + one.Valley.Player.transform.forward * 0.6f, one.Valley.Player.transform.right); }
         }
         void BarHand()
@@ -675,7 +685,7 @@ namespace GE.Survival.Loop
         public int TakeBundle(Bundle b)
         {
             int n = 0; var left = new List<object>();
-            foreach (var t in b.Things) { if (Inv.Add(t.ToString(), t) >= 0) n++; else left.Add(t); }
+            foreach (var t in b.Things) { if (LaidNotPacked(t)) { n++; continue; } /* WOOD-SPLIT-1 */ if (Inv.Add(t.ToString(), t) >= 0) n++; else left.Add(t); }
             b.Things = left; if (left.Count == 0) { Destroy(b.Go.gameObject); Bundles.Remove(b); }
             Say(left.Count == 0 ? $"took the bundle back ({n})" : $"took {n}; the inventory is full"); return n;
         }

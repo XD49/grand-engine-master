@@ -73,6 +73,7 @@ namespace GE.Survival.Loop
             WoodFire.NameHook = WholeName;
             LoopInventory.WoodRules = buildPlayRules;
             if (buildPlayRules && !GetComponent<LoopWood>()) gameObject.AddComponent<LoopWood>().settings = settings; // BUILD-PLAY-1
+            if (LogSplitRules.Split && !buildPlayRules && !GetComponent<LogSplit>()) gameObject.AddComponent<LogSplit>(); // WOOD-SPLIT-1 (wood.split_lengthwise)
             if (startedAt < 0f) startedAt = Time.time;
 
             // hands only: no tool swings without an axe in the kit

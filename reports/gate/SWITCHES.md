@@ -533,6 +533,27 @@
 - **To turn it on:** write `thaw.sleeper_big_fire,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `thaw.sleeper_big_fire,0`
 
+### A log splits along its length
+
+- **Its name in the file:** `wood.split_lengthwise`
+- **What it does:** with the axe in the hand, a strike on the END of a lying log or trunk (within 25 cm of its end) splits it along its length into sticks, 8 for each metre: a 0.7 m length gives 6. The sign at the log says so, and a pale line runs along the log. Each strike opens the crack further; one strike for each 6 cm of thickness, 8 at most. Farther in from the end the axe cuts across as before. Rounds and split logs are as before.
+- **Its numbers:** `wood.split_sticks_per_m`, `wood.split_end_m`, `wood.split_cm_per_strike`, `wood.split_min_len_m` in numbers.csv.
+- **It needs:** nothing.
+- **Saved:** the sticks, as all wood. A half done split is not: after a load the log is whole again.
+- **Default: OFF.** Off is today: a strike near the end cuts across, or says "short enough: carry or burn it".
+- **To turn it on:** write `wood.split_lengthwise,1`
+- **To turn it off again:** delete the row, or write `wood.split_lengthwise,0`
+
+### No log in the pack
+
+- **Its name in the file:** `wood.no_log_in_pack`
+- **What it does:** logs, lengths, rounds and split logs are carried in the arms or hauled, and never go in the pack, whatever their size. Sticks and kindling go in as before. A log that is in the pack when this is turned on stays there until it is taken out; put away again, it lies before him instead. The same for a log out of a storage box or a dropped bundle.
+- **It needs:** nothing.
+- **Saved:** nothing of its own. A log in the pack is saved and comes back with it.
+- **Default: OFF.** Off is today: wood up to 1 m and 1.5 kg goes in the pack.
+- **To turn it on:** write `wood.no_log_in_pack,1`
+- **To turn it off again:** delete the row, or write `wood.no_log_in_pack,0`
+
 ### One weight: things weigh what they are
 
 - **Its name in the file:** `haul.one_weight`
