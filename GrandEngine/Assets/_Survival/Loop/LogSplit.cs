@@ -27,7 +27,7 @@ namespace GE.Survival.Loop
     {
         public static readonly LogSplitRules Live = new LogSplitRules();
         public static bool Split, NoLogInPack;
-        public float yieldShare = 0.18f, endM = 0.25f, perStrike = 4f, bodiesMax = 24f, minLenM = 0.4f, maxLenM = 1f;
+        public float yieldShare = 0.3f, endM = 0.25f, perStrike = 4f, bodiesMax = 24f, minLenM = 0.4f, maxLenM = 1f;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { NoLogInPack = false; SetSplit(false); }
         public static void SetSplit(bool on) { Split = on; OneStick.On = on; GE.Survival.Inventory.CarrySettings.KgHook = on ? StickKg : null; }
         static readonly Func<string, float> StickKg = id => id == "stick" ? OneStick.Kg : 0f;

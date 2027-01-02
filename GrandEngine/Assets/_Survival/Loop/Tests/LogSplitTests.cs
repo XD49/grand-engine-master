@@ -23,19 +23,20 @@ namespace GE.Survival.Loop.Tests
         // thick as he sees it
         static WoodPiece Drawn(float cm, float len) => Piece(cm >= 32f ? "trunk" : "log", cm * 0.5f, len);
 
-        // his number (3 Jan): a trunk 40 cm thick and 4 m long gives about 40
+        // his number (3 Jan): 30 percent of the whole wood, so a trunk 40 cm thick and 4 m long gives 67, and its pieces within one of it
         [Test]
-        public void HisTrunkGivesFortyHoweverItIsCut()
+        public void HisTrunkGivesThirtyPercentHoweverItIsCut()
         {
-            Assert.AreEqual(40, 4 * r.Sticks(Drawn(40f, 1f)));
-            Assert.AreEqual(40, 5 * r.Sticks(Drawn(40f, 0.7f)) + r.Sticks(Drawn(40f, 0.5f)));
+            Assert.AreEqual(67, r.Sticks(Drawn(40f, 4f)));
+            Assert.AreEqual(67, 4 * r.Sticks(Drawn(40f, 1f)), 1);
+            Assert.AreEqual(67, 5 * r.Sticks(Drawn(40f, 0.7f)) + r.Sticks(Drawn(40f, 0.5f)), 1);
         }
 
         [TestCase(12f, 1, 1)]
-        [TestCase(20f, 2, 1)]
-        [TestCase(30f, 4, 1)]
-        [TestCase(40f, 7, 2)]
-        [TestCase(56f, 14, 4)]
+        [TestCase(20f, 3, 1)]
+        [TestCase(30f, 7, 2)]
+        [TestCase(40f, 12, 3)]
+        [TestCase(56f, 23, 6)]
         public void ALengthGivesByItsWood(float cm, int sticks, int strikes)
         {
             var p = Drawn(cm, 0.7f);

@@ -535,7 +535,7 @@ searcher.hear_place_m,60,m; shots within this of each other count as one place (
 searcher.hear_search_s,90,s it searches round the place (stand-in),5,900
 searcher.hear_search_m,80,m from the place it searches (stand-in),10,300
 searcher.hear_rest_s,180,s its rounds stay away from the players after a search that found nobody; new noise still calls it (stand-in),0,1800
-wood.split_yield,0.18,share of a log's wood that comes off as sticks when the axe splits it along its length; the rest is waste (the director: a trunk 40 cm thick as drawn and 4 m long gives about 40),0.1,1
+wood.split_yield,0.3,share of a log's wood that comes off as sticks when the axe splits it along its length; the rest is waste (the director 3 Jan: 30 percent of the whole wood; a trunk 40 cm thick as drawn and 4 m long gives about 67),0.1,1
 wood.split_end_m,0.25,m from an end of a log within which the axe splits it along its length; farther in it cuts across,0.05,1
 wood.split_sticks_per_strike,4,sticks one strike on the end takes off the log,1,50
 wood.split_bodies_max,24,sticks that may drop in one strike at the most; more come off with the next strikes,1,100
