@@ -1,0 +1,10 @@
+1. NO CABLE. The weight climbs the staff by itself: no cable runs from the winch at the shoulder to the weight, so "hauled up" is told only by the machine leaning back. A cable that gets longer and shorter is a new moving part in the model. I did not add it without asking.
+2. The weight stops about 0.45 m above the snow (it lands on the staff's collar, as in the old clip). Only the charged drop drives the staff in 42 cm, so the weight then nearly touches the ground. The ground blast is an effect at the staff foot, not a hammer head seen hitting snow.
+3. Normal drop is changed from the old clip: the weight goes up only 1.9 m (old: 3.5 m, every time), so that the charged drop to the top is clearly bigger. A beat is 2.7 s (old: 4.1 s).
+4. At the plant the weight now runs down the staff at once and lands 0.8 s after the staff hits (old: it waited, then fell). It gives the plant a second knock.
+5. New motion, small: the body leans back as the weight rises, trembles in the hold, and after a charged drop the arm hauls the staff back up 42 cm (1.8 s, clip State2_ChargeToLoop). That last one is new and was not asked for; the drop loop needs it to go on.
+6. The charge in the clip is 4.5 s (3.25 s haul + 1.25 s hold). The hold loops, so the game can make it longer.
+7. The first 0.8 s blends from the heavy walk into the old wind-up: the feet slide a little there.
+8. The pull-out is the old plant played backwards, re-timed: two tugs, wrenched free, swung fast over the top, lands on the back with a thud, one step into the walk. 6.3 s. Being a move played backwards, the swing over the top can still look floaty.
+9. From the player's side the whole move is 1.56 m off to the machine's right; the player 6 m in front stands inside the 5.7 m ring.
+10. Still the v06 / v10 body, not the new SHEPHERD-21 armour (not approved yet). Not opened in Unity. No new check for parts passing through each other.

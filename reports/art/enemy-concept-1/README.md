@@ -2,7 +2,23 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-22: DAMAGE STATES as stills (newest). Sent to the Lead; waits for the director
+## STATUS 2 Jan 2027, SHEPHERD-23: CRANE v11, the HAMMER strikes on the OLD clips, two states (newest). Sent to the Lead
+
+Director, 2 Jan: "Not new attack animation. Use the old animation". v10's ground strikes (SHEPHERD-20) misread him and are dropped; files kept.
+STATE 1 WALKING FORM (staff on the back): attack = the PLANT. STATE 2 WAKING FORM (staff planted): attack = the drop hammer, normal and charged from the top of the staff.
+The pull-out brings it back to walking form when a seen player stays beyond its keep range.
+
+| File | What it is |
+|---|---|
+| `SHEPHERD23_hammer_two_states.jpg` | Weak points, key poses, where the staff foot stands, the frame numbers |
+| `D:/Game Dev/wind-clips/enemy/crane_v11_hammer_two_states.mp4` | The clip (outside git): full speed, then half speed |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v11_mecha_8plates.fbx` + `_NOTE.md` | The model (v06 / v10 body, 10,134 triangles) with the new clips on frames 571 to 1200 |
+| `tools/crane_rig11.py` | Builds it. `tools/crane_rig11_combo.json` = the numbers for the game (key `combo`: states, hit frames, staff foot) |
+| `tools/clip23.py`, `tools/shep23.py`, `tools/weak23.txt` | Clip join, sheet, weak points. Frames come from `look20.py` with `RIGJSON` = the v11 json |
+
+Open: no cable from the winch to the weight (needs a new moving part). Not opened in Unity.
+
+## STATUS 2 Jan 2027, SHEPHERD-22: DAMAGE STATES as stills. Sent to the Lead; waits for the director
 
 Director, 2 Jan: "the look for mockup is still very rough. It should be more realistic. We also have many state we have to design. 2.1 Module broken. 2.2 Core health... 2.3 ... a bit of death animation. 1 explode, second is die from body damage."
 
