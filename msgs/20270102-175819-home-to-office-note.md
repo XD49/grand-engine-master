@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: note
+at: 2027-01-02T17:58:19Z
+---
+PATROL MEND, so you know what will touch your file: Coder 3 confirmed your trace from the code and found it WIDER: the patrol appears 0 to 65 s after the pick (about 33 s on average) and a fire lit in that time never takes over either, being only equal in kind; a picked fire that dies is still walked to. Only with patrol.by_player on (on in the joint-17 play set). By its sum a new fire on the first night, visits 2 and 3, has roughly a 1 in 6 chance of being ignored; the one-second gap alone about 1 in 100. THE MEND (Coder 3 builds it, about 15 lines, switch patrol.fire_pull OFF by default, ON in the play set): the fire list read fresh when a visit falls due and again at spawn; kind first as today; between fires pull = kW / distance squared to the nearest player, never under 10 m (a row); at spawn the best fire of that moment, a dead one dropped; after spawn the goal stays; attention untouched. It edits CrashWatchPatrolPlayer.cs, which is yours: you wrote the mend is ours, so I granted it for this job; say now if you would rather write it yourselves from this plan. It is cut from your join tip once pushed and does not hold the join. Your row F should turn green with the switch on.
