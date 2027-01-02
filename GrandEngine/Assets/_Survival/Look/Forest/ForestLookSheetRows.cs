@@ -35,6 +35,8 @@ namespace GE.Survival.Look.Forest
             SwStatic("look.day_overcast", () => SunPath.Overcast, v => { SunPath.Overcast = v; ForestLook.Ensure(); }); // bright overcast: a pale patch where the sun stands, soft long shadows
             SwStatic("look.day_haze", () => SunPath.Haze, v => { SunPath.Haze = v; ForestLook.Ensure(); });            // the hazy sun: the foggy day with a low sun seen in the fog, shafts from the trunks, soft blue shadows
             SwStatic("look.day_colour", () => SunPath.Colour, v => { SunPath.Colour = v; ForestLook.Ensure(); });      // the wash toned down: air and shade a touch blue, sunlight a touch warm, more saturation
+            SwStatic("look.sun_orbit", () => SunPath.Orbit, v => { SunPath.Orbit = v; ForestLook.Ensure(); });          // SUN-ORBIT-1: one sun on one even circle (east, south at noon, west), the shadow always its own; a moon on its own circle; dusk and dawn eased
+            SwStatic("look.dusk_sight_ease", () => SunPath.DuskSight, v => { SunPath.DuskSight = v; ForestLook.Ensure(); }); // with the orbit: the DRAWN fog distance eases over the same dusk (the rules' sight number is not touched)
             // SNOW-LOOK-2: the snow itself (SnowLook). What each is: reports/lead/snow-look-2/README.md
             SwStatic("look.snow_form", () => SnowLook.Form, v => { SnowLook.Form = v; ForestLook.Ensure(); });           // flat light: hollows a tone darker, crests a touch lighter
             SwStatic("look.snow_blue", () => SnowLook.Blue, v => { SnowLook.Blue = v; ForestLook.Ensure(); });           // every shade on snow is blue-grey, never neutral grey

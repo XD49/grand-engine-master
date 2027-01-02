@@ -893,6 +893,110 @@ namespace GE.Survival.Look.Forest.EditorTools
             c.Paused = true; File.WriteAllText(Path.Combine(dir, "orbit.csv"), csv.ToString());
             Check(true, "the orbit was read");
         }
+        // SUN-ORBIT-1 step 2: look.sun_orbit + look.dusk_sight_ease. OFF = as before (numbers and pixels), the light never turns faster than its orbit (per second, at the game's own speed), the stills.
+        static int DiffPng(string a, string b)
+        {
+            var ta = new Texture2D(2, 2); var tb = new Texture2D(2, 2); ta.LoadImage(File.ReadAllBytes(Path.Combine(dir, a))); tb.LoadImage(File.ReadAllBytes(Path.Combine(dir, b)));
+            var pa = ta.GetPixels32(); var pb = tb.GetPixels32(); int n = 0; for (int i = 0; i < pa.Length; i++) if (pa[i].r != pb[i].r || pa[i].g != pb[i].g || pa[i].b != pb[i].b) n++;
+            Object.DestroyImmediate(ta); Object.DestroyImmediate(tb); return n;
+        }
+        static IEnumerator Orbit2()
+        {
+            Time.captureFramerate = 0; ForestLook.Ensure(); var c = O.Clock; var s = c.S; var sun = O.Sun;
+            float day = DayClock.DayS(s), cyc = DayClock.CycleS(s), turn = DayClock.TurnS(s), rise = cyc - turn * 0.5f, set = day - turn * 0.5f;
+            Say($"SUN-ORBIT-1 step 2: day {day:0} s, night {cyc - day:0} s; sunrise at clock {rise:0} s, sunset at {set:0} s; rows: half arc {SunPath.OrbitHalfArc:0}, noon {SunPath.NoonDeg:0}, dusk before {SunPath.DuskBeforeS:0} s after {SunPath.DuskAfterS:0} s, night floor {SunPath.NightFloor:0.000}, warm full {SunPath.WarmFullDeg:0} gone {SunPath.WarmGoneDeg:0} noon share {SunPath.WarmNoon:0.00}");
+            Check(!SunPath.Orbit && !SunPath.DuskSight, "look.sun_orbit and look.dusk_sight_ease are OFF with his file (OFF by default)");
+            float x0 = float.TryParse(Arg("-flX"), NumberStyles.Float, Inv, out float ax) ? ax : -501.1f, z0 = float.TryParse(Arg("-flZ"), NumberStyles.Float, Inv, out float az) ? az : -531.8f;
+            T.Player.Place(new Vector3(x0, 0f, z0), 0f); T.Camera.ResetView(0f); c.Paused = true; c.Set(day * 0.5f);
+            { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < t + 25f) yield return null; }
+            Cam north = new Cam { Name = "gnorth" }, south = new Cam { Name = "gsouth" };
+            {   // THE MASSIF (read only): where the searcher's mountain stands from here, and the land's skyline round the compass
+                var cw = Object.FindAnyObjectByType<GE.Survival.CrashWatch.CrashWatchRig>(); var me = T.Player.transform.position; var eye = me + Vector3.up * 1.7f;
+                System.Func<Vector3, string> seen = p => { var f = p - eye; float dist = new Vector2(f.x, f.z).magnitude; return $"compass {WorldCompass.YawOf(f):0}, {dist:0} m away, {p.y - eye.y:0} m higher, {Mathf.Atan2(p.y - eye.y, dist) * Mathf.Rad2Deg:0.0} deg up"; };
+                Say($"MASSIF: he stands at {me.x:0}, {me.y:0}, {me.z:0}; the land is drawn to {T.Settings.farRadius:0} m (far land), day fog two-part {T.Settings.dayFogOn}");
+                if (cw) { Say($"  the crash start {cw.SpawnAt.x:0}, {cw.SpawnAt.y:0}, {cw.SpawnAt.z:0}: {seen(cw.SpawnAt)}"); Say($"  the peak {cw.PeakAt.x:0}, {cw.PeakAt.y:0}, {cw.PeakAt.z:0}: {seen(cw.PeakAt)}"); Say($"  the searcher's seat: {seen(cw.SeatAt)}; its eye: {seen(cw.EyeAt)}; its head top: {seen(new Vector3(cw.SeatAt.x, cw.HeadTopY, cw.SeatAt.z))}; figure {cw.FigureH:0} m"); }
+                var sky = new System.Text.StringBuilder("  skyline by compass (deg up: land within 3000 m / within 8000 m, and how far the highest point is):");
+                for (int yaw = 0; yaw < 360; yaw += 15)
+                {
+                    float r = yaw * Mathf.Deg2Rad, a3 = -90f, a8 = -90f, at8 = 0f;
+                    for (float dm = 50f; dm <= 8000f; dm += 25f) { float ang = Mathf.Atan2(T.Gen.Height(eye.x + Mathf.Sin(r) * dm, eye.z + Mathf.Cos(r) * dm) - eye.y, dm) * Mathf.Rad2Deg; if (dm <= 3000f) a3 = Mathf.Max(a3, ang); if (ang > a8) { a8 = ang; at8 = dm; } }
+                    sky.Append($" {yaw}: {a3:0.0}/{a8:0.0}@{at8:0}m;");
+                }
+                Say(sky.ToString());
+            }
+            System.Func<string> lightLine = () => { var to = -sun.transform.forward; Color lc = sun.color, am = RenderSettings.ambientLight, fg = RenderSettings.fogColor; return string.Format(Inv, "{0:0.0},{1:0.00},{2:0.000},{3:0.00},{4:0.00},{5:0.00},{6:0.00},{7:0.000},{8:0.000},{9:0.000},{10:0.000},{11:0.000},{12:0.000},{13:0.0},{14:0.0}", WorldCompass.YawOf(to), Mathf.Asin(Mathf.Clamp(to.y, -1f, 1f)) * Mathf.Rad2Deg, sun.intensity, sun.shadowStrength, lc.r, lc.g, lc.b, am.r, am.g, am.b, fg.r, fg.g, fg.b, RenderSettings.fogStartDistance, RenderSettings.fogEndDistance); };
+            // ---- 1: OFF = as before. The day's light by the clock with the switches off (the same numbers the step 1 run wrote before any of this code), and one picture off / on / off
+            var off = new System.Text.StringBuilder("t_s,light_from_yaw,light_height_deg,intensity,shadow_strength,light_r,light_g,light_b,ambient_r,ambient_g,ambient_b,fog_r,fog_g,fog_b,fog_start_m,fog_end_m\n");
+            for (float t = 0f; t <= day - turn - 40f; t += 20f) { c.Set(t); yield return Frames(3); off.AppendLine(string.Format(Inv, "{0:0.0},", c.T) + lightLine()); }
+            File.WriteAllText(Path.Combine(dir, "off_day.csv"), off.ToString());
+            c.Set(day * 0.5f - turn * 0.5f); yield return Frames(6); float ts0 = Time.timeScale; Time.timeScale = 0f; yield return Frames(4);
+            Shot(north, "off_a", "eq"); SunPath.Orbit = SunPath.DuskSight = true; yield return Frames(4); Shot(north, "on", "eq"); SunPath.Orbit = SunPath.DuskSight = false; yield return Frames(4); Shot(north, "off_b", "eq");
+            int dOff = DiffPng("eq_gnorth_off_a.png", "eq_gnorth_off_b.png"), dOn = DiffPng("eq_gnorth_off_a.png", "eq_gnorth_on.png");
+            Check(dOff == 0, $"off, on, off again at noon (time held): {dOff} of {W * H} pixels differ between the two OFF pictures"); Say($"  the ON picture differs from OFF in {dOn} pixels at noon");
+            Time.timeScale = ts0;
+            // ---- 2: the orbit ON. A night is shown to the look first (it reads the game's night row from it), then a day
+            SunPath.Orbit = SunPath.DuskSight = true;
+            c.Set(day + (cyc - day) * 0.5f); { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < t + 12f) yield return null; }
+            float from = set - 240f; c.Set(from); { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < t + 30f) yield return null; }
+            var csv = new System.Text.StringBuilder("t_s,face,clock_daylight,look_daylight,weather,clear_sky,body,body_yaw,body_deg,orbit_speed_deg_per_s,light_turn_deg_per_s,light_from_yaw,light_height_deg,intensity,shadow_strength,light_r,light_g,light_b,ambient_r,ambient_g,ambient_b,fog_r,fog_g,fog_b,rule_fog_start_m,rule_fog_end_m,drawn_fog_end_m\n");
+            var strip = new List<string>();
+            System.Action<Cam, string> still = (gc, name) => { var to = -sun.transform.forward; Shot(gc, name, "orbit"); if (gc.Name == "gsouth") strip.Add($"{name},{c.Face},{SunPath.SunYawNow:0},{SunPath.SunDegNow:0.0},{(SunPath.OrbitMoonNow ? "moon" : "sun")},{SunPath.MoonYawNow:0},{SunPath.MoonDegNow:0.0},{O.Snow.Weather.Kind}"); Say($"  still {gc.Name} {name}: clock {c.T:0} s ({c.Face}), clock daylight {c.Light:0.00}, look daylight {SunPath.OrbitLight:0.00}, weather {O.Snow.Weather.Kind}; sun yaw {SunPath.SunYawNow:0} height {SunPath.SunDegNow:0.0}, moon yaw {SunPath.MoonYawNow:0} height {SunPath.MoonDegNow:0.0}; the light comes from yaw {WorldCompass.YawOf(to):0} height {Mathf.Asin(Mathf.Clamp(to.y, -1f, 1f)) * Mathf.Rad2Deg:0.0}, strength {sun.intensity:0.000}, shadow {sun.shadowStrength:0.00}; sky light {RenderSettings.ambientLight.g:0.000}; fog end: rule {RenderSettings.fogEndDistance:0} m, drawn {SunPath.DrawnFogEndLast:0} m"); };
+            // the proof, per second of the clock: the light's turn against the speed of the body on its circle
+            float worstSun = 0f, worstMoon = 0f, worstSunAt = -1f, worstMoonAt = -1f, handI = -1f, handSh = -1f, maxTurnLit = 0f; int secs = 0, lit = 0, hands = 0; bool moonWas = false, have = false; Vector3 pDir = Vector3.zero; float pT = 0f, pI = 0f, pSh = 0f;
+            System.Action<bool> sample = fresh =>
+            {
+                var to = -sun.transform.forward; float t = c.T; bool moon = SunPath.OrbitMoonNow; float turnS = 0f;
+                if (have && !fresh)
+                {
+                    float dt = Mathf.Repeat(t - pT, cyc); turnS = dt > 0f ? Mathf.Asin(Mathf.Clamp01(Vector3.Cross(pDir, to).magnitude)) * Mathf.Rad2Deg / dt : 0f; secs++;
+                    if (moon != moonWas) { hands++; handI = Mathf.Max(handI, Mathf.Max(pI, sun.intensity)); handSh = Mathf.Max(handSh, Mathf.Max(pSh, sun.shadowStrength)); }   // the light changes body: both sides of the change must be at nothing
+                    else if (sun.shadowStrength > 0.0005f || sun.intensity > 0.0005f || pSh > 0.0005f || pI > 0.0005f)
+                    {
+                        lit++; float over = turnS / Mathf.Max(1e-4f, SunPath.OrbitSpeedNow); maxTurnLit = Mathf.Max(maxTurnLit, turnS);
+                        if (moon) { if (over > worstMoon) { worstMoon = over; worstMoonAt = t; } } else if (over > worstSun) { worstSun = over; worstSunAt = t; }
+                    }
+                }
+                Color lc = sun.color, am = RenderSettings.ambientLight, fg = RenderSettings.fogColor; var w = O.Snow.Weather;
+                csv.AppendLine(string.Format(Inv, "{0:0.0},{1},{2:0.000},{3:0.000},{4},{5:0.00},{6},{7:0.0},{8:0.00},{9:0.000},{10:0.000},{11:0.0},{12:0.00},{13:0.0000},{14:0.000},{15:0.00},{16:0.00},{17:0.00},{18:0.000},{19:0.000},{20:0.000},{21:0.000},{22:0.000},{23:0.000},{24:0.0},{25:0.0},{26:0.0}",
+                    t, c.Face, c.Light, SunPath.OrbitLight, w.Kind, w.ClearSky, moon ? "moon" : "sun", moon ? SunPath.MoonYawNow : SunPath.SunYawNow, moon ? SunPath.MoonDegNow : SunPath.SunDegNow, SunPath.OrbitSpeedNow, turnS, WorldCompass.YawOf(to), Mathf.Asin(Mathf.Clamp(to.y, -1f, 1f)) * Mathf.Rad2Deg, sun.intensity, sun.shadowStrength, lc.r, lc.g, lc.b, am.r, am.g, am.b, fg.r, fg.g, fg.b, RenderSettings.fogStartDistance, RenderSettings.fogEndDistance, SunPath.DrawnFogEndLast));
+                pDir = to; pT = t; pI = sun.intensity; pSh = sun.shadowStrength; moonWas = moon; have = true;
+            };
+            // two stretches at the game's own speed: 240 s before sunset to 280 s after it; 180 s before sunrise to 200 s after it
+            foreach (var (name, a, b, marks) in new (string, float, float, (string, float, bool)[])[] {
+                ("dusk", set - 240f, set + 280f, new[] { ("e-150", set - 150f, false), ("e-060_sunset_minus_60", set - 60f, true), ("e-030", set - 30f, false), ("e+000_sunset", set, true), ("e+030", set + 30f, false), ("e+060_after_sunset_60", set + 60f, true), ("e+100", set + 100f, false), ("e+150_after_sunset_150", set + 150f, true), ("e+200", set + 200f, false), ("e+270_deep_night", set + 270f, true) }),
+                ("dawn", rise - 180f, rise + 200f, new[] { ("m-150", rise - 150f, false), ("m-060", rise - 60f, false), ("m+000_sunrise", rise, true), ("m+060_sunrise_plus_60", rise + 60f, true), ("m+150", rise + 150f, false) }) })
+            {
+                c.Paused = true; c.Set(Mathf.Repeat(a, cyc)); yield return Frames(6); T.Camera.ResetView(180f); yield return Frames(6); sample(true); c.Paused = false;
+                float gone = 0f, last = c.T, next = 1f; int mi = 0; float span = b - a;
+                while (gone < span)
+                {
+                    yield return null; float now = c.T; gone += Mathf.Repeat(now - last, cyc); last = now;
+                    if (gone >= next) { sample(false); next = gone + 1f; }
+                    while (mi < marks.Length && a + gone >= marks[mi].Item2)
+                    {
+                        var mk = marks[mi++]; c.Paused = true; still(south, mk.Item1);
+                        T.Camera.ResetView(0f); yield return Frames(6); still(north, mk.Item1); T.Camera.ResetView(180f); yield return Frames(6); c.Paused = false;
+                    }
+                }
+                Say($"  {name}: read at the game's own speed, clock {Mathf.Repeat(a, cyc):0} to {Mathf.Repeat(b, cyc):0} s");
+            }
+            c.Paused = true; File.WriteAllText(Path.Combine(dir, "orbit_on.csv"), csv.ToString());
+            Say($"  {secs} seconds read, {lit} with a light or a shadow above nothing; the fastest the lit light turned: {maxTurnLit:0.000} deg/s");
+            Check(worstSun <= 1.03f, $"the SUN's light never turns faster than its orbit: worst {worstSun:0.000} of the orbit's speed (at clock {worstSunAt:0} s)");
+            Check(worstMoon <= 1.03f, $"the MOON's light never turns faster than its orbit: worst {worstMoon:0.000} of the orbit's speed (at clock {worstMoonAt:0} s)");
+            Check(hands >= 2 && handI <= 0.0005f && handSh <= 0.0005f, $"the light changes body {hands} times (sun to moon, moon to sun); at those seconds the strongest light was {handI:0.0000} and the strongest shadow {handSh:0.000} (both must be nothing)");
+            // ---- 3: the day by the clock's hand (the day's weather stands), looking south: his strip, then the noon heights and the two arcs
+            { float t = Time.realtimeSinceStartup; c.Set(day * 0.5f); while (Time.realtimeSinceStartup < t + 30f) yield return null; }
+            T.Camera.ResetView(180f); yield return Frames(6);
+            foreach (var (name, u) in new (string, float)[] { ("d1_0900", 260f), ("d2_noon", day * 0.5f), ("d3_1500", 860f) }) { c.Set(u - turn * 0.5f); yield return Frames(8); still(south, name); }
+            float noon0 = SunPath.NoonDeg, arc0 = SunPath.OrbitHalfArc;
+            foreach (float h in new[] { 12f, 20f, 28f }) { SunPath.NoonDeg = h; foreach (var (name, u) in new (string, float)[] { ("0900", 260f), ("noon", day * 0.5f), ("1500", 860f) }) { c.Set(u - turn * 0.5f); yield return Frames(8); still(south, $"h{h:00}_{name}"); } }
+            SunPath.NoonDeg = noon0; SunPath.OrbitHalfArc = 45f;
+            foreach (var (name, u) in new (string, float)[] { ("0900", 260f), ("noon", day * 0.5f), ("1500", 860f) }) { c.Set(u - turn * 0.5f); yield return Frames(8); still(south, $"arc45_{name}"); }
+            SunPath.OrbitHalfArc = arc0; File.WriteAllLines(Path.Combine(dir, "strip.csv"), strip);
+            SunPath.Orbit = SunPath.DuskSight = false; yield return Frames(4);
+            Check(true, "the orbit was built and read");
+        }
         static IEnumerator All()
         {
             var black = typeof(GE.Survival.CrashWatch.CrashWatchRig).Assembly.GetType("GE.Survival.CrashWatch.CrashWatchRestart").GetProperty("BlackUp", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
@@ -900,6 +1004,7 @@ namespace GE.Survival.Look.Forest.EditorTools
             O = Object.FindAnyObjectByType<OneRig>(); cold = Object.FindAnyObjectByType<ColdBody>();
             foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "FallHurt") Object.DestroyImmediate(mb);
             if (mode == "orbit") { yield return Orbit(); yield break; }
+            if (mode == "orbit2") { yield return Orbit2(); yield break; }
             Time.captureFramerate = 30; yield return Frames(30);
             var me = T.Player.transform.position; var forest = T.Gen.Valley.Forest;
             Say($"he wakes at {me.x:0.0}, {me.y:0.0}, {me.z:0.0}; land by its geography {(LandGeo.On ? "on" : "OFF")}; {(forest != null ? forest.Summary() : "NO FOREST")}");

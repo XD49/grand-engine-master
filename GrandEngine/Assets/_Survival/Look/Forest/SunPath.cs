@@ -30,12 +30,12 @@ namespace GE.Survival.Look.Forest
     // NOT a second clock and not a change to the clock: day length, daylight for play (cold, enemies) stay exactly the clock's.
     public static class SunPath
     {
-        public static bool Path, Twilight, Moon, Overcast, Haze, Colour;
-        public static bool Any => Path || Twilight || Moon || Overcast || Haze || Colour;
+        public static bool Path, Twilight, Moon, Overcast, Haze, Colour, Orbit, DuskSight;
+        public static bool Any => Path || Twilight || Moon || Overcast || Haze || Colour || Orbit;
         public static bool AirNeeded => Twilight || Overcast || Haze;
         /// <summary>A soft cast shadow falls by day (the ground's blue shade is needed)</summary>
         public static bool SoftShadow => Overcast || Haze;   // the glow in the sky is drawn by the air layer
-        public static void AllOff() { Path = Twilight = Moon = Overcast = Haze = Colour = false; }
+        public static void AllOff() { Path = Twilight = Moon = Overcast = Haze = Colour = Orbit = DuskSight = false; }
 
         // ---------------- the rows (one place) ----------------
         public static float NoonDeg = 12f;                       // the sun's height at noon (a far-north midwinter sun; the CLEAR look's own 22 is not touched)
@@ -64,6 +64,144 @@ namespace GE.Survival.Look.Forest
         public static float HazeSoft = 0.0125f, HazeSoftMaxM = 0.5f; // the sun in fog is a wide lamp: a shadow's edge is this wide per metre from the thing that casts it (0 = the rig's own edge), and never wider than this
         public static bool HazeSoftUrp;                          // the bench: URP's own soft shadow at its widest instead (one fixed blur)
         public static float SunSeenNow { get; private set; } = 1f;
+
+        // ---------------- SUN-ORBIT-1 (look.sun_orbit, the director 2 Jan: "can we make sure the sun orbit on a smooth and easy to understand curves ... the speed of the
+        // shadow should equal real orbit.. include sunset and sunrise... this means we can look at the sun and tell directions and tell times") ----------------
+        // ONE sun on ONE circle at ONE even speed (the real sun crosses the sky at an even 15 deg an hour: a shadow is a clock hand). The light's direction is that sun's
+        // and nothing else's while it is up; at the horizon only its STRENGTH goes to nothing. The night's light is a moon on its own circle, and it comes in from
+        // nothing after the sun is down: there is always a moment with no direct light between them, so a live shadow never turns to another light.
+        // World state: made from the world's clock alone. Co-op: one sun for every player. The clock, "night" for the rules, cold and fire are not touched.
+        public static float OrbitHalfArc = 90f;                  // how far each side of south the sun comes up and goes down: 90 = up in the east, down in the west (range 30-90; a real 12 deg winter sun does about 45: south-east to south-west)
+        public static float OrbitMoonPeak = 50f;                 // the moon's height in the south at midnight (range 20-70; a real winter full moon rides high); it comes up in the east as the sun goes down in the west
+        public static float DuskBeforeS = 150f, DuskAfterS = 150f; // the sky's light eases down from this long BEFORE sunset to this long AFTER it, seconds (range 60-300 each; the game's own: about 60 and 14). Dawn is the mirror. Real: the sky stays light a good while after the sun is down, longest in the far north
+        public static float NightFloor = 0.03f;                  // the darkest night's sky light (range 0.012-0.08; the game's own 0.012 is near black). Real: a snow field at night is never black, snow throws back what little sky light there is
+        public static float SunFadeDeg = 3f;                     // the sun's light is nothing on the horizon and whole at this height (range 1-8; through far more air a low sun is weak)
+        public static Vector2 SunShadowDeg = new Vector2(0.3f, 2f), MoonShadowDeg = new Vector2(2f, 8f); // a shadow begins at the first height and is whole at the second
+        public static float MoonFadeDeg = 6f;                    // the moon's light is nothing on the horizon and whole at this height
+        public static float WarmFullDeg = 4f, WarmGoneDeg = 10f; // golden hour: the warm sun, the cream on snow and the warm glow are whole under the first height and at their noon share over the second (ranges 2-8, 6-20)
+        public static float WarmNoon = 0.35f;                    // how much of that warmth a high sun keeps (range 0-1; 1 = as before the orbit: warm all day)
+        public static float RefEaseS = 6f;                       // how fast the look follows the game's own day and night rows when the weather changes them, seconds
+        /// <summary>The look's own daylight now, 0..1 (the clock's is not touched)</summary>
+        public static float OrbitLight { get; private set; } = 1f;
+        /// <summary>deg/s: how fast the body that lights now moves on its circle (the bench proves the light never turns faster)</summary>
+        public static float OrbitSpeedNow { get; private set; }
+        public static bool OrbitMoonNow { get; private set; }
+        /// <summary>The fog distances as DRAWN now (the rules' own numbers in RenderSettings are not touched)</summary>
+        public static float DrawnFogStart { get; private set; }
+        public static float DrawnFogEnd => easeOn ? easeEn : RenderSettings.fogEndDistance;
+        public static float DrawnFogEndLast { get; private set; } = -1f;   // the bench: what the last game camera really drew with
+        struct Ref { public Color amb, fog, sunCol; public float sunI, shadow, st, en; public bool ok; }
+        static Ref refD, refN; static bool easeOn; static float easeSt, easeEn; static int refFrame = -1;
+
+        /// <summary>A body on the circle through (180 - half, 0), (180, peak), (180 + half, 0), at an even speed: x 0..1 across its time up, y 0..1 across its time down</summary>
+        public static Vector3 Circle(float half, float peak, bool up, float x, float upS, float downS, out float degPerS)
+        {
+            Vector3 r = WorldCompass.Toward(180f - half, 0f), p = WorldCompass.Toward(180f, Mathf.Clamp(peak, 1f, 89f)), e = WorldCompass.Toward(180f + half, 0f);
+            Vector3 n = Vector3.Cross(p - r, e - r).normalized, c = n * Vector3.Dot(n, r), u0 = r - c, v0 = Vector3.Cross(n, u0);
+            float ap = Mathf.Atan2(Vector3.Dot(v0, p - c), Vector3.Dot(u0, p - c)); if (ap < 0f) { v0 = -v0; ap = -ap; }
+            float all = 2f * ap, th = up ? all * x : all + (2f * Mathf.PI - all) * x;
+            degPerS = u0.magnitude * (up ? all / Mathf.Max(1f, upS) : (2f * Mathf.PI - all) / Mathf.Max(1f, downS)) * Mathf.Rad2Deg;
+            return (c + u0 * Mathf.Cos(th) + v0 * Mathf.Sin(th)).normalized;
+        }
+        /// <summary>The orbit's sun and moon at clock time t (toward each), and the look's daylight. Sunrise is the middle of the dawn turn, sunset the middle of the evening turn: as the clock's "night"</summary>
+        public static void OrbitAt(DayClockSettings s, float t, out Vector3 toSun, out Vector3 toMoon, out float sunSpeed, out float moonSpeed, out float light)
+        {
+            float cyc = DayClock.CycleS(s), turn = DayClock.TurnS(s), up = DayClock.DayS(s), down = cyc - up, u = Mathf.Repeat(t + turn * 0.5f, cyc);
+            bool day = u < up; float x = day ? u / up : (u - up) / down;
+            toSun = Circle(OrbitHalfArc, NoonDeg, day, x, up, down, out sunSpeed); toMoon = Circle(90f, OrbitMoonPeak, !day, x, down, up, out moonSpeed);
+            float b = Mathf.Max(1f, DuskBeforeS), a = Mathf.Max(1f, DuskAfterS);
+            if (u <= up * 0.5f) light = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-a, b, u));
+            else if (u <= up + down * 0.5f) light = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(up - b, up + a, u));
+            else light = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-a, b, u - cyc));
+        }
+        static Color Pos(Color c) => new Color(Mathf.Clamp(c.r, 0f, 4f), Mathf.Clamp(c.g, 0f, 4f), Mathf.Clamp(c.b, 0f, 4f), 1f);
+        static void Follow(ref Ref r, Ref live, float k)
+        {
+            if (!r.ok) { r = live; r.ok = true; return; }
+            r.amb = Color.Lerp(r.amb, live.amb, k); r.fog = Color.Lerp(r.fog, live.fog, k); r.sunCol = Color.Lerp(r.sunCol, live.sunCol, k);
+            r.sunI = Mathf.Lerp(r.sunI, live.sunI, k); r.shadow = Mathf.Lerp(r.shadow, live.shadow, k); r.st = Mathf.Lerp(r.st, live.st, k); r.en = Mathf.Lerp(r.en, live.en, k);
+        }
+        // The game mixes a night row and a day row by the clock's daylight d (OneRig, then the weather's DayLook on top by day). The look mixes the same two rows by ITS
+        // daylight L. Both rows are read from what the game wrote when they stood whole: the NIGHT at d = 0 (in the night's weather, eased), the DAY at d = 1 in the
+        // day's weather (it holds the weather's grey and the day dim; the rig's plain day until one was seen). Between the two the last whole row is held.
+        static float nSt, nEn; static bool nOk;
+        static void Refs(Light sun, float d, float clear)
+        {
+            if (refFrame == Time.frameCount) return; refFrame = Time.frameCount;
+            var v = new Ref { amb = RenderSettings.ambientLight, fog = RenderSettings.fogColor, sunCol = sun.color, sunI = sun.intensity, shadow = sun.shadowStrength, st = RenderSettings.fogStartDistance, en = RenderSettings.fogEndDistance, ok = true };
+            float k = RefEaseS > 0f ? 1f - Mathf.Exp(-Mathf.Min(Time.deltaTime, 0.25f) / RefEaseS) : 1f;
+            if (d >= 0.999f && clear < 0.01f) Follow(ref refD, v, k);
+            if (d <= 0.001f) Follow(ref refN, v, k);   // the night as the game shows it (more than the rig's row: the night's own darkening comes on top), in the night's weather
+            // the weather's own sight (what the fog is at night): the game draws Lerp(own, day sight, d (1 - clear)); worked back where the day's share is small enough to trust
+            float share = d * (1f - clear);
+            if (share < 0.7f)
+            {
+                float den = refD.ok ? refD.en : v.en, dst = refD.ok ? refD.st : v.st, en0 = Mathf.Clamp((v.en - den * share) / (1f - share), 2f, 5000f), st0 = Mathf.Clamp((v.st - dst * share) / (1f - share), 0f, en0 - 1f);
+                if (!nOk) { nEn = en0; nSt = st0; nOk = true; } else { nEn = Mathf.Lerp(nEn, en0, k); nSt = Mathf.Lerp(nSt, st0, k); }
+            }
+        }
+        static float baseShadow, sunK;
+        static void OrbitFrame(OneRig rig, Light sun, float d, Vector3 toSun, Vector3 toMoon, float sunSpeed, float moonSpeed, float L)
+        {
+            float clear = rig.Snow && rig.Snow.Weather != null ? Mathf.Clamp01(rig.Snow.Weather.ClearSky) : 0f;
+            Refs(sun, d, clear); OrbitLight = L;
+            var ds = rig.DaySettings; if (!ds) return; var dl = ds.look; var cs = rig.Clock.S;
+            var N = refN.ok ? refN : new Ref { fog = RenderSettings.fogColor, amb = RenderSettings.ambientLight, sunCol = sun.color, sunI = sun.intensity, shadow = sun.shadowStrength };
+            var D = refD.ok ? refD : new Ref { fog = Pos(dl.dayAir), amb = Pos(dl.dayAir * dl.dayAmbient), sunCol = dl.daySunColor, sunI = dl.daySun, st = 3f, en = 206f };
+            ClearLight cN = default, cD = default;
+            if (clear > 0.001f)
+            {   // the CLEAR weather's look goes by the clock too: its deep night and its noon, mixed by the look's daylight like the rest
+                float up = DayClock.DayS(cs), cyc = DayClock.CycleS(cs), turn = DayClock.TurnS(cs);
+                cN = ClearLook.At(cs, ds.clear, up + (cyc - up) * 0.5f - turn * 0.5f); cD = ClearLook.At(cs, ds.clear, up * 0.5f - turn * 0.5f);
+                D.fog = Color.Lerp(D.fog, cD.Fog, clear); D.amb = Color.Lerp(D.amb, cD.Ambient, clear); D.sunCol = Color.Lerp(D.sunCol, cD.SunColor, clear); D.sunI = Mathf.Lerp(D.sunI, cD.SunIntensity, clear);
+            }
+            float sd = Mathf.Asin(Mathf.Clamp(toSun.y, -1f, 1f)) * Mathf.Rad2Deg, md = Mathf.Asin(Mathf.Clamp(toMoon.y, -1f, 1f)) * Mathf.Rad2Deg;
+            // ---- the one light
+            bool moon = sd <= 0f; OrbitMoonNow = moon; OrbitSpeedNow = moon ? moonSpeed : sunSpeed;
+            if (!moon)
+            {
+                float yaw = WorldCompass.YawOf(toSun); sunK = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, Mathf.Max(0.1f, SunFadeDeg), sd));
+                sun.transform.rotation = Quaternion.LookRotation(-WorldCompass.Toward(yaw, Mathf.Max(sd, 1.5f)));   // never flatter than 1.5 deg (a light in the ground plane lights nothing); under that the shadow is at nothing already
+                baseShadow = Mathf.Lerp(Mathf.Max(Haze ? HazeShadow : 0f, Overcast ? OvercastShadow : 0f), 1f, clear);
+                sun.intensity = D.sunI * sunK; sun.color = D.sunCol;
+                sun.shadowStrength = baseShadow * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SunShadowDeg.x, SunShadowDeg.y, sd));
+            }
+            else
+            {
+                float yaw = WorldCompass.YawOf(toMoon), mk = md <= 0f ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, Mathf.Max(0.1f, MoonFadeDeg), md)) * (1f - L) * (1f - L); sunK = 0f;   // moonlight shows as the sky darkens, not in a bright dusk
+                sun.transform.rotation = Quaternion.LookRotation(-WorldCompass.Toward(yaw, Mathf.Max(md, 3f)));
+                sun.intensity = N.sunI * mk; sun.color = N.sunCol;
+                sun.shadowStrength = N.shadow * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MoonShadowDeg.x, MoonShadowDeg.y, md));
+            }
+            // ---- the sky's light and the air's colour. Where the clock and the look agree that it is whole day or whole night, the game's own stands (w eases into it)
+            float w = d >= 0.999f ? Mathf.SmoothStep(0f, 1f, (1f - L) * 10f) : d <= 0.001f ? Mathf.SmoothStep(0f, 1f, L * 10f) : 1f; if (!refN.ok) w = 0f; easeOn = false;   // no night seen yet: the game's own dusk stands
+            var amb = RenderSettings.ambientLight; var fog0 = RenderSettings.fogColor; var fog = fog0;
+            if (w > 0f)
+            {
+                amb = Color.Lerp(amb, Color.Lerp(N.amb, D.amb, L), w); fog = Color.Lerp(fog0, Color.Lerp(N.fog, D.fog, L), w); fog.a = 1f;
+                if (DuskSight && nOk)
+                {   // only what is DRAWN (CameraBegin): the rules (the patrol's sight, the searcher) read the game's own distance, which is not touched
+                    float share = L * (1f - clear);
+                    easeSt = Mathf.Lerp(RenderSettings.fogStartDistance, Mathf.Lerp(nSt, D.st, share), w); easeEn = Mathf.Max(easeSt + 1f, Mathf.Lerp(RenderSettings.fogEndDistance, Mathf.Lerp(nEn, D.en, share), w)); easeOn = true;
+                }
+                var sky = RenderSettings.skybox;
+                if (clear > 0.001f && sky && sky.HasProperty("_Zenith") && sky.name.StartsWith("Clear sky (runtime)"))
+                {   // the CLEAR sky (the rig's own runtime copy, never the asset): its colours by the look's daylight, its sun where the orbit's sun is
+                    sky.SetColor("_Zenith", Color.Lerp(sky.GetColor("_Zenith"), Color.Lerp(fog, Color.Lerp(cN.Zenith, cD.Zenith, L), clear), w)); sky.SetColor("_Horizon", Color.Lerp(sky.GetColor("_Horizon"), Color.Lerp(fog, Color.Lerp(cN.Horizon, cD.Horizon, L), clear), w)); sky.SetColor("_Below", fog);
+                    sky.SetVector("_SunDir", toSun); sky.SetColor("_SunColor", cD.SunColor * Mathf.Clamp01(cD.SunIntensity) * sunK * clear); sky.SetFloat("_Stars", Mathf.Lerp(sky.GetFloat("_Stars"), cN.Stars * (1f - L) * (1f - L) * clear, w));
+                }
+            }
+            float top = amb.maxColorComponent; if (top < NightFloor && top > 1e-5f) amb *= NightFloor / top; else if (top <= 1e-5f) amb = new Color(NightFloor * 0.8f, NightFloor * 0.9f, NightFloor);
+            RenderSettings.ambientLight = amb;
+            if (fog != fog0)
+            {
+                RenderSettings.fogColor = fog;
+                foreach (var cam in Camera.allCameras) if (cam.cameraType == CameraType.Game && cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = fog;
+                Color a = fog.linear, b = fog0.linear; var wx = Shader.GetGlobalVector(idWx);   // the snow's day air colour goes with the fog
+                Shader.SetGlobalVector(idWx, new Vector4(wx.x * (b.r > 1e-4f ? a.r / b.r : 1f), wx.y * (b.g > 1e-4f ? a.g / b.g : 1f), wx.z * (b.b > 1e-4f ? a.b / b.b : 1f), wx.w));
+            }
+            DrawnFogStart = easeOn ? easeSt : RenderSettings.fogStartDistance;
+        }
 
         /// <summary>What the path says now (the bench writes it on every still)</summary>
         public static float SunYawNow { get; private set; }
@@ -106,11 +244,22 @@ namespace GE.Survival.Look.Forest
             if (!Any || !rig || rig.Clock == null) { Release(); return; }
             var s = rig.Clock.S; float t = rig.Clock.T, d = rig.Clock.Light;
             SunAt(s, t, Twilight ? TwilightS : 0f, out float sy, out float sd); MoonAt(s, t, out float my, out float md);
+            var sun = rig.Sun; var toSun = WorldCompass.Toward(sy, sd); Vector3 toMoonO = Vector3.up; float sunSp = 0f, moonSp = 0f, L = d; bool orbit = Orbit;
+            if (orbit)
+            {
+                OrbitAt(s, t, out toSun, out toMoonO, out sunSp, out moonSp, out L);
+                sy = WorldCompass.YawOf(toSun); sd = Mathf.Asin(Mathf.Clamp(toSun.y, -1f, 1f)) * Mathf.Rad2Deg; my = WorldCompass.YawOf(toMoonO); md = Mathf.Asin(Mathf.Clamp(toMoonO.y, -1f, 1f)) * Mathf.Rad2Deg;
+            }
+            else { easeOn = false; refD.ok = refN.ok = false; nOk = false; OrbitLight = d; }
             SunYawNow = sy; SunDegNow = sd; MoonYawNow = my; MoonDegNow = md;
-            var sun = rig.Sun; var toSun = WorldCompass.Toward(sy, sd);
             Vector3 toward = sun ? -sun.transform.forward : Vector3.up;   // the game's own (one fixed direction in every weather but CLEAR)
             bool path = Path || Haze; // the hazy sun brings the path with it (one switch for the director)
-            if (sun && (path || Moon))
+            if (orbit && sun)
+            {
+                OrbitFrame(rig, sun, d, toSun, toMoonO, sunSp, moonSp, L); toward = -sun.transform.forward;
+                if (sd > 0f && RenderSettings.skybox && RenderSettings.skybox.HasProperty("_SunDir")) RenderSettings.skybox.SetVector("_SunDir", toSun);
+            }
+            else if (sun && (path || Moon))
             {
                 Quaternion own = sun.transform.rotation, rot = own; float k = 1f;
                 if (path && sd > 0f)
@@ -132,16 +281,18 @@ namespace GE.Survival.Look.Forest
             Shader.SetGlobalVector(idSunTo, new Vector4(toward.x, toward.y, toward.z, sd));
 
             // BRIGHT OVERCAST: the cloud is thin enough to show where the sun stands: a pale bright patch there, a soft long shadow from every trunk, the lit side a touch warm
-            float over = Overcast ? d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1f, 4f, sd)) : 0f;
-            if (over > 0f && sun) { sun.shadowStrength = Mathf.Max(sun.shadowStrength, OvercastShadow * over); sun.color = Color.Lerp(sun.color, sun.color * OvercastSun, over); }
+            float over = Overcast ? (orbit ? 1f : d) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1f, 4f, sd)) : 0f;
+            if (over > 0f && sun) { if (!orbit) sun.shadowStrength = Mathf.Max(sun.shadowStrength, OvercastShadow * over); sun.color = Color.Lerp(sun.color, sun.color * OvercastSun, over); }
 
             // THE HAZY SUN: shadows at part strength, the sun's light warm (warmer the lower it stands: more air on the way takes the blue out)
-            float hz = Haze ? d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1f, 3f, sd)) : 0f; HazeNow = hz;
-            var hazeSun = Color.Lerp(HazeSunLow, HazeSunHigh, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, 11f, sd)));
+            // (with the orbit: the glow stays until the sun is 3 deg under, and the warmth is tied to how LOW the sun stands: golden hour is an hour, not the day)
+            float hz = Haze ? (orbit ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-3f, 1f, sd)) : d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1f, 3f, sd))) : 0f; HazeNow = hz;
+            float gold = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WarmGoneDeg, WarmFullDeg, sd)), warmth = orbit ? Mathf.Lerp(WarmNoon, 1f, gold) : 1f;
+            var hazeSun = orbit ? Color.Lerp(Color.white, Color.Lerp(HazeSunHigh, HazeSunLow, gold), warmth) : Color.Lerp(HazeSunLow, HazeSunHigh, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, 11f, sd)));
             // (the light itself takes only a third of that warmth: the Lead saw his grey body turn beige with his back to the sun. The cream is laid on the snow the sun strikes, in the ground's shader)
             if (hz > 0f && sun)
             {
-                sun.shadowStrength = Mathf.Max(sun.shadowStrength, HazeShadow * hz); sun.color = Color.Lerp(sun.color, sun.color * Color.Lerp(Color.white, hazeSun, 0.3f), hz);
+                if (!orbit) sun.shadowStrength = Mathf.Max(sun.shadowStrength, HazeShadow * hz); sun.color = Color.Lerp(sun.color, sun.color * Color.Lerp(Color.white, hazeSun, 0.3f), hz);
                 if (HazeSoftUrp) { if (!urpSoft) shadows0 = sun.shadows; softSun = sun; sun.shadows = LightShadows.Soft; var ad = sun.GetUniversalAdditionalLightData(); if (ad) ad.softShadowQuality = SoftShadowQuality.High; urpSoft = true; }
             }
             if (urpSoft && !(HazeSoftUrp && hz > 0f)) SoftBack();
@@ -155,10 +306,10 @@ namespace GE.Survival.Look.Forest
 
             var warm = ColourStep >= 2 ? ColourWarm2 : ColourWarm1;
             {   // the cream on sunlit snow: full with a sun that casts (the hazy sun, a clear day), a third on the white day (its sun is only a tone in the cloud)
-                float wa = Colour ? d * Mathf.Lerp(0.35f, 1f, sun ? Mathf.Clamp01(sun.shadowStrength * 2f) : 0f) : 0f;
+                float wa = !Colour ? 0f : orbit ? sunK * warmth * Mathf.Lerp(0.35f, 1f, Mathf.Clamp01(baseShadow * 2f)) : d * Mathf.Lerp(0.35f, 1f, sun ? Mathf.Clamp01(sun.shadowStrength * 2f) : 0f);
                 Shader.SetGlobalVector(idWarm, new Vector4(warm.r, warm.g, warm.b, wa));
                 Shader.SetGlobalVector(idSoft, new Vector4(HazeSoftUrp ? 0f : HazeSoft * hz, HazeSoftMaxM, 0f, 0f));
-                if (Colour) hazeSun *= warm;   // and the glow in the fog carries the same cream
+                if (Colour) hazeSun *= orbit ? Color.Lerp(Color.white, warm, warmth) : warm;   // and the glow in the fog carries the same cream
             }
             // TWILIGHT, the blue hour: the sun is under the horizon, the whole sky is the lamp and it is blue; a warm band lies on the horizon where the sun went
             float tw = Twilight ? d * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, -3f, sd)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-7f, -12f, sd))) : 0f;
@@ -171,7 +322,7 @@ namespace GE.Survival.Look.Forest
                 var wx = Shader.GetGlobalVector(idWx); var lin = ((Color)tint).linear; Shader.SetGlobalVector(idWx, new Vector4(wx.x * lin.r, wx.y * lin.g, wx.z * lin.b, wx.w)); // the snow's day air colour goes with the fog (DayLook wrote it this frame)
             }
             // what the air layer draws in the sky: xyz toward the sun, w the patch's strength; 2: x its tightness, y 1 / fog end, z the horizon band's strength
-            float fogEnd = Mathf.Max(20f, RenderSettings.fogEndDistance);
+            float fogEnd = Mathf.Max(20f, DrawnFogEnd);
             Shader.SetGlobalVector(idGlow, new Vector4(toSun.x, toSun.y, toSun.z, over * 0.55f));
             Shader.SetGlobalVector(idGlow2, new Vector4(5f, 1f / fogEnd, tw * 0.32f, 0f));
             Shader.SetGlobalVector(idGlowCol, (Vector4)(RenderSettings.fogColor.linear * ((Color)OvercastSun).linear));
@@ -217,7 +368,7 @@ namespace GE.Survival.Look.Forest
                     if (rayMat && ad && ad.scriptableRenderer != null)
                     {
                         rays ??= new RayPass(); rays.mat = rayMat; rays.div = Mathf.Max(1, HazeRayDiv);
-                        rays.sun = new Vector4(vp.x, vp.y, 1f / Mathf.Max(20f, RenderSettings.fogEndDistance), cam.aspect); rays.round = HazeRayRound; rays.source = HazeRaySource;
+                        rays.sun = new Vector4(vp.x, vp.y, 1f / Mathf.Max(20f, DrawnFogEnd), cam.aspect); rays.round = HazeRayRound; rays.source = HazeRaySource;
                         ad.scriptableRenderer.EnqueuePass(rays);
                     }
                     else ray = 0f;
@@ -253,10 +404,13 @@ namespace GE.Survival.Look.Forest
         }
         public static void CameraBegin(Camera cam)
         {
-            if (!Haze || HazeVisibility == 1f || stretched || cam.cameraType != CameraType.Game) return;
+            bool ease = Orbit && DuskSight && easeOn, vis = Haze && HazeVisibility != 1f;
+            if (cam.cameraType == CameraType.Game && !stretched) DrawnFogEndLast = RenderSettings.fogEndDistance;
+            if ((!ease && !vis) || stretched || cam.cameraType != CameraType.Game) return;
             start0 = RenderSettings.fogStartDistance; end0 = RenderSettings.fogEndDistance; far0 = cam.farClipPlane; stretched = true;
-            RenderSettings.fogStartDistance = start0 * HazeVisibility; RenderSettings.fogEndDistance = end0 * HazeVisibility; cam.farClipPlane = Mathf.Max(far0, end0 * HazeVisibility + 5f);
-            Shader.SetGlobalVector(idHaze2, new Vector4(HazeDisc, HazeShaftMode == 1 ? HazeShaft : 0f, 1f / Mathf.Max(20f, end0 * HazeVisibility), HazeCool));
+            float st = ease ? easeSt : start0, en = ease ? easeEn : end0; if (vis) { st *= HazeVisibility; en *= HazeVisibility; }
+            RenderSettings.fogStartDistance = st; RenderSettings.fogEndDistance = en; cam.farClipPlane = Mathf.Max(far0, en + 5f); DrawnFogEndLast = en;
+            Shader.SetGlobalVector(idHaze2, new Vector4(HazeDisc, HazeShaftMode == 1 ? HazeShaft : 0f, 1f / Mathf.Max(20f, en), HazeCool));
         }
         public static void CameraEnd(Camera cam)
         {
@@ -266,7 +420,7 @@ namespace GE.Survival.Look.Forest
 
         public static void Release()
         {
-            SoftBack();
+            SoftBack(); easeOn = false; refD.ok = refN.ok = false; nOk = false;
             foreach (int id in new[] { idGlow, idGlow2, idGlowCol, idBandCol, idHaze, idHaze2, idHazeCol, idHazeCool, idWarm, idSoft, idHaze3 }) Shader.SetGlobalVector(id, Vector4.zero); HazeNow = 0f;
             Shader.SetGlobalVector(idSunTo, new Vector4(0f, 1f, 0f, 0f)); TwilightNow = 0f;
         }

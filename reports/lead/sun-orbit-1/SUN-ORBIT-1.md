@@ -85,3 +85,64 @@ Switch `look.sun_orbit`, OFF by default; OFF = today's picture, checked equal by
 - East to west through south at a 12 degree noon means the sun spends long near the horizon at both ends; the warm part of the day stays long unless he picks a higher noon.
 - The look overruling the clear weather's light is a second writer on the same light: it works because I write last, but the clean mend is for the game to have one sun. That is a later job for the owners of ClearLook and OneRig.
 - Cost: nothing new is drawn; no cost run planned unless the Lead wants one.
+
+---
+
+# STEP 2 (3 Jan): look.sun_orbit + look.dusk_sight_ease, built, both OFF by default
+
+Run p4, batch, his switches + the two new ones, seed 1, his start forest. Numbers: `orbit_on.csv` (per second), `orbit2_bench.txt`. Pictures (not in git): `orbit_strip_south.jpg`, `orbit_noon_height_12_20_28.jpg`, `orbit_half_arc_45_vs_90.jpg`, `orbit_dusk_north.jpg` (and `view_*` at 1920 wide).
+
+## Weak points first
+
+1. **At noon height 12 the shadows do not read as a clock hand.** On the strip (camera south) the trunk shadows at 09:00, noon and 15:00 are faint smears; the direction is right by the numbers (sun 128, 180, 220) but he will not read the time from them. At 20 they show, at 28 they are plain bars that clearly turn. The reason is not the orbit: his day is overcast (shadow strength 0.50, light 0.153) and a 12 degree sun makes shadows 4.7 times the trunk's height, thin and washed. My position: 20 is the lowest value where "tell the time from the shadow" works.
+2. **The strip's first and fifth pictures are sunrise +60 s and sunset -60 s, not the exact seconds.** At the exact second the sun is on the horizon and by design gives no direct light and no shadow, so there is nothing to show.
+3. **Dusk is gradual now but not even.** Picture brightness looking north (mean, 0 to 255): 130 (-150 s), 121 (-60), 110 (-30), 83 (sunset), 47 (+30), 33 (+60), 21 (+100), 16 (+150). Today it fell 123 to 15 in 70 s. The steepest part is still sunset to +30 s (83 to 47), because the game's weather rule turns the weather to Clear at the second of sunset (NightScene, 3 clear minutes): the white fog that carried the brightness goes away in a few seconds and the colour turns from white to blue. I did not touch that rule. Easing it needs the weather owner.
+4. **Sight at dusk opens, it does not close.** Drawn fog end: 220 m by day, 280 m at -60 s, 332 m at -30 s, 111 m at sunset, 785 m at +30 s, 850 m after (Clear), then 15 m when the blizzard comes. The fall from 178 m to 30 m in 58 s is gone from the picture, but the 280 and 332 m are wrong (farther than day): the night sight the look held came from the bench's own night visit in Clear weather. In a real play the held value comes from the last dawn; I did not prove that case. The snap 850 m to 15 m when the blizzard starts (about +180 s) is the weather's own and stays.
+5. **Ambient is not monotonic at the Clear change**: sky light 0.161 at sunset, 0.183 at +30 s, then down. Largest step 0.024 in one second (at +3 s). The picture still gets darker through it.
+6. **The night row and the day row are read from what the game shows** (night at clock daylight 0, day at 1 in the day's weather). A start at hour 20 has seen no day when the first dawn comes: the look then uses the rig's plain day settings until a real day has stood for some seconds, so the first dawn after a crash start is a little off in colour. Not run.
+7. My first three runs were wrong and are thrown away (night values taken from the rig's settings made the moon 15 times too strong; a compile error; a night row polluted by Clear weather). Only p4 counts.
+8. Batch only, one place, one seed, no hand play. Cost not measured (Unity was not alone).
+
+## The one line he asked for: does a RULE read the fog distance?
+
+Yes: the patrol's sight (CrashWatchRig.FogShare, used by CrashWatchOwnJob, CrashWatchPatrol, CrashWatchPatrolPlayer) and the watch beam (WatchBeamRig.FogShare) read RenderSettings fog start and end. So look.dusk_sight_ease changes ONLY what the game camera draws (set at the camera's begin, put back at its end); the number the rules read is untouched. Side effect: the searcher's and the beam's own fog tables are built from the rule's number, so for some seconds at dusk their beams fade by the un-eased distance while the world is drawn with the eased one.
+
+## What was built
+
+- **One orbit.** Sun: a circle through east (or the half arc row), its noon height in the south, west; even angular speed 0.150 deg/s. Moon: its own circle, up exactly while the sun is down, 0.300 deg/s (the night is half as long as the day). One light: the sun while it is above the horizon, else the moon. No blend of directions ever.
+- **Proof by numbers, at the game's own speed** (895 seconds read, dusk -240 to +280 s and dawn -180 to +200 s, 881 of them with light or shadow above zero): the sun's light never turned faster than 1.000 of its orbit's speed, the moon's never faster than 1.000 of its own; fastest lit turn 0.300 deg/s (the moon). The light changes body twice (sunset, sunrise); at those seconds light strength was 0.0000 and shadow 0.000. Today's game: up to 0.94 deg/s with a live shadow.
+- **Dusk and dawn.** The look has its own daylight: it eases over DuskBeforeS + DuskAfterS around sunset (and mirrored at dawn); sky light and fog colour mix the game's night and day by it. Sun light fades under 3 degrees, its shadow under 2; moonlight comes in as the sky darkens, its shadow between 2 and 8 degrees.
+- **Golden hour is an hour.** Warm light is full under 4 degrees of sun height, gone at 10, with a 0.35 share left at noon.
+- **OFF = as before.** Day numbers with both switches off equal the step 1 run made before this code (53 clock steps, largest difference 0.1, the rounding). Off, on, off at noon with time held: 0 of 2,073,600 pixels differ between the two OFF pictures (ON differs in 458,000). This proves the toggle restores; all new code is behind the switch.
+- **Co-op:** one world sun and moon from the world clock; nothing per player. The drawn fog ease is per camera but comes from the same world values.
+
+## Rows (code statics in SunPath, the bench sets them; no sheet helper exists for static numbers)
+
+| row | now | range | real fact |
+|---|---|---|---|
+| OrbitHalfArc | 90 | 30 to 90 | 90 = rises east, sets west (only true at the equinox). A real midwinter sun at 12 deg noon rises south-east and sets south-west: about 45 |
+| NoonDeg | 12 | 8 to 35 | noon sun height. 12 = far-north midwinter (shadows 4.7 trunk heights); 20 = 2.7; 28 = 1.9 |
+| DuskBeforeS / DuskAfterS | 150 / 150 | 60 to 300 | real twilight at high latitude lasts much longer than in the tropics, because the sun goes down at a shallow angle. 150 s = 1.5 face hours each side |
+| NightFloor | 0.03 | 0.012 to 0.08 | the least sky light. Snow under stars is never black: it reflects what little there is. The game's night shows 0.025 |
+| SunFadeDeg / SunShadowDeg | 3 / 0.3 to 2 | | a sun on the horizon shines through far more air: weak, and its shadows go soft then vanish |
+| MoonShadowDeg / MoonFadeDeg | 2 to 8 / 6 | | same for the moon |
+| WarmFullDeg / WarmGoneDeg / WarmNoon | 4 / 10 / 0.35 | | light is warm only when the sun is low |
+| OrbitMoonPeak | 50 | 20 to 70 | a winter full moon rides high when the sun rides low |
+
+## What the look writes AFTER other owners' files (for their owners)
+
+- **OneRig.ApplyLight** (One): the sun's rotation, strength, colour, shadow strength; ambient; fog colour; camera background. With the orbit on, the rig's fixed 150/40 light and its night/day mix by the clock are overwritten every frame.
+- **ClearLook** (One, through OneRig): the clear look's own sun (rise 120, set 240) and moon (yaw 20, 55 up) are overwritten; on the rig's runtime copy of the clear sky material (never the asset) the look sets zenith, horizon, sun direction, sun colour and stars.
+- **DayLook** (Weather): its fog distance is changed for the game camera's draw only; its `_GE_Wx` colour is scaled with the fog colour.
+- **NightScene** (FireScene): nothing written; its 3 clear minutes at sunset stay and cause weak points 3 to 5.
+- **Hooks owed:** sections for `look.sun_orbit` and `look.dusk_sight_ease` in `reports/gate/SWITCHES.md` (the gate's file). A way to read the weather's own night sight instead of working it back from the drawn number (Weather).
+
+## THE MASSIF (read only, nothing built)
+
+Weak points first: the skyline is the land's height function sampled every 25 m out to 8 km, from one standing place; trees not counted; "what he saw" is my reading of his words, I have not seen his screenshot.
+
+1. **Directions from the start forest** (he at -501, -532; crash start 94 m away): the peak is at compass **137 (south-east)**, 2653 m away, 1022 m higher, 21 degrees up. The searcher: compass 137, seat 1829 m away, eye 34 degrees up, figure 1000 m. Today's sun path: rises at about 140, noon 177, sets about 220 to 240. New orbit: rises 90, sets **270**; with the half arc at 45: rises **135**, sets 225.
+   So the sun does not SET behind the massif in any version. What he saw is either the morning (today's sun rises at 140, exactly under the searcher) or today's dusk fault, where the light swings to the rig's fixed 150. With the new orbit at half arc 45 the sun RISES right behind the massif; at 90 it rises 47 degrees to its left.
+2. **Is far land drawn there?** No. His world draws far land to 1000 m (TerrainSettings.farRadius) and the day fog closes at about 220 m; the peak is at 2653 m. Nothing of the massif is drawn, no silhouette. Owners: the far land and its radius are Terrain's (FarLand, TerrainSettings); the figure is CrashWatch's.
+3. **At what sun height would it hide the sun?** The land's skyline from the start, degrees up: east 90: 7.7; 105: 11.1; 120: 13.5; **135: 19.9; 150: 19.7**; 165: 15.2; south 180: 10.7. To the west the near slopes already stand 9 to 14 degrees up (225: 13.8, 270: 11.3, from ground 75 to 175 m away: he starts in a hollow). With the noon height at 12 a true skyline would hide the sun for nearly the whole day at the start. At 20 the sun clears the massif's shoulder a little before noon; at 28 about mid-morning (at 09:00 it is 17 up at compass 126, the skyline there is about 15).
+4. **My proposal:** east-to-west orbit, massif in the south-east: the sun comes up BEHIND the massif. Dawn is a black massif with the searcher on top against the bright sky, direct sun reaches the start late in the morning, and the sunset stays open to the west. This needs the noon height at 20 or more, or the start never gets sun. For the look: one occluder angle per 15 degrees of compass as a row (24 numbers, first filled from the table above, far land only so a nearby bump does not switch the sun off); the sun's light and shadow fade over about 2 degrees as it passes under that angle, the sky light stays. It also needs the silhouette DRAWN (Terrain, or a cheap far card), otherwise the light fades for no visible reason. Not built; no order.
