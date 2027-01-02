@@ -211,3 +211,4 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - 2 Jan: director APPROVED shoulder pad (released to Coder) + lamp v03 2x; fresh clean housing maps written into lamp2/handover_v03_L2/tex (old in tex_v03_L2_speckled_backup). Hands wait for the finger skeleton.
 - 2 Jan: HEADLAMP-2 v05 (2x) modelled mount (slotted base plate, yoke arms, hex pivot bolts, strap rivets), 622 tris, lamp2/handover_v05_L2, sheet HEADLAMP2_v05_mount_phone.jpg. HELD. Plate no longer runs up the crown.
 - 2 Jan: HEADLAMP-2 v06 mount size options a (x0.75) / b (x0.6), 622 tris each, lamp2/handover_v06a_L2 + v06b_L2, sheet HEADLAMP2_v06_mount_size_phone.jpg. HELD; Coder 5 on v03.
+- 2 Jan: director APPROVED Headlamp B (v06b, mount x0.6); lamp2/handover_v06b_L2 released to Coder 5; v05/v06a closed; lamp DONE. Hands wait for the finger skeleton (Mixamo round 2 with the Lead).
