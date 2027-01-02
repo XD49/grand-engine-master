@@ -134,3 +134,25 @@ File: `D:/Game Dev/art-out/body-own-1/fingers65/upload2/Mannequin_v03_fingers.fb
 4. Then the Pro Rifle Pack and Climbing Up Wall, as in round 1.
 
 If round 2 gives 41 joints too: I build our own skeleton with three finger chains added, and we try whether Mixamo takes a body that is already rigged.
+
+## Result of round 2 (2 Jan): Mixamo refused the body
+
+Twice, with no reason given. The mesh itself is clean: one closed piece, no open edges, no doubled points, no flipped faces, no faces through each other. So a repair would change nothing. Three things differ from the file Mixamo took:
+
+- a sharp step from the thick sleeve to a 4 cm wrist, right where the wrist marker goes;
+- fingers only 3 to 4 mm apart at their base, and curled down;
+- a turn of -90 degrees left on the object.
+
+Which one it was is not known.
+
+## Round 3: a body made for the rigger
+
+File: `D:/Game Dev/art-out/body-own-1/fingers65/upload3/Mannequin_v03_fingers2.fbx` (picture: `look.jpg` beside it). Made by `tools/anim/fingers65/make_upload_body2.py`. Only for Mixamo, never for the game.
+
+- The v03 arm keeps its full thickness to the wrist. Plain straight fingers, 11 to 13 mm apart. One even skin of 16,000 triangles, one closed piece. No turn on the object.
+- It is 1.80 m high and 1.89 m from finger tip to finger tip, as the body of 20 December. So the five marker drags of that day fit as they are.
+- The fingers are not Art's bare hand. Their places come from it, but they are straight. The finger bones must be fitted to Art's hand afterwards.
+
+Steps as in round 2, into the folder `mixamo65_r3`: T-pose first, look for `HandMiddle1` in it, then the clips.
+
+If Mixamo refuses this one too: no third body. I build our own skeleton with three finger chains added.
