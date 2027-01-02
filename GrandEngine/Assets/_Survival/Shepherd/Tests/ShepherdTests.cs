@@ -534,7 +534,7 @@ namespace GE.Survival.Shepherd.Tests
 
         [Test] public void Rule1And2SixOneAtATimeOnTheSideOfTheShots()
         {
-            var n = new ShepherdNumbers { plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f }; var s = Many(n); var p = See((0, 30f, 0f, true)); var at = new List<float>(); float t = 0f; int was = 0;
+            var n = new ShepherdNumbers { rollerBall = 0f, plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f }; var s = Many(n); var p = See((0, 30f, 0f, true)); var at = new List<float>(); float t = 0f; int was = 0;
             Run(s, 16f, p, q => { t += Dt; Shoot(q, East); if (q.Wall.Count > was) { Assert.AreEqual(was + 1, q.Wall.Count); was++; at.Add(t); } }); Assert.AreEqual(6, s.Wall.Count); Assert.AreEqual(2.5f, s.Wall.Height, 0.05f); for (int i = 1; i < 6; i++) Assert.GreaterOrEqual(at[i] - at[i - 1], 1.49f);
             Assert.Greater(at[0], 1.49f); Assert.AreEqual(3f, s.Wall.Foot.x, 1e-3f); Assert.AreEqual(0f, s.Wall.Foot.z, 1e-3f); Console.WriteLine("joined at " + string.Join(" ", at.Select(x => x.ToString("0.0"))));
         }
@@ -545,7 +545,7 @@ namespace GE.Survival.Shepherd.Tests
         }
         [Test] public void Rule3EyesOutAndAKilledLowOneDropsThoseAbove()
         {
-            var s = Many(new ShepherdNumbers { plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f, guardHoldS = 99f }); var p = See((0, 30f, 0f, true)); Shoot(s, East); Run(s, 16f, p); Assert.AreEqual(6, s.Wall.Count); Assert.AreEqual(1f, s.Wall.Eye.x, 1e-4f);
+            var s = Many(new ShepherdNumbers { rollerBall = 0f, plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f, guardHoldS = 99f }); var p = See((0, 30f, 0f, true)); Shoot(s, East); Run(s, 16f, p); Assert.AreEqual(6, s.Wall.Count); Assert.AreEqual(1f, s.Wall.Eye.x, 1e-4f);
             var low = s.Rollers.Where(r => r.State == RollerState.InWall).OrderBy(r => r.Goal.y).ThenBy(r => Mathf.Abs(r.Goal.z)).First(); int fell = 0; HitAnswer a; do a = s.HitRoller(0, low.Id, "roller_core", Round, out _, out fell); while (!a.Died); Assert.GreaterOrEqual(fell, 2); Assert.AreEqual(5 - fell, s.Wall.Count); Run(s, 16f, p); Assert.AreEqual(6, s.Wall.Count, "it mends itself");
         }
         [Test] public void Rule4TheRestKeepAttackingEvenWithFew()
@@ -568,10 +568,10 @@ namespace GE.Survival.Shepherd.Tests
         [Test] public void ALeapingOneIsNotCalled() { var s = Many(new ShepherdNumbers { plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f }); foreach (var r in s.Rollers) r.Busy = true; Run(s, 5f, See((0, 30f, 0f, true)), q => Shoot(q, East)); Assert.AreEqual(0, s.Wall.Count); Assert.IsTrue(s.Wall.Up); }
         [Test] public void FlankedItGoesOverOneByOne()
         {
-            var s = Many(new ShepherdNumbers { plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f }); Run(s, 14f, See((0, 30f, 0f, true)), q => Shoot(q, East)); Assert.AreEqual(6, s.Wall.Count); float t = 0f, whole = -1f;
+            var s = Many(new ShepherdNumbers { rollerBall = 0f, plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f }); Run(s, 14f, See((0, 30f, 0f, true)), q => Shoot(q, East)); Assert.AreEqual(6, s.Wall.Count); float t = 0f, whole = -1f;
             Run(s, 20f, See((0, 0f, 30f, true)), q => { t += Dt; Shoot(q, North); Assert.LessOrEqual(q.Wall.Count + q.Wall.OldCount, 6); if (whole < 0f && t > 1f && q.Wall.Count == 6) whole = t; }); Assert.AreEqual(1f, s.Wall.Eye.z, 1e-3f); Assert.That(whole, Is.InRange(9f, 18f)); Console.WriteLine("went over in " + whole.ToString("0.0") + " s"); Assert.IsFalse(s.Wall.Turning);
         }
-        [Test] public void AStepAsideUnderTheRowDoesNotTurnIt() { var s = Many(new ShepherdNumbers { plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f }); Run(s, 12f, See((0, 30f, 0f, true)), q => Shoot(q, East)); var f = s.Wall.Foot; Run(s, 6f, See((0, 30f, 20f, true)), q => Shoot(q, new Vector3(30f, 0f, 20f))); Assert.AreEqual(f, s.Wall.Foot); }
+        [Test] public void AStepAsideUnderTheRowDoesNotTurnIt() { var s = Many(new ShepherdNumbers { rollerBall = 0f, plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f }); Run(s, 12f, See((0, 30f, 0f, true)), q => Shoot(q, East)); var f = s.Wall.Foot; Run(s, 6f, See((0, 30f, 20f, true)), q => Shoot(q, new Vector3(30f, 0f, 20f))); Assert.AreEqual(f, s.Wall.Foot); }
         [Test] public void TwoPlayersItFacesTheOneWhoHarmsItMost()
         {
             var s = Many(new ShepherdNumbers { plantWaitS = 0f, loseS = 5f, keepM = 99f, clipSpeed = 1f, walkMs = 1.2f }); var p = See((1, 30f, 0f, true), (2, 0f, 30f, true)); Run(s, 12f, p, q => { Shoot(q, East, 1, 0.02f); Shoot(q, North, 2, 0.01f); }); Assert.Greater(s.Wall.Eye.x, 0.99f); Assert.IsFalse(s.Wall.Turning); Run(s, 5f, p, q => { Shoot(q, East, 1, 0.01f); Shoot(q, North, 2, 0.05f); }); Assert.Greater(s.Wall.Eye.z, 0.99f);

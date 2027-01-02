@@ -12,14 +12,14 @@ namespace GE.Survival.Shepherd
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => mat = null;
         public bool On { get; private set; } public StrikeKind Kind { get; private set; } public float RadiusM => radius;
         public StrikeRing(Transform on, Func<Vector3, float, float> groundAt) { ground = groundAt; edge = Line(on, "strike ring"); grows = Line(on, "strike ring grows"); }
-        static LineRenderer Line(Transform on, string name)
+        internal static LineRenderer Line(Transform on, string name, int points = Around)
         {
             if (!mat)
             {
                 var t = new Texture2D(1, 32, TextureFormat.RGBA32, false) { name = "soft band", wrapMode = TextureWrapMode.Clamp }; var px = new Color32[32]; for (int i = 0; i < 32; i++) { float u = Mathf.Abs((i + 0.5f) / 16f - 1f); px[i] = new Color32(255, 255, 255, (byte)(255f * Mathf.Clamp01(1.3f * (1f - u * u)))); } t.SetPixels32(px); t.Apply(false, true);
                 mat = new Material(CraneVitals.Soft) { name = "strike ring" }; mat.SetTexture("_BaseMap", t);
             }
-            var g = new GameObject(name); g.transform.SetParent(on, false); g.transform.rotation = Quaternion.Euler(90f, 0f, 0f); var l = g.AddComponent<LineRenderer>(); l.alignment = LineAlignment.TransformZ; l.useWorldSpace = true; l.loop = true; l.positionCount = Around; l.sharedMaterial = mat; l.textureMode = LineTextureMode.Stretch; l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; l.receiveShadows = false; l.enabled = false; return l;
+            var g = new GameObject(name); g.transform.SetParent(on, false); g.transform.rotation = Quaternion.Euler(90f, 0f, 0f); var l = g.AddComponent<LineRenderer>(); l.alignment = LineAlignment.TransformZ; l.useWorldSpace = true; l.loop = true; l.positionCount = points; l.sharedMaterial = mat; l.textureMode = LineTextureMode.Stretch; l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; l.receiveShadows = false; l.enabled = false; return l;
         }
         /// <summary>Once a frame. mark: the strike that is coming, null = none</summary>
         public void Step(float dt, StrikeMark? mark)

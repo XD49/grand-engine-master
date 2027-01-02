@@ -70,6 +70,8 @@ namespace GE.Survival.Shepherd
         /// <summary>The last in the order lets go (nothing rests on it): how a pile comes apart from the top. -1: nobody left</summary>
         public int TakeLast() { int best = -1; foreach (var s in unitAt.Keys) best = Mathf.Max(best, s); if (best < 0) return -1; int u = unitAt[best]; Out(best); return u; }
         public void Clear(List<int> out_) { foreach (var u in unitAt.Values) out_?.Add(u); unitAt.Clear(); slotOf.Clear(); wait = 0f; }
+        /// <summary>Its place in the order: which layer, and which one in it; it lies on (layer - 1, seat) and (layer - 1, seat + 1)</summary>
+        public bool SeatOf(int unit, out int layer, out int seat) { layer = seat = 0; if (!slotOf.TryGetValue(unit, out int s)) return false; layer = order[s].Layer; seat = order[s].At; return true; }
         /// <summary>Where a roller's middle is: along the foot line from its middle, and up</summary>
         public bool PlaceOf(int unit, ShepherdNumbers n, out float along, out float up)
         {

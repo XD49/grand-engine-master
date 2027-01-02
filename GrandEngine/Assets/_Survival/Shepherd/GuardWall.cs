@@ -14,7 +14,7 @@ namespace GE.Survival.Shepherd
     // And since 2 Jan (the director: an open side "stay open but the roller must try to protect it"): once a body plate is off, the wall stands before that hole, as
     // near to the line of the shots as guard.open_deg allows; of two holes before the one the shots come nearest to. It goes up the moment the plate goes.
     // World state. In co-op it faces the player who did the Shepherd the most harm in the last guard.side_s seconds.
-    public sealed class GuardWall
+    public sealed partial class GuardWall
     {
         struct Harm { public int Player; public float Dmg, T; public Vector3 From; }
         readonly List<Harm> harm = new List<Harm>(); readonly ShepherdNumbers n; float clock, hold, again, apart, turn; bool stood;
@@ -35,10 +35,11 @@ namespace GE.Survival.Shepherd
         /// <summary>A round met the wall itself: it holds on</summary>
         public void ShotAtWall() { if (Up) hold = n.guardHoldS; }
 
-        bool Side(Vector3 shepherd, out Vector3 dir)
+        bool Side(Vector3 shepherd, out Vector3 dir) => Side(shepherd, out dir, out _, out _);
+        bool Side(Vector3 shepherd, out Vector3 dir, out int best, out Vector3 from)
         {
-            dir = Eye; harm.RemoveAll(h => clock - h.T > n.guardSideS); if (harm.Count == 0) return false;
-            int best = -1; float most = -1f; Vector3 from = default;
+            best = -1; from = default; dir = Eye; harm.RemoveAll(h => clock - h.T > n.guardSideS); if (harm.Count == 0) return false;
+            float most = -1f;
             foreach (var a in harm)
             {
                 float sum = 0f; foreach (var b in harm) if (b.Player == a.Player) sum += b.Dmg;
@@ -53,6 +54,7 @@ namespace GE.Survival.Shepherd
             clock += dt; if (again > 0f) again -= dt;
             if (!Up) { harm.RemoveAll(h => clock - h.T > n.guardSideS); return; }
             if (!canOrder) { Break(rollers); return; }
+            if (n.rollerBall > 0.5f) { Flow(dt, shepherd, wallMost, rollers, players, open); return; }
             hold -= dt; bool some = now.Count + old.Count > 0 || rollers.Exists(r => r.State == RollerState.ToWall);
             if (Side(shepherd, out var dir)) dir = Before(dir, open); else dir = Eye;
             if (harm.Count > 0 && (!some || Vector3.Angle(dir, Eye) > n.guardTurnDeg))
@@ -66,6 +68,17 @@ namespace GE.Survival.Shepherd
             // he moved round: one each join leaves the old wall from its top and rolls to the new one
             if (old.Count > 0) for (turn += dt; turn >= n.guardJoinS && old.Count > 0; turn -= Mathf.Max(n.guardJoinS, 1e-3f)) Set(rollers, old.TakeLast(), RollerState.ToWall);
 
+            Call(wallMost, shepherd, rollers, players);
+
+            waiting.Clear(); joined.Clear();
+            foreach (var r in rollers) if (r.State == RollerState.ToWall) { r.Goal = Foot; if (Flat.Dist(r.At, Foot) <= n.guardArriveM) waiting.Add(r.Id); }
+            now.Step(dt, waiting, n.guardJoinS, joined); foreach (var id in joined) { Set(rollers, id, RollerState.InWall); stood = true; }
+            Vector3 along = new Vector3(Eye.z, 0f, -Eye.x);
+            foreach (var r in rollers) if (r.State == RollerState.InWall && now.PlaceOf(r.Id, n, out float a, out float up)) r.Goal = Foot + along * a + Vector3.up * up;
+        }
+
+        void Call(int wallMost, Vector3 shepherd, List<Roller> rollers, IReadOnlyList<Seen> players)
+        {
             // who goes: near the Shepherd, not near a player, free; the nearest to the wall first; and some always keep attacking
             int inWall = now.Count + old.Count, attack = 0;
             foreach (var r in rollers)
@@ -83,12 +96,6 @@ namespace GE.Survival.Shepherd
                 }
                 if (best == null) break; best.State = RollerState.ToWall; inWall++; attack--;
             }
-
-            waiting.Clear(); joined.Clear();
-            foreach (var r in rollers) if (r.State == RollerState.ToWall) { r.Goal = Foot; if (Flat.Dist(r.At, Foot) <= n.guardArriveM) waiting.Add(r.Id); }
-            now.Step(dt, waiting, n.guardJoinS, joined); foreach (var id in joined) { Set(rollers, id, RollerState.InWall); stood = true; }
-            Vector3 along = new Vector3(Eye.z, 0f, -Eye.x);
-            foreach (var r in rollers) if (r.State == RollerState.InWall && now.PlaceOf(r.Id, n, out float a, out float up)) r.Goal = Foot + along * a + Vector3.up * up;
         }
 
         // before the hole nearest to the shots, turned towards them as far as it still covers the hole

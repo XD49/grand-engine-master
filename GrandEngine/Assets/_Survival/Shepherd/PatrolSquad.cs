@@ -23,6 +23,8 @@ namespace GE.Survival.Shepherd
         public float ScatterS, FlungM; public Vector3 FlungWay;
         /// <summary>It goes round the walking Shepherd (WalkGuard.cs) and looks this way</summary>
         public bool Guards; public Vector3 Look;
+        /// <summary>How the ball lies (row roller.ball): its eye is at Turn * forward. SwarmMoves writes it. Layer, Seat: its place in the shield</summary>
+        public Quaternion Turn = Quaternion.identity; public int Layer, Seat;
     }
 
     public enum ShepherdState { Walks, Looks, Plants, Stands, Dead, Charges, Pulls } // Pulls: nobody is left to fight: it draws the staff out and goes back to walking. Looks: it stands without a fight and looks round. Plants: one heavy swing drives the staff into the ground. Charges: somebody stayed near: the weight goes up for the big strike; it wakes nobody meanwhile
@@ -79,7 +81,7 @@ namespace GE.Survival.Shepherd
         public PatrolSquad(int id, int worldSeed, Vector3 at, ShepherdTier tier, EnemyKind shepherd, EnemyKind roller, RiseGround riseGround, ShepherdNumbers numbers,
             System.Func<Vector3, Vector3, bool> lineClear = null, System.Func<Vector3, Vector3, bool> wayFree = null, System.Func<Vector3, Vector3, bool> walkFree = null)
         {
-            Id = id; seed = worldSeed; At = at; Tier = tier; n = numbers; waking = new Waking(id, worldSeed, numbers, roller, riseGround, Rollers, wayFree, Say); Wall = new GuardWall(numbers); Guard = new WalkGuard(numbers); Eyes = new SquadEyes(numbers, lineClear); Path = new Wander(worldSeed, id, at, numbers, walkFree ?? wayFree); Search = new ShotSearch(numbers, worldSeed, id); Strike = new GroundStrikes(numbers, worldSeed, id, lineClear);
+            Id = id; seed = worldSeed; At = at; Tier = tier; n = numbers; waking = new Waking(id, worldSeed, numbers, roller, riseGround, Rollers, wayFree, Say); Wall = new GuardWall(numbers); Guard = new WalkGuard(numbers); Eyes = new SquadEyes(numbers, lineClear); Wall.Sees = who => Eyes.Players.TryGetValue(who, out var k) && k.Now ? k.At : (Vector3?)null; Path = new Wander(worldSeed, id, at, numbers, walkFree ?? wayFree); Search = new ShotSearch(numbers, worldSeed, id); Strike = new GroundStrikes(numbers, worldSeed, id, lineClear);
             float look = Roll.Share(worldSeed, id, 12) * Mathf.PI * 2f; Face = sweepMid = new Vector3(Mathf.Sin(look), 0f, Mathf.Cos(look));
             Life = new EnemyLife(shepherd, id * 4096, worldSeed, tier.Health);
             int walk = tier.WalkLeast + (int)(Roll.Of(worldSeed, id, 11) % (uint)(tier.WalkMost - tier.WalkLeast + 1));

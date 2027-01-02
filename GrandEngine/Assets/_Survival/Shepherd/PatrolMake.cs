@@ -65,6 +65,8 @@ namespace GE.Survival.Shepherd
         public float lampConeOn = 1f, lampConeDeg = 18f, lampConeM = 45f, lampConeLight = 1f, lampConeWalk = 0.5f, lampConeDimS = 4f, lampConeAir = 0.15f;
         /// <summary>The rollers that go round it while it walks after somebody (WalkGuard.cs)</summary>
         public float guardWalkOn = 1f, guardWalkShare = 0.5f, guardWalkRingM = 4f, guardWalkReachM = 8f, guardWalkMarginM = 2f, guardWalkArcDeg = 160f, guardWalkGapDeg = 20f; public int guardWalkLeast = 2;
+        /// <summary>The roller as a ball (BallMoves.cs) and the shield that flows (ShieldFlow.cs)</summary>
+        public float rollerBall = 1f, rollerStopM = 6f, rollerAimS = 1f, rollerChargeS = 0.8f, rollerHitM = 1.2f, rollerAimSpreadS = 0.35f, rollerAccel = 1.8f, rollerBrake = 2.6f, rollerTurn = 5f, rollerBounceShare = 0.5f, rollerBounceUp = 0.45f, rollerRunDown = 3f, rollerStunS = 0.5f, rollerCoreStunS = 1f, rollerCorePushM = 1.5f, rollerHitBreaks = 1f, guardFlowDegS = 35f, guardSwayDeg = 5f;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
     }
 
@@ -278,6 +280,24 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("pile.unit_m", n => n.pileUnitM, (n, v) => n.pileUnitM = v);
             H<ShepherdNumbers>("pile.layer_m", n => n.pileLayerM, (n, v) => n.pileLayerM = v);
             H<ShepherdNumbers>("pile.join_s", n => n.pileJoinS, (n, v) => n.pileJoinS = v);
+            H<ShepherdNumbers>("roller.ball", n => n.rollerBall, (n, v) => n.rollerBall = v);
+            H<ShepherdNumbers>("roller.stop_m", n => n.rollerStopM, (n, v) => n.rollerStopM = v);
+            H<ShepherdNumbers>("roller.aim_s", n => n.rollerAimS, (n, v) => n.rollerAimS = v);
+            H<ShepherdNumbers>("roller.charge_s", n => n.rollerChargeS, (n, v) => n.rollerChargeS = v);
+            H<ShepherdNumbers>("roller.hit_m", n => n.rollerHitM, (n, v) => n.rollerHitM = v);
+            H<ShepherdNumbers>("roller.aim_spread_s", n => n.rollerAimSpreadS, (n, v) => n.rollerAimSpreadS = v);
+            H<ShepherdNumbers>("roller.accel_ms2", n => n.rollerAccel, (n, v) => n.rollerAccel = v);
+            H<ShepherdNumbers>("roller.brake_ms2", n => n.rollerBrake, (n, v) => n.rollerBrake = v);
+            H<ShepherdNumbers>("roller.turn_ms2", n => n.rollerTurn, (n, v) => n.rollerTurn = v);
+            H<ShepherdNumbers>("roller.bounce_share", n => n.rollerBounceShare, (n, v) => n.rollerBounceShare = v);
+            H<ShepherdNumbers>("roller.bounce_up", n => n.rollerBounceUp, (n, v) => n.rollerBounceUp = v);
+            H<ShepherdNumbers>("roller.run_down_ms2", n => n.rollerRunDown, (n, v) => n.rollerRunDown = v);
+            H<ShepherdNumbers>("roller.stun_s", n => n.rollerStunS, (n, v) => n.rollerStunS = v);
+            H<ShepherdNumbers>("roller.core_stun_s", n => n.rollerCoreStunS, (n, v) => n.rollerCoreStunS = v);
+            H<ShepherdNumbers>("roller.core_push_m", n => n.rollerCorePushM, (n, v) => n.rollerCorePushM = v);
+            H<ShepherdNumbers>("guard.flow_deg_s", n => n.guardFlowDegS, (n, v) => n.guardFlowDegS = v);
+            H<ShepherdNumbers>("guard.sway_deg", n => n.guardSwayDeg, (n, v) => n.guardSwayDeg = v);
+            H<ShepherdNumbers>("roller.hit_breaks", n => n.rollerHitBreaks, (n, v) => n.rollerHitBreaks = v);
             H<ShepherdNumbers>("roller.move_ms", n => n.rollerMs, (n, v) => n.rollerMs = v);
             H<ShepherdNumbers>("roller.climb_ms", n => n.rollerClimbMs, (n, v) => n.rollerClimbMs = v);
             H<ShepherdNumbers>("roller.over_m", n => n.rollerOverM, (n, v) => n.rollerOverM = v);

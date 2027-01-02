@@ -779,3 +779,21 @@ searcher.hear_place_m,60,m; shots within this of each other count as one place (
 searcher.hear_search_s,90,s it searches round the place (stand-in),5,900
 searcher.hear_search_m,80,m from the place it searches (stand-in),10,300
 searcher.hear_rest_s,180,s its rounds stay away from the players after a search that found nobody; new noise still calls it (stand-in),0,1800
+roller.ball,1,1 = the roller is a ball with a real speed and the shield flows (ROLLER-FEEL-1); 0 = the movement before 2 Jan,0,1
+roller.stop_m,6,m from him it comes to a stop and looks at him (Lead stand-in),1,20
+roller.aim_s,1,s it stands and looks at him: the time to shoot its eye (his words: around 1 second),0.1,6
+roller.charge_s,0.8,s it spins on the spot after it has locked his place (Lead stand-in),0.1,6
+roller.hit_m,1.2,m from where it lands that it still hurts (Lead stand-in),0.2,6
+roller.aim_spread_s,0.35,s at least between two rollers that begin to look at the same player: they never leap in one instant,0,5
+roller.accel_ms2,1.8,m/s more each second once it rolls; from standing about a third of that,0.2,20
+roller.brake_ms2,2.6,m/s less each second when it means to stop; the last bit about a third of that,0.2,20
+roller.turn_ms2,5,m/s2 to the side in a curve: small = wide curves,0.5,40
+roller.bounce_share,0.5,part of its speed it keeps when it bounces off after a leap,0,1
+roller.bounce_up,0.45,part of its fall it bounces up again,0,0.9
+roller.run_down_ms2,3,m/s less each second while the speed of a bounce runs down,0.2,20
+roller.stun_s,0.5,s a round in its body stops it; the next round starts that again and adds nothing (director 2 Jan),0,5
+roller.core_stun_s,1,s a round in its eye stuns it (director 2 Jan),0,10
+roller.core_push_m,1.5,m a round in its eye pushes it back,0,8
+guard.flow_deg_s,35,degrees a second the shield goes round the Shepherd toward the threat at most,2,360
+guard.sway_deg,5,degrees the standing shield rocks to and fro,0,30
+roller.hit_breaks,1,1 = a round ends its look or its spin-up and it must begin again (a Coder reading not the director); 0 = it is only held up for the stun and goes on,0,1

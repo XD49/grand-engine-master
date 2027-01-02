@@ -18,8 +18,8 @@ namespace GE.Survival.Shepherd
         bool Gnaw(int piece, float harm);
     }
 
-    public enum RollerAct { Rolls, WindsUp, Leaps, Recovers, Climbs, ToPile, InPile, Over, Falls, Flung }
-    public enum SwarmEventKind { WindUp, Leap, Bite, Landed, Snapped, Pile, Joined, Over, Gnaw, Broke, PileFell, Dodged } // Snapped: it snaps onto metal
+    public enum RollerAct { Rolls, WindsUp, Leaps, Recovers, Climbs, ToPile, InPile, Over, Falls, Flung, /* the ball, BallMoves.cs: */ Aims, Charges, Bounces, RunsOut, Stunned, Jumps, Sits }
+    public enum SwarmEventKind { WindUp, Leap, Bite, Landed, Snapped, Pile, Joined, Over, Gnaw, Broke, PileFell, Dodged, Locks, Bounced, Clash, Stopped, PushedBack, Jumps, Seated } // Snapped: it snaps onto metal. The ball: WindUp = it begins to look; Locks = the place is locked, it charges; Bounced, Clash: Harm = how fast, m/s; Stopped, PushedBack: a round of Player; Jumps, Seated: into the shield
     public struct SwarmEvent { public SwarmEventKind Kind; public int Roller, Player, Piece; public Vector3 At; public float Harm; }
 
     // HOW THE ROLLERS MOVE AND ATTACK. PatrolSquad says who goes where (Goal) and at whom (Prey); this moves them there and is the only one that writes At.
@@ -28,9 +28,9 @@ namespace GE.Survival.Shepherd
     //                    On metal they need no pile: they snap onto it and climb
     //   he is behind it  they go round. Stuck for roller.stuck_s: they pile there too, and if it is wood their spikes eat it
     // World state: nothing in here belongs to one player; a bite names whom it met.
-    public sealed class SwarmMoves
+    public sealed partial class SwarmMoves
     {
-        sealed class Mind { public RollerAct Act; public float T, Side, SideT, Stuck, Up; public Vector3 From, To, In; public int Prey; public bool Bit; public Heap Heap; public Vector3 Mark, For; public float MarkT, Best, Crowd; }
+        sealed class Mind { public RollerAct Act; public float T, Side, SideT, Stuck, Up; public Vector3 From, To, In; public int Prey; public bool Bit; public Heap Heap; public Vector3 Mark, For; public float MarkT, Best, Crowd; /* the ball */ public Vector3 V, W, EyeTo; public float Vy, Vy0, Whole, StunT, Chest, Round; public int HitBy, Turns; public RollerAct Back; public bool Made; }
         /// <summary>One pile against one thing</summary>
         public sealed class Heap
         {
@@ -57,15 +57,16 @@ namespace GE.Survival.Shepherd
 
         public void Step(float dt, List<Roller> rollers, IReadOnlyList<Seen> players)
         {
-            Events.Clear(); gnawers.Clear(); leaping = 0;
+            Events.Clear(); Events.AddRange(later); later.Clear(); gnawers.Clear(); leaping = 0;
             gone.Clear(); foreach (var k in minds.Keys) if (!rollers.Exists(r => r.Id == k)) gone.Add(k);
             foreach (int k in gone) { Lost(k, rollers); minds.Remove(k); }
             foreach (var r in rollers) { if (!minds.ContainsKey(r.Id)) minds[r.Id] = new Mind { Act = RollerAct.Rolls, Prey = -1, Mark = r.At, For = r.Goal, Best = float.MaxValue }; var a = minds[r.Id].Act; if (a == RollerAct.WindsUp || a == RollerAct.Leaps) leaping++; }
+            if (Ball) { StepBalls(dt, rollers, players); return; } if (Marks.Count > 0) Marks.Clear();
             foreach (var r in rollers)
             {
                 var m = minds[r.Id]; if (r.Under) { r.At.y = w.Ground(r.At, n.rollerOverM); m.Act = RollerAct.Rolls; continue; }
                 if (r.FlungM > 0f) { Quit(m, r); m.Act = RollerAct.Flung; m.T = 0f; m.From = r.At; m.To = r.FlungWay * r.FlungM; r.FlungM = 0f; } // a charged strike of the hammer throws it: out of a pile, off a face, out of its leap
-                if (r.State == RollerState.InWall) { Quit(m, r); r.At = Vector3.MoveTowards(r.At, r.Goal, n.rollerClimbMs * dt); m.Act = RollerAct.Rolls; m.Up = r.At.y; continue; } // the guard wall's place for it
+                if (m.Act >= RollerAct.Aims) { m.Act = RollerAct.Falls; m.Up = 0f; } /* the row was changed meanwhile */ if (r.State == RollerState.InWall) { Quit(m, r); r.At = Vector3.MoveTowards(r.At, r.Goal, n.rollerClimbMs * dt); m.Act = RollerAct.Rolls; m.Up = r.At.y; continue; } // the guard wall's place for it
                 Do(dt, r, m, rollers, players);
                 r.Busy = m.Act != RollerAct.Rolls && m.Act != RollerAct.Recovers;
             }
@@ -119,10 +120,10 @@ namespace GE.Survival.Shepherd
 
             // it rolls: to its place in the wall, beside the Shepherd, or at him
             bool hunts = r.State == RollerState.Free && r.Prey >= 0; var goal = r.Goal; float flat = Flat.Dist(r.At, goal), rise = goal.y - r.At.y; bool high = hunts && rise > n.rollerOverM;
-            if (hunts && !high && flat < n.rollerLeapM && Mathf.Abs(rise) <= n.rollerOverM && leaping < n.rollerLeapMost && Find(players, r.Prey, out _) && !w.Ahead(r.At, Flat.Dir(r.At, goal), Mathf.Max(0.1f, flat - 0.3f), 0.6f, out _))
+            if (!Ball && hunts && !high && flat < n.rollerLeapM && Mathf.Abs(rise) <= n.rollerOverM && leaping < n.rollerLeapMost && Find(players, r.Prey, out _) && !w.Ahead(r.At, Flat.Dir(r.At, goal), Mathf.Max(0.1f, flat - 0.3f), 0.6f, out _))
             { leaping++; m.Act = RollerAct.WindsUp; m.T = n.rollerWindupS; m.Prey = r.Prey; m.To = goal; Say(SwarmEventKind.WindUp, r, r.Prey); return; }
             bool guards = r.Guards && r.Prey < 0; // in the walking guard: it keeps pace with its slot, its eye turned out
-            if (flat < (guards ? 0.05f : 0.4f) && !high) { if (guards) r.Face = Flat.Toward(r.Face, r.Look, 360f * dt); Settle(r, dt); return; }
+            if (flat < (guards ? 0.05f : 0.4f) && !high) { if (guards) r.Face = Flat.Toward(r.Face, r.Look, 360f * dt); if (Ball) StandBall(dt, r, m, guards ? r.Look : Vector3.zero); else Settle(r, dt); return; }
 
             // stuck: something stands between, and it is no nearer than it ever was. On its way round a thing, or jostled by others, the time counts at 0.4
             if (!hunts || flat < m.Best - 0.2f || Flat.Dist(m.For, goal) > 2f) { m.Best = flat; m.For = goal; m.Stuck = 0f; }
@@ -134,7 +135,7 @@ namespace GE.Survival.Shepherd
                 if (w.Ahead(r.At, dir, 1.2f, n.rollerOverM, out var b))
                 {
                     if (b.Kind == BarrierKind.Metal) { Snap(r, m, b); return; }
-                    if (!Piles) { if (Eat(dt, r, b.Piece)) { r.Face = Flat.Toward(r.Face, dir, 360f * dt); Settle(r, dt); return; } Roll(dt, r, m, goal, n.rollerMs, high); return; }
+                    if (!Piles) { if (Eat(dt, r, b.Piece)) { r.Face = Flat.Toward(r.Face, dir, 360f * dt); if (Ball) StandBall(dt, r, m, Vector3.zero); else Settle(r, dt); return; } Roll(dt, r, m, goal, n.rollerMs, high); return; }
                     var h = new Heap { Foot = Flat3(b.At + b.Out * (n.rollerRadiusM + 0.05f), w.Ground(r.At, 0.3f)), Out = b.Out, Top = b.Top, Piece = b.Piece, Kind = b.Kind, High = high }; h.Base = h.Foot.y; Heaps.Add(h); m.Heap = h; m.Act = RollerAct.ToPile; Say(SwarmEventKind.Pile, r, r.Prey, 0f, b.Piece); return;
                 }
             }
@@ -154,6 +155,7 @@ namespace GE.Survival.Shepherd
         // one step along the ground; round what is higher than it gets over
         void Roll(float dt, Roller r, Mind m, Vector3 goal, float ms, bool toFace)
         {
+            if (Ball) { RollBall(dt, r, m, goal, ms); return; }
             var want = Flat.Dir(r.At, goal); float left = Flat.Dist(r.At, goal), reach = Mathf.Min(1.2f, left + 0.1f); var dir = Steer(r.At, want, reach, n.rollerOverM, m, dt, w); m.SideT -= dt;
             if (dir == Vector3.zero) { Settle(r, dt); return; }
             if (Ease != null) ms *= Ease(r.At, dir); r.Face = Flat.Toward(r.Face, dir, 360f * dt); var to = r.At + dir * Mathf.Min(left, ms * dt); r.At = new Vector3(to.x, r.At.y, to.z); Settle(r, dt);

@@ -7,7 +7,7 @@ namespace GE.Survival.Shepherd
 {
     public sealed class RollerPart : MonoBehaviour, IHit { public int Id; public bool Core; public Action<RollerPart, float, Vector3> Struck; public void Hit(float dmg, Vector3 point, bool weakPoint) => Struck?.Invoke(this, dmg, point); }
 
-    // ONE ROLLER: a spiked ball of 0.9 m that rolls, with an iris that always looks where it goes (stand-in body). While it comes up: a solid swell of snow, then the burst
+    // ONE ROLLER: a spiked ball of 0.9 m that rolls, with one eye in a fixed place on the ball: it rolls with it (row roller.ball; without it the iris always looks where it goes). A stand-in body. While it comes up: a solid swell of snow, then the burst
     public sealed class RollerBody
     {
         public readonly GameObject Go; readonly Transform shell, iris; readonly Renderer shellR, irisR; readonly Collider[] cols; readonly Transform bulge; readonly Roller r; Vector3 was; float flash; bool rises; readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock(); bool through;
@@ -48,11 +48,21 @@ namespace GE.Survival.Shepherd
             if (!Go.activeSelf) Go.SetActive(true); float sink = 0f;
             if (r.State == RollerState.Rising) { float k = Mathf.Clamp01(r.RiseLeft / Mathf.Max(0.05f, n.riseRiseS)); sink = 0.9f * k * k; if (!rises) { rises = true; was = r.At; } bulge.localScale = new Vector3(0.9f + 0.5f * (1f - k), 0.05f + 0.4f * k, 0.9f + 0.5f * (1f - k)); }
             else if (bulge && bulge.gameObject.activeSelf) bulge.gameObject.SetActive(false);
+            if (moves.Ball) { PoseBall(moves, n, players, letsBy, sink); return; }
             Place(sink); var act = moves.ActOf(r.Id); var v = r.At - was; was = r.At; v.y = act == RollerAct.Climbs || act == RollerAct.Over ? v.y : 0f; float m = v.magnitude;
             if (m > 1e-4f) { var axis = Vector3.Cross(Vector3.up, new Vector3(v.x, 0f, v.z).sqrMagnitude > 1e-8f ? v : r.Face); if (axis.sqrMagnitude > 1e-8f) shell.rotation = Quaternion.AngleAxis(m / 0.45f * Mathf.Rad2Deg, axis.normalized) * shell.rotation; }
             float wind = moves.WindOf(r.Id); shell.localPosition = wind > 0f ? UnityEngine.Random.insideUnitSphere * 0.03f * wind - Vector3.up * 0.12f * wind : Vector3.zero; // it gathers itself: low, shaking, its eye bright
             bool leaps = letsBy || act == RollerAct.Leaps || act == RollerAct.Falls || act == RollerAct.Flung || act == RollerAct.Recovers; if (leaps != through) { through = leaps; foreach (var p in players) if (p) foreach (var c in cols) Physics.IgnoreCollision(c, p, leaps); }
             mpb.SetColor("_EmissionColor", Color.white * flash); shellR.SetPropertyBlock(mpb); mpb.SetColor("_EmissionColor", (r.Prey >= 0 || r.State == RollerState.InWall || r.Guards ? new Color(0.5f, 1.8f, 2.6f) : new Color(0.15f, 0.5f, 0.7f)) * (1f + 3f * wind) + Color.white * flash * 2f); irisR.SetPropertyBlock(mpb);
+        }
+        // the ball lies as it has rolled. Its eye: bright while it hunts, brighter and brighter while it looks at him, red hot from the moment it has locked his place; dark and flickering while it is stunned
+        void PoseBall(SwarmMoves moves, ShepherdNumbers n, IReadOnlyList<Collider> players, bool letsBy, float sink)
+        {
+            was = r.At; var act = moves.ActOf(r.Id); float charge = moves.ChargeOf(r.Id), aim = moves.AimOf(r.Id); bool stunned = act == RollerAct.Stunned, hot = act == RollerAct.Charges || act == RollerAct.Leaps;
+            Go.transform.position = r.At + Vector3.up * (0.45f - sink); shell.rotation = r.Turn; iris.localPosition = r.Turn * Vector3.forward * 0.34f; iris.localRotation = r.Turn; shell.localPosition = charge > 0f ? UnityEngine.Random.insideUnitSphere * 0.025f * charge : Vector3.zero;
+            bool by = letsBy || act == RollerAct.Leaps || act == RollerAct.Bounces || act == RollerAct.Jumps || act == RollerAct.Falls; if (by != through) { through = by; foreach (var p in players) if (p) foreach (var c in cols) Physics.IgnoreCollision(c, p, by); }
+            mpb.SetColor("_EmissionColor", Color.white * flash); shellR.SetPropertyBlock(mpb); var c0 = r.Prey >= 0 || r.State == RollerState.InWall || r.Guards ? new Color(0.5f, 1.8f, 2.6f) : new Color(0.15f, 0.5f, 0.7f);
+            c0 = hot ? new Color(5f, 1.1f, 0.15f) * (0.7f + 0.9f * charge) : stunned ? new Color(0.15f, 0.5f, 0.7f) * (UnityEngine.Random.value < 0.3f ? 1f : 0.15f) : c0 * (1f + 2.5f * aim); mpb.SetColor("_EmissionColor", c0 + Color.white * flash * 2f); irisR.SetPropertyBlock(mpb);
         }
         void Place(float sink) { Go.transform.position = r.At + Vector3.up * (0.45f - sink); var f = r.Face.sqrMagnitude > 1e-4f ? r.Face : Vector3.forward; iris.localPosition = f * 0.36f + Vector3.up * 0.06f; }
         public void Flash() => flash = 1f;
