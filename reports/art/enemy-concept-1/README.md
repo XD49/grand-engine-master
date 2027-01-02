@@ -2,6 +2,23 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 2 Jan 2027, SHEPHERD-25: CRANE v12, ANIMATION ONLY: longer stride, weight, rubber-band charge (newest animation). Sent to the Lead
+
+Director, 2 Jan: "let one stride of the robot cover more distance"; "the impact from a step should overlap with the follow through of the body"; "pushing the hammer against a rubber band"; "let the hammer follow through a lot to show the weight of the hammer".
+v11b body, same clip names and frames. Walk 0.9 -> 1.6 m a step at the same 3.5 s (0.257 -> 0.457 m/s). Body sinks as the foot falls and the step runs up hips, lean, arm and staff, stack. Blows run through the body in offset waves. The heavy end of the staff lags behind every free swing (soft spring). Charged haul is one pull that slows; tremble and lean grow; quiver at the top. Charge shown two ways: `Weight_Spinner` (A) and `Weight_ChargeGlow` / `M_Crane_ChargeGlow` (B).
+
+| File | What it is |
+|---|---|
+| `SHEPHERD25_v12_weighta.jpg`, `SHEPHERD25_v12_weightb.jpg` | Weak points, the two walks, measured curves (body vs footfall, staff lag, charge), A and B stills, numbers |
+| `D:/Game Dev/wind-clips/enemy/crane_v12_weight.mp4` | The clip (outside git), 117 s: walks side by side, whole act full speed, half speed, A and B side by side |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v12_mecha_8plates.fbx` + `_NOTE.md` | The model, 39 objects, 10,338 triangles |
+| `tools/crane_rig12.py`, `tools/crane_rig12_combo.json` | Build script (patches crane_rig11's chain) and the numbers (new key `v12`) |
+| `tools/look25.py` | look20 + `WALK=` (the machine really travels, a post every metre) + `CAM=charge` + `HIDE` in combo mode |
+| `tools/measure25.py` | Reads real object positions out of a Crane .blend (frames 402 to 1200) for the charts |
+| `tools/clip25.py`, `tools/shep25.py`, `tools/weak25.txt` | Clip join, sheet, weak points |
+
+Open: weight is a feel, judged from renders only; body lean against the hammer is small; spinner and slots are plain boxes; not opened in Unity; no clash check.
+
 ## STATUS 2 Jan 2027, SHEPHERD-24h GEOMETRY 2: hard flat plates over the dark frame, PLAIN COLOURS (newest). Sent to the Lead
 
 24g (block below) was HELD by the Lead: soft rounded lumps. This pass: flat machined pans (front face, 7-8 cm chamfer, side walls, 5 cm rim), one belt line and one rake on every plate, upper plate over lower, fewer and bigger mounts, four open torso corners showing frame, shoulder back wing.

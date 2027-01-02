@@ -1,0 +1,11 @@
+1. WEIGHT IS A FEEL. I judged it from my own renders and from curves I measured. I cannot promise it now reads as heavy to him. There is still no camera shake, no snow burst and no sound; those carry a lot of the weight and are not mine.
+2. THE WALK IS 1.78 TIMES FASTER (0.9 m -> 1.6 m a step). The legs open wide: up to 1.82 m of the 2.35 m leg. It reads more like a long lunge than a trudge. I did not try the full 2 times. The game must move the root at 0.457 m/s or the feet slide.
+3. The staff shoe still drags on the snow in the walk and is not pinned: at the new speed it slides faster.
+4. HAMMER FOLLOW-THROUGH is strong in the TURN of the staff (up to 28 degrees behind in the plant, 59 in the pull-out) but the body's lean against it is small (mostly 1 to 4 degrees). If he wants the body thrown around more, that is the next thing to push.
+5. The hammer cannot overshoot where something stops it: the ground at the plant, the back at the end of the pull-out. There it lands and the body takes it. True overshoot is only seen in the walk heave (the head runs on 16 cm and swings back).
+6. The follow-through is a spring on top of the OLD clips, not new hand-made poses. In the pull-out the staff is far behind the old pose for a moment (frame 1112). Not checked for parts passing through each other.
+7. CHARGE: the old two pulls with a rest are now ONE pull that slows down. The ratchet look is gone. The quiver at the top is small (about half a degree of staff, 3 cm of cable): at 6 m it may be hard to see.
+8. A SPIN: the spinner is a plain cage of boxes round the weight, made only to show the idea. At 2 turns a second it may flicker at low frame rates.
+9. B LIGHT: plain glowing slots on the weight. The FBX does not carry the brightness; the Coder drives it from the curve in the json. In my render it is brighter than the core.
+10. The clip shows A and B both on in the whole act, and each alone at the end.
+11. Old faults still there: the first 0.8 s of the plant blends from the walk (feet slide a little, a bit more now); one frame of the plant has the hand 1 cm nearer the shoulder than my own limit. Old body, not the 24h plates. Not opened in Unity.
