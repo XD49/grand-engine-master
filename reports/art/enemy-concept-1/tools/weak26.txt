@@ -1,0 +1,10 @@
+The approved 24h armour did NOT fit the moves as drawn. It was only ever shown standing still. I had to cut five parts (list below).
+Shoulder shield: the biggest change. Same outline, but now a flat 5 cm slab, 13 cm nearer the body, boss almost flat. The staff is carried 6 cm outside the upper arm and the shield has to live in that gap.
+Shoulder back wing: cut to a narrow strip (22 cm wide, was 76). It covers much less of the arm drive from behind. I did not recount the cover numbers.
+Work light: HALF the size shown on the 24h sheet (head 33 cm across, was 66). At full size it cut the forearm through the whole walk.
+Still clashing: the lamp head swings into the upper arm for 19 frames (0.8 s in all: plant, charged drop, pull-out). Only a smaller swing fixes it, and that is animation.
+Still clashing: the charge spinner cage and the charge light slots brush the shoulder shield and the arm drive while the weight is carried past. Same as in v12. The weight itself is clear.
+Still clashing: forearm corner through the shield edge for 2 frames at the start of the plant.
+Plates have no UVs (plain colour needs none). A texture pass later needs them unwrapped first.
+Old joint overlaps stay as they were (hip shaft in thighs and walk drive, lamp bracket in the arm).
+Not opened in Unity. Checked by re-importing the FBX in Blender only: 40 objects, 12,211 triangles, 6 materials, keys 0 to 1200.

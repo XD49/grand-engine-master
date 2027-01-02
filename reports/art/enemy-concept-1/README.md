@@ -2,6 +2,24 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 2 Jan 2027, SHEPHERD-26: THE PLAY MODEL: 24h armour built into v12, plain colours (newest). Sent to the Lead
+
+Director on 24h, 2 Jan: "I love it. The best one so far. ... Plainly as this is enough for me in play. So we can pause here too." Detail is PAUSED: no texture pass, no more plate design, no damage painting until he asks.
+One model for play: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v13_play.fbx` (40 objects, 12,211 triangles, 6 flat materials, v12 clips untouched, chest bars out).
+The 24h parts were only ever shown standing still; the clash check over every frame found 42 crossing pairs. Six parts were cut (shoulder shield, back wing, hip walls, left hinge bar, walk drive pan, work light at half size); 12 pairs are left, 6 of them old joint overlaps.
+
+| File | What it is |
+|---|---|
+| `SHEPHERD26_play_modela.jpg`, `SHEPHERD26_play_modelb.jpg` | Weak points, the model from six sides, in two moves, what was cut (as approved beside the play model), numbers |
+| `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v13_play_NOTE.md` | Names for the Coder, materials, clips, what the core shader needs, cuts, what still crosses |
+| `tools/crane_play13.py` | Builds it from the v12 .blend: runs armour24h.py (and armour21.py) with the cuts, flat materials, export |
+| `tools/clash26.py` | Triangle against triangle over frames 402 to 1200, every part against every part it moves against |
+| `tools/sweep26.py` | What passes through each armour pan, in the pan's own coordinates (how the cuts were measured) |
+| `tools/look26.py` | look25 + `CAM=free VIEW=az,dist,aim xyz,height,lens` |
+| `tools/shep26.py`, `tools/weak26.txt` | Sheet, weak points |
+
+Open: lamp head into the upper arm for 19 frames (needs a smaller swing = animation); charge spinner and light slots brush the shield (as in v12); back wing covers less, cover numbers not recounted; not opened in Unity.
+
 ## STATUS 2 Jan 2027, SHEPHERD-25: CRANE v12, ANIMATION ONLY: longer stride, weight, rubber-band charge (newest animation). Sent to the Lead
 
 Director, 2 Jan: "let one stride of the robot cover more distance"; "the impact from a step should overlap with the follow through of the body"; "pushing the hammer against a rubber band"; "let the hammer follow through a lot to show the weight of the hammer".
