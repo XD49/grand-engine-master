@@ -610,13 +610,15 @@ shepherd.lamp_cone_air,0.15,LAMP LIGHT: how much the air in the cone glows by da
 shepherd.lamp_cone_dim_s,4,LAMP LIGHT: seconds his view is dimmed when it finds him; 0 = never,0,60
 shepherd.armour_bright,1,times the light its bone white plates give back: 1 = Art 2's colour as made; on a grey day that looks grey (a look to try),0.2,6
 shepherd.charge_look,0,how the charged strike shows on its weight: 0 = the weight glows brighter and brighter; 1 = it spins round the staff (Art 2's two looks; the director has not picked),0,1
-shepherd.head_crit_x,1.5,A CRITICAL HIT: its cowl is off and a round goes into the small port on its nose: times the harm to the body (the director 2 Jan: a try); nothing else has a multiplier and the rest of the head is body,0,10
-shepherd.head_weak_m,0.25,the small port on its nose: m across; only a round that goes in through it from before it is a critical hit (0 = no weak place),0,1
+shepherd.head_crit_x,1.5,A CRITICAL HIT: its cowl is off and a round goes into the brain in the glass: times the harm to the body (the director 2 Jan: a try); nothing else has a multiplier and the rest of the head is body,0,10
+shepherd.head_weak_m,0.25,the weak ball in the glass canister on its head: m across; a round that meets the canister and flies on through the ball is a critical hit (0 = no weak place),0,1
 shepherd.head_weak_right_m,0,HEAD: m the middle of the weak place is to the right; in the head's own axes,-3,3
-shepherd.head_weak_up_m,1.332,HEAD: m the middle of the weak place is up; in the head's own axes,-3,4
-shepherd.head_weak_ahead_m,2.002,HEAD: m the middle of the weak place is ahead; in the head's own axes,-3,4
+shepherd.head_weak_up_m,1.4696,HEAD: m the middle of the weak place is up; in the head's own axes (Art's canister v16),-3,4
+shepherd.head_weak_ahead_m,2.1085,HEAD: m the middle of the weak place is ahead; in the head's own axes (Art's canister v16),-3,4
 shepherd.head_weak_turn_deg,0,HEAD: degrees the weak place looks to the right,-180,180
-shepherd.head_weak_down_deg,24.465,HEAD: degrees the weak place looks down in the head's own axes (planted that is 10 below level),-90,90
+shepherd.head_weak_down_deg,39.73,HEAD: degrees the canister looks down in the head's own axes (planted that is 25 below level),-90,90
+shepherd.cowl_glow,1,HEAD: how strong the faint cold light under the cowl is (0 = none); off when it is dead or the cowl is gone,0,10
+shepherd.brain_glow,1,HEAD: how bright the brain in the glass shines (1 = as Art made it),0,6
 roll.safe_from_s,0.05,s after he presses his roll until no attack can hurt him (Lead stand-in),0,0.5
 roll.safe_s,0.2,s his roll keeps him safe from every attack even if it goes through him (the director 2 Jan: 0.2); 0 = never,0,1
 shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60

@@ -145,7 +145,7 @@ namespace GE.Survival.Shepherd
             string side = Crane.SideOf(from, point), takes = HitSide.Part(Squad.Life, part.Id, side);
             if (takes == "shepherd_body" && part.Id == takes && !Squad.Life.Lost("shepherd_core") && Squad.Life.Open("shepherd_core", side) && Crane.LineMeetsCore(from, point, n.coreNearM)) takes = "shepherd_core"; // the cage is thin bars: on an open side a round aimed at the core goes between them
             if (takes == "shepherd_lamp" && n.lampOn < 0.5f) takes = null; if (takes == null) { if (part.Id == "shepherd_lamp") Squad.KickLamp(player, from, point, false); Squad.Struck(player, from, "shepherd_iron", dmg); Sfx.Play("bullet_hit_metal", point, 0.3f, 0.75f); FightBits.Burst(FightBits.Puff.Spark, point, back, 2, 2f, 0.025f); return; } // iron: a dull knock, a spark or two
-            float left = Squad.Life.Left(takes); bool weak = takes == "shepherd_head" && Crane.IntoPort(from, point); var a = Squad.HitShepherd(player, from, takes, dmg, side, weak); if (!weak) Crane.Flash(takes); var kind = Squad.Life.Kind[takes].Kind; if (kind == EnemyPart.Lamp) Squad.KickLamp(player, from, point, a.Broke != null);
+            float left = Squad.Life.Left(takes); bool weak = takes == "shepherd_head" && part.Canister && Crane.IntoPort(from, point); var a = Squad.HitShepherd(player, from, takes, dmg, side, weak); if (!weak) Crane.Flash(takes); var kind = Squad.Life.Kind[takes].Kind; if (kind == EnemyPart.Lamp) Squad.KickLamp(player, from, point, a.Broke != null);
             if (kind == EnemyPart.Plate) { Sfx.Play("bullet_hit_metal", point, 0.75f, 1f); FightBits.Burst(FightBits.Puff.Spark, point, back, 7, 4f, 0.04f); float half = Squad.Life.Kind[takes].Health * 0.5f; if (left > half && Squad.Life.Left(takes) <= half && a.Broke == null) Sfx.Play("ice_crack_big", point, 0.9f, 0.8f); }
             else if (kind == EnemyPart.Lamp) { Sfx.Play("ice_crack_big", point, 0.7f, 1.8f); FightBits.Burst(FightBits.Puff.Spark, point, back, 12, 4f, 0.05f, 1f); }
             else if (kind == EnemyPart.Core) { Sfx.Play("core_pulse_knock", point, 1f, 1.2f); Sfx.Play("bullet_hit", point, 0.9f); FightBits.Burst(FightBits.Puff.Spark, point, back, 18, 6f, 0.06f, 0.8f); }
@@ -153,11 +153,11 @@ namespace GE.Survival.Shepherd
             else { Sfx.Play("bullet_hit", point, 0.8f, 0.8f); FightBits.Burst(FightBits.Puff.Iron, point, back, 5, 3f, 0.05f); FightBits.Burst(FightBits.Puff.Spark, point, back, 5, 4f, 0.04f); }
             if (a.Broke != null) Gave(a.Broke, side, from); Read();
         }
-        // STAND-IN for the critical hit (Art 2 and Sound make the real one): only the port flares white, a hot jet of sparks shoots straight out of it with a puff of steam, and it rings high. A body or module hit: a dull thud, a few sparks, the part itself flashes
+        // the critical hit: the brain and the light behind it flash deep blue (CraneBrain), blue drops leave the glass, and it rings high. STAND-INS: the drops and both sounds. Sound hangs the real one on the sign CriticalHit (IShepherdSigns.Shows). A body or module hit: a dull thud, a few sparks, the part itself flashes
         void Critical(ShepherdSign s)
         {
-            if (s.Kind != ShepherdSignKind.CriticalHit) return; var p = Crane.PortAt; Crits++; Crane.FlashPort(); Sfx.Play("ice_crack_big", p, 0.9f, 2f); Sfx.Play("bullet_hit_metal", p, 1f, 1.7f);
-            FightBits.Burst(FightBits.Puff.Spark, p, Crane.PortLooks, 26, 11f, 0.07f, 0.6f, 1.4f); FightBits.Burst(FightBits.Puff.Snow, p, Crane.PortLooks, 5, 4f, 0.12f, 0.5f);
+            if (s.Kind != ShepherdSignKind.CriticalHit) return; var p = Crane.PortAt; Crits++; Crane.Brain?.Hit(); Sfx.Play("ice_crack_big", p, 0.9f, 2f); Sfx.Play("bullet_hit_metal", p, 1f, 1.7f);
+            FightBits.Burst(FightBits.Puff.Cold, p + Crane.PortLooks * 0.14f, Crane.PortLooks, 14, 5f, 0.045f, 0.7f, 0.7f);
         }
         void Gave(string id, string side, Vector3 from)
         {

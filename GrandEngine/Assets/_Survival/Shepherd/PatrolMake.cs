@@ -39,7 +39,7 @@ namespace GE.Survival.Shepherd
         public float pileOn = 0f, pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
         public float rollerMs = 2.4f, rollerSnowShare = 0.4f, rollerSlopeShare = 0.5f, rollerWindShare = 0.6f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 6f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
         /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
-        public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPieceHealth = 300f, coreNearM = 0.05f, headCritX = 1.5f, headWeakM = 0.25f, headWeakRightM = 0f, headWeakUpM = 1.332f, headWeakAheadM = 2.002f, headWeakTurnDeg = 0f, headWeakDownDeg = 24.465f;
+        public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPieceHealth = 300f, coreNearM = 0.05f, headCritX = 1.5f, headWeakM = 0.25f, headWeakRightM = 0f, headWeakUpM = 1.4696f, headWeakAheadM = 2.1085f, headWeakTurnDeg = 0f, headWeakDownDeg = 39.73f, cowlGlow = 1f, brainGlow = 1f;
         /// <summary>Its three ground strikes (GroundStrikes): where the hammer meets the ground from its middle (to its right, ahead); how far above or below that a body is still hurt; do walls stop it; then each strike's own numbers; how the charged one throws rollers about</summary>
         public float hammerXM = 1.56f, hammerZM = 1.8f, strikeUpM = 3f, strikeWallsStop = 0f, callHarm = 20f, callRadiusM = 3f, callPushM = 1.5f, pulseRadiusM = 4f, pulsePushM = 1.5f, pulseHarm = 5f, chargeNearM = 6f, chargeHoldS = 3f, chargeS = 4.5f, chargeSpreadS = 0.5f, chargeRadiusM = 5.7f, chargeHarm = 40f, chargeThrowM = 3.5f, chargeDownS = 1.2f, chargeRestS = 1f, scatterM = 3.5f, scatterS = 3f, scatterHarm = 0f, shakeStrike = 0.9f;
         /// <summary>Its two forms: how near he is for it to plant at once, and how long it faces one farther off first; drawing the staff out again; how far it keeps somebody it fights (by day; at night or in fog)</summary>
@@ -222,6 +222,7 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.head_weak_ahead_m", n => n.headWeakAheadM, (n, v) => n.headWeakAheadM = v);
             H<ShepherdNumbers>("shepherd.head_weak_turn_deg", n => n.headWeakTurnDeg, (n, v) => n.headWeakTurnDeg = v);
             H<ShepherdNumbers>("shepherd.head_weak_down_deg", n => n.headWeakDownDeg, (n, v) => n.headWeakDownDeg = v);
+            H<ShepherdNumbers>("shepherd.cowl_glow", n => n.cowlGlow, (n, v) => n.cowlGlow = v); H<ShepherdNumbers>("shepherd.brain_glow", n => n.brainGlow, (n, v) => n.brainGlow = v);
             H<ShepherdNumbers>("shepherd.head_crit_x", n => n.headCritX, (n, v) => n.headCritX = v);
             H<ShepherdNumbers>("fight.rifle_least", n => n.fightRifleLeast, (n, v) => n.fightRifleLeast = v);
             H<ShepherdNumbers>("fight.rifle_most", n => n.fightRifleMost, (n, v) => n.fightRifleMost = v);
