@@ -5,7 +5,8 @@ using UnityEngine;
 namespace GE.Survival.Shepherd
 {
     // THE SQUAD'S EYES (the director 1 Jan 2027: it fights only when it SEES a player; walls block its sight; it never searches for him).
-    // Sight alone: no fire light, no shot, no footstep comes in here (those belong to the searcher). The eyes are the rollers' irises and the
+    // Sight alone begins it: no fire light, no footstep comes in here (those belong to the searcher). Once it fights somebody it keeps them from much farther
+    // (shepherd.known_day_m, known_night_m; the director 2 Jan: "the range should be far"); the far look is its own, a roller sees no farther than before, and it forgets them only when nobody saw them for shepherd.lose_s. The eyes are the rollers' irises and the
     // Shepherd's hood, never the top of its rail. What one eye sees the whole squad knows. Kept per player, by id.
     public sealed class SquadEyes
     {
@@ -39,20 +40,25 @@ namespace GE.Survival.Shepherd
 
         bool Any(Vector3 at, Vector3 face, bool hood, List<Roller> rollers, in Seen p, bool known, out int by)
         {
-            by = 0; if (hood) { var q = p; if (q.Night) q.RangeM *= HoodNightX; if (Sees(at, n.sightHoodM, face, q, known)) return true; }
-            foreach (var r in rollers) if (!r.Under && Sees(r.At, n.sightRollerM, r.Face, p, known)) { by = r.Id; return true; }
+            by = 0; if (hood) { float x = p.Night ? HoodNightX : 1f; if (Sees(at, n.sightHoodM, face, p, known, x, known)) return true; }
+            foreach (var r in rollers) if (!r.Under && Sees(r.At, n.sightRollerM, r.Face, p, known, 1f, false)) { by = r.Id; return true; }
             return false;
         }
         // known: one it fights already is not lost by standing beside the cone, only by distance or a blocked line (as today)
-        bool Sees(Vector3 feet, float eyeM, Vector3 face, in Seen p, bool known)
+        bool Sees(Vector3 feet, float eyeM, Vector3 face, in Seen p, bool known, float x, bool far)
         {
-            float d = Flat.Dist(feet, p.At); if (d > p.RangeM) return false;
+            float d = Flat.Dist(feet, p.At); if (d > x * (far ? Mathf.Max(p.RangeM, p.Night || p.Fog ? n.knownNightM : n.knownDayM) : p.RangeM)) return false;
             if (!known && d > 0.5f && Mathf.Abs(Mathf.DeltaAngle(Flat.Yaw(face), Flat.Yaw(Flat.Dir(feet, p.At)))) > ConeDeg * 0.5f) return false;
             if (clear == null) return true; var eye = feet + Vector3.up * eyeM; Lines++;
             if (clear(eye, p.At + Vector3.up * (p.TallM * n.sightChestShare))) return true;
             Lines++; return clear(eye, p.At + Vector3.up * (p.TallM * n.sightHeadShare)); // over a low wall his head is enough
         }
 
+        /// <summary>The nearest player one of its eyes sees now</summary>
+        public bool NearestSeen(Vector3 from, out Vector3 at)
+        {
+            float best = float.PositiveInfinity; at = default; foreach (var k in Players) if (k.Value.Now) { float d = Flat.Dist(k.Value.At, from); if (d < best) { best = d; at = k.Value.At; } } return best < float.PositiveInfinity;
+        }
         /// <summary>The nearest player the squad knows of, -1 = none</summary>
         public int Nearest(Vector3 from, out Vector3 at)
         {

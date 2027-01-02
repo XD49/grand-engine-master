@@ -22,10 +22,10 @@ namespace GE.Survival.Shepherd
     {
         public static ShepherdNumbers Now = new ShepherdNumbers();
 
-        public float plantedTurnDegS = 0f, winchS = 1.1f, windupS = 1.5f, swingPlantS = 1.2f, loseS = 5f, lostStandS = 8f, turnDegS = 90f, walkMs = 0.26f, swarmLostS = 3f;
+        public float plantedTurnDegS = 0f, winchS = 1.1f, windupS = 1.5f, swingPlantS = 1.2f, loseS = 8f, lostStandS = 8f, turnDegS = 90f, walkMs = 0.26f, swarmLostS = 3f;
         public float riseNearM = 4f, riseFarM = 10f, riseFromPlayerM = 6f, riseUnderM = 1.5f, riseApartM = 1.2f, riseBulgeS = 1f, riseRiseS = 0.5f, riseTries = 24f;
         /// <summary>The Shepherd on the land: the highest step up and down, the steepest long slope, its half width, its speed over a high step; what snow, slope and wind take of it (1 = as much as of a man); water and ice; how hard a foot packs the snow</summary>
-        public float stepUpM = 1.1f, stepDownM = 1.1f, slopeDeg = 35f, bodyHalfM = 0.95f, stepSlow = 0.6f, snowShare = 0.4f, slopeShare = 0.5f, windShare = 0.3f, waterM = 0.8f, iceLeastM = 0.3f, pressShare = 0.8f, footHalfM = 0.4f, leanDeg = 5f, staffFurrowM = 0.18f, staffFurrowHalfM = 0.13f, damagedShare = 0.5f, coreFlickerShare = 0.25f, coreDim = 0.3f, hurt1Share = 0.75f, hurt2Share = 0.5f, hurt3Share = 0.25f, hurtSmokeS = 14f, hurtLimpDeg = 9f, hurtHoodDeg = 24f, hurtWalkX = 0.6f, hurtRestS = 0.5f, coreLeakS = 22f;
+        public float stepUpM = 1.1f, stepDownM = 1.1f, slopeDeg = 35f, bodyHalfM = 0.95f, stepSlow = 0.6f, snowShare = 0.4f, slopeShare = 0.5f, windShare = 0.3f, waterM = 0.8f, iceLeastM = 0.3f, pressShare = 0.8f, footHalfM = 0.4f, leanDeg = 5f, staffFurrowM = 0.18f, staffFurrowHalfM = 0.13f, damagedShare = 0.5f, coreFlickerShare = 0.25f, core1Share = 0.75f, core2Share = 0.5f, coreBright = 3f, hurt1Share = 0.75f, hurt2Share = 0.5f, hurt3Share = 0.25f, hurtSmokeS = 14f, hurtLimpDeg = 9f, hurtHoodDeg = 24f, hurtWalkX = 0.6f, hurtRestS = 0.5f, coreLeakS = 22f;
         public float HurtShare(int i) => i == 0 ? hurt1Share : i == 1 ? hurt2Share : hurt3Share;
         // the director 2 Jan: half the speed of Art's clips, "it make it felt weightless when it fast"; and the ground shakes
         public float clipSpeed = 0.5f, shakePlant = 1f, shakeBlow = 0.7f, shakeStep = 0.18f, shakeReachM = 45f, shakeS = 0.7f, shakeDeg = 2.5f; public int wakesABlow = 2;
@@ -38,9 +38,18 @@ namespace GE.Survival.Shepherd
         public float pileOn = 1f, pileUnitM = 0.9f, pileLayerM = 0.78f, pileJoinS = 1.5f;
         public float rollerMs = 2.4f, rollerSnowShare = 0.4f, rollerSlopeShare = 0.5f, rollerWindShare = 0.6f, rollerClimbMs = 1.2f, rollerOverM = 1.5f, rollerRadiusM = 0.45f, rollerLeapM = 4f, rollerWindupS = 0.8f, rollerLeapMs = 9f, rollerLeapUpM = 0.6f, rollerOvershootM = 1f, rollerBiteM = 0.75f, rollerBite = 14f, rollerRecoverS = 1.2f, rollerLeapMost = 5f, rollerStuckS = 3f, rollerGnawS = 6f, rollerGnawMost = 2f, pileFarM = 6f, pileWaitM = 2.5f, pileOverS = 0.8f;
         /// <summary>The fight's own room only (fight.*): what a round does there (a roll, and what the magazine adds), where the Shepherd stands, how strong the pieces are</summary>
-        public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPlateX = 1f, fightPieceHealth = 300f, coreNearM = 0.05f;
+        public float fightRifleLeast = 8f, fightRifleMost = 12f, fightMagazineAdd = 4f, fightAwayM = 60f, fightHomeM = 20f, fightPieceHealth = 300f, coreNearM = 0.05f;
         /// <summary>Its three ground strikes (GroundStrikes): where the hammer meets the ground from its middle (to its right, ahead); how far above or below that a body is still hurt; do walls stop it; then each strike's own numbers; how the charged one throws rollers about</summary>
-        public float hammerXM = 1.56f, hammerZM = 1.8f, strikeUpM = 3f, strikeWallsStop = 0f, callHarm = 20f, callRadiusM = 3f, pulseS = 2f, pulseRadiusM = 4f, pulsePushM = 1.5f, pulseHarm = 5f, chargeNearM = 6f, chargeHoldS = 3f, chargeS = 4.5f, chargeSpreadS = 0.5f, chargeRadiusM = 5.7f, chargeHarm = 40f, chargeThrowM = 3.5f, chargeDownS = 1.2f, chargeRestS = 1f, scatterM = 3.5f, scatterS = 3f, scatterHarm = 0f, shakeStrike = 0.9f;
+        public float hammerXM = 1.56f, hammerZM = 1.8f, strikeUpM = 3f, strikeWallsStop = 0f, callHarm = 20f, callRadiusM = 3f, callPushM = 1.5f, pulseRadiusM = 4f, pulsePushM = 1.5f, pulseHarm = 5f, chargeNearM = 6f, chargeHoldS = 3f, chargeS = 4.5f, chargeSpreadS = 0.5f, chargeRadiusM = 5.7f, chargeHarm = 40f, chargeThrowM = 3.5f, chargeDownS = 1.2f, chargeRestS = 1f, scatterM = 3.5f, scatterS = 3f, scatterHarm = 0f, shakeStrike = 0.9f;
+        /// <summary>Its two forms: how near he is for it to plant at once, and how long it faces one farther off first; drawing the staff out again; how far it keeps somebody it fights (by day; at night or in fog)</summary>
+        public float plantRangeM = 12f, plantWaitS = 3f, keepM = 25f, keepMarginM = 2f, followAfterS = 5f, followX = 1f, pullOutS = 2f, knownDayM = 90f, knownNightM = 50f; public float PullS => Slowed(pullOutS);
+        /// <summary>Its two deaths: the core blazes up so long, then bursts; how long the body stays in each before it is a wreck</summary>
+        public float deathBurstS = 1.2f, deathCoreS = 5f, deathBodyS = 6f;
+        /// <summary>A plate takes this many magazines of the base rifle (the director 2 Jan: "around 1.5 magazine each"). rifleRounds: rifle.magazine, given by the scene</summary>
+        public float plateMagazines = 1.5f, rifleRounds = 45f;
+        /// <summary>What one round of the base rifle does, on average (the fight's own roll and what the magazine adds)</summary>
+        public float RoundHarm => (fightRifleLeast + fightRifleMost) * 0.5f + fightMagazineAdd;
+        public float PlateHealth(EnemyPart p) => plateMagazines * rifleRounds * RoundHarm * p.PartX;
         /// <summary>Its lamp as a part that can be shot out (a try, the director 2 Jan): 0 = plain iron; and what is left of its own night sight without it</summary>
         public float lampOn = 1f, lampNightSightX = 0.5f;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
@@ -66,7 +75,22 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("strike.walls_stop", n => n.strikeWallsStop, (n, v) => n.strikeWallsStop = v);
             H<ShepherdNumbers>("strike.call_harm", n => n.callHarm, (n, v) => n.callHarm = v);
             H<ShepherdNumbers>("strike.call_radius_m", n => n.callRadiusM, (n, v) => n.callRadiusM = v);
-            H<ShepherdNumbers>("strike.pulse_s", n => n.pulseS, (n, v) => n.pulseS = v);
+            H<ShepherdNumbers>("strike.call_push_m", n => n.callPushM, (n, v) => n.callPushM = v);
+            H<ShepherdNumbers>("shepherd.plant_range_m", n => n.plantRangeM, (n, v) => n.plantRangeM = v);
+            H<ShepherdNumbers>("shepherd.keep_m", n => n.keepM, (n, v) => n.keepM = v);
+            H<ShepherdNumbers>("shepherd.keep_margin_m", n => n.keepMarginM, (n, v) => n.keepMarginM = v);
+            H<ShepherdNumbers>("shepherd.follow_after_s", n => n.followAfterS, (n, v) => n.followAfterS = v);
+            H<ShepherdNumbers>("shepherd.follow_x", n => n.followX, (n, v) => n.followX = v);
+            H<ShepherdNumbers>("shepherd.plant_wait_s", n => n.plantWaitS, (n, v) => n.plantWaitS = v);
+            H<ShepherdNumbers>("shepherd.pull_out_s", n => n.pullOutS, (n, v) => n.pullOutS = v);
+            H<ShepherdNumbers>("shepherd.known_day_m", n => n.knownDayM, (n, v) => n.knownDayM = v);
+            H<ShepherdNumbers>("shepherd.known_night_m", n => n.knownNightM, (n, v) => n.knownNightM = v);
+            H<ShepherdNumbers>("shepherd.death_burst_s", n => n.deathBurstS, (n, v) => n.deathBurstS = v);
+            H<ShepherdNumbers>("shepherd.death_core_s", n => n.deathCoreS, (n, v) => n.deathCoreS = v);
+            H<ShepherdNumbers>("shepherd.death_body_s", n => n.deathBodyS, (n, v) => n.deathBodyS = v);
+            H<ShepherdNumbers>("shepherd.plate_magazines", n => n.plateMagazines, (n, v) => n.plateMagazines = v);
+            H<ShepherdNumbers>("shepherd.core_1_share", n => n.core1Share, (n, v) => n.core1Share = v);
+            H<ShepherdNumbers>("shepherd.core_2_share", n => n.core2Share, (n, v) => n.core2Share = v);
             H<ShepherdNumbers>("strike.pulse_radius_m", n => n.pulseRadiusM, (n, v) => n.pulseRadiusM = v);
             H<ShepherdNumbers>("strike.pulse_push_m", n => n.pulsePushM, (n, v) => n.pulsePushM = v);
             H<ShepherdNumbers>("strike.pulse_harm", n => n.pulseHarm, (n, v) => n.pulseHarm = v);
@@ -103,7 +127,6 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("fight.magazine_add", n => n.fightMagazineAdd, (n, v) => n.fightMagazineAdd = v);
             H<ShepherdNumbers>("fight.away_m", n => n.fightAwayM, (n, v) => n.fightAwayM = v);
             H<ShepherdNumbers>("fight.home_m", n => n.fightHomeM, (n, v) => n.fightHomeM = v);
-            H<ShepherdNumbers>("fight.plate_x", n => n.fightPlateX, (n, v) => n.fightPlateX = v);
             H<ShepherdNumbers>("fight.piece_health", n => n.fightPieceHealth, (n, v) => n.fightPieceHealth = v);
             H<ShepherdNumbers>("shepherd.search_hit", n => n.searchHit, (n, v) => n.searchHit = v);
             H<ShepherdNumbers>("shepherd.search_hit_s", n => n.searchHitS, (n, v) => n.searchHitS = v);
@@ -126,7 +149,7 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.foot_half_m", n => n.footHalfM, (n, v) => n.footHalfM = v);
             H<ShepherdNumbers>("shepherd.lean_deg", n => n.leanDeg, (n, v) => n.leanDeg = v);
             H<ShepherdNumbers>("shepherd.staff_furrow_m", n => n.staffFurrowM, (n, v) => n.staffFurrowM = v);
-            H<ShepherdNumbers>("shepherd.staff_furrow_half_m", n => n.staffFurrowHalfM, (n, v) => n.staffFurrowHalfM = v); H<ShepherdNumbers>("shepherd.damaged_share", n => n.damagedShare, (n, v) => n.damagedShare = v); H<ShepherdNumbers>("shepherd.core_flicker_share", n => n.coreFlickerShare, (n, v) => n.coreFlickerShare = v); H<ShepherdNumbers>("shepherd.core_dim", n => n.coreDim, (n, v) => n.coreDim = v);
+            H<ShepherdNumbers>("shepherd.staff_furrow_half_m", n => n.staffFurrowHalfM, (n, v) => n.staffFurrowHalfM = v); H<ShepherdNumbers>("shepherd.damaged_share", n => n.damagedShare, (n, v) => n.damagedShare = v); H<ShepherdNumbers>("shepherd.core_flicker_share", n => n.coreFlickerShare, (n, v) => n.coreFlickerShare = v); H<ShepherdNumbers>("shepherd.core_bright", n => n.coreBright, (n, v) => n.coreBright = v);
             H<ShepherdNumbers>("shepherd.hurt_1_share", n => n.hurt1Share, (n, v) => n.hurt1Share = v); H<ShepherdNumbers>("shepherd.hurt_2_share", n => n.hurt2Share, (n, v) => n.hurt2Share = v); H<ShepherdNumbers>("shepherd.hurt_3_share", n => n.hurt3Share, (n, v) => n.hurt3Share = v); H<ShepherdNumbers>("shepherd.hurt_smoke_s", n => n.hurtSmokeS, (n, v) => n.hurtSmokeS = v); H<ShepherdNumbers>("shepherd.hurt_limp_deg", n => n.hurtLimpDeg, (n, v) => n.hurtLimpDeg = v); H<ShepherdNumbers>("shepherd.hurt_hood_deg", n => n.hurtHoodDeg, (n, v) => n.hurtHoodDeg = v); H<ShepherdNumbers>("shepherd.hurt_walk_x", n => n.hurtWalkX, (n, v) => n.hurtWalkX = v); H<ShepherdNumbers>("shepherd.core_leak_s", n => n.coreLeakS, (n, v) => n.coreLeakS = v); H<ShepherdNumbers>("shepherd.hurt_rest_s", n => n.hurtRestS, (n, v) => n.hurtRestS = v);
             H<ShepherdNumbers>("roller.snow_share", n => n.rollerSnowShare, (n, v) => n.rollerSnowShare = v);
             H<ShepherdNumbers>("roller.slope_share", n => n.rollerSlopeShare, (n, v) => n.rollerSlopeShare = v);

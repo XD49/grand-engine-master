@@ -4,15 +4,16 @@ using UnityEngine;
 
 namespace GE.Survival.Shepherd
 {
-    /// <summary>Call: the slam that plants the hammer and calls the rollers. Pulse: the beat while they are out. Charged: the big one, when somebody stays too near</summary>
+    /// <summary>Call: the slam that plants the hammer and calls the rollers. Pulse: each drop that wakes rollers. Charged: the big one, when somebody stays too near</summary>
     public enum StrikeKind { Call, Pulse, Charged }
     /// <summary>The next strike everybody can see and hear coming: where, how wide, when</summary>
     public struct StrikeMark { public StrikeKind Kind; public Vector3 At; public float RadiusM, LeftS, WholeS; }
 
     // THE THREE GROUND STRIKES (the director 2 Jan: "So no swinging anymore"). The hammer hurts through the ground, in a ring round the place it stands ("Center on shepherd hammer").
-    //   call     as the staff is driven in; it hurts near by
-    //   pulse    while rollers are out, on a beat: it pushes him off a little and hurts a little
-    //   charged  somebody stays near it: the weight goes up slowly and comes down hard. Once begun it comes, whether he leaves or not. Rollers in the ring are thrown about
+    // No move of its own: each hangs on what the Shepherd does anyway (the director 2 Jan: "Not new attack animation. Use the old animation").
+    //   call     as the staff is driven in: it hurts and pushes off near by
+    //   pulse    each drop of the hammer that wakes rollers: it pushes him off a little and hurts a little
+    //   charged  somebody stays near it: the same hammer goes to the top slowly, hangs, and comes down hard. Once begun it comes, whether he leaves or not. Rollers in the ring are thrown about
     // What a strike is, is the world's state; each player in the ring is tested on their own, once, as it lands. The roll's window saves him, a jump does not.
     public sealed class GroundStrikes
     {
@@ -53,7 +54,7 @@ namespace GE.Survival.Shepherd
             foreach (var p in players)
             {
                 if (!p.There || Flat.Dist(p.At, hammer) > r || Mathf.Abs(p.At.y - hammer.y) > n.strikeUpM) continue;
-                var e = new PatrolEvent { Kind = PatrolEventKind.StrikeHits, Strike = k, At = p.At, Player = p.Player, Late = late, Way = Flat.Dir(hammer, p.At), Harm = Harm(k), M = k == StrikeKind.Pulse ? n.pulsePushM : k == StrikeKind.Charged ? n.chargeThrowM : 0f, DownS = k == StrikeKind.Charged ? n.chargeDownS : 0f };
+                var e = new PatrolEvent { Kind = PatrolEventKind.StrikeHits, Strike = k, At = p.At, Player = p.Player, Late = late, Way = Flat.Dir(hammer, p.At), Harm = Harm(k), M = k == StrikeKind.Pulse ? n.pulsePushM : k == StrikeKind.Charged ? n.chargeThrowM : n.callPushM, DownS = k == StrikeKind.Charged ? n.chargeDownS : 0f };
                 if (Core.Dodge.Covers(p.RolledS - late)) e.Kind = PatrolEventKind.StrikeDodged;
                 else if (n.strikeWallsStop > 0.5f && clear != null && !clear(hammer + Vector3.up * 0.5f, p.At + Vector3.up * 0.5f)) e.Kind = PatrolEventKind.StrikeWalled;
                 say.Add(e);

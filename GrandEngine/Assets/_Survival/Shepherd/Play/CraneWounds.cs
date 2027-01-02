@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace GE.Survival.Shepherd
 {
+    // A STAND-IN, as CraneVitals: Art 2 designs the real ones.
     // HOW HURT ITS BODY IS, without a bar (the Lead's order of 2 Jan): at each stage (shepherd.hurt_1/2/3_share) one more wound opens in the body and smokes, thicker
     // as more is lost; from the second on they spit sparks. Read from the world's own state of the machine, so every player sees the same. The core has its own signs (CraneVitals).
     public sealed class CraneWounds

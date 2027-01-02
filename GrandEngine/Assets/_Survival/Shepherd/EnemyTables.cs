@@ -43,12 +43,12 @@ namespace GE.Survival.Shepherd
         public EnemyPart CorePart => Parts.First(p => p.Kind == EnemyPart.Core);
 
         /// <summary>From the two tables. A row that cannot be right is an error at once, never a quiet guess</summary>
-        public static EnemyKind From(Table enemies, Table parts, string id)
+        public static EnemyKind From(Table enemies, Table parts, string id, Func<EnemyPart, float> plateHealth = null)
         {
             var r = enemies[id] ?? throw new KeyNotFoundException($"ENEMY {id}: no row in enemies.csv");
             var k = new EnemyKind { Id = id, Health = r.Number("health"), CoreShare = r.Number("core_share"), CoreKillPartChance = r.Number("core_kill_part_chance"), CoreBlast = r.Number("core_blast"), CoreBlastM = r.Number("core_blast_m") };
             k.Parts = parts.Rows.Where(p => p.Text("enemy") == id).Select((p, i) => new EnemyPart { Id = p.Id, At = i, Kind = p.Has("kind") ? p.Text("kind") : "", Health = p.Number("health"), PartX = p.Number("part_x"), BodyX = p.Number("body_x"), Covers = p.List("covers").ToArray(), Side = p.Has("side") ? p.Text("side") : "", Stops = p.List("stops").ToArray() }).ToArray();
-            foreach (var p in k.Parts) k.by[p.Id] = p;
+            foreach (var p in k.Parts) { k.by[p.Id] = p; if (p.Kind == EnemyPart.Plate && p.Health <= 0f && plateHealth != null) p.Health = plateHealth(p); } // a plate with 0 in the table: worked out from the rifle's magazines
             if (k.Parts.Count(p => p.Kind == EnemyPart.Core) != 1 || k.Parts.Count(p => p.Kind == EnemyPart.Body) != 1) throw new InvalidOperationException($"ENEMY {id}: it needs one core and one body in enemy_parts.csv");
             if (k.CoreShare > 0f ? k.CorePart.PartX <= 0f : k.CorePart.BodyX <= 0f) throw new InvalidOperationException($"ENEMY {id}: nothing can hurt its core: with a core_share its core needs part_x, without one body_x");
             foreach (var p in k.Parts)

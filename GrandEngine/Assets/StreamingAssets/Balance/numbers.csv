@@ -489,7 +489,21 @@ grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth
 shepherd.winch_s,1.1,seconds it winches the hammer up before a blow (PATROL-MAKE-1; all its rows work only with patrol.make on once the patrol reads it; director tunes),0.1,20
 shepherd.windup_s,1.5,seconds it winds up for the one heavy swing; again each time it has walked (Art's clip of 1 Jan),0,30
 shepherd.swing_plant_s,1.2,seconds of the swing until the staff stands planted upright; then the weight goes up for the first blow (Art's clip of 1 Jan),0,30
-shepherd.lose_s,5,seconds without sight of anyone before it stops striking,0.5,120
+shepherd.lose_s,8,BAND 3: seconds without any of its eyes seeing a player until they are forgotten; all forgotten = it draws its staff out and goes back to its patrol (the Lead 2 Jan: a start),0.5,120
+shepherd.known_day_m,90,SIGHT: m it goes on seeing a player it already fights by day (the director: far); 0 = no farther than it finds one,0,500
+shepherd.known_night_m,50,SIGHT: the same at night or in fog and thick snowfall; its lamp shot out halves it,0,500
+shepherd.keep_m,25,BAND 1: m within which it stays planted (the Lead 2 Jan: a start),1,500
+shepherd.keep_margin_m,2,BAND 2 begins so many m beyond keep_m and ends at keep_m,0,50
+shepherd.follow_after_s,5,BAND 2: seconds the nearest player it sees is beyond that until it draws its staff out and comes,0,120
+shepherd.follow_x,1,BAND 2: its speed after them as times of shepherd.walk_ms,0.1,20
+shepherd.plant_range_m,12,WALKING FORM: a player this near is planted on at once; following it comes this near first (the Lead 2 Jan: a start),0,200
+shepherd.plant_wait_s,3,WALKING FORM: seconds it faces a player it has just found inside keep_m before it plants all the same; a shot ends the wait,0,120
+shepherd.pull_out_s,2,seconds to draw its staff out after the fight,0.1,20
+shepherd.death_burst_s,1.2,DEATH BY CORE: seconds the core blazes up before it bursts,0,20
+shepherd.death_core_s,5,DEATH BY CORE: seconds from its death until the body is a wreck,0,120
+shepherd.death_body_s,6,DEATH BY BODY: seconds from its death until the body is a wreck,0,120
+shepherd.core_1_share,0.75,CORE STAGE 1 cracked: under this part of its own health,0,1
+shepherd.core_2_share,0.5,CORE STAGE 2 badly cracked: under this part,0,1
 shepherd.walk_ms,0.26,m/s on good ground (the director 2 Jan: half of Art's heavy walk of 0.51),0.05,10
 shepherd.clip_speed,0.5,how fast it moves: wind-up; swing; plant; haul and the turn of its body (the blows have their own seconds: wake_s in Tables/shepherd_tiers.csv); 1 = as Art made the clips (the director 2 Jan: x0.5),0.1,3
 shepherd.wakes_a_blow,2,rollers one blow wakes (the director 2 Jan: 2 each blow; the seconds from blow to blow are wake_s in Tables/shepherd_tiers.csv),0,10
@@ -506,7 +520,7 @@ strike.up_m,3,m above or below the hammer's ground a body is still hurt by a str
 strike.walls_stop,0,1 = a wall between him and the hammer saves him; 0 = the strike goes through the ground under it (Coder 3 stand-in),0,1
 strike.call_harm,20,CALL SLAM: harm as the hammer is driven in and the rollers are called (the Lead 2 Jan: a start),0,500
 strike.call_radius_m,3,CALL SLAM: m round the hammer,0,20
-strike.pulse_s,2,PULSE: seconds from beat to beat while rollers are out (a start),0.3,20
+strike.call_push_m,1.5,CALL SLAM: m it pushes him away from the staff; he stays on his feet (the director 2 Jan),0,10
 strike.pulse_radius_m,4,PULSE: m round the hammer,0,20
 strike.pulse_push_m,1.5,PULSE: m it pushes him away from the hammer; he stays on his feet,0,10
 strike.pulse_harm,5,PULSE: harm,0,500
@@ -608,8 +622,8 @@ shepherd.lean_deg,5,degrees it leans into a wind of 20 m/s,0,20
 shepherd.staff_furrow_m,0.18,m: how deep the dragged staff cuts into loose snow,0,0.5
 shepherd.staff_furrow_half_m,0.13,m: half the width of that furrow,0.05,0.5
 shepherd.damaged_share,0.5,a module with less than this part of its health left shows itself damaged (smoke; sparks; a faster heart),0,1
-shepherd.core_flicker_share,0.25,the core flickers under this part of its own health (the director 2 Jan: under a quarter),0,1
-shepherd.core_dim,0.3,how bright the core still is just before it goes; 1 = as bright as whole (Coder 3 stand-in),0,1
+shepherd.core_flicker_share,0.25,CORE STAGE 3 about to go: under this part of its own health; it flickers,0,1
+shepherd.core_bright,3,how bright the core is just before it goes; 1 = as when whole; it rises as its health falls (the director 2 Jan; number Coder 3),0.1,20
 shepherd.core_leak_s,22,puffs of red vapour a second out of a core that is nearly lost (a third of it at half its health; none above); 0 = none,0,60
 shepherd.hurt_1_share,0.75,under this part of its body's health the first wound opens and smokes (Coder 3 stand-in like all hurt_ rows),0,1
 shepherd.hurt_2_share,0.5,the second wound; from here they spit sparks,0,1
@@ -628,7 +642,7 @@ fight.rifle_most,12,health: the most a round does in the fight's room before the
 fight.magazine_add,4,health the magazine adds to each round in the fight's room,0,1000
 fight.away_m,60,m from his start to the Shepherd in the fight's room,20,110
 fight.home_m,20,m round its place in which it wanders in the fight's room,2,80
-fight.plate_x,1,times the health of every plate in the fight's room (a slider there),0.05,20
+shepherd.plate_magazines,1.5,magazines of the base rifle one plate takes (the director 2 Jan); its health comes from this and rifle.magazine and a round's harm to a plate; enemy_parts.csv may give a plate its own,0.05,20
 fight.piece_health,300,health of a wall or block in the fight's room,1,100000
 tree.stump_high_m,0.3,m of trunk a felled tree leaves standing (stand-in),0.1,1
 tree.stump_share,0.5,share of its tree's axe strokes that takes a stump out; rounded up (stand-in),0.1,2

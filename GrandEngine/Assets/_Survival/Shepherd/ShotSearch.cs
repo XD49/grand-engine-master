@@ -16,15 +16,16 @@ namespace GE.Survival.Shepherd
         /// <summary>Where the last shot came from, and what it goes by now</summary>
         public Vector3 Source { get; private set; } public Vector3 Aim { get; private set; }
         /// <summary>The harm that still counts</summary>
-        public float Sum => sum; public int Times;
+        public float Sum => sum; public int Times; /// <summary>The last shot made it begin</summary>
+        public bool Began { get; private set; }
         public ShotSearch(ShepherdNumbers numbers, int worldSeed, int squad) { n = numbers; seed = worldSeed; id = squad; }
 
         /// <summary>It was hurt. lost: a plate or a drive went with it. busy: it fights somebody it sees. True: it begins to look now</summary>
         public bool Hurt(Vector3 from, float dmg, bool lost, bool busy)
         {
-            hits.Enqueue((clock, dmg)); sum += dmg; if (busy) return false;
+            Began = false; hits.Enqueue((clock, dmg)); sum += dmg; if (busy) return false;
             if (On) { Source = from; if (Flat.Dist(from, Aim) > Mathf.Max(1f, n.searchM * 0.5f)) Turn(from); else if (there) left = n.searchS; return false; } // from elsewhere now: it looks there
-            if (!lost && sum < n.searchHit) return false; Times++; places = 0; Source = from; Turn(from); return true;
+            if (!lost && sum < n.searchHit) return false; Times++; places = 0; Source = from; Turn(from); return Began = true;
         }
         void Turn(Vector3 to) { Aim = to; Phase = SearchPhase.Turns; t = 0f; there = false; left = n.searchS; }
         public void Stop() { Phase = SearchPhase.None; hits.Clear(); sum = 0f; }
