@@ -18,7 +18,7 @@ namespace GE.Survival.Shepherd
         readonly float[] left, most; readonly bool[] lost; readonly int seed; readonly float whole;
         // THE CORE'S OWN HEALTH (the director 2 Jan: "destroying a core is a choice not an accident. And that is still the fastest way"). With a core_share the core has
         // that part of the whole as its own: a round in the core takes from the core alone, a round in the body from the body alone. The core at 0 kills it and is lost;
-        // the body at 0 kills it and the core stays whole, however hurt. Without one (the roller) a core hit is a harder body hit, as before.
+        // the body at 0 kills it and the core stays whole, however hurt. The roller has it too (112 and 56, 2 Jan). Without one a core hit is a harder body hit.
         public float CoreShare { get; private set; }
         /// <summary>A test room's slider: another share, with what is left of it in the same part</summary>
         public void CoreIs(float share) { var c = Kind.CorePart; if (!(share > 0f) || !(CoreShare > 0f)) return; left[c.At] *= share / CoreShare; CoreShare = share; most[c.At] = whole * share; }

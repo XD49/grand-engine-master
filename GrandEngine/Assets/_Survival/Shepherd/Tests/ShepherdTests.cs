@@ -37,6 +37,7 @@ namespace GE.Survival.Shepherd.Tests
         // ---------------- 1 stats ----------------
         [Test] public void ARollerTakesEightInTheBodyAndFourInTheCore()
         {
+            var two = new EnemyLife(Kind("roller"), 1, 1); Assert.AreEqual(56f, two.Most("roller_core")); for (int i = 0; i < 7; i++) Assert.IsFalse(two.Hit(0, "roller_body", Round).Died); for (int i = 0; i < 3; i++) Assert.IsFalse(two.Hit(0, "roller_core", Round).Died, "the pools do not mix"); Assert.AreEqual(14f, two.Health, 0.001f); Assert.AreEqual(14f, two.Left("roller_core"), 0.001f); Assert.IsTrue(two.Hit(0, "roller_body", Round).Died); Assert.IsFalse(two.Lost("roller_core"), "the body at zero: the core is whole");
             Assert.AreEqual(8, HitsToKill(new EnemyLife(Kind("roller"), 1, 1), "roller_body")); Assert.AreEqual(4, HitsToKill(new EnemyLife(Kind("roller"), 1, 1), "roller_core"));
         }
         [Test] public void AModuleShowsAliveDamagedDead()
