@@ -78,9 +78,13 @@ namespace GE.Survival.Rollers.EditorTools
             // 2. a step aside in its wind-up saves him
             yield return Fresh(c); k = rig.Spawn(On(c + Vector3.forward * 9f), 180f); int h0 = B.Hits, l0 = B.Leaps; t = Time.time; while (Time.time - t < 20f && Act(k) != RollerAct.Leaps) yield return null; Him.Place(On(c + Vector3.right * 2.5f) + Vector3.up * 0.05f, 0f); yield return Secs(1f);
             Check(B.Leaps == l0 + 1 && B.Hits == h0 && body.Health > 99f, $"2: he stepped aside as it leapt: {B.Hits - h0} hits, health {body.Health:0}");
-            // 3. his roll's safe window
-            yield return Fresh(c); k = rig.Spawn(On(c + Vector3.forward * 9f), 180f); h0 = B.Hits; int d0 = B.Dodged; t = Time.time; while (Time.time - t < 20f && B.Hits == h0 && B.Dodged == d0) { if (Act(k) == RollerAct.Leaps && Dodge.Since(0, Time.time) > 1f) Dodge.Rolled(0, Time.time - Dodge.Numbers.Now.safeFromS); yield return null; }
-            Check(B.Dodged == d0 + 1 && B.Hits == h0 && body.Health > 99f, $"3: FORCED: his roll began as it leapt: dodged {B.Dodged - d0}, hits {B.Hits - h0}, health {body.Health:0}");
+            // 3. his roll's safe window (dodge: 0.2 s): pressed as it takes off it is over before the roller arrives; pressed as it arrives the leap goes through him
+            foreach (bool inTime in new[] { false, true })
+            {
+                yield return Fresh(c); yield return Secs(1f); k = rig.Spawn(On(c + Vector3.forward * 9f), 180f); h0 = B.Hits; int d0 = B.Dodged; float pressed = -1f, off = 0f; t = Time.time;
+                while (Time.time - t < 20f && B.Hits == h0 && B.Dodged == d0) { if (pressed < 0f && Act(k) == RollerAct.Leaps && (!inTime || Dist(rig.Pos[k], Him.transform.position) < N.rollerBiteM + 1f)) { pressed = Time.time; off = Dist(rig.Pos[k], Him.transform.position); Dodge.Rolled(0, Time.time - Dodge.Numbers.Now.safeFromS); } yield return null; }
+                float met = Time.time - pressed; Check(pressed > 0f && (inTime ? B.Dodged == d0 + 1 && B.Hits == h0 && body.Health > 99f : B.Hits == h0 + 1 && B.Dodged == d0), $"3: FORCED: safe from when it was {off:0.0} m off, {(inTime ? "in time: saved" : "too early: hit")}; they met {met:0.00} s later: dodged {B.Dodged - d0}, hits {B.Hits - h0}, health {body.Health:0}");
+            }
             // 4. steel between them, thin, too long to go round in time
             yield return Fresh(c); Block(c + Vector3.forward * 0.55f, new Vector3(26f, 3f, 0.08f), 0f); Physics.SyncTransforms(); k = rig.Spawn(On(c + Vector3.forward * 5f), 180f); h0 = B.Hits; float side = 1f; t = Time.time; while (Time.time - t < 5f) { side = Mathf.Min(side, rig.Pos[k].z - c.z); yield return null; }
             Check(B.Hits == h0 && body.Health > 99f && side > 0.5f, $"4: behind 8 cm of steel for 5 s: {B.Hits - h0} hits, {B.Walled} stopped; it came no nearer than {side:0.0} m and never through");
