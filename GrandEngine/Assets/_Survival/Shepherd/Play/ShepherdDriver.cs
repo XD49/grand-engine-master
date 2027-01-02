@@ -28,7 +28,9 @@ namespace GE.Survival.Shepherd
             d.Squad.Eyes.ConeDeg = coneDeg; foreach (var r in d.Squad.Rollers) { r.At.y = feel.Ground(r.At + Vector3.up * 3f, 1f); r.Goal = r.At; } d.Crane = CraneBody.Make(g.transform, d.Squad, n, d.HitCrane, feel.Ground, feel.Under);
             d.Crane.Trod += (a, b) => { d.Steps++; d.Trod?.Invoke(a, b); };
             d.Crane.Stepped += p => { Sfx.Play("breaker_step", p, 0.5f, 0.85f); FightBits.Burst(FightBits.Puff.Snow, p, Vector3.up, 10, 1.6f, 0.09f, 1f); d.shake.Hit(p, d.n.shakeStep); };
-            d.Crane.Fell += p => { Sfx.Play("breaker_crash", p, 1f, 0.7f); FightBits.Ring(new Vector3(p.x, d.Squad.At.y, p.z), 1.2f, 24, 5f); d.shake.Hit(p, 0.8f); }; Shepherds.Add(d.Squad); d.Say($"made: tier {tier}, health {d.Squad.Life.Health:0}, {d.Squad.Rollers.Count} rollers walk with it"); return d;
+            d.Crane.Fell += p => { Sfx.Play("breaker_crash", p, 1f, 0.7f); FightBits.Ring(new Vector3(p.x, d.Squad.At.y, p.z), 1.2f, 24, 5f); d.shake.Hit(p, 0.8f); }; Shepherds.Add(d.Squad); d.Crane.Vitals.Wounds.Opened += (i, p) => { d.Say($"wound {i} of 3: the body has {d.Squad.Life.Health:0} of {d.Squad.Life.Full:0}"); Sfx.Play("breaker_windup", p, 1f, 0.5f - 0.07f * i); Sfx.Play("ice_crack_big", p, 0.9f, 0.7f); d.shake.Hit(p, 0.25f); };
+            d.Crane.Vitals.CoreSays += i => { var p = d.Crane.CoreAt; if (i > 0) { d.Say($"the core has {d.Squad.Life.Left("shepherd_core"):0} of {d.Squad.Life.Most("shepherd_core"):0}: {(i == 2 ? "nearly lost" : "its heart races")}"); Sfx.Play("core_whine_rise_02", p, 1f, i == 2 ? 1.6f : 1.1f); } else if (i == 0) Sfx.Play("core_pulse_knock", p, d.Crane.Vitals.CoreStage == 2 ? 0.7f : 0.45f, d.Crane.Vitals.CoreStage == 2 ? 1.5f : 1.15f); else Sfx.Play("bullet_hit_metal", p, 0.3f, 1.9f); };
+            d.Say($"made: tier {tier}, health {d.Squad.Life.Health:0}, {d.Squad.Rollers.Count} rollers walk with it"); return d;
         }
         public ShepherdWalk Walk { get; private set; }
         /// <summary>The scene's land answers: a foot came down (heel, toe); how the body leans into the wind (degrees about the world's axes)</summary>

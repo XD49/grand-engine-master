@@ -30,7 +30,8 @@ namespace GE.Survival.Shepherd
         public float Frame { get { Pose(out float f); return f; } }
 
         public StaffCombo(ShepherdNumbers numbers) { n = numbers; }
-        float Long => Phase == SwingPhase.Winds ? Move.WindupS : Phase == SwingPhase.Strikes ? Move.StrikeS : Phase == SwingPhase.Follows ? Move.FollowS : Move.RestS;
+        float Long => Phase == SwingPhase.Winds ? Move.WindupS : Phase == SwingPhase.Strikes ? Move.StrikeS : Phase == SwingPhase.Follows ? Move.FollowS : Move.RestS + TiredS; /// <summary>s its rest is longer, so hurt is its body</summary>
+        public float TiredS;
 
         /// <summary>The nearest player it SEES in reach, -1 = nobody</summary>
         public int InReach(Vector3 at, SquadEyes eyes, out Vector3 where)

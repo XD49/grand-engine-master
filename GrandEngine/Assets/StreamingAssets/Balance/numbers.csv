@@ -596,6 +596,15 @@ shepherd.staff_furrow_half_m,0.13,m: half the width of that furrow,0.05,0.5
 shepherd.damaged_share,0.5,a module with less than this part of its health left shows itself damaged (smoke; sparks; a faster heart),0,1
 shepherd.core_flicker_share,0.25,the core flickers under this part of its own health (the director 2 Jan: under a quarter),0,1
 shepherd.core_dim,0.3,how bright the core still is just before it goes; 1 = as bright as whole (Coder 3 stand-in),0,1
+shepherd.core_leak_s,22,puffs of red vapour a second out of a core that is nearly lost (a third of it at half its health; none above); 0 = none,0,60
+shepherd.hurt_1_share,0.75,under this part of its body's health the first wound opens and smokes (Coder 3 stand-in like all hurt_ rows),0,1
+shepherd.hurt_2_share,0.5,the second wound; from here they spit sparks,0,1
+shepherd.hurt_3_share,0.25,the third wound: it is nearly done,0,1
+shepherd.hurt_smoke_s,14,puffs of smoke a second from each wound at its worst; 0 = none,0,60
+shepherd.hurt_limp_deg,9,degrees its body drops to one side at each stride at the third wound (a third of it at the first),0,30
+shepherd.hurt_hood_deg,24,degrees its hood hangs at the third wound (a third of it at the first),0,60
+shepherd.hurt_walk_x,0.6,its walking speed at the third wound as a part of its own (between at the others); 1 = not slower,0.1,1
+shepherd.hurt_rest_s,0.5,s longer it rests after its third swing for each wound; 0 = not,0,5
 roller.snow_share,0.4,how much deep snow slows a roller; 1 = as much as the player,0,1
 roller.slope_share,0.5,how much an uphill slows a roller; the same,0,1
 roller.wind_share,0.6,how much a headwind slows a roller; the same,0,1

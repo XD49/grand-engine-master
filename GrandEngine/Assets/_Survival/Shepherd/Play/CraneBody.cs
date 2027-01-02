@@ -71,7 +71,7 @@ namespace GE.Survival.Shepherd
             }
             coreLight = Lamp(tr[Core], new Color(1f, 0.45f, 0.15f), 7f); coreLight.enabled = false; fireLight = Lamp(tr[15], new Color(1f, 0.6f, 0.25f), 9f); fireLight.intensity = 6f;
             Sample(0f, pNow, qNow); for (int i = 0; i < k; i++) tr[i].SetLocalPositionAndRotation(pNow[i], qNow[i]);
-            Transform By(string name) => tr[Array.FindIndex(doc.parts, q => q.name == name)]; coreLight.transform.SetParent(By("Emit_Core"), false); Vitals = new CraneVitals(this, s.Life, n, By("Emit_ArmDrive"), By("Emit_WalkDrive"), Vector3.zero, coreLight); // Art's three empties legs.Stepped += _ => Vitals.Footfall();
+            Transform By(string name) => tr[Array.FindIndex(doc.parts, q => q.name == name)]; coreLight.transform.SetParent(By("Emit_Core"), false); Vitals = new CraneVitals(this, s.Life, n, By("Emit_ArmDrive"), By("Emit_WalkDrive"), Vector3.zero, coreLight); { var wb = new Bounds(mesh[Body] ? mesh[Body].bounds.center : Vector3.up, mesh[Body] ? mesh[Body].bounds.size : Vector3.one); Vitals.Wounds = new CraneWounds(s.Life, n, tr[Body], wb, CraneVitals.Smoke(transform)); } legs.Stepped += _ => Vitals.Footfall();
         }
         static Light Lamp(Transform on, Color c, float m) { var l = new GameObject("lamp").AddComponent<Light>(); l.transform.SetParent(on, false); l.type = LightType.Point; l.color = c; l.range = m; l.intensity = 8f; l.shadows = LightShadows.None; return l; }
         static Material MatOf(string m) => m == "M_Crane_Plate" ? FightBits.Mat("plate", new Color(0.36f, 0.38f, 0.41f), 0.35f, 0.5f) : m == "M_Crane_Module" ? FightBits.Mat("module", new Color(0.5f, 0.3f, 0.16f), 0.4f, 0.6f) : m == "M_Crane_Core" ? FightBits.Mat("core", new Color(0.5f, 0.18f, 0.06f), 0.5f) : m == "M_Crane_Frost" ? FightBits.Mat("frost", new Color(0.55f, 0.58f, 0.62f), 0.3f) : m == "M_Crane_Glow" ? FightBits.Mat("glow", new Color(0.12f, 0.05f, 0.03f), 0.3f) : m == "M_Crane_Fire" ? FightBits.Mat("fire", new Color(0.6f, 0.25f, 0.08f)) : FightBits.Mat("frame", new Color(0.13f, 0.13f, 0.145f), 0.3f, 0.5f);
@@ -106,12 +106,13 @@ namespace GE.Survival.Shepherd
             for (int i = 1; i < tr.Length; i++) tr[i].SetLocalPositionAndRotation(pNow[i], qNow[i]);
             float hz(int k) => (pNow[1] + qNow[1] * (pNow[k] + qNow[k] * (pNow[k + 1] + qNow[k + 1] * pNow[k + 2]))).z; bool walks = c % 10 == 1; // where the clip has the feet
             legs.StepS = n.Slowed(0.5f); legs.Step(dt, squad.At, yaw, walks ? Mathf.Repeat(walked / StrideM, 1f) : -1f, hz(LegL), hz(LegR)); legs.Pose(transform, tr, 1, LegL, LegR, yaw);
-            if (Lean.sqrMagnitude > 0.01f) tr[Body].Rotate(Lean, Space.World); Strike(dt); Staff(dt, arm);
+            if (Lean.sqrMagnitude > 0.01f) tr[Body].Rotate(Lean, Space.World); hurt = Mathf.MoveTowards(hurt, squad.Hurt / 3f, dt * 0.5f); if (hurt > 0f && walks) tr[Body].Rotate(transform.forward, n.hurtLimpDeg * hurt * Mathf.Max(0f, Mathf.Sin(walked / StrideM * 2f * Mathf.PI)), Space.World); /* it limps: at each stride it drops to one side */ Strike(dt); Staff(dt, arm);
             float look = Mathf.Clamp(Mathf.DeltaAngle(yaw, Flat.Yaw(squad.Face)), -100f, 100f); if (Mathf.Abs(look) > 0.5f) tr[Hood].RotateAround(tr[Body].TransformPoint(new Vector3(0f, 1.3f, 0.9f)), Vector3.up, look);
+            if (hurt > 0f) tr[Hood].RotateAround(tr[Body].TransformPoint(new Vector3(0f, 1.3f, 0.9f)), tr[Hood].right, n.hurtHoodDeg * hurt); // its head hangs
             Glow(dt);
         }
         // THE CLOSE ATTACK on this block model: the staff and its weight go where Art's clip has them (StaffCombo: what hits), the two parts of the arm reach for it, the body winds and unwinds
-        float swingW; StaffAt sw; static readonly Vector3 longWay = new Vector3(0f, -3f, -5.2f).normalized; public Vector3 StaffTip => tr[StaffPart].TransformPoint(endLocal);
+        float hurt; float swingW; StaffAt sw; static readonly Vector3 longWay = new Vector3(0f, -3f, -5.2f).normalized; public Vector3 StaffTip => tr[StaffPart].TransformPoint(endLocal);
         void Strike(float dt)
         {
             bool on = squad.State == ShepherdState.Swings; swingW = Mathf.MoveTowards(swingW, on ? 1f : 0f, dt / (on ? 0.5f : 1.2f)); if (swingW <= 0f) return; if (on) sw = squad.Combo.Now(); var swDir = sw.Dir; float w = swingW * swingW * (3f - 2f * swingW);

@@ -68,7 +68,8 @@ namespace GE.Survival.Shepherd
         bool Can(string job) => !Life.Dead && Life.Works(job) > 0; // the jobs of enemy_parts.csv
         /// <summary>Seconds from blow to blow; 0 = it can wake nobody any more: its arm drive is broken</summary>
         public float WakeEvery => Can("blows") ? Tier.WakeS : 0f;
-        public float WalkSpeed => State == ShepherdState.Walks && Can("walk") ? n.walkMs : 0f;
+        public float WalkSpeed => State == ShepherdState.Walks && Can("walk") ? PaceMs : 0f; /// <summary>0 whole to 3: how badly its body is hurt</summary>
+        public int Hurt => VitalRule.Hurt(Life, n); float PaceMs => n.walkMs * Mathf.Lerp(1f, n.hurtWalkX, Hurt / 3f);
         bool CanWalk => Can("walk");
 
         /// <summary>One step. players: everyone it could meet, seen or not (the squad looks for itself). othersAwake: rollers of other Shepherds that count
@@ -114,7 +115,7 @@ namespace GE.Survival.Shepherd
             float every = WakeEvery;
             if (State == ShepherdState.Swings)
             {
-                Search.Step(dt, At, Face, Path, 0f); if (Can("rail") && Combo.Step(dt, At, Eyes, players, clear, SaySwing)) return;
+                Combo.TiredS = n.hurtRestS * Hurt; Search.Step(dt, At, Face, Path, 0f); if (Can("rail") && Combo.Step(dt, At, Eyes, players, clear, SaySwing)) return;
                 Combo.Stop(); BodyFace = Combo.Way; if (!Fights || !Can("rail")) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; }
                 State = ShepherdState.Plants; plant = 0f; swung = false; beat = 0f; struck = false; Say(PatrolEventKind.WindUp, At); return; // nobody in reach any more: it plants and hammers
             }
@@ -123,9 +124,9 @@ namespace GE.Survival.Shepherd
             if (State == ShepherdState.Walks || State == ShepherdState.Looks)
             {
                 if (Fights && Search.On) Search.Stop();
-                if (Search.Step(dt, At, Face, Path, CanWalk ? n.walkMs : 0f)) { Say(PatrolEventKind.GaveUp, At); Path.Stand(n.lostStandS); }
+                if (Search.Step(dt, At, Face, Path, CanWalk ? PaceMs : 0f)) { Say(PatrolEventKind.GaveUp, At); Path.Stand(n.lostStandS); }
                 if (!Fights && Search.On) { State = Search.Phase == SearchPhase.Goes && Path.Walks && CanWalk ? ShepherdState.Walks : ShepherdState.Looks; return; }
-                if (!Fights) { Path.Step(dt, At, CanWalk ? n.walkMs : 0f); State = Path.Walks && CanWalk ? ShepherdState.Walks : ShepherdState.Looks; return; }
+                if (!Fights) { Path.Step(dt, At, CanWalk ? PaceMs : 0f); State = Path.Walks && CanWalk ? ShepherdState.Walks : ShepherdState.Looks; return; }
                 if (!Can("rail")) { State = ShepherdState.Looks; Path.Stand(n.lostStandS); return; } // it has no use for its staff: it stands and faces him, only its rollers fight
                 State = ShepherdState.Plants; plant = 0f; swung = false; Say(PatrolEventKind.WindUp, At); return;
             }

@@ -9,7 +9,7 @@ namespace GE.Survival.Shepherd
     {
         public const int Layer = 2; // the machines' bodies: left out of the eyes, the steering and the camera; the gun asks every layer
         public const int World = ~(1 << Layer);
-        public enum Puff { Snow, Spark, Wood, Iron }
+        public enum Puff { Snow, Spark, Wood, Iron, /* red drops of a core */ Ember }
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>(); static ParticleSystem[] sys; static Mesh cube, ball;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { mats.Clear(); sys = null; cube = ball = null; }
 
@@ -23,11 +23,11 @@ namespace GE.Survival.Shepherd
 
         static ParticleSystem Sys(Puff k)
         {
-            sys ??= new ParticleSystem[4]; int i = (int)k; if (sys[i]) return sys[i];
-            var go = new GameObject("fight bits " + k); var p = go.AddComponent<ParticleSystem>(); p.Stop(); var main = p.main; main.playOnAwake = false; main.loop = false; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 2000; main.gravityModifier = k == Puff.Snow ? 0.7f : 1.2f;
+            sys ??= new ParticleSystem[5]; int i = (int)k; if (sys[i]) return sys[i];
+            var go = new GameObject("fight bits " + k); var p = go.AddComponent<ParticleSystem>(); p.Stop(); var main = p.main; main.playOnAwake = false; main.loop = false; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 2000; main.gravityModifier = k == Puff.Snow ? 0.7f : k == Puff.Ember ? 0.6f : 1.2f;
             var em = p.emission; em.enabled = false; var sh = p.shape; sh.enabled = false; var size = p.sizeOverLifetime; size.enabled = true; size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, k == Puff.Snow ? 0.5f : 0f));
             var r = go.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Mesh; r.mesh = Cube; var m = new Material(Mat("bits" + k, k == Puff.Snow ? new Color(0.9f, 0.92f, 0.96f) : k == Puff.Spark ? new Color(0.2f, 0.1f, 0.05f) : k == Puff.Wood ? new Color(0.3f, 0.22f, 0.15f) : new Color(0.2f, 0.2f, 0.22f)));
-            if (k == Puff.Spark) m.SetColor("_EmissionColor", new Color(6f, 2.6f, 0.7f)); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; p.Play(); return sys[i] = p;
+            if (k == Puff.Spark) m.SetColor("_EmissionColor", new Color(6f, 2.6f, 0.7f)); if (k == Puff.Ember) m.SetColor("_EmissionColor", new Color(3f, 0.05f, 0.03f)); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; p.Play(); return sys[i] = p;
         }
         public static void Burst(Puff k, Vector3 at, Vector3 dir, int count, float ms, float size, float wide = 0.6f, float life = 0.9f)
         {

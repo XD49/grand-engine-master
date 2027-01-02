@@ -24,6 +24,10 @@ namespace GE.Survival.Shepherd
             float a = Mathf.Lerp(dim, 1f, Mathf.Clamp01(left)); if (left >= flickerShare || left <= 0f) return a;
             uint h = (uint)Mathf.FloorToInt(t * 15f) * 2654435761u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; return (h & 7) < 3 ? a * 0.12f : a; // three of eight moments it is nearly out
         }
+        /// <summary>How badly the body is hurt: 0 = whole, 1 to 3 = under shepherd.hurt_1/2/3_share of its health. A dead one that lost its body is at 3</summary>
+        public static int Hurt(EnemyLife life, ShepherdNumbers n) { if (life.Dead && life.Lost("shepherd_core")) return 3; float left = life.Health / life.Full; int s = 0; for (int i = 0; i < 3; i++) if (left < n.HurtShare(i)) s = i + 1; return s; }
+        /// <summary>How badly the core is hurt: 1 = its heart races, 2 = it is nearly lost and flickers</summary>
+        public static int CoreHurt(EnemyLife life, ShepherdNumbers n) { if (life.Dead) return 0; float left = life.Left("shepherd_core") / life.Most("shepherd_core"); return left < n.coreFlickerShare ? 2 : left < n.damagedShare ? 1 : 0; }
         static float Bump(float u, float at, float wide) { float d = (u - at) / wide; return Mathf.Exp(-d * d); }
     }
 }

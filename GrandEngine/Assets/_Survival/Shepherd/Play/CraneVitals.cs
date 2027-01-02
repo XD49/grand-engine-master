@@ -10,7 +10,9 @@ namespace GE.Survival.Shepherd
         static readonly Color Red = new Color(1f, 0.1f, 0.05f);
         readonly CraneBody body; readonly EnemyLife life; readonly ShepherdNumbers n; readonly Transform arm, walk; readonly Light core, flame; readonly Vector3 stack; readonly ParticleSystem smoke; float smokeT, sparkT, clock, burst;
         public Vital Core { get; private set; } public Vital Arm { get; private set; } public Vital Walk { get; private set; } public float Beat { get; private set; } /// <summary>How much of its light the core still has</summary>
-        public float Glow { get; private set; } = 1f; public int Puffs, Sparks; // read-outs
+        public float Glow { get; private set; } = 1f; public int Puffs, Sparks, Beats; public CraneWounds Wounds; /// <summary>0 whole, 1 its heart races, 2 nearly lost</summary>
+        public int CoreStage { get; private set; } bool up; float crackT; /// <summary>The core got worse (1 or 2), or a beat of a hurt heart (0), or it crackles (-1): to be heard</summary>
+        public event System.Action<int> CoreSays;
 
         public CraneVitals(CraneBody b, EnemyLife l, ShepherdNumbers numbers, Transform armDrive, Transform walkDrive, Vector3 stackTop, Light coreLight)
         {
@@ -23,12 +25,19 @@ namespace GE.Survival.Shepherd
             clock += dt; Core = VitalRule.Of(life, "shepherd_core", n.damagedShare); Arm = VitalRule.Of(life, "shepherd_arm_drive", n.damagedShare); Walk = VitalRule.Of(life, "shepherd_walk_drive", n.damagedShare);
             if (Core == Vital.Dead) burst += dt; float flare = Core == Vital.Dead ? Mathf.Exp(-burst * 3.5f) : 0f; // the core bursts: one great light, then dark for ever
             Beat = Core == Vital.Dead ? 0f : Core == Vital.Kept ? 0.4f + 0.06f * Mathf.Sin(clock * 1.2f) : VitalRule.Heart(clock, Core == Vital.Damaged); if (Core != Vital.Dead) Beat *= Glow = VitalRule.CoreLight(Core == Vital.Kept ? 0f : clock, life.Left("shepherd_core") / life.Most("shepherd_core"), Core == Vital.Kept ? 0f : n.coreFlickerShare, n.coreDim); core.enabled = Core != Vital.Dead || flare > 0.01f; core.range = 6f + 12f * flare; core.intensity = Core == Vital.Dead ? 90f * flare : (Glow + 11f * Beat) * (open ? 1.5f : 1f);
-            float rate = Walk == Vital.Alive ? 5f : Walk == Vital.Damaged ? 22f : 0f; flame.enabled = Walk == Vital.Damaged; if (flame.enabled) flame.intensity = 3f + 2f * Mathf.PerlinNoise(clock * 9f, 0.3f);
+            int cs = VitalRule.CoreHurt(life, n); if (cs > CoreStage) CoreSays?.Invoke(cs); CoreStage = cs; bool high = Beat > 0.3f * Glow && cs > 0; if (high && !up) { Beats++; CoreSays?.Invoke(0); Leak(cs == 2 ? 16 : 7); } up = high;
+            if (cs == 2) for (crackT += dt * 2.2f; crackT >= 1f; crackT -= 1f) { Leak(10); CoreSays?.Invoke(-1); } // it spills: the next rounds in it lose the core
+            if (cs > 0) { float gone = Mathf.Clamp01((n.damagedShare - life.Left("shepherd_core") / life.Most("shepherd_core")) / n.damagedShare); for (leakT += dt * n.coreLeakS * (0.35f + 0.65f * gone); leakT >= 1f; leakT -= 1f) { var at = Side(out var o); Leaks++; smoke.Emit(new ParticleSystem.EmitParams { position = at, velocity = o * Random.Range(0.5f, 1.1f) + Vector3.up * Random.Range(0.2f, 0.7f), startSize = Mathf.Lerp(0.35f, 0.7f, gone) * Random.Range(0.8f, 1.3f), startLifetime = Random.Range(1f, 1.9f), rotation = Random.Range(0f, 360f), startColor = new Color(0.95f, 0.06f, 0.03f, Random.Range(0.45f, 0.75f)) }, 1); } } // red vapour: the one sign of the core that is seen from far and from any side
+            Wounds?.Step(dt); float rate = Walk == Vital.Alive ? 5f : Walk == Vital.Damaged ? 22f : 0f; flame.enabled = Walk == Vital.Damaged; if (flame.enabled) flame.intensity = 3f + 2f * Mathf.PerlinNoise(clock * 9f, 0.3f);
             for (smokeT += dt * rate; smokeT >= 1f; smokeT -= 1f) Puff(1, Walk == Vital.Damaged ? 0.55f : 0.25f, Walk == Vital.Damaged ? 1.6f : 1f);
             if (Walk == Vital.Damaged && Random.value < dt * 12f) FightBits.Burst(FightBits.Puff.Spark, Top, Vector3.up, 2, 1.6f, 0.05f, 0.3f, 0.5f);
             float throws = Arm == Vital.Dead ? 0f : Arm == Vital.Damaged ? 26f : 0f; if (Arm != Vital.Dead) throws += winds ? 48f : hauls ? 24f : 0f;
             for (sparkT += dt * throws; sparkT >= 1f; sparkT -= 1f) Spark(1, 2.2f);
         }
+        int side; float leakT; public int Leaks; // read-out
+        /// <summary>A gap round the core, each in its turn: front, right, back, left</summary>
+        Vector3 Side(out Vector3 way) { var t = body.transform; way = (side = (side + 1) % 4) == 0 ? t.forward : side == 1 ? t.right : side == 2 ? -t.forward : -t.right; return core.transform.position + way * 0.85f + Random.insideUnitSphere * 0.15f; }
+        void Leak(int k) { var at = Side(out var o); FightBits.Burst(FightBits.Puff.Ember, at, o + Vector3.up * 0.3f, k, 3f, 0.085f, 0.5f, 1.5f); }
         Vector3 Top => walk.TransformPoint(stack);
         /// <summary>A foot came down: the drive has pushed</summary>
         public void Footfall() { if (Walk != Vital.Dead) Puff(9, 0.6f, 1.9f); }
@@ -40,7 +49,7 @@ namespace GE.Survival.Shepherd
             Puffs += k; for (int i = 0; i < k; i++) smoke.Emit(new ParticleSystem.EmitParams { position = Top + Random.insideUnitSphere * 0.12f, velocity = Vector3.up * ms * Random.Range(0.7f, 1.2f) - body.transform.forward * Random.Range(0.1f, 0.5f) + Random.insideUnitSphere * 0.2f, startSize = size * Random.Range(0.7f, 1.3f), startLifetime = Random.Range(1.8f, 3.2f), rotation = Random.Range(0f, 360f), startColor = new Color(0.03f, 0.03f, 0.035f, Random.Range(0.45f, 0.75f)) }, 1);
         }
         static Material mat; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => mat = null;
-        static ParticleSystem Smoke(Transform on)
+        internal static ParticleSystem Smoke(Transform on)
         {
             if (!mat)
             {

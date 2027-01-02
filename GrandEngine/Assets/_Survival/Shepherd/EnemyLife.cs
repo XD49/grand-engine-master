@@ -13,7 +13,8 @@ namespace GE.Survival.Shepherd
     public sealed class EnemyLife
     {
         public readonly EnemyKind Kind; public readonly int Id; public float Health { get; private set; }
-        public bool Dead { get; private set; } public int KilledBy { get; private set; } = -1;
+        /// <summary>What the body has when whole</summary>
+        public float Full => whole; public bool Dead { get; private set; } public int KilledBy { get; private set; } = -1;
         readonly float[] left, most; readonly bool[] lost; readonly int seed; readonly float whole;
         // THE CORE'S OWN HEALTH (the director 2 Jan: "destroying a core is a choice not an accident. And that is still the fastest way"). With a core_share the core has
         // that part of the whole as its own: a round in the core takes from the core alone, a round in the body from the body alone. The core at 0 kills it and is lost;
