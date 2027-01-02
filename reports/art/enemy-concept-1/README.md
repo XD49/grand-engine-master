@@ -2,7 +2,17 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-31b: the brain canister with real texture and shader, a mockup (newest)
+## STATUS 2 Jan 2027, SHEPHERD-32: three neck moods as held key poses (newest)
+
+Director on the SHEPHERD-30 clips: "Neck motion can it feel more like ik mechanical joint ? ... the movement should state character or the shepherd emotion.. curious ? Searching ? Angry (been attacked). The head can do that. But dont need to be fast. Can be slow". Then: my baked clips "not right", Coder 3's runtime neck "looks right". So: NO clips from Art; the runtime neck is the motion; Art gives the pose targets.
+Eleven held poses on v14, plain shapes: SEARCHING 3 (sweep left, stop and stare far off, move on right), CURIOUS 4 (starts to reach, cranes in with the head cocked, cocked the other way, closer and lower), ANGRY 4 (head knocked aside, rears up and back, head pushed low at him, hard stare).
+Poses: `tools/moods32.py` (link directions + the point the eye looks at). Stills and checks: `tools/neck32s.py`. Joint angles per pose: `tools/nums32.txt`; full table with twists and exact local rotations: `ArtSource/Creatures/Shepherd/PH_ShepherdCrane_s0_v14b_play_NOTE.md`.
+Checks: every pose inside every joint stop on the standing body; no touch with any part on every frame of the fight (571 to 1170) and the walk.
+Weak points: `tools/weak32.txt` (main ones: no head roll joint, the cocked head is the lamp link leaned sideways; the low angry stare is lost as a pure outline, the white lamp carries it; in the leaned fight body the world shape would pass the root stop, so use joint angles; searching is close to the watching pose without motion).
+Sheets (git-ignored): `SHEPHERD32_moods_a.jpg` searching, `_b.jpg` curious, `_c.jpg` angry, `_d.jpg` the test without labels + numbers.
+Also: `PH_ShepherdCrane_s0_v14b_play.fbx` (+ `.blend`, git-ignored) = v14 with the plant-hit jerk fixed (8.3 to 3.0 degrees a frame; charged drop 6.0 to 1.5), nothing else changed, FBX read back. The late quick fold in the pull-out is not fixed. `tools/neck32.py` built it; its mood-clip part is unused by order.
+
+## STATUS 2 Jan 2027, SHEPHERD-31b: the brain canister with real texture and shader, a mockup
 
 Director on SHEPHERD-31: "The brain need better texture and shader. Cant see the brain at all. Maybe it need to be up lighted (baked) like the brain been lighted from under". The texture pause is lifted for this one piece only.
 Mockup only, on a COPY of v14: nothing exported. `tools/brain31b.py` (same use as `brain31.py`; `TEX=<dir>` says where the three textures go).

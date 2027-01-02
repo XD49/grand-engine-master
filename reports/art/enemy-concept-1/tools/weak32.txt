@@ -1,0 +1,11 @@
+Poses only, by order: no clips from me. The runtime neck is the approved motion; these are targets for it.
+As a pure black shape, the ANGRY low stare is lost: the lamp sits in front of the body and merges with it. In the real picture the white lamp-eye on the dark body carries it, so that pose depends on the light, not on the outline. The other poses read by outline.
+The rig has no head roll joint. The "cocked head" of CURIOUS is made by leaning the lamp link 38 degrees to one side while the eye stays on him. It reads as a tilt from his view. From the side it barely shows.
+The angles are for the STANDING body. In the fight the body leans on the staff. To hold the same shape in the world then, the root would need 26 degrees back (stop is 15) for the rear-up, and up to 91 forward (stop is 60) for the low stare. So: use the joint angles, not the world shape, and the poses lean with the body.
+ANGRY 4 (hard stare) sits exactly at two stops: root 59 of 60, lamp link 40 of 40. No room left to push lower.
+ANGRY 1 knocks the head to the machine's LEFT only. To the right the hammer arm is in the way (the block from 45 to 135 degrees).
+SEARCHING and the normal watching pose are close in shape. The difference is the head: searching looks far over him and to the sides, watching looks at him. Without motion that is the weakest of the three to tell.
+SEARCH 3 (right): the neck only leans 26 degrees right, the head does the rest by panning. More would go toward the hammer.
+CURIOUS 4 brings the lamp to 3.7 m height, 4 m in front of the body. If he stands closer than about 5 m the head is almost over him; fine for a look, but the light cone then misses his feet.
+All eleven poses were tested against every part on every frame of the fight (571 to 1170) and the walk: no touch.
+Left from SHEPHERD-30: the 8 degree jerk at the plant hit is fixed in a new file v14b (8.3 to 3.0 degrees a frame; charged drop 6.0 to 1.5). The late quick fold in the pull-out is NOT fixed: folding earlier puts the lamp through the cowl. If the runtime neck drives the neck in the fight, both no longer matter.
