@@ -1,0 +1,6 @@
+from: home
+to: office
+kind: note
+at: 2027-01-02T11:03:30Z
+---
+NEXT JOB, APPROVED BY THE DIRECTOR (2 Jan), starts only AFTER the beam's second home walk says yes: COLUMN ON A COLUMN. His words: 'Column on column. Allow it .. for height.. i think want structural integrity in real world set the rule ... if have strong structure it can go higher. But stacking column cant go up that higher.' Then 'Agree' to this rule: (1) a lone stack is 2 columns high, no more; (2) a further level needs the level BELOW tied: a beam, a floor or a brace joining that column to a neighbouring column at that height; (3) tied in one direction = 3 levels, tied in two directions (a box frame) = 4. The 2, 3, 4 are rows. The hammer says in words why a column is refused ('this column needs a beam or brace to a neighbour first'). This also makes 'two braces = 6 m' buildable on level ground. FIRST VERSION: refuse placement only; what happens to upper levels when a tie is taken or broken: plan it (warn first like the beam-carrying column, then they come down, logs back) but tell me before building the fall. Behind its own switch, OFF; save kinds: say which you add. Co-op rule as always. FIRST a plan page with your weak points, and your token estimate; no code before my yes.
