@@ -212,6 +212,7 @@ namespace GE.Survival.Hud.EditorTools
                 yield return BwView(shot);
             int placed = g.Placed;
             int refused = g.Refused;
+            string len = p == GridBuild.Piece.Beam && green ? $" {g.AimBeamLen} m" : "";
             yield return GateInput.Click();
             yield return Frames(3);
             bwWent = g.Placed == placed + 1;
@@ -221,7 +222,7 @@ namespace GE.Survival.Hud.EditorTools
                 bwWords.TryGetValue(key, out int n);
                 bwWords[key] = n + 1;
             }
-            Say(bwWent == want && on, $"{what}: {(bwWent ? "SET" : g.Refused > refused ? $"REFUSED '{g.LastLine}'" : "the click did nothing")} (square {k}, hit {on}, ghost {(ghost ? green ? "green" : "red" : "none")}{(green == bwWent ? "" : " THE GHOST LIED")}, {tries} standing place(s))");
+            Say(bwWent == want && on, $"{what}: {(bwWent ? "SET" + len : g.Refused > refused ? $"REFUSED '{g.LastLine}'" : "the click did nothing")} (square {k}, hit {on}, ghost {(ghost ? green ? "green" : "red" : "none")}{(green == bwWent ? "" : " THE GHOST LIED")}, {tries} standing place(s))");
         }
 
         static GridWall BwCol(Vector2Int k) => bwS.Walls.FirstOrDefault(w => w && w.K == k && w.Blocking);
@@ -273,6 +274,14 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator BwFloorBeside(string what, Vector2Int k, float top, bool want, string shot = "")
         {
             yield return BwSet(what, GridBuild.Piece.Floor, k, BwAt(k, top), want, shot, -1, 9, (Vector2)k + new Vector2(0f, 2f), (Vector2)k + new Vector2(0.3f, 2.8f), (Vector2)k + new Vector2(0f, 1.3f), (Vector2)k + new Vector2(1.6f, 1.6f), (Vector2)k + new Vector2(-1.6f, 1.6f));
+        }
+
+        // the way round when a row does not go on past its 1 m beam: that one taken down, 2 m laid in its place
+        static IEnumerator BwRound1(string what, Vector2Int end, float top)
+        {
+            var one = (Vector2)end + new Vector2(1f, 0f);
+            yield return BwHold($"{what}: the 1 m beam taken away", one + new Vector2(0.2f, -2.6f), BwAt(one, top - 0.1f), true);
+            yield return BwNext($"{what}: 2 m in its place", end, 0, 1, top, true);
         }
 
         // the right button held, on what the look meets
@@ -510,7 +519,8 @@ namespace GE.Survival.Hud.EditorTools
 
             Log("--- a brace under this row, begun at the column as a player would");
             yield return BwBrace("a knee brace from the column", ka, 0, 1, ta, true);
-            yield return BwNext("with the brace, a third beam", V2(-2, -4), 0, 1, ta, true, "4z_brace_gives_nothing_to_a_plain_row");
+            yield return BwNext("with the brace, a third beam (1 m)", V2(-2, -4), 0, 1, ta, true, "4z_brace_carries_one_metre_more");
+            yield return BwNext("with the brace, a fourth", V2(-1, -4), 0, 1, ta, false);
 
             Log("--- 3. 8 m between two columns: first as a player would, from each column towards the other");
             var kl = V2(-4, -1);
@@ -547,10 +557,13 @@ namespace GE.Survival.Hud.EditorTools
             float tc = BwTop(kc);
             yield return BwFirst("a beam one square behind the column", kc, 0, -1, true);
             yield return BwNext("the row forward", kc, 0, 1, tc, true);
-            yield return BwNext("no brace: 5 m", V2(-2, 2), 0, 1, tc, false);
+            yield return BwNext("no brace: the last 1 m of the bare row", V2(-2, 2), 0, 1, tc, true);
+            yield return BwNext("no brace: 1 m more", V2(-1, 2), 0, 1, tc, false);
             yield return BwBrace("the knee brace", kc, 0, 1, tc, true, "4a_brace_ghost");
-            yield return BwNext("one brace: 5 m", V2(-2, 2), 0, 1, tc, true);
-            yield return BwNext("one brace: 7 m", V2(0, 2), 0, 1, tc, false);
+            yield return BwNext("one brace: 1 m more, 5 m in all", V2(-1, 2), 0, 1, tc, true);
+            if (!bwWent)
+                yield return BwRound1("one brace", V2(-2, 2), tc);
+            yield return BwNext("one brace: 6 m", V2(0, 2), 0, 1, tc, false);
             var kd = V2(-4, 5);
             yield return BwColumn(kd);
             float td = BwTop(kd);
@@ -594,7 +607,9 @@ namespace GE.Survival.Hud.EditorTools
             yield return BwSaves("slab");
 
             Log("--- 5. a column goes: its beams and floors fall, the held ones stay");
-            yield return BwHold("row A's brace first (its foot stands on the ground and would hold the row)", new Vector2(-3.6f, -6.4f), BwAt(new Vector2(-4.38f, -4f), ta - 0.62f), true);
+            yield return BwHold("row A's brace while it carries the 1 m beam", new Vector2(-3.6f, -6.4f), BwAt(new Vector2(-4.38f, -4f), ta - 0.62f), false);
+            yield return BwHold("row A's 1 m beam", new Vector2(-0.8f, -6.6f), BwAt(new Vector2(-1f, -4f), ta - 0.1f), true);
+            yield return BwHold("row A's brace (its foot stands on the ground and would hold the row)", new Vector2(-3.6f, -6.4f), BwAt(new Vector2(-4.38f, -4f), ta - 0.62f), true);
             var all = BwCount();
             yield return BwSee("5a_before", new Vector2(4f, -9.5f), 4.2f, new Vector2(-1f, -1.5f), 1f);
             int fell = g.BeamsFallen;
@@ -609,7 +624,16 @@ namespace GE.Survival.Hud.EditorTools
             Say(g.BeamsOf(bwS).Count(b => b.K0.y == -1) == 5, "the bridge beside it did not lose a beam");
             int bridge = g.BeamsOf(bwS).Count(b => b.K0.y == -1);
             fell = g.BeamsFallen;
-            yield return BwHold("the bridge's right column, by hand with beams on it", new Vector2(4.4f, -3.6f), BwAt(kr, tb * 0.5f), true);
+            yield return BwHold("the bridge's right column, by hand with beams on it: the first time warns", new Vector2(4.4f, -3.6f), BwAt(kr, tb * 0.5f), false);
+            Say(g.LastLine.Contains("carries"), $"the warning says what it carries ('{g.LastLine}')");
+            yield return Kept(6);
+            yield return BwHold("the same column more than 5 s later warns again", new Vector2(4.4f, -3.6f), BwAt(kr, tb * 0.5f), false);
+            int back = g.TakenBack;
+            yield return RightFor(0, 0.8);
+            yield return Frames(4);
+            Say(!BwCol(kr), $"held again at once: the column is taken ('{g.LastLine}')");
+            yield return Kept(1);
+            Log($"   {g.TakenBack - back} logs came back (a column 2 m cost 2 logs)");
             yield return Kept(5);
             Log($"   taking that column by hand dropped {g.BeamsFallen - fell} of the bridge's {bridge} beams; the left part keeps {g.BeamsOf(bwS).Count(b => b.K0.y == -1)}");
             Say(g.BeamsOf(bwS).Count(b => b.K0.y == -1) >= 2, "the left part of the bridge still stands");
@@ -651,6 +675,8 @@ namespace GE.Survival.Hud.EditorTools
                 yield return BwFloorOn("then the far end", V2(3, 0), t, true);
             }
             yield return Kept(1);
+            yield return BwFloorOn("a floor on the beam 2 squares out, beside the first", V2(2, 0), t, true);
+            yield return Kept(1);
             yield return BwFloorBeside("a floor 1 square beside", V2(2, 1), t, true);
             yield return Kept(1);
             yield return BwFloorBeside("a floor 2 squares beside", V2(2, 2), t, false, "b2b_two_beside_refused");
@@ -684,7 +710,7 @@ namespace GE.Survival.Hud.EditorTools
                 float t2 = BwTop(far);
                 Say(Mathf.Abs(t2 - t) < 0.01f, $"both tops at one height ({t:0.00}, {t2:0.00})");
                 yield return BwNext("from the first column's row, backwards over the column", k0, 0, -1, t, true);
-                yield return BwNext("the second backwards, no far row yet: 5 m with the column's own square", V2(-2, 0), 0, -1, t, false);
+                yield return BwNext("the last 1 m backwards, no far row yet", V2(-2, 0), 0, -1, t, true);
                 yield return BwFirst("the far column, towards the first", far, 0, 1, true);
                 yield return BwNext("the far row's second beam", V2(-7, 0), 0, 1, t2, true);
                 yield return BwNext("the last beam closes the 8 m", V2(-5, 0), 0, 1, t2, true);
@@ -698,9 +724,12 @@ namespace GE.Survival.Hud.EditorTools
             float tc = BwTop(kc);
             yield return BwFirst("row C, one square behind", kc, 0, -1, true);
             yield return BwNext("row C, forward", kc, 0, 1, tc, true);
-            yield return BwNext("row C, no brace: 5 m", V2(2, 4), 0, 1, tc, false);
+            yield return BwNext("row C, no brace: the last 1 m of the bare row", V2(2, 4), 0, 1, tc, true);
+            yield return BwNext("row C, no brace: 1 m more", V2(3, 4), 0, 1, tc, false);
             yield return BwBrace("row C, the knee brace", kc, 0, 1, tc, true);
-            yield return BwNext("row C, one brace: 5 m", V2(2, 4), 0, 1, tc, true);
+            yield return BwNext("row C, one brace: 1 m more, 5 m in all", V2(3, 4), 0, 1, tc, true);
+            if (!bwWent)
+                yield return BwRound1("row C, one brace", V2(2, 4), tc);
             yield return BwStep("a block for row D", V2(0, 6));
             var kd = V2(0, 6);
             yield return BwColumn(kd, GridBuild.Piece.Column);
@@ -767,7 +796,8 @@ namespace GE.Survival.Hud.EditorTools
                     Log($"   beam square {q}: its top is {over:0.00} m over the snow{(over < GridBeam.Deep ? ": IT LIES IN THE GROUND" : "")}");
                 }
             yield return BwNext("slope: a beam down the hill, back over the column", k, a, -d, t, true, "s2_down_the_hill");
-            yield return BwNext("slope: 5 m down the hill, counted with the column's own square", k - run * 2, a, -d, t, false);
+            yield return BwNext("slope: the last 1 m down the hill", k - run * 2, a, -d, t, true);
+            yield return BwNext("slope: 1 m more down the hill", k - run * 3, a, -d, t, false);
             var side = a == 0 ? new Vector2(0f, -6f) : new Vector2(-6f, 0f);
             yield return BwSee("s3_slope_from_the_side", (Vector2)k + side, 2f, k, 1f);
         }
