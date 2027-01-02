@@ -14,7 +14,8 @@ namespace GE.Survival.Shepherd
         float LampBrokenS { get; } IReadOnlyList<LampKick> Kicks { get; } event Action<LampKick> LampKicked;
         /// <summary>Its arm: 0 hangs and swings, 1 raised: a neck that is never locked</summary>
         float LampUp { get; } /// <summary>The one player its head is on, by id (he stays it for shepherd.lamp_hold_s after another has come nearer); -1: nobody, or the lamp is broken or down. Which way it looks: degrees to the right of the body's front, and up</summary>
-        int LampOn { get; } Vector2 LampAim { get; }
+        int LampOn { get; } Vector2 LampAim { get; } /// <summary>What its neck shows: one mood at a time. LampMoodOf: the player it is about, by id, -1 = none (who hurt it; who was just found)</summary>
+        LampMood LampMood { get; } int LampMoodOf { get; }
     }
 
     // THE LAMP AND A ROUND (the director 2 Jan: "swing around and react to when shoot it. It bounc or break from the force"). Only what a round adds: the lamp's own swing is baked in Art's clips.

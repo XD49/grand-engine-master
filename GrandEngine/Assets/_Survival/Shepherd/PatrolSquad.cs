@@ -258,6 +258,7 @@ namespace GE.Survival.Shepherd
         /// <summary>A round met it, whatever it did: on the frame too, where it hurts nothing</summary>
         public void Struck(int player, Vector3 from, string part, float dmg)
         {
+            if (!Life.Dead) Mood.Hurt(player, from, Knows(player) || Search.On);
             if (!Life.Dead && Fights) angry = true;
             WasHit?.Invoke(new ShepherdHit { Shepherd = Id, Player = player, From = from, Strength = dmg, Part = part });
         }
@@ -284,11 +285,20 @@ namespace GE.Survival.Shepherd
         public float Clock { get; private set; } public bool LampBroken => Life.Lost("shepherd_lamp"); float lampOutT = -99f; public float LampBrokenS => LampBroken ? Mathf.Max(1e-3f, Clock - lampOutT) : 0f;
         readonly List<LampKick> kicks = new List<LampKick>(); int kickNr; public IReadOnlyList<LampKick> Kicks => kicks; public event System.Action<LampKick> LampKicked;
         /// <summary>Its lamp's neck and head (LampHead.cs)</summary>
-        public readonly LampHead LampHead = new LampHead(); public float LampUp => LampHead.Up; public Vector2 LampAim => LampHead.Aim; bool planted => State == ShepherdState.Plants || State == ShepherdState.Stands || State == ShepherdState.Charges;
-        public int LampOn => planted && !LampBroken && n.lampTurnDegS > 0f ? lampTo : -1; int lampTo = -1; float lampOther;
+        public readonly LampHead LampHead = new LampHead(); public float LampUp => LampHead.Up; public Vector2 LampAim => LampHead.Aim; bool planted => State == ShepherdState.Plants || State == ShepherdState.Stands || State == ShepherdState.Charges; float stillT;
+        /// <summary>Its neck is up: planted, and while it stands and looks (shepherd.lamp_up_standing); on the walk, and when it pulls its staff out to come after somebody, it hangs</summary>
+        bool NeckUp => planted || n.lampUpStanding > 0.5f && !follows && (State == ShepherdState.Pulls || State == ShepherdState.Looks && (stillT > 0.5f || LampUp > 0f));
+        /// <summary>What its neck shows: its mood (NeckMood.cs)</summary>
+        public NeckMood Mood => mood ?? (mood = new NeckMood(n, seed, Id)); NeckMood mood; LampMood IShepherdLamp.LampMood => Mood.Kind; public int LampMoodOf => Mood.Who;
+        bool Knows(int player) => player >= 0 && Eyes.Players.TryGetValue(player, out var k) && (!Eyes.Alone || k.Own); System.Func<int, Vector3?> where; Vector3? Where(int player) => Knows(player) ? Eyes.Players[player].At : (Vector3?)null;
+        public int LampOn => NeckUp && !LampBroken && n.lampTurnDegS > 0f ? lampTo : -1; int lampTo = -1; float lampOther;
         // which player its one lamp is on: the nearest it knows of, and that one still until another has been nearer for shepherd.lamp_hold_s, or it has lost him
-        void LampWho(float dt) { bool has = lampTo >= 0 && Eyes.Players.TryGetValue(lampTo, out var k) && (!Eyes.Alone || k.Own); if (!has || Target == lampTo) { if (!has) lampTo = Target; lampOther = 0f; } else if ((lampOther += dt) >= n.lampHoldS) { lampTo = Target; lampOther = 0f; } }
-        void Lamp(float dt) { bool dead = State == ShepherdState.Dead; if (!dead) LampWho(dt); LampHead.Step(dt, dead ? LampUp > 0f : planted, !LampBroken && !dead, At, BodyFace.sqrMagnitude > 0.01f ? BodyFace : Face, LampOn >= 0, LampOn >= 0 ? Eyes.Players[lampTo].At : At, kicks, Clock, n); }
+        void LampWho(float dt) { if (Mood.Kind == LampMood.Angry && Knows(Mood.Who)) { lampTo = Mood.Who; lampOther = 0f; return; } /* whoever hurt it */ bool has = lampTo >= 0 && Eyes.Players.TryGetValue(lampTo, out var k) && (!Eyes.Alone || k.Own); if (!has || Target == lampTo) { if (!has) lampTo = Target; lampOther = 0f; } else if ((lampOther += dt) >= n.lampHoldS) { lampTo = Target; lampOther = 0f; } }
+        void Lamp(float dt)
+        {
+            bool dead = State == ShepherdState.Dead, works = !LampBroken && !dead; stillT = State == ShepherdState.Looks ? stillT + dt : 0f; if (!dead) LampWho(dt); var front = BodyFace.sqrMagnitude > 0.01f ? BodyFace : Face; bool up = dead ? LampUp > 0f : NeckUp, moves = n.lampTurnDegS > 0f;
+            if (lampTo >= 0 && !Eyes.Players.ContainsKey(lampTo)) lampTo = -1; Mood.Step(dt, LampUp > 0.5f, works, lampTo, lampTo >= 0 ? Eyes.Players[lampTo].At : At, Search.On, Search.Aim, At, front, LastSeen, where ?? (where = Where)); var pose = Mood.Pose(Clock); if (!moves) pose = default; LampHead.Step(dt, up, works, At, front, pose.On, pose.To, kicks, Clock, n, pose);
+        }
         /// <summary>A round met its lamp, whole or broken: it swings away from the shot. from, at: the shooter and the place it was met. Harm is HitShepherd's</summary>
         public void KickLamp(int player, Vector3 from, Vector3 at, bool broke)
         {
