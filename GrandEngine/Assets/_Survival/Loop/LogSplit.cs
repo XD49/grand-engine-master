@@ -17,7 +17,7 @@ namespace GE.Survival.Loop
     //   wood.split_lengthwise: the axe on a lying log's END splits it along its length into sticks. Along the middle it cuts across as
     //     before. The crosshair decides, and only it. Rounds and split logs are as before: a round goes to the axe's own rule first, a
     //     split log (0.33 m) is under the shortest length. A log over the longest length is cut shorter first.
-    //     How many: the log's own dry wood / one stick's weight x split_yield, rounded down, at least 1. Each strike takes its sticks off
+    //     How many: the log's own dry wood / one stick's weight x split_yield, to the nearest, at least 1. Each strike takes its sticks off
     //     and the log is that much thinner, so nothing half done has to be kept: what is left is a log like any other.
     //     With it every stick is the one standard stick (Fire/OneStick.cs), from every source, and the pack weighs it as the ground does.
     //   wood.no_log_in_pack: a log, a length, a round, a split log is hauled. One already in the pack stays until it is taken out.
@@ -40,7 +40,7 @@ namespace GE.Survival.Loop
         public bool TooLong(WoodPiece p) => Long(p) && p.Len > maxLenM + 0.01f;
         bool Long(WoodPiece p) => p != null && !p.Stone && (p.Kind == "log" || p.Kind == "trunk") && p.Len >= minLenM;
         /// <summary>the sticks in so much dry wood</summary>
-        public int SticksIn(float kg) => Mathf.Max(1, Mathf.FloorToInt(kg * yieldShare / OneStick.Kg + 1e-3f));
+        public int SticksIn(float kg) => Mathf.Max(1, Mathf.FloorToInt(kg * yieldShare / OneStick.Kg + 0.501f));
         public int Sticks(WoodPiece p) => SticksIn(p.Kg);
         /// <summary>the sticks one strike takes off, never more than may drop in one frame</summary>
         public int PerStrike => Mathf.Max(1, Mathf.RoundToInt(Mathf.Min(perStrike, bodiesMax)));
@@ -176,7 +176,7 @@ namespace GE.Survival.Loop
             rig.W.Pieces.Remove(p); axe.Stems.Remove(p.Id); axe.Progress.Remove(p.Id); LetGo(); EndAimed = null; Word = "";
             if (left <= 0) return;
             // what is left gives exactly the count that was said: the sticks' wood and their waste are gone from it
-            float rest = Mathf.Max(R.WoodOf(left), kg - R.WoodOf(R.PerStrike)), cm = p.Cm * Mathf.Sqrt(rest / Mathf.Max(1e-4f, had));
+            float share = R.WoodOf(1), rest = Mathf.Clamp(kg - R.WoodOf(R.PerStrike), (left - 0.49f) * share, (left + 0.49f) * share), cm = p.Cm * Mathf.Sqrt(rest / Mathf.Max(1e-4f, had));
             var n = rig.W.MakeOf(cm < 16f ? "log" : p.Kind, cm, p.Len, p.Wet, p.A, p.B); n.Side = p.Side; n.Alone = p.Alone;
             if (n.S.Length == p.S.Length) for (int i = 0; i < n.S.Length; i++) n.S[i].Charred = p.S[i].Charred;
             rig.W.Pieces.Add(n); rig.PlaceAt(n, p.Mid - Vector3.up * (WoodFireRig.VisR(p) - WoodFireRig.VisR(n)), (p.B - p.A).normalized);

@@ -70,6 +70,29 @@ namespace GE.Survival.Hud.EditorTools
             yield return SplitStill(still + "_3_sticks");
         }
 
+        // a save made with the rule off (sticks of odd sizes in the pack, in the world, a burnt stub) is loaded with it on. The check's own file
+        static IEnumerator OldSave(LoopInventory bag, Vector3 at, Vector3 ax)
+        {
+            string sav = System.IO.Path.Combine(Application.temporaryCachePath, "wood_split_old.sav"); foreach (var x in new[] { "", ".bak", ".builds" }) System.IO.File.Delete(sav + x);
+            var place = bag.Inv.Slots.FirstOrDefault(x => x.Empty); if (place == null) { Say(false, "8. no empty place for the old sticks"); yield break; }
+            WoodPiece Make(float cm, float len) => Wood.W.MakeOf("stick", cm, len, 0.1f, Vector3.zero, Vector3.right * len);
+            WoodPiece[] InPack() => bag.Inv.Slots.Where(x => x.Id == "stick").SelectMany(x => x.Things).OfType<WoodPiece>().ToArray();
+            int others = InPack().Length; LogSplitRules.SetSplit(false);
+            var stub = Make(2.4f, 0.7f); stub.S[0].Charred = true; stub.S[0].Kg *= 0.5f;
+            place.Id = "stick"; place.Things.Clear(); place.Things.AddRange(new object[] { Make(3f, 0.9f), Make(1.7f, 0.5f), stub });
+            var spot = Ground(at + new Vector3(8f, 0f, 9f)); LayLog("stick", 3f, 0.9f, spot, ax); yield return Kept(1);
+            WoodPiece There() => Wood.W.Pieces.Where(x => x.Kind == "stick" && !x.Held && OneStick.IsOdd(x) && (x.Mid - spot).magnitude < 2f).OrderBy(x => (x.Mid - spot).magnitude).FirstOrDefault();
+            int odd0 = InPack().Count(OneStick.IsOdd); bool lay0 = There() != null; string s1 = O.SaveDebug(sav);
+            LogSplitRules.SetSplit(true); string s2 = O.LoadDebug(sav); yield return Kept(2);
+            var now = InPack(); var left = now.Where(OneStick.IsOdd).ToArray(); var lying = There();
+            Say(s1.StartsWith("saved") && s2.StartsWith("loaded") && odd0 == 3 && lay0, $"8. an old save: {odd0} odd sticks in the pack and {(lay0 ? "one" : "NONE")} on the ground, \"{s1}\", then \"{s2}\"");
+            Say(now.Length == others + 3 && left.Length == 1 && left[0].S[0].Charred, $"8. after the load {now.Length} sticks in the pack (had {others + 3}), {left.Length} of another size (the burnt stub stays as it was)");
+            Say(lying != null && Mathf.Abs(lying.Cm - 3f) < 0.01f && Mathf.Abs(lying.Len - 0.9f) < 0.01f, $"8. the one on the ground: {(lying == null ? "GONE" : $"{lying.Cm:0.0} cm x {lying.Len:0.00} m, as it was saved")}");
+            if (lying == null) yield break;
+            bool got = bag.Store(lying); var after = InPack();
+            Say(got && after.Length == now.Length + 1 && after.Count(OneStick.IsOdd) == 1, $"8. picked up it is the standard stick: {after.Length} in the pack, {after.Count(OneStick.IsOdd)} of another size");
+        }
+
         static IEnumerator RunLogSplit()
         {
             yield return Play(true);
@@ -113,6 +136,7 @@ namespace GE.Survival.Hud.EditorTools
             }
             var st = Wood.W.Pieces.FirstOrDefault(p => p.Kind == "stick" && !p.Held && !p.Carried);
             string no = ""; Say(st != null && bag.OneHand(st, out no), $"7. a stick of the split still goes in the pack {no}");
+            yield return OldSave(bag, at, ax);
             Say(errors.Count == err0, $"no errors since he woke ({errors.Count - err0}{(errors.Count > err0 ? ": " + errors[err0] : "")})");
         }
     }

@@ -32,10 +32,10 @@ namespace GE.Survival.Loop.Tests
         }
 
         [TestCase(12f, 1, 1)]
-        [TestCase(20f, 1, 1)]
-        [TestCase(30f, 3, 1)]
+        [TestCase(20f, 2, 1)]
+        [TestCase(30f, 4, 1)]
         [TestCase(40f, 7, 2)]
-        [TestCase(56f, 13, 4)]
+        [TestCase(56f, 14, 4)]
         public void ALengthGivesByItsWood(float cm, int sticks, int strikes)
         {
             var p = Drawn(cm, 0.7f);
