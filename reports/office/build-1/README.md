@@ -342,3 +342,5 @@ The axe is a tool on the bar in the game today. READ:
 - `CrashWatch/CrashWatchPatrol.cs:15, 213`: "a bar slot picked (the axe, the matches) puts it [the rifle] away".
 
 So the rifle is never on the bar, and the axe is. Picture 9 shows what the game does. NOT READ: the text of the director's rule itself. If he counts the axe as a weapon too, the picture and the game both break it, and that is his word to give.
+
+Later, the director's idea (BEAM-1, not built): a fence 3 m high that blocks the machines' sight and their way.

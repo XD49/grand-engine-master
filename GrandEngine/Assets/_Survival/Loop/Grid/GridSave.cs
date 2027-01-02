@@ -16,7 +16,7 @@ namespace GE.Survival.Loop.Grid
     {
         public const string BuildsKey = "builds";
         public const int SaveVersion = 1;
-        const int KWall = 0, KStair = 1, KFloor = 2, KBox = 3, KColumn = 4, KBlock = 5; /* FOUNDATION-1: a stone block of its square, its level */ /* BUILD-1 step 4: its length (m), then its sink, grounded, steps */ // these numbers are in save files: add at the end, never renumber
+        const int KWall = 0, KStair = 1, KFloor = 2, KBox = 3, KColumn = 4, KBlock = 5, KBeam = 6, KBrace = 7; /* BEAM-1: see GridFrameHold.cs */ /* FOUNDATION-1: a stone block of its square, its level */ /* BUILD-1 step 4: its length (m), then its sink, grounded, steps */ // these numbers are in save files: add at the end, never renumber
         const int HeadN = 3, BuildN = 8, PieceN = 10;
         public int BuildsSaved { get; private set; }
         public int BuildsLoaded { get; private set; }
@@ -38,6 +38,7 @@ namespace GE.Survival.Loop.Grid
                 int at = a.Count, pieces = 0; a.Add(0f);
                 foreach (var c in s.Cells.Values) if (c.Block) { Put(a, KBlock, c.K, c.BlockLv, 0f, 0f, 1f, 0f, 0f, 0f); pieces++; } // first, so walls find their block at a load
                 foreach (var w in s.Walls) { if (!w) continue; Put(a, w.Column ? KColumn : w.Stair ? KStair : KWall, w.K, w.Level, w.Hp, w.MaxHp, w.Column ? w.High * StepM : 1f, w.Column ? w.Sink : w.Stair ? w.Face : -1f, w.Grounded ? 1f : 0f, w.High); pieces++; }
+                pieces += BeamsPut(s, a); // BEAM-1: after the walls (they hold them), before the floors (they may lie on them)
                 foreach (var f in s.Floors) { if (!f || !f.Standing) continue; Put(a, KFloor, f.K, f.Level, 0f, 0f, 1f, f.TopY, 0f, 0f); pieces++; }
                 foreach (var b in Boxes) { if (b.S != s || b.C == null) continue; Put(a, KBox, b.C.K, b.On ? b.On.Level : -1, 0f, 0f, 1f, b.Mags, b.Shells, b.Rifle); pieces++; }
                 a[at] = pieces;
@@ -74,6 +75,7 @@ namespace GE.Survival.Loop.Grid
                                 var w = kind == KColumn ? SetWall(s, k, lv, -1, Mathf.Max(2, Mathf.RoundToInt(a[q + 9])), a[q + 7]) : SetWall(s, k, lv, kind == KStair ? Mathf.RoundToInt(a[q + 7]) : -1);
                                 w.MaxHp = a[q + 5]; w.Grounded = a[q + 8] > 0.5f; w.High = Mathf.Max(1, Mathf.RoundToInt(a[q + 9])); w.Restore(a[q + 4]); if (s.Found) { FoundReach(s, w); Reshape(s, k, w.Level); }
                             }
+                            else if (pass == 0 && (kind == KBeam || kind == KBrace)) BeamRestore(s, kind == KBrace, k, lv, a, q); // BEAM-1
                             else if (pass == 1 && kind == KFloor) SetFloor(s, k, lv, a[q + 7]);
                             else if (pass == 2 && kind == KBox && s.Cells.TryGetValue(k, out var c))
                             { var b = SetBox(s, c, lv >= 0 ? FloorAt(s, k, lv) : null); b.Mags = Mathf.RoundToInt(a[q + 7]); b.Shells = Mathf.RoundToInt(a[q + 8]); b.Rifle = Mathf.RoundToInt(a[q + 9]); }

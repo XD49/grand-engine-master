@@ -71,7 +71,9 @@ namespace GE.Survival.Loop.Grid
         Piece lastHeld; float mendT;
         static readonly Piece[] hammerAll = { Piece.Slab, Piece.Wall, Piece.Floor, Piece.Stair, Piece.Column, Piece.ColumnTall, Piece.Box, Piece.BigSlab }; // today's pieces, in today's order
         static readonly Piece[] hammerFound = System.Array.FindAll(hammerAll, p => p != Piece.BigSlab); // JOINT-16 (FOUNDATION-1): with grid.foundation on the big slab leaves the menu
-        static Piece[] HammerOrder => FoundOn ? hammerFound : hammerAll;
+        static readonly Piece[] hammerAllBeam = { Piece.Slab, Piece.Wall, Piece.Floor, Piece.Stair, Piece.Column, Piece.ColumnTall, Piece.Beam, Piece.Brace, Piece.Box, Piece.BigSlab }; // BEAM-1: with grid.beam on, after the columns
+        static readonly Piece[] hammerFoundBeam = System.Array.FindAll(hammerAllBeam, p => p != Piece.BigSlab);
+        static Piece[] HammerOrder => BeamOn ? (FoundOn ? hammerFoundBeam : hammerAllBeam) : FoundOn ? hammerFound : hammerAll;
 
         void KeysFrame(Keyboard kb, Mouse ms, bool locked)
         {
@@ -90,6 +92,7 @@ namespace GE.Survival.Loop.Grid
             float wheel = ms != null && locked && HandsFree ? WheelGate.Tool() : 0f; // WHEEL-BAR-1: with play.wheel_bar on 0 (no next piece by wheel; the build menu picks, the last piece stays) // something in the hands: the wheel is the hold's (it turns the held piece)
             if (GateNext || wheel < 0f) { GateNext = false; StepWithExtras(1); } else if (GatePrev || wheel > 0f) { GatePrev = false; StepWithExtras(-1); }
             if (Holding == Piece.Stair && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; stairTurn = (stairTurn + 1) % 4; StairTurns++; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
+            if (IsFramePiece(Holding) && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; BeamTurn(); Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); } // BEAM-1: a quarter turn (a brace: the other side)
             if (Holding == Piece.Extra && extra is IBuildExtraAt && (GateTurn || (kb != null && kb.rKey.wasPressedThisFrame && locked))) { GateTurn = false; extraTurn = (extraTurn + 1) % 4; Sfx.Play("pickup_rustle", Me, 0.2f, 1.5f); }
             if (GateLeft || (ms != null && ms.leftButton.wasPressedThisFrame && locked)) { GateLeft = false; if (Holding == Piece.Extra) ExtraLeft(); else Left(); }
             if (GateRight || RightMouse(ms, locked)) { GateRight = false; if (!ExtraRight() && Holding != Piece.Extra) Right(); }

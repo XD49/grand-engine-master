@@ -12,11 +12,18 @@ namespace GE.Survival.Frame
         public static bool On;
     }
 
+    // BEAM-1 (reports/gate/SWITCHES.md, "The beam"): the hammer's beam and brace, held by FrameCount. OFF by default; it needs grid.frame.
+    public static class BeamSwitch
+    {
+        public static bool On;
+    }
+
     static class FrameSheetRows
     {
         static void Rows()
         {
             SwStatic("grid.frame", () => FrameSwitch.On, v => FrameSwitch.On = v);
+            SwStatic("grid.beam", () => BeamSwitch.On, v => BeamSwitch.On = v);
         }
     }
 }
