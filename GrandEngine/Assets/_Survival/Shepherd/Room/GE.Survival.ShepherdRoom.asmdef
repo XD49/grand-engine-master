@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.ShepherdRoom",
     "rootNamespace": "GE.Survival.Shepherd.Room",
-    "references": ["GE.Survival.Core", "GE.Survival.Shepherd", "GE.Survival.ShepherdPlay", "GE.Survival.ShepherdLand", "GE.Survival.Camp", "GE.Survival.Terrain", "GE.Survival.One", "GE.Survival.Rig", "GE.Survival.Move", "GE.Survival.AnimMix", "GE.Survival.Snow", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Dig2", "GE.Survival.Inventory", "GE.Survival.Hold", "GE.Survival.Loop", "GE.Survival.CrashWatch", "GE.Survival.WatchBeam", "GE.Survival.WatchGaze", "Unity.InputSystem"],
+    "references": ["GE.Survival.Core", "GE.Survival.Shepherd", "GE.Survival.ShepherdPlay", "GE.Survival.ShepherdLand", "GE.Survival.Camp", "GE.Survival.Terrain", "GE.Survival.One", "GE.Survival.Rig", "GE.Survival.Move", "GE.Survival.AnimMix", "GE.Survival.Snow", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Dig2", "GE.Survival.Inventory", "GE.Survival.Hold", "GE.Survival.Loop", "GE.Survival.Swarm", "GE.Survival.CrashWatch", "GE.Survival.WatchBeam", "GE.Survival.WatchGaze", "Unity.InputSystem"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -10,14 +10,15 @@ namespace GE.Survival.Shepherd
     public sealed class ShepherdDriver : MonoBehaviour
     {
         /// <summary>What the scene gives: everyone it could meet; their bodies; harm to one of them; a jolt felt at a place (0..1)</summary>
-        public Func<IReadOnlyList<Seen>> Players; public Func<IReadOnlyList<Collider>> PlayerBodies; public Action<int, float, Vector3> Harm; /// <summary>What did the last harm: "staff" or "roller"</summary>
+        public Func<IReadOnlyList<Seen>> Players; public Func<IReadOnlyList<Collider>> PlayerBodies; public Action<int, float, Vector3> Harm; /// <summary>The staff throws this player: which way, m, s on the ground. Told after the harm</summary>
+        public Action<int, Vector3, float, float> Thrown; /// <summary>What did the last harm: "staff" or "roller"</summary>
         public string HarmBy { get; private set; } = ""; ShepherdShake shake; public ShepherdShake Shake => shake;
         /// <summary>Who shoots and from where: the gun's hit names neither yet</summary>
         public Func<(int player, Vector3 from)> Shooter;
         public PatrolSquad Squad { get; private set; } public SwarmMoves Moves { get; private set; } public CraneBody Crane { get; private set; } public WorldFeel Feel { get; private set; } public EnemyKind Kind { get; private set; } public ShepherdTier Tier => Squad.Tier;
         readonly Dictionary<int, RollerBody> bodies = new Dictionary<int, RollerBody>(); readonly List<int> gone = new List<int>(); ShepherdNumbers n; float gnawT; int stirs;
         // read-outs for a check
-        public int Strikes, StaffHits, StaffDodged, BitesDodged, StaffStopped, Blows, Woke, Burst, Bites, Killed, MostAwake, MostInWall, Heaps, WentOver, PiecesBroken, Snaps; public float HighestPile; public bool Saw; public readonly List<string> Broken = new List<string>(); public readonly List<string> Log = new List<string>();
+        public Vector3 LastThrow; public int Throws, Strikes, StaffHits, StaffDodged, BitesDodged, StaffStopped, Blows, Woke, Burst, Bites, Killed, MostAwake, MostInWall, Heaps, WentOver, PiecesBroken, Snaps; public float HighestPile; public bool Saw; public readonly List<string> Broken = new List<string>(); public readonly List<string> Log = new List<string>();
 
         public static ShepherdDriver Make(int id, int seed, Vector3 at, int tier, WorldFeel feel, float coneDeg, float plateX = 1f, IWalkLand land = null, Func<Vector3, bool> opens = null)
         {
@@ -63,7 +64,7 @@ namespace GE.Survival.Shepherd
                     case PatrolEventKind.Planted: { var p = Crane.StaffFoot; Say("the staff stands"); Crane.Vitals.Blow(); Sfx.Play("breaker_crash", p, 1f, 0.75f); FightBits.Ring(p, 0.6f, 26, 6f); shake.Hit(p, n.shakePlant); break; }
                     case PatrolEventKind.SwingWinds: { bool slam = Squad.Combo.Slam; Say($"swing {Squad.Combo.Swing + 1} at player {e.Player}: winds up"); Sfx.Play("breaker_windup", e.At + Vector3.up * 2.5f, 1f, slam ? 0.5f : 0.62f); Sfx.Play("cant_thud", Crane.StaffHand, 0.5f, 0.6f); break; }
                     case PatrolEventKind.SwingStrikes: Strikes++; Sfx.Play("dive_snow", e.At + Vector3.up * 1.5f, 1f, 1.5f); Sfx.Play("core_whine_rise_02", e.At + Vector3.up * 1.5f, 0.35f, 2f); break; // the air it cuts
-                    case PatrolEventKind.SwingHits: StaffHits++; Say($"the staff hits player {e.Player}"); Sfx.Play("breaker_hit", e.At, 1f, 0.7f); FightBits.Burst(FightBits.Puff.Snow, e.At, Vector3.up, 20, 5f, 0.1f, 0.4f); shake.Hit(e.At, n.shakeStrike); HarmBy = "staff"; Harm?.Invoke(e.Player, n.swingHarm, e.At); break;
+                    case PatrolEventKind.SwingHits: StaffHits++; Say($"the staff hits player {e.Player}"); Sfx.Play("breaker_hit", e.At, 1f, 0.7f); FightBits.Burst(FightBits.Puff.Snow, e.At, Vector3.up, 20, 5f, 0.1f, 0.4f); shake.Hit(e.At, n.shakeStrike); HarmBy = "staff"; Harm?.Invoke(e.Player, n.swingHarm, e.At); if (n.swingThrowM > 0f) { float m = Feel.Solid(BodyAt(e.Player, e.At), e.Way, n.swingThrowM); Throws++; LastThrow = e.Way; Say($"and throws them {m:0.0} m"); Thrown?.Invoke(e.Player, e.Way, m, n.swingDownS); } break;
                     case PatrolEventKind.SwingDodged: StaffDodged++; Say($"player {e.Player} rolls through the staff"); Dodge.Tell(e.Player, BodyAt(e.Player, e.At), "staff"); break;
                     case PatrolEventKind.SwingStopped: StaffStopped++; Say($"something takes the swing before player {e.Player}"); Sfx.Play("breaker_hit", e.At, 0.9f, 0.9f); Sfx.Play("cant_thud", e.At, 1f, 0.7f); FightBits.Burst(FightBits.Puff.Wood, e.At, Vector3.up, 16, 4f, 0.08f, 0.3f); shake.Hit(e.At, n.shakeStrike * 0.6f); break;
                     case PatrolEventKind.SwingSlams: { var p = e.At; p.y = Feel.Ground(p + Vector3.up * 2f, 1f); Sfx.Play("breaker_crash", p, 1f, 0.7f); FightBits.Ring(p, 0.8f, 26, 6f); for (float m = 1.5f; m < 6f; m += 1.5f) { var q = p - Squad.Combo.Way * m; FightBits.Burst(FightBits.Puff.Snow, q, Vector3.up, 14, 4f, 0.12f, 0.5f); } shake.Hit(p, n.shakeStrike); break; } // it lies in the ground along its whole length

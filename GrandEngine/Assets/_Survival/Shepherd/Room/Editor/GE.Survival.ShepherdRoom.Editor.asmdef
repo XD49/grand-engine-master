@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.ShepherdRoom.Editor",
     "rootNamespace": "GE.Survival.Shepherd.Room.EditorTools",
-    "references": ["GE.Survival.Core", "GE.Survival.Shepherd", "GE.Survival.ShepherdPlay", "GE.Survival.ShepherdLand", "GE.Survival.Camp", "GE.Survival.CrashWatch", "GE.Survival.Hold", "GE.Survival.LoopScene.Editor", "GE.Survival.ShepherdRoom", "GE.Survival.Terrain", "GE.Survival.One", "GE.Survival.Rig", "GE.Survival.Move", "GE.Survival.AnimMix", "GE.Survival.FireScene", "GE.Survival.Inventory", "GE.Survival.Loop", "GE.Survival.Loop.Editor", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "references": ["GE.Survival.Core", "GE.Survival.Shepherd", "GE.Survival.ShepherdPlay", "GE.Survival.ShepherdLand", "GE.Survival.Camp", "GE.Survival.CrashWatch", "GE.Survival.Hold", "GE.Survival.LoopScene.Editor", "GE.Survival.ShepherdRoom", "GE.Survival.Terrain", "GE.Survival.One", "GE.Survival.Rig", "GE.Survival.Move", "GE.Survival.AnimMix", "GE.Survival.FireScene", "GE.Survival.Inventory", "GE.Survival.Loop", "GE.Survival.Swarm", "GE.Survival.Loop.Editor", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

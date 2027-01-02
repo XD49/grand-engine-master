@@ -81,6 +81,11 @@ namespace GE.Survival.Shepherd
 
         bool Skip(Collider c) => notWorld != null && notWorld(c) || c.attachedRigidbody && !c.attachedRigidbody.isKinematic; // loose wood stops nobody
         static bool Land(Collider c) => c is TerrainCollider || c is MeshCollider m && !m.convex;
+        /// <summary>How far somebody can be thrown that way: not past the last place with something solid under it, 30 m down at most</summary>
+        public float Solid(Vector3 from, Vector3 way, float m)
+        {
+            float ok = 0f; for (float x = Mathf.Min(0.5f, m); ; x = Mathf.Min(x + 0.5f, m)) { Casts++; if (!Physics.Raycast(from + way * x + Vector3.up * 3f, Vector3.down, 33f, FightBits.World, QueryTriggerInteraction.Ignore)) return ok; ok = x; if (x >= m) return m; }
+        }
         /// <summary>The same for a long thing that lies: a thin trunk or snag (a capsule) is not ground to it</summary>
         public float Under(Vector3 at, float over) { thin = true; float y = Ground(at, over); thin = false; return y; }
         bool thin;

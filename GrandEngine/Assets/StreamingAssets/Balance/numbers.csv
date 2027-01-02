@@ -506,6 +506,9 @@ swing.turn_deg_s,60,degrees a second it turns to him as it winds up; in the last
 swing.thick_m,0.25,m: half the thickness of the staff as it hits,0.05,1
 swing.weight_m,0.5,m: half the size of the weight on the staff: it hits too,0.05,2
 swing.hand_down_m,2.2,m: how much lower than in Art's clip its hand goes as the staff comes down: 0 = Art's; higher = the staff lies flatter and reaches him nearer,0,3
+swing.reach_m,6.4,m from its middle: nobody farther out is hit by a swing (the Lead 2 Jan: Art's 6.4),2,10
+swing.throw_m,3.5,m a hit of the staff throws him along the way the staff goes (Coder 3 stand-in); 0 = not,0,12
+swing.down_s,1.2,s he lies on the ground and gets up after such a hit: no walking and no gun (Coder 3 stand-in),0.3,6
 swing.set,9,which set of swings plays: the rows with this number in Tables/shepherd_swings.csv (9 = Art v09; each swing has its own seconds there),0,999
 shepherd.core_near_m,0.05,m: a round that passes the open core this near still hits it; the cage bars do not stop it,0,0.5
 roll.safe_from_s,0.05,s after he presses his roll until no attack can hurt him (Lead stand-in),0,0.5

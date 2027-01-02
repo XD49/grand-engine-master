@@ -41,20 +41,20 @@ namespace GE.Survival.Shepherd
         public void Stop() { Phase = SwingPhase.Off; Target = -1; t = 0f; }
 
         /// <summary>One step. clear: nothing solid between two points; say: what happened, where, to whom. False: it is over, nobody is in reach</summary>
-        public bool Step(float dt, Vector3 at, SquadEyes eyes, IReadOnlyList<Seen> players, Func<Vector3, Vector3, bool> clear, Action<PatrolEventKind, Vector3, int, float> say)
+        public bool Step(float dt, Vector3 at, SquadEyes eyes, IReadOnlyList<Seen> players, Func<Vector3, Vector3, bool> clear, Action<PatrolEventKind, Vector3, int, float, Vector3> say)
         {
             while (Phase != SwingPhase.Off)
             {
-                var m = Move; if (Phase == SwingPhase.Winds && t <= 0f) { Target = InReach(at, eyes, out _); say(PatrolEventKind.SwingWinds, at, Target, 0f); }
+                var m = Move; if (Phase == SwingPhase.Winds && t <= 0f) { Target = InReach(at, eyes, out _); say(PatrolEventKind.SwingWinds, at, Target, 0f, default); }
                 float part = Mathf.Min(dt, Mathf.Max(0f, Long - t)), was = t; t += part; dt -= part; bool done = t >= Long - 1e-5f;
                 switch (Phase)
                 {
                     case SwingPhase.Winds:
                         float turn = Mathf.Min(part, Mathf.Max(0f, Long - m.HoldS - was)); if (turn > 0f && eyes.Players.TryGetValue(Target, out var k) && k.Now) { Way = Flat.Toward(Way, Aim(at, k.At, m.AimXM), n.swingTurnDegS * turn); Lift = Mathf.Clamp(k.At.y - at.y, -1.5f, 1.5f); }
-                        if (!done) return true; Phase = SwingPhase.Strikes; t = 0f; hit.Clear(); thud = m.ThudS > 0f; say(PatrolEventKind.SwingStrikes, at, Target, dt); continue;
+                        if (!done) return true; Phase = SwingPhase.Strikes; t = 0f; hit.Clear(); thud = m.ThudS > 0f; say(PatrolEventKind.SwingStrikes, at, Target, dt, default); continue;
                     case SwingPhase.Strikes: case SwingPhase.Follows:
                         float gone = Phase == SwingPhase.Follows ? m.StrikeS : 0f; Reap(m, at, gone + was, gone + t, dt, players, clear, say);
-                        if (thud && gone + t >= m.ThudS - 1e-4f) { thud = false; var p = PoseAt(m, m.ThudS, out _); say(PatrolEventKind.SwingSlams, World(at, p.Hand + p.Dir * LongM), Target, dt + gone + t - m.ThudS); }
+                        if (thud && gone + t >= m.ThudS - 1e-4f) { thud = false; var p = PoseAt(m, m.ThudS, out _); say(PatrolEventKind.SwingSlams, World(at, p.Hand + p.Dir * LongM), Target, dt + gone + t - m.ThudS, default); }
                         if (!done) return true; t = 0f; if (Phase == SwingPhase.Strikes) { Phase = SwingPhase.Follows; continue; } from = m.At(SwingMove.Follow, 1f, out _); if (Last && m.RestS > 0f) { Phase = SwingPhase.Rests; continue; } break;
                     default: if (!done) return true; break;
                 }
@@ -75,11 +75,12 @@ namespace GE.Survival.Shepherd
         }
         /// <summary>s since the strike began</summary>
         StaffAt PoseAt(SwingMove m, float s, out float frame) => Low(s <= m.StrikeS ? m.At(SwingMove.Strike, s / Mathf.Max(0.01f, m.StrikeS), out frame) : m.At(SwingMove.Follow, (s - m.StrikeS) / Mathf.Max(0.01f, m.FollowS), out frame));
-        // he stands higher or lower than its feet: the end near the ground goes to his ground. swing.hand_down_m: the hand comes lower than in Art's clip, the end stays
-        StaffAt Low(StaffAt p) { float down = n.swingHandDownM; if (Lift == 0f && down == 0f) return p; float y = p.Hand.y + p.Dir.y * LongM, w = Mathf.Clamp01((4f - y) / 3f); if (w == 0f) return p; float along = Mathf.Clamp01(Vector3.Dot(p.Weight - p.Hand, p.Dir) / LongM); p.Hand.y -= w * down; p.Dir = (p.Dir * LongM + Vector3.up * (w * (Lift + down))).normalized; p.Weight.y += w * (Lift * along - down * (1f - along)); return p; }
+        // he stands higher or lower than its feet: the end near the ground goes to his ground. swing.hand_down_m: the hand comes lower than in Art's clip, and as far back as the end needs to stay where Art has it: a flatter staff reaches no further out
+        StaffAt Low(StaffAt p) { float down = n.swingHandDownM; if (Lift == 0f && down == 0f) return p; float y = p.Hand.y + p.Dir.y * LongM, w = Mathf.Clamp01((4f - y) / 3f); if (w == 0f) return p; float along = Mathf.Clamp01(Vector3.Dot(p.Weight - p.Hand, p.Dir) / LongM); var d = p.Dir * LongM; float l = Mathf.Sqrt(d.x * d.x + d.z * d.z), v = Mathf.Clamp(d.y + w * (Lift + down), -LongM, LongM), back = l < 1e-3f ? 0f : Mathf.Sqrt(LongM * LongM - v * v) - l; var way = l < 1e-3f ? Vector3.zero : new Vector3(d.x, 0f, d.z) / l;
+            var shift = way * (back * Mathf.Clamp01(l)); p.Hand -= shift + Vector3.up * (w * down); p.Dir = (way * (l + back) + Vector3.up * v).normalized; p.Weight += Vector3.up * (w * (Lift * along - down * (1f - along))) - shift * (1f - along); return p; }
         public Vector3 World(Vector3 at, Vector3 p) => at + new Vector3(Way.z, 0f, -Way.x) * p.x + Vector3.up * p.y + Way * p.z;
 
-        void Reap(SwingMove m, Vector3 at, float s0, float s1, float after, IReadOnlyList<Seen> players, Func<Vector3, Vector3, bool> clear, Action<PatrolEventKind, Vector3, int, float> say)
+        void Reap(SwingMove m, Vector3 at, float s0, float s1, float after, IReadOnlyList<Seen> players, Func<Vector3, Vector3, bool> clear, Action<PatrolEventKind, Vector3, int, float, Vector3> say)
         {
             if (s0 >= m.HarmS) return; int k0 = Mathf.CeilToInt(s0 * ReapsAS - 1e-3f), k1 = Mathf.CeilToInt(Mathf.Min(s1, m.HarmS) * ReapsAS - 1e-3f); // fixed moments: the same whatever the frame time
             for (int k = k0; k < k1 || s1 >= m.HarmS && k == k1; k++)
@@ -87,12 +88,18 @@ namespace GE.Survival.Shepherd
                 var q = PoseAt(m, k / (float)ReapsAS, out _); Vector3 a = World(at, q.Hand - q.Dir * ShortM), b = World(at, q.Hand + q.Dir * LongM), w = World(at, q.Weight);
                 foreach (var p in players)
                 {
-                    if (!p.There || hit.Contains(p.Player)) continue; float tall = Mathf.Max(2f * BodyR, p.TallM); Vector3 low = p.At + Vector3.up * BodyR, high = p.At + Vector3.up * (tall - BodyR);
+                    if (!p.There || hit.Contains(p.Player) || Flat.Dist(at, p.At) > n.swingReachM) continue; float tall = Mathf.Max(2f * BodyR, p.TallM); Vector3 low = p.At + Vector3.up * BodyR, high = p.At + Vector3.up * (tall - BodyR);
                     if (Gap(a, b, low, high, out var on, out var him) > n.swingThickM + BodyR && Gap(w, w, low, high, out on, out him) > n.swingWeightM + BodyR) continue;
-                    hit.Add(p.Player); var chest = at + Vector3.up * (Lift + ChestM); if (clear != null && !clear(chest, him)) { say(PatrolEventKind.SwingStopped, on, p.Player, 0f); continue; } // a trunk, a rock or a wall takes it
-                    float late = after + Mathf.Max(0f, s1 - k / (float)ReapsAS); say(Core.Dodge.Covers(p.RolledS - late) ? PatrolEventKind.SwingDodged : PatrolEventKind.SwingHits, on, p.Player, late); // judged once, when it first meets him: in his roll's safe window it goes through him
+                    hit.Add(p.Player); var chest = at + Vector3.up * (Lift + ChestM); if (clear != null && !clear(chest, him)) { say(PatrolEventKind.SwingStopped, on, p.Player, 0f, default); continue; } // a trunk, a rock or a wall takes it
+                    float late = after + Mathf.Max(0f, s1 - k / (float)ReapsAS); say(Core.Dodge.Covers(p.RolledS - late) ? PatrolEventKind.SwingDodged : PatrolEventKind.SwingHits, on, p.Player, late, Travel(m, at, k / (float)ReapsAS, on, a, b, p.At)); // judged once, when it first meets him: in his roll's safe window it goes through him
                 }
             }
+        }
+        // the flat way the staff goes at the place where it meets him: that is how he is thrown. The slam comes down on him: it throws him away from the machine, never to its feet
+        Vector3 Travel(SwingMove m, Vector3 at, float s, Vector3 on, Vector3 a, Vector3 b, Vector3 him)
+        {
+            if (m.ThudS > 0f) return Flat.Dir(at, him); const float E = 1f / ReapsAS; float u = Mathf.Clamp01(Vector3.Dot(on - a, b - a) / (b - a).sqrMagnitude); Vector3 P(float x) { var q = PoseAt(m, x, out _); return World(at, q.Hand + q.Dir * Mathf.Lerp(-ShortM, LongM, u)); }
+            var v = P(s + E) - P(Mathf.Max(0f, s - E)); var f = new Vector3(v.x, 0f, v.z); return f.magnitude > 0.5f * v.magnitude && f.sqrMagnitude > 1e-8f ? f.normalized : Flat.Dir(at, him);
         }
         /// <summary>m between two straight pieces; the nearest point on each</summary>
         public static float Gap(Vector3 a, Vector3 b, Vector3 c, Vector3 d, out Vector3 on, out Vector3 other)
