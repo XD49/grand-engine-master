@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.ShepherdPlay",
+    "rootNamespace": "GE.Survival.Shepherd",
+    "references": ["GE.Survival.Core", "GE.Survival.Shepherd"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.ShepherdLand",
+    "rootNamespace": "GE.Survival.Shepherd",
+    "references": ["GE.Survival.Core", "GE.Survival.Shepherd", "GE.Survival.ShepherdPlay", "GE.Survival.Terrain", "GE.Survival.Move", "GE.Survival.Snow", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Swarm", "GE.Survival.Camp"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

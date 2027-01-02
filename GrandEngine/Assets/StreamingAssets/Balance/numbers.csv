@@ -486,6 +486,186 @@ grid.rock_allow_m,0.15,m a piece may overlap a rock or a trunk at its edge and s
 grid.block_stones,2,stones one stone block costs (FOUNDATION-1; back when it is taken up),1,12
 grid.block_margin,2,squares drawn round every standing piece of a build of blocks,1,6
 grid.reach_down_m,2,m a block or a piece on the ground reaches down to the earth at most,0.5,6
+shepherd.winch_s,1.1,seconds it winches the hammer up before a blow (PATROL-MAKE-1; all its rows work only with patrol.make on once the patrol reads it; director tunes),0.1,20
+shepherd.windup_s,1.5,seconds it winds up for the one heavy swing; again each time it has walked (Art's clip of 1 Jan),0,30
+shepherd.swing_plant_s,1.2,seconds of the swing until the staff stands planted upright; then the weight goes up for the first blow (Art's clip of 1 Jan),0,30
+shepherd.lose_s,8,BAND 3: seconds without any of its eyes seeing a player until they are forgotten; all forgotten = it draws its staff out and goes back to its patrol (the Lead 2 Jan: a start),0.5,120
+shepherd.known_day_m,90,SIGHT: m it goes on seeing a player it already fights by day (the director: far); 0 = no farther than it finds one,0,500
+shepherd.known_night_m,50,SIGHT: the same at night or in fog and thick snowfall; its lamp shot out halves it,0,500
+shepherd.keep_m,25,BAND 1: m within which it stays planted (the Lead 2 Jan: a start),1,500
+shepherd.keep_margin_m,2,BAND 2 begins so many m beyond keep_m and ends at keep_m,0,50
+shepherd.follow_after_s,5,BAND 2: seconds the nearest player it sees is beyond that until it draws its staff out and comes,0,120
+shepherd.follow_x,3,BAND 2: its speed after them as times of shepherd.walk_ms (the Lead 2 Jan: a start),0.1,20
+shepherd.walk_max_s,10,BAND 2: seconds of walking after which it plants again wherever it stands (the director 2 Jan: a try); 0 = it walks until it is near,0,120
+shepherd.plant_hold_s,8,BAND 2: seconds it then stays planted before it comes on; the drop that is coming still comes (Coder 3's stand-in),0,120
+shepherd.last_wakes,6,THE LAST HIT (the director 2 Jan: an idea to try): before it draws its staff out to follow somebody it drops the charged hammer once more and that wakes so many; never more than the cap; 0 = no last hit,0,40
+shepherd.sight_by_rollers,1,SIGHT: 1 = what a roller sees the Shepherd knows too; 0 = it goes by its own eye alone and its rollers attack whom they see without it,0,1
+shepherd.plant_range_m,12,WALKING FORM: a player this near is planted on at once; following it comes this near first (the Lead 2 Jan: a start),0,200
+shepherd.plant_wait_s,3,WALKING FORM: seconds it faces a player it has just found inside keep_m before it plants all the same; a shot ends the wait,0,120
+shepherd.pull_out_s,2,seconds to draw its staff out after the fight,0.1,20
+shepherd.death_burst_s,1.2,DEATH BY CORE: seconds the core blazes up before it bursts,0,20
+shepherd.death_core_s,5,DEATH BY CORE: seconds from its death until the body is a wreck,0,120
+shepherd.death_body_s,6,DEATH BY BODY: seconds from its death until the body is a wreck,0,120
+shepherd.core_1_share,0.75,CORE STAGE 1 cracked: under this part of its own health,0,1
+shepherd.core_2_share,0.5,CORE STAGE 2 badly cracked: under this part,0,1
+shepherd.walk_ms,0.26,m/s on good ground (the director 2 Jan: half of Art's heavy walk of 0.51),0.05,10
+shepherd.clip_speed,0.5,how fast it moves: wind-up; swing; plant; haul and the turn of its body (the blows have their own seconds: wake_s in Tables/shepherd_tiers.csv); 1 = as Art made the clips (the director 2 Jan: x0.5),0.1,3
+shepherd.wakes_a_blow,2,rollers one blow wakes (the director 2 Jan: 2 each blow; the seconds from blow to blow are wake_s in Tables/shepherd_tiers.csv),0,10
+shepherd.shake_plant,1,how hard the camera shakes beside it as the staff plants; 0 = not,0,2
+shepherd.shake_blow,0.7,the same at each blow of the hammer,0,2
+shepherd.shake_step,0.18,the same at each footfall,0,2
+shepherd.shake_strike,0.9,the same when its charged strike comes down; a pulse shakes as a blow does,0,2
+shepherd.shake_reach_m,45,m from it where no shake is felt any more,1,300
+shepherd.shake_s,0.7,seconds a shake lasts,0.05,5
+shepherd.shake_deg,2.5,degrees the view turns at a shake of 1,0,15
+strike.hammer_x_m,1.56,m to the right of its middle where the hammer meets the ground: every ring is centred there (Art's block model; changes with a new clip),-5,5
+strike.hammer_z_m,1.8,the same: m ahead of its middle,-5,8
+strike.up_m,3,m above or below the hammer's ground a body is still hurt by a strike: a jump does not save; a high wall does,0.5,20
+strike.walls_stop,0,1 = a wall between him and the hammer saves him; 0 = the strike goes through the ground under it (Coder 3 stand-in),0,1
+strike.call_harm,20,CALL SLAM: harm as the hammer is driven in and the rollers are called (the Lead 2 Jan: a start),0,500
+strike.call_radius_m,3,CALL SLAM: m round the hammer,0,20
+strike.call_push_m,1.5,CALL SLAM: m it pushes him away from the staff; he stays on his feet (the director 2 Jan),0,10
+strike.pulse_radius_m,4,PULSE: m round the hammer,0,20
+strike.pulse_push_m,1.5,PULSE: m it pushes him away from the hammer; he stays on his feet,0,10
+strike.pulse_harm,5,PULSE: harm,0,500
+strike.charge_near_m,6,CHARGED SLAM: m from the hammer that is too near,0,20
+strike.charge_hold_s,3,CHARGED SLAM: seconds he may stay that near (seen) before it begins (Coder 3 stand-in),0,30
+strike.charge_s,4.5,CHARGED SLAM: seconds from its beginning to the blow,0.3,20
+strike.charge_spread_s,0.5,CHARGED SLAM: up to so many seconds shorter or longer each time so it is no rhythm,0,5
+strike.charge_radius_m,5.7,CHARGED SLAM: m round the hammer (the director 2 Jan),0,20
+strike.charge_harm,40,CHARGED SLAM: harm,0,500
+strike.charge_throw_m,3.5,CHARGED SLAM: m it throws him away from the hammer; 0 = not,0,12
+strike.charge_down_s,1.2,CHARGED SLAM: seconds he lies and gets up: no walking and no gun,0.3,6
+strike.charge_rest_s,1,CHARGED SLAM: seconds it then does nothing (shepherd.hurt_rest_s comes on top),0,20
+strike.scatter_m,3.5,CHARGED SLAM: m it throws rollers in the ring outward,0,12
+strike.scatter_s,3,CHARGED SLAM: seconds they then attack nobody and join no wall,0,30
+strike.scatter_harm,0,CHARGED SLAM: harm to rollers in the ring; 0 = they are only thrown about,0,500
+lamp.on,1,1 = its lamp can be shot out (a try: the director 2 Jan); 0 = the lamp is plain iron,0,1
+lamp.night_sight_x,0.5,what is left of the Shepherd's OWN sight at night with its lamp out; by day and for its rollers nothing changes,0,1
+shepherd.core_near_m,0.05,m: a round that passes the open core this near still hits it; the cage bars do not stop it,0,0.5
+shepherd.lamp_kick_deg,25,degrees one round throws its lamp; away from the shot; on top of the clip's own swing,0,90
+shepherd.lamp_kick_settle_s,1.5,seconds until that swing has died out,0.1,10
+shepherd.lamp_kick_beat_s,0.8,seconds the kicked lamp takes once out and back,0.2,5
+shepherd.lamp_break_kick_x,1.6,the round that breaks it throws it this many times as far,0,5
+shepherd.lamp_hinge_ahead_deg,45,most degrees the kicks may add ahead or behind (a stand-in until Art 2 names his hinge's limits),0,120
+shepherd.lamp_hinge_side_deg,30,most degrees the kicks may add to a side (a stand-in until Art 2 names his hinge's limits),0,120
+shepherd.lamp_dead_deg,35,degrees the head of a broken lamp drops and hangs,-90,90
+shepherd.armour_bright,1,times the light its bone white plates give back: 1 = Art 2's colour as made; on a grey day that looks grey (a look to try),0.2,6
+shepherd.charge_look,0,how the charged strike shows on its weight: 0 = the weight glows brighter and brighter; 1 = it spins round the staff (Art 2's two looks; the director has not picked),0,1
+shepherd.head_crit_x,1.5,A CRITICAL HIT: its cowl is off and a round meets the bare head: times the harm to the body (the director 2 Jan: a try); nothing else has a multiplier,0,10
+roll.safe_from_s,0.05,s after he presses his roll until no attack can hurt him (Lead stand-in),0,0.5
+roll.safe_s,0.2,s his roll keeps him safe from every attack even if it goes through him (the director 2 Jan: 0.2); 0 = never,0,1
+shepherd.swarm_lost_s,3,seconds its swarm stands lost when it dies,0,60
+shepherd.lost_stand_s,8,seconds it stands and looks round after it lost everyone; then it wanders on (Lead stand-in; number Coder 3),0,300
+shepherd.turn_deg_s,90,degrees a second its hood turns,5,1000
+shepherd.search_hit,210,harm by ALL players together that makes it come and look; about a third of a magazine (the director 2 Jan: a threshold; Lead stand-in); a lost plate or drive does it at once,0,5000
+shepherd.search_hit_s,5,seconds within which that harm adds up,0.1,120
+shepherd.search_turn_deg_s,30,degrees a second its hood and then its body turn to where the shots came from,1,360
+shepherd.search_hold_s,1.5,seconds it stares that way before it walks,0,30
+shepherd.search_s,60,seconds it looks round once it is there; then it wanders on (as patrol.shot_visit_s),1,600
+shepherd.search_m,8,m round the place it looks,1,60
+shepherd.search_look_s,6,seconds at each spot (as patrol.shot_search_look_s),0,60
+sight.hood_m,2,m over the ground: the eye in the Shepherd's hood (Lead stand-in),0.2,8
+sight.roller_m,0.9,m over the ground: a roller's iris (Lead stand-in),0.1,4
+sight.every_s,0.2,seconds from one look to the next,0.02,2
+sight.chest_share,0.62,share of the player's height now: the first point looked for (the chest),0.1,1
+sight.head_share,0.92,the same: the second point (the head); so a low wall does not hide one who stands,0.1,1
+wander.home_m,80,m from where it was made that it stays within,10,2000
+wander.leg_least_m,15,m from one stop to the next at least,2,500
+wander.leg_most_m,40,the same at most,2,500
+wander.stand_least_s,4,seconds it stands at a stop at least,0,600
+wander.stand_most_s,12,the same at most,0,600
+wander.look_deg,60,degrees to each side its hood sweeps while it stands,0,180
+wander.arrive_m,2,m from a stop that counts as there,0.2,20
+wander.give_up_s,20,seconds longer than the walk should take before it drops a stop it cannot reach,1,300
+rise.near_m,4,m from the Shepherd a roller comes up at the nearest,0,100
+rise.far_m,10,the same at the farthest (the director 2 Jan: 4 to 10 m),1,200
+rise.from_player_m,6,m: the snow swells no nearer to any player than this,0,100
+rise.under_m,1.5,m: a player this near to the bulge as it bursts: it swells elsewhere instead,0,20
+rise.apart_m,1.2,m from any other roller,0,20
+rise.bulge_s,1,seconds the snow swells before it bursts; nothing can hit it yet,0,30
+rise.rise_s,0.5,seconds from the burst until it stands; every hit then is a core hit,0,30
+rise.tries,24,places tried at a blow; none good: it wakes nobody,1,200
+pile.on,0,1 = rollers pile up; 0 = they never do (they go round; snap onto metal and eat wood in their way),0,1
+pile.unit_m,0.9,m: one roller's size in a pile,0.1,5
+pile.layer_m,0.78,m each further layer adds,0.05,5
+pile.join_s,1.5,seconds from one roller joining a pile to the next,0.05,30
+guard.join_s,1.5,the same in the Shepherd's guard wall,0.05,30
+guard.near_m,12,m from the Shepherd: only rollers this near build its wall,0,200
+guard.player_m,10,m: a roller this near to a player never leaves the attack,0,200
+guard.front_m,3,m from the Shepherd to its wall,0.5,30
+guard.hold_s,6,seconds after the last hit on the Shepherd or its wall until the wall comes apart,0,120
+guard.again_s,10,seconds after that before it builds again,0,300
+guard.turn_deg,45,degrees the shots must come from beside the wall before it moves over,5,180
+guard.open_deg,45,degrees the wall may stand aside of an open side towards the shots; 0 = right before the hole; 180 = always towards the shots (the director 2 Jan: the rollers protect the open side; stand-in),0,180
+guard.side_s,3,seconds of harm counted to choose which player the wall faces,0.1,60
+guard.keep_attacking,2,rollers that always stay in the attack before any goes to the wall (Coder 3's stand-in),0,60
+guard.arrive_m,2,m from the wall's foot that counts as being there,0.1,20
+guard.walk_on,1,THE WALKING GUARD (the director 2 Jan: a try): 1 = part of its rollers go round it while its staff is out of the ground; 0 = all go on chasing,0,1
+guard.walk_share,0.5,share of its living rollers that guard it then,0,1
+guard.walk_least,2,but at least so many if it has them,0,60
+guard.walk_ring_m,4,m from the Shepherd to its walking guard,1,20
+guard.walk_reach_m,8,m: a player this near to the Shepherd is attacked by its walking guard,0,50
+guard.walk_margin_m,2,m farther he must get before they let him go,0,20
+guard.walk_arc_deg,160,degrees of the ring they stand on; the middle is towards the players it sees,0,360
+guard.walk_gap_deg,20,degrees at least between two of them,0,90
+roller.move_ms,2.4,m/s it rolls in snow (Systems stand-in 1 Jan; SHEPHERD-FIGHT-1),0.1,20
+roller.climb_ms,1.2,m/s on metal at any angle and up a pile,0.1,10
+roller.over_m,1.5,m: it gets over anything this low without a pile,0,10
+roller.radius_m,0.45,m: half its size,0.1,3
+roller.leap_m,4,m from him it winds up for a leap,0.5,20
+roller.windup_s,0.8,seconds it gathers itself before the leap (the warning),0,10
+roller.leap_ms,9,m/s of the leap,1,40
+roller.leap_up_m,0.6,m it rises in the leap,0,5
+roller.overshoot_m,1,m the leap goes past the place he stood in,0,10
+roller.bite_m,0.75,m from him that the leap hits,0.1,5
+roller.bite,14,health a leap costs him,0,500
+roller.recover_s,1.2,seconds it lies after a leap,0,20
+roller.leap_most,5,that wind up or leap at the same time,1,200
+roller.stuck_s,3,seconds without getting nearer before they pile up at what is in the way,0.5,60
+roller.gnaw_s,6,health a second its spikes take from wood,0,1000
+roller.gnaw_most,2,rollers that eat one piece at the same time,0,50
+pile.far_m,6,m round him in which they pile up when he stands high,1,50
+pile.wait_m,2.5,m from the foot that counts as waiting to join,0.5,20
+pile.over_s,0.8,seconds from one going over the top to the next,0,20
+shepherd.step_up_m,1.1,m: the highest step or ledge it walks up (its legs reach about 1.2),0.2,1.2
+shepherd.step_down_m,1.1,m: the same down,0.2,1.2
+shepherd.slope_deg,35,degrees: the steepest slope over 3 m it walks; steeper it goes round,5,45
+shepherd.body_half_m,0.95,m: half the width it needs between trunks and walls,0.5,2
+shepherd.step_slow,0.6,share of its speed while it climbs a high step,0.1,1
+shepherd.snow_share,0.4,how much deep snow slows it; 1 = as much as the player; 0 = not,0,1
+shepherd.slope_share,0.5,how much an uphill slows it; the same,0,1
+shepherd.wind_share,0.3,how much a headwind slows it; the same,0,1
+shepherd.water_m,0.8,m of open water it still wades; deeper it goes round,0,3
+shepherd.ice_least_m,0.3,m of ice over deep water that bears it; thinner it goes round,0,2
+shepherd.press_share,0.8,share of the loose snow one of its steps packs,0,1
+shepherd.foot_half_m,0.4,m: half the width of its print,0.1,1
+shepherd.lean_deg,5,degrees it leans into a wind of 20 m/s,0,20
+shepherd.staff_furrow_m,0.18,m: how deep the dragged staff cuts into loose snow,0,0.5
+shepherd.staff_furrow_half_m,0.13,m: half the width of that furrow,0.05,0.5
+shepherd.damaged_share,0.5,a module with less than this part of its health left shows itself damaged (smoke; sparks; a faster heart),0,1
+shepherd.core_flicker_share,0.25,CORE STAGE 3 about to go: under this part of its own health; it flickers,0,1
+shepherd.core_bright,3,how bright the core is just before it goes; 1 = as when whole; it rises as its health falls (the director 2 Jan; number Coder 3),0.1,20
+shepherd.core_leak_s,22,puffs of red vapour a second out of a core that is nearly lost (a third of it at half its health; none above); 0 = none,0,60
+shepherd.hurt_1_share,0.75,under this part of its body's health the first wound opens and smokes (Coder 3 stand-in like all hurt_ rows),0,1
+shepherd.hurt_2_share,0.5,the second wound; from here they spit sparks,0,1
+shepherd.hurt_3_share,0.25,the third wound: it is nearly done,0,1
+shepherd.hurt_smoke_s,14,puffs of smoke a second from each wound at its worst; 0 = none,0,60
+shepherd.hurt_limp_deg,9,degrees its body drops to one side at each stride at the third wound (a third of it at the first),0,30
+shepherd.hurt_hood_deg,24,degrees its hood hangs at the third wound (a third of it at the first),0,60
+shepherd.hurt_walk_x,0.6,its walking speed at the third wound as a part of its own (between at the others); 1 = not slower,0.1,1
+shepherd.hurt_rest_s,0.5,s longer it rests after a charged strike for each wound; 0 = not,0,5
+roller.snow_share,0.4,how much deep snow slows a roller; 1 = as much as the player,0,1
+roller.slope_share,0.5,how much an uphill slows a roller; the same,0,1
+roller.wind_share,0.6,how much a headwind slows a roller; the same,0,1
+shepherd.planted_turn_deg_s,0,degrees a second its body turns while the staff stands in the ground (0: only its hood turns so going round it pays),0,360
+fight.rifle_least,8,health: the least a round does in the fight's room (Systems stand-in 1 Jan),0,1000
+fight.rifle_most,12,health: the most a round does in the fight's room before the magazine,0,1000
+fight.magazine_add,4,health the magazine adds to each round in the fight's room,0,1000
+fight.away_m,60,m from his start to the Shepherd in the fight's room,20,110
+fight.home_m,20,m round its place in which it wanders in the fight's room,2,80
+shepherd.plate_magazines,1.5,magazines of the base rifle one plate takes (the director 2 Jan); its health comes from this and rifle.magazine and a round's harm to a plate; enemy_parts.csv may give a plate its own,0.05,20
+fight.piece_health,300,health of a wall or block in the fight's room,1,100000
 tree.stump_high_m,0.3,m of trunk a felled tree leaves standing (stand-in),0.1,1
 tree.stump_share,0.5,share of its tree's axe strokes that takes a stump out; rounded up (stand-in),0.1,2
 tree.stump_digs,8,digs of the shovel that take a stump out; thick or thin (stand-in),1,60

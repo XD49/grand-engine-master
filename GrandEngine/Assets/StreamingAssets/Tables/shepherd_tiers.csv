@@ -1,0 +1,9 @@
+id,health,walk_least,walk_most,wake_s,cap,wall,source
+tier_1,2800,5,7,4,20,6,health = the BODY pool (the director 2 Jan: 2800; 1.3 times a tier is a stand-in); the director 1 Jan: 5 to 7 awake; one each 4 s (2 Jan); up to 20; about 6 in the wall
+tier_2,3640,6,8,3.6,20,6,stand-in (Systems pages 1 Jan)
+tier_3,4730,7,9,3.2,24,6,stand-in (Systems pages 1 Jan)
+tier_4,6150,8,10,2.8,24,6,stand-in (Systems pages 1 Jan)
+tier_5,8000,9,11,2.4,28,10,stand-in (Systems pages 1 Jan)
+tier_6,10400,10,12,2,28,10,stand-in (Systems pages 1 Jan)
+tier_7,13520,11,13,1.8,32,10,stand-in (Systems pages 1 Jan)
+tier_8,17570,12,14,1.6,40,15,stand-in (Systems pages 1 Jan)
