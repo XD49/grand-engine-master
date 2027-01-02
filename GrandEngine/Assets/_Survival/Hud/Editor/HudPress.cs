@@ -38,12 +38,15 @@ namespace GE.Survival.Hud.EditorTools
             // the check's own save file: the game's own save is never written, and no question waits at the start
             gpSave = Path.Combine(Path.GetTempPath(), "ground_press_gate.sav");
             Environment.SetEnvironmentVariable("GE_START_SAVE", Path.Combine(Path.GetTempPath(), "ground_press_none.sav"));
+            // the sheet's flame check takes 1 ms a frame in play, but 400 steps (23 ms) where there is no window: timed as in play
+            CrashWatch.CrashWatchSheet.FlameMs = 1f;
             Begin("ground_press.txt", RunGroundPress());
         }
 
         static string gpSave = "";
         static readonly List<double> gpMs = new List<double>();
         static readonly List<double> gpFrame = new List<double>();
+        static readonly List<PcFrame> gpTrace = new List<PcFrame>();
         static readonly Dictionary<string, int> gpWords = new Dictionary<string, int>();
 
         // how far everything in a circle lies over the land, by name; the tree's root and the thing's own shape are in both readings
@@ -215,6 +218,7 @@ namespace GE.Survival.Hud.EditorTools
                     order.Add(new Vector2Int(i, j));
             order = order.OrderBy(k => Mathf.Abs(k.x) + Mathf.Abs(k.y)).ThenBy(k => k.y).ToList();
             var levels = new Dictionary<int, int>();
+            pcNext = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
             foreach (var k in order)
             {
                 int lv = 0;
@@ -232,10 +236,15 @@ namespace GE.Survival.Hud.EditorTools
                 set++;
                 levels[lv] = levels.TryGetValue(lv, out int n) ? n + 1 : 1;
                 float f0 = Time.realtimeSinceStartup;
+                int gc = GC.CollectionCount(0);
                 yield return null;
                 gpFrame.Add((Time.realtimeSinceStartup - f0) * 1000.0);
+                gpTrace.Add(new PcFrame { Ms = gpFrame[gpFrame.Count - 1], What = $"{name}, block {set} at {k}, garbage collected {GC.CollectionCount(0) - gc}" });
             }
             gpLast = s;
+            yield return null;
+            if (UnityEngine.Profiling.Profiler.enabled)
+                PcTables(gpTrace, name, 40.0);
             yield return Kept(2.5);
             Say(set > 1, $"{name}: {set} of 25 blocks set, {refused} refused; on the levels {string.Join(", ", levels.OrderBy(x => x.Key).Select(x => $"{x.Key * GridBuild.StepM:0} m: {x.Value}"))}");
             GpTrunks(name, g, s);
@@ -385,6 +394,14 @@ namespace GE.Survival.Hud.EditorTools
             fdBag = Object.FindAnyObjectByType<LoopInventory>();
             gpMs.Clear();
             gpFrame.Clear();
+            gpTrace.Clear();
+            // -pressTrace: the profiler is on, so the slow frames name their calls
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-pressTrace") >= 0)
+            {
+                UnityEditorInternal.ProfilerDriver.profileEditor = false;
+                UnityEditorInternal.ProfilerDriver.enabled = true;
+                UnityEngine.Profiling.Profiler.enabled = true;
+            }
             gpWords.Clear();
             Say(g && fdBag && fdBag.Inv != null, "the builder is in the world and he has a pack");
             if (!g || !fdBag || fdBag.Inv == null)
@@ -415,6 +432,8 @@ namespace GE.Survival.Hud.EditorTools
 
             Log($"COST one call that sets a block, all in it: {gpMs.Average():0.0} ms on average, {gpMs.Max():0.0} ms the dearest of {gpMs.Count}; of it the press with all that rides {g.PressMsMost:0.0} ms the dearest");
             Log($"COST the frame after each block (batch, so no picture is waited for): {gpFrame.Average():0.0} ms on average, {gpFrame.Max():0.0} ms the dearest");
+            PcWrite("", gpTrace);
+            UnityEngine.Profiling.Profiler.enabled = false;
             Say(g.PressMsMost < 8f, $"no press takes more than 8 ms of a frame ({g.PressMsMost:0.0} ms)");
             Log($"RODE wood {g.RodeWood}, things {g.RodeThings}, trees {g.RodeTrees}, players {g.RodePlayers}");
             Log($"WORDS {(gpWords.Count == 0 ? "nothing was refused" : string.Join("; ", gpWords.OrderByDescending(x => x.Value).Select(x => $"{x.Value} x {x.Key}")))}");
