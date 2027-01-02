@@ -174,11 +174,15 @@ namespace GE.Survival.Loop.Grid
 
         // ---------------- take down (right mouse) ----------------
         /// <summary>The beam or brace under the crosshair, if it is nearer than any other piece</summary>
+        const float TieM = 0.04f; // BEAM-WALK-3: the floor wins a tie with the beam it lies on
         public GridBeam AimedBeam()
         {
             var cam = one.Valley.Camera; var ray = cam ? cam.AimRay : new Ray(Camera.main.transform.position, Camera.main.transform.forward);
             if (!FrameRay(ray, reachM + 4f, out _, out var hb, out var hit)) return null;
-            foreach (var f in Physics.RaycastAll(ray, hit.distance, ~0, QueryTriggerInteraction.Ignore)) { var fl = f.collider.GetComponent<GridFloor>(); if (fl && fl.Standing) return null; } // a floor in front: the floor's
+            // BEAM-WALK-3: a floor laid on a beam shares the beam's top 8 cm (both tops at BaseY): from above both are hit at the same
+            // distance and the beam won the tie (the beam came down when he aimed at the floor's middle). A floor up to TieM behind the
+            // beam's hit now wins; the beam's side and underside are still the beam (no floor within 4 cm behind them)
+            foreach (var f in Physics.RaycastAll(ray, hit.distance + TieM, ~0, QueryTriggerInteraction.Ignore)) { var fl = f.collider.GetComponent<GridFloor>(); if (fl && fl.Standing) return null; } // a floor in front: the floor's
             return hb;
         }
         // Right()'s part: true when it took (or refused) a beam or brace

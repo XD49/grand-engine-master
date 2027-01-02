@@ -349,6 +349,32 @@ namespace GE.Survival.Loop.EditorTools
                     }
                     Note($"floor beside, the steep look at the snow under the square, two levels: {off} of {all} one square off or none ({string.Join(", ", offs)})");
                     Check(all > 0, $"floor beside: the steep look read ({off} of {all} off)");
+                    // BEAM-WALK-3, row I: right mouse through the crosshair on floors that lie on the high beam (squares 3 and 4 of y -4, top k{kH}; he stands on 4):
+                    // he gets what he sees: the floor's top or its edge, the floor; the beam's underside or side, the beam
+                    float yT = g.BaseY(A, V(3, -4), kH); var bI = BeamOn(V(4, -4), 0);
+                    bool fI = g.FloorOk(A, V(4, -4), kH, g.BaseY(A, V(4, -4), kH), out string whyI2) && g.SetFloor(A, V(4, -4), kH, g.BaseY(A, V(4, -4), kH)); // his footing: the beam's other floor
+                    IEnumerator FloorI() { if (!g.FloorAt(A, V(3, -4), kH)) { g.FloorOk(A, V(3, -4), kH, yT, out _); g.SetFloor(A, V(3, -4), kH, yT); } yield return Frames(3); }
+                    IEnumerator Take(string what, Vector2 sq, float y, bool wantFloor)
+                    {
+                        yield return FloorI(); if (!BeamOn(V(4, -4), 0)) { Beam(V(4, -4), -1, kH, true, "row I: the high beam laid again"); yield return Frames(3); }
+                        var fl = g.FloorAt(A, V(3, -4), kH); var bm = BeamOn(V(4, -4), 0); yield return Look(sq, y);
+                        GridBuild.GateRight = true; yield return Frames(4); yield return Seconds(0.3f);
+                        bool floorGone = !fl, beamGone = !bm;
+                        Check(wantFloor ? floorGone && !beamGone : beamGone || (!floorGone && g.LastLine.Contains("beam")), $"row I, {what}: right mouse takes the {(wantFloor ? "floor" : "beam")} (floor {(floorGone ? "taken" : "stands")}, beam {(beamGone ? "taken" : "stands")}; '{g.LastLine}')");
+                        if (!wantFloor) Check(!floorGone || beamGone, $"row I, {what}: the floor is not what came down ({(floorGone ? "floor taken" : "floor stands")})");
+                    }
+                    Check(bI && fI, $"row I: the high beam there and a floor laid on it at (4,-4) k{kH} ({(fI ? "yes" : whyI2)})");
+                    if (bI && fI)
+                    {
+                        yield return FloorI(); { var pI = g.CellWorld(A, new Vector2(4f, -4f)); pI.y = yT + 0.1f; pl.Teleport(pI, 0f); yield return Seconds(1.2f); } // Place() snaps to the earth, so he is put on the floor and lands there Check(pl.transform.position.y > yT - 0.1f, $"row I: he stands on the floor at (4,-4) (feet {pl.transform.position.y:0.00}, floor top {yT:0.00})");
+                        yield return Take("standing on the next floor, the middle of a floor on the beam, from above", new Vector2(3f, -4f), yT, true);
+                        yield return Take("standing on the next floor, the floor's edge beside the beam, from above", new Vector2(3f, -3.62f), yT, true);
+                        yield return Take("standing on the next floor, the floor's far end on the beam, from above", new Vector2(2.6f, -4f), yT, true);
+                        yield return Stand(new Vector2(3f, -6.5f));
+                        yield return Take("beside it on the snow, the floor's underside beside the beam, from below", new Vector2(3f, -4.38f), yT - 0.08f, true);
+                        yield return Take("beside it on the snow, the beam's underside under the floor, from below", new Vector2(3f, -4f), yT - 0.20f, false); // the beam spans yT-0.22..yT: a point 2 cm inside, the underside is what the ray meets
+                        yield return Take("beside it on the snow, the beam's side under the floor", new Vector2(3f, -4.12f), yT - 0.16f, false);
+                    }
                 }
                 g.Hold(GridBuild.Piece.Wall); CursorGate.Driven = false; GridBuild.GateLocked = false; if (!inOn) GateInput.End(); yield return Frames(3);
             }
