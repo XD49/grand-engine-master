@@ -220,9 +220,17 @@ namespace GE.Survival.Loop.Grid
             if (box != null) { Give(box.Root, Piece.Box); if (gun && box.Mags + box.Shells > 0) gun.TopUp(box.Mags, box.Shells, 999, 999); if (gun && box.Rifle > 0) gun.TopUpRifle(box.Rifle, 999); if (box.C != null && box.C.Box == box) box.C.Box = null; if (box.On) box.On.Unride(box.Root); Boxes.Remove(box); Destroy(box.Root.gameObject); Removed++; Say("the ammo box taken back (its ammo to you, what fits)"); Sfx.Play("pickup_rustle", Me, 0.5f); return; }
             var fl = AimedFloor(out float fd);
             var w = AimedWall(fd);
+            // PLAY-FIX-17 (switch grid.take_floor_on_wall): a hold on a wall with a floor on it takes that floor
+            var onIt = FloorOnWall.On ? FloorRestingOn(w) : null;
+            if (onIt != null)
+            {
+                fl = onIt;
+                w = null;
+            }
             if (fl != null && w == null)
             {
                 if (!CanTakeFloor(fl, out var whyF)) { Refuse(whyF); return; }
+                if (onIt != null) FloorOnWall.Taken++;
                 fl.S.Floors.Remove(fl); Give(fl, Piece.Floor); var fat = fl.transform.position; Destroy(fl.gameObject); Removed++;
                 Reshape(fl.S, fl.K, fl.Level - Up(fl.S)); Support(fl.S, fat); Say($"the floor unit taken up: its sticks back ({Have("stick")} sticks)"); Sfx.Play("log_drop_snow", fat, 0.4f, 1.2f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
             }
