@@ -651,6 +651,7 @@ namespace GE.Survival.Loop.Grid
                             if (Mathf.Abs(kk.x - f.K.x) + Mathf.Abs(kk.y - f.K.y) != 1) continue;
                             bt = t; s = sl; k = kk; lv = f.Level; top = f.TopY; at = p;
                         }
+                if (s == null && BeamOn) AimFloorBeside(ray, lim, ref s, ref k, ref lv, ref top, ref at); // BEAM-1: beside a bare beam, only when nothing else is found
                 if (s == null) { aimWhy = FloorHint; return; }
             }
             if (PieceAt(s, k, lv - Up(s))) top = BaseY(s, k, lv); // a wall right under it: on its top

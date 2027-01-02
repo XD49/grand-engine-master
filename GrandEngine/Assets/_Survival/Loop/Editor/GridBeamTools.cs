@@ -291,6 +291,65 @@ namespace GE.Survival.Loop.EditorTools
                     GridBuild.GateLeft = true; yield return Frames(4);
                     Check(BeamOn(V(1, -2), 0), $"walk 2 fault 1: left mouse lays it: the row goes on past the 1 m beam ({g.LastLine})");
                 }
+                // floor beside a bare beam (home's yes 2 Jan), through the crosshair: row H (y -4, x 1..4): a short column's beam low, a tall column's beams over it
+                var hLo = Col(V(1, -4)); GridWall hHi = null; int kH = 0; int wl = 0; string whyW = "";
+                if (hLo && g.WallOk(A, V(4, -4), out wl, out whyW)) { for (int i = 0; i < 4 && (hHi == null || kH < Top(hLo) + 2); i++) { hHi = g.SetWall(A, V(4, -4), wl); kH = hHi ? hHi.Level + 2 : 0; wl = kH; } } else Note($"no wall at (4,-4): {(hLo ? whyW : "no column")}");
+                Check(hLo && hHi && kH >= Top(hLo) + 2, $"row H: a column at (1,-4) and wall pieces stacked at (4,-4), their top higher by 1 m or more (k{(hLo ? Top(hLo) : 0)}, k{kH})");
+                if (hLo && hHi && kH >= Top(hLo) + 2)
+                {
+                    int kL = Top(hLo); float yL = g.BaseY(A, V(2, -5), kL), yH = g.BaseY(A, V(2, -5), kH);
+                    Beam(V(1, -4), 1, kL, true, $"row H: the low beam, squares 1,2, top k{kL}");
+                    IEnumerator Stand(Vector2 at, float up = 0f) { var p = g.CellWorld(A, at); p.y = (up > 0f ? up : H(p.x, p.z)) + 0.2f; pl.Place(p, 0f); yield return Seconds(1.2f); }
+                    IEnumerator Look(Vector2 sq, float y) { var p = g.CellWorld(A, sq); p.y = y; yield return GateInput.LookAt(cam, p, 0.4f, 600); yield return Seconds(0.3f); yield return GateInput.LookAt(cam, p, 0.4f, 600); yield return Seconds(0.3f); }
+                    string Said() => $"{(g.AimOk ? "green" : "'" + g.AimWhy + "'")}, at {g.AimK} k{g.AimLevel}";
+                    g.Hold(GridBuild.Piece.Floor); yield return Frames(2);
+                    yield return Stand(new Vector2(2f, -6.5f)); yield return Look(new Vector2(2f, -5f), yL);
+                    Check(g.AimOk && g.AimK == V(2, -5) && g.AimLevel == kL, $"floor beside: a bare beam, from the ground 1.5 m off, the south side: green on the square beside ({Said()})");
+                    yield return Stand(new Vector2(-2f, -5f)); yield return Look(new Vector2(2f, -5f), yL);
+                    Check(g.AimOk && g.AimK == V(2, -5), $"floor beside: the same square from 4 m ({Said()})");
+                    yield return Stand(new Vector2(4.5f, -3f)); yield return Look(new Vector2(2f, -3f), yL);
+                    Check(g.AimOk && g.AimK == V(2, -3), $"floor beside: the north side, from the ground 2.5 m off ({Said()})");
+                    yield return Stand(new Vector2(1f, -7f)); yield return Look(new Vector2(1f, -7f) + new Vector2(0.3f, 0.2f), H(g.CellWorld(A, new Vector2(1.3f, -6.8f)).x, g.CellWorld(A, new Vector2(1.3f, -6.8f)).z));
+                    Check(!g.AimOk && g.AimWhy.Contains("beam"), $"floor beside: a look at the snow 2 squares and more from any beam gives no square ({Said()})");
+                    // the steep look, one level: standing close, aimed at the snow right under a square beside the beam
+                    int off1 = 0, all1 = 0; var offs1 = new List<string>();
+                    foreach (var st in new[] { new Vector2(1.5f, -6.3f), new Vector2(2.6f, -6.8f), new Vector2(1.4f, -1.7f), new Vector2(2.5f, -1.2f) })
+                    {
+                        yield return Stand(st);
+                        foreach (var sq in st.y < -4f ? new[] { V(1, -5), V(2, -5) } : new[] { V(1, -3), V(2, -3) })
+                        {
+                            var gp = g.CellWorld(A, sq); yield return Look(sq, H(gp.x, gp.z)); all1++;
+                            if (!g.AimOk || g.AimK != sq) { off1++; offs1.Add($"{sq}->{(g.AimOk ? g.AimK.ToString() : "'" + g.AimWhy + "'")}"); }
+                        }
+                    }
+                    Note($"floor beside, the steep look at the snow under the square, one level: {off1} of {all1} one square off or none ({string.Join(", ", offs1)})");
+                    Check(all1 > 0, $"floor beside: the steep look, one level, read ({off1} of {all1} off)");
+                    yield return Stand(new Vector2(2f, -6.5f)); yield return Look(new Vector2(2f, -5f), yL); GridBuild.GateLeft = true; yield return Frames(4);
+                    var fS = g.FloorAt(A, V(2, -5), kL); Check(fS, $"floor beside: left mouse lays it ({g.LastLine})");
+                    Check(!g.FloorOk(A, V(2, -6), kL, yL, out string whyM) && whyM.Length > 0, $"floor beside: one square further out is still refused, as the 4 m room's middle ('{whyM}')");
+                    if (fS) { yield return Stand(new Vector2(2f, -5f), fS.TopY); yield return Look(new Vector2(1f, -3f), yL); }
+                    Check(g.AimOk && g.AimK == V(1, -3), $"floor beside: standing at beam height (on that floor), the far side across the beam ({Said()})");
+                    // two levels: the tall column's beams over the low one
+                    Beam(V(4, -4), -1, kH, true, $"row H: the high beam, squares 4,3, top k{kH}"); Beam(V(2, -4), -1, kH, true, "row H: the high beam, squares 2,1, over the low one");
+                    yield return Stand(new Vector2(3f, -7f)); yield return Look(new Vector2(3f, -5f), yH);
+                    Check(g.AimOk && g.AimK == V(3, -5) && g.AimLevel == kH, $"floor beside: two levels over each other, the nearer crossing wins: the high beam's level ({Said()})");
+                    yield return Look(new Vector2(1f, -5f), yL);
+                    Check(g.AimK == V(1, -5) && g.AimLevel == kL, $"floor beside: two levels, aimed at the low level's square: the low beam's level ({Said()})");
+                    // the steep look: at the snow right under the square beside; how often the square is one off
+                    int off = 0, all = 0; var offs = new List<string>();
+                    foreach (var st in new[] { new Vector2(3.5f, -6.2f), new Vector2(2.5f, -6.8f), new Vector2(4f, -7.5f) })
+                    {
+                        yield return Stand(st);
+                        foreach (var sq in new[] { V(2, -3), V(3, -3), V(4, -3), V(3, -5), V(4, -5) })
+                        {
+                            if (g.FloorAt(A, sq, kL) || g.FloorAt(A, sq, kH)) continue;
+                            var gp = g.CellWorld(A, sq); yield return Look(sq, H(gp.x, gp.z)); all++;
+                            if (g.AimK != sq) { off++; offs.Add($"{sq}->{g.AimK}"); }
+                        }
+                    }
+                    Note($"floor beside, the steep look at the snow under the square, two levels: {off} of {all} one square off or none ({string.Join(", ", offs)})");
+                    Check(all > 0, $"floor beside: the steep look read ({off} of {all} off)");
+                }
                 g.Hold(GridBuild.Piece.Wall); CursorGate.Driven = false; GridBuild.GateLocked = false; if (!inOn) GateInput.End(); yield return Frames(3);
             }
             File.WriteAllLines(Path.Combine(dir, "stills.txt"), notes); Done();
