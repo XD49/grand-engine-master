@@ -19,7 +19,16 @@ namespace GE.Survival.One
             public bool FireLit; public Vector3 FirePos; public float ClockT; public bool ClockPaused;
         }
 
-        public static string Path => System.IO.Path.Combine(Application.persistentDataPath, "survival_one_debug.sav");
+        // SAVE-SAFE-2 (the Lead 2 Jan): in the Editor only, a check names its own file in GE_DEBUG_SAVE (read on every ask), so Alt+F5/F9 under a
+        // check never touch his save; the name is cleared whenever play ends, early stops too. A built game always uses its one file.
+        public static string Path { get {
+#if UNITY_EDITOR
+            string own = System.Environment.GetEnvironmentVariable("GE_DEBUG_SAVE"); if (!string.IsNullOrEmpty(own)) return own;
+#endif
+            return System.IO.Path.Combine(Application.persistentDataPath, "survival_one_debug.sav"); } }
+#if UNITY_EDITOR
+        [UnityEditor.InitializeOnLoadMethod] static void ForgetOwnSave() { UnityEditor.EditorApplication.playModeStateChanged += m => { if (m == UnityEditor.PlayModeStateChange.ExitingPlayMode || m == UnityEditor.PlayModeStateChange.EnteredEditMode) System.Environment.SetEnvironmentVariable("GE_DEBUG_SAVE", null); }; }
+#endif
 
         // SAVE-SAFE-1 (the Lead 1 Jan): the save is written whole to <file>.tmp beside it and closed; only then does it take the old one's place
         // (File.Replace keeps the old one as <file>.bak; a Move when there is none). A write or a swap that throws leaves the old save as it was

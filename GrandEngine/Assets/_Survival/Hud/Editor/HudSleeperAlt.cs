@@ -158,9 +158,9 @@ namespace GE.Survival.Hud.EditorTools
         {
             GateInput.Begin();
             yield return Frames(3);
-            string path = OneSave.Path, aside = path + ".gate_kept";
-            bool had = File.Exists(path);
-            if (had) File.Copy(path, aside, true);
+            string real = OneSave.Path; bool had = File.Exists(real); var realAt = had ? File.GetLastWriteTimeUtc(real) : System.DateTime.MinValue; // SAVE-SAFE-2: his save is only looked at
+            System.Environment.SetEnvironmentVariable("GE_DEBUG_SAVE", System.IO.Path.Combine(Application.temporaryCachePath, "sleeper_alt_check.sav"));
+            string path = OneSave.Path; File.Delete(path); File.Delete(path + ".bak");
             var was = World();
             var saved = him.position;
             yield return WithAlt(Key.F5);
@@ -177,13 +177,8 @@ namespace GE.Survival.Hud.EditorTools
             string flakes = Changed(was.FindAll(s => s.StartsWith("flakes")), World().FindAll(s => s.StartsWith("flakes")));
             Say(gone > 15f && back < 4f && O.LastSay.StartsWith("loaded"), $"Alt+F9 loads, the switch off ({O.LastSay}): he was {gone:0} m away, now {back:0.0} m from where he saved");
             Say(flakes == "", $"Alt+F9 leaves the falling snow alone {flakes}");
-            if (had)
-            {
-                File.Copy(aside, path, true);
-                File.Delete(aside);
-            }
-            else File.Delete(path);
-            Say(File.Exists(path) == had, $"the save of a play by hand is as before ({(had ? "put back" : "there was none")})");
+            File.Delete(path); File.Delete(path + ".bak"); System.Environment.SetEnvironmentVariable("GE_DEBUG_SAVE", null);
+            Say(path != real && File.Exists(real) == had && (!had || File.GetLastWriteTimeUtc(real) == realAt), $"the save of a play by hand is untouched, the check used its own ({(had ? "his save not written" : "there was none")})");
             // today the key only sets the clock back in this world; the real new start is Coder 3's to build
             bool heard = RifleOut();
             var gun = Object.FindAnyObjectByType<LoopGun>();
