@@ -71,7 +71,8 @@ namespace GE.Survival.Searcher.EditorTools
             body = Object.FindAnyObjectByType<ColdBody>(); foreach (var d in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) d.enabled = false;
             Say($"switches: no_air_ball {FireAirGlow.On}, torch_light_at_tip {TorchTip.On}, airglow {ForestLook.AirGlow}, airshafts {ForestLook.AirShafts}, light_follows_warmth {FireLight.On}, torch {LoopTorch.On}"); Check(FireAirGlow.On && TorchTip.On, "both are on without a row in his file");
             var c = one.Clock; c.Set(DayClock.DayS(c.S) + 0.35f * DayClock.NightS(c.S)); Say($"FORCED: the clock set to {c.Face}"); yield return Wait(8f);
-            yield return Fire(); yield return Torch();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-fbGround") >= 0) { yield return Ground(); yield break; }
+            yield return Fire(); yield return Torch(); yield return Ground();
         }
 
         static IEnumerator Fire()
@@ -113,6 +114,36 @@ namespace GE.Survival.Searcher.EditorTools
             // the wind puts a let-go stick to embers at once: no flame, no lamp to judge
             var hook = wood.W.WindHook; wood.W.WindHook = _ => (Vector2.right, 0f); Say("FORCED: no wind at the wood for the set down and the throw");
             yield return Down(p, "set down", () => wood.SetDown()); p = Stick(); yield return Frames(2); wood.TakeIntoHand(p); Lit(p); yield return Wait(2f); yield return Down(p, "thrown", () => wood.ThrowTop()); wood.W.WindHook = hook;
+        }
+        // what puts a let-go stick out: the numbers of the fire's own rule (WoodFire, case Burning) on the step a part stops flaming
+        static string Rule(WoodPiece p, int i)
+        {
+            var s = wood.W.Set; var g = p.S[i]; float self = s.selfShare * s.kjPerKg * 2f * Mathf.Sqrt(g.Kg0 * g.Kg) / wood.W.LifeS(p.LifeCm);
+            return $"own heat {self:0.000} + from others {g.QOther:0.000} kW, needs {wood.W.KeepNeed(p.FireCm):0.000} ({p.FireCm:0.0} cm to the fire, {p.Cm:0.0} cm drawn; at {p.Cm:0.0} cm it would need {wood.W.KeepNeed(p.Cm):0.000}); wood left {g.Kg / Mathf.Max(1e-5f, g.Kg0) * 100f:0}%, turns to embers at {s.emberShare * 100f:0}%; wet {g.Wet:0.00}, snow over it {g.Cover:0.00}, buried {g.Buried}";
+        }
+        static IEnumerator Ground()
+        {
+            var away = Flat(Him.position - Biggest().transform.position).normalized; var at = Him.position + away * 30f; at.y = cw.T.Player.SupportHeight(at.x, at.z); float yaw = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg; cw.T.Player.Teleport(at + Vector3.up * 0.1f, yaw); one.Valley.Camera.ResetView(yaw); yield return Wait(3f);
+            bool fat = WoodFire.FatSticksOn; Say($"THE GROUND: fire.fat_sticks {fat}");
+            yield return LetGo("as his file", false, null); WoodFire.FatSticksOn = false; yield return LetGo("FORCED fire.fat_sticks off", false, null); WoodFire.FatSticksOn = fat;
+            // the game's own way to keep it: changing to the weapon lays the torch at his feet and keeps it lit (LoopModes, LoopTorch.KeepLit)
+            yield return LetGo("laid down and kept lit", true, "torch_4_lit_on_ground");
+        }
+        static IEnumerator LetGo(string what, bool keep, string still)
+        {
+            var p = Stick(); yield return Frames(2); wood.TakeIntoHand(p); Lit(p); yield return Wait(3f); if (!p.S.Any(s => s.S == SegState.Burning)) { Say($"  {what}: NOT JUDGED, it went out in the hand"); yield break; }
+            wood.DropAll(); if (keep) LoopTorch.I.KeepLit(p); float t0 = Time.time, held = -1f, last = 0f, most = 0f, old = 0f, lift = 0f; int n = 0; bool told = false; string was = ""; 
+            while (Time.time - t0 < 12f)
+            {
+                int b = System.Array.FindIndex(p.S, s => s.S == SegState.Burning); if (b >= 0) { last = Time.time - t0; was = Rule(p, b); } else if (!told) { told = true; Say($"  {what}: no flame after {Time.time - t0:0.00} s, held {p.Held}, wind {wood.WindMs:0.0} m/s. Its last flaming step: {was}"); }
+                if (held < 0f && !p.Held) held = Time.time - t0;
+                Keep(); yield return new WaitForEndOfFrame(); if (p.Held || b < 0) continue;
+                var v = FireView.All.Where(o => o && o.isActiveAndEnabled && !o.Held && o.Feet.Count > 0 && o.Lamp).OrderBy(o => (o.transform.position - p.Mid).magnitude).FirstOrDefault(); if (!v || (v.transform.position - p.Mid).magnitude > 1.5f || !TorchTip.Flame(v, out var f)) continue;
+                var l = v.Lamp.transform.position; n++; most = Mathf.Max(most, Flat(l - f).magnitude); lift = l.y - f.y; old = Mathf.Max(old, Flat(v.transform.position - f).magnitude);
+                if (still != null && n == 60) { one.Valley.Camera.ResetView(one.Valley.Camera.Yaw); var c = p.Mid + Vector3.up * 1.6f - Him.forward * 3f; TorchTip.On = false; FireAirGlow.On = false; yield return Frames(3); Still(still + "_before", c, p.Mid); TorchTip.On = true; FireAirGlow.On = true; yield return Frames(3); Still(still + "_after", c, p.Mid); }
+            }
+            Say($"  {what}: down after {held:0.00} s, last flame at {last:0.00} s, {n} frames with a flame on the ground"); if (n > 0) Check(most < 0.05f, $"{what}: on the ground the lamp is at most {most:0.00} m beside the flame and {lift:0.00} m over it (the old place {old:0.00} m beside)"); else if (keep) Check(false, $"{what}: it burns on the ground");
+            wood.W.Pieces.Remove(p); yield return Wait(1f);
         }
         static WoodPiece Stick() { var q = Him.position + Him.forward * 0.6f + Vector3.up * 0.3f; var k = WoodFire.Kinds.First(o => o.kind == "stick"); var p = wood.W.MakeOf("stick", k.cm, k.len, 0f, q - Vector3.right * k.len * 0.5f, q + Vector3.right * k.len * 0.5f); Lit(p); wood.W.Pieces.Add(p); return p; }
         static IEnumerator Down(WoodPiece p, string what, System.Func<bool> go)
