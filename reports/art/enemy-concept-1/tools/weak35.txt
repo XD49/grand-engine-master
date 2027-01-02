@@ -1,0 +1,12 @@
+In the strike the head tips down and you see the ROOF of the cowl. The hint is gone in 2 and squeezed to two thin lines in 1. True for any hint on the front face.
+2 SHORT reads a little like a helmet with a glowing visor. The machine must never read as a man in armour. 1 LONG reads as a box with vents, safer.
+1 LONG: through the upper slot you can make out a dark lump at 6 m. Not a clear brain, but not nothing. 2 SHORT shows only the fluid band and the base.
+The night glow is a small light I added inside the cowl. The game needs a real light or a glowing strip for it; without one, at night you see only the lit glass in the opening.
+The mount is dark grey on dark grey. Foot plate, bolts and brackets are really there, but in plain colours they hardly read past 3 m. They will need the texture pass to show.
+The five outer wires run close together. From the side they read as one wire.
+1 LONG touches the new mount in places under the cowl (54 faces meet). Hidden while on; to tidy in the real build.
+2 SHORT drops the old cowl's back roof and side skirts: the head is bare black behind the cap. That is your "structure showing", but it is less armour than before.
+Glass clearance is 3.0 cm (was 4.1 in the 34 mockup), wires 1.2 cm under the roof: tight, lowered to give the lamp more room.
+From underneath both are closed by the foot plate. In 2 you see up into the glass from below the front lip: meant, that is the hint.
+Mockup on a copy of v15. Nothing exported, nothing in Unity. Only the hood changed; the other seven plates are untouched.
+My pick: 2 SHORT if the visor read does not bother you (best hint, lightest, most lamp room). Else 1 LONG.

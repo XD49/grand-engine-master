@@ -2,7 +2,18 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-34: the canister's angle (three readings) and a head cowl made to fit (newest)
+## STATUS 2 Jan 2027, SHEPHERD-35: the head cowl as a designed plate, two designs, canister square to the head (newest)
+
+Director picked reading B on 34 ("Square to the head"). A and C are dropped. MOCKUPS on copies of v15; nothing exported; waits for his yes on the shape, then v16.
+Built by `tools/head35.py` (`DES=1|2 CHECK=1`; blends go to a scratch folder):
+- 1 LONG: one bevelled slab running back into the old cowl, side skirts kept, closed all round, two vent slots show the cold light. Cowl 364 triangles, model 13,445. Lamp clears it by 3.1 cm (frame 676).
+- 2 SHORT: covers the weak place only, the black head shows behind; the light shows under the front edge. Cowl 84 triangles, model 13,165. Lamp clears it by 5.3 cm.
+Mount (same for both): collar, foot plate with four bolts on the nose barrel, two brackets to the head block, clamp bar on the head deck holding the five outer wires. Closed underneath by the foot plate.
+Checks, every frame 402 to 1840: nothing touches the canister or the cowl; glass clearance 3.0 cm.
+Weak points `tools/weak35.txt` (in the strike you see the roof, the hint is gone; 2 reads a little like a helmet visor; the night glow needs a real light in the game; the mount hardly reads in plain dark grey). Numbers and the weak place centre `tools/nums35.txt`. My pick: 2, else 1.
+Stills by `tools/rend35.sh` with `tools/look35.py` (look26 + night + a glow light). Sheets (git-ignored): `SHEPHERD35_cowl_a.jpg` (weak points, the two compared), `_b.jpg` (the hint at 10 m day and night, underneath), `_c.jpg` (the mount, numbers). Built by `tools/shep35.py`.
+
+## STATUS 2 Jan 2027, SHEPHERD-34: the canister's angle (three readings) and a head cowl made to fit
 
 Director on 33: "Should the brain attach perpendicularly with the body? ... this also means we have to redesign the head armor to fit the brain weak point". Plate pause lifted for the head cowl (`Plate_1_Hood`) only. MOCKUPS on copies of v15; nothing exported; waits for his pick.
 Three readings, built side by side by `tools/head34.py` (`OPT=A|B|C CHECK=1`, blends go to a scratch folder):
