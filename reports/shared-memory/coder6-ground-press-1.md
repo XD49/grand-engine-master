@@ -1,6 +1,6 @@
 ---
 name: coder6-ground-press-1
-description: "Coder 6, 2 Jan 2027: GROUND-PRESS-1 (foundation shapes the land) plan page sent to the Lead; no code until the Lead's yes"
+description: "Coder 6, 2 Jan 2027: GROUND-PRESS-1 (foundation shapes the land) built, switch OFF; newest state at the bottom; loophole closed"
 metadata:
   type: project
 ---
@@ -29,6 +29,8 @@ GROUND-PRESS-1 step 1 (plan page) is done: `side-session-notes/local_02a763ff-..
 **Why it is narrow:** every block also needs the land flat 0.5 m round it, so a neighbour in an edge row already asks for the same cut. The rule fills lone cubes, never an edge row. A full level floor on a slope = begin at the UPHILL edge.
 **How to apply:** open items: tree check red 7-8 cm (from 1.1 m), press time 8.3 ms needs a run alone, second player at one square seems to lose 2 stones (read, not tested). To test other numbers swap numbers.csv: -mySwitches ignores press_up_m.
 
+**Director, 2 Jan 2027 (through the Lead): "Step up for now."** An edge block never cuts deeper than 1 m; it goes one level higher. No exception to the three-sides rule. "For now" = may be asked again; nothing to build.
+
 ## Office beam work beside this branch (Lead, 2 Jan 2027)
 - Office builds the beam on `office/beam-1` from c342aa704, without ground press.
 - Keep GROUND-PRESS-1 off: GridColumns.cs, GridHammer.cs, Frame/FrameSheetRows.cs; GridBuild.cs Piece enum, AimFloorPiece call near line 624 and one ghost call; GridSave.cs const at line 19, one Capture call, one Restore call after line 77.
@@ -42,4 +44,23 @@ GROUND-PRESS-1 step 1 (plan page) is done: `side-session-notes/local_02a763ff-..
 - Stills and results: notes folder `beam-walk-1/`. No office file changes; faults go to the Lead; the report ends with "may the director play the beam, yes or no".
 - After it: timing run of GroundPressRule and GroundPress alone, announced to the Lead first.
 - Main fault: on stone blocks a load drops a beam held by a brace whose foot is on the ground (GridSave.cs:79 SetFloor counts before FoundCells at line 83). Office's to mend; then rerun `BeamWalk -beamBlock`.
-- NEXT: the timing run, waits until no other Unity is open or the Lead holds the others.
+
+## Timing and bank, 2 Jan 2027 (DONE, pushed 5927ea064 on survival/ground-press-1, switch OFF)
+- Timing alone: dearest press 7.8 ms (limit 8, thin), dearest whole placing call 20.7 ms.
+- Bank of a deep block (cut over 1 m) eases out over 4 m, row `grid.press_blend_deep_m` (stand-in): 62 -> 50 degrees; gate `GroundPressBank`; picture `stills/bank_2m_cut_before_after.png`.
+- Three-sides loophole CLOSED in 33c58da43 (2 Jan, the Lead's and the office's yes): one line in GridFoundLift.cs FoundLoad calls GridBuild.PressNeeds; silent with grid.press OFF. Small gap left: of two deep blocks side by side one can be taken.
+- Open: tree red 7 cm; wood 7 cm red in GroundPressRule "steps last" (new since the timing run; also red with blend_deep 2, so not the 4 m; one end of the stick hangs 14-18 cm); snow lies over the edge blocks when a floor is taken up and laid again in the same place (both blends); snow cones hang in the air on trees far from the player until he comes near (DeadForestView FeetFollow looks only at the 9 tiles round him; Coder 4's file).
+**Learned:** in a gate that lays two floors in one place, only the first one's picture is clean.
+**Learned:** the gate `FoundationLift` presses ALT+F5 into the REAL save and then the next start stops on "continue the last save?"; move that file aside after a run. Its red "two floor squares on wall pieces" is older than the loophole mend.
+
+## Second beam walk (Lead, 2 Jan 2027, DONE: verdict NO until one line is mended)
+- Pushed 07476ecf9 on `survival/beam-walk-2` (office/beam-1 84e422aad + my two check files HudBeamWalk.cs and HudBeamHand.cs; gates `HudGate.BeamWalk`, `HudGate.BeamHand`, each with `-beamBlock`). No office file changed.
+- The one fault: a row cannot go on past the far end of a 1 m beam (GridBeamSet.cs:57, K1 == K0 when Len is 1, so "far" is never true). Red on purpose: 4 lines slab, 3 block. After the office's mend rerun BeamWalk slab and block: all must be green.
+- Way round that works: take the 1 m beam down, lay 2 m.
+- Mended and proved: faults 1-5, 7-9. Fault 6 left out by agreement.
+- Notes folder `beam-walk-2/`. Run scripts in the scratchpad: beam2.sh, hand.sh.
+
+## Third beam walk (Lead, 2 Jan 2027, IN PROGRESS)
+- Office mend f61f06519 on `office/beam-1`. My branch `survival/beam-walk-3` = that + my checks, new file HudBeamOne.cs (gate `HudGate.BeamOne`, `-beamBlock`), not committed yet.
+- Six runs in the background: scratchpad one3.sh, walk3.sh, hand3.sh (each `slab block`); stills in notes `beam-walk-3/`; reports in reports/hud1/beam_{one,walk,hand}_{slab,block}.txt.
+- Report owed: YES or NO, faults first, three stills (room frame, cross, bridge).

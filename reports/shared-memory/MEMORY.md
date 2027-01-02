@@ -282,4 +282,5 @@
 - [Real face is the truth](real-face-is-the-truth.md) — 1 Jan: on his scanned face never invent/repaint features or eyes; fit mesh to scan first, then bake; show beside the scan
 - [Joint-16 play report](joint-16-play-report.md) — 2 Jan: logs not counted for columns, no beam, calm night, bloom head light, old start; WISH: a fire always draws enemies
 - [Walled fire rule](walled-fire-rule.md) — 2 Jan DECIDED: any fire machines can walk to draws them, a walled fire does not; replaces "only thaw fires"; thaw rollers stay
-- [Coder 6: GROUND-PRESS-1](coder6-ground-press-1.md) — 2 Jan 2027 APPROVED, being built behind grid.press OFF on survival/ground-press-1
+- [Coder 6: GROUND-PRESS-1](coder6-ground-press-1.md) — 2 Jan 2027 APPROVED, timing, bank, loophole done (33c58da43), grid.press OFF
+- [Brain in glass](story-holy-foundry.md) — 2 Jan 2027 DECIDED: higher-tier machines carry a human brain in a glass canister = the crit weak point; rollers and small ones have none; shown, never explained
