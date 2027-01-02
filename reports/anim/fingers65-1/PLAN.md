@@ -1,0 +1,108 @@
+# FINGERS65-1: does the Mixamo full-finger skeleton (65) fit our game? (Coder 5, 2 Jan 2027)
+
+Preparation only. Nothing in the game is changed.
+
+## 1. What was uploaded on 20 Dec, and how
+
+Read back from the recorded browser steps and their screenshots.
+
+- File: `ArtSource/Characters/BaseMesh/v03/Mannequin_v03.fbx` (870 tris, mitten hands, T-pose, 47,052 bytes, md5 `aaa5177456cb0bd20364eef4c58ae8bb`).
+- Use Symmetry: on. Skeleton LOD: 2 Chain Fingers (41).
+- Markers, in a 1568 x 753 page (picture: `D:/Game Dev/art-out/body-own-1/fingers65/markers_20dec.png`):
+
+| Marker | Drag from | Drop at |
+|---|---|---|
+| Chin | 508, 305 | 688, 172 |
+| Wrist | 508, 343 | 540, 211 |
+| Elbow | 508, 381 | 598, 206 |
+| Knee | 508, 420 | 665, 385 |
+| Groin | 508, 458 | 688, 302 |
+
+- One pixel is about 5 mm on the body. If the page has another size, place them by the picture.
+- Download: FBX Binary, 30 fps, keyframe reduction none, character pose T-pose (picture: `download_settings_20dec.png`, same folder). Singles: With Skin. No clip slider was touched in the recorded steps.
+
+## 2. The clips
+
+`clips.csv` has every file: priority, our name, Mixamo source, length, tuned grip, and whether it plays. Matched by file content, not by name.
+
+- 119 clip files in the project. 101 play, 18 never do.
+- Two of the 101 are the same download, so the full set is 100 clips: **4 packs and 39 singles**, not 247.
+- Packs: Pro Rifle Pack (49 used), Male Locomotion (9), Pro Melee Axe (2), Great Sword (1).
+- Several singles share one name on Mixamo (Climbing, Falling, Getting Up, Picking Up, Braced Hang Shimmy). Pick those by length.
+- The injector and the shovel have no clip of their own. Code places the hand, so they are tuned grips to check, not downloads.
+
+## 3. The test
+
+### What to fetch, into `D:/Game Dev/art-out/body-own-1/fingers65/mixamo65/`
+
+Upload the same `Mannequin_v03.fbx`, same markers, symmetry on, **Skeleton LOD: Standard Skeleton (65)**. Same download settings as above.
+
+| Save as | From |
+|---|---|
+| `rigged_tpose.fbx` | the character file (T-pose) |
+| `idle aiming.fbx` | Pro Rifle Pack |
+| `run forward.fbx` | Pro Rifle Pack |
+| `Climbing Up Wall.fbx` | single, 2.00 s, With Skin |
+
+Take the whole Pro Rifle Pack zip on the new body: it is one download, and it holds the first three files. Today's four files wait in `fingers65/today/` under the same names.
+
+Look at the hand in Mixamo's preview before downloading. The v03 hand is a mitten, and Mixamo's 65 skeleton expects separate fingers. If it refuses the hand or the fingers lie in a heap, stop and send me a screenshot.
+
+### Step A: in Blender, no Unity
+
+`blender -b --factory-startup -P tools/anim/fingers65/compare_rigs.py -- <today> <mixamo65> rigged_tpose.fbx "idle aiming.fbx" "run forward.fbx" "Climbing Up Wall.fbx"`
+
+It prints, for each of the 41 shared joints, the distance at rest and through each clip; the left hand seen from the right hand; the turn of each hand; how much each finger joint moves; and each finger joint's distance from the wrist.
+
+### Step B: in Unity, on a test copy on this branch
+
+1. The new body beside the old one, with its own avatar and a copy of the controller. Nothing old is replaced.
+2. The same three clips on both, with the game's hand code on.
+3. Measure: left hand to its rifle socket, barrel to aim line, hands to the wall, palm points.
+4. Run the gates that hold the tuned grips: body gate, climb gate, free climb gate, axe gate, and the shovel and injector by stills.
+
+The code that reads finger roots (`HandAim`, `MixBody`, `LoopGrip`, `MixImport`) takes its palm direction from the index and thumb today. It switches to the index and little finger by itself as soon as those bones exist. So a palm can turn even if no joint has moved. Step B measures that apart: once as it is, once held to index and thumb.
+
+### What "same enough" means
+
+My limits, not yet agreed. They come from a real case: the v02 and v03 rigs of 20 Dec, same settings, almost the same markers.
+
+| v02 against v03 | At rest | idle aiming, max | run forward, max |
+|---|---|---|---|
+| Body, arms to the elbow, legs | 0 to 4 mm | 4 mm | 13 mm |
+| Wrists | 16 to 17 mm | 18 mm | 28 mm |
+| Left hand seen from the right | 32 mm | 27 mm | 25 mm |
+
+The wrist marker stood 3 px (15 mm) apart in those two uploads. So the joints go where the markers go, and the wrist marker matters most.
+
+| Measure | Swap the whole set | Redo the upload | Do not swap |
+|---|---|---|---|
+| Body, arms to the elbow, legs, at rest | 5 mm or less | 5 to 10 mm | over 10 mm twice |
+| Wrists at rest | 5 mm or less | 5 to 20 mm | over 20 mm twice |
+| The same joints through a clip | mean 7, max 15 mm | more | more, twice |
+| Hand turn at rest and in clips | 3 deg or less | 3 to 10 deg | over 10 deg twice |
+| Left hand seen from the right | 10 mm or less | 10 to 30 mm | over 30 mm twice |
+| In the game: left hand to its socket | within 5 mm and 3 deg of today | | not reachable by refitting |
+| In the game: barrel to aim line | within 0.5 deg of today | | |
+| In the game: hands to the wall | within 10 mm of today | | |
+| Gates | no red that is not red today | | |
+
+- All in the first column: fetch the 4 packs and 39 singles.
+- Body good, grips off: still a swap, but every tuned grip is fitted again.
+- Any "do not swap": our own skeleton plus three finger chains, clips kept.
+
+## The finger-length fix
+
+What it needs from this test:
+
+1. The wrist-to-joint distances of all five fingers on the 65 rig (the tool prints them). Today, right hand: index 52, 108, 154, 196 mm; thumb 38, 68, 112, 156 mm.
+2. From Art: the same table measured on the bare hand, which has real fingers.
+3. The fix slides finger joints along their own line and keeps every rest turn. Then the clips stay right.
+4. It must be done before the full swap, because the rifle's place in the hand is worked out from the index joints. Otherwise the grips are fitted twice.
+5. Art binds the gloves, the bare hands and the grey body to the new chains, and makes the five hand poses again.
+
+## Weak points
+
+- **The clips may add little finger motion.** In today's files the fingers hold one fixed bend in the rifle idle, the rifle run, the plain idle, eating and the overhead cut. They move in the climbs (30 to 85 deg at the index) and a little in the plain run. With the rifle in hand, Art's hand poses cover the clip's fingers anyway. The 65 set may be the same; the test shows it.
+- **Mitten against fingers.** The proof uses the mitten body so that only one thing changes. For the final rig a body with separate fingers may be needed, and another mesh can move the joints again.
+- **Another way, not proven.** Mixamo may take a body that already has its skeleton. Then we could upload our own 41 joints plus three finger chains, get full-finger clips, and no shared joint would move. Worth one try if the auto-rig misses the limits.

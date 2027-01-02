@@ -1,0 +1,120 @@
+priority,our_file,mixamo_source,length_s,tuned_grip,state
+1,act chop over,single: Heavy Weapon Swing.fbx,5.20,axe,plays
+1,act chop side,Great Sword Pack: Great Sword Slash,1.27,axe,plays
+1,idle,Rifle_Pack_49/idle.fbx,2.10,rifle (left-hand socket; right palm),plays
+1,idle aiming,Rifle_Pack_49/idle aiming.fbx,2.10,rifle (left-hand socket; right palm),plays
+1,run backward,Rifle_Pack_49/run backward.fbx,0.50,rifle (left-hand socket; right palm),plays
+1,run forward,Rifle_Pack_49/run forward.fbx,0.50,rifle (left-hand socket; right palm),plays
+1,run left,Rifle_Pack_49/run left.fbx,0.50,rifle (left-hand socket; right palm),plays
+1,run right,Rifle_Pack_49/run right.fbx,0.50,rifle (left-hand socket; right palm),plays
+1,sprint forward,Rifle_Pack_49/sprint forward.fbx,0.50,rifle (left-hand socket; right palm),plays
+1,walk backward,Rifle_Pack_49/walk backward.fbx,0.97,rifle (left-hand socket; right palm),plays
+1,walk forward,Rifle_Pack_49/walk forward.fbx,1.00,rifle (left-hand socket; right palm),plays
+1,walk left,Rifle_Pack_49/walk left.fbx,1.00,rifle (left-hand socket; right palm),plays
+1,walk right,Rifle_Pack_49/walk right.fbx,1.00,rifle (left-hand socket; right palm),plays
+2,idle plain,Male_Locomotion_10/idle.fbx,8.23,,plays
+2,jump down,Rifle_Pack_49/jump down.fbx,0.67,rifle (left-hand socket; right palm),plays
+2,jump loop,Rifle_Pack_49/jump loop.fbx,0.93,rifle (left-hand socket; right palm),plays
+2,jump up,Rifle_Pack_49/jump up.fbx,0.53,rifle (left-hand socket; right palm),plays
+2,run backward left,Rifle_Pack_49/run backward left.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,run backward right,Rifle_Pack_49/run backward right.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,run forward left,Rifle_Pack_49/run forward left.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,run forward right,Rifle_Pack_49/run forward right.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,run plain backward,Melee_Axe_47/unarmed run back.fbx,0.77,,plays
+2,run plain forward,Male_Locomotion_10/standard run.fbx,0.73,,plays
+2,run plain left,Male_Locomotion_10/left strafe.fbx,0.67,,plays
+2,run plain right,Male_Locomotion_10/right strafe.fbx,0.67,,plays
+2,sprint backward,Rifle_Pack_49/sprint backward.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,sprint backward left,Rifle_Pack_49/sprint backward left.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,sprint backward right,Rifle_Pack_49/sprint backward right.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,sprint forward left,Rifle_Pack_49/sprint forward left.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,sprint forward right,Rifle_Pack_49/sprint forward right.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,sprint left,Rifle_Pack_49/sprint left.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,sprint right,Rifle_Pack_49/sprint right.fbx,0.50,rifle (left-hand socket; right palm),plays
+2,turn 90 left,Rifle_Pack_49/turn 90 left.fbx,1.00,rifle (left-hand socket; right palm),plays
+2,turn 90 right,Rifle_Pack_49/turn 90 right.fbx,1.00,rifle (left-hand socket; right palm),plays
+2,turn plain left,Male_Locomotion_10/left turn 90.fbx,0.90,,plays
+2,turn plain right,Male_Locomotion_10/right turn 90.fbx,0.93,,plays
+2,walk backward left,Rifle_Pack_49/walk backward left.fbx,1.00,rifle (left-hand socket; right palm),plays
+2,walk backward right,Rifle_Pack_49/walk backward right.fbx,1.00,rifle (left-hand socket; right palm),plays
+2,walk forward left,Rifle_Pack_49/walk forward left.fbx,1.00,rifle (left-hand socket; right palm),plays
+2,walk forward right,Rifle_Pack_49/walk forward right.fbx,1.00,rifle (left-hand socket; right palm),plays
+2,walk plain backward,Melee_Axe_47/unarmed walk back.fbx,1.30,,plays
+2,walk plain forward,Male_Locomotion_10/walking.fbx,1.03,,plays
+2,walk plain left,Male_Locomotion_10/left strafe walking.fbx,1.03,,plays
+2,walk plain right,Male_Locomotion_10/right strafe walking.fbx,1.03,,plays
+3,climb box,Singles_14/climb/Climbing.fbx,2.27,climb (hands on edge or wall),plays
+3,climb braced drop,Singles_14/climb_exit/Braced Hang Drop.fbx,1.67,climb (hands on edge or wall),plays
+3,climb braced drop turned,Singles_14/climb_exit/Braced Hang Drop.fbx,1.67,climb (hands on edge or wall),plays
+3,climb braced to crouch,Singles_14/climb_exit/Braced Hang To Crouch.fbx,1.13,climb (hands on edge or wall),plays
+3,climb crouch to stand rifle,Singles_14/climb_exit/Crouch To Standing With Rifle.fbx,1.10,climb (hands on edge or wall),plays
+3,climb down,Singles_14/climb/Climbing Down.fbx,3.43,climb (hands on edge or wall),plays
+3,climb drop to freehang,single: Drop To Freehang.fbx,2.40,climb (hands on edge or wall),plays
+3,climb freehang,Singles_14/climb/Freehang Climb.fbx,3.87,climb (hands on edge or wall),plays
+3,climb freehang drop,single: Freehang Drop.fbx,1.33,climb (hands on edge or wall),plays
+3,climb hop,single: Jumping Up.fbx,0.83,climb (hands on edge or wall),plays
+3,climb low b,Singles_14/climb_low/Climbing B.fbx,3.83,climb (hands on edge or wall),plays
+3,climb to top,Singles_14/climb_exit/Climbing To Top.fbx,4.00,climb (hands on edge or wall),plays
+3,climb wall down,Singles_14/climb/Climbing Down Wall.fbx,2.00,climb (hands on edge or wall),plays
+3,climb wall up,Singles_14/climb/Climbing Up Wall.fbx,2.00,climb (hands on edge or wall),plays
+3,fc air b,single: Falling.fbx,?,,plays
+3,fc air c,single: Falling (1).fbx,?,,plays
+3,fc fall flat,single: Falling Flat Impact.fbx,?,,plays
+3,fc fall to roll,single: Falling To Roll.fbx,?,,plays
+3,fc get up b,single: Standing Up.fbx,?,,plays
+3,fc get up back,single: Getting Up.fbx,?,,plays
+3,fc get up c,single: Stand Up.fbx,?,,plays
+3,fc get up face,single: Getting Up (1).fbx,?,,plays
+3,fc hop left,single: Braced Hang Hop Left.fbx,?,climb (hands on edge or wall),plays
+3,fc hop right,single: Braced Hang Hop Right.fbx,?,climb (hands on edge or wall),plays
+3,fc hop up,single: Braced Hang Hop Up.fbx,?,climb (hands on edge or wall),plays
+3,fc shimmy a,single: Braced Hang Shimmy.fbx,?,climb (hands on edge or wall),plays
+3,fc shimmy b,single: Braced Hang Shimmy (1).fbx,?,climb (hands on edge or wall),plays
+3,fc sit down,single: Falling Down.fbx,?,,plays
+3,fc slide back,single: Falling Back Death.fbx,?,,plays
+3,fc tumble roll,single: Prone Roll.fbx,?,,plays
+4,act eat,single: Drinking.fbx,8.87,item in the hand,plays
+4,act pick up,single: Picking Up (1).fbx,9.57,item in the hand,plays
+4,act search high,single: Rummaging.fbx,4.83,,plays
+4,act search low,single: Opening A Lid.fbx,8.93,,plays
+4,act set down,single: Putting Down.fbx,10.33,item in the hand,plays
+4,roll running dive,Singles_14/roll/Running Dive Roll.fbx,2.07,,plays
+5,crouching turn 90 left,Rifle_Pack_49/crouching turn 90 left.fbx,1.27,rifle (left-hand socket; right palm),plays
+5,crouching turn 90 right,Rifle_Pack_49/crouching turn 90 right.fbx,1.27,rifle (left-hand socket; right palm),plays
+5,idle crouching,Rifle_Pack_49/idle crouching.fbx,2.10,rifle (left-hand socket; right palm),plays
+5,idle crouching aiming,Rifle_Pack_49/idle crouching aiming.fbx,2.07,rifle (left-hand socket; right palm),plays
+5,walk crouching backward,Rifle_Pack_49/walk crouching backward.fbx,1.00,rifle (left-hand socket; right palm),plays
+5,walk crouching backward left,Rifle_Pack_49/walk crouching backward left.fbx,1.00,rifle (left-hand socket; right palm),plays
+5,walk crouching backward right,Rifle_Pack_49/walk crouching backward right.fbx,1.00,rifle (left-hand socket; right palm),plays
+5,walk crouching forward,Rifle_Pack_49/walk crouching forward.fbx,1.00,rifle (left-hand socket; right palm),plays
+5,walk crouching forward left,Rifle_Pack_49/walk crouching forward left.fbx,1.00,rifle (left-hand socket; right palm),plays
+5,walk crouching forward right,Rifle_Pack_49/walk crouching forward right.fbx,1.00,rifle (left-hand socket; right palm),plays
+5,walk crouching left,Rifle_Pack_49/walk crouching left.fbx,1.00,rifle (left-hand socket; right palm),plays
+5,walk crouching right,Rifle_Pack_49/walk crouching right.fbx,1.00,rifle (left-hand socket; right palm),plays
+6,crawl,single: Crawling.fbx,1.80,,plays
+6,crawl back,single: Crawling Backwards.fbx,2.07,,plays
+6,crawl run,single: Running Crawl.fbx,0.67,,plays
+6,death crouching headshot front,Rifle_Pack_49/death crouching headshot front.fbx,1.90,,plays
+6,death from back headshot,Rifle_Pack_49/death from back headshot.fbx,3.70,,plays
+6,death from front headshot,Rifle_Pack_49/death from front headshot.fbx,2.83,,plays
+6,death from right,Rifle_Pack_49/death from right.fbx,3.30,,plays
+6,death from the back,Rifle_Pack_49/death from the back.fbx,2.97,,plays
+6,death from the front,Rifle_Pack_49/death from the front.fbx,3.43,,plays
+9,climb braced hang,Singles_14/climb_exit/Braced Hang.fbx,1.30,,in the project; never played
+9,climb crouch to stand,Singles_14/climb_exit/Crouch To Stand.fbx,3.33,,in the project; never played
+9,climb fall landing,Singles_14/climb_exit/Falling To Landing.fbx,1.07,,in the project; never played
+9,climb hard landing,Singles_14/climb_exit/Hard Landing.fbx,2.00,,in the project; never played
+9,climb idle to braced,Singles_14/climb_exit/Idle To Braced Hang.fbx,1.27,,in the project; never played
+9,climb low a,Singles_14/climb_low/Climbing A.fbx,2.97,,in the project; never played
+9,climb low c,Singles_14/climb_low/Climbing C.fbx,1.57,,in the project; never played
+9,climb low d,Singles_14/climb_low/Climbing D.fbx,4.63,,in the project; never played
+9,climb stand to freehang,single: Stand To Freehang.fbx,1.70,,in the project; never played
+9,roll dive,Singles_14/roll/Dive Roll.fbx,2.37,,in the project; never played
+9,roll left,Singles_14/roll/Roll Left.fbx,2.50,,in the project; never played
+9,roll sprint,Singles_14/roll/Sprinting Forward Roll.fbx,1.17,,in the project; never played
+9,roll stand,Singles_14/roll/Stand To Roll.fbx,2.37,,in the project; never played
+9,walk alt crouch backward,Singles_14/crouch_alt/Crouch Walk Back.fbx,1.23,,in the project; never played
+9,walk alt crouch forward,Singles_14/crouch_alt/Crouch Walk Forward.fbx,1.13,,in the project; never played
+9,walk alt crouch left,Singles_14/crouch_alt/Crouch Walk Left.fbx,1.17,,in the project; never played
+9,walk alt crouch right,Singles_14/crouch_alt/Crouch Walk Right.fbx,1.27,,in the project; never played
+9,walk alt rifle crouch forward,Singles_14/crouch_alt/Rifle Crouch Walk.fbx,1.97,,in the project; never played
