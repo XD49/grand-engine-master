@@ -1223,3 +1223,11 @@ Written by the office from `reports/lead/joint17/LOOK-HAND-IN.md` and, for the 1
 - **Default: OFF.** Off is the old way: a second bench is refused with "one work bench a world: yours stands already". Benches already in the world stay.
 - **To turn it on:** write `bench.any_number,1`
 - **To turn it off again:** delete the row, or write `bench.any_number,0`
+
+### Space climbs onto a wall he built (PLAY-FIX-17)
+
+- **Its name in the file:** `climb.ledge_on_built`
+- **What it does:** with Space he pulls himself up onto the top of any standing built piece: a bare wall, a column, a floor's edge. He ends standing on the middle of a thin top. A move key held through the climb does not walk him off: he stands till it is let go. The highest ledge (3.2 m) is as before. Rocks, wrecks and land are as before.
+- **Default: OFF.** Off is the old way: a wall or a column is refused as too thin or too narrow, and a floor's edge is missed at some heights.
+- **To turn it on:** write `climb.ledge_on_built,1`
+- **To turn it off again:** delete the row, or write `climb.ledge_on_built,0`

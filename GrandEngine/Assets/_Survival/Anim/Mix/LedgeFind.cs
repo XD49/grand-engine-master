@@ -23,6 +23,8 @@ namespace GE.Survival.AnimMix
             public bool Ok => Verdict == "ledge";
             public Vector3 Feet, Into, WallPoint, WallNormal, Crest, TopNormal, Stand;
             public float Height, TopDeg, Depth, FaceDeg, WallDist; public bool HandsTop, Terrain;
+            /// <summary>climb.ledge_on_built: a built piece with a top thinner than the old rule takes. Stand is the middle of it</summary>
+            public bool Thin;
             public int FaceCount; public Vector3[] FaceP, FaceN; // the face at every height looked at (the whole face, for a climb that is not built yet)
         }
         public struct Drop
@@ -78,8 +80,15 @@ namespace GE.Survival.AnimMix
 
         public static Ledge Find(Query q, Vector3 feet, Vector3 fwd)
         {
+            var l = FindFrom(q, feet, fwd, 0.2f);
+            // climb.ledge_on_built: a floor's edge is thinner than the rays stand apart
+            return LedgeOnBuilt.On ? LedgeOnBuilt.Between(q, l, FindFrom(q, feet, fwd, 0.26f)) : l;
+        }
+
+        static Ledge FindFrom(Query q, Vector3 feet, Vector3 fwd, float h0)
+        {
             var r = q.R; var l = new Ledge { Verdict = "nothing", Feet = feet }; fwd = Flat(fwd); if (fwd.sqrMagnitude < 1e-4f) return l; fwd.Normalize();
-            const float h0 = 0.2f, dh = 0.12f, back = 0.15f; int n = Mathf.CeilToInt((r.maxHeight + 0.5f - h0) / dh) + 1;
+            const float dh = 0.12f, back = 0.15f; int n = Mathf.CeilToInt((r.maxHeight + 0.5f - h0) / dh) + 1;
             l.FaceP = new Vector3[n]; l.FaceN = new Vector3[n]; var has = new bool[n]; var wall = new bool[n]; float len = r.reach + back; int low = -1; float d0 = float.MaxValue; bool slope = false;
             for (int k = 0; k < n; k++)
             {
@@ -111,10 +120,11 @@ namespace GE.Survival.AnimMix
                 if (Mathf.Abs(step * i - 0.3f) < 0.01f) l.Stand = p;
             }
             l.TopNormal = sum.normalized; l.TopDeg = Deg(l.TopNormal); l.HandsTop = l.TopDeg >= q.HandsFromDeg;
-            if (l.Depth < r.minDepth) { l.Verdict = "too thin"; return l; }
+            bool thin = LedgeOnBuilt.Thin(q, ref l);
+            if (l.Depth < r.minDepth && !thin) { l.Verdict = "too thin"; return l; }
             if (l.Height < r.minHeight) { l.Verdict = "step"; return l; }
             // a place for each hand: the top is there to both sides of the middle
-            if (r.handRoom > 0f)
+            if (r.handRoom > 0f && !thin)
             {
                 var side = Vector3.Cross(Vector3.up, into);
                 for (int sg = -1; sg <= 1; sg += 2)

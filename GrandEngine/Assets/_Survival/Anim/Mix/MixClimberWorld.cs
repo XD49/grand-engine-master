@@ -256,7 +256,7 @@ namespace GE.Survival.AnimMix
                 float at0 = Fall(l.Crest + l.Into * 0.3f);
                 if (at0 >= lim) { float holds = -1f; for (int i = 4; i <= 25; i++) if (Fall(l.Crest + l.Into * (0.1f * i)) < lim) { holds = 0.1f * i; break; } WorldNote = $"no climb: the top slides him back (fall line {at0:0} deg where he would stand, limit {lim:0}; it holds {(holds > 0f ? $"from {holds:0.0} m in" : "nowhere within 2.5 m")})"; return false; }
             }
-            if (!l.Terrain && R.standDrop > 0f)
+            if (!l.Terrain && R.standDrop > 0f && !l.Thin)
             {   // 2c: a thin lip is not a top: where he would stand must be there (he was handed back 41 cm above the walker and dropped)
                 float low = 0f; for (int i = 3; i <= 5; i++) { var p = l.Crest + l.Into * (0.1f * i) + Vector3.up * 0.5f; float d = LedgeFind.Down(q, p, 0.5f + R.standDrop + 0.5f, out var fl, out _, out _) ? l.Crest.y - fl.y : 9f; low = Mathf.Max(low, d); }
                 if (low > R.standDrop) { WorldNote = $"no climb: no place to stand on the top ({(low > 8f ? "nothing" : $"{low * 100f:0} cm lower")} 0.3 to 0.5 m in from the edge, limit {R.standDrop * 100f:0} cm)"; return false; }
@@ -282,10 +282,17 @@ namespace GE.Survival.AnimMix
             else if (gapStart) { at.y = l.Crest.y - top; Mix.Climb(c, 1, at, Mathf.Max(0f, S.climbHangAt - 0.1f - R.mantleFadeS - 0.05f), R.mantleFadeS, Cut(c), yaw, true); }
             else { at.y = l.Crest.y - top; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); }
             WorldNote = $"up {l.Height:0.00} m by '{c.name}' (clip made for {top:0.00} m: {l.Height - top:+0.00;-0.00} m made up), top {l.TopDeg:0} deg{(l.HandsTop ? " (hands)" : "")}, depth {l.Depth:0.0} m, face {l.FaceDeg:0} deg{(l.Terrain ? ", ground" : "")}";
+            thinUp = l.Thin;
+            if (thinUp && c.name == "climb low b")
+                Mix.ClimbShift(-l.Into * LedgeOnBuilt.Back(l), LedgeOnBuilt.BackFromS, LedgeOnBuilt.BackToS, true);
             Chain.Add(WorldNote); return true;
         }
+        // climb.ledge_on_built: he is going up onto a thin built top
+        // he ends on the middle of it
+        bool thinUp;
         public bool TryDown(Vector3 feet, Vector3 fwd)
         {
+            thinUp = false;
             var R = S.ledge; var s = S; var d = LedgeFind.FindDrop(Query(), feet, fwd); LastDrop = d; bool backed = !Faces(d.Out); /* ANIM-6: sideways and slanting too (it was only square backward): the turn-round clip whole took him first out over the edge and then round, 270 deg for the 90 he needs */
             if (!d.Ok && !d.Fall) { if (d.Verdict != "nothing") WorldNote = $"no climb down: {d.Verdict} ({d.Height:0.00} m)"; return false; }
             float h = feet.y - d.Floor.y, edgeD = Vector3.Dot(d.Edge - feet, d.Out);

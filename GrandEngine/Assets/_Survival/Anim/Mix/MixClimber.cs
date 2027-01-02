@@ -206,6 +206,16 @@ namespace GE.Survival.AnimMix
             bool keepL = Flat(toL + rq * s.idleHips - hp).magnitude <= Flat(toR + rq * s.idleHips - hp).magnitude;
             bool okL = OnTop(toL + rq * (s.idleToeR - Vector3.forward * Heel)), okR = OnTop(toR + rq * (s.idleToeL - Vector3.forward * Heel)); if (okL != okR) keepL = okL; // not the one that would put the other foot off the top
             Vector3 to = keepL ? toL : toR; to.y = chainY; if (World) to.y = chainY = TopY(to);
+            if (World && thinUp && LastLedge.Thin && Mathf.Abs(chainY - LastLedge.Crest.y) < 0.3f)
+            {
+                // climb.ledge_on_built: a built top is too thin for where the clip ends
+                // a key held stands still till it is let go
+                to.x = LastLedge.Stand.x;
+                to.z = LastLedge.Stand.z;
+                to.y = chainY = LastLedge.Stand.y;
+                narrowHold |= Player.Move.sqrMagnitude > 0.09f;
+            }
+            thinUp = false;
             bool high = to.y > Gy(to.x, to.z) + 0.3f, pushed = false;
             if (World && heldAll && s.climbNarrowM > 0f && Player.Move.sqrMagnitude > 0.09f) { var m = Vector2.ClampMagnitude(Player.Move, 1f); var dir = Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * new Vector3(m.x, 0f, m.y)).normalized; float was = to.y; var on = WorldUnder(to); for (float d = 0.1f; d <= s.climbNarrowM + 0.01f && !narrowHold; d += 0.1f) { var p = to + dir * d; p.y = was; float y = SupportAt(p); var cu = WorldUnder(p); if (y < was - 0.3f || (cu != on && !(LedgeFind.IsTerrain(cu) && LedgeFind.IsTerrain(on)))) narrowHold = true; was = y; } } // the top ends within 1 m the way he is going: another thing is underfoot there (a top tilted away runs down to the ground with no drop), or the ground drops over 0.3 m in 0.1 m
             bl = Mathf.Max(bl, Mathf.Abs(Mathf.DeltaAngle(Mix.transform.eulerAngles.y, toYaw)) / 240f); // ANIM-1o: a big turn takes its time (a cut on the wall climb down turned him 168 deg in 0.18 s: a hand went 25 cm a frame)
