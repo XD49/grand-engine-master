@@ -33,25 +33,25 @@ old = bpy.data.objects.get("PL_HeadLamp_01")
 if old: bpy.data.objects.remove(old)
 for m in [m for m in bpy.data.materials if m.name.startswith("PL_HeadLamp_01")]: bpy.data.materials.remove(m)      # v1 materials/maps: the new ones keep the same names
 for im in [im for im in bpy.data.images if im.name.startswith("PL_HeadLamp_01")]: bpy.data.images.remove(im)
-LS = float(os.environ.get("LENS", "2")); gb_ = bmesh.new(); gb_.from_mesh(GO.data); gb_.transform(GO.matrix_world); TGo = BVHTree.FromBMesh(gb_)
+LS = float(os.environ.get("LENS", "2")); OVL = float(os.environ.get("OVL", "6")) / 1000; gb_ = bmesh.new(); gb_.from_mesh(GO.data); gb_.transform(GO.matrix_world); TGo = BVHTree.FromBMesh(gb_)
 def dirv(a): return V((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0))
 def gtop(a):
     d = dirv(a); z = 1.79
     while z > 1.62:
         h = TGo.ray_cast(V((HC.x, HC.y, z)) + d * .3, -d, .3)
         if h[0] is not None:
-            z3 = z - .003; h3 = TGo.ray_cast(V((HC.x, HC.y, z3)) + d * .3, -d, .3); k = TK.ray_cast(V((HC.x, HC.y, z3)) + d * .3, -d, .3)   # face offset 3 mm under the top edge
+            z3 = z - OVL - .001; h3 = TGo.ray_cast(V((HC.x, HC.y, z3)) + d * .3, -d, .3); k = TK.ray_cast(V((HC.x, HC.y, z3)) + d * .3, -d, .3)   # goggle face offset just under the overlap
             off = (h3[0] - k[0]).length if (k[0] is not None and h3[0] is not None) else .004
             return z, max(off, .0025)
         z -= .0005
     return None, None
-TH = .0025; NB = 32; WB = float(os.environ.get("BAND_W", "22")) / 1000; TUCK = .0015; TOP_OFF = .0025
+TH = .0025; NB = 32; WB = float(os.environ.get("BAND_W", "22")) / 1000; TUCK = OVL; TOP_OFF = .0025          # TUCK = overlap: the lamp band's lower edge lies OVER the goggle band's top edge by OVL
 GT = [gtop(360 * i / NB) for i in range(NB)]
 for i in range(NB):                                                       # angles with no goggle hit (should not happen): neighbours' mean
     if GT[i][0] is None: GT[i] = tuple((GT[i - 1][k] + GT[(i + 1) % NB][k]) / 2 for k in (0, 1))
 print("GTOP", [(round(360 * i / NB), round(z, 4), round(o * 1000, 1)) for i, (z, o) in enumerate(GT)][::4])
 def bandpt(i, v, extra=0.):                                               # v: 0 = lower edge (on the goggle), 1 = top edge
-    a = 360 * i / NB; z0, o0 = GT[i]; z = z0 - TUCK + (WB + TUCK) * v; off = o0 + (TOP_OFF - o0) * v ** .8 + extra
+    a = 360 * i / NB; z0, o0 = GT[i]; z = z0 - TUCK + (WB + TUCK) * v; off = o0 + .0008 + (TOP_OFF - o0 - .0008) * v ** .8 + extra     # lower edge 0.8 mm proud of the goggle face
     return surf(a, z, off)
 # ---- joined band: 3 rows x NB stations (outer surface), top edge strip, bottom edge strip (tucked into the goggle top)
 BR = [0, .5, 1]; bv = [[bm.verts.new(bandpt(i, v)[0]) for v in BR] for i in range(NB)]
@@ -218,6 +218,6 @@ F = {"name": "PL_HeadLamp_01", "gear_id": "HEAD.LAMP.BAND_01", "per_player": Tru
      "materials": ["PL_HeadLamp_01 (webbing, painted metal, battery)", "PL_HeadLamp_01_Lens (lens: drive emission/light here)"],
      "texture": f"{TS}x{TS}: A, T (tint mask = webbing), R, M, N; nearest filtering", "bone": "mixamorig:Head 100 %",
      "beam_origin_head_space_m": [round(c, 4) for c in inv @ org], "beam_dir_head_space": [round(c, 4) for c in (inv.to_3x3() @ ax).normalized()],
-     "beam_origin_world_rest_m": [round(c, 4) for c in org], "min_gap_to_goggles_mm": round(cl_ * 1000, 1), "lens_scale_vs_v1": LS, "lens_diameter_mm": round(2 * RH * .78 * 1000, 1), "housing_diameter_mm": round(2 * RH * 1000, 1), "band": "joined to the goggle top edge (tucked 1.5 mm), %d mm tall" % round(WB * 1000)}
-json.dump(F, open(WK + f"/HEADLAMP_facts_L{LS:g}.json", "w"), indent=1); print("LAMP", json.dumps(F)); print("LAMPMATS", [m.name for m in me.materials])
-bpy.ops.wm.save_as_mainfile(filepath=WK + f"/HeadLamp_v02_L{LS:g}.blend", copy=True); print("LAMP SAVED")
+     "beam_origin_world_rest_m": [round(c, 4) for c in org], "min_gap_to_goggles_mm": round(cl_ * 1000, 1), "lens_scale_vs_v1": LS, "lens_diameter_mm": round(2 * RH * .78 * 1000, 1), "housing_diameter_mm": round(2 * RH * 1000, 1), "band": "directly above the goggle band, lower edge overlapping its top edge by %d mm on the outside, %d mm tall" % (round(OVL * 1000), round(WB * 1000))}
+json.dump(F, open(WK + f"/HEADLAMP_facts_v03_L{LS:g}.json", "w"), indent=1); print("LAMP", json.dumps(F)); print("LAMPMATS", [m.name for m in me.materials])
+bpy.ops.wm.save_as_mainfile(filepath=WK + f"/HeadLamp_v03_L{LS:g}.blend", copy=True); print("LAMP SAVED")

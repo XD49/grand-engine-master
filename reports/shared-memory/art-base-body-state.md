@@ -207,3 +207,4 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - HEADLAMP-2: joined band on the goggle top; 2 sizes in lamp2/handover_L1.5 and lamp2/handover_L2. I recommend 2x. From behind the lamp never shows; only the night beam does.
 - Sheets: wr2/p17/SHOULDERPAD_phone.jpg and lamp2/HEADLAMP2_phone.jpg. Scripts: undersuit/shoulder_pad_*, shoulder_cloth_*, export/sheet_shoulderpad; tools/art/headlamp_2/*.
 - The hands still wait for the Lead.
+- 2 Jan: HEADLAMP-2 v03 per the director: lamp band directly above the goggle band, 6 mm edge overlap on the outside (lamp2/handover_v03_L*, HEADLAMP2_v03_phone.jpg). HELD.

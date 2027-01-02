@@ -1,8 +1,8 @@
 # HEADLAMP-2 (one size per run: HeadLamp_v02_L1.5 or _L2): export PL_HeadLamp_01 like the MASK-3d/3f parts (skinned FBX on the mixamorig armature, rest pose, same FBX options),
 # copy its 128 px maps and the facts json (beam origin/direction in head-bone space, ids, counts). HELD until the Lead releases it.
-# Run: blender -b HeadLamp_v02_L<s>.blend -P export_headlamp2.py -- <work dir with tex + HEADLAMP_facts_L<s>.json> <out dir> <s>
+# Run: blender -b HeadLamp_v0X_L<s>.blend -P export_headlamp2.py -- <work dir> <out dir> <s> [facts tag, e.g. _v03]
 import bpy, sys, os, shutil
-WK, OUT, LS = sys.argv[sys.argv.index("--") + 1:]; os.makedirs(OUT + "/tex", exist_ok=True)
+A = sys.argv[sys.argv.index("--") + 1:]; WK, OUT, LS = A[:3]; FT = A[3] if len(A) > 3 else ""; os.makedirs(OUT + "/tex", exist_ok=True)
 ARM = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 for pb in ARM.pose.bones: pb.matrix_basis.identity()
 bpy.context.view_layer.update()
@@ -14,5 +14,5 @@ bpy.ops.export_scene.fbx(filepath=f"{OUT}/PL_HeadLamp_01.fbx", use_selection=Tru
                          path_mode="STRIP", embed_textures=False, mesh_smooth_type="FACE", use_armature_deform_only=True)
 for f in os.listdir(WK + "/tex"):
     if f.startswith("PL_HeadLamp_01"): shutil.copyfile(f"{WK}/tex/{f}", f"{OUT}/tex/{f}")
-shutil.copyfile(WK + f"/HEADLAMP_facts_L{LS}.json", OUT + "/HEADLAMP_facts.json")
+shutil.copyfile(WK + f"/HEADLAMP_facts{FT}_L{LS}.json", OUT + "/HEADLAMP_facts.json")
 print("LAMPMATS", [m.name for m in o.data.materials]); print("LAMP EXPORTED", OUT, sum(len(p.vertices) - 2 for p in o.data.polygons), "tris", len(o.data.vertices), "verts")

@@ -17,3 +17,9 @@ Weak points
 - By day, the lit lens does not stand out at game distance.
 - From beside (115 degrees), the 2x housing reads; 1.5x is marginal.
 - The housing texture looks speckled at 2x: it is the v1 128 px map stretched over a bigger part.
+
+## v03 (2 Jan, director's correction: "not directly on. Directly above. So its edge overlap a bit")
+- The lamp band now sits directly ABOVE the goggle band. Its lower edge laps 6 mm over the goggle's top edge, on the outside and 0.8 mm proud, so the overlap shows as a lip. Set the overlap with env `OVL` (mm).
+- The housing is unchanged and its lower rim stays above the lenses. Crown strap, battery, counts and gear id are unchanged.
+- Handovers: `lamp2/handover_v03_L1.5/` and `lamp2/handover_v03_L2/`. Sheet: `lamp2/HEADLAMP2_v03_phone.jpg`. The v02 folders stay on disk for comparison.
+- The weak points above still stand: the lamp is hidden from directly behind, and the lit lens doesn't show by day at game distance.
