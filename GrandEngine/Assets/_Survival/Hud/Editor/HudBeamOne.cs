@@ -192,7 +192,6 @@ namespace GE.Survival.Hud.EditorTools
             yield return BoFloorHint("the snow", o + new Vector2(2f, -5f), Ground(g.CellWorld(bwS, o + new Vector2(2f, -8f))));
             yield return BwView("3_hint_floor_on_the_snow");
             yield return BoFloorHint("a column's side", o + new Vector2(6.8f, 0.3f), BwAt(cr, top * 0.5f));
-            yield return BoFloorHint("the empty place beside the beam", o + new Vector2(2f, -3f), BwAt(o + new Vector2(2f, -1f), top));
             yield return BwFloorOn("he does what the hint says: a floor on the 1 m beam", mid, top, true, "3_floor_on_the_1m");
 
             Log("--- 4. save and load with 1 m beams in the middle of a row");

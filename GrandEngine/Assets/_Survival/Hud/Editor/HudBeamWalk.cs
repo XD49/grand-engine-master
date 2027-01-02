@@ -172,6 +172,10 @@ namespace GE.Survival.Hud.EditorTools
         {
             if (fdG.Holding == p)
                 yield break;
+            // he looks up at the sky first: on a slow frame the tap counts as a hold, and that takes down what he looks at
+            var me = O.Valley.Player.transform;
+            if (!fdG.MenuOpen)
+                yield return GateInput.LookAt(O.Valley.Camera, me.position + me.forward * 20f + Vector3.up * 25f, 3f, 120);
             for (int i = 0; i < 3 && !fdG.MenuOpen; i++)
                 yield return RightFor(2, 0);
             bool listed = GridBuild.MenuFamilies.Any(f => fdG.MenuColumn(f).Contains(p));
