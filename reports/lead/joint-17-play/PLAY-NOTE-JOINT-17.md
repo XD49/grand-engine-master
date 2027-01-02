@@ -11,6 +11,7 @@ Branch `office/joint-17-play`: joint-17 (c342aa704) plus two mends for what you 
 - **You wake somewhere else.** On seed 1 you wake low in the forest by the lake or river. The start point is at (-422, -500), 2 m over the low ground. The old start was at (49, -1108), 70 m higher: the new one is 769 m away. The wreck lies about 95 m from the start point, and the wind comes from the north-west.
 - **At the start the pack holds only 3 matches.** The rifle lies in the hull about 4 m from you: F takes it. There is no head light at the start; it is made at the bench.
 - **What you wear is put on in the pack** (`gear.worn_by_hand`): press E and right-click or shift-click the rifle or the head light to put it on; the same click takes it off.
+- **A head light made at the bench is EMPTY:** U does nothing until you have a power cell.
 - **Logs for a column (mended).** A column takes 1 log. It now counts any log lying within 5 m of you: a split log first, then a round, then a whole trunk. A log still in your hand or on the rope does not count. The sledge's load does not count yet.
 - **A floor on a column (mended).** Aim at the column's side with the floor in hand: the floor goes on its top. Home's walk with a real mouse proved it 9 of 9 (1 m and 2 m columns, and a second floor beside the first).
 - **There is no beam yet.** Columns, walls and floors are there; the beam is not built.
