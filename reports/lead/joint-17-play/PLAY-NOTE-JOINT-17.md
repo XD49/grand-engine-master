@@ -9,9 +9,10 @@ Branch `office/joint-17-play`: joint-17 (c342aa704) plus two mends for what you 
 
 ## What changed for you
 - **You wake somewhere else.** On seed 1 you wake low in the forest by the lake or river. The start point is at (-422, -500), 2 m over the low ground. The old start was at (49, -1108), 70 m higher: the new one is 769 m away. The wreck lies about 95 m from the start point, and the wind comes from the north-west.
-- **The rifle and the head light start in the pack** (`gear.worn_by_hand`). Press E and right-click or shift-click a thing to put it on; the same click takes it off. Until you do, Tab says "no weapon".
+- **At the start the pack holds only 3 matches.** The rifle lies in the hull about 4 m from you: F takes it. There is no head light at the start; it is made at the bench.
+- **What you wear is put on in the pack** (`gear.worn_by_hand`): press E and right-click or shift-click the rifle or the head light to put it on; the same click takes it off.
 - **Logs for a column (mended).** A column takes 1 log. It now counts any log lying within 5 m of you: a split log first, then a round, then a whole trunk. A log still in your hand or on the rope does not count. The sledge's load does not count yet.
-- **A floor on a column (mended).** Aim at the column's side with the floor in hand: the floor goes on its top. The floor rule and its reach are as before.
+- **A floor on a column (mended).** Aim at the column's side with the floor in hand: the floor goes on its top. Home's walk with a real mouse proved it 9 of 9 (1 m and 2 m columns, and a second floor beside the first).
 - **There is no beam yet.** Columns, walls and floors are there; the beam is not built.
 - **Burnt trees near the wreck can't be cut.** This is as built: the trees on the burnt ground round the wreck, the fires and the lane are charred snags, and the lane's broken stubs are drawn only. Lying charred trunks and tall snags can be cut. Short charred stumps become real stumps with `tree.harm` and `tree.stump` (both ON).
 
@@ -20,17 +21,16 @@ Branch `office/joint-17-play`: joint-17 (c342aa704) plus two mends for what you 
 - **The Searcher** (`watch.searcher`, `watch.searcher_hears`): OFF. With the whole set it finds you at a sleeper at night and the raid runs on and on (8, then 30, then 40 machines chasing). A running raid holds every patrol back, so the new patrols (`patrol.by_player`, `enemy.start_has_way`) never came in those checks. Also: its body and numbers are stand-ins; while it is ON the Watcher is not on the summit; and its known red stands (running straight away for 40 s does not always shake it; 2 of 4 in its own check). To try it anyway, write both rows as 1.
 
 ## Known faults
-- **The white disc of the head light** at night by the fire: seen by you, not found by us yet. To avoid it, switch the lamp off with **U** by the fire, or play with `gear.head_lamp,0`.
+- **The white disc of the head light (mended).** Home found the cause: the strap round his head had no usable normals (48 of 48 were zero), and the bloom spread its broken pixels into a white disc whenever the lamp was worn, on or off. U did not remove it. The strap now has outward normals.
 - **After a load**, one cell with a felled trunk 59 m from you was closed on the machines' map where it should be open (seed 1). Cause not proven; likely `crash.trunks_block`.
 - **The patrols follow you as you walk.** Patrols drawn by you go to where you were. If you keep walking, they may never reach you: nearest 49 m on seed 1, 64 m on seed 7, over a 10-minute walk. At the wreck they do come: on seed 1 the first patrol came 64 s after you woke and reached you.
 - **The save lists** the worn heater, head light and rifle by name only. The load check passed.
 
 ## Not proven
-- **Mouse clicks.** The checks run in batch: clicks, the wheel and the window are driven by the checks' own calls, not by a real mouse.
+- **Mouse clicks.** The checks run in batch: clicks, the wheel and the window are driven by the checks' own calls, not by a real mouse. Home then walked it with a real mouse (2 January): the floor on a column, logs, clicks in the pack, wearing the rifle and head light, save and load all worked.
 - **The axe on a machine.** The check could not strike even wood with the whole set on.
-- **The head light with the set.** The check could not make or wear it with `gear.worn_by_hand`, so nothing of the light was seen.
+- **The head light's beam with the set.** The office check could not make the lamp at the bench with the whole set, so the beam itself was not judged.
 - **The Searcher's hearing.** Its check stopped at "rifle not in his hands".
-- **Wearing a lamp you made at the bench.** Only a lamp laid in the pack by a check was worn by clicking (1 January, your 59 rows).
 - **Seed 7.** The check's own player died in the first fight (180 shots, 4 hits). That is the check's bot; balance was not judged.
 
 ## Heavy on a weak laptop
