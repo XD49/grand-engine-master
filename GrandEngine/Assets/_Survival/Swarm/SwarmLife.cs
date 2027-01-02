@@ -53,7 +53,7 @@ namespace GE.Survival.Swarm
     public sealed class SwarmLife : MonoBehaviour
     {
         public SwarmLifeSettings settings = new SwarmLifeSettings();
-        SwarmRig rig; ColdBody cb; SnowRig snow; WoodFireRig fire; GE.Survival.Loop.LoopInventory inv; float lookT = -9f;
+        SwarmRig rig; ColdBody cb; SnowRig snow; WoodFireRig fire; public WoodFireRig Wood => fire; GE.Survival.Loop.LoopInventory inv; float lookT = -9f;
         readonly float[] chaseTo = new float[SwarmRig.Max], biteT = new float[SwarmRig.Max], restT = new float[SwarmRig.Max], stampAt = new float[SwarmRig.Max];
         readonly Vector3[] lastStep = new Vector3[SwarmRig.Max];
         readonly WoodPiece[] dragging = new WoodPiece[SwarmRig.Max]; readonly float[] dragT = new float[SwarmRig.Max];

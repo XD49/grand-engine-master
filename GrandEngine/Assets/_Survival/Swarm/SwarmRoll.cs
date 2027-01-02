@@ -9,9 +9,9 @@ namespace GE.Survival.Swarm
     public sealed partial class SwarmRig
     {
         /// <summary>The switch roller.on</summary>
-        public static bool RollerOn;
+        public static bool RollerOn { get; set; }
         /// <summary>Set once by the rollers' own assembly: gives this rig its Mover</summary>
-        public static System.Action<SwarmRig> MakeRollers;
+        public static System.Action<SwarmRig> MakeRollers { get; set; }
         /// <summary>Moves every living one this step and writes Pos, Vel and the yaw back; null = today's legs</summary>
         [System.NonSerialized] public System.Action<float> Mover;
         /// <summary>One is thrown (the sleeper's blast): which, the way, how far, m</summary>

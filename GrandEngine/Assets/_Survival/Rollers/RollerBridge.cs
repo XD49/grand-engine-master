@@ -48,17 +48,17 @@ namespace GE.Survival.Rollers
 
         void Look()
         {
-            if (Time.time - lookT < 1f) return; lookT = Time.time; if (!wood) wood = FindAnyObjectByType<WoodFireRig>(); var p = rig.Host.Player; bodies.Clear(); bodySet.Clear();
+            if (Time.time - lookT < 1f) return; lookT = Time.time; wood = life.Wood; bodies.Clear(); bodySet.Clear();
             foreach (var t in players) { if (!t) continue; t.GetComponentsInChildren(true, found); bodies.AddRange(found); } foreach (var c in bodies) bodySet.Add(c); if (wood && wood.Hold != null && wood.Hold.KeepOut) bodySet.Add(wood.Hold.KeepOut);
-            if (!act && p) act = p.GetComponentInParent<MoveAct>() ?? FindAnyObjectByType<MoveAct>();
+            if (!act && Players.Local is var me && me) act = me.GetComponent<MoveAct>();
             var cam = rig.Host.Camera; if (cam && !viewHooked && cam.SeeThrough != null) { viewHooked = true; var was = cam.SeeThrough; cam.SeeThrough = c => c && (c.gameObject.layer == FightBits.Layer && c.GetComponent<RollerPart>() || was(c)); } // a roller beside him does not push his view about
         }
         readonly List<Collider> found = new List<Collider>();
-        void LateUpdate() { if (!act) return; if (dives >= 0 && act.Dives > dives) Dodge.Rolled(0, Time.time); dives = act.Dives; } // his roll opens its safe window (the host's player; as the room's RollWatch)
+        void LateUpdate() { if (!act) return; if (dives >= 0 && act.Dives > dives) Dodge.Rolled(Players.LocalId, Time.time); dives = act.Dives; } // his roll opens its safe window (the player of this PC)
 
         void Step(float dt)
         {
-            if (dt <= 0f) return; var sw = System.Diagnostics.Stopwatch.StartNew(); float now = Time.time; players.Clear(); foreach (var t in SwarmLife.Players) if (t) players.Add(t); if (players.Count == 0 && rig.Host.Player) players.Add(rig.Host.Player.transform); Look();
+            if (dt <= 0f) return; var sw = System.Diagnostics.Stopwatch.StartNew(); float now = Time.time; players.Clear(); foreach (var t in SwarmLife.Players) if (t) players.Add(t); if (players.Count == 0) foreach (var p in Players.All) if (p) players.Add(p.transform); Look();
             seen.Clear(); for (int i = 0; i < players.Count; i++) seen.Add(new Seen { Player = i, At = players[i].position, There = !life.Lost, TallM = Tall(i), RolledS = Dodge.Since(i, now) });
             all.Clear(); eaters.Clear();
             for (int k = 0; k < SwarmRig.Max; k++)
@@ -89,7 +89,7 @@ namespace GE.Survival.Rollers
         void Aim(int k, Roller r, float dt)
         {
             int prey = rig.Doing[k] == SwarmRig.Mode.Chase ? life.HuntOf(k) : -1; if (prey >= players.Count || rig.Downed(k) || r.ScatterS > 0f) prey = -1; r.Prey = prey; wall[k] = null; if (rig.Downed(k)) { r.Goal = r.At; return; }
-            var him = prey >= 0 ? players[prey].position : rig.Host.Player ? rig.Host.Player.transform.position : rig.Target; float far = n.rollerLeapM + 1f;
+            var him = prey >= 0 ? players[prey].position : players.Count > 0 ? players[0].position : rig.Target; float far = n.rollerLeapM + 1f;
             if (prey < 0 && rig.HasRunTo[k] != 0 && Level(rig.RunTo[k] - r.At) is var turn && turn.magnitude < 0.6f) { r.Goal = r.At; if (turn.sqrMagnitude > 1e-3f) r.Face = Vector3.RotateTowards(Level(r.Face), turn.normalized, 2f * Mathf.PI * dt, 1f); return; } // "stand and look there"
             bool end = rig.NextWay(k, him, far, out var at, out var dir);
             if (prey >= 0) { if (!end) { var way = Level(at - r.At); at = way.sqrMagnitude < 1e-4f ? r.At : r.At + way.normalized * Mathf.Max(way.magnitude, far) + Vector3.up * (at.y - r.At.y); } r.Goal = at; return; } // a point of the way is never near enough to be leapt at: it leaps at him only
