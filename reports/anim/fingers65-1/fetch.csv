@@ -1,0 +1,51 @@
+from,mixamo_name,frames,length,save_as_under_mixamo65_full,our_clip
+single,Heavy Weapon Swing,157,5.20 s,singles/Heavy Weapon Swing.fbx,act chop over
+Great Sword Pack,Great Sword Slash,39,1.27 s,packs/Great Sword Pack/,act chop side
+Male Locomotion Pack,idle,247,8.20 s,packs/Male Locomotion Pack/,idle plain
+Pro Melee Axe Pack,unarmed run back,24,0.77 s,packs/Pro Melee Axe Pack/,run plain backward
+Male Locomotion Pack,standard run,23,0.73 s,packs/Male Locomotion Pack/,run plain forward
+Male Locomotion Pack,left strafe,21,0.67 s,packs/Male Locomotion Pack/,run plain left
+Male Locomotion Pack,right strafe,21,0.67 s,packs/Male Locomotion Pack/,run plain right
+Male Locomotion Pack,left turn 90,28,0.90 s,packs/Male Locomotion Pack/,turn plain left
+Male Locomotion Pack,right turn 90,29,0.93 s,packs/Male Locomotion Pack/,turn plain right
+Pro Melee Axe Pack,unarmed walk back,40,1.30 s,packs/Pro Melee Axe Pack/,walk plain backward
+Male Locomotion Pack,walking,32,1.03 s,packs/Male Locomotion Pack/,walk plain forward
+Male Locomotion Pack,left strafe walking,32,1.03 s,packs/Male Locomotion Pack/,walk plain left
+Male Locomotion Pack,right strafe walking,32,1.03 s,packs/Male Locomotion Pack/,walk plain right
+single,Climbing,69,2.27 s,singles/Climbing.fbx,climb box
+single,Braced Hang Drop,51,1.67 s,singles/Braced Hang Drop.fbx,climb braced drop
+single,Braced Hang To Crouch,35,1.13 s,singles/Braced Hang To Crouch.fbx,climb braced to crouch
+single,Crouch To Standing With Rifle,34,1.10 s,singles/Crouch To Standing With Rifle.fbx,climb crouch to stand rifle
+single,Climbing Down,104,3.43 s,singles/Climbing Down.fbx,climb down
+single,Drop To Freehang,73,2.40 s,singles/Drop To Freehang.fbx,climb drop to freehang
+single,Freehang Climb,117,3.87 s,singles/Freehang Climb.fbx,climb freehang
+single,Freehang Drop,41,1.33 s,singles/Freehang Drop.fbx,climb freehang drop
+single,Jumping Up,26,0.83 s,singles/Jumping Up.fbx,climb hop
+single,Climbing,116,3.83 s,singles/Climbing B.fbx,climb low b
+single,Climbing To Top,121,4.00 s,singles/Climbing To Top.fbx,climb to top
+single,Climbing Down Wall,61,2.00 s,singles/Climbing Down Wall.fbx,climb wall down
+single,Falling,136,4.50 s,singles/Falling.fbx,fc air b
+single,Falling,342,11.37 s,singles/Falling (1).fbx,fc air c
+single,Falling Flat Impact,48,1.57 s,singles/Falling Flat Impact.fbx,fc fall flat
+single,Falling To Roll,65,2.13 s,singles/Falling To Roll.fbx,fc fall to roll
+single,Standing Up,343,11.40 s,singles/Standing Up.fbx,fc get up b
+single,Getting Up,251,8.33 s,singles/Getting Up.fbx,fc get up back
+single,Stand Up,71,2.33 s,singles/Stand Up.fbx,fc get up c
+single,Getting Up,259,8.60 s,singles/Getting Up (1).fbx,fc get up face
+single,Braced Hang Hop Left,46,1.50 s,singles/Braced Hang Hop Left.fbx,fc hop left
+single,Braced Hang Hop Right,51,1.67 s,singles/Braced Hang Hop Right.fbx,fc hop right
+single,Braced Hang Hop Up,51,1.67 s,singles/Braced Hang Hop Up.fbx,fc hop up
+single,Braced Hang Shimmy,36,1.17 s,singles/Braced Hang Shimmy.fbx,fc shimmy a
+single,Braced Hang Shimmy,36,1.17 s,singles/Braced Hang Shimmy (1).fbx,fc shimmy b
+single,Falling Down,69,2.27 s,singles/Falling Down.fbx,fc sit down
+single,Falling Back Death,79,2.60 s,singles/Falling Back Death.fbx,fc slide back
+single,Prone Roll,99,3.27 s,singles/Prone Roll.fbx,fc tumble roll
+single,Drinking,267,8.87 s,singles/Drinking.fbx,act eat
+single,Picking Up,288,9.57 s,singles/Picking Up (1).fbx,act pick up
+single,Rummaging,146,4.83 s,singles/Rummaging.fbx,act search high
+single,Opening A Lid,269,8.93 s,singles/Opening A Lid.fbx,act search low
+single,Putting Down,311,10.33 s,singles/Putting Down.fbx,act set down
+single,Running Dive Roll,63,2.07 s,singles/Running Dive Roll.fbx,roll running dive
+single,Crawling,55,1.80 s,singles/Crawling.fbx,crawl
+single,Crawling Backwards,63,2.07 s,singles/Crawling Backwards.fbx,crawl back
+single,Running Crawl,21,0.67 s,singles/Running Crawl.fbx,crawl run

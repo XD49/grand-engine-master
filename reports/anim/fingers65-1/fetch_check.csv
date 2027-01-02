@@ -1,0 +1,51 @@
+our_clip,frames,asked,best_match,mean_mm,most_mm,right
+act chop over,157,singles/Heavy Weapon Swing.fbx,singles/Heavy Weapon Swing.fbx,3,7,yes
+act chop side,39,packs/Great Sword Pack/,packs/Great Sword Pack/great sword slash.fbx,2,5,yes
+idle plain,247,packs/Male Locomotion Pack/idle.fbx,packs/Male Locomotion Pack/idle.fbx,2,5,yes
+run plain backward,24,packs/Pro Melee Axe Pack/unarmed run back.fbx,packs/Pro Melee Axe Pack/unarmed run back.fbx,5,35,yes
+run plain forward,23,packs/Male Locomotion Pack/standard run.fbx,packs/Male Locomotion Pack/standard run.fbx,9,37,yes
+run plain left,21,packs/Male Locomotion Pack/left strafe.fbx,packs/Male Locomotion Pack/left strafe.fbx,11,67,yes
+run plain right,21,packs/Male Locomotion Pack/right strafe.fbx,packs/Male Locomotion Pack/right strafe.fbx,11,67,yes
+turn plain left,28,packs/Male Locomotion Pack/left turn 90.fbx,packs/Male Locomotion Pack/left turn 90.fbx,2,5,yes
+turn plain right,29,packs/Male Locomotion Pack/right turn 90.fbx,packs/Male Locomotion Pack/right turn 90.fbx,3,22,yes
+walk plain backward,40,packs/Pro Melee Axe Pack/unarmed walk back.fbx,packs/Pro Melee Axe Pack/unarmed walk back.fbx,4,25,yes
+walk plain forward,32,packs/Male Locomotion Pack/walking.fbx,packs/Male Locomotion Pack/walking.fbx,4,26,yes
+walk plain left,32,packs/Male Locomotion Pack/left strafe walking.fbx,packs/Male Locomotion Pack/left strafe walking.fbx,5,22,yes
+walk plain right,32,packs/Male Locomotion Pack/right strafe walking.fbx,packs/Male Locomotion Pack/right strafe walking.fbx,5,25,yes
+climb box,69,singles/Climbing.fbx,singles/Climbing.fbx,4,8,yes
+climb braced drop,51,singles/Braced Hang Drop.fbx,singles/Braced Hang Drop.fbx,4,9,yes
+climb braced to crouch,35,singles/Braced Hang To Crouch.fbx,singles/Braced Hang To Crouch.fbx,5,10,yes
+climb crouch to stand rifle,34,singles/Crouch To Standing With Rifle.fbx,singles/Crouch To Standing With Rifle.fbx,5,10,yes
+climb down,104,singles/Climbing Down.fbx,singles/Climbing Down.fbx,3,12,yes
+climb drop to freehang,73,singles/Drop To Freehang.fbx,singles/Drop To Freehang.fbx,7,13,yes
+climb freehang,117,singles/Freehang Climb.fbx,singles/Freehang Climb.fbx,8,14,yes
+climb freehang drop,41,singles/Freehang Drop.fbx,singles/Freehang Drop.fbx,3,7,yes
+climb hop,26,singles/Jumping Up.fbx,singles/Jumping Up.fbx,3,6,yes
+climb low b,116,singles/Climbing B.fbx,singles/Climbing B.fbx,18,26,yes
+climb to top,121,singles/Climbing To Top.fbx,singles/Climbing To Top.fbx,6,12,yes
+climb wall down,61,singles/Climbing Down Wall.fbx,singles/Climbing Down Wall.fbx,5,12,yes
+fc air b,136,singles/Falling.fbx,singles/Falling.fbx,4,8,yes
+fc air c,342,singles/Falling (1).fbx,singles/Falling (1).fbx,5,12,yes
+fc fall flat,48,singles/Falling Flat Impact.fbx,singles/Falling Flat Impact.fbx,4,11,yes
+fc fall to roll,65,singles/Falling To Roll.fbx,singles/Falling To Roll.fbx,9,18,yes
+fc get up b,343,singles/Standing Up.fbx,singles/Standing Up.fbx,3,9,yes
+fc get up back,251,singles/Getting Up.fbx,singles/Getting Up.fbx,3,7,yes
+fc get up c,71,singles/Stand Up.fbx,singles/Stand Up.fbx,3,7,yes
+fc get up face,259,singles/Getting Up (1).fbx,singles/Getting Up (1).fbx,3,8,yes
+fc hop left,46,singles/Braced Hang Hop Left.fbx,singles/Braced Hang Hop Left.fbx,6,10,yes
+fc hop right,51,singles/Braced Hang Hop Right.fbx,singles/Braced Hang Hop Right.fbx,6,10,yes
+fc hop up,51,singles/Braced Hang Hop Up.fbx,singles/Braced Hang Hop Up.fbx,5,10,yes
+fc shimmy a,36,singles/Braced Hang Shimmy.fbx,singles/Braced Hang Shimmy.fbx,5,9,yes
+fc shimmy b,36,singles/Braced Hang Shimmy (1).fbx,singles/Braced Hang Shimmy (1).fbx,5,10,yes
+fc sit down,69,singles/Falling Down.fbx,singles/Falling Down.fbx,3,7,yes
+fc slide back,79,singles/Falling Back Death.fbx,singles/Falling Back Death.fbx,3,8,yes
+fc tumble roll,99,singles/Prone Roll.fbx,singles/Prone Roll.fbx,4,8,yes
+act eat,267,singles/Drinking.fbx,singles/Drinking.fbx,2,5,yes
+act pick up,288,singles/Picking Up (1).fbx,singles/Picking Up (1).fbx,2,4,yes
+act search high,146,singles/Rummaging.fbx,singles/Rummaging.fbx,3,5,yes
+act search low,269,singles/Opening A Lid.fbx,singles/Opening A Lid.fbx,2,5,yes
+act set down,311,singles/Putting Down.fbx,singles/Putting Down.fbx,2,4,yes
+roll running dive,63,singles/Running Dive Roll.fbx,singles/Running Dive Roll.fbx,16,28,yes
+crawl,55,singles/Crawling.fbx,singles/Crawling.fbx,3,9,yes
+crawl back,63,singles/Crawling Backwards.fbx,singles/Crawling Backwards.fbx,5,10,yes
+crawl run,21,singles/Running Crawl.fbx,singles/Running Crawl.fbx,5,11,yes
