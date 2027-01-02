@@ -208,3 +208,4 @@ UNDER-2 DELIVERED to the Lead (1 Jan 2027): 3,814 tris (suit 1,846, head 770, gl
 - Sheets: wr2/p17/SHOULDERPAD_phone.jpg and lamp2/HEADLAMP2_phone.jpg. Scripts: undersuit/shoulder_pad_*, shoulder_cloth_*, export/sheet_shoulderpad; tools/art/headlamp_2/*.
 - The hands still wait for the Lead.
 - 2 Jan: HEADLAMP-2 v03 per the director: lamp band directly above the goggle band, 6 mm edge overlap on the outside (lamp2/handover_v03_L*, HEADLAMP2_v03_phone.jpg). HELD.
+- 2 Jan: director APPROVED shoulder pad (released to Coder) + lamp v03 2x; fresh clean housing maps written into lamp2/handover_v03_L2/tex (old in tex_v03_L2_speckled_backup). Hands wait for the finger skeleton.

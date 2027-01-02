@@ -23,3 +23,11 @@ Weak points
 - The housing is unchanged and its lower rim stays above the lenses. Crown strap, battery, counts and gear id are unchanged.
 - Handovers: `lamp2/handover_v03_L1.5/` and `lamp2/handover_v03_L2/`. Sheet: `lamp2/HEADLAMP2_v03_phone.jpg`. The v02 folders stay on disk for comparison.
 - The weak points above still stand: the lamp is hidden from directly behind, and the lit lens doesn't show by day at game distance.
+
+## 2x approved; clean housing map (2 Jan)
+- The director approved v03 at 2x with the 6 mm overlap. The 1.5x folders stay on disk, unused.
+- `handover_v03_L2/tex/` now holds fresh 128 px maps. The housing, plate and lens rime are repainted from smooth noise, so there is no per-texel speckle (at 2x a texel covers about 3 mm, and white noise read as salt and pepper).
+- The look is the same: olive drab, chips, cooling ribs, the lip worn to steel, rime on top.
+- The FBX, UVs, tris and gear id are unchanged.
+- The old maps are kept in `lamp2/tex_v03_L2_speckled_backup/`. Before/after: `lamp2/HEADLAMP2_v03_L2_housing_before_after.jpg`.
+- Build: `HOUS_CLEAN=1 LENS=2 blender -b lamp1/HeadLamp_v01.blend -P make_headlamp2.py -- <lamp2>` writes `tex_v04_L2` and `HeadLamp_v04_L2.blend` (v03 geometry + the clean map).

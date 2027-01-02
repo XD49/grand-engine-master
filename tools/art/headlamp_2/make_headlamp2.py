@@ -13,6 +13,8 @@ import bpy, bmesh, math, sys, os, json, numpy as np
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 WK = sys.argv[sys.argv.index("--") + 1]; TEX = WK + "/tex"; os.makedirs(TEX, exist_ok=True); TS = 128   # tex shared by both sizes (same atlas)
+CLEAN = os.environ.get("HOUS_CLEAN") == "1"; VER = "v04" if CLEAN else "v03"
+if CLEAN: TEX = WK + "/tex_v04_L2"; os.makedirs(TEX, exist_ok=True)      # v04 = v03 geometry + the clean housing map (2x only)
 ARM = bpy.data.objects["Armature"]; KN = bpy.data.objects["PL_Balaclava_01"]; GO = bpy.data.objects["PL_Goggles_01"]
 kb = bmesh.new(); kb.from_mesh(KN.data); kb.transform(KN.matrix_world); TK = BVHTree.FromBMesh(kb)
 HC = V((0, -.024, 0))                                                    # head bone axis (x=0, y=-.024)
@@ -176,16 +178,28 @@ col[ex & (wn > .35)] = np.array([.36, .36, .35]); metal[ex & (wn > .35)] = 1; ro
 rib = (pid == 2) & (((yy - int(R_HOUS[1] * TS)) % 4) == 0) & (((yy - int(R_HOUS[1] * TS)) / ((R_HOUS[3] - R_HOUS[1]) * TS)) < .5); hgt[rib] += .8; col[rib] *= 1.12   # cooling ribs
 ht = (pid == 2) & (((xx - int(R_HOUS[0] * TS)) / ((R_HOUS[2] - R_HOUS[0]) * TS) + .25) % 1 < .5) & (((yy - int(R_HOUS[1] * TS)) / ((R_HOUS[3] - R_HOUS[1]) * TS)) < .62)
 col[ht] = col[ht] * .72 + np.array([.62, .66, .72]) * .28 * (n2[ht] > .5)[..., None]               # rime on the housing's upper half, speckled
+if CLEAN:                                                                   # HOUS_CLEAN=1 (2x lamp): repaint housing + plate with no per-texel noise (it read as speckle at 3 mm a texel)
+    hv = np.where(pid == 2, (yy - int(R_HOUS[1] * TS)) / ((R_HOUS[3] - R_HOUS[1]) * TS), 0.)
+    n6 = noise(6, 11); n12 = noise(12, 12)
+    col[pm] = (np.array([.24, .25, .20]) * (.88 + .22 * n12 + .08 * n6)[..., None])[pm]; rough[pm] = .64 + .14 * n12[pm]; metal[pm] = 0
+    ch2 = pm & (n6 * .65 + n12 * .35 > .74); col[ch2] = np.array([.38, .38, .37]) * (.9 + .15 * n12[ch2])[..., None]; metal[ch2] = 1; rough[ch2] = .42   # chips: whole patches
+    ex2 = (pid == 2) & (hv > .6) & (hv < .82); wear = ex2 & (n6 > .35)                                                     # lip worn to steel in long runs
+    col[ex2] = np.array([.27, .28, .24]); col[wear] = np.array([.36, .36, .35]) * (.92 + .12 * n12[wear])[..., None]; metal[wear] = 1; rough[ex2] = .45
+    rib = (pid == 2) & (((yy - int(R_HOUS[1] * TS)) % 4) == 0) & (hv < .5); col[rib] *= 1.12                              # ribs (height set above)
+    up = (pid == 2) & (((xx - int(R_HOUS[0] * TS)) / ((R_HOUS[2] - R_HOUS[0]) * TS) + .25) % 1 < .5) & (hv < .62)
+    rim = up & (n12 * .7 + n6 * .3 > .52); col[rim] = col[rim] * .7 + np.array([.62, .66, .72]) * .3                       # rime in soft drifts on the upper half
+    g2 = pm & (n12 < .33); col[g2] *= (.8 + .5 * n12[g2])[..., None]                                                       # grime in broad low spots
+    wn = np.where(pm, .5, wn)                                                                                             # no grain in the normal there
 bt = pid == 4; col[bt] = (np.array([.12, .12, .12]) * (.8 + .4 * n1) [..., None])[bt]; rough[bt] = .75
 lbl = bt & (xx > 12) & (xx < 40) & (yy > 84) & (yy < 96); col[lbl] = np.array([.42, .40, .32]) * (.6 + .5 * n2[lbl])[..., None]   # scuffed label patch, no text
 col[bt & (n2 * .5 + wn * .5 > .8)] *= 1.9                                                          # scratches
-gr = (pm | bt) & (n3 < .35); col[gr] *= (.75 + .6 * n3[gr])[..., None]                             # grime in the low spots
+gr = ((pm & ~CLEAN) | bt) & (n3 < .35); col[gr] *= (.75 + .6 * n3[gr])[..., None]                             # grime in the low spots
 # lens: dark glass with a reflector ring + LED dot, a crack, grainy rime at the bottom
 le = pid == 5; cx_, cy_ = (R_LENS[0] + R_LENS[2]) / 2 * TS, (R_LENS[1] + R_LENS[3]) / 2 * TS; rr = np.hypot(xx - cx_ + .5, yy - cy_ + .5) / (TS * (R_LENS[2] - R_LENS[0]) / 2)
 col[le] = np.array([.16, .17, .17]); col[le & (rr > .35) & (rr < .9)] = (np.array([.42, .43, .43]) * (.7 + .5 * np.cos(rr * 18)[..., None]))[le & (rr > .35) & (rr < .9)]
 col[le & (rr < .18)] = np.array([.75, .72, .62]); rough[le] = .12; metal[le & (rr > .35)] = .8
 crack = le & (np.abs((xx - cx_) * .7 - (yy - cy_) + 3) < .8) & (rr < .8); col[crack] = np.array([.6, .62, .64])
-frl = le & (yy < cy_ - 4) & (wn > .45); col[frl] = col[frl] * .4 + np.array([.78, .82, .88]) * .6; rough[frl] = .7
+frl = le & (yy < cy_ - 4) & ((noise(4, 13) > .5) if CLEAN else (wn > .45))   # clean: rime in soft clumps, not per texel; col[frl] = col[frl] * .4 + np.array([.78, .82, .88]) * .6; rough[frl] = .7
 # normal from height (ribs, stitches) + a little grain
 hgt = hgt + .15 * (wn - .5) * (pid != 5); gx = np.roll(hgt, -1, 1) - np.roll(hgt, 1, 1); gy = np.roll(hgt, -1, 0) - np.roll(hgt, 1, 0)
 nrm = np.dstack([-gx * .5, -gy * .5, np.ones((TS, TS))]); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
@@ -219,5 +233,5 @@ F = {"name": "PL_HeadLamp_01", "gear_id": "HEAD.LAMP.BAND_01", "per_player": Tru
      "texture": f"{TS}x{TS}: A, T (tint mask = webbing), R, M, N; nearest filtering", "bone": "mixamorig:Head 100 %",
      "beam_origin_head_space_m": [round(c, 4) for c in inv @ org], "beam_dir_head_space": [round(c, 4) for c in (inv.to_3x3() @ ax).normalized()],
      "beam_origin_world_rest_m": [round(c, 4) for c in org], "min_gap_to_goggles_mm": round(cl_ * 1000, 1), "lens_scale_vs_v1": LS, "lens_diameter_mm": round(2 * RH * .78 * 1000, 1), "housing_diameter_mm": round(2 * RH * 1000, 1), "band": "directly above the goggle band, lower edge overlapping its top edge by %d mm on the outside, %d mm tall" % (round(OVL * 1000), round(WB * 1000))}
-json.dump(F, open(WK + f"/HEADLAMP_facts_v03_L{LS:g}.json", "w"), indent=1); print("LAMP", json.dumps(F)); print("LAMPMATS", [m.name for m in me.materials])
-bpy.ops.wm.save_as_mainfile(filepath=WK + f"/HeadLamp_v03_L{LS:g}.blend", copy=True); print("LAMP SAVED")
+json.dump(F, open(WK + f"/HEADLAMP_facts_{VER}_L{LS:g}.json", "w"), indent=1); print("LAMP", json.dumps(F)); print("LAMPMATS", [m.name for m in me.materials])
+bpy.ops.wm.save_as_mainfile(filepath=WK + f"/HeadLamp_{VER}_L{LS:g}.blend", copy=True); print("LAMP SAVED")
