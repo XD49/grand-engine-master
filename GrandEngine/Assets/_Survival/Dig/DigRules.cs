@@ -103,7 +103,7 @@ namespace GE.Survival.Dig
                 if (effort <= 1e-4f) return;
                 var k = d.KindAt(i, j); float h = s.Hardness(k);
                 if (h <= 0f) { p.Blocked++; wRock += w; return; }
-                float floor = d.BaseGroundAt(i, j) - s.maxDepth;
+                float floor = d.LandGroundAt(i, j) - s.maxDepth;
                 float take = Mathf.Min(s.digPerSwing * h * effort, d.GroundAt(i, j) - floor);
                 if (take <= 1e-5f) { p.Limited++; return; }
                 p.Add(d, i, j, -take, 0f); p.SoilGained += take * area; NoteBite(p, k);
@@ -121,7 +121,7 @@ namespace GE.Survival.Dig
             {
                 float w = Weight(r, radius, s.flatCore); if (w <= 0f) return;
                 if (s.Hardness(d.KindAt(i, j)) <= 0f) { p.Blocked++; return; } // nothing is piled on bare rock (it could never be dug back)
-                float v = Mathf.Min(s.raisePerSwing * w, d.BaseGroundAt(i, j) + s.maxRaise - d.GroundAt(i, j));
+                float v = Mathf.Min(s.raisePerSwing * w, d.LandGroundAt(i, j) + s.maxRaise - d.GroundAt(i, j));
                 if (v <= 1e-5f) { p.Limited++; return; }
                 want.Add((i, j, v)); total += v * area;
             });
@@ -148,13 +148,13 @@ namespace GE.Survival.Dig
                 if (h <= 0f) { p.Blocked++; return; }
                 if (diff < 0f)
                 {
-                    float cut = Mathf.Min(-diff, s.levelPerSwing * h * effort, g - (d.BaseGroundAt(i, j) - s.maxDepth));
+                    float cut = Mathf.Min(-diff, s.levelPerSwing * h * effort, g - (d.LandGroundAt(i, j) - s.maxDepth));
                     if (cut <= 1e-5f) { p.Limited++; return; }
                     p.Add(d, i, j, -cut, 0f); p.SoilGained += cut * area; NoteBite(p, k);
                 }
                 else
                 {
-                    float fill = Mathf.Min(diff, s.levelPerSwing * effort, d.BaseGroundAt(i, j) + s.maxRaise - g);
+                    float fill = Mathf.Min(diff, s.levelPerSwing * effort, d.LandGroundAt(i, j) + s.maxRaise - g);
                     if (fill <= 1e-5f) { p.Limited++; return; }
                     fills.Add((i, j, fill)); fillTotal += fill * area;
                 }
@@ -215,8 +215,8 @@ namespace GE.Survival.Dig
                 {
                     bool aHigh = diff > 0f; int hi = aHigh ? ai : bi, hj = aHigh ? aj : bj, li = aHigh ? bi : ai, lj = aHigh ? bj : aj;
                     float amt = (Mathf.Abs(diff) - maxG) * 0.5f * s.slumpRate;
-                    amt = Mathf.Min(amt, d.GroundAt(hi, hj) - (d.BaseGroundAt(hi, hj) - s.maxDepth));
-                    amt = Mathf.Min(amt, d.BaseGroundAt(li, lj) + s.maxRaise - d.GroundAt(li, lj));
+                    amt = Mathf.Min(amt, d.GroundAt(hi, hj) - (d.LandGroundAt(hi, hj) - s.maxDepth));
+                    amt = Mathf.Min(amt, d.LandGroundAt(li, lj) + s.maxRaise - d.GroundAt(li, lj));
                     if (amt > 1e-5f) { d.ChangeGround(hi, hj, -amt); d.ChangeGround(li, lj, amt); moved += amt; }
                 }
             }

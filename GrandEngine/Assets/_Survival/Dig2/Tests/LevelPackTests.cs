@@ -34,6 +34,34 @@ namespace GE.Survival.Dig2.Tests
             Assert.AreEqual(0f, p.SnowTaken, "nothing is taken away"); Assert.AreEqual(0f, p.SnowPiled, "nothing is piled");
         }
 
+        // GROUND-PRESS-1 step 2: where a foundation moved the land, the pick's depth and a heap's height count from the land as it lies now
+        [TestCase(-1f)]
+        [TestCase(0f)]
+        [TestCase(1f)]
+        public void ThePicksDepthAndTheHeapCountFromThePressedLand(float pressedBy)
+        {
+            var lim = new PickSettings();
+            var sh = new ShapeSettings();
+            var c = new Vector2(5f, 5f);
+            var hole = Flat(21, 0f);
+            var heap = Flat(21, 0f);
+            float was = hole.GroundAt(10, 10);
+            foreach (var d in new[] { hole, heap })
+                for (int j = 0; j < 21; j++)
+                    for (int i = 0; i < 21; i++)
+                        d.SetLand(i, j, pressedBy);
+            var fh = new CoarseField(hole);
+            var fp = new CoarseField(heap);
+            for (int n = 0; n < 400; n++)
+            {
+                Dig2Rules.Pick(fh, fh, c, Vector2.up, lim).Apply();
+                Dig2Rules.Raise(fp, c, 1f, sh, lim, 1000f).Apply();
+            }
+            Assert.AreEqual(was + pressedBy - lim.maxDepth, hole.GroundAt(10, 10), 1e-3f, "the deepest");
+            Assert.AreEqual(was + pressedBy + lim.maxRaise, heap.GroundAt(10, 10), 1e-3f, "the highest");
+            Assert.AreEqual(-lim.maxDepth, hole.EditAt(10, 10).Ground, 1e-3f, "the save keeps what he dug and not what the blocks did");
+        }
+
         [Test] public void UnevenSnowEndsFlat()
         {
             var g = Flat(21, 0.2f, 0.05f); var f = new CoarseField(g); var c = new Vector2(5f, 5f); float R = 1.2f;

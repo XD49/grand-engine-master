@@ -37,6 +37,29 @@ namespace GE.Survival.Dig.Tests
             Assert.AreEqual(-p.SoilGained, Changed(d), 1e-4f, "what is carried is exactly what was dug");
         }
 
+        // GROUND-PRESS-1 step 2: a foundation has moved the land: a hole may go as deep, and a heap as high, over the land as it lies now
+        [TestCase(-1f)]
+        [TestCase(0f)]
+        [TestCase(1f)]
+        public void DepthAndHeightCountFromThePressedLand(float pressedBy)
+        {
+            var s = S();
+            var hole = Flat();
+            var heap = Flat();
+            foreach (var d in new[] { hole, heap })
+                for (int j = 0; j < 41; j++)
+                    for (int i = 0; i < 41; i++)
+                        d.SetLand(i, j, pressedBy);
+            for (int n = 0; n < 400; n++)
+            {
+                DigRules.Dig(hole, Vector2.zero, 1f, s).Apply(hole);
+                DigRules.Raise(heap, Vector2.zero, 1f, s, 1000f).Apply(heap);
+            }
+            Assert.AreEqual(5f + pressedBy - s.maxDepth, hole.GroundHeight(0f, 0f), 1e-3f, "the deepest");
+            Assert.AreEqual(5f + pressedBy + s.maxRaise, heap.GroundHeight(0f, 0f), 1e-3f, "the highest");
+            Assert.AreEqual(-s.maxDepth, hole.EditAt(20, 20).Ground, 1e-3f, "the save keeps what he dug and not what the blocks did");
+        }
+
         [Test] public void RockDoesNotGive_RubbleIsFasterThanFrozenSoil()
         {
             var s = S();

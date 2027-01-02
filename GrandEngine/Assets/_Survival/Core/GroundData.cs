@@ -137,6 +137,8 @@ namespace GE.Survival.Core
         // writes it (Loop/Grid/LandPress), so it is never in a page, a save or an edit. Null while nothing is pressed.
         float[] land;
         public float LandAt(int i, int j) => land == null ? 0f : land[Index(i, j)];
+        /// <summary>The ground before any digging: the seed's, moved by a foundation. A hole's depth and a heap's height count from here</summary>
+        public float LandGroundAt(int i, int j) => BaseGroundAt(i, j) + LandAt(i, j);
         /// <summary>Whoever writes it calls MarkSnowChanged on the area</summary>
         public void SetLand(int i, int j, float offset) { if (land == null) { if (offset == 0f) return; land = new float[ground.Length]; } land[Index(i, j)] = offset; }
         public float SnowAt(int i, int j) { int n = Index(i, j); return loose[n] + packed[n]; }

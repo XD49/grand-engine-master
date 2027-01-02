@@ -62,7 +62,7 @@ namespace GE.Survival.Dig2
         public long Step(long k, int da, int db) => FieldKey.Of(FieldKey.A(k) + da, FieldKey.B(k) + db);
         public Vector2 Position(long k) => new Vector2(d.Origin.x + FieldKey.A(k) * d.Cell, d.Origin.y + FieldKey.B(k) * d.Cell);
         public float Ground(long k) => d.GroundAt(FieldKey.A(k), FieldKey.B(k));
-        public float BaseGround(long k) => d.BaseGroundAt(FieldKey.A(k), FieldKey.B(k));
+        public float BaseGround(long k) => d.LandGroundAt(FieldKey.A(k), FieldKey.B(k));
         public float Snow(long k) => d.SnowAt(FieldKey.A(k), FieldKey.B(k));
         public GroundKind Kind(long k) => d.KindAt(FieldKey.A(k), FieldKey.B(k));
         public void AddGround(long k, float v) => d.ChangeGround(FieldKey.A(k), FieldKey.B(k), v);
@@ -133,7 +133,7 @@ namespace GE.Survival.Dig2
             float a = At(i0, j0, what), b = At(i0 + 1, j0, what), c = At(i0, j0 + 1, what), d = At(i0 + 1, j0 + 1, what);
             return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), tz);
         }
-        float At(int i, int j, int what) => what == 0 ? Data.BaseGroundAt(i, j) : what == 1 ? Data.GroundAt(i, j) : Data.BaseSnowAt(i, j);
+        float At(int i, int j, int what) => what == 0 ? Data.LandGroundAt(i, j) : what == 1 ? Data.GroundAt(i, j) : Data.BaseSnowAt(i, j);
 
         public float BaseGroundF(int fi, int fj) => Bil(fi, fj, 0);
         public float GroundF(int fi, int fj)
