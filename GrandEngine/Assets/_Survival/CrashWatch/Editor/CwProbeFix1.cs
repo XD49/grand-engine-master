@@ -81,7 +81,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- 5 again: he leaves, the held patrol comes ----
             T.Player.Teleport(sp + Vector3.up * 0.3f, T.Player.Yaw); yield return Until(() => pat.Patrol1AtS >= 0f, 40f); yield return Wait(0.5f);
-            Check22(pat.Patrol1AtS >= 0f && pat.Swarm && pat.Swarm.Alive == S.patrolN && pat.SiteBacks >= 1, $"5: back at the crash the held patrol is made: {(pat.Swarm ? pat.Swarm.Alive : 0)} of {S.patrolN}, {pat.Patrol1AtS:0} s after waking");
+            Check22(pat.Patrol1AtS >= 0f && pat.Swarm && pat.Swarm.Alive == S.VisitN && pat.SiteBacks >= 1, $"5: back at the crash the held patrol is made: {(pat.Swarm ? pat.Swarm.Alive : 0)} of {S.patrolN}, {pat.Patrol1AtS:0} s after waking");
             CrashWatchPatrol.ProbeHold = true; if (pat.Swarm) pat.Swarm.Clear(); // from here the probe steers the swarm
 
             // ---- 4: the ammo box at the sleeper ----

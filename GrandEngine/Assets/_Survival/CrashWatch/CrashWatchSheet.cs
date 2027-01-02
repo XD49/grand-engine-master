@@ -129,6 +129,7 @@ namespace GE.Survival.CrashWatch
             // the charger
             // the raid, the patrol, the sleeper
             H<CrashWatchSettings>("patrol.machines", s => s.patrolN, (s, v) => s.patrolN = R(v));
+            H<CrashWatchSettings>("patrol.rollers", s => s.rollersN, (s, v) => s.rollersN = R(v)); // ROLLER-1: only with roller.on
             H<CrashWatchSettings>("patrol.after_wake_s", s => s.patrolAfterWakeS, (s, v) => s.patrolAfterWakeS = v);
             H<CrashWatchSettings>("patrol.after_axe_s", s => s.patrolAfterAxeS, (s, v) => s.patrolAfterAxeS = v);
             H<CrashWatchSettings>("patrol.night_visits", s => s.nightVisits, (s, v) => s.nightVisits = R(v)); // PLAY-FIX-6 (4)

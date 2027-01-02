@@ -86,7 +86,7 @@ namespace GE.Survival.CrashWatch
         public bool HasWays(Vector3 from, Vector3 goal, Vector3 mid)
         {
             if (!HasWay(from, goal, mid, 0f)) return false;
-            var d = Flat(goal - from).normalized; var end = new Vector3(d.z, 0f, -d.x) * ((S.patrolN - 1) * 0.5f * Swarm.ApartM * 1.15f); float fan = Swarm.FanMostDeg; // the line as SpawnGroup stands it
+            var d = Flat(goal - from).normalized; var end = new Vector3(d.z, 0f, -d.x) * ((S.VisitN - 1) * 0.5f * Swarm.ApartM * 1.15f); float fan = Swarm.FanMostDeg; // the line as SpawnGroup stands it
             return HasWay(from + end, goal, mid, fan) && HasWay(from - end, goal, mid, -fan);
         }
         bool HasWay(Vector3 from, Vector3 goal, Vector3 mid, float turnDeg)

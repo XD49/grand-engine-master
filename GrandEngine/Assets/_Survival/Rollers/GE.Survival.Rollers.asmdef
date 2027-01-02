@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.Rollers",
+    "rootNamespace": "GE.Survival.Rollers",
+    "references": ["GE.Survival.Core", "GE.Survival.Shepherd", "GE.Survival.ShepherdPlay", "GE.Survival.ShepherdLand", "GE.Survival.Terrain", "GE.Survival.Move", "GE.Survival.Snow", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Hold", "GE.Survival.Swarm"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

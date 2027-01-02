@@ -99,12 +99,12 @@ namespace GE.Survival.Swarm
             var sw = System.Diagnostics.Stopwatch.StartNew();
             Find(); var S = settings; float now = Time.time, dt = Time.deltaTime; var me = rig.Host.Player.transform.position;
             Sight(me, now);
-            Melee(me, now);
+            bool rolls = rig.Mover != null; // ROLLER-1: a roller leaps and eats wood by its own rules, and takes no burning wood
+            if (!rolls) Melee(me, now);
             Gun(now);
             Roles(now, dt);
             Looks(now);
-            Fire(now, dt);
-            Gnaw(dt);
+            if (!rolls) { Fire(now, dt); Gnaw(dt); }
             Scraps(me);
             Tracks();
             Bed(me);
@@ -275,7 +275,7 @@ namespace GE.Survival.Swarm
             var S = settings; var site = rig.Target; RoleCount[0] = RoleCount[1] = RoleCount[2] = 0; var all = BreakCells.All;
             for (int k = 0; k < rig.Count; k++)
             {
-                if (!rig.IsAlive(k) || rig.Leaving[k]) continue; int r = RoleOf(k); if (r == 1 && rig.Climber(k)) r = 0; /* SWARM-CLIMB-1: a climber does not gnaw */ rig.HasRunTo[k] = 0; // one that leaves: SwarmLeave says where
+                if (!rig.IsAlive(k) || rig.Leaving[k]) continue; int r = RoleOf(k); if (rig.Mover != null) r = 1; /* ROLLER-1: raiders go for walls and him only */ else if (r == 1 && rig.Climber(k)) r = 0; /* SWARM-CLIMB-1: a climber does not gnaw */ rig.HasRunTo[k] = 0; // one that leaves: SwarmLeave says where
                 if (rig.Doing[k] != SwarmRig.Mode.Run || Holds(k)) continue;
                 if (r == 1)
                 {
@@ -289,6 +289,7 @@ namespace GE.Survival.Swarm
                         }
                     }
                     if (wallOf[k] != null) { rig.RunTo[k] = wallOf[k].Bounds.ClosestPoint(rig.Pos[k] + Vector3.up * 0.5f); rig.HasRunTo[k] = 1; RoleCount[1]++; continue; }
+                    if (rig.Mover != null) { var near = NearestPlayer(rig.Pos[k]); if (near != null && rig.FromRaid[k]) { rig.RunTo[k] = near.Value; rig.HasRunTo[k] = 1; } continue; } // ROLLER-1: no wall: him
                     r = 0; // no wall: it raids the fire
                 }
                 if (r == 2) { guardDeg[k] += S.guardDegS * dt; rig.RunTo[k] = site + Quaternion.Euler(0f, guardDeg[k], 0f) * Vector3.forward * S.guardM; rig.HasRunTo[k] = 1; RoleCount[2]++; continue; }
@@ -357,7 +358,7 @@ namespace GE.Survival.Swarm
                         if (!landed[k] && t >= S.biteWindS)
                         {
                             landed[k] = true; rig.LungeT[k] = now;
-                            if (dd <= r2 * 1.6f && Mathf.Abs(me.y - rig.Pos[k].y) < 1.5f) { if (SolidBetween != null && SolidBetween(rig.Pos[k], me)) BitesBlocked++; else { LastBiter = k; Bite(me, now); } }
+                            if (dd <= r2 * 1.6f && Mathf.Abs(me.y - rig.Pos[k].y) < 1.5f) { if (SolidBetween != null && SolidBetween(rig.Pos[k], me)) BitesBlocked++; else { LastBiter = k; Bite(pi, me, now, S.biteHurt); } }
                         }
                         if (landed[k] && t >= S.biteWindS + S.biteRestS2) DropBite(k);
                         continue;
@@ -385,8 +386,24 @@ namespace GE.Survival.Swarm
         public int WindUps { get; private set; } // read-out (gates)
         void Wind(int k) { WindUps++; }
         GE.Survival.Loop.GunPlay.LoopGun gunJ;
-        void Bite(Vector3 me, float now)
+        /// <summary>ROLLER-1: agent k's leap meets this player. False: steel or a wall lies between, it does no harm</summary>
+        public bool LeapHits(int k, int player, Vector3 him, float harm)
         {
+            if (rig.IsAlive(k) && SolidBetween != null && SolidBetween(rig.Pos[k], him)) { BitesBlocked++; return false; }
+            LastBiter = k; Bite(player, him, Time.time, harm); return true;
+        }
+        /// <summary>ROLLER-1: a wall for one without a ticket: its own, standing, within reach; null = none</summary>
+        public IBreakCell OwnWall(int k, float reach, out Vector3 at)
+        {
+            at = default; var w = roleGen[k] == rig.Gen[k] && rig.Doing[k] == SwarmRig.Mode.Run && !rig.Leaving[k] && !Holds(k) ? wallOf[k] : null; if (w == null || !w.Blocking) return null;
+            at = w.Bounds.ClosestPoint(rig.Pos[k] + Vector3.up * 0.5f); var d = at - rig.Pos[k]; d.y = 0f; return d.magnitude < reach ? w : null;
+        }
+        /// <summary>ROLLER-1: spikes on a built piece, by the same harm rule as the gnawing; what rests on a broken one falls with it. True: it broke</summary>
+        public bool Eaten(IBreakCell w, Vector3 at, float harm) { w.Damage(GE.Survival.Items.Harm.Take(harm, w, GE.Survival.Items.Harm.Crush)); Gnaws++; if (w.Blocking) return false; BreakAbove(w, at); return true; }
+        // player: whom it meets. The harm itself goes to the one cold body there is today (the host's)
+        void Bite(int player, Vector3 me, float now, float harm)
+        {
+            if (!GE.Survival.Core.Dodge.Lands(player, me, "bite")) return; // his roll's safe window; nobody says Rolled in this world while roller.on is off
             var S = settings; Bites++;
             Sfx.Play("bite", me + Vector3.up, 0.9f); // FIRST-RAID-1b: Sound's bite (was a stone_clack stand-in)
             hurtFlashT = now;
@@ -394,8 +411,8 @@ namespace GE.Survival.Swarm
             if (!gunJ) gunJ = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (gunJ) gunJ.Jolt(0.55f);
             if (cb && !cb.Dying && !cb.Hold && now - wokeT >= S.wokeGraceS)
             {
-                if (cb.Cold.healthOn) { cb.Health = Mathf.Max(0f, cb.Health - S.biteHurt); if (cb.Health <= 0f) cb.Kill("the machines tore you down"); }
-                else { cb.Warmth = Mathf.Max(0f, cb.Warmth - S.biteHurt); if (cb.Warmth <= 0f) cb.Kill("the machines tore you down"); }
+                if (cb.Cold.healthOn) { cb.Health = Mathf.Max(0f, cb.Health - harm); if (cb.Health <= 0f) cb.Kill("the machines tore you down"); }
+                else { cb.Warmth = Mathf.Max(0f, cb.Warmth - harm); if (cb.Warmth <= 0f) cb.Kill("the machines tore you down"); }
             }
         }
         // seen: a short dark flash on a bite (no red: the hurt read is dark)

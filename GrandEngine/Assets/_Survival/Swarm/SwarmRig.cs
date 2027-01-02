@@ -164,7 +164,7 @@ namespace GE.Survival.Swarm
         {
             if (k < 0 || k >= Count || alive[k] == 0) return; PileLeave(k, true); alive[k] = 0; Alive--;
             Died?.Invoke(k, Pos[k]);
-            Corpse(k);
+            if (Mover == null) Corpse(k);
         }
         public void Remove(int k) { if (k < 0 || k >= Count || alive[k] == 0) return; PileLeave(k, true); alive[k] = 0; Alive--; } // taken away: no corpse, no scrap, no kill
         public event System.Action<int, Vector3> Died; // agent, where (SwarmLife: scrap drops, a dragged piece let go)
@@ -484,6 +484,7 @@ namespace GE.Survival.Swarm
         {
             if (Host == null) FindHost();
             if (Host == null || !Host.Ready || Host.Ground == null) return;
+            RollerTick(); // ROLLER-1
             PartIs(0); if (hgt == null || main == null) GridSetup();
             PartIs(1); var sw = Stopwatch.StartNew(); float dt = Mathf.Min(Time.deltaTime, 0.05f); var S = settings; var g = Host.Ground;
             var me = Host.Player ? Host.Player.transform.position : Target;
@@ -500,9 +501,10 @@ namespace GE.Survival.Swarm
             PartIs(6); HighMaps(me);
             PartIs(7); Hash(); stuck = 0; float hardM = ApartM * S.hardShare; int hn = Mathf.Max(1, Mathf.CeilToInt(ApartM / fc));
             float apartM = ApartM, apart2 = apartM * apartM, turn = S.turnDeg * dt;
+            if (Mover != null && !Frozen) Mover(dt); // ROLLER-1: another body goes the way these maps show
             for (int k = 0; k < Count; k++)
             {
-                if (alive[k] == 0 || Frozen) continue;
+                if (alive[k] == 0 || Frozen || Mover != null) continue;
                 if (ThrowStep(k)) continue;
                 if (ClimbStep(k, dt)) continue;
                 if (HighStep(k, dt)) continue;
@@ -643,8 +645,8 @@ namespace GE.Survival.Swarm
                 else if (m == Mode.Chase && dist > 0.1f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turn);
                 gait[k] += hs * dt * S.stepsPerM * Mathf.PI * 2f;
             }
-            PartIs(8); if (!Frozen) { Relax(me, hardM, hn, g); OutOfWalls(); }
-            PartIs(9); Colliders();
+            PartIs(8); if (!Frozen && Mover == null) { Relax(me, hardM, hn, g); OutOfWalls(); }
+            PartIs(9); if (Mover == null) { boxesOff = false; Colliders(); } else BoxesOff();
             Dead(dt);
             Draw(); PartIs(-1);
             UpdateMs = (float)sw.Elapsed.TotalMilliseconds;
@@ -977,6 +979,7 @@ namespace GE.Survival.Swarm
         bool Air(int k) => climbT0[k] > 0f || high[k] >= High.Up || Time.time < DownUntil[k] || pileOf[k] != null || Time.time < pileDropTo[k]; /* PILE-1: on a pile or dropping off one */
         public void Throw(int k, Vector3 dir, float distM, float downS)
         {
+            if (Mover != null && IsAlive(k)) { DownUntil[k] = Time.time + ThrowFlightS + Mathf.Max(0f, downS); Thrown++; Flung?.Invoke(k, dir, distM); return; } // ROLLER-1
             if (!IsAlive(k)) return; PileLeave(k, true); pileDropTo[k] = 0f; /* PILE-1: thrown off its place; the ones above it drop */
             dir.y = 0f; if (dir.sqrMagnitude < 1e-4f) dir = Quaternion.Euler(0f, yaw[k], 0f) * Vector3.back; dir.Normalize();
             var a = Pos[k]; var b = a + dir * distM; var g = Host.Ground;
@@ -1217,7 +1220,7 @@ namespace GE.Survival.Swarm
             foreach (var d in sets.Values) { d.Body.Clear(); d.Leg.Clear(); d.Eye.Clear(); d.Hot.Clear(); d.Flash.Clear(); d.Dead.Clear(); setPool.Push(d); } sets.Clear(); DrawCalls = 0; var S = settings; var bm = BodyM; float now = Time.time, z = SizeK, belly = BellyM, strideM = S.strideM * z, liftM = S.liftM * z;
             for (int k = 0; k < Count; k++)
             {
-                if (alive[k] == 0) continue; var ds = SetAt(Pos[k]);
+                if (alive[k] == 0 || Mover != null) continue; var ds = SetAt(Pos[k]);
                 float bob = Mathf.Abs(Mathf.Sin(gait[k])) * 0.04f, lunge = Mathf.Clamp01(1f - (now - LungeT[k]) / 0.35f), l2 = Mathf.Sin(lunge * Mathf.PI);
                 float fl = flinchK[k] > 0f ? Mathf.Sin(Mathf.Clamp01((now - hitT[k]) / 0.24f) * Mathf.PI) * flinchK[k] * S.flinchDeg : 0f; // SWARM-4: it rears back from a hit it lives through
                 // SWARM-5: a hunter carries its head up and its eye burns hot; a biter winding up rears higher and draws back, the eye flaring
@@ -1330,6 +1333,7 @@ namespace GE.Survival.Swarm
         public static float HpAfter(float hp, float dmg, bool weak) => weak ? 0f : hp - Mathf.Max(0f, dmg); // the health left after one hit
         public void HitAgent(int k, float dmg, Vector3 point, bool weak)
         {
+            if (Mover != null) { if (IsAlive(k)) Struck?.Invoke(k, dmg, point, weak); return; } // ROLLER-1: a roller's own health
             if (!IsAlive(k)) return; float top = Mathf.Max(1f, settings.hp); Hp[k] = HpAfter(Hp[k], dmg, weak); bool dead = Hp[k] <= 0f; hitT[k] = Time.time;
             if (!dead)
             {   // SWARM-4: the reaction follows the share of its health the hit took; under a quarter still a small jolt (never a silent, still hit)

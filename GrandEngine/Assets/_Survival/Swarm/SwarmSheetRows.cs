@@ -33,6 +33,7 @@ namespace GE.Survival.Swarm
             Sw<SwarmRig>("enemy.slope_every_frame", r => r.settings.slopeEveryFrame, (r, v) => r.settings.slopeEveryFrame = v);
             Sw<SwarmRig>("enemy.slope_stretch", r => r.settings.slopeStretch, (r, v) => r.settings.slopeStretch = v);
             Sw<SwarmRig>("enemy.steady_way", r => r.settings.steadyWay, (r, v) => r.settings.steadyWay = v); // SWARM-FLIP-1
+            SwStatic("roller.on", () => SwarmRig.RollerOn, v => SwarmRig.RollerOn = v); // ROLLER-1, off: the small machines as before
             // SWARM-CLIMB-1 step 1
             Sw<SwarmRig>("enemy.climb_high", r => r.settings.climbHigh, (r, v) => r.settings.climbHigh = v);
             H<SwarmRig>("enemy.climb_share", r => r.settings.climbShare, (r, v) => r.settings.climbShare = v);

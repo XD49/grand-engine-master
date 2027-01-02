@@ -155,6 +155,8 @@ namespace GE.Survival.CrashWatch
         [Tooltip("The first patrol comes this long after he takes the axe, s ...")] public float patrolAfterAxeS = 45f;
         [Tooltip("... or this long after he wakes, s, whichever comes first")] public float patrolAfterWakeS = 75f;
         [Tooltip("The first patrol: how many (3 to 5)")] [Range(1, 12)] public int patrolN = 3;
+        [Tooltip("ROLLER-1: how many rollers come in a night visit, with roller.on")] [Range(1, 24)] public int rollersN = 4; /// <summary>How many a visit brings now</summary>
+        public int VisitN => GE.Survival.Swarm.SwarmRig.RollerOn ? rollersN : patrolN;
         [Tooltip("Each one's health (the rifle takes 10 a body shot; an eye shot always kills)")] public float patrolHp = 20f;
         [Tooltip("A bite takes this much health, once per this long, s")] public float patrolBiteHurt = 8f; public float patrolBiteEveryS = 1.1f;
         [Tooltip("They go for him within this, m; farther off they head for the strongest crash fire")] public float patrolReachM = 25f;

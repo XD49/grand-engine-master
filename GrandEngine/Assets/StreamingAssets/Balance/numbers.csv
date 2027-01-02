@@ -159,6 +159,7 @@ raid.sides,4,sides,1,8
 raid.spawn_near_m,40,m,10,200
 raid.spawn_far_m,55,m,10,300
 patrol.machines,3,machines,0,40
+patrol.rollers,4,rollers a night visit brings with roller.on (ROLLER-1; director tunes),1,24
 patrol.after_wake_s,75,seconds,0,1800
 patrol.after_axe_s,45,seconds,0,1800
 patrol.night_visits,3,patrol visits in the night (Lead stand-in; director tunes),1,12

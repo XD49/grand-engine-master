@@ -386,6 +386,7 @@ namespace GE.Survival.Swarm
         }
         void HitPlayer(Vector3 fwd)
         {
+            if (!Dodge.Lands(0, host.Player.transform.position, "breaker")) return; // his roll's safe window (the host's player; nobody says Rolled in this world while roller.on is off)
             var S = settings; PlayerHits++;
             var cb = FindAnyObjectByType<ColdBody>();
             if (cb)

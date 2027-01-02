@@ -46,7 +46,7 @@ namespace GE.Survival.CrashWatch
                     dueT = Time.time + along / ms; dueWhy = by; Debug.Log($"CW search: {dueWhy} draws a patrol (clock {one.Clock.Face}, part {part + 1} of {parts}); it is {along:0} m along its route from the nearest point, {along / ms:0} s at {ms:0.0} m/s");
                 }
             }
-            if (dueT >= 0f && Time.time >= dueT && !held) { dueT = -1f; if (Patrol1AtS < 0f) Patrol1AtS = Time.time - WokeAt; SpawnPatrol(S.patrolN, (r.T.Seed + Visits) % Routes.Length); if (hunt == Hunt.Home && !Rule) hunt = Hunt.Out; }
+            if (dueT >= 0f && Time.time >= dueT && !held) { dueT = -1f; if (Patrol1AtS < 0f) Patrol1AtS = Time.time - WokeAt; SpawnPatrol(S.VisitN, (r.T.Seed + Visits) % Routes.Length); if (hunt == Hunt.Home && !Rule) hunt = Hunt.Out; }
         }
         public static readonly Interest HisLight = new Interest("light", "his light", "light searcher", true, s => new InterestN { strength = s.fireStrength * 0.9f, carryM = s.fireSeeM, validS = 1f });
         /// <summary>the light he carries: from how far it shows him in the dark, m (0 = none): the head light that is on, a burning stick in his hand</summary>

@@ -885,6 +885,16 @@
 - **Default: OFF.**
 - **To turn it on:** write `patrol.make,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `patrol.make,0`
+
+### The roller in the real world (step 1)
+
+- **Its name in the file:** `roller.on`
+- **What it does:** the machines of a night visit and of a raid are rollers: home's roller (`_Survival/Shepherd`) in place of the small machines. A night visit brings four (`patrol.rollers`; the small ones keep `patrol.machines`). They search, see, hear and leave as the small ones do, and go the same ways round wrecks, water and walls, in by the openings too. Near him one winds up, leaps at the place he stood in and lies a moment. A leap needs a clear line: steel, stone and wood protect. His roll (Left Ctrl and a direction) has its safe window against the leap and against a charger. A raider goes for walls and for him, never for the fire; at most two (`roller.gnaw_most`) eat one piece, each 6 health a second (`roller.gnaw_s`). Health, harm, speed and leap are the `roller.` rows.
+- **Not in yet:** climbing steel, piles, coming up out of the snow, the guard wall, the rule for a walled fire. The core has no health of its own until home's table gives it one (`enemies.csv`, core_share): till then a hit there counts double. What a roller with an unbroken core drops is not decided; the place for it is there. Nothing of a visit is saved, as today.
+- **Default: OFF.** Off is today: the small machines, three in a visit.
+- **To turn it on:** write `roller.on,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `roller.on,0`
+
 ### Nothing is worn by itself
 
 - **Its name in the file:** `gear.worn_by_hand`
