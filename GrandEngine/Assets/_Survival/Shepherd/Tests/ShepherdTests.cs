@@ -684,7 +684,7 @@ namespace GE.Survival.Shepherd.Tests
             float far = 0f, back = 0f; for (float t = 0f; t < 1.45f; t += Dt) { Run(a, Dt, nobody); Run(b, Dt, nobody); var o = LampSwing.Of(a.Kicks, a.Clock, n); Assert.AreEqual(0f, (o - LampSwing.Of(b.Kicks, b.Clock, n)).magnitude, 1e-4f); Assert.AreEqual(0f, o.x, 1e-3f); far = Mathf.Min(far, o.y); back = Mathf.Max(back, o.y); }
             Assert.AreEqual(-n.lampKickDeg, far, 1.5f, "away from the shot"); Assert.Greater(back, 3f, "and back past the middle"); Assert.Less(back, -far); Run(a, 0.2f, nobody); Assert.AreEqual(0, a.Kicks.Count); Assert.AreEqual(0f, LampSwing.Of(a.Kicks, a.Clock, n).magnitude);
             a.KickLamp(0, Vector3.zero, Vector3.right, false); a.KickLamp(1, Vector3.zero, Vector3.right, false); Assert.AreEqual(3, a.Kicks[1].Nr); int had = b.Kicks.Count; b.Told(new LampKick { Shepherd = 99, Nr = 50 }); Assert.AreEqual(had, b.Kicks.Count, "another's lamp is not its own");
-            var l = LampSwing.Limit(new Vector2(-400f, 400f), n); Assert.AreEqual(-n.lampHingeSideDeg, l.x); Assert.AreEqual(n.lampHingeAheadDeg, l.y);
+            float H(float clip, float kick) => LampSwing.Hinge(clip, kick, -n.lampHingeBackDeg, n.lampHingeAheadDeg, 0.5f); Assert.AreEqual(12f, H(2f, 10f), 1e-4f, "free"); Assert.AreEqual(-5f, H(-15f, -23f), 1e-3f, "back off the stop"); for (float c = -16f; c <= 52f; c += 4f) for (float k = -400f; k <= 400f; k += 20f) { float t = H(c, k); Assert.LessOrEqual(t, 52f); Assert.GreaterOrEqual(t, -16f); } Assert.AreEqual(90f, H(80f, 10f), 1e-4f);
         }
         [Test] public void TheLampBreaksAtZeroAndItsHeadHangsAndStillSwings()
         {

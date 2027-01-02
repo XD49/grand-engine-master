@@ -33,18 +33,21 @@ namespace GE.Survival.Shepherd
         {
             var o = Vector2.zero; for (int i = 0; i < kicks.Count; i++) { var k = kicks[i]; o += new Vector2(k.Way.x, k.Way.z) * (k.Deg * Wave(clock - k.T, n.lampKickBeatS, n.lampKickSettleS)); } return o;
         }
-        /// <summary>Inside its hinge: no further than this ahead or behind, and to a side</summary>
-        public static Vector2 Limit(Vector2 sideAhead, ShepherdNumbers n) => new Vector2(Mathf.Clamp(sideAhead.x, -n.lampHingeSideDeg, n.lampHingeSideDeg), Mathf.Clamp(sideAhead.y, -n.lampHingeAheadDeg, n.lampHingeAheadDeg));
+        /// <summary>One hinge: the clip's own angle and the kick, together inside its stops. What would go past a stop comes back off it (bounce: how much). Where the clip itself is past a stop (the dead arm's clip, which Art did not bake) the stops say nothing: the kick alone is held, and the iron</summary>
+        public static float Hinge(float clip, float kick, float lo, float hi, float bounce)
+        {
+            if (clip > hi || clip < lo) { float half = (hi - lo) * 0.5f; return clip + Mathf.Clamp(kick, -half, half); } float t = clip + kick; if (t > hi) t = hi - (t - hi) * bounce; else if (t < lo) t = lo + (lo - t) * bounce; return Mathf.Clamp(t, lo, hi);
+        }
         /// <summary>Broken, its head has nothing that holds it: it drops by this and nods until it hangs still</summary>
         public static float Droop(float brokenS, ShepherdNumbers n) => brokenS <= 0f ? 0f : n.lampDeadDeg * (1f - Mathf.Exp(-3f * brokenS) * Mathf.Cos(2f * Mathf.PI * brokenS / Mathf.Max(0.1f, n.lampKickBeatS)));
 
         /// <summary>How much of the kick there is room for: 1, or the part at which the lamp (a ball) meets a triangle. gap(part): room left, m. Where the clip itself already has it in the iron, the kick may not take it deeper</summary>
-        public static float Room(Func<float, float> gap)
+        public static float Room(Func<float, float> gap, int steps = 16)
         {
-            float own = Mathf.Min(0f, gap(0f)) - 1e-3f, free = 0f; const int Steps = 8;
-            for (int i = 1; i <= Steps; i++)
+            float own = Mathf.Min(0f, gap(0f)) - 1e-3f, free = 0f;
+            for (int i = 1; i <= steps; i++)
             {
-                float s = i / (float)Steps; if (gap(s) >= own) { free = s; continue; }
+                float s = i / (float)steps; if (gap(s) >= own) { free = s; continue; }
                 for (int k = 0; k < 5; k++) { float m = (free + s) * 0.5f; if (gap(m) >= own) free = m; else s = m; } return free;
             }
             return 1f;

@@ -52,8 +52,8 @@ namespace GE.Survival.Shepherd
         public float PlateHealth(EnemyPart p) => plateMagazines * rifleRounds * RoundHarm * p.PartX;
         /// <summary>Its lamp as a part that can be shot out (a try, the director 2 Jan): 0 = plain iron; and what is left of its own night sight without it</summary>
         public float lampOn = 1f, lampNightSightX = 0.5f;
-        /// <summary>What a round does to its lamp (LampSwing.cs): how far one throws it, until it hangs as before, once out and back; the round that breaks it; the hinge's limits (stand-ins until Art 2 names them); how far the dead head drops</summary>
-        public float lampKickDeg = 25f, lampKickSettleS = 1.5f, lampKickBeatS = 0.8f, lampBreakKickX = 1.6f, lampHingeAheadDeg = 45f, lampHingeSideDeg = 30f, lampDeadDeg = 35f;
+        /// <summary>What a round does to its lamp (LampSwing.cs): how far one throws it, until it hangs as before, once out and back; the round that breaks it; Art 2's stops (v13c), for clip and kick together, and how much of a throw comes back off them; how far the dead head drops</summary>
+        public float lampKickDeg = 25f, lampKickSettleS = 1.5f, lampKickBeatS = 0.8f, lampBreakKickX = 1.6f, lampHingeAheadDeg = 52f, lampHingeBackDeg = 16f, lampHingeSideDeg = 18f, lampHingeYokeDeg = 50f, lampBounce = 0.5f, lampDeadDeg = 35f;
         /// <summary>The rollers that go round it while it walks after somebody (WalkGuard.cs)</summary>
         public float guardWalkOn = 1f, guardWalkShare = 0.5f, guardWalkRingM = 4f, guardWalkReachM = 8f, guardWalkMarginM = 2f, guardWalkArcDeg = 160f, guardWalkGapDeg = 20f; public int guardWalkLeast = 2;
         public float guardJoinS = 1.5f, guardNearM = 12f, guardPlayerM = 10f, guardFrontM = 3f, guardHoldS = 6f, guardAgainS = 10f, guardTurnDeg = 45f, guardOpenDeg = 45f, guardSideS = 3f, guardKeepAttacking = 2f, guardArriveM = 2f;
@@ -143,6 +143,9 @@ namespace GE.Survival.Shepherd
             H<ShepherdNumbers>("shepherd.lamp_kick_beat_s", n => n.lampKickBeatS, (n, v) => n.lampKickBeatS = v);
             H<ShepherdNumbers>("shepherd.lamp_break_kick_x", n => n.lampBreakKickX, (n, v) => n.lampBreakKickX = v);
             H<ShepherdNumbers>("shepherd.lamp_hinge_ahead_deg", n => n.lampHingeAheadDeg, (n, v) => n.lampHingeAheadDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_hinge_back_deg", n => n.lampHingeBackDeg, (n, v) => n.lampHingeBackDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_hinge_yoke_deg", n => n.lampHingeYokeDeg, (n, v) => n.lampHingeYokeDeg = v);
+            H<ShepherdNumbers>("shepherd.lamp_bounce", n => n.lampBounce, (n, v) => n.lampBounce = v);
             H<ShepherdNumbers>("shepherd.lamp_hinge_side_deg", n => n.lampHingeSideDeg, (n, v) => n.lampHingeSideDeg = v);
             H<ShepherdNumbers>("shepherd.lamp_dead_deg", n => n.lampDeadDeg, (n, v) => n.lampDeadDeg = v);
             H<ShepherdNumbers>("shepherd.armour_bright", n => n.armourBright, (n, v) => n.armourBright = v);
