@@ -8,7 +8,7 @@ namespace GE.Survival.Rig
     public sealed class BodyLookSet : ScriptableObject
     {
         public const string ResourceName = "BodyLookSet";
-        public enum Slot { Always, BareHead, Head, Eyes }
+        public enum Slot { Always, BareHead, Head, Eyes, BareHands, Hands, BareFeet, Feet } // kept as numbers in the asset: new ones at the end
         public enum Tint { None, Suit, Cap }
 
         [Serializable]
@@ -22,18 +22,23 @@ namespace GE.Survival.Rig
         }
         public Piece[] pieces = Array.Empty<Piece>();
 
-        /// <summary>Is this piece drawn on a player who looks like that?</summary>
-        public static bool Shown(Piece p, PlayerLook look, bool headCovered)
+        /// <summary>Is this piece drawn on a player who looks like that? A worn piece hides the bare part under it</summary>
+        public bool Shown(Piece p, PlayerLook look)
         {
             switch (p.slot)
             {
                 case Slot.Always: return true;
-                case Slot.BareHead: return !headCovered;
+                case Slot.BareHead: return !Wears(Slot.Head, look.Head);
                 case Slot.Head: return p.id == look.Head;
-                default: return headCovered && p.id == look.Eyes;
+                case Slot.Eyes: return p.id == look.Eyes && Wears(Slot.Head, look.Head);
+                case Slot.BareHands: return !Wears(Slot.Hands, look.Hands);
+                case Slot.Hands: return p.id == look.Hands;
+                case Slot.BareFeet: return !Wears(Slot.Feet, look.Feet);
+                case Slot.Feet: return p.id == look.Feet;
+                default: return false;
             }
         }
-        /// <summary>His head is covered only by a piece that exists: an id this build does not know leaves it bare, never missing</summary>
-        public bool Covered(PlayerLook look) => Array.Exists(pieces, p => p.slot == Slot.Head && p.id == look.Head);
+        /// <summary>Only a piece that exists covers him: an id this build does not know leaves that part bare, never missing</summary>
+        bool Wears(Slot slot, string id) => Array.Exists(pieces, p => p.slot == slot && p.id == id);
     }
 }

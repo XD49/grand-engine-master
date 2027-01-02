@@ -70,7 +70,7 @@ namespace GE.Survival.Rig.Tests
         {
             var set = ScriptableObject.CreateInstance<BodyLookSet>();
             set.pieces = new[] { new Piece { id = "suit", slot = Slot.Always }, new Piece { id = "bare", slot = Slot.BareHead }, new Piece { id = PlayerLook.Knit, slot = Slot.Head }, new Piece { id = "other", slot = Slot.Head }, new Piece { id = PlayerLook.Band, slot = Slot.Eyes } };
-            string s = ""; bool covered = set.Covered(l); foreach (var p in set.pieces) if (BodyLookSet.Shown(p, l, covered)) s += p.id + " ";
+            string s = ""; foreach (var p in set.pieces) if (set.Shown(p, l)) s += p.id + " ";
             Object.DestroyImmediate(set); return s.Trim();
         }
 
@@ -80,6 +80,22 @@ namespace GE.Survival.Rig.Tests
             Assert.AreEqual($"suit {PlayerLook.Knit} {PlayerLook.Band}", Drawn(new PlayerLook()));
             Assert.AreEqual($"suit other {PlayerLook.Band}", Drawn(new PlayerLook { Head = "other" }));
             Assert.AreEqual($"suit {PlayerLook.Knit}", Drawn(new PlayerLook { Eyes = "" }));
+        }
+
+        static string HandsAndFeet(PlayerLook l)
+        {
+            var set = ScriptableObject.CreateInstance<BodyLookSet>();
+            set.pieces = new[] { new Piece { id = "bare hands", slot = Slot.BareHands }, new Piece { id = "gloves", slot = Slot.Hands }, new Piece { id = "mitts", slot = Slot.Hands }, new Piece { id = "bare feet", slot = Slot.BareFeet }, new Piece { id = "boots", slot = Slot.Feet } };
+            string s = ""; foreach (var p in set.pieces) if (set.Shown(p, l)) s += p.id + ","; Object.DestroyImmediate(set); return s;
+        }
+
+        [Test]
+        public void HeStartsBareHandedAndBarefootAndAWornPieceHidesTheBarePart()
+        {
+            var l = new PlayerLook(); Assert.AreEqual("bare hands,bare feet,", HandsAndFeet(l));
+            l.Hands = "gloves"; Assert.AreEqual("gloves,bare feet,", HandsAndFeet(l)); l.Hands = "mitts"; l.Feet = "boots"; Assert.AreEqual("mitts,boots,", HandsAndFeet(l));
+            l.Hands = "gloves"; l.Feet = "gloves"; Assert.AreEqual("gloves,bare feet,", HandsAndFeet(l), "a glove is no boot"); l.Hands = "not made yet"; l.Feet = null; Assert.AreEqual("bare hands,bare feet,", HandsAndFeet(l));
+            int v = l.Version; l.Hands = "not made yet"; l.Feet = ""; Assert.AreEqual(v, l.Version, "the same again is no change");
         }
 
         [Test]

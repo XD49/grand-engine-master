@@ -12,3 +12,4 @@ throw,GRENADES,right,5,,0,4
 weapon_1,WEAPON 1,under,1,rifle,0,1
 weapon_2,WEAPON 2,under,2,,0,2
 pistol,PISTOL,under,3,pistol,0,3
+hands,HANDS,left,6,,0,0

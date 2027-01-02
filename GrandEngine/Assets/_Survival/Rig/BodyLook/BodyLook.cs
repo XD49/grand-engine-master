@@ -67,9 +67,9 @@ namespace GE.Survival.Rig
             var look = Look;
             if (seen != look.Version)
             {
-                seen = look.Version; bool covered = set.Covered(look);
+                seen = look.Version;
                 bool eyes = false;
-                foreach (var h in all) { bool on = BodyLookSet.Shown(h.P, look, covered); h.R.gameObject.SetActive(on); eyes |= on && h.P.slot == BodyLookSet.Slot.Eyes; }
+                foreach (var h in all) { bool on = set.Shown(h.P, look); h.R.gameObject.SetActive(on); eyes |= on && h.P.slot == BodyLookSet.Slot.Eyes; }
                 seat.Set(eyes); // the head light goes above the goggle band
             }
             Vector3 suit = look.SuitNow(BodyLookSettings.Live), cap = look.CapNow(BodyLookSettings.Live);

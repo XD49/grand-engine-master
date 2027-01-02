@@ -1,7 +1,8 @@
-id,places,does,keeps,warm_c,sink_kpa,track_x,ammo,said_on,said_off
-coat,body,warm,,,,,,the coat is on,the coat is off: it is in the pack
-clothes,body,warm,,,,,,the warm clothes are on,the warm clothes are off: they are in the pack
-head_lamp,device_1;device_2,light,cell,,,,,the head light is on your head,the head light is off your head: it is in the pack
-snowshoes,feet,shoes,,,,,,the snowshoes are on,the snowshoes are off: they are in the pack
-heater,heat,heater,hot,,,,,the heater is on you,the heater is off you: it is in the pack
-rifle,weapon_1,gun,rounds,,,,magazine,the rifle is ready,the rifle is in the pack
+id,places,does,keeps,warm_c,sink_kpa,track_x,ammo,said_on,said_off,look
+coat,body,warm,,,,,,the coat is on,the coat is off: it is in the pack,
+clothes,body,warm,,,,,,the warm clothes are on,the warm clothes are off: they are in the pack,
+head_lamp,device_1;device_2,light,cell,,,,,the head light is on your head,the head light is off your head: it is in the pack,
+snowshoes,feet,shoes,,,,,,the snowshoes are on,the snowshoes are off: they are in the pack,
+heater,heat,heater,hot,,,,,the heater is on you,the heater is off you: it is in the pack,
+rifle,weapon_1,gun,rounds,,,,magazine,the rifle is ready,the rifle is in the pack,
+gloves,hands,,,,,,,the gloves are on,the gloves are off: they are in the pack,HANDS.UNDER_01

@@ -21,7 +21,8 @@ namespace GE.Survival.Loop
             .Optional("track_x", 1f, 3f)
             .OptionalText("ammo", 40)
             .Text("said_on", 90)
-            .Text("said_off", 90);
+            .Text("said_off", 90)
+            .OptionalText("look", 60);
     }
 
     public sealed class WearRow
@@ -39,6 +40,8 @@ namespace GE.Survival.Loop
         public string Ammo;
         public string SaidOn;
         public string SaidOff;
+        // the piece his body is drawn with while it is worn (an id of the BodyLookSet); null: nothing of it is seen on the body itself
+        public string Look;
 
         static Dictionary<string, WearRow> all;
         public static Dictionary<string, WearRow> All
@@ -65,6 +68,7 @@ namespace GE.Survival.Loop
                     Ammo = r.Has("ammo") ? r.Text("ammo") : null,
                     SaidOn = r.Text("said_on"),
                     SaidOff = r.Text("said_off"),
+                    Look = r.Has("look") ? r.Text("look") : null,
                 };
             return rows;
         }

@@ -9,13 +9,16 @@ namespace GE.Survival.Rig
     {
         public const string Knit = "HEAD.BALACLAVA.KNIT_01", Band = "EYES.GOGGLES.BAND_01";
 
-        string head = Knit, eyes = Band;
+        string head = Knit, eyes = Band, hands = "", feet = "";
         Vector3? suit, cap;
 
         /// <summary>The id of what covers his head; "" = bare</summary>
         public string Head { get => head; set { head = value ?? ""; Version++; } }
         /// <summary>The id of what is over his eyes; "" = nothing. Shown only on a covered head: no design is fitted to a bare one</summary>
         public string Eyes { get => eyes; set { eyes = value ?? ""; Version++; } }
+        /// <summary>The ids of what he wears on his hands and on his feet; "" = bare, as he starts. Set from his gear places (WornLife), so they are not saved here</summary>
+        public string Hands { get => hands; set { value = value ?? ""; if (value == hands) return; hands = value; Version++; } }
+        public string Feet { get => feet; set { value = value ?? ""; if (value == feet) return; feet = value; Version++; } }
         /// <summary>The colour he chose for the suit; null: he has not chosen, the sheet's default</summary>
         public Vector3? SuitTint { get => suit; set { suit = value; Version++; } }
         /// <summary>The colour he chose for the head cover, apart from the suit's; null: the sheet's default, which follows the suit</summary>

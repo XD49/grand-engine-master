@@ -38,6 +38,8 @@ namespace GE.Survival.Loop
         {
             SaveParts.Remove(SaveKey);
             Gear?.Release(Lay);
+            var look = Players.PartsOf(player).Of<PlayerLook>();
+            look.Hands = look.Feet = "";
         }
 
         bool Carries(string id) => owner.Inv.CountOf(id) > 0;
@@ -70,6 +72,9 @@ namespace GE.Survival.Loop
             Answer(quiet);
             Gear.Adopt(Lay);
             Worn(shown);
+            var look = Players.PartsOf(player).Of<PlayerLook>(); // what his body shows on his hands and feet is what lies in those places
+            look.Hands = Gear.LookIn("hands");
+            look.Feet = Gear.LookIn("feet");
         }
 
         // his click or his drag put a thing on or took it off: he hears it and reads it. A load, a death and a drop speak for themselves

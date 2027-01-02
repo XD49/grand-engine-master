@@ -114,6 +114,23 @@ namespace GE.Survival.Loop.Tests
         }
 
         [Test]
+        public void HisBodyShowsWhatLiesInTheHandsPlaceAndOnlyHis()
+        {
+            Assert.AreEqual("", gear.LookIn("hands"), "he starts bare-handed");
+            int at = Put("gloves");
+            Assert.AreEqual("", gear.LookIn("hands"), "in the pack they are not worn");
+            gear.Act(at, out _);
+            Assert.AreEqual(WearRow.Of("gloves").Look, gear.LookIn("hands"));
+            Assert.AreEqual("", gear.LookIn("feet"));
+            var (_, other) = Player(78);
+            Assert.AreEqual("", other.LookIn("hands"));
+            gear.Act(GearAt("gloves"), out _);
+            Assert.AreEqual("", gear.LookIn("hands"));
+            gear.Act(Put("snowshoes"), out _);
+            Assert.AreEqual("", gear.LookIn("feet"), "snowshoes draw themselves: his feet stay as they are");
+        }
+
+        [Test]
         public void AThingThatCannotBeWornIsNotHisAct()
         {
             int at = Put("stick");

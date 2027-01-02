@@ -141,9 +141,9 @@ namespace GE.Survival.Inventory.Tests
             Assert.That(MakeBook.ForestRows, Is.False, "forest.rows is off by default");
         }
 
-        [Test] public void ThirteenSlotsAndOnlyRealThingsBehindThem()
+        [Test] public void FourteenSlotsAndOnlyRealThingsBehindThem()
         {
-            var b = Book(); Assert.That(b.Slots.Count, Is.EqualTo(13), "the twelve of the layout and the pistol's own slot (director 12-30)");
+            var b = Book(); Assert.That(b.Slots.Count, Is.EqualTo(14), "the twelve of the layout, the pistol's own slot (director 12-30) and the hands (director 2 Jan)");
             var real = new HashSet<string> { "clothes", "head_lamp", "axe", "rifle", "pistol" };
             foreach (var g in b.Slots) if (g.HoldsToday.Length > 0) Assert.That(real.Contains(g.HoldsToday), $"{g.Id} holds {g.HoldsToday}: not a thing of today");
             Assert.That(b.Slots.FindAll(g => g.Side == "under").Count, Is.EqualTo(3), "two weapons and the pistol");

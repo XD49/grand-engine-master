@@ -118,6 +118,13 @@ namespace GE.Survival.Loop
         public bool Wears(string id) => PlaceOf(id) >= 0;
         /// <summary>The worn thing of a kind, with its state; null: not worn, or a kind that keeps nothing</summary>
         public GearThing Thing(string id) { int g = PlaceOf(id); return g < 0 ? null : Pack.Gear[g].Things[0] as GearThing; }
+        /// <summary>The piece his body is drawn with for what he wears in this place (WearRow.Look); "": nothing, so that part of him is bare</summary>
+        public string LookIn(string place)
+        {
+            for (int g = 0; g < places.Length; g++)
+                if (places[g] == place && !Pack.Gear[g].Empty && WearRow.Of(Pack.Gear[g].Id)?.Look is string look) return look;
+            return "";
+        }
         /// <summary>Degrees warmer by all he wears</summary>
         public float WarmC => Sum(r => r.WarmC);
         /// <summary>His weight on the snow by what is on his feet, kPa, and how much wider his print; 0: as in boots</summary>

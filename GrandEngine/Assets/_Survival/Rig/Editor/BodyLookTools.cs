@@ -18,8 +18,9 @@ namespace GE.Survival.Rig.EditorTools
         static readonly (string file, string id, BodyLookSet.Slot slot, BodyLookSet.Tint tint, string smooth)[] Rows =
         {
             ("PL_UnderSuit", "BODY.UNDERSUIT_01", BodyLookSet.Slot.Always, BodyLookSet.Tint.Suit, "0.276"),
-            ("PL_UnderHands", "HANDS.UNDER_01", BodyLookSet.Slot.Always, BodyLookSet.Tint.None, "0.175"),
-            ("PL_BareFeet", "FEET.BARE_01", BodyLookSet.Slot.Always, BodyLookSet.Tint.None, "0.443"),
+            ("PL_UnderHands", "HANDS.BARE_01", BodyLookSet.Slot.BareHands, BodyLookSet.Tint.None, "0.175"), // STAND-IN: the gloves, until Art's bare hands are here; then only this file name changes
+            ("PL_UnderHands", "HANDS.UNDER_01", BodyLookSet.Slot.Hands, BodyLookSet.Tint.None, "0.175"),
+            ("PL_BareFeet", "FEET.BARE_01", BodyLookSet.Slot.BareFeet, BodyLookSet.Tint.None, "0.443"),
             ("PL_Balaclava_01", PlayerLook.Knit, BodyLookSet.Slot.Head, BodyLookSet.Tint.Cap, "0.104"),
             ("PL_Goggles_01", PlayerLook.Band, BodyLookSet.Slot.Eyes, BodyLookSet.Tint.None, "0.369"),
         };

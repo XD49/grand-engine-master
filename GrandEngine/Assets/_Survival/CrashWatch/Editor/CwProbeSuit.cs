@@ -74,13 +74,13 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             Check22(look, "on: his body has the look"); if (!look) { In5.End(); yield break; }
             Check22(look.GreyDrawn == 0, $"no mesh of the grey mannequin is drawn ({look.GreyDrawn})");
-            const string body = "BODY.UNDERSUIT_01 HANDS.UNDER_01 FEET.BARE_01 "; Check22(look.Drawn() == body + PlayerLook.Knit + " " + PlayerLook.Band, $"drawn: {look.Drawn()}");
+            const string body = "BODY.UNDERSUIT_01 HANDS.BARE_01 FEET.BARE_01 "; Check22(look.Drawn() == body + PlayerLook.Knit + " " + PlayerLook.Band, $"drawn: {look.Drawn()}");
             Check22(look.PlayerId == who.Id, $"the look is player {look.PlayerId}'s");
             // each piece moves with the grey body: a vertex hung on one bone keeps its place to that bone
             {
                 float low(SkinnedMeshRenderer s) { var m = new Mesh(); s.BakeMesh(m, true); float y = 99f; foreach (var v in m.vertices) y = Mathf.Min(y, s.transform.TransformPoint(v).y); UnityEngine.Object.Destroy(m); return y; }
                 float gy = low(grey), fy = low(look.Hangs("FEET.BARE_01")); Say($"  standing, the lowest point of his bare feet is {(gy - fy) * 100f:0.0} cm under the grey body's soles");
-                foreach (var id in new[] { "BODY.UNDERSUIT_01", "HANDS.UNDER_01", "FEET.BARE_01", PlayerLook.Knit, PlayerLook.Band })
+                foreach (var id in new[] { "BODY.UNDERSUIT_01", "HANDS.BARE_01", "FEET.BARE_01", PlayerLook.Knit, PlayerLook.Band })
                 {
                     var s = look.Hangs(id); var m = new Mesh(); s.BakeMesh(m, true); m.RecalculateBounds(); var c = s.transform.TransformPoint(m.bounds.center); UnityEngine.Object.Destroy(m); bool bones = true; foreach (var t in s.bones) bones &= t && t.IsChildOf(mix.transform);
                     Check22(bones && Vector3.Distance(c, mix.transform.position + Vector3.up * 0.9f) < 1.2f && m.bounds.size.magnitude < 3f, $"{id} hangs on his own bones, {m.bounds.size:F2} m big, in place");
@@ -120,8 +120,20 @@ namespace GE.Survival.CrashWatch.EditorTools
             me.Eyes = PlayerLook.Band; me.Head = ""; yield return null; yield return null; Check22(look.Drawn() == body + "HEAD.BARE", $"the head cover off: {look.Drawn()}"); Round("bare_head", 185f, 1.5f, 1.55f, 1.35f);
             me.Head = PlayerLook.Knit; yield return null; yield return null; Check22(look.Drawn() == body + PlayerLook.Knit + " " + PlayerLook.Band, "and on again");
 
+            // ---- the gloves: worn by his own click in the HANDS place, the switch gear.worn_by_hand ----
+            {
+                var bag = UnityEngine.Object.FindAnyObjectByType<LoopInventory>(); var gear = bag && bag.Worn != null ? bag.Worn.Gear : null; if (gear == null) Say("  gear.worn_by_hand is off: nothing can be worn by hand, he stays bare-handed");
+                else
+                {
+                    Check22(me.Hands == "" && me.Feet == "", "he starts bare-handed and barefoot"); int at = gear.IntoPack("gloves", "gloves"); yield return null; yield return null; Check22(at >= 0 && me.Hands == "", "FORCED: gloves put in his pack; they are not worn by that");
+                    bool did = gear.Act(at, out var said); yield return null; yield return null; Check22(did && gear.Wears("gloves") && me.Hands == "HANDS.UNDER_01" && look.Drawn() == body.Replace("HANDS.BARE_01", "HANDS.UNDER_01") + PlayerLook.Knit + " " + PlayerLook.Band, $"his click wears them (\"{said}\"), the bare hands are hidden: {look.Drawn()}"); Check22(Players.PartsOf(1).Of<PlayerLook>().Hands == "", "player 1 still has bare hands");
+                    int g = bag.Inv.Size + gear.PlaceOf("gloves"); did = gear.Act(g, out said); yield return null; yield return null; Check22(did && me.Hands == "" && look.Drawn().Contains("HANDS.BARE_01") && !look.Drawn().Contains("HANDS.UNDER_01"), $"and takes them off (\"{said}\"): {look.Drawn()}");
+                }
+            }
+
             // ---- the rifle ----
             var inv = UnityEngine.Object.FindAnyObjectByType<LoopInventory>(); if (inv) inv.Inv.Selected = -1; T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, 0f); yield return SnowGo(0.6f); Check22(pat.TakeRifle(), "FORCED: set down at the lying rifle, the game's own TakeRifle"); yield return SnowGo(2f);
+            if (WearRule.ByHand && inv && inv.Worn?.Gear != null) { int at = System.Array.FindIndex(inv.Inv.Slots, s => s.Id == "rifle"); Check22(at >= 0 && inv.Worn.Gear.Act(at, out _), "nothing is worn by itself: the rifle came into his pack, and his click puts it on"); yield return SnowGo(2f); }
             yield return Set(4f, 2f); Check22(!mix.RifleStowed, "the rifle is in his hands"); LookShot(1920, 1080, Pic("rifle_behind")); yield return Set(4f, 8f, 180f); Round("rifle_front34", 185f, far, 1.9f, 1.15f); Round("rifle_front_close", 185f, 1.6f, 1.5f, 1.25f); Round("rifle_side", 70f, 2f, 1.5f, 1.1f);
             GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return SnowGo(1.2f); LookShot(1920, 1080, Pic("rifle_aim")); Round("rifle_aim_front", 185f, 1.8f, 1.5f, 1.25f); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; yield return SnowGo(0.5f);
 

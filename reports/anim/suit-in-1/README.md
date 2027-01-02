@@ -4,10 +4,14 @@ Switch `body.suit`, default OFF. Branch `survival/suit-in-1`, from trunk c342aa7
 
 ## How it works
 
-- Six pieces, each its own skinned mesh on the same skeleton: suit, gloves, bare feet, balaclava, goggles, bare head.
+- Seven pieces, each its own skinned mesh on the same skeleton: suit, bare hands, gloves, bare feet, balaclava, goggles, bare head.
 - The list is `Rig/Resources/BodyLookSet.asset`. Each row has a lasting id. A new balaclava or new goggles is one more row.
 - The grey body's 15 zone meshes are hidden while the look is on. The bones, the clips and the hands are not touched.
 - A head cover hides the bare head. Goggles show only on a covered head. An id the game does not know gives a bare head, never a hole.
+- Hands and feet are two places, like the head. A worn piece hides the bare part under it. He starts bare-handed and barefoot.
+- There is no second slot list. What he wears there is what lies in his gear places HANDS and FEET (`Tables/gear_slots.csv`), put on by his click in the pack window (`gear.worn_by_hand`). The column `look` in `Tables/wear.csv` names the piece his body shows. The save already keeps the gear places.
+- The first HANDS thing is `gloves`, piece `HANDS.UNDER_01`.
+- STAND-IN: until Art's bare hands are here, the piece `HANDS.BARE_01` uses the glove's mesh. So he looks gloved though he wears none. When the file comes, change one file name in `BodyLookTools.cs`.
 - What he looks like is `PlayerLook`, kept under his player number. Two players never share it.
 - Two colours: the suit, and the head cover. The head cover has the suit's colour until it is chosen apart.
 - Art's tint rule is counted in linear light and laid into his own copy of the colour map, once for each change.
@@ -24,6 +28,8 @@ Switch `body.suit`, default OFF. Branch `survival/suit-in-1`, from trunk c342aa7
 
 ## Not done
 
+- Nothing in the game gives him gloves: no recipe, no find. Their weight and size in `things.csv` are stand-ins and they give no warmth.
+- No boots yet. The FEET place is ready for them; snowshoes use the same place, so he cannot wear both.
 - There is no screen to choose a colour, and a choice is not saved.
 - The gloves and the feet are not in Art's handover. They come from Art's file `wr2/p15/Suit_ch5.blend` (`tools/anim/suit_in_1/export_hands_feet.py`).
 - The bare head is still the grey mannequin's.
