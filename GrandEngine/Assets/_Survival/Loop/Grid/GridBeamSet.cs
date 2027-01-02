@@ -192,6 +192,22 @@ namespace GE.Survival.Loop.Grid
             return true;
         }
 
+        // BEAM-1 floor beside (home's yes 2 Jan): AimFloorPiece's LAST look, when nothing else is found: where the ray crosses the level of a beam's top,
+        // the square right beside that beam (across its run, not past its ends); two levels over each other: the crossing nearer the eye
+        void AimFloorBeside(Ray ray, float lim, ref Slab s, ref Vector2Int k, ref int lv, ref float top, ref Vector3 at)
+        {
+            if (beamsOf.Count == 0 || Mathf.Abs(ray.direction.y) < 1e-3f) return;
+            float bt = lim;
+            foreach (var sl in Slabs) if (sl != null) foreach (var b in BeamsOf(sl))
+            {
+                if (!b || b.Brace || b.Falling) continue;
+                float y = BaseY(sl, b.K0, b.K), t = (y - ray.origin.y) / ray.direction.y; if (t <= 0f || t >= bt) continue;
+                var p = ray.GetPoint(t); var l = ToLocal(sl, p); var kk = new Vector2Int(Mathf.RoundToInt(l.x), Mathf.RoundToInt(l.y)); var side = b.A == 0 ? new Vector2Int(0, 1) : new Vector2Int(1, 0);
+                if (kk != b.K0 + side && kk != b.K0 - side && kk != b.K1 + side && kk != b.K1 - side) continue;
+                bt = t; s = sl; k = kk; lv = b.K; top = BaseY(sl, kk, b.K); at = p;
+            }
+            if (s != null) BeamCell(s, k, lv);
+        }
         // AimFloorPiece's first look: the nearest piece under the crosshair is a beam: the floor goes on that square, at the beam's top
         bool AimFloorOnBeam(Ray ray, float lim)
         {
