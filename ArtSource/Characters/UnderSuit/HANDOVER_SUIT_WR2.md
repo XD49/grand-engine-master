@@ -1,6 +1,6 @@
-# Under-suit + zipper handover (SUIT-WRINKLE-2 + ZIP-JOIN-2 + COLLAR-BACK, 2 Jan 2027)
+# Under-suit + zipper handover (SUIT-WRINKLE-2 + ZIP-JOIN-2 + COLLAR-HEIGHT, 2 Jan 2027)
 
-Files sit on disk only (git holds no fbx/png): `D:/Game Dev/art-out/body-own-1/wr2/handover_cb/` (COLLAR-BACK; `wr2/handover/`, `handover_zj/` and `handover_zj2/` are superseded, do not use)
+Files sit on disk only (git holds no fbx/png): `D:/Game Dev/art-out/body-own-1/wr2/handover_ch/` (COLLAR-HEIGHT; `wr2/handover/`, `handover_zj/`, `handover_zj2/` and `handover_cb/` are superseded, do not use)
 
 | File | What |
 |---|---|
@@ -14,7 +14,8 @@ What changed from the old suit:
 - The folds are now real shapes from a Blender cloth run, baked into `_N` + AO. The old painted channels and bands are gone.
 - There is one edge loop each at the inner elbows, knee pits, above the ankle cuffs and the waist, for the biggest bunches (+344 tris).
 - ZIP-JOIN-2 (director: the zip did not connect; he likes the old chest zip's look): the zip is ONE mesh strip from the bottom stop at the crotch end to the slider under the collar top. It follows the cloth with no step at the collar base and has the old chest zip's width (11 mm) and plain dark-metal material the whole way, the same on the collar. There is no painted tape and no checker. The old chest tube and collar tube are gone; the slider and pull tab are kept. The strip has 20 mm sections on the body and 7 mm on the collar, and its weights are blended from the nearest suit face, so it bends smoothly on a head turn. The zip totals 224 tris; the suit is +76 tris over the gated WRINKLE-2.
-- COLLAR-BACK (director: the collar looked too big from the back): the back and sides of the collar were pulled in to the same gap from the neck as the front has (8 mm or more). Before, the back stood 4 cm off the neck. The front, the collar heights and the rolled lip thickness are unchanged, the balaclava still tucks in, and the tris and weights are the same.
+- COLLAR-HEIGHT (director: "I meant the height ... bring back the width"): COLLAR-BACK is undone, so the collar is as wide as in zj2. The back and sides are lowered so the collar shows the same height as at the front: 86-90 mm before, 52-54 mm now; the front stays 52-54 mm. The rolled lip, the zip strip, the weights and the tris are unchanged.
+- BALACLAVA HEM (goes with COLLAR-HEIGHT): the balaclava's lower edge at the back and sides now tucks 28 mm under the lower collar lip (51 verts moved, up to 36 mm down). Without it, a gap into the collar shows from behind. File: `handover_ch/balaclava_hem/PL_Balaclava_01.fbx` plus tex. Same 289 verts / 552 tris, UVs and weights as `mask3f/handover/PL_Balaclava_01.fbx`, and it replaces that file only together with this suit.
 - On the collar's front centre strip (the zip plus about 1.5 cm each side), the Head weight was moved to Spine2. The zip now stays near the midline on a head turn. The balaclava still tucks in with no gap.
 - Wear, soot, oil, light frost and salt are in the albedo and smoothness. They also lower the tint mask, so they keep their look in any suit colour.
 
