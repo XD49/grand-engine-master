@@ -2,7 +2,26 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-30: the lamp neck moved to the LEFT shoulder, real model v14 with clips (newest)
+## STATUS 2 Jan 2027, SHEPHERD-31: the head weak place as a brain in a glass canister, a mockup (newest)
+
+Director decision: the head weak place is a human brain in a glass canister (fluid, wires), for all higher-tier machines; not the roller, not the small ones. It replaces the orange port of SHEPHERD-28w. It is a crit place into the body's health: never a module, never breaks off. Hit size 0.25 m to try.
+Mockup only, plain shapes and plain colours: nothing exported, v14 is unchanged. `tools/brain31.py` adds the parts to a COPY of the v14 blend.
+
+| Part (child of `Body`) | What | Tris |
+|---|---|---|
+| `Brain_Glass` | twelve sides, 0.25 m across, 0.28 m tall, low dome; pale cold lit fluid | 68 |
+| `Brain` | two lobes and a stem, inside | 176 |
+| `Brain_Cradle` | two black hoops, two stays on the back quarters, a yoke into the nose of the head block | 250 |
+| `Brain_Wires`, `Brain_WiresIn` | five sagging wires back into the head; three thin ones inside, down to the brain | 156 |
+
+Place: upright on the nose of the head block, under the cowl; world place on frame 790 (0, -1.87, 3.81). Total +650 tris (12,435 to 13,085).
+States: cowl on (hidden but for a thin sliver from the sides, 2 to 15 percent); cowl off alive (pale cold blue light, the brain does not show); hit (brighter cold flash, bubbles); dead (light out, fluid dark and see-through, the brain shows; frost on everything but the glass, faint haze).
+Shows from (cowl off, 10 m, eye 1.65 m): front, both front quarters, left side 60 to 70 percent of the glass face; left-rear 23 to 38; right side 25 to 48 (hammer arm, staff); behind nothing. Walking, the hanging lamp hides it 15 to 30 degrees front-left.
+On screen 1920 x 1080: 10 m 24 px (aimed 34); 20 m 12 px (aimed 16). Lamp-eye is white and 135 px (10 m) / 70 px (20 m) above it.
+Weak points: `tools/weak31.txt`. Numbers: `tools/nums31.txt`. Sheets (git-ignored): `SHEPHERD31_brain_a.jpg` (close, all plates off), `_b.jpg` (fight range), `_c.jpg` (dead, states, numbers).
+Not done: no death pose (not started, by order); no texture; not in the FBX.
+
+## STATUS 2 Jan 2027, SHEPHERD-30: the lamp neck moved to the LEFT shoulder, real model v14 with clips
 
 Director on SHEPHERD-29: "If the lamp neck is from the shoulder now.. i think i want to have it on left should instead. So it doesnt hit the staffs and the weight.. and other than that i agree." So the neck is approved with one change: the root. Three links, 4.4 m, unlocked, lamp as head and eye: unchanged.
 

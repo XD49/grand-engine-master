@@ -1,0 +1,7 @@
+Glass: 0.25 m across, 0.28 m tall, twelve sides, upright on the nose of the head block. World place on frame 790: (0, -1.87, 3.81).
+ON SCREEN, 1920 x 1080:   10 m: 24 x 23 pixels, aimed 34 x 33.   20 m: 12 x 12 pixels, aimed 16 x 17.
+THE WHITE LAMP-EYE in the same pictures:   10 m: 47 x 39 pixels, 135 pixels above the glass.   20 m: 23 x 18 pixels, 70 pixels above.
+SHOWS FROM (cowl off, 10 m, eye at 1.65 m): front, both front quarters and the left side, 60 to 70 percent of the glass face; the rest is behind the two black hoops. Left-rear 23 to 38 percent. Right side 25 to 48 percent. Behind: nothing.
+THE PORT showed from the front and the front quarters only. The canister adds both sides.
+Colours, plain: fluid pale cold blue, the only cold light on the machine. Core and modules warm orange. Lamp-eye white.
+Parts: Brain_Glass 68, Brain 176, Brain_Cradle 250, Brain_Wires 120, Brain_WiresIn 36 triangles. Bubbles, frost and haze are effects, not model.

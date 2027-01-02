@@ -1,0 +1,11 @@
+Cowl ON is not fully hidden: a thin cold sliver shows under the cowl edge from the sides (2 to 15 percent of the glass, none from the front). I left it as a hint. I can close it if it must be fully hidden.
+From behind it is hidden by the head block (150 to 255 degrees). On the machine's right the hammer arm and the staff cover most of it from the side (25 to 48 percent shows).
+Walking, the hanging lamp hides all of it in one narrow band, 15 to 30 degrees to the front-left. From straight ahead it is clear.
+Not aiming at 20 m the glass is 12 pixels, smaller than the 16 pixel crosshair gap. Same as the port: the size did not change.
+Alive, the brain does not show: only lit fluid. That is on purpose, the dead machine is where the player sees it. So in the fight the player only learns "the cold glass is the place to shoot".
+The dead close-up is not a real death pose: none exists (not started, by order). It is the standing model with the camera at head height, 1.5 m away. Where the head ends up depends on the collapse.
+The brain is plain: two lobes and a stem. It reads at 1.5 m. Folds would need a texture, and textures are paused.
+The hit flash is brighter but still cold. At 20 m the change is only a few pixels: the hit needs a sound too.
+Dead needs a see-through glass material in the game. Alive and hit can be a solid lit colour (cheaper).
+Frost and haze here are drawn for the picture only. In the game they are a material and an effect for the Coder.
+Mockup only: 650 triangles added (12,435 to 13,085). Nothing exported, v14 is unchanged.
