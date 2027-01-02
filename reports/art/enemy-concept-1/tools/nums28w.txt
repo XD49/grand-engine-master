@@ -1,0 +1,6 @@
+Screen 1920 x 1080. Distance = player to the machine's middle. The head is 1.9 m nearer and 2 m above the camera.
+THE 0.25 m TARGET:   10 m: 25 pixels, aimed 34.   20 m: 12 pixels, aimed 17.   30 m: 8 pixels, aimed 11.
+THE WHOLE BARE HEAD, 0.5 m wide and 0.8 m tall:   10 m: 49 pixels wide, aimed 68.   20 m: 24, aimed 34.   30 m: 16, aimed 22.
+Systems' hit box today, 0.4 m (a stand-in):   10 m: 39, aimed 55.   20 m: 19, aimed 27.   30 m: 13, aimed 18.
+Crosshair: four arms 8 pixels long and 2 thick. Open gap in the middle: 16 pixels not aiming, 8 aimed.
+Guard wall, 2.6 m: the head's lower edge is 3.2 m or higher. The port is above the wall line at every distance here.

@@ -2,6 +2,22 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
+## STATUS 2 Jan 2027, SHEPHERD-28w: the head weak place at 0.25 m, a mockup for the director's decision (newest; SHEPHERD-29 below still waits for his yes)
+
+Director: "Can i see 0.25 target mockup". Systems proposes the bare head's weak place shrinks to 0.25 m. Mockup only: nothing exported, the model is unchanged.
+My proposal for what it is: a round open port on the nose of the head block, 0.25 m, black rim, a dull hot glow inside, looking forward and 10 degrees down. World place on frame 790: (0, -1.86, 3.66).
+
+| Distance (player to the machine's middle) | 0.25 m target, pixels on 1920 x 1080: not aiming / aimed | Whole bare head 0.5 m wide | Systems' 0.4 m box |
+|---|---|---|---|
+| 10 m | 25 / 34 | 49 / 68 | 39 / 55 |
+| 20 m | 12 / 17 | 24 / 34 | 19 / 27 |
+| 30 m | 8 / 11 | 16 / 22 | 13 / 18 |
+
+Crosshair (`HudFight.cs`): arms 8 px long, 2 thick; open gap 16 px not aiming, 8 px aimed. Camera (`Fight.cs`, `knobs.csv`): 1.2 m behind, 0.6 m right, 1.65 m up, 60 degrees; aimed 45.
+Frank: not aiming, 0.25 m is smaller than the crosshair gap from about 15 m. Aimed it stays bigger. The starter gun's spread (0.8 degrees aimed, 2.5 not) is the harder limit: aimed, the cone is 0.27 m across at 10 m, 0.54 at 20, 0.82 at 30, so about 9 in 10 rounds can land at 10 m, 1 in 5 at 20 m, 1 in 11 at 30 m (even spread assumed).
+The head is above the 2.6 m guard wall line at all three distances. Other weak points: `tools/weak28w.txt`.
+Files: `tools/weak28w.py` (marker parts on a copy of the blend), `tools/shep28w.py`, `tools/weak28w.txt`, `tools/nums28w.txt`. Sheets (git-ignored): `SHEPHERD28w_targeta.jpg`, `SHEPHERD28w_targetb.jpg`.
+
 ## STATUS 2 Jan 2027, SHEPHERD-29: the work light on a jointed NECK rooted on the body, stills (newest). Sheets sent to the Lead; waits for the director's yes before FBX and clips
 
 Director on the locked lamp (SHEPHERD-28): "I think i want the joint arm to he longer. And i want when it is in raise position it is not lock. But it function as a robotoic neck. Where it turns realistically. Like a createure neck and the lamp is the head and the eye. I also want same as watcher / searcher light cone effect too. From the lamp"

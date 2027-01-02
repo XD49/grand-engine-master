@@ -1,0 +1,5 @@
+Not aiming, 0.25 m is SMALLER than the crosshair gap from about 15 m out: 12 pixels against a 16 pixel gap at 20 m, 8 pixels at 30 m. Aimed it stays bigger than the gap: 34, 17 and 11 pixels against 8.
+The gun's spread is the harder limit. The starter gun's aimed cone is 0.8 degrees each way: 0.27 m across at 10 m, 0.54 m at 20 m, 0.82 m at 30 m. Past 10 m a perfect aim still misses most rounds: about 1 in 5 lands at 20 m, 1 in 11 at 30 m, if rounds spread evenly in the cone. Not aiming (2.5 degrees) it is about 1 in 11 at 10 m.
+The port faces forward. It shows from the front and the two front quarters only. From the side it is a thin slice, from behind it is hidden. A round hit shape would still be hit from all round, but he could not see it.
+The head moves: it is 3.2 to 4.4 m up and drops about 0.6 m at each plant hit. These stills hold it still, so they flatter.
+Camera, crosshair and spread are the numbers I found in Fight.cs, HudFight.cs and knobs.csv. If the new rifle uses others, the pixels change. The fog in these pictures is my render's, lighter than a bad day.
