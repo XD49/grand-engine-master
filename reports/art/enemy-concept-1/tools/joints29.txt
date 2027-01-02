@@ -1,0 +1,8 @@
+Lengths: post 0.70 m, Neck_1 1.30 m, Neck_2 1.30 m, Neck_3 (the old lamp frame) 1.10 m, fork 0.68 m. First joint to lamp: 4.38 m. The old stalk was 1.78 m.
+Neck_Root: turns about the body's up axis. Free all round when the arm is not in the way.
+Neck_1: bends at the root, 50 degrees back to 100 forward. Used in these poses: 43 back to 93 forward.
+Neck_2: bends 0 to 95 degrees. Used: 5 to 85. Neck_1 and Neck_2 each twist 90 degrees either way in a collar, for side curves.
+Neck_3: bends 30 to 125 degrees. Used: 40 to 120.
+Lamp_Yoke: pans 170 degrees either way. Lamp_Head: tilts from square to the fork (0) to in line with it (90). Used: 8 to 76.
+Lamp height above ground: walk 2.4 to 3.2 m, looking down 1.8 to 2.6 m, watching 4.6 to 5.4 m, craned up 5.5 to 6.3 m.
+Cost: 212 triangles more than v13c. Seven parts: Neck_Mount (fixed foot), Neck_Root, Neck_1, Neck_2, Neck_3, Lamp_Yoke, Lamp_Head.

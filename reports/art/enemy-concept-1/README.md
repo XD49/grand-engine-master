@@ -2,7 +2,34 @@
 
 Art 2, 1 Jan 2027. Direction A (FAITH) with the hive rules. Concepts only, no game model.
 
-## STATUS 2 Jan 2027, SHEPHERD-28: the work light LOCKED UPRIGHT in the attack, stills (newest). Director picked reading A ("1 lamp own arm"); sheet A sent to the Lead, waits for his yes before FBX and clips
+## STATUS 2 Jan 2027, SHEPHERD-29: the work light on a jointed NECK rooted on the body, stills (newest). Sheets sent to the Lead; waits for the director's yes before FBX and clips
+
+Director on the locked lamp (SHEPHERD-28): "I think i want the joint arm to he longer. And i want when it is in raise position it is not lock. But it function as a robotoic neck. Where it turns realistically. Like a createure neck and the lamp is the head and the eye. I also want same as watcher / searcher light cone effect too. From the lamp"
+So the lock is REPLACED: no brace, no shelf, no latch. Stills only, plain shape: no FBX, no clip, no texture.
+
+**The root I picked: on the body frame, at the right shoulder, behind the head plate's back edge.** Not the forearm. Why: on the forearm the lamp stood 6 to 7.3 m up and rocked with every hammer stroke; from the body the neck is steady and can bring the lamp down to 2.5 m in front of a player 3 m from the feet, on screen in a close third-person view.
+
+| | |
+|---|---|
+| Chain (names for the Coder) | `Neck_Mount` (fixed foot on the cage rail) > `Neck_Root` (post, turns about the body's up axis, local Z) > `Neck_1` > `Neck_2` (booms, local +Z along the boom, bend about local X at the base, twist about local Z) > `Neck_3` (the old lamp frame `Censer`, its length runs along local -Z, bends about local X) > `Lamp_Yoke` (pans, local Z) > `Lamp_Head` (tilts, local X) > `Lamp_Lens` |
+| Lengths | post 0.70 m, Neck_1 1.30, Neck_2 1.30, Neck_3 1.10, fork 0.68: first joint to lamp pin 4.38 m (old stalk 1.78 m) |
+| Ranges proposed (used in the poses) | Neck_1 50 back to 100 forward (43 back to 93 forward); Neck_2 0 to 95 (5 to 85); Neck_3 30 to 125 (40 to 120); twist collars on Neck_1 and Neck_2 90 either way; pan 170 either way; tilt 0 (square to the fork) to 90 (in line) (8 to 76) |
+| Lamp pin height | walk 2.4 to 3.2 m; looking down 1.8 to 2.6; watching 4.6 to 5.4; craned up 5.5 to 6.3 |
+| Clearance, frames 571 to 1170 (plant, drop, charged drop, pull-out) | watching, craned up, looking down, left, behind, right (head only): the neck and lamp cross NO other part. Walk hang 402 to 620: nothing. Pulled right back: the fork touches the passing upper arm on 13 frames (674 to 691, 1123) |
+| Turning the whole neck | Free to the front and the left. To its right front (15 to 75 degrees) the hammer arm, staff, weight and hoist cables are in the way on most fight frames; behind-right some frames. For a player on the right the neck stays forward and the head pans (about 108 degrees) |
+| Cover (8 sides at 10 m, plus the close player's eye), frames 790, 811, 904, 957 | Core: 0 percent hidden, every pose, every side. Head plate: the post hides 6 to 11 percent from behind-right in every pose; looking down, the lamp hides 5 to 8 percent from the front and 11 to 13 percent from the close player. Walk (402): 32 percent from the front, as v13c |
+| Light cone | Starts at the lens (0.48 m wide), runs along `Lamp_Head` local -Y. Drawn 24 degrees wide, 14 m long: stand-ins, Coder 3 fits the Watcher's numbers |
+| Cost | +212 triangles over v13c |
+| Changed on the approved model | The hook bar on the elbow is taken off the upper arm (the neck carries the lamp). Nothing else |
+
+Weak points: `tools/weak29.txt` (the neck is black between the black arm and staff and is hidden from the right side; blocked to the right front; the walk swing must be simulated again from the neck tip; held shapes only, no motion, waking and stowing not checked; the root is a tight fit between three plates, 1 to 3 cm).
+In the stills the poses are fixed world directions from a root that moves with the body, so the lamp bobs about 0.8 m through the hammer strokes; in the game the neck should hold the eye steady on the ONE player it follows.
+
+Files: `tools/neck29.py` (build, poses, `CHECK=1` clearance), `tools/cover29.py`, `tools/shep29.py`, `tools/weak29.txt`, `tools/joints29.txt`. Sheets (git-ignored, on disk): `SHEPHERD29_necka.jpg`, `SHEPHERD29_neckb.jpg`.
+Build a pose: `POSE=watch|high|down3|left|right|behind|back|walk [FRAME=790] [CONE=1] blender -b <v13c play.blend> -P tools/neck29.py -- <out.blend>`.
+After his yes: FBX, re-simulated walk swing, and the wake, track and stow clips (eye leads, neck follows with delay and overlap, heavy, nothing snaps).
+
+## STATUS 2 Jan 2027, SHEPHERD-28: REPLACED by SHEPHERD-29 (the lock is gone). The work light LOCKED UPRIGHT in the attack, stills. Director picked reading A ("1 lamp own arm"); sheet A sent to the Lead, waits for his yes before FBX and clips
 
 Director on v13c: "Doesnt work yet. Another idea. What if in attack mode the lamp swing up into upright position and the leg kinda lock the lamp in upright position. And the lamp head can rotate freely to lock on to us player. Indicate that it still agro to us."
 So the lamp resting over the shoulder in the attacks is REJECTED. Walk = hangs and swings as v13c (kept). Attack = the stalk swings up, is locked rigid, and only the head turns (pan and tilt) to follow the player. Both readings of "the leg" were built; the director then picked A, the lamp's own arm with a visible latch. B is dropped (still buildable with `READ=B`, no sheet). Stills only: no FBX, no clip, no texture.
