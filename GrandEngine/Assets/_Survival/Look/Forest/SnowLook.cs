@@ -159,6 +159,8 @@ namespace GE.Survival.Look.Forest
         /// taken when whole. Off = as before: all of them in the one draw that swaps the window in (the freeze every 24 m). The numbers are the same either way.</summary>
         public static bool FeetAside = true;
         /// <summary>THE BENCH: every window is made again from nothing (the proof that the mend's picture is the old one)</summary>
+        /// <summary>Bench: the next draw's window re-centres on its camera as if he had walked 24 m from its middle (the same spread copy and swap)</summary>
+        public static bool BenchRecentreNow;
         public static void BenchRemake() { foreach (var w in wins.Values) { w.Ready = false; w.Row = -1; w.FeetJob = null; w.FeetNext = null; } }
         /// <summary>THE BENCH: the feet map of this camera's window as three numbers (how many points are not 0, their sum, a hash of every bit)</summary>
         public static string BenchFeetHash(Camera cam)
@@ -201,7 +203,7 @@ namespace GE.Survival.Look.Forest
             int ci = Mathf.RoundToInt((at.x - ground.Origin.x) / ground.Cell), cj = Mathf.RoundToInt((at.z - ground.Origin.y) / ground.Cell);
             int far = Mathf.Max(Mathf.Abs(ci - (w.I0 + N / 2)), Mathf.Abs(cj - (w.J0 + N / 2)));
             float budget = RowsADraw >= N && !BenchSpread ? 1e9f : StepMs; frameWork = 0f;
-            if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; w.FRow = -1; w.FDone = false; if (w.FeetJob != null) { w.FeetJob = null; w.FeetNext = null; } /* a feet map still in the making was for the old place */ }
+            if (w.Row < 0 && BenchRecentreNow) { far = 1 << 20; BenchRecentreNow = false; } if (w.Row < 0 && (!w.Ready || far * ground.Cell > 24f || (Wells && Vector2.Dot(w.Wind, wind) < 0.9f))) { w.NI0 = ci - N / 2; w.NJ0 = cj - N / 2; w.Row = 0; w.Ms = 0f; w.FRow = -1; w.FDone = false; if (w.FeetJob != null) { w.FeetJob = null; w.FeetNext = null; } /* a feet map still in the making was for the old place */ }
             if (w.Row >= 0) { long tc = System.Diagnostics.Stopwatch.GetTimestamp(); Copy(w, ground, budget); StopCopyMs = Mathf.Max(StopCopyMs, Since(tc)); }
             else if (w.Ready)
             {

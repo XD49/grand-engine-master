@@ -895,6 +895,38 @@ namespace GE.Survival.Look.Forest.EditorTools
                 Check(hash[0] == hash[1] && !hash[0].StartsWith("no"), "the feet map is the same number for number, old way and mended");
                 Check(pa.Length == pb.Length && diff == 0, $"the picture is the same in every pixel, old way and mended ({diff} of {pa.Length} differ, the most by {worst} of 255)");
             }
+            if (parts.Contains("day"))
+            {   // THE SAME PICTURE BY DAY, AFTER A REAL RE-CENTRING: for this run only the game's clock is held at noon (his switches untouched); he is stepped toward a place with trees' feet 5 to 15 m ahead until the window re-centres, then stands; stills 2 and 30 draws after the swap, the old way and mended
+                var c = O.Clock; Say($"  DAY PAIR: the clock was at {c.T:0} s ({(c.Night ? "night" : "day")}); for this run only it is held at noon ({DayClock.DayS(c.S) * 0.5f:0} s of a {DayClock.DayS(c.S):0} s day)"); c.Paused = true; c.Set(DayClock.DayS(c.S) * 0.5f);
+                var near = new List<ForestTree>(); System.Func<Vector3, int> ahead = at => { int n = 0; near.Clear(); if (view) view.Near(at.x, at.z, 16f, near); foreach (var t in near) { var v = new Vector3(t.Pos.x - at.x, 0f, t.Pos.y - at.z); float r = v.magnitude; if (r >= 5f && r <= 15f && Vector3.Angle(v, d) < 28f) n++; } return n; };
+                Vector3 best = hull + d * 60f; int bestN = -1; for (float s1 = 50f; s1 <= 200f; s1 += 2f) { var p = hull + d * s1; if (T.Gen.Valley.WaterWithin(p.x, p.z, 8f)) continue; int n = Mathf.Min(ahead(p), ahead(p - d * 1.5f)); n = Mathf.Min(n, ahead(p + d * 1.5f)); if (n > bestN) { bestN = n; best = p; } }
+                float ts0 = Time.timeScale; bool aside0 = SnowLook.FeetAside, spread0 = ForestLook.ScanSpread; var gc = new Cam { Name = "gday" }; var png = new string[4]; var hash = new string[2]; var stood = new Vector3[2];
+                for (int k = 0; k < 2; k++)
+                {
+                    SnowLook.FeetAside = ForestLook.ScanSpread = k == 1; /* the game's time is held from the first pass on: the falling snow and his pose must not move between the two */ if (k == 0) T.Player.Place(best, way); T.Camera.ResetView(way); /* he stands at the place; the window is then told to re-centre on the camera there, by the same spread copy and swap as when he walks 24 m from its middle */
+                    if (k == 0) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < t + 4f || SnowLook.PendingFor(cam)) { draw(); yield return null; } }
+                    else while (SnowLook.PendingFor(cam)) { draw(); yield return null; }
+                    Time.timeScale = 0f; yield return Frames(3); for (int q = 0; q < 6; q++) { draw(); yield return null; }
+                    float gone = 0f; SnowLook.BenchRecentreNow = true; yield return null; draw(); bool began = SnowLook.PendingFor(cam) && !SnowLook.BenchRecentreNow;
+                    stood[k] = T.Player.transform.position; int waited = 0; SnowLook.StopReset(); bool swapped = false;
+                    for (; waited < 2000 && !swapped; waited++) { yield return null; SnowLook.StopReset(); draw(); swapped = SnowLook.StopSwaps > 0; }
+                    string set = k == 0 ? "old_way" : "mended";
+                    draw(); yield return null; draw(); Shot(gc, set + "_2_after", "stops"); png[k * 2] = Path.Combine(dir, $"stops_gday_{set}_2_after.png");
+                    for (int q = 0; q < 28; q++) { yield return null; draw(); }
+                    Shot(gc, set + "_30_after", "stops"); png[k * 2 + 1] = Path.Combine(dir, $"stops_gday_{set}_30_after.png"); hash[k] = SnowLook.BenchFeetHash(cam);
+                    Say($"  DAY {set}: standing ({gone:0} m moved), re-centring begun {began}, swapped in {swapped} after {waited} draws standing; he stands at {stood[k].x:0.00}, {stood[k].z:0.00}; trees 5 to 15 m ahead {ahead(stood[k])}; clock {c.T:0} s {(c.Night ? "night" : "day")}; feet map: {hash[k]}; {SnowLook.StopFeetTrees} trees");
+                    Check(began && swapped, $"{set}: the window re-centred as he stepped, and was swapped in");
+                }
+                SnowLook.FeetAside = aside0; ForestLook.ScanSpread = spread0; Time.timeScale = ts0;
+                Check(hash[0] == hash[1] && !hash[0].StartsWith("no"), "day: the feet map is the same number for number, old way and mended");
+                for (int q = 0; q < 2; q++)
+                {
+                    var ta = new Texture2D(2, 2); ta.LoadImage(File.ReadAllBytes(png[q])); var tb = new Texture2D(2, 2); tb.LoadImage(File.ReadAllBytes(png[2 + q])); var pa = ta.GetPixels32(); var pb = tb.GetPixels32(); int diff = 0, worst = 0, x0 = int.MaxValue, x1 = -1, y0 = int.MaxValue, y1 = -1;
+                    for (int k = 0; k < pa.Length && k < pb.Length; k++) { int dk = Mathf.Max(Mathf.Abs(pa[k].r - pb[k].r), Mathf.Max(Mathf.Abs(pa[k].g - pb[k].g), Mathf.Abs(pa[k].b - pb[k].b))); if (dk > 0) { diff++; worst = Mathf.Max(worst, dk); int x = k % ta.width, y = ta.height - 1 - k / ta.width; x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y); } }
+                    Check(pa.Length == pb.Length && diff == 0, $"day, {(q == 0 ? 2 : 30)} draws after the swap: the picture is the same in every pixel, old way and mended ({diff} of {pa.Length} differ, the most by {worst} of 255{(diff > 0 ? $", inside x {x0}-{x1}, y {y0}-{y1} from the top left" : "")})");
+                    Object.DestroyImmediate(ta); Object.DestroyImmediate(tb);
+                }
+            }
             if (parts.Contains("walk"))
             {
                 Say($"  {m:0} m straight out at {way:0} degrees ({most} trees counted along it), slid at {speed:0.0} m/s, picture 1920 x 888");

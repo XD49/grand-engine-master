@@ -34,3 +34,8 @@ In every run: the feet map old way and mended is equal number for number (219,72
 
 ## Co-op
 Nothing per player. The windows are per camera and only drawn; no world state is touched.
+
+## The day pair (added 2 Jan, 23:01)
+Run d5 (`-flMode stops -flParts day`), alone. His switches untouched; for this run only the game's clock is held at noon (`O.Clock.Paused`, set to 600 s of the 1,200 s day; it stood at 1,275 s, night, when the bench came to it). He stands at -501.1, -531.8 with 8 trees 5 to 15 m ahead; the window is told to re-centre on the camera there (bench flag `SnowLook.BenchRecentreNow`: the same spread copy and swap as walking 24 m from its middle), old way then mended, game time held across both. Stills 2 and 30 draws after the swap: equal in all 2,073,600 pixels both times; feet map equal (243,343 points, hash ED90D1BE, 1,312 trees).
+Weak point: the re-centre is forced while he stands, not reached by walking (walking to it left the two passes 15 m apart in my first tries: the bench's fault, not the mend's).
+Files (not in git): `day_old_way_2_after.jpg`, `day_mended_2_after.jpg`, `day_old_way_30_after.jpg`, `day_mended_30_after.jpg`.
